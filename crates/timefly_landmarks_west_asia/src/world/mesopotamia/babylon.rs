@@ -8,7 +8,6 @@ const MUD_DARK: Colour = [148, 118, 82];
 const BAKED_BRICK: Colour = [178, 130, 88];
 const GLAZE_BLUE: Colour = [28, 78, 152];
 const GLAZE_GOLD: Colour = [214, 174, 86];
-const TERRACE_GREEN: Colour = [64, 108, 58];
 const WHITEWASH: Colour = [232, 224, 206];
 const SAND: Colour = [198, 174, 134];
 const BITUMEN: Colour = [56, 50, 44];
@@ -189,7 +188,7 @@ fn southern_palace(s: &mut Site) {
             s.block(BAKED_BRICK, [6., -26., 54., 26.], 0.8, 13.0);
         }
         _ => {
-            // Neo-Babylonian Southern Palace: five courtyards, blue Throne Room, terrace gardens.
+            // Neo-Babylonian Southern Palace: five courtyards and a blue Throne Room.
             s.block(SAND, [0., 0., 212., 142.], 0., 0.8);
             court_walls(s, BAKED_BRICK, [0., 0., 200., 130.], 0.8, 12.0, 5.0);
             for x in [-64., -24., 18., 58.] {
@@ -201,11 +200,6 @@ fn southern_palace(s: &mut Site) {
             if s.near() {
                 s.block(GLAZE_GOLD, [-2., -9.2, 48.2, 0.8], 13.5, 14.8);
             }
-            // Stepped vaulted terrace garden at the western corner.
-            s.taper(BAKED_BRICK, [-82., -38., 32., 38.], 0.8, 10.0, [26., 32.]);
-            s.block(TERRACE_GREEN, [-82., -38., 24., 30.], 10.0, 12.6);
-            s.taper(BAKED_BRICK, [-82., -38., 18., 22.], 12.6, 16.5, [14., 18.]);
-            s.block(TERRACE_GREEN, [-82., -38., 12., 16.], 16.5, 18.8);
         }
     }
 }

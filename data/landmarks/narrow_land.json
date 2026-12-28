@@ -975,6 +975,37 @@
           "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (the levee of Nezahualcoyotl, built under Moctezuma I after the flood of 1449 and 'completed c. 1453', 'estimated to be 12 to 16 km' long, kept the spring-fed fresh water round the city and the brackish water east of it)", "https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-01-islachinampas.pdf (UNAM IIH: the calzadas of Tepeyac, Tenayuca, Nonoalco, Tlacopan, Chapultepec and Iztapalapa built or widened under Moctezuma Ilhuicamina, 1440-1469, and Ahuítzotl, 1486-1502; the albarradón of about 1449, some 15 km long and 18 m wide)", "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf (Revista de la Universidad, 1992: the calzada of Tepeyacac among the works after the 1428 war on Azcapotzalco; the 1449 flood and Nezahualcóyotl's albarrada of wood and stone, three leagues long, dividing the salt lake)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: ways 201028621 and 202129754 'Dique de Nezahualcoyotl' (1453-1635), from Atzacoalco south; its last 1.7 km to the shore at Iztapalapa, where the dike met the land, added (builder's estimate)", "Broken in 1521 to let Cortés's brigantines through and not mended (UNAM IIH, https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-02-ciudadfortaleza.pdf); drawn breached from 1521 (the 1555-56 repair, which the sources blur with the new dike, is not drawn) and gone from 1635, the year OpenHistoricalMap ends it", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run 200 to 500 m onto the drawn land (the drawn shore can lie a texel, about 300 m, off the table's line); the fork's arms start at its centre, 0.1 m lower than the southern causeway, which runs 8 m past it", "Builder's estimates (to cite): a stone-and-earth bank 16 m wide and 2 m above the lake, with a timber-bridged sluice about every 3 km"]
         }
       ]
+    },
+    {
+      "id": "mandraki-mole",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Mandraki mole, Rhodes",
+      "category": "breakwater",
+      "anchor": [36.449119, 28.227623],
+      "yaw_deg": 0,
+      "footprint": { "rect": [558.0, 126.0] },
+      "ground": { "kind": "fixed", "shoulder_m": 0.0, "height_m": 0.0 },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -400,
+          "state": "built",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [[268.0, -16.0], [277.0, 1.0], [272.0, 34.0], [259.0, 54.0], [233.0, 61.0], [196.0, 56.0], [191.0, 59.0], [128.0, 54.0], [58.0, 46.0], [-22.0, 43.0], [-72.0, 41.0], [-102.0, 29.0], [-167.0, 32.0], [-212.0, 39.0], [-247.0, 51.0], [-277.0, 59.0], [-277.0, -51.0], [-202.0, -61.0], [-107.0, -3.0], [18.0, -3.0], [176.0, 17.0], [205.0, -18.0], [236.0, -13.0]],
+            "height_m": 2.6,
+            "edge": "mole"
+          },
+          "caption": "the mole of the ancient war harbour",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colossus_of_Rhodes (the Mandraki harbour, at whose mouth later tradition puts the Colossus)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, read 2026-12-28: today's shore of the mole, simplified to about 3 m and carried 60 m onto the land at its root; the jetty across the harbour's mouth is left out",
+            "Builder's estimates (to cite): its height; its year, soon after the city was founded in 408 BC; and today's outline at every date"
+          ]
+        }
+      ]
     }
   ]
 }

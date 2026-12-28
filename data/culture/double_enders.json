@@ -1,0 +1,339 @@
+{
+  "sources": [
+    "Colton, G. W. (1855). Map of New York and the Adjacent Cities. New York: J. H. Colton & Co. (The ferry lines and their slips.) https://commons.wikimedia.org/wiki/File:1855_Colton_Map_of_New_York_City,_Manhattan,_Brooklyn,_Hoboken_(first_edition)_-_Geographicus_-_NewYorkCity-colton-1855.jpg",
+    "New Map of New York City from the latest surveys, showing all the ferries and steamship docks (1890s). Library of Congress 2003630444. https://commons.wikimedia.org/wiki/File:New_map_of_New_York_City_-_from_the_latest_surveys_showing_all_the_ferries_and_steamship_docks,_elevated,_cable,_and_cross_town_car_lines_LOC_2003630444.jpg",
+    "Wikipedia, List of ferries across the East River (the lines' years). https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River",
+    "Wikipedia, List of ferries across the Hudson River to New York City (the lines' years). https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City",
+    "Wikipedia, Staten Island Ferry (its landings, boats and years). https://en.wikipedia.org/wiki/Staten_Island_Ferry",
+    "New York City Department of Transportation, Staten Island Ferry Facts (five boats, 15 minutes apart in the rush hours). https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml"
+  ],
+  "landings": [
+    {"id": "fulton-1820", "name": "Fulton Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7052574, -74.0008839], "heading_deg": 308.0, "slip": {"clear_m": 12.2, "racks_m": 14.9, "bridge_m": 12.0}}], "house": {"at": [40.7053294, -74.0010055], "heading_deg": 128.0, "size_m": [14.2, 8.0], "look": "shed"}},
+    {"id": "fulton-brooklyn-1820", "name": "Fulton Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7033578, -73.9957909], "heading_deg": 130.0, "slip": {"clear_m": 12.2, "racks_m": 14.9, "bridge_m": 12.0}}], "house": {"at": [40.7032827, -73.9956727], "heading_deg": 310.0, "size_m": [14.2, 8.0], "look": "shed"}},
+    {"id": "cortlandt-1820", "name": "Cortlandt Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7123092, -74.0149241], "heading_deg": 103.0, "slip": {"clear_m": 12.2, "racks_m": 14.9, "bridge_m": 12.0}}], "house": {"at": [40.7122829, -74.0147739], "heading_deg": 283.0, "size_m": [14.2, 8.0], "look": "shed"}},
+    {"id": "exchange-place-1820", "name": "Exchange Place, Jersey City", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7162469, -74.0321028], "heading_deg": 280.0, "slip": {"clear_m": 12.2, "racks_m": 14.9, "bridge_m": 12.0}}], "house": {"at": [40.7162672, -74.0322547], "heading_deg": 100.0, "size_m": [14.2, 8.0], "look": "shed"}},
+    {"id": "whitehall-1857", "name": "Whitehall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6999299, -74.0123115], "heading_deg": 3.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.6999403, -74.0125733], "heading_deg": 3.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-3", "bow": [40.6999507, -74.0128351], "heading_deg": 3.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7000795, -74.0125636], "heading_deg": 183.0, "size_m": [65.9, 13.0], "look": "timber"}},
+    {"id": "tompkinsville-1857", "name": "Tompkinsville", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.638135, -74.0728354], "heading_deg": 255.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6380989, -74.073013], "heading_deg": 75.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "stapleton-1857", "name": "Stapleton", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6273462, -74.0725573], "heading_deg": 250.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6272985, -74.0727301], "heading_deg": 70.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "vanderbilts-landing-1857", "name": "Vanderbilt's Landing", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6204245, -74.0684617], "heading_deg": 250.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6203768, -74.0686345], "heading_deg": 70.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "atlantic-1857", "name": "Atlantic Avenue, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6938013, -74.0020569], "heading_deg": 135.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6937027, -74.0019269], "heading_deg": 315.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "hamilton-1857", "name": "Hamilton Avenue, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6836423, -74.0103106], "heading_deg": 101.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6836157, -74.0101301], "heading_deg": 281.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "wall-1857", "name": "Wall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7042416, -74.0052366], "heading_deg": 310.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7043312, -74.0053775], "heading_deg": 130.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "montague-1857", "name": "Montague Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6967068, -73.9994726], "heading_deg": 120.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6966371, -73.9993133], "heading_deg": 300.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "fulton-1857", "name": "Fulton Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7052574, -74.0008839], "heading_deg": 308.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7053432, -74.0010288], "heading_deg": 128.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "fulton-brooklyn-1857", "name": "Fulton Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7033809, -73.9958272], "heading_deg": 130.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7032913, -73.9956864], "heading_deg": 310.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "roosevelt-1857", "name": "Roosevelt Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7086665, -73.9969149], "heading_deg": 325.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7087806, -73.9970203], "heading_deg": 145.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "bridge-1857", "name": "Bridge Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7056301, -73.9851167], "heading_deg": 165.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7054955, -73.9850691], "heading_deg": 345.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "catherine-1857", "name": "Catherine Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7090394, -73.9943349], "heading_deg": 340.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7091704, -73.9943977], "heading_deg": 160.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "main-1857", "name": "Main Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7046259, -73.9907798], "heading_deg": 165.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7044912, -73.9907322], "heading_deg": 345.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "peck-1857", "name": "Peck Slip", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.707653, -73.9996254], "heading_deg": 318.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7077566, -73.9997484], "heading_deg": 138.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "broadway-1857", "name": "Broadway, Williamsburg", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7107983, -73.9696409], "heading_deg": 113.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7109812, -73.9695384], "heading_deg": 113.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7108353, -73.9694204], "heading_deg": 293.0, "size_m": [43.8, 13.0], "look": "timber"}},
+    {"id": "grand-1857", "name": "Grand Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.712953, -73.9767675], "heading_deg": 284.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7127601, -73.976831], "heading_deg": 284.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7128903, -73.9769777], "heading_deg": 104.0, "size_m": [43.8, 13.0], "look": "timber"}},
+    {"id": "grand-williamsburg-1857", "name": "Grand Street, Williamsburg", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7162856, -73.9676277], "heading_deg": 105.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7164775, -73.9675598], "heading_deg": 105.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7163455, -73.9674161], "heading_deg": 285.0, "size_m": [43.8, 13.0], "look": "timber"}},
+    {"id": "houston-1857", "name": "Houston Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7196722, -73.9743479], "heading_deg": 285.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7197083, -73.9745255], "heading_deg": 105.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "east-10th-1857", "name": "East 10th Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7264077, -73.9714656], "heading_deg": 290.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7264554, -73.9716384], "heading_deg": 110.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "greenpoint-1857", "name": "Greenpoint Avenue", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7303006, -73.9614069], "heading_deg": 90.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7304994, -73.9614069], "heading_deg": 90.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7304, -73.961223], "heading_deg": 270.0, "size_m": [43.8, 13.0], "look": "timber"}},
+    {"id": "east-23rd-1857", "name": "East 23rd Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7358347, -73.9726938], "heading_deg": 285.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7358707, -73.9728714], "heading_deg": 105.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "cortlandt-1857", "name": "Cortlandt Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.712204, -74.0143231], "heading_deg": 103.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7121727, -74.014144], "heading_deg": 283.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "exchange-place-1857", "name": "Exchange Place, Jersey City", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7162469, -74.0321028], "heading_deg": 280.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7162711, -74.0322839], "heading_deg": 100.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "barclay-1857", "name": "Barclay Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7145445, -74.0139543], "heading_deg": 103.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7145131, -74.0137751], "heading_deg": 283.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "hoboken-1857", "name": "Hoboken Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7346209, -74.0267605], "heading_deg": 302.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7344523, -74.0268994], "heading_deg": 302.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-3", "bow": [40.7343029, -74.0270786], "heading_deg": 302.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7345453, -74.0270956], "heading_deg": 122.0, "size_m": [65.9, 13.0], "look": "timber"}},
+    {"id": "canal-1857", "name": "Canal Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7259031, -74.011771], "heading_deg": 100.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7258789, -74.0115899], "heading_deg": 280.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "christopher-1857", "name": "Christopher Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7325232, -74.0111773], "heading_deg": 92.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7325184, -74.0109935], "heading_deg": 272.0, "size_m": [21.7, 13.0], "look": "timber"}},
+    {"id": "whitehall-1900", "name": "Whitehall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7000868, -74.0118409], "heading_deg": 355.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7000336, -74.0120979], "heading_deg": 355.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-3", "bow": [40.6999446, -74.0123508], "heading_deg": 355.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-4", "bow": [40.6999265, -74.0126244], "heading_deg": 355.0, "slip": {"clear_m": 21.8, "racks_m": 42.2, "bridge_m": 12.0}}, {"id": "slip-5", "bow": [40.6999432, -74.0129169], "heading_deg": 355.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7002206, -74.0124101], "heading_deg": 175.0, "size_m": [114.7, 20.0], "look": "terminal"}},
+    {"id": "st-george-1900", "name": "St. George", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6439965, -74.071691], "heading_deg": 230.0, "slip": {"clear_m": 21.8, "racks_m": 42.2, "bridge_m": 12.0}}], "house": {"at": [40.6438867, -74.0718637], "heading_deg": 50.0, "size_m": [23.8, 20.0], "look": "terminal"}},
+    {"id": "atlantic-1900", "name": "Atlantic Avenue, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6938013, -74.0020569], "heading_deg": 135.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6936804, -74.0018975], "heading_deg": 315.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "hamilton-1900", "name": "Hamilton Avenue, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6836423, -74.0103106], "heading_deg": 101.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6836097, -74.0100894], "heading_deg": 281.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "39th-1900", "name": "39th Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6576205, -74.0184177], "heading_deg": 120.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6575351, -74.0182225], "heading_deg": 300.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "communipaw-1900", "name": "Communipaw Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7077412, -74.0342591], "heading_deg": 264.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7075211, -74.0342286], "heading_deg": 264.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7076133, -74.034468], "heading_deg": 84.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "wall-1900", "name": "Wall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7042416, -74.0052366], "heading_deg": 310.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7043514, -74.0054093], "heading_deg": 130.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "montague-1900", "name": "Montague Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6967068, -73.9994726], "heading_deg": 120.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.6966214, -73.9992774], "heading_deg": 300.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "fulton-1900", "name": "Fulton Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7052574, -74.0008839], "heading_deg": 308.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7053626, -74.0010615], "heading_deg": 128.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "fulton-brooklyn-1900", "name": "Fulton Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7033809, -73.9958272], "heading_deg": 130.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7032711, -73.9956546], "heading_deg": 310.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "roosevelt-1900", "name": "Roosevelt Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7086665, -73.9969149], "heading_deg": 325.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7088064, -73.9970441], "heading_deg": 145.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "broadway-1900", "name": "Broadway, Williamsburg", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7107434, -73.9696898], "heading_deg": 117.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7109205, -73.9695707], "heading_deg": 117.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-3", "bow": [40.7110976, -73.9694517], "heading_deg": 117.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7108429, -73.9693699], "heading_deg": 297.0, "size_m": [65.9, 20.0], "look": "terminal"}},
+    {"id": "catherine-1900", "name": "Catherine Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7090394, -73.9943349], "heading_deg": 340.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7092, -73.9944119], "heading_deg": 160.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "main-1900", "name": "Main Street, Brooklyn", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7046259, -73.9907798], "heading_deg": 165.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7044608, -73.9907215], "heading_deg": 345.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "james-1900", "name": "James Slip", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7088744, -73.9955713], "heading_deg": 330.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7090224, -73.995684], "heading_deg": 150.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "hunters-point-1900", "name": "Hunters Point", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7430204, -73.9611068], "heading_deg": 105.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7432031, -73.9609931], "heading_deg": 105.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7430628, -73.9608094], "heading_deg": 285.0, "size_m": [43.8, 20.0], "look": "terminal"}},
+    {"id": "grand-1900", "name": "Grand Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.712953, -73.9767675], "heading_deg": 284.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7127427, -73.9767389], "heading_deg": 284.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7128979, -73.9770179], "heading_deg": 104.0, "size_m": [43.8, 20.0], "look": "terminal"}},
+    {"id": "grand-williamsburg-1900", "name": "Grand Street, Williamsburg", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7162856, -73.9676277], "heading_deg": 105.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7164775, -73.9675598], "heading_deg": 105.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7163373, -73.967376], "heading_deg": 285.0, "size_m": [43.8, 20.0], "look": "terminal"}},
+    {"id": "houston-1900", "name": "Houston Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7196722, -73.9743479], "heading_deg": 285.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7197165, -73.9745656], "heading_deg": 105.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "east-10th-1900", "name": "East 10th Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7264077, -73.9714656], "heading_deg": 290.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7264662, -73.9716774], "heading_deg": 110.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "greenpoint-1900", "name": "Greenpoint Avenue", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7303006, -73.9614069], "heading_deg": 90.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7304994, -73.9614069], "heading_deg": 90.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7304, -73.9611815], "heading_deg": 270.0, "size_m": [43.8, 20.0], "look": "terminal"}},
+    {"id": "east-23rd-1900", "name": "East 23rd Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7360082, -73.9725833], "heading_deg": 285.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7358348, -73.9727428], "heading_deg": 285.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7359751, -73.9729266], "heading_deg": 105.0, "size_m": [43.8, 20.0], "look": "terminal"}},
+    {"id": "east-34th-1900", "name": "East 34th Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7436569, -73.9711439], "heading_deg": 290.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7437154, -73.9713557], "heading_deg": 110.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "east-92nd-1900", "name": "East 92nd Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7804639, -73.9435436], "heading_deg": 265.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.7804491, -73.9437681], "heading_deg": 85.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "astoria-1900", "name": "Astoria", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7719467, -73.9359562], "heading_deg": 76.0, "slip": {"clear_m": 19.7, "racks_m": 32.2, "bridge_m": 12.0}}], "house": {"at": [40.771988, -73.9357375], "heading_deg": 256.0, "size_m": [21.7, 20.0], "look": "terminal"}},
+    {"id": "liberty-1900", "name": "Liberty Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7107717, -74.0147382], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7107332, -74.0145186], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "cortlandt-1900", "name": "Cortlandt Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.712204, -74.0143231], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7121656, -74.0141035], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "exchange-place-1900", "name": "Exchange Place, Jersey City", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7164159, -74.0320262], "heading_deg": 288.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7162055, -74.0321164], "heading_deg": 288.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-3", "bow": [40.7160173, -74.0322969], "heading_deg": 288.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7162805, -74.032421], "heading_deg": 108.0, "size_m": [73.4, 20.0], "look": "terminal"}},
+    {"id": "desbrosses-1900", "name": "Desbrosses Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7236548, -74.0121888], "heading_deg": 99.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.723628, -74.0119662], "heading_deg": 279.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "west-23rd-1900", "name": "West 23rd Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7490024, -74.0095775], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.749226, -74.0095581], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7490717, -74.0093251], "heading_deg": 283.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "chambers-1900", "name": "Chambers Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7171798, -74.0130844], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7171413, -74.0128648], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "pavonia-1900", "name": "Pavonia Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7263005, -74.0302749], "heading_deg": 292.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7261088, -74.0304282], "heading_deg": 292.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7262754, -74.0305825], "heading_deg": 112.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "barclay-1900", "name": "Barclay Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7145445, -74.0139543], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7145061, -74.0137347], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "hoboken-1900", "name": "Hoboken Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7345609, -74.026794], "heading_deg": 290.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7343776, -74.026983], "heading_deg": 290.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.73454, -74.0271449], "heading_deg": 110.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "christopher-1900", "name": "Christopher Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7325232, -74.0111773], "heading_deg": 92.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7325173, -74.010952], "heading_deg": 272.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "west-14th-1900", "name": "West 14th Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.742314, -74.0094687], "heading_deg": 105.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7422697, -74.009251], "heading_deg": 285.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "hoboken-14th-1900", "name": "14th Street, Hoboken", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7528719, -74.0230421], "heading_deg": 280.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7529016, -74.023264], "heading_deg": 100.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "franklin-1900", "name": "Franklin Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7197858, -74.0129822], "heading_deg": 101.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7197532, -74.012761], "heading_deg": 281.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "weehawken-1900", "name": "Weehawken Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7632452, -74.0192265], "heading_deg": 318.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7630972, -74.0194434], "heading_deg": 318.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7632982, -74.0194858], "heading_deg": 138.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "west-42nd-1900", "name": "West 42nd Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.762653, -74.0017442], "heading_deg": 95.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7626381, -74.0015197], "heading_deg": 275.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "whitehall-1950", "name": "Whitehall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7000011, -74.0121958], "heading_deg": 347.0, "slip": {"clear_m": 23.2, "racks_m": 47.7, "bridge_m": 12.0}}], "house": {"at": [40.7001675, -74.0122465], "heading_deg": 167.0, "size_m": [25.2, 20.0], "look": "terminal"}},
+    {"id": "st-george-1950", "name": "St. George", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6441275, -74.0717121], "heading_deg": 230.0, "slip": {"clear_m": 23.2, "racks_m": 47.7, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.6439315, -74.0715571], "heading_deg": 230.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.6439098, -74.0718273], "heading_deg": 50.0, "size_m": [49.8, 20.0], "look": "terminal"}},
+    {"id": "69th-1950", "name": "69th Street, Bay Ridge", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.63892, -74.0372102], "heading_deg": 110.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.6388616, -74.0369984], "heading_deg": 290.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "liberty-1950", "name": "Liberty Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7107717, -74.0147382], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7107332, -74.0145186], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "communipaw-1950", "name": "Communipaw Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7075032, -74.0342243], "heading_deg": 260.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7074735, -74.0344462], "heading_deg": 80.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "cortlandt-1950", "name": "Cortlandt Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.712204, -74.0143231], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7121656, -74.0141035], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "weehawken-1950", "name": "Weehawken Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7632452, -74.0192265], "heading_deg": 318.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7630972, -74.0194434], "heading_deg": 318.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7632982, -74.0194858], "heading_deg": 138.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "barclay-1950", "name": "Barclay Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7145445, -74.0139543], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7145061, -74.0137347], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "hoboken-1950", "name": "Hoboken Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7345609, -74.026794], "heading_deg": 290.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}, {"id": "slip-2", "bow": [40.7343776, -74.026983], "heading_deg": 290.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.73454, -74.0271449], "heading_deg": 110.0, "size_m": [48.8, 20.0], "look": "terminal"}},
+    {"id": "christopher-1950", "name": "Christopher Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7325232, -74.0111773], "heading_deg": 92.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7325173, -74.010952], "heading_deg": 272.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "chambers-1950", "name": "Chambers Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7171798, -74.0130844], "heading_deg": 103.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7171413, -74.0128648], "heading_deg": 283.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "pavonia-1950", "name": "Pavonia Terminal", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7260781, -74.0305841], "heading_deg": 280.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7261078, -74.0308061], "heading_deg": 100.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "west-42nd-1950", "name": "West 42nd Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.762653, -74.0017442], "heading_deg": 95.0, "slip": {"clear_m": 22.2, "racks_m": 38.4, "bridge_m": 12.0}}], "house": {"at": [40.7626381, -74.0015197], "heading_deg": 275.0, "size_m": [24.2, 20.0], "look": "terminal"}},
+    {"id": "whitehall-1991", "name": "Whitehall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7001612, -74.0118078], "heading_deg": 355.0, "slip": {"clear_m": 24.5, "racks_m": 56.1, "bridge_m": 12.0}}], "house": null},
+    {"id": "st-george-1991", "name": "St. George", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6440197, -74.0716547], "heading_deg": 230.0, "slip": {"clear_m": 24.5, "racks_m": 56.1, "bridge_m": 12.0}}], "house": null},
+    {"id": "whitehall-2026", "name": "Whitehall Street", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.7001642, -74.0117689], "heading_deg": 359.0, "slip": {"clear_m": 24.5, "racks_m": 58.6, "bridge_m": 12.0}}], "house": null},
+    {"id": "st-george-2026", "name": "St. George", "barges": [], "gangways": [], "piles": [], "berths": [{"id": "slip-1", "bow": [40.6440197, -74.0716547], "heading_deg": 230.0, "slip": {"clear_m": 24.5, "racks_m": 58.6, "bridge_m": 12.0}}], "house": null}
+  ],
+  "routes": [
+    {"id": "fulton-fulton-brooklyn-1820", "network": "east-river", "name": "Fulton Street to Fulton Street, Brooklyn", "era": ["1814 CE", "1835 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "fulton-1820", "berth": "slip-1", "then": [[40.704952, -74.000368], [40.703677, -73.996292]]},
+      {"landing": "fulton-brooklyn-1820", "berth": "slip-1", "then": [[40.703677, -73.996292], [40.704952, -74.000368]]}
+    ]},
+    {"id": "cortlandt-exchange-place-1820", "network": "hudson", "name": "Cortlandt Street to Exchange Place, Jersey City", "era": ["1814 CE", "1835 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "cortlandt-1820", "berth": "slip-1", "then": [[40.712421, -74.015562], [40.716161, -74.031458]]},
+      {"landing": "exchange-place-1820", "berth": "slip-1", "then": [[40.716161, -74.031458], [40.712421, -74.015562]]}
+    ]},
+    {"id": "whitehall-vanderbilts-landing-1857", "network": "staten-island", "name": "Whitehall Street to Vanderbilt's Landing", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 1, "start_s": 0, "layover_s": 900, "calls": [
+      {"landing": "whitehall-1857", "berth": "slip-3", "then": [[40.698877, -74.012909], [40.691407, -74.026406], [40.638413, -74.071465]]},
+      {"landing": "tompkinsville-1857", "berth": "slip-1", "then": [[40.638413, -74.071465], [40.636369, -74.070249], [40.628383, -74.069965], [40.627714, -74.071224]]},
+      {"landing": "stapleton-1857", "berth": "slip-1", "then": [[40.627714, -74.071224], [40.622339, -74.067118], [40.620792, -74.067129]]},
+      {"landing": "vanderbilts-landing-1857", "berth": "slip-1", "then": [[40.620792, -74.067129], [40.622339, -74.067118], [40.627714, -74.071224]]},
+      {"landing": "stapleton-1857", "berth": "slip-1", "then": [[40.627714, -74.071224], [40.628383, -74.069965], [40.636369, -74.070249], [40.638413, -74.071465]]},
+      {"landing": "tompkinsville-1857", "berth": "slip-1", "then": [[40.638413, -74.071465], [40.691407, -74.026406], [40.698877, -74.012909]]}
+    ]},
+    {"id": "whitehall-atlantic-1857", "network": "east-river", "name": "Whitehall Street to Atlantic Avenue, Brooklyn", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 5, "start_s": 40, "layover_s": 180, "calls": [
+      {"landing": "whitehall-1857", "berth": "slip-1", "then": [[40.698856, -74.012386], [40.694562, -74.00306]]},
+      {"landing": "atlantic-1857", "berth": "slip-1", "then": [[40.694562, -74.00306], [40.698856, -74.012386]]}
+    ]},
+    {"id": "whitehall-hamilton-1857", "network": "east-river", "name": "Whitehall Street to Hamilton Avenue, Brooklyn", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 4, "start_s": 20, "layover_s": 220, "calls": [
+      {"landing": "whitehall-1857", "berth": "slip-2", "then": [[40.698866, -74.012648], [40.689896, -74.009609], [40.684284, -74.012172], [40.683848, -74.011703]]},
+      {"landing": "hamilton-1857", "berth": "slip-1", "then": [[40.683848, -74.011703], [40.684284, -74.012172], [40.689896, -74.009609], [40.698866, -74.012648]]}
+    ]},
+    {"id": "wall-montague-1857", "network": "east-river", "name": "Wall Street to Montague Street, Brooklyn", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 5, "start_s": 0, "layover_s": 180, "calls": [
+      {"landing": "wall-1857", "berth": "slip-1", "then": [[40.70355, -74.00415], [40.697666, -74.002492], [40.697245, -74.000701]]},
+      {"landing": "montague-1857", "berth": "slip-1", "then": [[40.697245, -74.000701], [40.697666, -74.002492], [40.70355, -74.00415]]}
+    ]},
+    {"id": "fulton-fulton-brooklyn-1857", "network": "east-river", "name": "Fulton Street to Fulton Street, Brooklyn", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 8, "start_s": 0, "layover_s": 120, "calls": [
+      {"landing": "fulton-1857", "berth": "slip-1", "then": [[40.704595, -73.999766], [40.704072, -73.996914]]},
+      {"landing": "fulton-brooklyn-1857", "berth": "slip-1", "then": [[40.704072, -73.996914], [40.704595, -73.999766]]}
+    ]},
+    {"id": "roosevelt-bridge-1857", "network": "east-river", "name": "Roosevelt Street to Bridge Street, Brooklyn", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 4, "start_s": 80, "layover_s": 220, "calls": [
+      {"landing": "roosevelt-1857", "berth": "slip-1", "then": [[40.707785, -73.996101], [40.707163, -73.991674], [40.706669, -73.985484]]},
+      {"landing": "bridge-1857", "berth": "slip-1", "then": [[40.706669, -73.985484], [40.707163, -73.991674], [40.707785, -73.996101]]}
+    ]},
+    {"id": "catherine-main-1857", "network": "east-river", "name": "Catherine Street to Main Street, Brooklyn", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 5, "start_s": 10, "layover_s": 180, "calls": [
+      {"landing": "catherine-1857", "berth": "slip-1", "then": [[40.708029, -73.99385], [40.705665, -73.991147]]},
+      {"landing": "main-1857", "berth": "slip-1", "then": [[40.705665, -73.991147], [40.708029, -73.99385]]}
+    ]},
+    {"id": "peck-broadway-1857", "network": "east-river", "name": "Peck Slip to Broadway, Williamsburg", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "peck-1857", "berth": "slip-1", "then": [[40.706854, -73.998676], [40.708242, -73.978008], [40.711219, -73.970947]]},
+      {"landing": "broadway-1857", "berth": "slip-1", "then": [[40.711219, -73.970947], [40.708242, -73.978008], [40.706854, -73.998676]]}
+    ]},
+    {"id": "grand-broadway-1857", "network": "east-river", "name": "Grand Street to Broadway, Williamsburg", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 5, "start_s": 20, "layover_s": 180, "calls": [
+      {"landing": "grand-1857", "berth": "slip-2", "then": [[40.7125, -73.975454], [40.711401, -73.970844]]},
+      {"landing": "broadway-1857", "berth": "slip-2", "then": [[40.711401, -73.970844], [40.7125, -73.975454]]}
+    ]},
+    {"id": "grand-grand-williamsburg-1857", "network": "east-river", "name": "Grand Street to Grand Street, Williamsburg", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "grand-1857", "berth": "slip-1", "then": [[40.712693, -73.975391], [40.716564, -73.968998]]},
+      {"landing": "grand-williamsburg-1857", "berth": "slip-1", "then": [[40.716564, -73.968998], [40.712693, -73.975391]]}
+    ]},
+    {"id": "houston-grand-williamsburg-1857", "network": "east-river", "name": "Houston Street to Grand Street, Williamsburg", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 5, "start_s": 20, "layover_s": 180, "calls": [
+      {"landing": "houston-1857", "berth": "slip-1", "then": [[40.719394, -73.972978], [40.716756, -73.96893]]},
+      {"landing": "grand-williamsburg-1857", "berth": "slip-2", "then": [[40.716756, -73.96893], [40.719394, -73.972978]]}
+    ]},
+    {"id": "east-10th-greenpoint-1857", "network": "east-river", "name": "East 10th Street to Greenpoint Avenue", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "east-10th-1857", "berth": "slip-1", "then": [[40.72604, -73.970132], [40.730301, -73.962826]]},
+      {"landing": "greenpoint-1857", "berth": "slip-1", "then": [[40.730301, -73.962826], [40.72604, -73.970132]]}
+    ]},
+    {"id": "east-23rd-greenpoint-1857", "network": "east-river", "name": "East 23rd Street to Greenpoint Avenue", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "east-23rd-1857", "berth": "slip-1", "then": [[40.735556, -73.971323], [40.730499, -73.962826]]},
+      {"landing": "greenpoint-1857", "berth": "slip-2", "then": [[40.730499, -73.962826], [40.735556, -73.971323]]}
+    ]},
+    {"id": "cortlandt-exchange-place-1857", "network": "hudson", "name": "Cortlandt Street to Exchange Place, Jersey City", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 5, "start_s": 0, "layover_s": 180, "calls": [
+      {"landing": "cortlandt-1857", "berth": "slip-1", "then": [[40.712446, -74.015705], [40.71606, -74.030706]]},
+      {"landing": "exchange-place-1857", "berth": "slip-1", "then": [[40.71606, -74.030706], [40.712446, -74.015705]]}
+    ]},
+    {"id": "barclay-hoboken-1857", "network": "hudson", "name": "Barclay Street to Hoboken Terminal", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "barclay-1857", "berth": "slip-1", "then": [[40.714786, -74.015337], [40.718171, -74.019289], [40.733733, -74.025875]]},
+      {"landing": "hoboken-1857", "berth": "slip-3", "then": [[40.733733, -74.025875], [40.718171, -74.019289], [40.714786, -74.015337]]}
+    ]},
+    {"id": "canal-hoboken-1857", "network": "hudson", "name": "Canal Street to Hoboken Terminal", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "canal-1857", "berth": "slip-1", "then": [[40.72609, -74.013168], [40.733882, -74.025696]]},
+      {"landing": "hoboken-1857", "berth": "slip-2", "then": [[40.733882, -74.025696], [40.72609, -74.013168]]}
+    ]},
+    {"id": "christopher-hoboken-1857", "network": "hudson", "name": "Christopher Street to Hoboken Terminal", "era": ["1851 CE", "1860 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "christopher-1857", "berth": "slip-1", "then": [[40.732561, -74.012595], [40.734051, -74.025557]]},
+      {"landing": "hoboken-1857", "berth": "slip-1", "then": [[40.734051, -74.025557], [40.732561, -74.012595]]}
+    ]},
+    {"id": "whitehall-st-george-1900", "network": "staten-island", "name": "Whitehall Street to St. George", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "whitehall-1900", "berth": "slip-4", "then": [[40.698525, -74.012463], [40.692054, -74.025552], [40.644901, -74.07027]]},
+      {"landing": "st-george-1900", "berth": "slip-1", "then": [[40.644901, -74.07027], [40.692054, -74.025552], [40.698525, -74.012463]]}
+    ]},
+    {"id": "whitehall-atlantic-1900", "network": "east-river", "name": "Whitehall Street to Atlantic Avenue, Brooklyn", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "whitehall-1900", "berth": "slip-1", "then": [[40.699015, -74.011717], [40.694562, -74.00306]]},
+      {"landing": "atlantic-1900", "berth": "slip-1", "then": [[40.694562, -74.00306], [40.699015, -74.011717]]}
+    ]},
+    {"id": "whitehall-hamilton-1900", "network": "east-river", "name": "Whitehall Street to Hamilton Avenue, Brooklyn", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 190, "layover_s": 220, "calls": [
+      {"landing": "whitehall-1900", "berth": "slip-2", "then": [[40.698962, -74.011974], [40.68968, -74.009609], [40.6845, -74.012456], [40.683848, -74.011703]]},
+      {"landing": "hamilton-1900", "berth": "slip-1", "then": [[40.683848, -74.011703], [40.6845, -74.012456], [40.68968, -74.009609], [40.698962, -74.011974]]}
+    ]},
+    {"id": "whitehall-39th-1900", "network": "east-river", "name": "Whitehall Street to 39th Street, Brooklyn", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "whitehall-1900", "berth": "slip-3", "then": [[40.698873, -74.012227], [40.68968, -74.009609], [40.686659, -74.012172], [40.681694, -74.020997], [40.676946, -74.022136], [40.658158, -74.019646]]},
+      {"landing": "39th-1900", "berth": "slip-1", "then": [[40.658158, -74.019646], [40.676946, -74.022136], [40.681694, -74.020997], [40.686659, -74.012172], [40.68968, -74.009609], [40.698873, -74.012227]]}
+    ]},
+    {"id": "whitehall-communipaw-1900", "network": "hudson", "name": "Whitehall Street to Communipaw Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 510, "layover_s": 440, "calls": [
+      {"landing": "whitehall-1900", "berth": "slip-5", "then": [[40.698666, -74.012769], [40.698961, -74.017581], [40.707655, -74.032546]]},
+      {"landing": "communipaw-1900", "berth": "slip-2", "then": [[40.707655, -74.032546], [40.698961, -74.017581], [40.698666, -74.012769]]}
+    ]},
+    {"id": "wall-montague-1900", "network": "east-river", "name": "Wall Street to Montague Street, Brooklyn", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "wall-1900", "berth": "slip-1", "then": [[40.70355, -74.00415], [40.697666, -74.002492], [40.697245, -74.000701]]},
+      {"landing": "montague-1900", "berth": "slip-1", "then": [[40.697245, -74.000701], [40.697666, -74.002492], [40.70355, -74.00415]]}
+    ]},
+    {"id": "fulton-fulton-brooklyn-1900", "network": "east-river", "name": "Fulton Street to Fulton Street, Brooklyn", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 6, "start_s": 0, "layover_s": 140, "calls": [
+      {"landing": "fulton-1900", "berth": "slip-1", "then": [[40.704595, -73.999766], [40.704072, -73.996914]]},
+      {"landing": "fulton-brooklyn-1900", "berth": "slip-1", "then": [[40.704072, -73.996914], [40.704595, -73.999766]]}
+    ]},
+    {"id": "roosevelt-broadway-1900", "network": "east-river", "name": "Roosevelt Street to Broadway, Williamsburg", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "roosevelt-1900", "berth": "slip-1", "then": [[40.707785, -73.996101], [40.707163, -73.991674], [40.708242, -73.978008], [40.711232, -73.970954]]},
+      {"landing": "broadway-1900", "berth": "slip-1", "then": [[40.711232, -73.970954], [40.708242, -73.978008], [40.707163, -73.991674], [40.707785, -73.996101]]}
+    ]},
+    {"id": "catherine-main-1900", "network": "east-river", "name": "Catherine Street to Main Street, Brooklyn", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "catherine-1900", "berth": "slip-1", "then": [[40.708029, -73.99385], [40.705665, -73.991147]]},
+      {"landing": "main-1900", "berth": "slip-1", "then": [[40.705665, -73.991147], [40.708029, -73.99385]]}
+    ]},
+    {"id": "james-hunters-point-1900", "network": "east-river", "name": "James Slip to Hunters Point", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "james-1900", "berth": "slip-1", "then": [[40.707943, -73.994862], [40.707379, -73.990535], [40.708242, -73.978008], [40.711696, -73.973738], [40.743208, -73.962919], [40.743299, -73.962477]]},
+      {"landing": "hunters-point-1900", "berth": "slip-1", "then": [[40.743299, -73.962477], [40.743208, -73.962919], [40.711696, -73.973738], [40.708242, -73.978008], [40.707379, -73.990535], [40.707943, -73.994862]]}
+    ]},
+    {"id": "grand-broadway-1900", "network": "east-river", "name": "Grand Street to Broadway, Williamsburg", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "grand-1900", "berth": "slip-2", "then": [[40.712483, -73.975362], [40.711409, -73.970835]]},
+      {"landing": "broadway-1900", "berth": "slip-2", "then": [[40.711409, -73.970835], [40.712483, -73.975362]]}
+    ]},
+    {"id": "grand-grand-williamsburg-1900", "network": "east-river", "name": "Grand Street to Grand Street, Williamsburg", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "grand-1900", "berth": "slip-1", "then": [[40.712693, -73.975391], [40.716564, -73.968998]]},
+      {"landing": "grand-williamsburg-1900", "berth": "slip-1", "then": [[40.716564, -73.968998], [40.712693, -73.975391]]}
+    ]},
+    {"id": "houston-grand-williamsburg-1900", "network": "east-river", "name": "Houston Street to Grand Street, Williamsburg", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "houston-1900", "berth": "slip-1", "then": [[40.719394, -73.972978], [40.716756, -73.96893]]},
+      {"landing": "grand-williamsburg-1900", "berth": "slip-2", "then": [[40.716756, -73.96893], [40.719394, -73.972978]]}
+    ]},
+    {"id": "east-10th-greenpoint-1900", "network": "east-river", "name": "East 10th Street to Greenpoint Avenue", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "east-10th-1900", "berth": "slip-1", "then": [[40.72604, -73.970132], [40.730301, -73.962826]]},
+      {"landing": "greenpoint-1900", "berth": "slip-1", "then": [[40.730301, -73.962826], [40.72604, -73.970132]]}
+    ]},
+    {"id": "east-23rd-greenpoint-1900", "network": "east-river", "name": "East 23rd Street to Greenpoint Avenue", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "east-23rd-1900", "berth": "slip-1", "then": [[40.73573, -73.971213], [40.730499, -73.962826]]},
+      {"landing": "greenpoint-1900", "berth": "slip-2", "then": [[40.730499, -73.962826], [40.73573, -73.971213]]}
+    ]},
+    {"id": "east-23rd-broadway-1900", "network": "east-river", "name": "East 23rd Street to Broadway, Williamsburg", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "east-23rd-1900", "berth": "slip-2", "then": [[40.735556, -73.971372], [40.729178, -73.968898], [40.711912, -73.971176], [40.711586, -73.970716]]},
+      {"landing": "broadway-1900", "berth": "slip-3", "then": [[40.711586, -73.970716], [40.711912, -73.971176], [40.729178, -73.968898], [40.735556, -73.971372]]}
+    ]},
+    {"id": "east-34th-hunters-point-1900", "network": "east-river", "name": "East 34th Street to Hunters Point", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "east-34th-1900", "berth": "slip-1", "then": [[40.743289, -73.969811], [40.743481, -73.962364]]},
+      {"landing": "hunters-point-1900", "berth": "slip-2", "then": [[40.743481, -73.962364], [40.743289, -73.969811]]}
+    ]},
+    {"id": "east-92nd-astoria-1900", "network": "east-river", "name": "East 92nd Street to Astoria", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "east-92nd-1900", "berth": "slip-1", "then": [[40.780558, -73.94213], [40.777742, -73.939574], [40.773641, -73.939574], [40.771686, -73.937333]]},
+      {"landing": "astoria-1900", "berth": "slip-1", "then": [[40.771686, -73.937333], [40.773641, -73.939574], [40.777742, -73.939574], [40.780558, -73.94213]]}
+    ]},
+    {"id": "liberty-communipaw-1900", "network": "hudson", "name": "Liberty Street to Communipaw Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "liberty-1900", "berth": "slip-1", "then": [[40.71106, -74.016386], [40.707875, -74.032577]]},
+      {"landing": "communipaw-1900", "berth": "slip-1", "then": [[40.707875, -74.032577], [40.71106, -74.016386]]}
+    ]},
+    {"id": "cortlandt-exchange-place-1900", "network": "hudson", "name": "Cortlandt Street to Exchange Place, Jersey City", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "cortlandt-1900", "berth": "slip-1", "then": [[40.712493, -74.015971], [40.715621, -74.030688]]},
+      {"landing": "exchange-place-1900", "berth": "slip-3", "then": [[40.715621, -74.030688], [40.712493, -74.015971]]}
+    ]},
+    {"id": "desbrosses-exchange-place-1900", "network": "hudson", "name": "Desbrosses Street to Exchange Place, Jersey City", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "desbrosses-1900", "berth": "slip-1", "then": [[40.723855, -74.01386], [40.715809, -74.030508]]},
+      {"landing": "exchange-place-1900", "berth": "slip-2", "then": [[40.715809, -74.030508], [40.723855, -74.01386]]}
+    ]},
+    {"id": "west-23rd-exchange-place-1900", "network": "hudson", "name": "West 23rd Street to Exchange Place, Jersey City", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "west-23rd-1900", "berth": "slip-1", "then": [[40.749291, -74.011226], [40.716012, -74.030107], [40.71602, -74.030417]]},
+      {"landing": "exchange-place-1900", "berth": "slip-1", "then": [[40.71602, -74.030417], [40.716012, -74.030107], [40.749291, -74.011226]]}
+    ]},
+    {"id": "chambers-pavonia-1900", "network": "hudson", "name": "Chambers Street to Pavonia Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 80, "layover_s": 220, "calls": [
+      {"landing": "chambers-1900", "berth": "slip-1", "then": [[40.717468, -74.014733], [40.716444, -74.017865], [40.725628, -74.02886]]},
+      {"landing": "pavonia-1900", "berth": "slip-2", "then": [[40.725628, -74.02886], [40.716444, -74.017865], [40.717468, -74.014733]]}
+    ]},
+    {"id": "west-23rd-pavonia-1900", "network": "hudson", "name": "West 23rd Street to Pavonia Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 160, "layover_s": 440, "calls": [
+      {"landing": "west-23rd-1900", "berth": "slip-2", "then": [[40.749515, -74.011206], [40.72582, -74.028706]]},
+      {"landing": "pavonia-1900", "berth": "slip-1", "then": [[40.72582, -74.028706], [40.749515, -74.011206]]}
+    ]},
+    {"id": "barclay-hoboken-1900", "network": "hudson", "name": "Barclay Street to Hoboken Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 20, "layover_s": 220, "calls": [
+      {"landing": "barclay-1900", "berth": "slip-1", "then": [[40.714833, -74.015602], [40.718387, -74.019289], [40.733939, -74.025393]]},
+      {"landing": "hoboken-1900", "berth": "slip-2", "then": [[40.733939, -74.025393], [40.718387, -74.019289], [40.714833, -74.015602]]}
+    ]},
+    {"id": "christopher-hoboken-1900", "network": "hudson", "name": "Christopher Street to Hoboken Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 590, "layover_s": 220, "calls": [
+      {"landing": "christopher-1900", "berth": "slip-1", "then": [[40.732568, -74.012868], [40.734122, -74.025204]]},
+      {"landing": "hoboken-1900", "berth": "slip-1", "then": [[40.734122, -74.025204], [40.732568, -74.012868]]}
+    ]},
+    {"id": "west-14th-hoboken-14th-1900", "network": "hudson", "name": "West 14th Street to 14th Street, Hoboken", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "west-14th-1900", "berth": "slip-1", "then": [[40.742646, -74.011103], [40.752649, -74.021376]]},
+      {"landing": "hoboken-14th-1900", "berth": "slip-1", "then": [[40.752649, -74.021376], [40.742646, -74.011103]]}
+    ]},
+    {"id": "franklin-weehawken-1900", "network": "hudson", "name": "Franklin Street to Weehawken Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "franklin-1900", "berth": "slip-1", "then": [[40.72003, -74.014643], [40.761554, -74.016157], [40.762144, -74.018311]]},
+      {"landing": "weehawken-1900", "berth": "slip-2", "then": [[40.762144, -74.018311], [40.761554, -74.016157], [40.72003, -74.014643]]}
+    ]},
+    {"id": "west-42nd-weehawken-1900", "network": "hudson", "name": "West 42nd Street to Weehawken Terminal", "era": ["1897 CE", "1904 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "west-42nd-1900", "berth": "slip-1", "then": [[40.762765, -74.003429], [40.762292, -74.018095]]},
+      {"landing": "weehawken-1900", "berth": "slip-1", "then": [[40.762292, -74.018095], [40.762765, -74.003429]]}
+    ]},
+    {"id": "whitehall-st-george-1950", "network": "staten-island", "name": "Whitehall Street to St. George", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "whitehall-1950", "berth": "slip-1", "then": [[40.698449, -74.011723], [40.692702, -74.024698], [40.645151, -74.070103]]},
+      {"landing": "st-george-1950", "berth": "slip-1", "then": [[40.645151, -74.070103], [40.692702, -74.024698], [40.698449, -74.011723]]}
+    ]},
+    {"id": "69th-st-george-1950", "network": "narrows", "name": "69th Street, Bay Ridge to St. George", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 50, "layover_s": 220, "calls": [
+      {"landing": "69th-1950", "berth": "slip-1", "then": [[40.639359, -74.0388], [40.644756, -74.070261]]},
+      {"landing": "st-george-1950", "berth": "slip-2", "then": [[40.644756, -74.070261], [40.639359, -74.0388]]}
+    ]},
+    {"id": "liberty-communipaw-1950", "network": "hudson", "name": "Liberty Street to Communipaw Terminal", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "liberty-1950", "berth": "slip-1", "then": [[40.71106, -74.016386], [40.707726, -74.032558]]},
+      {"landing": "communipaw-1950", "berth": "slip-1", "then": [[40.707726, -74.032558], [40.71106, -74.016386]]}
+    ]},
+    {"id": "cortlandt-weehawken-1950", "network": "hudson", "name": "Cortlandt Street to Weehawken Terminal", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 2, "start_s": 0, "layover_s": 440, "calls": [
+      {"landing": "cortlandt-1950", "berth": "slip-1", "then": [[40.712493, -74.015971], [40.719034, -74.019289], [40.761986, -74.017865], [40.762144, -74.018311]]},
+      {"landing": "weehawken-1950", "berth": "slip-2", "then": [[40.762144, -74.018311], [40.761986, -74.017865], [40.719034, -74.019289], [40.712493, -74.015971]]}
+    ]},
+    {"id": "barclay-hoboken-1950", "network": "hudson", "name": "Barclay Street to Hoboken Terminal", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "barclay-1950", "berth": "slip-1", "then": [[40.714833, -74.015602], [40.718387, -74.019289], [40.733939, -74.025393]]},
+      {"landing": "hoboken-1950", "berth": "slip-2", "then": [[40.733939, -74.025393], [40.718387, -74.019289], [40.714833, -74.015602]]}
+    ]},
+    {"id": "christopher-hoboken-1950", "network": "hudson", "name": "Christopher Street to Hoboken Terminal", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 570, "layover_s": 220, "calls": [
+      {"landing": "christopher-1950", "berth": "slip-1", "then": [[40.732568, -74.012868], [40.733711, -74.015588], [40.734122, -74.025204]]},
+      {"landing": "hoboken-1950", "berth": "slip-1", "then": [[40.734122, -74.025204], [40.733711, -74.015588], [40.732568, -74.012868]]}
+    ]},
+    {"id": "chambers-pavonia-1950", "network": "hudson", "name": "Chambers Street to Pavonia Terminal", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 20, "layover_s": 220, "calls": [
+      {"landing": "chambers-1950", "berth": "slip-1", "then": [[40.717468, -74.014733], [40.716444, -74.017865], [40.725855, -74.028918]]},
+      {"landing": "pavonia-1950", "berth": "slip-1", "then": [[40.725855, -74.028918], [40.716444, -74.017865], [40.717468, -74.014733]]}
+    ]},
+    {"id": "west-42nd-weehawken-1950", "network": "hudson", "name": "West 42nd Street to Weehawken Terminal", "era": ["1947 CE", "1954 CE"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "west-42nd-1950", "berth": "slip-1", "then": [[40.762765, -74.003429], [40.762292, -74.018095]]},
+      {"landing": "weehawken-1950", "berth": "slip-1", "then": [[40.762292, -74.018095], [40.762765, -74.003429]]}
+    ]},
+    {"id": "whitehall-st-george-1991", "network": "staten-island", "name": "Whitehall Street to St. George", "era": ["1965 CE", "2004 CE"], "double_ended": true, "per_hour": 3, "start_s": 0, "layover_s": 300, "calls": [
+      {"landing": "whitehall-1991", "berth": "slip-1", "then": [[40.698296, -74.011593], [40.692702, -74.024698], [40.645223, -74.069763]]},
+      {"landing": "st-george-1991", "berth": "slip-1", "then": [[40.645223, -74.069763], [40.692702, -74.024698], [40.698296, -74.011593]]}
+    ]},
+    {"id": "whitehall-st-george-2026", "network": "staten-island", "name": "Whitehall Street to St. George", "era": ["2005 CE", "present"], "double_ended": true, "per_hour": 4, "start_s": 0, "layover_s": 220, "calls": [
+      {"landing": "whitehall-2026", "berth": "slip-1", "then": [[40.69821, -74.011724], [40.692702, -74.024698], [40.645276, -74.06968]]},
+      {"landing": "st-george-2026", "berth": "slip-1", "then": [[40.645276, -74.06968], [40.692702, -74.024698], [40.69821, -74.011724]]}
+    ]}
+  ]
+}

@@ -25,6 +25,7 @@ import shutil
 import struct
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 import zstandard
@@ -132,6 +133,17 @@ def join_freeways(cache, assets, tiles, new, old):
     return changed
 
 
+def _layers(folder):
+    """The rows with freeway heights in every pack, by layer, as the audit keeps them."""
+    levels = Counter()
+    for path in folder.glob("*.rds"):
+        for _, packed in metro_flyovers._frames(path):
+            body, extra = codec.split_profiles(zstandard.decompress(packed))
+            if extra:
+                levels.update(str(flags & 7) for flags, _ in codec.profiles(body, extra).values())
+    return dict(levels)
+
+
 @traced
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -156,6 +168,8 @@ def main():
     )
     audit.setdefault(AUDIT_KEY, []).append(entry | {"freeways_solved_again": changed})
     audit["frames"] += frames
+    # Solving a freeway again can move one of its rows to another layer.
+    audit["freeway_rows_by_layer"] = _layers(args.assets / "modern-roads")
     (roads.DATA / "audit.json").write_text(json.dumps(audit, indent=2, sort_keys=True) + "\n")
     print(f"{entry['packs']} packs from {entry['first']}; freeways changed in {len(changed)} older")
 

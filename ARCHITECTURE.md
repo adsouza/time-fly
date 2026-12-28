@@ -55,7 +55,8 @@ The main components are listed below.
    the plant meshes' leaf cards (`Land::leaves`). Its `roam` module walks the animals of the older
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
-   `Herd` of Iceland's horses (`horses`) grazes, looks up and follows its lead mare to fresh grass.
+   `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
+   the zebras (`zebras`) that a survey stands together (`Party::group`).
    Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
@@ -506,9 +507,10 @@ so a place and an age always give the same answer on every region that covers it
   water moors boats. A boating place (Venice) is canals of the canal table with courses over the
   open water beside them. `rounds` works out closed rounds through them that keep right and clear
   of the walls and of every other boat, a water bus's line with its stops, and berths; a boat's
-  place on its round is a function of the clock. `ferries` sails a harbour's small ferries (New
-  York's, `ferries.json`) bow first to their berths and back off them, on a timetable in which no
-  two meet. A submarine's draft is the depth of its keel with the periscope up, so its
+  place on its round is a function of the clock. `ferries` sails a harbour's ferries (New
+  York's) on a timetable in which no two meet: today's small ones (`ferries.json`) bow first to
+  their berths and back off them, and double-enders, the Staten Island Ferry and the steam ferries
+  of 1820 to 1950 (`double_enders.json`), either end first in and out of their slips. A submarine's draft is the depth of its keel with the periscope up, so its
   lanes keep to water that hides it.
 
 ### Nature, works and landforms
@@ -537,7 +539,12 @@ tables and answers that depend only on the place and the age.
   accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
   `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
   carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
-  animals at them.
+  animals at them. What goes on in a field (`settlement::farm_work`, `farm_machines.json`) follows
+  from the field's key alone: a tractor or a combine at work, or bales, stooks or haycocks lying
+  on it. So the crop rows (`timefly_plants`), which leave out what has been cut, and the machines
+  (`settlement/farm_work.rs` in the settlement scene, models in
+  `timefly_settlement::farm_machines`) agree without asking one another, but for how far a
+  combine has got.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -953,7 +960,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   spot. The dinosaurs and the reptiles before them walk about their tiles, clear of trunks, rocks,
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
-  are marked and range past their tile, but not into a village. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  are marked and range past their tile, but not into a village.
+  Zebras roam within the tile they stand in; one that drinks stays at the water. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
@@ -1063,7 +1071,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Settlements at water moor the craft of the nearest route (`ships::harbour`). The boats of
   boating places (`ships::boating`) have rowers whose oars and bodies keep one stroke
   (`ships::craft`, with a module for each kind). It also runs harbour ferries, with the floating
-  landings they call at (`ships::landing`). Submarines
+  landings (`ships::landing`) or the slips and ferry houses (`ships::slip`) they call at. Submarines
   (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
   shape from the air, and their whole hull to the nymph under the water. A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that

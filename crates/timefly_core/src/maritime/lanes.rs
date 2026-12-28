@@ -23,7 +23,9 @@ use crate::work::Checkpoint;
 use bevy_math::{DVec2, DVec3};
 
 use super::Water;
-use super::drawn::{DrawnPath, DrawnWater, drawn_water_at, resample_smoothed};
+use super::drawn::{
+    DrawnPath, DrawnWater, SEED_REACH_M, SEED_STEP_M, drawn_water_at, resample_smoothed,
+};
 use super::routes::{Route, RouteError, arc_m};
 use crate::geo::{RenderDir, geo_to_render};
 use crate::region::grid::RegionGrid;
@@ -131,6 +133,28 @@ pub fn standing_depth_at(grid: &RegionGrid, p: DVec2) -> Option<f64> {
         DrawnWater::Standing => Some(f64::from(blended_water(grid, p.x, p.y).thickness_m)),
         _ => None,
     }
+}
+
+/// Tidal water stands within this (m) of the sea's level, 0 m.
+const TIDAL_LEVEL_M: f32 = 0.5;
+
+/// Whether region-local `p` is on tidal water: standing at the sea's level, as an estuary does
+/// and a lake inland does not.
+pub fn is_tidal(grid: &RegionGrid, p: DVec2) -> bool {
+    drawn_water_at(grid, p) == DrawnWater::Standing
+        && blended_water(grid, p.x, p.y).level_m.abs() <= TIDAL_LEVEL_M
+}
+
+/// Whether the tide reaches region-local `port`: tidal water lies as near as a river is sought
+/// about a route's first point ([`SEED_REACH_M`]).
+pub fn tide_reaches(grid: &RegionGrid, port: DVec2) -> bool {
+    let n = (SEED_REACH_M / SEED_STEP_M) as i32;
+    (-n..=n).any(|j| {
+        (-n..=n).any(|i| {
+            let d = DVec2::new(f64::from(i), f64::from(j)) * SEED_STEP_M;
+            d.length() <= SEED_REACH_M && is_tidal(grid, port + d)
+        })
+    })
 }
 
 /// Whether `p` is deep enough (`need_m`) and inside.

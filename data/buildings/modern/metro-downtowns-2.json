@@ -1,0 +1,5 @@
+[
+  {"id": "riyadh-centre", "name": "Riyadh", "center": [24.672, 46.7048], "half_width_m": 5000, "sites": [["Riyadh city centre", 24.69, 46.685]]},
+  {"id": "surabaya-centre", "name": "Surabaya", "center": [-7.278, 112.74], "half_width_m": 5000, "sites": [["Surabaya city centre", -7.26, 112.74]]},
+  {"id": "bengaluru-centre", "name": "Bengaluru", "center": [12.994, 77.5815], "half_width_m": 5000, "sites": [["Bengaluru city centre", 12.976, 77.6]]}
+]

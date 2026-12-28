@@ -1991,6 +1991,19 @@ fn new_yorks_ferries_sail_on_drawn_water() {
     ferry_ways::new_yorks_ferries_float();
 }
 
+/// Nor did its steam ferries, on each date's own shore.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn new_yorks_older_ferries_sail_on_drawn_water() {
+    ferry_ways::new_yorks_older_ferries_float();
+}
+
+#[test]
+#[ignore = "by hand: writes the water that the double-enders' slips are fitted to"]
+fn write_new_yorks_water() {
+    ferry_ways::write_new_yorks_water();
+}
+
 /// Both a documented coastal town and the harbour district of a recorded city
 /// produce a usable landing on Beirut's drawn shoreline.
 #[test]

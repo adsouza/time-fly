@@ -1,0 +1,386 @@
+{
+  "about": "Which tractors and combine harvesters work the fields of a place and date, and what the harvest leaves lying there. In every list the first row with an area that holds the place and date decides, and each field takes one of its kinds by its own hash: repeat a kind to make it commoner. In `machines`, `common` (1 if left out) scales how many fields have a machine on them. `straw` is what lies on a cut field of small grain, `hay` on a mown meadow. `corn_shocks` is where cut corn stood in shocks, and `paddy_combines` where a small combine on tracks cuts rice. Rice and corn leave nothing else. See data/ecology/README.md for the box format and the sources.",
+  "machines": [
+    {
+      "region": "Mexico",
+      "common": 0.7,
+      "tractors": ["Open", "Cab"],
+      "combines": ["Cab"],
+      "areas": [
+        {"lat": [14.5, 25.8], "lon": [-107, -86.7], "since_ce": 1996},
+        {"lat": [21, 32.4], "lon": [-117.2, -99.6], "since_ce": 1996, "except": [{"lat": [31.4, 32.4], "lon": [-111, -99.6]}, {"lat": [29.8, 32.4], "lon": [-104.6, -99.6]}]}
+      ]
+    },
+    {
+      "region": "Mexico",
+      "common": 0.4,
+      "tractors": ["Open"],
+      "areas": [
+        {"lat": [14.5, 25.8], "lon": [-107, -86.7], "since_ce": 1960, "until_ce": 1995},
+        {"lat": [21, 32.4], "lon": [-117.2, -99.6], "since_ce": 1960, "until_ce": 1995, "except": [{"lat": [31.4, 32.4], "lon": [-111, -99.6]}, {"lat": [29.8, 32.4], "lon": [-104.6, -99.6]}]}
+      ]
+    },
+    {
+      "region": "Mexico before tractors were common",
+      "common": 0,
+      "areas": [
+        {"lat": [14.5, 25.8], "lon": [-107, -86.7]},
+        {"lat": [21, 32.4], "lon": [-117.2, -99.6], "except": [{"lat": [31.4, 32.4], "lon": [-111, -99.6]}, {"lat": [29.8, 32.4], "lon": [-104.6, -99.6]}]}
+      ]
+    },
+    {
+      "region": "The United States and Canada",
+      "tractors": ["Modern", "Modern", "Cab"],
+      "combines": ["Large"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1995}]
+    },
+    {
+      "region": "The United States and Canada",
+      "tractors": ["Cab", "Cab", "Open"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1970, "until_ce": 1994}]
+    },
+    {
+      "region": "The United States and Canada",
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1941, "until_ce": 1969}]
+    },
+    {
+      "region": "The United States and Canada",
+      "common": 0.6,
+      "tractors": ["Steel"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1920, "until_ce": 1940, "note": "About one farm in seven had a tractor in 1930; its combines were still towed"}]
+    },
+    {
+      "region": "Britain and Ireland",
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [49.8, 61], "lon": [-11, 1.9], "since_ce": 1946, "until_ce": 1969}]
+    },
+    {
+      "region": "Britain and Ireland",
+      "common": 0.4,
+      "tractors": ["Steel"],
+      "areas": [{"lat": [49.8, 61], "lon": [-11, 1.9], "since_ce": 1933, "until_ce": 1945}]
+    },
+    {
+      "region": "Western Europe",
+      "tractors": ["Modern", "Modern", "Cab"],
+      "combines": ["Large", "Cab"],
+      "areas": [{"lat": [35.9, 71.5], "lon": [-11, 19], "since_ce": 1995}]
+    },
+    {
+      "region": "Western Europe",
+      "tractors": ["Cab", "Cab", "Open"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [35.9, 71.5], "lon": [-11, 19], "since_ce": 1970, "until_ce": 1994}]
+    },
+    {
+      "region": "Western Europe",
+      "common": 0.7,
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [35.9, 71.5], "lon": [-11, 14], "since_ce": 1955, "until_ce": 1969}]
+    },
+    {
+      "region": "Eastern Europe, Russia and Central Asia",
+      "tractors": ["Cab", "Cab", "Modern"],
+      "combines": ["Cab", "Large"],
+      "areas": [
+        {"lat": [40.9, 71.5], "lon": [14, 90], "since_ce": 1995},
+        {"lat": [49.5, 66], "lon": [90, 140], "since_ce": 1995}
+      ]
+    },
+    {
+      "region": "Eastern Europe, the Soviet Union and its Central Asia",
+      "tractors": ["Cab", "Open"],
+      "combines": ["Cab"],
+      "areas": [
+        {"lat": [40.9, 71.5], "lon": [14, 80], "since_ce": 1970, "until_ce": 1994},
+        {"lat": [49.5, 66], "lon": [80, 140], "since_ce": 1970, "until_ce": 1994}
+      ]
+    },
+    {
+      "region": "The Soviet Union",
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [40.9, 66], "lon": [22, 80], "since_ce": 1947, "until_ce": 1969}]
+    },
+    {
+      "region": "The Soviet Union",
+      "common": 0.5,
+      "tractors": ["Steel"],
+      "areas": [{"lat": [40.9, 66], "lon": [24, 80], "since_ce": 1931, "until_ce": 1946, "note": "From the machine and tractor stations"}]
+    },
+    {
+      "region": "Turkey, the Levant, Iran and North Africa",
+      "common": 0.8,
+      "tractors": ["Cab", "Open"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [27, 42.2], "lon": [-13, 63], "since_ce": 1995}]
+    },
+    {
+      "region": "Turkey, the Levant, Iran and North Africa",
+      "common": 0.6,
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [27, 42.2], "lon": [-13, 63], "since_ce": 1965, "until_ce": 1994}]
+    },
+    {
+      "region": "The plains of northern India and Pakistan",
+      "tractors": ["Open"],
+      "combines": ["Cab", "Open"],
+      "areas": [{"lat": [24, 34.5], "lon": [67, 84], "since_ce": 1985}]
+    },
+    {
+      "region": "The plains of northern India and Pakistan",
+      "common": 0.4,
+      "tractors": ["Open"],
+      "areas": [{"lat": [24, 34.5], "lon": [67, 84], "since_ce": 1967, "until_ce": 1984}]
+    },
+    {
+      "region": "The rest of South Asia",
+      "common": 0.6,
+      "tractors": ["Open"],
+      "areas": [{"lat": [5.8, 28], "lon": [61, 92.5], "since_ce": 1995}]
+    },
+    {
+      "region": "China, Korea and Japan",
+      "tractors": ["Cab", "Open"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [18, 53.6], "lon": [73.5, 146], "since_ce": 2000}]
+    },
+    {
+      "region": "Japan and South Korea",
+      "common": 0.7,
+      "tractors": ["Open"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [30, 45.6], "lon": [125.8, 146], "since_ce": 1970, "until_ce": 1999}]
+    },
+    {
+      "region": "China",
+      "common": 0.35,
+      "tractors": ["Open"],
+      "areas": [{"lat": [21, 53.6], "lon": [97, 135], "since_ce": 1970, "until_ce": 1999}]
+    },
+    {
+      "region": "Southeast Asia",
+      "common": 0.5,
+      "tractors": ["Open"],
+      "areas": [{"lat": [-11, 28], "lon": [92.5, 127], "since_ce": 1995}]
+    },
+    {
+      "region": "Argentina, Uruguay, Chile and Brazil",
+      "tractors": ["Modern", "Cab"],
+      "combines": ["Large"],
+      "areas": [
+        {"lat": [-55, -17], "lon": [-75.7, -34], "since_ce": 1995},
+        {"lat": [-17, -7], "lon": [-61, -34], "since_ce": 1995}
+      ]
+    },
+    {
+      "region": "Argentina, Uruguay, Chile and southern Brazil",
+      "common": 0.8,
+      "tractors": ["Open", "Cab"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [-55, -17], "lon": [-75.7, -39], "since_ce": 1970, "until_ce": 1994}]
+    },
+    {
+      "region": "The Pampas",
+      "common": 0.6,
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [-40, -29], "lon": [-66, -52], "since_ce": 1948, "until_ce": 1969}]
+    },
+    {
+      "region": "The rest of Latin America",
+      "common": 0.4,
+      "tractors": ["Open"],
+      "areas": [{"lat": [-18, 23.5], "lon": [-92.5, -34], "since_ce": 1970}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "tractors": ["Modern", "Modern", "Cab"],
+      "combines": ["Large"],
+      "areas": [{"lat": [-48, -10.4], "lon": [112, 179], "since_ce": 1995}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "tractors": ["Cab", "Open"],
+      "combines": ["Cab"],
+      "areas": [{"lat": [-48, -10.4], "lon": [112, 179], "since_ce": 1970, "until_ce": 1994}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [-48, -10.4], "lon": [112, 179], "since_ce": 1941, "until_ce": 1969}]
+    },
+    {
+      "region": "Australia",
+      "common": 0.4,
+      "tractors": ["Steel"],
+      "areas": [{"lat": [-44, -10.4], "lon": [112, 154], "since_ce": 1925, "until_ce": 1940}]
+    },
+    {
+      "region": "South Africa",
+      "tractors": ["Modern", "Cab"],
+      "combines": ["Large"],
+      "areas": [{"lat": [-35, -22], "lon": [16, 33], "since_ce": 1995}]
+    },
+    {
+      "region": "South Africa",
+      "common": 0.7,
+      "tractors": ["Open"],
+      "combines": ["Open"],
+      "areas": [{"lat": [-35, -22], "lon": [16, 33], "since_ce": 1950, "until_ce": 1994}]
+    },
+    {
+      "region": "Africa south of the Sahara",
+      "common": 0.2,
+      "tractors": ["Open"],
+      "areas": [{"lat": [-22, 15], "lon": [-17.5, 48], "since_ce": 1970}]
+    }
+  ],
+  "paddy_combines": [
+    {"lat": [30, 45.6], "lon": [125.8, 146], "since_ce": 1970, "note": "Japan and South Korea"},
+    {"lat": [18, 48], "lon": [97, 135], "since_ce": 2000, "note": "China"},
+    {"lat": [5.5, 24], "lon": [92.5, 110], "since_ce": 2005, "note": "Mainland Southeast Asia"}
+  ],
+  "straw": [
+    {
+      "region": "North America",
+      "left": ["Round", "Round", "Big"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1980}]
+    },
+    {
+      "region": "North America",
+      "left": ["Round", "Small"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1973, "until_ce": 1979}]
+    },
+    {
+      "region": "North America",
+      "left": ["Small"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1946, "until_ce": 1972}]
+    },
+    {
+      "region": "North America",
+      "left": ["Stook"],
+      "areas": [{"lat": [24.5, 62], "lon": [-135, -52], "since_ce": 1650, "until_ce": 1945}]
+    },
+    {
+      "region": "Europe",
+      "left": ["Round", "Big", "Round", "Small"],
+      "areas": [{"lat": [35.9, 66], "lon": [-11, 45], "since_ce": 1985}]
+    },
+    {
+      "region": "Europe",
+      "left": ["Small"],
+      "areas": [
+        {"lat": [49.8, 61], "lon": [-11, 1.9], "since_ce": 1950, "until_ce": 1984},
+        {"lat": [35.9, 66], "lon": [-11, 45], "since_ce": 1960, "until_ce": 1984}
+      ]
+    },
+    {
+      "region": "Europe",
+      "left": ["Stook"],
+      "areas": [{"lat": [35.9, 66], "lon": [-11, 45], "since_ce": 1000, "until_ce": 1959}]
+    },
+    {
+      "region": "Russia east of the Volga and Kazakhstan",
+      "left": ["Round"],
+      "areas": [{"lat": [46, 62], "lon": [45, 120], "since_ce": 2000}]
+    },
+    {
+      "region": "Turkey, the Levant, Iran and North Africa",
+      "left": ["Small"],
+      "areas": [{"lat": [27, 42.2], "lon": [-13, 63], "since_ce": 1985}]
+    },
+    {
+      "region": "China and Japan",
+      "left": ["Round", "Small"],
+      "areas": [{"lat": [30, 50], "lon": [105, 146], "since_ce": 2008}]
+    },
+    {
+      "region": "Argentina, Uruguay, Chile and southern Brazil",
+      "left": ["Round"],
+      "areas": [{"lat": [-55, -20], "lon": [-75.7, -45], "since_ce": 1985}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "left": ["Round", "Big"],
+      "areas": [{"lat": [-48, -20], "lon": [112, 179], "since_ce": 1980}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "left": ["Small"],
+      "areas": [{"lat": [-48, -20], "lon": [112, 179], "since_ce": 1950, "until_ce": 1979}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "left": ["Stook"],
+      "areas": [{"lat": [-48, -20], "lon": [112, 179], "since_ce": 1800, "until_ce": 1949}]
+    },
+    {
+      "region": "South Africa",
+      "left": ["Round"],
+      "areas": [{"lat": [-35, -22], "lon": [16, 33], "since_ce": 1985}]
+    }
+  ],
+  "hay": [
+    {
+      "region": "North America",
+      "left": ["Round", "Round", "Big"],
+      "areas": [{"lat": [30, 58], "lon": [-125, -52], "since_ce": 1980}]
+    },
+    {
+      "region": "North America",
+      "left": ["Round", "Small", "Small"],
+      "areas": [{"lat": [30, 58], "lon": [-125, -52], "since_ce": 1973, "until_ce": 1979}]
+    },
+    {
+      "region": "North America",
+      "left": ["Small"],
+      "areas": [{"lat": [30, 58], "lon": [-125, -52], "since_ce": 1946, "until_ce": 1972}]
+    },
+    {
+      "region": "North America",
+      "left": ["Haycock"],
+      "areas": [{"lat": [30, 58], "lon": [-125, -52], "since_ce": 1650, "until_ce": 1945}]
+    },
+    {
+      "region": "Northern and western Europe",
+      "left": ["Wrapped", "Round", "Wrapped"],
+      "areas": [{"lat": [43, 70], "lon": [-25, 32], "since_ce": 1987}]
+    },
+    {
+      "region": "Northern and western Europe",
+      "left": ["Small"],
+      "areas": [{"lat": [43, 70], "lon": [-25, 32], "since_ce": 1960, "until_ce": 1986}]
+    },
+    {
+      "region": "Eastern Europe",
+      "left": ["Haycock", "Round"],
+      "areas": [{"lat": [43, 62], "lon": [20, 60], "since_ce": 1990}]
+    },
+    {
+      "region": "Europe",
+      "left": ["Haycock"],
+      "areas": [{"lat": [43, 66], "lon": [-25, 60], "since_ce": 1000, "until_ce": 1989}]
+    },
+    {
+      "region": "Argentina, Uruguay, Chile and southern Brazil",
+      "left": ["Round"],
+      "areas": [{"lat": [-45, -25], "lon": [-74, -48], "since_ce": 1985}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "left": ["Round", "Wrapped"],
+      "areas": [{"lat": [-47, -30], "lon": [114, 179], "since_ce": 1985}]
+    }
+  ],
+  "corn_shocks": [
+    {"lat": [30, 47], "lon": [-104, -66], "since_ce": 1650, "until_ce": 1950, "note": "Cut by hand or with a binder and stood up to dry"}
+  ]
+}

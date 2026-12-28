@@ -479,6 +479,119 @@
       ]
     },
     {
+      "id": "twin-ferry",
+      "name": "Twin-hulled steam ferry",
+      "era": ["1812 CE", "1835 CE"],
+      "hull": { "length_m": 24.0, "beam_m": 9.0, "draft_m": 1.3 },
+      "speed_mps": 2.6,
+      "look": "Two narrow wooden hulls under one broad deck with the paddle wheel between them, a low house over the engine with a thin black stack, awnings either side, and a rudder at each end.",
+      "calls": [
+        "size: a call, about 80 by 30 ft",
+        "speed: a call, from a crossing of the Hudson in about a quarter of an hour",
+        "look: a call, from the twin hulls and the wheel between them"
+      ],
+      "citations": [
+        "Dickinson, H. W. (1913). Robert Fulton, Engineer and Artist: His Life and Works. London: John Lane. Ch. 11. (His ferry-boats' twin hulls with the wheel between them.)",
+        "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
+      ]
+    },
+    {
+      "id": "sidewheel-ferry",
+      "name": "Side-wheel ferry",
+      "era": ["1836 CE", "1910 CE"],
+      "hull": { "length_m": 52.0, "beam_m": 16.5, "draft_m": 2.4 },
+      "speed_mps": 4.8,
+      "look": "A white double-ended boat with rounded decks that overhang the hull, a long cabin with paddle boxes at its middle, a walking beam and one tall black stack over it, and a small pilothouse at each end.",
+      "calls": [
+        "size: a call, by Staten Island boats of the 1860s (hulls of 179 by 29 ft and 202 by 34 ft, without the guards that carry the paddle boxes)",
+        "speed: a call, about 9 knots"
+      ],
+      "citations": [
+        "SIFerry.com, Staten Island ferryboats and their sizes. https://siferry.com/?p=377",
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "beam-ferry",
+      "name": "Staten Island side-wheel ferry",
+      "era": ["1888 CE", "1912 CE"],
+      "hull": { "length_m": 68.0, "beam_m": 18.6, "draft_m": 3.0 },
+      "speed_mps": 6.2,
+      "look": "A long white side-wheel double-ender with two passenger decks, paddle boxes, a walking beam, a black stack and a pilothouse at each end.",
+      "calls": [
+        "size: the Robert Garrett of 1888, 225 by 61 ft",
+        "speed: a call, about 12 knots"
+      ],
+      "citations": [
+        "SIFerry.com, Staten Island ferryboats and their sizes. https://siferry.com/?p=377",
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "steam-ferry",
+      "name": "Steam ferry",
+      "era": ["1888 CE", "1967 CE"],
+      "hull": { "length_m": 62.0, "beam_m": 19.0, "draft_m": 3.4 },
+      "speed_mps": 5.5,
+      "look": "A double-ended screw steamer with rounded ends, two decks of cabins in white over a dark green lower deck, one tall buff stack with a black top at the middle and a pilothouse at each end.",
+      "calls": [
+        "size: a call, between the side-wheelers before them and the Binghamton of 1905 (231 ft)",
+        "speed: a call, about 11 knots",
+        "colors: a call; each railroad had its own"
+      ],
+      "citations": [
+        "Wikipedia, Binghamton (ferryboat). https://en.wikipedia.org/wiki/Binghamton_(ferryboat)",
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "staten-island-steamer",
+      "name": "Staten Island steam ferry",
+      "era": ["1926 CE", "1964 CE"],
+      "hull": { "length_m": 77.0, "beam_m": 20.0, "draft_m": 4.0 },
+      "speed_mps": 7.2,
+      "look": "A maroon double-ended steamer with three decks, rounded ends, one tall dark stack at the middle and a pilothouse at each end.",
+      "calls": [
+        "size: a call, between the classes of the 1920s and 1930s",
+        "speed: a call, about 14 knots",
+        "look: a call, one boat for several classes",
+        "color: maroon from 1926"
+      ],
+      "citations": [
+        "Wikipedia, Staten Island Ferry (the maroon paint of 1926, the classes). https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "kennedy-ferry",
+      "name": "Staten Island diesel ferry",
+      "era": ["1965 CE", "2021 CE"],
+      "hull": { "length_m": 90.5, "beam_m": 21.3, "draft_m": 4.1 },
+      "speed_mps": 8.2,
+      "look": "A big orange double-ender with three decks, rounded ends with open decks, dark windows in long rows, a central funnel and a pilothouse at each end.",
+      "calls": [
+        "one class: the Kennedy boats of 1965; the larger Barberi boats of 1981 are left out"
+      ],
+      "citations": [
+        "Wikipedia, Staten Island Ferry (the Kennedy class, 297 by 69 ft 10 in, 1965 to 2021). https://en.wikipedia.org/wiki/Staten_Island_Ferry",
+        "New York City Department of Transportation, Staten Island Ferry Facts. https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml"
+      ]
+    },
+    {
+      "id": "ollis-ferry",
+      "name": "Staten Island ferry",
+      "era": ["2005 CE", "present"],
+      "hull": { "length_m": 94.5, "beam_m": 21.3, "draft_m": 4.2 },
+      "speed_mps": 8.2,
+      "look": "A tall orange double-ender with dark blue deck edges, narrow ends with open decks above, dark windows in long rows, two stacks on a gray casing and a pilothouse at each end.",
+      "calls": [
+        "one class: the Molinari boats of 2005 and the Ollis boats of 2022 share a size and look"
+      ],
+      "citations": [
+        "New York City Department of Transportation, Staten Island Ferry Facts (310 by 70 ft, 16 knots). https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml",
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
       "id": "dugout-canoe",
       "name": "Dugout canoe",
       "era": ["8000 BCE", "present"],
@@ -2954,6 +3067,116 @@
       "citations": [
         "OpenStreetMap contributors, NY Waterway's route relations. https://www.openstreetmap.org/copyright",
         "Wikipedia, NY Waterway. https://en.wikipedia.org/wiki/NY_Waterway"
+      ]
+    },
+    {
+      "id": "east-river-twin",
+      "type": "twin-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "east-river" },
+      "era": ["1814 CE", "1835 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
+      ]
+    },
+    {
+      "id": "hudson-twin",
+      "type": "twin-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "hudson" },
+      "era": ["1812 CE", "1835 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "east-river-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "east-river" },
+      "era": ["1836 CE", "1910 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
+      ]
+    },
+    {
+      "id": "hudson-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "hudson" },
+      "era": ["1836 CE", "1887 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "hudson-steam-ferry",
+      "type": "steam-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "hudson" },
+      "era": ["1888 CE", "1967 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "narrows-steam-ferry",
+      "type": "steam-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "narrows" },
+      "era": ["1912 CE", "1964 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1836 CE", "1887 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-beam-ferry",
+      "type": "beam-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1888 CE", "1904 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-steamer",
+      "type": "staten-island-steamer",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1926 CE", "1964 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-kennedy",
+      "type": "kennedy-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1965 CE", "2004 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-ollis",
+      "type": "ollis-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["2005 CE", "present"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
       ]
     },
     {

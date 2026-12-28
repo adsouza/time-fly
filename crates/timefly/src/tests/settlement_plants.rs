@@ -1005,6 +1005,67 @@ fn wildlife_horses_roam_iceland_as_a_marked_herd() {
 }
 
 #[test]
+fn wildlife_zebras_graze_and_walk_as_a_herd() {
+    use crate::wildlife;
+    use timefly_wildlife::zebras::ZEBRA;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
+    wildlife::install(&mut app);
+    let serengeti = geo_to_render(latlon_to_geo(-2.3, 34.8));
+    let mut grid = region_with(serengeti, YearsBp(0.), BiomeClass::MonsoonSavanna, 60);
+    let ground = Arc::get_mut(&mut grid).expect("nothing else holds it");
+    for field in [&mut ground.inner, &mut ground.apron] {
+        for e in field.ecology_mut() {
+            e[1] = Continent::Africa as u8;
+        }
+    }
+    enter(&mut app, &grid);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_millis(200),
+    ));
+    let mut parties = app.world_mut().query::<&wildlife::roaming::Roaming>();
+    let mut herds = |app: &App| -> Vec<Vec<(usize, DVec3, f32)>> {
+        let all = parties.iter(app.world()).filter_map(|r| r.herd());
+        all.filter(|h| h[0].0 == ZEBRA).collect()
+    };
+    let mut before = Vec::new();
+    for place in 0..12 {
+        place_camera(
+            &mut app,
+            1000. + 250. * f64::from(place),
+            2000.,
+            10.,
+            DVec2::Y,
+        );
+        settle_plants(&mut app, 400);
+        before = herds(&app);
+        if !before.is_empty() {
+            break;
+        }
+    }
+    assert!(!before.is_empty(), "no zebras walk");
+    for herd in &before {
+        assert!((2..=12).contains(&herd.len()), "{} zebras", herd.len());
+        assert!(herd.iter().all(|(kind, ..)| *kind == ZEBRA));
+    }
+    for _ in 0..1000 {
+        app.update();
+    }
+    let after = herds(&app);
+    let far = |(a, b): &(&Vec<_>, &Vec<_>)| {
+        let went = |((_, a, _), (_, b, _)): (&(_, DVec3, _), &(_, DVec3, _))| a.distance(*b);
+        a.iter().zip(b.iter()).map(went).fold(0., f64::max) > 6.
+    };
+    let walked = before.iter().zip(&after).filter(far).count();
+    assert!(
+        2 * walked > before.len(),
+        "{walked} of {} walk",
+        before.len()
+    );
+}
+
+#[test]
 fn wildlife_snapshot_21ka() {
     check_wildlife_snapshot(0.021);
 }

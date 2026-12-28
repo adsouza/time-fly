@@ -31692,17 +31692,97 @@
         "fitted": 90,
         "wings": 408
       }
+    },
+    "model-new-york-betsy-head-pool": {
+      "first_pack": 4725,
+      "packs": 7,
+      "buildings": 108381,
+      "heights": {
+        "reported": 108227,
+        "floors": 27,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 229,
+        "default": 0,
+        "part_height": 484,
+        "podium": 15
+      },
+      "street_fits": {
+        "large": 351,
+        "conflicts": 91,
+        "fitted": 79,
+        "wings": 346
+      }
+    },
+    "downtown-riyadh-centre": {
+      "first_pack": 4732,
+      "packs": 2,
+      "buildings": 27676,
+      "heights": {
+        "reported": 0,
+        "floors": 17,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27977,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 927,
+        "conflicts": 117,
+        "fitted": 92,
+        "wings": 422
+      }
+    },
+    "downtown-surabaya-centre": {
+      "first_pack": 4734,
+      "packs": 14,
+      "buildings": 213838,
+      "heights": {
+        "reported": 8,
+        "floors": 2275,
+        "open_buildings_2023": 211350,
+        "ghsl_2018": 271,
+        "default": 1,
+        "podium": 5,
+        "part_height": 2,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 298,
+        "conflicts": 33,
+        "fitted": 23,
+        "wings": 95
+      }
+    },
+    "downtown-bengaluru-centre": {
+      "first_pack": 4748,
+      "packs": 9,
+      "buildings": 140012,
+      "heights": {
+        "reported": 78,
+        "floors": 1988,
+        "open_buildings_2023": 137634,
+        "ghsl_2018": 352,
+        "default": 0,
+        "podium": 7,
+        "part_floors": 57,
+        "part_height": 14
+      },
+      "street_fits": {
+        "large": 240,
+        "conflicts": 32,
+        "fitted": 26,
+        "wings": 76
+      }
     }
   },
-  "buildings": 60641160,
-  "records": 61688840,
-  "bytes": 533719188,
+  "buildings": 61131067,
+  "records": 62179873,
+  "bytes": 537840361,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 355533,
-    "conflicts": 126058,
-    "fitted": 95699,
-    "wings": 447307
+    "large": 357349,
+    "conflicts": 126331,
+    "fitted": 95919,
+    "wings": 448246
   }
 }
