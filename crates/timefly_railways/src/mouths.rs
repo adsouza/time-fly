@@ -51,6 +51,13 @@ pub struct Mouth {
     class: u8,
 }
 
+impl Mouth {
+    /// The mouth of a track that sends no trains of its own.
+    pub(super) fn new(at: DVec2, way: DVec2) -> Self {
+        Self { at, way, class: 0 }
+    }
+}
+
 /// The mouths at the ends of `edge` that lie on its part `lo..hi` within reach.
 pub(super) fn of(edge: &Edge, lo: f64, hi: f64) -> impl Iterator<Item = Mouth> {
     let first = (edge.mouths[0] && lo == 0.).then_some((edge.a, -edge.unit));

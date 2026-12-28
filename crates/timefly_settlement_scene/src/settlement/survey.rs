@@ -182,7 +182,7 @@ fn pack_path(layer: Layer, bundle: usize) -> String {
 
 /// The frames of `pack` a tile reads: every frame covering the tile for roads and mapped
 /// buildings, otherwise the one frame `i` names.
-fn take_frames(
+pub(super) fn take_frames(
     inputs: &mut Inputs,
     layer: Layer,
     i: usize,

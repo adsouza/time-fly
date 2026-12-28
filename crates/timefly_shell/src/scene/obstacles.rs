@@ -206,7 +206,8 @@ pub struct LandmarkObstacles(pub Vec<Obstacle>);
 /// What the fly meets at and in the subway stations near it, written by `crate::subway`.
 #[derive(Resource, Default)]
 pub struct SubwayObstacles {
-    /// The street stairs with their railings: all there is to a station for a fly over ground.
+    /// The street stairs with their railings, and the elevated stations: all there is for a fly
+    /// over ground.
     pub street: Vec<Obstacle>,
     /// Everything, for a fly that has gone down.
     pub inside: Vec<Obstacle>,

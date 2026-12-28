@@ -562,6 +562,8 @@ mod tests {
                         style: urban::Style::Steel,
                         rise: [8.; 2],
                         pier: true,
+                        rails: [true; 2],
+                        bent: None,
                     },
                     beds,
                 ) {
@@ -591,6 +593,8 @@ mod tests {
                     style,
                     rise: [8., 8.],
                     pier: true,
+                    rails: [true; 2],
+                    bent: None,
                 },
                 &urban::Beds::default(),
             ) {

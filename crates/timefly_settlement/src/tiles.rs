@@ -787,18 +787,17 @@ impl SettlementSource {
             axis: f.axis,
             half: f.half,
         });
-        // So do the subway's stairs, which open in the sidewalk.
+        // So do the subway's stairs, which open in the sidewalk, and those up to its elevated
+        // stations.
         let reach_m = timefly_core::region::REGION_SIZE_M * std::f64::consts::FRAC_1_SQRT_2;
-        let stairs = timefly_core::transport::subway::openings(
-            &grid.spec.frame().basis(),
-            grid.spec.snapshot.year(),
-            DVec2::ZERO,
-            reach_m,
-        )
-        .into_iter()
-        .map(|o| {
-            let [centre, axis, half] = o.ground();
-            timefly_core::landmarks::Area { centre, axis, half }
+        let (basis, year) = (grid.spec.frame().basis(), grid.spec.snapshot.year());
+        let down = timefly_core::transport::subway::openings(&basis, year, DVec2::ZERO, reach_m);
+        let up = timefly_core::transport::elevated::stairs_near(&basis, year, DVec2::ZERO, reach_m);
+        let grounds = down.into_iter().map(|o| o.ground()).chain(up);
+        let stairs = grounds.map(|[centre, axis, half]| timefly_core::landmarks::Area {
+            centre,
+            axis,
+            half,
         });
         // And the ferry houses, at the head of their slips.
         let houses = timefly_core::maritime::ferries::house_grounds(&grid.spec)

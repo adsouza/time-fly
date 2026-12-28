@@ -29,12 +29,13 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::transport::elevated::decks::Decks;
 use timefly_core::transport::subway;
 pub use timefly_core::works::RailClearance;
 pub use timefly_railways::carries_tracks;
 use timefly_railways::{
-    Build, BuildConfig, Cuts, HEADER, RADIUS, RailCrossing, Tile as RawTile, historical, nearby,
-    streetcars, track_atlas,
+    Build, BuildConfig, Cuts, HEADER, RADIUS, RailCrossing, Tile as RawTile, elevated, historical,
+    nearby, streetcars, track_atlas,
 };
 #[cfg(test)]
 use timefly_railways::{Cell, RESERVE_RADIUS, ZSTD_MAGIC, active, crossing_track, urban};
@@ -69,6 +70,13 @@ fn config() -> BuildConfig {
 /// ECS wrapper around [`timefly_railways::urban::Beds`].
 #[derive(Component, Default, Deref, DerefMut)]
 pub struct RailBeds(pub timefly_railways::urban::Beds);
+
+/// New York's elevated lines, as they are laid round the fly.
+#[derive(Component)]
+pub struct ElevatedLines {
+    pub decks: Arc<Decks>,
+    pub rails: Arc<elevated::Rails>,
+}
 
 // Published in Update before both tree streams in PostUpdate. Missing tiles
 // must resolve before trees can be cached for the lifetime of a region.
@@ -152,6 +160,8 @@ struct Tracks {
     center: DVec2,
     tiles: BTreeMap<usize, crate::asset_retry::SceneryLoad<Tile>>,
     trams: streetcars::Cache,
+    /// New York's elevated lines, laid over the region's ground.
+    elevated: Option<Arc<Decks>>,
     loaded: usize,
     entity: Option<Entity>,
     material: Option<Handle<StandardMaterial>>,
@@ -272,6 +282,9 @@ fn start_build(
     now_s: f64,
     reservations: &mut RailReservations,
 ) {
+    if !st.grid.ptr_eq(&Arc::downgrade(&scene.grid)) {
+        st.elevated = elevated::decks(&scene.grid, &scene.settings).map(Arc::new);
+    }
     st.grid = Arc::downgrade(&scene.grid);
     st.center = eye;
     let cells = gather::cells_round(&scene.grid, eye);
@@ -292,7 +305,11 @@ fn start_build(
     }
     reservations.grid = st.grid.clone();
     st.pending = Some(Rebuild::Gathering(Gathering::new(
-        scene, eye, cells, complete,
+        scene,
+        eye,
+        cells,
+        complete,
+        st.elevated.as_deref(),
     )));
 }
 
@@ -441,6 +458,15 @@ fn spawn_tracks(
         },
         RenderLayers::layer(TERRAIN_LAYER),
     ));
+    if let Some(decks) = &st.elevated {
+        track.insert(ElevatedLines {
+            decks: decks.clone(),
+            rails: Arc::new(elevated::Rails {
+                center: st.center,
+                laid: std::mem::take(&mut finished.elevated.laid),
+            }),
+        });
+    }
     if !finished.points.is_empty() {
         track.insert((
             Mesh3d(meshes.add(finished.mesh())),

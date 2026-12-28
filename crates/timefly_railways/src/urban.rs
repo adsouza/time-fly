@@ -36,6 +36,19 @@ pub struct Survey {
     clearance: super::Clearance,
     /// A dated line's deck, which today's survey says nothing of.
     pub early: bool,
+    /// Where one of the elevated lines' own tracks lies ([`super::elevated`]).
+    pub(super) deck: Option<Deck>,
+}
+
+/// A piece of an elevated line's track.
+#[derive(Clone, Copy, Debug)]
+pub struct Deck {
+    /// Its number in the lines' table.
+    pub(super) piece: u32,
+    /// How high its ends lie (m), unless on the ground.
+    pub(super) level: Option<[f32; 2]>,
+    /// Whether it has a handrail on its left and on its right.
+    pub(super) rails: [bool; 2],
 }
 
 impl Survey {
@@ -44,7 +57,22 @@ impl Survey {
         rise: [0.; 2],
         clearance: super::Clearance::EMPTY,
         early: false,
+        deck: None,
     };
+
+    pub(super) const fn laid(style: Style, deck: Deck) -> Self {
+        Self {
+            style,
+            deck: Some(deck),
+            ..Self::GROUND
+        }
+    }
+
+    /// The height (m) of an elevated line's own deck at `t` of its way, from 0 to 1.
+    pub(super) fn level(&self, t: f64) -> Option<f32> {
+        let [a, b] = self.deck?.level?;
+        Some(a + (b - a) * t as f32)
+    }
 
     const fn early(style: Style, rise: [f32; 2]) -> Self {
         Self {
@@ -52,6 +80,7 @@ impl Survey {
             rise,
             clearance: super::Clearance::EMPTY,
             early: true,
+            deck: None,
         }
     }
 
@@ -90,6 +119,7 @@ impl Survey {
             style,
             clearance: super::Clearance::EMPTY,
             early: false,
+            deck: None,
             rise: [
                 f32::from((word >> 6) & 63) * 0.5,
                 f32::from(word & 63) * 0.5,
@@ -165,7 +195,17 @@ pub struct Span {
     pub style: Style,
     pub rise: [f32; 2],
     pub pier: bool,
+    /// Whether a steel deck has a handrail on its left and on its right.
+    pub rails: [bool; 2],
+    /// How far to the right the outer tracks lie that stand on this one's bent (m): it has a
+    /// column under the far side of each, and between them where they are far apart. A track by itself has its own.
+    pub bent: Option<[f32; 2]>,
 }
+
+/// How far from its track a steel deck's column stands (m).
+const COLUMN_M: f32 = 1.72;
+/// The most a bent spans from column to column (m).
+const BENT_SPAN_M: f32 = 13.;
 
 // The final rail heights include terrain, grades, water crossings and ramps.
 // Test against those same centre lines regardless of which tile was built first.
@@ -276,7 +316,7 @@ pub struct Support {
 impl Span {
     pub fn footprint(&self) -> f32 {
         match self.style {
-            Style::Steel => 2.6,
+            Style::Steel => self.columns().fold(0., |far, c| f32::max(far, c.abs())) + 0.88,
             Style::Suspended => 2.4,
             Style::Monorail => 1.2,
             // The footing's corners.
@@ -285,13 +325,29 @@ impl Span {
         }
     }
 
+    /// How far to the right of the track the columns of a steel deck stand (m).
+    fn columns(&self) -> impl Iterator<Item = f32> + use<> {
+        let [left, right] = self.bent.unwrap_or_default();
+        let (first, last) = (left - COLUMN_M, right + COLUMN_M);
+        let spans = ((last - first) / BENT_SPAN_M).ceil();
+        (0..=spans as u32).map(move |i| first + (last - first) * i as f32 / spans)
+    }
+
+    /// The boxes that the columns take up: their middles from the track, and how far they reach
+    /// to every side.
+    pub(super) fn feet(&self) -> impl Iterator<Item = (f32, f32)> + use<> {
+        let own = self.bent.is_none().then_some((0., self.footprint()));
+        let apart = self.bent.map(|_| self.columns().map(|c| (c, 0.5)));
+        own.into_iter().chain(apart.into_iter().flatten())
+    }
+
     /// Whether a road face passes under this span as the street its columns stand in: along
     /// the line, at the foot of a column under rails at `top`. A street that crosses the line
     /// stays open. A road face's first two corners run along the road.
     pub(super) fn street(&self, top: f32, rise: f32, face: &[Vec3; 4]) -> bool {
         let along = |v: Vec3| v.xz().normalize_or_zero();
         let level = (face[0].y + face[1].y + face[2].y + face[3].y) * 0.25;
-        self.style == Style::Elevated
+        (self.style == Style::Elevated || self.bent.is_some())
             && along(face[1] - face[0]).dot(along(self.b - self.a)).abs() > 0.7
             && level < top - rise + STREET_M
     }
@@ -376,6 +432,7 @@ impl Structure {
             side,
             style,
             rise,
+            rails,
             ..
         } = span;
         let y = Vec3::Y;
@@ -439,11 +496,11 @@ impl Structure {
             color,
         );
         if near {
-            for sign in [-1., 1.] {
+            for (sign, rail) in [(-1., rails[0]), (1., rails[1])] {
                 let offset = side * (sign * 2.03);
                 if steel {
                     // Flanges, stiffeners and handrails at street level.
-                    if a.xz().length_squared() < 300. * 300. {
+                    if rail && a.xz().length_squared() < 300. * 300. {
                         for t in [0., 0.5] {
                             let post = a.lerp(b, t) + offset;
                             self.beam(post - y * 1.24, post + y * 0.21, side, 0.34, 0.12, IRON);
@@ -526,8 +583,8 @@ impl Structure {
         } else {
             let foot = a - y * (ha + 3.);
             if style == Style::Steel {
-                for sign in [-1., 1.] {
-                    let post = side * (1.72 * sign);
+                for column in support.span.columns() {
+                    let post = side * column;
                     self.beam(foot + post, a + post - y, side, 0.42, 0.46, IRON);
                     if near {
                         for dir in [-1., 1.] {
@@ -543,12 +600,15 @@ impl Structure {
                         }
                     }
                 }
+                let [left, right] = support.span.bent.unwrap_or_default();
+                let deep = if right > left { 0.9 } else { 0.48 };
+                let under = a - y * (1.16 + deep * 0.5);
                 self.beam(
-                    a - side * 2.14 - y * 1.4,
-                    a + side * 2.14 - y * 1.4,
+                    under + side * (left - 2.14),
+                    under + side * (right + 2.14),
                     along,
                     0.55,
-                    0.48,
+                    deep,
                     IRON,
                 );
             } else {
