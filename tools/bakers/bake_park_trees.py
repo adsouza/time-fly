@@ -3,13 +3,14 @@
 Overture Maps.
 
     uv run --with pyarrow --with shapely --with numpy tools/bakers/bake_park_trees.py fetch CACHE
-    uv run --with pyarrow --with shapely --with numpy tools/bakers/bake_park_trees.py bake CACHE
+    uv run --with shapely --with numpy --with zstandard tools/bakers/bake_park_trees.py bake CACHE
 
 `fetch` saves the park's features of one Overture release as JSON; `bake` places the trees. The
 park has over 18,000 (Central Park Conservancy). OpenStreetMap maps its woods and, in the south,
 about 1,500 trees one by one; those stand where they are mapped. The rest are made up: close
 together in the woods, a row along the walls, and in loose groves over the open ground. None
-stands in water or on a path, a meadow, a ball field, a playground, a rock or a building.
+stands in water or on a path, a meadow, a ball field, a playground, a rock or a building, nor
+within a block of tennis courts (`bake_metro_courts.py`), between its courts included.
 
 The file is a list of `[x, z]` as little-endian 16-bit half-metres in the park's model space, in
 random order, so that every n-th tree is a fair sample of them.
@@ -19,6 +20,7 @@ import argparse
 import concurrent.futures
 import json
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -31,6 +33,7 @@ RELEASE = "2026-12-16.0"
 BBOX = (-73.9830, 40.7635, -73.9480, 40.8015)
 LAYERS = {"land": "base", "land_use": "base", "segment": "transportation", "building": "buildings"}
 OUT = ROOT / "data/landmarks/central_park_trees.bin"
+COURTS = ROOT / "data/buildings/modern/courts.bin"
 PARK = "central-park"
 
 TREES = 18_000
@@ -56,6 +59,7 @@ ROAD_M = 8.0
 # Ground no tree stands on, and how far (m) it reaches round what is mapped.
 BARE = {
     "pitch": 3.0,
+    "court": 1.5,
     "playground": -3.0,
     "track": 2.0,
     "bare_rock": 1.0,
@@ -112,6 +116,34 @@ def fetch(cache: Path) -> None:
 
 
 @traced
+def courts():
+    """The mapped blocks of courts near the park, as polygons (longitude, latitude)."""
+    import shapely
+    import zstandard
+
+    row = struct.Struct("<iiHHHBB")
+    data = COURTS.read_bytes()
+    count = struct.unpack_from("<I", data, 4)[0]
+    body = zstandard.ZstdDecompressor().decompress(data[8:], max_output_size=count * row.size)
+    west, south, east, north = BBOX
+    for lat, lon, half_u, half_v, bearing, *_ in row.iter_unpack(body):
+        lat, lon = lat * 1e-7, lon * 1e-7
+        if not (west < lon < east and south < lat < north):
+            continue
+        turn = bearing / 65536 * math.tau
+        # The block's sides, in degrees.
+        scale = 0.01 / (111_320.0 * math.cos(math.radians(lat))), 0.01 / 111_050.0
+        u = math.cos(turn) * half_u * scale[0], math.sin(turn) * half_u * scale[1]
+        v = -math.sin(turn) * half_v * scale[0], math.cos(turn) * half_v * scale[1]
+        yield shapely.Polygon(
+            [
+                (lon + a * u[0] + b * v[0], lat + a * u[1] + b * v[1])
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+            ]
+        )
+
+
+@traced
 def bake(cache: Path) -> None:
     import numpy as np
     import shapely
@@ -150,6 +182,7 @@ def bake(cache: Path) -> None:
     bare = [s.buffer(BARE[c]) for c, s in land if c in BARE and s.area > 0]
     bare += [s.buffer(BARE[c]) for c, s in features("land_use") if c in BARE and s.area > 0]
     bare += [s.buffer(BARE["building"]) for _, s in features("building")]
+    bare += [shapely.transform(s, local).buffer(BARE["court"]) for s in courts()]
     clear = outlines("water_outlines", WATER_CLEAR_M) + outlines("lawn_outlines", MEADOW_CLEAR_M)
     taken = shapely.union_all([*clear, *paths, *bare])
     shapely.prepare([woods, taken, park])

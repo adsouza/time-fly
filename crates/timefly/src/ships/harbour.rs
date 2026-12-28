@@ -80,7 +80,8 @@ impl Harbours {
 
     fn clear(&mut self, commands: &mut Commands) {
         for e in self.by_tile.drain().flat_map(|(_, v)| v) {
-            commands.entity(e).despawn();
+            // One in a ferry's way has been cast off.
+            commands.entity(e).try_despawn();
         }
         self.spots.clear();
         self.port_groups.clear();
@@ -211,7 +212,7 @@ pub fn moor_boats(
             true => true,
             false => {
                 for e in boats.drain(..) {
-                    commands.entity(e).despawn();
+                    commands.entity(e).try_despawn();
                 }
                 false
             }

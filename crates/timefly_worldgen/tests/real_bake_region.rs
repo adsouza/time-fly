@@ -20,6 +20,8 @@ use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSelection, FrameSource, Timeline};
 use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 
+#[path = "real_bake_region/ferry_ways.rs"]
+mod ferry_ways;
 #[path = "real_bake_region/lighthouse_shores.rs"]
 mod lighthouse_shores;
 #[path = "real_bake_region/wreck_beds.rs"]
@@ -1978,6 +1980,13 @@ fn venices_canals_open_on_the_lagoon() {
             assert!(depths[99] >= ROOMY_DEPTH_M - 0.1, "{rio}: {depths:.1?}");
         }
     });
+}
+
+/// New York's ferries never run aground, and their landings stand in the water.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn new_yorks_ferries_sail_on_drawn_water() {
+    ferry_ways::new_yorks_ferries_float();
 }
 
 /// Both a documented coastal town and the harbour district of a recorded city
