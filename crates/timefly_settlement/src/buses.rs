@@ -1,20 +1,19 @@
-//! London's red double-decker of today: low floor, two pairs of doors, dark window bands and
-//! amber number displays. +X is ahead, y = 0 the road, and its middle at the origin; its doors
-//! are on its left (−Z).
+//! London's double-deckers of every age ([`Kind`]). Each model looks along +X with y = 0 the
+//! road and its middle at the origin; the pavement is on its left (−Z). A horse bus is modelled
+//! in parts, for its horses and wheels move ([`horses`]).
 use crate::prelude::*;
 use bevy_mesh::Mesh;
-use timefly_core::transport::buses::drive::{LENGTH_M, WHEELBASE_M};
+use timefly_core::transport::buses::kinds::Kind;
 use timefly_geom::{Builder, taper};
 
 mod display;
+mod half_cab;
+pub mod horses;
+mod low_floor;
+mod metrobus;
+mod ns;
 
-pub use display::ROUTES;
-
-pub const HEIGHT_M: f32 = 4.38;
-/// Half its width and half its length (m).
-const SIDE: f32 = 1.26;
-const END: f32 = LENGTH_M as f32 / 2.0;
-const WHEEL_M: f32 = 0.48;
+pub use display::routes;
 
 const RED: [u8; 3] = [200, 24, 32];
 const GLASS: [u8; 3] = [46, 56, 66];
@@ -23,6 +22,53 @@ const GREY: [u8; 3] = [150, 153, 156];
 const WHITE: [u8; 3] = [240, 240, 232];
 const TAIL: [u8; 3] = [150, 14, 18];
 const YELLOW: [u8; 3] = [236, 196, 40];
+const CREAM: [u8; 3] = [226, 214, 180];
+const WOOD: [u8; 3] = [132, 98, 62];
+
+/// What a part is painted.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Paint {
+    /// Paint, glass or metal of this colour, the same on every bus of its kind.
+    Fixed([u8; 3]),
+    /// Lit from within.
+    Lit([u8; 3]),
+    /// The colour of the bus's line ([`livery`]).
+    Livery,
+    /// Its horses' coats, and their manes and tails ([`horses::coat`]).
+    Coat,
+    Mane,
+}
+
+/// One mesh for each paint.
+pub type Parts = Vec<(Paint, Mesh)>;
+
+/// The shapes of a model as they are built up, by paint.
+#[derive(Default)]
+struct Shapes(Vec<(Paint, Builder)>);
+
+impl Shapes {
+    fn of(&mut self, paint: Paint) -> &mut Builder {
+        let k = self.0.iter().position(|(p, _)| *p == paint);
+        let k = k.unwrap_or_else(|| {
+            self.0.push((paint, Builder::default()));
+            self.0.len() - 1
+        });
+        &mut self.0[k].1
+    }
+
+    fn fixed(&mut self, colour: [u8; 3]) -> &mut Builder {
+        self.of(Paint::Fixed(colour))
+    }
+
+    fn parts(self) -> Parts {
+        let mesh = |(paint, b): (Paint, Builder)| match paint {
+            // A horse is round.
+            Paint::Coat | Paint::Mane => (paint, b.smooth_mesh()),
+            _ => (paint, b.mesh()),
+        };
+        self.0.into_iter().map(mesh).collect()
+    }
+}
 
 /// The body's outline at one height: its front, back and sides, and how far its corners are cut.
 #[derive(Copy, Clone)]
@@ -81,146 +127,143 @@ fn block(b: &mut Builder, centre: [f32; 3], size: [f32; 3]) {
     b.cuboid(centre.into(), size.into(), Quat::IDENTITY);
 }
 
+/// The block between two opposite corners.
+fn span(b: &mut Builder, low: [f32; 3], high: [f32; 3]) {
+    let (low, high) = (Vec3::from(low), Vec3::from(high));
+    b.cuboid((low + high) * 0.5, high - low, Quat::IDENTITY);
+}
+
 /// A disc on the bus's side `z` (its outer face), `thick` deep.
 fn disc(b: &mut Builder, x: f32, y: f32, z: f32, radius: f32, thick: f32) {
-    let inner = Vec3::new(x, y, z - z.signum() * thick);
-    taper(b, inner, Vec3::new(x, y, z), radius, radius);
+    const SIDES: usize = 20;
+    let face = |z: f32| {
+        std::array::from_fn::<Vec3, SIDES, _>(|k| {
+            // Counter-clockwise as seen from its outer side.
+            let turn = std::f32::consts::TAU * k as f32 / SIDES as f32 * z.signum();
+            Vec3::new(x + radius * turn.cos(), y + radius * turn.sin(), z)
+        })
+    };
+    let (outer, inner) = (face(z), face(z - z.signum() * thick));
+    for k in 0..SIDES {
+        let j = (k + 1) % SIDES;
+        let rim = [inner[k], inner[j], outer[j], outer[k]];
+        b.add(&rim, &[[0, 1, 2], [0, 2, 3]]);
+    }
+    let fan: Vec<[usize; 3]> = (1..SIDES - 1).map(|k| [0, k, k + 1]).collect();
+    b.add(&outer, &fan);
+    let back: Vec<[usize; 3]> = fan.iter().map(|&[a, b, c]| [a, c, b]).collect();
+    b.add(&inner, &back);
 }
 
-/// The bus's meshes, one per colour, without its displays.
-pub fn model() -> Vec<([u8; 3], Mesh)> {
-    let mut parts: [(Builder, [u8; 3]); 7] =
-        [RED, GLASS, BLACK, GREY, WHITE, TAIL, YELLOW].map(|c| (Builder::default(), c));
-    {
-        let [red, glass, black, grey, white, tail, yellow] = &mut parts;
-        body(&mut red.0, &mut glass.0, &mut black.0);
-        doors(&mut glass.0, &mut black.0);
-        for (x, side) in [(1.0, -1.0), (1.0, 1.0), (-1.0, -1.0), (-1.0, 1.0f32)] {
-            let x = x * WHEELBASE_M as f32 / 2.0;
-            disc(&mut black.0, x, 0.62, side * (SIDE + 0.008), 0.6, 0.3);
-            disc(
-                &mut black.0,
-                x,
-                WHEEL_M,
-                side * (SIDE + 0.02),
-                WHEEL_M,
-                0.35,
-            );
-            disc(&mut grey.0, x, WHEEL_M, side * (SIDE + 0.035), 0.27, 0.1);
-        }
-        for side in [-1.0, 1.0f32] {
-            block(&mut white.0, [END, 0.78, side * 0.9], [0.05, 0.17, 0.3]);
-            block(&mut tail.0, [-END, 1.0, side * 1.0], [0.05, 0.42, 0.12]);
-            block(&mut tail.0, [-END, 3.95, side * 0.95], [0.05, 0.08, 0.2]);
-            // Mirrors on arms ahead of the doors and the driver.
-            let z = side * (SIDE + 0.17);
-            block(&mut black.0, [END + 0.02, 2.02, z], [0.12, 0.42, 0.2]);
-            block(
-                &mut black.0,
-                [END - 0.06, 2.26, side * SIDE],
-                [0.05, 0.05, 0.4],
-            );
-        }
-        block(&mut white.0, [END + 0.01, 0.44, 0.0], [0.03, 0.12, 0.52]);
-        block(&mut yellow.0, [-END - 0.01, 0.62, 0.0], [0.03, 0.12, 0.52]);
-        display::housings(&mut black.0);
-    }
-    parts.into_iter().map(|(b, c)| (c, b.mesh())).collect()
+/// A motor bus's axles (m along it) and half its length and width.
+#[derive(Copy, Clone)]
+struct Frame {
+    end: f32,
+    side: f32,
+    axles: [f32; 2],
 }
 
-/// The red body with its dark window bands, and the pillars between the panes.
-fn body(red: &mut Builder, glass: &mut Builder, black: &mut Builder) {
-    let (f, b, s) = (END, END, SIDE);
-    hull(
-        black,
-        &[
-            level(0.24, f - 0.12, b - 0.12, s - 0.06, 0.2),
-            level(0.36, f - 0.02, b - 0.02, s - 0.01, 0.2),
-        ],
-    );
-    hull(
-        red,
-        &[
-            level(0.34, f - 0.02, b - 0.02, s - 0.01, 0.2),
-            level(1.12, f, b, s, 0.2),
-        ],
-    );
-    hull(
-        glass,
-        &[
-            level(1.12, f - 0.02, b - 0.02, s - 0.02, 0.2),
-            level(2.12, f - 0.1, b - 0.02, s - 0.03, 0.22),
-        ],
-    );
-    hull(
-        red,
-        &[
-            level(2.12, f - 0.08, b, s - 0.01, 0.22),
-            level(2.82, f - 0.13, b, s - 0.01, 0.24),
-        ],
-    );
-    hull(
-        glass,
-        &[
-            level(2.82, f - 0.15, b - 0.02, s - 0.03, 0.24),
-            level(3.72, f - 0.33, b - 0.06, s - 0.06, 0.28),
-        ],
-    );
-    hull(
-        red,
-        &[
-            level(3.72, f - 0.31, b - 0.04, s - 0.04, 0.28),
-            level(4.12, f - 0.42, b - 0.08, s - 0.08, 0.32),
-            level(4.32, f - 0.62, b - 0.22, s - 0.26, 0.36),
-            level(HEIGHT_M, f - 1.0, b - 0.5, s - 0.6, 0.4),
-        ],
-    );
-    // The engine is behind the lower deck: no window there.
-    block(red, [-b + 0.35, 1.62, 0.0], [0.68, 1.02, 2.0 * s - 0.42]);
-    block(red, [-b + 0.62, 1.62, 0.0], [0.6, 1.02, 2.0 * s]);
-    for k in 0..4 {
-        let y = 1.3 + 0.1 * k as f32;
-        block(black, [-b + 0.005, y, 0.0], [0.02, 0.04, 1.2]);
-    }
-    for k in 0..7 {
-        let x = -b + 1.5 + 1.42 * k as f32;
-        for side in [-1.0, 1.0] {
-            block(black, [x, 3.27, side * (s - 0.045)], [0.07, 0.92, 0.03]);
-            block(black, [x, 1.62, side * (s - 0.02)], [0.07, 1.02, 0.03]);
+impl Frame {
+    fn of(kind: Kind, side: f32) -> Frame {
+        let build = kind.build();
+        let end = build.length_m / 2.0;
+        let front = end - build.front_m;
+        Frame {
+            end: end as f32,
+            side,
+            axles: [front, front - build.wheelbase_m].map(|x| x as f32),
         }
     }
-    // The front pillar of the upper deck's window.
-    block(black, [f - 0.24, 3.27, 0.0], [0.05, 0.92, 0.06]);
-}
 
-/// The front and middle doors on the left: pairs of tall panes in dark frames.
-fn doors(glass: &mut Builder, black: &mut Builder) {
-    for (x, width) in [(END - 0.98, 1.2), (0.35, 1.3)] {
-        block(black, [x, 1.24, -SIDE], [width + 0.14, 1.86, 0.05]);
-        for half in [-1.0, 1.0] {
-            let pane = [width / 2.0 - 0.07, 1.68, 0.05];
-            block(glass, [x + half * width / 4.0, 1.24, -SIDE - 0.012], pane);
+    /// Its four wheels, `radius` m, each in a dark arch, with hubs painted `hub`.
+    fn wheels(self, shapes: &mut Shapes, radius: f32, hub: [u8; 3]) {
+        for x in self.axles {
+            for side in [-self.side, self.side] {
+                let out = |m: f32| side + side.signum() * m;
+                let black = shapes.fixed(BLACK);
+                disc(black, x, radius + 0.14, out(0.008), radius + 0.12, 0.3);
+                disc(black, x, radius, out(0.02), radius, 0.35);
+                disc(shapes.fixed(hub), x, radius, out(0.035), radius * 0.56, 0.1);
+            }
         }
     }
 }
 
-/// The mesh of a bus's lit displays as it runs on route `ROUTES[route]`: amber letters on its
-/// front, back and left side.
-pub fn displays(route: usize) -> ([u8; 3], Mesh) {
-    display::lit(route)
+/// A motor bus's meshes without its signs; a horse bus's body without its horses, wheels and
+/// fore-carriage.
+pub fn model(kind: Kind) -> Parts {
+    let mut shapes = Shapes::default();
+    match kind {
+        Kind::Knifeboard => horses::knifeboard(&mut shapes),
+        Kind::GardenSeat => horses::garden_seat(&mut shapes),
+        Kind::Ns => ns::build(&mut shapes),
+        Kind::Rt | Kind::Routemaster => half_cab::build(kind, &mut shapes),
+        Kind::Metrobus => metrobus::build(&mut shapes),
+        Kind::LowFloor => low_floor::build(&mut shapes),
+    }
+    shapes.parts()
 }
 
-/// The boxes (centre and half size, m) that a fly bumps into.
-pub fn solid() -> [(Vec3, Vec3); 1] {
-    let half = Vec3::new(END, (HEIGHT_M - 0.24) / 2.0, SIDE);
-    [(Vec3::Y * (0.24 + half.y), half)]
+/// The mesh of a bus's signs as it runs on `routes(kind)[route]`.
+pub fn displays(kind: Kind, route: usize) -> (Paint, Mesh) {
+    display::signs(kind, route)
+}
+
+/// The colour of a bus of `kind` on `routes(kind)[route]`: the horse buses of a line were known
+/// by it.
+pub fn livery(kind: Kind, route: usize) -> [u8; 3] {
+    if kind.has_horses() {
+        horses::livery(route)
+    } else {
+        RED
+    }
+}
+
+/// How high (m) a bus is.
+pub fn height_m(kind: Kind) -> f32 {
+    match kind {
+        Kind::Knifeboard => horses::KNIFEBOARD.top,
+        Kind::GardenSeat => horses::GARDEN_SEAT.top,
+        Kind::Ns => ns::HEIGHT_M,
+        Kind::Rt => half_cab::RT.height,
+        Kind::Routemaster => half_cab::ROUTEMASTER.height,
+        Kind::Metrobus => metrobus::HEIGHT_M,
+        Kind::LowFloor => low_floor::HEIGHT_M,
+    }
+}
+
+/// Half a bus's width (m).
+fn half_width_m(kind: Kind) -> f32 {
+    match kind {
+        Kind::Knifeboard => horses::KNIFEBOARD.side,
+        Kind::GardenSeat => horses::GARDEN_SEAT.side,
+        Kind::Ns => ns::SIDE,
+        Kind::Rt => half_cab::RT.side,
+        Kind::Routemaster => half_cab::ROUTEMASTER.side,
+        Kind::Metrobus => metrobus::SIDE,
+        Kind::LowFloor => low_floor::SIDE,
+    }
+}
+
+/// The boxes (centre and half size, m) that a fly bumps into, without a horse bus's horses
+/// ([`horses::solid`]).
+pub fn solid(kind: Kind) -> [(Vec3, Vec3); 1] {
+    let low = 0.24;
+    let end = kind.build().length_m as f32 / 2.0;
+    let front = horses::body_front(kind).unwrap_or(end);
+    let half = Vec3::new(
+        (front + end) / 2.0,
+        (height_m(kind) - low) / 2.0,
+        half_width_m(kind),
+    );
+    [(Vec3::new(front - half.x, low + half.y, 0.0), half)]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn points(mesh: &Mesh) -> Vec<Vec3> {
+    pub(super) fn points(mesh: &Mesh) -> Vec<Vec3> {
         let p = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
         p.as_float3()
             .unwrap()
@@ -231,17 +274,23 @@ mod tests {
 
     #[test]
     fn a_bus_is_as_big_as_its_box_and_stands_on_its_wheels() {
-        let all: Vec<Vec3> = model().iter().flat_map(|(_, m)| points(m)).collect();
-        let low = all.iter().copied().reduce(Vec3::min).unwrap();
-        let high = all.iter().copied().reduce(Vec3::max).unwrap();
-        assert!(low.y.abs() < 0.06, "{low}");
-        assert!((high.y - HEIGHT_M).abs() < 1e-3);
-        assert!((high.x - low.x - LENGTH_M as f32).abs() < 0.2);
-        let [(centre, half)] = solid();
-        // Only the mirrors stand out of it.
-        for p in &all {
-            let out = (*p - centre).abs() - half;
-            assert!(out.x < 0.1 && out.y < 0.25 && out.z < 0.3, "{p}");
+        for kind in Kind::ALL {
+            let all: Vec<Vec3> = model(kind).iter().flat_map(|(_, m)| points(m)).collect();
+            let low = all.iter().copied().reduce(Vec3::min).unwrap();
+            let high = all.iter().copied().reduce(Vec3::max).unwrap();
+            let [(centre, half)] = solid(kind);
+            assert!((high.y - height_m(kind)).abs() < 0.02, "{kind:?} {high}");
+            assert!((high.x - low.x - half.x * 2.0).abs() < 0.25, "{kind:?}");
+            if kind.has_horses() {
+                assert!(low.y > 0.2, "{kind:?} {low}");
+            } else {
+                assert!(low.y.abs() < 0.06, "{kind:?} {low}");
+            }
+            // Only the mirrors, steps and lamps stand out of it.
+            for p in &all {
+                let out = (*p - centre).abs() - half;
+                assert!(out.x < 0.15 && out.y < 0.25 && out.z < 0.3, "{kind:?} {p}");
+            }
         }
     }
 
@@ -258,14 +307,34 @@ mod tests {
     }
 
     #[test]
-    fn every_route_is_lit_on_the_front_back_and_left() {
-        for route in 0..ROUTES.len() {
-            let (_, mesh) = displays(route);
-            let all = points(&mesh);
-            assert!(all.iter().any(|p| p.x > END - 0.2));
-            assert!(all.iter().any(|p| p.x < -END + 0.1));
-            assert!(all.iter().any(|p| p.z < -SIDE && p.x.abs() < 4.5));
-            assert!(all.iter().all(|p| p.y > 2.1 && p.y < 2.85));
+    fn every_route_is_signed_where_it_can_be_read() {
+        for kind in Kind::ALL {
+            let [(centre, half)] = solid(kind);
+            for route in 0..routes(kind).len() {
+                let (_, mesh) = displays(kind, route);
+                let all = points(&mesh);
+                assert!(all.iter().any(|p| p.z < -half.z * 0.8), "{kind:?}");
+                if !kind.has_horses() {
+                    let front = all.iter().any(|p| p.x > half.x - 0.7);
+                    let back = all.iter().any(|p| p.x < -half.x + 0.7);
+                    assert!(front && back, "{kind:?}");
+                }
+                for p in &all {
+                    let out = (*p - centre).abs() - half;
+                    assert!(out.max_element() < 0.12, "{kind:?} {p}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn only_the_horse_buses_take_their_lines_colour() {
+        for kind in Kind::ALL {
+            let painted = model(kind).iter().any(|(p, _)| *p == Paint::Livery);
+            assert_eq!(painted, kind.has_horses(), "{kind:?}");
+            let colours: std::collections::HashSet<_> =
+                (0..routes(kind).len()).map(|r| livery(kind, r)).collect();
+            assert_eq!(colours.len() > 1, kind.has_horses(), "{kind:?}");
         }
     }
 }
