@@ -1,4 +1,4 @@
-//! The shopfronts of a chunk in one draw. They come in some 200 colours, so a mesh and a
+//! The shopfronts of a chunk in one draw, with its awnings and signs. They come in some 200 colours, so a mesh and a
 //! material for each made hundreds of draws of a street of shops. Every colour is a texel of one
 //! small texture instead, and a face's texture coordinates pick its own.
 
@@ -22,7 +22,7 @@ pub(super) struct ShopPaint {
     pub(super) material: Handle<StandardMaterial>,
 }
 
-/// Every colour a shopfront is drawn in.
+/// Every colour a shopfront, an awning or a sign is drawn in.
 fn colours() -> BTreeSet<[u8; 3]> {
     let emblems = [
         PharmacyEmblem::GreenCross,
@@ -56,6 +56,9 @@ fn colours() -> BTreeSet<[u8; 3]> {
                 found.extend(model(&[shop], default()).into_keys());
             }
         }
+    }
+    for piece in timefly_settlement::street_signs::one_of_each() {
+        found.extend(model(&[piece], default()).into_keys());
     }
     found
 }

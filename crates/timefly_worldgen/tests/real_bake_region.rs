@@ -2106,9 +2106,10 @@ fn chittagong_has_a_riverside_market_in_1526() {
         let (lat, lon) = geo_to_latlon(render_to_geo(
             frame.local_to_dir(landing.at[0], landing.at[1]),
         ));
-        // The north-bank landing is south of the market at the Chaktai approach.
+        // The north-bank landing is south of the market at the Chaktai approach, where
+        // OpenStreetMap has the bank at 22.327.
         assert!(
-            (22.329..22.3355).contains(&lat) && (91.838..91.848).contains(&lon),
+            (22.325..22.3355).contains(&lat) && (91.838..91.848).contains(&lon),
             "Karnaphuli landing at {lat}, {lon}"
         );
     });
@@ -6007,7 +6008,7 @@ fn region_today(centre: [f64; 3]) -> (timefly_core::region::grid::RegionGrid, Re
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn built_up_shores_keep_to_the_survey_from_any_region() {
-    use timefly_core::hydrology::coastmask::harbours;
+    use timefly_core::hydrology::coastmask;
     use timefly_core::terrain::blended_height_m;
     use timefly_core::terrain::swash::swash_crest_m;
 
@@ -6049,7 +6050,7 @@ fn built_up_shores_keep_to_the_survey_from_any_region() {
             let (mut land, mut washed, mut astray) = (0, Vec::new(), Vec::new());
             for (i, j) in (-45..=45).flat_map(|i| (-45..=45).map(move |j| (i, j))) {
                 let (x, z) = (x0 + f64::from(i) * 20.0, z0 + f64::from(j) * 20.0);
-                let m = harbours::land_m(frame.local_to_dir(x, z), year).unwrap();
+                let m = coastmask::fine_land_m(frame.local_to_dir(x, z), year).unwrap();
                 if m.abs() < 15.0 {
                     continue;
                 }
@@ -6073,6 +6074,71 @@ fn built_up_shores_keep_to_the_survey_from_any_region() {
             assert!(washed.is_empty(), "{name}: the swash reaches {washed:?}");
         }
     }
+}
+
+/// Built-up land in cities without a harbour box keeps out of the drawn sea too: their shores
+/// follow the city boxes. Each city's built cells (GHSL, 2020) at least 40 m inside the survey's
+/// shore stand dry and out of the swash, but for one in a hundred beside a river's mouth, whose
+/// own bed is drawn.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn coastal_cities_stand_out_of_the_sea() {
+    use timefly_core::hydrology::coastmask;
+    use timefly_core::settlement::city::ghsl;
+    use timefly_core::terrain::blended_height_m;
+    use timefly_core::terrain::swash::swash_crest_m;
+
+    let year = YearsBp(0.0).year();
+    let epoch = ghsl::epoch_for(year.into()).unwrap();
+    let mut failed = Vec::new();
+    for (name, lat, lon) in [
+        ("Auckland", -36.85, 174.76),
+        ("Qingdao", 36.07, 120.33),
+        ("Lagos", 6.45, 3.4),
+        ("Philadelphia", 39.93, -75.12),
+        ("Guayaquil", -2.2, -79.88),
+    ] {
+        let (grid, frame) = region_today(geo_to_render(latlon_to_geo(lat, lon)).0.to_array());
+        let (mut built, mut drowned, mut washed) = (0, Vec::new(), 0);
+        for city in &epoch.cities {
+            if (city.at[0] - lat).abs() > 0.5 || (city.at[1] - lon).abs() > 0.5 {
+                continue;
+            }
+            let c = city.unpack();
+            let (half, cell) = (c.half as usize, c.cell_m / 111_195.0);
+            for (k, _) in c.cells.iter().enumerate().filter(|(_, v)| **v > 0) {
+                let off = |n: usize| (n as f64 + 0.5 - half as f64) * cell;
+                let (i, j) = (k % (2 * half), k / (2 * half));
+                let at = (
+                    c.at[0] - off(j),
+                    c.at[1] + off(i) / c.at[0].to_radians().cos(),
+                );
+                let dir = geo_to_render(latlon_to_geo(at.0, at.1));
+                if coastmask::fine_land_m(dir, year).is_none_or(|m| !(40.0..1_000.0).contains(&m)) {
+                    continue;
+                }
+                let (x, z) = frame.dir_to_local(dir).unwrap();
+                built += 1;
+                if blended_height_m(&grid, x, z) <= 0.0 {
+                    drowned.push((format!("{:.4}", at.0), format!("{:.4}", at.1)));
+                } else if swash_crest_m(&grid, x, z) > 0.0 {
+                    washed += 1;
+                }
+            }
+        }
+        println!(
+            "{name}: of {built} built cells by the shore {} drowned, {washed} washed; {:?}",
+            drowned.len(),
+            &drowned[..drowned.len().min(12)]
+        );
+        if built < 500 || (drowned.len() + washed) * 100 > built {
+            failed.push(name);
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "the sea reaches built-up land: {failed:?}"
+    );
 }
 
 /// Regression for the Governors Island bug shots (2026-12-18/19): the island's playground and

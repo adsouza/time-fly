@@ -1,7 +1,7 @@
 //! The present-day streets' close detail ([`timefly_settlement::street_detail`]): sidewalks and
-//! kerbs, cycle lanes and tracks, crossings, traffic signals and bus stops. The settlement tiles
+//! kerbs, cycle lanes and tracks, crossings, traffic signals, bus stops and signs. The settlement tiles
 //! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour
-//! and one for its shopfronts ([`super::shop_paint`]), only while the camera is within
+//! and one for its shopfronts, awnings and signs ([`super::shop_paint`]), only while the camera is within
 //! [`SPAWN_M`] of it, and drops them past [`KEEP_M`].
 
 use std::collections::{HashMap, HashSet};
@@ -22,6 +22,7 @@ use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_settlement::street_detail::{
     BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
 };
+use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
 use timefly_settlement::survey::CHUNK_M;
 
 type ChunkId = (Entity, i32, i32);
@@ -35,7 +36,7 @@ pub(super) struct Drawn {
     materials: HashMap<[u8; 3], Paint>,
     slab_materials: HashMap<[u8; 3], Paint>,
     paint_materials: HashMap<[u8; 3], Paint>,
-    sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
+    sign_materials: HashMap<Texture, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
 }
 
@@ -187,13 +188,17 @@ fn build(
 ) -> Entity {
     // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
     // distance to its origin, whatever its bounds (Lyon and London 1929, 2026-12-18: from
-    // the chunk's corner, pavements by the camera faded out as sky-blue strips).
+    // the chunk's corner, pavements by the camera faded out as sky-blue strips). And at its
+    // streets' height: from the sea's, nothing showed in a city higher than the fade is long
+    // (Mexico City, 2026-12-28).
     let centre = origin + CHUNK_M / 2.;
     let offset = centre - tile_origin;
     let drop = timefly_core::terrain::curvature_drop_m(eye.distance(centre)) as f32;
+    let height = street_height(pieces);
+    let lower = |mesh: Mesh| mesh.translated_by(Vec3::Y * -height);
     let parent = commands
         .spawn((
-            Transform::from_xyz(offset.x as f32, -drop, offset.y as f32),
+            Transform::from_xyz(offset.x as f32, height - drop, offset.y as f32),
             Visibility::Inherited,
             ChildOf(id.0),
         ))
@@ -208,7 +213,10 @@ fn build(
                 paint.push(piece.clone())
             }
             Piece::Slab { .. } | Piece::Bumpout { .. } => slabs.push(piece.clone()),
-            Piece::Shopfront { .. } => shops.push(piece.clone()),
+            Piece::Shopfront { .. }
+            | Piece::Canopy(_)
+            | Piece::StreetSign(_)
+            | Piece::HighwaySign(_) => shops.push(piece.clone()),
             _ => other.push(piece.clone()),
         }
     }
@@ -242,7 +250,7 @@ fn build(
                 VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
-            paint.dress(&mut part, builder.mesh(), meshes);
+            paint.dress(&mut part, lower(builder.mesh()), meshes);
         }
     }
     if !shops.is_empty() {
@@ -251,7 +259,7 @@ fn build(
             .get_or_insert_with(|| ShopPaint::new(materials, images));
         if let Some(mesh) = paint.mesh(&mut model(&shops, centre)) {
             commands.spawn((
-                Mesh3d(meshes.add(mesh)),
+                Mesh3d(meshes.add(lower(mesh))),
                 MeshMaterial3d(paint.material.clone()),
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -261,24 +269,21 @@ fn build(
             ));
         }
     }
-    for (lang, sign_mesh) in shopfront_signs_meshes(pieces, centre) {
-        let sign_mat = drawn
+    let shop_signs = shopfront_signs_meshes(pieces, centre)
+        .into_iter()
+        .map(|(lang, mesh)| (Texture::Shops(lang), mesh));
+    let signs = sign_faces(pieces, centre)
+        .into_iter()
+        .map(|(lettering, mesh)| (Texture::Signs(lettering), mesh));
+    for (texture, mesh) in shop_signs.chain(signs) {
+        let material = drawn
             .sign_materials
-            .entry(lang)
-            .or_insert_with(|| {
-                materials.add(StandardMaterial {
-                    base_color: Color::WHITE,
-                    base_color_texture: Some(images.add(super::shop_signs::build_sign_atlas(lang))),
-                    emissive: crate::scene::shade_floor_emissive(Color::srgb(0.65, 0.65, 0.65)),
-                    perceptual_roughness: 0.78,
-                    reflectance: 0.2,
-                    ..default()
-                })
-            })
+            .entry(texture)
+            .or_insert_with(|| sign_material(materials, images.add(texture.image())))
             .clone();
         commands.spawn((
-            Mesh3d(meshes.add(sign_mesh)),
-            MeshMaterial3d(sign_mat),
+            Mesh3d(meshes.add(lower(mesh))),
+            MeshMaterial3d(material),
             Transform::default(),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
@@ -289,11 +294,63 @@ fn build(
     parent
 }
 
+/// The height (m) half way between the lowest and the highest of `pieces`.
+fn street_height(pieces: &[Piece]) -> f32 {
+    let heights = || pieces.iter().map(|p| p.anchor().y);
+    heights()
+        .reduce(f32::min)
+        .zip(heights().reduce(f32::max))
+        .map_or(0.0, |(low, high)| (low + high) * 0.5)
+}
+
+/// The texture of a kind of lettered sign.
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+enum Texture {
+    Shops(SignLanguage),
+    Signs(Lettering),
+}
+
+impl Texture {
+    fn image(self) -> Image {
+        match self {
+            Self::Shops(lang) => super::shop_signs::build_sign_atlas(lang),
+            Self::Signs(lettering) => super::street_signs::build_atlas(lettering),
+        }
+    }
+}
+
+/// What a lettered sign is drawn in. Its light in the shade takes its own colours too: a plain
+/// grey one hid the letters on every wall turned from the sun.
+fn sign_material(
+    materials: &mut Assets<StandardMaterial>,
+    texture: Handle<Image>,
+) -> Handle<StandardMaterial> {
+    materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        base_color_texture: Some(texture.clone()),
+        emissive: crate::scene::shade_floor_emissive(Color::WHITE),
+        emissive_texture: Some(texture),
+        perceptual_roughness: 0.78,
+        reflectance: 0.2,
+        ..default()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
     use timefly_settlement::street_detail::Piece;
+
+    #[test]
+    fn a_signs_letters_show_in_the_shade() {
+        let mut materials = Assets::<StandardMaterial>::default();
+        let texture = Assets::<Image>::default().add(Image::default());
+        let sign = sign_material(&mut materials, texture.clone());
+        let sign = materials.get(&sign).expect("the material");
+        assert_eq!(sign.emissive_texture, Some(texture));
+        assert_eq!(sign.base_color_texture, sign.emissive_texture);
+    }
 
     #[test]
     fn street_detail_uses_abrupt_visibility_range() {
@@ -305,10 +362,10 @@ mod tests {
         let tile = app.world_mut().spawn_empty().id();
         let pieces = vec![Piece::Paint {
             corners: [
-                Vec3::new(0.0, 0.1, 0.0),
-                Vec3::new(4.0, 0.1, 0.0),
-                Vec3::new(4.0, 0.1, 1.0),
-                Vec3::new(0.0, 0.1, 1.0),
+                Vec3::new(0.0, 2240.0, 0.0),
+                Vec3::new(4.0, 2240.0, 0.0),
+                Vec3::new(4.0, 2240.0, 1.0),
+                Vec3::new(0.0, 2240.0, 1.0),
             ],
             colour: [230, 230, 224],
         }];
@@ -339,9 +396,21 @@ mod tests {
         let mut ranges = app
             .world_mut()
             .query_filtered::<&VisibilityRange, With<ChildOf>>();
-        let found: Vec<_> = ranges.iter(app.world()).filter(|_| true).collect();
+        let found: Vec<_> = ranges.iter(app.world()).cloned().collect();
         assert!(!found.is_empty(), "expected street detail child entity");
         assert!(app.world().get::<ChildOf>(parent).is_some());
+        // The range is measured from the mesh's origin: in a high city it is up at the streets.
+        let height = app.world().get::<Transform>(parent).unwrap().translation.y;
+        assert!((height - 2240.0).abs() < 1.0, "{height}");
+        let heights: Vec<f32> = app
+            .world()
+            .resource::<Assets<Mesh>>()
+            .iter()
+            .filter_map(|(_, mesh)| mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3())
+            .flatten()
+            .map(|p| p[1])
+            .collect();
+        assert!(!heights.is_empty() && heights.iter().all(|y| y.abs() < 1.0));
         for range in found {
             assert!(
                 range.is_abrupt(),

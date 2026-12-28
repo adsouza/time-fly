@@ -278,7 +278,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 | Layer | Modules |
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
-| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `web_startup`, `window_memory`, `work` |
+| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
 | Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
@@ -589,6 +589,12 @@ recorded. Natively it then handles the hidden headless modes (`--check-data`, `-
 runs `timefly::app`. On the web the same steps run asynchronously, report progress to the HTML
 loading overlay (`web_startup.js`) and read flags from the URL query string. `args.rs` parses both
 argv and the query string into one `LaunchArgs`.
+
+The page counts how it is played in GoatCounter (`packaging/web/usage.js`), on the published site
+only and each thing once a visit: the page is opened, the globe is up (`showGlobe` in
+`web_startup.js`), the player's first input, the minutes they have played, and, from the game
+(`usage`), their first dive, each date they fly in a region at, and each landmark and animal the
+tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
 
 `lib.rs::app` assembles the plugins:
 
@@ -946,6 +952,15 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Distant blocks compete for one budget by apparent height, with mapped roofs
   eligible 25% farther away than equally tall generated roofs at the cap.
   The tiles hand the plants their reservation.
+- **Signs and awnings** (`timefly_settlement::street_signs`): the maps hold no street names, so
+  every junction has made-up ones ("This Way" at "That Way"). `timefly_core`'s
+  `settlement::city::street_signs` holds the words, for streets and for highways, in each
+  language the shops speak and a few more, and tells how each country hangs and paints them:
+  plates on a corner post, on the houses' walls, or on low boards. A street keeps its name
+  across a tile's crossings (`names`). Signs over highways stand past exits and now and then
+  between them, and say what suits their number of lanes (`highways`). Tall buildings have
+  awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
+  drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

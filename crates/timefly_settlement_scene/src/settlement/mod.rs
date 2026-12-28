@@ -39,6 +39,7 @@ mod shop_paint;
 mod shop_signs;
 mod stepped;
 mod street_detail;
+mod street_signs;
 pub mod survey;
 pub mod textures;
 pub mod tiles;
