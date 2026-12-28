@@ -34,9 +34,11 @@
 //! A [`RequestPurpose::Neighbour`] request generates a region beside the current one without
 //! leaving it: the result waits in [`PendingRegion`], the state stays `InRegion`, and a failure
 //! is a [`RegionPreloadFailed`] (never a return to the globe). [`RegionSwapRequested`] promotes
-//! it; whoever sends that gates it on an opaque cloud.
+//! it; whoever sends that gates it on an opaque cloud. In the web's region worker neighbours are
+//! made before any request, too, and kept on disk ([`early`]).
 
 pub mod canals;
+pub mod early;
 pub mod frames;
 pub mod generate;
 pub mod globe_tiles;
@@ -570,6 +572,8 @@ impl Plugin for RegionPlugin {
             .init_resource::<LargeGenBudget>()
             .init_resource::<RegionDoing>()
             .init_resource::<PendingRegion>()
+            .init_resource::<early::KeptRegions>()
+            .init_resource::<early::FlightOutlook>()
             .init_resource::<ShownBiomes>()
             .init_resource::<crate::application::view::Canals>()
             .add_logged_state::<RegionState>()
@@ -604,12 +608,14 @@ impl Plugin for RegionPlugin {
                     job::cancel_request,
                     cancel_preload,
                     start_region_request,
+                    early::make_neighbours_early,
                     poll_tile_manifest,
                     poll_overview,
                     globe_tiles::stream_globe_tiles,
                     advance_frames,
                     advance_tiles,
                     advance_climate,
+                    job::poll_early,
                     poll_generation,
                     publish_doing,
                 )

@@ -1090,6 +1090,36 @@ mod tests {
     }
 
     #[test]
+    fn the_soviet_union_wrote_its_republics_signs_in_russian() {
+        use SignLanguage::*;
+        for (country, year, want) in [
+            ("Palestine", 1974.0, Some(Arabic)),
+            ("Israel", 1929.0, Some(Arabic)),
+            ("Israel", 1974.0, Some(English)),
+            ("Tajikistan", 1857.0, Some(Persian)),
+            ("Tajikistan", 1974.0, Some(Russian)),
+            ("Uzbekistan", 1857.0, Some(Persian)),
+            ("Uzbekistan", 1974.0, Some(Russian)),
+            ("Uzbekistan", 2026.0, Some(English)),
+            ("Kazakhstan", 2026.0, Some(Russian)),
+            ("Kyrgyzstan", 1974.0, Some(Russian)),
+            ("Azerbaijan", 1857.0, Some(Turkish)),
+            ("Azerbaijan", 1974.0, Some(Russian)),
+            ("Azerbaijan", 2026.0, Some(Turkish)),
+            ("Estonia", 1857.0, Some(English)),
+            ("Estonia", 1974.0, Some(Russian)),
+            ("Estonia", 2026.0, Some(English)),
+            ("France", 1974.0, None),
+        ] {
+            assert_eq!(
+                eurasia_override(country, YearCe(year)),
+                want,
+                "{country} {year}"
+            );
+        }
+    }
+
+    #[test]
     fn every_shipped_city_country_maps_to_a_region_and_borders_match() {
         for city in shipped_cities() {
             assert!(
@@ -1226,6 +1256,69 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn ancient_signs_change_with_whoever_ruled() {
+        use ShopfrontSign::{EmblemOnly, Text};
+        use SignLanguage::*;
+        // The country, a latitude and longitude in it, the year.
+        for (country, lat, lon, year, want) in [
+            ("Greece", 38.0, 23.7, -900.0, EmblemOnly),
+            ("Cyprus", 35.0, 33.0, 100.0, Text(Greek)),
+            // Anatolia after Manzikert, but for its west.
+            ("Turkey", 37.9, 32.5, 1000.0, Text(Greek)),
+            ("Turkey", 37.9, 32.5, 1100.0, Text(Persian)),
+            ("Turkey", 41.0, 29.0, 1100.0, Text(Greek)),
+            // Alexander's heirs and Rome, then the caliphs.
+            ("Egypt", 30.0, 31.2, -400.0, EmblemOnly),
+            ("Syria", 33.5, 36.3, 100.0, Text(Greek)),
+            ("Jordan", 32.0, 35.9, 700.0, Text(Arabic)),
+            ("Iraq", 33.3, 44.4, 100.0, Text(Greek)),
+            ("Iraq", 33.3, 44.4, 400.0, EmblemOnly),
+            ("Iraq", 33.3, 44.4, 700.0, Text(Arabic)),
+            ("Yemen", 15.4, 44.2, 400.0, EmblemOnly),
+            ("Yemen", 15.4, 44.2, 700.0, Text(Arabic)),
+            // Cyrene spoke Greek and Carthage, once Roman, Latin.
+            ("Libya", 32.8, 21.9, 100.0, Text(Greek)),
+            ("Libya", 32.6, 14.3, 100.0, Text(Latin)),
+            ("Tunisia", 36.8, 10.2, -300.0, EmblemOnly),
+            ("Morocco", 34.0, -5.0, 900.0, Text(Arabic)),
+            ("Iran", 29.6, 52.5, 400.0, EmblemOnly),
+            ("Iran", 29.6, 52.5, 900.0, Text(Persian)),
+            ("Italy", 41.9, 12.5, -600.0, EmblemOnly),
+            ("Italy", 41.9, 12.5, -400.0, Text(Latin)),
+            // Toledo fell in 1085, Córdoba not before the shops turn modern.
+            ("Spain", 40.0, -4.0, -300.0, EmblemOnly),
+            ("Spain", 40.0, -4.0, 100.0, Text(Latin)),
+            ("Spain", 40.0, -4.0, 1000.0, Text(Arabic)),
+            ("Spain", 40.0, -4.0, 1100.0, Text(Latin)),
+            ("Spain", 37.9, -4.8, 1100.0, Text(Arabic)),
+            ("Spain", 42.9, -8.5, 1000.0, Text(Latin)),
+            ("France", 48.9, 2.4, -200.0, EmblemOnly),
+            ("France", 48.9, 2.4, 100.0, Text(Latin)),
+            // Britain and the German lands wrote little between Rome and Charlemagne.
+            ("United Kingdom", 51.5, -0.1, 1.0, EmblemOnly),
+            ("United Kingdom", 51.5, -0.1, 300.0, Text(Latin)),
+            ("United Kingdom", 51.5, -0.1, 600.0, EmblemOnly),
+            ("United Kingdom", 51.5, -0.1, 1000.0, Text(Latin)),
+            ("Germany", 50.9, 7.0, 300.0, Text(Latin)),
+            ("Germany", 50.9, 7.0, 600.0, EmblemOnly),
+            ("Germany", 50.9, 7.0, 1000.0, Text(Latin)),
+            ("Bulgaria", 42.1, 24.7, -400.0, EmblemOnly),
+            ("Bulgaria", 42.1, 24.7, 100.0, Text(Greek)),
+            ("Hungary", 47.5, 19.0, 300.0, Text(Latin)),
+            ("Hungary", 47.5, 19.0, 1000.0, EmblemOnly),
+            ("Ukraine", 50.5, 30.5, 900.0, EmblemOnly),
+            ("Ukraine", 50.5, 30.5, 1000.0, Text(Russian)),
+            ("Norway", 59.9, 10.8, 1000.0, EmblemOnly),
+        ] {
+            assert_eq!(
+                ancient_shopfront_sign(country, lat, lon, YearCe(year)),
+                want,
+                "{country} ({lat}, {lon}) {year}"
+            );
         }
     }
 }

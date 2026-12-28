@@ -26,7 +26,7 @@ use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
 use timefly_core::work::Doing;
 
 const MAGIC: &[u8; 4] = b"TFWK";
-const VERSION: u32 = 5;
+const VERSION: u32 = 6;
 
 /// A grid's key: the game gives each grid it sends one, and drops it when it no longer holds
 /// the grid.
@@ -95,6 +95,12 @@ pub struct GenerateRequest {
     pub pass_id: Option<u32>,
     pub climate: Option<ClimateKeys>,
     pub landuse: Option<LandUseKeys>,
+    /// Whether the worker keeps the region on disk under its id ([`FromWorker::Kept`]), for a
+    /// [`ToWorker::Want`] later.
+    pub keep: bool,
+    /// Whether the game wants the region as soon as it is made. One it doesn't is made ahead of
+    /// need: settlement tiles go before it.
+    pub send: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -108,6 +114,14 @@ pub enum ToWorker {
     Pass(PassRequest),
     Generate(GenerateRequest),
     Cancel {
+        id: u32,
+    },
+    /// The game wants region `id` after all: once it is made, or from disk.
+    Want {
+        id: u32,
+    },
+    /// Region `id` need not be kept on disk any more.
+    Forget {
         id: u32,
     },
     /// The settlements of the region the worker made as `region`, whose tiles the game asks for
@@ -159,6 +173,16 @@ pub enum FromWorker {
     Failed {
         id: u32,
         error: String,
+    },
+    /// It can keep this many regions on disk ([`GenerateRequest::keep`]).
+    Shelf {
+        slots: u32,
+    },
+    /// Region `id` is made and kept on disk. If the game wants it, it follows.
+    Kept {
+        id: u32,
+        /// The run's compute in the worker.
+        ms: f64,
     },
     /// What it does for a pass or a region it is still at.
     Progress {
@@ -216,6 +240,12 @@ fn header(w: &mut Writer, tag: u8) {
     w.0.extend_from_slice(MAGIC);
     w.u32(VERSION);
     w.u8(tag);
+}
+
+/// A message that is all `id`, or starts with it.
+fn write_id(w: &mut Writer, tag: u8, id: u32) {
+    header(w, tag);
+    w.u32(id);
 }
 
 fn open(bytes: &[u8]) -> Result<(Reader<'_>, u8), GridDecodeError> {
@@ -498,6 +528,8 @@ const CANCEL: u8 = 5;
 const TABLE: u8 = 6;
 const SETTLEMENTS: u8 = 7;
 const TILE: u8 = 8;
+const WANT: u8 = 9;
+const FORGET: u8 = 10;
 
 const READY: u8 = 0;
 const SETUP_FAILED: u8 = 1;
@@ -508,6 +540,8 @@ const MEMORY: u8 = 5;
 const TILE_PLACED: u8 = 6;
 const TILE_FAILED: u8 = 7;
 const PROGRESS: u8 = 8;
+const SHELF: u8 = 9;
+const KEPT: u8 = 10;
 
 /// A [`ToWorker::Table`] message from borrowed parts.
 pub fn table_bytes(path: &str, bytes: &[u8]) -> Vec<u8> {
@@ -634,11 +668,12 @@ impl ToWorker {
                     }
                     None => w.u8(0),
                 }
+                w.u8(u8::from(g.keep));
+                w.u8(u8::from(g.send));
             }
-            ToWorker::Cancel { id } => {
-                header(&mut w, CANCEL);
-                w.u32(*id);
-            }
+            ToWorker::Cancel { id } => write_id(&mut w, CANCEL, *id),
+            ToWorker::Want { id } => write_id(&mut w, WANT, *id),
+            ToWorker::Forget { id } => write_id(&mut w, FORGET, *id),
             ToWorker::Settlements {
                 id,
                 region,
@@ -676,6 +711,8 @@ impl ToWorker {
             PASS => ToWorker::Pass(read_pass(r)?),
             GENERATE => ToWorker::Generate(read_generate(r)?),
             CANCEL => ToWorker::Cancel { id: r.u32()? },
+            WANT => ToWorker::Want { id: r.u32()? },
+            FORGET => ToWorker::Forget { id: r.u32()? },
             SETTLEMENTS => ToWorker::Settlements {
                 id: r.u32()?,
                 region: r.u32()?,
@@ -713,7 +750,7 @@ impl FromWorker {
             PASS_DONE => Ok(ReplyOwner::Pass(reader.u32()?)),
             TILE_PLACED | TILE_FAILED => Ok(ReplyOwner::Tile(reader.u32()?)),
             // Its request may be over: the game then has no use for it.
-            READY | SETUP_FAILED | MEMORY | PROGRESS => Ok(ReplyOwner::Link),
+            READY | SETUP_FAILED | MEMORY | PROGRESS | SHELF | KEPT => Ok(ReplyOwner::Link),
             _ => Err(GridDecodeError::Header),
         }
     }
@@ -770,6 +807,11 @@ impl FromWorker {
                 w.u32(*id);
                 w.str(error);
             }
+            FromWorker::Shelf { slots } => write_id(&mut w, SHELF, *slots),
+            FromWorker::Kept { id, ms } => {
+                write_id(&mut w, KEPT, *id);
+                w.f64(*ms);
+            }
             FromWorker::Progress { id, doing } => {
                 header(&mut w, PROGRESS);
                 w.u32(*id);
@@ -815,10 +857,12 @@ impl FromWorker {
                 id: r.u32()?,
                 error: r.string()?,
             },
-            PROGRESS => FromWorker::Progress {
+            SHELF => FromWorker::Shelf { slots: r.u32()? },
+            KEPT => FromWorker::Kept {
                 id: r.u32()?,
-                doing: Doing::from_code(r.u32()?).ok_or(GridDecodeError::Invalid("progress"))?,
+                ms: r.f64()?,
             },
+            PROGRESS => read_progress(r)?,
             TILE_PLACED => FromWorker::Tile {
                 id: r.u32()?,
                 ms: r.f64()?,
@@ -828,16 +872,27 @@ impl FromWorker {
                 id: r.u32()?,
                 error: r.string()?,
             },
-            MEMORY => FromWorker::Memory {
-                bytes: r.u64()?,
-                live: r.u64()?,
-                peak: r.u64()?,
-                after: r.string()?,
-            },
+            MEMORY => read_memory(r)?,
             _ => return Err(GridDecodeError::Invalid("message tag")),
         };
         finish(r, message)
     }
+}
+
+fn read_progress(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
+    Ok(FromWorker::Progress {
+        id: r.u32()?,
+        doing: Doing::from_code(r.u32()?).ok_or(GridDecodeError::Invalid("progress"))?,
+    })
+}
+
+fn read_memory(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
+    Ok(FromWorker::Memory {
+        bytes: r.u64()?,
+        live: r.u64()?,
+        peak: r.u64()?,
+        after: r.string()?,
+    })
 }
 
 fn read_setup(r: &mut Reader) -> Result<Setup, GridDecodeError> {
@@ -891,6 +946,8 @@ fn read_generate(r: &mut Reader) -> Result<GenerateRequest, GridDecodeError> {
         pass_id: read_key(r)?,
         climate: read_climate(r)?,
         landuse: read_landuse(r)?,
+        keep: flag(r)?,
+        send: flag(r)?,
     })
 }
 
@@ -1179,7 +1236,11 @@ mod tests {
                     grids: vec![Some(9), None],
                     density_scale: 1.5,
                 }),
+                keep: true,
+                send: false,
             }),
+            ToWorker::Want { id: 12 },
+            ToWorker::Forget { id: 12 },
             ToWorker::Cancel { id: 12 },
             ToWorker::Settlements {
                 id: 13,
@@ -1281,6 +1342,8 @@ mod tests {
                 id: 2,
                 error: "grid 3 was never sent".into(),
             },
+            FromWorker::Shelf { slots: 13 },
+            FromWorker::Kept { id: 3, ms: 7.5 },
             FromWorker::Progress {
                 id: 3,
                 doing: Doing::counted(timefly_core::work::Step::Ground, 41, 100),
