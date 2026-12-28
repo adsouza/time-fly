@@ -59,6 +59,8 @@ WAYS_BETWEEN_BUILDINGS = {
 OLD_CITIES_AFTER = "heritage-40.json"
 # The last heritage group whose packs come before the Arctic cities' and the escalator towns'.
 LATER_TOWNS_AFTER = "heritage-43b-mines.json"
+# The last heritage group whose packs come before the second list of metro downtowns.
+SECOND_DOWNTOWNS_AFTER = "heritage-44-pools.json"
 
 MODEL_FILES = (
     "models.json",
@@ -87,7 +89,9 @@ MODEL_FILES = (
     "arctic.json",
     "escalator-towns.json",
     "metro-downtowns.json",
-    *(name for name in HERITAGE if name > LATER_TOWNS_AFTER),
+    *(name for name in HERITAGE if LATER_TOWNS_AFTER < name <= SECOND_DOWNTOWNS_AFTER),
+    "metro-downtowns-2.json",
+    *(name for name in HERITAGE if name > SECOND_DOWNTOWNS_AFTER),
 )
 
 
