@@ -87,7 +87,7 @@ impl Section {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
-            Section::Trains => "Trains, trams, buses, trucks and cable cars",
+            Section::Trains => "Trains, trams, buses, trucks, tractors and cable cars",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -212,6 +212,15 @@ impl Find {
     /// An eighteen-wheeler with a shipping container.
     pub fn container_truck() -> Find {
         Find::known(CONTAINER_TRUCK.0)
+    }
+
+    /// A tractor at work, whatever its age.
+    pub fn tractor() -> Find {
+        Find::known(TRACTOR.0)
+    }
+
+    pub fn combine_harvester() -> Find {
+        Find::known(COMBINE_HARVESTER.0)
     }
 
     pub fn aircraft(model: Model) -> Find {
@@ -339,6 +348,8 @@ const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
 const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
+const TRACTOR: (&str, &str) = ("farm/tractor", "Tractor");
+const COMBINE_HARVESTER: (&str, &str) = ("farm/combine-harvester", "Combine harvester");
 
 /// Today's keeps the plain id that finds from before the older ones were saved under.
 fn bus(kind: Bus) -> (&'static str, &'static str) {
@@ -784,7 +795,10 @@ impl Catalogue {
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
         let buses = Bus::ALL.map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
-        for (id, name) in cables.chain(buses).chain([CONTAINER_TRUCK]) {
+        for (id, name) in cables
+            .chain(buses)
+            .chain([CONTAINER_TRUCK, TRACTOR, COMBINE_HARVESTER])
+        {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {

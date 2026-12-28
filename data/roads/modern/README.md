@@ -24,7 +24,7 @@ A new group of building windows goes after the old cities in `MODEL_FILES`, so t
 
 ## Metro downtowns
 
-Street packs 9224–9520 (18.7 MB) hold the 1,767 tiles that the 56 [metro downtown surveys](../../buildings/modern/README.md#metro-downtowns) add, for 62,228 tiles in all. Their signals, crossings and bus stops come from the infrastructure of Overture's `2026-11-18.0` base theme. No Overpass server answered, so they have no sidewalk, cycleway or one-way tags: a wide enough urban street gets the untagged rule's sidewalk, and no cycle lanes are drawn. The road and rail clearances were solved within 20 km of each square and spliced into the shipped tables up to 1.5 km outside it.
+Street packs 9224–9520 (18.7 MB) hold the 1,767 tiles that the 56 [metro downtown surveys](../../buildings/modern/README.md#metro-downtowns) add, for 62,228 tiles in all. Packs 9584–9590 (0.29 MB) hold the 14 tiles that the square round [Betsy Head Pool](../../buildings/modern/README.md#brownsville-and-east-new-york) adds, made the same way, for 62,242. Their signals, crossings and bus stops come from the infrastructure of Overture's `2026-11-18.0` base theme. No Overpass server answered, so they have no sidewalk, cycleway or one-way tags: a wide enough urban street gets the untagged rule's sidewalk, and no cycle lanes are drawn. The road and rail clearances were solved within 20 km of each square and spliced into the shipped tables up to 1.5 km outside it.
 
 Santander had only its streets until its buildings were surveyed. Its row says `every_way` now, and the alleys, footpaths and steps of its four tiles are in street packs 9222–9223, so that the packs already published keep their bytes. A new bake of the streets puts them with the rest.
 

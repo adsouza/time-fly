@@ -10,7 +10,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,172 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,173 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
@@ -97,6 +97,7 @@ bundle check without `--remote-osm`.
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../tools/bakers/bake_great_wall.py) |
 | Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../tools/bakers/bake_canals.py), [Panama bake](../tools/bakers/bake_panama.py), [Amsterdam bake](../tools/bakers/bake_amsterdam.py), [Venice rii bake](../tools/bakers/bake_venice_rii.py), [Rideau bake](../tools/bakers/bake_rideau.py) |
 | New York's ferries | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (routes, stops, piers) and USDA NAIP aerial photographs (landings, public domain); see [Harbor ferries](#harbor-ferries) | ODbL 1.0, separate database ([`culture/ferries.json`](culture/ferries.json)) | [Ferry bake](../tools/bakers/bake_ferries.py) |
+| New York's double-ended ferries | Lines read off maps of 1855 and the 1890s (public domain) and lists of ferries; slips fitted to the game's own shore; see [Double-ended ferries](#double-ended-ferries) | The project's own ([`culture/double_enders.json`](culture/double_enders.json)) | [Double-ender bake](../tools/bakers/bake_double_enders.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
@@ -2198,8 +2199,26 @@ relations from Overpass and writes the file.
 - **Times.** Boats an hour are rounded from the operators' timetables to between 2 and 4 all day. `start_s` and
   `layover_s` keep every boat clear of every other. After a change to a route, a berth or the way
   ferries sail, run `cargo test -p timefly_core --lib rewrite_the_ferry_times -- --ignored`.
-- **Left out:** the Staten Island Ferry and other large or seasonal boats, NY Waterway's boats from
-  Belford and the ones OpenStreetMap doesn't map, and earlier years' ferries.
+- **Left out:** seasonal boats, NY Waterway's boats from Belford and the ones OpenStreetMap doesn't
+  map, and earlier years' small ferries.
+
+### Double-ended ferries
+
+[`culture/double_enders.json`](culture/double_enders.json) holds the Staten Island Ferry through its
+years and the steam ferries of older dates: 2 lines in 1820, 17 in 1857, 29 in 1900, 8 in 1950, and
+the Staten Island Ferry alone since. `python3 tools/bakers/bake_double_enders.py WATER` writes it.
+
+- **Lines** are the table `DATES` at the top of the script, and the feet of the streets they landed at
+  the table `FEET`. They are read off Colton's map of 1855 and a map of the 1890s that shows every
+  ferry, and checked against lists of the lines' years (`SOURCES`).
+- **Slips** are fitted to the shore the game draws at each date, near the foot of each street: the made
+  land and the piers of the time are not all mapped, so they stand up to 220 m from where they were.
+  `TIMEFLY_WATER=WATER cargo test -p timefly_worldgen --test real_bake_region write_new_yorks_water -- --ignored`
+  writes that shore to the folder WATER. After a change to the harbor's shores, run it, the bake and
+  then `rewrite_the_ferry_times`.
+- **Boats** are one for each date and company in `culture/maritime.json`. Lines that ran for a short
+  time, the night boats, the railroads' own colors and the smaller boats of the Staten Island Ferry are left out.
+- **Boats an hour** are guesses from the size of each line, 2 to 8.
 
 ## Railway tracks
 

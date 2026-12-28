@@ -55,7 +55,7 @@ def test_the_file_is_what_the_tables_say():
     """The landings come from the script alone, and each route's calls from its row."""
     table = json.loads(bake.OUT.read_text())
     assert table["landings"] == [bake._landing_row(k) for k in bake.LANDINGS]
-    assert bake._written(table) == bake.OUT.read_text()
+    assert bake.written(table) == bake.OUT.read_text()
     assert [r["id"] for r in table["routes"]] == list(bake.ROUTES)
     for route in table["routes"]:
         network, name, _, per_hour, out = bake.ROUTES[route["id"]]
