@@ -1,4 +1,4 @@
-//! The offer of a new version (owner, 2026-12-28) in the Mac app ([`crate::updates`]): a line in
+//! The offer of a new version (owner, 2026-12-28) in the Mac app ([`timefly_shell::updates`]): a line in
 //! the HUD's column with what a click does and how big the download is, and `Later`, which hides it
 //! until the next launch. Once taken up it says how far the update is, until the game restarts.
 use bevy::prelude::*;
@@ -7,7 +7,7 @@ use super::altitude::{HudColumn, spawn_altitude};
 use super::position::spawn_position;
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::scene::fonts::FontRole;
-use crate::updates::{AppUpdate, UpdateStage};
+use timefly_shell::updates::{AppUpdate, UpdateStage};
 
 const FONT_PX: f32 = 14.0;
 const LATER: &str = "Later";

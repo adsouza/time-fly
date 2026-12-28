@@ -40,7 +40,9 @@ impl Plugin for CreditsPlugin {
 
 fn spawn_credits(
     mut commands: Commands,
-    #[cfg(not(target_arch = "wasm32"))] newer: Option<Res<crate::updates::data::MapDataDate>>,
+    #[cfg(not(target_arch = "wasm32"))] newer: Option<
+        Res<timefly_shell::updates::data::MapDataDate>,
+    >,
 ) {
     commands
         .spawn((
@@ -155,7 +157,7 @@ mod tests {
 
     #[test]
     fn newer_map_data_than_the_packages_is_dated() {
-        use crate::updates::data::MapDataDate;
+        use timefly_shell::updates::data::MapDataDate;
         let dated = |app: &mut App| {
             let mut texts = app.world_mut().query::<&Text>();
             texts
