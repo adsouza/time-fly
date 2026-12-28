@@ -82,7 +82,10 @@ const SUBURBAN_YEARS: std::ops::Range<f64> = GARDEN_SUBURBS_FROM_CE..2027.0;
 /// ([`District::suburban`]), and the terrain paints its far built ground as their lawns.
 pub fn garden_suburbs(style: Style, year: YearCe, per_ha: f32) -> bool {
     SUBURBAN_YEARS.contains(&year)
-        && matches!(style, Style::Metro | Style::Modern | Style::Grid)
+        && matches!(
+            style,
+            Style::Metro | Style::Modern | Style::Grid | Style::Plain
+        )
         && per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
 }
 
@@ -395,8 +398,8 @@ pub fn surfaces(style: Style, year: YearCe) -> (Surface, Surface) {
         // painted at their true width from their survey (`landmarks::canals::water_marks`).
         Style::Lagoon => (Stone, Stone),
         Style::Wards if year >= 1900.0 => (Macadam, Earth),
-        // The default grid is no one culture's: earth until the paved modern road.
-        Style::Grid if year >= MACADAM_FROM_CE => (Macadam, Earth),
+        // A plan of no one culture's: earth until the paved modern road.
+        Style::Grid | Style::Plain if year >= MACADAM_FROM_CE => (Macadam, Earth),
         _ => (Earth, Earth),
     }
 }
@@ -744,7 +747,7 @@ pub fn grain(style: Style) -> Grain {
             height_m: [8.0, 12.0],
             ..base
         },
-        Style::Grid => base,
+        Style::Grid | Style::Plain => base,
     }
 }
 
@@ -987,16 +990,20 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
 /// Whether a district of `style` in `year` whose built cells' mean coreness is `core` gives its
 /// middle block to a paved square ([`SQUARES_FROM_CE`]).
 pub fn square(style: Style, year: YearCe, core: u8, seed: u32) -> bool {
-    matches!(style, Style::Modern | Style::Metro | Style::Grid)
-        && year >= SQUARES_FROM_CE
+    matches!(
+        style,
+        Style::Modern | Style::Metro | Style::Grid | Style::Plain
+    ) && year >= SQUARES_FROM_CE
         && core >= SQUARE_CORE
         && seed_unit_at(seed, STREAM_SQUARE, 0) < SQUARE_SHARE
 }
 
 /// The hospital a district of `style` in `year` gives a block to, if any ([`HOSPITAL_SHARE`]).
 pub fn hospital(style: Style, year: YearCe, seed: u32) -> Option<Design> {
-    (matches!(style, Style::Modern | Style::Metro | Style::Grid)
-        && year >= HOSPITALS_FROM_CE
+    (matches!(
+        style,
+        Style::Modern | Style::Metro | Style::Grid | Style::Plain
+    ) && year >= HOSPITALS_FROM_CE
         && seed_unit_at(seed, STREAM_HOSPITAL, 0) < HOSPITAL_SHARE)
         .then_some(if year < WARD_HOSPITALS_UNTIL_CE {
             Design::WardHospital
@@ -1118,7 +1125,7 @@ pub fn worship(style: Style, year: YearCe, lat: f64, lon: f64, seed: u32) -> Opt
     }
     (matches!(
         style,
-        Style::Modern | Style::Metro | Style::Grid | Style::Colonial | Style::Medina
+        Style::Modern | Style::Metro | Style::Grid | Style::Plain | Style::Colonial | Style::Medina
     ) && year >= super::worship::WORSHIP_FROM_CE
         && seed_unit_at(seed, STREAM_WORSHIP, 0) < WORSHIP_SHARE)
         .then(|| {
@@ -1129,7 +1136,11 @@ pub fn worship(style: Style, year: YearCe, lat: f64, lon: f64, seed: u32) -> Opt
 /// The fire or police station a district of `style` in `year` gives a block to, if any
 /// ([`STATIONS_FROM_CE`]).
 pub fn station(style: Style, year: YearCe, seed: u32) -> Option<Design> {
-    if !matches!(style, Style::Modern | Style::Metro | Style::Grid) || year < STATIONS_FROM_CE {
+    if !matches!(
+        style,
+        Style::Modern | Style::Metro | Style::Grid | Style::Plain
+    ) || year < STATIONS_FROM_CE
+    {
         return None;
     }
     let draw = seed_unit_at(seed, STREAM_STATION, 0);
@@ -1152,8 +1163,10 @@ pub fn district_water_tower(
     lon: f64,
     seed: u32,
 ) -> bool {
-    matches!(style, Style::Modern | Style::Metro | Style::Grid)
-        && core < WATER_TOWER_MAX_CORE
+    matches!(
+        style,
+        Style::Modern | Style::Metro | Style::Grid | Style::Plain
+    ) && core < WATER_TOWER_MAX_CORE
         && super::water_tower::municipal_region(lat, lon, year)
         && seed_unit_at(seed, STREAM_WATER_TOWER, 0) < MUNICIPAL_WATER_TOWER_SHARE
 }

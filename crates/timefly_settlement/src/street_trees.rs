@@ -58,6 +58,8 @@ const HEIGHT_M: [f64; 2] = [5.0, 10.0];
 const UNDER_WIRES_M: f64 = 6.8;
 /// How far (m) a trunk keeps from the middle of a horse at a trough: half its length and the bed's.
 const BY_HORSE_M: f64 = 2.2;
+/// How far (m) a trunk keeps from the bicycles in a rack: half its bed's length and room to pass.
+const BY_RACK_M: f64 = 1.0;
 /// The side (m) of the squares things in a tree's way are filed under.
 const CELL_M: f64 = 8.0;
 /// A railing's style is one neighbourhood's, this wide (m).
@@ -458,6 +460,17 @@ impl Taken {
                 });
                 return;
             }
+            Piece::BikeRack { ends, kind } => {
+                let [a, b] = ends.map(flat);
+                let reach = kind.lay.depth_m() * 0.5 + BY_RACK_M;
+                let steps = (a.distance(b) / reach).ceil().max(1.0);
+                for k in 0..=steps as usize {
+                    let at = a.lerp(b, k as f64 / steps);
+                    self.file(Obstacle::Round { at, reach });
+                }
+                return;
+            }
+            Piece::StreetBin(bin) => (bin.at, 1.4),
             Piece::Wire { a, b, .. } => {
                 let (a, b) = (flat(*a), flat(*b));
                 let steps = (a.distance(b) / (CELL_M * 0.5)).ceil().max(1.0);
@@ -917,6 +930,31 @@ mod tests {
         ] {
             assert_eq!(taken.free(DVec2::new(x, z)), free, "{x} {z}");
         }
+    }
+
+    #[test]
+    fn trees_make_way_for_a_bicycle_rack_from_end_to_end() {
+        use crate::street_detail::bike_racks::RackKind;
+        use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
+        let kind = RackKind {
+            rack: Rack::Staples,
+            lay: Lay::Across,
+            cycling: Cycling::Much,
+            year: 2026,
+            variant: 0,
+        };
+        let mut taken = Taken::default();
+        taken.piece(&Piece::BikeRack {
+            ends: [Vec3::X * -6.0, Vec3::X * 6.0],
+            kind,
+        });
+        for x in -60..=60 {
+            let x = f64::from(x) * 0.1;
+            assert!(!taken.free(DVec2::new(x, 1.5)), "{x}");
+            assert!(taken.free(DVec2::new(x, 2.0)), "{x}");
+        }
+        assert!(!taken.free(DVec2::new(7.5, 0.0)));
+        assert!(taken.free(DVec2::new(8.0, 0.0)));
     }
 
     #[test]

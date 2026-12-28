@@ -875,6 +875,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Nearby tram cells load independently of network tiles. Their street rails use
   the same clipping and clearance pass with a narrower strip, lower waterfront
   decks and direction-aware routing. Articulated sections follow the bends separately.
+- **Buses** (`settlement/buses.rs` in the settlement scene) drive about the fly over London at the
+  Present. `timefly_core::transport::buses` holds the [street network](data/buses/README.md), the
+  lights and the motion: each bus picks its turns, asks the lights ahead to let it through, and
+  minds the others. The scene gives it the height of the drawn roads
+  (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
+  of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
+  changes.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the
@@ -975,10 +982,16 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
   their streets in a year, how many of them, with what and behind which railing: a few recorded
   ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
-  streets as they are laid (`Row`) and plants them once the lamps, signs and awnings are up,
-  evenly from corner to corner. The railings are drawn with the street detail. The trees join
-  the plant tiles over them (`plants::street_trees`), so they thin, sway and stand in the fly's
-  way like any other.
+  streets as they are laid (`Row`) and plants them once the lamps, signs, awnings, racks and
+  bins are out, evenly from corner to corner. The railings are drawn with the street detail. The
+  trees join the plant tiles over them (`plants::street_trees`), so they thin, sway and stand in
+  the fly's way like any other.
+- **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
+  the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
+  a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
+  and stops do; bins go out after the signs, a few steps from a corner's. A rack and its bicycles are
+  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
+  their chunk's shops.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

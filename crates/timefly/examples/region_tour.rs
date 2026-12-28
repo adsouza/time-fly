@@ -87,6 +87,9 @@
 //! `--warplane=D[,AZ[,ID]]` does the same for the leader of the military flight `ID` (the
 //! region's first, if none), its azimuth round from astern (default 60).
 //!
+//! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
+//! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -342,6 +345,7 @@ use timefly::scene::RegionCamera;
 use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
+use timefly::settlement::buses::Buses;
 use timefly::sky::RegionSky;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
@@ -365,6 +369,7 @@ use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::region::tidal_rivers;
 use timefly_core::terrain::{blended_surface_m, blended_water};
+use timefly_core::transport::buses::drive::Pose;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::SizeClass;
 
@@ -2496,7 +2501,8 @@ fn follow_boat(
 }
 
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
-/// metres from an aircraft that flies by the clock, a little below it and facing it.
+/// metres from an aircraft that flies by the clock, a little below it and facing it. Or
+/// `--bus=D[,AZ]`: from a bus, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2515,13 +2521,15 @@ enum Craft {
     /// The leader of the military flight of this id (the region's first, if none), its azimuth
     /// round from astern.
     Warplane(Option<String>),
+    /// The bus of this number, once one is chosen, its azimuth round from astern.
+    Bus(Option<u32>),
 }
 
 impl AloftFollow {
     /// The argument that asks for one, if `arg` is that.
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
-        if !["airship", "warplane", "balloon"].contains(&kind) {
+        if !["airship", "warplane", "balloon", "bus"].contains(&kind) {
             return None;
         }
         let raw: Vec<&str> = value.split(',').collect();
@@ -2533,6 +2541,7 @@ impl AloftFollow {
         let (craft, most, azimuth) = match kind {
             "airship" => (Craft::Airship(id), 3, 60.0),
             "warplane" => (Craft::Warplane(id), 3, 60.0),
+            "bus" => (Craft::Bus(None), 2, 60.0),
             _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
@@ -2545,7 +2554,8 @@ impl AloftFollow {
             }),
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
-                     --warplane=<metres>[,<degrees>[,<id>]] or --balloon=<metres>[,<degrees>]"
+                     --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>] \
+                     or --bus=<metres>[,<degrees>]"
             )),
         })
     }
@@ -2556,10 +2566,10 @@ impl AloftFollow {
     }
 
     /// Where the craft is at `now` (s), and the level way out from it to the fly.
-    fn pose(&self, grid: &RegionGrid, now: f64) -> Option<(DVec3, DVec3)> {
+    fn pose(&mut self, grid: &RegionGrid, buses: &Buses, now: f64) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
         let azimuth = self.azimuth_deg.to_radians();
-        let (at, turn) = match &self.craft {
+        let (at, turn) = match &mut self.craft {
             Craft::Airship(id) => {
                 let round = timefly_core::aviation::airships::rounds(&grid.spec)
                     .into_iter()
@@ -2583,6 +2593,21 @@ impl AloftFollow {
                 let at = near.position(now, near.top_ground_m(ground));
                 (at, std::f64::consts::FRAC_PI_2 - azimuth)
             }
+            Craft::Bus(chosen) => {
+                let from_centre = |p: &Pose| p.at.xz().length();
+                let (id, pose) =
+                    buses
+                        .poses()
+                        .find(|(id, _)| Some(*id) == *chosen)
+                        .or_else(|| {
+                            buses
+                                .poses()
+                                .min_by(|(_, a), (_, b)| from_centre(a).total_cmp(&from_centre(b)))
+                        })?;
+                *chosen = Some(id);
+                let yaw = (-pose.ahead.z).atan2(pose.ahead.x);
+                (pose.at, yaw + std::f64::consts::PI + azimuth)
+            }
         };
         Some((at, DVec3::new(turn.cos(), 0.0, -turn.sin())))
     }
@@ -2593,15 +2618,21 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
+    buses: Res<Buses>,
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let Some((at, out)) = follow.pose(&scene.grid, time.elapsed_secs_f64()) else {
+    let Some((at, out)) = follow.pose(&scene.grid, &buses, time.elapsed_secs_f64()) else {
         return;
     };
-    fly.pos_m = at + (out - DVec3::Y * 0.1) * follow.distance_m;
+    let rise = if matches!(follow.craft, Craft::Bus(_)) {
+        0.25
+    } else {
+        -0.1
+    };
+    fly.pos_m = at + (out + DVec3::Y * rise) * follow.distance_m;
     // The fly's yaw: about +y from north (−z), positive turning west.
     fly.yaw = out.x.atan2(out.z) as f32;
     if follow.posed_at.is_none() {
@@ -4486,7 +4517,10 @@ mod tests {
         assert_eq!((balloon.azimuth_deg, balloon.craft), (90.0, Craft::Balloon));
         let jet = parse("--warplane=40,20,blue-angels").unwrap();
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
+        let bus = parse("--bus=25").unwrap();
+        assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
         for bad in [
+            "--bus=25,40,11",
             "--airship=",
             "--airship=0",
             "--airship=80,x",
