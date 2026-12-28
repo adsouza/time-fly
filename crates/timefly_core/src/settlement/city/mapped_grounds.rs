@@ -21,12 +21,14 @@
 //!   pitches mapped as baseball or softball, with the corner home plate stands in, painted with
 //!   their diamond and mound (Tony, 2026-12-22: "Can the baseball fields actually have the diamond
 //!   & mound visible on them?").
+//! - **Courts**: the tennis, basketball and handball pitches have a table of their own
+//!   ([`super::courts`]), and none here.
 //! - The surveys carry no building use, so a mapped school or supermarket is a plain footprint;
 //!   its car park and playing fields are what show what it is.
 
 use std::sync::OnceLock;
 
-use super::civic::{Ground, HomePlate};
+use super::civic::{Ground, HomePlate, Marks};
 use super::fabric::Surface;
 use super::mapped_playgrounds::{in_band, placed};
 use crate::region::frame::FrameBasis;
@@ -140,7 +142,7 @@ impl MappedGround {
             rect: placed(basis, lat, lon, self.half(), self.bearing())?,
             surface: self.kind.surface(),
             verge_m: 0.0,
-            home: self.kind.home(),
+            marks: self.kind.home().map(Marks::Ball),
         })
     }
 }
@@ -300,7 +302,7 @@ mod tests {
     fn central_parks_ball_fields_have_home_plates() {
         let rows = shipped();
         let park = region_grounds(rows, &frame_at(40.7815, -73.9665), 1_500.0);
-        let fields: Vec<_> = park.iter().filter(|g| g.home.is_some()).collect();
+        let fields: Vec<_> = park.iter().filter(|g| g.is_ball_field()).collect();
         assert!(fields.len() >= 20, "{}", fields.len());
         for g in fields {
             assert_eq!(g.surface, Surface::Pitch);
