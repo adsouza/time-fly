@@ -58,6 +58,9 @@ pub enum Shape {
     Tee,
     Bunker,
     Water,
+    /// A strip of a paddock's grass ([`crate::fauna::paddocks`]), which is no part of a course: rough
+    /// alone, with nothing mown. No course's record holds one.
+    Meadow,
 }
 
 impl Shape {
@@ -75,6 +78,7 @@ impl Shape {
         match self {
             Shape::Fairway | Shape::Green => 45.0,
             Shape::Tee => 14.0,
+            Shape::Meadow => 10.0,
             Shape::Bunker | Shape::Water => 0.0,
         }
     }

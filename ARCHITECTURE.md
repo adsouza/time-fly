@@ -509,6 +509,8 @@ tables and answers that depend only on the place and the age.
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
   The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
   assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
+  Fenced herds (`paddocks`, `paddocks.json`: Golden Gate Park's bison) keep places fixed on
+  Earth; `timefly_settlement::paddocks` clears their meadow and builds the fence.
   Real penguin colonies (`colonies`) and the rare animals worth marking from the air
   (`sightings`) are fauna rules too. Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water,
   near the camera for the pool and tile by tile ahead of it for the marks.
@@ -900,6 +902,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
   of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
   changes.
+- **Trucks** (`settlement/trucks.rs` in the settlement scene) carry shipping containers along the
+  highways about the fly at the Present. As a settlement tile paints its highways
+  (`timefly_settlement::roads::freeway`) it keeps them as stretches, leaving out
+  [those that ban trucks](data/trucks/README.md). `timefly_core::transport::trucks` joins the
+  stretches of all tiles near the fly into one network and drives the trucks over it: they keep
+  their lanes and distance, and come and go where the player can't see it. They stay off the
+  landmarks' own bridges, whose decks the settlement doesn't draw.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the

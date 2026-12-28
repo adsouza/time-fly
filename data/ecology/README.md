@@ -9,6 +9,7 @@ crop turns up, rarity, and where on a tile it stands.
 |---|---|---|
 | `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
+| `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
@@ -175,6 +176,30 @@ Bay to the Beaufort Sea. Correct a row in the script, which keeps the reasons, a
   Island's herd on St Paul, and Me'eskyn Spit Island's on the coast 9 km away.
 - Walruses use most of these beaches for one season of the year. The game has no seasons and shows
   them always.
+
+## Paddocks
+
+`paddocks.json` lists fenced meadows and the herd each holds. A paddock stands from its first
+`herd` row on, and the last row that has begun sets the number of animals. `outline` is the fence
+and `sheds` are the buildings the animals keep off, each a list of `[lat, lon]` corners.
+
+The settlement tile keeps trees and made-up houses off the outline, lays its grass and builds its
+fence (`crates/timefly_settlement/src/paddocks.rs`), and the wildlife stands the herd inside it. The
+animals' places are fixed on Earth, so they are the same on every visit. From the air each one has
+its own brown dash.
+
+The Bison Paddock in Golden Gate Park:
+
+- The outline and the shed are from [OpenStreetMap](https://www.openstreetmap.org/way/161707029)
+  (© OpenStreetMap contributors, ODbL). The same outline is used at every date.
+- The park has kept bison since 1891, at first in its east end. They were
+  [in today's paddock by 1899](https://theclio.com/tour/1097/16). How many there were then is not
+  recorded in what we read; 8 is a guess.
+- There were [30 in 1918](https://www.foundsf.org/Buffalo), the most there have been. No count for the
+  years after was found, so 30 stay until the herd was replaced.
+- A new herd of [12 came in 1984](https://www.atlasobscura.com/places/golden-gate-park-bison), after
+  tuberculosis. Five more in 2020 [made ten](https://www.atlasobscura.com/places/golden-gate-park-bison).
+- The kind of fence at each date is not documented. The game builds posts, a rail and wires, 2 m high.
 
 ## Tree mammals
 

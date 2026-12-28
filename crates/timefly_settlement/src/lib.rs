@@ -25,6 +25,7 @@ pub mod mapped_roofs;
 pub mod marina;
 pub mod meshes;
 pub mod oilfields;
+pub mod paddocks;
 pub mod playgrounds;
 pub mod quays;
 pub mod ranking;
@@ -44,6 +45,7 @@ pub mod test_support;
 pub mod textures;
 pub mod tiles;
 pub mod troughs;
+pub mod trucks;
 
 /// What the layout modules took from Bevy's prelude: its maths and transforms, and `default()`.
 mod prelude {

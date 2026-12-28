@@ -82,7 +82,7 @@ impl Listener {
     }
 }
 
-fn listener(
+pub(super) fn listener(
     view: Option<Res<PlantView>>,
     camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
 ) -> Option<Listener> {
@@ -102,17 +102,26 @@ pub(super) fn preload(
     if view.is_none() || !bank.handles.is_empty() {
         return;
     }
-    for cue in Cue::ALL {
-        let handles = cue
-            .files()
-            .iter()
-            .map(|f| server.load(format!("sounds/{f}")))
-            .collect();
-        bank.handles.insert(cue, handles);
-    }
+    bank.load(&server, |cue| !cue.is_subway());
 }
 
 impl CueBank {
+    /// Asks for the files of the cues that are `wanted`, but for those it has.
+    pub(super) fn load(&mut self, server: &AssetServer, wanted: impl Fn(Cue) -> bool) {
+        for cue in Cue::ALL {
+            if wanted(cue) && !self.handles.contains_key(&cue) {
+                let files = cue.files().iter();
+                let handles = files.map(|f| server.load(format!("sounds/{f}")));
+                self.handles.insert(cue, handles.collect());
+            }
+        }
+    }
+
+    /// The file of a cue that has one, once it has been asked for.
+    pub(super) fn first(&self, cue: Cue) -> Option<&Handle<AudioSource>> {
+        self.handles.get(&cue)?.first()
+    }
+
     /// Every cue's file handles.
     pub(super) fn handles(&self) -> impl Iterator<Item = &Handle<AudioSource>> {
         self.handles.values().flatten()
@@ -188,9 +197,13 @@ pub(super) struct Loops(HashMap<Entity, Handle<AudioInstance>>);
 
 /// Which sources sound: those in hearing, the loudest [`MAX_LOOPS`] (ties by entity, so the
 /// choice is steady).
-pub(super) fn choose_loops(mut heard: Vec<(Entity, f32, f32)>) -> Vec<(Entity, f32, f32)> {
+pub(super) fn choose_loops(heard: Vec<(Entity, f32, f32)>) -> Vec<(Entity, f32, f32)> {
+    loudest(heard, MAX_LOOPS)
+}
+
+pub(super) fn loudest(mut heard: Vec<(Entity, f32, f32)>, most: usize) -> Vec<(Entity, f32, f32)> {
     heard.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
-    heard.truncate(MAX_LOOPS);
+    heard.truncate(most);
     heard
 }
 

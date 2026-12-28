@@ -737,7 +737,7 @@
   {"id": "old-san-luis-potosi", "name": "San Luis Potosi", "center": [22.1499, -100.9828], "half_width_m": 1260},
   {"id": "old-sankt-gallen", "name": "Sankt Gallen", "center": [47.4245, 9.3767], "half_width_m": 1000, "every_way": true},
   {"id": "old-santa-cruz", "name": "Santa Cruz", "center": [28.4667, -16.25], "half_width_m": 1000, "every_way": true},
-  {"id": "old-santander", "name": "Santander", "center": [43.4647, -3.8044], "half_width_m": 1186},
+  {"id": "old-santander", "name": "Santander", "center": [43.4647, -3.8044], "half_width_m": 1186, "every_way": true},
   {"id": "old-santiago", "name": "Santiago", "center": [-33.45, -70.6667], "half_width_m": 2748},
   {"id": "old-santiago-de-cuba", "name": "Santiago de Cuba", "center": [20.0198, -75.8139], "half_width_m": 1058},
   {"id": "old-santiago-de-queretaro", "name": "Santiago de Queretaro", "center": [20.5888, -100.3899], "half_width_m": 1000, "every_way": true},
