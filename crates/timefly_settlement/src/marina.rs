@@ -9,6 +9,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use bevy_math::DVec3;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::maritime::drawn::DrawnWater;
@@ -176,7 +177,7 @@ fn moor(source: &SettlementSource, survey: &mut Survey, berth: &Berth) {
 type Parts = HashMap<Colour, Builder>;
 
 /// The boats' meshes about `centre` (region-local), one per colour; plainer without `full`.
-pub fn model(boats: &[Moored], centre: DVec2, full: bool) -> Parts {
+pub fn model(boats: &[Moored], centre: DVec3, full: bool) -> Parts {
     let mut parts = Parts::new();
     for boat in boats {
         let mut own = Parts::new();
@@ -188,11 +189,7 @@ pub fn model(boats: &[Moored], centre: DVec2, full: bool) -> Parts {
             Craft::Runabout => runabout(&mut own, size, &paint, full),
         }
         let turn = Quat::from_rotation_y(boat.yaw);
-        let at = Vec3::new(
-            (f64::from(boat.at.x) - centre.x) as f32,
-            boat.at.y,
-            (f64::from(boat.at.z) - centre.y) as f32,
-        );
+        let at = (boat.at.as_dvec3() - centre).as_vec3();
         for (colour, builder) in own {
             let shared = parts.entry(colour).or_default();
             shared.append_with(&builder, |p| at + turn * p);
@@ -607,7 +604,7 @@ mod tests {
             for seed in 0..12 {
                 for full in [true, false] {
                     let boat = moored(craft, seed);
-                    let parts = model(&[boat], DVec2::new(30.0, -20.0), full);
+                    let parts = model(&[boat], DVec3::new(30.0, 0.0, -20.0), full);
                     let turn = Quat::from_rotation_y(-boat.yaw);
                     let at = Vec3::new(10.0, 2.0, -10.0);
                     let points = || parts.values().flat_map(|b| b.positions());
@@ -655,7 +652,7 @@ mod tests {
     fn far_boats_are_much_lighter() {
         let boats: Vec<_> = (0..60).map(|i| moored(CRAFT[i % 3], i as u32)).collect();
         let faces = |full| -> usize {
-            let parts = model(&boats, DVec2::ZERO, full);
+            let parts = model(&boats, DVec3::ZERO, full);
             parts.values().map(|b| b.faces().count()).sum()
         };
         let (full, plain) = (faces(true) / 60, faces(false) / 60);
