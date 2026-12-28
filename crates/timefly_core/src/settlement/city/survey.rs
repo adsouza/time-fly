@@ -29,11 +29,9 @@ pub fn nearby_industry_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<
     frames_in(&INDUSTRY, lat, lon, dy, year)
 }
 
-/// Overture pier outlines and the buildings supported by mapped deck polygons.
+/// Overture pier outlines and the buildings supported by mapped deck polygons. The surveyed
+/// cities' are the Present's; some countries' marinas come from an estimated earlier year on.
 pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
-    if !(2026.0..2027.0).contains(&year) {
-        return vec![];
-    }
     static PIERS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("industry/modern/index.json"))
             .expect("modern pier index")
