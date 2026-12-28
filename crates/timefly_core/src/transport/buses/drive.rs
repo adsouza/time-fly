@@ -1,4 +1,4 @@
-//! How the buses drive: they keep left, slow for bends, pull up at stops and lights, wait behind
+//! How the buses drive: they keep to their side, slow for bends, pull up at stops and lights, wait behind
 //! one another and pick a way on at each junction. Pure motion over the region's frame; the scene
 //! says where the drawn road is ([`Roads`]) and draws the buses where [`Bus::pose`] puts them.
 use std::collections::VecDeque;
@@ -30,6 +30,8 @@ const DECIDE_M: f64 = 95.0;
 /// How often a bus stops at a stop it comes to, and at lights.
 const STOPS: f64 = 0.75;
 const WAITS: f64 = 0.55;
+/// The speed of an ambulance that is not on a call, as a share of one that is.
+const OFF_CALL: f64 = 0.65;
 /// How long (s) it stands at a stop, and at a red light before it asks for green.
 const AT_STOP_S: [f64; 2] = [6.0, 14.0];
 /// How long (s) one stands for a passenger who waved it down.
@@ -166,6 +168,8 @@ pub struct Bus {
     front_m: f64,
     speed: f64,
     cruise: f64,
+    /// Whether it is on its way to a call ([`Build::on_call`]).
+    on_call: bool,
     /// How long (s) it has stood behind another bus, and stood at all.
     held_up: f64,
     idle: f64,
@@ -215,6 +219,8 @@ impl Bus {
         dice: Dice,
     ) -> Option<Bus> {
         let build = kind.build();
+        let mut dice = dice;
+        let on_call = build.on_call > 0.0 && dice.roll() < build.on_call;
         let mut bus = Bus {
             id,
             kind,
@@ -225,11 +231,15 @@ impl Bus {
             front_m: 0.0,
             speed: 0.0,
             cruise: 0.0,
+            on_call,
             held_up: 0.0,
             idle: 0.0,
             dice,
         };
         bus.cruise = bus.dice.between(build.cruise);
+        if build.on_call > 0.0 && !on_call {
+            bus.cruise *= OFF_CALL;
+        }
         bus.lay(world);
         bus.front_m = at + build.front_m;
         let front = bus.front_m;
@@ -296,6 +306,11 @@ impl Bus {
     /// How far (m) it has come.
     pub fn driven_m(&self) -> f64 {
         self.front_m
+    }
+
+    /// Whether it is on its way to a call, with its lights and siren on.
+    pub fn on_call(&self) -> bool {
+        self.on_call
     }
 
     /// Its speed (m/s).
@@ -365,7 +380,8 @@ impl Bus {
             Some(Halt::Gate(gate)) if left < DECIDE_M => {
                 // The first bus of a queue asks.
                 if gap > left {
-                    gate.ask(traffic, &mut self.dice, stood);
+                    let waits = if self.on_call { 0.0 } else { WAITS };
+                    gate.ask(traffic, &mut self.dice, (waits, stood));
                 }
                 if !gate.open(traffic, squeeze) {
                     return halting(left);
@@ -435,9 +451,9 @@ impl OnGround for DVec3 {
 
 impl Gate {
     /// Makes up the bus's mind about these lights the first time, and has them change to suit
-    /// it, unless another bus has them in hand. `stood` is how long (s) the bus stood at them
-    /// since the last time.
-    fn ask(&mut self, traffic: &mut Traffic, dice: &mut Dice, stood: f64) {
+    /// it, unless another bus has them in hand. `waits` is how often it stands at any for a
+    /// while, and `stood` how long (s) it stood at these since the last time.
+    fn ask(&mut self, traffic: &mut Traffic, dice: &mut Dice, (waits, stood): (f64, f64)) {
         if self.lights.is_empty() {
             return;
         }
@@ -450,7 +466,7 @@ impl Gate {
         let mind = self.mind.get_or_insert_with(|| {
             *traffic.tickets += 1;
             Mind {
-                wait: if dice.roll() < WAITS {
+                wait: if dice.roll() < waits {
                     dice.between(AT_RED_S)
                 } else {
                     0.0
