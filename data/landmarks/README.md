@@ -1426,7 +1426,7 @@ and canals of Thonis, so they are part of its model. The land they stood on is i
 [`made_land.json`](../hydrology/made_land.json), and goes down with them. What the divers found is on the sea floor
 from then on, in [Shipwrecks](#shipwrecks).
 
-**Two parks round a boating lake (ranks 2096 and 2097)** are El Retiro's Estanque Grande in Madrid and the
+**Two parks round a boating lake (ranks 2098 and 2099)** are El Retiro's Estanque Grande in Madrid and the
 Serpentine in Hyde Park (owner's request, 2026-12-28). Each is a `park` model, as Central Park is, of the ground
 round its lake alone: the lake's outline and islands, the paths and the trees are © OpenStreetMap contributors
 ([ODbL](https://www.openstreetmap.org/copyright)), through Overture Maps release 2026-12-16.0, and
