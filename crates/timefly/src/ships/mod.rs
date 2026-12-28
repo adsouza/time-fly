@@ -151,12 +151,18 @@ pub fn dropped(at: Vec3, camera: Vec3) -> Vec3 {
 /// than its apex: every point is pulled at least as far as the water under it. (Taken at the
 /// apex, a wake seen from astern lost its near arms under the water.)
 pub fn wake_placement(at: Vec3, camera: Vec3, size: f32) -> (Vec3, f32) {
+    over_water(at, camera, WAKE_REACH_M * size)
+}
+
+/// As [`wake_placement`], for anything that reaches `reach_m` from render-space `at`: the water's
+/// surface is drawn through it where the surface truly is, and no higher.
+pub fn over_water(at: Vec3, camera: Vec3, reach_m: f32) -> (Vec3, f32) {
     let ray = at - camera;
     let distance = ray.length();
     if distance <= f32::EPSILON {
         return (at, 1.0);
     }
-    let nearest = (distance - WAKE_REACH_M * size).max(1.0);
+    let nearest = (distance - reach_m).max(1.0);
     // At most a half (`water_pull_m` keeps to half the distance).
     let k = 1.0 - water_pull_m(nearest, 1.0) / nearest;
     (camera + ray * k, k)
@@ -542,6 +548,7 @@ pub(crate) fn load_ship_assets(
             perceptual_roughness: roughness,
             metallic,
             emissive: shade_floor_emissive(Color::srgb(floor, floor, floor)),
+            alpha_mode: crate::scene::FADES,
             ..bottom(None)
         })
     });
