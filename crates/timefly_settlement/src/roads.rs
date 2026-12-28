@@ -626,6 +626,22 @@ impl Road {
         })
     }
 
+    /// Whether this is a stepped bridge over a broad canal, in a `year` before it had one.
+    fn before_its_broad_bridge(
+        &self,
+        source: &SettlementSource,
+        local: &impl Fn([i32; 2]) -> Option<DVec2>,
+        year: YearCe,
+    ) -> bool {
+        let end = |p: Option<&[i32; 2]>| p.and_then(|&p| local(p));
+        self.path == STEPPED_PATH
+            && self.crossing == 1
+            && year < BROAD_BRIDGED_FROM_CE
+            && end(self.points.first())
+                .zip(end(self.points.last()))
+                .is_some_and(|(a, b)| over_a_broad_canal(source, [a, b]))
+    }
+
     /// Whether one of today's bridges stands at the region's date, before the Present: over
     /// water, between two banks built by then. The others are mostly expressways raised over the
     /// city since.
@@ -739,15 +755,7 @@ impl Road {
         if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
             return;
         }
-        if self.path == STEPPED_PATH
-            && self.crossing == 1
-            && year < BROAD_BRIDGED_FROM_CE
-            && let (Some(a), Some(b)) = (
-                self.points.first().and_then(|p| local(*p)),
-                self.points.last().and_then(|p| local(*p)),
-            )
-            && over_a_broad_canal(source, [a, b])
-        {
+        if self.before_its_broad_bridge(source, &local, year) {
             return;
         }
         let mut prev = None;
@@ -758,7 +766,7 @@ impl Road {
                 && let Some(axis) = (b - a).try_normalize()
                 && let Some(colour) = self.stands(source, early, [start, end], year)
             {
-                let mut segments = if mask_modern {
+                let segments = if mask_modern {
                     outside_modern(a, b, &|p| {
                         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
                         tile_position(lat, lon)
@@ -766,15 +774,7 @@ impl Road {
                 } else {
                     vec![(a, b)]
                 };
-                if self.path != 0 && !source.escalators.is_empty() {
-                    segments = segments
-                        .into_iter()
-                        .flat_map(|(a, b)| {
-                            escalators::path_beside(a, b, &source.escalators)
-                                .unwrap_or_else(|| vec![(a, b)])
-                        })
-                        .collect();
-                }
+                let segments = escalators::beside(self.path, segments, &source.escalators);
                 for (a, b) in segments {
                     if duplicates(prior, a, b) {
                         continue;

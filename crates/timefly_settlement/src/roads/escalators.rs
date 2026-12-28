@@ -66,6 +66,22 @@ pub(super) fn path_beside(
     Some(left)
 }
 
+/// What is left of a way's `segments` beside the `flights` ([`path_beside`]): all of them where
+/// it is a street, not a `path` ([`super::Road::path`]).
+pub(super) fn beside(
+    path: u8,
+    segments: Vec<(DVec2, DVec2)>,
+    flights: &[Footprint],
+) -> Vec<(DVec2, DVec2)> {
+    if path == 0 || flights.is_empty() {
+        return segments;
+    }
+    segments
+        .into_iter()
+        .flat_map(|(a, b)| path_beside(a, b, flights).unwrap_or_else(|| vec![(a, b)]))
+        .collect()
+}
+
 /// Whether people step on or off one of the `flights` by `p`.
 pub(super) fn landing(p: DVec2, flights: &[Footprint]) -> bool {
     flights.iter().any(|f| {
