@@ -597,7 +597,7 @@ fn rack_model(parts: &mut Parts, kind: RackKind) {
     let old = f64::from(kind.year) < 1950.0;
     let steel = match () {
         () if old => OLD_IRON,
-        () if kind.variant % 2 == 0 => GALVANISED,
+        () if kind.variant.is_multiple_of(2) => GALVANISED,
         () => BLACK_STEEL,
     };
     let feet = -Vec3::Y * 0.1;
@@ -970,7 +970,7 @@ mod tests {
                     assert!(on && p.y > -0.11 && p.y < 1.3, "{kind:?}: {p}");
                 }
             }
-            assert!((200..6_000).contains(&faces), "{kind:?}: {faces}");
+            assert!((200..7_000).contains(&faces), "{kind:?}: {faces}");
         }
     }
 

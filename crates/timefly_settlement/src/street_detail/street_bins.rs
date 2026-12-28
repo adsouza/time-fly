@@ -125,7 +125,7 @@ impl Strip {
             }
             let (s, t) = (w.perp_dot(v) / area, u.perp_dot(w) / area);
             (s >= 0.0 && t >= 0.0 && s + t <= 1.0)
-                .then(|| a.y + (b.y - a.y) * s as f32 + (c.y - a.y) * t as f32)
+                .then_some(a.y + (b.y - a.y) * s as f32 + (c.y - a.y) * t as f32)
         })
     }
 }
