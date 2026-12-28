@@ -505,6 +505,8 @@
     {"id": "vancouver-2", "name": "Vancouver", "bbox": [-122.92, 48.98, -122.78, 49.12]},
     {"id": "dover-3", "name": "Dover", "bbox": [0.98, 51.28, 1.12, 51.42]},
     {"id": "belfast-2", "name": "Belfast", "bbox": [-5.72, 54.58, -5.58, 54.72]},
+    {"id": "tromso", "name": "Tromsø", "bbox": [18.74, 69.57, 19.18, 69.77]},
+    {"id": "murmansk", "name": "Murmansk", "bbox": [32.86, 68.85, 33.24, 69.11]},
     {"id": "marina-28.215n-177.363w", "name": "Marina", "entrances": true, "bbox": [-177.384167, 28.195833, -177.340833, 28.233333]},
     {"id": "marina-13.828s-171.759w", "name": "Marina", "entrances": true, "bbox": [-171.778333, -13.846667, -171.74, -13.809167]},
     {"id": "marina-53.873n-166.553w", "name": "Marina", "entrances": true, "bbox": [-166.5875, 53.849167, -166.519167, 53.896667]},

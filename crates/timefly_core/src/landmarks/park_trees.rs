@@ -1,5 +1,5 @@
 //! Parks whose trees are placed one by one rather than scattered: where each stands, in the
-//! park's model space, from `tools/bakers/bake_park_trees.py`.
+//! park's model space. They come from `tools/bakers/bake_park_trees.py`.
 
 use serde::Deserialize;
 
@@ -8,6 +8,8 @@ use serde::Deserialize;
 #[serde(rename_all = "snake_case")]
 pub enum TreeMap {
     CentralPark,
+    ElRetiro,
+    HydePark,
     LumphiniPark,
 }
 
@@ -17,6 +19,8 @@ impl TreeMap {
             Self::CentralPark => {
                 include_bytes!("../../../../data/landmarks/central_park_trees.bin")
             }
+            Self::ElRetiro => include_bytes!("../../../../data/landmarks/el_retiro_trees.bin"),
+            Self::HydePark => include_bytes!("../../../../data/landmarks/hyde_park_trees.bin"),
             Self::LumphiniPark => {
                 include_bytes!("../../../../data/landmarks/lumphini_park_trees.bin")
             }
@@ -50,6 +54,8 @@ mod tests {
     fn trees_stand_in_their_park_and_off_its_waters_and_meadows() {
         for (id, map, count) in [
             ("central-park", TreeMap::CentralPark, 18_000),
+            ("el-retiro", TreeMap::ElRetiro, 600),
+            ("hyde-park", TreeMap::HydePark, 2_600),
             ("lumphini-park", TreeMap::LumphiniPark, 3_600),
         ] {
             let trees: Vec<[f32; 2]> = map.trees().collect();
@@ -64,7 +70,11 @@ mod tests {
                     assert!(t[0].abs() < park.half_m[0] && t[1].abs() < park.half_m[1]);
                     for o in park.water_outlines.iter().chain(&park.lawn_outlines) {
                         let dry = o.islands.iter().any(|island| within(island, t));
-                        assert!(dry || !within(&o.ring, t), "{t:?} is in {:?}", o.name);
+                        assert!(
+                            dry || !within(&o.ring, t),
+                            "{t:?} is in {id}'s {:?}",
+                            o.name
+                        );
                     }
                 }
             }

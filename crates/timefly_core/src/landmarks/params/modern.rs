@@ -205,6 +205,8 @@ pub enum Banks {
     Rocks,
     /// A low bank of trodden earth, which animals walk down into the water.
     Earth,
+    /// A stone edge.
+    Quay,
 }
 
 /// The lattice (m) a light's drawn ground is sampled on.

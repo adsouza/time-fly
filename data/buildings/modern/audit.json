@@ -30575,17 +30575,1134 @@
         "fitted": 30,
         "wings": 120
       }
+    },
+    "downtown-ningbo": {
+      "first_pack": 4507,
+      "packs": 3,
+      "buildings": 32589,
+      "heights": {
+        "reported": 6,
+        "floors": 680,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 32348,
+        "default": 19,
+        "podium": 36,
+        "part_floors": 180,
+        "part_height": 9
+      },
+      "street_fits": {
+        "large": 815,
+        "conflicts": 206,
+        "fitted": 121,
+        "wings": 660
+      }
+    },
+    "downtown-changsha": {
+      "first_pack": 4510,
+      "packs": 3,
+      "buildings": 37269,
+      "heights": {
+        "reported": 491,
+        "floors": 226,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36913,
+        "default": 30,
+        "podium": 7,
+        "part_floors": 11
+      },
+      "street_fits": {
+        "large": 640,
+        "conflicts": 141,
+        "fitted": 102,
+        "wings": 500
+      }
+    },
+    "downtown-fuzhou": {
+      "first_pack": 4513,
+      "packs": 3,
+      "buildings": 41460,
+      "heights": {
+        "reported": 32,
+        "floors": 170,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 41419,
+        "default": 16,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 416,
+        "conflicts": 77,
+        "fitted": 52,
+        "wings": 231
+      }
+    },
+    "downtown-foshan": {
+      "first_pack": 4516,
+      "packs": 5,
+      "buildings": 71456,
+      "heights": {
+        "reported": 22,
+        "floors": 648,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 71419,
+        "default": 19,
+        "part_height": 4
+      },
+      "street_fits": {
+        "large": 1294,
+        "conflicts": 278,
+        "fitted": 197,
+        "wings": 850
+      }
+    },
+    "downtown-yantai": {
+      "first_pack": 4521,
+      "packs": 2,
+      "buildings": 27654,
+      "heights": {
+        "reported": 496,
+        "floors": 411,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26755,
+        "default": 114,
+        "podium": 20,
+        "part_height": 7,
+        "part_floors": 31
+      },
+      "street_fits": {
+        "large": 497,
+        "conflicts": 53,
+        "fitted": 37,
+        "wings": 179
+      }
+    },
+    "downtown-changzhou": {
+      "first_pack": 4523,
+      "packs": 3,
+      "buildings": 46376,
+      "heights": {
+        "reported": 1182,
+        "floors": 1805,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 43678,
+        "default": 7,
+        "podium": 23,
+        "part_height": 116,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 807,
+        "conflicts": 118,
+        "fitted": 80,
+        "wings": 399
+      }
+    },
+    "downtown-wenzhou": {
+      "first_pack": 4526,
+      "packs": 3,
+      "buildings": 37698,
+      "heights": {
+        "reported": 102,
+        "floors": 208,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 37486,
+        "default": 33
+      },
+      "street_fits": {
+        "large": 347,
+        "conflicts": 53,
+        "fitted": 40,
+        "wings": 171
+      }
+    },
+    "downtown-kunming": {
+      "first_pack": 4529,
+      "packs": 3,
+      "buildings": 46151,
+      "heights": {
+        "reported": 375,
+        "floors": 639,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 45314,
+        "default": 10,
+        "part_floors": 58,
+        "part_height": 19,
+        "podium": 13
+      },
+      "street_fits": {
+        "large": 512,
+        "conflicts": 104,
+        "fitted": 67,
+        "wings": 288
+      }
+    },
+    "downtown-changchun": {
+      "first_pack": 4532,
+      "packs": 3,
+      "buildings": 37298,
+      "heights": {
+        "reported": 393,
+        "floors": 5060,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 30433,
+        "default": 3,
+        "part_floors": 4636,
+        "part_height": 2305,
+        "podium": 14
+      },
+      "street_fits": {
+        "large": 592,
+        "conflicts": 98,
+        "fitted": 77,
+        "wings": 368
+      }
+    },
+    "downtown-shaoxing": {
+      "first_pack": 4535,
+      "packs": 2,
+      "buildings": 32666,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 32570,
+        "default": 164
+      },
+      "street_fits": {
+        "large": 490,
+        "conflicts": 28,
+        "fitted": 18,
+        "wings": 93
+      }
+    },
+    "downtown-nanchang": {
+      "first_pack": 4537,
+      "packs": 3,
+      "buildings": 37524,
+      "heights": {
+        "reported": 96,
+        "floors": 205,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 37703,
+        "default": 13,
+        "podium": 6,
+        "part_height": 10
+      },
+      "street_fits": {
+        "large": 605,
+        "conflicts": 206,
+        "fitted": 138,
+        "wings": 637
+      }
+    },
+    "downtown-luoyang": {
+      "first_pack": 4540,
+      "packs": 4,
+      "buildings": 49802,
+      "heights": {
+        "reported": 4,
+        "floors": 242,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 49683,
+        "default": 20,
+        "podium": 10,
+        "part_floors": 16,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 723,
+        "conflicts": 68,
+        "fitted": 50,
+        "wings": 207
+      }
+    },
+    "downtown-milwaukee": {
+      "first_pack": 4544,
+      "packs": 7,
+      "buildings": 101347,
+      "heights": {
+        "reported": 80562,
+        "floors": 1301,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 20285,
+        "default": 0,
+        "part_floors": 928,
+        "part_height": 487,
+        "podium": 31
+      },
+      "street_fits": {
+        "large": 662,
+        "conflicts": 331,
+        "fitted": 286,
+        "wings": 1355
+      }
+    },
+    "downtown-norfolk": {
+      "first_pack": 4551,
+      "packs": 4,
+      "buildings": 52279,
+      "heights": {
+        "reported": 43589,
+        "floors": 99,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9151,
+        "default": 1,
+        "part_floors": 12
+      },
+      "street_fits": {
+        "large": 537,
+        "conflicts": 163,
+        "fitted": 138,
+        "wings": 701
+      }
+    },
+    "downtown-hartford": {
+      "first_pack": 4555,
+      "packs": 3,
+      "buildings": 47946,
+      "heights": {
+        "reported": 39688,
+        "floors": 75,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8894,
+        "default": 2,
+        "podium": 6,
+        "part_floors": 28,
+        "part_height": 8
+      },
+      "street_fits": {
+        "large": 469,
+        "conflicts": 228,
+        "fitted": 182,
+        "wings": 911
+      }
+    },
+    "downtown-richmond": {
+      "first_pack": 4558,
+      "packs": 4,
+      "buildings": 57615,
+      "heights": {
+        "reported": 31884,
+        "floors": 739,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 25437,
+        "default": 1,
+        "podium": 39,
+        "part_floors": 32,
+        "part_height": 64
+      },
+      "street_fits": {
+        "large": 539,
+        "conflicts": 189,
+        "fitted": 157,
+        "wings": 657
+      }
+    },
+    "downtown-providence": {
+      "first_pack": 4562,
+      "packs": 5,
+      "buildings": 70682,
+      "heights": {
+        "reported": 57576,
+        "floors": 198,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13418,
+        "default": 3,
+        "part_height": 13,
+        "podium": 4,
+        "part_floors": 10
+      },
+      "street_fits": {
+        "large": 418,
+        "conflicts": 161,
+        "fitted": 133,
+        "wings": 655
+      }
+    },
+    "downtown-bridgeport": {
+      "first_pack": 4567,
+      "packs": 4,
+      "buildings": 58803,
+      "heights": {
+        "reported": 49070,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10280,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 341,
+        "conflicts": 139,
+        "fitted": 118,
+        "wings": 680
+      }
+    },
+    "downtown-memphis": {
+      "first_pack": 4571,
+      "packs": 2,
+      "buildings": 16213,
+      "heights": {
+        "reported": 11638,
+        "floors": 190,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4711,
+        "default": 1,
+        "podium": 12,
+        "part_height": 5,
+        "part_floors": 15
+      },
+      "street_fits": {
+        "large": 318,
+        "conflicts": 91,
+        "fitted": 74,
+        "wings": 415
+      }
+    },
+    "downtown-louisville": {
+      "first_pack": 4573,
+      "packs": 3,
+      "buildings": 39790,
+      "heights": {
+        "reported": 33751,
+        "floors": 136,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6221,
+        "default": 0,
+        "podium": 1,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 312,
+        "conflicts": 108,
+        "fitted": 89,
+        "wings": 408
+      }
+    },
+    "downtown-albany": {
+      "first_pack": 4576,
+      "packs": 3,
+      "buildings": 43972,
+      "heights": {
+        "reported": 24532,
+        "floors": 381,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19391,
+        "default": 3,
+        "podium": 22,
+        "part_height": 62,
+        "part_floors": 84
+      },
+      "street_fits": {
+        "large": 376,
+        "conflicts": 150,
+        "fitted": 118,
+        "wings": 508
+      }
+    },
+    "downtown-grand-rapids": {
+      "first_pack": 4579,
+      "packs": 5,
+      "buildings": 66276,
+      "heights": {
+        "reported": 57804,
+        "floors": 131,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9175,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 547,
+        "conflicts": 233,
+        "fitted": 206,
+        "wings": 1040
+      }
+    },
+    "downtown-rochester": {
+      "first_pack": 4584,
+      "packs": 5,
+      "buildings": 74344,
+      "heights": {
+        "reported": 72375,
+        "floors": 502,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2296,
+        "default": 0,
+        "podium": 5,
+        "part_floors": 35
+      },
+      "street_fits": {
+        "large": 529,
+        "conflicts": 221,
+        "fitted": 193,
+        "wings": 1035
+      }
+    },
+    "downtown-cork": {
+      "first_pack": 4589,
+      "packs": 5,
+      "buildings": 65822,
+      "heights": {
+        "reported": 1261,
+        "floors": 13833,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 50552,
+        "default": 435,
+        "podium": 22,
+        "part_floors": 252,
+        "part_height": 133
+      },
+      "street_fits": {
+        "large": 224,
+        "conflicts": 101,
+        "fitted": 86,
+        "wings": 430
+      }
+    },
+    "downtown-mannheim": {
+      "first_pack": 4594,
+      "packs": 5,
+      "buildings": 63752,
+      "heights": {
+        "reported": 17369,
+        "floors": 17759,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27934,
+        "default": 0,
+        "part_floors": 2239,
+        "podium": 396,
+        "part_height": 1053
+      },
+      "street_fits": {
+        "large": 660,
+        "conflicts": 186,
+        "fitted": 147,
+        "wings": 633
+      }
+    },
+    "downtown-lille": {
+      "first_pack": 4599,
+      "packs": 7,
+      "buildings": 108545,
+      "heights": {
+        "reported": 13382,
+        "floors": 8807,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 86826,
+        "default": 23,
+        "part_height": 292,
+        "podium": 73,
+        "part_floors": 394
+      },
+      "street_fits": {
+        "large": 624,
+        "conflicts": 225,
+        "fitted": 154,
+        "wings": 795
+      }
+    },
+    "downtown-utrecht": {
+      "first_pack": 4606,
+      "packs": 6,
+      "buildings": 89233,
+      "heights": {
+        "reported": 6580,
+        "floors": 4325,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 78544,
+        "default": 58,
+        "part_height": 795,
+        "podium": 42,
+        "part_floors": 252
+      },
+      "street_fits": {
+        "large": 640,
+        "conflicts": 222,
+        "fitted": 159,
+        "wings": 819
+      }
+    },
+    "downtown-riverside": {
+      "first_pack": 4612,
+      "packs": 4,
+      "buildings": 50663,
+      "heights": {
+        "reported": 45610,
+        "floors": 467,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4853,
+        "default": 32,
+        "podium": 1,
+        "part_height": 15
+      },
+      "street_fits": {
+        "large": 404,
+        "conflicts": 100,
+        "fitted": 86,
+        "wings": 386
+      }
+    },
+    "downtown-sacramento": {
+      "first_pack": 4616,
+      "packs": 5,
+      "buildings": 69930,
+      "heights": {
+        "reported": 59980,
+        "floors": 255,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10066,
+        "default": 183,
+        "part_height": 36,
+        "part_floors": 31,
+        "podium": 8
+      },
+      "street_fits": {
+        "large": 564,
+        "conflicts": 185,
+        "fitted": 156,
+        "wings": 725
+      }
+    },
+    "downtown-raleigh": {
+      "first_pack": 4621,
+      "packs": 3,
+      "buildings": 36276,
+      "heights": {
+        "reported": 26918,
+        "floors": 161,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9690,
+        "default": 12,
+        "podium": 7,
+        "part_height": 18,
+        "part_floors": 17
+      },
+      "street_fits": {
+        "large": 530,
+        "conflicts": 162,
+        "fitted": 128,
+        "wings": 650
+      }
+    },
+    "downtown-oklahoma-city": {
+      "first_pack": 4624,
+      "packs": 4,
+      "buildings": 57669,
+      "heights": {
+        "reported": 46927,
+        "floors": 97,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11117,
+        "default": 13,
+        "part_floors": 44,
+        "part_height": 20,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 515,
+        "conflicts": 157,
+        "fitted": 134,
+        "wings": 640
+      }
+    },
+    "downtown-omaha": {
+      "first_pack": 4628,
+      "packs": 4,
+      "buildings": 62922,
+      "heights": {
+        "reported": 45401,
+        "floors": 409,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17704,
+        "default": 1,
+        "part_floors": 41,
+        "part_height": 4,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 495,
+        "conflicts": 181,
+        "fitted": 156,
+        "wings": 764
+      }
+    },
+    "downtown-des-moines": {
+      "first_pack": 4632,
+      "packs": 4,
+      "buildings": 49634,
+      "heights": {
+        "reported": 46817,
+        "floors": 637,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2591,
+        "default": 1,
+        "podium": 34,
+        "part_height": 189,
+        "part_floors": 32
+      },
+      "street_fits": {
+        "large": 382,
+        "conflicts": 148,
+        "fitted": 125,
+        "wings": 593
+      }
+    },
+    "downtown-luxembourg": {
+      "first_pack": 4636,
+      "packs": 2,
+      "buildings": 30659,
+      "heights": {
+        "reported": 116,
+        "floors": 3242,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27665,
+        "default": 49,
+        "podium": 5,
+        "part_floors": 8,
+        "part_height": 12
+      },
+      "street_fits": {
+        "large": 330,
+        "conflicts": 130,
+        "fitted": 99,
+        "wings": 521
+      }
+    },
+    "downtown-jinan": {
+      "first_pack": 4638,
+      "packs": 3,
+      "buildings": 43296,
+      "heights": {
+        "reported": 96,
+        "floors": 294,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 43289,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 849,
+        "conflicts": 137,
+        "fitted": 97,
+        "wings": 487
+      }
+    },
+    "downtown-nantong": {
+      "first_pack": 4641,
+      "packs": 3,
+      "buildings": 43600,
+      "heights": {
+        "reported": 0,
+        "floors": 484,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 43276,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 597,
+        "conflicts": 75,
+        "fitted": 51,
+        "wings": 213
+      }
+    },
+    "downtown-tangshan": {
+      "first_pack": 4644,
+      "packs": 3,
+      "buildings": 41269,
+      "heights": {
+        "reported": 163,
+        "floors": 873,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 40557,
+        "default": 4,
+        "part_floors": 199,
+        "podium": 9,
+        "part_height": 16
+      },
+      "street_fits": {
+        "large": 736,
+        "conflicts": 130,
+        "fitted": 105,
+        "wings": 527
+      }
+    },
+    "downtown-xuzhou": {
+      "first_pack": 4647,
+      "packs": 4,
+      "buildings": 49705,
+      "heights": {
+        "reported": 6,
+        "floors": 11,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 49895,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 571,
+        "conflicts": 69,
+        "fitted": 56,
+        "wings": 282
+      }
+    },
+    "downtown-harbin": {
+      "first_pack": 4651,
+      "packs": 2,
+      "buildings": 29743,
+      "heights": {
+        "reported": 23,
+        "floors": 241,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31311,
+        "default": 4,
+        "part_floors": 15
+      },
+      "street_fits": {
+        "large": 1508,
+        "conflicts": 516,
+        "fitted": 427,
+        "wings": 2266
+      }
+    },
+    "downtown-yangzhou": {
+      "first_pack": 4653,
+      "packs": 3,
+      "buildings": 33120,
+      "heights": {
+        "reported": 390,
+        "floors": 13,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 32794,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 473,
+        "conflicts": 27,
+        "fitted": 20,
+        "wings": 102
+      }
+    },
+    "downtown-yancheng": {
+      "first_pack": 4656,
+      "packs": 2,
+      "buildings": 31457,
+      "heights": {
+        "reported": 73,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31453,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 480,
+        "conflicts": 16,
+        "fitted": 15,
+        "wings": 91
+      }
+    },
+    "downtown-shijiazhuang": {
+      "first_pack": 4658,
+      "packs": 4,
+      "buildings": 55479,
+      "heights": {
+        "reported": 109,
+        "floors": 90,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 55329,
+        "default": 0,
+        "podium": 25,
+        "part_height": 59,
+        "part_floors": 32
+      },
+      "street_fits": {
+        "large": 672,
+        "conflicts": 35,
+        "fitted": 27,
+        "wings": 111
+      }
+    },
+    "downtown-anshan": {
+      "first_pack": 4662,
+      "packs": 2,
+      "buildings": 24833,
+      "heights": {
+        "reported": 5,
+        "floors": 40,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24985,
+        "default": 51
+      },
+      "street_fits": {
+        "large": 552,
+        "conflicts": 85,
+        "fitted": 67,
+        "wings": 315
+      }
+    },
+    "downtown-taizhou-jiangsu": {
+      "first_pack": 4664,
+      "packs": 2,
+      "buildings": 26092,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26120,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 631,
+        "conflicts": 16,
+        "fitted": 12,
+        "wings": 47
+      }
+    },
+    "downtown-taizhou-zhejiang": {
+      "first_pack": 4666,
+      "packs": 2,
+      "buildings": 27131,
+      "heights": {
+        "reported": 2541,
+        "floors": 335,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24475,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 834,
+        "conflicts": 86,
+        "fitted": 58,
+        "wings": 292
+      }
+    },
+    "downtown-heidelberg": {
+      "first_pack": 4668,
+      "packs": 3,
+      "buildings": 38823,
+      "heights": {
+        "reported": 14676,
+        "floors": 10714,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13439,
+        "default": 36,
+        "podium": 152,
+        "part_floors": 325,
+        "part_height": 298
+      },
+      "street_fits": {
+        "large": 246,
+        "conflicts": 90,
+        "fitted": 76,
+        "wings": 380
+      }
+    },
+    "downtown-virginia-beach": {
+      "first_pack": 4671,
+      "packs": 4,
+      "buildings": 50673,
+      "heights": {
+        "reported": 46944,
+        "floors": 39,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4199,
+        "default": 20,
+        "podium": 2,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 287,
+        "conflicts": 142,
+        "fitted": 111,
+        "wings": 642
+      }
+    },
+    "downtown-stamford": {
+      "first_pack": 4675,
+      "packs": 4,
+      "buildings": 35902,
+      "heights": {
+        "reported": 21770,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 335,
+        "default": 0,
+        "part_height": 30926,
+        "podium": 418
+      },
+      "street_fits": {
+        "large": 86,
+        "conflicts": 41,
+        "fitted": 32,
+        "wings": 161
+      }
+    },
+    "downtown-san-bernardino": {
+      "first_pack": 4679,
+      "packs": 4,
+      "buildings": 56686,
+      "heights": {
+        "reported": 48310,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8574,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 391,
+        "conflicts": 83,
+        "fitted": 67,
+        "wings": 289
+      }
+    },
+    "downtown-beirut": {
+      "first_pack": 4683,
+      "packs": 4,
+      "buildings": 59646,
+      "heights": {
+        "reported": 156,
+        "floors": 418,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 59325,
+        "default": 15,
+        "podium": 3,
+        "part_floors": 6,
+        "part_height": 15
+      },
+      "street_fits": {
+        "large": 241,
+        "conflicts": 89,
+        "fitted": 68,
+        "wings": 339
+      }
+    },
+    "downtown-bhopal": {
+      "first_pack": 4687,
+      "packs": 8,
+      "buildings": 114566,
+      "heights": {
+        "reported": 3,
+        "floors": 1663,
+        "open_buildings_2023": 112570,
+        "ghsl_2018": 535,
+        "default": 0,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 248,
+        "conflicts": 93,
+        "fitted": 58,
+        "wings": 264
+      }
+    },
+    "downtown-tijuana": {
+      "first_pack": 4695,
+      "packs": 11,
+      "buildings": 171990,
+      "heights": {
+        "reported": 152965,
+        "floors": 331,
+        "open_buildings_2023": 18853,
+        "ghsl_2018": 148,
+        "default": 0,
+        "podium": 4,
+        "part_height": 4,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 288,
+        "conflicts": 100,
+        "fitted": 84,
+        "wings": 395
+      }
+    },
+    "downtown-sharjah": {
+      "first_pack": 4706,
+      "packs": 5,
+      "buildings": 70246,
+      "heights": {
+        "reported": 1149,
+        "floors": 1074,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 68395,
+        "default": 20,
+        "podium": 18,
+        "part_height": 40,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 872,
+        "conflicts": 266,
+        "fitted": 195,
+        "wings": 607
+      }
+    },
+    "downtown-adelaide": {
+      "first_pack": 4711,
+      "packs": 6,
+      "buildings": 86814,
+      "heights": {
+        "reported": 61526,
+        "floors": 5632,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19942,
+        "default": 3,
+        "podium": 24,
+        "part_floors": 110,
+        "part_height": 13
+      },
+      "street_fits": {
+        "large": 422,
+        "conflicts": 112,
+        "fitted": 92,
+        "wings": 428
+      }
+    },
+    "downtown-tripoli": {
+      "first_pack": 4717,
+      "packs": 4,
+      "buildings": 56320,
+      "heights": {
+        "reported": 38,
+        "floors": 2100,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 54292,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 171,
+        "conflicts": 54,
+        "fitted": 45,
+        "wings": 169
+      }
+    },
+    "downtown-bucharest": {
+      "first_pack": 4721,
+      "packs": 4,
+      "buildings": 58867,
+      "heights": {
+        "reported": 1087,
+        "floors": 7016,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 50951,
+        "default": 48,
+        "podium": 33,
+        "part_floors": 41,
+        "part_height": 615
+      },
+      "street_fits": {
+        "large": 300,
+        "conflicts": 110,
+        "fitted": 90,
+        "wings": 408
+      }
     }
   },
-  "buildings": 57622587,
-  "records": 58616888,
-  "bytes": 506883211,
+  "buildings": 60641160,
+  "records": 61688840,
+  "bytes": 533719188,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 325924,
-    "conflicts": 118445,
-    "fitted": 89743,
-    "wings": 418588
+    "large": 355533,
+    "conflicts": 126058,
+    "fitted": 95699,
+    "wings": 447307
   }
 }

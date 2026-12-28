@@ -12,10 +12,7 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::craft::{
-    Craft, Dress, FLOOR_M, Finish, Hat, Layers, Lines, Rower, RowerAt, linear, oar_mesh,
-    person_mesh,
-};
+use super::craft::{Craft, Dress, FLOOR_M, Finish, Hat, Layers, Lines, RowerAt, linear};
 
 /// What stands amidships.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -145,6 +142,7 @@ fn lines(look: &Look, hull: &Hull) -> Lines {
         } else {
             0.0
         },
+        transom: 0.0,
     }
 }
 
@@ -429,15 +427,12 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     ];
     for (feet, at, side) in stations.into_iter().take(look.rowers) {
         let hold = crutch(matte.of(WALNUT), &l, at, side, high_m);
-        crew.push(Rower {
-            at: RowerAt {
-                feet: feet_at(feet, -0.25 * side),
-                crutch: hold,
-                side,
-            },
-            body: person_mesh(&look.dress, side),
-            oar: oar_mesh(ASH),
-        });
+        let rower = RowerAt {
+            feet: feet_at(feet, -0.25 * side),
+            crutch: hold,
+            side,
+        };
+        crew.extend(rower.limbs(&look.dress, ASH));
     }
     let mut below = Builder::default();
     l.skin(&mut below);

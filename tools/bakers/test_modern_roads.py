@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 60_461
+    assert len(tiles) == len(pins) == 62_228
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -111,6 +111,7 @@ def test_shipped_district_roads_and_coverage():
         models += json.loads(path.read_bytes())
     models += json.loads((tables / "arctic.json").read_bytes())
     models += json.loads((tables / "escalator-towns.json").read_bytes())
+    models += json.loads((tables / "metro-downtowns.json").read_bytes())
     models += json.loads((DATA / "old-cities.json").read_bytes())
     for district in districts + models:
         lat, lon = district["center"]
@@ -461,3 +462,25 @@ def test_high_trunk_decks_keep_their_order():
     assert _deck_level(12904560612, 11) == 7
     assert _deck_level(12904560672, 3) == 3
     assert _deck_level(42, 8) == 8
+
+
+def test_surveyed_old_centres_have_their_ways_between_buildings():
+    from metro_flyovers import _frames
+
+    audit = json.loads((DATA / "audit.json").read_bytes())
+    for run in audit["ways_between_packs"]:
+        found = set()
+        for i in range(run["first"], run["first"] + run["packs"]):
+            for header, _ in _frames(ASSETS / f"{i}.rds"):
+                west, south, east, north, *_ = struct.unpack("<4i2d", header)
+                x, y = _tile((south + north) / 2e7, (west + east) / 2e7)
+                found.add(f"{x}-{y}")
+        # A tile of fields or water may have none.
+        assert found <= set(run["tiles"]) and len(found) > 0.9 * len(run["tiles"])
+
+
+def test_no_surveyed_old_centre_lacks_its_ways_between_buildings():
+    pytest.importorskip("mapbox_vector_tile")
+    import restore_ways_between
+
+    assert restore_ways_between._missing(json.loads((DATA / "audit.json").read_bytes())) == []
