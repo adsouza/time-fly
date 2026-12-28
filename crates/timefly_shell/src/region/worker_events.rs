@@ -67,6 +67,19 @@ pub enum RegionWorkerEvent {
     RegionFallback {
         error: WorkerError,
     },
+    /// The browser gave the worker room on disk.
+    CanKeep {
+        regions: u32,
+    },
+    /// A neighbour made ahead of need is on the worker's disk.
+    RegionKept {
+        worker_ms: f64,
+        wall_ms: f64,
+    },
+    /// A kept region came back from disk.
+    RegionRecalled {
+        wall_ms: f64,
+    },
 }
 
 impl RegionWorkerEvent {
@@ -163,6 +176,20 @@ impl RegionWorkerEvent {
                     "region worker gave a region back: making it on the main thread"
                 );
             }
+            Self::CanKeep { regions } => {
+                info!(event, regions, "region worker can keep regions on disk");
+            }
+            Self::RegionKept { worker_ms, wall_ms } => info!(
+                event,
+                worker_ms = format!("{worker_ms:.0}"),
+                wall_ms = format!("{wall_ms:.0}"),
+                "neighbour made early and kept on disk"
+            ),
+            Self::RegionRecalled { wall_ms } => info!(
+                event,
+                wall_ms = format!("{wall_ms:.0}"),
+                "region read back from disk"
+            ),
         }
     }
 }
@@ -253,6 +280,12 @@ mod tests {
             RegionWorkerEvent::RegionFallback {
                 error: WorkerError::Reported("missing".into()),
             },
+            RegionWorkerEvent::CanKeep { regions: 13 },
+            RegionWorkerEvent::RegionKept {
+                worker_ms: 21_000.4,
+                wall_ms: 22_000.0,
+            },
+            RegionWorkerEvent::RegionRecalled { wall_ms: 300.0 },
         ];
         tracing::subscriber::with_default(subscriber, || {
             for event in &events {
@@ -267,5 +300,8 @@ mod tests {
         assert!(lines[13].contains("worker_ms=\"40\"") && lines[13].contains("wall_ms=\"56\""));
         assert!(lines[12].starts_with("WARN") && lines[12].contains("restarts=5"));
         assert!(lines[14].starts_with("WARN") && lines[14].contains("missing"));
+        assert!(lines[15].contains("regions=13"));
+        assert!(lines[16].contains("worker_ms=\"21000\""));
+        assert!(lines[17].contains("wall_ms=\"300\""));
     }
 }

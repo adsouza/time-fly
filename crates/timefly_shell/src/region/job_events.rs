@@ -82,6 +82,8 @@ pub enum RegionJobProgress {
     /// The dive took over its approach: the job still generating it (`stage`, from
     /// `RegionJob::describe`) or the region it finished (`None`).
     ApproachAdopted { stage: Option<&'static str> },
+    /// A hop heads for a neighbour being made early (`stage`), or kept on disk (`None`).
+    EarlyAdopted { stage: Option<&'static str> },
     /// The lake check needs `tiles` more tiles, under lakes near the region.
     LakeTilesQueued { tiles: usize },
     /// Every tile the region needs is in, or known to be missing.
@@ -120,6 +122,13 @@ impl RegionJobProgress {
             }
             Self::ApproachAdopted { stage: None } => {
                 info!(event, "the dive adopts its approach, ready")
+            }
+            Self::EarlyAdopted { stage } => {
+                info!(
+                    event,
+                    stage = stage.unwrap_or("on disk"),
+                    "the hop's neighbour was started early"
+                )
             }
             Self::LakeTilesQueued { tiles } => info!(event, tiles, "tiles under nearby lakes"),
             Self::TilesReady(t) => info!(
