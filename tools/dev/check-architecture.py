@@ -146,7 +146,7 @@ CONTEXTS = {
     "heavens": SHARED,
     "hydrology": SHARED | {"cube", "formats", "lookup", "packed", "region", "surface", "table_read", "work"},
     "terrain": {"geo", "hydrology", "region"},
-    "transport": SHARED | {"packed", "region", "sha256"},
+    "transport": SHARED | {"cell_map", "packed", "region", "sha256"},
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
     "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},

@@ -288,7 +288,8 @@ const SOVIET_LINGUA_FRANCA: &[&str] = &[
     "Turkmenistan",
 ];
 
-fn nearest_recorded_city(geo: GeoDir, year: YearCe) -> Option<&'static RecordedCity> {
+/// The city of the table nearest to `geo`: one with people in `year` if there is any within 350 km.
+pub fn nearest_recorded_city(geo: GeoDir, year: YearCe) -> Option<&'static RecordedCity> {
     let age = year.age();
     let cities = shipped_cities();
     let inhabited = cities

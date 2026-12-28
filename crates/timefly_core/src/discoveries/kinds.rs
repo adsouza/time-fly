@@ -86,7 +86,7 @@ impl Section {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
-            Section::Trains => "Trains, trams, buses and cable cars",
+            Section::Trains => "Trains, trams, buses, trucks and cable cars",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -204,6 +204,11 @@ impl Find {
         Find::known(BUS.0)
     }
 
+    /// An eighteen-wheeler with a shipping container.
+    pub fn container_truck() -> Find {
+        Find::known(CONTAINER_TRUCK.0)
+    }
+
     pub fn aircraft(model: Model) -> Find {
         Find::known(&variant_id("plane", model))
     }
@@ -313,6 +318,7 @@ const SCORPION: (&str, &str) = ("animal/scorpion", "Scorpion");
 const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const BUS: (&str, &str) = ("bus/double-decker", "Double-decker bus");
+const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
 
 /// The animals of the last ages, all but one alive today.
 const ANIMALS: [(Animal, &str, Section); 32] = {
@@ -735,7 +741,10 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        for (id, name) in cables.into_iter().chain([AERIAL_TRAM, GONDOLA, BUS]) {
+        for (id, name) in cables
+            .into_iter()
+            .chain([AERIAL_TRAM, GONDOLA, BUS, CONTAINER_TRUCK])
+        {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {
