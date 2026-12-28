@@ -39,6 +39,7 @@ pub mod street_bins;
 mod trough_model;
 pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
+pub use shop_props::patio_spots;
 pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past

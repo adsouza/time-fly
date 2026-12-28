@@ -1858,6 +1858,25 @@ fn restaurant_prop_b(
     }
 }
 
+/// How far the patio of a shopfront `width` m wide reaches: out from its wall, and along it from
+/// its middle (m).
+fn patio_reach(width: f32) -> [[f32; 2]; 2] {
+    let from = -width * 0.5 + 0.18;
+    [[0.28, 1.92], [from, (width * 0.5 - 1.26).max(from + 1.2)]]
+}
+
+/// Points of the pavement that the patio of the shopfront at `at` takes up, at most half a metre
+/// apart and its corners among them.
+pub fn patio_spots(at: Vec3, facing: f32, width: f32) -> impl Iterator<Item = Vec3> {
+    let [out, along] = patio_reach(width);
+    let spread = |[from, to]: [f32; 2]| {
+        let steps = ((to - from) / 0.5).ceil();
+        (0..=steps as u32).map(move |i| from + (to - from) * i as f32 / steps)
+    };
+    spread(out)
+        .flat_map(move |x| spread(along).map(move |z| at + turn(facing) * Vec3::new(x, 0.0, z)))
+}
+
 /// Builds sidewalk patio seating (perimeter railing, corner planters, bistro tables, chairs, and
 /// optional parasols) in front of the display window, leaving the doorway on `+z` clear.
 pub(super) fn patio_model(
@@ -1872,10 +1891,7 @@ pub(super) fn patio_model(
         at,
         rot: turn(facing),
     };
-    let x_in = 0.28_f32;
-    let x_out = 1.92_f32;
-    let z_lo = -width * 0.5 + 0.18;
-    let z_hi = (width * 0.5 - 1.26).max(z_lo + 1.2);
+    let [[x_in, x_out], [z_lo, z_hi]] = patio_reach(width);
     patio_railing(out, &rig, x_in, x_out, z_lo, z_hi);
 
     let z_mid = (z_lo + z_hi) * 0.5;
