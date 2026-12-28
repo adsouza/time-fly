@@ -544,6 +544,12 @@ impl Works {
         })
     }
 
+    /// Whether a canal's water lies within `reach_m` of `p`.
+    pub fn canal_near(&self, p: DVec2, reach_m: f64) -> bool {
+        self.candidates("canal_near", p, reach_m)
+            .any(|w| matches!(w, Work::Canal(c) if hits_canal(c, p, reach_m)))
+    }
+
     /// Whether any work reaches the region-local square `[lo, hi]`.
     pub fn touches(&self, lo: DVec2, hi: DVec2) -> bool {
         self.0.round("touches", lo, hi).any(|(_, w)| {
@@ -1238,6 +1244,10 @@ mod tests {
         assert!(works.reserved(0.0, 0.0));
         assert!(works.reserved(0.0, 12.5 + canals::BANK_M - 0.5));
         assert!(!works.reserved(0.0, 12.5 + canals::BANK_M + 0.5));
+        // Measured round, whichever way the canal runs.
+        assert!(works.canal_near(DVec2::new(0.0, 14.0), 1.6));
+        assert!(!works.canal_near(DVec2::new(0.0, 14.0), 1.4));
+        assert!(!works.canal_near(DVec2::new(405.0, 13.9), 1.5));
         // A surveyed house may stand on the quay, up to the water.
         assert!(!works.reserved_ashore(0.0, 0.0));
         let house = |z: f64| (DVec2::new(0.0, z), DVec2::X, DVec2::splat(6.0));

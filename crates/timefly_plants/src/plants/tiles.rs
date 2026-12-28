@@ -81,6 +81,7 @@ use crate::boulders::{
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::plants::material::{PlantMaterial, PlantSurface, SWAY_AMPLITUDE, plant_material};
 use crate::plants::meshes::{PLANT_VARIANTS, plant_lods, plant_meshes};
+use crate::plants::street_trees;
 use crate::plants::thinning::{class_end_m, drawn_reach_m, far_look, thin_look, thin_start_m};
 use crate::region::{GenMode, RegionSnapshotChanged};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
@@ -674,6 +675,8 @@ impl Placing {
 pub struct PlacedTile {
     pub key: TileKey,
     pub plants: Arc<[Plant]>,
+    /// The settlement tiles its street trees are from ([`super::street_trees`]).
+    pub(super) streets: street_trees::Streets,
     /// The tile's entity (its pools are its children).
     pub entity: Entity,
     pub pools: Vec<PlacedPool>,
@@ -974,6 +977,9 @@ pub struct PlantTiles {
     awaiting: Option<timefly_core::region::grid::RegionSpec>,
     dirty: bool,
     settled: bool,
+    /// Whether some placed tiles still lack their street trees, or keep them after their
+    /// streets went ([`plant_streets`]).
+    streets_due: bool,
     place_ms: f64,
     stream_ms: f64,
     /// Each class's tiles' placement times since the last clear (ms, by `SizeClass as usize`):
@@ -1016,6 +1022,7 @@ impl Default for PlantTiles {
             awaiting: None,
             dirty: false,
             settled: false,
+            streets_due: false,
             place_ms: 0.0,
             stream_ms: 0.0,
             tile_ms: Default::default(),
@@ -1114,6 +1121,7 @@ impl PlantTiles {
         let tile = PlacedTile {
             key,
             plants: Arc::from(plants),
+            streets: Default::default(),
             entity,
             pools: Vec::new(),
             reach: Vec::new(),
@@ -1133,6 +1141,16 @@ impl PlantTiles {
     /// The tiles placed since the last clear.
     pub(super) fn placed_count(&self) -> u64 {
         self.placed_count
+    }
+
+    /// Whether tiles are placed for `grid` and can be drawn: its railways are known.
+    fn ready_for(&self, grid: &Arc<RegionGrid>) -> bool {
+        self.rail_clearance.is_some() && self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid))
+    }
+
+    /// The placed tile `key`.
+    pub(super) fn placed_mut(&mut self, key: &TileKey) -> Option<&mut PlacedTile> {
+        self.tiles.get_mut(key)
     }
 
     /// The placed tiles, in no order.
@@ -1248,7 +1266,7 @@ pub fn add_plant_tile_systems(app: &mut App) {
         .add_systems(
             PostUpdate,
             (
-                (stream_plant_tiles, publish_plant_readiness)
+                (plant_streets, stream_plant_tiles, publish_plant_readiness)
                     .chain()
                     .in_set(PlantTileSystems),
                 sync_plant_lod_ranges.after(PlantTileSystems),
@@ -1417,6 +1435,31 @@ fn plant_admission(in_flight: usize, spent: bool) -> bool {
     in_flight < MAX_TILES_IN_FLIGHT && (in_flight == 0 || !spent)
 }
 
+/// Adds the street trees to the placed tree tiles, and takes them off again with their streets.
+fn plant_streets(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    settings: Res<PlantSettings>,
+    assets: Option<Res<PlantAssets>>,
+    mut tiles: ResMut<PlantTiles>,
+    settlements: Option<Res<SettlementTiles>>,
+    lod_scale: Option<Res<ModelLodScale>>,
+) {
+    let (Some(view), Some(assets), Some(settlements)) = (view, assets, settlements) else {
+        return;
+    };
+    if !tiles.ready_for(&view.grid) {
+        return;
+    }
+    let scale = lod_scale.as_deref().map_or(1.0, ModelLodScale::scale);
+    let stale = street_trees::stale_tiles(&tiles, &settlements, view.camera_local_m);
+    tiles.streets_due = !stale.is_empty();
+    for stale in stale {
+        let look = (&*assets, &*settings);
+        tiles.replant(&mut commands, look, stale, &settlements, (&view, scale));
+    }
+}
+
 /// Lists, places, shows and evicts the plant tiles (module docs).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn stream_plant_tiles(
@@ -1560,12 +1603,14 @@ fn stream_plant_tiles(
     tiles.evict(&mut commands, &plan.evict);
     tiles.stream_ms = start.elapsed().as_secs_f64() * 1e3;
 
-    // Settled: nothing placing, every wanted tile placed, every shown pool settled.
+    // Settled: nothing placing, every wanted tile placed with its street trees, every shown pool
+    // settled.
     let settled = plan.placements.settled(|| {
-        tiles.pools_settled(|e| {
-            pools.get(e).is_ok_and(|p| p.settled())
-                || boulder_pools.get(e).is_ok_and(|p| p.settled())
-        })
+        !tiles.streets_due
+            && tiles.pools_settled(|e| {
+                pools.get(e).is_ok_and(|p| p.settled())
+                    || boulder_pools.get(e).is_ok_and(|p| p.settled())
+            })
     });
     tiles.settled = settled;
     if settled && tiles.dirty {

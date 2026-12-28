@@ -22,6 +22,7 @@ const LOOKUPS: &[(&str, Lookup)] = &[
     ("reserved", |w, p| w.reserved(p.x, p.y)),
     ("reserved_ashore", |w, p| w.reserved_ashore(p.x, p.y)),
     ("within", |w, p| w.within(p.x, p.y, 25.)),
+    ("canal_near", |w, p| w.canal_near(p, 1.5)),
     ("overlaps_landmark", |w, p| {
         w.overlaps_landmark(p, DVec2::X, BLOCK)
     }),

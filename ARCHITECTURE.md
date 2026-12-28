@@ -958,6 +958,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
+  their streets in a year, how many of them, with what and behind which railing: a few recorded
+  ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
+  streets as they are laid (`Row`) and plants them once the lamps, signs and awnings are up,
+  evenly from corner to corner. The railings are drawn with the street detail. The trees join
+  the plant tiles over them (`plants::street_trees`), so they thin, sway and stand in the fly's
+  way like any other.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

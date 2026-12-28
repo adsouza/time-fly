@@ -1253,7 +1253,7 @@ impl Placement {
 
 /// The ground under a generated city's streets, whose carriageway is the terrain's paint
 /// ([`crate::street_detail::Ground`]).
-struct PaintedGround<'a>(&'a SettlementSource);
+pub(crate) struct PaintedGround<'a>(pub(crate) &'a SettlementSource);
 
 impl crate::street_detail::Ground for PaintedGround<'_> {
     fn ground(&self, p: DVec2) -> f32 {
@@ -1274,7 +1274,7 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
 impl SettlementSource {
     /// Whether a canal's water lies within `reach_m` of `p`.
     pub(crate) fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
-        self.works.within_canal(p, DVec2::X, DVec2::ZERO, reach_m)
+        self.works.canal_near(p, reach_m)
     }
 }
 
@@ -2603,13 +2603,19 @@ impl TileJob {
         }
         let crossings = crate::street_signs::corners::of_blocks(&paved, self.key.checker());
         self.survey.crossings.extend(crossings);
+        let mut kerbs = Vec::new();
+        for (corners, walk_m) in &paved {
+            push_outlined_block(*corners, *walk_m, &mut kerbs);
+        }
+        let rows = crate::street_trees::rows_of_blocks(&kerbs, year);
+        self.survey.tree_rows.extend(rows);
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
     }
 
     /// Lays what hangs on the walls and stands by them once every building does: the awnings
-    /// over tall buildings' doors, the shops round them, and the street and highway signs
+    /// over tall buildings' doors, the shops round them, the street and highway signs, the trees
     /// ([`crate::street_signs`]).
     fn seat_fronts_and_signs(
         &mut self,
@@ -2626,6 +2632,13 @@ impl TileJob {
                 .lay_street_piece(crate::street_detail::Piece::Canopy(door));
         }
         seat::put_up(&mut self.survey, &self.buildings, source, &ground);
+        crate::street_trees::plant(
+            &mut self.survey,
+            &self.buildings,
+            &gen_edges,
+            source,
+            &self.key.rect(),
+        );
     }
 
     /// Lays procedural ground-floor commercial storefronts on the street-facing walls of this
@@ -2810,12 +2823,19 @@ fn push_block_edges(
         .rect
         .corners()
         .map(|q| carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
-    let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners else {
-        return;
-    };
-    let pts = [c0, c1, c2, c3];
-    let centre = (c0 + c1 + c2 + c3) * 0.25;
-    for (k, &sw) in block.sidewalk_m.iter().enumerate() {
+    if let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners {
+        push_outlined_block([c0, c1, c2, c3], block.sidewalk_m, out_edges);
+    }
+}
+
+/// The sides of the block with corners `pts` that have a pavement.
+fn push_outlined_block(
+    pts: [DVec2; 4],
+    sidewalk_m: [f32; 4],
+    out_edges: &mut Vec<crate::street_signs::seat::BlockEdge>,
+) {
+    let centre = pts.iter().sum::<DVec2>() * 0.25;
+    for (k, &sw) in sidewalk_m.iter().enumerate() {
         if sw <= 0.0 {
             continue;
         }

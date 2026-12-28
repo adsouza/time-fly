@@ -3,7 +3,7 @@
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), playgrounds ([`playgrounds`],
 //! [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
-//! ([`golf`]), surveyed ground
+//! ([`golf`]), the trees along streets ([`street_trees`]), surveyed ground
 //! ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
@@ -32,6 +32,7 @@ pub mod skyline;
 pub mod street_detail;
 pub mod street_rows;
 pub mod street_signs;
+pub mod street_trees;
 pub mod survey;
 pub mod venice;
 pub mod walls;

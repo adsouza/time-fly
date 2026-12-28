@@ -886,6 +886,13 @@ pub fn sign_place(geo: GeoDir, year: YearCe) -> Option<SignPlace> {
     Some(SignPlace { lang, country })
 }
 
+/// The recorded city nearest to `geo` in `year`, and the country it lies in today.
+pub fn nearest_city(geo: GeoDir, year: YearCe) -> Option<(&'static str, &'static str)> {
+    let city = nearest_recorded_city(geo, year)?;
+    let country = todays_country(&city.name).unwrap_or(&city.country);
+    Some((&city.name, country))
+}
+
 /// The country of the cities the table lists under an older one's name.
 fn todays_country(city: &str) -> Option<&'static str> {
     match city {
