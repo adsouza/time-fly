@@ -54,7 +54,7 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 - `C` switches between these controls and the [Minecraft-style ones](#minecraft-style-controls), and back. The dragonfly stops, and the game remembers your choice.
 - `Esc` shows or hides the dataset credits.
 - On the desktop, `F12` or the camera button in the top-right corner saves a screenshot with a record of where you are, for bug reports.
-- In the browser, the link button in the same corner downloads a screenshot and copies a link to exactly what you are looking at. Anyone who opens the link starts at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
+- The link button in the same corner copies a link to exactly what you are looking at. Anyone who opens the link starts in the browser at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong. In the browser it downloads a screenshot too.
 
 In the browser, the target button in the top-left corner flies you to where you really are, at whatever date the slider shows. The browser asks for your permission first, and the game uses your location only to fly you there. If your device only knows roughly where you are, as many computers do, the dragonfly stops higher up. The button shows over the globe only, and only back to 5 million years ago, while the continents were still close to where they are today. A link you share after landing shows the spot, like any other shared view.
 

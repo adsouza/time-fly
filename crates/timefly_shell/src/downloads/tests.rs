@@ -2,6 +2,13 @@ use super::*;
 use crate::asset_retry::{PATIENT_DELAYS_S, reader_failure};
 use std::fs;
 
+/// The tables come from the page that the desktop's shared links open.
+#[test]
+fn the_tables_come_from_the_web_game() {
+    let web_game = crate::session::snapshot::link::WEB_GAME;
+    assert_eq!(PAGES, format!("{web_game}assets/"));
+}
+
 fn pin(bytes: &[u8]) -> FileEntry {
     FileEntry {
         bytes: bytes.len() as u64,

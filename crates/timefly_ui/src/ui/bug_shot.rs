@@ -185,15 +185,15 @@ impl Plugin for ToastUiPlugin {
     }
 }
 
-/// The button in the window's top-right corner (Task 11c fix round 2, the owner's request), the
-/// frame-rate readout just left of it: the bug shot's, or on the web the shared link's.
-pub(super) fn corner_button() -> impl Bundle {
+/// A button in the window's top-right corner (Task 11c fix round 2, the owner's request), with
+/// `right_of_it` more between it and the edge. The frame-rate readout is just left of them all.
+pub(super) fn corner_button(right_of_it: u8) -> impl Bundle {
     (
         BlocksCamera,
         Node {
             position_type: PositionType::Absolute,
             top: px(super::GUTTER_PX),
-            right: px(super::GUTTER_PX),
+            right: px(super::left_of_corner_buttons(right_of_it)),
             width: px(super::CORNER_BUTTON_PX.x),
             height: px(super::CORNER_BUTTON_PX.y),
             justify_content: JustifyContent::Center,
@@ -213,7 +213,7 @@ fn spawn_button(mut commands: Commands) {
         .spawn((
             Name::new("Bug shot button"),
             ShotButton,
-            corner_button(),
+            corner_button(0),
             BackgroundColor(PANEL_COLOR),
         ))
         .with_children(|b| {

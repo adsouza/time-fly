@@ -5,7 +5,7 @@ pub(crate) use timefly_settlement_scene::settlement;
 pub(crate) use timefly_shell::web_startup;
 pub(crate) use timefly_shell::{
     application, audio, clock, cloud, data, device_tilt, diagnostics, discoveries, flight_input,
-    fly_camera, geolocation, globe, landmarks, navigation, region, scene, session, settings,
+    fly_camera, geolocation, globe, landmarks, navigation, night, region, scene, session, settings,
     terrain, time, ui_bridge,
 };
 #[cfg(test)]

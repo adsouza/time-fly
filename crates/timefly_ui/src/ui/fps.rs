@@ -15,7 +15,8 @@ use crate::terrain::render_scale::{RenderScale, ScaledView};
 
 use super::polygons::add_polygon_count;
 use super::{
-    CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
+    CORNER_BUTTON_PX, CORNER_BUTTONS, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
+    left_of_corner_buttons,
 };
 use crate::scene::fonts::FontRole;
 
@@ -71,7 +72,7 @@ struct FpsWindow {
     secs: f32,
 }
 
-/// The frame-rate readout, in the top-right corner just left of the bug-shot button.
+/// The frame-rate readout, in the top-right corner just left of its buttons.
 pub struct FpsOverlayPlugin;
 
 impl Plugin for FpsOverlayPlugin {
@@ -97,11 +98,7 @@ fn spawn_fps_overlay(mut commands: Commands) {
     commands.spawn((
         Name::new("FPS readout"),
         FpsText,
-        corner_readout(
-            "",
-            GUTTER_PX,
-            GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX,
-        ),
+        corner_readout("", GUTTER_PX, left_of_corner_buttons(CORNER_BUTTONS)),
     ));
     commands.spawn((
         Name::new("Window size readout"),
@@ -461,15 +458,15 @@ mod tests {
             let (node, text) = q.single(world).unwrap();
             (node.clone(), text.0.clone())
         };
-        // Just left of the bug-shot button in the top-right corner, on its row, centred on it
-        // (fix round 2, the owner's request): the button's height, the button's width and a
-        // gap in from the gutter.
+        // Just left of the buttons in the top-right corner, on their row, centred on them (fix
+        // round 2, the owner's request): a button's height, and past the desktop's two buttons
+        // and their gaps from the gutter.
         use crate::ui::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX};
         assert_eq!(node.position_type, PositionType::Absolute);
         assert_eq!(node.top, px(GUTTER_PX));
         assert_eq!(
             node.right,
-            px(GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX)
+            px(GUTTER_PX + 2.0 * (CORNER_BUTTON_PX.x + CORNER_GAP_PX))
         );
         assert_eq!(node.height, px(CORNER_BUTTON_PX.y));
         assert_eq!(

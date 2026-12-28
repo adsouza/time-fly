@@ -58,10 +58,18 @@ pub use status::StatusUiPlugin;
 
 /// Space between the UI and the window edges.
 pub const GUTTER_PX: f32 = 16.0;
-/// The bug-shot button's size (px), in the window's top-right corner (Task 11c fix round 2).
+/// The size (px) of a button in the window's top-right corner (Task 11c fix round 2).
 pub const CORNER_BUTTON_PX: Vec2 = Vec2::new(26.0, 20.0);
-/// The gap (px) between the button and the frame-rate readout just left of it, on its row.
+/// The gap (px) between those buttons, and between them and the frame-rate readout on their row.
 pub const CORNER_GAP_PX: f32 = 6.0;
+/// The buttons in that corner: the desktop's bug shot and, left of it, its shared link; on the
+/// web the shared link, which takes the picture too.
+const CORNER_BUTTONS: u8 = if cfg!(target_arch = "wasm32") { 1 } else { 2 };
+
+/// How far (px) from the window's right edge what stands left of `buttons` corner buttons is.
+fn left_of_corner_buttons(buttons: u8) -> f32 {
+    GUTTER_PX + f32::from(buttons) * (CORNER_BUTTON_PX.x + CORNER_GAP_PX)
+}
 /// UI text.
 pub const TEXT_COLOR: Color = Color::srgb(0.93, 0.93, 0.95);
 /// Panels behind text.
@@ -118,7 +126,7 @@ impl Plugin for GameUiPlugins {
             hud_scale::HudScalePlugin,
         ))
         .add_plugins(share_link::ShareLinkPlugin {
-            button: cfg!(target_arch = "wasm32"),
+            desktop: cfg!(not(target_arch = "wasm32")),
         })
         .add_plugins(own_place::OwnPlacePlugin {
             button: cfg!(target_arch = "wasm32"),

@@ -104,10 +104,20 @@ mod apps {
     use crate::session::snapshot::ShotRestorePlugin;
     use crate::time::GlobeTime;
     use crate::ui::bug_shot::ShotFolder;
-    use crate::ui::{BlocksCamera, CORNER_BUTTON_PX, GUTTER_PX};
+    use crate::ui::{BlocksCamera, CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX};
 
     /// The globe's flight and HUD in a page at `query`, at 60 fps.
     fn game(query: &str) -> App {
+        game_in(SharePage(Some(page(query))))
+    }
+
+    /// The same on the desktop, where there is no page.
+    fn desktop_game() -> App {
+        game_in(SharePage(None))
+    }
+
+    fn game_in(share: SharePage) -> App {
+        let desktop = share.0.is_none();
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(
@@ -121,7 +131,7 @@ mod apps {
             .init_resource::<GlobeTime>()
             .init_resource::<FlyState>()
             .init_resource::<FlyChase>()
-            .insert_resource(SharePage(Some(page(query))))
+            .insert_resource(share)
             // The desktop's sidecars, which these tests ask for too, stay out of the player's.
             .insert_resource(ShotFolder(Some(
                 std::env::temp_dir().join(format!("timefly-share-{}", std::process::id())),
@@ -132,7 +142,7 @@ mod apps {
                 crate::ui::altitude::AltitudeOverlayPlugin,
                 crate::ui::position::PositionOverlayPlugin,
                 crate::ui::bug_shot::BugShotPlugin,
-                ShareLinkPlugin { button: true },
+                ShareLinkPlugin { desktop },
             ));
         app.world_mut().spawn((
             GlobeCamera,
@@ -236,6 +246,108 @@ mod apps {
         reader.update();
         assert_eq!(address(&reader), "https://example.com/play/?night");
         assert_eq!(toast(&reader), "");
+    }
+
+    /// The desktop's button copies a link to the web game and takes no picture.
+    #[test]
+    fn the_desktops_link_opens_its_view_in_the_web_game() {
+        let mut app = desktop_game();
+        app.insert_resource(GlobeTime::at(YearsBp(66.0e6)));
+        {
+            let mut flight = app.world_mut().resource_mut::<GlobeFlightState>();
+            flight.0 = timefly_core::flight::globe::GlobeFlight::start(-33.9123, 151.1987);
+            flight.0.altitude_km = 2_345.678;
+        }
+        app.world_mut().resource_mut::<GlobeLook>().offset_deg = 4.5;
+        for _ in 0..240 {
+            app.update();
+        }
+        app.world_mut().write_message(LinkRequested);
+        app.update();
+        let link = app.world().resource::<TestClipboard>().0.clone();
+        assert!(link.starts_with("https://tf.adsouza.net/?view="), "{link}");
+        assert_eq!(toast(&app), COPIED_TEXT);
+        let world = app.world_mut();
+        assert_eq!(world.query::<&Screenshot>().iter(world).count(), 0);
+        assert_eq!(world.resource::<LastShot>(), &LastShot::default());
+
+        let sent = view_on_screen(&mut app);
+        let mut reader = game(&link[link.find('?').unwrap()..]);
+        reader
+            .insert_resource(ShotRestore::shared(decode(&link).unwrap()))
+            .insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 });
+        for _ in 0..30 {
+            reader.update();
+        }
+        let seen = view_on_screen(&mut reader);
+        assert_eq!(seen.0.0, sent.0.0);
+        assert_eq!((seen.1, seen.2, seen.3), (sent.1, sent.2, sent.3));
+    }
+
+    #[test]
+    fn the_desktops_link_keeps_the_scene_it_was_launched_with() {
+        let mut app = desktop_game();
+        app.insert_resource(NightPreview)
+            .insert_resource(TerrainOptions { dunes: false });
+        app.update();
+        app.update();
+        app.world_mut().write_message(LinkRequested);
+        app.update();
+        let link = &app.world().resource::<TestClipboard>().0;
+        assert!(
+            link.starts_with("https://tf.adsouza.net/?night&no-dunes&view="),
+            "{link}"
+        );
+    }
+
+    #[test]
+    fn the_desktop_says_when_there_is_no_link() {
+        let mut app = desktop_game();
+        app.update();
+        // Nothing on screen, as inside the cloud.
+        let world = app.world_mut();
+        let camera = world
+            .query_filtered::<Entity, With<GlobeCamera>>()
+            .single(world)
+            .unwrap();
+        world.despawn(camera);
+        world.write_message(LinkRequested);
+        app.update();
+        assert_eq!(toast(&app), NOTHING_TO_SHARE_TEXT);
+        assert_eq!(app.world().resource::<TestClipboard>().0, "");
+
+        // Each copy drops what was said before it.
+        app.world_mut().resource_mut::<ShotToast>().clear();
+        app.world_mut().resource_mut::<Sharing>().0 = Some((
+            PageAddress::web_game(&[]),
+            Write::Done(Err("no clipboard".to_string())),
+        ));
+        app.update();
+        assert_eq!(toast(&app), NOT_COPIED_TEXT);
+        assert_eq!(app.world().resource::<SharePage>(), &SharePage(None));
+    }
+
+    /// The bug shot's button keeps the corner; the link's is the next one in.
+    #[test]
+    fn the_desktops_button_sits_left_of_the_bug_shots() {
+        let mut app = desktop_game();
+        app.update();
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<(Entity, &Node), With<ShareButton>>();
+        let (button, node) = q.single(world).unwrap();
+        assert_eq!(
+            (node.top, node.right),
+            (
+                px(GUTTER_PX),
+                px(GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX)
+            )
+        );
+        assert!(
+            world
+                .get::<bevy::ecs::observer::ObservedBy>(button)
+                .is_some_and(|o| !o.get().is_empty()),
+            "the click observer"
+        );
     }
 
     #[test]

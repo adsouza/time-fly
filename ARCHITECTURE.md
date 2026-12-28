@@ -1060,7 +1060,7 @@ current one, read from the region's apron and turned heading-up), frame-rate and
 counters, and bug shots (`F12` or the desktop's camera button saves a screenshot plus a JSON pose that
 `--from-shot` can restore). On the web a shot downloads its picture and copies a shared link in
 place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `session::snapshot::link`,
-which `--from-shot` also reads. The link holds the region's spec and the fly and camera to the bit,
+which `--from-shot` also reads. The desktop's link button copies such a link to the web game and takes no picture. The link holds the region's spec and the fly and camera to the bit,
 and a checksum of the ground's generation inputs, so a build that makes it from others says so; the camera
 is held all the same, unless the new ground is over it.
 Old links must keep opening: a change to the fields takes a new version. Its fonts (`scene::fonts`) are subset
