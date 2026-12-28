@@ -647,6 +647,40 @@ fn a_forest_biome_is_cleared_to_the_map() {
     assert_eq!(f.landuse(), plain.landuse());
 }
 
+/// Iceland's forest biome is cleared to its own woods at stops without a map, and at those older
+/// than any land use, where the rest stays unknown.
+#[test]
+fn iceland_is_cleared_to_its_woods_at_every_stop() {
+    use timefly_core::vegetation::forests::{FOREST_COVER, FOREST_KIND};
+    let ages = [YearsBp(0.0), YearsBp(1000.0)];
+    let mut steps = LandUseSteps::new(&ages, DEFAULT_DENSITY_SCALE);
+    for age in ages {
+        assert!(steps.insert(age, Arc::new(smooth_grid())));
+    }
+    let res = 17;
+    for age in [250.0, 21_000.0] {
+        let mut f = field(res);
+        for (i, t) in f.forest_mut().iter_mut().enumerate() {
+            let cover = if (i as u32 % res) < res / 2 { 153 } else { 0 };
+            *t = [cover, 0, 255, FOREST_COVER | FOREST_KIND];
+        }
+        for s in f.surface_mut() {
+            s[0] = BiomeClass::TemperateRainforest as u8;
+        }
+        landuse_pass(&mut f, &spec_at(65.65, -19.45, age), &steps);
+        for (i, t) in f.landuse().iter().enumerate() {
+            let wooded = (i as u32 % res) < res / 2;
+            assert_eq!(t[LANDUSE_CLEARING], if wooded { 0 } else { 254 }, "{t:?}");
+            if wooded && age < 1000.0 {
+                assert_eq!(t[LANDUSE_CROPLAND], 0);
+            }
+            if age > 1000.0 {
+                assert_eq!(t[LANDUSE_CROPLAND], LANDUSE_UNKNOWN);
+            }
+        }
+    }
+}
+
 use timefly_core::region::grid::LANDUSE_PASTURE;
 
 /// A desert field `res` texels 300 m apart over `height(row, col)` (m), with a lake standing at
