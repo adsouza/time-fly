@@ -2873,6 +2873,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The mine has no electric light today. Its lamps hang where the miners carry theirs.
 * The hole that opened at the summit in 2011 isn't modelled.
 
+### Apollo Theater, New York (rank 345)
+
+* It stood as three plain boxes, wholly east of the front. Now the front on 125th Street and the hall on 126th Street stand on their mapped outlines, and the shops between them are the city's own.
+* The marquee and the tall sign went up in 1940. Until then the front is drawn without signs: what Hurtig & Seamon's hung there from 1914, and the first Apollo from 1934, isn't recorded well enough.
+* 2005 stands for the whole restoration: the grey glaze, the marquee of lights, the ticket booth and the renewed sign. The game doesn't stop in the years around 1980 when the theater was shut.
+* The marquee always bills Amateur Night, which has run on Wednesdays since 1934.
+* The heights are the lidar survey's of 2013 and 2014, and those of the front and signs are read off photographs. The doors, windows and stairs on 126th Street are guesses. The inside isn't modelled.
+
 ### Zollverein coal mine, shaft XII (rank 2074)
 
 * Of the heights only the winding tower's 55 m, the chimney's 106 m and the moving stairs' 24 m are published. The other halls' are guesses.
