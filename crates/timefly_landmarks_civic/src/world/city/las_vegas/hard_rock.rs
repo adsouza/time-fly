@@ -158,6 +158,8 @@ pub(super) fn build(s: &mut Site) {
         bay: 4.2,
         share: [0.86, 0.5],
     };
+    // The podium is mapped round the tower's foot.
+    s.raised(STUCCO, &tower, [0., 12.]);
     s.tower_on(STUCCO, &tower, [12., 96.], windows);
     s.raised(STUCCO, &tower, [96., 102.]);
     if s.near() {

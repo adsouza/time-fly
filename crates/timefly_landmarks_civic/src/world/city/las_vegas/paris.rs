@@ -99,6 +99,8 @@ pub(super) fn build(s: &mut Site) {
         s.cornice_on(PALE, &podium, [13., 14.8], 0.7);
     }
     let tower = plan.ring("tower");
+    // The podium is mapped round the tower's foot.
+    s.raised(LIMESTONE, &tower, [0., 14.]);
     s.tower_on(LIMESTONE, &tower, [14., 97.], WINDOWS);
     // The mansard roof, with its dormers.
     s.raised(SLATE, &tower, [97., 106.]);

@@ -382,6 +382,8 @@ pub(super) fn build(s: &mut Site) {
         s.cornice_on(LACE, &podium, [15.2, 17.], 0.6);
     }
     let tower = plan.ring("tower");
+    // The podium is mapped round the tower's foot.
+    s.raised(CREAM, &tower, [0., 16.]);
     s.tower_on(CREAM, &tower, [16., 134.], WINDOWS);
     s.tower_on(
         LACE,
@@ -394,7 +396,7 @@ pub(super) fn build(s: &mut Site) {
         },
     );
     let later = plan.ring("venezia");
-    s.tower_on(CREAM, &later, [0., 91.], WINDOWS);
+    s.tower_on(CREAM, &later, [16., 91.], WINDOWS);
     s.raised(LACE, &later, [91., 98.]);
     if s.near() {
         for y in [36., 133., 143.6] {
@@ -438,6 +440,7 @@ pub(super) fn palazzo(s: &mut Site) {
         s.cornice_on(LACE, &podium, [17., 19.], 0.6);
     }
     let tower = plan.ring("tower");
+    s.raised(CREAM, &tower, [0., 18.]);
     s.tower_on(CREAM, &tower, [18., 184.], WINDOWS);
     s.tower_on(
         LACE,

@@ -663,19 +663,23 @@ type Apart<'a> = (
     &'a mut HashMap<(usize, Lod), fountain::Drawn>,
 );
 
+/// The materials of what is drawn apart: the paintings' and the fountains'.
+type ApartLooks<'a> = (
+    &'a mut Assets<lamps::LampMaterial>,
+    &'a mut Assets<fountain::FountainMaterial>,
+);
+
 fn cache_model_meshes(
-    index: usize,
-    lod: Lod,
+    key: (usize, Lod),
     shown: &Shown,
     m: models::Model,
     meshes: &mut Assets<Mesh>,
-    lamplit: &mut Assets<lamps::LampMaterial>,
-    water: &mut Assets<fountain::FountainMaterial>,
+    (lamplit, water): ApartLooks<'_>,
     (paintings, fountains): Apart<'_>,
 ) -> ColourMeshes {
     let hung = paintings::hang(&m.paintings, &shown.lamps, meshes, lamplit);
-    paintings.insert((index, lod), hung);
-    fountains.insert((index, lod), fountain::upload(&m.jets, meshes, water));
+    paintings.insert(key, hung);
+    fountains.insert(key, fountain::upload(&m.jets, meshes, water));
     // The water's colour bands blend by colour; these sites have no glass.
     let blended = |blend: &dyn Fn(&mut ColourParts)| {
         let mut parts = m.meshes();
@@ -701,8 +705,7 @@ fn ensure_full(
     shown: &mut Shown,
     underground: &mut Underground,
     meshes: &mut Assets<Mesh>,
-    lamplit: &mut Assets<lamps::LampMaterial>,
-    water: &mut Assets<fountain::FountainMaterial>,
+    looks: ApartLooks<'_>,
     cache: &mut HashMap<(usize, Lod), ColourMeshes>,
     apart: Apart<'_>,
 ) {
@@ -716,9 +719,10 @@ fn ensure_full(
     };
     shown.populate_full(&full);
     underground.0.0.extend(shown.rooms.0.iter().cloned());
-    cache.entry((index, Lod::Full)).or_insert_with(|| {
-        cache_model_meshes(index, Lod::Full, shown, full, meshes, lamplit, water, apart)
-    });
+    let key = (index, Lod::Full);
+    cache
+        .entry(key)
+        .or_insert_with(|| cache_model_meshes(key, shown, full, meshes, looks, apart));
 }
 
 fn collect_landmark_obstacles(
@@ -767,7 +771,14 @@ fn spawn_drawn_landmark(
         model_of(p, lod, &shown.seat)
             .map(|m| {
                 let apart = (&mut *caches.apart.0, &mut *caches.apart.1);
-                cache_model_meshes(i, lod, shown, m, meshes, lamplit, water, apart)
+                cache_model_meshes(
+                    (i, lod),
+                    shown,
+                    m,
+                    meshes,
+                    (&mut **lamplit, &mut **water),
+                    apart,
+                )
             })
             .unwrap_or_default()
     });
@@ -975,8 +986,7 @@ fn sync(
                     shown,
                     &mut underground,
                     &mut assets.0,
-                    &mut assets.6,
-                    &mut assets.8,
+                    (&mut *assets.6, &mut *assets.8),
                     &mut s.meshes,
                     (&mut s.paintings, &mut s.fountains),
                 );
