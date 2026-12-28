@@ -18588,6 +18588,7 @@
             "water_outlines": [
               {
                 "name": "The Pond",
+                "depth_m": 1.5,
                 "ring": [
                   [-2020.5, 148.0], [-1973.5, 121.0], [-1943.0, 111.5], [-1935.5, 117.5],
                   [-1937.0, 128.5], [-1942.5, 131.5], [-1954.5, 125.0], [-1964.5, 127.0],
@@ -18641,6 +18642,8 @@
               },
               {
                 "name": "Conservatory Water",
+                "quay": true,
+                "depth_m": 0.9,
                 "ring": [
                   [-937.5, 328.0], [-923.0, 321.5], [-922.5, 314.0], [-871.5, 300.0],
                   [-816.0, 314.5], [-816.0, 322.0], [-800.5, 330.5], [-798.5, 341.0],
@@ -18671,6 +18674,7 @@
               },
               {
                 "name": "The Pool",
+                "depth_m": 1.2,
                 "ring": [
                   [1343.5, -312.0], [1349.0, -320.0], [1340.0, -353.5], [1342.5, -365.0],
                   [1360.0, -378.0], [1369.0, -374.0], [1380.0, -375.5], [1382.0, -368.0],
@@ -18684,6 +18688,7 @@
               },
               {
                 "name": "Harlem Meer",
+                "depth_m": 2.0,
                 "ring": [
                   [1746.5, 350.0], [1777.5, 358.5], [1794.0, 358.0], [1827.0, 345.0],
                   [1841.5, 328.0], [1844.5, 318.5], [1836.5, 298.5], [1873.5, 292.5],
@@ -18785,7 +18790,7 @@
           },
           "caption": "laid out 1858",
           "top_m": 20.0,
-          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, and the park drawn level on one pad"]
+          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "https://dec.ny.gov/places/harlem-meer (5 to 7 feet deep at most) and https://dec.ny.gov/places/100th-street-pool (the Pool: two to three feet on average)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, the depths of the Pond, Turtle Pond and Conservatory Water (0.9 m: it was 'scarcely three feet deep' in 1891, https://en.wikipedia.org/wiki/Conservatory_Water), and the park drawn level on one pad"]
         },
         {
           "from": 1937,
@@ -18803,6 +18808,7 @@
             "water_outlines": [
               {
                 "name": "The Pond",
+                "depth_m": 1.5,
                 "ring": [
                   [-2020.5, 148.0], [-1973.5, 121.0], [-1943.0, 111.5], [-1935.5, 117.5],
                   [-1937.0, 128.5], [-1942.5, 131.5], [-1954.5, 125.0], [-1964.5, 127.0],
@@ -18856,6 +18862,8 @@
               },
               {
                 "name": "Conservatory Water",
+                "quay": true,
+                "depth_m": 0.9,
                 "ring": [
                   [-937.5, 328.0], [-923.0, 321.5], [-922.5, 314.0], [-871.5, 300.0],
                   [-816.0, 314.5], [-816.0, 322.0], [-800.5, 330.5], [-798.5, 341.0],
@@ -18867,6 +18875,7 @@
               },
               {
                 "name": "Turtle Pond",
+                "depth_m": 1.2,
                 "ring": [
                   [-422.5, -78.0], [-415.5, -77.0], [-414.5, -83.0], [-408.0, -82.5],
                   [-397.0, -93.0], [-385.5, -94.5], [-367.5, -75.0], [-361.0, -56.0],
@@ -18899,6 +18908,7 @@
               },
               {
                 "name": "The Pool",
+                "depth_m": 1.2,
                 "ring": [
                   [1343.5, -312.0], [1349.0, -320.0], [1340.0, -353.5], [1342.5, -365.0],
                   [1360.0, -378.0], [1369.0, -374.0], [1380.0, -375.5], [1382.0, -368.0],
@@ -18912,6 +18922,7 @@
               },
               {
                 "name": "Harlem Meer",
+                "depth_m": 2.0,
                 "ring": [
                   [1746.5, 350.0], [1777.5, 358.5], [1794.0, 358.0], [1827.0, 345.0],
                   [1841.5, 328.0], [1844.5, 318.5], [1836.5, 298.5], [1873.5, 292.5],
@@ -19022,7 +19033,7 @@
           },
           "caption": "laid out 1858, Great Lawn 1937",
           "top_m": 20.0,
-          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, and the park drawn level on one pad"]
+          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "https://dec.ny.gov/places/harlem-meer (5 to 7 feet deep at most) and https://dec.ny.gov/places/100th-street-pool (the Pool: two to three feet on average)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, the depths of the Pond, Turtle Pond and Conservatory Water (0.9 m: it was 'scarcely three feet deep' in 1891, https://en.wikipedia.org/wiki/Conservatory_Water), and the park drawn level on one pad"]
         }
       ]
     },

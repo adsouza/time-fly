@@ -513,6 +513,30 @@
       "edits": "cut 9.80-11.30 s, mono 44.1 kHz, 220 Hz high-pass, 2.5 kHz low-pass, denoised, faded, levelled"
     },
     {
+      "file": "animals/duck_1.ogg",
+      "title": "Mallard Duck Quack Flying Away.wav",
+      "author": "WavJunction.com",
+      "source": "https://freesound.org/s/456770/",
+      "licence": "CC0-1.0",
+      "edits": "cut 6.86-9.35 s, mono 44.1 kHz, 300 Hz high-pass, 9 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/duck_2.ogg",
+      "title": "Mallard Duck Quack Flying Away.wav",
+      "author": "WavJunction.com",
+      "source": "https://freesound.org/s/456770/",
+      "licence": "CC0-1.0",
+      "edits": "cut 9.75-12.05 s, mono 44.1 kHz, 300 Hz high-pass, 9 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/duck_3.ogg",
+      "title": "Sound of a Duck",
+      "author": "florianreichelt",
+      "source": "https://freesound.org/s/448208/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.90-3.62 s, mono 44.1 kHz, 300 Hz high-pass, 9 kHz low-pass, faded, levelled"
+    },
+    {
       "file": "animals/raccoon_1.ogg",
       "title": "racoon gecker.wav",
       "author": "h_sylvan",

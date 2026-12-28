@@ -1,0 +1,471 @@
+//! The ducks of ponds, lakes, slow rivers and canals. The core says which kinds live at a place
+//! and year, where a party of them keeps and how each swims ([`timefly_core::fauna::ducks`]); this
+//! looks for the parties of the tiles near the camera, draws the ones that are near, and moves
+//! them aside for a boat. A duck that sees the fly turns to it, and one of the party quacks.
+use super::aquatic::unseen_tiles;
+use super::attention::{Response, Style};
+use super::street_animals::{Drawn, Look, Reach, fur_or_feathers, head_on, put};
+use super::*;
+use crate::application::dive::Waters;
+use crate::application::view::Canals;
+use crate::audio::SoundAt;
+use crate::ships::boating::{Boating, OnRound};
+use crate::ships::{dropped, over_water};
+use crate::sky::RegionSky;
+use crate::terrain::TerrainScene;
+use bevy::math::Vec3Swizzles;
+use std::collections::HashMap;
+use std::sync::{Arc, Weak};
+use timefly_core::fauna::ducks::{Land as Shores, Party, Pose, TILE_M, Wet, gives_way, party};
+use timefly_core::fauna::ranges::Spot;
+use timefly_core::flight::dive::Water;
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::landmarks::{for_region_in, table};
+use timefly_core::maritime::shipped_vessels;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::{LodSettings, blended_height_m, curvature_drop_m};
+use timefly_core::vegetation::continent::continent_of_present;
+use timefly_landmarks::park::WATER_Y;
+use timefly_wildlife::ducks::{Plumage, model, tucked};
+
+const REACH: Reach = Reach {
+    spawn_m: 190.0,
+    keep_m: 205.0,
+};
+/// They fade out over this distance (m).
+const FADE_M: std::ops::Range<f32> = 155.0..185.0;
+/// How many tiles are looked at in a frame: those round the camera within half a second.
+const TILES_PER_FRAME: usize = 6;
+/// The parties are told once those within this distance (m) are all found.
+const SOUGHT_M: f64 = 120.0;
+/// How far (m) a duck keeps from a boat's side and from the fly, and how fast it gives way.
+const CLEAR_OF_BOAT_M: f64 = 0.9;
+const CLEAR_OF_FLY_M: f64 = 0.8;
+const GIVES_WAY_PER_S: f64 = 1.6;
+/// How far over (radians) one that dabbles tips up.
+const TIP_RAD: f32 = 1.25;
+
+pub(super) fn install(app: &mut App) {
+    app.add_message::<SoundAt>()
+        .init_resource::<Ducks>()
+        .add_systems(Startup, setup)
+        .add_systems(
+            PostUpdate,
+            (seek, draw)
+                .chain()
+                .after(PlantTileSystems)
+                .after(RenderOriginSystems)
+                .before(TransformSystems::Propagate),
+        );
+}
+
+/// The parties of the tiles near the camera, in the shown region.
+#[derive(Resource, Default)]
+pub struct Ducks {
+    grid: Option<Weak<RegionGrid>>,
+    /// The ponds of each park, by the park's id.
+    ponds: HashMap<&'static str, Ponds>,
+    tiles: HashMap<IVec2, Option<Party>>,
+    /// Whether every tile within [`SOUGHT_M`] of the camera has been looked at.
+    sought: bool,
+}
+
+impl Ducks {
+    /// The parties, once all those near the camera are found.
+    pub fn parties(&self) -> impl Iterator<Item = &Party> {
+        self.tiles.values().flatten().filter(|_| self.sought)
+    }
+}
+
+/// Holds every duck where it is at this time (s), for region_tour's pictures.
+#[derive(Resource, Clone, Copy)]
+pub struct HoldDucks(pub f64);
+
+/// How a park draws its ponds: flat on a plane that touches the Earth at the park's middle, at
+/// this height (m).
+#[derive(Clone, Copy)]
+struct Ponds {
+    middle: DVec2,
+    level_m: f64,
+}
+
+impl Ponds {
+    /// The height (m) of the water at `p`. The plane leaves the round Earth toward the park's
+    /// ends: Harlem Meer, 1.8 km from Central Park's middle, lies a quarter of a metre higher.
+    fn level_m(&self, p: DVec2) -> f64 {
+        self.level_m + curvature_drop_m(p.distance(self.middle))
+    }
+}
+
+/// The ponds that the region's parks draw.
+fn park_ponds(grid: &RegionGrid) -> HashMap<&'static str, Ponds> {
+    let placed = for_region_in(table::shipped(), &grid.spec);
+    let parks = placed.iter().filter(|p| {
+        let params = &p.stage.params;
+        matches!(params, timefly_core::landmarks::params::Params::Park(_))
+    });
+    let ponds = |p: &timefly_core::landmarks::Placed| Ponds {
+        middle: p.centre,
+        level_m: timefly_landmarks::seat(grid, &LodSettings::region(), p).0 + f64::from(WATER_Y),
+    };
+    parks.map(|p| (p.entry.id.as_str(), ponds(p))).collect()
+}
+
+/// Looks for the parties of the tiles near the camera not yet looked at, nearest first, and
+/// forgets the tiles left behind.
+fn seek(
+    view: Option<Res<PlantView>>,
+    sky: Option<Res<RegionSky>>,
+    canals: Option<Res<Canals>>,
+    terrain: Option<Res<TerrainScene>>,
+    mut ducks: ResMut<Ducks>,
+) {
+    let scene = view.zip(sky).filter(|(v, s)| Arc::ptr_eq(&v.grid, &s.grid));
+    let Some((view, sky)) = scene else {
+        if ducks.grid.is_some() {
+            *ducks = default();
+        }
+        return;
+    };
+    let grid = Arc::downgrade(&view.grid);
+    // The canals and ponds of another year hold other water.
+    let changed = canals.as_ref().is_some_and(|c| c.is_changed());
+    if changed || ducks.grid.as_ref().is_none_or(|g| !g.ptr_eq(&grid)) {
+        *ducks = Ducks {
+            grid: Some(grid),
+            ponds: park_ponds(&view.grid),
+            ..default()
+        };
+    }
+    let eye = view.camera_local_m.xz();
+    let ground_m = |p: DVec2| f64::from(blended_height_m(&view.grid, p.x, p.y));
+    if view.camera_local_m.y - ground_m(eye) > REACH.keep_m {
+        return;
+    }
+    let spec = view.grid.spec;
+    let frame = spec.frame();
+    let waters = Waters::new(&view.grid, None, eye).with_canals(canals.as_deref());
+    let brisk = |p: DVec2| {
+        let terrain = terrain.as_ref();
+        terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, p.x, p.y))
+    };
+    let Ducks {
+        ponds,
+        tiles,
+        sought,
+        ..
+    } = &mut *ducks;
+    let spot = |p: DVec2| {
+        let (lat, lon) = geo_to_latlon(render_to_geo(frame.local_to_dir(p.x, p.y)));
+        Spot {
+            age: spec.snapshot,
+            continent: continent_of_present(lat, lon),
+            lat,
+            lon,
+            biome: sky.biome,
+            elevation: ground_m(p),
+        }
+    };
+    let water = |p: DVec2| {
+        let column = waters.living(p)?;
+        let water = waters.kind(p);
+        if matches!(water, Water::River { .. }) && brisk(p) {
+            return None;
+        }
+        let pool = canals.as_ref().and_then(|c| c.channels.pool(p));
+        let pond = pool.and_then(|pool| ponds.get(pool.landmark()));
+        Some(Wet {
+            water,
+            level_m: pond.map_or(column.level_m, |pond| pond.level_m(p)),
+            depth_m: column.depth_m(),
+            park: pond.is_some(),
+        })
+    };
+    let land = Shores {
+        spot: &spot,
+        water: &water,
+        ground_m: &|p| f64::from(drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0)),
+    };
+    let todo = unseen_tiles(tiles, eye, REACH.keep_m, TILE_M);
+    let next_m = todo
+        .first()
+        .map(|t| ((t.as_dvec2() + 0.5) * TILE_M).distance(eye));
+    *sought = next_m.is_none_or(|away_m| away_m > SOUGHT_M);
+    for tile in todo.into_iter().take(TILES_PER_FRAME) {
+        tiles.insert(tile, party(tile, &land));
+    }
+}
+
+/// One plumage's meshes, afloat and ashore.
+struct Plumed {
+    looks: [Look; 2],
+    necks: [Vec3; 2],
+    length_m: f32,
+}
+
+impl Plumed {
+    fn new(plumage: Plumage, meshes: &mut Assets<Mesh>) -> Self {
+        let duck = model(plumage);
+        Self {
+            looks: [duck.afloat, duck.ashore]
+                .map(|body| Look::new([body, duck.head.clone()], meshes)),
+            necks: duck.necks,
+            length_m: plumage.length_m(),
+        }
+    }
+}
+
+#[derive(Resource)]
+struct Looks {
+    /// Those met so far.
+    of: HashMap<Plumage, Plumed>,
+    paint: Handle<StandardMaterial>,
+}
+
+fn setup(
+    mut commands: Commands,
+    mut images: ResMut<Assets<Image>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    commands.insert_resource(Looks {
+        of: HashMap::new(),
+        paint: materials.add(fur_or_feathers(&mut images)),
+    });
+}
+
+/// A duck's body or its head.
+#[derive(Component, Clone, Copy)]
+struct DuckPart;
+
+/// A duck, by its party's tile and its place in the party.
+type DuckId = (IVec2, usize);
+
+struct Swimming {
+    drawn: Drawn,
+    /// How far (m) it has moved out of a boat's way, or the fly's.
+    aside: DVec2,
+}
+
+/// Where a duck's body and head are, `at` being its waterline or its feet in render space, and
+/// whether it has just noticed the fly.
+fn stand(
+    pose: &Pose,
+    (neck, afloat): (Vec3, bool),
+    (at, fly): (Vec3, Vec3),
+    (clock, dt): (f32, f32),
+    response: &mut Response,
+) -> ([Transform; 2], bool) {
+    let facing = Quat::from_rotation_y(pose.yaw as f32);
+    let to_fly = facing.inverse() * (fly - at) - neck;
+    let noticed = response.step(Style::Duck, to_fly, dt);
+    let calm = 1.0 - response.weight;
+    let own = (pose.at.x + pose.at.z) as f32;
+    let tip = pose.tip as f32 * calm;
+    let mut body = Transform::from_translation(at).with_rotation(facing);
+    if afloat {
+        // It rocks a little, and paddles to stay tipped up.
+        let rock = 0.03 * (1.7 * clock + own).sin();
+        let paddles = 0.05 * (9.0 * clock).sin() * tip;
+        body.translation.y += 0.004 * (1.3 * clock + own).sin();
+        body.rotation *=
+            Quat::from_rotation_x(rock + paddles) * Quat::from_rotation_z(-TIP_RAD * tip);
+    }
+    let looks = Quat::from_rotation_y(0.5 * (0.37 * clock + own).sin().powi(3))
+        * Quat::from_rotation_z(0.06 * (0.8 * clock + own).sin());
+    // Its neck reaches on down from the body.
+    let idle = looks.slerp(Quat::from_rotation_z(-1.2), tip);
+    let idle = idle.slerp(tucked(), pose.tucked as f32);
+    let turn = response.turn(Style::Duck) * idle.slerp(Quat::IDENTITY, response.weight);
+    ([body, head_on(body, neck, turn)], noticed)
+}
+
+/// The boats near `eye` in region-local metres: the ends of each hull, and half its beam.
+fn hulls(
+    boats: &Query<(&OnRound, &Transform), Without<DuckPart>>,
+    boating: Option<&Boating>,
+    origin: &RenderOrigin,
+    eye: DVec2,
+) -> Vec<([DVec2; 2], f64)> {
+    let Some(boating) = boating else {
+        return Vec::new();
+    };
+    let near = boats.iter().filter_map(|(boat, at)| {
+        let hull = &shipped_vessels()[boating.shown().get(boat.shown)?.vessel].hull;
+        let middle = origin.to_local(at.translation).xz();
+        if middle.distance(eye) > REACH.keep_m {
+            return None;
+        }
+        let along = (at.rotation * Vec3::X).as_dvec3().xz().normalize_or_zero();
+        let half = 0.5 * hull.length_m * along;
+        Some(([middle - half, middle + half], 0.5 * hull.beam_m))
+    });
+    near.collect()
+}
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+fn draw(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    looks: Option<ResMut<Looks>>,
+    ducks: Res<Ducks>,
+    origin: Res<RenderOrigin>,
+    time: Res<Time<Virtual>>,
+    held: Option<Res<HoldDucks>>,
+    boating: Option<Res<Boating>>,
+    boats: Query<(&OnRound, &Transform), Without<DuckPart>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut calls: MessageWriter<SoundAt>,
+    mut swimming: Local<HashMap<DuckId, Swimming>>,
+    mut parts: Query<&mut Transform, With<DuckPart>>,
+) {
+    let (Some(view), Some(mut looks)) = (view, looks) else {
+        for (_, duck) in swimming.drain() {
+            duck.drawn.despawn(&mut commands);
+        }
+        return;
+    };
+    let eye = view.camera_local_m;
+    let t = held.map_or(time.elapsed_secs_f64(), |held| held.0);
+    let away = |party: &Party| party.home.distance(eye);
+    swimming.retain(|(tile, i), duck| {
+        let party = ducks.tiles.get(tile).and_then(Option::as_ref);
+        let keep = party.is_some_and(|p| *i < p.members.len() && away(p) <= REACH.keep_m);
+        if !keep {
+            duck.drawn.despawn(&mut commands);
+        }
+        keep
+    });
+    for (tile, party) in &ducks.tiles {
+        let Some(party) = party.as_ref().filter(|p| away(p) <= REACH.spawn_m) else {
+            continue;
+        };
+        for (i, member) in party.members.iter().enumerate() {
+            swimming.entry((*tile, i)).or_insert_with(|| {
+                let Looks { of, paint } = &mut *looks;
+                let plumage = Plumage::of(party.kind, member.role);
+                let plumed = of
+                    .entry(plumage)
+                    .or_insert_with(|| Plumed::new(plumage, &mut meshes));
+                let look = &plumed.looks[usize::from(member.rests.is_some())];
+                let sight = Spottable::new(Find::duck(party.kind), plumed.length_m);
+                let at = party.pose(i, t).at;
+                Swimming {
+                    drawn: look.spawn(&mut commands, DuckPart, paint, at, FADE_M, sight),
+                    aside: DVec2::ZERO,
+                }
+            });
+        }
+    }
+    if swimming.is_empty() {
+        return;
+    }
+    let camera = origin.to_render(eye);
+    let now = (time.elapsed_secs_wrapped(), time.delta_secs());
+    let hulls = hulls(&boats, boating.as_deref(), &origin, eye.xz());
+    let gives = 1.0 - (-GIVES_WAY_PER_S * f64::from(now.1)).exp();
+    for ((tile, i), duck) in swimming.iter_mut() {
+        let Some(party) = ducks.tiles.get(tile).and_then(Option::as_ref) else {
+            continue;
+        };
+        let member = &party.members[*i];
+        let afloat = member.rests.is_none();
+        let mut pose = party.pose(*i, t);
+        if afloat {
+            let here = pose.at.xz();
+            let mut wants: DVec2 = (hulls.iter())
+                .map(|(hull, half)| gives_way(here, *hull, half + CLEAR_OF_BOAT_M))
+                .sum();
+            if (eye.y - pose.at.y).abs() < 1.0 {
+                wants += gives_way(here, [eye.xz(); 2], CLEAR_OF_FLY_M);
+            }
+            duck.aside += (wants - duck.aside) * gives;
+            pose.at += DVec3::new(duck.aside.x, 0.0, duck.aside.y);
+        }
+        let plumed = &looks.of[&Plumage::of(party.kind, member.role)];
+        let neck = plumed.necks[usize::from(!afloat)];
+        let at = dropped(origin.to_render(pose.at), camera);
+        let (mut poses, noticed) = stand(
+            &pose,
+            (neck, afloat),
+            (at, camera),
+            now,
+            &mut duck.drawn.response,
+        );
+        // Other water than a park's is drawn nearer to the eye than it is.
+        if afloat && !party.wet.park {
+            let (_, k) = over_water(at, camera, plumed.length_m);
+            for part in &mut poses {
+                part.translation = camera + (part.translation - camera) * k;
+                part.scale = Vec3::splat(k);
+            }
+        }
+        for (part, to) in duck.drawn.parts.into_iter().zip(poses) {
+            put(&mut commands, &mut parts, part, to);
+        }
+        // One quacks for them all.
+        if noticed
+            && *i == 0
+            && let Some(voice) = voices::of_duck(party.kind)
+        {
+            calls.write(SoundAt {
+                voice,
+                at_m: pose.at,
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const AFLOAT: Pose = Pose {
+        at: DVec3::ZERO,
+        yaw: 0.0,
+        tip: 0.0,
+        tucked: 0.0,
+    };
+    const FAR: Vec3 = Vec3::new(400.0, 60.0, 0.0);
+
+    /// The bill's tip after some seconds of `pose`, with the fly at `fly`.
+    fn bill(pose: Pose, fly: Vec3) -> (Vec3, u32) {
+        let duck = model(Plumage::Plain(timefly_core::fauna::ducks::Duck::Mallard));
+        let mut response = Response::default();
+        let (mut noticed, mut tip) = (0, Vec3::ZERO);
+        for k in 0..60 {
+            let now = (0.05 * k as f32, 0.05);
+            let about = (duck.necks[0], true);
+            let ([_, head], called) = stand(&pose, about, (Vec3::ZERO, fly), now, &mut response);
+            noticed += u32::from(called);
+            tip = head.transform_point(Vec3::new(0.28, 0.176, 0.0));
+        }
+        (tip, noticed)
+    }
+
+    #[test]
+    fn one_that_dabbles_has_its_head_under_the_water() {
+        let (up, _) = bill(AFLOAT, FAR);
+        assert!(up.y > 0.1 && up.x > 0.2, "{up}");
+        let (down, _) = bill(Pose { tip: 1.0, ..AFLOAT }, FAR);
+        assert!(down.y < -0.25, "{down}");
+        // It comes up when the fly is near.
+        let near = Vec3::new(2.0, 0.5, 0.5);
+        let (looks, noticed) = bill(Pose { tip: 1.0, ..AFLOAT }, near);
+        assert!(looks.y > 0.1 && noticed == 1, "{looks}");
+    }
+
+    #[test]
+    fn one_asleep_has_its_bill_in_its_back_until_the_fly_comes() {
+        let sleeps = Pose {
+            tucked: 1.0,
+            ..AFLOAT
+        };
+        let (asleep, _) = bill(sleeps, FAR);
+        assert!(
+            asleep.x < 0.05 && (0.03..0.16).contains(&asleep.y),
+            "{asleep}"
+        );
+        let (awake, _) = bill(sleeps, Vec3::new(3.0, 0.8, 0.0));
+        assert!(awake.x > 0.2, "{awake}");
+    }
+}

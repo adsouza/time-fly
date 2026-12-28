@@ -28,6 +28,14 @@ pub(super) struct Drawn {
     pub response: Response,
 }
 
+impl Drawn {
+    pub fn despawn(&self, commands: &mut Commands) {
+        for part in self.parts {
+            commands.entity(part).try_despawn();
+        }
+    }
+}
+
 /// The animals of a kind near the camera, `at` telling where one is (region-local, m).
 pub(super) struct Crowd<T> {
     pub reach: Reach,
@@ -82,9 +90,7 @@ impl<T: Copy> Crowd<T> {
             let animal = chunks.get(chunk).and_then(|all| all.get(*i));
             let keep = animal.is_some_and(|a| at(a).as_dvec3().distance(eye) <= keep_m);
             if !keep {
-                for part in drawn.parts {
-                    commands.entity(part).try_despawn();
-                }
+                drawn.despawn(commands);
             }
             keep
         });

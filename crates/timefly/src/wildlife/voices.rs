@@ -5,6 +5,7 @@ use super::*;
 use crate::audio::{Cue, Voice};
 use cenozoic::Species;
 use modern::Animal;
+use timefly_core::fauna::ducks::Duck;
 use timefly_core::fauna::ranges::PerchedAnimal;
 use timefly_core::settlement::city::{Squirrel, WireBird};
 
@@ -74,6 +75,22 @@ pub(super) fn of_wire_bird(bird: WireBird) -> Voice {
         WireBird::HouseCrow => Voice::pitched(Cue::Crow, 1.2).at(-2.),
         WireBird::PiedCrow => Voice::pitched(Cue::Crow, 0.93),
     }
+}
+
+/// The voice of a duck (ducks.rs). A whistling duck whistles, and there is no recording of that.
+pub(super) fn of_duck(duck: Duck) -> Option<Voice> {
+    Some(match duck {
+        Duck::Mallard | Duck::BlackDuck | Duck::PacificBlack | Duck::SpotBilled => {
+            Voice::of(Cue::Duck)
+        }
+        Duck::YellowBilled | Duck::Pintail => Voice::pitched(Cue::Duck, 1.08),
+        // Small, and rather a squeal than a quack.
+        Duck::WoodDuck | Duck::Mandarin => Voice::pitched(Cue::Duck, 1.4).at(-6.),
+        Duck::Early => Voice::pitched(Cue::Duck, 1.15).at(-2.),
+        // It has next to no voice but a hiss.
+        Duck::Muscovy => Voice::pitched(Cue::Hiss, 0.9).at(-6.),
+        Duck::Whistling => return None,
+    })
 }
 
 /// The voice of a raccoon in a dumpster (raccoons.rs).

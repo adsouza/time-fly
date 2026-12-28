@@ -17,6 +17,8 @@ pub enum Cue {
     Crow,
     /// A pigeon's coo.
     Pigeon,
+    /// A duck's quacks.
+    Duck,
     /// A raccoon's chatter.
     Raccoon,
     /// A squirrel's alarm.
@@ -117,13 +119,14 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 55] = [
+    pub const ALL: [Cue; 56] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
         Cue::Owl,
         Cue::Crow,
         Cue::Pigeon,
+        Cue::Duck,
         Cue::Raccoon,
         Cue::Squirrel,
         Cue::Ape,
@@ -206,6 +209,11 @@ impl Cue {
             Owl => &["animals/owl_1.ogg", "animals/owl_2.ogg"],
             Crow => &["animals/crow_1.ogg", "animals/crow_2.ogg"],
             Pigeon => &["animals/pigeon_1.ogg", "animals/pigeon_2.ogg"],
+            Duck => &[
+                "animals/duck_1.ogg",
+                "animals/duck_2.ogg",
+                "animals/duck_3.ogg",
+            ],
             Raccoon => &["animals/raccoon_1.ogg", "animals/raccoon_2.ogg"],
             Squirrel => &["animals/squirrel_1.ogg", "animals/squirrel_2.ogg"],
             Ape => &["animals/ape_1.ogg", "animals/ape_2.ogg"],
@@ -282,7 +290,7 @@ impl Cue {
         use Cue::*;
         match self {
             Spit | BarkScratch => 25.0,
-            Songbird | Pigeon | Raccoon | Squirrel | Hiss | Bleat | LlamaHum | Grunt => 60.0,
+            Songbird | Pigeon | Duck | Raccoon | Squirrel | Hiss | Bleat | LlamaHum | Grunt => 60.0,
             Parrot | Snort | Owl | Deer | Moo => 120.0,
             Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,

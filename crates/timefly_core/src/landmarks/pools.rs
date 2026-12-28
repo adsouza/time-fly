@@ -1,5 +1,6 @@
 //! A park's waters that are dug as deep as they are, so that the nymph can dive into them and boats
-//! float on them: Central Park's reservoir (Tony, 2026-12-23) and the lakes people row on. The park's model draws a water's surface over the ground,
+//! float on them: Central Park's reservoir (Tony, 2026-12-23), its ponds with their ducks
+//! ([`crate::fauna::ducks`]) and the lakes people row on. The park's model draws a water's surface over the ground,
 //! far finer than the terrain's texels could hold it; a water whose outline gives a depth
 //! ([`Outline::depth_m`]) also has a bed here, which slopes down from a shore of rocks
 //! ([`rocks`]), where turtles sun themselves ([`crate::fauna::basking`]).
@@ -88,6 +89,16 @@ impl Pool {
             depth_m,
             of,
         }
+    }
+
+    /// The id of the landmark it lies in.
+    pub fn landmark(&self) -> &'static str {
+        self.of.0
+    }
+
+    /// Its own name.
+    pub fn water(&self) -> &'static str {
+        self.of.1
     }
 
     /// The corners of the box round it.
@@ -236,7 +247,7 @@ mod tests {
     #[test]
     fn central_parks_reservoir_is_deep_in_its_middle_and_slopes_to_its_shore() {
         let pools = for_region(&park(2025));
-        assert_eq!(pools.len(), 2, "the reservoir and the lake");
+        assert_eq!(pools.len(), 7, "the reservoir, the lake and five ponds");
         let pool = pools.iter().find(|p| p.depth_m > 5.0).expect("dug");
         let inside = pool.inside_m(DVec2::ZERO, 8.0).expect("over the reservoir");
         assert!(inside > 100.0, "{inside}");
@@ -250,7 +261,8 @@ mod tests {
     fn it_is_there_from_the_parks_first_years_on() {
         assert!(for_region(&park(1800)).is_empty());
         let pools = for_region(&park(1929));
-        assert_eq!(pools.len(), 2);
+        // All but Turtle Pond, which came with the Great Lawn.
+        assert_eq!(pools.len(), 6);
         for (year, there) in [(1800, false), (1929, true), (2025, true)] {
             let age = year_bp(year);
             for pool in &pools {

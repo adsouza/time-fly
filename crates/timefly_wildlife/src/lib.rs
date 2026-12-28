@@ -14,6 +14,7 @@ pub mod coat;
 pub mod colonies;
 pub mod desert;
 pub mod drinking;
+pub mod ducks;
 pub mod early;
 pub mod fauna;
 pub mod grazers;

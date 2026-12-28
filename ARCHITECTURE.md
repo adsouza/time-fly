@@ -1060,6 +1060,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   country's cities have, and since when. Each tile of trees by streets laid in detail keeps its
   pairs of broad trees with a gap of open air that a squirrel leaps (`meshes::climb` gives their
   wood); `timefly_wildlife::squirrels::route` is the way round through both.
+- **Ducks** (the shell's `wildlife::ducks`): the core's `fauna::ducks` says which kinds live at a
+  place and year, and gives each tile of 36 m at most one party on still or slow water: its home,
+  its round as a function of the clock, who dabbles, who dozes, the ducklings behind their mother,
+  or its places on the bank. The shell looks at the tiles near the camera a few at a time, draws the
+  parties and moves them aside for boats. A park's pond is drawn flat on a plane that touches the
+  Earth at the park's middle, so `Ponds::level_m` raises its ducks with it toward the park's ends.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

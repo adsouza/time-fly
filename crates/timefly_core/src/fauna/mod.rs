@@ -12,6 +12,7 @@ pub mod ancient;
 pub mod basking;
 pub mod cenozoic;
 pub mod colonies;
+pub mod ducks;
 pub mod haulouts;
 pub mod modern;
 pub mod paddocks;

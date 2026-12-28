@@ -8,6 +8,7 @@ use crate::aviation::{Model, airships::AirshipClass, warplanes::Warplane};
 use crate::deep_time::YearsBp;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
+use crate::fauna::ducks::Duck;
 use crate::fauna::modern::{self, Animal};
 use crate::fauna::ranges::PerchedAnimal;
 use crate::fauna::swimmers::Swimmer;
@@ -176,6 +177,10 @@ impl Find {
 
     pub fn squirrel(squirrel: Squirrel) -> Find {
         Find::known(&squirrel_kind(squirrel).0)
+    }
+
+    pub fn duck(duck: Duck) -> Find {
+        Find::known(&duck_kind(duck).0)
     }
 
     /// One in a dumpster.
@@ -556,6 +561,24 @@ fn squirrel_kind(squirrel: Squirrel) -> Named {
     (id.to_string(), name, Living)
 }
 
+/// The ducks of the ponds and rivers.
+fn duck_kind(duck: Duck) -> Named {
+    let (id, name) = match duck {
+        Duck::Mallard => ("animal/mallard", "Mallard"),
+        Duck::BlackDuck => ("animal/blackduck", "American black duck"),
+        Duck::WoodDuck => ("animal/woodduck", "Wood duck"),
+        Duck::Mandarin => ("animal/mandarinduck", "Mandarin duck"),
+        Duck::SpotBilled => ("animal/spotbilledduck", "Spot-billed duck"),
+        Duck::PacificBlack => ("animal/pacificblackduck", "Pacific black duck"),
+        Duck::YellowBilled => ("animal/yellowbilledduck", "Yellow-billed duck"),
+        Duck::Whistling => ("animal/whistlingduck", "White-faced whistling duck"),
+        Duck::Muscovy => ("animal/muscovyduck", "Muscovy duck"),
+        Duck::Pintail => ("animal/yellowbilledpintail", "Yellow-billed pintail"),
+        Duck::Early => return ("animal/fossil/duck".to_string(), "Early duck", Extinct),
+    };
+    (id.to_string(), name, Living)
+}
+
 const RACCOON: (&str, &str) = ("animal/raccoon", "Raccoon");
 
 const AT_SEA: [SeaAnimal; 11] = {
@@ -806,6 +829,7 @@ impl Catalogue {
             .chain(PERCHED.map(perched_kind))
             .chain(WireBird::ALL.map(wire_bird_kind))
             .chain(Squirrel::ALL.map(squirrel_kind))
+            .chain(Duck::ALL.map(duck_kind))
             .chain([(RACCOON.0.to_string(), RACCOON.1, Living)])
             .chain(AT_SEA.map(sea_kind))
             .chain(Swimmer::ALL.map(swimmer_kind))

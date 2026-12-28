@@ -7,7 +7,7 @@ crop turns up, rarity, and where on a tile it stands.
 
 | File | Read by | What it holds |
 |---|---|---|
-| `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
+| `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos, ducks |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
@@ -226,6 +226,39 @@ on bare ground.
 - [Brown-throated three-toed sloths](https://xenarthrans.org/species/sloths/brown-throated-three-toed-sloth/)
   use tropical forest trees from Honduras through the Amazon and along the
   Atlantic coast of Brazil. The 1,800 m limit approximates lowland habitat.
+
+## Ducks
+
+`animals.json`, `ducks`: every row that holds a spot adds its kinds, and each party on the water
+picks one of them; a kind named twice is twice as common. How many parties keep on each sort of
+water, how they swim and rest, and how many ducklings they lead are in
+`crates/timefly_core/src/fauna/ducks.rs`: those numbers are the project's own estimates, and so is
+how common a kind is beside the others. The game has no seasons, so a box covers a kind's summer
+and winter homes alike. Ranges and sizes follow the pages named here; boxes for living kinds start a
+million years ago, a round number.
+
+- **Mallards** are native to the [northern half of the world](https://www.iucngisd.org/gisd/speciesname/Anas+platyrhynchos).
+  In eastern North America they were few: they [spread there in the 20th century](https://www.ducks.org/conservation/waterfowl-research-science/the-surprising-genetics-of-american-black-ducks-and-mallards),
+  with birds bred and let go, and were the commonest duck of the Atlantic coast by the 1960s. Until then that was
+  the [American black duck](https://en.wikipedia.org/wiki/American_black_duck). The game changes them over at 1930, so
+  Central Park has black ducks in 1929 and mallards today. [New Zealand](https://www.nzbirdsonline.org.nz/species/mallard)
+  brought mallards in seventeen times between 1870 and 1930.
+- **[Wood ducks](https://en.wikipedia.org/wiki/Wood_duck)** were rare by the early 1900s and have since recovered; the
+  table does not show the gap. They, black ducks and mallards are among the
+  [ducks of Central Park](https://www.westsiderag.com/2024/02/09/birding-the-waterfowl-that-winter-in-central-park-who-and-where-they-are).
+- **[Mandarin ducks](https://en.wikipedia.org/wiki/Mandarin_duck)** live in East Asia, and in Britain
+  since some escaped from collections.
+- **Other lands' ducks**: the [Indian](https://en.wikipedia.org/wiki/Indian_spot-billed_duck) and eastern
+  spot-billed ducks (drawn alike), the [Pacific black duck](https://en.wikipedia.org/wiki/Pacific_black_duck),
+  the [yellow-billed duck](https://en.wikipedia.org/wiki/Yellow-billed_duck) and the
+  [white-faced whistling duck](https://en.wikipedia.org/wiki/White-faced_whistling_duck) of Africa, the
+  [Muscovy duck](https://en.wikipedia.org/wiki/Muscovy_duck) from Mexico to Argentina and the
+  [yellow-billed pintail](https://en.wikipedia.org/wiki/Yellow-billed_pintail) of southern South America and the Andes.
+- **Early ducks**: [*Mionetta*](https://en.wikipedia.org/wiki/Mionetta) of Europe and Kazakhstan from 28 million
+  years ago, then the first of [*Anas*](https://en.wikipedia.org/wiki/Anas), known from Hungary, the Sea of Azov, Yunnan,
+  Kansas, South Dakota and Oregon. Nobody knows their colours, so they are drawn plain.
+
+Central Park's ponds are as deep as `data/landmarks/landmarks.json` says, with its sources there.
 
 ## Giant anteater
 

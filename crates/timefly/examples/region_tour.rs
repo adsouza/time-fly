@@ -114,6 +114,11 @@
 //! `--dumpster=D[,AZ[,K]]` does the same for the `K`th nearest dumpster with raccoons in it (from
 //! 0, the default), `AZ` degrees round from its front (default 25), looking down into it.
 //!
+//! `--duck=D[,AZ[,K[,T]]]` does the same for the `K`th nearest party of ducks (`K` may name a
+//! kind instead, `Mallard`, or `Ducklings` or `Bank` for the nearest with some), `AZ` degrees round
+//! from the way its first duck faces (default 60), and holds them as they are at `T` seconds
+//! (default 0).
+//!
 //! `--squirrel=D[,AZ[,K[,T]]]` does the same for the `K`th nearest gap that squirrels leap, `AZ`
 //! degrees round from the way they go (default 90, side-on), and holds them `T` seconds past the
 //! middle of the leap (default 0). The fly must start within some 80 m of the gap.
@@ -393,6 +398,7 @@ use timefly::ui::bug_shot::{
 };
 use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::fauna::ducks::{Duck, Party, Role as DuckRole};
 use timefly_core::fauna::swimmers::{HOME_M, Shoal, Swimmer, roamers, shoals};
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::dive::{Column, Dive, Water};
@@ -2856,12 +2862,61 @@ fn follow_camp(
     }
 }
 
-/// What `--flock`, `--dumpster` and `--squirrel` look for.
+/// Which party of ducks `--duck` looks for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Flotilla {
+    /// The nearest but so many.
+    Nth(usize),
+    Of(Duck),
+    WithDucklings,
+    /// With some on the bank, which it looks at.
+    OnBank,
+}
+
+impl Flotilla {
+    fn named(name: &str) -> Option<Self> {
+        let duck = || Duck::ALL.into_iter().find(|d| format!("{d:?}") == name);
+        match name {
+            "Ducklings" => Some(Self::WithDucklings),
+            "Bank" => Some(Self::OnBank),
+            _ => name
+                .parse()
+                .ok()
+                .map(Self::Nth)
+                .or_else(|| duck().map(Self::Of)),
+        }
+    }
+
+    /// Where the fly looks at `party` at `t` (s), if it is one of these.
+    fn sight(self, party: &Party, t: f64) -> Option<Sight> {
+        let has = |role: DuckRole| party.members.iter().any(|m| m.role == role);
+        let ours = match self {
+            Self::Nth(_) => true,
+            Self::Of(kind) => party.kind == kind,
+            Self::WithDucklings => has(DuckRole::Duckling),
+            Self::OnBank => party.members.iter().any(|m| m.rests.is_some()),
+        };
+        let bank = self == Self::OnBank;
+        let all = party.members.iter().enumerate();
+        let poses: Vec<_> = all
+            .filter(|(_, m)| m.rests.is_some() == bank)
+            .map(|(i, _)| party.pose(i, t))
+            .collect();
+        let first = poses.first().filter(|_| ours)?;
+        let middle = poses.iter().map(|p| p.at).sum::<DVec3>() / poses.len() as f64;
+        let faces = Quat::from_rotation_y(first.yaw as f32) * Vec3::X;
+        Some((middle + DVec3::Y * 0.1, faces, 0.22))
+    }
+}
+
+/// What `--flock`, `--dumpster`, `--duck` and `--squirrel` look for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Quarry {
     Flock(Option<WireBird>),
     /// The nearest dumpster with raccoons but so many.
     Dumpster(usize),
+    /// A party of ducks, and the time (s) it is held at.
+    Ducks(Flotilla, f64),
     /// The nearest leap but so many, and how long (s) past its middle.
     Squirrel(usize, f32),
 }
@@ -2891,7 +2946,7 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 3] = ["--flock=", "--dumpster=", "--squirrel="];
+    const FLAGS: [&str; 4] = ["--flock=", "--dumpster=", "--duck=", "--squirrel="];
     let ours = |a: &String| FLAGS.iter().any(|f| a.starts_with(f));
     let Some(i) = argv.iter().position(ours) else {
         return Ok(None);
@@ -2900,7 +2955,8 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
     let bad = || {
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
-             --dumpster=<metres>[,<degrees>[,<k>]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
+             --dumpster=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
+             kind>[,<s>]]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
         )
     };
     let (name, values) = flag.split_once('=').ok_or_else(bad)?;
@@ -2924,6 +2980,11 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
             (3, 50.0, Some(Quarry::Flock(bird)))
         }
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
+        "--duck" => {
+            let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
+            let held = which.zip(number(3, Some(0.0)));
+            (4, 60.0, held.map(|(which, t)| Quarry::Ducks(which, t)))
+        }
         _ => {
             let past = number(3, Some(0.0));
             let leap = nth().zip(past);
@@ -2959,6 +3020,7 @@ fn follow_flock(
     real: Res<Time<Real>>,
     settlements: Option<Res<SettlementTiles>>,
     rounds: Query<&timefly::SquirrelRounds>,
+    ducks: Option<Res<timefly::Ducks>>,
     fly: Option<ResMut<FlyState>>,
 ) {
     use timefly_core::settlement::city::wire_birds::wire_birds;
@@ -3002,6 +3064,15 @@ fn follow_flock(
                     _ => None,
                 });
                 nearest_sight(dumpsters, k)
+            }
+            Quarry::Ducks(which, t) => {
+                commands.insert_resource(timefly::HoldDucks(t));
+                let parties = ducks.iter().flat_map(|d| d.parties());
+                let k = match which {
+                    Flotilla::Nth(k) => k,
+                    _ => 0,
+                };
+                nearest_sight(parties.filter_map(|p| which.sight(p, t)), k)
             }
             Quarry::Squirrel(k, past) => {
                 commands.insert_resource(timefly::HoldSquirrels(past));
@@ -3840,7 +3911,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -4831,6 +4902,7 @@ fn start_shot(
     commands.remove_resource::<CampFollow>();
     commands.remove_resource::<FlockFollow>();
     commands.remove_resource::<timefly::HoldSquirrels>();
+    commands.remove_resource::<timefly::HoldDucks>();
     commands.remove_resource::<HomeView>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
@@ -5065,7 +5137,16 @@ mod tests {
         assert_eq!(flock("--dumpster=3,25,1"), second);
         let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));
         assert_eq!(flock("--squirrel=2,90,0,0.2"), landing);
-        for bad in ["--dumpster=3,0,-1", "--squirrel=x", "--squirrel=2,0,0,0,0"] {
+        let hens = Quarry::Ducks(Flotilla::WithDucklings, 12.5);
+        assert_eq!(flock("--duck=2,40,Ducklings,12.5"), (2.0, 40.0, hens));
+        let mallards = Quarry::Ducks(Flotilla::Of(Duck::Mallard), 0.0);
+        assert_eq!(flock("--duck=2,40,Mallard"), (2.0, 40.0, mallards));
+        for bad in [
+            "--duck=2,40,Goose",
+            "--dumpster=3,0,-1",
+            "--squirrel=x",
+            "--squirrel=2,0,0,0,0",
+        ] {
             assert!(spec(bad).is_err(), "{bad}");
         }
         for bad in ["--flock=", "--flock=0", "--flock=3,x", "--flock=3,90,Dodo"] {
