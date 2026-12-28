@@ -56,9 +56,12 @@ The main components are listed below.
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
    `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
-   the zebras (`zebras`) that a survey stands together (`Party::group`). Pythons and boas wind over
-   the ground (`Slither`), each part of the body passing where the head went; `snakes` gives the
-   body's joints and the skin that bends with them.
+   the animals a survey stands together (`Party::group`), such as zebras (`zebras`), elephants and
+   mammoths; one on its own, a tiger or a moose say, wanders. Each kind has its pace and way of
+   stepping (`paces`): cats, bears, hoofed animals, elephants, big birds, and the apes on their
+   knuckles or fists; `kangaroo`s hop. `legs` builds their legs, and `on_foot` the cats and bears
+   that also rest. Pythons and boas wind over the ground (`Slither`), each part of the body passing
+   where the head went; `snakes` gives the body's joints and the skin that bends with them.
    Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
@@ -962,7 +965,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
   are marked and range past their tile, but not into a village.
-  Zebras roam within the tile they stand in; one that drinks stays at the water. Pythons and boas
+  The animals of later times roam within the tile they stand in, together if they stand in a group,
+  but for those in a paddock, at the water or at rest. Pythons and boas
   slither about their tile, coil up and set off again; theirs are the only skinned meshes
   (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.

@@ -3,10 +3,12 @@
 //! survey stood together; or a snake.
 
 use super::gait::{Figure, Ground};
-use super::{Build, Cast, Dice, Herd, Hunt, Mover, Placed, Range, Slither, Wander};
-use super::{horse_herd, room_for};
+use super::{
+    Build, Cast, Dice, Herd, Hunt, Mover, Placed, Range, Slither, Wander, horse_herd, paces,
+    room_for,
+};
 use crate::limbs::Limb;
-use crate::{BROWSER, HORNED, PLATED, animal_scale, snakes, zebras};
+use crate::{BROWSER, HORNED, PLATED, animal_scale, on_foot, snakes, zebras};
 use bevy_math::{DVec2, DVec3, Quat, Vec3Swizzles};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::ancient::{Ancient, Realm, hunt};
@@ -53,7 +55,7 @@ pub struct Stood {
 
 /// Whether the animals of `kind` that a survey stands together walk about as a herd.
 pub fn goes_in_herds(kind: usize) -> bool {
-    kind == zebras::ZEBRA
+    kind == zebras::ZEBRA || paces::pace(on_foot::walking(kind).unwrap_or(kind)).is_some()
 }
 
 /// An animal this much smaller than the biggest of its herd is a young one, beside its dam.
@@ -84,7 +86,7 @@ impl Party {
         let scale = animal_scale(start.kind);
         let build = Build::new(start.kind, (stage.limbs)(start.kind), scale)?;
         let mut dice = Dice::new(start.seed ^ 0x51ed_270b);
-        let hunts = Ancient::ALL[start.kind].hunts() && (start.marked || dice.chance(HUNTS));
+        let hunts = hunts(start.kind) && (start.marked || dice.chance(HUNTS));
         if hunts
             && let Some(cast) = cast(&stage, &build, start.seed)
             && let Some(at) = spot(&cast, &stage.range, start.at, &mut dice)
@@ -247,6 +249,11 @@ impl Party {
     }
 }
 
+/// Whether `kind` is one of the older stops' hunters.
+fn hunts(kind: usize) -> bool {
+    Ancient::ALL.get(kind).is_some_and(|a| a.hunts())
+}
+
 /// Who takes part in the hunt of `hunter`.
 fn cast(stage: &Stage, hunter: &Build, seed: u32) -> Option<Cast> {
     let who = hunt(stage.age, stage.realm);
@@ -285,7 +292,8 @@ fn food(kind: usize, plants: &[Plant]) -> Vec<DVec2> {
     let tall = match kind {
         BROWSER => 1.08 * animal_scale(kind)..f32::MAX,
         HORNED | PLATED => 0.2..1.65,
-        k if Ancient::ALL[k].hunts() => return Vec::new(),
+        k if hunts(k) || paces::eats_meat(k) => return Vec::new(),
+        k if k >= crate::cenozoic::BASE => paces::browse(k),
         _ => 0.0..1.2,
     };
     let mut all: Vec<_> = plants

@@ -1065,10 +1065,9 @@ fn wildlife_pythons_slither_over_the_drawn_ground() {
     assert!(slithered > 0, "none of {} slithered", after.len());
 }
 
-#[test]
-fn wildlife_zebras_graze_and_walk_as_a_herd() {
+/// The Serengeti today with its wildlife, a fifth of a second going by each frame.
+fn savanna() -> App {
     use crate::wildlife;
-    use timefly_wildlife::zebras::ZEBRA;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>()
         .init_asset::<wildlife::coat::CoatMaterial>();
@@ -1085,6 +1084,14 @@ fn wildlife_zebras_graze_and_walk_as_a_herd() {
     app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
         std::time::Duration::from_millis(200),
     ));
+    app
+}
+
+#[test]
+fn wildlife_zebras_graze_and_walk_as_a_herd() {
+    use crate::wildlife;
+    use timefly_wildlife::zebras::ZEBRA;
+    let mut app = savanna();
     let mut parties = app.world_mut().query::<&wildlife::roaming::Roaming>();
     let mut herds = |app: &App| -> Vec<Vec<(usize, DVec3, f32)>> {
         let all = parties.iter(app.world()).filter_map(|r| r.herd());
@@ -1124,6 +1131,57 @@ fn wildlife_zebras_graze_and_walk_as_a_herd() {
         "{walked} of {} walk",
         before.len()
     );
+}
+
+#[test]
+fn wildlife_big_animals_walk_alone_and_in_herds() {
+    use crate::wildlife;
+    use timefly_wildlife::zebras::ZEBRA;
+    let mut app = savanna();
+    let mut parties = app
+        .world_mut()
+        .query::<(Entity, &wildlife::roaming::Roaming)>();
+    // Where each walker of the parties there stands, but for the zebras.
+    let mut stand = |app: &App| -> HashMap<(Entity, usize), (usize, DVec3)> {
+        let of = |(id, r): (Entity, &wildlife::roaming::Roaming)| {
+            let all = r.stand().into_iter().enumerate();
+            all.map(move |(i, at)| ((id, i), at)).collect::<Vec<_>>()
+        };
+        let all = parties.iter(app.world()).flat_map(of);
+        all.filter(|(_, (kind, _))| *kind != ZEBRA).collect()
+    };
+    let (mut alone, mut together) = (0, 0);
+    let (mut walked, mut all) = (0, 0);
+    for place in 0..8 {
+        let x = 1000. + 400. * f64::from(place);
+        place_camera(&mut app, x, 2400., 10., DVec2::Y);
+        settle_plants(&mut app, 400);
+        let before = stand(&app);
+        for _ in 0..500 {
+            app.update();
+        }
+        let after = stand(&app);
+        for (id, (_, at)) in &before {
+            let Some((_, now)) = after.get(id) else {
+                continue;
+            };
+            all += 1;
+            walked += usize::from(now.distance(*at) > 3.);
+            if before.contains_key(&(id.0, 1)) {
+                together += 1;
+            } else {
+                alone += 1;
+            }
+        }
+        if alone > 1 && together > 3 {
+            break;
+        }
+    }
+    assert!(
+        alone > 0 && together > 1,
+        "{alone} alone, {together} in herds"
+    );
+    assert!(2 * walked > all, "{walked} of {all} walk");
 }
 
 #[test]

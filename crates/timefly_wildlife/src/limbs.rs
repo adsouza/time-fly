@@ -1,6 +1,7 @@
 //! Jointed legs: a leg is three rigid pieces (thigh, shin and foot) that swing about its joints
 //! so that the ball of the foot stays where the gait ([`crate::roam`]) puts it.
 
+use crate::modern::Arm;
 use crate::{Model, Motion, painted};
 use bevy_math::{Quat, Vec3};
 use timefly_geom::{Builder, oval, taper};
@@ -21,6 +22,8 @@ pub enum Bone {
     Thigh,
     Shin,
     Foot,
+    /// What stays flat on the ground as the foot rolls over the ball.
+    Toes,
 }
 
 /// Where a foot is, in the frame of the body it belongs to.
@@ -31,6 +34,11 @@ pub struct Footing {
     pub turn: f32,
     /// How far its heel is raised (radians).
     pub tip: f32,
+    /// How far its toes are bent down (radians).
+    pub curl: f32,
+    /// How far (model m) the top of the leg can slide in the flesh to let it reach, as a shoulder
+    /// blade does.
+    pub give: f32,
 }
 
 /// A rigid move of one piece from its place at rest: a point `p` of it goes to `turn * p + shift`.
@@ -70,13 +78,15 @@ impl Limb {
             ball: self.ball,
             turn: 0.,
             tip: 0.,
+            curl: 0.,
+            give: 0.,
         }
     }
 
     /// How far (model m) its foot reaches ahead of and behind where it rests, with the hip `sunk`
-    /// lower.
-    pub fn reach(&self, sunk: f32) -> f32 {
-        let long = (self.thigh_m() + self.shin_m()) * STRETCH;
+    /// lower and with `give` at its top.
+    pub fn reach(&self, sunk: f32, give: f32) -> f32 {
+        let long = (self.thigh_m() + self.shin_m()) * STRETCH + give;
         let high = self.hip.y - self.ankle.y - sunk;
         (long * long - high * high).max(0.).sqrt() - (self.ankle.x - self.hip.x).abs()
     }
@@ -89,30 +99,37 @@ impl Limb {
         self.knee.distance(self.ankle)
     }
 
-    /// How its three pieces lie, by [`Bone`], with its foot at `foot`. A foot out of reach comes
+    /// How its pieces lie, by [`Bone`], with its foot at `foot`. A foot out of reach comes
     /// off the ground after the leg.
-    pub fn bones(&self, foot: Footing) -> [Swing; 3] {
+    pub fn bones(&self, foot: Footing) -> [Swing; 4] {
         let set = Quat::from_rotation_y(foot.turn) * Quat::from_rotation_z(-foot.tip);
         let heel = foot.ball + set * (self.ankle - self.ball);
         let (thigh, shin) = (self.thigh_m(), self.shin_m());
         let way = (heel - self.hip).normalize_or(Vec3::NEG_Y);
-        let long = (heel - self.hip)
-            .length()
-            .clamp((thigh - shin).abs() * 1.02, (thigh + shin) * STRETCH);
-        let ankle = self.hip + way * long;
+        let far = (heel - self.hip).length();
+        let most = (thigh + shin) * STRETCH;
+        let hip = self.hip + way * (far - most).clamp(0., foot.give);
+        let long = far.clamp((thigh - shin).abs() * 1.02, most);
+        let ankle = hip + way * long;
         // The knee bends the way it does at rest.
         let rest = (self.ankle - self.hip).normalize();
         let out = Quat::from_rotation_arc(rest, way)
             * (self.knee - self.hip).reject_from_normalized(rest);
         let along = (thigh * thigh - shin * shin + long * long) / (2. * long);
         let aside = (thigh * thigh - along * along).max(0.).sqrt();
-        let knee = self.hip + way * along + out.normalize_or(Vec3::X) * aside;
+        let knee = hip + way * along + out.normalize_or(Vec3::X) * aside;
+        let under = Swing {
+            turn: set,
+            shift: ankle - set * self.ankle,
+        };
+        let flat = Quat::from_rotation_y(foot.turn) * Quat::from_rotation_z(-foot.curl);
         [
-            Swing::between(self.hip, self.knee, self.hip, knee),
+            Swing::between(self.hip, self.knee, hip, knee),
             Swing::between(self.knee, self.ankle, knee, ankle),
+            under,
             Swing {
-                turn: set,
-                shift: ankle - set * self.ankle,
+                turn: flat,
+                shift: under.apply(self.ball) - flat * self.ball,
             },
         ]
     }
@@ -130,9 +147,11 @@ pub struct Girth {
 /// never opens.
 pub struct Leg {
     limb: Limb,
-    thigh: Builder,
-    shin: Builder,
+    pub thigh: Builder,
+    pub shin: Builder,
     pub foot: Builder,
+    pub toes: Builder,
+    /// Its claws, nails or hooves: on its toes if those are apart from the foot.
     pub claws: Builder,
 }
 
@@ -155,18 +174,26 @@ impl Leg {
             thigh,
             shin,
             foot: Builder::default(),
+            toes: Builder::default(),
             claws: Builder::default(),
         }
     }
 
     /// Adds its pieces to `model` in the colours of its skin and its claws.
     pub fn onto(self, model: &mut Model, skin: [u8; 3], claw: [u8; 3]) {
+        self.feathered(model, skin, skin, claw);
+    }
+
+    /// The same, its thigh in the colour of the body's `coat`.
+    pub fn feathered(self, model: &mut Model, coat: [u8; 3], skin: [u8; 3], claw: [u8; 3]) {
         use Bone::*;
+        let tips = if self.toes.is_empty() { Foot } else { Toes };
         for (piece, colour, bone) in [
-            (self.thigh, skin, Thigh),
+            (self.thigh, coat, Thigh),
             (self.shin, skin, Shin),
             (self.foot, skin, Foot),
-            (self.claws, claw, Foot),
+            (self.toes, skin, Toes),
+            (self.claws, claw, tips),
         ] {
             if !piece.is_empty() {
                 model.push((painted(piece, colour), Motion::Leg(self.limb, bone)));
@@ -180,7 +207,7 @@ pub fn limbs(motions: impl IntoIterator<Item = Motion>) -> Vec<Limb> {
     let mut all: Vec<Limb> = motions
         .into_iter()
         .filter_map(|m| match m {
-            Motion::Leg(limb, Bone::Thigh) => Some(limb),
+            Motion::Leg(limb, Bone::Thigh) | Motion::Feed(Arm::Upper, limb) => Some(limb),
             _ => None,
         })
         .collect();
@@ -219,12 +246,15 @@ mod tests {
                     ball: LIMB.ball + Vec3::new(0.1 * i as f32, 0.08 * j as f32, 0.),
                     turn: 0.05 * i as f32,
                     tip: 0.1 * j as f32,
+                    curl: 0.05 * j as f32,
+                    give: 0.,
                 };
-                let [thigh, shin, set] = LIMB.bones(foot);
+                let [thigh, shin, set, toes] = LIMB.bones(foot);
                 assert!(thigh.apply(LIMB.hip).distance(LIMB.hip) < 1e-4);
                 assert!(thigh.apply(LIMB.knee).distance(shin.apply(LIMB.knee)) < 1e-3);
                 assert!(shin.apply(LIMB.ankle).distance(set.apply(LIMB.ankle)) < 1e-3);
                 assert!(set.apply(LIMB.ball).distance(foot.ball) < 1e-3, "{i} {j}");
+                assert!(toes.apply(LIMB.ball).distance(foot.ball) < 1e-3, "{i} {j}");
                 // The knee never folds the other way.
                 let shank = (shin.apply(LIMB.ankle) - LIMB.hip).normalize();
                 let knee = thigh.apply(LIMB.knee) - LIMB.hip;
@@ -234,12 +264,29 @@ mod tests {
     }
 
     #[test]
+    fn a_leg_that_gives_reaches_farther_and_no_farther_than_it_may() {
+        let far = |give| Footing {
+            ball: LIMB.ball + Vec3::X * 1.6,
+            give,
+            ..LIMB.at_rest()
+        };
+        let sole = |give| LIMB.bones(far(give))[2].apply(LIMB.ball);
+        let short = far(0.).ball.distance(sole(0.));
+        assert!(short > 0.15, "{short}");
+        assert!((short - far(0.1).ball.distance(sole(0.1)) - 0.1).abs() < 1e-3);
+        assert!(far(0.6).ball.distance(sole(0.6)) < 1e-3);
+        let hip = LIMB.bones(far(0.1))[0].apply(LIMB.hip);
+        assert!((hip.distance(LIMB.hip) - 0.1).abs() < 1e-3);
+        assert!(LIMB.reach(0.05, 0.1) > LIMB.reach(0.05, 0.) + 0.1);
+    }
+
+    #[test]
     fn a_foot_out_of_reach_leaves_the_ground_rather_than_the_leg() {
         let far = Footing {
             ball: LIMB.ball + Vec3::X * 4.,
             ..LIMB.at_rest()
         };
-        let [_, shin, set] = LIMB.bones(far);
+        let [_, shin, set, _] = LIMB.bones(far);
         assert!(shin.apply(LIMB.ankle).distance(set.apply(LIMB.ankle)) < 1e-3);
         assert!(set.apply(LIMB.ball).x < 2.);
     }

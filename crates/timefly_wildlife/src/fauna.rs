@@ -447,7 +447,7 @@ pub fn armadillo() -> Model {
 }
 
 pub fn ostrich() -> Model {
-    let (mut feathers, mut white, mut legs, mut head, mut eyes, mut beak) = (
+    let (mut feathers, mut white, mut neck, mut head, mut eyes, mut beak) = (
         Builder::default(),
         Builder::default(),
         Builder::default(),
@@ -469,31 +469,10 @@ pub fn ostrich() -> Model {
             v(-0.237, 1.163, 0.37 * d),
             v(0.273, 0.092, 0.086),
         );
-        let foot = v(0., 0.058, d * 0.197);
-        cenozoic::curve(
-            &mut legs,
-            &[
-                v(0., 1.121, 0.19 * d),
-                v(0.094, 0.913, 0.214 * d),
-                v(-0.167, 0.566, 0.22 * d),
-                foot,
-            ],
-            0.107,
-            0.041,
-        );
-        for z in [0., 0.076] {
-            taper(
-                &mut legs,
-                foot,
-                foot + v(0.255 - z, -0.035, z * d),
-                0.054,
-                0.017,
-            );
-        }
     }
     let pivot = v(0.569, 2.398, 0.);
     cenozoic::curve(
-        &mut legs,
+        &mut neck,
         &[
             v(0.292, 1.447, 0.),
             v(0.526, 1.737, 0.),
@@ -523,14 +502,28 @@ pub fn ostrich() -> Model {
         );
     }
     let look = Motion::Head(pivot, Style::Bird);
-    layers([
-        (feathers, [39, 37, 35], Motion::Breathe),
-        (white, [244, 233, 207], Motion::Breathe),
-        (legs, [194, 145, 114], Motion::Still),
+    let mut model = layers([
+        (feathers, [39, 37, 35], Motion::Heave(1.27)),
+        (white, [244, 233, 207], Motion::Heave(1.27)),
+        (neck, [194, 145, 114], Motion::Still),
         (head, [201, 169, 138], look),
         (eyes, DARK, look),
         (beak, [224, 147, 91], look),
-    ])
+    ]);
+    let shanks = legs::Shanks {
+        joints: [
+            v(-0.03, 1.2, 0.18),
+            v(0.17, 0.92, 0.2),
+            v(-0.13, 0.52, 0.17),
+            v(0.02, 0., 0.13),
+        ],
+        girth: [0.15, 0.1, 0.048, 0.036],
+        toes: &[[0.24, 0.], [0.15, 0.075]],
+    };
+    for leg in legs::two(&shanks) {
+        leg.onto(&mut model, [194, 145, 114], DARK);
+    }
+    model
 }
 
 pub fn emu() -> Model {
@@ -539,8 +532,6 @@ pub fn emu() -> Model {
         mut mantle,
         mut neck_skin,
         mut nape,
-        mut thighs,
-        mut legs,
         mut head_skin,
         mut crown,
         mut beak,
@@ -583,23 +574,7 @@ pub fn emu() -> Model {
         0.036,
     );
     for d in [-1., 1.] {
-        taper(
-            &mut thighs,
-            v(-0.02, 0.86, 0.165 * d),
-            v(0.04, 0.68, 0.17 * d),
-            0.11,
-            0.070,
-        );
-        let foot = v(0.0, 0.046, 0.165 * d);
-        cenozoic::curve(
-            &mut legs,
-            &[v(0.04, 0.72, 0.17 * d), v(-0.11, 0.44, 0.175 * d), foot],
-            0.066,
-            0.034,
-        );
-        for (len, z_off) in [(0.19, 0.), (0.145, -0.068), (0.145, 0.068)] {
-            taper(&mut legs, foot, foot + v(len, -0.028, z_off), 0.036, 0.012);
-        }
+        oval(&mut mantle, v(-0.02, 0.86, 0.15 * d), v(0.2, 0.2, 0.12));
     }
     oval(
         &mut head_skin,
@@ -633,18 +608,30 @@ pub fn emu() -> Model {
         );
     }
     let look = Motion::Head(pivot, Style::Bird);
-    layers([
-        (plumage, [92, 76, 60], Motion::Breathe),
-        (mantle, [58, 47, 38], Motion::Breathe),
+    let mut model = layers([
+        (plumage, [92, 76, 60], Motion::Heave(0.98)),
+        (mantle, [58, 47, 38], Motion::Heave(0.98)),
         (neck_skin, [124, 136, 152], Motion::Still),
         (nape, [44, 38, 34], Motion::Still),
-        (thighs, [72, 59, 47], Motion::Still),
-        (legs, [88, 82, 76], Motion::Still),
         (head_skin, [124, 136, 152], look),
         (crown, [44, 38, 34], look),
         (beak, [48, 46, 48], look),
         (eyes, DARK, look),
-    ])
+    ]);
+    let shanks = legs::Shanks {
+        joints: [
+            v(-0.04, 0.9, 0.14),
+            v(0.13, 0.7, 0.16),
+            v(-0.12, 0.4, 0.14),
+            v(0., 0., 0.11),
+        ],
+        girth: [0.12, 0.075, 0.04, 0.03],
+        toes: &[[0.19, 0.], [0.145, -0.068], [0.145, 0.068]],
+    };
+    for leg in legs::two(&shanks) {
+        leg.onto(&mut model, [88, 82, 76], DARK);
+    }
+    model
 }
 
 pub fn dodo() -> Model {

@@ -398,6 +398,43 @@ pub fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
     }
 }
 
+/// A round-ended tube through `points`, each with its radius, in one skin: `wide` as broad
+/// sideways as it is deep.
+pub fn tube(b: &mut Builder, points: &[(Vec3, f32)], wide: f32) {
+    const SIDES: usize = 10;
+    let last = points.len() - 1;
+    let way = |i: usize| (points[(i + 1).min(last)].0 - points[i.saturating_sub(1)].0).normalize();
+    let ring = |at: Vec3, way: Vec3, r: f32| -> [Vec3; SIDES] {
+        let side = way.cross(Vec3::Y).normalize_or(Vec3::Z);
+        let up = side.cross(way);
+        std::array::from_fn(|i| {
+            let (s, c) = (std::f32::consts::TAU * i as f32 / SIDES as f32).sin_cos();
+            at + r * (c * up + wide * s * side)
+        })
+    };
+    // Each end is rounded off by two rings more.
+    const ROUND: [(f32, f32); 2] = [(0.92, 0.38), (0.55, 0.84)];
+    let end = |i: usize, sign: f32, (up, on): (f32, f32)| {
+        let (at, r) = points[i];
+        ring(at + sign * on * r * way(i), way(i), up * r)
+    };
+    let mut rings = vec![end(0, -1., ROUND[1]), end(0, -1., ROUND[0])];
+    rings.extend((0..=last).map(|i| ring(points[i].0, way(i), points[i].1)));
+    rings.extend(ROUND.map(|round| end(last, 1., round)));
+    for pair in rings.windows(2) {
+        for i in 0..SIDES {
+            let j = (i + 1) % SIDES;
+            let quad = [pair[0][i], pair[0][j], pair[1][j], pair[1][i]];
+            b.add(&quad, &[[0, 1, 2], [0, 2, 3]]);
+        }
+    }
+    let (start, stop) = (rings[0], rings[rings.len() - 1]);
+    for i in 1..SIDES - 1 {
+        b.add(&[start[0], start[i + 1], start[i]], &[[0, 1, 2]]);
+        b.add(&[stop[0], stop[i], stop[i + 1]], &[[0, 1, 2]]);
+    }
+}
+
 /// Small animals in one draw: the layers smooth shaded, their colours in the vertices with soft
 /// gradients baked in (darker toward the feet and along the back, a paler belly on any layer
 /// that isn't near-black), over a model `height` tall standing on y = 0.

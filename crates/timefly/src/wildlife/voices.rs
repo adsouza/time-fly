@@ -11,7 +11,7 @@ use timefly_core::fauna::ranges::PerchedAnimal;
 pub(super) fn of_kind(kind: usize) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
-    Some(match kind {
+    Some(match on_foot::resting(kind) {
         BROWSER => v(Bellow, 0.55),
         SLEEPER => v(Bellow, 0.7).at(-6.),
         BONES => return None,

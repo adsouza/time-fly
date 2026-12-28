@@ -1,9 +1,9 @@
-//! The dinosaurs, and the reptiles before them, on the move: each animal of the older stops that
-//! the survey places sets out from there as a [`Party`] ([`timefly_wildlife::roam`]), alone or as
-//! a hunt. So does Iceland's horse, with its herd, and so do the animals of today that a survey
-//! stands together ([`gather`]), and the python and the boa. [`advance`] plays the parties near the
-//! fly forward and [`super::animate`] draws their animals as they then stand; [`bend`] lays a
-//! snake's body along its joints.
+//! The animals on the move: each one that the survey places sets out from there as a [`Party`]
+//! ([`timefly_wildlife::roam`]) if its model can walk: a dinosaur alone or as a hunt, a cat, a
+//! bear, an ape or another big animal of later times alone, or with those the survey stands it
+//! together with ([`gather`]), and Iceland's horse with its herd; and so do the python and the boa.
+//! [`advance`] plays the parties near the fly forward and [`super::animate`] draws their animals as
+//! they then stand; [`bend`] lays a snake's body along its joints.
 
 use super::*;
 use crate::audio::SoundAt;
@@ -58,6 +58,13 @@ impl Roaming {
             };
             beasts.map(mark).collect()
         })
+    }
+
+    /// Each animal's model and where it stands.
+    #[cfg(test)]
+    pub(crate) fn stand(&self) -> Vec<(usize, DVec3)> {
+        let beasts = self.party.beasts().into_iter().zip(&self.figures);
+        beasts.map(|(beast, f)| (beast.kind, f.at)).collect()
     }
 
     /// Has it go round the trunks and rocks as they become known.
@@ -144,7 +151,7 @@ fn party(setting: &Setting, start: Start) -> Option<Party> {
         return Party::slither(setting.range(), start);
     }
     let first = setting.plants.first()?;
-    if start.kind >= cenozoic::BASE || setting.limbs(start.kind).is_empty() {
+    if setting.limbs(start.kind).is_empty() {
         return None;
     }
     let stage = Stage {
@@ -157,6 +164,16 @@ fn party(setting: &Setting, start: Start) -> Option<Party> {
     Party::new(stage, start)
 }
 
+/// What the picture tool calls an animal of `kind`.
+fn name(kind: usize) -> String {
+    match kind {
+        herds::LIONESS => "Lioness".to_owned(),
+        k if k >= modern::BASE => format!("{:?}", modern::ALL[k - modern::BASE]),
+        k if k >= cenozoic::BASE => format!("{:?}", cenozoic::ALL[k - cenozoic::BASE]),
+        k => format!("{:?}", Ancient::ALL[k]),
+    }
+}
+
 /// Sends the animal of `placement` on its way, with those it hunts with and their prey, or with
 /// its herd. False for one that stays where it is.
 pub(super) fn set_out(
@@ -164,6 +181,7 @@ pub(super) fn set_out(
     setting: &Setting,
     placement: &survey::Placement,
     marked: bool,
+    stays: bool,
 ) -> bool {
     let survey::Placement::Whole {
         kind,
@@ -175,8 +193,13 @@ pub(super) fn set_out(
     else {
         return false;
     };
+    // A snake can't be drawn but by its joints, so it always sets out.
+    let walks = kind < cenozoic::BASE || kind == horses::HORSE || snakes::of(kind).is_some();
+    if stays && !walks {
+        return false;
+    }
     let start = Start {
-        kind,
+        kind: on_foot::up(kind, seed),
         at: at.xz(),
         yaw,
         seed,
@@ -193,7 +216,7 @@ pub(super) fn set_out(
 const DRINKER_M: f64 = 1.2;
 
 /// Sends those of the `placements` that a survey stood together on their way as one herd, and
-/// leaves the rest.
+/// leaves the rest: one on its own, or cats and bears that rest.
 pub(super) fn gather(
     commands: &mut Commands,
     setting: &Setting,
@@ -211,7 +234,8 @@ pub(super) fn gather(
                 scale,
                 seed,
             } if goes_in_herds(kind) => {
-                first.get_or_insert(seed);
+                // They are all up, or none is.
+                let kind = on_foot::up(kind, *first.get_or_insert(seed));
                 stood.push(Stood {
                     kind,
                     at: at.xz(),
@@ -223,7 +247,7 @@ pub(super) fn gather(
             survey::Placement::Dipped { at, .. } => fixed.push((at.xz(), DRINKER_M)),
         }
     }
-    let Some(seed) = first else {
+    let Some(seed) = first.filter(|_| stood.len() > 1) else {
         return;
     };
     let mut range = setting.home(setting.centre, setting.half);
@@ -268,17 +292,15 @@ fn send(
         beasts.push((beast.scale, watcher));
     }
     // The name the picture tool finds it by.
-    let kind = party.beasts()[0].kind;
+    let kind = on_foot::resting(party.beasts()[0].kind);
     let name = if party.is_hunt() {
         "Hunt".to_owned()
     } else if party.is_herd() && horses::is_horse(kind) {
         "Horse herd".to_owned()
-    } else if !joints.is_empty() {
-        format!("{:?} roaming", modern::ALL[kind - modern::BASE])
     } else if party.is_herd() {
-        format!("{:?} herd", modern::ALL[kind - modern::BASE])
+        format!("{} herd", name(kind))
     } else {
-        format!("{:?} roaming", Ancient::ALL[kind])
+        format!("{} roaming", name(kind))
     };
     commands.entity(id).insert((
         Name::new(name),

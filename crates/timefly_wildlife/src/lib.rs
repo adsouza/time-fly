@@ -20,9 +20,12 @@ pub mod gila;
 pub mod grazers;
 pub mod herds;
 pub mod horses;
+pub mod kangaroo;
+pub mod legs;
 pub mod limbs;
 pub mod llama;
 pub mod modern;
+pub mod on_foot;
 pub mod pond_turtle;
 pub mod roam;
 pub mod sightings;
@@ -49,7 +52,7 @@ use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
-use timefly_geom::{Builder, oval, profile, scutes, taper};
+use timefly_geom::{Builder, oval, profile, scutes, taper, tube};
 
 /// Rest positions of a plant mesh's full-detail leaf cards (mesh units), for `kind`'s mesh
 /// `variant`: what a browsing giraffe or moose reaches for.
@@ -83,8 +86,11 @@ pub enum Motion {
     Tusks(Vec3),
     Nod(Vec3, f32),
     Breathe,
-    /// An ape's feeding arm, lifting leaves to the mouth once a round (`modern::feed_pose`).
-    Feed(modern::Arm),
+    /// A body that breathes over legs that move, about the height (m) of its middle.
+    Heave(f32),
+    /// An ape's feeding arm, lifting leaves to the mouth once a round (`modern::feed_pose`), and a
+    /// foreleg when it walks.
+    Feed(modern::Arm, limbs::Limb),
     /// A jaw that chews what the arm brought, and gapes like `Jaw` when the animal is alert.
     Munch(Vec3, f32),
     /// A tail that swishes about its root now and then (the shell's `scene::tail::swish`); `true` once spawned
@@ -576,6 +582,14 @@ pub fn named_models() -> Vec<(String, Model)> {
     for coat in 1..horses::COATS.len() {
         all.push((format!("modern_IcelandicHorse_{coat}"), horses::model(coat)));
     }
+    for (kind, model) in on_foot::RESTING.into_iter().zip(on_foot::models()) {
+        let name = match kind {
+            herds::LIONESS => "modern_Lioness".to_owned(),
+            k if k >= modern::BASE => format!("modern_{:?}", modern::ALL[k - modern::BASE]),
+            k => format!("cenozoic_{:?}", cenozoic::ALL[k - cenozoic::BASE]),
+        };
+        all.push((format!("{name}_on_foot"), model));
+    }
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all
 }
@@ -586,7 +600,7 @@ pub fn feeding_pose(model: &Model) -> Model {
         .iter()
         .map(|(Painted(mesh, colour, coat), motion)| {
             let pose = match *motion {
-                Motion::Feed(arm) => {
+                Motion::Feed(arm, _) => {
                     let (turn, shift) = modern::feed_pose(arm, 1.);
                     Transform::from_translation(shift).with_rotation(turn)
                 }
@@ -620,6 +634,10 @@ pub const SAUROPOD_SCALE: f32 = 2.;
 pub const MUZZLE: f32 = 4.48;
 
 pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
+    let kind = match on_foot::resting(kind) {
+        herds::LIONESS => modern::BASE + modern::Animal::Lion as usize,
+        k => k,
+    };
     if kind >= modern::BASE {
         modern::footprint(modern::ALL[kind - modern::BASE])
     } else if kind >= cenozoic::BASE {

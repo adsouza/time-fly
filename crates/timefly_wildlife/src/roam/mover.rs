@@ -2,9 +2,11 @@
 //! faces and how fast it goes and turns ([`Mover`]).
 
 use super::gait::{Figure, Gait, Ground, Neck, Step};
-use super::{Range, toward, way, wrapped};
+use super::{Range, paces, toward, way, wrapped};
 use crate::limbs::Limb;
-use crate::{BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, theropods, zebras};
+use crate::{
+    BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, kangaroo, theropods, zebras,
+};
 use bevy_math::DVec2;
 
 /// How a kind is built for walking, at its size (m, s).
@@ -45,7 +47,10 @@ fn pace(kind: usize) -> Option<(f64, f64)> {
         early::PROCOLOPHONID => (0.16, 1.1),
         early::SAIL => (0.22, 0.8),
         horses::HORSE | zebras::ZEBRA => (1.2, 0.8),
-        _ => return None,
+        _ => {
+            let (walk, turn, _) = paces::pace(kind)?;
+            (walk, turn)
+        }
     })
 }
 
@@ -59,15 +64,27 @@ impl Build {
         let biped = limbs.len() == 2;
         let step = match kind {
             horses::HORSE | zebras::ZEBRA => Step::HORSE,
+            _ if kind >= crate::cenozoic::BASE => paces::pace(kind)?.2,
             _ if biped => Step::TWO_LEGS,
             _ => Step::FOUR_LEGS,
         };
         let tall = f64::from(limbs.iter().map(|l| l.hip.y).fold(0., f32::max));
+        // A foot that tips over its toes carries the ankle on as well.
         let reach = limbs
             .iter()
-            .map(|l| f64::from(l.reach(step.sink * l.hip.y)))
+            .map(|l| {
+                let foot = l.ankle.y - l.ball.y;
+                f64::from(
+                    l.reach(step.sink * l.hip.y, step.give * l.hip.y)
+                        + foot * step.roll.sin() as f32,
+                )
+            })
             .fold(f64::MAX, f64::min);
-        let stride = (step.span * reach / step.duty).min(if biped { 1.5 } else { 1.1 } * tall);
+        let stride = match step.hop {
+            // It springs farther than its legs reach.
+            Some(_) => step.span * tall,
+            None => (step.span * reach / step.duty).min(if biped { 1.5 } else { 1.1 } * tall),
+        };
         let (tail, nose) = clearance_ends(kind);
         Some(Self {
             kind,
@@ -84,9 +101,17 @@ impl Build {
             turn_rps: turn / slower,
             stride_m: stride * size,
             step,
-            neck: matches!(kind, horses::HORSE | zebras::ZEBRA).then_some(horses::NECK),
+            neck: match kind {
+                horses::HORSE | zebras::ZEBRA => Some(horses::NECK),
+                _ => step.hop.map(|_| kangaroo::NECK),
+            },
             limbs,
         })
+    }
+
+    /// Whether it hops.
+    pub(super) fn hops(&self) -> bool {
+        self.step.hop.is_some()
     }
 
     /// The circles (m along its body from its middle, radius) that stand for it.
@@ -131,6 +156,8 @@ pub struct Mover {
     /// Where its head looks, from straight ahead (radians), and how wide its jaw gapes, 0 to 1.
     pub(super) gaze: f64,
     pub(super) gape: f64,
+    /// How far its mouth is down at the grass, 0 to 1.
+    bow: f64,
     gait: Gait,
 }
 
@@ -146,6 +173,7 @@ impl Mover {
             spin: 0.,
             gaze: 0.,
             gape: 0.,
+            bow: 0.,
             gait: Gait::new(build, at, heading),
         }
     }
@@ -230,7 +258,13 @@ impl Mover {
         // It slows into the heading it wants, and steps round before it goes far the wrong way.
         let spin = (1.6 * off).clamp(-want.turn, want.turn);
         self.spin = toward(self.spin, spin, build.turn_rps / EASE_S * 1.6 * dt);
-        let pace = want.pace * off.cos().max(0.).powi(2);
+        let pace = if build.hops() {
+            // It never goes backward, and shuffles on slowly with its head at the grass.
+            want.pace.max(0.) * (1. - 0.55 * self.bow)
+        } else {
+            want.pace
+        };
+        let pace = pace * off.cos().max(0.).powi(2);
         self.speed = toward(self.speed, pace, build.walk_mps / EASE_S * dt);
         let tight = |at, heading| Self::tight(build, range, others, at, heading);
         let now = tight(self.at, self.heading);
@@ -259,6 +293,16 @@ impl Mover {
         self.gait
             .advance(build, self.at, self.heading, moved, spin, dt);
         free
+    }
+
+    /// How far its mouth is down at the grass, 0 to 1.
+    pub(super) fn bow(&self) -> f64 {
+        self.bow
+    }
+
+    pub(super) fn bow_to(&mut self, bow: f64) {
+        self.bow = bow;
+        self.gait.stoop(bow);
     }
 
     /// Where it is in its stride, 0 to 1, and how much it is on the move.
