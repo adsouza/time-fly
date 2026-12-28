@@ -864,7 +864,7 @@ fn raised_buildings_stand_on_their_platforms() {
         kit: KitId(0),
         mesh: 1,
         platform_base_m: Some(62.5),
-        stone_platform: false,
+        platform: super::tiles::PlatformFace::Walls,
         temperate: true,
         band: Band::Any,
         block_offset: [0.0; 3],
@@ -965,7 +965,7 @@ fn check_courtyard_wings(mesh: u16) {
             kit: KitId(0),
             mesh,
             platform_base_m: None,
-            stone_platform: false,
+            platform: super::tiles::PlatformFace::Walls,
             temperate: true,
             band: Band::Any,
             block_offset: [0.0; 3],
@@ -1077,7 +1077,7 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
             kit: KitId(0),
             mesh,
             platform_base_m: None,
-            stone_platform: false,
+            platform: super::tiles::PlatformFace::Walls,
             temperate: true,
             band: Band::Any,
             block_offset: [0.0; 3],
@@ -1187,7 +1187,7 @@ fn the_fly_reaches_a_halls_walls_under_its_eaves() {
             kit: KitId(0),
             mesh,
             platform_base_m: None,
-            stone_platform: false,
+            platform: super::tiles::PlatformFace::Walls,
             temperate: true,
             band: Band::Any,
             block_offset: [0.0; 3],
@@ -1277,7 +1277,7 @@ fn regional_gates_leave_a_flight_path() {
             kit: KitId(0),
             mesh: super::meshes::regional_index(design),
             platform_base_m: None,
-            stone_platform: false,
+            platform: super::tiles::PlatformFace::Walls,
             temperate: true,
             band: Band::Any,
             block_offset: [0.0; 3],
@@ -1318,7 +1318,7 @@ fn a_fly_can_pass_above_the_factory_hall_beside_the_chimney() {
         kit: KitId(0),
         mesh: super::meshes::regional_index(Design::Factory),
         platform_base_m: None,
-        stone_platform: false,
+        platform: super::tiles::PlatformFace::Walls,
         temperate: true,
         band: Band::Any,
         block_offset: [0.0; 3],
@@ -1590,7 +1590,7 @@ fn brownstone_stoops_leave_the_front_garden_open() {
         kit: KitId(0),
         mesh: super::meshes::regional_index(Design::Brownstone),
         platform_base_m: None,
-        stone_platform: false,
+        platform: super::tiles::PlatformFace::Walls,
         temperate: true,
         band: Band::Any,
         block_offset: [0.0; 3],
@@ -1628,7 +1628,7 @@ fn marble_steps_are_low_and_leave_the_pavement_open() {
         kit: KitId(0),
         mesh: super::meshes::regional_index(Design::MarbleRowhouse),
         platform_base_m: None,
-        stone_platform: false,
+        platform: super::tiles::PlatformFace::Walls,
         temperate: true,
         band: Band::Any,
         block_offset: [0.0; 3],
@@ -1679,7 +1679,7 @@ fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
             kit: KitId(0),
             mesh,
             platform_base_m: None,
-            stone_platform: false,
+            platform: super::tiles::PlatformFace::Walls,
             temperate: true,
             band: Band::Any,
             block_offset: [0.0; 3],
@@ -2168,4 +2168,67 @@ fn live_model_lod_scale_drop_updates_settlement_building_ranges_and_tier_counts(
         let expected = if b.block { &want_block } else { &want_full };
         assert!(range == expected, "building range did not rescale");
     }
+}
+
+/// The Upper West Side's shops stand along its avenues, as the city records them, and hardly any
+/// on the side streets of brownstones (Tony's shot of Broadway, 2026-12-27: "I'd expect far more
+/// in Manhattan"). Before, only walls within 7 m of the roadway had any, which few avenues' are.
+#[test]
+fn manhattans_avenues_are_lined_with_shops() {
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    use timefly_settlement::street_detail::Piece;
+    use timefly_settlement::tiles::TileJob;
+    let (_, source) = flat_present(40.80, -73.985);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut job = TileJob::new(&source, key);
+    job.inputs = shipped_inputs(&source, key);
+    while !job.step(&source) {}
+    let layout = job.finish();
+    let basis = source.grid.spec.frame().basis();
+    let local = |[lat, lon]: [f64; 2]| {
+        let (x, z) = basis
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .unwrap();
+        DVec2::new(x, z)
+    };
+    // The length (m) of shopfronts within `half` m of the line from `a` to `b`, by side.
+    let fronts = |a, b, half: f64| {
+        let (a, b) = (local(a), local(b));
+        let (axis, len) = ((b - a).normalize(), a.distance(b));
+        let mut sides = [0.0f64; 2];
+        for piece in layout.survey.chunks.values().flat_map(|c| &c.street) {
+            let Piece::Shopfront { at, width, .. } = piece else {
+                continue;
+            };
+            let p = DVec2::new(f64::from(at.x), f64::from(at.z)) - a;
+            let (along, across) = (p.dot(axis), p.dot(axis.perp()));
+            if (0.0..len).contains(&along) && across.abs() < half {
+                sides[usize::from(across > 0.0)] += f64::from(*width);
+            }
+        }
+        (sides, len)
+    };
+    for (name, a, b) in [
+        (
+            "Amsterdam Avenue",
+            [40.78057, -73.98021],
+            [40.79151, -73.97223],
+        ),
+        ("Broadway", [40.79274, -73.97318], [40.79848, -73.96900]),
+        ("Third Avenue", [40.77234, -73.95872], [40.78264, -73.95120]),
+        (
+            "Columbus Avenue",
+            [40.77810, -73.97829],
+            [40.78649, -73.97218],
+        ),
+    ] {
+        let (sides, len) = fronts(a, b, 30.0);
+        assert!(
+            sides.iter().all(|&m| m > 0.25 * len),
+            "{name}: {sides:?} m of {len}"
+        );
+    }
+    let (sides, len) = fronts([40.78804, -73.97179], [40.78876, -73.97350], 20.0);
+    // West 88th Street between Columbus and Amsterdam Avenues has brownstones and no shops.
+    assert!(sides[0] + sides[1] < 0.1 * len, "{sides:?} m of {len}");
 }

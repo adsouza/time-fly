@@ -59,7 +59,15 @@ pub const ELEVATED: u8 = 16;
 /// As [`ELEVATED`], where the line ran on masonry arches.
 pub const ARCHES: u8 = 32;
 
-/// Each edge's service class in a rail tile (with [`ELEVATED`] or [`ARCHES`] where they apply),
+/// Set on top of an edge's class where its line runs into a tunnel at the edge's first end. The
+/// tiles hold no tunnels.
+pub const MOUTH_FIRST: u8 = 64;
+/// As [`MOUTH_FIRST`], at its last end.
+pub const MOUTH_LAST: u8 = 128;
+/// Every mark set on top of a class.
+pub const MARKS: u8 = ELEVATED | ARCHES | MOUTH_FIRST | MOUTH_LAST;
+
+/// Each edge's service class in a rail tile (with its [`MARKS`] where they apply),
 /// for exactly this revision of its geometry: the bake keys each frame by the raw tile's digest,
 /// so a class never lands on different track.
 /// Empty when the tile has no classes.

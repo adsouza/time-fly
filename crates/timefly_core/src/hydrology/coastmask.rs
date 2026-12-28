@@ -540,6 +540,20 @@ pub mod harbours {
         rise_m + (rise_m.min(top) - rise_m) * weight
     }
 
+    /// The survey's land function (m, positive on land: the distance to the shore) at `dir` in
+    /// `year`, where a harbour box holds the point: the one that tells the region's texels land
+    /// from water there. `None` outside the boxes.
+    pub fn land_m(dir: RenderDir, year: CalendarYear) -> Option<f64> {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        shore_m(lat, lon)?;
+        Some(land_metres(lat, lon, year))
+    }
+
+    /// `[west, south, east, north]` (degrees) of every harbour box.
+    pub fn boxes() -> impl Iterator<Item = [f64; 4]> {
+        all().iter().map(Harbour::bbox)
+    }
+
     /// The distance (m, positive on land) to OpenStreetMap's shore at a point a harbour box
     /// holds, with the box's weight: 0 on its edge, 1 from [`BLEND_M`] inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
@@ -2067,113 +2081,47 @@ mod harbour_tests {
         }
     }
 
-    /// On a region's grid of texels 293 m apart, the Thames reads as one channel from
-    /// Westminster Bridge to Tower Bridge however the grid falls: where its texels step aslant,
-    /// [`harbour_bridge`] joins them along a side. Without it, most of the grids tried meet
-    /// only at a corner somewhere (the land neck west of Tower Bridge, renders 2026-12-09).
+    /// On the fine shore's nodes, 37 m apart ([`crate::region::fine_shore`]), the Thames through
+    /// the City and the Harlem River read as one channel however the grid falls, joined along
+    /// its sides.
     #[test]
     fn a_narrow_channel_stays_joined_on_any_grid() {
         use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::region::fine_shore::SHORE_CELLS;
         use crate::region::frame::RegionFrame;
-        use std::collections::VecDeque;
-        let texel = 300_000.0 / 1024.0;
-        let frame = RegionFrame {
-            center: geo_to_render(latlon_to_geo(51.5055, -0.0754)),
-        }
-        .basis();
-        let local = |lat: f64, lon: f64| {
-            frame
-                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
-                .unwrap()
-        };
-        let (from, to) = (local(51.5008, -0.1216), local(51.5055, -0.0754));
-        let (cols, rows) = (18, 10);
-        let (west, north) = (from.0 - 2.0 * texel, from.1.min(to.1) - 4.0 * texel);
-        let mut broken = 0;
-        for k in 0..36 {
-            let (ox, oz) = (
-                f64::from(k % 6) / 6.0 * texel,
-                f64::from(k / 6) / 6.0 * texel,
-            );
-            let at = |i: i32, j: i32| {
-                frame.local_to_dir(
-                    west + ox + f64::from(i) * texel,
-                    north + oz + f64::from(j) * texel,
-                )
+        use std::collections::{HashSet, VecDeque};
+        let step = 300_000.0 / 1024.0 / SHORE_CELLS as f64;
+        for (name, from, to) in [
+            ("Thames", (51.5008, -0.1216), (51.5055, -0.0754)),
+            ("Harlem River", (40.8045, -73.9295), (40.8282, -73.9338)),
+        ] {
+            let frame = RegionFrame {
+                center: geo_to_render(latlon_to_geo(to.0, to.1)),
+            }
+            .basis();
+            let node = |(lat, lon): (f64, f64)| {
+                let dir = geo_to_render(latlon_to_geo(lat, lon));
+                let (x, z) = frame.dir_to_local(dir).unwrap();
+                ((x / step).round() as i32, (z / step).round() as i32)
             };
-            let wet = |i: i32, j: i32| {
-                let d = at(i, j);
-                surveyed_water(d, TODAY_CE)
-                    || harbour_bridge(d, TODAY_CE, |dx, dz| at(i + dx, j + dz))
-            };
-            let grid: Vec<bool> = (0..rows * cols).map(|n| wet(n % cols, n / cols)).collect();
-            let wet_near = |(x, z): (f64, f64)| {
-                let (i, j) = (
-                    ((x - west - ox) / texel).round() as i32,
-                    ((z - north - oz) / texel).round() as i32,
-                );
-                [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
-                    .into_iter()
-                    .map(|(a, b)| (i + a, j + b))
-                    .find(|&(i, j)| grid[(j * cols + i) as usize])
-                    .expect("water within a texel of the probe")
-            };
-            let (start, goal) = (wet_near(from), wet_near(to));
-            let mut seen = vec![false; grid.len()];
-            let mut queue = VecDeque::from([start]);
-            seen[(start.1 * cols + start.0) as usize] = true;
-            while let Some((i, j)) = queue.pop_front() {
-                for (a, b) in [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)] {
-                    let n = (b * cols + a) as usize;
-                    if (0..cols).contains(&a) && (0..rows).contains(&b) && grid[n] && !seen[n] {
-                        seen[n] = true;
-                        queue.push_back((a, b));
+            let (start, goal) = (node(from), node(to));
+            for k in 0..9 {
+                let (ox, oz) = (f64::from(k % 3) / 3.0, f64::from(k / 3) / 3.0);
+                let wet = |(i, j): (i32, i32)| {
+                    let (x, z) = ((f64::from(i) + ox) * step, (f64::from(j) + oz) * step);
+                    surveyed_water(frame.local_to_dir(x, z), TODAY_CE)
+                };
+                let mut seen = HashSet::from([start]);
+                let mut queue = VecDeque::from([start]);
+                while let Some((i, j)) = queue.pop_front() {
+                    for t in [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)] {
+                        let near = t.0.abs_diff(start.0) < 150 && t.1.abs_diff(start.1) < 150;
+                        if near && wet(t) && seen.insert(t) {
+                            queue.push_back(t);
+                        }
                     }
                 }
-            }
-            if !seen[(goal.1 * cols + goal.0) as usize] {
-                broken += 1;
-            }
-        }
-        assert_eq!(broken, 0, "grids whose Thames breaks between the bridges");
-    }
-
-    #[test]
-    fn harlem_river_has_no_dry_rows_across_grid_phases() {
-        use crate::geo::{geo_to_render, latlon_to_geo};
-        use crate::region::frame::RegionFrame;
-        let texel = 300_000.0 / 1024.0;
-        let frame = RegionFrame {
-            center: geo_to_render(latlon_to_geo(40.824, -73.932)),
-        }
-        .basis();
-        let local = |lat: f64, lon: f64| {
-            frame
-                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
-                .unwrap()
-        };
-        let (south, north) = (local(40.805, -73.932).1, local(40.838, -73.932).1);
-        let (west, east) = (local(40.824, -73.945).0, local(40.824, -73.920).0);
-        let cols = ((east - west) / texel).ceil() as i32 + 1;
-        let rows = ((south - north) / texel).floor() as i32;
-        for phase in 0..10 {
-            let ox = f64::from(phase) / 10.0 * texel;
-            let at = |i: i32, j: i32| {
-                frame.local_to_dir(
-                    west + ox + f64::from(i) * texel,
-                    north + f64::from(j) * texel,
-                )
-            };
-            for j in 1..rows {
-                let row_wet = (0..cols).any(|i| {
-                    let d = at(i, j);
-                    surveyed_water(d, TODAY_CE)
-                        || harbour_bridge(d, TODAY_CE, |dx, dz| at(i + dx, j + dz))
-                });
-                assert!(
-                    row_wet,
-                    "Harlem River row j={j} dry at longitude phase={phase}"
-                );
+                assert!(seen.contains(&goal), "the {name} breaks, grid {k}");
             }
         }
     }

@@ -749,6 +749,22 @@ impl FieldWaterMask {
                 }
             }
         }
+        // The sea stands at 0 m over a fine shore's ground, which its texels don't tell.
+        for ((col, row), page) in field.shore().cells() {
+            let (low, high) = page
+                .iter()
+                .fold((f32::INFINITY, f32::NEG_INFINITY), |(low, high), &h| {
+                    (low.min(-h), high.max(-h))
+                });
+            for z in [row, row + 1] {
+                for x in [col, col + 1] {
+                    let at = |t: u32| t as usize * coarse / res;
+                    let cell = &mut cells[at(z) * coarse + at(x)];
+                    cell.min_thick = cell.min_thick.min(low);
+                    cell.max_thick = cell.max_thick.max(high);
+                }
+            }
+        }
         let half = 0.5 * field.size_m;
         let step_m = field.size_m / f64::from(field.res().saturating_sub(1).max(1));
         for feature in features {
@@ -1367,6 +1383,48 @@ mod tests {
             "return vec2<f32>(dx, dz) / (2.0 * e);"
         ));
         assert!(!has_code(WATER_WESL, "+ vec2<f32>(e, 0.0)).thickness"));
+        // Over one step of the ground: a fine shore's, where it has a page.
+        assert!(has_code(WATER_WESL, "    let e = floor_step(params, xz);"));
+        assert!(has_code(
+            WATER_WESL,
+            "select(texel_step(params, xz), params.inner.y / SHORE_CELLS, fine)"
+        ));
+    }
+
+    #[test]
+    fn a_fine_shores_sea_stands_at_its_level() {
+        // As `timefly_core::terrain::blended_water`: the sea at 0 m over the page's ground,
+        // standing water whatever the texels round it hold.
+        assert!(has_code(
+            WATER_WESL,
+            "w = WaterSample(0.0, -shore.y, RIBBON_NONE_M, vec2<f32>(0.0), w.tide, RIBBON_NONE_M);"
+        ));
+        let cdlod = include_str!("../../timefly/assets/shaders/terrain_cdlod.wesl");
+        assert_eq!(
+            wesl_const_f32(cdlod, "SHORE_CELLS") as usize,
+            timefly_core::region::fine_shore::SHORE_CELLS
+        );
+        assert!(has_code(cdlod, "const SHORE_NODES: u32 = 9u;"));
+    }
+
+    /// A cell whose texels are all dry still draws water where its fine shore's sea reaches in.
+    #[test]
+    fn the_water_mask_keeps_a_fine_shores_sea() {
+        use timefly_core::region::{REGION_RES, REGION_SIZE_M};
+        let texels = (REGION_RES * REGION_RES) as usize;
+        let mut field = timefly_core::region::grid::Field::dry(
+            REGION_RES,
+            REGION_SIZE_M,
+            vec![5.0; texels],
+            vec![[0; 4]; texels],
+        );
+        let at = |t: u32| f64::from(t) * field.spacing_m() - REGION_SIZE_M / 2.0;
+        let (x, z) = (at(510), at(620));
+        let dry = FieldWaterMask::from_field(&field, &[]).query([x, z], [x + 100.0, z + 100.0]);
+        assert!(dry.max_thick < MASK_DRY_M);
+        field.set_shore(timefly_core::region::fine_shore::test_shore(510, 620));
+        let wet = FieldWaterMask::from_field(&field, &[]).query([x, z], [x + 100.0, z + 100.0]);
+        assert!(wet.max_thick > 0.0 && wet.min_thick < 0.0);
     }
 
     #[test]

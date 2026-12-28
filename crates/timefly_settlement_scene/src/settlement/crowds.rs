@@ -56,7 +56,7 @@ use crate::scene::{
     DrawnCopies, ModelLodScale, PlantView, RegionCamera, SUDDEN_LODS, TERRAIN_LAYER,
 };
 use timefly_settlement::reach::SETTLEMENT_TILE_M;
-use timefly_settlement::tiles::PlacedBuilding;
+use timefly_settlement::tiles::{PlacedBuilding, PlatformFace};
 
 pub use timefly_materials::settlement::{BuildingCrowdInstance, building_crowd_layout};
 
@@ -347,14 +347,14 @@ fn emit_building_crowd(
         });
 
     if let Some(local) = platform_transform(b) {
-        let p_tag = if b.stone_platform {
-            tagged(MATERIAL_BAKED_BRICK.0, false)
-        } else {
-            tag
+        let (p_mesh, p_tag) = match b.platform {
+            PlatformFace::Walls => (&ctx.assets.block, tag),
+            PlatformFace::Stone => (&ctx.assets.block, tagged(MATERIAL_BAKED_BRICK.0, false)),
+            PlatformFace::Foundation => (&ctx.assets.foundation[1], tag),
         };
         let p_scale = transform.scale * local.scale;
         let p_origin = world_origin + Vec3::Y * (local.translation.y * transform.scale.y);
-        ensure_batch(by_pair, commands, &ctx.assets.block, material)
+        ensure_batch(by_pair, commands, p_mesh, material)
             .instances
             .push(BuildingCrowdInstance {
                 origin: p_origin.to_array(),
@@ -838,6 +838,7 @@ mod tests {
             aerial,
             street_blocks,
             platform: distinct_mesh(meshes),
+            foundation: [false, true].map(|_| distinct_mesh(meshes)),
             materials: vec![mat()],
             finishes: vec![mat()],
             block_materials: vec![mat()],
@@ -871,7 +872,7 @@ mod tests {
             kit: timefly_core::settlement::KitId(0),
             mesh,
             platform_base_m: None,
-            stone_platform: false,
+            platform: PlatformFace::Walls,
             temperate: false,
             band,
             block_offset: [0.0; 3],
@@ -1021,7 +1022,7 @@ mod tests {
         let mut b_platform = test_building(0, Band::Any, [5.0, 5.0], 10.0, form0);
         b_platform.ground_m = 2.0;
         b_platform.platform_base_m = Some(0.0);
-        b_platform.stone_platform = true;
+        b_platform.platform = PlatformFace::Stone;
         let mut b_house = test_building(0, Band::CityHouse, [5.0, 5.0], 8.0, form0);
         b_house.block_offset = [0.0; 3];
         let b_hidden = test_building(0, Band::Any, [5.0, 5.0], 8.0, form0);

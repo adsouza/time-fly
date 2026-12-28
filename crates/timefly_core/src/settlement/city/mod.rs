@@ -26,6 +26,7 @@ pub mod mapped_playgrounds;
 pub mod perimeter;
 pub mod playgrounds;
 pub mod replanned;
+pub mod shop_streets;
 pub mod shopfronts;
 pub mod skyline;
 pub mod street_detail;

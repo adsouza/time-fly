@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "zstandard"]
+# dependencies = ["numpy", "scipy", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "zstandard"]
 # ///
 """Bake fine shores for harbours and straits (`data/hydrology/harbours.bin`).
 
@@ -25,13 +25,10 @@ Algiers canals) drew the region's course of the Mississippi down them.
     uv run --script tools/bakers/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
 
 Water narrower than MIN_WIDTH_M, and land narrower (a pier, a breakwater, an islet), are left
-out: the region's texels are about 293 m apart, and a creek a texel never lands on would only
-speckle the land with the sea's colour where one does. Water from there up to DRAWN_WIDTH_M
-wide (the Thames through London, 250 to 300 m) is widened toward it about its middle, by at most
-WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. Set
-`widen_channels` to false to retain the surveyed banks beside dense waterfront buildings. A
+out: the region's fine shores (`timefly_worldgen`'s `harbour_ground`) stand 37 m apart, and draw
+less than that in pieces. Everything else keeps its surveyed width. A
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
-90 m) are drawn at their true width as canals (`tools/bakers/bake_venice.py`), not widened into a
+90 m) are drawn at their true width as canals (`tools/bakers/bake_venice.py`), not as a
 string of round pools over the islands. A box's `painted_canals` (a reach id prefix) leaves out
 the water along those canal reaches in `data/landmarks/canal_sources`, out
 to PAINTED_CLEAR_M past their banks, where it is narrower than PAINTED_WIDE_M: the terrain paints
@@ -65,10 +62,6 @@ from timefly_bake.log import configure, traced  # noqa: E402
 STEP_M = 8.0
 # Water and land narrower than this (m) are left out.
 MIN_WIDTH_M = 60.0
-# Water narrower than this (m) is widened toward it, by at most WIDEN_M: about a region texel's
-# diagonal, less a little.
-DRAWN_WIDTH_M = 350.0
-WIDEN_M = 100.0
 # Water along a painted canal (`painted_canals`) is left out this far (m) past its banks, unless
 # it is part of water at least PAINTED_WIDE_M wide (the IJ at the Amstel's mouth).
 PAINTED_CLEAR_M = 40.0
@@ -214,22 +207,6 @@ def open_narrow(wet, dx, dy, water_m=MIN_WIDTH_M):
 
 
 @traced
-def widen_narrow(wet, dx, dy):
-    """Widen water narrower than DRAWN_WIDTH_M toward it about its medial axis, by at most
-    WIDEN_M, so the land between two bays keeps most of its width."""
-    from skimage.morphology import skeletonize
-
-    to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
-    axis = skeletonize(wet) & (to_land < DRAWN_WIDTH_M / 2)
-    if not axis.any():
-        return wet
-    # Each pixel's distance to the nearest narrow axis pixel, and that pixel's new half-width.
-    dist, (iy, ix) = ndimage.distance_transform_edt(~axis, sampling=(dy, dx), return_indices=True)
-    half = np.minimum(DRAWN_WIDTH_M / 2, to_land[iy, ix] + WIDEN_M / 2)
-    return wet | (dist <= half)
-
-
-@traced
 def painted_corridor(prefix, frame):
     """The canal reaches whose ids start with `prefix`, each buffered to its width's half plus
     PAINTED_CLEAR_M, inside `frame` (degrees)."""
@@ -310,8 +287,6 @@ def bake_box(box, release, cell, cache=None):
     if "painted_canals" in box:
         wet = clear_painted(wet, painted_corridor(box["painted_canals"], frame), transform, dx, dy)
     wet = open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M))
-    if box.get("widen_channels", True):
-        wet = widen_narrow(wet, dx, dy)
     to_water = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
     half = 0.5 * min(dx, dy)

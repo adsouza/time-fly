@@ -578,7 +578,7 @@ mod tests {
                 kit: KitId(0),
                 mesh: 0,
                 platform_base_m: None,
-                stone_platform: false,
+                platform: crate::tiles::PlatformFace::Walls,
                 temperate: false,
                 band: [
                     Band::Any,
@@ -745,7 +745,7 @@ mod tests {
             kit: KitId(0),
             mesh: 0,
             platform_base_m: None,
-            stone_platform: false,
+            platform: crate::tiles::PlatformFace::Walls,
             temperate: false,
             band: Band::CityHouse,
             // Parent block centre is at x = 1000 (80 m closer to camera at origin).

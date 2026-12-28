@@ -600,6 +600,8 @@ pub struct Inputs {
     dated: Option<Arc<SurveyGround>>,
     // A terminal and its deck can be projected in separate batches of a frame.
     pier_levels: CellMap<u64, Pier>,
+    /// The mapped docks near the tile, whose marinas [`crate::marina`] fills with boats.
+    pub docks: timefly_core::settlement::marinas::Basin,
 }
 
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -774,6 +776,8 @@ pub struct Chunk {
     pub freeways: Vec<crate::roads::freeway::Span>,
     /// The present-day streets' close detail ([`crate::street_detail`]).
     pub street: Vec<crate::street_detail::Piece>,
+    /// The small craft of the marinas ([`crate::marina`]).
+    pub boats: Vec<crate::marina::Moored>,
 }
 
 /// A mapped building's windowed walls: the seed they vary by, their material, and the kit whose
@@ -1062,7 +1066,7 @@ impl Inputs {
             return;
         }
         if site.factory_point {
-            placed.push(batch.factory(row, site, &outline.flat));
+            placed.push(batch.factory(row, site));
         } else {
             let solid = batch.solid(row, site, outline, footing, survey);
             push_solid(survey, site.anchor, solid);
@@ -1166,6 +1170,11 @@ impl Inputs {
                 Arc::make_mut(&mut survey.decks).insert(face);
                 Arc::make_mut(&mut survey.pier_decks).insert_with(face, top);
             }
+        }
+        if deck && survey.detail.chunks() {
+            // A row's pieces are told apart, so that no two docks' boats rank alike.
+            let id = row.id.wrapping_mul(64) + (outline.part % 64) as u64;
+            self.docks.add(id, &outline.rings);
         }
         if site.owns {
             let solid = Solid::pier(
@@ -1313,6 +1322,8 @@ struct Site {
 
 /// One polygon of a row (or a point's square) in tile coordinates.
 struct Outline {
+    /// Which of the row's polygons it is.
+    part: usize,
     rings: Vec<Vec<DVec2>>,
     triangles: Vec<[usize; 3]>,
     flat: Vec<DVec2>,
@@ -1477,6 +1488,7 @@ impl<'a> Batch<'a> {
             return None;
         }
         Some(Outline {
+            part: p,
             rings,
             triangles,
             flat,
@@ -1486,7 +1498,7 @@ impl<'a> Batch<'a> {
     }
 
     /// A works building drawn from the kit for a point mapped as a factory.
-    fn factory(&self, row: &Row, site: &Site, flat: &[DVec2]) -> crate::tiles::PlacedBuilding {
+    fn factory(&self, row: &Row, site: &Site) -> crate::tiles::PlacedBuilding {
         use timefly_core::settlement::{
             Building, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
         };
@@ -1495,29 +1507,28 @@ impl<'a> Batch<'a> {
         let seed = (row.id ^ (row.id >> 32)) as u32;
         let climate =
             timefly_core::settlement::climate_at(&source.grid, self.age, anchor.x, anchor.y, seed);
-        let ground_m = flat
-            .iter()
-            .chain(std::iter::once(&anchor))
-            .map(|p| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0))
-            .fold(f32::INFINITY, f32::min)
-            - crate::tiles::BUILDING_EMBED_M;
+        let footprint = OrientedRect {
+            centre: anchor.to_array(),
+            half: [site.w, site.l],
+            yaw: 0.,
+        };
+        let mesh = self.family.mesh(form, climate);
+        let (ground_m, platform_base_m) = crate::tiles::works_levels(mesh, &footprint, |[x, z]| {
+            drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+        });
         crate::tiles::PlacedBuilding {
             building: Building {
                 form,
                 material: MATERIAL_BAKED_BRICK,
-                footprint: OrientedRect {
-                    centre: anchor.to_array(),
-                    half: [site.w, site.l],
-                    yaw: 0.,
-                },
+                footprint,
                 height_m: if row.height > 0. { row.height } else { 12. },
             },
             ground_m,
             seed,
             kit: self.kit,
-            mesh: self.family.mesh(form, climate),
-            platform_base_m: None,
-            stone_platform: false,
+            mesh,
+            platform_base_m,
+            platform: crate::tiles::PlatformFace::Foundation,
             temperate: climate == timefly_core::settlement::Climate::Temperate,
             band: crate::tiles::Band::Any,
             block_offset: [0.0; 3],
@@ -1540,6 +1551,7 @@ impl<'a> Batch<'a> {
             flat,
             min,
             max,
+            ..
         } = outline;
         let (form, point) = (site.form, site.point);
         let family = self.family;

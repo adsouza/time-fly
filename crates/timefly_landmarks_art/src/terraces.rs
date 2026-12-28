@@ -774,7 +774,7 @@ mod tests {
                 boulders: vec![],
             };
             let works = Works::of([Work::Landmark(p.clone())]);
-            assert!(analytic_pads(&grid.inner, &works, &|_, _| true).is_empty());
+            assert!(analytic_pads(&grid.inner, &works, &[], &|_, _| true).is_empty());
             grade(&mut grid, &texel_wet);
             let base = grid
                 .ground_features()

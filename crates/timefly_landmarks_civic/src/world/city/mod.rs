@@ -295,6 +295,7 @@ mod baltimore;
 mod barcelona;
 mod berlin;
 mod boston;
+pub(super) mod brick_apartments;
 mod chicago;
 mod classical;
 mod copenhagen;

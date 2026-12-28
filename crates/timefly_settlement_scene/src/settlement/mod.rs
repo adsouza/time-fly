@@ -25,6 +25,7 @@ mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
 mod mapped_roofs;
+mod marina;
 mod oilfields;
 pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
@@ -34,6 +35,7 @@ pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 pub mod roads;
+mod shop_paint;
 mod shop_signs;
 mod stepped;
 mod street_detail;
@@ -117,6 +119,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::draw,
                     playgrounds::spray_fountains,
                     oilfields::draw,
+                    marina::draw,
                     street_detail::draw,
                 )
                     .after(SettlementTileSystems)
