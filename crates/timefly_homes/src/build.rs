@@ -11,7 +11,7 @@ use crate::furnish::{Furniture, Mirror, furnish};
 use crate::layout::Role;
 use crate::light::light;
 use crate::patch::{Patch, Solid, Surface, Tint};
-use crate::plan::{Home, House, OUTER_M, PARTITION_M, Site, Way, house};
+use crate::plan::{Home, House, PARTITION_M, Site, Way, house};
 use crate::rooms::{outside, room};
 use crate::shell::Plan;
 use crate::solids;
@@ -209,7 +209,7 @@ fn patches(home: &Home, furniture: &Furniture, style: &Style) -> Vec<(usize, Pat
 }
 
 /// The boxes the homes' rooms fill, with the walls between them: whatever the building's own mesh
-/// has in there is not drawn. Its outer walls stand [`OUTER_M`] past them.
+/// has in there is not drawn. Its outer walls stand well past them.
 fn lived_in(house: &House) -> Vec<[Vec3; 2]> {
     if matches!(house.shell.plan, Plan::Round(_)) {
         return Vec::new();

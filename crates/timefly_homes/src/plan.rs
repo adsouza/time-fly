@@ -190,7 +190,7 @@ pub struct House {
 }
 
 /// An outer wall's thickness, and how much of a partition's is each room's (m).
-pub const OUTER_M: f32 = 0.2;
+const OUTER_M: f32 = 0.2;
 pub const PARTITION_M: f32 = 0.06;
 /// From a ceiling to the floor over it (m).
 const SLAB_M: f32 = 0.2;
