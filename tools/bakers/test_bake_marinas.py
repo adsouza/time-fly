@@ -28,6 +28,14 @@ def test_only_marinas_at_surveyed_piers_are_kept():
     assert min(kept[0][::2]) == pytest.approx(100_000, abs=8)
 
 
+def test_a_parks_piers_are_no_marina():
+    [(lon, lat)] = marinas.NO_BOATS
+    park = sh.box(lon - 0.001, lat - 0.001, lon + 0.001, lat + 0.001)
+    pier_areas = [_area(lon - 0.01, lat - 0.01, lon + 0.01, lat + 0.01)]
+    assert not _bake([park], pier_areas)
+    assert len(_bake([sh.box(lon + 0.002, lat, lon + 0.003, lat + 0.001)], pier_areas)) == 1
+
+
 def test_an_outline_grows_by_its_margin_at_any_latitude():
     for lat in (0.0, 60.0):
         ring = marinas.widened(sh.box(10.0, lat, 10.01, lat + 0.01))
