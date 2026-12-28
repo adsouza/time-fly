@@ -4,8 +4,9 @@ use crate::landmarks::models::{FULL_RANGE_M, far_range_m};
 use bevy::{math::DVec2, prelude::*};
 use timefly_core::{
     deep_time::YearsBp,
-    geo::{EARTH_RADIUS_KM, geo_to_render, latlon_to_geo},
+    geo::{EARTH_RADIUS_KM, geo_to_latlon, geo_to_render, latlon_to_geo},
     landmarks::{canals, lines, marks, standing_at, table, wrecks},
+    maritime,
     region::{REGION_SIZE_M, grid::RegionGrid},
     terrain::blended_surface_m,
 };
@@ -33,12 +34,19 @@ struct Site {
     size_m: f64,
     height_m: f64,
     /// A star for most. Rock art of any age has a small blue square, and a mine a black
-    /// spade (owner's requests, 2026-12-22 and 2026-12-26). A famous wreck has a tiny ship.
+    /// spade (owner's requests, 2026-12-22 and 2026-12-26). A famous wreck has a tiny ship, and a
+    /// boating place a tiny rowing boat.
     glyph: Glyph,
+    /// Whether it shows on the globe too, or over its region only.
+    on_globe: bool,
 }
 
 /// The table's category for rock art, marked with blue squares (owner's request, 2026-12-21).
 const ROCK_ART: &str = "rock art";
+
+/// A boating place's mark starts to fade at 3.2 km, where its boats begin to tell, and is gone at
+/// half that ([`Site::fade_end_m`]).
+const BOATING_SIZE_M: f64 = 50.;
 
 impl Site {
     fn direction(&self) -> timefly_core::geo::RenderDir {
@@ -85,6 +93,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 } else {
                     Glyph::Plain
                 },
+                on_globe: true,
             })
         })
         .collect();
@@ -118,6 +127,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
             height_m: 0.,
             size_m: extent.x.max(extent.y * mid.x.to_radians().cos()),
             glyph: Glyph::Plain,
+            on_globe: true,
         });
     }
     // The Panama Canal already has its locks. On the other ranked canals,
@@ -134,6 +144,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 size_m: look.width_m,
                 height_m: 0.,
                 glyph: Glyph::Plain,
+                on_globe: true,
             });
         }
     }
@@ -159,6 +170,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 size_m: 100.,
                 height_m: 0.,
                 glyph: Glyph::Plain,
+                on_globe: true,
             });
         }
     }
@@ -174,12 +186,24 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
         } else {
             Glyph::Ship
         },
+        on_globe: true,
     }));
-    // The few squares, spades, ships and statues come first: a busy neighbour's star must not hide one at altitude.
+    sites.extend(maritime::boating_places(age).map(|place| {
+        let (lat, lon) = geo_to_latlon(place.at);
+        Site {
+            rank: 0,
+            anchor: [lat, lon],
+            size_m: BOATING_SIZE_M,
+            height_m: 0.,
+            glyph: Glyph::Rowboat,
+            on_globe: place.on_globe,
+        }
+    }));
+    // The few squares, spades, ships, statues and boats come first: a busy neighbour's star must not hide one at altitude.
     let place = |glyph| match glyph {
         Glyph::Accent => 0,
         Glyph::Spade => 1,
-        Glyph::Ship | Glyph::Statue => 2,
+        Glyph::Ship | Glyph::Statue | Glyph::Rowboat => 2,
         Glyph::Plain => 3,
     };
     sites.sort_by_key(|s| (place(s.glyph), s.rank));
@@ -187,13 +211,14 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
 }
 
 pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
-    GlobeDots::landmarks(sites(age, wall).iter().map(|site| {
+    let sites = sites(age, wall);
+    GlobeDots::landmarks(sites.iter().filter(|site| site.on_globe).map(|site| {
         let point = (site.direction().0 * EARTH_RADIUS_KM).as_vec3();
         (point, site.glyph)
     }))
 }
 
-/// The region's stars and squares. A mine or a wreck has none here: its own spade or ship stands
+/// The region's stars, squares and rowing boats. A mine or a wreck has none here: its own spade or ship stands
 /// over it at every height and leads the way in ([`crate::landmarks::eyes`]).
 pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec<MarkerDot> {
     let basis = grid.spec.frame().basis();
@@ -378,6 +403,40 @@ mod tests {
         };
         let near = |dot: &&MarkerDot| dot.centre.xz().length() < 100.;
         assert_eq!(regional(&grid, None).iter().find(near), None);
+    }
+
+    #[test]
+    fn a_rowing_boat_marks_each_boating_place_while_boats_go_there() {
+        let boats = |year| {
+            let all = sites(YearsBp::of_year(year), None);
+            let boats = all.into_iter().filter(|s| s.glyph == Glyph::Rowboat);
+            boats.collect::<Vec<_>>()
+        };
+        let venice = [45.4371, 12.3345];
+        let near = |s: &Site| {
+            (DVec2::from(s.anchor) - DVec2::from(venice)).length() < 1e-6
+        };
+        assert!(!boats(960).iter().any(near), "no gondola yet");
+        for year in [1200, 1776, 2026] {
+            assert!(boats(year).iter().any(|s| near(s) && s.on_globe), "{year}");
+        }
+        // Over the region it stands on the Grand Canal, and goes as the boats begin to tell.
+        let age = YearsBp(0.);
+        let field = |size| Field::dry(2, size, vec![1.; 4], vec![[0; 4]; 4]);
+        let grid = RegionGrid {
+            spec: RegionSpec::new(geo_to_render(latlon_to_geo(venice[0], venice[1])), age, 1),
+            inner: field(REGION_SIZE_M),
+            apron: field(REGION_SIZE_M * 8.),
+            boulders: Vec::new(),
+        };
+        let dots = regional(&grid, None);
+        let mark = dots.iter().find(|d| d.glyph == Glyph::Rowboat).unwrap();
+        assert!(mark.centre.xz().length() < 1. && mark.size == 1_600.);
+        // A place in a big city with landmarks of its own stays off the globe.
+        for site in boats(2026).iter().filter(|s| !s.on_globe) {
+            let point = (site.direction().0 * EARTH_RADIUS_KM).as_vec3();
+            assert!(!globe(age, None).candidates().contains(&point));
+        }
     }
 
     #[test]
