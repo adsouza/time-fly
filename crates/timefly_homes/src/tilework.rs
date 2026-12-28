@@ -98,7 +98,9 @@ const WALLS_ANYWHERE: &[Laid] = &[
     (S::Metro, [2005.0, EVER], 1.0),
     (S::Mosaic, [1955.0, EVER], 1.0),
     (S::Seventies, [1966.0, 1984.0], 4.0),
-    // Tiles from the south, sold and copied everywhere.
+];
+/// Tiles from the south, sold and copied everywhere.
+const FROM_THE_SOUTH: &[Laid] = &[
     (S::Azulejo, [1990.0, EVER], 1.2),
     (S::Qallaline, [1990.0, EVER], 1.2),
     (S::Zellige, [1990.0, EVER], 0.8),
@@ -145,7 +147,12 @@ fn choose(from: impl Iterator<Item = Laid> + Clone, year: YearCe, dice: &mut Dic
 /// The tiles that a home at `lat_lon` (degrees), in `part` of the world, is laid with in `year`.
 pub(crate) fn tiling(lat_lon: [f64; 2], part: WorldPart, year: YearCe, dice: &mut Dice) -> Tiling {
     let own = local(lat_lon, part);
-    let all = own.iter().chain(WALLS_ANYWHERE).copied();
+    // Those who paint their own buy fewer of the others'.
+    let bought = if own.iter().any(painted) { 0.25 } else { 1.0 };
+    let bought = FROM_THE_SOUTH
+        .iter()
+        .map(|&(s, years, w)| (s, years, w * bought));
+    let all = own.iter().chain(WALLS_ANYWHERE).copied().chain(bought);
     let wall = choose(all, year, dice).unwrap_or(S::Tiles);
     let pale = [
         0xe9ece8, 0xbfd5d2, 0xd9c9b4, 0xa9bfcf, 0xe4d9a8, 0xc9d8b8, 0xe3c4bb,
@@ -170,7 +177,7 @@ pub(crate) fn tiling(lat_lon: [f64; 2], part: WorldPart, year: YearCe, dice: &mu
         S::Tiles if bold => tint(dice.pick(match wall {
             S::Azulejo | S::Delft => &[0x8d9aa8, 0xc9c5b8, 0x4f6480],
             S::Seventies => &[0x7a5233, 0xb98a56],
-            _ => &[0xb0673f, 0xa85c3c, 0xc7a77c],
+            _ => &[0xb37a58, 0xa8694c, 0xc7a77c],
         })),
         S::Tiles => shade(mix(pale, tint(0x6f7472), 0.35), 0.9),
         S::Checks => tint(dice.pick(&[0xffffff, 0xffffff, 0xe8c9b0, 0xc9dccb])),
@@ -195,6 +202,11 @@ fn local([lat, lon]: [f64; 2], part: WorldPart) -> &'static [Laid] {
     own.map_or_else(|| walls(part), |(_, tiles)| tiles)
 }
 
+/// Whether a tile has figures, which a parlour's walls are tiled for.
+fn painted(laid: &Laid) -> bool {
+    !matches!(laid.0, S::Metro | S::Mosaic)
+}
+
 /// The painted tiles that the lower walls of a parlour have, if any were laid there in `year`.
 pub(crate) fn parlour(
     lat_lon: [f64; 2],
@@ -202,7 +214,6 @@ pub(crate) fn parlour(
     year: YearCe,
     dice: &mut Dice,
 ) -> Option<S> {
-    let painted = |l: &Laid| !matches!(l.0, S::Metro | S::Mosaic);
     let own = local(lat_lon, part).iter().copied().filter(painted);
     choose(own, year, dice)
 }
@@ -822,7 +833,7 @@ mod tests {
     fn walls_are_tiled_as_they_are_there_and_then() {
         use WorldPart as P;
         let lisbon = laid(LISBON, P::Mediterranean, 2026.0);
-        assert!(share(&lisbon, S::Azulejo) > 0.4);
+        assert!(share(&lisbon, S::Azulejo) > 0.45);
         let tunis = laid(TUNIS, P::MiddleEast, 1974.0);
         assert!(share(&tunis, S::Qallaline) > 0.4);
         // A home of today may have any of them.
