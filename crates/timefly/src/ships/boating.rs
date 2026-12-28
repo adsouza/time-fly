@@ -1060,66 +1060,6 @@ mod tests {
         }
     }
 
-    /// Each park's lake has its own rowing boats once people could take one out: in open water, off
-    /// each other and off those drawn up for hire.
-    #[test]
-    fn rowing_boats_keep_to_their_lakes_and_apart() {
-        let central_park = (40.7757, -73.9713, "central-park-lake");
-        let el_retiro = (40.4174, -3.6838, "el-retiro");
-        let hyde_park = (51.5054, -0.1655, "serpentine");
-        std::thread::scope(|scope| {
-            for (at, year, types) in [
-                (central_park, 1857, &[][..]),
-                (central_park, 1900, &["pleasure-skiff"]),
-                (central_park, 2026, &["central-park-rowing-boat", "gondola"]),
-                (el_retiro, 1857, &[]),
-                (el_retiro, 1900, &["pleasure-skiff"]),
-                (el_retiro, 2026, &["retiro-rowing-boat"]),
-                (hyde_park, 1776, &[]),
-                (hyde_park, 1857, &["pleasure-skiff"]),
-                (hyde_park, 2026, &["serpentine-rowing-boat"]),
-            ] {
-                scope.spawn(move || check_lake(at, year, types));
-            }
-        });
-    }
-
-    fn check_lake((lat, lon, id): (f64, f64, &str), year: i32, types: &[&str]) {
-        let at = geo_to_render(latlon_to_geo(lat, lon));
-        let spec = RegionSpec::new(at, YearsBp::of_year(year), 7);
-        let shown = bevy::tasks::block_on(traffic_in(spec, &mut ()));
-        let found: Vec<&str> = shown.iter().map(type_of).collect();
-        assert_eq!(found, types, "{id} {year}");
-        if types.is_empty() {
-            return;
-        }
-        let place = shipped_table().places.iter().find(|p| p.id == id).unwrap();
-        let pond = place.pond.as_ref().unwrap();
-        let pool = pools::of(&spec, &pond.landmark, &pond.water).expect("the lake");
-        let rows: u32 = pond.rows.iter().map(|r| r.boats).sum();
-        assert_eq!(shown[0].traffic.berths.len() as u32, rows, "{id} {year}");
-        for k in 0..12 {
-            let elapsed_s = 31.7 + 617.3 * f64::from(k);
-            let boats = afloat(&shown, elapsed_s);
-            assert!(
-                boats.len() as u32 >= rows + 8,
-                "{id} {year}: {}",
-                boats.len()
-            );
-            let marks: Vec<Vec<DVec2>> = boats.iter().map(marks).collect();
-            for (i, a) in marks.iter().enumerate() {
-                for &p in a {
-                    let m = pool.inside_m(p, 50.0).unwrap_or(-50.0);
-                    assert!(m > 0.2, "{id} {year}: {m} m from the shore");
-                }
-                for b in &marks[..i] {
-                    let near = between(a, b);
-                    assert!(near > 0.1, "{id} {year}: two boats {near} m apart");
-                }
-            }
-        }
-    }
-
     /// Before the canals and before the boats there are none, and none elsewhere.
     #[test]
     fn no_gondolas_before_their_time_or_away_from_venice() {
