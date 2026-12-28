@@ -108,7 +108,8 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass. Hover low (an `AGL_M` of 12 or so) over a town.
+//! room. `mirror` holds it before a looking glass, `saloon` in a saloon looking out at the street,
+//! and `half-doors` pushing in through a saloon's doors. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -2845,6 +2846,8 @@ fn follow_camp(
 struct HomeView {
     /// `None` for a looking glass.
     role: Option<Role>,
+    /// Whether it comes in at the end of the room from outside.
+    enters: bool,
     /// Which of them, by nearness to the region's centre.
     nth: usize,
     /// The fly's place and yaw once it is in.
@@ -2856,6 +2859,9 @@ struct HomeView {
 impl HomeView {
     /// How long (s) the homes nearby are given to open before one is chosen.
     const OPENING_SECS: f32 = 6.0;
+    /// How high (m) the fly comes in over the floor, and from how far outside.
+    const ENTERS_UP_M: f64 = 1.15;
+    const ENTERS_FROM_M: f64 = 2.0;
     /// How far (m) before a glass the fly is held.
     const BEFORE_GLASS_M: f64 = 0.45;
 
@@ -2876,6 +2882,11 @@ impl HomeView {
                 .collect();
         };
         let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
+        if self.enters {
+            return rooms
+                .map(|(_, r)| (r.ends[1] + DVec3::Y * Self::ENTERS_UP_M, r.ends[0]))
+                .collect();
+        }
         rooms
             .map(|(_, r)| {
                 let [a, b] = r.ends;
@@ -2899,16 +2910,19 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
     let (room, nth) = raw.split_once(',').unwrap_or((raw, "0"));
     let role = match room {
         "mirror" => None,
+        "half-doors" => Some(Role::Saloon),
         "living" => Some(Role::Living),
         "kitchen" => Some(Role::Kitchen),
         "bed" => Some(Role::Bed),
         "bath" => Some(Role::Bath),
         "hall" => Some(Role::Hall),
         "one" => Some(Role::One),
+        "saloon" => Some(Role::Saloon),
         _ => return Err(bad()),
     };
     Ok(Some(HomeView {
         role,
+        enters: room == "half-doors",
         nth: nth.parse().map_err(|_| bad())?,
         pose: None,
         posed_at: None,
@@ -2941,9 +2955,17 @@ fn stay_at_home(
             return;
         };
         let out = at - to;
+        if view.enters {
+            // There first, and in through the doors by the next frame.
+            fly.pos_m =
+                at + (out * DVec3::new(1.0, 0.0, 1.0)).normalize() * HomeView::ENTERS_FROM_M;
+        }
         view.pose = Some((at, out.x.atan2(out.z) as f32));
         view.posed_at = Some(now);
         info!(of = poses.len(), local = ?at, "region tour home");
+        if view.enters {
+            return;
+        }
     }
     if let Some((at, yaw)) = view.pose {
         fly.pos_m = at;

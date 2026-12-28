@@ -13,6 +13,7 @@ use crate::light::light;
 use crate::patch::{Patch, Solid, Surface, Tint};
 use crate::plan::{Home, House, PARTITION_M, Site, Way, house};
 use crate::rooms::{outside, room};
+use crate::saloon::Leaf;
 use crate::shell::Plan;
 use crate::solids;
 use crate::stock::{Plumbing, plumbing};
@@ -53,6 +54,8 @@ pub struct Inside {
     /// What the building's own boxes no longer fill ([`solids::outside_of`]).
     pub hollow: Vec<(Rect, [f32; 2])>,
     pub ways: Vec<Way>,
+    /// The half doors that swing in a saloon's doorway.
+    pub leaves: Vec<Leaf>,
 }
 
 /// Whether homes at `place` keep a room for each use, and whether they have a bathroom: a
@@ -64,7 +67,7 @@ pub fn habits(place: &Place, seed: u32) -> (bool, bool) {
 }
 
 /// The colour attribute's and the surfaces' patches as a mesh.
-fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Tint; 4])>) -> Mesh {
+pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Tint; 4])>) -> Mesh {
     let (mut at, mut normal, mut uv, mut colour) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut indices: Vec<u32> = Vec::new();
     for (p, c) in patches {
@@ -91,9 +94,19 @@ fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Tint; 4])>) -> Mesh {
     .with_inserted_indices(Indices::U32(indices))
 }
 
+/// The lit patches as a mesh to a surface.
+pub(crate) fn meshes(all: &[(Patch, [Tint; 4])]) -> Vec<(Surface, Mesh)> {
+    let own = |s: Surface| {
+        let of = || all.iter().filter(move |p| p.0.surface == s);
+        let any = of().next().is_some();
+        any.then(|| (s, mesh(of().map(|(p, c)| (p, *c)))))
+    };
+    Surface::ALL.into_iter().filter_map(own).collect()
+}
+
 /// How far (m) a room's space ends short of its walls: the fly counts as in it a little past its
 /// sides (`timefly_core::flight::underground`), which must not reach outside.
-const INSET_M: f32 = 0.3;
+pub(crate) const INSET_M: f32 = 0.3;
 
 fn spaces(home: &Home) -> Vec<Space> {
     let mut out: Vec<Space> = Vec::new();
@@ -169,21 +182,10 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         outer_patches.extend(outside(home, &style));
         ways.extend(home.ways.iter().copied());
     }
-    let meshes = Surface::ALL
-        .into_iter()
-        .filter_map(|s| {
-            let of = || {
-                all.iter()
-                    .filter(|p| p.0.surface == s)
-                    .map(|(p, c)| (p, *c))
-            };
-            of().next().is_some().then(|| (s, mesh(of())))
-        })
-        .collect();
     let own = |p: &Patch| [p.colour; 4];
     Some(Inside {
         cut: cut(site.mesh, site.scale, &house.holes, &lived_in(&house)),
-        meshes,
+        meshes: meshes(&all),
         outside: (!outer_patches.is_empty())
             .then(|| mesh(outer_patches.iter().map(|p| (p, own(p))))),
         mirrors,
@@ -192,6 +194,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         inner,
         hollow: solids::hollow(&house),
         ways,
+        leaves: Vec::new(),
     })
 }
 

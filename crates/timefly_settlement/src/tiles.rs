@@ -257,7 +257,7 @@ impl Standing {
                 | Silo | Pyramid | Borobudur | Mound | Stupa | Bagan | EarthLodge | Turf
                 | RockChurch | SplitGate | PalaceGate | Gatehouse | Pylon | BallCourt | Theatre
                 | Arena | WaterTower | RoofWaterTower | RoofBadgir | Helipad | ConicalTower
-                | Friary | Greyfriars => Standing::Sunk,
+                | Friary | Greyfriars | HitchingRail => Standing::Sunk,
                 Factory | StripMall | School | Hospital | WardHospital | ParkHouse
                 | FireStation | PoliceStation | FuelStation => Standing::AllRound,
                 _ => Standing::Front,

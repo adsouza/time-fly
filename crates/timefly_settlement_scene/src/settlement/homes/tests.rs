@@ -11,6 +11,11 @@ use std::time::Duration;
 
 /// Paris's outskirts in 1776, on flat ground 40 m up, with the fly at `at`.
 fn town(at: DVec3) -> App {
+    place(at, (48.8566, 2.3522, 1776))
+}
+
+/// The country at a latitude and longitude in a year, as [`town`].
+fn place(at: DVec3, (lat, lon, year): (f64, f64, i32)) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Image>()
@@ -29,7 +34,7 @@ fn town(at: DVec3) -> App {
         ..default()
     })
     .add_plugins(HomesPlugin);
-    let grid = region(48.8566, 2.3522, 1776, |_, _| 40.0);
+    let grid = region(lat, lon, year, |_, _| 40.0);
     app.insert_resource(PlantView {
         grid,
         settings: LodSettings::region(),
@@ -201,4 +206,54 @@ fn a_mapped_house_opens_and_shuts() {
     assert_eq!(slabs(&mut app), 2);
     assert!(!hidden(&app));
     assert!(middles.iter().all(|p| !meets(app.world(), *p)));
+}
+
+/// Tombstone in 1900: its saloon stands open from down the street, and its half doors swing when
+/// the fly goes through them.
+#[test]
+fn a_saloons_half_doors_swing_as_the_fly_goes_through() {
+    let mut app = place(DVec3::new(0.0, 60.0, 0.0), (31.71583, -110.06472, 1900));
+    let saloon = |w: &World| {
+        let homes = w.resource::<Homes>();
+        let mut all = homes.open.values().filter(|h| h.opens_m == SALOON_OPEN_M);
+        all.next().map(|h| (h.stand, h.rooms[0]))
+    };
+    assert!(run_until(&mut app, |w| saloon(w).is_some()), "no saloon");
+    let (stand, room) = saloon(app.world()).unwrap();
+    let at = |z: f32| stand.region(Vec3::new(0.4, 2.0, z));
+    // No box stands in the way from the street to the middle of the room, but there is one over
+    // the door and beside it.
+    let world = app.world();
+    let blocked = (0..60)
+        .map(|k| at(8.5 - 0.1 * k as f32))
+        .find(|p| meets(world, *p));
+    assert_eq!(blocked, None);
+    assert!(meets(world, stand.region(Vec3::new(0.0, 4.6, 6.4))));
+    assert!(meets(world, stand.region(Vec3::new(2.5, 2.0, 6.3))));
+    assert!(room.contains(at(3.0)) && !room.contains(at(7.5)));
+
+    let turns = |app: &mut App| {
+        let world = app.world_mut();
+        let mut doors = world.query::<(&half_doors::HalfDoor, &Transform)>();
+        let turned = |t: &Transform| t.rotation.angle_between(Quat::IDENTITY);
+        doors
+            .iter(world)
+            .map(|(_, t)| turned(t))
+            .collect::<Vec<f32>>()
+    };
+    move_to(&mut app, at(8.0));
+    app.update();
+    let shut = turns(&mut app);
+    assert!(
+        shut.len() >= 2 && shut.iter().all(|a| *a < 1e-3),
+        "{shut:?}"
+    );
+    let mut widest = 0.0_f32;
+    for k in 0..40 {
+        move_to(&mut app, at(8.0 - 0.1 * k as f32));
+        std::thread::sleep(Duration::from_millis(5));
+        app.update();
+        widest = turns(&mut app).into_iter().fold(widest, f32::max);
+    }
+    assert!(widest > 0.6, "{widest}");
 }

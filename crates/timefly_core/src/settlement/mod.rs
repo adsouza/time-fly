@@ -42,6 +42,7 @@ pub mod europe;
 pub mod farms;
 pub mod field;
 pub mod friaries;
+pub mod frontier_town;
 pub mod japan;
 pub mod languages;
 pub mod layout;
@@ -316,6 +317,9 @@ pub enum Style {
     /// Japan from 1500: towns of *machiya* wall to wall along the streets on deep narrow lots,
     /// villages of *minka* each on its own plot among the paddies ([`japan`]).
     Machi,
+    /// The American West's towns of timber: false-fronted stores and saloons on boardwalks along
+    /// one wide main street, houses on lots behind ([`frontier_town`]).
+    Frontier,
     /// No plan is known for the place and date ([`styles::style_rule_at`] has no rule): plain
     /// houses each on its own plot along lanes, never another culture's town.
     Plain,

@@ -36,6 +36,7 @@
 
 pub mod balconies;
 mod brownstone;
+pub mod frontier;
 mod regional;
 mod town;
 pub use regional::Solid;
@@ -2142,7 +2143,7 @@ mod tests {
                 assert!(held, "{design:?}: {v:?} outside its solids");
             }
         }
-        assert_eq!(forms, 17);
+        assert_eq!(forms, 22);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {

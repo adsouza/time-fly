@@ -164,6 +164,15 @@ const EARTH_HOUSE: [Solid; 6] = [
     Solid::new([-0.455, 0.27], [0.025, 0.2], [0., 0.5]),
 ];
 
+/// The flat-roofed and the two-storeyed houses of China's small towns.
+fn small_town_house(design: Design, b: &mut Builder) {
+    if design == Design::EarthHouse {
+        earth_house(b);
+    } else {
+        shop_house(b);
+    }
+}
+
 /// North China's earth house: a low range of rooms under a flat roof of beaten earth, a lower ell
 /// beside the yard, and the yard's wall.
 fn earth_house(b: &mut Builder) {
@@ -223,6 +232,7 @@ const RING_SEGMENT: Solid = Solid::new([0., 0.367], [0.1025, 0.11], [0., 1.]);
 pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
     use Design::*;
     Some(match design {
+        d if super::frontier::draws(d) => super::frontier::solids(d),
         Stockyard => pen().collect(),
         FuelStation => fuel().collect(),
         Friary | Greyfriars => {
@@ -477,7 +487,7 @@ impl Builder {
         crown.hip([0.14; 2], [0.015; 2], 0.78 * h, h, Roof);
         self.append(crown, x, z);
     }
-    fn append(&mut self, other: Self, x: f32, z: f32) {
+    pub(super) fn append(&mut self, other: Self, x: f32, z: f32) {
         let offset = self.positions.len() as u32;
         self.positions.extend(
             other
@@ -995,8 +1005,10 @@ pub fn mesh(design: Design) -> Mesh {
         }
         MayaHouse => maya_house(&mut b),
         MayaRange => maya_range(&mut b),
-        EarthHouse => earth_house(&mut b),
-        ShopHouse => shop_house(&mut b),
+        EarthHouse | ShopHouse => small_town_house(design, &mut b),
+        FalseFront | FrontierHotel | Saloon | Livery | HitchingRail => {
+            super::frontier::build(&mut b, design);
+        }
         BallCourt | Kancha | Enclosure => {
             b.wings(if design == Enclosure { 0.12 } else { 0.24 }, 1.);
             if design != BallCourt {

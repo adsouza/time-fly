@@ -11,6 +11,7 @@
 //! changed for one with the open windows cut through ([`Homes::swap_meshes`]). A mapped building
 //! is part of its chunk's mesh, and is taken out of it for a mesh of its own ([`mapped`]).
 
+mod half_doors;
 mod mapped;
 mod mirror;
 mod solid;
@@ -40,6 +41,7 @@ use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
 use timefly_homes::patch::Surface;
 use timefly_homes::plan::Site;
+use timefly_homes::saloon;
 use timefly_homes::shell::shell;
 use timefly_homes::style::Place;
 use timefly_homes::texture::{Texture, texture};
@@ -61,6 +63,8 @@ use crate::scene::{HOME_LAYER, PlantView, TERRAIN_LAYER};
 
 /// How far (m) from the fly homes are opened.
 const OPEN_M: f64 = 60.0;
+/// As [`OPEN_M`] for a saloon, whose doorway shows what is in it from down the street.
+const SALOON_OPEN_M: f64 = 120.0;
 /// An open home stays open this much farther (m), so that a fly on the line does not have its
 /// windows come and go.
 const KEEP_M: f64 = 15.0;
@@ -85,7 +89,7 @@ impl Plugin for HomesPlugin {
             .init_resource::<BoxObstacles>()
             .add_systems(
                 PostUpdate,
-                (open_homes, mirror::reflect)
+                (open_homes, mirror::reflect, half_doors::swing)
                     .chain()
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
@@ -166,6 +170,8 @@ struct Open {
     inner: Vec<Obstacle>,
     glasses: Vec<mirror::Hung>,
     night: f32,
+    /// How near the fly was to be for it to open (m).
+    opens_m: f64,
 }
 
 impl Open {
@@ -288,9 +294,20 @@ fn open_homes(
 /// Whether the people of the building `b` have their windows open: only buildings drawn as their
 /// own forms can.
 fn airs(b: &PlacedBuilding) -> bool {
-    b.band != Band::CityBlock
-        && pcg(b.seed ^ 0x51a7_33c5).is_multiple_of(ONE_IN)
-        && balconies::variant(b.mesh, &b.building, false).is_none()
+    is_saloon(b)
+        || b.band != Band::CityBlock
+            && pcg(b.seed ^ 0x51a7_33c5).is_multiple_of(ONE_IN)
+            && balconies::variant(b.mesh, &b.building, false).is_none()
+}
+
+/// Whether it is a saloon, which always stands open.
+fn is_saloon(b: &PlacedBuilding) -> bool {
+    Design::from_form(b.building.form) == Some(Design::Saloon)
+}
+
+/// How near (m) the fly is when the building opens.
+fn opens_m(b: &PlacedBuilding) -> f64 {
+    if is_saloon(b) { SALOON_OPEN_M } else { OPEN_M }
 }
 
 fn away(b: &PlacedBuilding, p: DVec3) -> f64 {
@@ -324,18 +341,20 @@ impl Homes {
         self.looked = Some((fly, seen));
         let mut near: Vec<(f64, Key)> = Vec::new();
         for (key, tile) in &tiles.shown {
-            if key.distance_m(fly.xz()) > OPEN_M {
+            if key.distance_m(fly.xz()) > SALOON_OPEN_M {
                 continue;
             }
             for (k, b) in tile.layout.buildings.iter().enumerate() {
                 // Few are near: the cheapest question first.
                 let centre = DVec2::from(b.building.footprint.centre);
-                if (centre - fly.xz()).abs().max_element() > OPEN_M + 60.0 || !airs(b) {
+                let reach = opens_m(b);
+                if (centre - fly.xz()).abs().max_element() > reach + 60.0 || !airs(b) {
                     continue;
                 }
                 let d = away(b, fly);
-                if d < OPEN_M {
-                    near.push((d, (*key, Slot::Built(k))));
+                if d < reach {
+                    // As far through its own reach as a home would be through its.
+                    near.push((d * OPEN_M / reach, (*key, Slot::Built(k))));
                 }
             }
         }
@@ -365,7 +384,7 @@ impl Homes {
                     Drawn::Mapped(hidden) => !mapped::stands(chunks, hidden),
                 };
                 gone || shown.is_none_or(|t| t.entity != home.tile)
-                    || away > OPEN_M + KEEP_M
+                    || away > home.opens_m + KEEP_M
                     || (full && !wanted.contains(key))
                     || (away > 1.0 && (night - home.night).abs() > DUSK)
             })
@@ -560,8 +579,10 @@ impl Homes {
                 ChildOf(root),
             ));
         }
+        let saloon = !inside.leaves.is_empty();
         let home = Open {
             stand,
+            opens_m: if saloon { SALOON_OPEN_M } else { OPEN_M },
             half: made.half,
             height_m: made.height_m,
             tile,
@@ -569,6 +590,8 @@ impl Homes {
             root,
             rooms: inside.spaces.iter().map(|s| room(&stand, s)).collect(),
             outer: match made.taken {
+                // Its own boxes leave its room and its doorway open.
+                None if saloon => own.clone(),
                 None => solid::outer(&stand, &own, &inside.hollow, &inside.outer),
                 Some(taken) => solid::mapped_outer(&stand, &own, taken, &inside.outer),
             },
@@ -741,6 +764,15 @@ impl Order {
             None => family.material(b.building.material).facade,
         };
         let half = DVec2::from(b.building.footprint.half);
+        if is_saloon(b) {
+            return Some(Made {
+                inside: saloon::inside(form, &place, b.seed, self.hour),
+                stand,
+                half,
+                height_m: f64::from(b.building.height_m),
+                taken: None,
+            });
+        }
         let (across, height) = (half.as_vec2(), b.building.height_m);
         let (modern, bath) = habits(&place, b.seed);
         let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
@@ -814,6 +846,16 @@ fn spawn(
             MeshMaterial3d(paints.outside.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
+            ChildOf(root),
+        ));
+    }
+    for leaf in &inside.leaves {
+        commands.spawn((
+            Mesh3d(assets.meshes.add(leaf.mesh.clone())),
+            MeshMaterial3d(paints.outside.clone()),
+            RenderLayers::from_layers(&[TERRAIN_LAYER, HOME_LAYER]),
+            Transform::from_translation(leaf.hinge),
+            half_doors::HalfDoor::new(stand, leaf),
             ChildOf(root),
         ));
     }

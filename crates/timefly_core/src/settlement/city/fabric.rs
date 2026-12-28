@@ -728,7 +728,7 @@ pub fn grain(style: Style) -> Grain {
             ..base
         },
         // The cuadra: square blocks on wide streets, houses round their sides.
-        Style::Colonial => Grain {
+        Style::Colonial | Style::Frontier => Grain {
             block_m: [100.0, 100.0],
             street_m: 10.0,
             main_m: 14.0,
