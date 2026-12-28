@@ -18,6 +18,7 @@ use crate::landmarks::surface::{self, SurfaceMaterial};
 use crate::scene::RoadDecks;
 use timefly_core::deep_time::YearCe;
 use timefly_landmarks::geometry::Builder;
+use timefly_settlement::meshes::SurveyWalls;
 use timefly_settlement::roads::tarred;
 pub(super) use timefly_settlement::survey::*;
 
@@ -316,6 +317,23 @@ fn solid_mesh(builder: &Builder) -> Mesh {
 #[derive(Component)]
 pub struct SurveyChunk;
 
+/// On a chunk's entity: which walls of its facades' meshes are whose, so that a building's
+/// windows can be opened ([`super::homes`]).
+#[derive(Component)]
+pub(super) struct ChunkWalls {
+    /// The settlement tile the chunk is of, and its cell.
+    pub tile: Entity,
+    pub cell: (i32, i32),
+    /// The walls of each of its buildings, in their mesh.
+    pub walls: Vec<std::ops::Range<usize>>,
+    pub meshes: HashMap<Option<timefly_core::settlement::KitId>, Handle<Mesh>>,
+}
+
+/// The kit the modern facades are drawn with.
+pub(super) fn metro() -> timefly_core::settlement::KitId {
+    super::kits::shipped_kits().kits.for_family("metro")
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub fn draw(
     mut commands: Commands,
@@ -395,8 +413,13 @@ pub fn draw(
         }
         let mut facades = Facades::default();
         let mut solid_colours = HashMap::new();
+        let mut walls = Vec::with_capacity(solids.buildings.len());
         for solid in &solids.buildings {
-            solid.draw(origin, &mut solid_colours, &mut facades, &mut obstacles)
+            let kit = solid.windows().map(|w| w.2);
+            let built = |f: &Facades| kit.and_then(|k| f.get(&k)).map_or(0, SurveyWalls::len);
+            let from = built(&facades);
+            solid.draw(origin, &mut solid_colours, &mut facades, &mut obstacles);
+            walls.push(from..built(&facades));
         }
         let offset = origin - tile_origin;
         let chunk = commands
@@ -437,19 +460,27 @@ pub fn draw(
                 ChildOf(chunk),
             ));
         }
-        for (kit, walls) in facades {
-            let Some(mesh) = walls.finish() else {
+        let mut facade_meshes = HashMap::new();
+        for (family, own) in facades {
+            let Some(mesh) = own.finish() else {
                 continue;
             };
-            let metro = || super::kits::shipped_kits().kits.for_family("metro");
-            let kit = kit.unwrap_or_else(metro);
+            let kit = family.unwrap_or_else(metro);
+            let mesh = meshes.add(mesh);
+            facade_meshes.insert(family, mesh.clone());
             commands.spawn((
-                Mesh3d(meshes.add(mesh)),
+                Mesh3d(mesh),
                 MeshMaterial3d(assets.material(kit).clone()),
                 bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
         }
+        commands.entity(chunk).insert(ChunkWalls {
+            tile: id.0,
+            cell: (id.1, id.2),
+            walls,
+            meshes: facade_meshes,
+        });
         for (colour, builder) in road_colours {
             let paint = drawn.road_materials.entry(colour).or_insert_with(|| {
                 Paint::new(

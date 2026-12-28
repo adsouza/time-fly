@@ -11,7 +11,7 @@ use crate::furnish::{Furniture, Mirror, furnish};
 use crate::layout::Role;
 use crate::light::light;
 use crate::patch::{Patch, Solid, Surface, Tint};
-use crate::plan::{Home, House, Site, Way, house};
+use crate::plan::{Home, House, OUTER_M, PARTITION_M, Site, Way, house};
 use crate::rooms::{outside, room};
 use crate::shell::Plan;
 use crate::solids;
@@ -208,20 +208,24 @@ fn patches(home: &Home, furniture: &Furniture, style: &Style) -> Vec<(usize, Pat
     out
 }
 
-/// The boxes the homes' rooms fill, a little within their walls: whatever the building's own
-/// mesh has in there is not drawn.
+/// The boxes the homes' rooms fill, with the walls between them: whatever the building's own mesh
+/// has in there is not drawn. Its outer walls stand [`OUTER_M`] past them.
 fn lived_in(house: &House) -> Vec<[Vec3; 2]> {
     if matches!(house.shell.plan, Plan::Round(_)) {
         return Vec::new();
     }
-    let rooms = house.homes.iter().flat_map(|h| &h.rooms);
+    let rooms = house.homes.iter().flat_map(|h| &h.rooms).map(|r| {
+        let top = (r.y[1] + 0.02).min(house.shell.eaves);
+        (r.bounds().grown(PARTITION_M), [r.y[0] - 0.02, top])
+    });
+    // Between two storeys a flight's well is open too.
+    let wells = house.homes.iter().flat_map(|h| &h.stairs);
     rooms
-        .map(|r| {
-            let b = r.bounds().grown(-0.02);
-            let top = r.y[1].min(house.shell.eaves);
+        .chain(wells.map(|s| (s.rect, s.y)))
+        .map(|(plan, y)| {
             [
-                Vec3::new(b.lo.x, r.y[0] + 0.02, b.lo.y),
-                Vec3::new(b.hi.x, top, b.hi.y),
+                Vec3::new(plan.lo.x, y[0], plan.lo.y),
+                Vec3::new(plan.hi.x, y[1], plan.hi.y),
             ]
         })
         .collect()

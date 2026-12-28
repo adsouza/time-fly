@@ -5,15 +5,17 @@
 use std::collections::VecDeque;
 
 use bevy_math::{Vec2, Vec3};
+use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_settlement::kits::Facade;
-use timefly_settlement::meshes::{MESHES, form_meshes};
+use timefly_settlement::meshes::{MESHES, SurveyWalls, form_meshes};
 
 use crate::build::{Hour, Inside, habits, inside};
 use crate::facade::pcg;
 use crate::patch::Solid;
 use crate::plan::{Site, house};
+use crate::shell::shell;
 use crate::style::Place;
 
 const HOUR: Hour = Hour {
@@ -324,7 +326,7 @@ fn made(case: &Case, seed: u32) -> Option<Inside> {
     let index = MESHES.iter().position(|m| m == form).unwrap();
     let (modern, bath) = habits(place, seed);
     let site = Site {
-        form: index as u16,
+        shell: shell(index as u16, Vec3::from(*size))?,
         mesh: &form_meshes()[index],
         scale: Vec3::from(*size),
         seed,
@@ -535,7 +537,7 @@ fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
         assert!(!home.mirrors.is_empty(), "seed {seed}");
         let index = MESHES.iter().position(|m| *m == case.0).unwrap();
         let site = Site {
-            form: index as u16,
+            shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
             mesh: &form_meshes()[index],
             scale: Vec3::from(case.1),
             seed: pcg(seed),
@@ -547,5 +549,129 @@ fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
         };
         let rooms = house(&site).unwrap().homes.remove(0).rooms;
         assert!(rooms.iter().any(|r| r.role == Role::Bath), "seed {seed}");
+    }
+}
+
+/// The homes in a mapped building of outline `ring`, drawn as the survey draws it.
+fn mapped(ring: &[[f32; 2]], case: &Case, seed: u32) -> Option<Inside> {
+    let height = case.1[1];
+    let ring: Vec<Vec2> = ring.iter().map(|p| Vec2::from(*p)).collect();
+    let fit = crate::footprint::fit(std::slice::from_ref(&ring), height)?;
+    let own: Vec<Vec2> = ring.iter().map(|&p| fit.own(p)).collect();
+    let mut walls = SurveyWalls::default();
+    for (i, a) in own.iter().enumerate() {
+        let b = own[(i + 1) % own.len()];
+        // Wound outward, as `Solid::draw` winds them.
+        let [a, b] = [b, *a];
+        let at = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
+        walls.push(
+            [at(a, -0.4), at(a, height), at(b, height), at(b, -0.4)],
+            0.0,
+            seed,
+            0,
+        );
+    }
+    let (modern, bath) = habits(&case.3, seed);
+    let site = Site {
+        shell: fit.shell,
+        mesh: &walls.finish()?,
+        scale: Vec3::ONE,
+        seed,
+        facade: case.2,
+        rise_m: 0.1,
+        modern,
+        bath,
+        clear: &|_| true,
+    };
+    inside(&site, &case.3, HOUR)
+}
+
+#[test]
+fn a_mapped_buildings_open_windows_lead_to_each_other() {
+    let place = |kit, year| Place {
+        kit,
+        form: "low_rise",
+        part: WorldPart::NorthAmerica,
+        year: YearCe(year),
+    };
+    let house = [[0.0, 0.0], [0.0, 9.0], [12.0, 9.0], [12.0, 0.0]];
+    let ell = [
+        [0.0, 0.0],
+        [0.0, 14.0],
+        [7.0, 14.0],
+        [7.0, 11.0],
+        [22.0, 11.0],
+        [22.0, 0.0],
+    ];
+    let cases = [
+        (
+            &house[..],
+            [12.0, 6.5, 9.0],
+            Facade::Windows,
+            "metro",
+            2026.0,
+        ),
+        (
+            &house[..],
+            [12.0, 9.5, 9.0],
+            Facade::Plain,
+            "european-town",
+            1857.0,
+        ),
+        (
+            &ell[..],
+            [22.0, 19.0, 11.0],
+            Facade::Windows,
+            "metro",
+            1974.0,
+        ),
+    ];
+    for (ring, size, facade, kit, year) in cases {
+        let case: Case = ("mapped", size, facade, place(kit, year));
+        for k in 0..6 {
+            let seed = pcg(k);
+            let home = mapped(ring, &case, seed).expect("a way in");
+            check(&case, seed, &home).unwrap();
+            // Every open window is where one is painted, so its hole takes wall away.
+            let whole = 4 * ring.len();
+            assert!(home.cut.count_vertices() >= whole + 12, "seed {seed}");
+        }
+    }
+}
+
+/// A town house's chimneys stand on its roof, not in its top rooms.
+#[test]
+fn nothing_of_the_building_hangs_in_its_rooms() {
+    // Over a room open to the rafters there is the roof.
+    let ceiled = |c: &Case| {
+        let index = MESHES.iter().position(|m| *m == c.0).unwrap();
+        !shell(index as u16, Vec3::from(c.1)).unwrap().open
+    };
+    for case in cases().into_iter().filter(ceiled) {
+        let home = made(&case, 3).unwrap();
+        let Some(VertexAttributeValues::Float32x3(at)) =
+            home.cut.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("no mesh");
+        };
+        let at: Vec<Vec3> = at
+            .iter()
+            .map(|p| Vec3::from(*p) * Vec3::from(case.1))
+            .collect();
+        let indices: Vec<usize> = home.cut.indices().unwrap().iter().collect();
+        for t in indices.as_chunks::<3>().0 {
+            let mid = t.iter().map(|&i| at[i]).sum::<Vec3>() / 3.0;
+            let hangs = home.spaces.iter().find(|s| {
+                let y = [s.y[0] + 0.02, s.y[1].min(case.1[1]) - 0.15];
+                // The spaces end 0.3 short of the walls.
+                s.plan.grown(0.29).holds(Vec2::new(mid.x, mid.z)) && y[0] < mid.y && mid.y < y[1]
+            });
+            assert!(
+                hangs.is_none(),
+                "{} {:?}: {mid} in {hangs:?}",
+                case.0,
+                case.1
+            );
+        }
     }
 }

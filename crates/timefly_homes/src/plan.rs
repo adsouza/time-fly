@@ -13,14 +13,15 @@ use timefly_settlement::kits::Facade;
 use crate::cut::{Face, Hole, Side, faces};
 use crate::facade::{PaneKind, Rect, pcg, unit};
 use crate::layout::{Kind, Role, layouts, round_court, with_bath};
-use crate::shell::{Plan, Shell, Slope, shell, under};
+use crate::shell::{Plan, Shell, Slope, under};
 
 /// The building a home is in.
 pub struct Site<'a> {
-    /// The mesh it is drawn with, as an index and as its unit form.
-    pub form: u16,
+    /// The room there is in it ([`crate::shell::shell`], [`crate::footprint::fit`]).
+    pub shell: Shell,
+    /// The mesh it is drawn with: its form's, or a mapped building's own walls.
     pub mesh: &'a Mesh,
-    /// The size it is drawn at (m).
+    /// The size its mesh is drawn at (m to a unit).
     pub scale: Vec3,
     pub seed: u32,
     pub facade: Facade,
@@ -189,8 +190,8 @@ pub struct House {
 }
 
 /// An outer wall's thickness, and how much of a partition's is each room's (m).
-const OUTER_M: f32 = 0.2;
-const PARTITION_M: f32 = 0.06;
+pub const OUTER_M: f32 = 0.2;
+pub const PARTITION_M: f32 = 0.06;
 /// From a ceiling to the floor over it (m).
 const SLAB_M: f32 = 0.2;
 /// The lowest room there is room to furnish (m).
@@ -214,7 +215,7 @@ struct Dwelling {
 
 /// The building's homes, or `None` where it has none the fly could enter.
 pub fn house(site: &Site) -> Option<House> {
-    let shell = shell(site.form, site.scale)?;
+    let shell = site.shell.clone();
     let faces = faces(site.mesh, site.scale, site.seed, site.facade);
     let heights = storeys(site, &shell, &faces)?;
     let dwellings = match &shell.plan {

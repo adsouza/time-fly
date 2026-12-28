@@ -5,9 +5,18 @@
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology, VertexAttributeValues};
 use timefly_settlement::kits::Facade;
-use timefly_settlement::meshes::{HEAD_CODE, Part};
+use timefly_settlement::meshes::{HEAD_CODE, Openings, Part};
 
 use crate::facade::{Pane, Rect, Wall};
+
+/// Whether a corner of this colour is a mapped building's wall's (`SurveyWalls`).
+fn surveyed(colour: [f32; 4]) -> bool {
+    colour[1] < 0.0
+}
+
+fn is_wall(colour: [f32; 4]) -> bool {
+    surveyed(colour) || (colour[0] * 255.0).round() as u8 == Part::Wall as u8
+}
 
 /// Which way a wall of a rectangular building faces, in the building's own axes.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -64,6 +73,10 @@ pub struct Face {
     /// Its corners, across and up.
     pub outline: Vec<Vec2>,
     pub wall: Wall,
+    /// Where along its side its windows are counted from, and which way (1 or -1): a mapped
+    /// building's walls each have their own middle (`SurveyWalls`).
+    pub from: f32,
+    pub way: f32,
 }
 
 impl Face {
@@ -93,6 +106,11 @@ impl Face {
     /// The doors and windows painted on it that lie on it whole.
     pub fn panes(&self) -> Vec<Pane> {
         let mut panes = self.wall.panes();
+        for p in &mut panes {
+            let ends = [p.rect.lo.x, p.rect.hi.x].map(|x| self.from + self.way * x);
+            p.rect.lo.x = ends[0].min(ends[1]);
+            p.rect.hi.x = ends[0].max(ends[1]);
+        }
         panes.retain(|p| self.holds(&p.rect));
         panes
     }
@@ -157,7 +175,7 @@ pub fn faces(mesh: &Mesh, scale: Vec3, seed: u32, facade: Facade) -> Vec<Face> {
     let mut out: Vec<Face> = Vec::new();
     let mut last = None;
     for (first, t) in triangles(mesh) {
-        let wall = (t[0].colour[0] * 255.0).round() as u8 == Part::Wall as u8;
+        let wall = is_wall(t[0].colour);
         let normal = (t[0].normal / scale).normalize();
         let Some(side) = Side::of(normal).filter(|_| wall && t[0].normal.y.abs() < 0.8) else {
             continue;
@@ -173,24 +191,53 @@ pub fn faces(mesh: &Mesh, scale: Vec3, seed: u32, facade: Facade) -> Vec<Face> {
             continue;
         }
         last = Some(first);
-        let [_, g, b, a] = t[0].colour;
         let corners = t.each_ref().map(place);
-        let axis = crate::facade::along(t[0].normal);
+        let (from, way) = if surveyed(t[0].colour) {
+            // The first and the third corner stand over its two ends.
+            let [a, c] = [corners[0].0.x, corners[2].0.x];
+            ((a + c) / 2.0, (c - a).signum())
+        } else {
+            (0.0, 1.0)
+        };
         out.push(Face {
             side,
             out: corners.iter().map(|c| c.1).fold(f32::INFINITY, f32::min),
             outline: corners.map(|c| c.0).to_vec(),
-            wall: Wall {
-                code: (b * 255.0).round() as u8,
-                half: a * scale[axis],
-                height: scale.y,
-                head: g.fract() / HEAD_CODE * scale.y,
-                facade,
-                seed: seed & 0xFF_FFFF,
-            },
+            wall: wall_of(&t[0], scale, seed & 0xFF_FFFF, facade),
+            from,
+            way,
         });
     }
     out
+}
+
+/// What the shader is told of the wall that `corner` is on.
+fn wall_of(corner: &Corner, scale: Vec3, seed: u32, facade: Facade) -> Wall {
+    let [_, g, b, a] = corner.colour;
+    if surveyed(corner.colour) {
+        // `survey` in the shader's vertex stage: flats' windows, or a town house's sashes.
+        let code = if facade == Facade::Plain {
+            Openings::SashFront
+        } else {
+            Openings::Flats
+        };
+        return Wall {
+            code: code as u8,
+            half: a,
+            height: -g,
+            head: -g,
+            facade,
+            seed,
+        };
+    }
+    Wall {
+        code: (b * 255.0).round() as u8,
+        half: a * scale[crate::facade::along(corner.normal)],
+        height: scale.y,
+        head: g.fract() / HEAD_CODE * scale.y,
+        facade,
+        seed,
+    }
 }
 
 /// A hole through the walls of one side.
@@ -282,26 +329,52 @@ fn around(face: Vec<Corner>, hole: &Hole, scale: Vec3) -> Vec<Vec<Corner>> {
     kept
 }
 
+/// What is left of `face` (in the unit form) outside of the box `room` of the building at `scale`.
+fn outside(face: Vec<Corner>, room: &[Vec3; 2], scale: Vec3) -> Vec<Vec<Corner>> {
+    const LEAST: f32 = 1e-9;
+    let mut rest = face.clone();
+    let mut kept = Vec::new();
+    for axis in 0..3 {
+        let along = |c: &Corner| c.at[axis] * scale[axis];
+        for (line, over_is_out) in [(room[0][axis], false), (room[1][axis], true)] {
+            let [over, under] = split(&rest, line, along);
+            let (out, within) = if over_is_out {
+                (over, under)
+            } else {
+                (under, over)
+            };
+            if area(&out) > LEAST {
+                kept.push(out);
+            }
+            rest = within;
+            if area(&rest) <= LEAST {
+                // None of it is in there: it stays in one piece.
+                return vec![face];
+            }
+        }
+    }
+    kept
+}
+
 /// The form's unit `mesh` with `holes` through the walls of the building it draws at `scale`, and
-/// without what it has in the boxes of `rooms`: the back of a gutter or of a block behind another.
+/// without what it has in the boxes of `rooms`: the back of a gutter or of a block behind another,
+/// or the foot of a chimney.
 pub fn cut(mesh: &Mesh, scale: Vec3, holes: &[Hole], rooms: &[[Vec3; 2]]) -> Mesh {
-    let within = |t: &[Corner; 3]| {
-        let mid = t.iter().map(|c| c.at * scale).sum::<Vec3>() / 3.0;
-        let holds = |b: &[Vec3; 2]| mid.cmpgt(b[0]).all() && mid.cmplt(b[1]).all();
-        rooms.iter().any(holds)
-    };
     let mut corners: Vec<Corner> = Vec::new();
     let mut indices: Vec<u32> = Vec::new();
     for (_, t) in triangles(mesh) {
-        if within(&t) {
-            continue;
-        }
-        let wall = (t[0].colour[0] * 255.0).round() as u8 == Part::Wall as u8;
+        let wall = is_wall(t[0].colour);
         let mut pieces = vec![t.to_vec()];
         for hole in holes.iter().filter(|_| wall) {
             pieces = pieces
                 .into_iter()
                 .flat_map(|p| around(p, hole, scale))
+                .collect();
+        }
+        for room in rooms {
+            pieces = pieces
+                .into_iter()
+                .flat_map(|p| outside(p, room, scale))
                 .collect();
         }
         for piece in pieces {

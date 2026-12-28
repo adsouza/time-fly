@@ -8,8 +8,10 @@
 //! and year alone, so the fly finds them as they were when it comes back.
 //!
 //! The building itself stays the settlements' entity ([`super::pools`]): only its mesh is
-//! changed for one with the open windows cut through ([`swap_meshes`]).
+//! changed for one with the open windows cut through ([`Homes::swap_meshes`]). A mapped building
+//! is part of its chunk's mesh, and is taken out of it for a mesh of its own ([`mapped`]).
 
+mod mapped;
 mod mirror;
 mod solid;
 
@@ -34,12 +36,14 @@ use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_homes::build::{Hour, Inside, Space, habits, inside};
-use timefly_homes::facade::pcg;
+use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
 use timefly_homes::patch::Surface;
 use timefly_homes::plan::Site;
+use timefly_homes::shell::shell;
 use timefly_homes::style::Place;
 use timefly_homes::texture::{Texture, texture};
+use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
 use timefly_shell::night::{Night, night_gain};
 
@@ -90,7 +94,15 @@ impl Plugin for HomesPlugin {
 }
 
 /// A building of a tile's layout.
-type Key = (SettlementTileKey, usize);
+type Key = (SettlementTileKey, Slot);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+enum Slot {
+    /// One of the settlement's own, by its number.
+    Built(usize),
+    /// A mapped one, by its number in a chunk of the survey.
+    Mapped((i32, i32), usize),
+}
 
 /// Where a building stands: the way from its own axes to the region's.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -145,9 +157,7 @@ struct Open {
     height_m: f64,
     /// Its tile, which goes when the tile is dropped.
     tile: Entity,
-    /// The mesh it is drawn with, and its own with no window open.
-    cut: Handle<Mesh>,
-    whole: Handle<Mesh>,
+    drawn: Drawn,
     root: Entity,
     rooms: Vec<Room>,
     /// The boxes its walls stand in for, and those instead.
@@ -165,12 +175,36 @@ impl Open {
     }
 }
 
+/// How an open building is drawn in the place of the whole one.
+enum Drawn {
+    /// With this mesh, for its own with no window open.
+    Built {
+        cut: Handle<Mesh>,
+        whole: Handle<Mesh>,
+    },
+    /// Under the home's root, its walls hidden where they were.
+    Mapped(mapped::Hidden),
+}
+
 /// The home being made.
 struct Making {
     key: Key,
     tile: Entity,
     night: f32,
-    task: Task<Option<Inside>>,
+    /// The building's own boxes.
+    own: Vec<Obstacle>,
+    task: Task<Option<Made>>,
+}
+
+/// A building's homes, made.
+struct Made {
+    inside: Inside,
+    stand: Stand,
+    /// Half its footprint round where it stands, and its height (m).
+    half: DVec2,
+    height_m: f64,
+    /// The part of a mapped building its homes take, up to its eaves (m).
+    taken: Option<(Rect, f32)>,
 }
 
 /// The homes near the fly.
@@ -217,7 +251,7 @@ fn open_homes(
     mut assets: Drawing,
     (mut underground, mut boxes): (ResMut<Underground>, ResMut<BoxObstacles>),
     mut homes: ResMut<Homes>,
-    mut drawn: Query<&mut Mesh3d>,
+    (mut drawn, mut chunks): (Query<&mut Mesh3d>, mapped::Chunks),
 ) {
     let homes = &mut *homes;
     let mut changed = false;
@@ -229,9 +263,19 @@ fn open_homes(
     if let (Some(view), Some(kit), Some(fly)) = (view, kit, spot) {
         let night = night.map_or(0.0, |n| n.0);
         homes.look_round(&tiles, fly);
-        changed |= homes.shut_far(&mut commands, &tiles, &mut drawn, (fly, night));
-        changed |= homes.finish(&mut commands, &tiles, &kit, &mut assets);
-        homes.start(&tiles, &kit, &assets.meshes, &view, night);
+        let far = homes.far(&tiles, &chunks, (fly, night));
+        changed |= !far.is_empty();
+        for key in far {
+            homes.shut(
+                &mut commands,
+                &tiles,
+                &mut assets,
+                (&mut drawn, &mut chunks),
+                key,
+            );
+        }
+        changed |= homes.finish(&mut commands, &tiles, &kit, &mut assets, &mut chunks);
+        homes.start(&tiles, (&kit, &assets.meshes), &chunks, &view, night);
         homes.swap_meshes(&tiles, &mut drawn);
         homes.publish_boxes(&tiles, &mut boxes, fly, changed);
     }
@@ -289,60 +333,79 @@ impl Homes {
                 if (centre - fly.xz()).abs().max_element() > OPEN_M + 60.0 || !airs(b) {
                     continue;
                 }
-                let (d, key) = (away(b, fly), (*key, k));
-                if d < OPEN_M && !self.shut.contains(&key) {
-                    near.push((d, key));
+                let d = away(b, fly);
+                if d < OPEN_M {
+                    near.push((d, (*key, Slot::Built(k))));
                 }
             }
         }
+        near.extend(mapped::near(tiles, fly));
+        near.retain(|(_, key)| !self.shut.contains(key));
         near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
         near.truncate(MOST);
         self.wanted = near.into_iter().map(|(_, key)| key).collect();
     }
 
-    /// Shuts the homes that are far off, or are lit for another hour. Whether there were any.
-    fn shut_far(
-        &mut self,
-        commands: &mut Commands,
+    /// The homes that are far off, or are lit for another hour, or whose buildings are gone.
+    fn far(
+        &self,
         tiles: &SettlementTiles,
-        drawn: &mut Query<&mut Mesh3d>,
+        chunks: &mapped::Chunks,
         (fly, night): (DVec3, f32),
-    ) -> bool {
+    ) -> Vec<Key> {
         let full = self.open.len() >= MOST;
         let wanted = &self.wanted;
-        let gone: Vec<Key> = self
-            .open
+        self.open
             .iter()
             .filter(|(key, home)| {
                 let away = home.away(fly);
                 let shown = tiles.shown.get(&key.0);
-                shown.is_none_or(|t| t.entity != home.tile)
+                let gone = match &home.drawn {
+                    Drawn::Built { .. } => false,
+                    Drawn::Mapped(hidden) => !mapped::stands(chunks, hidden),
+                };
+                gone || shown.is_none_or(|t| t.entity != home.tile)
                     || away > OPEN_M + KEEP_M
                     || (full && !wanted.contains(key))
                     || (away > 1.0 && (night - home.night).abs() > DUSK)
             })
             .map(|(key, _)| *key)
-            .collect();
-        for key in &gone {
-            let Some(home) = self.open.remove(key) else {
-                continue;
-            };
-            commands.entity(home.root).despawn();
-            if let Some(mut mesh) = drawn_as(tiles, *key).and_then(|e| drawn.get_mut(e).ok())
-                && mesh.0 == home.cut
-            {
-                mesh.0 = home.whole;
+            .collect()
+    }
+
+    /// Shuts a home, and draws its building whole again.
+    fn shut(
+        &mut self,
+        commands: &mut Commands,
+        tiles: &SettlementTiles,
+        assets: &mut Drawing,
+        (drawn, chunks): (&mut Query<&mut Mesh3d>, &mut mapped::Chunks),
+        key: Key,
+    ) {
+        let Some(home) = self.open.remove(&key) else {
+            return;
+        };
+        commands.entity(home.root).despawn();
+        match home.drawn {
+            Drawn::Built { cut, whole } => {
+                if let Some(mut mesh) = drawn_as(tiles, key).and_then(|e| drawn.get_mut(e).ok())
+                    && mesh.0 == cut
+                {
+                    mesh.0 = whole;
+                }
+            }
+            Drawn::Mapped(hidden) => {
+                mapped::show(chunks, &mut assets.meshes, &hidden, &home.own);
             }
         }
-        !gone.is_empty()
     }
 
     /// Has the inside of the nearest building wanted made, one at a time.
     fn start(
         &mut self,
         tiles: &SettlementTiles,
-        kit: &SettlementAssets,
-        meshes: &Assets<Mesh>,
+        (kit, meshes): (&SettlementAssets, &Assets<Mesh>),
+        chunks: &mapped::Chunks,
         view: &PlantView,
         night: f32,
     ) {
@@ -356,37 +419,76 @@ impl Homes {
         let next = self.wanted.iter().find(|key| {
             !self.open.contains_key(key)
                 && !self.shut.contains(key)
-                && drawn_as(tiles, **key).is_some()
+                && (drawn_as(tiles, **key).is_some() || mapped::drawn(tiles, chunks, **key))
         });
         let Some(&key) = next else { return };
         let Some(tile) = tiles.shown.get(&key.0) else {
             return;
         };
-        let b = tile.layout.buildings[key.1];
-        let Some(form) = meshes.get(&kit.forms[usize::from(b.mesh)]) else {
+        let ordered = match key.1 {
+            Slot::Built(k) => {
+                let b = tile.layout.buildings[k];
+                let form = meshes.get(&kit.forms[usize::from(b.mesh)]);
+                form.map(|form| Building::Built(b, form.clone()))
+            }
+            Slot::Mapped(..) => mapped::solid(tiles, key).and_then(|(s, origin)| {
+                Some(Building::Mapped(mapped::Mapped {
+                    solid: s.clone(),
+                    origin,
+                    alone: s.alone(origin)?,
+                }))
+            }),
+        };
+        let Some(building) = ordered else {
             self.shut.insert(key);
             return;
         };
+        let own = building.obstacles();
+        let (at, reach) = building.round();
         let spec = &view.grid.spec;
         let order = Order {
-            form: form.clone(),
+            building,
             part: world_part(render_to_geo(spec.center), spec.snapshot),
             year: spec.snapshot.date(),
             grid: Arc::clone(&view.grid),
             settings: view.settings,
-            neighbours: neighbours(tiles, &b),
+            neighbours: self.neighbours(tiles, chunks, (at, reach), &own),
+            shops: shops(tiles, at, reach),
             hour: Hour {
                 night,
                 gain: night_gain(night),
             },
-            b,
         };
         self.making = Some(Making {
             key,
             tile: tile.entity,
             night,
+            own,
             task: AsyncComputeTaskPool::get().spawn(async move { order.make() }),
         });
+    }
+
+    /// The boxes of the buildings within `reach` (m) of `at` but for its `own`, which may stand
+    /// before its windows.
+    fn neighbours(
+        &self,
+        tiles: &SettlementTiles,
+        chunks: &mapped::Chunks,
+        (at, reach): (DVec2, f64),
+        own: &[Obstacle],
+    ) -> Vec<Obstacle> {
+        let tiles = tiles.shown.iter().filter(|(k, _)| k.distance_m(at) < reach);
+        let surveyed = chunks.iter().filter_map(|c| c.2.filter(|o| o.near(at)));
+        // An open mapped building's are out of its chunk.
+        let open = self.open.iter();
+        let open = open.filter(|(key, _)| matches!(key.1, Slot::Mapped(..)));
+        tiles
+            .flat_map(|(_, t)| t.obstacles.iter())
+            .chain(surveyed.flat_map(|o| &o.obstacles))
+            .chain(open.flat_map(|(_, home)| &home.own))
+            .filter(|o| o.ground_distance_within(at, reach).is_some() && !own.contains(o))
+            .copied()
+            .collect()
     }
 
     /// Draws the home that has been made since the last frame. Whether there was one.
@@ -396,6 +498,7 @@ impl Homes {
         tiles: &SettlementTiles,
         kit: &SettlementAssets,
         assets: &mut Drawing,
+        chunks: &mut mapped::Chunks,
     ) -> bool {
         if self.paints.is_none() {
             let made = self.textures.as_mut();
@@ -413,12 +516,16 @@ impl Homes {
             return false;
         };
         let Some(Making {
-            key, tile, night, ..
+            key,
+            tile,
+            night,
+            own,
+            ..
         }) = self.making.take()
         else {
             return false;
         };
-        let Some(inside) = done else {
+        let Some(made) = done else {
             self.shut.insert(key);
             // Another may be opened in its place.
             self.looked = None;
@@ -428,20 +535,43 @@ impl Homes {
         let (Some(shown), Some(paints)) = (shown, &self.paints) else {
             return false;
         };
-        let b = &shown.layout.buildings[key.1];
-        let stand = Stand::of(b);
-        let own: Vec<Obstacle> = b.obstacles().collect();
-        let (root, glasses) = spawn(commands, assets, paints, &mut self.mirror, stand, &inside);
+        let cut = assets.meshes.add(made.inside.cut.clone());
+        let drawn = match key.1 {
+            Slot::Built(k) => Some(Drawn::Built {
+                cut: cut.clone(),
+                whole: kit.forms[usize::from(shown.layout.buildings[k].mesh)].clone(),
+            }),
+            Slot::Mapped(..) => {
+                mapped::hide(tiles, chunks, &mut assets.meshes, key, &own).map(Drawn::Mapped)
+            }
+        };
+        let Some(drawn) = drawn else {
+            return false;
+        };
+        let (stand, inside) = (made.stand, &made.inside);
+        let (root, glasses) = spawn(commands, assets, paints, &mut self.mirror, stand, inside);
+        if let Some(own_kit) = mapped::kit(tiles, key) {
+            commands.spawn((
+                Mesh3d(cut),
+                MeshMaterial3d(kit.material(own_kit).clone()),
+                RenderLayers::layer(TERRAIN_LAYER),
+                // The mesh is along the region's axes.
+                Transform::from_rotation(stand.turn().inverse().as_quat()),
+                ChildOf(root),
+            ));
+        }
         let home = Open {
             stand,
-            half: DVec2::from(b.building.footprint.half),
-            height_m: f64::from(b.building.height_m),
+            half: made.half,
+            height_m: made.height_m,
             tile,
-            cut: assets.meshes.add(inside.cut),
-            whole: kit.forms[usize::from(b.mesh)].clone(),
+            drawn,
             root,
             rooms: inside.spaces.iter().map(|s| room(&stand, s)).collect(),
-            outer: solid::outer(&stand, &own, &inside.hollow, &inside.outer),
+            outer: match made.taken {
+                None => solid::outer(&stand, &own, &inside.hollow, &inside.outer),
+                Some(taken) => solid::mapped_outer(&stand, &own, taken, &inside.outer),
+            },
             inner: solid::placed(&stand, &inside.inner),
             own,
             glasses,
@@ -455,10 +585,11 @@ impl Homes {
     /// entity afresh when it comes back into its tier, so this is looked at each frame.
     fn swap_meshes(&self, tiles: &SettlementTiles, drawn: &mut Query<&mut Mesh3d>) {
         for (key, home) in &self.open {
-            if let Some(mut mesh) = drawn_as(tiles, *key).and_then(|e| drawn.get_mut(e).ok())
-                && mesh.0 != home.cut
+            if let Drawn::Built { cut, .. } = &home.drawn
+                && let Some(mut mesh) = drawn_as(tiles, *key).and_then(|e| drawn.get_mut(e).ok())
+                && mesh.0 != *cut
             {
-                mesh.0 = home.cut.clone();
+                mesh.0 = cut.clone();
             }
         }
     }
@@ -477,8 +608,9 @@ impl Homes {
             .open
             .iter()
             .filter_map(|(key, home)| {
+                let tile = &tiles.shown.get(&key.0)?.obstacles;
                 Some(solid::Instead {
-                    tile: &tiles.shown.get(&key.0)?.obstacles,
+                    tile: matches!(key.1, Slot::Built(_)).then_some(tile),
                     own: &home.own,
                     outer: &home.outer,
                     inner: if entered.contains(key) {
@@ -493,39 +625,107 @@ impl Homes {
     }
 }
 
-/// The entity a building is drawn in full as, if it is.
-fn drawn_as(tiles: &SettlementTiles, (key, k): Key) -> Option<Entity> {
+/// The entity a building of the settlement's own is drawn in full as, if it is.
+fn drawn_as(tiles: &SettlementTiles, (key, slot): Key) -> Option<Entity> {
+    let Slot::Built(k) = slot else { return None };
     tiles.shown.get(&key)?.full.get(k).copied().flatten()
 }
 
-/// The boxes of the buildings beside `b`, which may stand before its windows.
-fn neighbours(tiles: &SettlementTiles, b: &PlacedBuilding) -> Vec<Obstacle> {
-    let at = DVec2::from(b.building.footprint.centre);
-    let reach = DVec2::from(b.building.footprint.half).length() + 2.0;
-    let own: Vec<Obstacle> = b.obstacles().collect();
+/// The shopfronts within `reach` (m) of `at`: their middles at the ground, half their widths and
+/// their heights. They stand before the windows of the ground floor.
+fn shops(tiles: &SettlementTiles, at: DVec2, reach: f64) -> Vec<(DVec3, f64, f64)> {
     let tiles = tiles.shown.iter().filter(|(k, _)| k.distance_m(at) < reach);
-    tiles
-        .flat_map(|(_, t)| t.obstacles.iter())
-        .filter(|o| o.ground_distance_within(at, reach).is_some() && !own.contains(o))
-        .copied()
+    let chunks = tiles.flat_map(|(_, t)| t.layout.survey.chunks.values());
+    chunks
+        .flat_map(|c| &c.street)
+        .filter_map(|p| match *p {
+            Piece::Shopfront {
+                at, width, height, ..
+            } => Some((at.as_dvec3(), f64::from(width) / 2.0, f64::from(height))),
+            _ => None,
+        })
+        .filter(|(p, ..)| p.xz().distance(at) < reach)
         .collect()
+}
+
+/// A building whose homes are to be made.
+enum Building {
+    /// A settlement's own, and its form's mesh.
+    Built(PlacedBuilding, Mesh),
+    Mapped(mapped::Mapped),
+}
+
+impl Building {
+    fn obstacles(&self) -> Vec<Obstacle> {
+        match self {
+            Building::Built(b, _) => b.obstacles().collect(),
+            Building::Mapped(m) => m.alone.obstacles.clone(),
+        }
+    }
+
+    /// Where it is, and how far (m) from there its neighbours matter.
+    fn round(&self) -> (DVec2, f64) {
+        match self {
+            Building::Built(b, _) => (
+                DVec2::from(b.building.footprint.centre),
+                DVec2::from(b.building.footprint.half).length() + 2.0,
+            ),
+            Building::Mapped(m) => {
+                let ring = &m.solid.rings()[0];
+                let mid = ring.iter().sum::<DVec2>() / ring.len() as f64;
+                let far = ring.iter().map(|p| p.distance(mid)).fold(0.0, f64::max);
+                (mid, far + 2.0)
+            }
+        }
+    }
 }
 
 /// All that the inside of a building is made from.
 struct Order {
-    b: PlacedBuilding,
-    form: Mesh,
+    building: Building,
     part: WorldPart,
     year: YearCe,
     grid: Arc<RegionGrid>,
     settings: LodSettings,
     neighbours: Vec<Obstacle>,
+    shops: Vec<(DVec3, f64, f64)>,
     hour: Hour,
 }
 
 impl Order {
-    fn make(&self) -> Option<Inside> {
-        let b = &self.b;
+    fn make(&self) -> Option<Made> {
+        match &self.building {
+            Building::Built(b, form) => self.built(b, form),
+            Building::Mapped(m) => self.mapped(m),
+        }
+    }
+
+    fn ground(&self, p: DVec3) -> f64 {
+        f64::from(drawn_ground_m(&self.grid, &self.settings, p.x, p.z, 0))
+    }
+
+    /// How far (m) the ground climbs over the foot of a building here, half this size.
+    fn rise_m(&self, stand: &Stand, half: Vec2) -> f32 {
+        let edge = (0..16).map(|k| {
+            let (s, c) = (k as f32 * std::f32::consts::TAU / 16.0).sin_cos();
+            // Out to the footprint's edge.
+            let p = Vec2::new(s, c) / s.abs().max(c.abs()) * half;
+            self.ground(stand.region(Vec3::new(p.x, 0.0, p.y))) - stand.foot.y
+        });
+        edge.fold(0.0, f64::max) as f32
+    }
+
+    /// Whether there is open air at `p`, past the building's own walls.
+    fn free(&self, p: DVec3) -> bool {
+        let shop = |&(at, half, height): &(DVec3, f64, f64)| {
+            p.xz().distance(at.xz()) < half + 0.6 && p.y < at.y + height + 0.3
+        };
+        p.y > self.ground(p) + 0.2
+            && !self.neighbours.iter().any(|o| o.holds(p, 0.25))
+            && !self.shops.iter().any(shop)
+    }
+
+    fn built(&self, b: &PlacedBuilding, form: &Mesh) -> Option<Made> {
         let stand = Stand::of(b);
         let family = shipped_kits().family(b.kit);
         let place = Place {
@@ -540,30 +740,28 @@ impl Order {
             Some(_) => Facade::Plain,
             None => family.material(b.building.material).facade,
         };
-        let ground = |p: DVec3| f64::from(drawn_ground_m(&self.grid, &self.settings, p.x, p.z, 0));
-        let half = DVec2::from(b.building.footprint.half).as_vec2();
-        let edge = (0..16).map(|k| {
-            let (s, c) = (k as f32 * std::f32::consts::TAU / 16.0).sin_cos();
-            // Out to the footprint's edge.
-            let p = Vec2::new(s, c) / s.abs().max(c.abs()) * half;
-            ground(stand.region(Vec3::new(p.x, 0.0, p.y))) - stand.foot.y
-        });
+        let half = DVec2::from(b.building.footprint.half);
+        let (across, height) = (half.as_vec2(), b.building.height_m);
         let (modern, bath) = habits(&place, b.seed);
+        let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
         let site = Site {
-            form: b.mesh,
-            mesh: &self.form,
-            scale: Vec3::new(2.0 * half.x, b.building.height_m, 2.0 * half.y),
+            shell: shell(b.mesh, scale)?,
+            mesh: form,
+            scale,
             seed: b.seed,
             facade,
-            rise_m: edge.fold(0.0, f64::max) as f32,
+            rise_m: self.rise_m(&stand, across),
             modern,
             bath,
-            clear: &|p| {
-                let p = stand.region(p);
-                p.y > ground(p) + 0.2 && !self.neighbours.iter().any(|o| o.holds(p, 0.25))
-            },
+            clear: &|p| self.free(stand.region(p)),
         };
-        inside(&site, &place, self.hour)
+        Some(Made {
+            inside: inside(&site, &place, self.hour)?,
+            stand,
+            half,
+            height_m: f64::from(height),
+            taken: None,
+        })
     }
 }
 
