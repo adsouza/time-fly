@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::FRAC_PI_2;
 
 use bevy_math::{DVec2, Vec3};
-use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::architecture::Design;
@@ -35,6 +35,9 @@ use crate::tiles::{
 /// buildings to stand outside.
 const CELL_M: f64 = 125.0;
 const CELL_SHARE: f64 = 0.6;
+/// How far in from its square's sides a trough is aimed, as a share of the square's width, so that
+/// neighbouring squares' troughs stand well apart.
+const CELL_MARGIN: f64 = 0.2;
 /// How many of a square's fronts are tried before it goes without.
 const TRIES: usize = 12;
 /// The gap (m) between a trough and the wall behind it, or the carriageway before it.
@@ -87,16 +90,41 @@ fn lat_lon(basis: &FrameBasis, p: DVec2) -> (f64, f64) {
     geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)))
 }
 
+const DEGREE_M: f64 = 111_195.0;
+
 /// The square a present-day `lat`, `lon` (degrees) lies in, and its place (m) on Earth.
 fn square(lat: f64, lon: f64) -> ((i64, i64), DVec2) {
-    const DEGREE_M: f64 = 111_195.0;
     let north = lat * DEGREE_M;
-    let row = (north / CELL_M).floor();
-    // A row's squares are as wide as its middle has them.
-    let east = lon * DEGREE_M * ((row + 0.5) * CELL_M / DEGREE_M).to_radians().cos();
-    let column = (east / CELL_M).floor();
-    ((row as i64, column as i64), DVec2::new(east, north))
+    let row = (north / CELL_M).floor() as i64;
+    let east = lon * row_degree_m(row);
+    let column = (east / CELL_M).floor() as i64;
+    ((row, column), DVec2::new(east, north))
 }
+
+/// How wide (m) a degree of longitude is along the middle of a `row` of squares.
+fn row_degree_m(row: i64) -> f64 {
+    DEGREE_M * ((row as f64 + 0.5) * CELL_M / DEGREE_M).to_radians().cos()
+}
+
+/// A roll of the dice for a square, the same wherever the region round it has its middle.
+fn roll((row, column): (i64, i64), salt: u32) -> f64 {
+    hash_at(DVec2::new(row as f64, column as f64), salt)
+}
+
+/// A `roll` as the seed of a choice.
+fn seed(roll: f64) -> u32 {
+    (roll * f64::from(u32::MAX)) as u32
+}
+
+/// Where a square's trough is wanted, and its roll of the dice for how it looks.
+#[derive(Clone, Copy, Debug)]
+struct Aim {
+    at: DVec2,
+    roll: f64,
+}
+
+/// A square's [`Aim`], and the walls near it, by how far (m) they stand from there.
+type Square = (Aim, Vec<(f64, Wall)>);
 
 /// A direction (region-local) `yaw` turns `+x` to, and the one it turns `+z` to.
 fn axes(yaw: f64) -> (DVec2, DVec2) {
@@ -171,13 +199,15 @@ impl Placed<'_> {
             let f = b.building.footprint;
             let (along, across) = axes(f.yaw);
             let (lat, lon) = lat_lon(self.basis, f.centre.into());
+            // Neighbours made theirs alike.
+            let seed = seed(roll(square(lat, lon).0, 0x720a));
             for t in pen_troughs(kind, f.half) {
                 let p = DVec2::from(f.centre) + along * t.at[0] + across * t.at[1];
                 out.push(Piece::Trough {
                     at: v3(p, pen_floor_m(b, self.ground(p))),
                     yaw: (f.yaw + t.yaw) as f32,
                     size: t.size,
-                    make: make_at(lat, lon, self.source.grid.spec.snapshot, t.holds, b.seed),
+                    make: make_at(lat, lon, self.source.grid.spec.snapshot, t.holds, seed),
                     holds: t.holds,
                     horses: Vec::new(),
                 });
@@ -194,13 +224,13 @@ impl Placed<'_> {
         let ways = self.ways();
         let mut taken = self.taken();
         let mut out = Vec::new();
-        for (_, mut walls) in cells {
+        for (aim, mut walls) in cells.into_values().flatten() {
             walls.sort_by(|a, b| a.0.total_cmp(&b.0));
             let stood = walls
                 .iter()
-                .filter_map(|(roll, w)| Some((*roll, w, ways.front(w)?)))
+                .filter_map(|(_, w)| Some((w, ways.front(w)?)))
                 .take(TRIES)
-                .find_map(|(roll, w, front)| self.stand(roll, w, front, &taken));
+                .find_map(|(w, front)| self.stand(aim, w, front, &taken));
             if let Some((piece, rect)) = stood {
                 reserve(&mut taken.standing, &rect);
                 out.push(piece);
@@ -209,31 +239,45 @@ impl Placed<'_> {
         out
     }
 
-    /// The walls a trough might stand outside, by square, each with its own roll of the dice.
-    /// Squares and rolls go by the place on Earth, so a trough is found again where it was when
-    /// the region is laid out round another middle.
-    fn walls_by_cell(&self) -> BTreeMap<(i64, i64), Vec<(f64, Wall)>> {
-        let age = self.source.grid.spec.snapshot;
+    /// The walls a trough might stand outside, by square, where the square has one. The nearest
+    /// to a spot fixed on Earth is best, so a trough is found again where it was when the region
+    /// is laid out round another middle, and its walls a little to one side.
+    fn walls_by_cell(&self) -> BTreeMap<(i64, i64), Option<Square>> {
         let [lo, hi] = self.bounds;
-        let mut served: BTreeMap<(i64, i64), bool> = BTreeMap::new();
-        let mut cells: BTreeMap<_, Vec<_>> = BTreeMap::new();
+        let mut cells: BTreeMap<_, Option<Square>> = BTreeMap::new();
         for wall in self.placed_walls().chain(self.mapped_walls()) {
             let mid = (wall.ends[0] + wall.ends[1]) / 2.0;
             if mid.cmplt(lo).any() || mid.cmpge(hi).any() {
                 continue;
             }
             let (lat, lon) = lat_lon(self.basis, mid);
-            let (cell, spot) = square(lat, lon);
-            let served = *served.entry(cell).or_insert_with(|| {
-                let place = DVec2::new(cell.0 as f64, cell.1 as f64);
-                hash_at(place, 0x7206) < CELL_SHARE && horses_carry(lat, lon, age)
+            let (cell, _) = square(lat, lon);
+            let square = cells.entry(cell).or_insert_with(|| {
+                let aim = self.aim(cell)?;
+                Some((aim, Vec::new()))
             });
-            if served {
-                let roll = hash_at(spot, 0x7207);
-                cells.entry(cell).or_default().push((roll, wall));
+            if let Some((aim, walls)) = square {
+                walls.push((mid.distance(aim.at), wall));
             }
         }
         cells
+    }
+
+    /// Where the trough of `cell` goes, if it has one and this is the tile to stand it.
+    fn aim(&self, cell: (i64, i64)) -> Option<Aim> {
+        let [lo, hi] = self.bounds;
+        let within = |salt| CELL_MARGIN + (1.0 - 2.0 * CELL_MARGIN) * roll(cell, salt);
+        let lat = (cell.0 as f64 + within(0x7208)) * CELL_M / DEGREE_M;
+        let lon = (cell.1 as f64 + within(0x7209)) * CELL_M / row_degree_m(cell.0);
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        let at = self.basis.dir_to_local(dir).map(DVec2::from)?;
+        let here = at.cmpge(lo).all() && at.cmplt(hi).all();
+        let served = roll(cell, 0x7206) < CELL_SHARE
+            && horses_carry(lat, lon, self.source.grid.spec.snapshot);
+        (here && served).then(|| Aim {
+            at,
+            roll: roll(cell, 0x7207),
+        })
     }
 
     fn placed_walls(&self) -> impl Iterator<Item = Wall> + '_ {
@@ -346,11 +390,11 @@ impl Placed<'_> {
         }
     }
 
-    /// Stands a trough outside `wall`, by its `roll`, with the ground it takes: at the kerb if
-    /// there is room, else against the wall, on either side of the wall's middle.
+    /// Stands a trough outside `wall`, with the ground it takes: at the kerb if there is room,
+    /// else against the wall, to one side of the wall's middle, that nearer the `aim` first.
     fn stand(
         &self,
-        roll: f64,
+        aim: Aim,
         wall: &Wall,
         front: Front,
         taken: &Taken,
@@ -362,11 +406,7 @@ impl Placed<'_> {
         let half_width = f64::from(STREET_SIZE.width) / 2.0;
         let kerb = front.clear.map(|clear| clear - GAP_M - half_width);
         let kerb = kerb.filter(|d| d - half_width >= WALK_M);
-        let side = if roll * 1e3 % 1.0 < 0.5 {
-            quarter
-        } else {
-            -quarter
-        };
+        let side = quarter.copysign((aim.at - (a + b) / 2.0).dot(along));
         // Its long side runs along the wall, its own +z out to the street.
         let yaw = wall.out.x.atan2(wall.out.y);
         let spots = [
@@ -383,7 +423,7 @@ impl Placed<'_> {
                     yaw,
                 };
                 if (at_kerb || !taken.shops.overlaps(&rect))
-                    && let Some(piece) = self.trough(roll, &rect, front, taken)
+                    && let Some(piece) = self.trough(aim.roll, &rect, front, taken)
                 {
                     return Some((piece, rect));
                 }
@@ -428,7 +468,6 @@ impl Placed<'_> {
             .filter(|p| (p.y - y).abs() <= LEVEL_M + ROAD_RISE)
             .collect();
         let (lat, lon) = lat_lon(self.basis, at);
-        let seed = (roll * f64::from(u32::MAX)) as u32;
         let age = self.source.grid.spec.snapshot;
         Some(Piece::Trough {
             at: v3(at, y),
@@ -437,7 +476,7 @@ impl Placed<'_> {
                 length: rect.half[0] as f32 * 2.0,
                 ..STREET_SIZE
             },
-            make: make_at(lat, lon, age, Holds::Water, seed),
+            make: make_at(lat, lon, age, Holds::Water, seed(roll)),
             holds: Holds::Water,
             horses,
         })
@@ -750,7 +789,11 @@ mod tests {
         };
         // The pole takes the spot at 5 m along, so it stands at 15.
         let stood = |taken: &Taken| {
-            let (piece, _) = tile.stand(0.0001, &wall, front, taken)?;
+            let aim = Aim {
+                at: DVec2::ZERO,
+                roll: 0.0001,
+            };
+            let (piece, _) = tile.stand(aim, &wall, front, taken)?;
             let (r, horses, at) = parts(&piece);
             assert!((at.y - 30.17).abs() < 1e-3, "on the pavement: {at}");
             assert!(horses.iter().all(|h| (h.y - 30.02).abs() < 1e-3));
@@ -851,7 +894,8 @@ mod tests {
         let moved: Vec<_> = (houses.iter())
             .map(|b| {
                 let mut b = *b;
-                b.building.footprint.centre[0] -= 300.0;
+                // And its houses laid a few decimetres off.
+                b.building.footprint.centre[0] -= 300.0 - 0.3;
                 b
             })
             .collect();
@@ -866,13 +910,24 @@ mod tests {
             sites: &[],
             bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         });
-        let places = |all: &[Piece], by: f64| -> Vec<i64> {
-            let x = all.iter().map(|p| parts(p).0.centre[0] + by);
-            let mut x: Vec<i64> = x.map(|x| x.round() as i64).collect();
-            x.sort_unstable();
-            x
+        assert!(here.len() >= 2 && here.len() == there.len());
+        for piece in &here {
+            let (r, horses, _) = parts(piece);
+            let again = there.iter().any(|p| {
+                let (q, others, _) = parts(p);
+                (q.centre[0] + 300.0 - r.centre[0]).abs() < 0.5
+                    && others.len() == horses.len()
+                    && make(p) == make(piece)
+            });
+            assert!(again, "{r:?} is gone");
+        }
+    }
+
+    fn make(piece: &Piece) -> Make {
+        let Piece::Trough { make, .. } = piece else {
+            panic!("{piece:?} is no trough");
         };
-        assert_eq!(places(&here, 0.0), places(&there, 300.0));
+        *make
     }
 
     #[test]
