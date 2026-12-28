@@ -1,0 +1,141 @@
+//! Where the drawn roads' surface is: what the buses drive on
+//! ([`timefly_core::transport::buses::drive::Roads`]).
+use std::collections::HashMap;
+
+use crate::prelude::*;
+use crate::survey::Chunk;
+use timefly_core::lookup::examined;
+
+/// The side (m) of the squares the strips are filed under.
+const CELL_M: f64 = 16.0;
+/// How far (m) past its edges a strip still holds a point: neighbours meet at an angle.
+const SLACK_M: f32 = 0.4;
+/// A road that runs another way is taken only when it lies this much (m) nearer in height, or
+/// there is no other.
+const ASKEW_M: f64 = 1.0;
+/// How nearly along it a road must run (a cosine).
+const ALONG: f64 = 0.8;
+
+/// The strips of road drawn in one survey chunk, filed by the ground they cover.
+#[derive(Clone, Debug, Default)]
+pub struct Surface {
+    cells: HashMap<IVec2, Vec<[Vec3; 4]>>,
+}
+
+fn cell(at: DVec2) -> IVec2 {
+    (at / CELL_M).floor().as_ivec2()
+}
+
+impl Surface {
+    pub fn new(chunk: &Chunk) -> Surface {
+        let strips = chunk.roads.iter().map(|s| s.corners);
+        let spans = chunk.freeways.iter().map(|s| s.corners);
+        let mut cells: HashMap<IVec2, Vec<[Vec3; 4]>> = HashMap::new();
+        for corners in strips.chain(spans) {
+            let ground = corners.map(|p| p.as_dvec3().xz());
+            let low = ground.into_iter().fold(DVec2::MAX, DVec2::min);
+            let high = ground.into_iter().fold(DVec2::MIN, DVec2::max);
+            let (from, to) = (cell(low), cell(high));
+            for x in from.x..=to.x {
+                for z in from.y..=to.y {
+                    cells.entry(IVec2::new(x, z)).or_default().push(corners);
+                }
+            }
+        }
+        Surface { cells }
+    }
+
+    /// The heights (m) of the roads drawn at `at`, each with whether it runs along `way`.
+    fn heights(&self, at: DVec2, way: DVec2) -> impl Iterator<Item = (f64, bool)> {
+        let strips = self.cells.get(&cell(at)).into_iter().flatten();
+        examined("Surface::heights", strips).filter_map(move |corners| {
+            let along = (corners[1] - corners[0]).as_dvec3().xz();
+            let runs = along.normalize_or_zero().dot(way).abs() > ALONG;
+            Some((f64::from(height_on(corners, at)?), runs))
+        })
+    }
+
+    /// The height (m) of the road at `at` that runs along `way`, the nearest to `from` or else
+    /// the highest.
+    pub fn height_m(&self, at: DVec2, way: DVec2, from: Option<f64>) -> Option<f64> {
+        let off = |&(h, runs): &(f64, bool)| match from {
+            Some(from) => (h - from).abs() + if runs { 0.0 } else { ASKEW_M },
+            None if runs => -h,
+            None => f64::MAX,
+        };
+        let nearest = self
+            .heights(at, way)
+            .min_by(|a, b| off(a).total_cmp(&off(b)));
+        nearest.map(|(h, _)| h)
+    }
+}
+
+/// The height of a strip at a point, if it covers it. Its corners go up one side and back down
+/// the other.
+fn height_on([a, b, c, d]: &[Vec3; 4], at: DVec2) -> Option<f32> {
+    // From the strip's own corner: the region is too wide for single precision.
+    let p = (at - a.as_dvec3().xz()).as_vec2();
+    let [b2, c2, d2] = [b, c, d].map(|q| (*q - *a).xz());
+    let along = |from: Vec2, to: Vec2| {
+        let d = to - from;
+        let length = d.length().max(0.01);
+        ((p - from).dot(d) / (length * length), SLACK_M / length)
+    };
+    let (t, slack) = along(d2 * 0.5, (b2 + c2) * 0.5);
+    if !(-slack..=1.0 + slack).contains(&t) {
+        return None;
+    }
+    let (u, slack) = along(b2 * t, d2.lerp(c2, t));
+    (-slack..=1.0 + slack)
+        .contains(&u)
+        .then(|| a.y.lerp(b.y, t).lerp(d.y.lerp(c.y, t), u))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn strip(from: [f32; 3], to: [f32; 3]) -> [Vec3; 4] {
+        let (a, b) = (Vec3::from(from), Vec3::from(to));
+        let side = (b - a).with_y(0.0).normalize().cross(Vec3::Y) * 4.0;
+        [a - side, b - side, b + side, a + side]
+    }
+
+    fn surface(strips: &[[Vec3; 4]]) -> Surface {
+        let mut chunk = Chunk::default();
+        let dark = [50; 3];
+        chunk.freeways = strips
+            .iter()
+            .map(|&s| crate::roads::freeway::Span::ordinary(s, dark, None))
+            .collect();
+        Surface::new(&chunk)
+    }
+
+    #[test]
+    fn a_sloping_road_has_its_height_at_every_point_and_none_beside_it() {
+        let s = surface(&[strip([1000.0, 10.0, 50.0], [1040.0, 14.0, 50.0])]);
+        let at = |x, z| s.height_m(DVec2::new(x, z), DVec2::X, None);
+        for (x, h) in [(1000.0, 10.0), (1010.0, 11.0), (1040.0, 14.0)] {
+            for z in [46.5, 50.0, 53.9] {
+                assert!((at(x, z).unwrap() - h).abs() < 1e-3, "{x} {z}");
+            }
+        }
+        assert_eq!(at(1010.0, 55.0), None);
+        assert_eq!(at(1045.0, 50.0), None);
+        assert_eq!(at(-90.0, 50.0), None);
+    }
+
+    #[test]
+    fn a_bus_stays_on_its_own_road_under_and_over_a_bridge() {
+        let s = surface(&[
+            strip([0.0, 1.0, 0.0], [40.0, 1.0, 0.0]),
+            strip([20.0, 7.0, -20.0], [20.0, 7.0, 20.0]),
+        ]);
+        let at = DVec2::new(20.0, 0.0);
+        assert_eq!(s.height_m(at, DVec2::X, Some(1.2)), Some(1.0));
+        assert_eq!(s.height_m(at, DVec2::Y, Some(6.8)), Some(7.0));
+        // Coming on, it takes the road that runs its way.
+        assert_eq!(s.height_m(at, -DVec2::X, None), Some(1.0));
+        assert_eq!(s.height_m(at, DVec2::Y, None), Some(7.0));
+    }
+}

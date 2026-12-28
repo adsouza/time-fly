@@ -1,8 +1,9 @@
 //! The present-day streets' close detail ([`timefly_settlement::street_detail`]): sidewalks and
-//! kerbs, cycle lanes and tracks, crossings, traffic signals and bus stops. The settlement tiles
+//! kerbs, cycle lanes and tracks, crossings, traffic signals, bus stops and signs. The settlement tiles
 //! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour
-//! and one for its shopfronts ([`super::shop_paint`]), only while the camera is within
-//! [`SPAWN_M`] of it, and drops them past [`KEEP_M`].
+//! and one for its shopfronts, awnings, signs, bins and mailboxes ([`super::shop_paint`]), only while the
+//! camera is within [`SPAWN_M`] of it, and drops them past [`KEEP_M`]. Its bicycle racks
+//! ([`bike_racks`]) share a mesh a kind.
 
 use std::collections::{HashMap, HashSet};
 
@@ -11,6 +12,8 @@ use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 
+use super::buses::Buses;
+use super::livestock::{LivestockAssets, stand_at_trough};
 use super::shop_paint::ShopPaint;
 use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
@@ -18,24 +21,40 @@ use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
+use timefly_core::transport::buses::lights::Lights;
+use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
     BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
+    signals,
 };
+use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
 use timefly_settlement::survey::CHUNK_M;
 
 type ChunkId = (Entity, i32, i32);
 type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
 
-/// The chunks whose pieces are built: each one's entity, by its tile's entity and chunk cell; the
-/// materials, by colour.
+/// A chunk's entity.
+struct Built {
+    parent: Entity,
+    /// What holds the lamps of its traffic signals, apart as they change with the buses.
+    lamps: Option<Entity>,
+}
+
+/// The chunks whose pieces are built, by their tile's entity and chunk cell; the materials, by
+/// colour.
 #[derive(Default)]
 pub(super) struct Drawn {
-    built: HashMap<ChunkId, Entity>,
+    built: HashMap<ChunkId, Built>,
+    /// How many changes of the traffic lights the lamps show.
+    changes: u64,
     materials: HashMap<[u8; 3], Paint>,
     slab_materials: HashMap<[u8; 3], Paint>,
     paint_materials: HashMap<[u8; 3], Paint>,
-    sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
+    lamp_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    sign_materials: HashMap<Texture, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
+    /// The meshes of the kinds of rack in view: none is kept once its last rack is gone.
+    racks: HashMap<RackKind, AssetId<Mesh>>,
 }
 
 const SLAB_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 100.0;
@@ -52,6 +71,8 @@ pub(super) fn draw(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut tar: ResMut<Assets<SurfaceMaterial>>,
     mut images: ResMut<Assets<Image>>,
+    buses: Res<Buses>,
+    livestock: Option<Res<LivestockAssets>>,
     mut drawn: Local<Drawn>,
 ) {
     let Some(view) = view else {
@@ -63,25 +84,144 @@ pub(super) fn draw(
     for tile in tiles.shown() {
         sort_tile(tile, eye, &drawn.built, &mut wanted, &mut queue);
     }
-    drawn.built.retain(|id, entity| {
+    drawn.built.retain(|id, built| {
         let keep = wanted.contains(id);
         if !keep {
-            commands.entity(*entity).try_despawn();
+            commands.entity(built.parent).try_despawn();
         }
         keep
     });
     if drawn.built.is_empty() && drawn.sign_materials.len() > 2 {
         drawn.sign_materials.clear();
     }
+    let lights = buses.lights();
+    drawn.change_lights(&mut commands, &tiles, lights, &mut meshes, &mut materials);
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
+        // The horses at its troughs come with it, so it waits for them to load.
+        if livestock.is_none() && horses(pieces).next().is_some() {
+            continue;
+        }
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials, &mut tar, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
-        drawn.built.insert(id, parent);
+        if let Some(assets) = &livestock {
+            stand_horses(&mut commands, assets, parent, origin, pieces);
+        }
+        let lamps = drawn.lamps(
+            &mut commands,
+            (parent, id, pieces),
+            lights,
+            &mut meshes,
+            &mut materials,
+        );
+        drawn.built.insert(id, Built { parent, lamps });
+    }
+}
+
+fn corner(id: ChunkId) -> DVec2 {
+    DVec2::new(f64::from(id.1), f64::from(id.2)) * CHUNK_M
+}
+
+impl Drawn {
+    /// Draws anew the lamps of the chunks whose signals changed since the last frame.
+    fn change_lights(
+        &mut self,
+        commands: &mut Commands,
+        tiles: &SettlementTiles,
+        lights: Option<&Lights>,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) {
+        let now = lights.map_or(0, |l| l.changes);
+        let before = std::mem::replace(&mut self.changes, now);
+        if now == before {
+            return;
+        }
+        // Other buses, or none: every lamp goes by them.
+        let anew = now < before;
+        let changed = |low: DVec2| lights.is_some_and(|l| l.changed(before, low, low + CHUNK_M));
+        for tile in tiles.shown().map(|(_, tile)| tile) {
+            for (&(cx, cz), chunk) in tile.layout.survey.chunks.iter() {
+                let id = (tile.entity, cx, cz);
+                let Some(built) = self.built.get(&id) else {
+                    continue;
+                };
+                if built.lamps.is_none() || !(anew || changed(corner(id))) {
+                    continue;
+                }
+                let (parent, old) = (built.parent, built.lamps);
+                if let Some(lamps) = old {
+                    commands.entity(lamps).try_despawn();
+                }
+                let of = (parent, id, &chunk.street[..]);
+                let lamps = self.lamps(commands, of, lights, meshes, materials);
+                self.built.insert(id, Built { parent, lamps });
+            }
+        }
+    }
+
+    /// Draws the lamps of a chunk's traffic signals, if it has any: as the `lights` the buses
+    /// have come to say, and the rest in colours of their own.
+    fn lamps(
+        &mut self,
+        commands: &mut Commands,
+        (parent, id, pieces): (Entity, ChunkId, &[Piece]),
+        lights: Option<&Lights>,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) -> Option<Entity> {
+        let shown = |at, way| Some(lights?.about(at)?.light(way));
+        let lamps = signals::lamps(pieces, corner(id) + CHUNK_M / 2., shown);
+        if lamps.is_empty() {
+            return None;
+        }
+        let holder = (Transform::default(), Visibility::Inherited, ChildOf(parent));
+        let holder = commands.spawn(holder).id();
+        for (colour, builder) in lamps {
+            let material = self
+                .lamp_materials
+                .entry(colour)
+                .or_insert_with(|| materials.add(crate::landmarks::material(colour)));
+            commands.spawn((
+                Mesh3d(meshes.add(builder.mesh())),
+                MeshMaterial3d(material.clone()),
+                Transform::default(),
+                RenderLayers::layer(TERRAIN_LAYER),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, FADE_M.end),
+                ChildOf(holder),
+            ));
+        }
+        Some(holder)
+    }
+}
+
+/// The horses' places at each trough that has some among `pieces`, and the trough's yaw.
+fn horses(pieces: &[Piece]) -> impl Iterator<Item = (&[Vec3], f32)> {
+    pieces.iter().filter_map(|piece| match piece {
+        Piece::Trough { horses, yaw, .. } if !horses.is_empty() => Some((&horses[..], *yaw)),
+        _ => None,
+    })
+}
+
+/// Stands the horses at the troughs among a chunk's `pieces` under its `parent`, which [`build`]
+/// puts at its middle.
+fn stand_horses(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    parent: Entity,
+    origin: DVec2,
+    pieces: &[Piece],
+) {
+    let centre = origin + CHUNK_M / 2.;
+    let centre = Vec3::new(centre.x as f32, 0., centre.y as f32);
+    for (at, yaw) in horses(pieces) {
+        let at = at.iter().map(|p| *p - centre);
+        stand_at_trough(commands, assets, parent, at, yaw);
     }
 }
 
@@ -89,7 +229,7 @@ pub(super) fn draw(
 fn sort_tile<'a>(
     (key, tile): (&SettlementTileKey, &'a ShownTile),
     eye: DVec2,
-    built: &HashMap<ChunkId, Entity>,
+    built: &HashMap<ChunkId, Built>,
     wanted: &mut HashSet<ChunkId>,
     queue: &mut Vec<Queued<'a>>,
 ) {
@@ -122,11 +262,11 @@ fn sort_chunk<'a>(
     tile_origin: DVec2,
     pieces: &'a [Piece],
     eye: DVec2,
-    built: &HashMap<ChunkId, Entity>,
+    built: &HashMap<ChunkId, Built>,
     wanted: &mut HashSet<ChunkId>,
     queue: &mut Vec<Queued<'a>>,
 ) {
-    let origin = DVec2::new(f64::from(id.1), f64::from(id.2)) * CHUNK_M;
+    let origin = corner(id);
     // The distance to the chunk's square, not its centre: a street at its edge is near.
     let near = eye.clamp(origin, origin + CHUNK_M);
     let dist = eye.distance(near);
@@ -153,13 +293,17 @@ fn build(
 ) -> Entity {
     // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
     // distance to its origin, whatever its bounds (Lyon and London 1929, 2026-12-18: from
-    // the chunk's corner, pavements by the camera faded out as sky-blue strips).
+    // the chunk's corner, pavements by the camera faded out as sky-blue strips). And at its
+    // streets' height: from the sea's, nothing showed in a city higher than the fade is long
+    // (Mexico City, 2026-12-28).
     let centre = origin + CHUNK_M / 2.;
     let offset = centre - tile_origin;
     let drop = timefly_core::terrain::curvature_drop_m(eye.distance(centre)) as f32;
+    let height = street_height(pieces);
+    let lower = |mesh: Mesh| mesh.translated_by(Vec3::Y * -height);
     let parent = commands
         .spawn((
-            Transform::from_xyz(offset.x as f32, -drop, offset.y as f32),
+            Transform::from_xyz(offset.x as f32, height - drop, offset.y as f32),
             Visibility::Inherited,
             ChildOf(id.0),
         ))
@@ -167,6 +311,7 @@ fn build(
     let mut paint = Vec::new();
     let mut slabs = Vec::new();
     let mut shops = Vec::new();
+    let mut racks = Vec::new();
     let mut other = Vec::new();
     for piece in pieces {
         match piece {
@@ -174,7 +319,13 @@ fn build(
                 paint.push(piece.clone())
             }
             Piece::Slab { .. } | Piece::Bumpout { .. } => slabs.push(piece.clone()),
-            Piece::Shopfront { .. } => shops.push(piece.clone()),
+            Piece::Shopfront { .. }
+            | Piece::Canopy(_)
+            | Piece::StreetSign(_)
+            | Piece::HighwaySign(_)
+            | Piece::StreetBin(_)
+            | Piece::Mailbox(_) => shops.push(piece.clone()),
+            Piece::BikeRack { ends, kind } => racks.push((*ends, *kind)),
             _ => other.push(piece.clone()),
         }
     }
@@ -208,16 +359,30 @@ fn build(
                 VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
-            paint.dress(&mut part, builder.mesh(), meshes);
+            paint.dress(&mut part, lower(builder.mesh()), meshes);
         }
     }
-    if !shops.is_empty() {
+    if !shops.is_empty() || !racks.is_empty() {
         let paint = drawn
             .shops
             .get_or_insert_with(|| ShopPaint::new(materials, images));
+        for (ends, kind) in racks {
+            let mesh = rack_mesh(kind, paint, &mut drawn.racks, meshes);
+            let (at, turn) = bike_racks::seat(ends);
+            let middle = Vec3::new(centre.x as f32, height, centre.y as f32);
+            commands.spawn((
+                Mesh3d(mesh),
+                MeshMaterial3d(paint.material.clone()),
+                Transform::from_translation(at - middle).with_rotation(turn),
+                RenderLayers::layer(TERRAIN_LAYER),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, bike_racks::SEEN_M),
+                ChildOf(parent),
+            ));
+        }
         if let Some(mesh) = paint.mesh(&mut model(&shops, centre)) {
             commands.spawn((
-                Mesh3d(meshes.add(mesh)),
+                Mesh3d(meshes.add(lower(mesh))),
                 MeshMaterial3d(paint.material.clone()),
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -227,24 +392,21 @@ fn build(
             ));
         }
     }
-    for (lang, sign_mesh) in shopfront_signs_meshes(pieces, centre) {
-        let sign_mat = drawn
+    let shop_signs = shopfront_signs_meshes(pieces, centre)
+        .into_iter()
+        .map(|(lang, mesh)| (Texture::Shops(lang), mesh));
+    let signs = sign_faces(pieces, centre)
+        .into_iter()
+        .map(|(lettering, mesh)| (Texture::Signs(lettering), mesh));
+    for (texture, mesh) in shop_signs.chain(signs) {
+        let material = drawn
             .sign_materials
-            .entry(lang)
-            .or_insert_with(|| {
-                materials.add(StandardMaterial {
-                    base_color: Color::WHITE,
-                    base_color_texture: Some(images.add(super::shop_signs::build_sign_atlas(lang))),
-                    emissive: crate::scene::shade_floor_emissive(Color::srgb(0.65, 0.65, 0.65)),
-                    perceptual_roughness: 0.78,
-                    reflectance: 0.2,
-                    ..default()
-                })
-            })
+            .entry(texture)
+            .or_insert_with(|| sign_material(materials, images.add(texture.image())))
             .clone();
         commands.spawn((
-            Mesh3d(meshes.add(sign_mesh)),
-            MeshMaterial3d(sign_mat),
+            Mesh3d(meshes.add(lower(mesh))),
+            MeshMaterial3d(material),
             Transform::default(),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
@@ -255,11 +417,83 @@ fn build(
     parent
 }
 
+/// The mesh that every rack of `kind` in view shares.
+fn rack_mesh(
+    kind: RackKind,
+    paint: &ShopPaint,
+    known: &mut HashMap<RackKind, AssetId<Mesh>>,
+    meshes: &mut Assets<Mesh>,
+) -> Handle<Mesh> {
+    let in_use = known
+        .get(&kind)
+        .and_then(|&id| meshes.get_strong_handle(id));
+    in_use.unwrap_or_else(|| {
+        let mesh = paint
+            .mesh(&mut bike_racks::rack_parts(kind))
+            .expect("a rack has parts");
+        let handle = meshes.add(mesh);
+        known.insert(kind, handle.id());
+        handle
+    })
+}
+
+/// The height (m) half way between the lowest and the highest of `pieces`.
+fn street_height(pieces: &[Piece]) -> f32 {
+    let heights = || pieces.iter().map(|p| p.anchor().y);
+    heights()
+        .reduce(f32::min)
+        .zip(heights().reduce(f32::max))
+        .map_or(0.0, |(low, high)| (low + high) * 0.5)
+}
+
+/// The texture of a kind of lettered sign.
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+enum Texture {
+    Shops(SignLanguage),
+    Signs(Lettering),
+}
+
+impl Texture {
+    fn image(self) -> Image {
+        match self {
+            Self::Shops(lang) => super::shop_signs::build_sign_atlas(lang),
+            Self::Signs(lettering) => super::street_signs::build_atlas(lettering),
+        }
+    }
+}
+
+/// What a lettered sign is drawn in. Its light in the shade takes its own colours too: a plain
+/// grey one hid the letters on every wall turned from the sun.
+fn sign_material(
+    materials: &mut Assets<StandardMaterial>,
+    texture: Handle<Image>,
+) -> Handle<StandardMaterial> {
+    materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        base_color_texture: Some(texture.clone()),
+        emissive: crate::scene::shade_floor_emissive(Color::WHITE),
+        emissive_texture: Some(texture),
+        perceptual_roughness: 0.78,
+        reflectance: 0.2,
+        ..default()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
     use timefly_settlement::street_detail::Piece;
+
+    #[test]
+    fn a_signs_letters_show_in_the_shade() {
+        let mut materials = Assets::<StandardMaterial>::default();
+        let texture = Assets::<Image>::default().add(Image::default());
+        let sign = sign_material(&mut materials, texture.clone());
+        let sign = materials.get(&sign).expect("the material");
+        assert_eq!(sign.emissive_texture, Some(texture));
+        assert_eq!(sign.base_color_texture, sign.emissive_texture);
+    }
 
     #[test]
     fn street_detail_uses_abrupt_visibility_range() {
@@ -271,10 +505,10 @@ mod tests {
         let tile = app.world_mut().spawn_empty().id();
         let pieces = vec![Piece::Paint {
             corners: [
-                Vec3::new(0.0, 0.1, 0.0),
-                Vec3::new(4.0, 0.1, 0.0),
-                Vec3::new(4.0, 0.1, 1.0),
-                Vec3::new(0.0, 0.1, 1.0),
+                Vec3::new(0.0, 2240.0, 0.0),
+                Vec3::new(4.0, 2240.0, 0.0),
+                Vec3::new(4.0, 2240.0, 1.0),
+                Vec3::new(0.0, 2240.0, 1.0),
             ],
             colour: [230, 230, 224],
         }];
@@ -305,9 +539,21 @@ mod tests {
         let mut ranges = app
             .world_mut()
             .query_filtered::<&VisibilityRange, With<ChildOf>>();
-        let found: Vec<_> = ranges.iter(app.world()).filter(|_| true).collect();
+        let found: Vec<_> = ranges.iter(app.world()).cloned().collect();
         assert!(!found.is_empty(), "expected street detail child entity");
         assert!(app.world().get::<ChildOf>(parent).is_some());
+        // The range is measured from the mesh's origin: in a high city it is up at the streets.
+        let height = app.world().get::<Transform>(parent).unwrap().translation.y;
+        assert!((height - 2240.0).abs() < 1.0, "{height}");
+        let heights: Vec<f32> = app
+            .world()
+            .resource::<Assets<Mesh>>()
+            .iter()
+            .filter_map(|(_, mesh)| mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3())
+            .flatten()
+            .map(|p| p[1])
+            .collect();
+        assert!(!heights.is_empty() && heights.iter().all(|y| y.abs() < 1.0));
         for range in found {
             assert!(
                 range.is_abrupt(),
@@ -373,6 +619,8 @@ mod tests {
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },
+            rack(20.0),
+            rack(40.0),
         ];
         let mut drawn = Drawn::default();
         {
@@ -407,5 +655,81 @@ mod tests {
         let found: Vec<_> = ranges.iter(app.world()).collect();
         assert!(!found.is_empty());
         assert!(found.iter().all(|r| r.is_abrupt()));
+
+        // The two racks share a mesh and stand where they were laid.
+        let [&id] = drawn.racks.values().collect::<Vec<_>>()[..] else {
+            panic!("one kind of rack");
+        };
+        let mut drawn_at = Vec::new();
+        let mut parts = app.world_mut().query::<(&Mesh3d, &Transform, &ChildOf)>();
+        for (mesh, transform, parent) in parts.iter(app.world()) {
+            if mesh.id() == id {
+                let chunk = app.world().get::<Transform>(parent.parent()).unwrap();
+                drawn_at.push(chunk.transform_point(transform.translation));
+            }
+        }
+        drawn_at.sort_by(|a, b| a.x.total_cmp(&b.x));
+        assert_eq!(drawn_at.len(), 2);
+        for (at, x) in drawn_at.into_iter().zip([20.0, 40.0]) {
+            // The Earth curves away a little from the camera.
+            assert!(at.distance(Vec3::new(x, 0.0, 6.0)) < 0.02, "{at}");
+        }
+    }
+
+    fn rack(x: f32) -> Piece {
+        use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
+        Piece::BikeRack {
+            ends: [Vec3::new(x - 1.4, 0.0, 6.0), Vec3::new(x + 1.4, 0.0, 6.0)],
+            kind: RackKind {
+                rack: Rack::Staples,
+                lay: Lay::Along,
+                cycling: Cycling::Much,
+                year: 2026,
+                variant: 0,
+            },
+        }
+    }
+
+    /// A chunk's horses stand under it, each at its own place, facing their trough.
+    #[test]
+    fn horses_stand_at_the_troughs_that_have_them() {
+        use bevy::ecs::system::RunSystemOnce;
+        use timefly_core::settlement::troughs::{Holds, Make, STREET_SIZE};
+        let trough = |horses: Vec<Vec3>| Piece::Trough {
+            at: Vec3::new(210.0, 5.0, 190.0),
+            yaw: 0.0,
+            size: STREET_SIZE,
+            make: Make::Stone,
+            holds: Holds::Water,
+            horses,
+        };
+        let places = vec![Vec3::new(209.5, 5.0, 191.5), Vec3::new(210.5, 5.0, 191.5)];
+        let pieces = vec![trough(places), trough(Vec::new())];
+        assert_eq!(horses(&pieces).count(), 1);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>();
+        let world = app.world_mut();
+        world
+            .run_system_once(super::super::livestock::load)
+            .unwrap();
+        let parent = world.spawn_empty().id();
+        world
+            .run_system_once(
+                move |mut commands: Commands, assets: Res<LivestockAssets>| {
+                    stand_horses(&mut commands, &assets, parent, DVec2::ZERO, &pieces);
+                },
+            )
+            .unwrap();
+        let stood: Vec<Transform> = (world.get::<Children>(parent).unwrap().iter())
+            .map(|e| *world.get::<Transform>(e).unwrap())
+            .collect();
+        assert_eq!(stood.len(), 2);
+        for (t, x) in stood.iter().zip([9.5, 10.5]) {
+            assert_eq!(t.translation, Vec3::new(x, 5.0, -8.5));
+            // The trough lies on the side they face, −z of them.
+            assert!((t.rotation * Vec3::X).z < -0.999);
+        }
     }
 }

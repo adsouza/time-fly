@@ -56,11 +56,13 @@ pub const WET_FAMILY: &str = "south-asian-brick-wet";
 pub const VILLAGE_FAMILY: &str = "south-asian-village";
 /// The family the coverage table names for South Asia (the Indus rows).
 pub const BEFORE: &str = "indus";
-/// From 1000 BCE (game years before present), after the Harappan towns: the villages of the
+/// From about 1300 BCE (game years before present), after the last Harappan towns, with the plan of
+/// `styles::REGION_DEFAULT_STYLES`: until 2026-12-28 the kit stayed Harappan to 1000 BCE, and
+/// towns from Sindh to Assam and Ceylon were courtyard houses of it. The villages of the
 /// Mahajanapadas, the Mauryas, the Guptas, the Cholas, the Sultanates and the Mughals. Thatch
 /// over mud on the Ganga plain is as old as its first farmers, and fired roof tiles are common
 /// at its early historic towns from the third century BCE (Allchin 1995; Erdosy 1988).
-pub const VILLAGES_FROM: f64 = 3026.0;
+pub const VILLAGES_FROM: f64 = 3_300.0;
 /// From 1858 (game years before present): Crown rule, the railways and the PWD.
 pub const RAJ_FROM: f64 = 168.0;
 /// From 1960 the shares after independence ([`Shares::LATER`]).
@@ -190,6 +192,13 @@ impl Zone {
         self != Zone::Arid
     }
 
+    /// The share of a small town's lots built round a court. The haveli stood along the bazaars
+    /// of the dry north-west; elsewhere the court was a landlord's or a Brahmin's, and the
+    /// town lived under thatch and tile (its lots were nearly all courts until 2026-12-28).
+    pub fn courts(self) -> f64 {
+        if self.wet() { 0.12 } else { 0.35 }
+    }
+
     /// The zone at (`lat`, `lon`) in degrees.
     pub fn at(lat: f64, lon: f64) -> Zone {
         let patch = |south: f64, north: f64, west: f64, east: f64| {
@@ -215,8 +224,12 @@ impl Zone {
 }
 
 const STREAM_HOUSE: u32 = 61;
+const STREAM_COURT: u32 = 62;
 /// The golden ratio's fractional part.
 const GOLDEN: f64 = 0.618_033_988_749_894_9;
+/// The step of a second even sequence, which never keeps time with [`GOLDEN`]'s: √2's
+/// fractional part.
+const SILVER: f64 = std::f64::consts::SQRT_2 - 1.0;
 
 /// The family the coverage row `row` gives a site at `geo` and `age`: for the Indus rows
 /// [`VILLAGE_FAMILY`] from [`VILLAGES_FROM`] and from [`RAJ_FROM`] [`FAMILY`] (or
@@ -241,8 +254,9 @@ pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str 
 /// Gives each house of a lattice or documented site that builds with [`FAMILY`] its material
 /// and form by [`Shares::at`], or with [`VILLAGE_FAMILY`] by the [`Zone`]'s shares: a
 /// [`FORM_HOUSE`] may go under tile, plastered or under the reed material (iron, or thatch
-/// before the Raj); a town's [`FORM_COURTYARD_HOUSE`] plastered or kept mud. Temples,
-/// platforms, the regional designs and a city's fabric are left alone.
+/// before the Raj); a town keeps [`Zone::courts`] of its [`FORM_COURTYARD_HOUSE`]s, plastered
+/// or mud, and builds the rest as its other houses. Temples, platforms, the regional designs and
+/// a city's fabric are left alone.
 pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     if !matches!(
         site.origin,
@@ -254,14 +268,15 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     }
     let geo = render_to_geo(site.centre);
     let family = super::coverage::family_at(geo, age, site.tier, site.style);
+    let (lat, lon) = geo_to_latlon(geo);
+    let zone = Zone::at(lat, lon);
     let shares = match family {
         FAMILY | WET_FAMILY => Shares::at(site.tier, age),
         VILLAGE_FAMILY => {
-            let (lat, lon) = geo_to_latlon(geo);
             if site.tier >= Tier::MarketTown {
-                Shares::town(Zone::at(lat, lon))
+                Shares::town(zone)
             } else {
-                Shares::village(Zone::at(lat, lon))
+                Shares::village(zone)
             }
         }
         _ => return,
@@ -269,7 +284,14 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     // A golden-ratio sequence from a random start: every share holds in a small village too,
     // and the ways of building never fall in a regular pattern along the lane.
     let start = seed_unit_at(site.seed, STREAM_HOUSE, 0);
+    let first_court = seed_unit_at(site.seed, STREAM_COURT, 0);
+    // A great mosque or a palace keeps its court.
+    let landmarks = super::layout::landmarks_first(site);
     for (k, b) in out.buildings.iter_mut().enumerate() {
+        let court = k < landmarks || (first_court + k as f64 * SILVER).fract() < zone.courts();
+        if b.form == FORM_COURTYARD_HOUSE && b.material != MATERIAL_MONUMENT && !court {
+            b.form = FORM_HOUSE;
+        }
         let roll = (start + k as f64 * GOLDEN).fract();
         house(b, roll, shares, family == WET_FAMILY);
     }
@@ -346,12 +368,12 @@ mod tests {
     }
 
     #[test]
-    fn the_indus_rows_turn_to_villages_from_1000_bce_and_brick_from_1858() {
+    fn the_indus_rows_turn_to_villages_after_the_harappans_and_brick_from_1858() {
         assert_eq!(
-            family_for("indus", sindh(), YearsBp::of_year(-1001)),
+            family_for("indus", sindh(), YearsBp::of_year(-1400)),
             "indus"
         );
-        for year in [-1000, -320, 320, 1000] {
+        for year in [-1200, -1000, -320, 320, 1000] {
             assert_eq!(
                 family_for("indus", sindh(), YearsBp::of_year(year)),
                 VILLAGE_FAMILY,

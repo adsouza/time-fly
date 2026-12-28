@@ -1,0 +1,213 @@
+//! Tells the web page when the player dives, which years they fly in and which landmarks and animals
+//! they come across, for its count of how the game is played (`packaging/web/usage.js`). Only that:
+//! never the fly's position.
+use bevy::prelude::*;
+use timefly_core::deep_time::{CULTURAL_STOP_MAX_AGE, YearsBp, format_years_bp};
+use timefly_core::discoveries::{Chapter, Find, Kind};
+
+use crate::discoveries::Sighted;
+use crate::navigation::{DescentTo, ResumeDescent};
+use crate::region::{RegionEntered, RegionLeft, RegionSnapshotChanged};
+
+/// Counts dives, years, landmarks and animals. Only the web game has it.
+#[cfg(target_arch = "wasm32")]
+pub struct UsagePlugin;
+
+#[cfg(target_arch = "wasm32")]
+impl Plugin for UsagePlugin {
+    #[tracing::instrument(name = "UsagePlugin::build", level = "debug", skip_all)]
+    fn build(&self, app: &mut App) {
+        use crate::web_startup::count_usage;
+        // Before a flight that is resumed can land, which ends its `ResumeDescent`.
+        app.add_systems(
+            Update,
+            (|| count_usage("dived", "Dived into a region"))
+                .run_if(dived)
+                .after(crate::region::RegionSystems)
+                .before(crate::application::schedule::NavigationSystems),
+        );
+        app.add_systems(
+            Last,
+            (
+                years_flown_in.pipe(|In(years): In<Vec<YearsBp>>| {
+                    for year in years.into_iter().map(year_name) {
+                        count_usage(&format!("year/{year}"), &year);
+                    }
+                }),
+                |mut sighted: MessageReader<Sighted>| {
+                    for kind in sighted.read().filter_map(landmark_or_animal) {
+                        count_usage(&kind.id, &kind.name);
+                    }
+                },
+            ),
+        );
+    }
+}
+
+/// Whether the player has just dived: entered a region from the globe because they wanted to. A hop
+/// comes from another region, and the game itself takes them to a saved or shared place.
+pub fn dived(
+    mut left: MessageReader<RegionLeft>,
+    mut entered: MessageReader<RegionEntered>,
+    resuming: Option<Res<ResumeDescent>>,
+    mut in_region: Local<bool>,
+) -> bool {
+    if left.read().count() > 0 {
+        *in_region = false;
+    }
+    if entered.read().count() == 0 {
+        return false;
+    }
+    let asked = resuming.is_none_or(|r| r.to_what == DescentTo::OwnPlace);
+    !std::mem::replace(&mut *in_region, true) && asked
+}
+
+/// The dates of the regions the fly has come to, from the globe, a neighbour or another date. The
+/// slider passes many more over the globe, which nobody visits.
+pub fn years_flown_in(
+    mut entered: MessageReader<RegionEntered>,
+    mut changed: MessageReader<RegionSnapshotChanged>,
+) -> Vec<YearsBp> {
+    let entered = entered.read().map(|region| region.spec.snapshot);
+    let changed = changed.read().map(|change| change.to);
+    entered.chain(changed).collect()
+}
+
+/// A stop's name in the count: its year where people date things by one, its age before that.
+pub fn year_name(age: YearsBp) -> String {
+    let year = age.year().chronology();
+    if age.0 < 0.5 || age.0 > CULTURAL_STOP_MAX_AGE {
+        format_years_bp(age)
+    } else if year < 0 {
+        format!("{} BCE", -year)
+    } else {
+        format!("{year} CE")
+    }
+}
+
+/// What was sighted, if it is counted: a landmark (a volcano or wreck too) or an animal.
+pub fn landmark_or_animal(Sighted(sighting): &Sighted) -> Option<&'static Kind> {
+    let kind = Find::by_id(&sighting.find)?.kind();
+    [Chapter::Landmarks, Chapter::Animals]
+        .iter()
+        .any(|chapter| chapter.sections().contains(&kind.section))
+        .then_some(kind)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+
+    use timefly_core::deep_time::{StopCatalog, bce_age};
+    use timefly_core::discoveries::{Sighting, kinds};
+    use timefly_core::geo::RenderDir;
+    use timefly_core::region::grid::RegionSpec;
+
+    use super::*;
+    use crate::application::placement::Arrival;
+    use crate::globe_flight::opening_globe_flight;
+
+    fn enter(world: &mut World) -> bool {
+        world.write_message(RegionEntered {
+            spec: RegionSpec::new(RenderDir(bevy::math::DVec3::Y), YearsBp(0.0), 0),
+            fallback: false,
+        });
+        world.run_system_cached(dived).unwrap()
+    }
+
+    fn descend_to(world: &mut World, to_what: DescentTo) {
+        let over = opening_globe_flight().0.0;
+        world.insert_resource(ResumeDescent {
+            from: over,
+            to: over,
+            progress: 0.0,
+            hold: 0.5,
+            loaded_at: None,
+            elapsed_s: 0.0,
+            arrival: Arrival::At(default()),
+            to_what,
+        });
+    }
+
+    #[test]
+    fn a_dive_is_counted_but_no_hop_or_resumed_flight() {
+        let mut world = World::new();
+        world.init_resource::<Messages<RegionEntered>>();
+        world.init_resource::<Messages<RegionLeft>>();
+        descend_to(&mut world, DescentTo::LastFlight);
+        assert!(!enter(&mut world), "the game took the player there");
+        world.remove_resource::<ResumeDescent>();
+        assert!(!enter(&mut world), "a hop");
+        world.write_message(RegionLeft);
+        assert!(!world.run_system_cached(dived).unwrap(), "over the globe");
+        assert!(enter(&mut world));
+        assert!(!enter(&mut world), "a hop");
+
+        world.write_message(RegionLeft);
+        descend_to(&mut world, DescentTo::OwnPlace);
+        assert!(enter(&mut world), "the player asked to go there");
+        world.write_message(RegionLeft);
+        descend_to(&mut world, DescentTo::SharedView);
+        assert!(!enter(&mut world));
+    }
+
+    #[test]
+    fn years_are_counted_by_the_regions_flown_in() {
+        let mut world = World::new();
+        world.init_resource::<Messages<RegionEntered>>();
+        world.init_resource::<Messages<RegionSnapshotChanged>>();
+        let flown_in = |world: &mut World| world.run_system_cached(years_flown_in).unwrap();
+        assert!(flown_in(&mut world).is_empty());
+        let spec = |age| RegionSpec::new(RenderDir(bevy::math::DVec3::Y), age, 0);
+        let (now, then) = (YearsBp(0.0), YearsBp::of_year(1929));
+        world.write_message(RegionEntered {
+            spec: spec(now),
+            fallback: false,
+        });
+        world.write_message(RegionSnapshotChanged {
+            from: now,
+            to: then,
+            spec: spec(then),
+        });
+        assert_eq!(flown_in(&mut world), [now, then]);
+        assert!(flown_in(&mut world).is_empty());
+    }
+
+    #[test]
+    fn stops_are_named_by_year_and_deep_time_by_age() {
+        assert_eq!(year_name(YearsBp(0.0)), "Present");
+        assert_eq!(year_name(YearsBp::of_year(1929)), "1929 CE");
+        assert_eq!(year_name(bce_age(2610.0)), "2610 BCE");
+        assert_eq!(year_name(YearsBp(6.6e7)), "66 million years ago");
+        let stops = StopCatalog::shipped().stops();
+        let names: HashSet<String> = stops.iter().map(|stop| year_name(stop.age)).collect();
+        assert_eq!(names.len(), stops.len(), "no two stops share a name");
+    }
+
+    #[test]
+    fn landmarks_and_animals_are_counted_and_vehicles_are_not() {
+        let named = |chapter: Chapter| {
+            let kind = kinds()
+                .iter()
+                .find(|kind| chapter.sections().contains(&kind.section))
+                .unwrap();
+            let sighted = Sighted(Sighting {
+                find: kind.id.clone(),
+                at: String::new(),
+                lat: 0.0,
+                lon: 0.0,
+                altitude_m: 0.0,
+                age: YearsBp(0.0),
+                entered: None,
+                times: 1,
+            });
+            landmark_or_animal(&sighted) == Some(kind)
+        };
+        assert_eq!(
+            Chapter::ALL.map(named),
+            [true, false, false, true],
+            "{:?}",
+            Chapter::ALL
+        );
+    }
+}
