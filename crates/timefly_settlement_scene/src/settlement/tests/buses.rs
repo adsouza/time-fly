@@ -463,6 +463,9 @@ fn carts_drive_in_a_town_high_in_the_mountains() {
     };
     assert!(on(&mut app, 30.0) > 2);
     // The fly bumps into them up there, not far below at the height of the sea.
+    let (_, cart) = app.world().resource::<Buses>().poses().next().unwrap();
+    fly_to(&mut app, cart.at + DVec3::Y * 5.0);
+    app.update();
     let solid = scene_tests::moving_box_feet(app.world().resource());
     assert!(!solid.is_empty());
     for foot in solid {
