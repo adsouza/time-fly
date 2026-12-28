@@ -18,7 +18,7 @@ pub use timefly_shell::{
     swings, tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
-pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, window_memory};
+pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, updates, window_memory};
 pub use timefly_ui::ui;
 pub use timefly_underwater::underwater;
 
@@ -438,6 +438,10 @@ pub fn app(
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(path) = remembered {
         app.add_plugins(window_memory::WindowMemoryPlugin { path });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if resume::saves_flight(&args) && asset_reach(&args, bench.is_some()) == AssetReach::Play {
+        app.add_plugins(updates::UpdatesPlugin);
     }
     app.world_mut()
         .resource_mut::<globe::political::PoliticalMap>()

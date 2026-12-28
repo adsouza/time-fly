@@ -41,6 +41,9 @@ pub struct HullForm {
     pub flat_to: f32,
     /// The bottom's half-width as a share of the sheer's.
     pub chine: f32,
+    /// The depth (m) of the stem and the sternpost at their tips, where the bottom sweeps up
+    /// after the sheer; `None` where it stays down at the waterline.
+    pub posts_m: Option<f32>,
 }
 
 /// A sail plan on one mast.
@@ -135,6 +138,27 @@ pub struct PaddleWheel {
 pub struct Oars {
     pub per_side: u32,
     pub length_m: f32,
+    /// How far down the side from the rail they are pinned (m): 0 on the rail, more through
+    /// ports in the planking.
+    pub ports_m: f32,
+    /// How far each drops to the water over its length, as a share: less from low ports.
+    pub drop_share: f32,
+}
+
+/// Shields hung along both rails, lapping one another, in two colours by turns.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Shields {
+    pub per_side: u32,
+    pub radius_m: f32,
+    pub colours: [usize; 2],
+    pub boss_colour: usize,
+}
+
+/// A dragon's head carved at the stem and its tail at the stern, of the spars' wood.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Dragon {
+    /// Its eyes and teeth.
+    pub trim_colour: usize,
 }
 
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -182,6 +206,8 @@ pub struct VesselKit {
     /// Two narrow hulls joined by a deck (a double canoe).
     pub twin: bool,
     pub oars: Option<Oars>,
+    pub shields: Option<Shields>,
+    pub dragon: Option<Dragon>,
     /// How a wooden hull is built up, and of what width of plank.
     pub strakes: Timber,
 }
@@ -261,6 +287,7 @@ const BASE_FORM: HullForm = HullForm {
     end_share: 0.06,
     flat_to: 0.6,
     chine: 0.8,
+    posts_m: None,
 };
 
 /// A kit with only a hull, in `paint`.
@@ -281,6 +308,8 @@ fn bare(form: HullForm, hull: Paint) -> VesselKit {
         outrigger: None,
         twin: false,
         oars: None,
+        shields: None,
+        dragon: None,
         strakes: carvel(0.24),
     }
 }
@@ -964,6 +993,8 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             oars: Some(Oars {
                 per_side: 12,
                 length_m: 4.5,
+                ports_m: 0.0,
+                drop_share: 0.57,
             }),
             steering_oar: Some(SteeringOar { length_share: 0.3 }),
             strakes: carvel(0.2),
@@ -1049,6 +1080,8 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             oars: Some(Oars {
                 per_side: 20,
                 length_m: 5.0,
+                ports_m: 0.0,
+                drop_share: 0.57,
             }),
             steering_oar: Some(SteeringOar { length_share: 0.25 }),
             strakes: carvel(0.2),
@@ -1165,6 +1198,8 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             oars: Some(Oars {
                 per_side: 25,
                 length_m: 7.0,
+                ports_m: 0.0,
+                drop_share: 0.57,
             }),
             strakes: carvel(0.22),
             ..bare(
@@ -1352,10 +1387,17 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 wood(0.4, 0.28, 0.18, 0.85),
             )
         },
-        // A long, low clinker hull, its stem and stern curving high, oars and a broad red
+        // A long, low clinker hull, its stem and stern sweeping up into a carved dragon's head
+        // and tail, oars through ports under a row of yellow and black shields, and a broad red
         // square sail.
         "norse-longship" => VesselKit {
-            colours: vec![wood(0.3, 0.22, 0.15, 0.85), paint(0.7, 0.25, 0.2, 0.9)],
+            colours: vec![
+                wood(0.3, 0.22, 0.15, 0.85),
+                paint(0.7, 0.25, 0.2, 0.9),
+                painted_wood(0.8, 0.6, 0.16, 0.8),
+                painted_wood(0.07, 0.07, 0.075, 0.8),
+                paint(0.42, 0.42, 0.43, 0.5),
+            ],
             sail_colour: 1,
             masts: vec![Mast {
                 at: 0.0,
@@ -1370,19 +1412,30 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             oars: Some(Oars {
                 per_side: 16,
                 length_m: 4.5,
+                ports_m: 0.62,
+                drop_share: 0.28,
             }),
+            shields: Some(Shields {
+                per_side: 32,
+                radius_m: 0.45,
+                colours: [2, 3],
+                boss_colour: 4,
+            }),
+            dragon: Some(Dragon { trim_colour: 2 }),
             steering_oar: Some(SteeringOar { length_share: 0.18 }),
             strakes: clinker(0.25),
             ..bare(
                 HullForm {
                     deck_m: 1.1,
-                    prow_rise_m: 3.5,
-                    stern_rise_m: 3.2,
-                    rise_power: 3.0,
-                    fineness: 3.0,
-                    end_share: 0.04,
+                    deck_drop_m: 0.45,
+                    prow_rise_m: 2.6,
+                    stern_rise_m: 2.4,
+                    rise_power: 8.0,
+                    fineness: 2.4,
+                    end_share: 0.05,
                     flat_to: 0.55,
                     chine: 0.6,
+                    posts_m: Some(0.42),
                     ..BASE_FORM
                 },
                 wood(0.3, 0.22, 0.15, 0.85),

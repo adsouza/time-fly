@@ -10,6 +10,7 @@
 //! - [`mangroves`]: where mangrove forests stand today (the ecology field's mangrove level).
 //! - [`forests`]: where forests stood at 1991 and Present and the kind of their trees (the forest
 //!   field).
+//! - [`iceland`]: Iceland's birch woods by date, which stand in for the forest maps there.
 //! - [`tree_heights`]: how tall the trees stand (in the forest field's flags byte).
 //!
 //! - [`place`]: the plants of a tile, as a pure function of the region grid (Task 9).
@@ -20,6 +21,7 @@ pub mod bed_life;
 pub mod continent;
 pub mod cultivated;
 pub mod forests;
+pub mod iceland;
 pub mod kinds;
 pub mod mangroves;
 pub use crate::spatial as lattice;

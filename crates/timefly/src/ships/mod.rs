@@ -33,6 +33,7 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod double_ender;
 mod ferry;
 mod gondola;
 pub mod harbour;
@@ -40,8 +41,10 @@ mod houseboat;
 mod ice;
 pub mod kits;
 pub mod landing;
+mod longship;
 pub mod meshes;
 mod rowboat;
+mod slip;
 pub mod submarine;
 pub mod timber;
 mod townboat;
@@ -367,7 +370,7 @@ pub struct ShipAssets {
     smoke: Handle<StandardMaterial>,
     pub kits: Vec<Option<KitAssets>>,
     /// Each [`craft::Finish`]'s, in [`craft::Finish::ALL`]'s order.
-    pub finishes: [Handle<StandardMaterial>; 4],
+    pub finishes: [Handle<StandardMaterial>; craft::Finish::ALL.len()],
     pub wake: Handle<Mesh>,
     pub foam: Handle<StandardMaterial>,
 }
@@ -478,7 +481,7 @@ fn craft_assets(
     v: &Vessel,
     meshes: &mut Assets<Mesh>,
     paint: &Handle<StandardMaterial>,
-    finishes: &[Handle<StandardMaterial>; 4],
+    finishes: &[Handle<StandardMaterial>],
 ) -> Option<KitAssets> {
     let craft = craft::craft(&v.type_id, &v.hull)?;
     let look = |finish| {
@@ -546,16 +549,17 @@ pub(crate) fn load_ship_assets(
         ..bottom(None)
     });
     let finishes = craft::Finish::ALL.map(|finish| {
-        let (roughness, metallic, floor) = match finish {
-            craft::Finish::Gloss => (0.28, 0.0, 0.05),
-            craft::Finish::Matte => (0.85, 0.0, 0.16),
-            craft::Finish::Metal => (0.35, 0.6, 0.3),
-            craft::Finish::White => (0.4, 0.0, 0.93),
+        let (roughness, metallic) = match finish {
+            craft::Finish::Gloss => (0.28, 0.0),
+            craft::Finish::Matte => (0.85, 0.0),
+            craft::Finish::Metal => (0.35, 0.6),
+            _ => (0.4, 0.0),
         };
+        let [r, g, b] = finish.shade();
         materials.add(StandardMaterial {
             perceptual_roughness: roughness,
             metallic,
-            emissive: shade_floor_emissive(Color::srgb(floor, floor, floor)),
+            emissive: shade_floor_emissive(Color::srgb(r, g, b)),
             alpha_mode: crate::scene::FADES,
             ..bottom(None)
         })
@@ -1190,18 +1194,21 @@ fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
 }
 
 #[derive(Component)]
-struct Smoke {
+pub struct Smoke {
     mouth: Vec3,
     phase: f64,
     /// Its puffs' size as a share of a liner's.
     size: f32,
+    /// How fast its boat goes, as a share of its full speed; less than 0 astern.
+    way: f32,
 }
 
 fn drift_smoke(time: Res<Time<Virtual>>, mut smoke: Query<(&Smoke, &mut Transform)>) {
     for (p, mut transform) in &mut smoke {
         let t = (time.elapsed_secs_f64() / 5. + p.phase).fract() as f32;
         let radius = (2.5 + 7. * t) * (1. - t.powi(4));
-        transform.translation = p.mouth + Vec3::new(-48. * t, 23. * t.sqrt(), 2. * t) * p.size;
+        transform.translation =
+            p.mouth + Vec3::new(-48. * p.way * t, 23. * t.sqrt(), 2. * t) * p.size;
         transform.scale = Vec3::new(1.65, 1., 1.) * radius * p.size;
     }
 }
@@ -1310,16 +1317,23 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
                 )
             };
             if !furled {
-                let size = if craft::is_craft(&shipped_vessels()[index].type_id) {
-                    0.16
-                } else {
-                    1.0
+                let v = &shipped_vessels()[index];
+                let size = match craft::is_craft(&v.type_id) {
+                    true if v.hull.length_m < 40.0 => 0.16,
+                    true => 0.4,
+                    false => 1.0,
                 };
+                let way = 1.0;
                 for (stack, &mouth) in kit.iter().flat_map(|k| &k.exhaust).enumerate() {
                     for i in 0..5 {
                         let phase = f64::from(i) / 5. + stack as f64 * 0.13;
                         b.spawn((
-                            Smoke { mouth, phase, size },
+                            Smoke {
+                                mouth,
+                                phase,
+                                size,
+                                way,
+                            },
                             part(
                                 &assets.puff,
                                 &assets.smoke,

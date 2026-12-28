@@ -11,13 +11,46 @@ use std::f64::consts::{PI, TAU};
 /// The height (m) of the ground at a place.
 pub type Ground<'a> = dyn Fn(DVec2) -> f64 + 'a;
 
-/// The share of a step a foot is on the ground, on two legs and on four.
-pub(super) const DUTY_TWO: f64 = 0.64;
-pub(super) const DUTY_FOUR: f64 = 0.72;
-/// How far the hips sink as it walks, over their height.
-pub(super) const SINK: f32 = 0.03;
-/// How high a foot is lifted, over the hips' height.
-const LIFT: f64 = 0.11;
+/// How a kind steps.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Step {
+    /// The share of a step a foot is on the ground.
+    pub duty: f64,
+    /// How far the hips sink as it walks, over their height.
+    pub sink: f32,
+    /// How high a foot is lifted, over the hips' height.
+    pub lift: f64,
+    /// How far the heel is up as the foot leaves the ground (radians).
+    pub heel: f64,
+    /// How much of its legs' reach, both ways, a stride takes.
+    pub span: f64,
+}
+
+impl Step {
+    pub const TWO_LEGS: Step = Step {
+        duty: 0.64,
+        sink: 0.03,
+        lift: 0.11,
+        heel: 0.5,
+        span: 1.8,
+    };
+    pub const FOUR_LEGS: Step = Step {
+        duty: 0.72,
+        sink: 0.03,
+        lift: 0.11,
+        heel: 0.22,
+        span: 1.8,
+    };
+    /// A long, swinging stride that rolls over the hoof.
+    pub const HORSE: Step = Step {
+        duty: 0.62,
+        sink: 0.06,
+        lift: 0.1,
+        heel: 0.55,
+        span: 1.68,
+    };
+}
+
 /// The share of a step the heel comes up over before the foot leaves the ground.
 const HEEL: f64 = 0.24;
 
@@ -56,9 +89,47 @@ pub struct Figure {
     /// Where its head looks (radians about +y) and how wide its jaw gapes, 0 to 1.
     pub gaze: f32,
     pub gape: f32,
+    /// How far its mouth is down at the grass, 0 to 1, for a kind with a [`Neck`].
+    pub bow: f32,
+    pub neck: Option<Neck>,
+}
+
+/// The two joints a grazer lowers its head by.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Neck {
+    /// Where the neck leaves the shoulders, and the head the neck (model m).
+    pub root: Vec3,
+    pub poll: Vec3,
+    /// How far (radians) the neck turns down about its root with the mouth on the ground, and the
+    /// head about the poll from where the neck then holds it.
+    pub down: [f32; 2],
+}
+
+impl Neck {
+    /// How the neck and the head move from their places at rest, `bow` of the way down.
+    pub fn bent(&self, bow: f32) -> [Swing; 2] {
+        let bow = smooth(f64::from(bow)) as f32;
+        let about = |joint: Vec3, turn: Quat| Swing {
+            turn,
+            shift: joint - turn * joint,
+        };
+        let neck = about(self.root, Quat::from_rotation_z(-self.down[0] * bow));
+        let head = about(self.poll, Quat::from_rotation_z(-self.down[1] * bow));
+        let together = Swing {
+            turn: neck.turn * head.turn,
+            shift: neck.apply(head.shift),
+        };
+        [neck, together]
+    }
 }
 
 impl Figure {
+    /// How its neck and head are bent, `alert` (0 to 1) bringing them back up; `None` for a kind
+    /// whose neck doesn't bend.
+    pub fn nod(&self, alert: f32) -> Option<[Swing; 2]> {
+        Some(self.neck?.bent(self.bow * (1. - alert)))
+    }
+
     /// How the piece `bone` of `limb` is moved from its place at rest (model m).
     pub fn swing(&self, limb: &Limb, bone: Bone) -> Swing {
         let legs = self.legs.iter().flatten();
@@ -124,7 +195,7 @@ impl Gait {
         spin: f64,
         dt: f64,
     ) {
-        let duty = duty(build);
+        let duty = build.step.duty;
         let round = 0.5 * (build.sweep().min(3. * build.girth) + build.girth);
         let pace = moved.length() + spin.abs() * round;
         let goes = pace > 0.04 * build.walk_mps;
@@ -180,7 +251,7 @@ impl Gait {
     /// How fast (steps/s) it must step for no foot on the ground to be left too far behind by a
     /// body that has just set off or sped up.
     fn hurry(&self, build: &Build, at: DVec2, heading: f64, moved: DVec2) -> f64 {
-        let most = (0.5 * duty(build) + 0.03) * build.stride_m;
+        let most = (0.5 * build.step.duty + 0.03) * build.stride_m;
         let on = moved.normalize_or_zero();
         let need = |(foot, limb): (&Foot, &Limb)| {
             let behind = (rests(limb, build.scale, at, heading) - foot.at).dot(on);
@@ -227,15 +298,15 @@ impl Gait {
         } else {
             0.006 * (2. * beat).cos()
         };
-        let down = self.moving * tall * (f64::from(SINK) + bob);
+        let down = self.moving * tall * (f64::from(build.step.sink) + bob);
         let rock = self.moving * 0.02 * beat.sin();
         let turn = Quat::from_rotation_y(-heading as f32)
             * Quat::from_rotation_z(pitch as f32)
             * Quat::from_rotation_x((rock - roll) as f32);
         let stand = DVec3::new(at.x, middle - down, at.y);
         let back = turn.inverse();
-        let duty = duty(build);
-        let heel = if biped { 0.5 } else { 0.22 };
+        let duty = build.step.duty;
+        let heel = build.step.heel;
         let mut legs = [None; 4];
         for ((leg, foot), limb) in legs.iter_mut().zip(&self.feet).zip(&build.limbs) {
             let (up, tip) = if foot.lifted.is_some() {
@@ -247,7 +318,7 @@ impl Gait {
             } else {
                 (0., heel * smooth((foot.part - 1. + HEEL) / HEEL))
             };
-            let height = ground(foot.at) + LIFT * tall * up;
+            let height = ground(foot.at) + build.step.lift * tall * up;
             let ball = DVec3::new(foot.at.x, height, foot.at.y) - stand;
             let footing = Footing {
                 ball: back * ball.as_vec3() / build.scale,
@@ -263,7 +334,14 @@ impl Gait {
             tail: self.tail as f32,
             gaze: 0.,
             gape: 0.,
+            bow: 0.,
+            neck: build.neck,
         }
+    }
+
+    /// Where it is in its stride: 1 as all its legs have stepped, and how much it is on the move.
+    pub(super) fn beat(&self) -> (f64, f64) {
+        (self.steps.fract(), self.moving)
     }
 
     /// Where each foot is on the ground, and `None` for one in the air.
@@ -271,14 +349,6 @@ impl Gait {
     pub(super) fn planted(&self) -> Vec<Option<DVec2>> {
         let foot = |f: &Foot| f.lifted.is_none().then_some(f.at);
         self.feet.iter().map(foot).collect()
-    }
-}
-
-fn duty(build: &Build) -> f64 {
-    if build.limbs.len() == 2 {
-        DUTY_TWO
-    } else {
-        DUTY_FOUR
     }
 }
 

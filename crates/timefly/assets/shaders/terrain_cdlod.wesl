@@ -98,7 +98,8 @@ struct TerrainLook {
     // half its width and its height (m). Zeros where there are fewer.
     mouths: array<vec4<f32>, 4>,
     // The region's sky as its water reflects it (`WaterLook`): rgb, the zenith's colour; w, the
-    // reflectance straight down. Then rgb, the horizon's colour.
+    // reflectance straight down. Then rgb, the horizon's colour; w, 1 where no wood lines the
+    // rivers (`bare_banks`).
     sky_zenith: vec4<f32>,
     sky_horizon: vec4<f32>,
 }

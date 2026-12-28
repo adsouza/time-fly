@@ -26,6 +26,7 @@ culture/cities/ghsl_E1990.bin
 culture/cities/ghsl_E2020.bin
 culture/regions.json
 culture/maritime.json
+culture/double_enders.json
 culture/ferries.json
 culture/chronology.json
 landmarks/sites/historic-precincts.json
@@ -44,11 +45,16 @@ buildings/modern/courts.bin
 buildings/modern/cemeteries.bin
 buildings/modern/building_uses.bin
 buildings/modern/index.json
+buildings/modern/windows.bin
 buildings/modern/playgrounds.bin
 buildings/modern/shop_streets.bin
 streetcars/lines.bin
 roads/historical/index.json
 roads/modern/index.json
+roads/modern/coverage.bin
+roads/modern/fringe.json
+roads/modern/road-clearance.bin
+roads/modern/rail-clearance.bin
 osm/history/buildings/index.json
 osm/history/roads/index.json
 hydrology/ohm/waterways.bin

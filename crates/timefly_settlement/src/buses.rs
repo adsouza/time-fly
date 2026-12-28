@@ -1,4 +1,4 @@
-//! London's double-deckers of every age and Karachi's minibus ([`Kind`]). Each model looks along +X with y = 0 the
+//! London's double-deckers of every age, Karachi's minibus and New York's ambulances ([`Kind`]). Each model looks along +X with y = 0 the
 //! road and its middle at the origin; the pavement is on its left (−Z). A horse bus is modelled
 //! in parts, for its horses and wheels move ([`horses`]).
 use crate::prelude::*;
@@ -6,6 +6,8 @@ use bevy_mesh::Mesh;
 use timefly_core::transport::buses::kinds::Kind;
 use timefly_geom::{Builder, taper};
 
+mod ambulance;
+mod canvas;
 mod display;
 mod half_cab;
 pub mod horses;
@@ -36,6 +38,8 @@ pub enum Paint {
     /// The bus's own two colours ([`livery`]).
     Livery,
     Trim,
+    /// A lamp that flashes while an ambulance is on a call, in one of two turns.
+    Flash([u8; 3], bool),
     /// Its horses' coats, and their manes and tails ([`horses::coat`]).
     Coat,
     Mane,
@@ -203,6 +207,7 @@ pub fn model(kind: Kind) -> Parts {
         Kind::Metrobus => metrobus::build(&mut shapes),
         Kind::LowFloor => low_floor::build(&mut shapes),
         Kind::Minibus => minibus::build(&mut shapes),
+        Kind::NycEms | Kind::Fdny => ambulance::build(kind, &mut shapes),
     }
     shapes.parts()
 }
@@ -233,6 +238,7 @@ pub fn height_m(kind: Kind) -> f32 {
         Kind::Metrobus => metrobus::HEIGHT_M,
         Kind::LowFloor => low_floor::HEIGHT_M,
         Kind::Minibus => minibus::HEIGHT_M,
+        Kind::NycEms | Kind::Fdny => ambulance::HEIGHT_M,
     }
 }
 
@@ -247,6 +253,7 @@ fn half_width_m(kind: Kind) -> f32 {
         Kind::Metrobus => metrobus::SIDE,
         Kind::LowFloor => low_floor::SIDE,
         Kind::Minibus => minibus::SIDE,
+        Kind::NycEms | Kind::Fdny => ambulance::SIDE,
     }
 }
 

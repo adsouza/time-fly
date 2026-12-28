@@ -5,9 +5,9 @@
 //! sway it. Every timber is laid along its grain as it is built ([`super::timber`]).
 //!
 //! Local axes: `+x` toward the prow, `+y` up, `+z` to starboard; the waterline's centre at the
-//! origin. Every part keeps within the hull's `±length / 2` and `±beam / 2` (a steering oar or a
-//! yard may reach a little past the sides, as the real ones did), and the hull reaches the
-//! draft below the water. Faces are flat-shaded, every triangle its own vertices.
+//! origin. Every part keeps within the hull's `±length / 2` and `±beam / 2` (a steering oar, a
+//! yard or a shield may reach a little past the sides, and a carved head past the stem, as the
+//! real ones did), and the hull reaches the draft below the water. Faces are flat-shaded, every triangle its own vertices.
 
 use bevy::mesh::Indices;
 use bevy::prelude::*;
@@ -16,6 +16,7 @@ use timefly_landmarks::geometry::Builder;
 use timefly_texgen::wood::Wood;
 
 use super::kits::{Coat, DeckDetail, Ends, HullForm, Rig, VesselKit};
+use super::longship;
 use super::timber::{Part, SPAR, Timber};
 
 /// Rings along a long hull, stern to prow.
@@ -23,6 +24,9 @@ const HULL_RINGS: usize = 24;
 /// Segments round a round hull, and its rings from the keel to the rim.
 const BOWL_SIDES: usize = 16;
 const BOWL_RINGS: usize = 3;
+/// The share of the half-length, fore and aft of amidships, that the rowers' benches take up.
+pub const OARED_SHARE: f32 = 0.55;
+
 /// The hull's half-beam at `u` (−1 stern, 1 prow) as a share of the half-beam: full amidships,
 /// drawing in toward the ends to `form.end_share`.
 pub fn half_beam_share(form: &HullForm, u: f32) -> f32 {
@@ -44,10 +48,25 @@ pub fn sheer_m(form: &HullForm, u: f32) -> f32 {
 }
 
 /// The bottom at `u` (m): flat at the draft amidships, curving up toward the waterline past
-/// `form.flat_to` of the half-length.
+/// `form.flat_to` of the half-length, and on up after the sheer where the form has posts.
 pub fn bottom_m(form: &HullForm, u: f32, draft: f32) -> f32 {
     let t = ((u.abs() - form.flat_to) / (1.0 - form.flat_to).max(1e-3)).clamp(0.0, 1.0);
-    -draft + (draft + 0.3 * form.deck_m.min(1.0)) * t * t
+    let foot = 0.3 * form.deck_m.min(1.0);
+    let sweep = form.posts_m.map_or(0.0, |depth| {
+        let climb = sheer_m(form, u.signum()) - depth - foot;
+        climb.max(0.0) * u.abs().powf(form.rise_power)
+    });
+    -draft + (draft + foot) * t * t + sweep
+}
+
+/// The rail at `u` on `side` (−1 port, 1 starboard) of `h`, and the way down the planking from
+/// it.
+pub fn side_at(h: &Hull, form: &HullForm, u: f32, side: f32) -> (Vec3, Vec3) {
+    let x = u * h.length_m as f32 / 2.0;
+    let w = side * h.beam_m as f32 / 2.0 * half_beam_share(form, u);
+    let rail = Vec3::new(x, sheer_m(form, u), w);
+    let chine = Vec3::new(x, bottom_m(form, u, h.draft_m as f32), w * form.chine);
+    (rail, (chine - rail).normalize_or(Vec3::NEG_Y))
 }
 
 /// A hull: its sides and bottom, and the deck (or the floor) in it.
@@ -77,7 +96,14 @@ fn long_hull(hull: &Hull, form: &HullForm) -> Shell {
         hull.beam_m as f32 / 2.0,
         hull.draft_m as f32,
     );
-    let ring_u = |k: usize| -1.0 + 2.0 * k as f32 / HULL_RINGS as f32;
+    let ring_u = |k: usize| {
+        let u = -1.0 + 2.0 * k as f32 / HULL_RINGS as f32;
+        // Closer together toward posts, which curve the most there.
+        match form.posts_m {
+            Some(_) => u * (1.5 - 0.5 * u * u),
+            None => u,
+        }
+    };
     let mut points = Vec::new();
     for k in 0..=HULL_RINGS {
         let u = ring_u(k);
@@ -401,10 +427,11 @@ const WHEEL_PADDLES: usize = 8;
 /// A rope's radius in the rigging (m).
 const ROPE_M: f32 = 0.04;
 
-/// An oar of `length_m` from its thole (the origin) out to starboard and down into the water.
-pub fn oar(length_m: f32) -> Part {
+/// An oar of `length_m` from its thole (the origin) out to starboard and down into the water,
+/// dropping `drop_share` of its length.
+pub fn oar(length_m: f32, drop_share: f32) -> Part {
     let mut b = Part::default();
-    let dir = Vec3::new(0.0, -0.55, 0.8).normalize();
+    let dir = Vec3::new(0.0, -drop_share, (1.0 - drop_share * drop_share).sqrt());
     let along = Quat::from_rotation_arc(Vec3::Z, dir);
     // The loom (square, as cheap as a prism is not) and the blade, a board on its outer part.
     b.beam(
@@ -565,23 +592,41 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
             .append(&one.skin, Vec3::ZERO);
         body.boards(kit.deck_colour).append(&one.deck, Vec3::ZERO);
     }
-    // Banks of oars along the middle of the hull, pinned at the gunwale.
+    // Banks of oars along the middle of the hull, pinned at the gunwale or below it.
     let oars = kit.oars.as_ref().map(|oars| {
         let mut pins = Vec::new();
         for k in 0..oars.per_side {
-            let u = -0.55 + 1.1 * (k as f32 + 0.5) / oars.per_side as f32;
-            let w = half_b * half_beam_share(&kit.form, u);
+            let u = OARED_SHARE * (2.0 * (k as f32 + 0.5) / oars.per_side as f32 - 1.0);
             for side in [-1.0f32, 1.0] {
-                pins.push((Vec3::new(u * half_l, sheer_m(&kit.form, u), side * w), side));
+                let (rail, down) = side_at(h, &kit.form, u, side);
+                pins.push((rail + down * oars.ports_m, side));
             }
         }
         let oar = Piece {
             colour: kit.spar_colour,
             timber: body.timber(kit.spar_colour, SPAR),
-            part: oar(oars.length_m),
+            part: oar(oars.length_m, oars.drop_share),
         };
         (oar, pins)
     });
+    if let Some(shields) = &kit.shields {
+        for k in 0..shields.per_side {
+            for side in [-1.0f32, 1.0] {
+                let (mut face, mut boss) = (Part::default(), Part::default());
+                longship::shield(&mut face, &mut boss, (h, &kit.form), shields, (k, side));
+                let colour = shields.colours[k as usize % 2];
+                body.boards(colour).append(&face, Vec3::ZERO);
+                body.boards(shields.boss_colour).append(&boss, Vec3::ZERO);
+            }
+        }
+    }
+    if let Some(dragon) = &kit.dragon {
+        let tip = |u: f32| Vec3::new(u * half_l, sheer_m(&kit.form, u), 0.0);
+        let (mut carving, mut trim) = (Part::default(), Part::default());
+        longship::dragon(&mut carving, &mut trim, [tip(1.0), tip(-1.0)]);
+        body.spars(kit.spar_colour).append(&carving, Vec3::ZERO);
+        body.boards(dragon.trim_colour).append(&trim, Vec3::ZERO);
+    }
     // An outrigger's float on booms to starboard.
     if let Some(float_colour) = kit.outrigger {
         let float_len = 0.6 * h.length_m as f32;
@@ -642,7 +687,9 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
     for m in &kit.masts {
         let foot = Vec3::new(m.at * half_l, deck, 0.0);
         let head = foot + Vec3::Y * m.height_m;
-        body.spars(kit.spar_colour).spar(foot, head, m.radius_m);
+        // Stepped on the deck, which may lie below the rail.
+        let step = foot - Vec3::Y * kit.form.deck_drop_m;
+        body.spars(kit.spar_colour).spar(step, head, m.radius_m);
         let mut s = Sail::default();
         sail(&mut s, &m.rig);
         if !s.cloth.is_empty() {

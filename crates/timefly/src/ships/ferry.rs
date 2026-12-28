@@ -18,7 +18,10 @@ pub enum Ferry {
     Commuter,
 }
 
-const WHITE: [u8; 3] = [240, 242, 243];
+pub(super) const WHITE: [u8; 3] = [240, 242, 243];
+/// The Staten Island Ferry's paints, each with a finish of its own.
+pub(super) const MUNICIPAL_ORANGE: [u8; 3] = [240, 122, 28];
+pub(super) const MAROON: [u8; 3] = [112, 34, 36];
 const GLASS: [u8; 3] = [30, 40, 48];
 const DECK: [u8; 3] = [132, 140, 146];
 const RUBBER: [u8; 3] = [28, 29, 31];
@@ -40,13 +43,13 @@ pub fn look(type_id: &str) -> Option<Ferry> {
 
 /// A level rectangle: from `aft` to `fore` along the boat and `half` its width.
 #[derive(Clone, Copy)]
-struct Plan {
+pub(super) struct Plan {
     aft: f32,
     fore: f32,
     half: f32,
 }
 
-fn plan(aft: f32, fore: f32, half: f32) -> Plan {
+pub(super) fn plan(aft: f32, fore: f32, half: f32) -> Plan {
     Plan { aft, fore, half }
 }
 
@@ -113,7 +116,7 @@ impl House {
 }
 
 /// A rail with posts along `points`, its top `high` metres over them.
-fn rail(b: &mut Builder, points: &[Vec3], high: f32) {
+pub(super) fn rail(b: &mut Builder, points: &[Vec3], high: f32) {
     for w in points.windows(2) {
         for y in [high, high * 0.5] {
             b.prism(w[0] + Vec3::Y * y, w[1] + Vec3::Y * y, 0.022);
@@ -150,7 +153,7 @@ fn benches(b: &mut Builder, aft: f32, fore: f32, half: f32, deck: f32) {
 }
 
 /// A slab of deck `thick` metres deep whose top is at `y`.
-fn slab(b: &mut Builder, p: Plan, y: f32, thick: f32) {
+pub(super) fn slab(b: &mut Builder, p: Plan, y: f32, thick: f32) {
     b.cuboid(
         Vec3::new((p.aft + p.fore) / 2.0, y - thick / 2.0, 0.0),
         Vec3::new(p.fore - p.aft, thick, 2.0 * p.half),
@@ -458,14 +461,22 @@ fn commuter(hull: &Hull) -> Craft {
 
 /// The craft of its gloss, matte and metal parts, whose collider's deck, top and the place of that
 /// top are `heights`.
-fn finished([mut gloss, matte, metal]: [Layers; 3], below: &Builder, heights: [f32; 3]) -> Craft {
+pub(super) fn finished(
+    [mut gloss, matte, metal]: [Layers; 3],
+    below: &Builder,
+    heights: [f32; 3],
+) -> Craft {
     let [deck_m, top_m, top_x_m] = heights;
     let white = gloss.split_off(WHITE);
+    let orange = gloss.split_off(MUNICIPAL_ORANGE);
+    let maroon = gloss.split_off(MAROON);
     let parts = [
         (Finish::Gloss, gloss),
         (Finish::Matte, matte),
         (Finish::Metal, metal),
         (Finish::White, white),
+        (Finish::Orange, orange),
+        (Finish::Maroon, maroon),
     ];
     let parts = parts.into_iter();
     Craft {

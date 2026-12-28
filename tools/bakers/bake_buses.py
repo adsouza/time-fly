@@ -49,6 +49,8 @@ CITIES = {
     "london": (-0.26, 51.44, 0.03, 51.58),
     # Karachi. Its surveyed streets reach from Clifton to Liaquatabad and Gulshan-e-Iqbal.
     "karachi": (66.93, 24.78, 67.16, 25.02),
+    # Manhattan up to 125th Street, with Brooklyn and Queens across the river.
+    "new_york": (-74.03, 40.69, -73.90, 40.84),
 }
 # The pack rows' widths (m) of the main streets: tertiary, secondary, primary and trunk.
 WIDTHS = (7, 8, 9, 10)

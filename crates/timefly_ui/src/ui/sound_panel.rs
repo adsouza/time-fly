@@ -454,7 +454,8 @@ fn place(
         let x = left + REACH_PX.x + tilt_button::WIDTH_PX + GAP_PX;
         let readouts = corner.iter().filter_map(seen);
         let readouts = readouts.filter(|r| !r.is_empty() && r.min.y < TOP_PX + PILL_HEIGHT_PX);
-        let end = readouts.map(|r| r.min.x).fold(width, f32::min);
+        let buttons = width - super::left_of_corner_buttons(2);
+        let end = readouts.map(|r| r.min.x).fold(buttons, f32::min);
         (x + BUTTON_WIDTH_PX + BESIDE_GAP_PX <= end)
             .then_some(Vec2::new(x + BUTTON_WIDTH_PX * 0.5, TOP_PX))
     };

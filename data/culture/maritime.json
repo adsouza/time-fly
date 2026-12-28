@@ -233,13 +233,19 @@
       "era": ["800 CE", "1100 CE"],
       "hull": { "length_m": 30.0, "beam_m": 3.8, "draft_m": 0.9 },
       "speed_mps": 3.0,
-      "look": "A long, low clinker-built hull with a high curved stem and stern, a row of shields along the sides, oars and a broad square sail.",
+      "look": "A long, low clinker-built hull whose stem sweeps up into a carved dragon's head and its sternpost into a curled tail, with a row of overlapping yellow and black shields along each side, oars through ports below them and a broad square sail.",
       "calls": [
         "size: 30 m by 3.8 m, as Skuldelev 2",
-        "speed: 3 m/s"
+        "speed: 3 m/s",
+        "dragon: no head survives on a warship's stem; ours follows the Ladby ship's mane, the Oseberg ship's serpent head and tail and the sagas, on every longship though the sagas give one only to great men's ships",
+        "shields: 32 a side in yellow and black, as on the Gokstad ship; hung at sea as well as in harbor"
       ],
       "citations": [
-        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)"
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)",
+        "Nicolaysen, N. (1882). Langskibet fra Gokstad ved Sandefjord. Kristiania: Cammermeyer. (The Gokstad ship: 16 oars and 32 shields a side, yellow and black by turns.)",
+        "Sørensen, A. C. (2001). Ladby: A Danish Ship-Grave from the Viking Age. Ships and Boats of the North 3. Roskilde: Viking Ship Museum. (The iron curls of a dragon's mane at the stem.)",
+        "Brøgger, A. W., Falk, H. & Shetelig, H. (eds.) (1917). Osebergfundet, vol. 1. Kristiania: Universitetets Oldsaksamling. (The serpent's head and tail at the ends of the Oseberg ship.)",
+        "Snorri Sturluson, Heimskringla, Saga of Olaf Tryggvason. (The Long Serpent, its head and tail gilded.)"
       ]
     },
     {
@@ -470,6 +476,119 @@
       ],
       "citations": [
         "Wikipedia, NY Waterway. https://en.wikipedia.org/wiki/NY_Waterway"
+      ]
+    },
+    {
+      "id": "twin-ferry",
+      "name": "Twin-hulled steam ferry",
+      "era": ["1812 CE", "1835 CE"],
+      "hull": { "length_m": 24.0, "beam_m": 9.0, "draft_m": 1.3 },
+      "speed_mps": 2.6,
+      "look": "Two narrow wooden hulls under one broad deck with the paddle wheel between them, a low house over the engine with a thin black stack, awnings either side, and a rudder at each end.",
+      "calls": [
+        "size: a call, about 80 by 30 ft",
+        "speed: a call, from a crossing of the Hudson in about a quarter of an hour",
+        "look: a call, from the twin hulls and the wheel between them"
+      ],
+      "citations": [
+        "Dickinson, H. W. (1913). Robert Fulton, Engineer and Artist: His Life and Works. London: John Lane. Ch. 11. (His ferry-boats' twin hulls with the wheel between them.)",
+        "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
+      ]
+    },
+    {
+      "id": "sidewheel-ferry",
+      "name": "Side-wheel ferry",
+      "era": ["1836 CE", "1910 CE"],
+      "hull": { "length_m": 52.0, "beam_m": 16.5, "draft_m": 2.4 },
+      "speed_mps": 4.8,
+      "look": "A white double-ended boat with rounded decks that overhang the hull, a long cabin with paddle boxes at its middle, a walking beam and one tall black stack over it, and a small pilothouse at each end.",
+      "calls": [
+        "size: a call, by Staten Island boats of the 1860s (hulls of 179 by 29 ft and 202 by 34 ft, without the guards that carry the paddle boxes)",
+        "speed: a call, about 9 knots"
+      ],
+      "citations": [
+        "SIFerry.com, Staten Island ferryboats and their sizes. https://siferry.com/?p=377",
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "beam-ferry",
+      "name": "Staten Island side-wheel ferry",
+      "era": ["1888 CE", "1912 CE"],
+      "hull": { "length_m": 68.0, "beam_m": 18.6, "draft_m": 3.0 },
+      "speed_mps": 6.2,
+      "look": "A long white side-wheel double-ender with two passenger decks, paddle boxes, a walking beam, a black stack and a pilothouse at each end.",
+      "calls": [
+        "size: the Robert Garrett of 1888, 225 by 61 ft",
+        "speed: a call, about 12 knots"
+      ],
+      "citations": [
+        "SIFerry.com, Staten Island ferryboats and their sizes. https://siferry.com/?p=377",
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "steam-ferry",
+      "name": "Steam ferry",
+      "era": ["1888 CE", "1967 CE"],
+      "hull": { "length_m": 62.0, "beam_m": 19.0, "draft_m": 3.4 },
+      "speed_mps": 5.5,
+      "look": "A double-ended screw steamer with rounded ends, two decks of cabins in white over a dark green lower deck, one tall buff stack with a black top at the middle and a pilothouse at each end.",
+      "calls": [
+        "size: a call, between the side-wheelers before them and the Binghamton of 1905 (231 ft)",
+        "speed: a call, about 11 knots",
+        "colors: a call; each railroad had its own"
+      ],
+      "citations": [
+        "Wikipedia, Binghamton (ferryboat). https://en.wikipedia.org/wiki/Binghamton_(ferryboat)",
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "staten-island-steamer",
+      "name": "Staten Island steam ferry",
+      "era": ["1926 CE", "1964 CE"],
+      "hull": { "length_m": 77.0, "beam_m": 20.0, "draft_m": 4.0 },
+      "speed_mps": 7.2,
+      "look": "A maroon double-ended steamer with three decks, rounded ends, one tall dark stack at the middle and a pilothouse at each end.",
+      "calls": [
+        "size: a call, between the classes of the 1920s and 1930s",
+        "speed: a call, about 14 knots",
+        "look: a call, one boat for several classes",
+        "color: maroon from 1926"
+      ],
+      "citations": [
+        "Wikipedia, Staten Island Ferry (the maroon paint of 1926, the classes). https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "kennedy-ferry",
+      "name": "Staten Island diesel ferry",
+      "era": ["1965 CE", "2021 CE"],
+      "hull": { "length_m": 90.5, "beam_m": 21.3, "draft_m": 4.1 },
+      "speed_mps": 8.2,
+      "look": "A big orange double-ender with three decks, rounded ends with open decks, dark windows in long rows, a central funnel and a pilothouse at each end.",
+      "calls": [
+        "one class: the Kennedy boats of 1965; the larger Barberi boats of 1981 are left out"
+      ],
+      "citations": [
+        "Wikipedia, Staten Island Ferry (the Kennedy class, 297 by 69 ft 10 in, 1965 to 2021). https://en.wikipedia.org/wiki/Staten_Island_Ferry",
+        "New York City Department of Transportation, Staten Island Ferry Facts. https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml"
+      ]
+    },
+    {
+      "id": "ollis-ferry",
+      "name": "Staten Island ferry",
+      "era": ["2005 CE", "present"],
+      "hull": { "length_m": 94.5, "beam_m": 21.3, "draft_m": 4.2 },
+      "speed_mps": 8.2,
+      "look": "A tall orange double-ender with dark blue deck edges, narrow ends with open decks above, dark windows in long rows, two stacks on a gray casing and a pilothouse at each end.",
+      "calls": [
+        "one class: the Molinari boats of 2005 and the Ollis boats of 2022 share a size and look"
+      ],
+      "citations": [
+        "New York City Department of Transportation, Staten Island Ferry Facts (310 by 70 ft, 16 knots). https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml",
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
       ]
     },
     {
@@ -2206,6 +2325,238 @@
       ]
     },
     {
+      "id": "seine-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Seine",
+        "from": [48.85, 2.35],
+        "from_note": "Paris, sacked in 845 and besieged in 885-886",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["841 CE", "911 CE"],
+      "traffic_per_100km": 2.0,
+      "raids": true,
+      "calls": [
+        "range: from the burning of Rouen to the grant of the lower Seine to Rollo",
+        "traffic: two ships per 100 km of river, a sparse sign of fleets that the annals put at 120 ships and more"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Rouen in 841 and 120 ships at Paris in 845.)",
+        "Abbo of Saint-Germain, Bella Parisiacae Urbis. (The siege of Paris in 885-886.)"
+      ]
+    },
+    {
+      "id": "norman-seine-longship",
+      "type": "norse-longship",
+      "culture": "Norman",
+      "water": {
+        "kind": "river",
+        "river": "Seine",
+        "from": [49.44, 1.09],
+        "from_note": "Rouen, seat of the Norse settlers on the lower Seine",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["911 CE", "1066 CE"],
+      "traffic_per_100km": 1.0,
+      "calls": [
+        "range: from the grant to Rollo to William's crossing to England",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "Dudo of Saint-Quentin, De moribus et actis primorum Normanniae ducum. (The grant to Rollo and the Norse settlement round Rouen.)"
+      ]
+    },
+    {
+      "id": "loire-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Loire",
+        "from": [47.39, 0.69],
+        "from_note": "Tours, raided in 853",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["843 CE", "937 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the sack of Nantes to the end of the Norse hold on it",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Nantes in 843, Tours in 853 and Angers.)",
+        "Price, N. S. (1989). The Vikings in Brittany. London: Viking Society for Northern Research. (Nantes from 843 to 937.)"
+      ]
+    },
+    {
+      "id": "garonne-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Garonne",
+        "from": [43.6, 1.44],
+        "from_note": "Toulouse, reached in 844",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["844 CE", "864 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: the raids on Toulouse and Bordeaux in the annals",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Up the Garonne as far as Toulouse in 844, and Bordeaux in 848.)"
+      ]
+    },
+    {
+      "id": "thames-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.46, -0.96],
+        "from_note": "Reading, the Danish army's camp in 871; the route runs down past London, raided in 842 and 851 and wintered at in 871-872",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["842 CE", "1066 CE"],
+      "traffic_per_100km": 2.0,
+      "raids": true,
+      "calls": [
+        "range: from the first raid on London to the last of the Viking wars in England",
+        "traffic: two ships per 100 km of river"
+      ],
+      "citations": [
+        "The Anglo-Saxon Chronicle, entries for 842, 851, 871, 872, 994, 1013 and 1016. (The army at Reading, and fleets in the Thames and at London.)"
+      ]
+    },
+    {
+      "id": "ouse-longship",
+      "type": "norse-longship",
+      "culture": "Danish and Norse",
+      "water": {
+        "kind": "river",
+        "river": "Ouse",
+        "from": [53.96, -1.08],
+        "from_note": "Jorvik (York)",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["866 CE", "1066 CE"],
+      "traffic_per_100km": 1.0,
+      "calls": [
+        "range: from the Danes' capture of York to Harald Hardrada's landing at Riccall",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Anglo-Saxon Chronicle, entries for 867 and 1066. (York taken by the Danish army, and the fleet up the Ouse.)"
+      ]
+    },
+    {
+      "id": "shannon-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Shannon",
+        "from": [53.42, -7.94],
+        "from_note": "Athlone, below Lough Ree, where a fleet lay in 845",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["845 CE", "967 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the fleet on Lough Ree to the sack of Norse Limerick",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of Ulster, entries for 845 and 922. (The fleets of Turgéis and of Limerick on Lough Ree.)"
+      ]
+    },
+    {
+      "id": "rhine-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Rhine",
+        "from": [50.94, 6.96],
+        "from_note": "Cologne, plundered in 881-882",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["834 CE", "892 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the first raid on Dorestad to the last campaign on the Rhine",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Dorestad from 834.)",
+        "The Annals of Fulda. Trans. T. Reuter (1992). Manchester: Manchester University Press. (Cologne, Bonn and the Rhine in 881-882.)"
+      ]
+    },
+    {
+      "id": "elbe-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Elbe",
+        "from": [53.37, 10.56],
+        "from_note": "above Hamburg, burned in 845; a little upstream because the sea reaches near Hamburg",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["845 CE", "880 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the burning of Hamburg to the Saxons' defeat by the Danes in 880",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (The fleet of King Horic up the Elbe in 845.)",
+        "The Annals of Fulda. Trans. T. Reuter (1992). Manchester: Manchester University Press. (Hamburg in 845 and the battle of 880.)"
+      ]
+    },
+    {
+      "id": "guadalquivir-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Guadalquivir",
+        "from": [37.39, -5.99],
+        "from_note": "Ishbiliya (Seville), taken in 844",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["844 CE", "861 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: the two raids of 844 and 859-861",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "Christys, A. (2015). Vikings in the South: Voyages to Iberia and the Mediterranean. London: Bloomsbury Academic."
+      ]
+    },
+    {
       "id": "iceland-knarr",
       "type": "norse-knarr",
       "culture": "Norse",
@@ -2929,6 +3280,116 @@
       "citations": [
         "OpenStreetMap contributors, NY Waterway's route relations. https://www.openstreetmap.org/copyright",
         "Wikipedia, NY Waterway. https://en.wikipedia.org/wiki/NY_Waterway"
+      ]
+    },
+    {
+      "id": "east-river-twin",
+      "type": "twin-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "east-river" },
+      "era": ["1814 CE", "1835 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
+      ]
+    },
+    {
+      "id": "hudson-twin",
+      "type": "twin-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "hudson" },
+      "era": ["1812 CE", "1835 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "east-river-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "east-river" },
+      "era": ["1836 CE", "1910 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
+      ]
+    },
+    {
+      "id": "hudson-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "hudson" },
+      "era": ["1836 CE", "1887 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "hudson-steam-ferry",
+      "type": "steam-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "hudson" },
+      "era": ["1888 CE", "1967 CE"],
+      "citations": [
+        "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
+      ]
+    },
+    {
+      "id": "narrows-steam-ferry",
+      "type": "steam-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "narrows" },
+      "era": ["1912 CE", "1964 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1836 CE", "1887 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-beam-ferry",
+      "type": "beam-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1888 CE", "1904 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-steamer",
+      "type": "staten-island-steamer",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1926 CE", "1964 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-kennedy",
+      "type": "kennedy-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["1965 CE", "2004 CE"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "staten-island-ollis",
+      "type": "ollis-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "staten-island" },
+      "era": ["2005 CE", "present"],
+      "citations": [
+        "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
       ]
     },
     {
