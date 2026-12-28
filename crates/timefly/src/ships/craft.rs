@@ -1,4 +1,4 @@
-//! Small craft of boating places, modelled whole instead of from a [`super::kits`] kit: their hulls
+//! Small craft of boating places and harbour ferries, modelled whole instead of from a [`super::kits`] kit: their hulls
 //! ([`Lines`]), the people who row them ([`Rower`]) and the parts a boat of one is drawn with
 //! ([`Craft`]). Local `+x` is ahead, `+y` up from the waterline, `+z` to starboard.
 //!
@@ -12,7 +12,7 @@ use timefly_geom::{Builder, oval, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::{gondola, vaporetto};
+use super::{ferry, gondola, vaporetto};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,17 +41,19 @@ pub struct Craft {
 
 /// The craft of `type_id` with this hull; `None` for a type drawn another way.
 pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
-    gondola::craft(type_id, hull).or_else(|| vaporetto::craft(type_id, hull))
+    gondola::craft(type_id, hull)
+        .or_else(|| vaporetto::craft(type_id, hull))
+        .or_else(|| ferry::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
 pub fn is_craft(type_id: &str) -> bool {
-    gondola::look(type_id).is_some() || vaporetto::look(type_id).is_some()
+    gondola::look(type_id).is_some() || is_motor(type_id)
 }
 
 /// Whether an engine drives a craft of `type_id`.
 pub fn is_motor(type_id: &str) -> bool {
-    vaporetto::look(type_id).is_some()
+    vaporetto::look(type_id).is_some() || ferry::look(type_id).is_some()
 }
 
 /// Coloured parts of one finish.
@@ -503,8 +505,8 @@ mod tests {
         }
         assert!(seen >= 6, "{seen}");
         for v in &shipped_table().vessels {
-            let boating = v.water.kind() == "boating";
-            assert_eq!(is_craft(&v.type_id), boating, "{}", v.id);
+            let modelled = ["boating", "ferries"].contains(&v.water.kind());
+            assert_eq!(is_craft(&v.type_id), modelled, "{}", v.id);
         }
     }
 

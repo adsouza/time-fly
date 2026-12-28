@@ -20,6 +20,8 @@ use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSelection, FrameSource, Timeline};
 use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 
+#[path = "real_bake_region/ferry_ways.rs"]
+mod ferry_ways;
 #[path = "real_bake_region/lighthouse_shores.rs"]
 mod lighthouse_shores;
 #[path = "real_bake_region/wreck_beds.rs"]

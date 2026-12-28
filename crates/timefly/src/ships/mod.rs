@@ -33,10 +33,12 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod ferry;
 mod gondola;
 pub mod harbour;
 mod ice;
 pub mod kits;
+pub mod landing;
 pub mod meshes;
 pub mod submarine;
 pub mod timber;
@@ -107,14 +109,15 @@ pub fn sails(v: &Vessel, age: YearsBp) -> bool {
 }
 
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
-/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels have none.
+/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels and
+/// harbour ferries have none.
 pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError> {
     match &v.water {
         Water::River { .. } => river_route(&era.lattice, &era.rivers, &v.water, &v.hull),
         Water::Coast { .. } | Water::SeaLane { .. } => lane_route(&v.water, |d| era.ocean_tap(d)),
         Water::Lake { .. } => lake_route(&v.water, |d| era.lake_tap(d).is_some()),
         // Its boats go on rounds ([`boating`]).
-        Water::Boating { .. } => Err(RouteError::NoRiver),
+        Water::Boating { .. } | Water::Ferries { .. } => Err(RouteError::NoRiver),
     }
 }
 
@@ -360,6 +363,8 @@ pub struct ShipAssets {
     puff: Handle<Mesh>,
     smoke: Handle<StandardMaterial>,
     pub kits: Vec<Option<KitAssets>>,
+    /// Each [`craft::Finish`]'s, in [`craft::Finish::ALL`]'s order.
+    pub finishes: [Handle<StandardMaterial>; 3],
     pub wake: Handle<Mesh>,
     pub foam: Handle<StandardMaterial>,
 }
@@ -642,6 +647,7 @@ pub(crate) fn load_ship_assets(
             ..default()
         }),
         kits,
+        finishes,
         wake: meshes.add(wake::wake_mesh()),
         foam,
     });
@@ -690,7 +696,9 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 harbour::moor_boats,
                 boating::stream_boating,
                 boating::clear_stages,
+                boating::clear_ferry_ways,
                 boating::pose_boating,
+                boating::pose_landings,
                 pose_ships,
                 ride_swell,
                 drift_smoke,

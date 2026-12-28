@@ -14,8 +14,10 @@
 //!   coasts and sea lanes are routed by [`lanes`].
 //! - **Boating places** ([`BoatingPlace`]): towns whose canals are their streets (Venice). Boats
 //!   there go on rounds between the walls ([`rounds`]) instead of up and down a route.
+//! - **Ferries** ([`ferries`]): a harbour's small ferries shuttle between their landings.
 
 pub mod drawn;
+pub mod ferries;
 pub mod harbours;
 pub mod lanes;
 pub mod motion;
@@ -62,6 +64,8 @@ pub enum Water {
         place: Arc<BoatingPlace>,
         on_the_line: bool,
     },
+    /// The routes of a ferry operator, a `network` of the table of [`ferries`].
+    Ferries { network: String },
 }
 
 /// A place known for the boats on its small waters, which go on [`rounds`].
@@ -134,6 +138,7 @@ impl Water {
             Water::Coast { .. } => "coast",
             Water::SeaLane { .. } => "sea_lane",
             Water::Boating { .. } => "boating",
+            Water::Ferries { .. } => "ferries",
         }
     }
 }
@@ -167,7 +172,8 @@ pub struct Vessel {
     pub hull: Hull,
     /// Its type's speed along its route (m/s).
     pub speed_mps: f64,
-    /// Vessels per 100 km of route, or of a boating place's canals.
+    /// Vessels per 100 km of route, or of a boating place's canals. 0 for ferries, whose
+    /// timetable says how many there are.
     pub traffic_per_100km: f64,
     /// The entry's own citations (for its water and era); its type has more.
     pub citations: Vec<String>,
@@ -428,6 +434,9 @@ fn water_of(w: &serde_json::Value, places: &[Arc<BoatingPlace>]) -> Result<Water
                 on_the_line,
             }
         }
+        Some("ferries") => Water::Ferries {
+            network: text_of(w, "network")?,
+        },
         _ => return Err("water kind"),
     })
 }
@@ -451,11 +460,11 @@ pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlac
 /// "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{ "name", "at" }] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
 /// "traffic_per_100km", "citations": [...] }] }`. A water is `{ "kind": "river", "river",
 /// "from": [lat, lon], "to": [lat, lon] | null }`, `{ "kind": "lake", "lake", "at": [lat, lon]
-/// }`, `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon], ...] }` or `{ "kind":
-/// "boating", "place", "on_the_line" }`. Every type
+/// }`, `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon], ...] }`, `{ "kind":
+/// "boating", "place", "on_the_line" }` or `{ "kind": "ferries", "network" }`. Every type
 /// and vessel needs an era whose start is no later than its end and at least one citation;
 /// every type a positive hull and speed; every vessel a known type, coordinates in range, two
-/// points or more on a coast or lane, and a positive traffic. What the parts say together (a
+/// points or more on a coast or lane, and a positive traffic (but for ferries). What the parts say together (a
 /// vessel's era inside its type's, a stop in range) is [`table::faults`]'s.
 pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
     let bad = |what: &str| VesselsError::Malformed(what.to_string());
@@ -504,6 +513,11 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
         if citations.is_empty() {
             return Err(refuse("no citation"));
         }
+        let traffic_per_100km = match (&water, positive(&v["traffic_per_100km"])) {
+            // Its boats keep to a timetable.
+            (Water::Ferries { .. }, None) => 0.0,
+            (_, traffic) => traffic.ok_or_else(|| refuse("traffic"))?,
+        };
         vessels.push(Vessel {
             type_id: ty.id.clone(),
             name: ty.name.clone(),
@@ -512,8 +526,7 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
             era,
             hull: ty.hull,
             speed_mps: ty.speed_mps,
-            traffic_per_100km: positive(&v["traffic_per_100km"])
-                .ok_or_else(|| refuse("traffic"))?,
+            traffic_per_100km,
             citations,
             id,
         });
