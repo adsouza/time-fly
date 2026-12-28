@@ -32,6 +32,7 @@ pub mod survey;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod theropods;
+pub mod zebras;
 
 use bevy_color::Color;
 use bevy_math::prelude::*;
@@ -562,10 +563,7 @@ pub fn named_models() -> Vec<(String, Model)> {
         all.push((format!("modern_{s:?}"), modern::model(s)));
     }
     all.push(("modern_Lioness".into(), modern::lioness()));
-    all.push((
-        "modern_drinking_Zebra".into(),
-        modern::drinking_zebra(drinking::NECK),
-    ));
+    all.push(("modern_drinking_Zebra".into(), zebras::drinking()));
     all.push(("desert_Dromedary".into(), desert::camel(false)));
     all.push(("desert_Bactrian".into(), desert::camel(true)));
     all.push((
@@ -949,18 +947,23 @@ mod tests {
                 })
                 .collect();
             if GRAZERS.contains(&name.as_str()) {
-                assert_eq!(tails.len(), 1, "{name}");
+                assert!(!tails.is_empty(), "{name}");
             }
             if STILL.contains(&name.as_str()) {
                 assert!(tails.is_empty(), "{name}");
             }
-            for (mesh, root) in tails {
+            // The first is the tail's top, and any other hangs from it.
+            for (i, (mesh, root)) in tails.into_iter().enumerate() {
                 let p = mesh
                     .attribute(Mesh::ATTRIBUTE_POSITION)
                     .and_then(|a| a.as_float3())
                     .expect("positions");
                 let top = p.iter().map(|q| q[1]).fold(f32::MIN, f32::max);
-                assert!((top - root.y).abs() < 0.1, "{name}: root {root}, top {top}");
+                let hangs = i > 0 && top < root.y;
+                assert!(
+                    hangs || (top - root.y).abs() < 0.1,
+                    "{name}: root {root}, top {top}"
+                );
                 assert!(
                     p.iter().all(|q| q[0] < root.x + 0.1),
                     "{name}: the tail reaches forward of its root"
