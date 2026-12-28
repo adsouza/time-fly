@@ -29,10 +29,12 @@ use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 
+pub mod bike_racks;
 mod generic;
 mod shop_props;
 mod shopfronts;
 pub mod signals;
+pub mod street_bins;
 mod trough_model;
 pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
@@ -183,6 +185,14 @@ pub enum Piece {
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
+    /// A bicycle rack and the bicycles in it, its ends on the pavement at `ends`
+    /// ([`bike_racks`]). The shell draws it from its kind's shared mesh, not in [`model`].
+    BikeRack {
+        ends: [Vec3; 2],
+        kind: bike_racks::RackKind,
+    },
+    /// A litter or recycling bin at a corner ([`street_bins`]).
+    StreetBin(street_bins::StreetBin),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -213,6 +223,7 @@ impl Piece {
             | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
             Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
+            Piece::BikeRack { ends, .. } => (ends[0] + ends[1]) * 0.5,
             Piece::Signal { at, .. }
             | Piece::BusStop { at, .. }
             | Piece::StreetLamp { at, .. }
@@ -221,6 +232,7 @@ impl Piece {
             | Piece::Shopfront { at, .. }
             | Piece::Trough { at, .. }
             | Piece::Flag { at }
+            | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. }) => *at,
@@ -1251,6 +1263,8 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
+            Piece::BikeRack { .. } => {}
             Piece::Trough {
                 at,
                 yaw,
