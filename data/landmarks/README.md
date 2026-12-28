@@ -1413,6 +1413,12 @@ Couvertoirade, and the Chauvet Cave. The models are in
 Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
 
+**Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
+plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
+(owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of
+the real logo. The models are in
+[`world/city/gantry_plaza/`](../../crates/timefly_landmarks_civic/src/world/city/gantry_plaza/mod.rs).
+
 **The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
 mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
 [`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands

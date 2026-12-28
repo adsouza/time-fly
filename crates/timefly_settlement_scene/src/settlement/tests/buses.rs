@@ -172,8 +172,8 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
 }
 
 #[test]
-fn no_bus_drives_in_another_year_or_off_the_roads() {
-    let mut app = london_app(1991);
+fn no_bus_drives_before_there_were_any_or_off_the_roads() {
+    let mut app = london_app(1820);
     for _ in 0..40 {
         app.update();
     }
@@ -188,6 +188,80 @@ fn no_bus_drives_in_another_year_or_off_the_roads() {
         app.update();
     }
     assert_eq!(count::<Body>(&mut app), 0);
+}
+
+/// How many of each find are about.
+fn found(app: &mut App) -> HashMap<Find, usize> {
+    let mut all = app.world_mut().query::<&Spottable>();
+    let mut found = HashMap::new();
+    for spottable in all.iter(app.world()) {
+        *found.entry(spottable.find).or_default() += 1;
+    }
+    found
+}
+
+#[test]
+fn every_age_has_its_own_buses_and_changes_the_signals_drawn() {
+    for (year, kinds) in [
+        (1950, &[Kind::Rt][..]),
+        (1991, &[Kind::Routemaster, Kind::Metrobus]),
+    ] {
+        let mut app = london_app(year);
+        for _ in 0..400 {
+            app.update();
+        }
+        let found = found(&mut app);
+        let all: usize = found.values().sum();
+        assert!(all > 8, "{year}: {found:?}");
+        for find in found.keys() {
+            assert!(kinds.iter().any(|k| Find::bus(*k) == *find), "{year}");
+        }
+        assert_eq!(count::<Body>(&mut app), all);
+        let lights = app.world().resource::<Buses>().lights();
+        assert!(lights.unwrap().changes > 0, "{year}");
+    }
+}
+
+#[test]
+fn horses_step_and_wheels_roll_as_a_horse_bus_goes() {
+    let mut app = london_app(1900);
+    let mut gaits = std::collections::HashSet::new();
+    let mut turns = std::collections::HashSet::new();
+    let mut heard = false;
+    for _ in 0..600 {
+        app.update();
+        let buses = app.world().resource::<Buses>();
+        let teams = buses.town.iter().flat_map(|t| t.drawn.values());
+        let Some(team) = teams.filter_map(|d| d.team.as_ref()).next() else {
+            continue;
+        };
+        gaits.insert(team.gait);
+        let wheel = app.world().get::<Transform>(team.wheels[1]).unwrap();
+        turns.insert((wheel.rotation.to_axis_angle().1 * 10.0) as i32);
+        let mut sounds = app.world_mut().query::<&SoundLoop>();
+        heard |= sounds
+            .iter(app.world())
+            .all(|s| s.voice.cue == Cue::HorseTeam)
+            && sounds.iter(app.world()).count() > 0;
+    }
+    assert!(gaits.len() > 7 && turns.len() > 15, "{gaits:?} {turns:?}");
+    assert!(heard);
+    let found = found(&mut app);
+    let buses = found[&Find::bus(Kind::GardenSeat)];
+    assert_eq!(found.len(), 1);
+    assert!(buses > 8);
+    // The horses are solid as well as the bus.
+    assert_eq!(count::<Body>(&mut app), 2 * buses);
+}
+
+#[test]
+fn an_engine_never_stops_and_hooves_do() {
+    for kind in Kind::ALL {
+        assert_eq!(voice(kind, 0.0).is_none(), kind.has_horses());
+        let going = voice(kind, 3.0).unwrap();
+        assert_eq!(going.cue == Cue::HorseTeam, kind.has_horses());
+        assert!(voice(kind, 3.5).unwrap().rate > going.rate);
+    }
 }
 
 #[test]

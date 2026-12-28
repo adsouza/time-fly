@@ -20,6 +20,7 @@ use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::farms::Livestock;
+use crate::transport::buses::kinds::Kind as Double;
 use crate::transport::{cable, stock::Car};
 use crate::voxel::RockKind;
 use std::collections::HashMap;
@@ -204,8 +205,8 @@ impl Find {
     }
 
     /// A London double-decker.
-    pub fn bus() -> Find {
-        Find::known(BUS.0)
+    pub fn bus(kind: Double) -> Find {
+        Find::known(bus(kind).0)
     }
 
     pub fn aircraft(model: Model) -> Find {
@@ -255,7 +256,7 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
 }
 
 /// The canyons of [`fine_relief`], by box id.
-const CANYONS: [(&str, &str); 14] = [
+const CANYONS: [(&str, &str); 15] = [
     ("grand-canyon", "Grand Canyon"),
     ("colca", "Colca Canyon"),
     ("cotahuasi", "Cotahuasi Canyon"),
@@ -269,12 +270,13 @@ const CANYONS: [(&str, &str); 14] = [
     ("fish-river", "Fish River Canyon"),
     ("blyde-river", "Blyde River Canyon"),
     ("verdon", "Gorges du Verdon"),
+    ("takachiho", "Takachiho Gorge"),
     ("canyonlands", "Canyonlands"),
 ];
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
 /// town, no canyon to count.
-const NOT_CANYONS: [&str; 34] = [
+const NOT_CANYONS: [&str; 37] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -309,6 +311,9 @@ const NOT_CANYONS: [&str; 34] = [
     "chongqing",
     "medellin",
     "nagasaki",
+    "xochimilco",
+    "santander",
+    "eibar",
 ];
 
 /// `family/variant`, the variant in lower case.
@@ -328,7 +333,19 @@ const SCORPION: (&str, &str) = ("animal/scorpion", "Scorpion");
 const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
-const BUS: (&str, &str) = ("bus/double-decker", "Double-decker bus");
+
+/// Today's keeps the plain id that finds from before the older ones were saved under.
+fn bus(kind: Double) -> (&'static str, &'static str) {
+    match kind {
+        Double::LowFloor => ("bus/double-decker", "Double-decker bus"),
+        Double::Metrobus => ("bus/metrobus", "Metrobus"),
+        Double::Routemaster => ("bus/routemaster", "Routemaster bus"),
+        Double::Rt => ("bus/rt", "RT bus"),
+        Double::Ns => ("bus/ns", "NS bus"),
+        Double::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
+        Double::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
+    }
+}
 
 /// The animals of the last ages, all but one alive today.
 const ANIMALS: [(Animal, &str, Section); 32] = {
@@ -751,10 +768,9 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        for (id, name) in cables
-            .into_iter()
-            .chain([AERIAL_TRAM, GONDOLA, ESCALATOR, BUS])
-        {
+        let buses = Double::ALL.map(bus);
+        let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
+        for (id, name) in cables.chain(buses) {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {
