@@ -115,7 +115,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         rise_m: if look.steam { [0.15, 0.5] } else { [0.1, 0.45] },
         rise_power: 2.6,
         rocker_m: hull.draft_m as f32 * 0.7,
-        fullness: if look.steam { 3.0 } else { 4.2 },
+        fullness: if look.steam { 4.0 } else { 7.0 },
         floor: 0.6,
         lopsided_m: 0.0,
     };
@@ -126,8 +126,8 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     for side in [1.0f32, -1.0] {
         gloss.of(look.band).sheet(1, 20, |s, t| {
             let u = 0.98 * side * (2.0 * s - 1.0);
-            let low = l.at(u, side, 0.45, -0.012);
-            let high = l.at(u, side, 0.78, -0.012);
+            let low = l.at(u, side, 0.45, -0.035);
+            let high = l.at(u, side, 0.78, -0.035);
             high.lerp(low, t)
         });
     }
@@ -148,19 +148,19 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             height: 1.35,
             windows,
         };
-        saloon(-0.72, -0.1, 6).build(&mut gloss, &look);
-        saloon(0.22, 0.58, 4).build(&mut gloss, &look);
+        saloon(-0.62, -0.08, 6).build(&mut gloss, &look);
+        saloon(0.2, 0.52, 4).build(&mut gloss, &look);
         let eaves = deck + 2.15;
         roof(
             gloss.of(look.roof),
-            -0.8 * long,
-            0.66 * long,
+            -0.7 * long,
+            0.62 * long,
             inner + 0.1,
             eaves,
         );
         let posts = metal.of([70, 70, 74]);
         for k in 0..7 {
-            let x = (-0.78 + 0.236 * k as f32) * long;
+            let x = (-0.68 + 0.213 * k as f32) * long;
             for side in [-1.0, 1.0] {
                 let foot = Vec3::new(x, deck, side * inner);
                 posts.prism(foot, Vec3::new(x, eaves, side * inner), 0.03);
@@ -199,8 +199,8 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             height,
             windows,
         };
-        cabin(-0.86, -0.06, deck - 0.1, 1.62, 8).build(&mut gloss, &look);
-        cabin(0.24, 0.72, deck - 0.1, 1.62, 5).build(&mut gloss, &look);
+        cabin(-0.76, -0.06, deck - 0.1, 1.62, 8).build(&mut gloss, &look);
+        cabin(0.24, 0.68, deck - 0.1, 1.62, 5).build(&mut gloss, &look);
         let eaves = deck + 1.98;
         // The raised wheelhouse at the front of the boarding deck.
         Cabin {
@@ -214,7 +214,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         .build(&mut gloss, &look);
         roof(
             gloss.of(look.roof),
-            -0.88 * long,
+            -0.79 * long,
             0.2 * long,
             inner + 0.24,
             deck + 1.57,
@@ -222,7 +222,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         roof(
             gloss.of(look.roof),
             0.2 * long,
-            0.74 * long,
+            0.71 * long,
             inner + 0.24,
             deck + 1.57,
         );
