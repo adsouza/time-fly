@@ -9,6 +9,8 @@
 #     Contents/MacOS/assets         link to ../Resources/assets: Bevy looks beside the program
 #     Contents/Resources/           assets/, the icon, copyright, font and GSHHG licences
 #   time-fly-app.tar.xz.sha256    for `shasum -a 256 -c`
+#   time-fly-app.json             the archive's commit, size and SHA-256, by which an installed game
+#                                 updates itself (crates/timefly_shell/src/updates.rs)
 #
 # Usage: package.sh SLIM_STAGE OUT_DIR COMMIT
 # Requires bash, coreutils, python3, rsvg-convert, tar and xz. Runs on Linux, where the data
@@ -76,4 +78,7 @@ PYTHON
 tar -C "$work" --owner=0 --group=0 --numeric-owner --sort=name -cf - "Time Fly.app" |
   xz -T0 -6 >"$out/$name.tar.xz"
 (cd "$out" && sha256sum "$name.tar.xz" >"$name.tar.xz.sha256")
+printf '{"commit": "%s", "bytes": %s, "sha256": "%s"}\n' \
+  "$commit" "$(stat -c %s "$out/$name.tar.xz")" "$(cut -d' ' -f1 "$out/$name.tar.xz.sha256")" \
+  >"$out/$name.json"
 ls -l "$out"
