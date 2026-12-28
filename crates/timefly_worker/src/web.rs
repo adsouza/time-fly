@@ -6,15 +6,58 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use timefly_worldgen::remote::FromWorker;
 
+use wasm_bindgen::JsValue;
 use wasm_bindgen::prelude::wasm_bindgen;
 
-use super::{Engine, now_ms};
+use super::{Disk, Engine, now_ms};
 
 #[wasm_bindgen]
 extern "C" {
     /// The worker's own clock: milliseconds since it started.
     #[wasm_bindgen(js_namespace = performance, js_name = now)]
     pub fn performance_now() -> f64;
+
+    /// A file of the site's own on the player's disk, open in this worker alone.
+    #[wasm_bindgen(js_name = FileSystemSyncAccessHandle)]
+    pub type File;
+    /// Both give how many bytes they moved, starting at `options.at`.
+    #[wasm_bindgen(method, catch)]
+    fn write(this: &File, bytes: &[u8], options: &JsValue) -> Result<f64, JsValue>;
+    #[wasm_bindgen(method, catch)]
+    fn read(this: &File, bytes: &mut [u8], options: &JsValue) -> Result<f64, JsValue>;
+    #[wasm_bindgen(method, catch)]
+    fn truncate(this: &File, size: f64) -> Result<(), JsValue>;
+}
+
+/// The disk the script opened: a file for each slot.
+struct Files {
+    slots: Vec<File>,
+    /// `{ at: 0 }`
+    from_the_start: JsValue,
+}
+
+impl Disk for Files {
+    fn slots(&self) -> usize {
+        self.slots.len()
+    }
+
+    fn write(&mut self, slot: usize, bytes: &[u8]) -> bool {
+        // It throws when the browser's allowance is used up.
+        self.slots[slot]
+            .write(bytes, &self.from_the_start)
+            .is_ok_and(|n| n == bytes.len() as f64)
+    }
+
+    fn read(&mut self, slot: usize, len: usize) -> Option<Vec<u8>> {
+        let mut bytes = vec![0; len];
+        let read = self.slots[slot].read(&mut bytes, &self.from_the_start);
+        read.is_ok_and(|n| n == len as f64).then_some(bytes)
+    }
+
+    fn clear(&mut self, slot: usize) {
+        // What stays is written over, or goes with the next visit.
+        let _ = self.slots[slot].truncate(0.0);
+    }
 }
 
 /// The worker's allocator, counting the bytes allocated now and their peak, so its memory
@@ -117,6 +160,20 @@ pub fn receive(bytes: &[u8]) -> js_sys::Array {
     ENGINE.with_borrow_mut(|e| {
         let replies = e.receive(bytes);
         array(e, replies)
+    })
+}
+
+/// Takes the files to keep regions in; the replies to send at once.
+#[wasm_bindgen]
+pub fn open_shelf(files: Vec<File>) -> js_sys::Array {
+    let start = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&start, &"at".into(), &0.into());
+    ENGINE.with_borrow_mut(|e| {
+        let reply = e.open_shelf(Box::new(Files {
+            slots: files,
+            from_the_start: start.into(),
+        }));
+        array(e, vec![reply])
     })
 }
 

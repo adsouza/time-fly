@@ -1133,6 +1133,14 @@ The same code builds for both targets. The main differences are:
   most two tiles, nearest first, and region work goes ahead of them. A region the worker did not
   make, one with the Great Wall in it, or a lost worker leaves the tiles to the page, which
   places them in 1 ms a frame.
+  While the fly is in a region the worker makes its likeliest neighbours ahead of need
+  (`region::early`; the positions are fixed, `flight::hop::early_neighbour`): 5 on a phone or
+  tablet, 8 elsewhere, 43 MB each. The script opens a file for each in the browser's private file
+  system and the engine keeps them there (`timefly_worker::shelf`), so a hop, or the way back,
+  reads its region instead of making it. They go when the player leaves for the globe, picks
+  another region or moves in time; files left by a closed page go at the next visit. Where the
+  browser has no such files or too little room, and wherever the page makes the regions, a
+  neighbour is made when the fly nears the edge, as natively.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and
