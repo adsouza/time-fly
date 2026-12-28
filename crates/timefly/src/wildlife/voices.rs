@@ -39,7 +39,12 @@ pub(super) fn of_kind(kind: usize) -> Option<Voice> {
         k if k == desert::BASE || k == desert::BASE + 1 => v(Grunt, 0.75),
         bears::CLAWING => Voice::of(BearGrowl),
         boughs::DRAPED => v(Growl, 1.1).at(-4.),
-        _ => return None,
+        // A horse in another coat, or nothing that calls.
+        _ => {
+            return horses::is_horse(kind)
+                .then(|| living(Animal::IcelandicHorse))
+                .flatten();
+        }
     })
 }
 
@@ -129,6 +134,7 @@ fn living(animal: Animal) -> Option<Voice> {
         Giraffe => v(Snort, 0.85).at(-4.),
         Rhino => v(Snort, 0.75),
         Zebra => v(Snort, 1.1),
+        IcelandicHorse => Voice::of(Snort),
         Tapir => v(Snort, 0.9).at(-3.),
         Moose => v(Deer, 0.75),
         Roo => v(Grunt, 1.3).at(-6.),
@@ -184,6 +190,8 @@ mod tests {
         assert_eq!(of_kind(woolly).unwrap().cue, Cue::Trumpet);
         assert_eq!(of_kind(drinking::BASE + 1).unwrap().cue, Cue::Snort);
         assert_eq!(of_kind(bamboo::GROVE), None);
+        assert_eq!(of_kind(horses::kind_of(3)), of_kind(horses::HORSE));
+        assert_eq!(of_kind(horses::kind_of(3)).unwrap().cue, Cue::Snort);
     }
 
     #[test]

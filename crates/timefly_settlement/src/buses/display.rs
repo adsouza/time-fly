@@ -46,6 +46,8 @@ pub fn routes(kind: Kind) -> &'static [(&'static str, &'static str)] {
     match kind {
         Kind::LowFloor => &TODAY,
         Kind::Minibus => &KARACHI,
+        Kind::NycEms => &[("NYC EMS", "AMBULANCE")],
+        Kind::Fdny => &[("FDNY", "AMBULANCE")],
         _ if kind.has_horses() => &HORSE_LINES,
         _ => &LAST_CENTURY,
     }
@@ -233,6 +235,32 @@ fn signs_of(kind: Kind) -> Signs {
                 boards,
                 board: Some(WHITE),
                 ink: Paint::Fixed(BLACK),
+            }
+        }
+        // Who runs it on its sides and its back doors, and what it is over the cab.
+        Kind::NycEms | Kind::Fdny => {
+            let [front, back] = [0.71, -end + 0.115];
+            let (big, middle) = if kind == Kind::Fdny {
+                (0.085, 1.72)
+            } else {
+                (0.05, 1.72)
+            };
+            Signs {
+                boards: vec![
+                    board([-middle, 2.12, -side - 0.01], LEFT, [0.0; 2], Name, big),
+                    board([-middle, 2.12, side + 0.01], RIGHT, [0.0; 2], Name, big),
+                    board([-middle, 1.72, -side - 0.01], LEFT, [0.0; 2], End, 0.032),
+                    board([-middle, 1.72, side + 0.01], RIGHT, [0.0; 2], End, 0.032),
+                    board([front, 2.36, 0.0], FRONT, [0.0; 2], End, 0.036),
+                    board([end + 0.03, 0.61, 0.0], FRONT, [0.0; 2], Name, 0.022),
+                    board([back, 2.36, 0.0], BACK, [0.0; 2], Name, 0.036),
+                ],
+                board: None,
+                ink: Paint::Fixed(if kind == Kind::Fdny {
+                    RED
+                } else {
+                    ambulance::BLUE
+                }),
             }
         }
         // Across the crest, over the front door and over the back window.

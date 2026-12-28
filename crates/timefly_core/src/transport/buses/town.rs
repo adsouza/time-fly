@@ -1,25 +1,28 @@
-//! The towns whose buses drive: where their streets lie, and which buses each year had.
+//! The towns whose buses or ambulances drive: where their streets lie, and which each year had.
 use std::sync::LazyLock;
 
 use super::Network;
 use super::kinds::{Kind, Mix};
 use crate::deep_time::CalendarYear;
 
-/// A town with buses. In both they keep left.
+/// A town with buses or ambulances on its streets.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Town {
     London,
     Karachi,
+    /// Manhattan, and Brooklyn and Queens across the river. They keep right.
+    NewYork,
 }
 
 impl Town {
-    pub const ALL: [Town; 2] = [Town::London, Town::Karachi];
+    pub const ALL: [Town; 3] = [Town::London, Town::Karachi, Town::NewYork];
 
     /// The ground its table covers: the west, south, east and north edges (degrees).
     pub(super) const fn bounds(self) -> [f64; 4] {
         match self {
             Town::London => [-0.27, 51.43, 0.04, 51.59],
             Town::Karachi => [66.92, 24.77, 67.17, 25.03],
+            Town::NewYork => [-74.04, 40.68, -73.89, 40.85],
         }
     }
 
@@ -39,9 +42,21 @@ impl Town {
         static KARACHI: LazyLock<Network> = LazyLock::new(|| {
             Network::unpack(include_bytes!("../../../../../data/buses/karachi.bin"))
         });
+        static NEW_YORK: LazyLock<Network> = LazyLock::new(|| {
+            Network::unpack(include_bytes!("../../../../../data/buses/new_york.bin")).on_the_right()
+        });
         match self {
             Town::London => &LONDON,
             Town::Karachi => &KARACHI,
+            Town::NewYork => &NEW_YORK,
+        }
+    }
+
+    /// The most of them about the eye at once.
+    pub fn most(self) -> usize {
+        match self {
+            Town::London | Town::Karachi => 26,
+            Town::NewYork => 2,
         }
     }
 
@@ -64,6 +79,12 @@ impl Town {
             ),
             // The W-11 has run since 1979. The minibuses before it were plain vans.
             Town::Karachi => (&[(1978, &[])], &[(Kind::Minibus, 1.0)]),
+            // The city's own ambulances went to the Fire Department in March 1996. The truck
+            // with a box on its back came in during the 1970s.
+            Town::NewYork => (
+                &[(1977, &[]), (1995, &[(Kind::NycEms, 1.0)])],
+                &[(Kind::Fdny, 1.0)],
+            ),
         };
         let then = last.iter().find(|(last, _)| year <= *last);
         then.map_or(now, |(_, mix)| mix)
@@ -103,9 +124,18 @@ mod tests {
     }
 
     #[test]
+    fn new_yorks_ambulances_change_hands_in_1996() {
+        let most = |year| most(Town::NewYork, year);
+        assert_eq!(most(1974), None);
+        assert_eq!(most(1991), Some(Kind::NycEms));
+        assert_eq!(most(CalendarYear::PRESENT.0), Some(Kind::Fdny));
+    }
+
+    #[test]
     fn a_town_is_found_where_it_lies() {
         assert_eq!(Town::at(51.51, -0.13), Some(Town::London));
         assert_eq!(Town::at(24.87, 67.03), Some(Town::Karachi));
-        assert_eq!(Town::at(40.75, -73.98), None);
+        assert_eq!(Town::at(40.75, -73.98), Some(Town::NewYork));
+        assert_eq!(Town::at(48.86, 2.35), None);
     }
 }

@@ -42,9 +42,10 @@ use timefly_core::fauna::ancient::Ancient;
 use timefly_core::fauna::{Camel, Creature};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{kinds::SizeClass, place::class_tile_m};
+use timefly_wildlife::limbs::Swing;
 use timefly_wildlife::*;
 use timefly_wildlife::{
-    bamboo, boughs, cenozoic, drinking, early, grazers, herds, modern, survey, theropods,
+    bamboo, boughs, cenozoic, drinking, early, grazers, herds, horses, modern, survey, theropods,
 };
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
@@ -265,9 +266,38 @@ fn setup(
     parts.push(build(modern::clawing_bear(modern::Animal::Grizzly), None));
     assert_eq!(parts.len(), boughs::DRAPED);
     parts.push(build(modern::draped_leopard(), None));
-    let mut land_marks = Vec::with_capacity(drinking::BASE);
+    // The horse's other coats, on the same meshes.
+    assert_eq!(parts.len(), horses::OTHER_COATS);
+    for coat in 1..horses::COATS.len() {
+        let model = horses::model(coat);
+        colours.push(main_colour(&model).unwrap_or(Color::WHITE));
+        let height = model_height(&model);
+        let mut paints: Vec<(Color, timefly_wildlife::coat::Coat, Handle<_>)> = Vec::new();
+        let mut horse = Vec::with_capacity(model.len());
+        for ((Painted(_, colour, coat), motion), shape) in
+            model.into_iter().zip(&parts[horses::HORSE])
+        {
+            let known = paints.iter().find(|(c, k, _)| (*c, *k) == (colour, coat));
+            let paint = known.map(|(.., paint)| paint.clone()).unwrap_or_else(|| {
+                let paint = materials.add(coat::material(colour, coat, height));
+                paints.push((colour, coat, paint.clone()));
+                paint
+            });
+            horse.push(Part {
+                size: shape.size,
+                body: shape.body.clone(),
+                mesh: shape.mesh.clone(),
+                paint,
+                motion,
+            });
+        }
+        parts.push(horse);
+    }
+    let mut land_marks = Vec::with_capacity(parts.len());
     for (kind, model) in parts.iter_mut().enumerate() {
         let size = if kind == bamboo::GROVE {
+            // It is never marked: any look keeps the places in line.
+            land_marks.push(sightings::WALRUSES);
             Size::Plant
         } else {
             let (lo, hi) = model
@@ -279,9 +309,7 @@ fn setup(
                     (lo.min(v.into()), hi.max(v.into()))
                 });
             let extent = hi - lo;
-            if kind < drinking::BASE {
-                land_marks.push(sightings::model_look(kind, extent, colours[kind]));
-            }
+            land_marks.push(sightings::model_look(kind, extent, colours[kind]));
             Size::Body(extent.max_element().max(0.))
         };
         for p in model {
@@ -336,13 +364,19 @@ fn populate(
         let Some(forest) = tiles.tile_at(SizeClass::Tree, centre) else {
             continue;
         };
+        // A herd that is met here roams past the tile.
+        let mut rect = tile.key.rect();
+        if sightings.herd_in(centre, half) {
+            rect.min_m = rect.min_m.map(|m| m - roam::HOME_M);
+            rect.size_m += 2. * roam::HOME_M;
+        }
         // Like the plants, wait while a settlement tile that reaches this one
         // is not placed: an answer of "none" now would let an animal stand in
         // a village for good.
         let field = match settlements
             .as_ref()
             .filter(|_| settled)
-            .map(|s| s.field_for(tile.key.rect(), &view.grid))
+            .map(|s| s.field_for(rect, &view.grid))
         {
             None => None,
             Some(Some(field)) => field,
@@ -369,6 +403,7 @@ fn populate(
             centre,
             half,
             plants: &tile.plants,
+            cleared: &cleared,
         };
         let survey = survey::Survey {
             half,
@@ -519,6 +554,7 @@ fn find_of(kind: usize) -> Find {
         k if k == drinking::BASE + 1 => living(Zebra),
         k if k == desert::BASE => Find::camel(Camel::Dromedary),
         k if k == desert::BASE + 1 => Find::camel(Camel::Bactrian),
+        k if horses::is_horse(k) => living(IcelandicHorse),
         k if k >= modern::BASE => living(modern::ALL[k - modern::BASE]),
         k if k >= cenozoic::BASE => {
             Find::creature(Creature::Fossil(cenozoic::ALL[k - cenozoic::BASE]))
@@ -648,6 +684,16 @@ fn animate(
         let clock = time.elapsed_secs();
         let watch = pose.attention.and_then(|id| animals.get(id).ok());
         let alert = watch.map_or(0., Attention::weight);
+        // A grazer's neck and head go down to the grass.
+        if let Some([neck, head]) = figure.and_then(|f| f.nod(alert)) {
+            let swing = match pose.motion {
+                Motion::Neck => neck,
+                Motion::Head(..) | Motion::Blink(_) | Motion::Ear(..) => head,
+                _ => Swing::REST,
+            };
+            t.translation += t.rotation * swing.shift * pose.scale;
+            t.rotation *= swing.turn;
+        }
         match pose.motion {
             Motion::Spit
             | Motion::Still
@@ -655,6 +701,7 @@ fn animate(
             | Motion::Jaw(..)
             | Motion::Ear(..)
             | Motion::Tongue
+            | Motion::Neck
             | Motion::Blink(_) => {}
             Motion::Leg(limb, bone) => {
                 if let Some(figure) = figure {

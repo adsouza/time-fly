@@ -27,6 +27,12 @@ impl Sightings {
         self.cells.values().flatten()
     }
 
+    /// Whether a herd that roams past the tile of `half` its side about `centre` is met there.
+    pub(super) fn herd_in(&self, centre: DVec2, half: f64) -> bool {
+        self.all()
+            .any(|s| is_herd(s.sight) && (s.at.xz() - centre).abs().max_element() <= half)
+    }
+
     /// The rare animal the survey puts in this shrub tile. Scorpions stay with the dune patch.
     pub(super) fn in_tile(&mut self, habitat: &herds::Habitat) -> Option<Sighting> {
         let half = class_tile_m(SizeClass::Shrub) * 0.5;
@@ -75,6 +81,11 @@ impl Sightings {
     }
 }
 
+/// Whether what is met there roams about as a herd ([`roaming`]).
+pub(super) fn is_herd(sight: Sight) -> bool {
+    matches!(sight, Sight::Land(Creature::Living(a)) if a.roams_in_herds())
+}
+
 /// Use the mesh's coat, dimensions and actual visibility range, including the sauropod's scale.
 pub(super) fn model_look(kind: usize, extent: Vec3, colour: Color) -> marks::Look {
     let scale = animal_scale(kind);
@@ -103,6 +114,14 @@ pub(super) fn model_look(kind: usize, extent: Vec3, colour: Color) -> marks::Loo
 /// nesting turtles and scorpions get one dot. Scorpions only draw within eight metres.
 pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
     let (dots, floor_m, color, half_len_m, half_width_m) = match sight {
+        Sight::Land(_) if is_herd(sight) => {
+            return marks::Look {
+                dots: 9,
+                floor_m: 9.,
+                color: HORSES,
+                ..models.land_marks[horses::HORSE]
+            };
+        }
         Sight::Land(creature) => return models.land_marks[model_index(creature)],
         Sight::Shore(Animal::Walrus) => return WALRUSES,
         Sight::Shore(Animal::Turtle) => (1, 0.0, TURTLE, 0.5, 0.5),
@@ -142,6 +161,8 @@ pub(super) const WALRUSES: marks::Look = marks::Look {
     near_m: marks::ANIMAL_NEAR_M,
     fade_m: marks::ANIMAL_FADE_M,
 };
+/// A herd of many coats, seen from afar as one brown.
+const HORSES: Srgba = Srgba::new(0.36, 0.25, 0.17, 0.95);
 const CAMEL: Srgba = Srgba::new(0.78, 0.62, 0.4, 0.95);
 const TURTLE: Srgba = Srgba::new(0.4, 0.47, 0.2, 0.95);
 const SCORPION: Srgba = Srgba::new(0.88, 0.62, 0.16, 0.95);
@@ -584,6 +605,8 @@ mod tests {
             !look(Sight::Scorpion).body.dash() && !look(Sight::Shore(Animal::Turtle)).body.dash()
         );
         assert_eq!(look(Sight::Scorpion).dots, 1);
+        let herd = look(Sight::Land(Creature::Living(Animal::IcelandicHorse)));
+        assert!(herd.dots > 5 && herd.body.dash() && herd.floor_m > 5.);
         assert_eq!(look(Sight::Shore(Animal::Turtle)).dots, 1);
         assert!(look(Sight::Shore(Animal::Walrus)).dots > look(Sight::Shore(Animal::Polar)).dots);
         assert!(look(Sight::Scorpion).fade_m <= 8.0);
