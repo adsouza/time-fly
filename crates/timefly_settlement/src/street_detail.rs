@@ -33,7 +33,7 @@ use timefly_geom::Builder;
 pub mod bike_racks;
 mod generic;
 pub mod mailboxes;
-mod shop_props;
+pub(crate) mod shop_props;
 mod shopfronts;
 pub mod signals;
 pub mod street_bins;
