@@ -43,6 +43,7 @@ use crate::ui::status::{
 use crate::ui::swim_note;
 use crate::ui::throttle::{ThrottleKind, throttle_line};
 use crate::ui::tilt_button;
+use crate::ui::update_notice;
 
 /// A string the UI draws: the font role it draws in, where it comes from, the text.
 type Drawn = (FontRole, &'static str, String);
@@ -339,6 +340,9 @@ fn drawn() -> Vec<Drawn> {
     }
     for word in tilt_button::WORDS {
         add(Ui, "tilt button", word.to_string());
+    }
+    for word in update_notice::words() {
+        add(Ui, "update notice", word);
     }
     for kind in [
         crate::audio::SoundKind::Ambient,
@@ -737,6 +741,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/tally.rs",
             "ui/throttle.rs",
             "ui/tilt_button.rs",
+            "ui/update_notice.rs",
             "ui/wider_names.rs",
         ],
         "a file now spawns (or no longer spawns) text: update `drawn()` and this list"

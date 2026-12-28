@@ -24,6 +24,10 @@ class WaterwayBake(unittest.TestCase):
         self.assertEqual(_kind({"water": "reservoir"}), "reservoir")
         self.assertEqual(_reason({"tunnel": "culvert"}), "underground")
         self.assertEqual(
+            _reason({"bridge": "aqueduct", "usage": "transmission"}), "inside-a-bridge"
+        )
+        self.assertIsNone(_reason({"bridge": "aqueduct", "waterway": "canal"}))
+        self.assertEqual(
             _reason({"source:1:license": "CC-BY-NC"}), "unsupported-licence"
         )
 

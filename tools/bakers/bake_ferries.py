@@ -742,7 +742,8 @@ def _route_row(key, elements, times):
     }
 
 
-def _written(table):
+@traced
+def written(table):
     """The table as JSON, one landing or call a line."""
     dumps = json.dumps
     out = ["{", '  "sources": [']
@@ -781,7 +782,7 @@ def main():
     if OUT.exists():
         routes = json.loads(OUT.read_text())["routes"]
         times = {r["id"]: (r["start_s"], r.get("layover_s", 0)) for r in routes}
-    OUT.write_text(_written(bake(fetch(cache), times)))
+    OUT.write_text(written(bake(fetch(cache), times)))
     print(f"wrote {OUT.relative_to(ROOT)}")
 
 

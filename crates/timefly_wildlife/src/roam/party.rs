@@ -1,10 +1,12 @@
 //! What sets out from the animal a survey places: a grazer or a hunter that walks about on its
-//! own, or a hunt round the prey of that hunter's time; or a herd of horses, or a snake.
+//! own, or a hunt round the prey of that hunter's time; or a herd, of horses or of the animals a
+//! survey stood together; or a snake.
 
 use super::gait::{Figure, Ground};
-use super::{Build, Cast, Dice, Herd, Hunt, Mover, Range, Slither, Wander, room_for};
+use super::{Build, Cast, Dice, Herd, Hunt, Mover, Placed, Range, Slither, Wander};
+use super::{horse_herd, room_for};
 use crate::limbs::Limb;
-use crate::{BROWSER, HORNED, PLATED, animal_scale, snakes};
+use crate::{BROWSER, HORNED, PLATED, animal_scale, snakes, zebras};
 use bevy_math::{DVec2, DVec3, Quat, Vec3Swizzles};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::ancient::{Ancient, Realm, hunt};
@@ -38,6 +40,24 @@ pub struct Start {
     /// Whether it is marked from the air, so that a hunter is surely hunting.
     pub marked: bool,
 }
+
+/// One of the animals a survey stood together.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Stood {
+    pub kind: usize,
+    pub at: DVec2,
+    /// Its turn about +y (radians), as the survey gives it.
+    pub yaw: f32,
+    pub scale: f32,
+}
+
+/// Whether the animals of `kind` that a survey stands together walk about as a herd.
+pub fn goes_in_herds(kind: usize) -> bool {
+    kind == zebras::ZEBRA
+}
+
+/// An animal this much smaller than the biggest of its herd is a young one, beside its dam.
+const YOUNG: f32 = 0.75;
 
 /// One animal of a [`Party`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -82,7 +102,42 @@ impl Party {
     /// where there is no room for it.
     pub fn herd(range: Range, limbs: &[Limb], start: Start) -> Option<Self> {
         let heading = f64::from(-start.yaw);
-        let herd = Herd::new(limbs, range, start.at, heading, start.seed)?;
+        let herd = horse_herd::gather(limbs, range, start.at, heading, start.seed)?;
+        Some(Self(Act::Herd(Box::new(herd))))
+    }
+
+    /// The herd of those that `stood` together on `range`, each with the legs `limbs` gives for
+    /// its kind; `None` where fewer than two of them walk.
+    pub fn group(
+        range: Range,
+        limbs: &dyn Fn(usize) -> Vec<Limb>,
+        stood: &[Stood],
+        seed: u32,
+    ) -> Option<Self> {
+        let biggest = stood.iter().map(|s| s.scale).fold(0., f32::max);
+        let (young, grown): (Vec<&Stood>, Vec<&Stood>) =
+            stood.iter().partition(|s| s.scale < YOUNG * biggest);
+        let dam = |s: &Stood| {
+            // The one at the head of the herd goes alone, if it has others.
+            let first = usize::from(grown.len() > 1);
+            (first..grown.len()).min_by(|a, b| {
+                let off = |i: usize| grown[i].at.distance_squared(s.at);
+                off(*a).total_cmp(&off(*b))
+            })
+        };
+        let place = |s: &Stood, dam| {
+            Some(Placed {
+                kind: s.kind,
+                build: Build::new(s.kind, limbs(s.kind), s.scale)?,
+                at: s.at,
+                heading: f64::from(-s.yaw),
+                dam,
+            })
+        };
+        let members: Vec<_> = (grown.iter().map(|s| place(s, None)))
+            .chain(young.iter().map(|s| place(s, dam(s))))
+            .collect::<Option<_>>()?;
+        let herd = (members.len() > 1).then(|| Herd::new(range, members, seed))?;
         Some(Self(Act::Herd(Box::new(herd))))
     }
 
@@ -103,7 +158,7 @@ impl Party {
         matches!(self.0, Act::Herd(_))
     }
 
-    /// Its animals: the prey first and then its hunters, the lead mare and then her herd, or the
+    /// Its animals: the prey first and then its hunters, the leader and then its herd, or the
     /// one.
     pub fn beasts(&self) -> Vec<Beast> {
         let beast = |b: &Build| Beast {
@@ -117,7 +172,7 @@ impl Party {
                 let hunters = std::iter::repeat_n(beast(&cast.hunter), h.hunters().count());
                 std::iter::once(beast(&cast.prey)).chain(hunters).collect()
             }
-            Act::Herd(h) => (h.horses())
+            Act::Herd(h) => (h.animals())
                 .map(|(kind, scale)| Beast { kind, scale })
                 .collect(),
             Act::Slither(s) => vec![Beast {
@@ -312,6 +367,39 @@ mod tests {
             .filter(|s| !(party(theropods::TYRANNOSAUR, false, &[], s * 131).unwrap()).is_hunt())
             .count();
         assert!((15..45).contains(&lone), "{lone}");
+    }
+
+    #[test]
+    fn zebras_a_survey_stands_together_go_as_one_herd() {
+        let legs = |kind| match kind {
+            zebras::ZEBRA => limbs(zebras::model().iter().map(|(_, m)| *m)),
+            _ => Vec::new(),
+        };
+        let one = |x: f64, scale| Stood {
+            kind: zebras::ZEBRA,
+            at: DVec2::new(x, 0.),
+            yaw: 0.5,
+            scale,
+        };
+        let range = || Range::new(DVec2::ZERO, 32., Vec::new(), |_| 0., |_| false);
+        let stood = [one(0., 0.9), one(5., 0.65), one(9., 0.95), one(14., 1.)];
+        let mut p = Party::group(range(), &legs, &stood, 7).unwrap();
+        assert!(p.is_herd() && goes_in_herds(zebras::ZEBRA));
+        // The grown ones first, each where it stood.
+        let scales: Vec<f32> = p.beasts().iter().map(|b| b.scale).collect();
+        assert_eq!(scales, [0.9, 0.95, 1., 0.65]);
+        assert_eq!(p.movers()[3].at, stood[1].at);
+        assert_eq!(p.movers()[0].heading, -0.5);
+        for _ in 0..180 {
+            p.advance(1.);
+        }
+        // The foal has kept beside the one it stood by, not the leader.
+        let at: Vec<DVec2> = p.movers().iter().map(|m| m.at).collect();
+        assert!(at[3].distance(stood[1].at) > 1.);
+        assert!(at[3].distance(at[1]) < 12., "{at:?}");
+        assert!(Party::group(range(), &legs, &stood[..1], 7).is_none());
+        let still = [HORNED; 2].map(|kind| Stood { kind, ..stood[0] });
+        assert!(Party::group(range(), &legs, &still, 7).is_none());
     }
 
     #[test]

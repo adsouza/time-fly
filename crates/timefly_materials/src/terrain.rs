@@ -142,7 +142,7 @@ pub struct TerrainLook {
     pub mouths: [Vec4; 2 * MOUTHS],
     /// The region's sky zenith (linear) and `WATER_F0`.
     pub sky_zenith: Vec4,
-    /// The horizon's colour (linear); `w`: 0.
+    /// The horizon's colour (linear); `w`: 1 where no wood lines the rivers.
     pub sky_horizon: Vec4,
 }
 

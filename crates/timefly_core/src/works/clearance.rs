@@ -2,10 +2,8 @@
 //! describes a minimum height at a fraction of an *unclipped* survey edge.
 //! The same grade continues through both endpoint nodes and into adjacent
 //! frames. No dependency on which network streamed in first.
+use crate::packed::packed_bytes;
 use bevy_math::DVec2;
-
-const ROAD: &[u8] = include_bytes!("../../../../data/roads/modern/road-clearance.bin");
-const RAIL: &[u8] = include_bytes!("../../../../data/roads/modern/rail-clearance.bin");
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Clearance {
@@ -46,11 +44,13 @@ impl Clearance {
                 (lat * 1e5).round() as i32 * 100,
             ]
         });
-        Self::lookup(RAIL, key, length * 0.05)
+        let table = packed_bytes!("roads/modern/rail-clearance.bin");
+        Self::lookup(table, key, length * 0.05)
     }
 
     pub fn road(points: [[i32; 2]; 2], length: f64) -> Self {
-        Self::lookup(ROAD, points, length * 0.08)
+        let table = packed_bytes!("roads/modern/road-clearance.bin");
+        Self::lookup(table, points, length * 0.08)
     }
 
     pub fn clip(self, lo: f64, hi: f64) -> Self {
@@ -89,7 +89,10 @@ mod tests {
 
     #[test]
     fn shipped_constraints_are_sorted_and_searchable_on_both_networks() {
-        for table in [ROAD, RAIL] {
+        for table in [
+            packed_bytes!("roads/modern/road-clearance.bin"),
+            packed_bytes!("roads/modern/rail-clearance.bin"),
+        ] {
             let (records, tail) = table.as_chunks::<20>();
             assert!(!records.is_empty() && tail.is_empty());
             let mut previous = None;

@@ -1,6 +1,7 @@
 //! The floating landings that harbour ferries call at ([`timefly_core::maritime::ferries`]): a
 //! barge held by piles, most under a white roof, with gangways to the shore. The pier map has a
 //! flat deck where some of them lie, so a barge's deck is a little higher and wider than that.
+//! Double-enders come in to slips instead ([`slip`]).
 
 use std::f32::consts::{PI, TAU};
 
@@ -12,6 +13,7 @@ use timefly_core::maritime::ferries::{Barge, Landing, Roof, aligned};
 use timefly_geom::{Builder, taper};
 
 use super::craft::{Finish, Layers};
+use super::slip;
 
 /// A barge's deck and a gangway's floor over the water (m), a hand higher than the pier map's.
 pub const DECK_M: f32 = 2.36;
@@ -46,13 +48,13 @@ pub struct Model {
 }
 
 /// A barge's own axes on the landing's: `+x` along it.
-struct Axes {
-    at: Vec2,
-    ahead: Vec2,
+pub struct Axes {
+    pub at: Vec2,
+    pub ahead: Vec2,
 }
 
 impl Axes {
-    fn out(&self, p: Vec3) -> Vec3 {
+    pub fn out(&self, p: Vec3) -> Vec3 {
         let at = self.at + self.ahead * p.x + self.ahead.perp() * p.z;
         Vec3::new(at.x, p.y, at.y)
     }
@@ -66,7 +68,7 @@ impl Axes {
         (-self.ahead.y).atan2(self.ahead.x)
     }
 
-    fn solid(&self, centre: Vec3, half_m: Vec3) -> Obstacle {
+    pub fn solid(&self, centre: Vec3, half_m: Vec3) -> Obstacle {
         Obstacle::OrientedBox {
             centre_m: self.out(centre).as_dvec3(),
             half_m,
@@ -77,17 +79,17 @@ impl Axes {
 
 /// The [`Layers`] of each finish, in [`Finish::ALL`]'s order.
 #[derive(Default)]
-struct Parts([Layers; 4]);
+pub struct Parts([Layers; Finish::ALL.len()]);
 
 impl Parts {
     /// Adds `other`, built on `axes`.
-    fn place(&mut self, axes: &Axes, finish: Finish, colour: [u8; 3], other: &Builder) {
+    pub fn place(&mut self, axes: &Axes, finish: Finish, colour: [u8; 3], other: &Builder) {
         let k = Finish::ALL.iter().position(|f| *f == finish).unwrap();
         self.0[k].of(colour).append_with(other, |p| axes.out(p));
     }
 }
 
-fn built(f: impl FnOnce(&mut Builder)) -> Builder {
+pub fn built(f: impl FnOnce(&mut Builder)) -> Builder {
     let mut b = Builder::default();
     f(&mut b);
     b
@@ -280,8 +282,13 @@ fn tents(parts: &mut Parts, axes: &Axes, half: Vec2) {
     parts.place(axes, Finish::Metal, RAIL, &masts);
 }
 
-/// The model of `landing` on the plane of `local`; `None` where it is off the plane.
-pub fn model(landing: &Landing, local: impl Fn(GeoDir) -> Option<DVec2>) -> Option<Model> {
+/// The model of `landing` on the plane of `local`, where `ground` is how high (m) the land stands
+/// out of the water; `None` where it is off the plane.
+pub fn model(
+    landing: &Landing,
+    local: impl Fn(GeoDir) -> Option<DVec2>,
+    ground: impl Fn(DVec2) -> f32,
+) -> Option<Model> {
     let berths: Vec<DVec2> = landing
         .berths
         .iter()
@@ -384,6 +391,29 @@ pub fn model(landing: &Landing, local: impl Fn(GeoDir) -> Option<DVec2>) -> Opti
         ));
     }
     piles(&mut parts, &mut obstacles, posts.into_iter());
+    let floor_m = slip::floor_m(landing, &local, ground)?;
+    for berth in &landing.berths {
+        if let Some(one) = &berth.slip {
+            let (bow, heading) = aligned(&local, berth.bow, berth.heading_deg)?;
+            let axes = Axes {
+                at: (bow - at_m).as_vec2(),
+                ahead: -heading.as_vec2(),
+            };
+            slip::slip(&mut parts, &mut obstacles, &axes, one, floor_m);
+        }
+    }
+    if let Some(house) = &landing.house {
+        let (at, out) = aligned(&local, house.at, house.heading_deg)?;
+        let axes = Axes {
+            at: (at - at_m).as_vec2(),
+            ahead: out.as_vec2(),
+        };
+        let doors: Vec<f32> = berths
+            .iter()
+            .map(|b| ((*b - at).as_vec2()).dot(axes.ahead.perp()))
+            .collect();
+        slip::house(&mut parts, &mut obstacles, &axes, house, floor_m, &doors);
+    }
     let meshes = Finish::ALL.into_iter().zip(&parts.0);
     Some(Model {
         at_m,

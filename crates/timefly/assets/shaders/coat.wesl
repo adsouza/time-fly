@@ -110,7 +110,10 @@ fn cover(v: f32, edge: f32, aa: f32, mean: f32) -> f32 {
 // Stripes along `c` (cycles): 1 on a stripe `width` (of a cycle) wide.
 fn stripes(c: f32, width: f32) -> f32 {
     let band = abs(fract(c) - 0.5) * 2.0;
-    return 1.0 - cover(band, 1.0 - width, 2.0 * fwidth(c), width);
+    let aa = max(2.0 * fwidth(c), 1e-4);
+    // Bold as they are, they show until a pixel is half as wide as a stripe and its gap.
+    let sharp = clamp((band + width - 1.0) / aa + 0.5, 0.0, 1.0);
+    return mix(sharp, width, smoothstep(0.5, 1.1, aa));
 }
 
 // The markings' cover at model-space `p`, 0 to 1.

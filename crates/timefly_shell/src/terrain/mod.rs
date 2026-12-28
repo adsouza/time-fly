@@ -146,7 +146,7 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
         &grid.spec.frame(),
         options.dunes,
     );
-    look.sky_horizon = Vec4::new(h.red, h.green, h.blue, 0.0);
+    look.sky_horizon = Vec4::new(h.red, h.green, h.blue, f32::from(bare_banks(grid)));
     look.plants.z = f32::from(era.has_forests());
     look.plants.w = f32::from(metro_roofscape(
         grid.spec.frame().center,
@@ -155,6 +155,11 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
     look.sun.w = f32::from(timefly_core::settlement::city::footprint::garden_suburb_region(grid));
     look.mouths = mine_mouths(grid);
     look
+}
+
+/// Whether the region's rivers grow no wood of their own on their banks: Iceland's.
+fn bare_banks(grid: &RegionGrid) -> bool {
+    timefly_core::vegetation::iceland::region_holds(grid.spec.snapshot, grid.spec.frame().center)
 }
 
 /// [`TerrainLook::mouths`] for the region's mines: the first by rank, should it have more.

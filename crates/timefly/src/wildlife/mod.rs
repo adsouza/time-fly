@@ -43,6 +43,7 @@ use timefly_wildlife::limbs::Swing;
 use timefly_wildlife::*;
 use timefly_wildlife::{
     bamboo, boughs, cenozoic, drinking, early, grazers, herds, horses, modern, survey, theropods,
+    zebras,
 };
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
@@ -268,7 +269,7 @@ fn setup(
     );
     parts.push(elephant);
     let zebra = model_height(&modern::model(modern::Animal::Zebra));
-    parts.push(build(modern::drinking_zebra(drinking::NECK), Some(zebra)));
+    parts.push(build(zebras::drinking(), Some(zebra)));
     assert_eq!(parts.len(), bamboo::GROVE);
     parts.push(build(bamboo::grove(), Some(0.)));
     parts.push(build(modern::lioness(), None));
@@ -430,7 +431,9 @@ fn populate(
             survey_shores,
             habitat,
         };
-        for placement in survey::decide(&survey) {
+        let mut placements = survey::decide(&survey);
+        roaming::gather(&mut commands, &setting, &mut placements);
+        for placement in placements {
             if let Some(walker) = nesting(&survey.habitat, &tiles, &placement) {
                 commands.spawn((ChildOf(tile.entity), walker));
                 continue;
