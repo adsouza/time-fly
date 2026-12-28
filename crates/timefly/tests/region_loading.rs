@@ -5253,8 +5253,8 @@ fn every_vessel_is_drawn_on_water_in_its_region() {
             continue;
         }
         let at = match &v.water {
-            // On canals dated by their own table.
-            Water::Boating { .. } => continue,
+            // On canals dated by their own table, or a harbour's own routes.
+            Water::Boating { .. } | Water::Ferries { .. } => continue,
             Water::River { from, .. } => *from,
             Water::Lake { at, .. } => *at,
             Water::Coast { points, .. } | Water::SeaLane { points, .. } => points[0],

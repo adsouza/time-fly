@@ -787,7 +787,7 @@ mod tests {
     /// buckets' edge allowance holds.
     #[test]
     fn the_shader_reads_the_same_section() {
-        use timefly_core::settlement::city::civic;
+        use timefly_core::settlement::city::{civic, courts};
         assert!(
             include_str!("../../../timefly/assets/shaders/terrain.wesl").contains(&format!(
                 "rect.morph.z - {:.1}",
@@ -809,6 +809,11 @@ mod tests {
             ("BALL_FAR_END", civic::BALL_FAR_END as usize),
             ("BALL_RIGHT", civic::BALL_RIGHT as usize),
             ("BALL_FULL_SIZE", civic::BALL_FULL_SIZE as usize),
+            ("COURT", courts::COURT as usize),
+            ("COURT_LAYOUT_SHIFT", courts::LAYOUT_SHIFT as usize),
+            ("COURT_LOOK_SHIFT", courts::LOOK_SHIFT as usize),
+            ("COURT_ACROSS_SHIFT", courts::ACROSS_SHIFT as usize),
+            ("COURT_ALONG_SHIFT", courts::ALONG_SHIFT as usize),
             ("OUTLINE_SECTORS", OUTLINE_SECTORS),
             ("OUTLINE_CODE", OUTLINE_CODE as usize),
             ("LAWN_CODE", LAWN_CODE as usize),
@@ -831,6 +836,23 @@ mod tests {
         ] {
             let line = format!("const {name}: f32 = {v:?};");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
+        }
+        // The courts' sizes, in the order of their layouts, and where the short ones start.
+        let sizes: String = courts::Layout::ALL
+            .iter()
+            .map(|l| {
+                let [length, width] = l.standard_m();
+                format!("    vec2<f32>({length:?}, {width:?}),\n")
+            })
+            .collect();
+        assert!(src.contains(&format!("const COURT_M = array<vec2<f32>, 6>(\n{sizes});")));
+        assert!(src.contains(&format!(
+            "{:.1} * (cell.x / size - full.x)",
+            0.5 - courts::START_SHARE
+        )));
+        for name in ["COURT_IN", "COURT_OUT"] {
+            let looks = courts::Look::ALL.len();
+            assert!(src.contains(&format!("const {name} = array<vec3<f32>, {looks}>(")));
         }
         // Every street surface has its own look (a playground's two grounds the last).
         let last = timefly_core::settlement::city::fabric::Surface::Rubber as u32;
@@ -1245,7 +1267,7 @@ mod tests {
             rect: rect(100.0, 0.0, 30.0, 20.0, 0.0),
             surface: Surface::Asphalt,
             verge_m: 0.0,
-            home: None,
+            marks: None,
         };
         let district = rect(1_000.0, 0.0, 200.0, 200.0, 0.0);
         let codes = [

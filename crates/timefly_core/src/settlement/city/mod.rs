@@ -2,7 +2,8 @@
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), bicycle racks ([`bike_racks`]), corner
 //! bins ([`street_bins`]), mailboxes ([`mailboxes`]), playgrounds
-//! ([`playgrounds`], [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]), the
+//! ([`playgrounds`], [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]),
+//! mapped tennis, basketball and handball courts ([`courts`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
 //! ([`golf`]), the trees along streets ([`street_trees`]), surveyed ground
 //! ([`survey`]) and the Harappan city plan ([`harappan`]).
@@ -17,6 +18,7 @@ pub mod bike_racks;
 pub mod building_uses;
 pub mod cairo;
 pub mod civic;
+pub mod courts;
 pub mod damascus;
 pub mod fabric;
 pub mod footprint;

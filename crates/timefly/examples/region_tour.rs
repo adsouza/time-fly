@@ -355,10 +355,9 @@ use timefly::scene::PlantTier;
 use timefly::scene::RegionCamera;
 use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
-use timefly::settlement::SettlementTiles;
 use timefly::settlement::buses::Buses;
-use timefly::settlement::docks::Docks;
 use timefly::settlement::trucks::Trucks;
+use timefly::settlement::{SettlementTiles, docks::Docks};
 use timefly::sky::RegionSky;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,

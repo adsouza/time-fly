@@ -4,12 +4,14 @@
 pub mod aerial;
 pub mod buses;
 pub mod cable;
-pub mod docks;
 pub mod escalator;
 pub mod historical;
 pub mod stock;
 pub mod subway;
 pub mod trucks;
+
+// No line, but where the trucks' containers come ashore.
+pub mod docks;
 
 use crate::{
     deep_time::CalendarYear,

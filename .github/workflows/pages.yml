@@ -138,11 +138,15 @@ jobs:
       - name: Generate browser bindings and optimize WebAssembly
         run: |
           set -euo pipefail
+          # A lost connection to GitHub is tried again after 5 s, three times.
+          download() {
+            curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors --connect-timeout 30 "$1" -o "$2"
+          }
           version=$(cargo tree --locked --target wasm32-unknown-unknown -p wasm-bindgen --depth 0 --prefix none | awk '{print substr($2, 2)}')
           cli="wasm-bindgen-${version}-x86_64-unknown-linux-musl"
           url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${version}/${cli}.tar.gz"
           mkdir -p "$RUNNER_TEMP/gh-release" "$RUNNER_TEMP/pkg"
-          curl -fsSL "$url" -o "$RUNNER_TEMP/gh-release/$cli.tar.gz"
+          download "$url" "$RUNNER_TEMP/gh-release/$cli.tar.gz"
           # The checksum is the repository's own: one fetched beside the download would vouch for
           # a swapped file too. A wasm-bindgen update needs its line changed there.
           (cd "$RUNNER_TEMP" && grep -F "$cli.tar.gz" "$GITHUB_WORKSPACE/packaging/web/wasm-bindgen-cli.sha256" | sha256sum -c - && tar -xzf "gh-release/$cli.tar.gz")
@@ -150,7 +154,7 @@ jobs:
 
           binaryen="binaryen-version_134.a-x86_64-linux"
           url="https://github.com/WebAssembly/binaryen/releases/download/version_134.a/${binaryen}.tar.gz"
-          curl -fsSL "$url" -o "$RUNNER_TEMP/$binaryen.tar.gz"
+          download "$url" "$RUNNER_TEMP/$binaryen.tar.gz"
           (cd "$RUNNER_TEMP" && grep -F "$binaryen.tar.gz" "$GITHUB_WORKSPACE/packaging/web/binaryen.sha256" | sha256sum -c - && tar -xzf "$binaryen.tar.gz")
           wasm_opt="$RUNNER_TEMP/binaryen-version_134.a/bin/wasm-opt"
           wasm="$RUNNER_TEMP/pkg/${{ matrix.name }}_bg.wasm"
