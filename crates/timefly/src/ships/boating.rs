@@ -510,12 +510,14 @@ pub fn clear_stages(
 /// How far (m) a moored boat's side stays from the middle of a ferry's way.
 const FERRY_WAY_M: f64 = 12.0;
 
+type NewInHarbour = Or<(Added<Moored>, Added<FerryLanding>)>;
+
 /// Casts off the harbour's moored boats that lie in a ferry's way.
 pub fn clear_ferry_ways(
     mut commands: Commands,
     boating: Res<Boating>,
     boats: Query<(Entity, &Moored), Without<Berthed>>,
-    added: Query<(), Or<(Added<Moored>, Added<FerryLanding>)>>,
+    added: Query<(), NewInHarbour>,
 ) {
     if boating.stages.is_empty() || added.is_empty() {
         return;
@@ -1099,10 +1101,7 @@ mod tests {
         let landings: Vec<_> = landings.iter(world).collect();
         assert!(landings.len() >= 30);
         for (_, at, seen) in landings {
-            // The Earth curves away from the camera at the middle.
-            let far_m = f64::from(at.translation.xz().length());
-            let fall_m = timefly_core::terrain::curvature_drop_m(far_m) as f32;
-            assert!((at.translation.y + fall_m).abs() < 0.1, "{at:?}");
+            assert!(at.translation.y.abs() < 0.1, "{at:?}");
             assert_ne!(*seen, Visibility::Hidden);
         }
         app.world_mut().remove_resource::<crate::scene::PlantView>();
