@@ -95,6 +95,9 @@ pub struct SurfaceLook {
     pub tint: Vec4,
     /// x: metres per repeat; y: relief strength; z: weathering amplitude; w: shade floor.
     pub params: Vec4,
+    /// x: how much damp darkens the foot; for a road, y: metres per repeat of its broad wear (0
+    /// for every other surface), z: the texture's mean (linear), w: the wear's strength.
+    pub wear: Vec4,
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]

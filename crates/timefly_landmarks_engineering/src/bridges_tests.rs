@@ -267,6 +267,48 @@ fn a_steel_bridge_stands_on_painted_legs_and_struts() {
     assert!(!hit(Vec3::new(x, 136.0, 0.0)), "between the struts");
 }
 
+/// The road runs in asphalt from street to street, over the viaducts and the anchorages as over
+/// the spans, so no stretch of bare painted deck shows; and the paint is riveted steel.
+#[test]
+fn a_bridges_road_is_paved_from_end_to_end() {
+    for p in [golden_gate(), brooklyn()] {
+        let br = crate::models::from_json(&p)
+            .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+            .unwrap();
+        for lod in [Lod::Full, Lod::Far] {
+            let looks = suspension_bridge(&p, lod).unwrap().looks();
+            let (_, road) = looks
+                .iter()
+                .find(|(l, _)| l.finish == Finish::Asphalt)
+                .expect("a paved road");
+            let points = road
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap();
+            let [e0, e1] = br.ends_x().map(|x| x + br.shift);
+            for x in samples(e0 + 0.5, e1 - 0.5, 25.0) {
+                let over = points.as_chunks::<3>().0.iter().any(|t| {
+                    let xs = t.map(|p| p[0]);
+                    let (lo, hi) = (
+                        xs.iter().copied().fold(f32::MAX, f32::min),
+                        xs.iter().copied().fold(f32::MIN, f32::max),
+                    );
+                    let level = t
+                        .iter()
+                        .all(|p| (p[1] - br.road(p[0] - br.shift)).abs() < 0.05);
+                    (lo..=hi).contains(&x) && level
+                });
+                assert!(over, "{lod:?}: no road at {x}");
+            }
+            if br.style == Style::Steel {
+                let paint = looks.iter().filter(|(l, _)| l.colour == br.paint);
+                assert!(paint.clone().count() == 1);
+                assert!(paint.clone().all(|(l, _)| l.finish == Finish::PaintedSteel));
+            }
+        }
+    }
+}
+
 #[test]
 fn a_steel_bridge_hangs_its_cables_over_the_road_and_its_truss_under_it() {
     let br = crate::models::from_json(&golden_gate())

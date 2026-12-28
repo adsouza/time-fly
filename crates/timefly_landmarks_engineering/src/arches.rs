@@ -20,7 +20,7 @@ use timefly_core::landmarks::params::bridges::{Approaches, ArchBridge, ArchPaint
 
 use super::Seat;
 use super::bridges::{ribbon, samples};
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
@@ -736,15 +736,20 @@ fn decks(m: &mut Model, a: &Arch, lod: Lod) {
             }
         };
         if lod == Lod::Far {
-            strip(m.part(ROAD), -hw + 0.4, hw - 0.4, 0.02);
+            strip(
+                m.finished_part(Finish::Asphalt, ROAD),
+                -hw + 0.4,
+                hw - 0.4,
+                0.02,
+            );
             continue;
         }
-        strip(m.part(ROAD), -inner, inner, 0.02);
+        strip(m.finished_part(Finish::Asphalt, ROAD), -inner, inner, 0.02);
         for (lane, sign) in a.outer.iter().zip([-1.0f32, 1.0]) {
             let (za, zb) = (sign * (inner + 0.6), sign * (hw - 0.4));
             let (z0, z1) = (za.min(zb), za.max(zb));
             if *lane == Lane::Road {
-                strip(m.part(ROAD), z0, z1, 0.02);
+                strip(m.finished_part(Finish::Asphalt, ROAD), z0, z1, 0.02);
                 continue;
             }
             strip(m.part(BALLAST), z0, z1, 0.02);

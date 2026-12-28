@@ -138,6 +138,7 @@ fn surveyed_roads_follow_curvature_after_the_camera_flies_in() {
     let mut app = app(unbounded());
     let grid = plain();
     app.init_asset::<StandardMaterial>()
+        .init_asset::<crate::landmarks::surface::SurfaceMaterial>()
         .add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
     let centre = survey::CHUNK_M / 2.;
     look_from(&mut app, &grid, centre + 3000., centre);
@@ -1928,7 +1929,8 @@ fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
     );
 
     let mut app = app(unbounded());
-    app.init_asset::<StandardMaterial>();
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<crate::landmarks::surface::SurfaceMaterial>();
     let rect = key.rect();
     let centre = DVec2::new(
         rect.min_m[0] + rect.size_m / 2.0,

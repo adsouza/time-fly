@@ -3,7 +3,8 @@
 //!
 //! - **Surfaces** ([`Surface`]): weathered baked brick in 1:2:4 proportions laid in English
 //!   bond in mud mortar, mud plaster with cracks, whitewash, bundled reed, thatch, timber
-//!   planks, coursed stone, hide and fired roof tile (pan and cover).
+//!   planks, coursed stone, hide and fired roof tile (pan and cover); and for roads and
+//!   bridges, asphalt (stone chips in tar) and painted steel (riveted plates).
 //! - **Layers.** Each surface is a colour layer (`Rgba8UnormSrgb`) and a normal-and-roughness
 //!   layer (`Rgba8Unorm`: the tangent-space normal's x and y in red and green, z in blue, the
 //!   roughness in alpha) of [`KIT_TEXTURE_PX`]², with a full mip chain, packed into two texture
@@ -27,8 +28,9 @@ use timefly_texgen::{
 pub const KIT_TEXTURE_PX: u32 = TEXTURE_PX;
 /// The wall one texture spans (m, each way).
 pub const KIT_TEXTURE_M: f32 = 1.2;
-/// All kit textures together, mips included, stay within this many bytes (plan: 6 MB).
-pub const KIT_TEXTURE_BUDGET_BYTES: usize = 6 * 1024 * 1024;
+/// All kit textures together, mips included, stay within this many bytes (8 MB: the plan's
+/// 6, and the roads' and bridges' surfaces of 2026-12-27).
+pub const KIT_TEXTURE_BUDGET_BYTES: usize = 8 * 1024 * 1024;
 
 /// Brick courses per texture: a course (brick and joint) is a unit, a header two, a stretcher
 /// four (the 1:2:4 brick).
@@ -54,11 +56,15 @@ pub enum Surface {
     Stone,
     Hide,
     RoofTile,
+    /// Stone chips rolled into tar: a paved road.
+    Asphalt,
+    /// Riveted steel plates under coats of paint: a bridge's towers and girders.
+    PaintedSteel,
 }
 
 impl Surface {
     /// Every surface, in layer order (`ALL[i].layer() == i`).
-    pub const ALL: [Surface; 9] = [
+    pub const ALL: [Surface; 11] = [
         Surface::BakedBrick,
         Surface::MudPlaster,
         Surface::Whitewash,
@@ -68,6 +74,8 @@ impl Surface {
         Surface::Stone,
         Surface::Hide,
         Surface::RoofTile,
+        Surface::Asphalt,
+        Surface::PaintedSteel,
     ];
 
     /// Its layer in the texture arrays.
@@ -87,6 +95,8 @@ impl Surface {
             Surface::Stone => "stone",
             Surface::Hide => "hide",
             Surface::RoofTile => "roof_tile",
+            Surface::Asphalt => "asphalt",
+            Surface::PaintedSteel => "painted_steel",
         }
     }
 
@@ -108,6 +118,8 @@ impl Surface {
             Surface::Stone => [150, 141, 126],
             Surface::Hide => [148, 114, 84],
             Surface::RoofTile => [164, 94, 66],
+            Surface::Asphalt => [96, 96, 95],
+            Surface::PaintedSteel => [176, 176, 174],
         }
     }
 
@@ -115,9 +127,9 @@ impl Surface {
     fn relief(self) -> f32 {
         match self {
             Surface::BakedBrick | Surface::Stone => 3.0,
-            Surface::Reed | Surface::Thatch | Surface::RoofTile => 2.5,
+            Surface::Reed | Surface::Thatch | Surface::RoofTile | Surface::Asphalt => 2.5,
             Surface::Timber => 1.5,
-            Surface::MudPlaster | Surface::Hide => 1.2,
+            Surface::MudPlaster | Surface::Hide | Surface::PaintedSteel => 1.2,
             Surface::Whitewash => 0.6,
         }
     }
@@ -365,6 +377,73 @@ fn roof_tile(u: f32, v: f32) -> Texel {
     }
 }
 
+/// Stones across an asphalt texture: chips of 2 to 4 cm at the roads' 1.6 m repeat.
+const CHIPS: u32 = 48;
+
+/// Asphalt: stone chips of many greys in the dark tar that holds them, most still coated in it
+/// and a few worn bare, gritty all over and worn paler in patches.
+fn asphalt(u: f32, v: f32) -> Texel {
+    // The chips lie as they were rolled, not in the lattice's rows.
+    let stir = |seed| 0.03 * (periodic_noise(u, v, 24, 24, seed) - 0.5);
+    let cells = worley(u + stir(101), v + stir(102), CHIPS, 103);
+    let size = 0.3 + 0.22 * unit(cells.id.rotate_right(21));
+    let chip = 1.0 - smooth(((cells.f1 - size + 0.16) / 0.22).clamp(0.0, 1.0));
+    let kind = unit(cells.id.rotate_right(13));
+    // Mostly tarred over, some bare grey, a few pale chips of quartz or limestone.
+    let stone = if kind > 0.95 {
+        1.9
+    } else {
+        0.8 + 0.75 * kind * kind
+    };
+    let grit = 0.78 + 0.44 * periodic_noise(u, v, 128, 128, 104);
+    let worn = fbm(u, v, 6, 6, 4, 105);
+    let shade = (0.62 + (stone - 0.62) * chip) * grit * (0.88 + 0.24 * worn);
+    Texel {
+        shade: [shade, shade, shade * 0.99],
+        height: 0.2 + 0.5 * chip + 0.3 * grit,
+        rough: 0.55 + 0.4 * chip,
+    }
+}
+
+/// A painted steel texture's plates each way, and the rivets along a plate's edge.
+const PLATES: f32 = 2.0;
+const RIVETS: f32 = 8.0;
+
+/// Painted steel: plates lapped and riveted along their edges, under brushed coats of paint that
+/// have weathered in patches and streaked a little down the face.
+fn painted_steel(u: f32, v: f32) -> Texel {
+    let y = v * PLATES;
+    let (row, fy) = (y.floor().rem_euclid(PLATES), y - y.floor());
+    // Each course of plates breaks joint with the one below it.
+    let x = u * PLATES + 0.5 * row;
+    let fx = x - x.floor();
+    let column = x.floor().rem_euclid(PLATES);
+    let (dx, dy) = (fx.min(1.0 - fx), fy.min(1.0 - fy));
+    let seam = 1.0 - smooth((dx.min(dy) / 0.014).clamp(0.0, 1.0));
+    // A line of rivets just inside every edge: the distance to the nearest, in plates.
+    let near = |along: f32, off: f32| {
+        let pitch = ((along * RIVETS).fract() - 0.5).abs() / RIVETS;
+        pitch.hypot(off - 0.05)
+    };
+    let rivet = 1.0 - smooth(((near(fx, dy).min(near(fy, dx)) - 0.008) / 0.014).clamp(0.0, 1.0));
+    let tone = 0.98 + 0.04 * unit(hash3(column as u32, row as u32, 111));
+    let weathered = fbm(u, v, 5, 5, 4, 112);
+    let streak = periodic_noise(u, v, 48, 3, 113);
+    let coat = periodic_noise(u, v, 96, 96, 114);
+    // Faint: a stronger stain repeats up a tower's height as a woven pattern from far off.
+    let shade = tone
+        * (0.93 + 0.14 * weathered)
+        * (0.94 + 0.12 * streak)
+        * (0.95 + 0.1 * coat)
+        * (1.0 - 0.22 * seam)
+        * (1.0 + 0.07 * rivet);
+    Texel {
+        shade: [shade, shade, shade],
+        height: 0.4 + 0.3 * rivet - 0.25 * seam + 0.12 * coat + 0.15 * weathered,
+        rough: 0.35 + 0.3 * weathered + 0.2 * seam,
+    }
+}
+
 fn texel(surface: Surface, u: f32, v: f32) -> Texel {
     match surface {
         Surface::BakedBrick => baked_brick(u, v),
@@ -376,6 +455,8 @@ fn texel(surface: Surface, u: f32, v: f32) -> Texel {
         Surface::Stone => stone(u, v),
         Surface::Hide => hide(u, v),
         Surface::RoofTile => roof_tile(u, v),
+        Surface::Asphalt => asphalt(u, v),
+        Surface::PaintedSteel => painted_steel(u, v),
     }
 }
 
