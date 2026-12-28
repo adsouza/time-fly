@@ -879,6 +879,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Nearby tram cells load independently of network tiles. Their street rails use
   the same clipping and clearance pass with a narrower strip, lower waterfront
   decks and direction-aware routing. Articulated sections follow the bends separately.
+- **Buses** (`settlement/buses.rs` in the settlement scene) drive about the fly over London at the
+  Present. `timefly_core::transport::buses` holds the [street network](data/buses/README.md), the
+  lights and the motion: each bus picks its turns, asks the lights ahead to let it through, and
+  minds the others. The scene gives it the height of the drawn roads
+  (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
+  of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
+  changes.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the

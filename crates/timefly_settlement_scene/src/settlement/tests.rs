@@ -2170,6 +2170,77 @@ fn live_model_lod_scale_drop_updates_settlement_building_ranges_and_tier_counts(
     }
 }
 
+/// London's buses find the road drawn nearly all along the streets they drive, and it carries
+/// them smoothly.
+#[test]
+fn londons_bus_streets_are_drawn_where_the_buses_drive() {
+    use timefly_core::transport::buses::{Run, london};
+    use timefly_settlement::roads::surface::Surface;
+    use timefly_settlement::survey::CHUNK_M;
+    use timefly_settlement::tiles::TileJob;
+    let (lat, lon) = (51.5155, -0.1417);
+    let (_, source) = flat_present(lat, lon);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut job = TileJob::new(&source, key);
+    job.inputs = shipped_inputs(&source, key);
+    while !job.step(&source) {}
+    let layout = job.finish();
+    let chunks = &layout.survey.chunks;
+    let start = std::time::Instant::now();
+    let surfaces: std::collections::HashMap<_, _> =
+        chunks.iter().map(|(c, k)| (*c, Surface::new(k))).collect();
+    let took = start.elapsed().as_secs_f64() / surfaces.len() as f64;
+    let height = |at: DVec2, way, from| {
+        let cell = (at / CHUNK_M).floor().as_ivec2();
+        let near = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)];
+        near.iter()
+            .filter_map(|(i, j)| surfaces.get(&(cell.x + i, cell.y + j)))
+            .find_map(|s| s.height_m(at, way, from))
+    };
+    let basis = source.grid.spec.frame().basis();
+    let (mut drawn, mut missing, mut steps) = (0, Vec::new(), 0);
+    let runs: Vec<Run> = london().near(lat, lon, 1_500.0);
+    for run in runs {
+        let mut from = None;
+        let path = london().path(run, &basis).unwrap();
+        for ends in path.windows(2) {
+            let (way, length) = (
+                (ends[1] - ends[0]).normalize_or_zero(),
+                ends[0].distance(ends[1]),
+            );
+            for k in 0..(length / 2.0) as usize {
+                // Its lane is on the left.
+                let at = ends[0] + way * (2.0 * k as f64) - way.perp() * 1.7;
+                if at.min_element() < 30.0 || at.max_element() > 1_500.0 {
+                    from = None;
+                    continue;
+                }
+                let found = height(at, way, from);
+                if let (Some(a), Some(b)) = (from, found) {
+                    steps += usize::from((a - b).abs() > 0.5);
+                }
+                drawn += usize::from(found.is_some());
+                if found.is_none() {
+                    missing.push(at.round());
+                }
+                from = found;
+            }
+        }
+    }
+    println!(
+        "{drawn} drawn, {} missing, {steps} steps, {:.0} us a chunk",
+        missing.len(),
+        took * 1e6
+    );
+    assert!(drawn > 2_000, "{drawn}");
+    assert!(
+        missing.len() * 50 < drawn,
+        "{:?}",
+        &missing[..missing.len().min(20)]
+    );
+    assert!(steps * 500 < drawn, "{steps} of {drawn}");
+}
+
 /// The Upper West Side's shops stand along its avenues, as the city records them, and hardly any
 /// on the side streets of brownstones (Tony's shot of Broadway, 2026-12-27: "I'd expect far more
 /// in Manhattan"). Before, only walls within 7 m of the roadway had any, which few avenues' are.
