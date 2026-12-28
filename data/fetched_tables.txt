@@ -26,6 +26,7 @@ culture/cities/ghsl_E1990.bin
 culture/cities/ghsl_E2020.bin
 culture/regions.json
 culture/maritime.json
+culture/double_enders.json
 culture/ferries.json
 culture/chronology.json
 landmarks/sites/historic-precincts.json

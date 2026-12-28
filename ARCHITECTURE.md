@@ -494,9 +494,10 @@ so a place and an age always give the same answer on every region that covers it
   water moors boats. A boating place (Venice) is canals of the canal table with courses over the
   open water beside them. `rounds` works out closed rounds through them that keep right and clear
   of the walls and of every other boat, a water bus's line with its stops, and berths; a boat's
-  place on its round is a function of the clock. `ferries` sails a harbour's small ferries (New
-  York's, `ferries.json`) bow first to their berths and back off them, on a timetable in which no
-  two meet. A submarine's draft is the depth of its keel with the periscope up, so its
+  place on its round is a function of the clock. `ferries` sails a harbour's ferries (New
+  York's) on a timetable in which no two meet: today's small ones (`ferries.json`) bow first to
+  their berths and back off them, and double-enders, the Staten Island Ferry and the steam ferries
+  of 1820 to 1950 (`double_enders.json`), either end first in and out of their slips. A submarine's draft is the depth of its keel with the periscope up, so its
   lanes keep to water that hides it.
 
 ### Nature, works and landforms
@@ -1027,7 +1028,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Settlements at water moor the craft of the nearest route (`ships::harbour`). The boats of
   boating places (`ships::boating`) have rowers whose oars and bodies keep one stroke
   (`ships::craft`, with a module for each kind). It also runs harbour ferries, with the floating
-  landings they call at (`ships::landing`). Submarines
+  landings (`ships::landing`) or the slips and ferry houses (`ships::slip`) they call at. Submarines
   (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
   shape from the air, and their whole hull to the nymph under the water. A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that

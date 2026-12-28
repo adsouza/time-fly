@@ -795,13 +795,17 @@ impl SettlementSource {
             let [centre, axis, half] = o.ground();
             timefly_core::landmarks::Area { centre, axis, half }
         });
+        // And the ferry houses, at the head of their slips.
+        let houses = timefly_core::maritime::ferries::house_grounds(&grid.spec)
+            .into_iter()
+            .map(|[centre, axis, half]| timefly_core::landmarks::Area { centre, axis, half });
         let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
             .with_canals(
                 timefly_core::landmarks::canals::shipped_courses(),
                 &grid.spec,
             )
             .with_supports(supports)
-            .with_stairs(stairs);
+            .with_stairs(stairs.chain(houses));
         let terrace_slopes = works
             .landmarks()
             .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))

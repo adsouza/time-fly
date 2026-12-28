@@ -12,7 +12,7 @@ use timefly_geom::{Builder, oval, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::{ferry, gondola, vaporetto};
+use super::{double_ender, ferry, gondola, vaporetto};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,10 +24,36 @@ pub enum Finish {
     Metal,
     /// White paint and canvas, which stay light in the shade.
     White,
+    /// The Staten Island Ferry's paints, which keep their colour in the shade.
+    Orange,
+    Maroon,
+    /// The ferry houses' cream paint.
+    Cream,
 }
 
 impl Finish {
-    pub const ALL: [Finish; 4] = [Finish::Gloss, Finish::Matte, Finish::Metal, Finish::White];
+    pub const ALL: [Finish; 7] = [
+        Finish::Gloss,
+        Finish::Matte,
+        Finish::Metal,
+        Finish::White,
+        Finish::Orange,
+        Finish::Maroon,
+        Finish::Cream,
+    ];
+
+    /// How light its face turned from the sun stays (sRGB).
+    pub fn shade(self) -> [f32; 3] {
+        match self {
+            Finish::Gloss => [0.05; 3],
+            Finish::Matte => [0.16; 3],
+            Finish::Metal => [0.3; 3],
+            Finish::White => [0.93; 3],
+            Finish::Orange => [0.9, 0.45, 0.1],
+            Finish::Maroon => [0.44, 0.14, 0.15],
+            Finish::Cream => [0.84, 0.79, 0.67],
+        }
+    }
 }
 
 /// A craft's parts.
@@ -46,6 +72,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     gondola::craft(type_id, hull)
         .or_else(|| vaporetto::craft(type_id, hull))
         .or_else(|| ferry::craft(type_id, hull))
+        .or_else(|| double_ender::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
@@ -55,7 +82,9 @@ pub fn is_craft(type_id: &str) -> bool {
 
 /// Whether an engine drives a craft of `type_id`.
 pub fn is_motor(type_id: &str) -> bool {
-    vaporetto::look(type_id).is_some() || ferry::look(type_id).is_some()
+    vaporetto::look(type_id).is_some()
+        || ferry::look(type_id).is_some()
+        || double_ender::is_double_ended(type_id)
 }
 
 /// Coloured parts of one finish.
@@ -78,6 +107,13 @@ impl Layers {
         let (of, others) = self.0.drain(..).partition(|(_, c)| *c == colour);
         self.0 = others;
         Layers(of)
+    }
+
+    /// Adds `other`'s parts, each point where `f` puts it.
+    pub fn place(&mut self, other: &Layers, f: impl Fn(Vec3) -> Vec3 + Copy) {
+        for (b, colour) in &other.0 {
+            self.of(*colour).append_with(b, f);
+        }
     }
 
     /// All of them as one mesh, painted by its vertices.
@@ -506,8 +542,9 @@ mod tests {
                 .iter()
                 .map(|r| triangle_count(&r.body) + triangle_count(&r.oar))
                 .sum();
+            let most = if hull.length_m < 40.0 { 4_500 } else { 9_000 };
             assert!(
-                triangles + crew < 4_500,
+                triangles + crew < most,
                 "{id}: {triangles} and {crew} triangles"
             );
             assert!(c.body.len() + 2 * c.crew.len() <= 8, "{id}");

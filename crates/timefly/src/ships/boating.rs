@@ -37,8 +37,9 @@ use timefly_core::work::Checkpoint;
 
 use super::harbour::Moored;
 use super::{
-    BoatPose, ShipAssets, ShipStroke, Ships, TRACE_BUDGET, WAKE_LIFT_M, craft, dropped, inside,
-    kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake, wake_placement, wake_size,
+    BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, WAKE_LIFT_M, craft, double_ender,
+    dropped, inside, kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake,
+    wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -292,11 +293,7 @@ async fn ferries_in(
     let mut out = Vec::new();
     let mut called = Vec::new();
     for route in &table.routes {
-        let sails = |v: &Vessel| {
-            matches!(&v.water, Water::Ferries { network } if *network == route.network)
-                && v.in_era(spec.snapshot)
-        };
-        let Some(vessel) = shipped_vessels().iter().position(sails) else {
+        let Some(vessel) = route.vessel(spec.snapshot) else {
             continue;
         };
         let Vessel {
@@ -324,8 +321,9 @@ async fn ferries_in(
     }
     let mut stages = Vec::new();
     for one in &table.landings {
+        let land_m = |p: DVec2| -blended_water(grid, p.x, p.y).thickness_m;
         if called.contains(&one.id.as_str())
-            && let Some(model) = landing::model(one, |at| local(spec, at))
+            && let Some(model) = landing::model(one, |at| local(spec, at), land_m)
             && !model.parts.is_empty()
         {
             let level_m = blended_water(grid, model.at_m.x, model.at_m.y).level_m;
@@ -465,7 +463,9 @@ const LANDING_RANGE_M: f32 = 6_000.0;
 
 fn voice(v: &Vessel) -> crate::audio::Voice {
     use crate::audio::{Cue, Voice};
-    Voice::of(if craft::is_motor(&v.type_id) {
+    Voice::of(if double_ender::is_double_ended(&v.type_id) {
+        Cue::ShipEngine
+    } else if craft::is_motor(&v.type_id) {
         Cue::BoatMotor
     } else {
         Cue::Oars
@@ -639,6 +639,7 @@ pub fn pose_boating(
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
     mut boats: Boats,
     mut strokes: Strokes,
+    mut smoke: Query<&mut Smoke>,
     mut wakes: Wakes,
     mut obstacles: ResMut<BoatingObstacles>,
 ) {
@@ -686,21 +687,34 @@ pub fn pose_boating(
                 }
             }
         }
+        let way = (speed / v.speed_mps) as f32;
+        for child in children.iter() {
+            if let Ok(mut smoke) = smoke.get_mut(child) {
+                smoke.way = way;
+            }
+        }
         if let Some((mut wake, mut seen)) = boat.wake.and_then(|w| wakes.get_mut(w).ok()) {
+            // Either end of a double-ender leads; another boat only backs off its berth.
+            let astern = way < 0.0 && double_ender::is_double_ended(&v.type_id);
+            let end = if astern { -1.0 } else { 1.0 };
             // None while it waits at a stage.
-            let size = wake_size(v.hull.length_m) * 0.7 * (speed / v.speed_mps).min(1.0) as f32;
+            let size = wake_size(v.hull.length_m) * 0.7 * (way * end).min(1.0);
             *seen = if size > 0.05 {
                 Visibility::Inherited
             } else {
                 Visibility::Hidden
             };
-            let ahead = DVec3::new(pose.heading.x, 0.0, pose.heading.y);
+            let ahead = DVec3::new(pose.heading.x, 0.0, pose.heading.y) * f64::from(end);
             let apex = pose.at_m - ahead * (v.hull.length_m / 2.0);
             let at = DVec3::new(apex.x, f64::from(pose.level_m + WAKE_LIFT_M), apex.z);
             let at = origin.to_render(at);
             let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, size));
             *wake = Transform::from_translation(at)
-                .with_rotation(yaw)
+                .with_rotation(if astern {
+                    yaw * Quat::from_rotation_y(std::f32::consts::PI)
+                } else {
+                    yaw
+                })
                 .with_scale(Vec3::splat(scale * size.max(0.01)));
         }
         if let (Some(fly), Some(heights)) = (fly.as_ref(), &kit_heights()[shown.vessel]) {
@@ -1046,8 +1060,10 @@ mod tests {
     #[test]
     fn new_yorks_ferries_come_with_their_landings() {
         let (shown, stages) = lines(&harbour(40.7447, -73.9585, 2026));
-        assert_eq!(shown.len(), shipped_ferries().routes.len());
-        for kind in ["harbour-catamaran", "commuter-ferry"] {
+        let routes = shipped_ferries().routes.iter();
+        let today = routes.filter(|r| r.vessel(YearsBp::of_year(2026)).is_some());
+        assert_eq!(shown.len(), today.count());
+        for kind in ["harbour-catamaran", "commuter-ferry", "ollis-ferry"] {
             assert!(shown.iter().any(|s| type_of(s) == kind), "{kind}");
         }
         // One stop is all on its mapped pier.
@@ -1059,7 +1075,7 @@ mod tests {
                 assert!(near_m < STAGE_REACH_M - OBSTACLE_REACH_M, "{near_m} m off");
             }
         }
-        for (lat, lon, year) in [(40.7447, -73.9585, 1900), (45.4371, 12.3345, 2026)] {
+        for (lat, lon, year) in [(40.7447, -73.9585, 1776), (45.4371, 12.3345, 2026)] {
             let (shown, stages) = lines(&harbour(lat, lon, year));
             assert!(shown.is_empty() && stages.is_empty(), "{lat} {lon} {year}");
         }
@@ -1096,7 +1112,7 @@ mod tests {
         let world = app.world_mut();
         assert!(world.get_entity(in_the_way).is_err());
         assert!(world.get_entity(clear).is_ok());
-        assert_eq!(world.query::<&OnRound>().iter(world).count(), 31);
+        assert_eq!(world.query::<&OnRound>().iter(world).count(), 34);
         let mut landings = world.query::<(&FerryLanding, &Transform, &Visibility)>();
         let landings: Vec<_> = landings.iter(world).collect();
         assert!(landings.len() >= 30);
