@@ -1,5 +1,6 @@
 //! Low browsers, in metres. Both face +X with their beaks at the feeding plant.
 use super::*;
+use limbs::{Girth, Leg, Limb};
 use timefly_core::fauna::ancient::Ancient;
 
 /// The dinosaur stops' models, by index in [`super::Models`]: the long-necked
@@ -11,26 +12,42 @@ pub const BONES: usize = Ancient::Bones as usize;
 pub const HORNED: usize = Ancient::Horned as usize;
 pub const PLATED: usize = Ancient::Plated as usize;
 
-fn legs(body: &mut Builder, dark: &mut Builder, front_height: f32) {
+/// The four legs, their hips and shoulders left on `body`.
+fn legs(body: &mut Builder, front_height: f32) -> Vec<Leg> {
+    let mut legs = Vec::new();
     for side in [-1., 1.] {
         for (x, h, bend) in [(-0.98, 1.72, 0.26), (1.03, front_height, -0.19)] {
-            let hip = Vec3::new(x, h, side * 0.51);
-            let knee = Vec3::new(x + bend, h * 0.54, side * 0.65);
-            let ankle = Vec3::new(x + side * 0.13, 0.22, side * 0.61);
-            oval(body, hip, Vec3::new(0.48, 0.64, 0.39));
-            taper(body, hip, knee, 0.39, 0.235);
-            oval(body, knee, Vec3::splat(0.25));
-            taper(body, knee, ankle, 0.22, 0.17);
-            oval(body, ankle - Vec3::Y * 0.09, Vec3::new(0.34, 0.28, 0.26));
+            let limb = Limb {
+                hip: Vec3::new(x, h, side * 0.51),
+                knee: Vec3::new(x + bend, h * 0.54, side * 0.65),
+                ankle: Vec3::new(x, 0.22, side * 0.61),
+                ball: Vec3::new(x, 0., side * 0.61),
+            };
+            oval(body, limb.hip, Vec3::new(0.48, 0.64, 0.39));
+            let mut leg = Leg::new(
+                limb,
+                Girth {
+                    hip: 0.37,
+                    knee: 0.235,
+                    ankle: 0.17,
+                },
+            );
+            oval(
+                &mut leg.foot,
+                limb.ankle - Vec3::Y * 0.09,
+                Vec3::new(0.34, 0.28, 0.26),
+            );
             for z in [-0.12, 0., 0.12] {
                 oval(
-                    dark,
-                    ankle + Vec3::new(0.26, -0.14, z),
+                    &mut leg.claws,
+                    limb.ankle + Vec3::new(0.26, -0.14, z),
                     Vec3::new(0.105, 0.09, 0.072),
                 );
             }
+            legs.push(leg);
         }
     }
+    legs
 }
 
 pub fn horned() -> Model {
@@ -44,10 +61,9 @@ fn horned_bare() -> Model {
         Builder::default(),
     );
     let mut torso = Builder::default();
-    let mut feet = Builder::default();
-    let pivot = split_neck(
-        &mut torso,
-        &mut skin,
+    let mut tail = Builder::default();
+    let [root, pivot] = split_body(
+        [&mut tail, &mut torso, &mut skin],
         &[
             [-3.7, 0.87, 0.034, 0.03],
             [-2.65, 1.36, 0.25, 0.24],
@@ -61,9 +77,9 @@ fn horned_bare() -> Model {
             [2.87, 1., 0.33, 0.32],
             [3.23, 0.89, 0.19, 0.24],
         ],
-        6,
+        [1, 6],
     );
-    legs(&mut torso, &mut feet, 1.55);
+    let legs = legs(&mut torso, 1.55);
     // A broad backwards-leaning frill, with a scalloped rim.
     for i in -8..=8 {
         let (s, c) = (i as f32 * 0.226).sin_cos();
@@ -118,17 +134,22 @@ fn horned_bare() -> Model {
         0.,
     );
     let look = Motion::Head(pivot, Style::Giant);
-    vec![
-        (painted(torso, [101, 132, 142]), Motion::Still),
-        (painted(feet, [39, 43, 47]), Motion::Still),
-        (painted(skin, [101, 132, 142]), look),
-        (painted(dark, [39, 43, 47]), look),
+    let (hide, black) = ([101, 132, 142], [39, 43, 47]);
+    let mut model = vec![
+        (painted(torso, hide), Motion::Still),
+        (painted(skin, hide), look),
+        (painted(dark, black), look),
         (painted(ivory, [230, 207, 156]), look),
         (
             painted(jaw, [166, 165, 137]),
             Motion::Chew(Vec3::new(2.35, 0.88, 0.)),
         ),
-    ]
+        (painted(tail, hide), Motion::Sway(root)),
+    ];
+    for leg in legs {
+        leg.onto(&mut model, hide, black);
+    }
+    model
 }
 
 // Diamond-shaped plates with a raised ridge on both faces.
@@ -162,12 +183,10 @@ pub fn plated() -> Model {
     skinned_all(plated_bare(), coat::Skin::Scales)
 }
 fn plated_bare() -> Model {
-    let (mut body, mut dark, mut plates, mut jaw) = (
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-    );
+    let (mut body, mut plates, mut jaw) =
+        (Builder::default(), Builder::default(), Builder::default());
+    let (mut tail, mut tail_plates, mut spikes) =
+        (Builder::default(), Builder::default(), Builder::default());
     let sections = [
         [-4.8, 1.22, 0.038, 0.04],
         [-3.8, 1.24, 0.15, 0.16],
@@ -184,21 +203,26 @@ fn plated_bare() -> Model {
     ];
     let mut skull = Builder::default();
     let mut face = Builder::default();
-    let pivot = split_neck(&mut body, &mut skull, &sections, 9);
-    legs(&mut body, &mut dark, 1.21);
+    let [root, pivot] = split_body([&mut tail, &mut body, &mut skull], &sections, [2, 9]);
+    let legs = legs(&mut body, 1.21);
     for (i, pair) in sections[1..10].windows(2).enumerate() {
         let [a, b] = [pair[0], pair[1]];
         for (t, side) in [(0., 1.), (0.5, -1.)] {
             let x = a[0] + t * (b[0] - a[0]);
             let y = a[1] + a[2] + t * (b[1] + b[2] - a[1] - a[2]);
             let h = 1.18 - 0.21 * (i as f32 + t - 3.6).abs();
-            plate(&mut plates, Vec3::new(x, y - 0.07, side * 0.10), h, side);
+            let plates = if x < root.x {
+                &mut tail_plates
+            } else {
+                &mut plates
+            };
+            plate(plates, Vec3::new(x, y - 0.07, side * 0.10), h, side);
         }
     }
     for side in [-1., 1.] {
         for x in [-4.34, -3.86] {
             taper(
-                &mut dark,
+                &mut spikes,
                 Vec3::new(x, 1.24, 0.),
                 Vec3::new(x - 0.45, 1.66, side * 0.82),
                 0.107,
@@ -226,15 +250,22 @@ fn plated_bare() -> Model {
         0.,
     );
     let look = Motion::Head(pivot, Style::Grazer);
-    vec![
-        (painted(body, [143, 147, 85]), Motion::Still),
-        (painted(dark, [60, 48, 37]), Motion::Still),
-        (painted(plates, [192, 81, 43]), Motion::Still),
-        (painted(skull, [143, 147, 85]), look),
-        (painted(face, [60, 48, 37]), look),
+    let (hide, dark, red) = ([143, 147, 85], [60, 48, 37], [192, 81, 43]);
+    let mut model = vec![
+        (painted(body, hide), Motion::Still),
+        (painted(plates, red), Motion::Still),
+        (painted(skull, hide), look),
+        (painted(face, dark), look),
         (
             painted(jaw, [200, 179, 123]),
             Motion::Chew(Vec3::new(2.41, 0.65, 0.)),
         ),
-    ]
+        (painted(tail, hide), Motion::Sway(root)),
+        (painted(tail_plates, red), Motion::Sway(root)),
+        (painted(spikes, dark), Motion::Sway(root)),
+    ];
+    for leg in legs {
+        leg.onto(&mut model, hide, dark);
+    }
+    model
 }

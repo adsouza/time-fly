@@ -467,6 +467,10 @@ fn ancient_name(ancient: Ancient) -> &'static str {
         Arthropleura => "Giant millipede (Arthropleura)",
         Meganeura => "Giant dragonfly (Meganeura)",
         Sail => "Sail-backed synapsid",
+        Tyrannosaur => "Tyrannosaur",
+        Allosaur => "Allosaur",
+        Abelisaur => "Abelisaur",
+        Coelophysoid => "Crested theropod",
     }
 }
 

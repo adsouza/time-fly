@@ -18,6 +18,10 @@ pub(super) fn of_kind(kind: usize) -> Option<Voice> {
         BONES => return None,
         HORNED => v(Bellow, 0.65),
         PLATED => v(Bellow, 0.7),
+        theropods::TYRANNOSAUR => v(Bellow, 0.6),
+        theropods::ALLOSAUR => v(Bellow, 0.72),
+        theropods::ABELISAUR => v(Bellow, 0.78),
+        theropods::COELOPHYSOID => v(Hiss, 0.9),
         early::LYSTRO => v(Grunt, 0.8),
         early::PROTERO => v(Hiss, 0.8),
         early::PROCOLOPHONID => v(Hiss, 1.3).at(-6.),
@@ -137,7 +141,14 @@ mod tests {
 
     #[test]
     fn dinosaurs_bellow_low_and_bones_are_silent() {
-        for kind in [BROWSER, HORNED, PLATED] {
+        for kind in [
+            BROWSER,
+            HORNED,
+            PLATED,
+            theropods::TYRANNOSAUR,
+            theropods::ALLOSAUR,
+            theropods::ABELISAUR,
+        ] {
             let voice = of_kind(kind).unwrap();
             assert_eq!(voice.cue, Cue::Bellow);
             assert!(voice.rate < 0.8, "{kind}");

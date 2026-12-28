@@ -2,6 +2,7 @@
 use super::*;
 use crate::audio::{SoundAt, Voice};
 pub(crate) use timefly_wildlife::Style;
+use timefly_wildlife::roam::Figure;
 
 #[derive(Default, Clone, Copy)]
 pub(crate) struct Response {
@@ -115,6 +116,10 @@ pub(super) struct Attention {
     state: Response,
     /// What the animal calls when it notices the fly ([`voices::of_kind`]).
     voice: Option<Voice>,
+    /// Where it looks (radians about +y) and how wide its jaw gapes, 0 to 1, when the fly
+    /// doesn't draw its eye ([`roaming`]).
+    gaze: f32,
+    gape: f32,
 }
 impl Attention {
     pub(super) fn new(
@@ -145,6 +150,21 @@ impl Attention {
             style,
             state: default(),
             voice,
+            gaze: 0.,
+            gape: 0.,
+        })
+    }
+    /// The animal, `scale` times its model's size, now stands, looks and gapes as `figure` does.
+    pub(super) fn follow(&mut self, figure: &Figure, scale: f32) {
+        self.centre = figure.at + (figure.turn * self.pivot * scale).as_dvec3();
+        self.inverse = figure.turn.inverse();
+        (self.gaze, self.gape) = (figure.gaze, figure.gape);
+    }
+    /// Its call and where from, if it has one.
+    pub(super) fn call(&self) -> Option<SoundAt> {
+        self.voice.map(|voice| SoundAt {
+            voice,
+            at_m: self.centre,
         })
     }
     pub(super) fn spit_launch(&self, scale: f32) -> Option<(DVec3, Vec3)> {
@@ -161,12 +181,13 @@ impl Attention {
     }
     pub(super) fn apply(&self, pose: &Pose, t: &mut Transform, base: Vec3) {
         let state = self.state;
-        if state.weight == 0. {
+        if state.weight == 0. && self.gaze == 0. && self.gape == 0. {
             return;
         }
+        let gaze = Quat::from_rotation_y(self.gaze * (1. - state.weight));
         let facing = self.inverse.inverse();
         let hinge = base + facing * self.pivot * pose.scale;
-        let turn = facing * state.turn(self.style) * self.inverse;
+        let turn = facing * gaze * state.turn(self.style) * self.inverse;
         t.translation = hinge + turn * (t.translation - hinge);
         t.rotation = turn * t.rotation;
         let (pivot, angle) = match pose.motion {
@@ -181,7 +202,9 @@ impl Attention {
                 t.translation += t.rotation * Vec3::Y * (height * shrink);
                 return;
             }
-            Motion::Jaw(p, angle) | Motion::Munch(p, angle) => (p, -angle * state.gape()),
+            Motion::Jaw(p, angle) | Motion::Munch(p, angle) => {
+                (p, -angle * state.gape().max(self.gape))
+            }
             Motion::Ear(p) => (p, -0.43 * state.weight),
             Motion::Swing(p) if self.style == Style::Elephant => (p, 0.38 * state.weight),
             Motion::Drink(p, _) if self.style == Style::Elephant => (p, 0.48 * state.weight),
@@ -208,12 +231,9 @@ pub(super) fn update(
         let to = animal.inverse * delta.as_vec3();
         let style = animal.style;
         if animal.state.step(style, to, time.delta_secs())
-            && let Some(voice) = animal.voice
+            && let Some(call) = animal.call()
         {
-            calls.write(SoundAt {
-                voice,
-                at_m: animal.centre,
-            });
+            calls.write(call);
         }
     }
 }
@@ -347,6 +367,8 @@ mod tests {
             style: Style::Hunter,
             state,
             voice: None,
+            gaze: 0.,
+            gape: 0.,
         };
         let pose = |motion| Pose {
             at: base.as_dvec3(),
@@ -355,6 +377,7 @@ mod tests {
             scale,
             phase: 0.,
             attention: None,
+            roams: None,
             motion,
         };
         let mut head = Transform::from_translation(base)

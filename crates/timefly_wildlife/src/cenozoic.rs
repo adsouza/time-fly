@@ -4,7 +4,7 @@ use super::*;
 use Species::*;
 
 pub use timefly_core::fauna::cenozoic::{ALL, Species};
-pub const BASE: usize = early::SAIL + 1;
+pub const BASE: usize = theropods::COELOPHYSOID + 1;
 
 /// Tail, nose, half-width and acceptable difference in ground height.
 pub fn footprint(s: Species) -> (f32, f32, f32, f64) {
