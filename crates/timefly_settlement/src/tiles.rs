@@ -2824,7 +2824,9 @@ fn collect_mapped_shop_walls(
                     continue;
                 };
                 let out = DVec2::new(axis.y * sign, -axis.x * sign);
-                if let Some(chance) = match_shop_edge(mid, axis, out, streets, gen_edges) {
+                if let Some((chance, sidewalk_m)) =
+                    match_shop_edge(mid, axis, out, streets, gen_edges)
+                {
                     walls.push(crate::street_detail::ShopWall {
                         a,
                         b,
@@ -2832,6 +2834,7 @@ fn collect_mapped_shop_walls(
                         base_y: ground_m,
                         height: top,
                         commercial_chance: chance,
+                        sidewalk_m,
                     });
                 }
             }
@@ -2872,7 +2875,8 @@ fn collect_placed_shop_walls(
             if out.dot(mid - centre) < 0.0 {
                 out = -out;
             }
-            if let Some(chance) = match_shop_edge(mid, axis, out, streets, gen_edges) {
+            if let Some((chance, sidewalk_m)) = match_shop_edge(mid, axis, out, streets, gen_edges)
+            {
                 walls.push(crate::street_detail::ShopWall {
                     a,
                     b,
@@ -2880,22 +2884,23 @@ fn collect_placed_shop_walls(
                     base_y: placed.ground_m + BUILDING_EMBED_M,
                     height: placed.building.height_m,
                     commercial_chance: chance,
+                    sidewalk_m,
                 });
             }
         }
     }
 }
 
-/// Returns the commercial probability for a building wall edge if it faces a mapped street or
-/// generated block sidewalk with at least `0.8 m` clearance from the carriageway.
+/// Returns `(commercial_chance, sidewalk_m)` for a building wall edge if it faces a mapped
+/// street or generated block sidewalk with at least `0.8 m` clearance from the carriageway.
 fn match_shop_edge(
     mid: DVec2,
     axis: DVec2,
     out: DVec2,
     streets: &crate::frontages::StreetFrontages,
     gen_edges: &[(DVec2, DVec2, DVec2, f64)],
-) -> Option<f64> {
-    let mut best: Option<(f64, f64)> = None;
+) -> Option<(f64, f32)> {
+    let mut best: Option<(f64, f64, f32)> = None;
     for (a, b, half) in streets.beside(mid, 12.0) {
         let Some(sa) = (b - a).try_normalize() else {
             continue;
@@ -2913,13 +2918,13 @@ fn match_shop_edge(
         let clearance = dist - half;
         if (0.8..=7.0).contains(&clearance) && to_street.dot(out) > 0.0 {
             let chance = if half >= 3.5 { 0.80 } else { 0.50 };
-            if best.is_none_or(|(d, _)| dist < d) {
-                best = Some((dist, chance));
+            if best.is_none_or(|(d, _, _)| dist < d) {
+                best = Some((dist, chance, clearance as f32));
             }
         }
     }
-    if let Some((_, chance)) = best {
-        return Some(chance);
+    if let Some((_, chance, sw)) = best {
+        return Some((chance, sw));
     }
     for &(a, b, edge_out, sw) in gen_edges {
         let Some(ea) = (b - a).try_normalize() else {
@@ -2935,7 +2940,10 @@ fn match_shop_edge(
         }
         let proj = a + ea * along.clamp(0.0, len);
         if mid.distance(proj) <= 2.5 {
-            return Some(if sw >= 2.2 { 0.80 } else { 0.50 });
+            let inset = (proj - mid).dot(edge_out);
+            let avail = (sw + inset).clamp(0.0, 7.0) as f32;
+            let chance = if sw >= 2.2 { 0.80 } else { 0.50 };
+            return Some((chance, avail));
         }
     }
     None

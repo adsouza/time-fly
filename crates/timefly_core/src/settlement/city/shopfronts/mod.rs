@@ -3469,6 +3469,44 @@ pub fn shop_badge(id: u16, lang: SignLanguage) -> SignBadge {
     }
 }
 
+/// Whether shop `id` is a sit-down eatery, café, or pub eligible for outdoor sidewalk patio
+/// seating when the sidewalk is wide enough in a kerbed era (`1850+`).
+pub fn allows_patio(shop_id: u16) -> bool {
+    let idx = usize::from(shop_id) % SHOPS.len();
+    if (ANCIENT_SHOP_START..ANCIENT_SHOP_END).contains(&idx) {
+        return false;
+    }
+    let entry = &SHOPS[idx];
+    if matches!(entry.name, "All-Night Chrome Diner" | "Edo Sushi Counter") {
+        return false;
+    }
+    matches!(
+        entry.prop,
+        ShopProp::ChefCloche
+            | ShopProp::PizzaSlice
+            | ShopProp::SaladBowl
+            | ShopProp::KebabSpit
+            | ShopProp::TacoSign
+            | ShopProp::CurryPot
+            | ShopProp::SushiRoll
+            | ShopProp::DimSumBasket
+            | ShopProp::SandwichSign
+            | ShopProp::NoodleBowl
+            | ShopProp::SteamingMug
+            | ShopProp::BeerTankard
+            | ShopProp::SodaGlass
+    ) || matches!(
+        entry.name,
+        "Waffle & Crepe Stand"
+            | "Hot Bagels & Lox"
+            | "Harbour Fish & Chips"
+            | "Patisserie Royale"
+            | "Pirozhki & Pelmeni"
+            | "Satay & Street Grill"
+            | "Churrasco & Empanadas"
+    )
+}
+
 /// Whether shop `id` is open for business in calendar `year`.
 pub fn active_in(id: u16, year: YearCe) -> bool {
     let s = shop(id);
@@ -3809,6 +3847,71 @@ mod tests {
                     "ancient region {r:?} in {year} has only {count} active shops"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn patio_eligibility_covers_sit_down_eateries_only() {
+        let id_of = |name: &str| SHOPS.iter().position(|s| s.name == name).unwrap() as u16;
+        for name in [
+            "Corner Bistro & Brasserie",
+            "La Nonna Trattoria",
+            "Bodega & Tapas Bar",
+            "Slice of Heaven",
+            "Knead & Crust Pizzeria",
+            "Toss & Turn Salad Bar",
+            "Kebab & Grill House",
+            "El Comal Taqueria",
+            "Spice Route Curry House",
+            "Rolling Maki Sushi",
+            "Dim Sum Tea House",
+            "Banh Mi & Baguette",
+            "Waffle & Crepe Stand",
+            "Hot Bagels & Lox",
+            "Harbour Fish & Chips",
+            "Patisserie Royale",
+            "Pirozhki & Pelmeni",
+            "Satay & Street Grill",
+            "Churrasco & Empanadas",
+            "Starbuxom",
+            "The Pint of No Return",
+            "Artisan Gelateria",
+        ] {
+            assert!(
+                allows_patio(id_of(name)),
+                "expected patio allowed for {name}"
+            );
+        }
+        for name in [
+            "All-Night Chrome Diner",
+            "Edo Sushi Counter",
+            "Burger Monarch",
+            "Five Blokes",
+            "Cluckingham Palace",
+            "Fry Hard",
+            "Vault This Knee",
+            "A Cut Above",
+            "Thread Bear",
+            "Hot Cookshop Counter",
+            "Tea & Broth Stall",
+            "Noodle & Dumpling Stall",
+        ] {
+            assert!(
+                !allows_patio(id_of(name)),
+                "expected patio disallowed for {name}"
+            );
+        }
+        for (id, entry) in SHOPS
+            .iter()
+            .enumerate()
+            .take(ANCIENT_SHOP_END)
+            .skip(ANCIENT_SHOP_START)
+        {
+            assert!(
+                !allows_patio(id as u16),
+                "ancient shop {id} ({:?}) must not allow patios",
+                entry.name
+            );
         }
     }
 }

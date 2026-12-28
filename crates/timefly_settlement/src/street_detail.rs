@@ -170,7 +170,8 @@ pub enum Piece {
         planter: bool,
     },
     /// A commercial ground-floor storefront with fascia signboard, display window, optional
-    /// awning, region/era-aware pharmacy emblem, and 3D exterior visual gag props.
+    /// awning, region/era-aware pharmacy emblem, 3D exterior visual gag props, and optional
+    /// sidewalk patio seating.
     Shopfront {
         at: Vec3,
         facing: f32,
@@ -181,6 +182,7 @@ pub enum Piece {
         era: ShopEra,
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
+        patio: bool,
     },
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
@@ -1183,6 +1185,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 era,
                 emblem,
                 wire_to,
+                patio,
             } => {
                 shopfronts::shopfront_model(
                     &mut out,
@@ -1195,6 +1198,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *era,
                     *emblem,
                     wire_to.map(|w| w - o),
+                    *patio,
                 );
             }
             Piece::Flag { at } => flag_model(&mut out, *at - o),

@@ -350,6 +350,7 @@ mod tests {
                 era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
+                patio: false,
             },
         ];
         let mut drawn = Drawn::default();

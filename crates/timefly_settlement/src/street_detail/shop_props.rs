@@ -82,6 +82,7 @@ pub(super) fn prop_model(
     era: ShopEra,
     emblem: PharmacyEmblem,
     badge: SignBadge,
+    patio: bool,
 ) {
     let rig = Rig {
         at,
@@ -99,7 +100,7 @@ pub(super) fn prop_model(
         | ShopProp::Drumstick
         | ShopProp::FastFoodSign
         | ShopProp::SteamingMug
-        | ShopProp::BeerTankard => food_prop(out, &rig, y_sign, width, z_side, prop),
+        | ShopProp::BeerTankard => food_prop(out, &rig, y_sign, width, z_side, prop, patio),
         ShopProp::ProduceCrates
         | ShopProp::ButcherCleaver
         | ShopProp::FishSign
@@ -314,6 +315,7 @@ fn food_prop(
     width: f32,
     z: f32,
     prop: ShopProp,
+    patio: bool,
 ) {
     match prop {
         ShopProp::NoodleBowl => {
@@ -472,27 +474,29 @@ fn food_prop(
                 Vec3::new(0.68, y - 0.05, z),
                 Vec3::new(0.08, 0.14, 0.04),
             );
-            // Pavement chalkboard A-frame & small bistro table
-            rig.box_at(
-                out,
-                BLACK,
-                Vec3::new(0.65, 0.45, -z * 0.72),
-                Vec3::new(0.38, 0.72, 0.06),
-            );
-            rig.rod(
-                out,
-                IRON,
-                Vec3::new(0.95, 0.0, z * 0.55),
-                Vec3::new(0.95, 0.72, z * 0.55),
-                0.03,
-            );
-            rig.rod(
-                out,
-                WOOD,
-                Vec3::new(0.95, 0.72, z * 0.55),
-                Vec3::new(0.95, 0.76, z * 0.55),
-                0.28,
-            );
+            if !patio {
+                // Pavement chalkboard A-frame & small bistro table
+                rig.box_at(
+                    out,
+                    BLACK,
+                    Vec3::new(0.65, 0.45, -z * 0.72),
+                    Vec3::new(0.38, 0.72, 0.06),
+                );
+                rig.rod(
+                    out,
+                    IRON,
+                    Vec3::new(0.95, 0.0, z * 0.55),
+                    Vec3::new(0.95, 0.72, z * 0.55),
+                    0.03,
+                );
+                rig.rod(
+                    out,
+                    WOOD,
+                    Vec3::new(0.95, 0.72, z * 0.55),
+                    Vec3::new(0.95, 0.76, z * 0.55),
+                    0.28,
+                );
+            }
         }
         ShopProp::BeerTankard => {
             rig.bracket(out, y + 0.24, z);
@@ -510,14 +514,16 @@ fn food_prop(
                 Vec3::new(0.54, y + 0.17, z),
                 0.135,
             );
-            // Oak barrel outside the doorway
-            rig.rod(
-                out,
-                DARK_WOOD,
-                Vec3::new(0.45, 0.0, -z * 0.7),
-                Vec3::new(0.45, 0.85, -z * 0.7),
-                0.26,
-            );
+            if !patio {
+                // Oak barrel outside the doorway
+                rig.rod(
+                    out,
+                    DARK_WOOD,
+                    Vec3::new(0.45, 0.0, -z * 0.7),
+                    Vec3::new(0.45, 0.85, -z * 0.7),
+                    0.26,
+                );
+            }
         }
         _ => {}
     }
@@ -1849,5 +1855,195 @@ fn restaurant_prop_b(
             }
         }
         _ => {}
+    }
+}
+
+/// Builds sidewalk patio seating (perimeter railing, corner planters, bistro tables, chairs, and
+/// optional parasols) in front of the display window, leaving the doorway on `+z` clear.
+pub(super) fn patio_model(
+    out: &mut HashMap<[u8; 3], Builder>,
+    at: Vec3,
+    facing: f32,
+    width: f32,
+    awning: Option<[u8; 3]>,
+    shop_id: u16,
+) {
+    let rig = Rig {
+        at,
+        rot: turn(facing),
+    };
+    let x_in = 0.28_f32;
+    let x_out = 1.92_f32;
+    let z_lo = -width * 0.5 + 0.18;
+    let z_hi = (width * 0.5 - 1.26).max(z_lo + 1.2);
+    patio_railing(out, &rig, x_in, x_out, z_lo, z_hi);
+
+    let z_mid = (z_lo + z_hi) * 0.5;
+    let tables: &[f32] = if z_hi - z_lo >= 2.7 {
+        &[z_mid - 0.76, z_mid + 0.76]
+    } else {
+        &[z_mid]
+    };
+    let table_top = if shop_id.is_multiple_of(2) {
+        WOOD
+    } else {
+        WHITE
+    };
+    let has_parasol = shop_id % 3 != 2;
+    let canopy = awning.unwrap_or(LINEN);
+    for &zt in tables {
+        patio_table_set(out, &rig, 1.32, zt, table_top, canopy, has_parasol);
+    }
+}
+
+fn patio_railing(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    x_in: f32,
+    x_out: f32,
+    z_lo: f32,
+    z_hi: f32,
+) {
+    let z_mid = (z_lo + z_hi) * 0.5;
+    for ry in [0.36_f32, 0.78_f32] {
+        // Front rail parallel to storefront
+        rig.rod(
+            out,
+            IRON,
+            Vec3::new(x_out, ry, z_lo),
+            Vec3::new(x_out, ry, z_hi),
+            0.022,
+        );
+        // Side return rails
+        for rz in [z_lo, z_hi] {
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(x_in, ry, rz),
+                Vec3::new(x_out, ry, rz),
+                0.022,
+            );
+        }
+    }
+    for (px, pz) in [
+        (x_in, z_lo),
+        (x_out, z_lo),
+        (x_out, z_mid),
+        (x_out, z_hi),
+        (x_in, z_hi),
+    ] {
+        rig.rod(
+            out,
+            IRON,
+            Vec3::new(px, 0.0, pz),
+            Vec3::new(px, 0.80, pz),
+            0.028,
+        );
+    }
+    // Corner planter boxes with layered greenery
+    for pz in [z_lo + 0.10, z_hi - 0.10] {
+        let px = x_out - 0.10;
+        rig.box_at(
+            out,
+            TERRACOTTA,
+            Vec3::new(px, 0.20, pz),
+            Vec3::new(0.30, 0.40, 0.30),
+        );
+        rig.rod(
+            out,
+            [52, 118, 56],
+            Vec3::new(px, 0.40, pz),
+            Vec3::new(px, 0.62, pz),
+            0.16,
+        );
+        rig.rod(
+            out,
+            [74, 146, 62],
+            Vec3::new(px, 0.58, pz),
+            Vec3::new(px, 0.76, pz),
+            0.11,
+        );
+    }
+}
+
+fn patio_table_set(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    x_tab: f32,
+    z_tab: f32,
+    top_colour: [u8; 3],
+    canopy_colour: [u8; 3],
+    has_parasol: bool,
+) {
+    // Table base, pedestal, and round tabletop
+    rig.rod(
+        out,
+        IRON,
+        Vec3::new(x_tab, 0.0, z_tab),
+        Vec3::new(x_tab, 0.05, z_tab),
+        0.19,
+    );
+    rig.rod(
+        out,
+        IRON,
+        Vec3::new(x_tab, 0.05, z_tab),
+        Vec3::new(x_tab, 0.72, z_tab),
+        0.032,
+    );
+    rig.rod(
+        out,
+        top_colour,
+        Vec3::new(x_tab, 0.72, z_tab),
+        Vec3::new(x_tab, 0.76, z_tab),
+        0.33,
+    );
+    // Two bistro chairs facing each other across the table
+    for dir in [-1.0_f32, 1.0_f32] {
+        let zc = z_tab + dir * 0.46;
+        rig.box_at(
+            out,
+            DARK_WOOD,
+            Vec3::new(x_tab, 0.44, zc),
+            Vec3::new(0.28, 0.04, 0.26),
+        );
+        for (dx, dz) in [(-0.10, -0.09), (0.10, -0.09), (-0.10, 0.09), (0.10, 0.09)] {
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(x_tab + dx, 0.0, zc + dz),
+                Vec3::new(x_tab + dx, 0.44, zc + dz),
+                0.015,
+            );
+        }
+        rig.box_at(
+            out,
+            DARK_WOOD,
+            Vec3::new(x_tab, 0.62, z_tab + dir * 0.59),
+            Vec3::new(0.28, 0.34, 0.035),
+        );
+    }
+    if has_parasol {
+        let xp = 1.35_f32;
+        rig.rod(
+            out,
+            IRON,
+            Vec3::new(xp, 0.76, z_tab),
+            Vec3::new(xp, 2.18, z_tab),
+            0.022,
+        );
+        rig.rod(
+            out,
+            canopy_colour,
+            Vec3::new(xp, 2.02, z_tab),
+            Vec3::new(xp, 2.12, z_tab),
+            0.44,
+        );
+        rig.rod(
+            out,
+            WHITE,
+            Vec3::new(xp, 2.12, z_tab),
+            Vec3::new(xp, 2.22, z_tab),
+            0.24,
+        );
     }
 }
