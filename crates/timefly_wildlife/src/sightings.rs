@@ -22,6 +22,8 @@ pub struct Sighting {
 
 /// Points tried per side of a cell for the animal's ground.
 pub const PROBES: u32 = 5;
+/// Spots tried in a cell for a herd's pasture, after the first.
+const PASTURES: u32 = 10;
 /// Shore turtles nest this close above the water (m); bears and walruses haul out higher.
 pub const TURTLE_TOP_M: f32 = 4.0;
 
@@ -56,8 +58,19 @@ pub fn scan(v: &Land<'_>, cell: IVec2) -> Option<Sighting> {
         {
             return Some(s);
         }
-        let creature = land_at(v.grid, p.x, p.y, herds::mix(roll))?;
-        return place(v, Sight::Land(creature), p, yaw);
+        let seed = herds::mix(roll);
+        let creature = land_at(v.grid, p.x, p.y, seed)?;
+        let found = place(v, Sight::Land(creature), p, yaw);
+        if found.is_some() || !roams_in_herds(creature) {
+            return found;
+        }
+        // A herd needs more ground than one spot: look about the cell for its pasture.
+        return (0..PASTURES).find_map(|k| {
+            let aside = DVec2::new(seed_unit(roll, 10 + 2 * k), seed_unit(roll, 11 + 2 * k)) - 0.5;
+            let p = mid + aside * (CELL_M - 2. * tile);
+            (land_at(v.grid, p.x, p.y, seed) == Some(creature))
+                .then(|| place(v, Sight::Land(creature), p, yaw))?
+        });
     };
     let step = CELL_M / f64::from(PROBES);
     (0..PROBES * PROBES).find_map(|k| {
@@ -86,6 +99,28 @@ pub fn island(h: &herds::Habitat) -> Option<Sighting> {
     })
 }
 
+fn roams_in_herds(creature: Creature) -> bool {
+    matches!(creature, Creature::Living(a) if a.roams_in_herds())
+}
+
+/// Whether a herd has room to graze about `p`: most of the ground round it dry and gentle.
+fn pasture(v: &Land<'_>, p: DVec2) -> bool {
+    const APART_M: f64 = 9.;
+    const REACH: i32 = 4;
+    let spots = (-REACH..=REACH).flat_map(|j| (-REACH..=REACH).map(move |i| (i, j)));
+    let good = spots
+        .filter(|&(i, j)| {
+            let q = p + DVec2::new(f64::from(i), f64::from(j)) * APART_M;
+            let ground = |q: DVec2| f64::from(drawn_ground_m(v.grid, v.settings, q.x, q.y, 0));
+            let here = ground(q);
+            let rise = [DVec2::X, DVec2::Y].map(|d| (ground(q + d * 4.) - here).abs() / 4.);
+            rise[0].max(rise[1]) < 0.17 && !near_drawn_water(v.grid, q.x, q.y)
+        })
+        .count();
+    let all = (2 * REACH + 1).pow(2) as usize;
+    3 * good >= 2 * all
+}
+
 /// Where at `p` the animal of `sight` stands, if the ground there suits it.
 pub fn place(v: &Land<'_>, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting> {
     let g = &v.grid;
@@ -97,6 +132,9 @@ pub fn place(v: &Land<'_>, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting>
             let (rear, front, width, tolerance) = stance_bounds(kind);
             let scale = f64::from(animal_scale(kind));
             let axis = herds::heading(yaw, 0).xz();
+            if roams_in_herds(creature) && !pasture(v, p) {
+                return None;
+            }
             if near_drawn_water(g, p.x, p.y)
                 || [rear, front].into_iter().any(|x| {
                     [-width, width].into_iter().any(|z| {

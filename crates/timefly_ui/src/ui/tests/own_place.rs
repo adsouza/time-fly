@@ -72,7 +72,7 @@ fn located(app: &mut App, answer: Result<Fix, LocationError>) {
 }
 
 fn toast(app: &App) -> String {
-    app.world().resource::<ShotToast>().text()
+    app.world().resource::<ShotToast>().text().to_string()
 }
 
 fn sydney(accuracy_m: f64) -> Fix {

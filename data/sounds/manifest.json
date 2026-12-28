@@ -3777,6 +3777,22 @@
       "edits": "cut 4.00-16.00 s, mono 44.1 kHz, 30 Hz high-pass, tail crossfaded into a loop, levelled"
     },
     {
+      "file": "vehicles/siren_1.ogg",
+      "title": "Ambulance siren 1",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_siren.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_siren.py: an electronic siren's slow wail, with the echo of a street's fronts, mono 44.1 kHz, levelled; goes round without a seam"
+    },
+    {
+      "file": "vehicles/siren_2.ogg",
+      "title": "Ambulance siren 2",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_siren.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_siren.py: two slow wails and five seconds of quick yelps, with the echo of a street's fronts, mono 44.1 kHz, levelled; goes round without a seam"
+    },
+    {
       "file": "vehicles/steam_train.ogg",
       "title": "Steam engine",
       "author": "SamsterBirdies",

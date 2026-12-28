@@ -10,7 +10,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,117 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,172 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
@@ -2293,7 +2293,8 @@ Pages, the packages and CI fetch the raw tiles from Time Fly Data, so no build a
 `uv run --script packaging/stage_railways.py SOURCE TARGET` checks that bake,
 writes each tile as one Zstandard frame under the same filename in a new
 directory, and checks every round trip. Pages and full Linux packages ship
-those frames. Slim downloads pin the compressed bytes in `data/native_downloads.json`.
+those frames. Slim installs download the raw tiles from Time Fly Data, by the same pins as the
+builds, so a package keeps its railways after a new bake is live.
 The loader also accepts raw local bakes, whose first directory offset is zero.
 The bake needs access to GitHub raw content and the OpenHistoricalMap
 Overpass service, which refuses a query while it is answering the same one.
@@ -2375,9 +2376,7 @@ Review the updated survey and source hashes before rebuilding the tiles with
 the tracked occupancy index if the set of tiles changes. Pin the new tiles with
 `python3 packaging/fetch_railways.py crates/timefly/assets/railways --write-pins`,
 [publish them](https://github.com/adsouza/time-fly-data/tree/main/railways#publishing-a-new-bake)
-and put their commit in [`revision.txt`](railways/revision.txt). Regenerate the native
-download pins with `python3 packaging/native_downloads.py ASSETS --write` on
-the staged assets.
+and put their commit in [`revision.txt`](railways/revision.txt).
 
 ## New York subway stations
 

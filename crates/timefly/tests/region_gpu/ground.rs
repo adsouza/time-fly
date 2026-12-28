@@ -545,7 +545,16 @@ fn wesl_rock_layers_stay_bounded_on_morphed_vertices() {
 fn wesl_drawn_ground_matches_rust() {
     use timefly_core::terrain::drawn_ground::vertex_ground_m;
     use timefly_core::terrain::drawn_ground_m;
-    let grid = ecology_grid();
+    let mut grid = ecology_grid();
+    // Level grounds (`GroundShape::Level`) at two of the places below: the relief goes with the
+    // slope on them, and comes back over their banks.
+    use timefly_core::region::{ground_feature::GroundFeature, level_ground::LevelGround};
+    let level = [[10.0, 6.0], [3_535.0, -1_938.0]].map(|at: [f32; 2]| {
+        let height = blended_height_m(&grid, at[0].into(), at[1].into());
+        GroundFeature::level(at, [6.0, 4.0], 0.4, height, 5.0)
+    });
+    grid.inner
+        .set_level_ground(LevelGround::new(level.to_vec()));
     let settings = LodSettings::region();
     let rig = MorphRig::new(&grid);
     let centre = settings.centre_cells();
@@ -582,6 +591,7 @@ fn wesl_drawn_ground_matches_rust() {
         .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
         .collect();
     let (mut worst, mut worst_ulps, mut checked, mut relief) = (0.0f32, 0.0f32, 0, 0.0f32);
+    let mut levelled = 0;
     for at in [[0.0, 0.0], [-60_937.5, 4_687.5]] {
         let origin = render_origin(at);
         let camera = origin.to_render(DVec3::new(at[0], 3_000.0, at[1]));
@@ -618,8 +628,10 @@ fn wesl_drawn_ground_matches_rust() {
             worst_ulps = worst_ulps.max(d / ulp(want));
             relief = relief.max((want - blended_height_m(&grid, x, z)).abs());
             checked += 1;
+            levelled += usize::from(level.iter().any(|pad| pad.elevation_m == want));
         }
     }
+    assert!(levelled > 100, "{levelled} vertices on a level ground");
     println!(
         "{checked} vertices: worst {worst:e} m ({worst_ulps} ulp of the height), relief up to {relief} m"
     );
@@ -674,7 +686,8 @@ fn wesl_drawn_ground_matches_rust() {
         );
         let [roughness, fade] = detail_ecology(&grid, x, z);
         let lod_quad = FINEST_QUAD_M * step as f32 * (1.0 + *k);
-        let want = detail_relief_m(cell, [-slide[0], -slide[1]], roughness, fade, lod_quad);
+        let want = detail_relief_m(cell, [-slide[0], -slide[1]], roughness, fade, lod_quad)
+            * grid.inner.level_ground().relief_share(x, z);
         let d = (gpu_relief - want).abs();
         assert!(
             d <= MORPHED_RELIEF_TOLERANCE_M,
