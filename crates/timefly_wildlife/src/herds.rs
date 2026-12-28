@@ -55,6 +55,9 @@ fn member_scale(animal: Option<modern::Animal>, count: usize, id: u32) -> f32 {
         0.53
     } else if count == 2 && matches!(animal, Some(Lion | Roo | Zebra | Llama)) {
         0.65
+    } else if animal == Some(Zebra) {
+        // 1.27 to 1.4 m tall (Wikipedia, "Plains zebra").
+        0.93 + (id % 91) as f32 * 0.001
     } else {
         0.84 + (id % 151) as f32 * 0.001
     }
@@ -211,7 +214,6 @@ impl Habitat<'_> {
         }
         let model = match herd.animal {
             Some(Lion) => LIONESS,
-            Some(Zebra) if id & 4 != 0 => drinking::BASE + 1,
             _ => herd.kind,
         };
         Some((model, DVec3::new(p.x, h, p.y), heading, scale, id))
