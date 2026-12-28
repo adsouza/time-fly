@@ -76,7 +76,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1577);
+    assert_eq!(tested.len(), 1580);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1319,6 +1319,33 @@ fn babylon_monuments_evolve_across_eras() {
     assert!((top("babylon-southern-palace", 2000) - 13.0).abs() < 1.5);
     assert!(standing_at(e("babylon-greek-theatre"), YearsBp::of_year(-550)).is_none());
     assert!((top("babylon-greek-theatre", -250) - 12.0).abs() < 1.5);
+    // The highest terrace is 50 cubits up, with trees on it.
+    assert!((33.0..38.0).contains(&top("babylon-hanging-gardens", -420)));
+    assert!(top("babylon-hanging-gardens", 26) < 17.0);
+}
+
+/// The long sides of Babylon's monuments lie along the Processional Way, which runs a little west
+/// of north, and the gardens open toward the palace.
+#[test]
+fn babylon_stands_along_its_processional_way() {
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    for id in ["babylon-ishtar-gate", "babylon-southern-palace"] {
+        assert_eq!(e(id).yaw_deg, 80.0, "{id}");
+    }
+    let at = |id: &str| {
+        let [lat, lon] = e(id).anchor;
+        geo_to_render(latlon_to_geo(lat, lon)).0
+    };
+    let garden = e("babylon-hanging-gardens");
+    let north = geo_to_render(latlon_to_geo(garden.anchor[0] + 0.001, garden.anchor[1])).0
+        - at("babylon-hanging-gardens");
+    let east = geo_to_render(latlon_to_geo(garden.anchor[0], garden.anchor[1] + 0.001)).0
+        - at("babylon-hanging-gardens");
+    let (sin, cos) = garden.yaw_deg.to_radians().sin_cos();
+    let front = north.normalize() * cos + east.normalize() * sin;
+    let way = (at("babylon-southern-palace") - at("babylon-hanging-gardens")).normalize();
+    assert!(front.dot(way) > 0.95);
 }
 
 #[test]

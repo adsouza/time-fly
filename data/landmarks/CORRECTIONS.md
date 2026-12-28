@@ -2914,3 +2914,28 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The plan shows the sand pit's outline but not its figures. The dragon, the fish, the turtle and the river god lie where one photograph seems to have them, and the hidden caves are only hinted at.
 * 1999 is the sand pit's date. When the river was laid isn't published: the flagpole is of 1997.
 * The words cut into the paving, "Adirondack Mountains" round the fountain and "New York Harbor" at the river's mouth, aren't drawn. The comfort station is the city's mapped building.
+
+### Mausoleum at Halicarnassus (rank 2103)
+
+* Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
+* 1300 stands for the earthquakes, which came at some time between the 12th and the 15th century.
+* The foundation was cut 2.4 to 2.7 m into the rock. It is drawn at ground level inside low banks.
+
+### Colossus of Rhodes (rank 2104)
+
+* Nobody knows where it stood. It is drawn where the Fort of St Nicholas is now, on the end of the Mandraki mole. Others put it on the acropolis.
+* Nobody knows its pose either. The hand over the eyes is from a relief at Rhodes, and the curls and rays are from the city's coins. The cloak that props it is a guess. It did not stand astride the harbour's mouth.
+* It looks west-southwest over the harbour's mouth. That bearing is a guess.
+* The stops show it standing only at 230 BCE: it fell in 226 BCE.
+* The mole has today's outline at every date.
+
+### Hanging Gardens of Babylon (rank 2105)
+
+* They may never have existed. No Babylonian text names them, no remains are certain, and some scholars think the story is about Nineveh.
+* The model follows Diodorus and Strabo. The place, between the Southern Palace and the river, is a guess.
+* 50 BCE stands for the ruin of the palaces that Diodorus describes, and 200 for the city's end.
+
+### Babylon's five monuments (ranks 1054 to 1058)
+
+* They stood a quarter turn off, so that the Processional Way ran from east to west across the palace's front. Their bearing is now 80 degrees, not 350, as the excavated walls on the map show.
+* The palace's two small garden terraces are gone, since the Hanging Gardens have a landmark of their own.

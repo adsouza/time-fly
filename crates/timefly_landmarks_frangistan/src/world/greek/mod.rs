@@ -16,6 +16,7 @@ mod olympia;
 mod olympus;
 pub(super) mod order;
 mod philippi;
+mod rhodes;
 pub(super) mod round;
 mod samos;
 pub(super) mod temple;
@@ -63,6 +64,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "aigai-great-tumulus" => aigai::tumulus(s),
         "philippi-theatre" => philippi::theatre(s),
         "philippi-basilica-b" => philippi::basilica(s),
+        "colossus-of-rhodes" => rhodes::colossus(s),
         "choirokoitia" => choirokoitia::village(s),
         "olympus-prophet-elias" => olympus::chapel(s),
         _ => return None,
