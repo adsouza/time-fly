@@ -40,10 +40,12 @@ pub enum FruitTree {
     Apple,
     Pear,
     Peach,
+    Mango,
+    Papaya,
 }
 
 impl FruitTree {
-    pub const ALL: [FruitTree; 12] = [
+    pub const ALL: [FruitTree; 14] = [
         FruitTree::Citrus,
         FruitTree::Pomegranate,
         FruitTree::Persimmon,
@@ -56,6 +58,8 @@ impl FruitTree {
         FruitTree::Apple,
         FruitTree::Pear,
         FruitTree::Peach,
+        FruitTree::Mango,
+        FruitTree::Papaya,
     ];
 
     /// Its crown's colour from high above (linear), fruit and all.
@@ -70,6 +74,8 @@ impl FruitTree {
             FruitTree::Jackfruit | FruitTree::Durian => [0.035, 0.085, 0.018],
             FruitTree::Apple | FruitTree::Pear => [0.095, 0.135, 0.035],
             FruitTree::Peach => [0.12, 0.135, 0.035],
+            FruitTree::Mango => [0.035, 0.085, 0.018],
+            FruitTree::Papaya => [0.095, 0.15, 0.035],
         }
     }
 }
@@ -322,6 +328,8 @@ mod tests {
             (Apple, (47.4, -120.3), 1857, 1929),
             (Pear, (42.3, -122.9), 1857, 1929),
             (Peach, (32.6, -83.9), 1776, 1929),
+            (Mango, (26.9, 80.7), -2500, 1526),
+            (Papaya, (-19.0, -40.0), 1929, 1991),
         ];
         for (tree, (lat, lon), before, since) in known {
             assert!(
