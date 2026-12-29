@@ -17,10 +17,10 @@ pub type Texture = (u32, u32, Vec<u8>);
 /// Some surfaces' textures: none for a plain one.
 pub type Textures = Vec<(Surface, Option<Texture>)>;
 
-/// The texture of `surface`; `None` for the plain one.
+/// The texture of `surface`; `None` for the plain one, and for what is on television, which moves.
 pub fn texture(surface: Surface) -> Option<Texture> {
     let shade: fn(f32, f32) -> f32 = match surface {
-        Surface::Plain => return None,
+        Surface::Plain | Surface::News | Surface::Pong => return None,
         Surface::Plaster => plaster,
         Surface::Boards => boards,
         Surface::Wood => wood,
@@ -215,12 +215,13 @@ fn towelling(u: f32, v: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::broadcast::Programme;
 
     #[test]
     fn every_surface_has_a_pattern_and_keeps_most_of_its_colour() {
         for s in Surface::ALL {
             let Some((side, levels, bytes)) = texture(s) else {
-                assert_eq!(s, Surface::Plain);
+                assert!(s == Surface::Plain || Programme::on(s).is_some());
                 continue;
             };
             let first = &bytes[..(side * side * 4) as usize];

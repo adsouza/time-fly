@@ -460,14 +460,18 @@ fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
         [x + 0.07, y + foot, z + d - 0.02],
     );
     let right = if t < 1984.0 { 0.45 } else { 0.86 };
-    let from = m.out.patches.len();
-    m.block(
-        S::Plain,
-        shown,
-        [x - w * 0.88, y + foot + h * 0.14, z + d],
-        [x + w * right, y + foot + h * 0.9, z + d + 0.002],
-    );
-    m.glow(from);
+    let lo = [x - w * 0.88, y + foot + h * 0.14];
+    let hi = [x + w * right, y + foot + h * 0.9];
+    if !m.shows(lo, hi, z + d + 0.002) {
+        let from = m.out.patches.len();
+        m.block(
+            S::Plain,
+            shown,
+            [lo[0], lo[1], z + d],
+            [hi[0], hi[1], z + d + 0.002],
+        );
+        m.glow(from);
+    }
     if t < 1984.0 {
         for up in [0.3, 0.6] {
             let at = [x + w * 0.72, y + foot + h * up, z + d];

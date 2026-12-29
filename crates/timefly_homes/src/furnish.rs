@@ -367,6 +367,14 @@ fn western(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
             );
         }
         T::MidCentury => {
+            // Few had a set by 1950, and hardly anyone outside North America and Britain.
+            let set = match style.part {
+                _ if style.year.0 < 1948.0 => 0.0,
+                WorldPart::NorthAmerica => 0.35,
+                WorldPart::NorthernEurope => 0.12,
+                _ => 0.0,
+            };
+            add(living, &[(Television, set)]);
             add(
                 living,
                 &[
@@ -1163,7 +1171,7 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
-        if matches!(piece, Bathtub | Toilet | TowelRack) {
+        if matches!(piece, Bathtub | Toilet | TowelRack | Television) {
             self.out.fittings.push((self.index, piece, stand));
         }
         self.out
