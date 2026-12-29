@@ -34,8 +34,8 @@ const _: () = assert!(SHOPS.len() == SHOP_COUNT);
 
 /// First calendar year (CE) at which procedural urban commercial storefronts appear (3500 BCE).
 pub const SHOPFRONTS_FROM_CE: f64 = -3500.0;
-/// Boundary calendar year (CE) between open-fronted ancient/early-medieval stalls and glazed
-/// fascia storefronts.
+/// Boundary calendar year (CE) between the ancient/early-medieval shops and those with names of
+/// their own; when they were glazed depends on where they are ([`glazed_from`]).
 pub const MODERN_SHOPFRONTS_FROM_CE: f64 = 1200.0;
 
 /// Indices of the paired *Sole Mates* gag shops (always placed side by side).
@@ -77,17 +77,26 @@ pub fn pharmacy_emblem(lat: f64, lon: f64, year: YearCe) -> PharmacyEmblem {
 pub enum ShopEra {
     /// Pre-1200 CE: open-fronted stall with counter, timber lintel, woven canopy.
     Ancient,
-    /// 1200–1969 CE: glazed storefront without late-20th-century fixtures (e.g. ATMs).
+    /// The same, with the names of 1200 CE and since: before shops had glass.
+    Open,
+    /// Glazed in small panes: from the first glass to that of one sheet.
+    Paned,
+    /// To 1969 CE: glazed storefront without late-20th-century fixtures (e.g. ATMs).
     Historic,
     /// 1970+ CE: modern glazed storefront (includes bank ATMs).
     Modern,
 }
 
 impl ShopEra {
-    /// Returns the architectural era for calendar `year`.
-    pub fn of_year(year: YearCe) -> Self {
+    /// The era of the shops of `region` in calendar `year`.
+    pub fn of(year: YearCe, region: ShopRegions) -> Self {
+        let [glass, plate] = glazed_from(region);
         if year < MODERN_SHOPFRONTS_FROM_CE {
             Self::Ancient
+        } else if year < glass {
+            Self::Open
+        } else if year < plate {
+            Self::Paned
         } else if year < 1970.0 {
             Self::Historic
         } else {
@@ -95,9 +104,28 @@ impl ShopEra {
         }
     }
 
-    /// Whether this era uses open-fronted ancient/early-medieval stall geometry.
-    pub const fn is_ancient(self) -> bool {
-        matches!(self, Self::Ancient)
+    /// Whether its shops have no glass, but a counter on the street and a way in beside it.
+    pub const fn is_open(self) -> bool {
+        matches!(self, Self::Ancient | Self::Open)
+    }
+}
+
+/// The years from which the shops of `region` had glass in small panes, and in large sheets.
+///
+/// In Britain glazed fronts came late in the 17th century and were common by the middle of the
+/// 18th; plate glass was rare before the 1840s. Elsewhere they spread from there: Japan's first
+/// display windows were a department store's of 1896.
+pub fn glazed_from(region: ShopRegions) -> [f64; 2] {
+    let first = ShopRegions::FRANGISTAN
+        .or(ShopRegions::NORTH_AMERICA)
+        .or(ShopRegions::OCEANIA);
+    let next = ShopRegions::LATIN_AMERICA.or(ShopRegions::EURASIA);
+    if region.0 & first.0 != 0 {
+        [1700.0, 1840.0]
+    } else if region.0 & next.0 != 0 {
+        [1780.0, 1860.0]
+    } else {
+        [1896.0, 1896.0]
     }
 }
 
@@ -3767,6 +3795,22 @@ pub fn pick_shop(year: YearCe, region: ShopRegions, hash: u64, allow_paired: boo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shops_are_glazed_first_in_the_west() {
+        let era = |year, region| ShopEra::of(YearCe(year), region);
+        let (west, east) = (ShopRegions::FRANGISTAN, ShopRegions::EAST_ASIA);
+        assert_eq!(era(200.0, west), ShopEra::Ancient);
+        assert_eq!(era(1655.0, west), ShopEra::Open);
+        assert_eq!(era(1776.0, west), ShopEra::Paned);
+        assert_eq!(era(1857.0, west), ShopEra::Historic);
+        assert_eq!(era(1857.0, east), ShopEra::Open);
+        assert_eq!(era(1900.0, east), ShopEra::Historic);
+        for region in ShopRegions::ALL_REGIONS {
+            let [glass, plate] = glazed_from(region);
+            assert!(glass <= plate && plate < 1900.0);
+        }
+    }
 
     #[test]
     fn catalogue_fits_atlas_and_matches_curated_edits() {

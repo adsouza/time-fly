@@ -848,7 +848,7 @@ mod tests {
             height: 3.0,
             shop_id: 0,
             lang: None,
-            era: ShopEra::of_year(timefly_core::deep_time::YearCe(1857.0)),
+            era: ShopEra::Historic,
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
             patio: false,

@@ -8,6 +8,7 @@
 //! place of business among them.
 
 pub mod build;
+mod crafts;
 pub mod cut;
 pub mod facade;
 pub mod footprint;
@@ -16,6 +17,7 @@ mod goods;
 pub mod jokes;
 pub mod layout;
 pub mod light;
+pub mod market;
 mod pastimes;
 pub mod patch;
 pub mod plan;

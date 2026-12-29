@@ -6,6 +6,7 @@ use std::f32::consts::TAU;
 
 use bevy_math::Vec3;
 
+use crate::crafts;
 use crate::pastimes;
 use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
 use crate::services;
@@ -43,6 +44,14 @@ pub(crate) enum Ware {
     Cameras,
     Flowers,
     Scents,
+    Candles,
+    Scrolls,
+    /// Vessels of copper and bronze.
+    Kettles,
+    /// Earthenware.
+    Pots,
+    /// Baskets of what is sold by weight.
+    Heaps,
 }
 
 const CRUSTS: [u32; 4] = [0xb9783a, 0xc98d4b, 0x9c5f2c, 0xd6a567];
@@ -105,6 +114,9 @@ fn wide(ware: Ware) -> f32 {
         Ware::Cheeses => 0.34,
         Ware::Sacks => 0.5,
         Ware::Books | Ware::Piles | Ware::Toys => pastimes::wide(ware),
+        Ware::Candles | Ware::Scrolls | Ware::Kettles | Ware::Pots | Ware::Heaps => {
+            crafts::wide(ware)
+        }
         _ => services::wide(ware),
     }
 }
@@ -310,6 +322,9 @@ fn one(m: &mut Maker, ware: Ware, foot: [f32; 3], deep: f32, hue: Tint) {
         Ware::Books => pastimes::book(m, foot, deep),
         Ware::Piles => pastimes::pile(m, foot, deep),
         Ware::Toys => pastimes::toy(m, foot, deep),
+        Ware::Candles | Ware::Scrolls | Ware::Kettles | Ware::Pots | Ware::Heaps => {
+            crafts::one(m, ware, foot, deep);
+        }
         Ware::Shoes
         | Ware::Bolts
         | Ware::Hats
@@ -1285,6 +1300,10 @@ pub(crate) fn menu(m: &mut Maker, w: f32) {
 
 /// A globe of gas or of electric light, or, since 1955, a pair of tubes, under the ceiling.
 pub(crate) fn shop_lamp(m: &mut Maker, tubes: bool) {
+    if year(m) < 1815.0 {
+        crafts::hung_lamp(m, 0.3);
+        return;
+    }
     let from = m.out.patches.len();
     if tubes {
         m.mid(S::Plain, [1.9, 2.0, 2.0], 1.2, [-0.09, 0.04], [-0.06, 0.12]);

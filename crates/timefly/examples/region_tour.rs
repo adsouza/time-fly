@@ -114,9 +114,10 @@
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
 //! room. `mirror` holds it before a looking glass, `tub`, `toilet` and `towel` before a bathtub,
 //! a toilet or a towel rack, `window` in the air outside of an open window, `saloon` in a saloon
-//! looking out at the street, and `half-doors` pushing in through a saloon's doors. `shop` holds it
-//! on the pavement before a shop's window, and a trade (`baker`, `tavern`, `grocer`, ...) before
-//! one of that trade's. Hover low (an `AGL_M` of 12 or so) over a town.
+//! looking out at the street, `stall` in a shop open to the street, and `half-doors` pushing in
+//! through a saloon's doors. `shop` holds it on the pavement before a shop, and a trade (`baker`,
+//! `tavern`, `grocer`, ...) before one of that trade's. Hover low (an `AGL_M` of 12 or so) over a
+//! town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -2927,6 +2928,8 @@ enum HomeSight {
     Window,
     /// A shop's window from the street, of any trade or of one.
     Shop(Option<Trade>),
+    /// A shop open to the street, from within.
+    Stall,
     /// A saloon's half doors, from between them.
     HalfDoors,
 }
@@ -2956,6 +2959,8 @@ impl HomeView {
     const BEFORE_GLASS_M: f64 = 0.45;
     /// How far (m) before a shop's window it is held.
     const BEFORE_SHOP_M: f64 = 2.4;
+    /// How far (m) into an open shop it is held: the eye is behind it.
+    const IN_STALL_M: f64 = 1.5;
 
     fn ready(&self, now: f32) -> bool {
         self.pose.is_some() && self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
@@ -2971,7 +2976,7 @@ impl HomeView {
             }
             HomeSight::HalfDoors => Role::Saloon,
             HomeSight::Window => return home.windows.clone(),
-            HomeSight::Shop(_) => return Vec::new(),
+            HomeSight::Shop(_) | HomeSight::Stall => return Vec::new(),
             HomeSight::Mirror => {
                 return (home.glasses.iter())
                     .map(|(middle, front)| {
@@ -3000,8 +3005,14 @@ impl HomeView {
 
     /// Where the fly is held before `shop`'s window, and what it faces, if that is what is shown.
     fn before(&self, shop: &ShopWindow) -> Option<(DVec3, DVec3)> {
-        let HomeSight::Shop(trade) = self.what else {
-            return None;
+        let trade = match self.what {
+            HomeSight::Shop(trade) => trade,
+            HomeSight::Stall if shop.open => {
+                let into = -shop.front.as_dvec3();
+                let at = shop.glass + into * Self::IN_STALL_M + DVec3::Y * 0.4;
+                return Some((at, at + into));
+            }
+            _ => return None,
         };
         let at = shop.glass + shop.front.as_dvec3() * Self::BEFORE_SHOP_M;
         trade
@@ -3034,6 +3045,8 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "one" => HomeSight::Room(Role::One),
         "saloon" => HomeSight::Room(Role::Saloon),
         "half-doors" => HomeSight::HalfDoors,
+        // From within a shop open to the street.
+        "stall" => HomeSight::Stall,
         _ => {
             let named = |t: &Trade| format!("{t:?}").eq_ignore_ascii_case(room);
             let trade = Trade::ALL.into_iter().find(named).ok_or_else(bad)?;
@@ -3066,7 +3079,7 @@ fn stay_at_home(
         };
         // A shop is gone to as soon as its street is up: its room is made once the fly is there.
         let shops: Vec<_> = match view.what {
-            HomeSight::Shop(_) => ShopWindow::all(&settlements),
+            HomeSight::Shop(_) | HomeSight::Stall => ShopWindow::all(&settlements),
             _ => Vec::new(),
         };
         let shops: Vec<_> = shops.iter().filter_map(|s| view.before(s)).collect();

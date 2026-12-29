@@ -20,6 +20,8 @@ pub enum Role {
     Bath,
     /// A saloon's one room ([`crate::saloon`]), which no layout has.
     Saloon,
+    /// A shop open to the street ([`crate::market`]), which no layout has either.
+    Shop,
 }
 
 /// A floor cut in two, and in two again, down to its rooms.

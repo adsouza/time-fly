@@ -104,9 +104,9 @@ type Toy = fn(&mut Maker, [f32; 3], f32);
 pub(crate) fn toy(m: &mut Maker, foot: [f32; 3], deep: f32) {
     let t = year(m);
     let all: [(f64, Toy); 9] = [
-        (0.0, rubber_ball),
-        (0.0, doll),
-        (0.0, top),
+        (f64::MIN, rubber_ball),
+        (f64::MIN, doll),
+        (f64::MIN, top),
         (1700.0, bricks),
         (1775.0, soldiers),
         (1840.0, train),

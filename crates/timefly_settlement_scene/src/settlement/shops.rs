@@ -28,9 +28,10 @@ use timefly_homes::texture::{Textures, textures};
 use timefly_materials::settlement::{
     ShopWindowExtension, ShopWindowLook, ShopWindowMaterial, register_shop_window_material,
 };
-use timefly_settlement::street_detail::Piece;
+use timefly_settlement::street_detail::{Piece, dark_of};
 use timefly_shell::night::{Night, night_gain};
 
+use super::darks::{ShopKey, shop_key};
 use super::patterns::Patterns;
 use super::tiles::{SettlementTileSystems, SettlementTiles};
 use crate::render_origin::RenderOriginSystems;
@@ -88,24 +89,40 @@ pub struct ShopWindow {
     /// The middle of its glass, and the way it faces, in the region.
     pub glass: DVec3,
     pub front: Vec3,
+    /// Whether it has no glass, and the fly can go in.
+    pub open: bool,
 }
 
 impl ShopWindow {
     /// Every shop with a room on the streets that are up, near or far: for the pictures' tour.
+    /// One without glass has the middle of its opening instead.
     pub fn all(tiles: &SettlementTiles) -> Vec<Self> {
         let chunks = tiles.shown.values().map(|t| &t.layout.survey.chunks);
         let pieces = chunks.flat_map(|c| c.values()).flat_map(|c| &c.street);
-        pieces.filter_map(Front::of).map(|f| f.window()).collect()
+        let glazed = |p| Front::of(p).map(|f| f.window());
+        pieces
+            .filter_map(|p| glazed(p).or_else(|| Self::opening(p)))
+            .collect()
+    }
+
+    fn opening(piece: &Piece) -> Option<Self> {
+        let (middle, facing, _) = dark_of(piece)?;
+        let Piece::Shopfront { shop_id, .. } = *piece else {
+            return None;
+        };
+        Some(Self {
+            trade: Trade::of(shop(shop_id).prop)?,
+            glass: middle.as_dvec3(),
+            front: Quat::from_rotation_y(facing) * Vec3::X,
+            open: true,
+        })
     }
 }
 
-/// A shopfront: its middle at the ground (mm, which tells it from any other), and its shop.
-type Key = ([i64; 3], u16);
-
-/// A shopfront on the street.
+/// A glazed shopfront on the street.
 #[derive(Clone, Copy, Debug)]
 struct Front {
-    key: Key,
+    key: ShopKey,
     at: Vec3,
     facing: f32,
     width: f32,
@@ -119,13 +136,17 @@ impl Front {
             facing,
             width,
             shop_id,
+            era,
             ..
         } = *piece
         else {
             return None;
         };
+        if era.is_open() {
+            return None;
+        }
         Some(Self {
-            key: (at.to_array().map(|x| (f64::from(x) * 1e3) as i64), shop_id),
+            key: shop_key(at, shop_id),
             at,
             facing,
             width,
@@ -152,6 +173,7 @@ impl Front {
             trade: self.trade,
             glass: self.foot() + (self.turn() * middle).as_dvec3(),
             front: self.turn() * Vec3::Z,
+            open: false,
         }
     }
 
@@ -180,7 +202,7 @@ struct Making {
 struct Shops {
     /// The settlements' generation they belong to.
     generation: u64,
-    filled: BTreeMap<Key, Filled>,
+    filled: BTreeMap<ShopKey, Filled>,
     making: Vec<Making>,
     /// What the rooms are drawn in, each made for the first room that has it.
     paints: BTreeMap<Surface, Handle<ShopWindowMaterial>>,
@@ -250,7 +272,7 @@ fn near(tiles: &SettlementTiles, eye: DVec3) -> Vec<(f32, Front)> {
 
 impl Shops {
     /// Takes away the rooms that `stays` does not hold for.
-    fn empty(&mut self, commands: &mut Commands, stays: impl Fn(&Key) -> bool) {
+    fn empty(&mut self, commands: &mut Commands, stays: impl Fn(&ShopKey) -> bool) {
         self.filled.retain(|key, filled| {
             let stays = stays(key);
             if !stays {

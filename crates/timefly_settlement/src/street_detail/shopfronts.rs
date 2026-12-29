@@ -25,6 +25,7 @@ const FRAME: [u8; 3] = [44, 46, 50];
 const STALL: [u8; 3] = [78, 74, 70];
 const WARM_GLASS: [u8; 3] = [212, 198, 154];
 const COOL_GLASS: [u8; 3] = [132, 158, 174];
+const PANE_BAR: [u8; 3] = [226, 220, 204];
 const AWNING_WHITE: [u8; 3] = [238, 234, 224];
 const DOOR_WOOD: [u8; 3] = [84, 58, 40];
 const BRASS: [u8; 3] = [208, 172, 68];
@@ -33,7 +34,8 @@ const CRACK_WHITE: [u8; 3] = [232, 238, 242];
 const DRUM_RING: [u8; 3] = [194, 198, 204];
 const STONE_PIER: [u8; 3] = [184, 168, 142];
 const TIMBER: [u8; 3] = [104, 72, 46];
-const ALCOVE_DARK: [u8; 3] = [34, 26, 22];
+/// What is behind an open shopfront whose room is not drawn.
+pub const ALCOVE_DARK: [u8; 3] = [34, 26, 22];
 const COUNTER_TOP: [u8; 3] = [152, 134, 110];
 const LINEN_NATURAL: [u8; 3] = [214, 200, 174];
 
@@ -133,8 +135,6 @@ pub fn place_shopfronts(
     if year < SHOPFRONTS_FROM_CE {
         return;
     }
-    let era = ShopEra::of_year(year);
-    let ancient = era.is_ancient();
     for w in walls {
         let len = w.a.distance(w.b);
         if len < 4.5 {
@@ -144,7 +144,11 @@ pub fn place_shopfronts(
         if ground.canal_within(mid + w.out * 1.0, CANAL_CLEAR_M) {
             continue;
         }
-        let chance = if ancient {
+        let geo_mid = render_to_geo(basis.local_to_dir(mid.x, mid.y));
+        let region = shop_region(geo_mid);
+        let era = ShopEra::of(year, region);
+        let open = era.is_open();
+        let chance = if era == ShopEra::Ancient {
             w.commercial_chance * 0.7
         } else {
             w.commercial_chance
@@ -152,26 +156,24 @@ pub fn place_shopfronts(
         if hash_at(mid, SALT_WALL) >= chance {
             continue;
         }
-        let geo_mid = render_to_geo(basis.local_to_dir(mid.x, mid.y));
         let lang = match shopfront_sign(geo_mid, year) {
             ShopfrontSign::Disabled => continue,
             ShopfrontSign::EmblemOnly => None,
             ShopfrontSign::Text(l) => Some(l),
         };
-        let region = shop_region(geo_mid);
         let usable = len - 0.6;
         let bays = (usable / 5.2).floor().clamp(1.0, 6.0) as usize;
         let bay_w = usable / bays as f64;
         let axis = (w.b - w.a) / len;
         let ids = choose_bay_shops(mid, bays, year, lang, region);
-        let height = if ancient {
+        let height = if open {
             (w.height * 0.55).min(w.height - 0.30).clamp(2.5, 3.5)
         } else {
             (w.height * 0.45).clamp(3.1, 3.8)
         };
         let facing = yaw(w.out);
         let patio_room = sidewalks_in(year)
-            && !ancient
+            && !open
             && w.sidewalk_m >= PATIO_MIN_SIDEWALK_M
             && bay_w as f32 >= PATIO_MIN_BAY_WIDTH_M;
         for (i, shop_id) in ids.into_iter().enumerate() {
@@ -229,8 +231,8 @@ pub(super) fn shopfront_model(
     wire_to: Option<Vec3>,
     patio: bool,
 ) {
-    if era.is_ancient() {
-        ancient_shopfront_model(out, at, facing, width, height, shop_id, emblem);
+    if era.is_open() {
+        open_shopfront_model(out, at, facing, width, height, shop_id, era, emblem);
     } else {
         let badge = lang.map_or(SignBadge::None, |l| shop_badge(shop_id, l));
         modern_shopfront_model(
@@ -239,21 +241,46 @@ pub(super) fn shopfront_model(
     }
 }
 
-fn ancient_shopfront_model(
+/// How wide and how high (m) an open shopfront's opening is, from the pavement up.
+pub fn front_opening(width: f32, height: f32) -> [f32; 2] {
+    [(width - 0.56).max(1.2), (height - 0.56).max(1.8)]
+}
+
+/// The dark behind an open shopfront's opening, for where its room is not drawn: its middle, the
+/// way it faces and its size, on the front of its wall.
+pub fn dark_of(piece: &Piece) -> Option<(Vec3, f32, [f32; 2])> {
+    let Piece::Shopfront {
+        at,
+        facing,
+        width,
+        height,
+        era,
+        ..
+    } = *piece
+    else {
+        return None;
+    };
+    let [w, h] = front_opening(width, height);
+    let middle = at + turn(facing) * Vec3::new(0.05, h / 2.0, 0.0);
+    era.is_open().then_some((middle, facing, [w, h]))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn open_shopfront_model(
     out: &mut HashMap<[u8; 3], Builder>,
     at: Vec3,
     facing: f32,
     width: f32,
     height: f32,
     shop_id: u16,
+    era: ShopEra,
     emblem: PharmacyEmblem,
 ) {
     let entry = shop(shop_id);
     let rot = turn(facing);
     let pt = |x: f32, y: f32, z: f32| at + rot * Vec3::new(x, y, z);
     let lintel_y = height - 0.34;
-    let open_w = (width - 0.56).max(1.2);
-    let open_h = (lintel_y - 0.22).max(1.8);
+    let [open_w, open_h] = front_opening(width, height);
     // Flanking stone/plaster piers
     let piers = out.entry(STONE_PIER).or_default();
     for sz in [-width * 0.5 + 0.14, width * 0.5 - 0.14] {
@@ -263,12 +290,6 @@ fn ancient_shopfront_model(
             rot,
         );
     }
-    // Deep shadowed open-fronted alcove (no glass, no brass handle)
-    out.entry(ALCOVE_DARK).or_default().cuboid(
-        pt(0.03, open_h * 0.5, 0.0),
-        Vec3::new(0.04, open_h, open_w),
-        rot,
-    );
     // Waist-high serving counter on -z side, walk-in doorway on +z side
     let counter_w = open_w * 0.62;
     let counter_z = -open_w * 0.5 + counter_w * 0.5;
@@ -323,7 +344,7 @@ fn ancient_shopfront_model(
         facing,
         (width, height),
         entry.prop,
-        ShopEra::Ancient,
+        era,
         emblem,
         SignBadge::None,
         false,
@@ -379,6 +400,19 @@ fn modern_shopfront_model(
     out.entry(glass)
         .or_default()
         .cuboid(pt(0.04, 1.48, win_z), Vec3::new(0.04, 1.62, win_w), rot);
+    if era == ShopEra::Paned {
+        // Glazing bars round panes the size a glassblower's disc was cut into.
+        let bars = out.entry(PANE_BAR).or_default();
+        let across = (win_w / 0.36).round().max(2.0) as i32;
+        for k in 1..across {
+            let z = win_z + win_w * (k as f32 / across as f32 - 0.5);
+            bars.cuboid(pt(0.075, 1.48, z), Vec3::new(0.03, 1.62, 0.035), rot);
+        }
+        for k in 1..4 {
+            let y = 0.67 + 1.62 * k as f32 / 4.0;
+            bars.cuboid(pt(0.075, y, win_z), Vec3::new(0.03, 0.035, win_w), rot);
+        }
+    }
     out.entry(DOOR_WOOD).or_default().cuboid(
         pt(0.04, 1.12, door_z),
         Vec3::new(0.06, 2.24, 0.92),
@@ -482,7 +516,7 @@ pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLangu
         let rot = turn(*facing);
         let base_pt = *at - o;
         let pt = |x: f32, y: f32, z: f32| base_pt + rot * Vec3::new(x, y, z);
-        let (x_front, hw, y_top, y_bot) = if era.is_ancient() {
+        let (x_front, hw, y_top, y_bot) = if era.is_open() {
             let y_mid = *height - 0.34;
             (
                 0.145,
@@ -952,7 +986,7 @@ mod tests {
         let uruk = place_at(31.32, 45.64, -2500.0);
         assert!(!uruk.is_empty());
         assert!(uruk.iter().all(|p| match p {
-            Piece::Shopfront { lang, era, .. } => era.is_ancient() && lang.is_none(),
+            Piece::Shopfront { lang, era, .. } => era.is_open() && lang.is_none(),
             _ => false,
         }));
         assert!(shopfront_signs_meshes(&uruk, DVec2::ZERO).is_empty());
@@ -980,7 +1014,7 @@ mod tests {
             assert!(!pieces.is_empty(), "{label} placed no stalls");
             assert!(
                 pieces.iter().all(|p| match p {
-                    Piece::Shopfront { lang, era, .. } => era.is_ancient() && *lang == Some(want),
+                    Piece::Shopfront { lang, era, .. } => era.is_open() && *lang == Some(want),
                     _ => false,
                 }),
                 "{label} unexpected lang/ancient"

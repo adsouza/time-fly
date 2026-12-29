@@ -711,7 +711,7 @@ fn essentials_prop(
     era: ShopEra,
 ) {
     match prop {
-        ShopProp::ProduceCrates if era.is_ancient() => {
+        ShopProp::ProduceCrates if era.is_open() => {
             for (i, fill) in [OCHRE, TERRACOTTA, PATTY].into_iter().enumerate() {
                 let dz = -0.95 + i as f32 * 0.46;
                 rig.rod(
@@ -776,7 +776,7 @@ fn essentials_prop(
                 Vec3::new(0.76, y - 0.06, z),
                 Vec3::new(0.12, 0.24, 0.06),
             );
-            if era.is_ancient() {
+            if era.is_open() {
                 // Salted/dried fish wicker basket resting on top of the serving counter
                 rig.rod(
                     out,
@@ -1071,6 +1071,23 @@ fn services_prop(
     }
 }
 
+/// How far (m) along the counter of a shop without glass, from the middle of its front, the emblem
+/// of its trade reaches, if that stands there.
+pub fn on_counter_m(prop: ShopProp) -> f32 {
+    match prop {
+        ShopProp::BronzeCauldron
+        | ShopProp::FishSign
+        | ShopProp::HearthLoaves
+        | ShopProp::PotteryVessels
+        | ShopProp::ProduceCrates
+        | ShopProp::ScrollRack
+        | ShopProp::SpiceSacks
+        | ShopProp::TeaKettle
+        | ShopProp::ThermopoliumJars => 1.2,
+        _ => 0.0,
+    }
+}
+
 fn ancient_prop(
     out: &mut HashMap<[u8; 3], Builder>,
     rig: &Rig,
@@ -1156,7 +1173,7 @@ fn ancient_prop(
             }
         }
         ShopProp::BoltOfCloth => {
-            let (x_bot, x_top) = if era.is_ancient() {
+            let (x_bot, x_top) = if era.is_open() {
                 (0.64, 0.53)
             } else {
                 (0.36, 0.16)
@@ -1284,7 +1301,7 @@ fn trade_prop(
                 Vec3::new(0.54, y + 0.08, z),
                 0.13,
             );
-            if era.is_ancient() {
+            if era.is_open() {
                 rig.box_at(
                     out,
                     WOOD,
@@ -1326,7 +1343,7 @@ fn trade_prop(
                 Vec3::new(0.28, 2.34, -z * 0.72),
                 0.11,
             );
-            if era.is_ancient() {
+            if era.is_open() {
                 rig.rod(
                     out,
                     TERRACOTTA,
@@ -1413,7 +1430,7 @@ fn era_prop(
             );
         }
         ShopProp::Barrels => {
-            let (x_pos, r0, r1) = if era.is_ancient() {
+            let (x_pos, r0, r1) = if era.is_open() {
                 (0.72, 0.20, 0.18)
             } else {
                 (0.42, 0.24, 0.22)

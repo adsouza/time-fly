@@ -40,8 +40,10 @@ pub mod street_bins;
 mod trough_model;
 pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
-pub use shop_props::patio_spots;
-pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
+pub use shop_props::{on_counter_m, patio_spots};
+pub use shopfronts::{
+    ALCOVE_DARK, ShopWall, dark_of, front_opening, place_shopfronts, shopfront_signs_meshes,
+};
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

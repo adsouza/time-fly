@@ -5,6 +5,8 @@
 use std::f32::consts::TAU;
 
 use bevy_math::Vec3;
+use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::goods::{COUNTER_M, Ware, ball, fill, year};
 use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
@@ -147,54 +149,134 @@ fn bolts(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
     }
 }
 
-/// A hat on a stand: a topper, a bowler or a felt one.
+/// The hats of the world: each its shape from the brim up, and whether it has a band.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum Hat {
+    Topper,
+    Bowler,
+    Felt,
+    /// A plain felt cap, as Greeks and Romans wore.
+    Pileus,
+    /// A low broad-brimmed one of straw or felt for the sun.
+    Brimmed,
+    /// Asia's cone of bamboo and straw.
+    Cone,
+    /// The round silk cap of China with its knot.
+    SilkCap,
+    /// The low round cap and the tall felt one of the lands of Islam and of India.
+    RoundCap,
+    Tarbush,
+    /// A felt cap with a rim of fur.
+    FurCap,
+}
+
+impl Hat {
+    /// Those sold in `part` of the world in `year`.
+    fn sold(part: WorldPart, year: YearCe) -> &'static [Self] {
+        use WorldPart as P;
+        let year = year.0;
+        match part {
+            _ if year >= 1912.0 => &[Self::Topper, Self::Bowler, Self::Felt],
+            P::China => &[Self::Cone, Self::SilkCap, Self::SilkCap],
+            P::JapanKorea | P::SoutheastAsia | P::IslandSoutheastAsia => {
+                &[Self::Cone, Self::Brimmed]
+            }
+            P::MiddleEast | P::WestAfrica | P::SouthernAfrica => &[Self::RoundCap, Self::Tarbush],
+            P::NorthIndia | P::Bengal | P::SouthIndia => &[Self::RoundCap],
+            P::Steppe | P::Himalaya => &[Self::FurCap, Self::RoundCap],
+            _ if year < 800.0 => &[Self::Pileus, Self::Brimmed],
+            // Toppers came at the end of the 18th century, and bowlers in 1849.
+            _ if year < 1797.0 => &[Self::Felt],
+            _ if year < 1849.0 => &[Self::Topper, Self::Felt],
+            _ => &[Self::Topper, Self::Bowler, Self::Felt],
+        }
+    }
+
+    fn colours(self) -> &'static [u32] {
+        match self {
+            Self::Topper | Self::Bowler | Self::Felt => {
+                &[0x17171a, 0x3a2f28, 0x6b5a48, 0x8a8478, 0x4a2a2e]
+            }
+            Self::Pileus => &[0xb9a27c, 0x8a6a48, 0xd8ccb0],
+            Self::Brimmed | Self::Cone => &[0xd2b06a, 0xc49a52, 0xdcc48a],
+            Self::SilkCap => &[0x17171a, 0x1d2440, 0x4a1f22],
+            Self::RoundCap => &[0xe9e2d0, 0x2f5a4a, 0x7c2f28, 0x2c3f66],
+            Self::Tarbush => &[0x9a2320, 0x7c1f22],
+            Self::FurCap => &[0x7c2f28, 0x2c3f66, 0x5a4632],
+        }
+    }
+
+    /// Its crown and brim, turned about its middle: how far out and how high.
+    fn shape(self) -> &'static [[f32; 2]] {
+        match self {
+            Self::Topper => &[
+                [0.145, 0.0],
+                [0.145, 0.008],
+                [0.085, 0.01],
+                [0.09, 0.16],
+                [0.0, 0.16],
+            ],
+            Self::Bowler => &[
+                [0.135, 0.0],
+                [0.135, 0.01],
+                [0.085, 0.012],
+                [0.08, 0.07],
+                [0.045, 0.11],
+                [0.0, 0.12],
+            ],
+            Self::Felt => &[
+                [0.15, 0.0],
+                [0.15, 0.008],
+                [0.088, 0.01],
+                [0.075, 0.1],
+                [0.03, 0.09],
+                [0.0, 0.085],
+            ],
+            Self::Pileus => &[[0.09, 0.0], [0.088, 0.06], [0.05, 0.13], [0.0, 0.16]],
+            Self::Brimmed => &[
+                [0.155, 0.0],
+                [0.155, 0.008],
+                [0.085, 0.018],
+                [0.07, 0.055],
+                [0.0, 0.07],
+            ],
+            Self::Cone => &[[0.155, 0.0], [0.15, 0.008], [0.0, 0.12]],
+            Self::SilkCap => &[[0.09, 0.0], [0.088, 0.05], [0.055, 0.095], [0.0, 0.11]],
+            Self::RoundCap => &[[0.088, 0.0], [0.086, 0.065], [0.05, 0.08], [0.0, 0.082]],
+            Self::Tarbush => &[[0.09, 0.0], [0.072, 0.13], [0.0, 0.13]],
+            Self::FurCap => &[[0.088, 0.03], [0.07, 0.1], [0.0, 0.15]],
+        }
+    }
+}
+
+/// A hat on a stand, as they were worn there and then.
 fn hat(m: &mut Maker, [x, y, z]: [f32; 3]) {
-    let c = tint(
-        m.dice
-            .pick(&[0x17171a, 0x3a2f28, 0x6b5a48, 0x8a8478, 0x4a2a2e]),
-    );
-    m.turned(
-        S::Wood,
-        m.style.wood,
-        [x, y, z],
-        7,
-        &[[0.06, 0.0], [0.012, 0.02], [0.012, 0.1]],
-    );
-    let foot = [x, y + 0.1, z];
-    let crown: &[[f32; 2]] = match m.dice.pick(&[0, 1, 2]) {
-        0 => &[
-            [0.145, 0.0],
-            [0.145, 0.008],
-            [0.085, 0.01],
-            [0.09, 0.16],
-            [0.0, 0.16],
-        ],
-        1 => &[
-            [0.135, 0.0],
-            [0.135, 0.01],
-            [0.085, 0.012],
-            [0.08, 0.07],
-            [0.045, 0.11],
-            [0.0, 0.12],
-        ],
-        _ => &[
-            [0.15, 0.0],
-            [0.15, 0.008],
-            [0.088, 0.01],
-            [0.075, 0.1],
-            [0.03, 0.09],
-            [0.0, 0.085],
-        ],
+    let hat = m.dice.pick(Hat::sold(m.style.part, m.style.year));
+    let c = tint(m.dice.pick(hat.colours()));
+    let stand = [[0.06, 0.0], [0.012, 0.02], [0.012, 0.1]];
+    m.turned(S::Wood, m.style.wood, [x, y, z], 7, &stand);
+    let foot = y + 0.1;
+    m.turned(S::Plain, c, [x, foot, z], 12, hat.shape());
+    let (colour, at, trim): (u32, f32, &[[f32; 2]]) = match hat {
+        Hat::Topper | Hat::Bowler | Hat::Felt => {
+            let band = m.dice.pick(&[0x0f0f10, 0x7c2f28, 0xc9b48a]);
+            (band, 0.012, &[[0.091, 0.0], [0.09, 0.025]])
+        }
+        Hat::SilkCap => (
+            0xa8241f,
+            0.105,
+            &[[0.014, 0.0], [0.014, 0.018], [0.0, 0.024]],
+        ),
+        Hat::RoundCap => (0xc9a24a, 0.004, &[[0.09, 0.0], [0.09, 0.016]]),
+        Hat::Tarbush => (0x17171a, 0.13, &[[0.012, 0.0], [0.03, 0.004], [0.0, 0.012]]),
+        Hat::FurCap => {
+            let fur = [[0.1, 0.0], [0.115, 0.02], [0.1, 0.045], [0.08, 0.045]];
+            m.turned(S::Plain, tint(0x4a3524), [x, foot, z], 12, &fur);
+            return;
+        }
+        Hat::Pileus | Hat::Brimmed | Hat::Cone => return,
     };
-    m.turned(S::Plain, c, foot, 12, crown);
-    let band = tint(m.dice.pick(&[0x0f0f10, 0x7c2f28, 0xc9b48a]));
-    m.turned(
-        S::Plain,
-        band,
-        [x, y + 0.112, z],
-        12,
-        &[[0.091, 0.0], [0.09, 0.025]],
-    );
+    m.turned(S::Plain, tint(colour), [x, foot + at, z], 12, trim);
 }
 
 /// Spectacles on a little rest.
@@ -230,7 +312,11 @@ fn glasses(m: &mut Maker, [x, y, z]: [f32; 3]) {
 /// A hammer, a saw, a spanner or a pot of paint, stood up.
 fn tool(m: &mut Maker, [x, y, z]: [f32; 3]) {
     let (steel, wood) = (tint(0x8d9499), tint(0xb08d5c));
-    match m.dice.pick(&[0, 1, 2, 3]) {
+    match m.dice.pick(if year(m) < 1840.0 {
+        &[0, 1, 2]
+    } else {
+        &[0, 1, 2, 3] as &[_]
+    }) {
         0 => {
             bar(m, wood, [[x, y, z], [x, y + 0.26, z]], [0.013, 0.01]);
             m.block(

@@ -10,6 +10,7 @@ use timefly_core::settlement::city::shopfronts::ShopProp;
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::build::{Hour, mesh};
+use crate::crafts;
 use crate::facade::{Rect, pcg};
 use crate::furnish::Furniture;
 use crate::goods::{self, Cooking, Ware};
@@ -24,8 +25,11 @@ use crate::services;
 use crate::stock::{Maker, Model};
 use crate::style::{Dice, Place, Style, style};
 
-/// The first year whose shops are looked into: when plate glass came to shopfronts.
-pub const SHOPS_FROM: YearCe = YearCe(1840.0);
+/// The first year with shops to look into through glass; those without any are
+/// [`crate::market`]'s.
+pub const SHOPS_FROM: YearCe = YearCe(1700.0);
+/// Shops sell what they did in the markets till this year, and their tills came after it.
+const NEW_GOODS_FROM: YearCe = YearCe(1840.0);
 /// The window's foot and head over the pavement (m), as `modern_shopfront_model` draws it.
 pub const WINDOW_Y: [f32; 2] = [0.67, 2.29];
 /// Where the middle of the window is from the middle of the bay, and how much narrower it is.
@@ -34,7 +38,7 @@ const BESIDE_WINDOW_M: f32 = 1.48;
 /// The least width of a window (m).
 const LEAST_WINDOW_M: f32 = 0.8;
 
-const FLOOR_Y: f32 = 0.12;
+pub(crate) const FLOOR_Y: f32 = 0.12;
 const CEILING_Y: f32 = 2.95;
 
 /// What a shop sells, as far as its room goes.
@@ -83,6 +87,18 @@ pub enum Trade {
     /// A doctor or a dentist.
     Surgery,
     Laundry,
+    Smith,
+    /// Casks, carts and carpentry.
+    Cooper,
+    Chandler,
+    Printer,
+    Potter,
+    Coppersmith,
+    /// Letters written for those who can't, and scrolls.
+    Scribe,
+    Spicer,
+    /// Hot food from jars sunk in the counter.
+    Cookshop,
 }
 
 /// What hangs or stands before the shops of each trade.
@@ -94,13 +110,13 @@ const SIGNS: &[(ShopProp, Trade)] = {
         (P::ButcherCleaver, Trade::Butcher),
         (P::FishSign, Trade::Fishmonger),
         (P::ProduceCrates, Trade::Grocer),
-        (P::SpiceSacks, Trade::Grocer),
+        (P::SpiceSacks, Trade::Spicer),
         (P::IceBlock, Trade::Grocer),
         (P::SteamingMug, Trade::Cafe),
         (P::TeaKettle, Trade::Cafe),
         (P::SodaGlass, Trade::Fountain),
         (P::BeerTankard, Trade::Tavern),
-        (P::Barrels, Trade::Tavern),
+        (P::Barrels, Trade::Cooper),
         (P::Amphorae, Trade::Tavern),
         (P::NoodleBowl, Trade::Noodles),
         (P::DimSumBasket, Trade::Noodles),
@@ -151,11 +167,18 @@ const SIGNS: &[(ShopProp, Trade)] = {
         (P::SmilingMolar, Trade::Surgery),
         (P::ClinicPulse, Trade::Surgery),
         (P::LaundromatDrums, Trade::Laundry),
+        (P::HorseshoeAnvil, Trade::Smith),
+        (P::DippedCandles, Trade::Chandler),
+        (P::PrintingPress, Trade::Printer),
+        (P::PotteryVessels, Trade::Potter),
+        (P::BronzeCauldron, Trade::Coppersmith),
+        (P::ScrollRack, Trade::Scribe),
+        (P::ThermopoliumJars, Trade::Cookshop),
     ]
 };
 
 impl Trade {
-    pub const ALL: [Trade; 38] = [
+    pub const ALL: [Trade; 47] = [
         Trade::Baker,
         Trade::Butcher,
         Trade::Fishmonger,
@@ -194,10 +217,18 @@ impl Trade {
         Trade::Barber,
         Trade::Surgery,
         Trade::Laundry,
+        Trade::Smith,
+        Trade::Cooper,
+        Trade::Chandler,
+        Trade::Printer,
+        Trade::Potter,
+        Trade::Coppersmith,
+        Trade::Scribe,
+        Trade::Spicer,
+        Trade::Cookshop,
     ];
 
-    /// The trade of the shop that has `prop` outside, if it is one that lasted till there are
-    /// rooms.
+    /// The trade of the shop that has `prop` outside, if there are rooms for it.
     pub fn of(prop: ShopProp) -> Option<Self> {
         let known = SIGNS.iter().find(|(sign, _)| *sign == prop);
         known.map(|(_, trade)| *trade)
@@ -209,7 +240,7 @@ impl Trade {
             Trade::Noodles => Cooking::Steam,
             Trade::Pizza => Cooking::Oven,
             Trade::Grill => Cooking::Spit,
-            Trade::Curry | Trade::Dining => Cooking::Pots,
+            Trade::Curry | Trade::Dining | Trade::Cookshop => Cooking::Pots,
             Trade::Sushi => Cooking::Raw,
             Trade::Burgers => Cooking::Griddle,
             _ => return None,
@@ -266,11 +297,56 @@ impl Trade {
                 | T::Electronics
                 | T::Photographer
                 | T::Music
+                | T::Smith
+                | T::Cooper
+                | T::Chandler
+                | T::Printer
+                | T::Potter
+                | T::Coppersmith
+                | T::Scribe
+                | T::Spicer
         )
     }
 
-    /// The goods for its shelves, its counter and its window.
-    fn wares(self) -> [&'static [Ware]; 3] {
+    /// The goods for its shelves, its counter and its window in `year`.
+    fn wares(self, year: YearCe) -> [&'static [Ware]; 3] {
+        if year < NEW_GOODS_FROM {
+            self.old_wares()
+        } else {
+            self.new_wares()
+        }
+    }
+
+    /// As [`Self::wares`] before there were tins and packets.
+    pub(crate) fn old_wares(self) -> [&'static [Ware]; 3] {
+        use Ware::*;
+        match self {
+            Trade::Baker | Trade::Pizza => [&[Loaves], &[Loaves], &[Loaves]],
+            Trade::Butcher | Trade::Grill => [&[Pots, Heaps], &[Meat], &[Meat]],
+            Trade::Fishmonger => [&[Pots, Heaps], &[Fish], &[Fish]],
+            Trade::Grocer => [&[Pots, Heaps, Cheeses], &[Heaps, Fruit], &[Fruit, Heaps]],
+            Trade::Spicer | Trade::Chemist => [&[Pots, Heaps, Jars], &[Heaps], &[Heaps, Pots]],
+            Trade::Perfumer => [&[Scents, Pots], &[Scents], &[Scents]],
+            Trade::Cafe | Trade::Fountain => [&[Cups, Pots, Kettles], &[Cups], &[Cups]],
+            Trade::Draper | Trade::Boutique | Trade::Laundry => [&[Bolts], &[Bolts], &[Bolts]],
+            Trade::Cobbler => [&[Shoes], &[Shoes], &[Shoes]],
+            Trade::Ironmonger | Trade::Smith | Trade::Cycles => {
+                [&[Tools, Tools, Kettles], &[Tools], &[Tools]]
+            }
+            Trade::Cooper => [&[Tools, Bowls], &[Tools], &[Bowls]],
+            Trade::Stationer | Trade::Scribe | Trade::Telegraph | Trade::Travel => {
+                [&[Scrolls], &[Scrolls], &[Scrolls]]
+            }
+            Trade::Bookshop | Trade::Printer => [&[Books], &[Piles], &[Piles]],
+            Trade::Bank => [&[Scrolls, Books], &[], &[Kettles]],
+            Trade::Barber | Trade::Surgery => [&[Pots, Bowls], &[Scents], &[Scents]],
+            Trade::Hatter | Trade::Optician | Trade::Florist | Trade::Toyshop => self.new_wares(),
+            Trade::Chandler | Trade::Potter | Trade::Coppersmith => self.crafted(),
+            _ => [&[Pots], &[Pots], &[Pots]],
+        }
+    }
+
+    fn new_wares(self) -> [&'static [Ware]; 3] {
         use Ware::*;
         match self {
             Trade::Baker => [&[Loaves, Loaves, Packets], &[Cakes], &[Loaves, Cakes]],
@@ -301,6 +377,21 @@ impl Trade {
             Trade::Music => [&[Records], &[Records], &[Records]],
             Trade::Videos => [&[Tapes], &[Packets], &[Records]],
             Trade::Travel => [&[Books, Packets], &[], &[Piles]],
+            _ => self.crafted(),
+        }
+    }
+
+    /// What the workshops sell that make their own goods, in any year.
+    fn crafted(self) -> [&'static [Ware]; 3] {
+        use Ware::*;
+        match self {
+            Trade::Smith | Trade::Cooper => [&[Tools], &[Tools], &[Tools]],
+            Trade::Chandler => [&[Candles], &[Candles], &[Candles]],
+            Trade::Printer => [&[Books, Piles], &[], &[Piles]],
+            Trade::Potter => [&[Pots], &[Pots], &[Pots]],
+            Trade::Coppersmith => [&[Kettles], &[Kettles], &[Kettles]],
+            Trade::Scribe => [&[Scrolls, Books], &[], &[Scrolls]],
+            Trade::Spicer => [&[Jars, Heaps], &[Heaps], &[Heaps]],
             _ => [&[Bowls, Bottles, Jars], &[], &[Bowls]],
         }
     }
@@ -340,17 +431,17 @@ pub fn window(width: f32) -> [f32; 2] {
 }
 
 /// The room while it is being filled.
-struct Filled<'a> {
-    style: &'a Style,
-    dice: Dice,
-    size: Vec2,
-    out: Furniture,
-    things: Vec<Patch>,
+pub(crate) struct Filled<'a> {
+    pub(crate) style: &'a Style,
+    pub(crate) dice: Dice,
+    pub(crate) size: Vec2,
+    pub(crate) out: Furniture,
+    pub(crate) things: Vec<Patch>,
 }
 
 impl Filled<'_> {
     /// Makes a thing and stands it at `at`, its front towards `front`.
-    fn put(&mut self, at: [f32; 3], front: Vec2, make: impl FnOnce(&mut Maker)) {
+    pub(crate) fn put(&mut self, at: [f32; 3], front: Vec2, make: impl FnOnce(&mut Maker)) {
         let seed = (self.dice.roll() * 1e9) as u32;
         let mut m = Maker {
             style: self.style,
@@ -358,11 +449,15 @@ impl Filled<'_> {
             out: Model::default(),
         };
         make(&mut m);
+        self.set(at, front, m.out);
+    }
+
+    /// Stands `model` at `at`, its front towards `front`.
+    pub(crate) fn set(&mut self, at: [f32; 3], front: Vec2, model: Model) {
         let stand = Stand {
             at: at.into(),
             front,
         };
-        let model = m.out;
         self.out
             .solids
             .extend(model.solids.iter().map(|[lo, hi]| Solid {
@@ -383,7 +478,7 @@ impl Filled<'_> {
     }
 
     /// Stands a thing facing the street, `back` metres in front of the back wall.
-    fn stand(&mut self, x: f32, back: f32, make: impl FnOnce(&mut Maker)) {
+    pub(crate) fn stand(&mut self, x: f32, back: f32, make: impl FnOnce(&mut Maker)) {
         self.put([x, FLOOR_Y, back - self.size.y], Vec2::Y, make);
     }
 
@@ -482,7 +577,7 @@ fn finish(shop: &Shop, style: &Style, dice: &mut Dice) -> ShopFinish {
 /// Goods to the ceiling behind a counter, with more of them in the window.
 fn counter_shop(shop: &Shop, room: &mut Filled) {
     let (w, year) = (room.size.x, shop.year.0);
-    let [shelf, inside, front] = shop.trade.wares();
+    let [shelf, inside, front] = shop.trade.wares(shop.year);
     let middle = 0.25;
     let long = (w - 1.5).max(1.6);
     match shop.trade {
@@ -525,7 +620,7 @@ fn counter_shop(shop: &Shop, room: &mut Filled) {
 /// Shelves to the ceiling on three walls, and what stands on the floor between them.
 fn browsed(shop: &Shop, room: &mut Filled) {
     let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
-    let [shelf, inside, front] = shop.trade.wares();
+    let [shelf, inside, front] = shop.trade.wares(shop.year);
     let books = shop.trade == Trade::Bookshop;
     let high = if books { 2.5 } else { 2.15 };
     room.stand(0.0, 0.0, |m| goods::shelves(m, w - 0.1, high, shelf));
@@ -575,7 +670,7 @@ fn browsed(shop: &Shop, room: &mut Filled) {
 /// Shelves behind a counter, with what the trade is known by between them and the window.
 fn stocked(shop: &Shop, room: &mut Filled) {
     let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
-    let [shelf, inside, front] = shop.trade.wares();
+    let [shelf, inside, front] = shop.trade.wares(shop.year);
     let middle = 0.2;
     let long = (w - 1.7).max(1.5);
     room.stand(middle, 0.0, |m| goods::shelves(m, w - 0.6, 2.3, shelf));
@@ -621,6 +716,12 @@ fn stocked(shop: &Shop, room: &mut Filled) {
                 services::waiting(m, 1.4)
             });
         }
+        Trade::Smith => room.stand(w / 2.0 - 0.75, 2.35, crafts::anvil),
+        Trade::Printer => room.stand(w / 2.0 - 0.7, 1.95, crafts::press),
+        Trade::Chandler => {
+            room.stand(w / 2.0 - 0.9, 2.05, |m| crafts::dipping_frame(m, 1.4));
+        }
+        Trade::Cooper => room.stand(w / 2.0 - 1.0, 2.0, |m| crafts::cooperage(m, 1.6)),
         Trade::Music if year < 1945.0 => {
             room.stand(w / 2.0 - 0.55, 1.95, services::gramophone);
             room.stand(w / 2.0 - 1.35, 1.95, services::gramophone);
@@ -754,7 +855,7 @@ fn aisles(shop: &Shop, room: &mut Filled) {
 fn tables(shop: &Shop, room: &mut Filled) {
     let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
     let long = (w - 1.0).max(2.0);
-    let [shelf, inside, _] = shop.trade.wares();
+    let [shelf, inside, _] = shop.trade.wares(shop.year);
     match shop.trade.cooking() {
         Some(how) => {
             room.stand(0.1, 0.0, |m| goods::kitchen(m, how, long));

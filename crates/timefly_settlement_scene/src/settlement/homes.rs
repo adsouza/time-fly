@@ -15,6 +15,7 @@ mod half_doors;
 mod mapped;
 mod mirror;
 mod solid;
+mod stalls;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
@@ -37,6 +38,7 @@ use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_homes::build::{Hour, Inside, Space, habits, inside};
 use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
+use timefly_homes::market;
 use timefly_homes::patch::Surface;
 use timefly_homes::plan::Site;
 use timefly_homes::saloon;
@@ -49,6 +51,8 @@ use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
 use timefly_shell::night::{Night, night_gain};
 
+use self::stalls::Stall;
+use super::darks::{OpenShops, ShopKey, darken};
 use super::finishes::Finish;
 use super::kits::{Facade, shipped_kits};
 use super::meshes::{MESHES, balconies};
@@ -71,6 +75,8 @@ const SALOON_OPEN_M: f64 = 120.0;
 const KEEP_M: f64 = 15.0;
 /// At most this many buildings stand open at once, the nearest.
 const MOST: usize = if cfg!(target_arch = "wasm32") { 4 } else { 8 };
+/// As [`MOST`] for buildings with shops that have no glass, which open besides the homes.
+const MOST_SHOPS: usize = if cfg!(target_arch = "wasm32") { 4 } else { 10 };
 /// One building in this many has its windows open.
 const ONE_IN: u32 = 2;
 /// Within this far (m) of a home the fly meets its furniture and its inner walls too.
@@ -89,9 +95,10 @@ impl Plugin for HomesPlugin {
             .init_resource::<Homes>()
             .init_resource::<BoxObstacles>()
             .init_resource::<Patterns>()
+            .init_resource::<OpenShops>()
             .add_systems(
                 PostUpdate,
-                (open_homes, mirror::reflect, half_doors::swing)
+                (open_homes, darken, mirror::reflect, half_doors::swing)
                     .chain()
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
@@ -180,6 +187,8 @@ struct Open {
     night: f32,
     /// How near the fly was to be for it to open (m).
     opens_m: f64,
+    /// The shops open in it.
+    shops: Vec<ShopKey>,
 }
 
 impl Open {
@@ -217,8 +226,10 @@ struct Made {
     /// Half its footprint round where it stands, and its height (m).
     half: DVec2,
     height_m: f64,
-    /// The part of a mapped building its homes take, up to its eaves (m).
-    taken: Option<(Rect, f32)>,
+    /// The parts of a mapped building its homes take, each up to so high (m).
+    taken: Option<Vec<(Rect, f32)>>,
+    /// The shops with a room open to the street, if those are what is in it.
+    shops: Vec<ShopKey>,
 }
 
 /// The homes near the fly.
@@ -233,6 +244,8 @@ struct Homes {
     looked: Option<(DVec3, u64)>,
     /// The buildings to open, nearest first.
     wanted: Vec<Key>,
+    /// Those near the fly with open shopfronts, and how far (m) they are.
+    stalls: BTreeMap<Key, (f64, Vec<Stall>)>,
     boxes: solid::Boxes,
     paints: Paints,
     mirror: mirror::Mirror,
@@ -260,7 +273,11 @@ fn open_homes(
     (view, fly, night): (Option<Res<PlantView>>, FlyEye, Option<Res<Night>>),
     (tiles, kit): (Res<SettlementTiles>, Option<Res<SettlementAssets>>),
     mut assets: Drawing,
-    (mut underground, mut boxes): (ResMut<Underground>, ResMut<BoxObstacles>),
+    (mut underground, mut boxes, mut open): (
+        ResMut<Underground>,
+        ResMut<BoxObstacles>,
+        ResMut<OpenShops>,
+    ),
     mut homes: ResMut<Homes>,
     (mut drawn, mut chunks): (Query<&mut Mesh3d>, mapped::Chunks),
 ) {
@@ -294,6 +311,8 @@ fn open_homes(
     if changed {
         let rooms = homes.open.values().flat_map(|h| &h.rooms);
         underground.homes.0 = rooms.copied().collect();
+        let shops = homes.open.values().flat_map(|h| &h.shops);
+        open.set_if_neq(OpenShops(shops.copied().collect()));
     }
 }
 
@@ -336,6 +355,7 @@ impl Homes {
         self.shut.clear();
         self.looked = None;
         self.wanted.clear();
+        self.stalls.clear();
         any
     }
 
@@ -369,10 +389,23 @@ impl Homes {
             }
         }
         near.extend(mapped::near(tiles, fly));
-        near.retain(|(_, key)| !self.shut.contains(key));
+        self.stalls = stalls::near(tiles, fly);
+        near.retain(|(_, key)| !self.stalls.contains_key(key));
+        let mut shops: Vec<_> = self.stalls.iter().map(|(key, s)| (s.0, *key)).collect();
+        for (near, most) in [(&mut near, MOST), (&mut shops, MOST_SHOPS)] {
+            near.retain(|(_, key)| !self.shut.contains(key));
+            near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            near.truncate(most);
+        }
+        near.extend(shops);
         near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-        near.truncate(MOST);
         self.wanted = near.into_iter().map(|(_, key)| key).collect();
+    }
+
+    /// Whether as many buildings stand open as may, of those with shops or of the others.
+    fn full(&self, shops: bool) -> bool {
+        let alike = self.open.values().filter(|h| h.shops.is_empty() != shops);
+        alike.count() >= if shops { MOST_SHOPS } else { MOST }
     }
 
     /// The homes that are far off, or are lit for another hour, or whose buildings are gone.
@@ -382,7 +415,7 @@ impl Homes {
         chunks: &mapped::Chunks,
         (fly, night): (DVec3, f32),
     ) -> Vec<Key> {
-        let full = self.open.len() >= MOST;
+        let full = [false, true].map(|shops| self.full(shops));
         let wanted = &self.wanted;
         self.open
             .iter()
@@ -395,7 +428,7 @@ impl Homes {
                 };
                 gone || shown.is_none_or(|t| t.entity != home.tile)
                     || away > home.opens_m + KEEP_M
-                    || (full && !wanted.contains(key))
+                    || (full[usize::from(!home.shops.is_empty())] && !wanted.contains(key))
                     || (away > 1.0 && (night - home.night).abs() > DUSK)
             })
             .map(|(key, _)| *key)
@@ -438,12 +471,14 @@ impl Homes {
         view: &PlantView,
         night: f32,
     ) {
-        if self.making.is_some() || self.open.len() >= MOST {
+        if self.making.is_some() {
             return;
         }
+        let full = [false, true].map(|shops| self.full(shops));
         let next = self.wanted.iter().find(|key| {
             !self.open.contains_key(key)
                 && !self.shut.contains(key)
+                && !full[usize::from(self.stalls.contains_key(key))]
                 && (drawn_as(tiles, **key).is_some() || mapped::drawn(tiles, chunks, **key))
         });
         let Some(&key) = next else { return };
@@ -480,6 +515,7 @@ impl Homes {
             settings: view.settings,
             neighbours: self.neighbours(tiles, chunks, (at, reach), &own),
             shops: shops(tiles, at, reach),
+            stalls: self.stalls.get(&key).map_or(Vec::new(), |s| s.1.clone()),
             hour: Hour {
                 night,
                 gain: night_gain(night),
@@ -573,15 +609,19 @@ impl Homes {
         self.paints.mix(assets, inside);
         let paints = &self.paints;
         let (root, glasses) = spawn(commands, assets, paints, &mut self.mirror, stand, inside);
-        if let Some(own_kit) = mapped::kit(tiles, key) {
-            commands.spawn((
+        if let Drawn::Mapped(hidden) = &drawn {
+            let mut walls = commands.spawn((
                 Mesh3d(cut),
-                MeshMaterial3d(kit.material(own_kit).clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
                 // The mesh is along the region's axes.
                 Transform::from_rotation(stand.turn().inverse().as_quat()),
                 ChildOf(root),
             ));
+            if let Some(paint) = &hidden.paint {
+                walls.insert(MeshMaterial3d(paint.clone()));
+            } else if let Some(own_kit) = mapped::kit(tiles, key) {
+                walls.insert(MeshMaterial3d(kit.material(own_kit).clone()));
+            }
         }
         let saloon = !inside.leaves.is_empty();
         let home = Open {
@@ -597,12 +637,13 @@ impl Homes {
                 // Its own boxes leave its room and its doorway open.
                 None if saloon => own.clone(),
                 None => solid::outer(&stand, &own, inside),
-                Some(taken) => solid::mapped_outer(&stand, &own, taken, &inside.outer),
+                Some(taken) => solid::mapped_outer(&stand, &own, &taken, &inside.outer),
             },
             inner: solid::placed(&stand, &inside.inner),
             own,
             glasses,
             night,
+            shops: made.shops,
         };
         self.open.insert(key, home);
         true
@@ -718,6 +759,8 @@ struct Order {
     settings: LodSettings,
     neighbours: Vec<Obstacle>,
     shops: Vec<(DVec3, f64, f64)>,
+    /// The shops without glass on its walls.
+    stalls: Vec<Stall>,
     hour: Hour,
 }
 
@@ -744,13 +787,18 @@ impl Order {
     /// How far (m) the ground, and any pavement over it, climbs over the foot of a building here,
     /// half this size.
     fn rise_m(&self, stand: &Stand, half: Vec2) -> f32 {
+        self.climb_m(stand, Rect::around(Vec2::ZERO, 2.0 * half))
+    }
+
+    /// As [`Self::rise_m`] under a part of its plan.
+    fn climb_m(&self, stand: &Stand, plan: Rect) -> f32 {
         /// Steps from its middle to its edge.
         const STEPS: i32 = 4;
         // A pavement is laid past a mapped building's walls in places.
         let paved = self.year >= SIDEWALKS_FROM_CE;
         let under = (-STEPS..=STEPS).flat_map(|x| (-STEPS..=STEPS).map(move |z| (x, z)));
         let climb = under.map(|(x, z)| {
-            let p = Vec2::new(x as f32, z as f32) / STEPS as f32 * half;
+            let p = plan.mid() + Vec2::new(x as f32, z as f32) / STEPS as f32 * plan.size() / 2.0;
             let p = stand.region(Vec3::new(p.x, 0.0, p.y));
             let top = if paved {
                 f64::from(paved_m(&self.grid, &self.settings, p.xz())) + KERB_M + 0.02
@@ -796,6 +844,7 @@ impl Order {
                 half,
                 height_m: f64::from(b.building.height_m),
                 taken: None,
+                shops: Vec::new(),
             });
         }
         let balconies = balconies::variant(b.mesh, &b.building, false);
@@ -805,6 +854,12 @@ impl Order {
             stand.yaw += std::f64::consts::FRAC_PI_2;
         }
         let (across, height) = (half.as_vec2(), b.building.height_m);
+        if !self.stalls.is_empty() {
+            let shops = self.row(&stand, (form, across, height), &place);
+            if shops.is_some() || !airs(b) {
+                return shops;
+            }
+        }
         let (modern, bath) = habits(&place, b.seed);
         let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
         let site = Site {
@@ -827,6 +882,29 @@ impl Order {
             half,
             height_m: f64::from(height),
             taken: None,
+            shops: Vec::new(),
+        })
+    }
+
+    /// The rooms of the shops on the walls of the building at `stand`, half the size `across`.
+    fn row(
+        &self,
+        stand: &Stand,
+        (form, across, height): (&Mesh, Vec2, f32),
+        place: &Place,
+    ) -> Option<Made> {
+        let on = |s: &Stall| Some((s.key, s.on(stand, across)?));
+        let (keys, fronts): (Vec<_>, Vec<_>) = self.stalls.iter().filter_map(on).unzip();
+        let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
+        let climb = |plan| self.climb_m(stand, plan);
+        let row = market::inside((form, scale), &fronts, place, self.hour, climb)?;
+        Some(Made {
+            inside: row.inside,
+            stand: *stand,
+            half: across.as_dvec2(),
+            height_m: f64::from(height),
+            taken: None,
+            shops: row.open.into_iter().map(|k| keys[k]).collect(),
         })
     }
 }

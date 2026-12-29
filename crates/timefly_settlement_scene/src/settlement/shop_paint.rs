@@ -12,7 +12,9 @@ use timefly_core::settlement::city::shopfronts::{
     PharmacyEmblem, SHOPS, ShopEra, SignLanguage, allows_patio, shop_badge,
 };
 use timefly_landmarks::geometry::Builder;
-use timefly_settlement::street_detail::{Piece, bike_racks, mailboxes, model, street_bins};
+use timefly_settlement::street_detail::{
+    ALCOVE_DARK, Piece, bike_racks, mailboxes, model, street_bins,
+};
 
 /// The texture's side in texels.
 const SIDE: u32 = 32;
@@ -32,7 +34,7 @@ fn colours() -> BTreeSet<[u8; 3]> {
         PharmacyEmblem::EastAsiaKanji,
         PharmacyEmblem::MortarPestle,
     ];
-    let mut found = BTreeSet::new();
+    let mut found = BTreeSet::from([ALCOVE_DARK]);
     for (shop_id, era) in every_shop() {
         // A shop is built alike in every language that gives it the same sign.
         let mut badges = Vec::new();
@@ -43,7 +45,7 @@ fn colours() -> BTreeSet<[u8; 3]> {
             }
             badges.push(badge);
             for emblem in emblems {
-                let patios: &[bool] = if !era.is_ancient() && allows_patio(shop_id) {
+                let patios: &[bool] = if !era.is_open() && allows_patio(shop_id) {
                     &[false, true]
                 } else {
                     &[false]
@@ -77,8 +79,19 @@ fn colours() -> BTreeSet<[u8; 3]> {
 
 /// Every shop, as each era builds it.
 fn every_shop() -> impl Iterator<Item = (u16, ShopEra)> {
-    let eras = [ShopEra::Ancient, ShopEra::Historic, ShopEra::Modern];
+    let eras = [
+        ShopEra::Ancient,
+        ShopEra::Open,
+        ShopEra::Paned,
+        ShopEra::Historic,
+        ShopEra::Modern,
+    ];
     (0..SHOPS.len() as u16).flat_map(move |shop_id| eras.map(|era| (shop_id, era)))
+}
+
+/// The middle of a texel in texture coordinates.
+fn middle(texel: u32) -> [f32; 2] {
+    [texel % SIDE, texel / SIDE].map(|k| (k as f32 + 0.5) / SIDE as f32)
 }
 
 impl ShopPaint {
@@ -111,6 +124,11 @@ impl ShopPaint {
         Self { texels, material }
     }
 
+    /// The texture coordinates of `colour`, one of the shops'.
+    pub(super) fn uv(&self, colour: [u8; 3]) -> [f32; 2] {
+        middle(self.texels.get(&colour).copied().unwrap_or(0))
+    }
+
     /// One mesh of the parts of `model` in the shops' colours, which leave it.
     pub(super) fn mesh(&self, model: &mut HashMap<[u8; 3], Builder>) -> Option<Mesh> {
         let mut whole: Option<Mesh> = None;
@@ -118,8 +136,7 @@ impl ShopPaint {
             let Some(part) = model.remove(colour).filter(|b| !b.is_empty()) else {
                 continue;
             };
-            let at = |k: u32| (k as f32 + 0.5) / SIDE as f32;
-            let uv = [at(texel % SIDE), at(texel / SIDE)];
+            let uv = middle(texel);
             let mut mesh = part.mesh();
             mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, vec![uv; mesh.count_vertices()]);
             match &mut whole {
@@ -156,7 +173,7 @@ mod tests {
                 era,
                 emblem: PharmacyEmblem::RxBadge,
                 wire_to: None,
-                patio: !era.is_ancient() && allows_patio(shop_id),
+                patio: !era.is_open() && allows_patio(shop_id),
             })
             .collect();
         let mut parts = model(&street, default());

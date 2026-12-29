@@ -20,6 +20,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_landmarks::geometry::Builder;
 use timefly_settlement::meshes::SurveyWalls;
 use timefly_settlement::roads::tarred;
+use timefly_settlement::street_detail::Piece;
 pub(super) use timefly_settlement::survey::*;
 
 /// A survey pack as a Bevy asset: [`timefly_settlement::survey::Pack`], loaded by [`Loader`].
@@ -273,6 +274,33 @@ pub struct Drawn {
     concrete: Option<Handle<StandardMaterial>>,
 }
 
+impl Drawn {
+    /// The paint of the mapped buildings' plain walls and roofs of a `colour`.
+    fn solid_paint(
+        &mut self,
+        colour: [u8; 3],
+        materials: &mut Assets<StandardMaterial>,
+        images: &mut Assets<Image>,
+    ) -> Handle<StandardMaterial> {
+        let grain = self
+            .roof_texture
+            .get_or_insert_with(|| images.add(roof_membrane_texture()));
+        let paint = self.solid_materials.entry(colour).or_insert_with(|| {
+            materials.add(StandardMaterial {
+                base_color_texture: Some(grain.clone()),
+                perceptual_roughness: 0.94,
+                ..crate::landmarks::material(colour)
+            })
+        });
+        paint.clone()
+    }
+}
+
+/// Whether `piece` is a shopfront with no glass.
+fn is_open_shop(piece: &Piece) -> bool {
+    matches!(piece, Piece::Shopfront { era, .. } if era.is_open())
+}
+
 /// A subtle neutral membrane/gravel speckle texture so flat OHM solid roofs do not render as
 /// untextured matte slabs.
 fn roof_membrane_texture() -> Image {
@@ -295,8 +323,10 @@ fn roof_membrane_texture() -> Image {
     )
 }
 
+/// How far (m) the grain of plain walls and roofs goes before it repeats.
+const GRAIN_M: f32 = 12.0;
+
 fn solid_mesh(builder: &Builder) -> Mesh {
-    const REPEAT_M: f32 = 12.0;
     let mesh = builder.mesh();
     let vectors = |attr| mesh.attribute(attr).unwrap().as_float3().unwrap();
     let uv: Vec<_> = vectors(Mesh::ATTRIBUTE_POSITION)
@@ -304,10 +334,10 @@ fn solid_mesh(builder: &Builder) -> Mesh {
         .zip(vectors(Mesh::ATTRIBUTE_NORMAL))
         .map(|(&[x, y, z], &[nx, ny, nz])| {
             if ny.abs() > 0.7 {
-                [x / REPEAT_M, z / REPEAT_M]
+                [x / GRAIN_M, z / GRAIN_M]
             } else {
                 let across = if nx.abs() > nz.abs() { z } else { x };
-                [across / REPEAT_M, -y / REPEAT_M]
+                [across / GRAIN_M, -y / GRAIN_M]
             }
         })
         .collect();
@@ -327,6 +357,21 @@ pub(super) struct ChunkWalls {
     /// The walls of each of its buildings, in their mesh.
     pub walls: Vec<std::ops::Range<usize>>,
     pub meshes: HashMap<Option<timefly_core::settlement::KitId>, Handle<Mesh>>,
+    /// Those of plain walls with open shops on them, by their colour, and their paint.
+    pub plain: HashMap<[u8; 3], (Handle<Mesh>, Handle<StandardMaterial>)>,
+}
+
+/// The `walls` of buildings without windows, which only their paint and its grain cover.
+pub(super) fn plain_walls(mut walls: Mesh) -> Mesh {
+    walls.remove_attribute(Mesh::ATTRIBUTE_COLOR);
+    if let Some(bevy::mesh::VertexAttributeValues::Float32x2(uv)) =
+        walls.attribute_mut(Mesh::ATTRIBUTE_UV_0)
+    {
+        for [x, y] in uv {
+            (*x, *y) = (*x / GRAIN_M, -*y / GRAIN_M);
+        }
+    }
+    walls
 }
 
 /// The kit the modern facades are drawn with.
@@ -414,7 +459,18 @@ pub fn draw(
         let mut facades = Facades::default();
         let mut solid_colours = HashMap::new();
         let mut walls = Vec::with_capacity(solids.buildings.len());
+        // Shops without glass open the walls they stand on ([`super::homes`]).
+        let opens = solids.street.iter().any(is_open_shop);
+        let mut plain: HashMap<[u8; 3], Facades> = HashMap::new();
         for solid in &solids.buildings {
+            if let Some(colour) = solid.plain_front().filter(|_| opens) {
+                let own = plain.entry(colour).or_default();
+                let built = |f: &Facades| f.get(&None).map_or(0, SurveyWalls::len);
+                let from = built(own);
+                solid.draw_apart(origin, &mut solid_colours, own, &mut obstacles);
+                walls.push(from..built(own));
+                continue;
+            }
             let kit = solid.windows().map(|w| w.2);
             let built = |f: &Facades| kit.and_then(|k| f.get(&k)).map_or(0, SurveyWalls::len);
             let from = built(&facades);
@@ -475,12 +531,6 @@ pub fn draw(
                 ChildOf(chunk),
             ));
         }
-        commands.entity(chunk).insert(ChunkWalls {
-            tile: id.0,
-            cell: (id.1, id.2),
-            walls,
-            meshes: facade_meshes,
-        });
         for (colour, builder) in road_colours {
             let paint = drawn.road_materials.entry(colour).or_insert_with(|| {
                 Paint::new(
@@ -507,27 +557,32 @@ pub fn draw(
             ));
             paint.dress(&mut part, builder.mesh(), &mut meshes);
         }
-        if !solid_colours.is_empty() {
-            let tex = drawn
-                .roof_texture
-                .get_or_insert_with(|| images.add(roof_membrane_texture()))
-                .clone();
-            for (colour, builder) in solid_colours {
-                let material = drawn.solid_materials.entry(colour).or_insert_with(|| {
-                    materials.add(StandardMaterial {
-                        base_color_texture: Some(tex.clone()),
-                        perceptual_roughness: 0.94,
-                        ..crate::landmarks::material(colour)
-                    })
-                });
-                commands.spawn((
-                    Mesh3d(meshes.add(solid_mesh(&builder))),
-                    MeshMaterial3d(material.clone()),
-                    bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
-                    ChildOf(chunk),
-                ));
-            }
+        let mut solid = |colour, mesh| {
+            let material = drawn.solid_paint(colour, &mut materials, &mut images);
+            let mesh = meshes.add(mesh);
+            commands.spawn((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
+                ChildOf(chunk),
+            ));
+            (mesh, material)
+        };
+        for (colour, builder) in solid_colours {
+            solid(colour, solid_mesh(&builder));
         }
+        let plain = plain.into_iter().filter_map(|(colour, own)| {
+            let mesh = own.into_values().next()?.finish()?;
+            Some((colour, solid(colour, plain_walls(mesh))))
+        });
+        let plain = plain.collect();
+        commands.entity(chunk).insert(ChunkWalls {
+            tile: id.0,
+            cell: (id.1, id.2),
+            walls,
+            meshes: facade_meshes,
+            plain,
+        });
         if !concrete.is_empty() {
             let material = drawn.concrete.get_or_insert_with(|| {
                 materials.add(super::roads::concrete::material(&mut images))
