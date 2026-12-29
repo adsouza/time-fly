@@ -1697,6 +1697,9 @@ mod tests {
         use timefly_core::vegetation::flowers::SEED_DRIFT;
         assert_eq!(code("FLOWER_POPPY"), f32::from(Crop::Poppy as u8));
         assert_eq!(code("FLOWER_LAVENDER"), f32::from(Crop::Lavender as u8));
+        assert_eq!(code("FLOWER_ORCHARD"), f32::from(Crop::Orchard as u8));
+        use timefly_core::landuse::orchards::ROW_M;
+        assert_eq!(code("ORCHARD_ROW_M"), ROW_M as f32);
         assert_eq!(code("LAVENDER_ROW_M"), LAVENDER_ROW_M as f32);
         assert_eq!(code("TULIP_BAND_M"), TULIP_BAND_M as f32);
         for line in [

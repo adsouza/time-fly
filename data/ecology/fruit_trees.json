@@ -1,0 +1,216 @@
+{
+  "about": "Trees grown for their fruit, in present-day latitude and longitude. In `orchards`, `share` of the regional crop fields are orchards, each of one of the `trees` (repeat one to make it commoner); no two that overlap may be in date at once. In `scattered`, a tree takes `share` of those it stands among, in the yards of towns (`in_towns`) or outside them. data/ecology/README.md gives the box format and the sources.",
+  "orchards": [
+    {
+      "name": "Valencia, Castellón, Alicante and Murcia",
+      "area": {"lat": [37.7, 40.2], "lon": [-1.3, 0.3], "since_ce": 1790, "until_ce": 1989, "note": "commercial groves from the end of the eighteenth century"},
+      "share": 0.5,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Valencia, Castellón, Alicante and Murcia today",
+      "area": {"lat": [37.7, 40.2], "lon": [-1.3, 0.3], "since_ce": 1990, "note": "persimmons along the Júcar"},
+      "share": 0.5,
+      "trees": ["Citrus", "Citrus", "Citrus", "Citrus", "Citrus"]
+    },
+    {
+      "name": "The Guadalquivir",
+      "area": {"lat": [37.1, 38.0], "lon": [-6.3, -4.8], "since_ce": 950, "note": "sour oranges and lemons in al-Andalus"},
+      "share": 0.1,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Sicily, the first gardens",
+      "area": {"lat": [36.7, 38.3], "lon": [12.4, 15.7], "since_ce": 950, "until_ce": 1800, "note": "brought by the Arabs"},
+      "share": 0.06,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Sicily",
+      "area": {"lat": [36.7, 38.3], "lon": [12.4, 15.7], "since_ce": 1801, "note": "the Conca d'Oro and Catania's plain, for the lemon trade"},
+      "share": 0.2,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Sorrento and Amalfi",
+      "area": {"lat": [40.55, 40.78], "lon": [14.2, 14.8], "since_ce": 1500, "note": "lemons on the terraces"},
+      "share": 0.4,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "The Levant's coast",
+      "area": {"lat": [31.4, 33.3], "lon": [34.3, 35.4], "since_ce": 1800, "note": "Jaffa's oranges"},
+      "share": 0.35,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "The Nile delta",
+      "area": {"lat": [30.0, 31.4], "lon": [30.2, 32.0], "since_ce": 950},
+      "share": 0.1,
+      "trees": ["Citrus", "Citrus"]
+    },
+    {
+      "name": "The Souss",
+      "area": {"lat": [30.2, 30.8], "lon": [-9.6, -8.5], "since_ce": 1930},
+      "share": 0.35,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "The Gharb",
+      "area": {"lat": [33.8, 35.0], "lon": [-6.7, -5.5], "since_ce": 1930},
+      "share": 0.15,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "The Mitidja",
+      "area": {"lat": [36.4, 36.8], "lon": [2.4, 3.5], "since_ce": 1870},
+      "share": 0.25,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Antalya, Mersin and Adana",
+      "area": {"lat": [36.2, 37.3], "lon": [30.6, 36.2], "since_ce": 1930},
+      "share": 0.25,
+      "trees": ["Citrus", "Citrus", "Citrus"]
+    },
+    {
+      "name": "The Argolis",
+      "area": {"lat": [37.5, 37.8], "lon": [22.65, 22.95], "since_ce": 1930},
+      "share": 0.5,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "The Caspian shore",
+      "area": {"lat": [36.4, 37.0], "lon": [49.8, 53.5], "since_ce": 1000},
+      "share": 0.12,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "São Miguel, the Azores",
+      "area": {"lat": [37.7, 37.9], "lon": [-25.9, -25.1], "since_ce": 1750, "until_ce": 1875, "note": "oranges for London, until blight came"},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Florida",
+      "area": {"lat": [26.9, 29.3], "lon": [-82.4, -80.2], "since_ce": 1870},
+      "share": 0.45,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Riverside and Los Angeles",
+      "area": {"lat": [33.8, 34.25], "lon": [-118.3, -116.9], "since_ce": 1875, "until_ce": 1965, "note": "the navel orange, until the suburbs"},
+      "share": 0.5,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "California's Central Valley, the south",
+      "area": {"lat": [35.2, 37.0], "lon": [-119.45, -118.8], "since_ce": 1890},
+      "share": 0.4,
+      "trees": ["Citrus", "Citrus", "Citrus"]
+    },
+    {
+      "name": "The lower Rio Grande",
+      "area": {"lat": [26.0, 26.45], "lon": [-98.7, -97.5], "since_ce": 1920},
+      "share": 0.25,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Veracruz",
+      "area": {"lat": [19.8, 21.2], "lon": [-98.1, -96.9], "since_ce": 1930},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "São Paulo",
+      "area": {"lat": [-23.2, -20.0], "lon": [-50.0, -46.8], "since_ce": 1930},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Tucumán",
+      "area": {"lat": [-27.6, -26.4], "lon": [-65.7, -65.0], "since_ce": 1930, "note": "lemons"},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Citrusdal",
+      "area": {"lat": [-32.8, -32.2], "lon": [18.8, 19.2], "since_ce": 1920},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "The Sundays River",
+      "area": {"lat": [-33.75, -33.3], "lon": [25.2, 25.9], "since_ce": 1915},
+      "share": 0.4,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Mildura and the Riverland",
+      "area": {"lat": [-34.6, -33.9], "lon": [139.8, 142.4], "since_ce": 1900},
+      "share": 0.25,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Southern China",
+      "area": {"lat": [23.0, 29.0], "lon": [108.0, 119.5], "since_ce": -300, "note": "oranges are written of from 314 BC"},
+      "share": 0.1,
+      "trees": ["Citrus", "Citrus", "Citrus"]
+    },
+    {
+      "name": "Sichuan and the Three Gorges",
+      "area": {"lat": [29.0, 31.3], "lon": [103.5, 111.4], "since_ce": -300},
+      "share": 0.12,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Assam and the Khasi hills",
+      "area": {"lat": [25.0, 26.6], "lon": [89.8, 94.5], "since_ce": -500, "note": "near where citrus first grew"},
+      "share": 0.06,
+      "trees": ["Citrus", "Citrus"]
+    },
+    {
+      "name": "Nagpur",
+      "area": {"lat": [20.8, 21.6], "lon": [78.0, 79.3], "since_ce": 1900, "note": "mandarins"},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Sargodha",
+      "area": {"lat": [31.7, 32.6], "lon": [72.0, 73.3], "since_ce": 1950, "note": "kinnows"},
+      "share": 0.3,
+      "trees": ["Citrus"]
+    },
+    {
+      "name": "Kishu and Ehime",
+      "area": {"lat": [33.0, 34.3], "lon": [131.9, 135.7], "since_ce": 1600, "note": "mandarins, shipped to Edo from the 1630s"},
+      "share": 0.2,
+      "trees": ["Citrus", "Citrus", "Citrus"]
+    }
+  ],
+  "scattered": [
+    {
+      "tree": "Citrus",
+      "in_towns": true,
+      "share": 0.25,
+      "areas": [
+        {"lat": [36.0, 41.0], "lon": [-7.5, 0.4], "since_ce": 950, "note": "southern Spain: Córdoba's and Seville's courts"},
+        {"lat": [36.5, 41.6], "lon": [12.0, 18.6], "since_ce": 1000, "note": "southern Italy"},
+        {"lat": [34.8, 39.0], "lon": [19.5, 28.0], "since_ce": 1500, "note": "Greece"},
+        {"lat": [29.8, 37.0], "lon": [-10.0, 11.2], "since_ce": 950, "note": "the Maghreb"},
+        {"lat": [29.8, 36.8], "lon": [29.8, 36.6], "since_ce": 950, "note": "Egypt and the Levant"},
+        {"lat": [25.0, 30.2], "lon": [-83.0, -80.0], "since_ce": 1565, "note": "Florida"},
+        {"lat": [32.5, 37.5], "lon": [-122.0, -116.0], "since_ce": 1804, "note": "California, from the missions on"}
+      ]
+    },
+    {
+      "tree": "Citrus",
+      "in_towns": true,
+      "share": 0.12,
+      "areas": [
+        {"lat": [21.5, 30.0], "lon": [104.0, 121.0], "since_ce": -300, "note": "southern China"},
+        {"lat": [19.0, 27.5], "lon": [74.0, 94.0], "since_ce": -500, "note": "India"}
+      ]
+    }
+  ]
+}

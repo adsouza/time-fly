@@ -3,6 +3,7 @@
 //! drawn once from its seed and shared by both LODs, so the low mesh stands where the full one
 //! did.
 
+pub(super) mod fruit;
 pub(super) mod regional;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -78,7 +79,9 @@ fn leaf_sample(rng: &mut Rng, lobe: Lobe, size: f32) -> (Vec3, Vec3, f32, f32) {
     (centre, facing, half, rng.range(0., TAU))
 }
 
+/// The leaf cards on a limb, and half their width as a share of its leaves' reach.
 const BROADLEAF_CARDS: usize = 14;
+const BROADLEAF_CARD: f32 = 0.72;
 /// Rest positions of the full-detail leaf cards, shared by all browsers.
 pub fn browse_leaves(kind: PlantKind, variant: usize) -> &'static [Vec3] {
     use super::PLANT_VARIANTS;
@@ -201,7 +204,9 @@ fn broadleaf_layout(kind: PlantKind, v: usize) -> Broadleaf {
     let (kind, crowns) = match kind {
         PlantKind::CherryTree => (kind, CHERRY_CROWNS),
         PlantKind::Jacaranda => (kind, JACARANDA_CROWNS),
-        _ => (PlantKind::BroadleafTree, BROADLEAF_CROWNS),
+        _ => fruit::crowns(kind).map_or((PlantKind::BroadleafTree, BROADLEAF_CROWNS), |crowns| {
+            (kind, crowns)
+        }),
     };
     let mut rng = Rng::new(kind, v);
     let (trunk_h, centre_y, radius, height, lean, count) = crowns[v];
@@ -261,7 +266,7 @@ fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMes
     let tone = match kind {
         PlantKind::CherryTree => LEAF_CHERRY,
         PlantKind::Jacaranda => LEAF_JACARANDA,
-        _ => LEAF_CANOPY,
+        _ => fruit::leaves(kind).unwrap_or(LEAF_CANOPY),
     };
     let (crown, extent) = envelope(&l.lobes);
     match lod {
@@ -270,6 +275,7 @@ fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMes
             b.leaf_tone(tone);
             let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
             let (spine, radii) = l.trunk();
+            let (cards, size) = fruit::cards(kind);
             b.tube(
                 PlantPart::Bark,
                 &Tube::along(spine, radii, 7, bark_sway(BROADLEAF_SWAY)),
@@ -288,12 +294,13 @@ fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMes
                     &mut b,
                     &mut rng,
                     *lobe,
-                    BROADLEAF_CARDS,
+                    cards,
                     (crown, extent),
-                    0.72,
+                    size,
                     (0.1, 0.45),
                 );
             }
+            fruit::hang(&mut b, &l, (kind, v), lod);
             // Lianas are too fine to see past the full mesh's range.
             if kind == PlantKind::VineTree && lod == PlantLod::Full {
                 regional::vines(&mut b, &l, v);

@@ -3,6 +3,15 @@
 use super::*;
 use timefly_core::vegetation::buttress::{TRUNK_RADIUS, buttresses};
 
+/// The builder of a mangrove, a larch or a giant on its buttress roots.
+pub(in super::super) fn builder(kind: PlantKind) -> fn(usize, PlantLod) -> PlantVariantMeshes {
+    match kind {
+        PlantKind::Larch => larch,
+        PlantKind::ButtressTree => buttress_tree,
+        _ => mangrove,
+    }
+}
+
 pub(in crate::plants::meshes) fn woodland(
     kind: PlantKind,
     v: usize,

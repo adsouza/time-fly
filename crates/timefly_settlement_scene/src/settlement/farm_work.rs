@@ -15,7 +15,7 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
-use timefly_core::landuse::crops::{Crop, SEED_CROP, choose};
+use timefly_core::landuse::crops::{Crop, SEED_CROP, choose, choose_sown};
 use timefly_core::landuse::parcels::unit_hash;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::farm_work::fields::{Field, parcels_near, strips};
@@ -465,12 +465,12 @@ impl Land {
     }
 
     fn on_crop(&self, field: Field) -> Option<Job> {
-        let crop = choose(
-            self.age,
-            self.lat,
-            self.lon,
-            unit_hash(field.key, SEED_CROP),
-        )?;
+        let choose = match field.holding {
+            Holding::Farm => choose_sown,
+            Holding::Parcel => choose,
+        };
+        let roll = unit_hash(field.key, SEED_CROP);
+        let crop = choose(self.age, self.lat, self.lon, roll)?;
         let work = self.practice.on_crop(field.key, crop, field.holding);
         job(field, work, Some(crop))
     }

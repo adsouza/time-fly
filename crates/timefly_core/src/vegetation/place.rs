@@ -73,7 +73,7 @@ use bevy_math::DVec3;
 
 use crate::deep_time::YearsBp;
 use crate::hydrology::params::RIBBON_NONE_M;
-use crate::landuse::{LANDUSE_UNKNOWN, SHARE_SCALE, parcels};
+use crate::landuse::{LANDUSE_UNKNOWN, SHARE_SCALE, orchards, parcels};
 use crate::region::biome::{
     BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
 };
@@ -95,6 +95,7 @@ use crate::vegetation::cherries::{self, Grove};
 use crate::vegetation::continent::{Continent, conifers_native, flora, fly_agaric_native};
 use crate::vegetation::flowers::in_flower;
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
+use crate::vegetation::fruit_trees;
 use crate::vegetation::iceland;
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
@@ -160,6 +161,8 @@ pub struct PlantField<'a> {
     pub settlements: Option<&'a crate::settlement::SettlementField>,
     /// Whether a planted grove of cherries lies in the region.
     pub groves: bool,
+    /// Whether some of its fields are orchards.
+    pub orchards: bool,
 }
 
 impl<'a> PlantField<'a> {
@@ -172,6 +175,7 @@ impl<'a> PlantField<'a> {
             age: grid.spec.snapshot,
             settlements: None,
             groves: cherries::near(&grid.spec.frame(), grid.spec.snapshot),
+            orchards: orchards::near(&grid.spec.frame(), grid.spec.snapshot),
         }
     }
 
@@ -226,7 +230,8 @@ pub fn on_rock(rocks: &[RockFeature], p: &Plant) -> bool {
         .any(|r| r.covers(p.local_m.x, p.local_m.z, margin))
 }
 
-/// The plants of `class` whose lattice points fall in `tile` (module docs), in lattice order.
+/// The plants of `class` whose lattice points fall in `tile` (module docs), in lattice order, and
+/// after a tile's wild trees those of its orchards.
 pub fn place_tile(field: &PlantField, class: SizeClass, tile: TileRect) -> Vec<Plant> {
     let mut placer = TilePlacer::new(field, class, tile);
     while !placer.step(field, usize::MAX) {}
@@ -239,6 +244,8 @@ pub fn place_tile(field: &PlantField, class: SizeClass, tile: TileRect) -> Vec<P
 pub struct TilePlacer {
     class: SizeClass,
     cells: Box<dyn Iterator<Item = LatticeCell> + Send + Sync>,
+    /// The places in the orchards' rows ([`fruit_trees::rows`]).
+    rows: Box<dyn Iterator<Item = orchards::Spot> + Send + Sync>,
     /// The rapids' rocks near the tile (boulder tiles only; [`boulders::rapids_near`]).
     rapids: Vec<boulders::RapidsRock>,
     /// The voxel tier's rock features over the tile, whose footprints nothing grows on.
@@ -288,6 +295,8 @@ impl TilePlacer {
         Self {
             class: SizeClass::Tree,
             cells: Box::new(cells),
+            // The ground's paint shows an orchard's crowns from here.
+            rows: Box::new(std::iter::empty()),
             rapids: Vec::new(),
             rocks: Vec::new(),
             plants: Vec::new(),
@@ -305,6 +314,7 @@ impl TilePlacer {
         TilePlacer {
             class,
             cells: Box::new(lattice_cells(&field.basis, tile, class.cell_m())),
+            rows: fruit_trees::rows(field, class, tile.min_m, tile.size_m),
             rapids,
             rocks: features_near(&field.rocks(), tile),
             plants: Vec::new(),
@@ -318,11 +328,15 @@ impl TilePlacer {
             return true;
         }
         for _ in 0..max_cells {
-            let Some(cell) = self.cells.next() else {
+            let plant = if let Some(cell) = self.cells.next() {
+                decide_cell(field, self.class, &cell, &self.rapids, false).plant
+            } else if let Some(spot) = self.rows.next() {
+                fruit_trees::in_orchard(field, &spot)
+            } else {
                 self.done = true;
                 break;
             };
-            if let Some(p) = decide_cell(field, self.class, &cell, &self.rapids, false).plant
+            if let Some(p) = plant
                 && !on_rock(&self.rocks, &p)
             {
                 self.plants.push(p);
@@ -912,7 +926,7 @@ impl<'a> Stand<'a> {
         (entry, riverside)
     }
 
-    /// The tree the mix gives, or the cherry that stands there instead, by `roll`.
+    /// The tree the mix gives, or the cherry or fruit tree that stands there instead, by `roll`.
     fn or_cherry(&self, entry: MixEntry, roll: f32) -> MixEntry {
         if self.mangrove || self.era != VegetationEra::Modern {
             return entry;
@@ -932,14 +946,16 @@ impl<'a> Stand<'a> {
             .field
             .settlements
             .is_some_and(|s| s.planting(self.x, self.z).is_some());
-        cherries::wild_or_town(entry, self.field.age, self.cell.dir, town, roll)
+        let (age, dir) = (self.field.age, self.cell.dir);
+        let entry = cherries::wild_or_town(entry, age, dir, town, roll);
+        // From the other end of the roll, so that each keeps its share.
+        fruit_trees::scattered(entry, age, dir, town, 1.0 - roll)
     }
 
     /// How low and how high (m) the cell's plant of `entry` may be.
     fn heights(&self, entry: &MixEntry) -> [f32; 2] {
         let range = variant_height_m(entry, plant_variant(self.cell.seed));
-        let planted = entry.kind == PlantKind::CherryTree && range == cherries::PLANTED_M;
-        if self.class == SizeClass::Tree && !planted {
+        if self.class == SizeClass::Tree && !planted(entry, range) {
             let forest = self.texel.forest()[self.i];
             let iceland = self.iceland.then_some(self.field.age);
             stand_heights(entry, range, forest, self.cell.dir, self.era, iceland)
@@ -1066,6 +1082,13 @@ impl<'a> Stand<'a> {
     }
 }
 
+/// Whether a tree keeps the height it is grown to, and not that of the wood about it: a planted
+/// cherry's or a fruit tree's.
+fn planted(entry: &MixEntry, range: [f32; 2]) -> bool {
+    entry.kind == PlantKind::CherryTree && range == cherries::PLANTED_M
+        || fruit_trees::grown_for_fruit(entry.kind)
+}
+
 fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
     if let Some(cover) = grid.surveyed_land().at(x, z) {
         return cover.shares()[channel];
@@ -1150,7 +1173,7 @@ const MOWN_M: [f32; 2] = [0.06, 0.2];
 const STEEPEST_FIELD: f32 = 0.1175;
 
 /// Whether a crop is grown at a point: [`cropland`] that is not too steep for a field.
-fn ploughed(grid: &RegionGrid, x: f64, z: f64) -> bool {
+pub(super) fn ploughed(grid: &RegionGrid, x: f64, z: f64) -> bool {
     const APART_M: f64 = 4.0;
     let height = |dx: f64, dz: f64| blended_height_m(grid, x + dx, z + dz);
     let rise = |dx: f64, dz: f64| height(dx, dz) - height(-dx, -dz);

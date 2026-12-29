@@ -324,6 +324,7 @@ fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
         (Tulip, true) => [[118, 156, 84], [104, 150, 92], [0; 3]],
         (Rose, true) => [[104, 92, 50], [76, 122, 48], [0; 3]],
         (Rapeseed, true) => [[122, 158, 76], [104, 146, 78], [0; 3]],
+        (Orchard, _) => [[0; 3]; 3],
     };
     let petals = match crop {
         Tulip => TULIP_PETALS[colour],
@@ -348,6 +349,7 @@ pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
         Rose => (13, 1.25, 0.01),
         Rapeseed => (18, 1.2, 0.009),
         Lavender => (6, 0.62, 0.006),
+        Orchard => unreachable!("no rows are sown in an orchard"),
     };
     for i in 0..count {
         let t = i as f32;
@@ -393,6 +395,7 @@ pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
             Rose => rose([&mut leaf, &mut petal], root, top, t, ripe),
             Lavender => lavender([&mut leaf, &mut petal], root, h, t, ripe),
             Rapeseed => rapeseed([&mut leaf, &mut petal], root, top, t, ripe),
+            Orchard => {}
             Rice => {
                 for j in 0..5 {
                     let a = t + j as f32 * 2.4;

@@ -19,7 +19,9 @@ use bevy::{
 use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_latlon, render_to_geo},
-    landuse::crops::{Crop, SEED_CROP, TULIP_COLOURS, choose, surveyed_key, tulip_colour},
+    landuse::crops::{
+        Crop, SEED_CROP, TULIP_COLOURS, choose, choose_sown, surveyed_key, tulip_colour,
+    },
     landuse::parcels::{parcel_at, planted_row, row_angle, unit_hash},
     settlement::{
         FieldPatch,
@@ -418,7 +420,15 @@ impl<'a> Planter<'a> {
         if source == FieldSource::Regional && self.meets_landmark(p) {
             return;
         }
-        let Some(crop) = choose(self.t.age, self.lat, self.lon, unit_hash(key, SEED_CROP)) else {
+        let choose = match source {
+            FieldSource::Regional => choose,
+            _ => choose_sown,
+        };
+        let roll = unit_hash(key, SEED_CROP);
+        // An orchard's trees come with the woods' (`landuse::orchards`).
+        let Some(crop) =
+            choose(self.t.age, self.lat, self.lon, roll).filter(|&crop| crop != Orchard)
+        else {
             return;
         };
         if ripe && self.cut(p, key, crop, source) {

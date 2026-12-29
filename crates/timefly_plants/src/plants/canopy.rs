@@ -24,6 +24,7 @@ use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer};
 
 use super::material::{LEAF_CHERRY, LEAF_JACARANDA, LEAF_LARCH, PlantPart, plant_vertex_colour};
+use super::meshes::fruit_leaves;
 use super::tiles::{PlantAssets, PlantSettings, PlantTiles};
 use crate::diagnostics::gpu_time::GpuFrameMeasured;
 use crate::render_origin::RenderOriginSystems;
@@ -120,6 +121,8 @@ impl Crowns {
             PlantKind::Palm | PlantKind::TreeFern | PlantKind::GiantHorsetail => (0.36, 0.88, 0.64),
             // A cherry's crown and a jacaranda's spread low and wide.
             PlantKind::CherryTree | PlantKind::Jacaranda => (0.52, 0.66, 0.3),
+            // A citrus tree's round crown comes almost to the ground.
+            PlantKind::Citrus => (0.44, 0.6, 0.16),
             _ => (0.48, 0.73, 0.36),
         };
         let base = (plant.local_m - anchor).as_vec3();
@@ -132,7 +135,11 @@ impl Crowns {
             PlantKind::Larch => colour[3] = LEAF_LARCH,
             PlantKind::CherryTree => colour[3] = LEAF_CHERRY,
             PlantKind::Jacaranda => colour[3] = LEAF_JACARANDA,
-            _ => {}
+            kind => {
+                if let Some(tone) = fruit_leaves(kind) {
+                    colour[3] = tone;
+                }
+            }
         }
         let mut vertex = |offset: Vec3, normal: Vec3| {
             self.positions.push((base + offset * h).to_array());

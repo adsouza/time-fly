@@ -27,6 +27,7 @@ pub mod continent;
 pub mod cultivated;
 pub mod flowers;
 pub mod forests;
+pub mod fruit_trees;
 pub mod iceland;
 pub mod kinds;
 pub mod mangroves;

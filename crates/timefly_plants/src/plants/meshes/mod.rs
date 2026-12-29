@@ -28,7 +28,8 @@
 //!   for. As wide as the full mesh, with the same foliage; shrubs drop their stems.
 //! - **Budgets** ([`triangle_budget`]): trees 600 full, 290 middle and 24 low, shrubs 300 and 12, ground
 //!   kinds 60 (one LOD), mushrooms [`FUNGUS_TRIANGLES`], daisies and tulips
-//!   [`FLOWER_TRIANGLES`], a rose bush in flower [`ROSE_TRIANGLES`].
+//!   [`FLOWER_TRIANGLES`], a rose bush in flower [`ROSE_TRIANGLES`],
+//!   and a tree in fruit [`FRUIT_TREE_TRIANGLES`].
 //! - **Boulders** keep the scatter material and their centred origin: their meshes are
 //!   [`crate::boulders::boulder_meshes`] (Low) and [`crate::boulders::boulder_meshes_fine`]
 //!   (Full), and this module has none for them.
@@ -42,6 +43,8 @@ pub(super) mod trees;
 use crate::scene::PlantLod;
 pub use flowers::{FLOWER_TRIANGLES, ROSE_TRIANGLES};
 pub use fungi::FUNGUS_TRIANGLES;
+pub use trees::fruit::FRUIT_TREE_TRIANGLES;
+pub(super) use trees::fruit::leaves as fruit_leaves;
 pub use trees::{Climb, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
 
@@ -97,9 +100,8 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         BroadleafTree => trees::broadleaf,
         VineTree => trees::vine_tree,
         CherryTree | Jacaranda => trees::in_flower(kind),
-        Mangrove => trees::regional::mangrove,
-        Larch => trees::regional::larch,
-        ButtressTree => trees::regional::buttress_tree,
+        Citrus => return trees::fruit::builds(kind, lod),
+        Mangrove | Larch | ButtressTree => trees::regional::builder(kind),
         Acacia | Baobab | Eucalyptus => {
             return (0..PLANT_VARIANTS)
                 .map(|v| trees::regional::woodland(kind, v, lod))

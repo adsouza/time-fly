@@ -13,6 +13,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, Venus flytraps, and the flowers of meadows, scrub and house walls |
 | `groves.json` | `crates/timefly_core/src/vegetation/cherries.rs` | Groves of flowering cherries people planted, from Mount Yoshino to Washington's Tidal Basin |
+| `fruit_trees.json` | `crates/timefly_core/src/landuse/orchards.rs` | Orchards on the farmland, and the fruit trees of town yards and of the wild |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
 | `farm_machines.json` | `crates/timefly_core/src/settlement/farm_work/mod.rs` | Tractors and combine harvesters on the fields, and the bales, stooks and haycocks a harvest leaves |
@@ -162,6 +163,17 @@ A spot is in a range when any of its boxes holds it.
   [Washington's, 3,020 trees in 1912, planted round the Tidal Basin and in East Potomac Park by
   1920](https://www.nps.gov/subjects/cherryblossom/history-of-the-cherry-trees.htm). The streets' cherries are in
   `crates/timefly_core/src/settlement/city/street_trees.rs`.
+- `fruit_trees.json`: in `orchards`, `share` of the regional crop fields inside the box are planted with one of the
+  `trees` in rows 6 m apart, and painted so from above. No two boxes in date at once may overlap. In `scattered`, the tree
+  takes `share` of those it stands among, in the yards and cemeteries of towns (`in_towns`) or outside them. The game has
+  no seasons, so every tree is in ripe fruit. Boxes, shares and mixes are the project's own estimates, and so are dates
+  without a source here. The fruit is drawn two or three times life size, to be told apart from the wing.
+  - `Citrus`: first written of in China in 314 BC and at home from north-eastern India to southern China; the citron near
+    Jerusalem in the 5th to 4th century BC, lemons in Rome in the 1st century, and sour oranges and lemons
+    on a large scale in Iberia, Sicily and the Levant from the 10th ([Langgut,
+    2017](https://journals.ashs.org/hortsci/view/journals/hortsci/52/6/article-p814.xml)). Florida had [oranges
+    from 1565](https://en.wikipedia.org/wiki/Orange_(fruit)) and sold them from about 1872; the missions brought them to
+    California, where Riverside's navel oranges date from 1873.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

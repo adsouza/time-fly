@@ -258,6 +258,7 @@ const FLOWER_ROSE: f32 = 5.0;
 const FLOWER_RAPESEED: f32 = 6.0;
 const FLOWER_LAVENDER: f32 = 7.0;
 const FLOWER_POPPY: f32 = 8.0;
+const FLOWER_ORCHARD: f32 = 9.0;
 const SEED_CROP: u32 = 0xa7cc91u;
 const SEED_TULIP: u32 = 0x7a11b5u;
 const TULIP_BAND_M: f32 = 16.0;
@@ -273,6 +274,13 @@ const POPPY_PATCH_M: f32 = 30.0;
 // (`crops::LAVENDER_ROW_M`).
 const LAVENDER: vec3<f32> = vec3<f32>(0.17, 0.075, 0.56);
 const LAVENDER_LANE: vec3<f32> = vec3<f32>(0.17, 0.14, 0.1);
+// An orchard's trees, `ORCHARD_ROW_M` apart along and across the rows (`orchards::ROW_M`), over
+// mown grass: how far a crown reaches, and the share of the ground the crowns hide as they are
+// seen from the air, standing up.
+const ORCHARD_ROW_M: f32 = 6.0;
+const ORCHARD_CROWN_M: f32 = 2.1;
+const ORCHARD_SHARE: f32 = 0.5;
+const ORCHARD_GRASS: vec3<f32> = vec3<f32>(0.12, 0.16, 0.05);
 const LAVENDER_ROW_M: f32 = 1.6;
 const LAVENDER_ROW_SHARE: f32 = 0.75;
 const TULIPS = array<vec3<f32>, 6>(
@@ -2383,6 +2391,29 @@ fn flower_mean(flower: f32) -> vec3<f32> {
     return RAPESEED;
 }
 
+// `orchards::packed`: a colour in one number.
+fn unpacked(code: f32) -> vec3<f32> {
+    let bits = u32(code);
+    let root = vec3<f32>(f32(bits >> 16u), f32((bits >> 8u) & 255u), f32(bits & 255u)) / 255.0;
+    return root * root;
+}
+
+// The orchard that the parcel of this `key` at xz is, if any: its crowns' colour, and 1.
+// `q` is xz along and across the rows (m).
+fn orchard_at(xz: vec2<f32>, key: vec2<i32>, q: vec2<f32>, footprint: f32) -> vec4<f32> {
+    let roll = unit_hash(key, SEED_CROP);
+    for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
+        let field = look.flowers[2u * i + 1u];
+        if field.y <= 0.0 { break; }
+        if field.z != FLOWER_ORCHARD || roll >= field.y || !in_flower_box(i, xz) { continue; }
+        let off = length((fract(q / ORCHARD_ROW_M) - 0.5) * ORCHARD_ROW_M);
+        let crown = 1.0 - smoothstep(ORCHARD_CROWN_M - 0.7, ORCHARD_CROWN_M + 0.5, off);
+        let crowns = mix(ORCHARD_SHARE, crown, octave_weight(footprint, ORCHARD_ROW_M));
+        return vec4<f32>(mix(ORCHARD_GRASS, unpacked(field.w), crowns), 1.0);
+    }
+    return vec4<f32>(0.0);
+}
+
 // The colour of the grown field of this `key` at xz, `across` its rows (m): RIPE_CROP, or its
 // flowers where the CPU plants some (`crops::choose`).
 fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> vec3<f32> {
@@ -2391,6 +2422,7 @@ fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> v
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if roll < field.x || roll >= field.y || !in_flower_box(i, xz) { continue; }
+        if field.z == FLOWER_ORCHARD { continue; }
         if field.z == FLOWER_POPPY {
             let patches = weighted_brush(xz, POPPY_PATCH_M, 0x70b1u, footprint, 1.0);
             return mix(RIPE_CROP, POPPIES, clamp(POPPY_SHARE + 0.6 * patches, 0.1, 0.9));
@@ -2408,16 +2440,22 @@ fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> v
     return RIPE_CROP;
 }
 
-// The mean colour of the grown fields round xz, for where the parcels are too small to tell.
-fn mean_grown_colour(xz: vec2<f32>) -> vec3<f32> {
+// The mean colour of the crop fields round xz, for where the parcels are too small to tell: of
+// those sown, a third each tilled, young and grown.
+fn mean_crop_colour(xz: vec2<f32>) -> vec3<f32> {
     var mean = RIPE_CROP;
+    var orchard = vec4<f32>(0.0);
     for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if !in_flower_box(i, xz) { continue; }
+        if field.z == FLOWER_ORCHARD {
+            orchard = vec4<f32>(mix(ORCHARD_GRASS, unpacked(field.w), ORCHARD_SHARE), field.y);
+            continue;
+        }
         mean = mix(mean, flower_mean(field.z), field.y - field.x);
     }
-    return mean;
+    return mix((TILLED_SOIL + YOUNG_CROP + mean) / 3.0, orchard.rgb, orchard.a);
 }
 
 // A mapped field is already one parcel. Its boundary and cover come from the
@@ -2561,11 +2599,14 @@ fn fields_at(
         TILLED_SOIL,
         kind < 0.33,
     );
-    let tilled = select(0.0, 1.0, kind < 0.33);
+    // Or an orchard, whatever the parcel's tilth: only on the regional parcels.
+    var orchard = vec4<f32>(0.0);
+    if strip.y <= 0.0 && h < crop { orchard = orchard_at(xz, key, q, footprint); }
+    let tilled = select(0.0, 1.0, kind < 0.33) * (1.0 - orchard.a);
     // Rows across the parcel's short side, light and dark, faded below two pixels a row.
     let rows = octave_weight(footprint, CROP_ROW_M);
     let row = sin(across_rows * (2.0 * PI / CROP_ROW_M));
-    let rowed = crop_colour * (1.0 + 0.14 * row * rows);
+    let rowed = mix(crop_colour * (1.0 + 0.14 * row * rows), orchard.rgb, orchard.a);
     let pasture_colour = mix(ground, PASTURE, 0.7) * (0.92 + 0.16 * kind);
     // The parcel's edges: a darker bund or hedge line a couple of metres wide.
     var edge_dist = min(
@@ -2583,7 +2624,7 @@ fn fields_at(
     var weight = (is_crop + is_pasture) * FIELD_STRENGTH;
     // Far out the parcels sparkle; blend toward their mean colour and share instead.
     let far = 1.0 - octave_weight(footprint, select(size.y, strip.y, strip.y > 0.0));
-    let mean_crop = (TILLED_SOIL + YOUNG_CROP + mean_grown_colour(xz)) / 3.0;
+    let mean_crop = mean_crop_colour(xz);
     let mean = (mean_crop * crop + mix(ground, PASTURE, 0.7) * pasture) / max(crop + pasture, 1e-3);
     colour = mix(colour, mean, far);
     weight = mix(weight, min(crop + pasture, 1.0) * FIELD_STRENGTH, far);

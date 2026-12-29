@@ -6,8 +6,8 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{
-    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES,
-    PlantPart, plant_part_of,
+    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_GROVE, LEAF_JACARANDA, LEAF_LARCH,
+    PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
 };
 use crate::scene::PlantLod;
 
@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        17 * 3 + 8 * 2 + 14,
+        18 * 3 + 8 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -141,6 +141,7 @@ fn every_kind_has_three_variants_within_budget() {
                 | PlantKind::GoldenPoppy
                 | PlantKind::Heather => FLOWER_TRIANGLES,
                 PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
+                _ if lod == PlantLod::Full && fruit_leaves(kind).is_some() => FRUIT_TREE_TRIANGLES,
                 _ => triangle_budget(kind.class(), lod).unwrap(),
             };
             let mut shapes = BTreeSet::new();
@@ -223,6 +224,7 @@ fn parts_are_coded() {
                             (PlantPart::Leaf, PlantKind::Larch) => &[LEAF_LARCH],
                             (PlantPart::Leaf, PlantKind::CherryTree) => &[LEAF_CHERRY],
                             (PlantPart::Leaf, PlantKind::Jacaranda) => &[LEAF_JACARANDA],
+                            (PlantPart::Leaf, PlantKind::Citrus) => &[LEAF_GROVE],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -348,7 +350,7 @@ fn kinds_are_built_from_their_parts() {
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
-            WildRose => &[Bark, Leaf, Painted],
+            WildRose | Citrus => &[Bark, Leaf, Painted],
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
             | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
@@ -373,6 +375,7 @@ fn kinds_are_built_from_their_parts() {
                 | ButtressTree
                 | CherryTree
                 | Jacaranda
+                | Citrus
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

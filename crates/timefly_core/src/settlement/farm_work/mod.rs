@@ -224,6 +224,9 @@ fn pick<T: Copy>(kinds: &[T], key: [i32; 2], seed: u32) -> Option<T> {
 impl Practice {
     /// What goes on in the crop field of this `key`, sown with `crop`.
     pub fn on_crop(&self, key: [i32; 2], crop: Crop, holding: Holding) -> Work {
+        if crop == Crop::Orchard {
+            return Work::None;
+        }
         let growth = unit_hash(key, SEED_GROWTH);
         let roll = unit_hash(key, SEED_WORK);
         let of = usize::from(holding == Holding::Farm);

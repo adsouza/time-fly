@@ -1,5 +1,6 @@
 //! Where and when the drawn cultivated and special plants grow: coconut palms, pineapples,
-//! bananas, pumpkins and the Venus flytrap (and the flowers of [`super::flowers`]). The places and dates are in
+//! bananas, pumpkins and the
+//! Venus flytrap (and the flowers of [`super::flowers`]). The places and dates are in
 //! `data/ecology/plants.json` (lat/lon boxes with dates, [`crate::ranges`]); the code keeps the
 //! biome and height limits and how the overlaps are shared.
 

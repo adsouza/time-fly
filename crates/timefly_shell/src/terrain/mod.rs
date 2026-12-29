@@ -159,14 +159,21 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
     look
 }
 
-/// [`TerrainLook::flowers`] for the region: its nearest flower fields.
+/// [`TerrainLook::flowers`] for the region: its nearest orchards and flower fields.
 fn flower_fields(grid: &RegionGrid) -> [Vec4; 2 * FLOWER_FIELDS] {
     let mut out = [Vec4::ZERO; 2 * FLOWER_FIELDS];
-    let fields = timefly_core::landuse::crops::painted(&grid.spec.frame(), grid.spec.snapshot);
+    let fields = timefly_core::landuse::crops::painted(
+        &grid.spec.frame(),
+        grid.spec.snapshot,
+        FLOWER_FIELDS,
+    );
     for (pair, f) in out.as_chunks_mut::<2>().0.iter_mut().zip(fields) {
         let [from, to] = f.rolls;
         let edges = Vec4::from_array(f.local_m.map(|m| m as f32));
-        pair.copy_from_slice(&[edges, Vec4::new(from, to, f32::from(f.crop as u8), 0.0)]);
+        pair.copy_from_slice(&[
+            edges,
+            Vec4::new(from, to, f32::from(f.crop as u8), f.crowns),
+        ]);
     }
     out
 }
