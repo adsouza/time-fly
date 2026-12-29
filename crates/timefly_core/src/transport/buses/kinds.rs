@@ -8,8 +8,9 @@
 
 use super::cars::Car;
 use super::carts::{Beast, Cart, Team};
+use super::trikes::{Hue, Trike};
 
-/// A make of bus, ambulance, cab or cart.
+/// A make of bus, ambulance, cab, three-wheeler or cart.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
     /// Two horses, and one long bench along the roof: from the Great Exhibition's year.
@@ -31,6 +32,8 @@ pub enum Kind {
     Fdny,
     /// A cab of New York, or a car that drives itself.
     Car(Car),
+    /// A three-wheeler for hire, and its paint.
+    Trike(Trike, Hue),
     /// A cart or carriage of any town.
     Cart(Cart),
 }
@@ -62,7 +65,8 @@ pub struct Build {
 pub type Mix = &'static [(Kind, f64)];
 
 impl Kind {
-    /// All but the cars ([`Car::ALL`]) and the carts ([`Cart::ALL`]).
+    /// All but the cars ([`Car::ALL`]), the three-wheelers ([`Trike::ALL`]) and the carts
+    /// ([`Cart::ALL`]).
     pub const ALL: [Kind; 10] = [
         Kind::Knifeboard,
         Kind::GardenSeat,
@@ -92,6 +96,7 @@ impl Kind {
             // As fast as they go on a call.
             Kind::NycEms | Kind::Fdny => (7.2, 1.0, 4.3, [12.0, 15.0]),
             Kind::Car(car) => return car.build(),
+            Kind::Trike(trike, _) => return trike.build(),
             Kind::Cart(cart) => return cart.build(),
         };
         Build {
@@ -131,9 +136,10 @@ impl Kind {
         self.team().is_some()
     }
 
-    /// Every kind, the cars and carts too.
+    /// Every kind, the cars and carts too, and each three-wheeler once.
     pub fn every() -> impl Iterator<Item = Kind> {
         let more = Car::ALL.map(Kind::Car).into_iter();
+        let more = more.chain(Trike::ALL.map(|t| Kind::Trike(t, Hue::Any)));
         let more = more.chain(Cart::ALL.map(Kind::Cart));
         Kind::ALL.into_iter().chain(more)
     }

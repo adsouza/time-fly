@@ -26,6 +26,7 @@ use crate::settlement::wind::Mill;
 use crate::transport::buses::cars::Car as Auto;
 use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
+use crate::transport::buses::trikes::Trike;
 use crate::transport::{cable, stock::Car, tanks::Tank};
 use crate::voxel::RockKind;
 use std::collections::HashMap;
@@ -430,6 +431,7 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
         Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
         Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
         Bus::Car(car) => auto(car),
+        Bus::Trike(trike, _) => self::trike(trike),
         Bus::Cart(cart) => self::cart(cart),
     }
 }
@@ -444,6 +446,16 @@ fn auto(car: Auto) -> (&'static str, &'static str) {
         Auto::Minivan => ("cab/minivan", "Yellow minivan cab"),
         Auto::Robotaxi => ("car/robotaxi", "Self-driving car"),
         Auto::RobotaxiVan => ("car/robotaxi-van", "Self-driving van"),
+    }
+}
+
+fn trike(trike: Trike) -> (&'static str, &'static str) {
+    match trike {
+        Trike::Auto => ("trike/auto", "Auto rickshaw"),
+        Trike::TukTuk => ("trike/tuk-tuk", "Tuk-tuk"),
+        Trike::Remork => ("trike/remork", "Cambodian remork"),
+        Trike::Tricycle => ("trike/tricycle", "Philippine tricycle"),
+        Trike::Mototaxi => ("trike/mototaxi", "Mototaxi"),
     }
 }
 

@@ -1,10 +1,12 @@
-//! The towns whose buses, cabs or ambulances drive: where their streets lie, and which each year had.
+//! The towns whose buses, cabs or ambulances drive: where their streets lie, and which each year
+//! had.
 use std::sync::LazyLock;
 
 use super::Network;
 use super::cars::Car;
 use super::carts::Cart;
 use super::kinds::{Kind, Mix};
+use super::trikes::{Hue, Trike};
 use crate::deep_time::CalendarYear;
 
 /// A town with buses, cabs or ambulances on its streets.
@@ -107,8 +109,25 @@ impl Town {
                 ],
                 &[(Kind::LowFloor, 1.0)],
             ),
-            // The W-11 has run since 1979. The minibuses before it were plain vans.
-            Town::Karachi => (&[(1978, &[])], &[(Kind::Minibus, 1.0)]),
+            // The W-11 has run since 1979. The minibuses before it were plain vans. Rickshaws
+            // drive among them, and qingqis since the 2000s ([`super::trikes`]).
+            Town::Karachi => (
+                &[
+                    (1978, &[]),
+                    (
+                        2004,
+                        &[
+                            (Kind::Minibus, 0.55),
+                            (Kind::Trike(Trike::Auto, Hue::Any), 0.45),
+                        ],
+                    ),
+                ],
+                &[
+                    (Kind::Minibus, 0.45),
+                    (Kind::Trike(Trike::Auto, Hue::Any), 0.35),
+                    (Kind::Trike(Trike::Mototaxi, Hue::Any), 0.2),
+                ],
+            ),
             // Hansoms and drays drove until the First World War ([`super::carts`]), and a few
             // vans behind horses until the Second. The Checkers of 1950 lasted until the
             // Marathon came in 1960, and the last ones made (1982) until the Caprice had taken
