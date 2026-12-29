@@ -70,7 +70,9 @@ def test_names_are_unique_and_columns_fixed():
     span=st.integers(0, 1500),
 )
 def test_the_json_round_trips(lat, lon, area, start, span):
-    row = f"P,{lat!r},{lon!r},{area!r},{start}-{start - span},Harappan,k"
+    # The earliest start is 1300 BCE, so the longest span would end after year 0: stop at 1 BCE.
+    end = max(start - span, 1)
+    row = f"P,{lat!r},{lon!r},{area!r},{start}-{end},Harappan,k"
     parsed = sites.read_table(table(row))
     text = sites.sites_json(parsed)
     assert json.loads(text) == {"version": sites.SITES_VERSION, "sites": parsed}

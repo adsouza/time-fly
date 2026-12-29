@@ -130,7 +130,7 @@ fn roosevelt_island_is_level_grass_behind_its_sea_walls() {
 #[test]
 fn a_narrow_island_has_level_grass_behind_its_edge() {
     let shore_m = vec![[-50., -40.], [50., -40.], [50., 40.], [-50., 40.]];
-    for edge in [IslandEdge::Wall, IslandEdge::Beach] {
+    for edge in [IslandEdge::Wall, IslandEdge::Mole, IslandEdge::Beach] {
         let p = NarrowIsland {
             shore_m: shore_m.clone(),
             height_m: 2.,
@@ -141,7 +141,7 @@ fn a_narrow_island_has_level_grass_behind_its_edge() {
         assert!((ys().fold(f32::MIN, f32::max) - 2.).abs() < 1e-4);
         assert!(ys().fold(f32::MAX, f32::min) <= -ISLAND_FOOT_M);
         let turf = |x: f32| m.triangles().flatten().any(|v| v.y > 1.99 && v.x >= x);
-        assert_eq!(turf(49.), edge == IslandEdge::Wall);
+        assert_eq!(turf(49.), edge != IslandEdge::Beach);
         assert!(turf(39.));
         assert!(!m.colliders.is_empty());
     }

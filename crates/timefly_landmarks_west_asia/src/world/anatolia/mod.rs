@@ -23,6 +23,7 @@ mod divrigi;
 mod ephesus;
 mod gordion;
 mod goreme;
+mod halicarnassus;
 mod lycia;
 mod nemrut;
 mod pergamon;
@@ -54,6 +55,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "arslantepe-palace" => arslantepe::palace(s),
         "ani-cathedral" => ani::cathedral(s),
         "goreme-rock-churches" => goreme::rocks_site(s),
+        "halicarnassus-mausoleum" => halicarnassus::mausoleum(s),
         "divrigi-great-mosque" => divrigi::mosque(s),
         "bursa-ulu-cami" => bursa::mosque(s),
         "safranbolu-houses" => safranbolu::town(s),

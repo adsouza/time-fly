@@ -4,6 +4,7 @@ use super::kits::{Facade, KitFamily, KitMaterial};
 use super::textures::{Surface, mean_linear};
 use bevy_math::Vec3;
 use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::frontier_town::FAMILY as FRONTIER;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Finish {
@@ -62,7 +63,10 @@ impl Finish {
         use Design::*;
         Some(match d {
             TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
-            | ParishChurch | MayaHouse | MayaRange | ShopHouse => return None,
+            | ParishChurch | MayaHouse | MayaRange | ShopHouse | FalseFront | FrontierHotel
+            | Saloon | Livery | HitchingRail => return None,
+            // The white-painted church of a timber town.
+            Chapel if kit == FRONTIER => return None,
             Hayrick | Barn | Granary | Stockyard | Minka | Longhouse | WoodlandHouse | Stave
             | Turf => Self::Timber,
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,

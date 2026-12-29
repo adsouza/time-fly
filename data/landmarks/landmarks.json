@@ -93090,7 +93090,7 @@
         32.53636,
         44.42112
       ],
-      "yaw_deg": 350.0,
+      "yaw_deg": 80.0,
       "footprint": {
         "rect": [
           180,
@@ -93161,7 +93161,7 @@
         32.5336,
         44.4225
       ],
-      "yaw_deg": 350.0,
+      "yaw_deg": 80.0,
       "footprint": {
         "rect": [
           130,
@@ -93232,7 +93232,7 @@
         32.543719,
         44.422521
       ],
-      "yaw_deg": 350.0,
+      "yaw_deg": 80.0,
       "footprint": {
         "rect": [
           44,
@@ -93303,7 +93303,7 @@
         32.542318,
         44.42137
       ],
-      "yaw_deg": 350.0,
+      "yaw_deg": 80.0,
       "footprint": {
         "rect": [
           220,
@@ -93326,7 +93326,7 @@
             "phase": "neobabylonian"
           },
           "top_m": 20,
-          "caption": "five state courtyards, blue-glazed Throne Room facade, and terraced gardens",
+          "caption": "five state courtyards and a blue-glazed Throne Room facade",
           "sources": [
             "https://whc.unesco.org/en/list/278/",
             "https://en.wikipedia.org/wiki/Babylon"
@@ -93374,7 +93374,7 @@
         32.542886,
         44.430137
       ],
-      "yaw_deg": 350.0,
+      "yaw_deg": 80.0,
       "footprint": {
         "rect": [
           110,
@@ -192431,6 +192431,246 @@
           "top_m": 9,
           "sources": [
             "https://s-media.nyc.gov/agencies/lpc/lp/2241.pdf (the pavilion in the middle of the bathhouse, and the wading pool where the diving pool was)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "halicarnassus-mausoleum",
+      "rank": 2103,
+      "group": "halicarnassus-mausoleum",
+      "name": "Mausoleum at Halicarnassus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [37.037789, 27.424142],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [62, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "halicarnassus-mausoleum",
+            "phase": "whole"
+          },
+          "caption": "King Mausolus's tomb, one of the seven wonders of the world",
+          "top_m": 44.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_at_Halicarnassus (Pliny: 140 feet high, 36 columns, a pyramid of 24 steps and a marble four-horse chariot by Pythius on the top; the cella's friezes and the statues by Scopas, Bryaxis, Leochares and Timotheus; begun by Mausolus, who died in 353 BC, and finished after Artemisia's death in 351)",
+            "https://www.worldhistory.org/Mausoleum_at_Halicarnassus/ (the rows of statues in the round, the lions round the roof, and the Amazon and Centaur friezes)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, read 2026-12-28: the excavation's fence, 81 by 74 m, whose middle and sides give the place and the bearing",
+            "Builder's estimates: the base's three tiers and their heights within Pliny's 140 feet, eleven columns by nine, the statues' places, the paint, and the front to the east where the gate was"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "halicarnassus-mausoleum",
+            "phase": "ruin"
+          },
+          "caption": "thrown down by earthquakes",
+          "top_m": 12.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_at_Halicarnassus (still 'a wonder' to Eustathius in the 12th century; brought down by earthquakes between the 12th and the 15th century; in ruins when the Knights of St John came in 1402)",
+            "Builder's estimates: 1300, a year inside that span; how much of the base stood"
+          ]
+        },
+        {
+          "from": 1522,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "halicarnassus-mausoleum",
+            "phase": "gone"
+          },
+          "caption": "broken up to build the knights' castle",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_at_Halicarnassus (the Knights of St John took its stones for Bodrum Castle from 1494, burnt its marble for lime, and had used nearly all of it by 1522)"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "halicarnassus-mausoleum",
+            "phase": "dug"
+          },
+          "caption": "its rock-cut bed, dug out by Charles Newton",
+          "top_m": 2.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_at_Halicarnassus (Charles Newton found the site and dug it in 1856-1858, and sent the statues to the British Museum)",
+            "Builder's estimates: the bed is cut 2.4 to 2.7 m into the rock; it is drawn at ground level inside banks 2 m high"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "halicarnassus-mausoleum",
+            "phase": "museum"
+          },
+          "caption": "an open-air museum round its foundations",
+          "top_m": 6.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_at_Halicarnassus (Kristian Jeppesen's excavations from 1966 to 1977; the foundations and a small museum today)",
+            "Builder's estimates: the museum's year, given as the last year of the excavations; the gallery's size and the drums' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colossus-of-rhodes",
+      "rank": 2104,
+      "group": "colossus-of-rhodes",
+      "name": "Colossus of Rhodes",
+      "category": "Ancient and medieval monuments",
+      "anchor": [36.451223, 28.227925],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [94, 40]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 2.6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "colossus-of-rhodes",
+            "phase": "standing"
+          },
+          "caption": "the sun god Helios in bronze, one of the seven wonders of the world",
+          "top_m": 50.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colossus_of_Rhodes (Helios by Chares of Lindos, 280 BC, after twelve years' work; 70 cubits or about 33 m; bronze plates on an iron frame filled with stones, on a white marble pedestal about 15 m high; a relief shows Helios shading his eyes; the site is not known, and a circle of stones at the Fort of St Nicholas is one candidate)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, read 2026-12-28: the Fort of St Nicholas on the end of the Mandraki mole, where the statue is drawn",
+            "Builder's estimates: the pose, the cloak that props him, the rays, the way he faces, and the round pedestal's mouldings; he did not stand astride the harbour"
+          ]
+        },
+        {
+          "from": -226,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "colossus-of-rhodes",
+            "phase": "fallen"
+          },
+          "caption": "fallen in an earthquake, broken off at the knees",
+          "top_m": 25.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colossus_of_Rhodes (snapped at the knees by the earthquake of 226 BC and fell on the land; the Rhodians were warned by an oracle not to raise it again; Strabo and Pliny saw it lying there, its hollows full of rocks, few able to put their arms round its thumb)",
+            "Builder's estimates: how the pieces lay, and the green of the bronze"
+          ]
+        },
+        {
+          "from": 653,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "colossus-of-rhodes",
+            "phase": "sold"
+          },
+          "caption": "only its pedestal left, the bronze sold for scrap",
+          "top_m": 2.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colossus_of_Rhodes (sold by the Arabs who took Rhodes in 653 to a merchant of Edessa, by Theophanes' account)",
+            "Builder's estimates: what was left of the pedestal"
+          ]
+        },
+        {
+          "from": 1464,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "colossus-of-rhodes",
+            "phase": "gone"
+          },
+          "caption": "its site under the Fort of Saint Nicholas",
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/fort-of-saint-nicholas/ (the Fort of St Nicholas, built between about 1464 and 1467 at the end of the Mandraki pier)",
+            "https://en.wikipedia.org/wiki/Colossus_of_Rhodes (curved marble blocks and a circle of sandstone in the fort)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-hanging-gardens",
+      "rank": 2105,
+      "group": "babylon",
+      "name": "Hanging Gardens of Babylon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [32.542498, 44.417875],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [124, 124]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-hanging-gardens",
+            "phase": "gardens"
+          },
+          "caption": "planted terraces as Greek writers described them, one of the seven wonders of the world",
+          "top_m": 36.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Gardens_of_Babylon (Diodorus 2.10: a square four plethra a side, its terraces rising like a theatre on vaulted galleries to 50 cubits, with earth deep enough for the largest trees and engines that raised the river's water; Strabo 16.1.5: water screws and vaults of baked brick; no Babylonian text names them and their place, or whether they stood at all, is not known)",
+            "Builder's estimates: the whole design within Diodorus's and Strabo's words, six terraces about 25 m high under full-grown trees; the place, between the Southern Palace and the river, where several scholars have looked for them"
+          ]
+        },
+        {
+          "from": -50,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-hanging-gardens",
+            "phase": "ruin"
+          },
+          "caption": "abandoned terraces washing back to mud",
+          "top_m": 15.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Gardens_of_Babylon (Diodorus, about 50 BC, writes of Babylon's palaces as ruined by time and mostly given over to farming)",
+            "Builder's estimates: the year, and what still stood"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-hanging-gardens",
+            "phase": "gone"
+          },
+          "caption": "no trace found",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Gardens_of_Babylon (no certain remains have been found)",
+            "Builder's estimates: the year Babylon itself was deserted"
           ]
         }
       ]
