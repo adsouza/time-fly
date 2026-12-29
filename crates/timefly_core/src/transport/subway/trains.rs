@@ -9,7 +9,7 @@
 
 use bevy_math::DVec2;
 
-use super::{BED_M, Design, Division, Hall, Station};
+use super::{BED_M, Design, Division, Hall, Station, beijing};
 use crate::deep_time::CalendarYear;
 
 /// How far (m) the rails' tops lie over the track bed, and the cars' floors over those: level
@@ -55,10 +55,14 @@ pub enum Stock {
     R160,
     /// Their blue-faced cars of 2023.
     R211,
+    /// Beijing's white cars of the 1970s and 1980s, with a stripe in their line's colour.
+    Changchun,
+    /// Its cars of today, of bare metal with their line's colour.
+    BeijingB,
 }
 
 impl Stock {
-    pub const ALL: [Stock; 9] = [
+    pub const ALL: [Stock; 11] = [
         Stock::LowV,
         Stock::Standard,
         Stock::R9,
@@ -68,11 +72,16 @@ impl Stock {
         Stock::R32,
         Stock::R160,
         Stock::R211,
+        Stock::Changchun,
+        Stock::BeijingB,
     ];
 
     /// The cars of a line of `division` in `year`.
     pub fn of(division: Division, year: CalendarYear) -> Self {
         match (division, year.get()) {
+            // The last of the old ones went in the 2010s.
+            (Division::Beijing, ..=2007) => Stock::Changchun,
+            (Division::Beijing, _) => Stock::BeijingB,
             (Division::Irt, ..=1959) => Stock::LowV,
             (Division::Irt, ..=1983) => Stock::R36,
             (Division::Irt, ..=2001) => Stock::Redbird,
@@ -91,6 +100,7 @@ impl Stock {
         match self {
             Stock::LowV | Stock::R36 | Stock::Redbird | Stock::R142 => 15.6,
             Stock::Standard => 20.4,
+            Stock::Changchun | Stock::BeijingB => 19.5,
             Stock::R9 | Stock::R32 | Stock::R160 | Stock::R211 => 18.4,
         }
     }
@@ -98,13 +108,17 @@ impl Stock {
     pub fn half_width_m(self) -> f64 {
         match self {
             Stock::LowV | Stock::R36 | Stock::Redbird | Stock::R142 => 1.4,
+            Stock::Changchun | Stock::BeijingB => 1.4,
             _ => 1.53,
         }
     }
 
     /// Whether a chime says that the doors are closing.
     pub fn chimes(self) -> bool {
-        matches!(self, Stock::R142 | Stock::R160 | Stock::R211)
+        matches!(
+            self,
+            Stock::R142 | Stock::R160 | Stock::R211 | Stock::BeijingB
+        )
     }
 
     /// Whether its motors sing as it starts and stops, as those fed by inverters do.
@@ -195,7 +209,10 @@ fn routes(station: &Station, hall: &Hall, track: usize, stops: bool) -> Vec<&'st
     } else {
         &hall.routes
     };
-    let known = |r: &String| ALL_ROUTES.into_iter().find(|k| k == r);
+    let known = |r: &String| {
+        let new_york = ALL_ROUTES.into_iter().find(|k| k == r);
+        new_york.or_else(|| beijing::line(r).map(|l| l.route.as_str()))
+    };
     let all: Vec<_> = stopping.iter().filter_map(known).collect();
     let mut own = all.clone();
     if !stops {
@@ -401,6 +418,17 @@ impl Service {
         Some(moment(stop + way, speed, 0.0, Stage::Leaving(gone)))
     }
 
+    /// The trains that stand here next: each one's number, and in how many seconds it comes to a
+    /// stand. One whose doors are still open counts, with less than none.
+    pub fn coming(&self, clock_s: f64) -> impl Iterator<Item = (u64, f64)> + use<> {
+        let since = clock_s + self.first_s - self.comes_s();
+        let every_s = self.every_s;
+        let first = ((since - CLOSE_S) / every_s).ceil().max(0.0) as u64;
+        let stops = self.platform.is_some();
+        let numbers = (first..).take_while(move |_| stops);
+        numbers.map(move |number| (number, number as f64 * every_s - since))
+    }
+
     /// What was heard once between the two times: `from_s` left out and `to_s` included.
     pub fn sounds(&self, from_s: f64, to_s: f64) -> impl Iterator<Item = Sound> {
         let stood = |clock: f64| match self.at(clock).map(|m| m.stage) {
@@ -547,7 +575,8 @@ mod tests {
 
     #[test]
     fn the_first_station_is_passed_since_1945() {
-        let hall = stations().last().unwrap();
+        let hall = stations().iter().find(|s| s.design == Design::CityHall);
+        let hall = hall.unwrap();
         assert_eq!(hall.design, Design::CityHall);
         let v = |year| services(hall, CalendarYear(year)).remove(0);
         assert_eq!(v(1929).stock, Stock::LowV);

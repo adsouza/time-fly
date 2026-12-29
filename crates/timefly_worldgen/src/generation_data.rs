@@ -6,6 +6,7 @@ pub fn included(path: &Path) -> bool {
     ![
         "buildings",
         "industry",
+        "railways",
         "roads",
         "osm/history",
         "landmarks/ohm",

@@ -46,6 +46,8 @@ class Park:
 
 PARKS = {
     "central-park": Park((-73.9830, 40.7635, -73.9480, 40.8015), 18_000, 1858, walled=True),
+    # No count was found: a guess at Central Park's thickness on its dry ground.
+    "lumphini-park": Park((100.5355, 13.7250, 100.5475, 13.7370), 3_600, 1925, walled=True),
     # About 80 to the hectare off the water and the paths, for a park of well-grown shade trees.
     "el-retiro": Park((-3.6890, 40.4135, -3.6785, 40.4215), 600, 1867),
     "hyde-park": Park((-0.1850, 51.4995, -0.1520, 51.5145), 2_600, 1847),
@@ -188,7 +190,9 @@ def bake(cache: Path, name: str) -> None:
     def outlines(key, margin):
         # Every stage's: a meadow or a water is kept clear before and after it changed.
         stages = [s["params"].get(key, []) for s in entry["stages"]]
-        rings = [shapely.Polygon(o["ring"]) for stage in stages for o in stage]
+        rings = [
+            shapely.Polygon(o["ring"], o.get("islands", [])) for stage in stages for o in stage
+        ]
         return [shapely.make_valid(ring).buffer(margin) for ring in rings]
 
     paths = [s.buffer(PATHS.get(c, ROAD_M)) for c, s in features("segment")]

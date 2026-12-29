@@ -6,7 +6,7 @@
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
 //! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]),
-//! its street trees ([`street_trees`]), its golf courses ([`golf`]), its farm and street troughs
+//! its street trees ([`street_trees`]), the paving of its old streets ([`paving`]), its golf courses ([`golf`]), its farm and street troughs
 //! ([`troughs`]), the machines and bales on its fields ([`farm_machines`]); the decks that join piers and waterside buildings to
 //! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
 //! web's worker places tiles for the page ([`remote`]).
@@ -15,6 +15,7 @@
 //! entities. The shell's `settlement` module streams the tiles, loads the survey packs and
 //! draws what these build.
 
+pub mod billboards;
 pub mod buses;
 pub mod courts;
 pub mod docks;
@@ -29,6 +30,7 @@ pub mod marina;
 pub mod meshes;
 pub mod oilfields;
 pub mod paddocks;
+pub mod paving;
 pub mod playgrounds;
 pub mod quays;
 pub mod ranking;
@@ -43,6 +45,7 @@ pub mod street_trees;
 pub mod suburbs;
 pub mod survey;
 pub mod surveyed_city;
+pub mod tank_circuits;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod textures;

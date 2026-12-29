@@ -233,56 +233,6 @@ fn house(s: &mut Site, roof: Colour, at: [f32; 4], eaves: f32, rise: f32) {
     });
 }
 
-/// Two slopes of tiles that stand out past the walls, open under the eaves.
-fn tiled(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y: f32, rise: f32) {
-    let along = if l >= w { Vec2::X } else { Vec2::Y };
-    let (long, half) = (0.5 * l.max(w) + 0.5, 0.5 * l.min(w));
-    let out = (half + 0.7) / half;
-    let p = Vec2::new(x, z);
-    for side in [-1., 1.] {
-        let across = along.perp() * side * half * out;
-        let foot = y + rise * (1. - out);
-        let ridge = |u: f32| point(p + along * u * long, y + rise);
-        let eave = |u: f32| point(p + along * u * long + across, foot);
-        let quad = [ridge(-1.), ridge(1.), eave(1.), eave(-1.)];
-        let up = point(along.perp() * side, 1.);
-        face(s.m.part(c), &quad, up);
-        face(s.m.part(c), &quad.map(|q| q - Vec3::Y * 0.22), -up);
-        let edge = [
-            eave(-1.),
-            eave(1.),
-            eave(1.) - Vec3::Y * 0.22,
-            eave(-1.) - Vec3::Y * 0.22,
-        ];
-        face(s.m.part(c), &edge, point(across, 0.));
-        for u in [-1., 1.] {
-            let end = [
-                ridge(u),
-                eave(u),
-                eave(u) - Vec3::Y * 0.22,
-                ridge(u) - Vec3::Y * 0.22,
-            ];
-            face(s.m.part(c), &end, point(along * u, 0.));
-        }
-    }
-    let (l, w) = if l >= w {
-        (2. * long, 2. * half)
-    } else {
-        (2. * half, 2. * long)
-    };
-    for (t, k) in [(0., 0.76), (0.34, 0.42), (0.67, 0.14)] {
-        let size = if l >= w {
-            Vec2::new(l, w * k)
-        } else {
-            Vec2::new(l * k, w)
-        };
-        s.m.collide(
-            point(p, y + rise * (t + 0.167)),
-            Vec3::new(size.x, rise / 3., size.y),
-        );
-    }
-}
-
 /// `n` small windows along the wall from `a` to `b` that looks along `out`.
 fn lights(s: &mut Site, [a, b]: [Vec2; 2], out: Vec2, n: usize, y: f32, size: [f32; 2]) {
     if !s.near() {

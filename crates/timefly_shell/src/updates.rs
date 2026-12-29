@@ -24,6 +24,8 @@ use timefly_core::sha256::sha256_hex;
 
 use crate::{downloads, storage};
 
+pub mod data;
+
 /// A release's description of its archive (`packaging/macos/package.sh`).
 const MANIFEST: &str = "time-fly-app.json";
 const ARCHIVE: &str = "time-fly-app.tar.xz";

@@ -15,7 +15,7 @@ pub use timefly_shell::{
     escalators, flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table,
     grid_load, hydro, idle_views, landmarks, landuse, navigation, night, railways, region,
     render_origin, resume, scatter, scene, session, settings, sky, spotting, storage, subway,
-    swings, tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
+    swings, tables, tanks, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, updates, window_memory};
@@ -32,7 +32,11 @@ mod wildlife;
 pub use wildlife::aquatic::sheet as sea_animal_sheet_models;
 /// Every land animal model with its coat material (the `animal_sheet` example).
 pub use wildlife::coat::{CoatMaterial, register as register_coat_material};
+/// The ducks near the camera, and holding them still, for region_tour's pictures.
+pub use wildlife::ducks::{Ducks, HoldDucks};
 pub use wildlife::sheet as animal_sheet_models;
+/// The squirrels' rounds near the camera, and holding them still, for region_tour's pictures.
+pub use wildlife::squirrels::{HoldSquirrels, Rounds as SquirrelRounds};
 #[cfg(test)]
 mod world_consistency;
 
@@ -408,6 +412,7 @@ pub fn app(
                 airships::AirshipsPlugin,
                 balloons::BalloonsPlugin,
                 warplanes::WarplanesPlugin,
+                tanks::TanksPlugin,
             ),
             (landmarks::LandmarksPlugin, swings::SwingsPlugin),
             volcano::VolcanoPlugin,
@@ -441,7 +446,7 @@ pub fn app(
     }
     #[cfg(not(target_arch = "wasm32"))]
     if resume::saves_flight(&args) && asset_reach(&args, bench.is_some()) == AssetReach::Play {
-        app.add_plugins(updates::UpdatesPlugin);
+        app.add_plugins((updates::UpdatesPlugin, updates::data::MapDataPlugin));
     }
     app.world_mut()
         .resource_mut::<globe::political::PoliticalMap>()

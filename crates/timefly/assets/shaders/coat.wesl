@@ -6,12 +6,17 @@
 // Every part takes soft gradients: darker toward the feet and along the back, and a paler belly
 // (`look.under`). The striped and spotted species add their markings: zebra stripes across the
 // body and rings round the legs, broken tiger stripes, leopard rosettes (solid spots on the
-// legs), giraffe patches parted by pale lines, and a pinto's big white patches. Markings finer than a pixel fade to their
-// average tint, so a far-off zebra greys instead of shimmering.
+// legs), giraffe patches parted by pale lines, a pinto's big white patches, and a Gila monster's
+// black bands and blotches, each of its beads one colour or the other. Markings finer than a pixel
+// fade to their average tint, so a far-off zebra greys instead of shimmering.
 //
 // Under it all lies the skin (`look.skin`): fur streaks running back along the body and down
-// the legs, wavy shaggy locks, rounded scales parted by dark seams, or a mottled, wrinkled hide.
+// the legs, wavy shaggy locks, rounded scales parted by dark seams, beads side by side, or a
+// mottled, wrinkled hide.
 // The fine grain fades to the plain colour as it shrinks toward a pixel.
+//
+// A snake's body is straight in model space, however it bends, and its markings lie along that: a
+// python's blotches and a boa's saddles.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -26,12 +31,17 @@ const TIGER: f32 = 2.0;
 const LEOPARD: f32 = 3.0;
 const GIRAFFE: f32 = 4.0;
 const PIED: f32 = 5.0;
+const GILA: f32 = 6.0;
 
 // The skin codes (coat.rs `Skin::code`).
 const FUR: f32 = 1.0;
 const SHAG: f32 = 2.0;
 const SCALES: f32 = 3.0;
 const HIDE: f32 = 4.0;
+const BEADS: f32 = 5.0;
+
+// Beads per metre: a Gila monster's are some 5 mm across.
+const BEADS_PER_M: f32 = 170.0;
 
 struct CoatLook {
     // rgb: the markings' colour (linear); w: the pattern code.
@@ -93,6 +103,27 @@ fn cells(p: vec3<f32>) -> vec2<f32> {
         }
     }
     return vec2<f32>(f1, f2);
+}
+
+// The jittered cell point nearest `p`.
+fn nearest(p: vec3<f32>) -> vec3<f32> {
+    let i = vec3<i32>(floor(p));
+    var best = p;
+    var least = 9.0;
+    for (var z = -1; z <= 1; z++) {
+        for (var y = -1; y <= 1; y++) {
+            for (var x = -1; x <= 1; x++) {
+                let c = i + vec3<i32>(x, y, z);
+                let point = vec3<f32>(c) + 0.15 + 0.7 * hash3(c);
+                let d = length(p - point);
+                if d < least {
+                    least = d;
+                    best = point;
+                }
+            }
+        }
+    }
+    return best;
 }
 
 // How much of a pixel lies where `v` < `edge`, with `aa` the pixel's footprint in `v`: a hard
@@ -159,7 +190,60 @@ fn markings(kind: f32, p: vec3<f32>) -> f32 {
         let v = noise(p * freq + 5.3) + 0.16 * noise(p * 9.0);
         return 1.0 - cover(v, 0.04, fwidth(v), 0.5);
     }
+    if kind == GILA {
+        // Every bead takes the colour at its middle, until the beads shrink toward a pixel.
+        let bead = nearest(p * BEADS_PER_M) / BEADS_PER_M;
+        let q = mix(p, bead, grain_fade(p, BEADS_PER_M));
+        // Bands across the body and the tail, broken up into blotches.
+        let band = cos(6.2832 * (q.x + 0.012 * noise(q * 31.0)) * freq);
+        let blotch = noise(q * 52.0 + 5.0) + 0.45 * noise(q * 118.0 + 2.0);
+        return smoothstep(-0.12, 0.12, 0.62 * band + 0.95 * blotch + 0.02);
+    }
     return 0.0;
+}
+
+// The snakes' patterns come last: any code from PYTHON on has a snake's small scales and belly.
+const PYTHON: f32 = 7.0;
+const BOA: f32 = 8.0;
+
+// How far round a snake's body model-space `p` lies: 0 along the back, 1 along the belly. The
+// middle of the body is at the height `look.shape.y`.
+fn round_body(p: vec3<f32>) -> f32 {
+    return atan2(abs(p.z), p.y - look.shape.y) / 3.14159265;
+}
+
+// A snake's markings at model-space `p`: how much of the mark's colour covers the coat (x), how
+// far that is darkened toward the mark's edge (y) and how red it is, toward a boa's tail (z).
+fn snake_marks(kind: f32, p: vec3<f32>) -> vec3<f32> {
+    let freq = look.shape.z;
+    let ragged = p * freq;
+    let along = p.x * freq + 0.13 * noise(ragged * vec3<f32>(1.1, 3.0, 3.0));
+    let around = round_body(p) + 0.035 * noise(ragged * vec3<f32>(2.6, 6.0, 6.0) + 4.0);
+    // How far along from the middle of the nearest blotch on the back, and of the nearest on the
+    // flank, which lie between those.
+    let back = fract(along) - 0.5;
+    let flank = fract(along + 0.5) - 0.5;
+    // On the head, a dark arrow that points at the snout.
+    let arrow = around - 0.27 + 0.17 * p.x * freq;
+    let head = vec3<f32>(cover(arrow, 0.0, fwidth(arrow), 0.3), 0.25, 0.0);
+    if kind == PYTHON {
+        let a = vec2<f32>(back / 0.41, around / 0.34);
+        let b = vec2<f32>(flank / 0.3, (around - 0.55) / 0.125);
+        let on_back = pow(dot(a * a, a * a), 0.25);
+        let v = min(on_back, length(b));
+        let rim = smoothstep(0.62, 0.86, v);
+        let blotch = vec3<f32>(cover(v, 1.0, fwidth(v), 0.5), rim, 0.0);
+        return select(blotch, head, p.x > 0.0);
+    }
+    // A boa: a dark band down the back, open in a pale oval between each saddle and the next.
+    let oval = length(vec2<f32>(back / 0.37, around / 0.23));
+    let band = around / 0.33;
+    let saddle = cover(band, 1.0, fwidth(band), 0.33) * (1.0 - cover(oval, 1.0, fwidth(oval), 0.5));
+    let spot = length(vec2<f32>(flank / 0.17, (around - 0.54) / 0.09));
+    let red = smoothstep(16.5, 18.0, -p.x * freq);
+    let rim = max(smoothstep(0.75, 0.95, band), 1.0 - smoothstep(1.05, 1.3, oval));
+    let mark = max(saddle, 0.8 * cover(spot, 1.0, fwidth(spot), 0.1));
+    return select(vec3<f32>(mark, rim, red), head, p.x > 0.0);
 }
 
 // 1 while a grain of `freq` per metre is larger than a pixel or two, then down to 0 as it
@@ -192,10 +276,12 @@ fn skin_grain(kind: f32, p: vec3<f32>, up: f32) -> f32 {
     }
     if kind == SCALES {
         // About 4 cm scales on a lizard, larger on a big dinosaur, and twice as large in rows
-        // along the back.
+        // along the back. A snake's are small and all alike.
         var freq = 30.0 / sqrt(max(height, 0.3));
         let back = smoothstep(0.35, 0.8, up) * smoothstep(0.45 * height, 0.75 * height, p.y);
-        if back > 0.5 {
+        if look.mark.w >= PYTHON {
+            freq = 105.0;
+        } else if back > 0.5 {
             freq *= 0.5;
         }
         let f = cells(p * freq);
@@ -203,6 +289,13 @@ fn skin_grain(kind: f32, p: vec3<f32>, up: f32) -> f32 {
         let seam = cover(e, 0.1, fwidth(e), 0.2);
         let dome = 0.5 - f.x;
         return (0.5 * dome - seam) * grain_fade(p, freq);
+    }
+    if kind == BEADS {
+        let f = cells(p * BEADS_PER_M);
+        // Domes that touch, dark where they meet.
+        let dome = 1.0 - 1.7 * f.x;
+        let seam = 1.0 - smoothstep(0.05, 0.3, f.y - f.x);
+        return (0.55 * dome - 0.75 * seam) * grain_fade(p, BEADS_PER_M);
     }
     if kind == HIDE {
         // Grey-on-grey blotches half a metre to a metre across...
@@ -232,10 +325,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     if height > 0.0 {
         // Animals turn only about the vertical, so the world normal's y is the model's.
         let up = normalize(in.world_normal).y;
-        let underside = smoothstep(0.15, -0.65, up) * smoothstep(0.03 * height, 0.2 * height, p.y);
-        colour = mix(colour, look.under.rgb, underside * look.under.w);
-        let mark = markings(look.mark.w, p);
-        colour = mix(colour, look.mark.rgb, mark);
+        if look.mark.w >= PYTHON {
+            colour = mix(colour, look.under.rgb, smoothstep(0.6, 0.76, round_body(p)) * look.under.w);
+            let mark = snake_marks(look.mark.w, p);
+            let tint = mix(look.mark.rgb, vec3<f32>(0.3, 0.055, 0.03), mark.z);
+            colour = mix(colour, tint * (1.0 - 0.7 * mark.y), mark.x);
+        } else {
+            let underside = smoothstep(0.15, -0.65, up) * smoothstep(0.03 * height, 0.2 * height, p.y);
+            colour = mix(colour, look.under.rgb, underside * look.under.w);
+            colour = mix(colour, look.mark.rgb, markings(look.mark.w, p));
+        }
         colour = colour * max(1.0 + look.skin.y * skin_grain(look.skin.x, p, up), 0.0);
         let back = smoothstep(0.35, 0.95, up) * smoothstep(0.45 * height, 0.8 * height, p.y);
         let feet = smoothstep(0.0, 0.3 * height, p.y);

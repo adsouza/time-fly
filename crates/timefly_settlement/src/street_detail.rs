@@ -15,12 +15,14 @@ use std::collections::HashMap;
 use std::f64::consts::PI;
 
 use crate::frontages::StreetFrontages;
+use crate::paving;
 use crate::prelude::*;
 use crate::street_signs::canopies::{self, Canopy};
 use crate::street_signs::{HighwaySign, StreetSign, faces};
 use crate::street_trees::{self, StreetTree};
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
+use timefly_core::settlement::city::paving::Walk;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
@@ -29,8 +31,10 @@ use timefly_core::settlement::city::street_detail::{
 use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
+use timefly_geom::Hole;
 
 pub mod bike_racks;
+pub mod dumpsters;
 mod generic;
 pub mod mailboxes;
 pub(crate) mod shop_props;
@@ -38,6 +42,7 @@ mod shopfronts;
 pub mod signals;
 pub mod street_bins;
 mod trough_model;
+pub mod wire_birds;
 pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 pub use shop_props::patio_spots;
@@ -86,7 +91,7 @@ const QUAY_FOOT_M: f32 = 0.5;
 /// own stone edge.
 pub const CANAL_CLEAR_M: f64 = timefly_core::landmarks::marks::QUAY_EDGE_M;
 
-const SIDEWALK: [u8; 3] = [176, 172, 164];
+const SIDEWALK: [u8; 3] = paving::CONCRETE;
 const KERB: [u8; 3] = [150, 148, 143];
 const TRACK: [u8; 3] = [92, 92, 90];
 const RED_TRACK: [u8; 3] = [146, 74, 62];
@@ -200,6 +205,8 @@ pub enum Piece {
     StreetBin(street_bins::StreetBin),
     /// A mailbox at the kerb ([`mailboxes`]).
     Mailbox(mailboxes::Mailbox),
+    /// An open dumpster behind a building ([`dumpsters`]).
+    Dumpster(dumpsters::Dumpster),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -247,6 +254,7 @@ impl Piece {
             | Piece::Flag { at }
             | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::Mailbox(mailboxes::Mailbox { at, .. })
+            | Piece::Dumpster(dumpsters::Dumpster { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. })
@@ -270,12 +278,17 @@ pub struct Arm {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Kerbs {
     pub sidewalk_m: [f64; 2],
+    /// Whether the map doesn't tell that a side's sidewalk is there, at the kerb: a divided
+    /// street's middle has none.
+    pub guessed: [bool; 2],
     /// Whether people walk along it: on its own sidewalks or on ones mapped as paths beside it.
     pub walked: bool,
     pub cycle: [Cycle; 2],
     /// The colour its cycle lanes and tracks are surfaced in, where they are (red in the
     /// Netherlands and Belgium, green in North America).
     pub surface: Option<[u8; 3]>,
+    /// The paint of its sidewalks ([`paving::walk_paint`]).
+    pub paving: [u8; 3],
 }
 
 /// The kerbs of a street `width` m wide tagged `sides` (by side: is it a city street
@@ -293,6 +306,7 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
     };
     Kerbs {
         sidewalk_m: [side(true), side(false)],
+        guessed: [true, false].map(|left| sides.sidewalk(left) != Sidewalk::Yes),
         walked: [true, false]
             .into_iter()
             .any(|left| side(left) > 0.0 || sides.sidewalk(left) == Sidewalk::Separate),
@@ -304,10 +318,26 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
         } else {
             None
         },
+        paving: SIDEWALK,
     }
 }
 
 impl Kerbs {
+    /// These kerbs of a street `width` m wide tagged `sides`, their pavements laid with `walk`. In
+    /// a pattern, a pavement mapped as a path of its own is drawn here as well, for it is laid from
+    /// the kerb to the path, which has the same pattern.
+    pub fn laid(mut self, walk: Walk, width: f64, sides: Sides) -> Self {
+        self.paving = paving::walk_paint(walk);
+        if walk != Walk::Concrete {
+            for (k, left) in [true, false].into_iter().enumerate() {
+                if sides.sidewalk(left) == Sidewalk::Separate {
+                    self.sidewalk_m[k] = sidewalk_m(width, true).unwrap_or(0.0);
+                }
+            }
+        }
+        self
+    }
+
     /// These kerbs on the left (0) or right (1) side alone.
     pub fn side(&self, k: usize) -> Self {
         let mut one = *self;
@@ -473,7 +503,7 @@ pub fn lay_strip(
             outer: [v3(outer[0], top[0]), v3(outer[1], top[1])],
             back,
             quay: on_quay(ground, outer),
-            colour: SIDEWALK,
+            colour: kerbs.paving,
         });
     }
 }
@@ -980,12 +1010,15 @@ pub fn sidewalks_to_walls(
             edge,
             outer,
             back,
-            colour: SIDEWALK,
+            colour,
             ..
         } = piece
         else {
             continue;
         };
+        if !paving::is_walk(*colour) {
+            continue;
+        }
         let (kerb, far) = (edge.map(flat), outer.map(flat));
         let outward = |i: usize| (far[i] - kerb[i]).try_normalize();
         let (Some(axis), Some(n0), Some(n1)) =
@@ -1043,13 +1076,14 @@ const BLOCK_PIECE_M: f64 = 30.0;
 /// Lays the kerbed pavements round a generated city block whose `corners` (region-local, in
 /// [`timefly_core::settlement::layout::OrientedRect::corners`] order) stand at the backs of
 /// its pavements, `sidewalk_m[k]` m wide outside side `k` (0: none): each side's pavement from
-/// its kerb on the street's paint out to the block, running on over the corners so they meet.
-/// It stops where a canal and its stone edge lie.
+/// its kerb on the street's paint out to the block, running on over the corners so they meet,
+/// of the paint `colour`. It stops where a canal and its stone edge lie.
 pub fn block_sidewalks(
     pieces: &mut Vec<Piece>,
     ground: &impl Ground,
     corners: [DVec2; 4],
     sidewalk_m: [f32; 4],
+    colour: [u8; 3],
 ) {
     let centre = corners.iter().copied().sum::<DVec2>() / 4.0;
     let widest = f64::from(sidewalk_m.into_iter().fold(0.0, f32::max));
@@ -1070,11 +1104,11 @@ pub fn block_sidewalks(
         }
         let (a, b) = (a - axis * w, b + axis * w);
         if !canal {
-            lay_block_side(pieces, ground, (a, b), n * w);
+            lay_block_side(pieces, ground, (a, b), n * w, colour);
             continue;
         }
         for run in dry_runs(ground, (a, b), n * w) {
-            lay_block_side(pieces, ground, run, n * w);
+            lay_block_side(pieces, ground, run, n * w, colour);
         }
     }
 }
@@ -1121,6 +1155,7 @@ fn lay_block_side(
     ground: &impl Ground,
     (a, b): (DVec2, DVec2),
     to_kerb: DVec2,
+    colour: [u8; 3],
 ) {
     let steps = (a.distance(b) / BLOCK_PIECE_M).ceil().max(1.0) as usize;
     // One ground sample a point along the side, at the pavement's back by the block: the
@@ -1141,9 +1176,54 @@ fn lay_block_side(
             outer: [v3(o0, t0), v3(o1, t1)],
             back: d0.max(d1).max(0.0),
             quay: on_quay(ground, [o0, o1]),
-            colour: SIDEWALK,
+            colour,
         });
     }
+}
+
+/// A slab's top, and the slope that its back runs down to the ground beyond in, each from its side
+/// nearer the carriageway.
+fn slab_tops(piece: &Piece) -> [Option<[Vec3; 4]>; 2] {
+    let Piece::Slab {
+        edge,
+        rise,
+        outer: [o0, o1],
+        back,
+        quay,
+        ..
+    } = piece
+    else {
+        return [None; 2];
+    };
+    let [t0, t1] = edge.map(|p| p + Vec3::Y * *rise);
+    // Its back slopes down to the ground beyond rather than standing as a wall
+    // (Governors Island, 2026-12-18: the drop read as low walls in the grass).
+    let slope = (!quay && *back > 0.02).then(|| {
+        let away = Vec3::new(o0.x - edge[0].x, 0.0, o0.z - edge[0].z).normalize_or_zero();
+        let run = away * (*back * BACK_RUN).clamp(BACK_RUN_M.start, BACK_RUN_M.end);
+        let down = Vec3::Y * *back;
+        [*o0, *o1, *o1 + run - down, *o0 + run - down]
+    });
+    [Some([t0, t1, *o1, *o0]), slope]
+}
+
+/// The pavements of `pieces` that are laid in a pattern ([`paving::Look`]), relative to `origin`
+/// and without the `holes` in them, one [`paving::Laid`] per colour. [`model`] has the same slabs
+/// plain.
+pub fn laid(pieces: &[Piece], origin: DVec2, holes: &[Hole]) -> HashMap<[u8; 3], paving::Laid> {
+    let mut out: HashMap<[u8; 3], paving::Laid> = HashMap::new();
+    let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
+    for piece in pieces {
+        if let Piece::Slab { colour, .. } = piece
+            && paving::Look::of(*colour).is_some()
+        {
+            let strips = out.entry(*colour).or_default();
+            for top in slab_tops(piece).into_iter().flatten() {
+                strips.strip(top.map(|p| p - o), origin, holes);
+            }
+        }
+    }
+    out
 }
 
 /// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour. The
@@ -1161,26 +1241,16 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 quay,
                 colour,
             } => {
-                let [e0, e1] = edge.map(|p| p - o);
-                let [t0, t1] = [e0 + Vec3::Y * *rise, e1 + Vec3::Y * *rise];
-                let [o0, o1] = outer.map(|p| p - o);
-                quad_up(out.entry(*colour).or_default(), [t0, t1, o1, o0]);
+                for top in slab_tops(piece).into_iter().flatten() {
+                    quad_up(out.entry(*colour).or_default(), top.map(|p| p - o));
+                }
                 // The kerb's face, from the carriageway up to the top.
-                wall(out.entry(KERB).or_default(), [e0, e1], *rise);
+                let foot = edge.map(|p| p - o);
+                wall(out.entry(KERB).or_default(), foot, *rise);
                 if *quay && *back > 0.02 {
                     let depth = back + QUAY_FOOT_M;
-                    let foot = [o0, o1].map(|p| p - Vec3::Y * depth);
+                    let foot = outer.map(|p| p - o - Vec3::Y * depth);
                     wall(out.entry(KERB).or_default(), foot, depth);
-                } else if *back > 0.02 {
-                    // Its back slopes down to the ground beyond rather than standing as a wall
-                    // (Governors Island, 2026-12-18: the drop read as low walls in the grass).
-                    let away = Vec3::new(o0.x - e0.x, 0.0, o0.z - e0.z).normalize_or_zero();
-                    let run = away * (*back * BACK_RUN).clamp(BACK_RUN_M.start, BACK_RUN_M.end);
-                    let down = Vec3::Y * *back;
-                    quad_up(
-                        out.entry(*colour).or_default(),
-                        [o0, o1, o1 + run - down, o0 + run - down],
-                    );
                 }
             }
             Piece::Paint { corners, colour } => {
@@ -1288,6 +1358,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::Fence { ends } => generic::fence_model(&mut out, ends.map(|p| p - o)),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
+            Piece::Dumpster(d) => dumpsters::dumpster_model(&mut out, d, d.at - o),
             Piece::BikeRack { .. } => {}
             Piece::Trough {
                 at,
@@ -1306,7 +1377,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
 /// (the builder's outward side, [`Builder::cuboid`]). Wound the other way, the sidewalks' tops
 /// and the road paint faced down and were culled: only the kerbs' faces and the sidewalks'
 /// backs stood, as pairs of low walls along the streets (Governors Island bug shot, 2026-12-18).
-fn quad_up(b: &mut Builder, [a, c, d, e]: [Vec3; 4]) {
+pub(crate) fn quad_up(b: &mut Builder, [a, c, d, e]: [Vec3; 4]) {
     let up = (c - a).cross(d - a).y > 0.0;
     let q = if up { [a, c, d, e] } else { [a, e, d, c] };
     b.add(&q, &[[0, 1, 2], [0, 2, 3]]);
@@ -1445,6 +1516,28 @@ mod tests {
         }
     }
 
+    /// A pavement laid in a pattern draws its top and its back in it, and the same slabs plain.
+    #[test]
+    fn an_old_pavement_lies_in_its_pattern() {
+        let brick = paving::walk_paint(Walk::RedHerringbone);
+        let slab = |colour, back| Piece::Slab {
+            edge: [Vec3::ZERO, Vec3::X * 8.0],
+            rise: 0.15,
+            outer: [Vec3::new(0.0, 0.15, 2.0), Vec3::new(8.0, 0.15, 2.0)],
+            back,
+            quay: false,
+            colour,
+        };
+        let pieces = [slab(brick, 0.0), slab(brick, 0.5), slab(SIDEWALK, 0.5)];
+        let laid = laid(&pieces, DVec2::ZERO, &[]);
+        assert_eq!(laid.keys().collect::<Vec<_>>(), [&brick]);
+        let corners = laid[&brick].mesh().count_vertices();
+        assert_eq!(corners, 3 * 2 * 3);
+        let plain = model(&pieces, DVec2::ZERO);
+        assert_eq!(plain[&brick].mesh().count_vertices(), corners);
+        assert_eq!(plain[&SIDEWALK].mesh().count_vertices(), 12);
+    }
+
     #[test]
     fn a_sidewalk_stops_at_the_kerb_of_the_street_across() {
         let main = arm(1.0, 0.0, 4.0);
@@ -1458,12 +1551,21 @@ mod tests {
     #[test]
     fn a_city_street_gets_sidewalks_unless_tagged_otherwise() {
         let k = kerbs(6.0, Sides::default(), true, Style::default());
-        assert_eq!(k.sidewalk_m, [2.2, 2.2]);
+        assert_eq!((k.sidewalk_m, k.guessed), ([2.2, 2.2], [true; 2]));
+        let tagged = kerbs(6.0, Sides(1), true, Style::default());
+        assert_eq!(tagged.guessed, [false, true]);
         assert!(!kerbs(6.0, Sides::default(), false, Style::default()).any());
         // sidewalk:left=no, right mapped separately.
         let k = kerbs(8.0, Sides(2 | 3 << 2), true, Style::default());
         assert_eq!(k.sidewalk_m, [0.0, 0.0]);
         assert!(k.walked, "on the path mapped beside it");
+        // One mapped as a path of its own is drawn from the kerb where it has a pattern.
+        let sides = Sides(3 | 2 << 2);
+        let k = kerbs(8.0, sides, true, Style::default());
+        assert_eq!(k.laid(Walk::Concrete, 8.0, sides), k);
+        let laid = k.laid(Walk::RedHerringbone, 8.0, sides);
+        assert_eq!((k.sidewalk_m, laid.sidewalk_m), ([0.0; 2], [3.0, 0.0]));
+        assert_eq!(laid.paving, paving::walk_paint(Walk::RedHerringbone));
         let none = kerbs(8.0, Sides(2 | 2 << 2), true, Style::default());
         assert!(!none.walked);
     }
@@ -1673,8 +1775,8 @@ mod tests {
             ends.collect::<Vec<_>>()
         };
         let (mut whole, mut cut) = (Vec::new(), Vec::new());
-        block_sidewalks(&mut whole, &Flat, corners, [2.0; 4]);
-        block_sidewalks(&mut cut, &Canal, corners, [2.0; 4]);
+        block_sidewalks(&mut whole, &Flat, corners, [2.0; 4], SIDEWALK);
+        block_sidewalks(&mut cut, &Canal, corners, [2.0; 4], SIDEWALK);
         let (whole, cut) = (ends(whole), ends(cut));
         let wet = |ends: &[[f32; 2]]| {
             let over = |e: &&[f32; 2]| e[0].min(e[1]) < 23.9 && e[0].max(e[1]) > 16.1;
@@ -1727,7 +1829,7 @@ mod tests {
             DVec2::new(0.0, 20.0),
         ];
         let mut pieces = Vec::new();
-        block_sidewalks(&mut pieces, &Flat, corners, [2.0, 1.0, 2.0, 0.0]);
+        block_sidewalks(&mut pieces, &Flat, corners, [2.0, 1.0, 2.0, 0.0], SIDEWALK);
         let slabs: Vec<_> = pieces
             .iter()
             .map(|p| match p {
@@ -1842,6 +1944,8 @@ mod tests {
             walked: true,
             cycle: [Cycle::Lane, Cycle::SharedLane],
             surface: Some(RED_TRACK),
+            paving: crate::paving::CONCRETE,
+            guessed: [false; 2],
         };
         lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
         assert!(
@@ -1864,6 +1968,8 @@ mod tests {
             walked: true,
             cycle: [Cycle::Lane, Cycle::None],
             surface: None,
+            paving: crate::paving::CONCRETE,
+            guessed: [false; 2],
         };
         lay_strip(&mut plain, &Flat, seg, [n, n], 4.0, &plain_k, (0.0, 60.0));
         assert!(
@@ -1889,6 +1995,8 @@ mod tests {
                 walked: true,
                 cycle: [Cycle::Track, Cycle::Track],
                 surface,
+                paving: SIDEWALK,
+                guessed: [false; 2],
             };
             lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
             let tracks: Vec<_> = pieces
@@ -1901,7 +2009,7 @@ mod tests {
                 .filter_map(|p| match p {
                     Piece::Slab {
                         colour, rise, edge, ..
-                    } if *colour == SIDEWALK => Some((*rise, edge[0].z.abs())),
+                    } if paving::is_walk(*colour) => Some((*rise, edge[0].z.abs())),
                     _ => None,
                 })
                 .collect();

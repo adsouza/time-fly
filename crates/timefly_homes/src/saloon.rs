@@ -11,7 +11,7 @@ use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::frontier_town::{FLOOR_M, FrontierLot};
-use timefly_settlement::meshes::frontier::{SALOON_DOOR, SALOON_ROOM, SALOON_SIGN};
+use timefly_settlement::meshes::frontier::{SALOON_DOOR, SALOON_ROOM};
 
 use crate::build::{Hour, INSET_M, Inside, Space, mesh, meshes};
 use crate::facade::Rect;
@@ -25,6 +25,9 @@ use crate::plan::{Gap, Home, Opening, Room, Run};
 use crate::rooms::room;
 use crate::stock::{Glass, Piece, make};
 use crate::style::{Dice, Place, Style, style};
+
+mod sign;
+use sign::sign;
 
 /// How far (m) the lining stands in from the building's walls, and from its front wall, whose
 /// windows are set in it.
@@ -636,76 +639,6 @@ fn leaf(c: Tint) -> Vec<Patch> {
     out
 }
 
-/// A letter's strokes in a box one wide and one high: each from `y[0]` to `y[1]`, with its two
-/// sides at its foot and at its head.
-type Stroke = ([f32; 2], [f32; 2], [f32; 2]);
-
-fn strokes(letter: char) -> Vec<Stroke> {
-    // Heavy across and light up and down, as the wood type of the day was.
-    let (t, u) = (0.23, 0.77);
-    let bar = |y: [f32; 2]| (y, [0.0, 1.0], [0.0, 1.0]);
-    let post = |x: [f32; 2], y: [f32; 2]| (y, x, x);
-    let (left, right) = ([0.0, 0.2], [0.8, 1.0]);
-    match letter {
-        'S' => vec![
-            bar([0.0, t]),
-            bar([0.39, 0.61]),
-            bar([u, 1.0]),
-            post(right, [t, 0.39]),
-            post(left, [0.61, u]),
-        ],
-        'A' => vec![
-            ([0.0, 1.0], [0.0, 0.26], [0.36, 0.56]),
-            ([0.0, 1.0], [0.74, 1.0], [0.44, 0.64]),
-            ([0.22, 0.4], [0.2, 0.8], [0.2, 0.8]),
-        ],
-        'L' => vec![post(left, [t, 1.0]), bar([0.0, t])],
-        'N' => vec![
-            post(left, [0.0, 1.0]),
-            post(right, [0.0, 1.0]),
-            ([0.0, 1.0], [0.7, 0.98], [0.02, 0.3]),
-        ],
-        _ => vec![
-            bar([0.0, t]),
-            bar([u, 1.0]),
-            post(left, [t, u]),
-            post(right, [t, u]),
-        ],
-    }
-}
-
-/// `SALOON` in painted wooden letters on the board over the door.
-fn sign() -> Vec<Patch> {
-    let (word, wide, gap, high) = ("SALOON", 0.72, 0.2, 0.74);
-    let c = tint(0xe9d9a6);
-    let from = -(6.0 * wide + 5.0 * gap) / 2.0;
-    let z = z_of(SALOON_SIGN.2) - 0.01;
-    let foot = (SALOON_SIGN.1[0] + SALOON_SIGN.1[1] - high) / 2.0;
-    let mut out = Vec::new();
-    for (k, letter) in word.chars().enumerate() {
-        let x0 = from + k as f32 * (wide + gap);
-        // Strokes cross: each stands a little prouder than the last.
-        for (n, (y, low, top)) in strokes(letter).into_iter().enumerate() {
-            let first = out.len();
-            block(S::Plain, c, Vec3::ZERO, Vec3::ONE, &mut out);
-            for p in &mut out[first..] {
-                let at = p.at.map(|q| {
-                    let side = usize::from(q.x > 0.5);
-                    let x = low[side] + (top[side] - low[side]) * q.y;
-                    let deep = 0.04 + 0.003 * n as f32;
-                    v(
-                        x0 + x * wide,
-                        foot + high * (y[0] + (y[1] - y[0]) * q.y),
-                        z + deep * q.z,
-                    )
-                });
-                *p = flat(S::Plain, c, at, Vec2::ZERO);
-            }
-        }
-    }
-    out
-}
-
 /// The saloon at `place` with its own form's `form`, made for `hour`.
 pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
     let home = plan(seed);
@@ -748,7 +681,7 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
     Inside {
         cut: form.clone(),
         meshes: meshes(&all),
-        outside: Some(mesh(sign().iter().map(|p| (p, [p.colour; 4])))),
+        outside: Some(mesh(sign(seed).iter().map(|p| (p, [p.colour; 4])))),
         mirrors: furniture
             .mirrors
             .iter()
@@ -785,7 +718,7 @@ mod tests {
             year: YearCe(year),
         };
         inside(
-            &mesh(sign().iter().map(|p| (p, [p.colour; 4]))),
+            &mesh(sign(5).iter().map(|p| (p, [p.colour; 4]))),
             &place,
             seed,
             hour,
@@ -855,15 +788,6 @@ mod tests {
             assert!((0.0..0.05).contains(&inner), "{inner}");
         }
         assert!(across[1] - across[0] > 2.0 * half - 0.1, "{across:?}");
-    }
-
-    #[test]
-    fn the_sign_fills_its_board() {
-        let (half, [foot, head], _) = SALOON_SIGN;
-        let at: Vec<Vec3> = sign().iter().flat_map(|p| p.at).collect();
-        let widest = at.iter().map(|p| p.x.abs()).fold(0.0, f32::max);
-        assert!(widest < half - 0.1 && widest > half * 0.7, "{widest}");
-        assert!(at.iter().all(|p| p.y > foot + 0.1 && p.y < head - 0.1));
     }
 
     /// The first towns' saloons are of bare boards; later ones are papered. The lamps burn on

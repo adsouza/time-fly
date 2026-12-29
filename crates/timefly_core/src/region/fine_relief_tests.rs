@@ -295,3 +295,25 @@ fn a_region_reads_only_the_boxes_near_it_and_decodes_none_it_does_not_read() {
         .collect();
     assert_eq!(decoded, ["grand-canyon"]);
 }
+
+/// Xochimilco's lake bed lies level at 2,240 m, where every mountain gets made-up ridges; a gorge
+/// keeps its rough walls, and the lake bed's own box hands over to the hills round it.
+#[test]
+fn only_an_old_lake_bed_goes_without_the_mountains_detail() {
+    let relief = FineRelief::parse_lazy(bytes()).unwrap();
+    let levelled = |lat: f64, lon: f64| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        relief.levelled_at_in(&relief.near(dir, 200_000.0), dir)
+    };
+    assert_eq!(levelled(19.2665, -99.094), 1.0, "the canals");
+    assert_eq!(levelled(36.1006, -112.095), 0.0, "the Grand Canyon");
+    assert_eq!(levelled(20.0, -99.094), 0.0, "off the box");
+    for id in LAKE_BEDS {
+        let b = relief.boxes.iter().find(|b| b.id == id).expect(id);
+        assert_eq!(
+            levelled(b.south, 0.5 * (b.west + b.east())),
+            0.0,
+            "{id}'s edge"
+        );
+    }
+}

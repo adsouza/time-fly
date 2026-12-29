@@ -8,30 +8,41 @@
 
 pub mod bamboo;
 pub mod bears;
+pub mod bitten;
 pub mod boughs;
+pub mod carcass;
 pub mod cenozoic;
 pub mod coat;
 pub mod colonies;
 pub mod desert;
 pub mod drinking;
+pub mod ducks;
 pub mod early;
 pub mod fauna;
+pub mod gila;
 pub mod grazers;
 pub mod great_herds;
 pub mod herds;
 pub mod horses;
+pub mod kangaroo;
+pub mod legs;
 pub mod limbs;
 pub mod llama;
 pub mod modern;
+pub mod on_foot;
 pub mod pond_turtle;
+pub mod raccoons;
 pub mod roam;
 pub mod sightings;
 pub mod snakes;
+pub mod squirrels;
 pub mod style;
 pub mod survey;
+mod sweep;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod theropods;
+pub mod wire_birds;
 pub mod zebras;
 
 use bevy_color::Color;
@@ -49,7 +60,7 @@ use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
-use timefly_geom::{Builder, oval, profile, scutes, taper};
+use timefly_geom::{Builder, oval, profile, scutes, taper, tube};
 
 /// Rest positions of a plant mesh's full-detail leaf cards (mesh units), for `kind`'s mesh
 /// `variant`: what a browsing giraffe or moose reaches for.
@@ -83,8 +94,11 @@ pub enum Motion {
     Tusks(Vec3),
     Nod(Vec3, f32),
     Breathe,
-    /// An ape's feeding arm, lifting leaves to the mouth once a round (`modern::feed_pose`).
-    Feed(modern::Arm),
+    /// A body that breathes over legs that move, about the height (m) of its middle.
+    Heave(f32),
+    /// An ape's feeding arm, lifting leaves to the mouth once a round (`modern::feed_pose`), and a
+    /// foreleg when it walks.
+    Feed(modern::Arm, limbs::Limb),
     /// A jaw that chews what the arm brought, and gapes like `Jaw` when the animal is alert.
     Munch(Vec3, f32),
     /// A tail that swishes about its root now and then (the shell's `scene::tail::swish`); `true` once spawned
@@ -97,6 +111,20 @@ pub enum Motion {
     Leg(limbs::Limb, limbs::Bone),
     /// A long tail that sways about its root as the animal walks and turns.
     Sway(Vec3),
+    /// A snake's body, which bends at the joints it is bound to.
+    Spine(snakes::Snake),
+    /// The skin round one of a carcass's sites ([`bitten::Site`]), or the hole that so many bites
+    /// have left there; one that isn't drawn shrinks to the given point inside the body.
+    Bitten(u8, u8, Vec3),
+    /// Meat in a hunter's jaws, about its middle, drawn while it holds some.
+    Morsel(Vec3),
+}
+
+impl Motion {
+    /// Whether a part with this motion shows on an animal that does nothing.
+    pub fn shows_at_rest(self) -> bool {
+        !matches!(self, Motion::Morsel(_) | Motion::Bitten(_, 1.., _))
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -574,6 +602,17 @@ pub fn named_models() -> Vec<(String, Model)> {
     for coat in 1..horses::COATS.len() {
         all.push((format!("modern_IcelandicHorse_{coat}"), horses::model(coat)));
     }
+    for (kind, model) in on_foot::RESTING.into_iter().zip(on_foot::models()) {
+        let name = match kind {
+            herds::LIONESS => "modern_Lioness".to_owned(),
+            k if k >= modern::BASE => format!("modern_{:?}", modern::ALL[k - modern::BASE]),
+            k => format!("cenozoic_{:?}", cenozoic::ALL[k - cenozoic::BASE]),
+        };
+        all.push((format!("{name}_on_foot"), model));
+    }
+    for (kill, model) in carcass::Kill::ALL.into_iter().zip(carcass::models()) {
+        all.push((format!("carcass_{kill:?}"), model));
+    }
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all
 }
@@ -584,7 +623,7 @@ pub fn feeding_pose(model: &Model) -> Model {
         .iter()
         .map(|(Painted(mesh, colour, coat), motion)| {
             let pose = match *motion {
-                Motion::Feed(arm) => {
+                Motion::Feed(arm, _) => {
                     let (turn, shift) = modern::feed_pose(arm, 1.);
                     Transform::from_translation(shift).with_rotation(turn)
                 }
@@ -618,6 +657,10 @@ pub const SAUROPOD_SCALE: f32 = 2.;
 pub const MUZZLE: f32 = 4.48;
 
 pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
+    let kind = match on_foot::resting(kind) {
+        herds::LIONESS => modern::BASE + modern::Animal::Lion as usize,
+        k => k,
+    };
     if kind >= modern::BASE {
         modern::footprint(modern::ALL[kind - modern::BASE])
     } else if kind >= cenozoic::BASE {
@@ -995,6 +1038,7 @@ mod tests {
             ("modern_Rhino", Skin::Hide),
             ("modern_Dragon", Skin::Scales),
             ("modern_Python", Skin::Scales),
+            ("modern_GilaMonster", Skin::Beads),
             ("cenozoic_Woolly", Skin::Shag),
             ("cenozoic_StraightTusk", Skin::Hide),
             ("desert_Bactrian", Skin::Shag),

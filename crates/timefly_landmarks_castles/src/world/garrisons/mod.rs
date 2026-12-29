@@ -1,16 +1,36 @@
 //! Famous military bases: Egypt's fort at the Second Cataract, a Roman cohort's fort on the
-//! German frontier, and the Ming pass at the western end of the Great Wall.
+//! German frontier, the Ming pass at the western end of the Great Wall, the shipyard that built
+//! Venice's fleet, the fort in Charleston's harbour, the barracks over the Bosphorus, the gold vault
+//! at Fort Knox, Pearl Harbor, Area 51, and the museum where tanks retire.
 //!
 //! The pad under a landmark is level, so a fort's ground stands a little over it, and its ditches
 //! go down to the pad between that ground and a bank that slopes away outside.
 use super::*;
 
+mod area51;
+mod arsenal;
+mod bovington;
 mod buhen;
 mod jiayuguan;
+mod knox;
+mod pearl;
 mod saalburg;
+mod selimiye;
+mod sumter;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
+        "venice-arsenal-gate" => arsenal::gate(s),
+        "venice-arsenal-corderie" => arsenal::rope_walk(s),
+        "venice-arsenal-sheds" => arsenal::sheds(s),
+        "fort-sumter" => sumter::fort(s),
+        "selimiye-barracks" => selimiye::barracks(s),
+        "fort-knox-depository" => knox::depository(s),
+        "uss-arizona-memorial" => pearl::arizona(s),
+        "uss-missouri" => pearl::missouri(s),
+        "area-51-first-hangars" => area51::first_hangars(s),
+        "area-51-hangar-18" => area51::hangar_18(s),
+        "bovington-tank-museum" => bovington::museum(s),
         "buhen-fortress" => buhen::fortress(s),
         "saalburg-fort" => saalburg::fort(s),
         "jiayuguan-fort" => jiayuguan::fort(s),
@@ -126,6 +146,61 @@ fn fronting(s: &mut Site, at: Vec2, out: Vec2, f: impl FnOnce(&mut Site)) {
     s.placed(at, (-out.x).atan2(out.y), f);
 }
 
+/// A block of brick.
+fn brickwork(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32) {
+    s.with_finish(Finish::Brick, |s| s.block(c, rect, lo, hi));
+}
+
+/// Two slopes of tiles that stand out past the walls, open under the eaves.
+fn tiled(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y: f32, rise: f32) {
+    let along = if l >= w { Vec2::X } else { Vec2::Y };
+    let (long, half) = (0.5 * l.max(w) + 0.5, 0.5 * l.min(w));
+    let out = (half + 0.7) / half;
+    let p = Vec2::new(x, z);
+    for side in [-1., 1.] {
+        let across = along.perp() * side * half * out;
+        let foot = y + rise * (1. - out);
+        let ridge = |u: f32| point(p + along * u * long, y + rise);
+        let eave = |u: f32| point(p + along * u * long + across, foot);
+        let quad = [ridge(-1.), ridge(1.), eave(1.), eave(-1.)];
+        let up = point(along.perp() * side, 1.);
+        face(s.m.part(c), &quad, up);
+        face(s.m.part(c), &quad.map(|q| q - Vec3::Y * 0.22), -up);
+        let edge = [
+            eave(-1.),
+            eave(1.),
+            eave(1.) - Vec3::Y * 0.22,
+            eave(-1.) - Vec3::Y * 0.22,
+        ];
+        face(s.m.part(c), &edge, point(across, 0.));
+        for u in [-1., 1.] {
+            let end = [
+                ridge(u),
+                eave(u),
+                eave(u) - Vec3::Y * 0.22,
+                ridge(u) - Vec3::Y * 0.22,
+            ];
+            face(s.m.part(c), &end, point(along * u, 0.));
+        }
+    }
+    let (l, w) = if l >= w {
+        (2. * long, 2. * half)
+    } else {
+        (2. * half, 2. * long)
+    };
+    for (t, k) in [(0., 0.76), (0.34, 0.42), (0.67, 0.14)] {
+        let size = if l >= w {
+            Vec2::new(l, w * k)
+        } else {
+            Vec2::new(l * k, w)
+        };
+        s.m.collide(
+            point(p, y + rise * (t + 0.167)),
+            Vec3::new(size.x, rise / 3., size.y),
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::tests::{at, at_lod, occupied};
@@ -219,5 +294,114 @@ mod tests {
         // In by the west gate, over the ditch.
         let fort = at("buhen-fortress", -1619);
         assert!(open(&fort, [[-108., 0.], [-90., 0.]], 5.));
+    }
+
+    #[test]
+    fn the_arsenals_canal_and_land_gate_are_open() {
+        for year in [1200, 1526, 1991] {
+            let gate = at("venice-arsenal-gate", year);
+            for z in [-6., 6.] {
+                assert!(open(&gate, [[-20., z], [30., z]], 7.), "{year} {z}");
+            }
+            // A boat goes under the bridge.
+            assert!(open(&gate, [[-20., 0.], [30., 0.]], 2.6), "{year}");
+            let land = open(&gate, [[-12., -18.1], [14., -18.1]], 4.6);
+            assert_eq!(land, year > 1460, "{year}");
+        }
+    }
+
+    #[test]
+    fn a_fly_can_go_the_length_of_the_rope_walk() {
+        for year in [1350, 1600, 1991] {
+            let hall = at("venice-arsenal-corderie", year);
+            assert!(open(&hall, [[-170., 0.], [170., 0.]], 3.), "{year}");
+            assert!(!open(&hall, [[0., -20.], [0., 0.]], 3.), "{year}");
+        }
+    }
+
+    #[test]
+    fn napoleon_empties_the_galley_sheds() {
+        let solid = |year| at("venice-arsenal-sheds", year).colliders.len();
+        assert!(solid(1600) > 100 + solid(1820));
+        // In from the dock, between two hulls.
+        let sheds = at("venice-arsenal-sheds", 1600);
+        assert!(open(&sheds, [[0.3, 40.], [0.3, -15.]], 3.));
+        assert!(!open(&sheds, [[4., 40.], [4., -15.]], 2.));
+    }
+
+    #[test]
+    fn fort_sumter_is_open_by_its_gate_and_loses_its_top() {
+        let top = |year| {
+            let m = at("fort-sumter", year);
+            // The wall that looks at the sea.
+            let near = |p: &Vec3| (p.x - 46.).abs() < 14. && (p.z - 33.).abs() < 20.;
+            m.triangles()
+                .flatten()
+                .filter(near)
+                .fold(0f32, |t, p| t.max(p.y))
+        };
+        assert!(top(1857) > 13. && top(1900) < 10.);
+        // In by the wharf, through the quarters.
+        let [a, b] = [[-38.7, 63.7], [-3., 5.]];
+        assert!(open(&at("fort-sumter", 1857), [a, b], 4.4));
+        assert!(!open(&at("fort-sumter", 1900), [a, b], 4.4));
+    }
+
+    #[test]
+    fn the_barracks_gates_open_on_the_parade() {
+        for year in [1857, 2026] {
+            let m = at("selimiye-barracks", year);
+            assert!(open(&m, [[-140., 0.], [-90., 0.]], 4.), "{year}");
+            assert!(open(&m, [[30., 105.], [30., 98.]], 4.), "{year}");
+            assert!(!open(&m, [[30., 105.], [30., 60.]], 4.), "{year}");
+        }
+        assert!(occupied(&at("selimiye-barracks", 1857), 129., 30., 95.));
+    }
+
+    #[test]
+    fn the_gold_vault_stands_open() {
+        let m = at("fort-knox-depository", 2026);
+        assert!(open(&m, [[0., 60.], [0., 2.]], 2.6));
+        // Not through the wall.
+        assert!(!open(&m, [[8., 60.], [8., 2.]], 2.6));
+        assert!(m.lamps.len() >= 2);
+    }
+
+    #[test]
+    fn the_white_bridge_stands_over_the_wreck_from_1962() {
+        let inside = |year| {
+            let m = at("uss-arizona-memorial", year);
+            m.triangles()
+                .flatten()
+                .filter(|p| p.z.abs() > 20. && p.x.abs() < 6.)
+                .fold(0f32, |t, p| t.max(p.y))
+        };
+        assert!(inside(1950) < 3. && inside(1974) > 7.);
+        let m = at("uss-arizona-memorial", 2026);
+        assert!(open(&m, [[0., 18.], [0., -18.]], 4.6));
+        // The wreck below is not ours: the water over it is clear.
+        assert!(!occupied(&m, 40., -2., 0.7));
+    }
+
+    #[test]
+    fn the_hangars_doors_are_open_and_the_spy_plane_goes_home() {
+        let hangar = at("area-51-hangar-18", 1991);
+        assert!(open(&hangar, [[0., 80.], [0., 36.]], 8.));
+        let solid = |year| at("area-51-first-hangars", year).colliders.len();
+        assert!(solid(1964) > solid(1991) && solid(1974) > solid(1991));
+    }
+
+    #[test]
+    fn the_tank_museum_is_open_and_gains_its_curved_hall() {
+        for year in [1950, 1974, 1991, 2026] {
+            let m = at("bovington-tank-museum", year);
+            // In at a workshop's door and along the aisle between the tanks.
+            assert!(open(&m, [[-9., 20.], [-9., 2.]], 4.4), "{year}");
+            assert!(!open(&m, [[1.5, 20.], [1.5, -20.]], 4.4), "{year}");
+        }
+        let hall = |year| occupied(&at("bovington-tank-museum", year), 30., 9.3, 50.);
+        assert!(hall(2026) && !hall(1991));
+        let m = at("bovington-tank-museum", 2026);
+        assert!(open(&m, [[80., 54.], [48., 56.]], 4.));
     }
 }

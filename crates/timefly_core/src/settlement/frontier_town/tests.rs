@@ -157,3 +157,25 @@ fn no_two_towns_share_a_name() {
     names.dedup();
     assert_eq!(names.len(), all);
 }
+
+#[test]
+fn no_two_saloons_of_a_town_take_the_same_name() {
+    let mut firsts = std::collections::HashSet::new();
+    for seed in 0..200 {
+        let site = town(300, seed);
+        let count = count(&layout(&site), Design::Saloon) as u32;
+        assert!(count < SALOON_NAMES, "{count}");
+        // More of them than any town has, and looks at both ends of the range.
+        let looks = (0..SALOON_NAMES).map(|n| {
+            let own = [n * 7, u32::MAX - n][n as usize % 2];
+            let look = saloon_look(&site, n, own);
+            assert!(look.abs_diff(own) < 2 * SALOON_NAMES);
+            look % SALOON_NAMES
+        });
+        let names: Vec<u32> = looks.collect();
+        firsts.insert(names[0]);
+        let names: std::collections::HashSet<u32> = names.into_iter().collect();
+        assert_eq!(names.len(), SALOON_NAMES as usize);
+    }
+    assert!(firsts.len() > 35, "towns start all over the list");
+}

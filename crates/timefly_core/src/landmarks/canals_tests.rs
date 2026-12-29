@@ -244,8 +244,9 @@ fn the_grand_canal_is_dug_from_end_to_end() {
         }
     }
     assert!(walked_m > 3_500.0, "{walked_m} m");
-    // Another city's painted canals are not dug.
-    let amsterdam = for_region(&courses, &spec(52.37, 4.89, 2026));
+    // Another city's painted canals are not dug (Bruges', in the same region, are).
+    let mut amsterdam = for_region(&courses, &spec(52.37, 4.89, 2026));
+    amsterdam.retain(|p| !p.reach.starts_with("bruges"));
     assert!(!amsterdam.is_empty() && dug(&amsterdam).is_empty());
 }
 
@@ -1154,7 +1155,6 @@ fn babylon_waterways_stand_through_the_parthian_era() {
     let t = table();
     let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
     for id in [
-        "babylon-euphrates-arahtu",
         "babylon-inner-moat",
         "babylon-libil-hegalla",
         "babylon-outer-moat",

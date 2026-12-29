@@ -53,6 +53,16 @@ pub(crate) fn remove_folder(folder: &Path) -> io::Result<()> {
     }
 }
 
+/// Removes the file at `path`, and says whether there was one.
+#[cfg(not(target_arch = "wasm32"))]
+#[tracing::instrument(level = "debug", err(level = "warn"))]
+pub(crate) fn remove_file(path: &Path) -> io::Result<bool> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        removed => removed.map(|()| true),
+    }
+}
+
 /// Puts the folder `new` in the place of `current`, which goes to `aside`. All three are on one
 /// disk. A failure leaves `current` where it was.
 #[cfg(not(target_arch = "wasm32"))]

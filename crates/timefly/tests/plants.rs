@@ -530,7 +530,9 @@ fn the_boulder_cap_fades_the_farthest() {
 #[test]
 fn an_unplaced_tile_gives_no_obstacles() {
     use timefly::fly_camera::{FlyState, Obstacle};
-    use timefly::scene::obstacles::{NearObstacles, OBSTACLE_REACH_M, plant_obstacle};
+    use timefly::scene::obstacles::{
+        NearObstacles, OBSTACLE_REACH_M, buttress_obstacles, plant_obstacle,
+    };
     let mut app = plant_app(PlantSettings::default());
     let grid = rainforest();
     let v = view(&grid, 0.0, 0.0, 3.0, DVec2::new(0.0, -1.0));
@@ -556,7 +558,7 @@ fn an_unplaced_tile_gives_no_obstacles() {
         .flat_map(|t| {
             t.plants
                 .iter()
-                .filter_map(plant_obstacle)
+                .flat_map(|p| plant_obstacle(p).into_iter().chain(buttress_obstacles(p)))
                 .collect::<Vec<_>>()
         })
         .collect();

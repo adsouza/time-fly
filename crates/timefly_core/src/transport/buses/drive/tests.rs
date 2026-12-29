@@ -494,3 +494,82 @@ fn a_bus_moves_over_to_the_road_that_is_drawn() {
         None
     );
 }
+
+/// Blackfriars Bridge as it lay in 1900, at a small angle to today's street: a cab came through
+/// its parapet.
+#[test]
+fn a_bus_follows_a_long_road_that_lies_at_an_angle_to_its_street() {
+    /// Roads everywhere, but the one running east goes from 5 m south of its street to 5 m
+    /// north of it.
+    struct Askew;
+    fn off_middle(at: DVec2) -> f64 {
+        at.y + (at.x - 200.0) * 0.025
+    }
+    impl Roads for Askew {
+        fn height_m(&self, at: DVec2, way: DVec2, _: Option<f64>) -> Option<f64> {
+            let on = way.x < 0.8 || at.y < -100.0 || off_middle(at).abs() < 4.5;
+            on.then_some(0.0)
+        }
+    }
+    let square: [&[[f64; 2]]; 4] = [
+        &[[0.0, 0.0], [400.0, 0.0]],
+        &[[400.0, 0.0], [400.0, -300.0]],
+        &[[400.0, -300.0], [0.0, -300.0]],
+        &[[0.0, -300.0], [0.0, 0.0]],
+    ];
+    let streets: Vec<_> = (0..4u32)
+        .map(|k| (k, (k + 1) % 4, false, square[k as usize]))
+        .collect();
+    let net = made_up(&streets);
+    let basis = frame(51.5, 0.0);
+    let world = World {
+        net: &net,
+        basis: &basis,
+        roads: &Askew,
+    };
+    let mut fleet = Fleet::new(7, TODAY, 2);
+    let mut seen = 0;
+    for _ in 0..(300.0 / DT) as usize {
+        fleet.step(DT, DVec2::ZERO, &world);
+        for at in fleet.buses.iter().map(|b| b.pose().at.truncate_height()) {
+            if (30.0..370.0).contains(&at.x) && at.y > -30.0 {
+                seen += 1;
+                let off = off_middle(at);
+                // All of it is on the road.
+                assert!((-3.8..3.0).contains(&off), "{off} at {at}");
+            }
+        }
+    }
+    // One bus, some of the time: there is a street of 1.4 km.
+    assert!(seen > 500, "{seen}");
+}
+
+#[test]
+fn what_is_quick_waits_behind_a_slow_cart_and_never_drives_through_it() {
+    use crate::transport::buses::carts::Cart;
+    const MIX: Mix = &[
+        (Kind::Cart(Cart::OxDray), 0.5),
+        (Kind::Cart(Cart::Hansom), 0.5),
+    ];
+    let mut behind = 0.0_f64;
+    let mut longest = 0.0_f64;
+    drive_in((Town::London, MIX), &Unlit, [51.545, -0.1, 10.0], |fleet| {
+        let mut waits = false;
+        for a in &fleet.buses {
+            for b in &fleet.buses {
+                let (p, q) = (a.pose(), b.pose());
+                if a.id == b.id || p.ahead.dot(q.ahead) < 0.9 {
+                    continue;
+                }
+                assert!(!overlap(&p, &q), "{a:?} {b:?}");
+                let quick = a.kind == Kind::Cart(Cart::Hansom) && b.kind != a.kind;
+                let near = p.at.distance(q.at) < 14.0 && (q.at - p.at).dot(p.ahead) > 0.0;
+                waits |= quick && near && a.speed() > 0.3 && a.speed() < 1.5;
+            }
+        }
+        behind = if waits { behind + DT } else { 0.0 };
+        longest = longest.max(behind);
+    });
+    // Longer than it would stand behind one that has broken down.
+    assert!(longest > PATIENCE_S, "{longest}");
+}

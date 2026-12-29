@@ -18588,6 +18588,7 @@
             "water_outlines": [
               {
                 "name": "The Pond",
+                "depth_m": 1.5,
                 "ring": [
                   [-2020.5, 148.0], [-1973.5, 121.0], [-1943.0, 111.5], [-1935.5, 117.5],
                   [-1937.0, 128.5], [-1942.5, 131.5], [-1954.5, 125.0], [-1964.5, 127.0],
@@ -18641,6 +18642,8 @@
               },
               {
                 "name": "Conservatory Water",
+                "banks": "quay",
+                "depth_m": 0.9,
                 "ring": [
                   [-937.5, 328.0], [-923.0, 321.5], [-922.5, 314.0], [-871.5, 300.0],
                   [-816.0, 314.5], [-816.0, 322.0], [-800.5, 330.5], [-798.5, 341.0],
@@ -18671,6 +18674,7 @@
               },
               {
                 "name": "The Pool",
+                "depth_m": 1.2,
                 "ring": [
                   [1343.5, -312.0], [1349.0, -320.0], [1340.0, -353.5], [1342.5, -365.0],
                   [1360.0, -378.0], [1369.0, -374.0], [1380.0, -375.5], [1382.0, -368.0],
@@ -18684,6 +18688,7 @@
               },
               {
                 "name": "Harlem Meer",
+                "depth_m": 2.0,
                 "ring": [
                   [1746.5, 350.0], [1777.5, 358.5], [1794.0, 358.0], [1827.0, 345.0],
                   [1841.5, 328.0], [1844.5, 318.5], [1836.5, 298.5], [1873.5, 292.5],
@@ -18785,7 +18790,7 @@
           },
           "caption": "laid out 1858",
           "top_m": 20.0,
-          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, and the park drawn level on one pad"]
+          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "https://dec.ny.gov/places/harlem-meer (5 to 7 feet deep at most) and https://dec.ny.gov/places/100th-street-pool (the Pool: two to three feet on average)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, the depths of the Pond, Turtle Pond and Conservatory Water (0.9 m: it was 'scarcely three feet deep' in 1891, https://en.wikipedia.org/wiki/Conservatory_Water), and the park drawn level on one pad"]
         },
         {
           "from": 1937,
@@ -18803,6 +18808,7 @@
             "water_outlines": [
               {
                 "name": "The Pond",
+                "depth_m": 1.5,
                 "ring": [
                   [-2020.5, 148.0], [-1973.5, 121.0], [-1943.0, 111.5], [-1935.5, 117.5],
                   [-1937.0, 128.5], [-1942.5, 131.5], [-1954.5, 125.0], [-1964.5, 127.0],
@@ -18856,6 +18862,8 @@
               },
               {
                 "name": "Conservatory Water",
+                "banks": "quay",
+                "depth_m": 0.9,
                 "ring": [
                   [-937.5, 328.0], [-923.0, 321.5], [-922.5, 314.0], [-871.5, 300.0],
                   [-816.0, 314.5], [-816.0, 322.0], [-800.5, 330.5], [-798.5, 341.0],
@@ -18867,6 +18875,7 @@
               },
               {
                 "name": "Turtle Pond",
+                "depth_m": 1.2,
                 "ring": [
                   [-422.5, -78.0], [-415.5, -77.0], [-414.5, -83.0], [-408.0, -82.5],
                   [-397.0, -93.0], [-385.5, -94.5], [-367.5, -75.0], [-361.0, -56.0],
@@ -18899,6 +18908,7 @@
               },
               {
                 "name": "The Pool",
+                "depth_m": 1.2,
                 "ring": [
                   [1343.5, -312.0], [1349.0, -320.0], [1340.0, -353.5], [1342.5, -365.0],
                   [1360.0, -378.0], [1369.0, -374.0], [1380.0, -375.5], [1382.0, -368.0],
@@ -18912,6 +18922,7 @@
               },
               {
                 "name": "Harlem Meer",
+                "depth_m": 2.0,
                 "ring": [
                   [1746.5, 350.0], [1777.5, 358.5], [1794.0, 358.0], [1827.0, 345.0],
                   [1841.5, 328.0], [1844.5, 318.5], [1836.5, 298.5], [1873.5, 292.5],
@@ -19022,7 +19033,7 @@
           },
           "caption": "laid out 1858, Great Lawn 1937",
           "top_m": 20.0,
-          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, and the park drawn level on one pad"]
+          "sources": ["https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)", "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)", "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)", "https://dec.ny.gov/places/harlem-meer (5 to 7 feet deep at most) and https://dec.ny.gov/places/100th-street-pool (the Pool: two to three feet on average)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the waters' shores (base water: The Lake with Bank Rock Bay and Wagner Cove, the Pond, the Pool, Harlem Meer, Conservatory Water, Turtle Pond, the Reservoir) and the meadows' edges (base land use: Sheep Meadow, the Great Lawn, North and East Meadows and the named lawns of 0.75 ha or more), in the skyline's frame (data/culture/skylines.json), simplified to 2.5-3 m", "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the woods, the paths, the pitches and the trees mapped one by one; 18,000 in all after https://centralparknyc.org/articles/central-park-tree-guide (over 18,000), the rest placed by tools/bakers/bake_park_trees.py", "Builder's estimates (to cite): the old Receiving Reservoir as a rounded rectangle, the Conservatory Water and the Reservoir edged in masonry, the depths of the Pond, Turtle Pond and Conservatory Water (0.9 m: it was 'scarcely three feet deep' in 1891, https://en.wikipedia.org/wiki/Conservatory_Water), and the park drawn level on one pad"]
         }
       ]
     },
@@ -19067,7 +19078,7 @@
                   [-29.0, 64.0], [-30.0, 61.5], [-37.5, 61.5], [-39.0, 64.0],
                   [-47.0, 64.0], [-47.0, 68.0], [-140.5, 68.0], [-140.0, -68.5]
                 ],
-                "quay": true,
+                "banks": "quay",
                 "depth_m": 1.8
               }
             ]
@@ -19189,6 +19200,1508 @@
             "OpenStreetMap contributors (ODbL), the water's shore, simplified to 1.0 m, surveyed 2026-12-28",
             "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the paths, the woods and the trees mapped one by one; the rest placed by tools/bakers/bake_park_trees.py",
             "Builder's estimates (to cite): the Long Water 3 m deep, the bridge a causeway 18 m wide, the island left out, and the ground round the lake drawn level on one pad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumphini-park",
+      "rank": 2110,
+      "group": "lumphini-park",
+      "name": "Lumphini Park",
+      "category": "park",
+      "anchor": [
+        13.7309,
+        100.54139
+      ],
+      "yaw_deg": 9.5,
+      "footprint": {
+        "rect": [
+          825,
+          810
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "park",
+          "params": {
+            "half_m": [
+              412.5,
+              405
+            ],
+            "seed": 1925,
+            "trees": "lumphini_park",
+            "water_outlines": [
+              {
+                "name": "สระวิทยุ (Radio Pond)",
+                "ring": [
+                  [
+                    331.5,
+                    346.5
+                  ],
+                  [
+                    320.5,
+                    347.5
+                  ],
+                  [
+                    316.0,
+                    341.0
+                  ],
+                  [
+                    309.5,
+                    320.0
+                  ],
+                  [
+                    315.0,
+                    307.5
+                  ],
+                  [
+                    321.0,
+                    297.0
+                  ],
+                  [
+                    334.5,
+                    282.5
+                  ],
+                  [
+                    341.5,
+                    277.0
+                  ],
+                  [
+                    351.0,
+                    274.5
+                  ],
+                  [
+                    361.5,
+                    275.0
+                  ],
+                  [
+                    365.5,
+                    282.0
+                  ],
+                  [
+                    364.0,
+                    288.5
+                  ],
+                  [
+                    368.0,
+                    295.5
+                  ],
+                  [
+                    367.5,
+                    302.5
+                  ],
+                  [
+                    360.5,
+                    304.5
+                  ],
+                  [
+                    362.0,
+                    330.0
+                  ],
+                  [
+                    348.5,
+                    342.0
+                  ]
+                ],
+                "depth_m": 2.0,
+                "banks": "earth"
+              },
+              {
+                "name": "สระกว้าง (the great lake) and its canals",
+                "ring": [
+                  [
+                    -277.0,
+                    297.5
+                  ],
+                  [
+                    -266.0,
+                    301.5
+                  ],
+                  [
+                    -256.5,
+                    303.0
+                  ],
+                  [
+                    -250.0,
+                    301.0
+                  ],
+                  [
+                    -244.5,
+                    296.5
+                  ],
+                  [
+                    -241.5,
+                    288.0
+                  ],
+                  [
+                    -241.5,
+                    278.5
+                  ],
+                  [
+                    -229.0,
+                    271.5
+                  ],
+                  [
+                    -225.5,
+                    268.0
+                  ],
+                  [
+                    -224.0,
+                    263.0
+                  ],
+                  [
+                    -225.5,
+                    258.0
+                  ],
+                  [
+                    -230.0,
+                    254.0
+                  ],
+                  [
+                    -233.0,
+                    247.5
+                  ],
+                  [
+                    -233.0,
+                    238.0
+                  ],
+                  [
+                    -226.0,
+                    228.0
+                  ],
+                  [
+                    -217.0,
+                    222.5
+                  ],
+                  [
+                    -212.0,
+                    211.0
+                  ],
+                  [
+                    -210.5,
+                    204.0
+                  ],
+                  [
+                    -202.0,
+                    196.5
+                  ],
+                  [
+                    -171.5,
+                    192.0
+                  ],
+                  [
+                    -157.5,
+                    187.5
+                  ],
+                  [
+                    -144.5,
+                    175.0
+                  ],
+                  [
+                    -124.5,
+                    171.5
+                  ],
+                  [
+                    -119.5,
+                    168.5
+                  ],
+                  [
+                    -107.0,
+                    164.0
+                  ],
+                  [
+                    -98.5,
+                    166.0
+                  ],
+                  [
+                    -89.5,
+                    171.0
+                  ],
+                  [
+                    -81.5,
+                    168.0
+                  ],
+                  [
+                    -76.0,
+                    164.5
+                  ],
+                  [
+                    -73.0,
+                    156.0
+                  ],
+                  [
+                    -62.5,
+                    144.0
+                  ],
+                  [
+                    -35.0,
+                    134.5
+                  ],
+                  [
+                    -27.5,
+                    130.0
+                  ],
+                  [
+                    -16.5,
+                    112.0
+                  ],
+                  [
+                    -12.0,
+                    101.5
+                  ],
+                  [
+                    -5.5,
+                    94.5
+                  ],
+                  [
+                    14.5,
+                    78.5
+                  ],
+                  [
+                    20.0,
+                    77.0
+                  ],
+                  [
+                    41.0,
+                    89.5
+                  ],
+                  [
+                    52.0,
+                    98.0
+                  ],
+                  [
+                    72.5,
+                    103.0
+                  ],
+                  [
+                    96.0,
+                    101.0
+                  ],
+                  [
+                    105.5,
+                    96.5
+                  ],
+                  [
+                    114.0,
+                    88.0
+                  ],
+                  [
+                    119.5,
+                    73.5
+                  ],
+                  [
+                    123.0,
+                    58.5
+                  ],
+                  [
+                    113.5,
+                    12.0
+                  ],
+                  [
+                    117.0,
+                    -20.0
+                  ],
+                  [
+                    113.5,
+                    -21.5
+                  ],
+                  [
+                    96.5,
+                    -47.0
+                  ],
+                  [
+                    94.0,
+                    -63.0
+                  ],
+                  [
+                    82.0,
+                    -70.5
+                  ],
+                  [
+                    71.5,
+                    -70.5
+                  ],
+                  [
+                    50.0,
+                    -62.0
+                  ],
+                  [
+                    39.0,
+                    -67.0
+                  ],
+                  [
+                    21.5,
+                    -86.0
+                  ],
+                  [
+                    10.0,
+                    -104.0
+                  ],
+                  [
+                    -2.0,
+                    -121.0
+                  ],
+                  [
+                    -11.5,
+                    -161.5
+                  ],
+                  [
+                    -3.5,
+                    -176.0
+                  ],
+                  [
+                    8.0,
+                    -183.5
+                  ],
+                  [
+                    14.0,
+                    -199.0
+                  ],
+                  [
+                    6.0,
+                    -214.5
+                  ],
+                  [
+                    -3.0,
+                    -214.0
+                  ],
+                  [
+                    -11.0,
+                    -208.0
+                  ],
+                  [
+                    -24.0,
+                    -202.5
+                  ],
+                  [
+                    -39.0,
+                    -207.0
+                  ],
+                  [
+                    -52.5,
+                    -219.0
+                  ],
+                  [
+                    -63.5,
+                    -226.0
+                  ],
+                  [
+                    -69.0,
+                    -240.5
+                  ],
+                  [
+                    -79.5,
+                    -256.5
+                  ],
+                  [
+                    -69.0,
+                    -260.5
+                  ],
+                  [
+                    -58.5,
+                    -256.0
+                  ],
+                  [
+                    -47.0,
+                    -261.0
+                  ],
+                  [
+                    -12.0,
+                    -268.0
+                  ],
+                  [
+                    6.0,
+                    -274.0
+                  ],
+                  [
+                    15.0,
+                    -279.5
+                  ],
+                  [
+                    28.5,
+                    -279.5
+                  ],
+                  [
+                    37.5,
+                    -266.0
+                  ],
+                  [
+                    47.0,
+                    -260.0
+                  ],
+                  [
+                    61.5,
+                    -253.5
+                  ],
+                  [
+                    71.5,
+                    -252.5
+                  ],
+                  [
+                    82.0,
+                    -265.5
+                  ],
+                  [
+                    82.5,
+                    -275.0
+                  ],
+                  [
+                    76.0,
+                    -290.5
+                  ],
+                  [
+                    84.5,
+                    -312.5
+                  ],
+                  [
+                    93.0,
+                    -317.5
+                  ],
+                  [
+                    109.5,
+                    -320.0
+                  ],
+                  [
+                    122.0,
+                    -331.0
+                  ],
+                  [
+                    135.5,
+                    -336.0
+                  ],
+                  [
+                    151.5,
+                    -333.5
+                  ],
+                  [
+                    173.5,
+                    -319.5
+                  ],
+                  [
+                    188.5,
+                    -318.0
+                  ],
+                  [
+                    209.5,
+                    -319.5
+                  ],
+                  [
+                    228.0,
+                    -319.0
+                  ],
+                  [
+                    237.5,
+                    -316.5
+                  ],
+                  [
+                    248.5,
+                    -310.5
+                  ],
+                  [
+                    278.5,
+                    -280.0
+                  ],
+                  [
+                    299.0,
+                    -246.0
+                  ],
+                  [
+                    309.5,
+                    -220.5
+                  ],
+                  [
+                    313.0,
+                    -205.5
+                  ],
+                  [
+                    314.5,
+                    -173.0
+                  ],
+                  [
+                    313.0,
+                    -158.0
+                  ],
+                  [
+                    301.0,
+                    -127.5
+                  ],
+                  [
+                    285.0,
+                    -99.5
+                  ],
+                  [
+                    286.5,
+                    -85.0
+                  ],
+                  [
+                    278.5,
+                    -74.5
+                  ],
+                  [
+                    269.0,
+                    -68.0
+                  ],
+                  [
+                    242.5,
+                    -74.0
+                  ],
+                  [
+                    235.5,
+                    -70.0
+                  ],
+                  [
+                    231.0,
+                    -69.0
+                  ],
+                  [
+                    228.0,
+                    -62.0
+                  ],
+                  [
+                    231.0,
+                    -52.5
+                  ],
+                  [
+                    235.5,
+                    -45.0
+                  ],
+                  [
+                    232.0,
+                    -37.0
+                  ],
+                  [
+                    225.5,
+                    -29.5
+                  ],
+                  [
+                    183.5,
+                    -11.0
+                  ],
+                  [
+                    164.0,
+                    -11.5
+                  ],
+                  [
+                    141.0,
+                    -23.0
+                  ],
+                  [
+                    125.5,
+                    -19.5
+                  ],
+                  [
+                    122.5,
+                    9.5
+                  ],
+                  [
+                    123.0,
+                    18.0
+                  ],
+                  [
+                    126.0,
+                    28.0
+                  ],
+                  [
+                    130.0,
+                    55.0
+                  ],
+                  [
+                    129.0,
+                    67.5
+                  ],
+                  [
+                    125.0,
+                    83.5
+                  ],
+                  [
+                    120.5,
+                    94.5
+                  ],
+                  [
+                    115.5,
+                    99.5
+                  ],
+                  [
+                    109.0,
+                    104.0
+                  ],
+                  [
+                    99.5,
+                    108.0
+                  ],
+                  [
+                    78.0,
+                    115.5
+                  ],
+                  [
+                    78.0,
+                    118.0
+                  ],
+                  [
+                    72.0,
+                    128.0
+                  ],
+                  [
+                    57.5,
+                    130.5
+                  ],
+                  [
+                    37.5,
+                    128.0
+                  ],
+                  [
+                    34.0,
+                    121.0
+                  ],
+                  [
+                    25.5,
+                    118.5
+                  ],
+                  [
+                    15.5,
+                    119.0
+                  ],
+                  [
+                    9.0,
+                    124.5
+                  ],
+                  [
+                    3.5,
+                    132.0
+                  ],
+                  [
+                    -8.0,
+                    137.0
+                  ],
+                  [
+                    -23.5,
+                    138.0
+                  ],
+                  [
+                    -46.5,
+                    149.5
+                  ],
+                  [
+                    -69.0,
+                    165.5
+                  ],
+                  [
+                    -70.5,
+                    173.0
+                  ],
+                  [
+                    -73.5,
+                    180.0
+                  ],
+                  [
+                    -84.0,
+                    184.0
+                  ],
+                  [
+                    -96.5,
+                    178.0
+                  ],
+                  [
+                    -114.5,
+                    182.0
+                  ],
+                  [
+                    -119.0,
+                    180.0
+                  ],
+                  [
+                    -126.0,
+                    179.5
+                  ],
+                  [
+                    -130.0,
+                    193.5
+                  ],
+                  [
+                    -142.5,
+                    208.0
+                  ],
+                  [
+                    -152.5,
+                    217.5
+                  ],
+                  [
+                    -155.0,
+                    230.5
+                  ],
+                  [
+                    -147.5,
+                    250.0
+                  ],
+                  [
+                    -149.0,
+                    264.0
+                  ],
+                  [
+                    -136.0,
+                    286.0
+                  ],
+                  [
+                    -127.0,
+                    292.0
+                  ],
+                  [
+                    -128.0,
+                    307.5
+                  ],
+                  [
+                    -124.0,
+                    320.5
+                  ],
+                  [
+                    -122.5,
+                    339.0
+                  ],
+                  [
+                    -127.5,
+                    348.0
+                  ],
+                  [
+                    -126.0,
+                    351.5
+                  ],
+                  [
+                    -123.0,
+                    352.5
+                  ],
+                  [
+                    -118.5,
+                    353.5
+                  ],
+                  [
+                    -108.0,
+                    350.5
+                  ],
+                  [
+                    -98.5,
+                    352.5
+                  ],
+                  [
+                    -56.0,
+                    346.0
+                  ],
+                  [
+                    -35.0,
+                    345.5
+                  ],
+                  [
+                    -5.5,
+                    350.0
+                  ],
+                  [
+                    23.0,
+                    357.0
+                  ],
+                  [
+                    76.0,
+                    367.5
+                  ],
+                  [
+                    94.5,
+                    366.5
+                  ],
+                  [
+                    134.5,
+                    357.5
+                  ],
+                  [
+                    170.0,
+                    342.0
+                  ],
+                  [
+                    207.0,
+                    321.0
+                  ],
+                  [
+                    212.0,
+                    331.5
+                  ],
+                  [
+                    153.5,
+                    364.5
+                  ],
+                  [
+                    135.5,
+                    374.0
+                  ],
+                  [
+                    122.0,
+                    378.0
+                  ],
+                  [
+                    93.5,
+                    381.5
+                  ],
+                  [
+                    57.5,
+                    380.5
+                  ],
+                  [
+                    37.0,
+                    378.0
+                  ],
+                  [
+                    14.0,
+                    373.5
+                  ],
+                  [
+                    -26.0,
+                    360.5
+                  ],
+                  [
+                    -39.5,
+                    357.0
+                  ],
+                  [
+                    -69.5,
+                    356.5
+                  ],
+                  [
+                    -81.0,
+                    359.5
+                  ],
+                  [
+                    -109.0,
+                    359.5
+                  ],
+                  [
+                    -127.5,
+                    362.0
+                  ],
+                  [
+                    -161.5,
+                    373.5
+                  ],
+                  [
+                    -180.5,
+                    382.5
+                  ],
+                  [
+                    -192.5,
+                    385.0
+                  ],
+                  [
+                    -202.0,
+                    385.5
+                  ],
+                  [
+                    -209.0,
+                    385.5
+                  ],
+                  [
+                    -235.0,
+                    381.0
+                  ],
+                  [
+                    -250.0,
+                    375.0
+                  ],
+                  [
+                    -275.0,
+                    359.5
+                  ],
+                  [
+                    -285.5,
+                    344.5
+                  ],
+                  [
+                    -284.0,
+                    325.5
+                  ],
+                  [
+                    -277.5,
+                    307.5
+                  ],
+                  [
+                    -282.5,
+                    301.0
+                  ],
+                  [
+                    -291.5,
+                    292.5
+                  ],
+                  [
+                    -308.0,
+                    281.0
+                  ],
+                  [
+                    -314.5,
+                    279.5
+                  ],
+                  [
+                    -322.5,
+                    280.0
+                  ],
+                  [
+                    -330.5,
+                    282.5
+                  ],
+                  [
+                    -342.0,
+                    293.5
+                  ],
+                  [
+                    -355.0,
+                    300.5
+                  ],
+                  [
+                    -368.0,
+                    303.0
+                  ],
+                  [
+                    -379.0,
+                    303.5
+                  ],
+                  [
+                    -387.0,
+                    301.0
+                  ],
+                  [
+                    -394.5,
+                    330.5
+                  ],
+                  [
+                    -408.0,
+                    325.5
+                  ],
+                  [
+                    -261.0,
+                    -267.0
+                  ],
+                  [
+                    -258.5,
+                    -269.5
+                  ],
+                  [
+                    -253.5,
+                    -271.0
+                  ],
+                  [
+                    -237.5,
+                    -272.0
+                  ],
+                  [
+                    -223.5,
+                    -275.0
+                  ],
+                  [
+                    -200.0,
+                    -283.0
+                  ],
+                  [
+                    -188.0,
+                    -289.0
+                  ],
+                  [
+                    -179.0,
+                    -291.5
+                  ],
+                  [
+                    -159.0,
+                    -288.5
+                  ],
+                  [
+                    -152.0,
+                    -284.5
+                  ],
+                  [
+                    -145.5,
+                    -279.5
+                  ],
+                  [
+                    -148.5,
+                    -269.0
+                  ],
+                  [
+                    -161.5,
+                    -268.5
+                  ],
+                  [
+                    -176.0,
+                    -273.5
+                  ],
+                  [
+                    -202.5,
+                    -272.0
+                  ],
+                  [
+                    -246.0,
+                    -264.0
+                  ],
+                  [
+                    -260.0,
+                    -204.5
+                  ],
+                  [
+                    -270.0,
+                    -155.0
+                  ],
+                  [
+                    -280.5,
+                    -127.5
+                  ],
+                  [
+                    -289.0,
+                    -98.5
+                  ],
+                  [
+                    -297.5,
+                    -60.0
+                  ],
+                  [
+                    -341.0,
+                    114.5
+                  ],
+                  [
+                    -341.0,
+                    126.0
+                  ],
+                  [
+                    -345.5,
+                    154.0
+                  ],
+                  [
+                    -360.0,
+                    201.0
+                  ],
+                  [
+                    -363.5,
+                    235.0
+                  ],
+                  [
+                    -376.5,
+                    280.5
+                  ],
+                  [
+                    -375.5,
+                    292.5
+                  ],
+                  [
+                    -367.0,
+                    292.5
+                  ],
+                  [
+                    -358.5,
+                    290.5
+                  ],
+                  [
+                    -337.5,
+                    276.5
+                  ],
+                  [
+                    -325.5,
+                    271.5
+                  ],
+                  [
+                    -316.5,
+                    270.5
+                  ],
+                  [
+                    -307.5,
+                    271.5
+                  ],
+                  [
+                    -297.0,
+                    277.0
+                  ],
+                  [
+                    -286.0,
+                    286.0
+                  ]
+                ],
+                "islands": [
+                  [
+                    [
+                      192.5,
+                      -100.5
+                    ],
+                    [
+                      184.0,
+                      -112.5
+                    ],
+                    [
+                      170.5,
+                      -125.5
+                    ],
+                    [
+                      159.0,
+                      -127.5
+                    ],
+                    [
+                      150.0,
+                      -127.5
+                    ],
+                    [
+                      142.0,
+                      -133.5
+                    ],
+                    [
+                      137.0,
+                      -143.5
+                    ],
+                    [
+                      132.5,
+                      -160.0
+                    ],
+                    [
+                      134.5,
+                      -175.5
+                    ],
+                    [
+                      139.5,
+                      -191.0
+                    ],
+                    [
+                      138.5,
+                      -205.0
+                    ],
+                    [
+                      133.0,
+                      -214.5
+                    ],
+                    [
+                      116.0,
+                      -219.5
+                    ],
+                    [
+                      93.5,
+                      -237.0
+                    ],
+                    [
+                      95.5,
+                      -251.5
+                    ],
+                    [
+                      108.0,
+                      -257.0
+                    ],
+                    [
+                      118.5,
+                      -253.5
+                    ],
+                    [
+                      133.5,
+                      -252.5
+                    ],
+                    [
+                      153.5,
+                      -267.0
+                    ],
+                    [
+                      174.5,
+                      -274.0
+                    ],
+                    [
+                      196.5,
+                      -261.5
+                    ],
+                    [
+                      199.0,
+                      -250.0
+                    ],
+                    [
+                      196.5,
+                      -238.0
+                    ],
+                    [
+                      201.5,
+                      -226.5
+                    ],
+                    [
+                      213.5,
+                      -220.5
+                    ],
+                    [
+                      237.0,
+                      -211.0
+                    ],
+                    [
+                      242.5,
+                      -201.5
+                    ],
+                    [
+                      235.5,
+                      -190.0
+                    ],
+                    [
+                      230.5,
+                      -175.5
+                    ],
+                    [
+                      245.0,
+                      -162.5
+                    ],
+                    [
+                      243.0,
+                      -138.0
+                    ],
+                    [
+                      237.5,
+                      -118.5
+                    ],
+                    [
+                      244.0,
+                      -105.0
+                    ],
+                    [
+                      240.0,
+                      -93.0
+                    ],
+                    [
+                      227.5,
+                      -83.0
+                    ],
+                    [
+                      221.0,
+                      -81.5
+                    ],
+                    [
+                      211.5,
+                      -73.0
+                    ],
+                    [
+                      184.5,
+                      -86.0
+                    ]
+                  ]
+                ],
+                "depth_m": 2.0,
+                "banks": "earth"
+              },
+              {
+                "name": "Eastern canal",
+                "ring": [
+                  [
+                    294.5,
+                    280.5
+                  ],
+                  [
+                    254.5,
+                    301.5
+                  ],
+                  [
+                    232.5,
+                    316.5
+                  ],
+                  [
+                    228.0,
+                    308.5
+                  ],
+                  [
+                    267.5,
+                    283.0
+                  ],
+                  [
+                    298.0,
+                    261.5
+                  ],
+                  [
+                    300.5,
+                    245.0
+                  ],
+                  [
+                    290.0,
+                    216.0
+                  ],
+                  [
+                    288.0,
+                    171.5
+                  ],
+                  [
+                    282.0,
+                    119.5
+                  ],
+                  [
+                    281.5,
+                    71.5
+                  ],
+                  [
+                    276.5,
+                    43.5
+                  ],
+                  [
+                    266.5,
+                    -25.5
+                  ],
+                  [
+                    272.5,
+                    -35.0
+                  ],
+                  [
+                    280.0,
+                    -50.0
+                  ],
+                  [
+                    285.0,
+                    -57.5
+                  ],
+                  [
+                    292.5,
+                    -53.0
+                  ],
+                  [
+                    293.0,
+                    -43.5
+                  ],
+                  [
+                    282.5,
+                    -26.0
+                  ],
+                  [
+                    279.0,
+                    -15.0
+                  ],
+                  [
+                    287.0,
+                    39.5
+                  ],
+                  [
+                    288.5,
+                    64.5
+                  ],
+                  [
+                    288.0,
+                    76.0
+                  ],
+                  [
+                    288.5,
+                    94.5
+                  ],
+                  [
+                    291.0,
+                    110.5
+                  ],
+                  [
+                    295.0,
+                    182.0
+                  ],
+                  [
+                    295.0,
+                    203.0
+                  ],
+                  [
+                    297.0,
+                    216.5
+                  ],
+                  [
+                    303.0,
+                    244.0
+                  ],
+                  [
+                    305.5,
+                    260.5
+                  ],
+                  [
+                    302.0,
+                    271.0
+                  ]
+                ],
+                "depth_m": 2.0,
+                "banks": "earth"
+              },
+              {
+                "name": "สระบัว (Lotus Pond)",
+                "ring": [
+                  [
+                    -106.5,
+                    -15.0
+                  ],
+                  [
+                    -99.0,
+                    -14.5
+                  ],
+                  [
+                    -92.0,
+                    -11.5
+                  ],
+                  [
+                    -86.0,
+                    -7.0
+                  ],
+                  [
+                    -81.5,
+                    -1.0
+                  ],
+                  [
+                    -78.5,
+                    10.5
+                  ],
+                  [
+                    -80.5,
+                    22.5
+                  ],
+                  [
+                    -87.0,
+                    32.0
+                  ],
+                  [
+                    -92.0,
+                    35.5
+                  ],
+                  [
+                    -103.5,
+                    39.0
+                  ],
+                  [
+                    -115.5,
+                    37.0
+                  ],
+                  [
+                    -121.0,
+                    34.5
+                  ],
+                  [
+                    -126.5,
+                    29.0
+                  ],
+                  [
+                    -130.5,
+                    23.0
+                  ],
+                  [
+                    -129.5,
+                    9.5
+                  ],
+                  [
+                    -126.0,
+                    -5.5
+                  ],
+                  [
+                    -120.5,
+                    -10.5
+                  ],
+                  [
+                    -114.0,
+                    -14.0
+                  ]
+                ],
+                "depth_m": 2.0,
+                "banks": "earth"
+              }
+            ]
+          },
+          "caption": "given by King Vajiravudh in 1925",
+          "top_m": 20,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lumphini_Park (360 rai / 57 ha of royal land given by Rama VI in 1925 for a fair, then Bangkok's first public park; the artificial lake; about 400 water monitors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines of the park, its waters and the island, through Overture Maps)",
+            "https://www.thestar.com.my/lifestyle/living/2026/03/31/monitor-lizards-the-giants-of-bangkok039s-urban-jungle (hundreds of water monitors in the park)",
+            "Builder's estimates: today's shores at every date, the lakes' depth of 2 m, their banks of earth, and the trees beyond those mapped"
           ]
         }
       ]
@@ -76687,7 +78200,21 @@
           "params": {
             "site": "paris-sainte-chapelle"
           },
-          "caption": "Paris, 1248",
+          "caption": "Louis IX's chapel for the Crown of Thorns, consecrated 1248",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sainte-Chapelle"
+          ],
+          "top_m": 75.0
+        },
+        {
+          "from": 1490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-sainte-chapelle",
+            "phase": "flamboyant"
+          },
+          "caption": "its west rose remade with tracery like flames, about 1490",
           "sources": [
             "https://en.wikipedia.org/wiki/Sainte-Chapelle"
           ],
@@ -189569,6 +191096,71 @@
       ]
     },
     {
+      "id": "baltimore-peabody-library",
+      "rank": 2055,
+      "group": "baltimore-peabody-library",
+      "name": "George Peabody Library",
+      "category": "education, science & libraries",
+      "anchor": [
+        39.29705,
+        -76.61504
+      ],
+      "yaw_deg": 267.3,
+      "footprint": {
+        "rect": [
+          58,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-peabody-library",
+            "phase": "hall"
+          },
+          "caption": "marble halls for lectures and music, the gift of George Peabody",
+          "top_m": 18.5,
+          "sources": [
+            "https://sah-archipedia.org/buildings/MD-01-510-0002-01 (Edmund G. Lind; the first building, 1858 to 1861, opened in 1866)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roofs",
+            "Photographs of the 1860s on Wikimedia Commons: the two fronts",
+            "Builder's estimates: every height, and the depth of the first building"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-peabody-library",
+            "phase": "library"
+          },
+          "caption": "iron balconies in five tiers round a hall of books, under a ceiling of glass",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/George_Peabody_Library (opened in 1878; Edmund G. Lind with Nathaniel H. Morison; the atrium 61 feet high, over a floor of black and white marble)",
+            "https://sah-archipedia.org/buildings/MD-01-510-0002-01 (the library wing beside the first building)",
+            "https://explore.baltimoreheritage.org/items/show/54 (the five tiers of cast-iron balconies)",
+            "https://engineering.jhu.edu/magazine/2017/05/when-the-sky-lights-the-limit/ (the skylight 61 feet over the floor)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roofs",
+            "Photographs on Wikimedia Commons: the fronts and the stack room",
+            "Builder's estimates: the stack room's length and width, the tiers' heights and every other height; the plan of the entrance hall and the reading room; the bust in the hall"
+          ]
+        }
+      ]
+    },
+    {
       "id": "naica-mine",
       "outside_city": true,
       "rank": 2070,
@@ -192606,7 +194198,7 @@
       "group": "babylon",
       "name": "Hanging Gardens of Babylon",
       "category": "Ancient and medieval monuments",
-      "anchor": [32.542498, 44.417875],
+      "anchor": [32.54405, 44.42085],
       "yaw_deg": 80,
       "footprint": {
         "rect": [124, 124]
@@ -192630,7 +194222,7 @@
           "top_m": 36.7,
           "sources": [
             "https://en.wikipedia.org/wiki/Hanging_Gardens_of_Babylon (Diodorus 2.10: a square four plethra a side, its terraces rising like a theatre on vaulted galleries to 50 cubits, with earth deep enough for the largest trees and engines that raised the river's water; Strabo 16.1.5: water screws and vaults of baked brick; no Babylonian text names them and their place, or whether they stood at all, is not known)",
-            "Builder's estimates: the whole design within Diodorus's and Strabo's words, six terraces about 25 m high under full-grown trees; the place, between the Southern Palace and the river, where several scholars have looked for them"
+            "Builder's estimates: the whole design within Diodorus's and Strabo's words, six terraces about 25 m high under full-grown trees; the place, in the corner of the inner wall between the Southern Palace and the river: Berossus puts them in the palace, Curtius on the citadel and Diodorus near the Euphrates"
           ]
         },
         {
@@ -192993,6 +194585,746 @@
             "https://whc.unesco.org/en/list/438 (The Great Wall)",
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
             "Builder's estimates: the storeys' heights; the houses inside, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-gate",
+      "rank": 2123,
+      "group": "venice-arsenal",
+      "name": "Venetian Arsenal, the gate",
+      "category": "Historic fortresses",
+      "anchor": [
+        45.434759,
+        12.350183
+      ],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [
+          18,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1104,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-gate",
+            "phase": "walls"
+          },
+          "caption": "high walls, because the ships inside are secret",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "Builder's estimates: the first towers and walls, and their heights"
+          ]
+        },
+        {
+          "from": 1460,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-gate",
+            "phase": "magna"
+          },
+          "caption": "a new gate, with a winged lion reading over it",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://www.magicoveneto.it/venezia/Venezia/Arsenale-della-Serenissima-Venezia.htm (the water gate rebuilt in 1570 and 1686; the land gate of 1460; the two great lions from Piraeus)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the wooden bridge's shape"
+          ]
+        },
+        {
+          "from": 1687,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-gate",
+            "phase": "lions"
+          },
+          "caption": "real lions now, or marble ones at least, taken from Greece",
+          "top_m": 21.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://www.magicoveneto.it/venezia/Venezia/Arsenale-della-Serenissima-Venezia.htm (the water gate rebuilt in 1570 and 1686; the land gate of 1460; the two great lions from Piraeus)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the terrace, a simpler plan; the wooden bridge's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-corderie",
+      "rank": 2124,
+      "group": "venice-arsenal",
+      "name": "Venetian Arsenal, the rope walk",
+      "category": "Historic fortresses",
+      "anchor": [
+        45.433372,
+        12.353774
+      ],
+      "yaw_deg": 94.4,
+      "footprint": {
+        "rect": [
+          318,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1303,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-corderie",
+            "phase": "old"
+          },
+          "caption": "a room as long as the ropes it makes",
+          "top_m": 9.9,
+          "sources": [
+            "https://www.labiennale.org/en/venues/arsenale (the Corderie, built in 1303 and again from 1579 to 1585; 317 m long, 21 m wide, 12.1 m high at the eaves; pillars 6 m high; the Biennale's from 1980)",
+            "Builder's estimates: the first rope walk, taken to stand on the same ground; its height and timber posts"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-corderie",
+            "phase": "great"
+          },
+          "caption": "317 metres, 84 pillars, one very long rope",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.labiennale.org/en/venues/arsenale (the Corderie, built in 1303 and again from 1579 to 1585; 317 m long, 21 m wide, 12.1 m high at the eaves; pillars 6 m high; the Biennale's from 1980)",
+            "https://www.worldhistory.org/article/2776/arsenale/ (the walls; the rope walk of 316 m in three aisles, its roof on 84 pillars more than a metre thick)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights; the wheels and posts"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-corderie",
+            "phase": "show"
+          },
+          "caption": "the ropes are out and the art is in",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.labiennale.org/en/venues/arsenale (the Corderie, built in 1303 and again from 1579 to 1585; 317 m long, 21 m wide, 12.1 m high at the eaves; pillars 6 m high; the Biennale's from 1980)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights; the works of art, all made up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-sheds",
+      "rank": 2125,
+      "group": "venice-arsenal",
+      "name": "Venetian Arsenal, the galley sheds",
+      "category": "Historic fortresses",
+      "anchor": [
+        45.437526,
+        12.355803
+      ],
+      "yaw_deg": 106.8,
+      "footprint": {
+        "rect": [
+          362,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1475,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-sheds",
+            "phase": "galleys"
+          },
+          "caption": "galleys built indoors, in rows, like buns",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://air.iuav.it/retrieve/de164c2a-e908-60ee-e053-3a05fe0a7787/Temporalit%c3%a0%20Arsenale_low2.pdf (the sheds' ages: the new yard of the 1470s, its spans and their brick pillars)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: seventeen sheds in one row from the start; their heights; the galleys on their slips"
+          ]
+        },
+        {
+          "from": 1797,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-sheds",
+            "phase": "idle"
+          },
+          "caption": "Napoleon came by. No more galleys",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://air.iuav.it/retrieve/de164c2a-e908-60ee-e053-3a05fe0a7787/Temporalit%c3%a0%20Arsenale_low2.pdf (the sheds' ages: the new yard of the 1470s, its spans and their brick pillars)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; all the sheds, though some have lost their roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-sumter",
+      "outside_city": true,
+      "rank": 2126,
+      "group": "fort-sumter",
+      "name": "Fort Sumter",
+      "category": "Historic fortresses",
+      "anchor": [
+        32.75234,
+        -79.87465
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          292,
+          254
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1845,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-sumter",
+            "phase": "great"
+          },
+          "caption": "28 years of building and still not finished",
+          "top_m": 29.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Sumter (begun in 1829 on 70,000 tons of granite; five sides 170 to 190 feet long, walls 5 feet thick, 50 feet over low tide, three tiers for 135 guns; in ruins by 1865 and built up lower; Battery Huger of 1898 with two 12-inch guns, given up in 1947; a national monument from 1948)",
+            "http://www.fortwiki.com/Fort_Sumter (Battery Huger, 1897 to 1899; its guns gone in 1943)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year its walls stood on the island; the quarters, the wharf and the guns' number"
+          ]
+        },
+        {
+          "from": 1899,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fort-sumter",
+            "phase": "battery"
+          },
+          "caption": "two giant guns in what the Civil War left. They never fired at anyone",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Sumter (begun in 1829 on 70,000 tons of granite; five sides 170 to 190 feet long, walls 5 feet thick, 50 feet over low tide, three tiers for 135 guns; in ruins by 1865 and built up lower; Battery Huger of 1898 with two 12-inch guns, given up in 1947; a national monument from 1948)",
+            "http://www.fortwiki.com/Fort_Sumter (Battery Huger, 1897 to 1899; its guns gone in 1943)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the patched walls and of the fill"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fort-sumter",
+            "phase": "park"
+          },
+          "caption": "where the Civil War began. Now it's a boat trip",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Sumter (begun in 1829 on 70,000 tons of granite; five sides 170 to 190 feet long, walls 5 feet thick, 50 feet over low tide, three tiers for 135 guns; in ruins by 1865 and built up lower; Battery Huger of 1898 with two 12-inch guns, given up in 1947; a national monument from 1948)",
+            "http://www.fortwiki.com/Fort_Sumter (Battery Huger, 1897 to 1899; its guns gone in 1943)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the pier, drawn with the park from its start; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selimiye-barracks",
+      "rank": 2127,
+      "group": "selimiye-barracks",
+      "name": "Selimiye Barracks",
+      "category": "Historic fortresses",
+      "anchor": [
+        41.008137,
+        29.015949
+      ],
+      "yaw_deg": 119.4,
+      "footprint": {
+        "rect": [
+          270,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1828,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye-barracks",
+            "phase": "plain"
+          },
+          "caption": "stone this time. The wooden one burned down",
+          "top_m": 22.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Barracks (the wooden barracks of 1800, burned in 1806; the stone ones done on 6 February 1828; 200 by 267 m round a parade ground; three storeys, two on the east; the corner towers of seven storeys from the works of 1842 to 1850; Florence Nightingale's hospital from 4 November 1854; the First Army's headquarters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the gates and the yard"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye-barracks",
+            "phase": "towers"
+          },
+          "caption": "four new towers, and a nurse called Nightingale with a lamp",
+          "top_m": 43.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Barracks (the wooden barracks of 1800, burned in 1806; the stone ones done on 6 February 1828; 200 by 267 m round a parade ground; three storeys, two on the east; the corner towers of seven storeys from the works of 1842 to 1850; Florence Nightingale's hospital from 4 November 1854; the First Army's headquarters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the gates and the yard"
+          ]
+        },
+        {
+          "from": 1923,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye-barracks",
+            "phase": "now"
+          },
+          "caption": "the First Army lives here. Please don't land on the parade",
+          "top_m": 43.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Barracks (the wooden barracks of 1800, burned in 1806; the stone ones done on 6 February 1828; 200 by 267 m round a parade ground; three storeys, two on the east; the corner towers of seven storeys from the works of 1842 to 1850; Florence Nightingale's hospital from 4 November 1854; the First Army's headquarters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights, the gates and the yard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-knox-depository",
+      "outside_city": true,
+      "rank": 2128,
+      "group": "fort-knox-depository",
+      "name": "Fort Knox",
+      "category": "Historic fortresses",
+      "anchor": [
+        37.883223,
+        -85.965315
+      ],
+      "yaw_deg": 107.7,
+      "footprint": {
+        "rect": [
+          142,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-knox-depository",
+            "phase": "now"
+          },
+          "caption": "a mountain of gold behind a 20-ton door. Who left it open?",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/United_States_Bullion_Depository (built in 1936 of granite, concrete and steel; 105 by 121 feet and 42 feet high; a guard box at each corner; the vault two storeys high, its door 21 inches thick and 20 short tons; the first gold in 1937)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the plan inside, which is secret; which side is the front; the fences, a simpler ring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uss-arizona-memorial",
+      "rank": 2129,
+      "group": "pearl-harbor",
+      "name": "USS Arizona Memorial",
+      "category": "Memorials",
+      "anchor": [
+        21.364888,
+        -157.950004
+      ],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [
+          238,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uss-arizona-memorial",
+            "phase": "flag"
+          },
+          "caption": "a flag flies from a platform over the sunken battleship",
+          "top_m": 15.8,
+          "sources": [
+            "https://wikiwand.com/en/articles/Arizona_Memorial (a flag on the wreck from 1950; the memorial, 184 feet long, dedicated on 30 May 1962; across the hull without touching it; two peaks with a sag between; seven open windows on either side and in the ceiling)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the platform's size and where it stands on the wreck"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uss-arizona-memorial",
+            "phase": "now"
+          },
+          "caption": "a white bridge over the ship. It doesn't touch her",
+          "top_m": 18.0,
+          "sources": [
+            "https://wikiwand.com/en/articles/Arizona_Memorial (a flag on the wreck from 1950; the memorial, 184 feet long, dedicated on 30 May 1962; across the hull without touching it; two peaks with a sag between; seven open windows on either side and in the ceiling)",
+            "https://www.nps.gov/places/uss-arizona-memorial.htm (the USS Arizona Memorial at Pearl Harbor)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uss-missouri",
+      "rank": 2130,
+      "group": "pearl-harbor",
+      "name": "USS Missouri",
+      "category": "Museum ships",
+      "anchor": [
+        21.362125,
+        -157.953376
+      ],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [
+          274,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uss-missouri",
+            "phase": "now"
+          },
+          "caption": "the war ended on her deck. She's retired now",
+          "top_m": 50.0,
+          "sources": [
+            "https://www.usni.org/magazines/naval-history/2001/february/battleship-missouri-memorial (open from 29 January 1999 at Pier F5 on Ford Island, the Arizona's memorial some 300 yards over her starboard bow)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and shapes over the deck, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "area-51-first-hangars",
+      "outside_city": true,
+      "rank": 2131,
+      "group": "area-51",
+      "name": "Area 51",
+      "category": "Air bases",
+      "anchor": [
+        37.24473,
+        -115.814814
+      ],
+      "yaw_deg": 86.6,
+      "footprint": {
+        "rect": [
+          214,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-first-hangars",
+            "phase": "oxcart"
+          },
+          "caption": "there is no base here, and that is not a spy plane",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the hangars' heights, and which way their doors look"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-first-hangars",
+            "phase": "sheet"
+          },
+          "caption": "still no base here. There's nothing under the sheet either",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the A-12s were gone; the thing under the sheet is a joke; the hangars' heights, and which way their doors look"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-first-hangars",
+            "phase": "empty"
+          },
+          "caption": "four empty hangars, and no base anywhere",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the lane was cleared; the hangars' heights, and which way their doors look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "area-51-hangar-18",
+      "outside_city": true,
+      "rank": 2132,
+      "group": "area-51",
+      "name": "Hangar 18, Area 51",
+      "category": "Air bases",
+      "anchor": [
+        37.235836,
+        -115.813734
+      ],
+      "yaw_deg": 86.6,
+      "footprint": {
+        "rect": [
+          242,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-hangar-18",
+            "phase": "stealth"
+          },
+          "caption": "two planes the radar can't see, and one thing nobody will talk about",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://dreamlandresort.com/area51/area51_13.html (Hangar 18, Building 430: the largest hangar, about eight storeys tall; what for, nobody outside knows)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the inside. The round thing under the sheet is a joke"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-hangar-18",
+            "phase": "now"
+          },
+          "caption": "yes, all right, there is a base. No, you can't look under the sheet",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://dreamlandresort.com/area51/area51_13.html (Hangar 18, Building 430: the largest hangar, about eight storeys tall; what for, nobody outside knows)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the F-117s were gone; the inside. The round thing under the sheet is a joke"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bovington-tank-museum",
+      "outside_city": true,
+      "rank": 2133,
+      "group": "bovington-tank-museum",
+      "name": "Bovington Tank Museum",
+      "category": "museums & galleries",
+      "anchor": [
+        50.69479,
+        -2.243635
+      ],
+      "yaw_deg": 116,
+      "footprint": {
+        "rect": [
+          160,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1947,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "sheds"
+          },
+          "caption": "old tanks in a repair shop, and now anyone may look",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the workshops' shape and heights; which tanks stood where"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "tiger"
+          },
+          "caption": "a Tiger moved in with the old British tanks",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the workshops' shape and heights; which tanks stood where"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "halls"
+          },
+          "caption": "more halls, because the tanks keep coming",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' heights; which tanks stood where"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "now"
+          },
+          "caption": "almost 300 tanks, and none of them will ever fight again",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' heights; which tanks stand where, 9 of almost 300"
           ]
         }
       ]

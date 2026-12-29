@@ -247,6 +247,8 @@ pub(crate) fn rows_of_roads(roads: impl Iterator<Item = (DVec2, DVec2, f64)>) ->
                 walked: true,
                 cycle: [Cycle::None; 2],
                 surface: None,
+                paving: crate::paving::CONCRETE,
+                guessed: [false; 2],
             },
             one_way: false,
         })
@@ -497,6 +499,7 @@ impl Taken {
             }
             Piece::StreetBin(bin) => (bin.at, 1.4),
             Piece::Mailbox(mailbox) => (mailbox.at, 1.6),
+            Piece::Dumpster(dumpster) => (dumpster.at, 2.6),
             Piece::Wire { a, b, .. } => {
                 let (a, b) = (flat(*a), flat(*b));
                 let steps = (a.distance(b) / (CELL_M * 0.5)).ceil().max(1.0);
@@ -870,6 +873,8 @@ mod tests {
                 walked: true,
                 cycle: [Cycle::None; 2],
                 surface: None,
+                paving: crate::paving::CONCRETE,
+                guessed: [false; 2],
             },
             one_way: false,
         }

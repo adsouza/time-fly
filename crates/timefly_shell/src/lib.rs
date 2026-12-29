@@ -55,6 +55,7 @@ pub mod storage;
 pub mod subway;
 pub mod swings;
 pub mod tables;
+pub mod tanks;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod task_pools;
 pub mod terrain;

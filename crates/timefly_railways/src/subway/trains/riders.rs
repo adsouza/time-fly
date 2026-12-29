@@ -111,6 +111,8 @@ const TODAY: [Dress; 6] = [
 ];
 
 const SKINS: [u32; 6] = [0xe0b08c, 0x7d5236, 0xc48f68, 0x5a3a28, 0xe8bfa0, 0xa8744e];
+/// Those of Beijing's riders, whose hair is black.
+const BEIJING_SKINS: [u32; 3] = [0xe8bfa0, 0xdba982, 0xe0b694];
 const HAIRS: [u32; 6] = [0x4a3526, 0x17120f, 0x241a14, 0x120e0c, 0x8a6a42, 0x5c5856];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -162,14 +164,14 @@ pub(super) fn seat(paint: &mut Paint, shape: &Shape, cab: bool, variant: usize, 
                     at: Vec3::new(x, 0.0, wall * side),
                     side,
                 };
-                reader(paint, &place, n, era);
+                reader(paint, &place, n, era, shape.is_beijing());
                 n += 1;
             }
         }
     }
 }
 
-fn reader(paint: &mut Paint, place: &Place, n: usize, era: Era) {
+fn reader(paint: &mut Paint, place: &Place, n: usize, era: Era, beijing: bool) {
     let wardrobe = match era.year.get() {
         ..=1965 => &HATTED,
         1966..=1985 => &SEVENTIES,
@@ -177,8 +179,12 @@ fn reader(paint: &mut Paint, place: &Place, n: usize, era: Era) {
         _ => &TODAY,
     };
     let dress = &wardrobe[(n * 5 + 1) % wardrobe.len()];
-    let skin = rgb(SKINS[(n * 7 + 2) % SKINS.len()]);
-    let hair = rgb(HAIRS[(n * 7 + 2) % HAIRS.len()]);
+    let of = |all: &[u32]| rgb(all[(n * 7 + 2) % all.len()]);
+    let (skin, hair) = if beijing {
+        (of(&BEIJING_SKINS), rgb(0x17120f))
+    } else {
+        (of(&SKINS), of(&HAIRS))
+    };
     let reading = match n % 5 {
         0 | 3 => Reading::Broadsheet,
         2 => Reading::Tabloid,
@@ -243,7 +249,7 @@ fn reader(paint: &mut Paint, place: &Place, n: usize, era: Era) {
     head(paint, place, dress, skin, hair);
     match reading {
         Reading::Book => book(paint, place, n),
-        paper => newspaper(paint, place, paper, n),
+        paper => newspaper(paint, place, paper, n, beijing),
     }
 }
 
@@ -376,7 +382,7 @@ fn leaves(place: &Place, spine: [f32; 2], half: Vec2, fold: f32, lean: f32) -> [
     })
 }
 
-fn newspaper(paint: &mut Paint, place: &Place, kind: Reading, n: usize) {
+fn newspaper(paint: &mut Paint, place: &Place, kind: Reading, n: usize, beijing: bool) {
     let half = if kind == Reading::Broadsheet {
         Vec2::new(0.18, 0.27)
     } else {
@@ -398,15 +404,11 @@ fn newspaper(paint: &mut Paint, place: &Place, kind: Reading, n: usize) {
             // them on the left.
             let front = j == 0 && i == 0;
             if front {
-                let name = if kind == Reading::Tabloid {
-                    "BUZZ"
-                } else {
-                    "THE DAILY FLY"
-                };
-                let height = if kind == Reading::Tabloid {
-                    0.065
-                } else {
-                    0.028
+                let (name, height) = match (kind == Reading::Tabloid, beijing) {
+                    (true, false) => ("BUZZ", 0.065),
+                    (false, false) => ("THE DAILY FLY", 0.028),
+                    (true, true) => ("嗡嗡", 0.08),
+                    (false, true) => ("苍蝇日报", 0.05),
                 };
                 board.write(
                     paint,

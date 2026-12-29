@@ -56,7 +56,12 @@ The main components are listed below.
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
    `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
-   the zebras (`zebras`) that a survey stands together (`Party::group`).
+   the animals a survey stands together (`Party::group`), such as zebras (`zebras`), elephants and
+   mammoths; one on its own, a tiger or a moose say, wanders. Each kind has its pace and way of
+   stepping (`paces`): cats, bears, hoofed animals, elephants, big birds, and the apes on their
+   knuckles or fists; `kangaroo`s hop. `legs` builds their legs, and `on_foot` the cats and bears
+   that also rest. Pythons and boas wind over the ground (`Slither`), each part of the body passing
+   where the head went; `snakes` gives the body's joints and the skin that bends with them.
    Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
@@ -148,7 +153,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
 | `packaging/` | The web page (`web/index.html`), Linux and Mac packages and scripts for fetching surveys, checking railway tiles and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
-| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), the tests those two can run (`package-tests.yml`) and cache cleanup. |
+| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), newer map data for that (`map-data.yml`), the tests the two packages can run (`package-tests.yml`) and cache cleanup. |
 
 ## Principles that shape the code
 
@@ -292,7 +297,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -649,6 +654,7 @@ the player's username and hostname go along only if they said so.
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `AirshipsPlugin` | `airships` | The airships of the year over their home towns, each flying its round by the clock. |
 | `BalloonsPlugin` | `balloons` | The gas and hot-air balloons of the year over the places they flew, each drifting round its box by the clock. |
+| `TanksPlugin` | `tanks` | The tanks of the year on their training grounds, each column going round its dirt circuit by the clock. |
 | `WarplanesPlugin` | `warplanes` | The military aircraft of the year near their bases, each flight going round its oval by the clock. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
 | `VolcanoPlugin` | `volcano` | Dated volcanic activity (eruption plumes, fumarole steam, lava lakes, sulfur glow) that follows the region grid across stop changes. |
@@ -663,6 +669,7 @@ the player's username and hostname go along only if they said so.
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
 | `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, and ends the game to swap them. |
+| `MapDataPlugin` | `updates::data` | Downloads newer map data for a packaged game's next launch, and deletes from the cache what that replaced. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -967,7 +974,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
   are marked and range past their tile, but not into a village.
-  Zebras roam within the tile they stand in; one that drinks stays at the water. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  The animals of later times roam within the tile they stand in, together if they stand in a group,
+  but for those in a paddock, at the water or at rest. Pythons and boas
+  slither about their tile, coil up and set off again; theirs are the only skinned meshes
+  (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
@@ -1012,6 +1022,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   never to touch, and gives each one's place, and whether a hot-air balloon's burner is lit, as
   functions of the clock. The shell draws one mesh per size and look, and shows the flame, which
   carries the burner's roar, while it burns. A gas balloon has a net and a trail rope instead.
+- **Tanks** (`tanks/`): `timefly_core::transport::tanks` holds each type's size and, from the
+  [training grounds' table](data/military/README.md), the circuit over each ground and the tanks
+  that drive it in which years. A tank's place, its lie on the drawn ground and how far each of its
+  tracks has run are functions of the clock. The models are `timefly_landmarks::tanks`; the running
+  gear is drawn at eight steps, and the one shown follows how far its track has run. The settlement
+  tiles paint the circuit's dirt and keep trees and houses off it (`timefly_settlement::tank_circuits`).
 - **Military aircraft** (`warplanes/`): `timefly_core::aviation::warplanes` holds each type's size
   and, from the [military aircraft's table](data/aviation/README.md#military-aircraft), which unit
   flew what near which base in which years. A flight's place, turn and lean on its oval are
@@ -1060,6 +1076,27 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
   a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
   house. They go out before the bins and join their chunk's shops too.
+- **Pigeons and crows on the wires** (`street_detail::wire_birds`): the core's `city::wire_birds`
+  tells which crow a country's cities have, if any, and how many of the flocks on the wires are
+  crows; the rest are pigeons. One wire in ten holds a flock, always the same one while its tile
+  stays. The shell's `wildlife::wire_birds` draws the birds within 170 m of the camera and turns
+  their heads to the fly.
+- **Dumpsters and raccoons** (`street_detail::dumpsters`): the core's `city::dumpsters` tells how
+  many squares of 190 m have an open dumpster (towns of the United States and Canada, from 1950).
+  It stands by the wall of a building of 170 m² or more that faces no street, nearest a spot fixed
+  in its square, as the mailboxes do; it goes out after the bins and joins its chunk's shops. It
+  says itself where its raccoons are; the shell's `wildlife::raccoons` draws them. What they share
+  with the birds on the wires is in `wildlife::street_animals`.
+- **Squirrels** (the shell's `wildlife::squirrels`): the core's `city::squirrels` tells which kind a
+  country's cities have, and since when. Each tile of trees by streets laid in detail keeps its
+  pairs of broad trees with a gap of open air that a squirrel leaps (`meshes::climb` gives their
+  wood); `timefly_wildlife::squirrels::route` is the way round through both.
+- **Ducks** (the shell's `wildlife::ducks`): the core's `fauna::ducks` says which kinds live at a
+  place and year, and gives each tile of 36 m at most one party on still or slow water: its home,
+  its round as a function of the clock, who dabbles, who dozes, the ducklings behind their mother,
+  or its places on the bank. The shell looks at the tiles near the camera a few at a time, draws the
+  parties and moves them aside for boats. A park's pond is drawn flat on a plane that touches the
+  Earth at the park's middle, so `Ponds::level_m` raises its ducks with it toward the park's ends.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).
@@ -1318,6 +1355,21 @@ The same code builds for both targets. The main differences are:
   by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
   check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
   the address of a server that answers as GitHub's releases do. It may be plain HTTP.
+- **Newer map data.** A packaged game can draw newer surveyed streets, railways, buildings,
+  industry and golf courses than its package was made with. The binary holds its package's commit
+  (`TIMEFLY_PACKAGE_COMMIT`), and `updates::data` asks the release `map-data` for the list with that
+  name: the commits and hashes of the tables and packs to use, in place of the compiled ones
+  (`downloads::map_data`). The tables that differ are downloaded in the background and all of it
+  takes effect at the next launch. After two launches in a row that don't end well, the game goes
+  back to its package's data, until there is another list. The borders, water, coasts and ground
+  stay as in the package, because other files or compiled data must agree with them.
+  `map-data.yml` runs when that data changes on main or a Mac package is published. It checks out
+  the latest Mac package's code, reads the changed packs with it and lays out some of their
+  settlements and tracks (`newer_packs_tests` in `timefly_settlement`, `newer_tiles_tests` in
+  `timefly_railways`), and only then publishes the list
+  (`packaging/map_data_list.py`). Data that this code can't read needs a new package.
+  To try it all without publishing, also compile with `TIMEFLY_STAND_IN_REPOSITORIES` set to the
+  address of a server that has files as `raw.githubusercontent.com/adsouza` does.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.

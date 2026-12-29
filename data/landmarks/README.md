@@ -712,7 +712,9 @@ and Parthian city across both banks of the Euphrates:
   1800 BCE–200 CE, OSM way `1230319334`) and Nebuchadnezzar II outer enclosure (`babylon-outer`,
   600 BCE–200 CE, OSM way `901146569`).
 - **Waterways** (`canal_sources/babylon.json`, compiled into `canals.tfc2`): painted
-  Euphrates/Arahtu channel, inner moat, Libil-hegalla canal, and outer moat.
+  inner moat, Libil-hegalla canal, and outer moat.
+- **Euphrates** (`../hydrology/`): along the west side of the inner wall until 200 CE (`rivers_past.json`), and in
+  today's bed up to 450 m further west after that (`surveyed_reaches.json`, `babylon`).
 - **Landmarks** (`landmarks.json`, ranks 1054–1058,
   [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
   (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of
@@ -1420,6 +1422,11 @@ plant whose roof it stood on until 2004, and the two pairs of railroad gantries 
 the real logo. The models are in
 [`world/city/gantry_plaza/`](../../crates/timefly_landmarks_civic/src/world/city/gantry_plaza/mod.rs).
 
+**Lumphini Park in Bangkok (rank 2110)** is there for its water monitors (owner's request, 2026-12-28). It is a `park`
+like Central Park, whose lakes have banks of earth (`"banks": "earth"` on a water outline) and an island (`islands`).
+The monitors walk on the same bank that is drawn (`timefly_core::landmarks::pools::bank_m`). Its trees are in
+`lumphini_park_trees.bin`, baked by `tools/bakers/bake_park_trees.py` from OpenStreetMap's.
+
 **The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
 mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
 [`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands
@@ -1432,7 +1439,7 @@ Serpentine in Hyde Park (owner's request, 2026-12-28). Each is a `park` model, a
 round its lake alone: the lake's outline and islands, the paths and the trees are © OpenStreetMap contributors
 ([ODbL](https://www.openstreetmap.org/copyright)), through Overture Maps release 2026-12-16.0, and
 [`bake_park_trees.py`](../../tools/bakers/bake_park_trees.py) places the trees in `el_retiro_trees.bin` and
-`hyde_park_trees.bin`. A lake with `depth_m` is dug as real water (`quay` gives it a stone edge in place of rocks), so
+`hyde_park_trees.bin`. A lake with `depth_m` is dug as real water (`banks` of `quay` give it a stone edge in place of rocks), so
 that the rowing boats of [`maritime.json`](../culture/maritime.json) float on it.
 
 ### The missing wonders
@@ -1451,3 +1458,25 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 - The Hanging Gardens of Babylon are in
   [`mesopotamia/hanging_gardens.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/hanging_gardens.rs).
   They were two small terraces on the Southern Palace before.
+
+### Military bases
+
+**Famous bases of their day (ranks 2120 to 2133)** (owner's request, 2026-12-28) are in
+[`world/garrisons/`](../../crates/timefly_landmarks_castles/src/world/garrisons/mod.rs):
+
+- Buhen, Egypt's fort at the Second Cataract. The Nile beside it is the reach `buhen` in
+  [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), an estimate, because Lake Nasser hides the old channel.
+- The Saalburg, a Roman cohort's fort on the German frontier.
+- Jiayuguan, where the Great Wall's lines are cut at the fort's footprint
+  ([`bake_great_wall.py`](../../tools/bakers/bake_great_wall.py)).
+- The Venetian Arsenal: its gate, its rope walk and its galley sheds. Its docks are painted reaches in
+  [`canal_sources/venice.json`](canal_sources/venice.json).
+- Fort Sumter in Charleston's harbour. Its granite island and the sand beside it are part of the model.
+- The Selimiye Barracks over the Bosphorus, Florence Nightingale's hospital in the Crimean War.
+- Fort Knox's gold depository. The plan inside is secret, so the vault is an estimate. Its door stands open.
+- Pearl Harbor: the memorial over the USS Arizona, and the USS Missouri. Both stand on fixed ground at sea level. The
+  Arizona's wreck is in [`wrecks.json`](wrecks.json). The ships of 1929 are left out, because the battle fleet was not based there yet.
+- Area 51: four hangars of 1962, and Hangar 18. The A-12 stood here between the stops of 1950 and 1974, so 1974
+  shows only its shape under a sheet. That and the round thing under a sheet in Hangar 18 are jokes.
+- Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
+  beside it, and a few older ones made for the museum.

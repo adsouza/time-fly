@@ -12,15 +12,21 @@ mod bears;
 pub(crate) mod coat;
 pub(crate) mod colonies;
 mod desert;
+pub mod ducks;
 pub(crate) mod great_herds;
 mod llama;
 pub(crate) mod marks;
+mod monitor;
+mod raccoons;
 pub(crate) mod roamers;
 pub(crate) mod roaming;
 mod scales;
 pub(crate) mod sightings;
+pub mod squirrels;
+mod street_animals;
 mod voices;
 pub mod walkers;
+mod wire_birds;
 use crate::plants::PlantTiles;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::TERRAIN_LAYER;
@@ -28,9 +34,10 @@ use crate::scene::obstacles::mobile::{Body, animal_body};
 use crate::scene::tail;
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::spotting::Spottable;
-use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
+use bevy::mesh::skinning::{SkinnedMesh, SkinnedMeshInverseBindposes};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::discoveries::Find;
@@ -42,8 +49,8 @@ use timefly_core::vegetation::{kinds::SizeClass, place::class_tile_m};
 use timefly_wildlife::limbs::Swing;
 use timefly_wildlife::*;
 use timefly_wildlife::{
-    bamboo, boughs, cenozoic, drinking, early, grazers, herds, horses, modern, survey, theropods,
-    zebras,
+    bamboo, boughs, carcass, cenozoic, drinking, early, grazers, herds, horses, modern, on_foot,
+    survey, theropods, zebras,
 };
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
@@ -72,6 +79,10 @@ impl Plugin for WildlifePlugin {
 pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
+    wire_birds::install(app);
+    raccoons::install(app);
+    ducks::install(app);
+    squirrels::install(app);
     app.init_resource::<colonies::Colonies>();
     app.init_resource::<great_herds::GreatHerds>();
     // The sound plugin reads these; register them here too for launches that make no sound.
@@ -105,6 +116,7 @@ pub(super) fn install(app: &mut App) {
             bears::scratch,
             basking::settle,
             basking::settle_on_boulders.after(PlantTileSystems),
+            roaming::bend.after(RenderOriginSystems),
             animate.after(RenderOriginSystems),
         )
             .chain()
@@ -145,6 +157,8 @@ struct Part {
     motion: Motion,
     /// The whole model's size, shared by all its parts.
     size: Size,
+    /// Where the joints lie that a snake's body bends at ([`Motion::Spine`]).
+    binds: Option<Handle<SkinnedMeshInverseBindposes>>,
 }
 /// Every land model by name with its parts' meshes and coat materials, at rest (the
 /// `animal_sheet` example). An ape also shows as `<name>_feeding`: the hand at its mouth and
@@ -155,7 +169,7 @@ pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
         .iter()
         .filter(|(_, m)| {
             m.iter()
-                .any(|(_, motion)| matches!(motion, Motion::Feed(_)))
+                .any(|(_, motion)| matches!(motion, Motion::Feed(..)))
         })
         .map(|(name, model)| (format!("{name}_feeding"), feeding_pose(model)))
         .collect();
@@ -169,6 +183,7 @@ pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
             };
             let parts = model
                 .into_iter()
+                .filter(|(_, motion)| motion.shows_at_rest())
                 .map(|(Painted(mesh, colour, coat), _)| {
                     (mesh, coat::material(colour, coat, height))
                 })
@@ -178,10 +193,48 @@ pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
         .collect()
 }
 
+/// The parts of `model`, whose main colour joins the `colours`. The coat's gradients follow
+/// `height`, by default the whole model's own (0: the groves, which take none).
+fn build_parts(
+    model: Model,
+    height: Option<f32>,
+    colours: &mut Vec<Color>,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<coat::CoatMaterial>,
+    mut binds: Option<&mut Assets<SkinnedMeshInverseBindposes>>,
+) -> Vec<Part> {
+    colours.push(main_colour(&model).unwrap_or(Color::WHITE));
+    let height = height.unwrap_or_else(|| model_height(&model));
+    model
+        .into_iter()
+        .map(|(Painted(mesh, colour, coat), motion)| {
+            let snake = match motion {
+                Motion::Spine(snake) => Some(snake),
+                _ => None,
+            };
+            Part {
+                size: Size::Body(0.),
+                body: animal_body(&mesh),
+                mesh: meshes.add(match snake {
+                    Some(snake) => snake.rig(mesh),
+                    None => mesh,
+                }),
+                paint: materials.add(coat::material(colour, coat, height)),
+                motion,
+                // The headless tests draw nothing and do without.
+                binds: snake
+                    .zip(binds.as_deref_mut())
+                    .map(|(snake, binds)| binds.add(snake.inverse_binds())),
+            }
+        })
+        .collect()
+}
+
 fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<coat::CoatMaterial>>,
+    mut binds: Option<ResMut<Assets<SkinnedMeshInverseBindposes>>>,
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
@@ -189,22 +242,17 @@ fn setup(
         return;
     }
     use Motion::*;
-    // The coat's gradients follow the whole model's height (by default its own; 0: the
-    // groves, which take none).
     let mut colours = Vec::new();
-    let mut build = |model: Model, height: Option<f32>| -> Vec<Part> {
-        colours.push(main_colour(&model).unwrap_or(Color::WHITE));
-        let height = height.unwrap_or_else(|| model_height(&model));
-        model
-            .into_iter()
-            .map(|(Painted(mesh, colour, coat), motion)| Part {
-                size: Size::Body(0.),
-                body: animal_body(&mesh),
-                mesh: meshes.add(mesh),
-                paint: materials.add(coat::material(colour, coat, height)),
-                motion,
-            })
-            .collect()
+    let mut build = |model: Model, height: Option<f32>| {
+        let binds = binds.as_deref_mut();
+        build_parts(
+            model,
+            height,
+            &mut colours,
+            &mut meshes,
+            &mut materials,
+            binds,
+        )
     };
     let mut parts: Vec<Vec<Part>> = [
         browser(),
@@ -250,6 +298,7 @@ fn setup(
                     Head(..) => p.motion,
                     _ => Still,
                 },
+                binds: None,
             }),
     );
     parts.push(elephant);
@@ -287,9 +336,32 @@ fn setup(
                 mesh: shape.mesh.clone(),
                 paint,
                 motion,
+                binds: None,
             });
         }
         parts.push(horse);
+    }
+    assert_eq!(parts.len(), on_foot::BASE);
+    for model in on_foot::models() {
+        parts.push(build_parts(
+            model,
+            None,
+            &mut colours,
+            &mut meshes,
+            &mut materials,
+            None,
+        ));
+    }
+    assert_eq!(parts.len(), carcass::BASE);
+    for model in carcass::models() {
+        parts.push(build_parts(
+            model,
+            None,
+            &mut colours,
+            &mut meshes,
+            &mut materials,
+            None,
+        ));
     }
     let mut land_marks = Vec::with_capacity(parts.len());
     for (kind, model) in parts.iter_mut().enumerate() {
@@ -424,13 +496,26 @@ fn populate(
             habitat,
         };
         let mut placements = survey::decide(&survey);
-        roaming::gather(&mut commands, &setting, &mut placements);
+        let penned = !survey.penned.is_empty();
+        if !penned {
+            roaming::gather(&mut commands, &setting, &mut placements);
+        }
+        let animals =
+            |p: &&_| !matches!(p, survey::Placement::Whole { kind, .. } if *kind == bamboo::GROVE);
+        // A paddock's animals stay in it, and those of a group that rests where they lie.
+        let stays = penned || placements.iter().filter(animals).count() > 1;
         for placement in placements {
             if let Some(walker) = nesting(&survey.habitat, &tiles, &placement) {
                 commands.spawn((ChildOf(tile.entity), walker));
                 continue;
             }
-            if roaming::set_out(&mut commands, &setting, &placement, survey.marked.is_some()) {
+            if roaming::set_out(
+                &mut commands,
+                &setting,
+                &placement,
+                survey.marked.is_some(),
+                stays,
+            ) {
                 continue;
             }
             match placement {
@@ -469,6 +554,7 @@ fn populate(
                         seed,
                         [lean, angle],
                         None,
+                        &[],
                     );
                 }
             }
@@ -507,19 +593,12 @@ fn trunks(
     centre: DVec2,
     half: f64,
 ) -> Vec<(DVec2, f64)> {
-    use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
+    use timefly_core::vegetation::kinds::{foot_share, plant_variant};
     forest
         .iter()
         .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
         .map(|t| {
-            let radius = if t.kind == PlantKind::Baobab {
-                crate::scene::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
-                    .unwrap()
-                    .0
-                    * 1.27
-            } else {
-                0.06
-            };
+            let radius = foot_share(t.kind, plant_variant(t.seed));
             (t.local_m.xz(), f64::from(t.height_m * radius))
         })
         .collect()
@@ -547,13 +626,14 @@ fn spawn(
         seed,
         [0.; 2],
         None,
+        &[],
     );
 }
 /// What seeing the model `kind` counts as.
 fn find_of(kind: usize) -> Find {
     use modern::Animal::*;
     let living = |a| Find::creature(Creature::Living(a));
-    match kind {
+    match on_foot::resting(kind) {
         herds::LIONESS => living(Lion),
         bears::CLAWING => living(Grizzly),
         boughs::DRAPED => living(Leopard),
@@ -571,7 +651,8 @@ fn find_of(kind: usize) -> Find {
     }
 }
 
-/// Puts up an animal's parts; what minds the fly for it, if it has a head that turns.
+/// Puts up an animal's parts; what minds the fly for it, if it has a head that turns. A snake's
+/// body, bound to its `joints`, is only put up with them.
 #[allow(clippy::too_many_arguments)]
 fn spawn_parts(
     commands: &mut Commands,
@@ -584,19 +665,22 @@ fn spawn_parts(
     seed: u32,
     [lean, dip]: [f32; 2],
     roams: Option<(Entity, usize)>,
+    joints: &[Entity],
 ) -> Option<Entity> {
     let watcher = Attention::new(parts, at, yaw, scale, voices::of_kind(kind))
         .map(|a| commands.spawn((ChildOf(parent), a)).id());
     let size = parts.first().map_or(Size::Body(0.), |p| p.size);
     let (fade, end) = size.fade(scale);
-    // The first part drawn stands for the whole in the tally.
-    let mut spottable = Some(Spottable::new(
-        find_of(kind),
-        match size {
-            Size::Body(m) => m * scale,
-            Size::Plant => GROVE_M,
-        },
-    ));
+    // The first part drawn stands for the whole in the tally, but for what lies dead.
+    let mut spottable = carcass::kill(kind).is_none().then(|| {
+        Spottable::new(
+            find_of(kind),
+            match size {
+                Size::Body(m) => m * scale,
+                Size::Plant => GROVE_M,
+            },
+        )
+    });
     let breathes = parts.iter().any(|p| matches!(p.motion, Motion::Breathe));
     for part in parts {
         if matches!(part.motion, Motion::Spit) {
@@ -613,6 +697,10 @@ fn spawn_parts(
                     llama::Spit::new(id, scale),
                 ));
             }
+            continue;
+        }
+        let spine = matches!(part.motion, Motion::Spine(_));
+        if spine && joints.is_empty() {
             continue;
         }
         let mut entity = commands.spawn((
@@ -635,11 +723,14 @@ fn spawn_parts(
                     part.motion,
                     Motion::Still
                         | Motion::Breathe
+                        | Motion::Heave(_)
                         | Motion::Forelimbs(_)
                         | Motion::Swish(..)
                         | Motion::Claw(..)
                         | Motion::Leg(..)
                         | Motion::Sway(_)
+                        | Motion::Spine(_)
+                        | Motion::Bitten(..)
                 ) {
                     None
                 } else {
@@ -656,7 +747,16 @@ fn spawn_parts(
         if let Some(spottable) = spottable.take() {
             entity.insert(spottable);
         }
-        if matches!(size, Size::Body(_)) {
+        if spine {
+            // The skin is where its joints are, and so is what it bumps into ([`roaming`]).
+            entity.insert((
+                SkinnedMesh {
+                    inverse_bindposes: part.binds.clone().unwrap_or_default(),
+                    joints: joints.to_vec(),
+                },
+                NoFrustumCulling,
+            ));
+        } else if matches!(size, Size::Body(_)) {
             entity.insert(part.body.clone());
         }
         if !size.casts_shadow(scale) {
@@ -664,6 +764,24 @@ fn spawn_parts(
         }
     }
     watcher
+}
+/// Shrinks a part, placed as `t`, that shows only at times: eyes that open, the skin and the holes
+/// of a carcass, and the meat in a hunter's jaws.
+fn hide(t: &mut Transform, pose: &Pose, figure: Option<&roam::Figure>, alert: f32) {
+    let (middle, left) = match pose.motion {
+        // The eyes retract into the skull.
+        Motion::Wake(eye) => (eye, alert),
+        Motion::Bitten(site, level, inside) => {
+            let gone = figure.map_or(0, |f| f.eaten[usize::from(site)]);
+            (inside, f32::from(gone == level))
+        }
+        Motion::Morsel(at) => (at, figure.map_or(0., |f| f.holds) * (1. - alert)),
+        _ => return,
+    };
+    // Never to nothing, which would leave its matrix singular.
+    let left = left.max(0.01);
+    t.scale *= left;
+    t.translation += t.rotation * (middle * pose.scale * (1. - left));
 }
 /// How much a breathing body stretches up at `clock` (s), as a share of its height.
 fn breath(clock: f32, phase: f32) -> f32 {
@@ -692,6 +810,8 @@ fn animate(
         let clock = time.elapsed_secs();
         let watch = pose.attention.and_then(|id| animals.get(id).ok());
         let alert = watch.map_or(0., Attention::weight);
+        // One on the move doesn't feed.
+        let still = figure.map_or(1., |f| 1. - f.going);
         // A grazer's neck and head go down to the grass.
         if let Some([neck, head]) = figure.and_then(|f| f.nod(alert)) {
             let swing = match pose.motion {
@@ -710,6 +830,7 @@ fn animate(
             | Motion::Ear(..)
             | Motion::Tongue
             | Motion::Neck
+            | Motion::Spine(_)
             | Motion::Blink(_) => {}
             Motion::Leg(limb, bone) => {
                 if let Some(figure) = figure {
@@ -719,16 +840,13 @@ fn animate(
                 }
             }
             Motion::Sway(root) => {
-                let aside = figure.map_or(0., |f| f.tail);
-                let turn = Quat::from_rotation_y(aside);
+                let (aside, up) = figure.map_or((0., 0.), |f| (f.tail, f.tail_up));
+                let turn = Quat::from_rotation_y(aside) * Quat::from_rotation_z(-up);
                 t.translation += t.rotation * (root - turn * root) * pose.scale;
                 t.rotation *= turn;
             }
-            Motion::Wake(eye) => {
-                // Retract into the skull without a singular model matrix.
-                let open = alert.max(0.01);
-                t.scale *= open;
-                t.translation += t.rotation * (eye * pose.scale * (1. - open));
+            Motion::Wake(_) | Motion::Bitten(..) | Motion::Morsel(_) => {
+                hide(&mut t, pose, figure, alert);
             }
             Motion::Claw(shoulder, offset) => {
                 let turn = Quat::from_rotation_z(-0.3 * modern::rake(clock, pose.phase, offset));
@@ -736,11 +854,17 @@ fn animate(
                 t.rotation *= turn;
             }
             Motion::Forelimbs(pivot) => {
-                let turn = Quat::from_rotation_z(-0.115 * (1. + (clock * 0.82 + pose.phase).sin()));
+                let idle = -0.115 * (1. + (clock * 0.82 + pose.phase).sin());
+                let turn = Quat::from_rotation_z(idle * still + figure.map_or(0., |f| f.arms));
                 t.translation += t.rotation * (pivot - turn * pivot) * pose.scale;
                 t.rotation *= turn;
             }
             Motion::Breathe => t.scale.y += breath(clock, pose.phase),
+            Motion::Heave(middle) => {
+                let deeper = breath(clock, pose.phase);
+                t.scale.y += deeper;
+                t.translation -= t.rotation * Vec3::Y * middle * deeper;
+            }
             Motion::Swish(root, breathes) => {
                 if breathes {
                     t.scale.y += breath(clock, pose.phase);
@@ -766,24 +890,31 @@ fn animate(
                         Quat::from_rotation_z((angle + 0.24 * lift) * (1. - alert))
                     }
                     Motion::Nod(_, amplitude) => Quat::from_rotation_z(
-                        -amplitude * (1. - alert) * (0.5 + 0.5 * (clock * 0.82 + pose.phase).sin()),
+                        -amplitude
+                            * (1. - alert)
+                            * still
+                            * (0.5 + 0.5 * (clock * 0.82 + pose.phase).sin()),
                     ),
                     _ => Quat::from_rotation_x(0.16 * (clock * 1.18 + pose.phase).sin()),
                 };
                 t.translation += t.rotation * (hinge - turn * hinge);
                 t.rotation *= turn;
             }
-            Motion::Feed(arm) => {
+            Motion::Feed(arm, limb) => {
                 let reach = modern::feed_reach(modern::feed_cycle(clock, pose.phase));
-                let (turn, shift) = modern::feed_pose(arm, reach * (1. - alert));
-                t.translation += t.rotation * shift * pose.scale;
-                t.rotation *= turn;
+                let foot = figure.map_or(Swing::REST, |f| f.swing(&limb, arm.bone()));
+                let swing = modern::fed(arm, reach * (1. - alert) * still, foot);
+                t.translation += t.rotation * swing.shift * pose.scale;
+                t.rotation *= swing.turn;
+                if arm == modern::Arm::Leaves {
+                    t.scale *= still.max(0.01);
+                }
             }
             Motion::Munch(pivot, _) => {
                 let chew = modern::feed_chew(modern::feed_cycle(clock, pose.phase));
                 let hinge = pivot * pose.scale;
                 let turn = Quat::from_rotation_z(
-                    -0.08 * chew * (1. - alert) * (1. + (clock * 6. + pose.phase).sin()),
+                    -0.08 * chew * (1. - alert) * still * (1. + (clock * 6. + pose.phase).sin()),
                 );
                 t.translation += t.rotation * (hinge - turn * hinge);
                 t.rotation *= turn;

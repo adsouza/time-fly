@@ -259,6 +259,14 @@ pub fn todays_plan(lat: f64, lon: f64, year: YearCe) -> bool {
             .any(|r| year < r.from && km_from(r.at, lat, lon) < r.km)
 }
 
+/// Whether the ground at `lat`, `lon` (degrees) was laid out afresh after calendar `since` and by
+/// `year`.
+pub fn rebuilt_since(lat: f64, lon: f64, since: YearCe, year: YearCe) -> bool {
+    REPLANNED
+        .iter()
+        .any(|r| since < r.from && year >= r.from && km_from(r.at, lat, lon) < r.km)
+}
+
 /// Today's streets that were cut through or beside an old town and the year each stood by
 /// (`tools/bakers/bake_street_openings.py`): by survey id, or, where one id gathers many short
 /// streets, by the id and first point of a piece.

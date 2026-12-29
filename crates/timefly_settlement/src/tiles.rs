@@ -53,7 +53,7 @@ use timefly_core::settlement::layout::{
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, Site, SiteCarry, SiteInputs, SiteOrigin, SiteScan,
     SiteTile, Style, WaterFit, add_landing, architecture::regional_layout, climate_at,
-    first_farming, shipped_sites,
+    first_farming, frontier_town, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 
@@ -724,6 +724,8 @@ pub struct TileLayout {
     pub mapped_grounds: Vec<Ground>,
     /// The nets, hoops, walls and fences of its mapped courts ([`crate::courts`]).
     pub courts: Vec<crate::courts::PlacedCourts>,
+    /// The advertisements round Times Square ([`crate::billboards`]).
+    pub billboards: Vec<crate::billboards::Billboard>,
     /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
     pub oil_pads: Vec<crate::oilfields::PlacedOilPad>,
 }
@@ -758,6 +760,8 @@ pub struct SettlementSource {
     pub kits: &'static KitTable,
     pub documented: &'static [DocumentedSite],
     pub city_footprints: Arc<Vec<footprint::CityFootprint>>,
+    /// What its cities' pavements and stone streets are laid with.
+    pub paving: Arc<timefly_core::settlement::city::paving::Paving>,
     mapped_skyline: Arc<RwLock<SkylineFootprints>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
@@ -843,6 +847,12 @@ impl SettlementSource {
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             city_footprints: footprint::region_footprints(&grid),
+            paving: Arc::new(timefly_core::settlement::city::paving::Paving::near(
+                timefly_core::settlement::recorded::shipped_cities(),
+                centre,
+                reach_m,
+                grid.spec.snapshot.date(),
+            )),
             mapped_skyline: Default::default(),
             grid,
             settings,
@@ -993,6 +1003,27 @@ fn building_seed(b: &Building) -> u32 {
     (h >> 32) as u32
 }
 
+/// The seed of the `i`th building `b` of a site, where it is not its own: a piece of a mapped
+/// building looks like the building's tallest piece, and the saloons of a town take turns at
+/// their names.
+fn look_of(
+    (site, laid): (&Site, &Layout),
+    i: usize,
+    b: &Building,
+    carried: impl Fn(&Building) -> Option<Building>,
+) -> Option<u32> {
+    use timefly_core::settlement::architecture::Design;
+    let saloon = |b: &Building| b.form == Design::Saloon.form();
+    if site.style == Style::Frontier && saloon(b) {
+        let before = laid.buildings.iter().take(i).filter(|b| saloon(b)).count();
+        let own = building_seed(&carried(b)?);
+        return Some(frontier_town::saloon_look(site, before as u32, own));
+    }
+    let mut tallest = *b;
+    tallest.footprint.centre = *laid.wholes.get(i)?;
+    Some(building_seed(&carried(&tallest)?))
+}
+
 /// Places tile `key` (module docs): pure, so a tile is the same whenever and wherever it is
 /// placed. [`TileJob`]'s steps, run to the end.
 pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) -> TileLayout {
@@ -1064,6 +1095,7 @@ pub struct TileJob {
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
     courts: Vec<crate::courts::PlacedCourts>,
+    billboards: Vec<crate::billboards::Billboard>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
     paddocks_laid: bool,
@@ -1713,6 +1745,7 @@ impl TileJob {
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
             courts: Vec::new(),
+            billboards: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
             paddocks_laid: false,
@@ -1785,6 +1818,7 @@ impl TileJob {
         if !self.paddocks_laid {
             self.paddocks_laid = true;
             crate::paddocks::lay(source, self.key, &mut self.survey);
+            crate::tank_circuits::lay(source, self.key, &mut self.survey);
         }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);
@@ -2165,6 +2199,7 @@ impl TileJob {
         self.stand_rooftop_water_towers(source, basis, seat.first);
         self.stand_rooftop_badgirs(source, basis, seat.first);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
+        self.seat_main_streets(source, basis, &seat);
         self.seat_street_detail(source, basis, &seat);
         self.seat_grounds(source, basis, &seat);
         Stage::Field {
@@ -2232,7 +2267,7 @@ impl TileJob {
             return;
         }
         let houses: Vec<_> = {
-            let (_, laid) = &self.sites[seat.index];
+            let (site, laid) = &self.sites[seat.index];
             let beside_wall = |b: &Building| {
                 seat.walled.iter().any(|&j| {
                     let block = &laid.masses[j].footprint;
@@ -2270,12 +2305,7 @@ impl TileJob {
                     } else {
                         (Band::Any, None)
                     };
-                    // A piece of a mapped building looks like the building's tallest piece.
-                    let look = laid.wholes.get(i).and_then(|&centre| {
-                        let mut tallest = b;
-                        tallest.footprint.centre = centre;
-                        Some(building_seed(&seat.carry.building(basis, &tallest)?))
-                    });
+                    let look = look_of((site, laid), i, &b, |b| seat.carry.building(basis, b));
                     (
                         seat.carry.building(basis, &b),
                         band,
@@ -2675,6 +2705,54 @@ impl TileJob {
         self.buildings.extend(added);
     }
 
+    /// Notes the main streets round a city district that no map shows, for the carts of the year
+    /// ([`crate::roads::ways`]): those clear of what stands there.
+    fn seat_main_streets(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+    ) {
+        use crate::roads::ways;
+        let (site, _) = &self.sites[seat.index];
+        let year = source.grid.spec.snapshot.date();
+        if !self.survey.detail.street()
+            || !ways::made_up(site, year)
+            || !ways::carts_in(source, self.key)
+        {
+            return;
+        }
+        let survey = &self.survey;
+        let clear = |[a, b]: [DVec2; 2]| {
+            const LOOK_EVERY_M: f64 = 10.0;
+            let (way, length) = (b - a).normalize_and_length();
+            let (middle, half) = ((a + b) * 0.5, DVec2::new(length * 0.5, 1.5));
+            let strip = timefly_core::settlement::layout::OrientedRect {
+                centre: middle.into(),
+                half: half.into(),
+                yaw: -way.y.atan2(way.x),
+            };
+            let n = (length / LOOK_EVERY_M).ceil() as usize;
+            let taken = |k| {
+                let p = a.lerp(b, k as f64 / n as f64);
+                source.works.reserved(p.x, p.y)
+                    || source.works.in_precinct(p.x, p.y)
+                    || timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y)
+                        .is_some()
+            };
+            !survey.blocks.overlaps(&strip)
+                && !source.works.overlaps_landmark(middle, way, half)
+                && !source.works.within_canal(middle, way, half, 0.0)
+                && !(0..=n).any(taken)
+        };
+        let carry = |p| seat.carry.point(basis, p).map(DVec2::from);
+        let ways: Vec<_> = ways::main_streets(site, year, carry)
+            .into_iter()
+            .filter(|w| clear(w.ends))
+            .collect();
+        Arc::make_mut(&mut self.survey.ways).extend(ways);
+    }
+
     /// Lays a paved city district's era street detail
     /// ([`timefly_core::settlement::city::street_detail`]): the pavements round its blocks
     /// from [`timefly_core::settlement::city::street_detail::SIDEWALKS_FROM_CE`], those clear of
@@ -2788,11 +2866,14 @@ impl TileJob {
                 .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
             if let [Some(a), Some(b), Some(c), Some(e)] = corners {
                 paved.push(([a, b, c, e], block.sidewalk_m));
+                let dir = render_to_geo(basis.local_to_dir(x, z));
+                let paint = crate::paving::walk_paint(source.paving.walk(dir, None));
                 crate::street_detail::block_sidewalks(
                     &mut pieces,
                     &ground,
                     [a, b, c, e],
                     block.sidewalk_m,
+                    paint,
                 );
                 crate::street_detail::furnish_block(
                     &mut pieces,
@@ -2881,18 +2962,19 @@ impl TileJob {
             return walls;
         }
         let rect = self.key.rect();
+        let edges = BlockEdges::of(gen_edges);
         let runs = crate::shop_runs::ShopRuns::round(basis, &self.survey.blocks, &rect, year);
         collect_mapped_shop_walls(
             &self.survey.chunks,
             &self.survey.streets,
-            gen_edges,
+            &edges,
             &runs,
             &mut walls,
         );
         collect_placed_shop_walls(
             &self.buildings,
             &self.survey.streets,
-            gen_edges,
+            &edges,
             &runs,
             &mut walls,
         );
@@ -2950,12 +3032,22 @@ impl TileJob {
         let crossings = self.survey.crossings.clone();
         crate::street_signs::seat::put_up(&mut self.survey, &self.buildings, source, &ground);
         let rect = self.key.rect();
+        self.billboards =
+            crate::billboards::hang(&self.survey, &self.buildings, source, &rect, &ground);
         street_bins::put_out(
             &mut self.survey,
             &crossings,
             bare,
             &self.buildings,
             rect,
+            source,
+            &ground,
+        );
+        crate::street_detail::dumpsters::put_out(
+            &mut self.survey,
+            gen_edges,
+            (&self.buildings, &self.courts),
+            &|p| rect.contains(p.x, p.y),
             source,
             &ground,
         );
@@ -3127,10 +3219,48 @@ fn push_outlined_block(pts: [DVec2; 4], sidewalk_m: [f32; 4], out_edges: &mut Ve
     }
 }
 
+/// The sides of the generated blocks by where they lie. A big city's tile has tens of thousands
+/// of them and as many walls.
+struct BlockEdges<'a> {
+    edges: &'a [BlockEdge],
+    cells: timefly_core::cell_map::CellMap<(i32, i32), Vec<u32>>,
+}
+
+impl<'a> BlockEdges<'a> {
+    /// How far (m) from a side the middle of a wall that stands on it may be.
+    const REACH_M: f64 = 2.5;
+    const CELL_M: f64 = 32.0;
+
+    fn of(edges: &'a [BlockEdge]) -> Self {
+        let mut cells = timefly_core::cell_map::CellMap::<_, Vec<u32>>::default();
+        for (i, (a, b, ..)) in (0..).zip(edges) {
+            let lo = Self::cell(a.min(*b) - Self::REACH_M);
+            let hi = Self::cell(a.max(*b) + Self::REACH_M);
+            for x in lo.0..=hi.0 {
+                for z in lo.1..=hi.1 {
+                    cells.entry((x, z)).or_default().push(i);
+                }
+            }
+        }
+        Self { edges, cells }
+    }
+
+    fn cell(p: DVec2) -> (i32, i32) {
+        let cell = (p / Self::CELL_M).floor().as_ivec2();
+        (cell.x, cell.y)
+    }
+
+    /// The sides that may be within reach of `p`, in the order they were laid.
+    fn beside(&self, p: DVec2) -> impl Iterator<Item = BlockEdge> {
+        let found = self.cells.get(&Self::cell(p)).into_iter().flatten();
+        timefly_core::lookup::examined("block sides beside", found).map(|&i| self.edges[i as usize])
+    }
+}
+
 fn collect_mapped_shop_walls(
     chunks: &timefly_core::cell_map::CellMap<(i32, i32), crate::survey::Chunk>,
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
     runs: &crate::shop_runs::ShopRuns,
     walls: &mut Vec<crate::street_detail::ShopWall>,
 ) {
@@ -3164,7 +3294,7 @@ fn collect_mapped_shop_walls(
                     commercial_chance: 1.0,
                     sidewalk_m: 0.0,
                 };
-                walls.extend(shop_parts(wall, streets, gen_edges, runs, false));
+                walls.extend(shop_parts(wall, streets, edges, runs, false));
             }
         }
     }
@@ -3173,7 +3303,7 @@ fn collect_mapped_shop_walls(
 fn collect_placed_shop_walls(
     buildings: &[PlacedBuilding],
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
     runs: &crate::shop_runs::ShopRuns,
     walls: &mut Vec<crate::street_detail::ShopWall>,
 ) {
@@ -3215,7 +3345,7 @@ fn collect_placed_shop_walls(
                 commercial_chance: 1.0,
                 sidewalk_m: 0.0,
             };
-            walls.extend(shop_parts(wall, streets, gen_edges, runs, tower));
+            walls.extend(shop_parts(wall, streets, edges, runs, tower));
         }
     }
 }
@@ -3259,7 +3389,7 @@ fn recorded_sidewalk_m(
 fn shop_parts(
     wall: crate::street_detail::ShopWall,
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
     runs: &crate::shop_runs::ShopRuns,
     mapped_only: bool,
 ) -> Vec<crate::street_detail::ShopWall> {
@@ -3278,7 +3408,7 @@ fn shop_parts(
     let guess = || {
         let axis = (wall.b - wall.a).normalize();
         let mid = (wall.a + wall.b) * 0.5;
-        match_shop_edge(mid, axis, wall.out, streets, gen_edges)
+        match_shop_edge(mid, axis, wall.out, streets, edges)
     };
     let hit = if mapped_only { None } else { guess() };
     hit.map(|(commercial_chance, sidewalk_m)| ShopWall {
@@ -3297,7 +3427,7 @@ fn match_shop_edge(
     axis: DVec2,
     out: DVec2,
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
 ) -> Option<(f64, f32)> {
     let mut best: Option<(f64, f64, f32)> = None;
     for (a, b, half) in streets.beside(mid, 12.0) {
@@ -3325,7 +3455,7 @@ fn match_shop_edge(
     if let Some((_, chance, sw)) = best {
         return Some((chance, sw));
     }
-    for &(a, b, edge_out, sw) in gen_edges {
+    for (a, b, edge_out, sw) in edges.beside(mid) {
         let Some(ea) = (b - a).try_normalize() else {
             continue;
         };
@@ -3338,7 +3468,7 @@ fn match_shop_edge(
             continue;
         }
         let proj = a + ea * along.clamp(0.0, len);
-        if mid.distance(proj) <= 2.5 {
+        if mid.distance(proj) <= BlockEdges::REACH_M {
             let inset = (proj - mid).dot(edge_out);
             let avail = (sw + inset).clamp(0.0, 7.0) as f32;
             let chance = if sw >= 2.2 { 0.80 } else { 0.50 };
@@ -3795,6 +3925,7 @@ impl TileJob {
             mapped_playgrounds: self.mapped_playgrounds,
             mapped_grounds: self.mapped_grounds,
             courts: self.courts,
+            billboards: self.billboards,
             oil_pads: self.oil_pads,
         }
     }
@@ -6235,6 +6366,40 @@ mod stream_tests {
         assert_eq!(seated_b.block_offset, [0.0; 3]);
     }
 
+    /// The saloons of a town of the West, each with a name of its own there.
+    #[test]
+    fn the_saloons_of_a_town_have_different_names() {
+        let source = crate::test_support::flat_source_at(39.4, -104.3, 30.);
+        let basis = source.grid.spec.frame().basis();
+        let mut most = 0;
+        for seed in 0..60 {
+            let site = Site {
+                origin: SiteOrigin::Documented(0),
+                tier: timefly_core::settlement::Tier::Town,
+                kit: timefly_core::settlement::KitId(0),
+                centre: basis.local_to_dir(0.0, 0.0),
+                seed,
+                buildings: 200,
+                city: false,
+                farming: false,
+                platform_top_m: None,
+                setting: timefly_core::settlement::Setting::OPEN,
+                style: Style::Frontier,
+                room_m: None,
+            };
+            let laid = frontier_town::layout(&site);
+            let looks = laid.buildings.iter().enumerate().filter_map(|(i, b)| {
+                assert_eq!(look_of((&site, &laid), i, b, |_| None), None);
+                look_of((&site, &laid), i, b, |b| Some(*b))
+            });
+            let names: Vec<u32> = looks.map(|s| s % frontier_town::SALOON_NAMES).collect();
+            let apart: std::collections::HashSet<_> = names.iter().collect();
+            assert_eq!(apart.len(), names.len());
+            most = most.max(names.len());
+        }
+        assert!(most > 4, "{most}");
+    }
+
     /// A small present-day town no mapped street comes near draws its own; one beside mapped
     /// streets, and one of an older style, draw none.
     #[test]
@@ -6292,6 +6457,36 @@ mod stream_tests {
         assert!(strips(Style::Frontier, true).0);
         assert!(!strips(Style::Metro, true).0);
         assert!(!strips(Style::Plain, false).0);
+    }
+
+    /// A wall finds every block side it may stand on, in the order they were laid, and reads few
+    /// others.
+    #[test]
+    fn a_wall_finds_the_block_sides_beside_it() {
+        let edges: Vec<BlockEdge> = (0..40_000)
+            .map(|k| {
+                let turn = DVec2::from_angle(f64::from(k) * 2.4);
+                let a = DVec2::new(f64::from(k % 200), f64::from(k / 200)) * 40.0 - 4_000.0;
+                (a, a + turn * f64::from(k % 97 + 3), turn.perp(), 2.0)
+            })
+            .collect();
+        let index = BlockEdges::of(&edges);
+        let gap = |&(a, b, ..): &BlockEdge, p: DVec2| {
+            let along = (p - a).dot(b - a) / (b - a).length_squared();
+            p.distance(a.lerp(b, along.clamp(0.0, 1.0)))
+        };
+        let mut found = 0;
+        for k in 0..200 {
+            let (a, b, out, _) = edges[k * 199];
+            let p = a.lerp(b, 0.3) + out * (k % 5) as f64 * 0.6;
+            let near: Vec<_> = index.beside(p).collect();
+            assert!(near.len() < 100, "{}", near.len());
+            let touching = |e: &&BlockEdge| gap(e, p) <= BlockEdges::REACH_M;
+            let all: Vec<_> = edges.iter().filter(touching).collect();
+            found += all.len();
+            assert_eq!(near.iter().filter(touching).collect::<Vec<_>>(), all);
+        }
+        assert!(found >= 200, "{found}");
     }
 
     #[test]

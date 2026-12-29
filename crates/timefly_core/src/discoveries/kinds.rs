@@ -8,6 +8,7 @@ use crate::aviation::{Model, airships::AirshipClass, warplanes::Warplane};
 use crate::deep_time::YearsBp;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
+use crate::fauna::ducks::Duck;
 use crate::fauna::modern::{self, Animal};
 use crate::fauna::ranges::PerchedAnimal;
 use crate::fauna::swimmers::Swimmer;
@@ -19,9 +20,11 @@ use crate::landmarks::wrecks::{self, Ship};
 use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
+use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
+use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
-use crate::transport::{cable, stock::Car};
+use crate::transport::{cable, stock::Car, tanks::Tank};
 use crate::voxel::RockKind;
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -33,6 +36,7 @@ pub enum Section {
     ExtinctAnimals,
     Boats,
     Trains,
+    Tanks,
     Aircraft,
     Phenomena,
     Volcanoes,
@@ -70,7 +74,12 @@ impl Chapter {
     pub fn sections(self) -> Vec<Section> {
         match self {
             Chapter::Animals => vec![Section::LivingAnimals, Section::ExtinctAnimals],
-            Chapter::Vehicles => vec![Section::Boats, Section::Trains, Section::Aircraft],
+            Chapter::Vehicles => vec![
+                Section::Boats,
+                Section::Trains,
+                Section::Tanks,
+                Section::Aircraft,
+            ],
             Chapter::Phenomena => vec![Section::Phenomena],
             Chapter::Landmarks => {
                 let types = LandmarkType::ALL.map(Section::Landmarks);
@@ -87,7 +96,8 @@ impl Section {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
-            Section::Trains => "Trains, trams, buses, trucks, tractors and cable cars",
+            Section::Trains => "Trains, trams, buses, trucks, tractors, carts and cable cars",
+            Section::Tanks => "Tanks",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -169,6 +179,23 @@ impl Find {
         Find::known(&perched_kind(animal).0)
     }
 
+    pub fn wire_bird(bird: WireBird) -> Find {
+        Find::known(&wire_bird_kind(bird).0)
+    }
+
+    pub fn squirrel(squirrel: Squirrel) -> Find {
+        Find::known(&squirrel_kind(squirrel).0)
+    }
+
+    pub fn duck(duck: Duck) -> Find {
+        Find::known(&duck_kind(duck).0)
+    }
+
+    /// One in a dumpster.
+    pub fn raccoon() -> Find {
+        Find::known(RACCOON.0)
+    }
+
     pub fn at_sea(animal: SeaAnimal) -> Find {
         Find::known(&sea_kind(animal).0)
     }
@@ -204,7 +231,7 @@ impl Find {
         Find::known(ESCALATOR.0)
     }
 
-    /// A bus of London or Karachi, or an ambulance of New York.
+    /// A bus of London or Karachi, an ambulance of New York, or a cart or carriage of any town.
     pub fn bus(kind: Bus) -> Find {
         Find::known(bus(kind).0)
     }
@@ -243,6 +270,10 @@ impl Find {
 
     pub fn warplane(class: Warplane) -> Find {
         Find::known(&variant_id("warplane", class))
+    }
+
+    pub fn tank(class: Tank) -> Find {
+        Find::known(&variant_id("tank", class))
     }
 
     pub fn phenomenon(what: Phenomenon) -> Find {
@@ -370,11 +401,35 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
         Bus::Ns => ("bus/ns", "NS bus"),
         Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
         Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
+        Bus::Cart(cart) => self::cart(cart),
+    }
+}
+
+fn cart(cart: Cart) -> (&'static str, &'static str) {
+    match cart {
+        Cart::FarmCart => ("cart/farm-cart", "Farm cart"),
+        Cart::FarmWagon => ("cart/farm-wagon", "Farm wagon"),
+        Cart::Stagecoach => ("cart/stagecoach", "Stagecoach"),
+        Cart::Dray => ("cart/dray", "Brewer's dray"),
+        Cart::Hansom => ("cart/hansom", "Hansom cab"),
+        Cart::Cab => ("cart/cab", "Four-wheeled cab"),
+        Cart::Omnibus => ("cart/omnibus", "Horse omnibus"),
+        Cart::DeliveryVan => ("cart/van", "Horse-drawn delivery van"),
+        Cart::Conestoga => ("cart/conestoga", "Conestoga wagon"),
+        Cart::BullockCart => ("cart/bullock-cart", "Bullock cart"),
+        Cart::SolidCart => ("cart/solid-wheels", "Ox cart with solid wheels"),
+        Cart::PaintedCart => ("cart/costa-rica", "Costa Rican painted oxcart"),
+        Cart::Tonga => ("cart/tonga", "Tonga"),
+        Cart::PekingCart => ("cart/peking", "Peking cart"),
+        Cart::OxDray => ("cart/kyoto", "Japanese ox cart"),
+        Cart::Araba => ("cart/araba", "Araba"),
+        Cart::HighCart => ("cart/high-wheels", "High-wheeled cart"),
+        Cart::CapeWagon => ("cart/cape-wagon", "Cape ox wagon"),
     }
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 33] = {
+const ANIMALS: [(Animal, &str, Section); 34] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -410,6 +465,7 @@ const ANIMALS: [(Animal, &str, Section); 33] = {
         (SnowLeopard, "Snow leopard", Living),
         (Emu, "Emu", Living),
         (IcelandicHorse, "Icelandic horse", Living),
+        (GilaMonster, "Gila monster", Living),
     ]
 };
 
@@ -533,11 +589,58 @@ fn perched_kind(perched: PerchedAnimal) -> Named {
     animal(perched, name, Living)
 }
 
-const AT_SEA: [SeaAnimal; 11] = {
+/// The birds on the telephone wires.
+fn wire_bird_kind(bird: WireBird) -> Named {
+    let name = match bird {
+        WireBird::Pigeon => "Pigeon",
+        WireBird::Crow => "Crow",
+        WireBird::HoodedCrow => "Hooded crow",
+        WireBird::HouseCrow => "House crow",
+        WireBird::PiedCrow => "Pied crow",
+    };
+    animal(bird, name, Living)
+}
+
+/// The squirrels of the cities' trees.
+fn squirrel_kind(squirrel: Squirrel) -> Named {
+    let (id, name) = match squirrel {
+        Squirrel::Grey => ("animal/greysquirrel", "Grey squirrel"),
+        Squirrel::Fox => ("animal/foxsquirrel", "Fox squirrel"),
+        Squirrel::Red => ("animal/redsquirrel", "Red squirrel"),
+        Squirrel::Mexican => ("animal/mexicansquirrel", "Red-bellied squirrel"),
+        Squirrel::Palm => ("animal/palmsquirrel", "Palm squirrel"),
+        Squirrel::Plantain => ("animal/plantainsquirrel", "Plantain squirrel"),
+        Squirrel::Finlaysons => ("animal/finlaysonssquirrel", "Finlayson's squirrel"),
+    };
+    (id.to_string(), name, Living)
+}
+
+/// The ducks of the ponds and rivers.
+fn duck_kind(duck: Duck) -> Named {
+    let (id, name) = match duck {
+        Duck::Mallard => ("animal/mallard", "Mallard"),
+        Duck::BlackDuck => ("animal/blackduck", "American black duck"),
+        Duck::WoodDuck => ("animal/woodduck", "Wood duck"),
+        Duck::Mandarin => ("animal/mandarinduck", "Mandarin duck"),
+        Duck::SpotBilled => ("animal/spotbilledduck", "Spot-billed duck"),
+        Duck::PacificBlack => ("animal/pacificblackduck", "Pacific black duck"),
+        Duck::YellowBilled => ("animal/yellowbilledduck", "Yellow-billed duck"),
+        Duck::Whistling => ("animal/whistlingduck", "White-faced whistling duck"),
+        Duck::Muscovy => ("animal/muscovyduck", "Muscovy duck"),
+        Duck::Pintail => ("animal/yellowbilledpintail", "Yellow-billed pintail"),
+        Duck::Early => return ("animal/fossil/duck".to_string(), "Early duck", Extinct),
+    };
+    (id.to_string(), name, Living)
+}
+
+const RACCOON: (&str, &str) = ("animal/raccoon", "Raccoon");
+
+const AT_SEA: [SeaAnimal; 12] = {
     use SeaAnimal::*;
     [
         Alligator,
         Crocodile,
+        WaterMonitor,
         Shark,
         Whale,
         Dolphin,
@@ -555,6 +658,7 @@ fn sea_kind(sea: SeaAnimal) -> Named {
     let (name, section) = match sea {
         Alligator => ("Alligator", Living),
         Crocodile => ("Crocodile", Living),
+        WaterMonitor => ("Water monitor", Living),
         Shark => ("Shark", Living),
         Whale => ("Whale", Living),
         Dolphin => ("Dolphin", Living),
@@ -779,6 +883,10 @@ impl Catalogue {
             .chain([Camel::Dromedary, Camel::Bactrian].map(camel_kind))
             .chain([(SCORPION.0.to_string(), SCORPION.1, Living)])
             .chain(PERCHED.map(perched_kind))
+            .chain(WireBird::ALL.map(wire_bird_kind))
+            .chain(Squirrel::ALL.map(squirrel_kind))
+            .chain(Duck::ALL.map(duck_kind))
+            .chain([(RACCOON.0.to_string(), RACCOON.1, Living)])
             .chain(AT_SEA.map(sea_kind))
             .chain(Swimmer::ALL.map(swimmer_kind))
             .chain(Livestock::ALL.map(livestock_kind))
@@ -799,7 +907,7 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        let buses = Bus::ALL.map(bus);
+        let buses = Bus::every().map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
         for (id, name) in cables.chain(buses).chain([
             CONTAINER_TRUCK,
@@ -808,6 +916,13 @@ impl Catalogue {
             COMBINE_HARVESTER,
         ]) {
             self.add(id.into(), name, Section::Trains);
+        }
+        for class in Tank::all() {
+            self.add(
+                variant_id("tank", class),
+                class.frame().name,
+                Section::Tanks,
+            );
         }
         for model in Model::ALL {
             let name = model.airframe().name;

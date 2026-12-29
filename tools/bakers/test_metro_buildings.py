@@ -304,7 +304,8 @@ def _check_district(key, target, boxes, assets, index):
 
 
 # Cities that sank: no building of today stands there to survey.
-UNDER_THE_SEA = {"canopus", "thonis-heracleion"}
+# Two sunken cities, and a fortress drowned by Lake Nasser.
+UNDER_THE_SEA = {"canopus", "thonis-heracleion", "buhen-fortress"}
 # Offshore oil rigs standing in the sea (no city buildings to survey) and
 # onshore oilfield landmarks not yet included in a modern building survey bake.
 OIL_RIG_SITES = {
@@ -377,7 +378,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1561
+    assert len(assigned) == 1568
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -621,7 +622,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1680
+    assert len(routes) == len(audit["approaches"]) == 1686
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

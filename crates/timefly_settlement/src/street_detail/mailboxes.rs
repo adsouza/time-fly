@@ -60,40 +60,54 @@ pub struct Mailbox {
 }
 
 /// A square's row, north from the equator, and its place in the row, east from Greenwich.
-type Square = (i64, i64);
+pub(super) type Square = (i64, i64);
 
-/// The squares of the Earth that each have a mailbox, as a region lies over them.
-pub(super) struct Squares<'a>(pub &'a FrameBasis);
+/// The squares of the Earth that each have a mailbox, or something else of which a square has
+/// one, as a region lies over them.
+pub(super) struct Squares<'a> {
+    basis: &'a FrameBasis,
+    side_m: f64,
+}
 
-impl Squares<'_> {
+impl<'a> Squares<'a> {
+    /// Those `side_m` m to a side.
+    pub(super) fn new(basis: &'a FrameBasis, side_m: f64) -> Self {
+        Self { basis, side_m }
+    }
+
+    /// The mailboxes'.
+    pub(super) fn of_mailboxes(basis: &'a FrameBasis) -> Self {
+        Self::new(basis, SQUARE_M)
+    }
+
     /// How wide (m) a degree of longitude is along the middle of a row.
-    fn row_degree_m(row: i64) -> f64 {
-        let middle = (row as f64 + 0.5) * SQUARE_M / DEGREE_M;
+    fn row_degree_m(&self, row: i64) -> f64 {
+        let middle = (row as f64 + 0.5) * self.side_m / DEGREE_M;
         DEGREE_M * middle.to_radians().cos().max(0.01)
     }
 
     /// The square `p` lies in.
-    fn of(&self, p: DVec2) -> Square {
-        let (lat, lon) = geo_to_latlon(render_to_geo(self.0.local_to_dir(p.x, p.y)));
-        let row = (lat * DEGREE_M / SQUARE_M).floor() as i64;
+    pub(super) fn of(&self, p: DVec2) -> Square {
+        let (lat, lon) = geo_to_latlon(render_to_geo(self.basis.local_to_dir(p.x, p.y)));
+        let row = (lat * DEGREE_M / self.side_m).floor() as i64;
         (
             row,
-            (lon * Self::row_degree_m(row) / SQUARE_M).floor() as i64,
+            (lon * self.row_degree_m(row) / self.side_m).floor() as i64,
         )
     }
 
     /// A roll of the dice (0 to 1) for a square, the same in every region.
-    fn roll((row, column): Square, salt: u32) -> f64 {
+    pub(super) fn roll((row, column): Square, salt: u32) -> f64 {
         hash_at(DVec2::new(row as f64, column as f64), salt)
     }
 
-    /// Where the mailbox of a square is wanted.
-    fn aim(&self, square: Square) -> Option<DVec2> {
+    /// Where a square's is wanted.
+    pub(super) fn aim(&self, square: Square) -> Option<DVec2> {
         let within = |salt| MARGIN + (1.0 - 2.0 * MARGIN) * Self::roll(square, salt);
-        let north = (square.0 as f64 + within(SALT_NORTH)) * SQUARE_M;
-        let east = (square.1 as f64 + within(SALT_EAST)) * SQUARE_M;
-        let geo = latlon_to_geo(north / DEGREE_M, east / Self::row_degree_m(square.0));
-        self.0.dir_to_local(geo_to_render(geo)).map(DVec2::from)
+        let north = (square.0 as f64 + within(SALT_NORTH)) * self.side_m;
+        let east = (square.1 as f64 + within(SALT_EAST)) * self.side_m;
+        let geo = latlon_to_geo(north / DEGREE_M, east / self.row_degree_m(square.0));
+        self.basis.dir_to_local(geo_to_render(geo)).map(DVec2::from)
     }
 }
 
@@ -506,9 +520,14 @@ mod tests {
         let street = town.iter().flat_map(|&at| arms_at(at, 3.0, Cycle::None));
         let crossings: Vec<Crossing> = town.iter().map(|&at| crossing_at(at)).collect();
         on_site(street.collect(), &|_| true, |site| {
-            place(site, &crossings, &[], &Squares(basis), inside, &mut |_| {
-                Some(look)
-            })
+            place(
+                site,
+                &crossings,
+                &[],
+                &Squares::of_mailboxes(basis),
+                inside,
+                &mut |_| Some(look),
+            )
         })
     }
 
@@ -630,9 +649,14 @@ mod tests {
         };
         let on = |pieces, clear: &dyn Fn(DVec2) -> bool| {
             on_site(pieces, clear, |site| {
-                place(site, &[], &houses, &Squares(&basis), &|_| true, &mut |_| {
-                    Some(look)
-                })
+                place(
+                    site,
+                    &[],
+                    &houses,
+                    &Squares::of_mailboxes(&basis),
+                    &|_| true,
+                    &mut |_| Some(look),
+                )
             })
         };
         let boxes = on(Vec::new(), &|_| true);

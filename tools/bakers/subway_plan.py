@@ -1,7 +1,7 @@
-"""Plans New York's underground stations: where each stair leaves the sidewalk, how deep the halls
+"""Plans underground stations: where each stair leaves the sidewalk, how deep the halls
 lie, and the ticket halls, passages and flights between them.
 
-The city lists where each entrance is and OpenStreetMap maps the platforms. What lies between is
+New York lists where each entrance is and OpenStreetMap maps the platforms. What lies between is
 not published, so it is laid out here: a plain station that works, never in another station's way.
 bake_subway.py reads the sources and writes the result. The depths and widths below are also
 `timefly_core::transport::subway`'s; its tests compare them with the table.
@@ -12,7 +12,7 @@ import collections
 import numpy as np
 import shapely
 
-from subway_hall import EAST_M, NORTH_M, ORIGIN, _left, _strip, _unit, metres
+from subway_hall import NEW_YORK, _left, _strip, _unit
 
 from timefly_bake.log import traced
 
@@ -39,12 +39,12 @@ BLOCKED = 900
 class Ground:
     """The ground's height (m) over the city."""
 
-    def __init__(self, heights, west, north, per_degree):
+    def __init__(self, heights, west, north, per_degree, frame=NEW_YORK):
+        self.frame = frame
         self.heights, self.west, self.north, self.per_degree = heights, west, north, per_degree
 
     def __call__(self, p):
-        lon = p[0] / EAST_M + ORIGIN[1]
-        lat = p[1] / NORTH_M + ORIGIN[0]
+        lat, lon = self.frame.degrees(p)
         rows, columns = self.heights.shape
         i = min(max(int((self.north - lat) * self.per_degree), 0), rows - 1)
         j = min(max(int((lon - self.west) * self.per_degree), 0), columns - 1)
@@ -55,9 +55,9 @@ class Streets:
     """What a stair on the sidewalk keeps clear of, and what it lines up with."""
 
     @traced
-    def __init__(self, buildings, roads, steps):
+    def __init__(self, buildings, roads, steps, frame=NEW_YORK):
         self.buildings, self.steps = buildings, steps
-        self.roads = [metres(g) for g, _ in roads]
+        self.roads = [frame.metres(g) for g, _ in roads]
         self.half = [ROAD_M[c] for _, c in roads]
         self.minor = [c in ("service", "unknown") for _, c in roads]
         self.building_tree = shapely.STRtree(buildings)
@@ -195,8 +195,8 @@ def _rock(top, d, length, high, low, headroom=TICKET_HIGH_M):
 class Planner:
     """Lays the stations out one after another."""
 
-    def __init__(self, ground, streets):
-        self.ground, self.streets = ground, streets
+    def __init__(self, ground, streets, landing=0):
+        self.ground, self.streets, self.landing = ground, streets, landing
         self.under = Underground()
         self.opened = []
         self.log = collections.Counter()
@@ -472,6 +472,7 @@ class Planner:
         middle = sum(platform) / 2
         slack = max((platform[1] - platform[0]) / 2 - BODY_M - 0.1, 0)
         solid = [s["body"] for s in station["stairs"]] + [f["body"] for f in station["flights"]]
+        feet = [f["foot"] for f in station["flights"] if f["hall"] == index]
         pads = [s["pad"] for s in station["stairs"]]
         kinds = ("hall", "ticket hall", "stair", "pad", "passage")
         best = None
@@ -494,6 +495,10 @@ class Planner:
                     before = _strip(a, d, -1.4, 0, 0.9)
                     if any(body.intersects(q) or before.intersects(q) for q in solid):
                         continue
+                    # Two that come down toward each other leave room to step off.
+                    foot = _strip(a, d, length, length + self.landing, 0.9)
+                    if self.landing and any(foot.intersects(q) for q in feet):
+                        continue
                     cost = bend * 4 + abs(s - (low + top) / 2) * 0.02
                     cost += sum(body.intersects(q) for q in pads) * 3
                     if above is not None and not _on_platform(halls[above], a, a + d * hole):
@@ -503,11 +508,13 @@ class Planner:
                     parts = _rock(a, d, length, high, hall.y)
                     if sum(self.under.taken(*p, stop, kinds) for p in parts) > 0.05:
                         continue
-                    best = cost, a, d, body
+                    best = cost, a, d, body, foot
         if best is None:
             return False
-        _, a, d, body = best
-        station["flights"].append(dict(top=a, d=d, hall=index, drop=high - hall.y, body=body))
+        _, a, d, body, foot = best
+        station["flights"].append(
+            dict(top=a, d=d, hall=index, drop=high - hall.y, body=body, foot=foot)
+        )
         for part in _rock(a, d, length, high, hall.y):
             self.under.add(*part, stop, "stair")
         self.log["flights"] += 1
@@ -529,10 +536,11 @@ def _order(station):
 
 
 @traced
-def plan(stations, ground, streets, run=map):
+def plan(stations, ground, streets, run=map, landing=0):
     """Lays out every station, and returns the counts of what was built. `run` maps the search for
-    the stairs' spots, which don't depend on each other."""
-    planner = Planner(ground, streets)
+    the stairs' spots, which don't depend on each other. Stairs that come down toward each other
+    leave `landing` metres between them."""
+    planner = Planner(ground, streets, landing)
     for station in stations:
         planner.prepare(station)
     stations.sort(key=_order)

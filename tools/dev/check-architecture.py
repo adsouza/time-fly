@@ -151,12 +151,14 @@ CONTEXTS = {
     "hydrology": SHARED | {"cube", "formats", "lookup", "packed", "region", "surface", "table_read", "work"},
     "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"cell_map", "packed", "region", "sha256"},
+    "ads": {"deep_time", "settlement", "transport"},
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
     "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
     "fauna": SHARED | {"flight", "ranges", "region", "table_read", "terrain", "vegetation"},
     "shore_walk": {"region", "terrain"},
-    "maritime": SHARED | {"hydrology", "packed", "region", "shore_walk", "spatial", "terrain", "work"},
+    # Water monitors live round a park's lakes (`landmarks::pools`).
+    "maritime": SHARED | {"hydrology", "landmarks", "packed", "region", "shore_walk", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "lookup", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
     "vegetation": SHARED | {"cube", "flight", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial",
@@ -191,6 +193,7 @@ OWNS = {
     "hydrology": "the continental water pass: routing, rivers, lakes",
     "terrain": "region terrain geometry, detail relief and the drawn ground",
     "transport": "dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock",
+    "ads": "the advertisements of the game's shops and carriers, and the sheet they are printed on",
     "spatial": "the shared settlement and plant lattice",
     "shore_walk": "the walk of an animal down the bank into the water and back",
     "landuse": "population, cropland, grazing and built-up shares; arrival; field crops",
@@ -351,7 +354,7 @@ STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "fligh
 ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "updates", "usage", "web_startup", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature", "escalators",
-                "globe", "gpu_table", "idle_views", "landmarks", "night", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "swings", "terrain",
+                "globe", "gpu_table", "idle_views", "landmarks", "night", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "swings", "tanks", "terrain",
                 "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "webgl", "wildlife", "wildlife_bridge")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")

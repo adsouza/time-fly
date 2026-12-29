@@ -1231,6 +1231,8 @@ pub fn track_atlas() -> TrackAtlas {
 }
 
 #[cfg(test)]
+mod newer_tiles_tests;
+#[cfg(test)]
 mod tests {
     use super::*;
 

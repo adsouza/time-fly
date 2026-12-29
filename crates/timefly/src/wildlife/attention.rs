@@ -116,9 +116,10 @@ pub(super) struct Attention {
     state: Response,
     /// What the animal calls when it notices the fly ([`voices::of_kind`]).
     voice: Option<Voice>,
-    /// Where it looks (radians about +y) and how wide its jaw gapes, 0 to 1, when the fly
-    /// doesn't draw its eye ([`roaming`]).
+    /// Where it looks (radians about +y, and down) and how wide its jaw gapes, or how far its
+    /// tongue is out, 0 to 1, when the fly doesn't draw its eye ([`roaming`]).
     gaze: f32,
+    dip: f32,
     gape: f32,
 }
 impl Attention {
@@ -151,6 +152,7 @@ impl Attention {
             state: default(),
             voice,
             gaze: 0.,
+            dip: 0.,
             gape: 0.,
         })
     }
@@ -158,7 +160,7 @@ impl Attention {
     pub(super) fn follow(&mut self, figure: &Figure, scale: f32) {
         self.centre = figure.at + (figure.turn * self.pivot * scale).as_dvec3();
         self.inverse = figure.turn.inverse();
-        (self.gaze, self.gape) = (figure.gaze, figure.gape);
+        (self.gaze, self.dip, self.gape) = (figure.gaze, figure.dip, figure.gape);
     }
     /// Its call and where from, if it has one.
     pub(super) fn call(&self) -> Option<SoundAt> {
@@ -181,10 +183,11 @@ impl Attention {
     }
     pub(super) fn apply(&self, pose: &Pose, t: &mut Transform, base: Vec3) {
         let state = self.state;
-        if state.weight == 0. && self.gaze == 0. && self.gape == 0. {
+        if state.weight == 0. && self.gaze == 0. && self.dip == 0. && self.gape == 0. {
             return;
         }
-        let gaze = Quat::from_rotation_y(self.gaze * (1. - state.weight));
+        let own = 1. - state.weight;
+        let gaze = Quat::from_rotation_y(self.gaze * own) * Quat::from_rotation_z(-self.dip * own);
         let facing = self.inverse.inverse();
         let hinge = base + facing * self.pivot * pose.scale;
         let turn = facing * gaze * state.turn(self.style) * self.inverse;
@@ -192,7 +195,8 @@ impl Attention {
         t.rotation = turn * t.rotation;
         let (pivot, angle) = match pose.motion {
             Motion::Tongue => {
-                t.translation += t.rotation * Vec3::X * (0.104 * pose.scale * state.tongue());
+                t.translation +=
+                    t.rotation * Vec3::X * (0.104 * pose.scale * state.tongue().max(self.gape));
                 return;
             }
             Motion::Blink(height) => {
@@ -368,6 +372,7 @@ mod tests {
             state,
             voice: None,
             gaze: 0.,
+            dip: 0.,
             gape: 0.,
         };
         let pose = |motion| Pose {

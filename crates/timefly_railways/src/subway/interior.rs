@@ -8,12 +8,15 @@
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
+use timefly_core::ads;
 use timefly_core::transport::subway::{BED_M, Design, Division, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
+use super::posters;
 use super::{
-    BODY_HALF_M, BuiltHall, Era, Plan, Run, TUNNEL_M, Use, Wall, city_hall, inside, joined, spaced,
+    BODY_HALF_M, BuiltHall, Era, Plan, Run, SIGNS_EVERY_M, TUNNEL_M, Use, Wall, city_hall, inside,
+    joined, spaced,
 };
 
 /// The parts of a station's inside: its tiled faces, its plain ones and its lights, and vaults of
@@ -22,6 +25,8 @@ pub struct Interior {
     pub tiled: Mesh,
     pub plain: Mesh,
     pub glow: Mesh,
+    /// The advertisements on the walls, which are on the year's sheet of them.
+    pub ads: Mesh,
     pub woven: Option<Mesh>,
     /// What shuts the tunnels off a little way past the halls' ends. A train that the fly rides
     /// goes on through there.
@@ -46,9 +51,15 @@ const BAND_HIGH_M: f32 = 2.42;
 const RISER_M: f32 = 0.175;
 const NAME_EVERY_M: f32 = 13.7;
 
+/// What a station's own choices are made by.
+fn seed(station: &Station) -> u32 {
+    let stop = station.stop.bytes();
+    stop.fold(7, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)))
+}
+
 /// A station's own colours.
 pub(super) struct Look {
-    tile: Colour,
+    pub tile: Colour,
     pub band: Colour,
     pub edge: Colour,
     /// The name's ground and its letters.
@@ -58,10 +69,7 @@ pub(super) struct Look {
 
 impl Look {
     fn of(station: &Station) -> Self {
-        let seed = station
-            .stop
-            .bytes()
-            .fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
+        let seed = seed(station);
         let pick = |of: &[u32], salt: u32| rgb(of[(seed / salt) as usize % of.len()]);
         let steel = pick(
             &[0x2f5d46, 0x27466e, 0x6b2a2a, 0x57605f, 0x8a7a3e, 0x35606b],
@@ -85,14 +93,25 @@ impl Look {
                 let c = pick(&[0x7a3f8f, 0x2f6fb3, 0x2f8a55, 0xd9a22b, 0xb8342f], 1);
                 (c, dim(c, 0.45))
             }
+            // Beijing's stations have their line's.
+            Division::Beijing => {
+                let line = rgb(letters::route(&station.routes[0])[0]);
+                (line, dim(line, 0.45))
+            }
         };
         let tablet = match station.division {
             _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
             Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
+            Division::Beijing => [rgb(0xf4f3ec), rgb(0x17181a)],
             _ => [dim(band, 0.8), rgb(0xf0ead6)],
         };
+        // Slabs of marble, not white tiles, and its columns are clad in it.
+        let (tile, steel) = match station.division {
+            Division::Beijing => (rgb(0xd9d4c6), rgb(0xe4e0d4)),
+            _ => (rgb(0xf1efe6), steel),
+        };
         Self {
-            tile: rgb(0xf1efe6),
+            tile,
             band,
             edge,
             tablet,
@@ -111,6 +130,9 @@ pub(super) struct Works<'a> {
     pub glow: Paint,
     pub woven: Paint,
     ends: Paint,
+    ads: Paint,
+    /// How many of those hang so far.
+    hung: usize,
 }
 
 /// Everything under the street of `plan`, in the metres of its origin.
@@ -125,6 +147,8 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         glow: Paint::default(),
         woven: Paint::default(),
         ends: Paint::default(),
+        ads: Paint::default(),
+        hung: seed(station) as usize % ads::PLACES,
     };
     for wall in plan.walls.iter().filter(|w| plan.is_plain(w.kind)) {
         w.wall(wall);
@@ -148,12 +172,16 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         Design::GrandCentral | Design::TimesSquare => joined::build(&mut w),
     }
     w.turnstiles();
+    for clocks in plan.clocks() {
+        clocks.cases(&mut w.plain);
+    }
     Interior {
         tiled: w.tiled.mesh(),
         plain: w.plain.mesh(),
         glow: w.glow.mesh(),
         woven: (!w.woven.is_empty()).then(|| w.woven.mesh()),
         ends: w.ends.mesh(),
+        ads: w.ads.mesh(),
     }
 }
 
@@ -184,10 +212,7 @@ fn near_line(p: Vec2, line: &[Vec2]) -> bool {
 
 impl Works<'_> {
     fn in_a_stair(&self, p: Vec2, low: f32, high: f32) -> bool {
-        self.plan.runs.iter().any(|r| {
-            let quad = r.plan(-0.8, r.length + 0.5, r.half + STAIR_WALL_M as f32 + 0.35);
-            r.foot() < high && r.top.y > low && inside(p, p + Vec2::splat(1e-3), &quad).is_some()
-        })
+        self.plan.in_a_stair(p, low, high)
     }
 
     /// Whether this wall of a hall stands on a track bed.
@@ -268,11 +293,18 @@ impl Works<'_> {
         let along = wall.to - wall.from;
         let length = along.length();
         let platform = matches!(wall.kind, Use::Hall(_));
-        let name = letters::shown(&self.station.name, 22);
+        let name = letters::shown(self.station.sign(), 22);
+        // Beijing's in letters that all can read, under its own.
+        let beijing = self.station.division == Division::Beijing;
+        let under = beijing.then(|| letters::shown(&self.station.name, 22));
         let own_band = self.station.division == Division::Ind;
         let height = if own_band { 0.2 } else { 0.24 };
-        let wide = letters::width(&name, height) + 0.36;
+        let second = under
+            .as_ref()
+            .map_or(0.0, |text| letters::width(text, height / 2.0));
+        let wide = letters::width(&name, height).max(second) + 0.36;
         if length < wide + 0.6 || !(platform || length > 9.0) {
+            self.posters(wall, &[], 0.0);
             return;
         }
         // Text runs to the reader's right: the way of the wall as seen from the room.
@@ -288,14 +320,19 @@ impl Works<'_> {
             1.62
         };
         let l = Light::WALL;
-        for i in 0..count {
-            let at = wall.from + along / length * (first + i as f32 * NAME_EVERY_M);
+        let places: Vec<_> = (0..count)
+            .map(|i| first + i as f32 * NAME_EVERY_M)
+            .collect();
+        self.posters(wall, &places, if own_band { 0.0 } else { wide + 0.2 });
+        for s in places {
+            let at = wall.from + along / length * s;
             let board = Board {
                 centre: up(at, wall.floor + y) + up(wall.inward, 0.0) * 0.012,
                 along: up(dir, 0.0),
                 out: up(wall.inward, 0.0),
             };
-            let half = Vec2::new(wide / 2.0, height / 2.0 + 0.13);
+            let deep = if beijing { 0.24 } else { 0.13 };
+            let half = Vec2::new(wide / 2.0, height / 2.0 + deep);
             let [ground, ink] = self.look.tablet.map(|c| dim(c, l));
             if !own_band {
                 board.panel(
@@ -322,7 +359,40 @@ impl Works<'_> {
                     ground,
                 );
             }
-            board.write(&mut self.plain, &name, Vec2::ZERO, height, 0.014, ink);
+            let mut write = |text: &str, y: f32, height: f32| {
+                board.write(&mut self.plain, text, Vec2::Y * y, height, 0.014, ink);
+            };
+            if let Some(under) = &under {
+                write(&name, 0.09, height);
+                write(under, -0.2, height / 2.0);
+            } else {
+                write(&name, 0.0, height);
+            }
+        }
+    }
+
+    /// The posters on a wall, clear of the station's `names`, which are `wide`.
+    fn posters(&mut self, wall: &Wall, names: &[f32], wide: f32) {
+        const MIDDLE_M: f32 = 1.3;
+        // Old City Hall was built without any.
+        if self.station.design == Design::CityHall {
+            return;
+        }
+        let along = wall.to - wall.from;
+        let length = along.length();
+        let way = along / length.max(1e-3);
+        let out = up(wall.inward, 0.0);
+        for s in posters::between(length, names, wide) {
+            let centre = up(wall.from + way * s, wall.floor + MIDDLE_M);
+            let ends = [-1.0, 1.0].map(|e| wall.from + way * (s + e * posters::POSTER_M.x));
+            let (low, high) = (centre.y - 0.6, centre.y + 0.6);
+            if ends.iter().any(|&p| self.in_a_stair(p, low, high)) {
+                continue;
+            }
+            let board = posters::facing(centre, up(way, 0.0), out);
+            let paints = (&mut self.plain, &mut self.ads);
+            posters::poster(paints, &board, self.look.steel, self.hung, Light::WALL);
+            self.hung += 1;
         }
     }
 
@@ -564,9 +634,15 @@ impl Works<'_> {
                 (hall.walls[0][1] - hall.walls[0][0]).normalize_or_zero(),
                 0.0,
             );
-            // An H of rolled steel: two flanges and the web between them.
             let mid = up(p, (low + top) / 2.0);
             let tall = (top - low) / 2.0;
+            if self.station.division == Division::Beijing {
+                let half = Vec3::new(0.17, tall, 0.17);
+                self.plain
+                    .block(mid, along, half, dim(steel, Light::WALL), STANDING);
+                continue;
+            }
+            // An H of rolled steel: two flanges and the web between them.
             let across = along.cross(Vec3::Y);
             for side in [-0.12, 0.12] {
                 self.plain.block(
@@ -613,7 +689,7 @@ impl Works<'_> {
 
     /// The signs that hang over the platforms and tell the station and its trains.
     fn platform_signs(&mut self, hall: &BuiltHall) {
-        let name = letters::shown(&self.station.name, 20);
+        let name = letters::both(self.station, 20);
         let y = hall.floor + hall.height - 0.85;
         let black = self.era.black_signs();
         let routes = if hall.routes.is_empty() {
@@ -625,7 +701,7 @@ impl Works<'_> {
         let height = 0.15;
         let wide = letters::width(&name, height) + 0.3 + discs as f32 * 0.3;
         for [left, right] in &hall.platforms {
-            for (p, dir) in spaced(&midway(left, right), 27.4) {
+            for (p, dir) in spaced(&midway(left, right), SIGNS_EVERY_M) {
                 if self.in_a_stair(p, y - 0.4, y + 0.4) {
                     continue;
                 }

@@ -1,0 +1,607 @@
+{
+"canal": {
+  "id": "bruges-canals",
+  "name": "Canals of Bruges",
+  "reaches": [
+    {
+      "id": "bruges-canal-1",
+      "name": "Canals of Bruges",
+      "width_m": 61.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 61 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-canal-2",
+      "name": "Canals of Bruges",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-augustijnenrei-1",
+      "name": "Augustijnenrei",
+      "width_m": 10.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 10 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-bakkersrei-1",
+      "name": "Bakkersrei",
+      "width_m": 11.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-bakkersrei-2",
+      "name": "Bakkersrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-bakkersrei-3",
+      "name": "Bakkersrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-bakkersrei-4",
+      "name": "Bakkersrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-begijnenvest-1",
+      "name": "Begijnenvest",
+      "width_m": 20.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 20 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-begijnenvest-2",
+      "name": "Begijnenvest",
+      "width_m": 17.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 17 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-boeverievest-1",
+      "name": "Boeverievest",
+      "width_m": 25.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 25 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-coupure-1",
+      "name": "Coupure",
+      "width_m": 24.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1753,
+          "state": "water",
+          "caption": "cut through the town in the 1750s",
+          "sources": [
+            "Audiala, Coupure (dug in the middle of the 18th century to join the town to the Ghent canal; the year is a call). https://audiala.com/fr/belgique/bruges/coupure",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 24 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-dijver-1",
+      "name": "Dijver",
+      "width_m": 13.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 13 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-eekhoutrei-1",
+      "name": "Eekhoutrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-gent-bruges-canal-1",
+      "name": "Gent-Bruges Canal",
+      "width_m": 36.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 36 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-gouden-handrei-1",
+      "name": "Gouden-Handrei",
+      "width_m": 11.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-groenerei-1",
+      "name": "Groenerei",
+      "width_m": 15.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 15 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-kapucijnenrei-1",
+      "name": "Kapucijnenrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-katelijnevest-1",
+      "name": "Katelijnevest",
+      "width_m": 34.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 34 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-kraanrei-1",
+      "name": "Kraanrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-lange-rei-1",
+      "name": "Lange Rei",
+      "width_m": 23.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 23 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-minnewater-1",
+      "name": "Minnewater",
+      "width_m": 51.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 51 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-sint-annarei-1",
+      "name": "Sint-Annarei",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-speelmansrei-1",
+      "name": "Speelmansrei",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-spiegelrei-1",
+      "name": "Spiegelrei",
+      "width_m": 20.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 20 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-vestingsgracht-1",
+      "name": "Vestingsgracht",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-vestingsgracht-2",
+      "name": "Vestingsgracht",
+      "width_m": 8.0,
+      "depth_m": 2.0,
+      "level_m": 3.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1128,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "alle.travel, Bruges canals (the canals first built in the early 12th century). https://alle.travel/en/bruges/pages/bruges-canals",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 8 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["bruges-canal-1",[[51196500,3224252],[51197251,3223965],[51198127,3223920]]],
+["bruges-canal-2",[[51205488,3225013],[51205585,3225001],[51205745,3225052],[51205886,3225138],[51206052,3225340]]],
+["bruges-augustijnenrei-1",[[51211465,3220617],[51211912,3221518],[51212117,3222008],[51212305,3222583],[51212994,3224268],[51213116,3224654],[51213176,3224976],[51213290,3225979]]],
+["bruges-bakkersrei-1",[[51201452,3223907],[51201641,3223894],[51202416,3223515],[51202943,3223339],[51203143,3223319],[51203206,3223359],[51203287,3223541],[51203712,3224239],[51204210,3225505],[51204332,3225643],[51204420,3225632],[51204624,3225490],[51204927,3225361],[51205347,3225080]]],
+["bruges-bakkersrei-2",[[51199267,3226416],[51200323,3225916],[51200395,3225727],[51200432,3225424],[51200839,3224924],[51201114,3224504],[51201389,3224205],[51201422,3224148],[51201452,3223907]]],
+["bruges-bakkersrei-3",[[51200534,3221302],[51200530,3221904],[51200561,3222373],[51200632,3222925],[51200663,3223709],[51200679,3223750],[51201452,3223907]]],
+["bruges-bakkersrei-4",[[51200576,3220724],[51200735,3219721]]],
+["bruges-begijnenvest-1",[[51198127,3223920],[51198256,3223571],[51198353,3223155],[51198393,3222433],[51198495,3221825],[51198562,3221562],[51198699,3221245],[51199118,3219662]]],
+["bruges-begijnenvest-2",[[51199386,3218445],[51199729,3216658],[51199868,3216128]]],
+["bruges-boeverievest-1",[[51200010,3215606],[51200189,3215101],[51200279,3214947],[51200885,3214500]]],
+["bruges-coupure-1",[[51209541,3231199],[51209417,3231416],[51209200,3231925],[51208139,3233679],[51204661,3236828],[51204488,3236958]]],
+["bruges-dijver-1",[[51206052,3225340],[51206418,3226052],[51207372,3227483],[51207635,3227054],[51207691,3227010],[51207778,3227201]]],
+["bruges-eekhoutrei-1",[[51204969,3227360],[51204544,3226486],[51204483,3226226],[51204471,3226085],[51204332,3225643]]],
+["bruges-gent-bruges-canal-1",[[51196500,3227809],[51197548,3228019],[51198233,3228436],[51198799,3228956],[51199509,3229849],[51200848,3232320],[51201124,3232921],[51201685,3233460],[51202810,3235157],[51205224,3237738],[51205856,3238275],[51208000,3240431],[51208632,3240785],[51209218,3240942],[51210790,3241021],[51211727,3240792],[51212645,3240445],[51215469,3238760],[51216447,3238043],[51220000,3235015]]],
+["bruges-gouden-handrei-1",[[51213290,3225979],[51213367,3227248],[51213400,3228461],[51213499,3228833]]],
+["bruges-groenerei-1",[[51207778,3227201],[51208458,3228330],[51208839,3229225],[51209541,3231199]]],
+["bruges-kapucijnenrei-1",[[51199426,3219798],[51199911,3219806],[51200735,3219721],[51200907,3219502],[51201307,3219430],[51202487,3219500],[51202890,3219578],[51203153,3219562],[51203669,3219457],[51203951,3219362],[51204095,3219266]]],
+["bruges-katelijnevest-1",[[51198918,3228426],[51198797,3228010],[51198649,3227372],[51198518,3226674],[51198387,3225505],[51198313,3225081],[51198128,3224443],[51198081,3224148],[51198127,3223920]]],
+["bruges-kraanrei-1",[[51208064,3226200],[51207691,3227010]]],
+["bruges-lange-rei-1",[[51215455,3229239],[51215772,3229111],[51216243,3228747],[51216414,3228649],[51216736,3228568],[51216987,3228552],[51217219,3228625],[51217474,3228885],[51217769,3229251],[51218093,3229524],[51219378,3230045],[51219822,3230279],[51219929,3230465],[51220000,3230754]]],
+["bruges-minnewater-1",[[51198127,3223920],[51198360,3223917],[51198743,3223998],[51199681,3223976],[51200135,3224036],[51200163,3223828],[51200246,3223770],[51200452,3223774]]],
+["bruges-sint-annarei-1",[[51209541,3231199],[51209737,3231312],[51209923,3231369],[51210457,3231383],[51210598,3231340],[51211431,3230704],[51212400,3229870],[51212692,3229507],[51212798,3229243],[51213638,3228776],[51214004,3228700],[51214130,3228731],[51214998,3229216],[51215455,3229239]]],
+["bruges-speelmansrei-1",[[51206110,3217760],[51206576,3217391],[51206777,3217277],[51206952,3217260],[51207102,3217305],[51207345,3217487],[51207767,3218002],[51208096,3218258],[51208730,3218526],[51209939,3219108],[51210030,3219184],[51210628,3219480],[51210809,3219631],[51211059,3219924],[51211216,3220152],[51211465,3220617]]],
+["bruges-spiegelrei-1",[[51211674,3226272],[51212052,3227683],[51212257,3228197],[51212798,3229243]]],
+["bruges-vestingsgracht-1",[[51197006,3222796],[51197638,3222530],[51198081,3222406],[51198184,3222289],[51198235,3222080],[51198397,3220852],[51198464,3219995]]],
+["bruges-vestingsgracht-2",[[51198648,3218865],[51199013,3218459],[51199084,3218289],[51199127,3218080],[51199126,3217395],[51199154,3217200],[51199217,3217013],[51199425,3216688],[51199500,3216521],[51199584,3216210]]]
+]}

@@ -1,9 +1,9 @@
-//! A dinosaur on its own: it feeds or looks about for a while, then walks on, to another plant
+//! An animal on its own: it feeds or looks about for a while, then walks on, to another plant
 //! if it eats them.
 
 use super::gait::{Figure, Ground};
 use super::mover::{Build, Mover, Want};
-use super::{Dice, Range, toward, way, wrapped};
+use super::{Dice, Range, paces, toward, way, wrapped};
 use crate::theropods;
 use bevy_math::DVec2;
 
@@ -182,7 +182,7 @@ impl Wander {
         let free = self.mover.advance(&self.build, &self.range, &[], want, dt);
         self.barred_s = if free { 0. } else { self.barred_s + dt };
         // A hunter on its own looks about as it goes.
-        if theropods::ALL.contains(&self.build.kind) {
+        if theropods::ALL.contains(&self.build.kind) || paces::eats_meat(self.build.kind) {
             if self.dice.chance(0.25 * dt) {
                 self.look = self.dice.between(-0.8, 0.8);
             }
@@ -194,24 +194,21 @@ impl Wander {
 #[cfg(test)]
 mod tests {
     use super::super::STEP_S;
+    use super::super::herds_tests::legs_of;
     use super::*;
-    use crate::limbs::limbs;
-    use crate::{BROWSER, HORNED, PLATED, animal_scale, early, grazers, theropods};
+    use crate::{
+        BROWSER, HORNED, PLATED, animal_scale, cenozoic, early, modern, on_foot, theropods,
+    };
 
     fn build(kind: usize) -> Build {
-        let model = match kind {
-            BROWSER => crate::browser(),
-            HORNED => grazers::horned(),
-            PLATED => grazers::plated(),
-            k if theropods::ALL.contains(&k) => theropods::model(k),
-            k => early::models().into_iter().nth(k - early::LYSTRO).unwrap(),
-        };
-        Build::new(
-            kind,
-            limbs(model.iter().map(|(_, m)| *m)),
-            animal_scale(kind),
-        )
-        .unwrap()
+        Build::new(kind, legs_of(kind), animal_scale(kind)).unwrap()
+    }
+
+    /// The living animals and those of the Ice Ages that walk.
+    fn later() -> impl Iterator<Item = usize> {
+        let kinds = cenozoic::BASE..modern::BASE + modern::ALL.len();
+        let up = on_foot::BASE..on_foot::BASE + on_foot::RESTING.len();
+        kinds.chain(up).filter(|k| paces::pace(*k).is_some())
     }
 
     fn walkers() -> Vec<usize> {
@@ -225,6 +222,7 @@ mod tests {
             .into_iter()
             .chain(early)
             .chain(theropods::ALL)
+            .chain(later())
             .collect()
     }
 
@@ -306,8 +304,7 @@ mod tests {
                 }
             }
             assert!(lifted > 200, "{kind} {lifted}");
-            // Within a small share of its height, even at the end of a stride.
-            assert!(worst < 0.06, "{kind}: {worst}");
+            assert!(worst < 0.04, "{kind}: {worst}");
         }
     }
 

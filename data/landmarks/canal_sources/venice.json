@@ -42,9 +42,202 @@
           ]
         }
       ]
+    },
+    {
+      "id": "venice-arsenal-grande-1",
+      "name": "Darsena Grande",
+      "width_m": 117.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1325,
+          "state": "water",
+          "caption": "the Arsenal's new dock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the water named Darsena Grande, to which five wide strips are fitted (they cover 93 percent of it)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-grande-2",
+      "name": "Darsena Grande",
+      "width_m": 120.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1325,
+          "state": "water",
+          "caption": "the Arsenal's new dock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the water named Darsena Grande, to which five wide strips are fitted (they cover 93 percent of it)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-grande-3",
+      "name": "Darsena Grande",
+      "width_m": 93.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1325,
+          "state": "water",
+          "caption": "the Arsenal's new dock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the water named Darsena Grande, to which five wide strips are fitted (they cover 93 percent of it)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-grande-4",
+      "name": "Darsena Grande",
+      "width_m": 91.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1325,
+          "state": "water",
+          "caption": "the Arsenal's new dock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the water named Darsena Grande, to which five wide strips are fitted (they cover 93 percent of it)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-link",
+      "name": "Darsena Grande",
+      "width_m": 17.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1325,
+          "state": "water",
+          "caption": "the Arsenal's new dock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the water named Darsena Grande, to which five wide strips are fitted (they cover 93 percent of it)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-porta-nuova",
+      "name": "Porta Nuova",
+      "width_m": 41.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1810,
+          "state": "water",
+          "caption": "a second way out to the lagoon",
+          "sources": [
+            "https://air.iuav.it/retrieve/de164c2a-e908-60ee-e053-3a05fe0a7787/Temporalit%c3%a0%20Arsenale_low2.pdf (the Porta Nuova and its tower, of the French period after 1797, by Pierre Lessan)",
+            "Builder's estimate: the year 1810",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the water named Darsena Grande, to which five wide strips are fitted (they cover 93 percent of it)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-vecchia-early",
+      "name": "Darsena Vecchia",
+      "width_m": 56.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1200,
+          "state": "water",
+          "caption": "the Arsenal's first dock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "data/landmarks/canal_sources/venice-rii.json: the same water, drawn from 1500 by the rii's own survey"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "gone",
+          "caption": "drawn with the city's other canals",
+          "sources": [
+            "data/landmarks/canal_sources/venice-rii.json: the same water, drawn from 1500 by the rii's own survey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-rio-early",
+      "name": "Rio dell’Arsenale",
+      "width_m": 15.0,
+      "depth_m": 3.0,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1200,
+          "state": "water",
+          "caption": "the way out to the lagoon",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (the first yard, by tradition of 1104; the Arsenale Nuovo with its great basin from 1320)",
+            "data/landmarks/canal_sources/venice-rii.json: the same water, drawn from 1500 by the rii's own survey"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "gone",
+          "caption": "drawn with the city's other canals",
+          "sources": [
+            "data/landmarks/canal_sources/venice-rii.json: the same water, drawn from 1500 by the rii's own survey"
+          ]
+        }
+      ]
     }
   ]
 },
 "courses": [
-["venice-canal-grande",[[45431428,12340660],[45431577,12338326],[45431587,12337070],[45431253,12332526],[45431247,12330725],[45431380,12329810],[45431754,12328714],[45432428,12327687],[45434336,12327127],[45434622,12327252],[45435007,12327886],[45435619,12329583],[45436718,12333602],[45437433,12335137],[45438036,12335974],[45438136,12336030],[45438376,12336195],[45438959,12336051],[45439236,12335880],[45439718,12335366],[45440581,12333476],[45441591,12331651],[45442025,12330491],[45442323,12329075],[45442399,12327405],[45442292,12326430],[45441711,12324229],[45441074,12322595],[45440544,12321810],[45439128,12320360],[45438836,12319768],[45438823,12319524],[45438878,12319270],[45439016,12319081],[45440985,12317654],[45441905,12316218],[45442127,12315385]]]
+["venice-canal-grande",[[45431428,12340660],[45431577,12338326],[45431587,12337070],[45431253,12332526],[45431247,12330725],[45431380,12329810],[45431754,12328714],[45432428,12327687],[45434336,12327127],[45434622,12327252],[45435007,12327886],[45435619,12329583],[45436718,12333602],[45437433,12335137],[45438036,12335974],[45438136,12336030],[45438376,12336195],[45438959,12336051],[45439236,12335880],[45439718,12335366],[45440581,12333476],[45441591,12331651],[45442025,12330491],[45442323,12329075],[45442399,12327405],[45442292,12326430],[45441711,12324229],[45441074,12322595],[45440544,12321810],[45439128,12320360],[45438836,12319768],[45438823,12319524],[45438878,12319270],[45439016,12319081],[45440985,12317654],[45441905,12316218],[45442127,12315385]]],
+["venice-arsenal-grande-1",[[45435021,12352423],[45435859,12353473]]],
+["venice-arsenal-grande-2",[[45435084,12353857],[45436814,12354036]]],
+["venice-arsenal-grande-3",[[45436796,12352884],[45436760,12353652]]],
+["venice-arsenal-grande-4",[[45436958,12354420],[45436589,12356212]]],
+["venice-arsenal-link",[[45435480,12350452],[45435264,12351412],[45435174,12351860]]],
+["venice-arsenal-porta-nuova",[[45436742,12356148],[45436859,12356558],[45436399,12358056],[45436309,12358645]]],
+["venice-arsenal-vecchia-early",[[45434958,12350221],[45435138,12350157],[45436561,12350900]]],
+["venice-arsenal-rio-early",[[45432516,12349312],[45432786,12349530],[45433921,12350042],[45434804,12350196]]]
 ]}

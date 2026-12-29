@@ -6,6 +6,7 @@ use timefly_core::transport::subway::trains::{FLOOR_M, Stock};
 
 use super::super::letters::{self, Board};
 use super::super::paint::{ALL, Colour, Faces, Paint, STANDING, dim, rgb};
+use super::super::posters;
 use super::riders;
 use super::shape::{DOOR_M, EAVE_M, FOOT_M, Finish, SKIN_M, Shape};
 use super::{Car, Era, Fleet, Signs};
@@ -46,6 +47,7 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
     let shape = Shape::of(stock);
     let colours = match stock {
         Stock::LowV | Stock::Standard => return None,
+        Stock::Changchun | Stock::BeijingB => return Some(stripes(&shape, route)),
         Stock::R9 => [rgb(BLACK), rgb(0xf3efe0)],
         _ if era.black_signs() => letters::route(route).map(rgb),
         _ => [rgb(BLACK), rgb(0xf3efe0)],
@@ -100,6 +102,64 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
         front: front.mesh(),
         side: side.mesh(),
     })
+}
+
+/// What marks a train of Beijing's line `route`: a stripe of its colour round every car, and today
+/// its number and its name.
+fn stripes(shape: &Shape, route: &str) -> Signs {
+    let colours = letters::route(route).map(rgb);
+    let [low, high] = [0.34, 0.52];
+    let (at, half) = ((low + high) / 2.0, (high - low) / 2.0);
+    let (mut front, mut side) = (Paint::default(), Paint::default());
+    let board = shape.front_board();
+    let across = Vec2::new(shape.side_m * 0.985, half);
+    board.panel(&mut front, Vec2::Y * 0.62, across, 0.016, colours[0]);
+    let modern = shape.stock.chimes();
+    if modern {
+        let ahead = Board {
+            centre: board.centre + board.out * 0.05,
+            ..board
+        };
+        ahead.disc(&mut front, Vec2::Y * 1.97, 0.15, route, colours);
+    }
+    for right in [false, true] {
+        let board = shape.side_board(right);
+        let spans = shape.spans();
+        for (i, &([a, b], _)) in spans.iter().enumerate() {
+            let x = (a + b) / 2.0;
+            let long = (b - a) / 2.0;
+            let mut stripe = |y: f32, half: f32| {
+                let half = Vec2::new(long, half);
+                board.panel(
+                    &mut side,
+                    Vec2::new(x, y),
+                    half,
+                    0.006,
+                    dim(colours[0], 0.9),
+                );
+            };
+            stripe(at, half);
+            if modern {
+                stripe(2.06, 0.05);
+            }
+            if modern && (i == 1 || i + 2 == spans.len()) {
+                let sign = Vec2::new(0.52, 0.1);
+                let at = Vec2::new(x, 1.88);
+                board.panel(&mut side, at, sign, 0.012, rgb(BLACK));
+                let ahead = Board {
+                    centre: board.centre + board.out * 0.012,
+                    ..board
+                };
+                ahead.disc(&mut side, at - Vec2::X * 0.36, 0.082, route, colours);
+                let ink = dim(rgb(0xffa51f), 1.3);
+                ahead.write(&mut side, "号线", at + Vec2::X * 0.1, 0.1, 0.006, ink);
+            }
+        }
+    }
+    Signs {
+        front: front.mesh(),
+        side: side.mesh(),
+    }
 }
 
 /// A round lamp on a board.
@@ -171,6 +231,8 @@ impl Works {
         }
         self.room(&mut inside);
         self.seats(&mut inside);
+        let mut ads = Paint::default();
+        self.cards(&mut ads, variant);
         let mut riders = Paint::default();
         riders::seat(&mut riders, &self.shape, self.cab, variant, self.era);
         let doors = self.shape.doors;
@@ -184,6 +246,7 @@ impl Works {
         Car {
             body: body.mesh(),
             inside: inside.mesh(),
+            ads: ads.mesh(),
             riders: riders.mesh(),
             shut: leaves(&[1.0, -1.0]),
             fore: leaves(&[1.0]),
@@ -792,7 +855,6 @@ impl Works {
             );
         }
         self.lamps(inside, half);
-        self.cards(inside, w);
     }
 
     fn lamps(&self, inside: &mut Paint, half: f32) {
@@ -840,12 +902,10 @@ impl Works {
     }
 
     /// The advertisements over the windows.
-    fn cards(&self, inside: &mut Paint, w: f32) {
-        const CARDS: [u32; 9] = [
-            0xe8d9b0, 0xb8402f, 0x2f6f9e, 0xf1efe6, 0xd9a42c, 0x3f7f56, 0xe6e2d8, 0x7a3f7c,
-            0xd7663b,
-        ];
+    fn cards(&self, ads: &mut Paint, variant: usize) {
         let s = &self.shape;
+        let w = s.side_m - SKIN_M;
+        let mut n = variant * 11;
         let (low, high) = (s.window_m[1] + 0.05, 2.05);
         let y = (low + high) / 2.0;
         for side in [1.0, -1.0] {
@@ -861,19 +921,10 @@ impl Works {
                 let count = ((b - a) / 0.66) as usize;
                 for i in 0..count {
                     let x = a + (i as f32 + 0.5) * (b - a) / count as f32;
-                    let n = i * 5 + k * 3 + usize::from(side > 0.0) * 4;
-                    let ground = rgb(CARDS[n % CARDS.len()]);
-                    let ink = rgb(CARDS[(n + 4) % CARDS.len()]);
                     let at = Vec2::new(-x * side, y);
                     let half = Vec2::new(0.29, (high - low) / 2.0);
-                    board.panel(inside, at, half, 0.008, dim(ground, 0.95));
-                    let line = Vec2::new(0.16, 0.022);
-                    for dy in [0.05, -0.03] {
-                        let at = at + Vec2::new(0.05, dy);
-                        board.panel(inside, at, line, 0.013, dim(ink, 0.8));
-                    }
-                    let picture = at - Vec2::X * 0.2;
-                    board.panel(inside, picture, Vec2::new(0.06, 0.09), 0.013, ink);
+                    posters::print(ads, &board, (at, half), 0.008, n, INSIDE);
+                    n += 1;
                 }
             }
         }

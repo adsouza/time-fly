@@ -13,6 +13,16 @@ pub enum Cue {
     Parrot,
     /// An owl's hoot.
     Owl,
+    /// A crow's caw.
+    Crow,
+    /// A pigeon's coo.
+    Pigeon,
+    /// A duck's quacks.
+    Duck,
+    /// A raccoon's chatter.
+    Raccoon,
+    /// A squirrel's alarm.
+    Squirrel,
     /// An ape's or monkey's hoot or scream; pitched up for small monkeys and lemurs.
     Ape,
     /// A hiss: snakes, monitor lizards, tortoises.
@@ -62,6 +72,8 @@ pub enum Cue {
     TramBell,
     /// A pair of horses trotting in harness (a loop).
     HorseTeam,
+    /// The creak and rumble of a cart behind oxen (a loop).
+    OxCart,
     /// A film song out of a minibus's loud speakers (a loop).
     FilmSong,
     /// An ambulance's siren (a loop).
@@ -109,11 +121,16 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 51] = [
+    pub const ALL: [Cue; 57] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
         Cue::Owl,
+        Cue::Crow,
+        Cue::Pigeon,
+        Cue::Duck,
+        Cue::Raccoon,
+        Cue::Squirrel,
         Cue::Ape,
         Cue::Hiss,
         Cue::Snort,
@@ -138,6 +155,7 @@ impl Cue {
         Cue::TrainHorn,
         Cue::TramBell,
         Cue::HorseTeam,
+        Cue::OxCart,
         Cue::FilmSong,
         Cue::Siren,
         Cue::CableCar,
@@ -192,6 +210,15 @@ impl Cue {
             Raptor => &["animals/raptor_1.ogg", "animals/raptor_2.ogg"],
             Parrot => &["animals/parrot_1.ogg", "animals/parrot_2.ogg"],
             Owl => &["animals/owl_1.ogg", "animals/owl_2.ogg"],
+            Crow => &["animals/crow_1.ogg", "animals/crow_2.ogg"],
+            Pigeon => &["animals/pigeon_1.ogg", "animals/pigeon_2.ogg"],
+            Duck => &[
+                "animals/duck_1.ogg",
+                "animals/duck_2.ogg",
+                "animals/duck_3.ogg",
+            ],
+            Raccoon => &["animals/raccoon_1.ogg", "animals/raccoon_2.ogg"],
+            Squirrel => &["animals/squirrel_1.ogg", "animals/squirrel_2.ogg"],
             Ape => &["animals/ape_1.ogg", "animals/ape_2.ogg"],
             Hiss => &["animals/hiss_1.ogg", "animals/hiss_2.ogg"],
             Snort => &["animals/snort_1.ogg", "animals/snort_2.ogg"],
@@ -233,6 +260,7 @@ impl Cue {
             TrainHorn => &["vehicles/train_horn_1.ogg", "vehicles/train_horn_2.ogg"],
             TramBell => &["vehicles/tram_bell_1.ogg"],
             HorseTeam => &["ambient/hooves.ogg"],
+            OxCart => &["vehicles/ox_cart.ogg"],
             FilmSong => &["vehicles/minibus_song_1.ogg", "vehicles/minibus_song_2.ogg"],
             Siren => &["vehicles/siren_1.ogg", "vehicles/siren_2.ogg"],
             CableCar => &["vehicles/cable_car.ogg"],
@@ -266,9 +294,9 @@ impl Cue {
         use Cue::*;
         match self {
             Spit | BarkScratch => 25.0,
-            Songbird | Hiss | Bleat | LlamaHum | Grunt => 60.0,
+            Songbird | Pigeon | Duck | Raccoon | Squirrel | Hiss | Bleat | LlamaHum | Grunt => 60.0,
             Parrot | Snort | Owl | Deer | Moo => 120.0,
-            Raptor | Ape | Growl | BearGrowl | Boom => 180.0,
+            Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
@@ -277,7 +305,7 @@ impl Cue {
             GeyserErupt => 900.0,
             VolcanoRumble => 4000.0,
             VolcanoBlast => 8000.0,
-            CableCar | TramBell | HorseTeam => 150.0,
+            CableCar | TramBell | HorseTeam | OxCart => 150.0,
             Tram | BoatMotor | FilmSong => 250.0,
             DieselTrain | ElectricTrain | ShipEngine | Siren => 500.0,
             SteamTrain => 700.0,
@@ -299,6 +327,7 @@ impl Cue {
                 | ElectricTrain
                 | Tram
                 | HorseTeam
+                | OxCart
                 | FilmSong
                 | Siren
                 | CableCar

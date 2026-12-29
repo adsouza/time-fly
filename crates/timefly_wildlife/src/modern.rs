@@ -4,6 +4,8 @@ use super::coat::{Coat, Pattern, Skin};
 use super::*;
 use Animal::*;
 use bevy_math::Affine3A;
+use legs::{Make, Stand};
+use limbs::{Bone, Limb, Swing};
 use timefly_core::fauna::colonies::shore_ground;
 pub use timefly_core::fauna::modern::{ALL, Animal, coastal};
 pub const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
@@ -33,6 +35,7 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         Armadillo => (-0.58, 0.55, 0.21, 0.04),
         Python | Boa => (-0.65, 0.65, 0.65, 0.04),
         Dodo => (-0.52, 0.68, 0.29, 0.06),
+        GilaMonster => (-0.27, 0.24, 0.1, 0.03),
         Llama => (-0.79, 0.98, 0.34, 0.082),
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
@@ -77,20 +80,21 @@ pub fn model(s: Animal) -> Model {
 pub fn skin(s: Animal) -> coat::Skin {
     use coat::Skin::*;
     match s {
-        // Feathers. The kangaroo takes the cenozoic one's fur.
-        Peacock | Penguin | Ostrich | Emu | Dodo | Roo => Smooth,
+        // Feathers.
+        Peacock | Penguin | Ostrich | Emu | Dodo => Smooth,
         // The plates of their shells; the scales on their legs and heads are `fauna::turtle`'s.
         Tortoise | Turtle => Smooth,
         Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | GiantAnteater | SnowLeopard => Shag,
-        Giraffe | Zebra | Moose | Tiger | Lion | Leopard | IcelandicHorse => Fur,
+        Giraffe | Zebra | Moose | Tiger | Lion | Leopard | IcelandicHorse | Roo => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | LandIguana | MarineIguana | Python | Boa => Scales,
+        GilaMonster => Beads,
     }
 }
 
 fn bare_model(s: Animal) -> Model {
     match s {
-        Roo => cenozoic::model(cenozoic::Species::Kangaroo),
+        Roo => kangaroo::model(),
         Penguin | Peacock => bird(s),
         Walrus => walrus(),
         Gorilla | Orangutan => ape(s),
@@ -106,6 +110,7 @@ fn bare_model(s: Animal) -> Model {
         Panda => bamboo::panda(),
         IcelandicHorse => horses::model(0),
         Zebra => zebras::model(),
+        GilaMonster => gila::model(),
         _ => quadruped(s, true),
     }
 }
@@ -247,18 +252,59 @@ fn walrus() -> Model {
     ));
     parts
 }
-/// The side of an ape's feeding arm: its upper arm turns at the shoulder, its forearm (with
-/// the hand and the leaves in it) follows at the elbow.
+/// A piece of an ape's feeding arm: the upper arm turns at the shoulder, the forearm, with the
+/// hand and the leaves in it, follows at the elbow.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Arm {
     Upper,
     Fore,
+    Palm,
+    /// The leaves, let go as it walks off.
+    Leaves,
+}
+impl Arm {
+    /// The piece of a leg it is while the ape walks on its knuckles.
+    pub fn bone(self) -> Bone {
+        match self {
+            Arm::Upper => Bone::Thigh,
+            Arm::Fore => Bone::Shin,
+            Arm::Palm | Arm::Leaves => Bone::Foot,
+        }
+    }
 }
 /// The feeding (right) arm's joints at rest, the knuckles on the ground, and where the hand
 /// brings the leaves: just in front of the mouth.
-const SHOULDER: V = V::new(0.05, 1.12, 0.4);
-const ELBOW: V = V::new(0.27, 0.63, 0.57);
-const HAND: V = V::new(0.61, 0.09, 0.48);
+const SHOULDER: V = V::new(0.16, 1.1, 0.36);
+const ELBOW: V = V::new(0.08, 0.6, 0.55);
+const WRIST: V = V::new(0.36, 0.17, 0.43);
+const HAND: V = V::new(0.41, 0.075, 0.43);
+/// How a piece of an arm that rests on the ground as `foot` has it lies with the hand `reach` of
+/// the way to the mouth: it leaves the ground at once.
+pub fn fed(arm: Arm, reach: f32, foot: Swing) -> Swing {
+    let (turn, shift) = feed_pose(arm, reach);
+    let off = smooth(0., 0.25, reach);
+    Swing {
+        turn: foot.turn.slerp(turn, off),
+        shift: foot.shift.lerp(shift, off),
+    }
+}
+/// An ape's leg on the +z side: short, the knee turned out, the whole sole on the ground.
+const SHORT_LEG: Limb = Limb {
+    hip: V::new(-0.32, 0.73, 0.22),
+    knee: V::new(-0.12, 0.44, 0.34),
+    ankle: V::new(-0.35, 0.13, 0.29),
+    ball: V::new(-0.2, 0., 0.3),
+};
+/// `limb` on the side of `d`, 1 or -1.
+fn mirrored(limb: Limb, d: f32) -> Limb {
+    let across = |p: V| p * V::new(1., 1., d);
+    Limb {
+        hip: across(limb.hip),
+        knee: across(limb.knee),
+        ankle: across(limb.ankle),
+        ball: across(limb.ball),
+    }
+}
 const MOUTH: V = V::new(0.7, 1.17, 0.1);
 /// One feeding round: lift a handful of leaves, hold it at the mouth, lower the arm, chew.
 const FEED_PERIOD_S: f32 = 7.;
@@ -305,7 +351,7 @@ pub fn feed_pose(arm: Arm, reach: f32) -> (Quat, V) {
     let upper = Quat::IDENTITY.slerp(shoulder, reach);
     match arm {
         Arm::Upper => (upper, SHOULDER - upper * SHOULDER),
-        Arm::Fore => {
+        Arm::Fore | Arm::Palm | Arm::Leaves => {
             let fore = Quat::IDENTITY.slerp(elbow, reach);
             let at = SHOULDER + upper * (ELBOW - SHOULDER);
             (fore, at - fore * ELBOW)
@@ -313,66 +359,120 @@ pub fn feed_pose(arm: Arm, reach: f32) -> (Quat, V) {
     }
 }
 
-fn ape(s: Animal) -> Model {
-    let (mut fur, mut skin, mut trim) =
-        (Builder::default(), Builder::default(), Builder::default());
-    let (mut upper, mut fore, mut palm, mut leaves) = (
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
+/// How long, deep and broad the skull of `s` is, half of each, for a head of size `q`.
+fn skull(s: Animal, q: f32) -> [f32; 3] {
+    match s {
+        Lion | Tiger | Leopard | SnowLeopard => [q * 0.95, q * 0.92, q],
+        Giraffe => [q * 1.02, q * 0.78, q * 0.76],
+        _ => [q * 1.08, q, q],
+    }
+}
+
+/// How far ahead of the middle of its head, and to either side, `s` has its eyes, over the size of
+/// the head.
+fn eye(s: Animal) -> [f32; 2] {
+    match s {
+        Lion | Tiger | Leopard | SnowLeopard => [0.76, 0.5],
+        Giraffe => [0.42, 0.68],
+        _ => [0.705, 0.694],
+    }
+}
+
+/// A giraffe's neck, deep where it leaves the chest and slender below the head, and the short
+/// stiff mane down its back.
+fn giraffe_neck(neck: &mut Builder, mane: &mut Builder) {
+    let crest = [
+        (V::new(0.5, 2.62, 0.), 0.56),
+        (V::new(0.82, 2.86, 0.), 0.44),
+        (V::new(1.04, 3.2, 0.), 0.315),
+        (V::new(1.2, 3.62, 0.), 0.24),
+        (V::new(1.35, 4.08, 0.), 0.195),
+        (V::new(1.49, 4.5, 0.), 0.165),
+        (V::new(1.6, 4.8, 0.), 0.15),
+    ];
+    tube(neck, &crest, 0.74);
+    let back = V::new(-0.94, 0.34, 0.);
+    let hair: Vec<_> = (crest[1..].iter())
+        .map(|&(at, r)| (at + back * (r + 0.005), 0.05))
+        .collect();
+    tube(mane, &hair, 0.5);
+}
+
+/// A leg of an ape and its thigh, its shin and its foot.
+fn ape_leg(limb: Limb) -> (Limb, [Builder; 3]) {
+    let [mut thigh, mut shin, mut sole] = [(); 3].map(|()| Builder::default());
+    oval(&mut thigh, limb.hip, V::new(0.21, 0.24, 0.17));
+    taper(&mut thigh, limb.hip, limb.knee, 0.19, 0.125);
+    oval(&mut thigh, limb.knee, V::splat(0.13));
+    taper(&mut shin, limb.knee, limb.ankle, 0.125, 0.09);
+    oval(&mut shin, limb.ankle, V::splat(0.092));
+    let toes = limb.ball + V::Y * 0.055;
+    oval(
+        &mut sole,
+        V::new(limb.ankle.x + 0.02, 0.06, limb.ankle.z),
+        V::new(0.1, 0.06, 0.075),
     );
+    taper(&mut sole, limb.ankle, toes, 0.08, 0.055);
+    oval(&mut sole, toes, V::new(0.13, 0.055, 0.092));
+    (limb, [thigh, shin, sole])
+}
+
+/// The arm of an ape on the side of `d`, as a leg to walk on, and its upper arm, its forearm and
+/// its hand, folded so that the knuckles bear on the ground.
+fn ape_arm(d: f32) -> (Limb, [Builder; 3]) {
+    let limb = Limb {
+        hip: SHOULDER,
+        knee: ELBOW,
+        ankle: WRIST,
+        ball: V::new(HAND.x, 0., HAND.z),
+    };
+    let limb = mirrored(limb, d);
+    let [mut upper, mut fore, mut palm] = [(); 3].map(|()| Builder::default());
+    oval(&mut upper, limb.hip, V::new(0.2, 0.22, 0.19));
+    taper(&mut upper, limb.hip, limb.knee, 0.19, 0.14);
+    oval(&mut upper, limb.knee, V::splat(0.145));
+    taper(&mut fore, limb.knee, limb.ankle, 0.145, 0.085);
+    oval(&mut fore, limb.ankle, V::splat(0.088));
+    let hand = V::new(HAND.x, HAND.y, d * HAND.z);
+    taper(&mut palm, limb.ankle, hand, 0.075, 0.075);
+    oval(&mut palm, hand, V::new(0.115, 0.075, 0.1));
+    (limb, [upper, fore, palm])
+}
+
+fn ape(s: Animal) -> Model {
+    let (mut fur, mut trim) = (Builder::default(), Builder::default());
+    let mut leaves = Builder::default();
+    let mut limbs = Vec::new();
     let gor = s == Gorilla;
     let coat = if gor { [47, 45, 43] } else { [170, 70, 24] };
-    blob(&mut fur, [-0.08, 0.76, 0.], [0.46, 0.54, 0.415]);
+    // A gorilla's skin is black. An orangutan is born with a pink face that darkens to a deep
+    // brown, here still paler round the eyes and on the muzzle.
+    let (skin, muzzle, palms) = if gor {
+        ([39, 31, 30], [39, 31, 30], [39, 31, 30])
+    } else {
+        ([92, 68, 56], [136, 103, 85], [62, 47, 41])
+    };
+    let mut pale = Builder::default();
+    blob(&mut fur, [-0.1, 0.79, 0.], [0.46, 0.46, 0.385]);
     blob(&mut fur, [0.12, 1.06, 0.], [0.37, 0.39, 0.55]);
     let (mut skull, mut face, mut eyes) =
         (Builder::default(), Builder::default(), Builder::default());
     blob(&mut skull, [0.32, 1.32, 0.], [0.29, 0.32, 0.28]);
     blob(&mut face, [0.52, 1.32, 0.], [0.146, 0.213, 0.215]);
-    blob(&mut face, [0.58, 1.22, 0.], [0.161, 0.115, 0.163]);
+    blob(&mut pale, [0.58, 1.22, 0.], [0.161, 0.115, 0.163]);
     if gor {
         blob(&mut trim, [-0.29, 0.913, 0.], [0.285, 0.357, 0.392]);
     }
     for d in [-1., 1.] {
-        // The right arm (+z) feeds; the left stays on its knuckles.
-        let feeding = d > 0.;
         if !gor {
             blob(&mut face, [0.49, 1.33, 0.203 * d], [0.1, 0.19, 0.134]);
+            blob(&mut pale, [0.62, 1.38, 0.084 * d], [0.038, 0.042, 0.05]);
+            // Its beard hangs from the cheeks.
+            blob(&mut skull, [0.47, 1.12, 0.11 * d], [0.09, 0.11, 0.075]);
         }
-        blob(&mut eyes, [0.645, 1.382, 0.089 * d], [0.019; 3]);
-        line(
-            &mut fur,
-            [-0.27, 0.73, 0.23 * d],
-            [-0.4, 0.09, 0.29 * d],
-            0.19,
-            0.12,
-        );
-        line(
-            if feeding { &mut upper } else { &mut fur },
-            [0.05, 1.12, 0.4 * d],
-            [0.27, 0.63, 0.57 * d],
-            0.209,
-            0.154,
-        );
-        line(
-            if feeding { &mut fore } else { &mut fur },
-            [0.27, 0.63, 0.57 * d],
-            [0.61, 0.09, 0.48 * d],
-            0.159,
-            0.091,
-        );
-        for x in [-0.34, 0.65] {
-            blob(
-                if feeding && x > 0. {
-                    &mut palm
-                } else {
-                    &mut skin
-                },
-                [x, 0.075, if x < 0. { 0.29 * d } else { 0.48 * d }],
-                [0.16, 0.093, 0.112],
-            );
-        }
+        let ahead = if gor { 0.645 } else { 0.656 };
+        blob(&mut eyes, [ahead, 1.382, 0.089 * d], [0.019; 3]);
+        limbs.push((d, ape_leg(mirrored(SHORT_LEG, d)), ape_arm(d)));
     }
     // A handful of leaves held in the feeding hand.
     for (dx, dy, dz, r) in [
@@ -386,17 +486,43 @@ fn ape(s: Animal) -> Model {
             [r, r * 0.55, r * 0.9],
         );
     }
-    let mut parts = model_parts([(fur, coat), (skin, [39, 31, 30]), (trim, [149, 141, 124])]);
-    for (b, c, arm) in [
-        (upper, coat, Arm::Upper),
-        (fore, coat, Arm::Fore),
-        (palm, [39, 31, 30], Arm::Fore),
-        (leaves, [74, 116, 46], Arm::Fore),
-    ] {
-        parts.push((painted(b, c), Motion::Feed(arm)));
+    let mut parts = model_parts([(fur, coat), (trim, [149, 141, 124])]);
+    for (_, motion) in &mut parts {
+        *motion = Motion::Heave(0.79);
+    }
+    for (d, (short, [thigh, shin, sole]), (long, [upper, fore, palm])) in limbs {
+        for (b, c, bone) in [
+            (thigh, coat, Bone::Thigh),
+            (shin, coat, Bone::Shin),
+            (sole, palms, Bone::Foot),
+        ] {
+            parts.push((painted(b, c), Motion::Leg(short, bone)));
+        }
+        for (b, c, arm) in [
+            (upper, coat, Arm::Upper),
+            (fore, coat, Arm::Fore),
+            (palm, palms, Arm::Palm),
+        ] {
+            // The right arm (+z) feeds; the left stays on its knuckles.
+            let motion = if d > 0. {
+                Motion::Feed(arm, long)
+            } else {
+                Motion::Leg(long, arm.bone())
+            };
+            parts.push((painted(b, c), motion));
+        }
+        if d > 0. {
+            let held = Motion::Feed(Arm::Leaves, long);
+            parts.push((painted(std::mem::take(&mut leaves), [74, 116, 46]), held));
+        }
     }
     parts.extend(head_parts(
-        [(skull, coat), (face, [39, 31, 30]), (eyes, [170, 157, 128])],
+        [
+            (skull, coat),
+            (face, skin),
+            (pale, muzzle),
+            (eyes, if gor { [170, 157, 128] } else { [38, 24, 18] }),
+        ],
         V::new(0.26, 1.29, 0.),
         Style::Ape,
     ));
@@ -404,7 +530,7 @@ fn ape(s: Animal) -> Model {
         &mut parts,
         V::new(0.497, 1.14, 0.),
         if gor { 0.211 } else { 0.18 },
-        [39, 31, 30],
+        muzzle,
         0.79,
     );
     // The jaw chews what the hand brought, and still gapes at an intruder.
@@ -467,6 +593,8 @@ pub fn lioness() -> Model {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stance {
     Standing,
+    /// On its feet, to walk about: a kind that rests otherwise.
+    OnFoot,
     Lying,
     Rearing {
         clawing: bool,
@@ -492,6 +620,100 @@ pub fn draped_leopard() -> Model {
 /// A bear reared up against a tree, clawing at its bark ([`bears`]).
 pub fn clawing_bear(s: Animal) -> Model {
     quadruped_in(s, true, Stance::Rearing { clawing: true })
+}
+
+/// A cat or a bear, which rests lying down or reared, on its feet; a lion `mane`d or not.
+pub fn on_foot(s: Animal, mane: bool) -> Model {
+    skinned(quadruped_in(s, mane, Stance::OnFoot), skin(s))
+}
+
+/// Where the legs of `s` stand, its body `l` long, `r` deep and `w` broad about `h`, and its
+/// `leg` as thick as it is drawn; `None` for those whose legs don't move.
+fn stand(s: Animal, stance: Stance, [l, h, r, w, leg]: [f32; 5]) -> Option<Stand> {
+    if !matches!(stance, Stance::Standing | Stance::OnFoot) {
+        return None;
+    }
+    let (make, shoulder, hip) = match s {
+        Lion | Tiger | Leopard | SnowLeopard => (
+            Make::Toes,
+            [0.62 * l, h + 0.1 * r],
+            [-0.62 * l, h + 0.12 * r],
+        ),
+        Grizzly | Polar => (
+            Make::Soles,
+            [0.6 * l, h + 0.1 * r],
+            [-0.58 * l, h + 0.05 * r],
+        ),
+        Elephant | Rhino => (Make::Pillars, [0.62 * l, h], [-0.62 * l, h - 0.05 * r]),
+        Giraffe => (
+            Make::Hooves,
+            [0.6 * l, h + 0.1 * r],
+            [-0.6 * l, h - 0.12 * r],
+        ),
+        Moose | Tapir => (Make::Hooves, [0.6 * l, h], [-0.6 * l, h]),
+        _ => return None,
+    };
+    // Cats set their feet near the middle line.
+    let astride = if make == Make::Toes { 0.4 } else { 0.55 } * w;
+    Some(Stand {
+        make,
+        shoulder,
+        hip,
+        wide: if make == Make::Pillars { 0.46 } else { 0.52 } * w,
+        astride,
+        thick: 0.95 * leg,
+    })
+}
+
+/// A cat's whisker pads either side of its `nose`, and a tiger's or a snow leopard's pale cheek
+/// ruffs, on a head of size `q` at `x`, `y`.
+fn whiskers(pale: &mut Builder, s: Animal, nose: [f32; 3], [x, y, q]: [f32; 3]) {
+    let ruffs = matches!(s, Tiger | SnowLeopard);
+    for d in [-1., 1.] {
+        blob(
+            pale,
+            [nose[0] + q * 0.12, nose[1] - q * 0.08, q * 0.2 * d],
+            [q * 0.3, q * 0.26, q * 0.26],
+        );
+        if ruffs {
+            blob(
+                pale,
+                [x + q * 0.42, y - q * 0.42, q * 0.6 * d],
+                [q * 0.3, q * 0.3, q * 0.2],
+            );
+        }
+    }
+}
+
+/// The tail of an elephant `l` long to either side and `r` deep about `h` (m), tufted.
+fn elephant_tail([l, h, r]: [f32; 3], coat: [u8; 3]) -> (Painted, Motion) {
+    let mut tail = Builder::default();
+    let root = V::new(-0.95 * l, h + 0.2 * r, 0.);
+    let end = V::new(-1.2 * l, 0.45 * h, 0.);
+    let bend = V::new(-1.14 * l, 0.8 * h, 0.);
+    cenozoic::curve(&mut tail, &[root, bend, end], 0.07, 0.035);
+    oval(&mut tail, end, V::new(0.05, 0.13, 0.05));
+    (painted(tail, coat), Motion::Swish(root, false))
+}
+
+/// The tail of a cat on its feet, carried behind it from `base`, low, the end turned up; and a
+/// lion's tuft.
+fn carried_tail(s: Animal, base: V, [l, h]: [f32; 2]) -> [Builder; 2] {
+    let (mut tail, mut tuft) = (Builder::default(), Builder::default());
+    let (thick, long) = if s == SnowLeopard {
+        (0.075, 1.2)
+    } else {
+        (0.05, 1.)
+    };
+    let at = |x: f32, y: f32| V::new((-0.82 - x * long) * l, y * h, 0.);
+    let tip = at(1.12, 0.52);
+    let path = [base, at(0.2, 0.86), at(0.45, 0.56), at(0.78, 0.4), tip];
+    cenozoic::curve(&mut tail, &path, thick, 0.45 * thick);
+    oval(&mut tail, tip, V::splat(0.46 * thick));
+    if s == Lion {
+        oval(&mut tuft, tip, V::new(0.093, 0.06, 0.06));
+    }
+    [tail, tuft]
 }
 
 fn quadruped(s: Animal, mane: bool) -> Model {
@@ -647,10 +869,15 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     } else {
         0.
     };
+    // On its feet a cat is leaner and longer in the leg than its lying body makes out.
+    let cat = matches!(s, Lion | Tiger | Leopard | SnowLeopard);
+    let (ground, r) = match stance {
+        Stance::OnFoot if cat => (-0.13 * h, 0.9 * r),
+        _ => (ground, r),
+    };
     let (h, y) = (h - ground, y - ground);
     let (mut body, mut ink, mut trim) =
         (Builder::default(), Builder::default(), Builder::default());
-    let cat = matches!(s, Lion | Tiger | Leopard | SnowLeopard);
     let neck = matches!(s, Giraffe | Moose);
     let leg = if neck {
         w * 0.234
@@ -660,13 +887,18 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         w * 0.365
     };
     blob(&mut body, [0., h, 0.], [l, r, w]);
-    line(
-        &mut body,
-        [l * 0.576, h, 0.],
-        [x, y, 0.],
-        r * 0.83,
-        q * 0.82,
-    );
+    let mut mane_hair = Builder::default();
+    if s == Giraffe {
+        giraffe_neck(&mut body, &mut mane_hair);
+    } else {
+        line(
+            &mut body,
+            [l * 0.576, h, 0.],
+            [x, y, 0.],
+            r * 0.83,
+            q * 0.82,
+        );
+    }
     let torso = body;
     let mut body = Builder::default();
     let mut ears = Builder::default();
@@ -682,15 +914,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let bear = matches!(s, Grizzly | Polar);
     // Heads by family: a cat's round skull over a short, broad muzzle with its eyes to the
     // front; a bear's long, narrow muzzle; a grazer's long face sloping down to the nose.
-    blob(
-        &mut body,
-        [x, y, 0.],
-        if cat {
-            [q * 0.95, q * 0.92, q]
-        } else {
-            [q * 1.08, q, q]
-        },
-    );
+    blob(&mut body, [x, y, 0.], skull(s, q));
     let (snout, drop, muzzle) = if neck || s == Rhino {
         (1.41, 0.34, [q * 0.78, q * 0.56, q * 0.66])
     } else if cat {
@@ -720,31 +944,14 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         );
     }
     if cat {
-        // Whisker pads either side of the nose and pale cheek ruffs.
-        for d in [-1., 1.] {
-            blob(
-                &mut pale,
-                [nose[0] + q * 0.12, nose[1] - q * 0.08, q * 0.2 * d],
-                [q * 0.3, q * 0.26, q * 0.26],
-            );
-            if matches!(s, Tiger | SnowLeopard) {
-                blob(
-                    &mut pale,
-                    [x + q * 0.42, y - q * 0.42, q * 0.6 * d],
-                    [q * 0.3, q * 0.3, q * 0.2],
-                );
-            }
-        }
+        whiskers(&mut pale, s, nose, [x, y, q]);
     }
     let eye_y = y + q * if cat { 0.2 } else { 0.149 };
     let mut eyes = Builder::default();
     let blink = matches!(s, Elephant | Rhino | Giraffe | Moose | Tapir);
     for d in [-1., 1.] {
-        let eye = if cat {
-            [x + q * 0.76, eye_y, q * 0.5 * d]
-        } else {
-            [x + q * 0.705, eye_y, q * 0.694 * d]
-        };
+        let [ahead, aside] = eye(s);
+        let eye = [x + q * ahead, eye_y, q * aside * d];
         blob(
             if blink { &mut eyes } else { &mut ink },
             eye,
@@ -791,11 +998,6 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             0.05,
         );
     }
-    if s == Rhino {
-        for (a, b, t) in [(2.204, 1.019, 0.555), (1.883, 1.17, 0.26)] {
-            line(&mut trim, [a, b, 0.], [a + 0.093, b + t, 0.], 0.115, 0.008);
-        }
-    }
     for d in [-1., 1.] {
         match s {
             Moose => {
@@ -830,6 +1032,22 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             }
             _ => {}
         }
+    }
+    if s == Rhino {
+        line(
+            &mut trim,
+            [2.204, 1.019, 0.],
+            [2.297, 1.574, 0.],
+            0.115,
+            0.008,
+        );
+        line(
+            &mut trim,
+            [1.883, 1.17, 0.],
+            [1.976, 1.43, 0.],
+            0.115,
+            0.008,
+        );
     }
     if s == Elephant {
         elephant_details(&mut body, &mut trim);
@@ -872,7 +1090,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     }
     let mut body = torso;
     let mut ink = Builder::default();
-    let mut trim = Builder::default();
+    let mut trim = mane_hair;
     if s == Grizzly {
         blob(&mut trim, [0.46, 1.214, 0.], [0.462, 0.371, 0.421]);
     }
@@ -901,10 +1119,12 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [l, h, r, w, x, y, q, leg],
             stance,
         ));
+        parts.push(elephant_tail([l, h, r], coat));
         return parts;
     }
     // A grazer's tail is a part of its own, swishing at the flies; a hunter's lies still.
     let mut tail = Builder::default();
+    let mut tuft = Builder::default();
     let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
     if draped {
         // Out sideways over the bough, then hanging down beside it, the tip curling up.
@@ -922,6 +1142,8 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             0.048,
             0.022,
         );
+    } else if cat && !lying {
+        [tail, tuft] = carried_tail(s, base, [l, h]);
     } else if s == SnowLeopard {
         // The heavy, ringed tail curls back alongside the hind paws.
         let mut from = base;
@@ -965,7 +1187,11 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         if s == Lion {
             oval(&mut trim, tip, V::new(0.093, 0.06, 0.065));
         }
-    } else if cat || s == Dragon || neck {
+    } else if s == Moose {
+        let tip = V::new(-1.02 * l, h - 0.3 * r, 0.);
+        taper(&mut tail, base, tip, 0.07, 0.035);
+        oval(&mut tail, tip, V::splat(0.036));
+    } else if s == Dragon || neck {
         let end = if s == Dragon { -1.87 } else { -1.56 * l };
         let tip = V::new(end, 0.108, 0.);
         cenozoic::curve(
@@ -974,9 +1200,6 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             if s == Dragon { 0.138 } else { 0.048 },
             0.018,
         );
-        if s == Lion {
-            oval(&mut trim, tip, V::new(0.093, 0.07, 0.065));
-        }
     }
     let mut parts = finish(
         s,
@@ -986,7 +1209,15 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         stance,
     );
     if !tail.is_empty() {
-        parts.push((painted(tail, coat), Motion::Swish(base, false)));
+        let swing = if cat {
+            Motion::Sway(base)
+        } else {
+            Motion::Swish(base, false)
+        };
+        parts.push((painted(tail, coat), swing));
+        if !tuft.is_empty() {
+            parts.push((painted(tuft, mark), swing));
+        }
     }
     parts.extend(face);
     if let Some((reach, height)) = bite(s) {
@@ -1002,7 +1233,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         ));
         // Keep the muzzle at the leaf instead of stretching the neck with breathing.
         for (_, motion) in &mut parts {
-            if matches!(motion, Motion::Breathe) {
+            if matches!(motion, Motion::Breathe | Motion::Heave(_)) {
                 *motion = Motion::Still;
             }
         }
@@ -1306,7 +1537,22 @@ fn finish(
             lying_legs(&mut body, [l, h, r, w, leg]);
             return model_parts([body, ink, trim].into_iter().zip(colors));
         }
-        Stance::Standing => {}
+        Stance::Standing | Stance::OnFoot => {}
+    }
+    if let Some(stand) = stand(s, stance, [l, h, r, w, leg]) {
+        // Its body heaves over legs that stay as they are.
+        let mut model = model_parts([body, ink, trim].into_iter().zip(colors));
+        for (_, motion) in &mut model {
+            *motion = Motion::Heave(h);
+        }
+        let nail = match stand.make {
+            Make::Pillars => [172, 160, 138],
+            _ => [58, 48, 42],
+        };
+        for leg in legs::four(&stand) {
+            leg.onto(&mut model, colors[0], nail);
+        }
+        return model;
     }
     for d in [-1., 1.] {
         for sign in [-1., 1.] {
@@ -1631,6 +1877,7 @@ mod tests {
             (Eurasia, 62., 27., Boreal),
             (Australia, -27., 142., Steppe),
             (Americas, -5., -63., TropicalRainforest),
+            (Americas, 32.2, -110.9, HotDesert),
             (Americas, -16., -69., Alpine),
             (Eurasia, 28., 86.9, Alpine),
             (Eurasia, 18., 77., MonsoonSavanna),

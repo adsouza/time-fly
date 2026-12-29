@@ -62,6 +62,12 @@
 //! Task 5's detail relief; since Task 11 the fly itself may skim at 0.5 m too).
 //! The terrain selects its patches by this camera, so the finest levels come in under it.
 //!
+//! `--plant=KIND,D[,AZ[,K]]`, anywhere among the arguments, holds the region camera `D` metres from
+//! the plant of `KIND` (`ButtressTree`: what `PlantKind` calls it) nearest the region's centre, or
+//! from the `K`th nearest (from 0), `AZ` degrees clockwise from north of it (default 180, so
+//! looking north) and `0.2 D` above the ground there, looking at its foot: a portrait of a plant
+//! where it stands. Ground plants show only near the fly: keep it low (an `AGL_M` of 5).
+//!
 //! `--macro=D[,AZ]`, anywhere among the arguments, holds the region camera `D` metres from the
 //! fly every frame, after the chase camera places it, [`MACRO_ELEVATION_DEG`] above the fly's
 //! horizon and `AZ` degrees round from behind it (0 behind, 90 on its right; default 0),
@@ -93,6 +99,10 @@
 //! `--warplane=D[,AZ[,ID]]` does the same for the leader of the military flight `ID` (the
 //! region's first, if none), its azimuth round from astern (default 60).
 //!
+//! `--tank=D[,AZ[,ID]]` does the same for the first tank on the training ground `ID` (as
+//! `data/military/tank_grounds.json` names it; the region's first, if none), `AZ` degrees round
+//! from astern (default 60) and `0.25 D` above it.
+//!
 //! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
 //! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
 //!
@@ -109,12 +119,30 @@
 //! at random, so no place can be named for one. The shaded shot waits as for a boat, and a
 //! `region tour camp` line logs where it is.
 //!
+//! `--flock=D[,AZ[,BIRD]]`, anywhere among the arguments, keeps the fly `D` metres from the
+//! birds on the telephone wires nearest the region's centre (`BIRD`s only, if it is given, as
+//! `WireBird` names them: `Pigeon`, `HouseCrow`), `AZ` degrees round from the way the first of
+//! them faces (default 50) and a little above, facing it. A wire hangs near the houses, so an
+//! `AZ` near 90 keeps clear of them. A `region tour flock` line logs where they are.
+//!
+//! `--dumpster=D[,AZ[,K]]` does the same for the `K`th nearest dumpster with raccoons in it (from
+//! 0, the default), `AZ` degrees round from its front (default 25), looking down into it.
+//!
+//! `--duck=D[,AZ[,K[,T]]]` does the same for the `K`th nearest party of ducks (`K` may name a
+//! kind instead, `Mallard`, or `Ducklings` or `Bank` for the nearest with some), `AZ` degrees round
+//! from the way its first duck faces (default 60), and holds them as they are at `T` seconds
+//! (default 0).
+//!
+//! `--squirrel=D[,AZ[,K[,T]]]` does the same for the `K`th nearest gap that squirrels leap, `AZ`
+//! degrees round from the way they go (default 90, side-on), and holds them `T` seconds past the
+//! middle of the leap (default 0). The fly must start within some 80 m of the gap.
+//!
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
 //! room. `mirror` holds it before a looking glass, `tub` before a bathtub, `window` in the air
 //! outside of an open window, `saloon` in a saloon looking out at the street, and `half-doors`
-//! pushing in through a saloon's doors. Hover low (an `AGL_M` of 12 or so) over a town.
+//! pushing in through a saloon's doors, and `sign` in the street before a saloon's sign. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -137,9 +165,9 @@
 //! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
 //! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots.
 //! A `region tour beside` line logs where. With a negative `DEPTH` it is seen from the air: one
-//! that walks on the shore is named as `SeaTurtle ashore`, a dinosaur on its own as `Browser roaming`
-//! (what `Ancient` calls it), hunters with their prey as `Hunt`, Iceland's horses as
-//! `Horse herd` and zebras as `Zebra herd`.
+//! that walks on the shore is named as `SeaTurtle ashore`, an animal on its own as `Browser roaming`
+//! or `Tiger roaming` (what `Ancient`, `Species` or `Animal` calls it), hunters with their prey as
+//! `Hunt`, Iceland's horses as `Horse herd` and other herds as `Zebra herd`.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -171,6 +199,10 @@
 //! `--heading=DEG`, anywhere among the arguments, starts the fly (and the chase camera behind
 //! it) facing `DEG` degrees clockwise from north instead of north, for views of a landmark's
 //! other faces (`bugshot` keeps its own heading).
+//!
+//! `--at=EAST,SOUTH`, anywhere among the arguments, holds the fly that many metres east and south
+//! of the region's centre until the shot, in place of over it: a field or a shore near by, seen
+//! without a region of its own.
 //!
 //! `--pitch=DEG`, anywhere among the arguments, starts the fly with the view pitch `DEG`
 //! degrees (the game's `FlyState::pitch`, negative looks down) instead of the start pitch
@@ -386,6 +418,7 @@ use timefly::ui::bug_shot::{
 };
 use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::fauna::ducks::{Duck, Party, Role as DuckRole};
 use timefly_core::fauna::swimmers::{HOME_M, Shoal, Swimmer, roamers, shoals};
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::dive::{Column, Dive, Water};
@@ -395,10 +428,11 @@ use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::region::tidal_rivers;
+use timefly_core::settlement::city::wire_birds::WireBird;
 use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
-use timefly_core::vegetation::kinds::SizeClass;
+use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
 /// shadow cascades settle.
@@ -641,6 +675,8 @@ struct Tour {
     drifted: bool,
     /// `--heading=DEG`: the fly starts facing this many degrees clockwise from north.
     heading_deg: Option<f32>,
+    /// `--at=EAST,SOUTH`: where the fly is held (region-local x and z, m).
+    at_m: [f64; 2],
     require_water: bool,
     /// `--pitch=DEG`: the fly starts with this view pitch (degrees, negative looks down).
     pitch_deg: Option<f32>,
@@ -919,7 +955,7 @@ type Skim<'w, 's> = (
         Option<Res<'w, SettlementTiles>>,
         Option<Res<'w, BoatFollow>>,
         Option<Res<'w, AloftFollow>>,
-        Option<Res<'w, CampFollow>>,
+        (Option<Res<'w, CampFollow>>, Option<Res<'w, FlockFollow>>),
         Option<Res<'w, HomeView>>,
         Option<Res<'w, UnderView>>,
         Option<Res<'w, Beside>>,
@@ -996,7 +1032,7 @@ fn tour(
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
     let ((near, tops), mut bumped, plants, held) = skim;
-    let (settlements, boat, aloft, camp, home, under, beside, met, files) = held;
+    let (settlements, boat, aloft, (camp, flock), home, under, beside, met, files) = held;
     let beside = beside.zip(met);
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
@@ -1029,7 +1065,8 @@ fn tour(
             return;
         }
         if let Some(r) = region.as_ref() {
-            let surface = timefly_core::terrain::blended_surface_m(&r.grid, 0.0, 0.0);
+            let [x, z] = tour.at_m;
+            let surface = timefly_core::terrain::blended_surface_m(&r.grid, x, z);
             let above = (FLY_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m);
             if !above && tour.agl_m >= 0.0 {
                 error!(
@@ -1043,7 +1080,7 @@ fn tour(
             }
             // A nymph stays in the water it is held in, which tells the years open to it.
             if under.is_none_or(|view| view.depth_m <= 0.0) {
-                fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
+                fly.pos_m = DVec3::new(x, f64::from(surface + tour.agl_m), z);
             }
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
@@ -1125,6 +1162,7 @@ fn tour(
                     && boat.as_deref().is_none_or(|b| b.ready(now))
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
+                    && flock.as_deref().is_none_or(|f| f.ready(now))
                     && home.as_deref().is_none_or(|h| h.ready(now))
                     && beside.as_ref().is_none_or(|(_, met)| met.ready(now)))
                     || now - tour.since
@@ -2409,6 +2447,83 @@ fn lower_eye(
     *camera = Transform::from_translation(translation).looking_to(look, Vec3::Y);
 }
 
+/// `--plant=KIND,D[,AZ[,K]]`: the region camera held by a plant of `kind`. Runs after the chase
+/// camera, as [`lower_eye`] does.
+#[derive(Resource, Copy, Clone)]
+struct ByPlant {
+    kind: PlantKind,
+    distance_m: f64,
+    azimuth_deg: f64,
+    nth: usize,
+}
+
+fn eye_by_plant(
+    view: Res<ByPlant>,
+    plants: Res<PlantTiles>,
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    mut cameras: Query<(&mut Transform, &mut Projection), With<RegionCamera>>,
+) {
+    let (Some(scene), Ok((mut camera, mut projection))) = (scene, cameras.single_mut()) else {
+        return;
+    };
+    let mut found: Vec<DVec3> = plants
+        .placed()
+        .filter(|t| t.key.class == view.kind.class())
+        .flat_map(|t| t.plants.iter())
+        .filter(|p| p.kind == view.kind)
+        .map(|p| p.local_m)
+        .collect();
+    found.sort_by(|a, b| a.xz().length().total_cmp(&b.xz().length()));
+    let Some(&plant) = found.get(view.nth) else {
+        return;
+    };
+    let (sin, cos) = view.azimuth_deg.to_radians().sin_cos();
+    let mut eye = plant + DVec3::new(sin, 0.0, -cos) * view.distance_m;
+    let up = 0.2 * view.distance_m;
+    eye.y = ground_under_m(&scene.grid, eye).max(plant.y) + up;
+    *camera = Transform::from_translation(origin.to_render(eye))
+        .looking_at(origin.to_render(plant + DVec3::Y * (0.25 * up)), Vec3::Y);
+    let near = timefly::fly_camera::region_near_m(view.distance_m, 0.0);
+    if let Projection::Perspective(p) = &mut *projection
+        && p.near != near
+    {
+        p.near = near;
+        p.near_clip_plane.w = -near;
+    }
+}
+
+/// Takes `--plant=` out of `argv`.
+fn parse_plant(argv: &mut Vec<String>) -> Result<Option<ByPlant>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--plant=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let bad = || format!("bad {flag:?}: want --plant=<kind>,<metres>[,<degrees>[,<which>]]");
+    let raw: Vec<&str> = flag["--plant=".len()..].split(',').collect();
+    let number = |k: usize, or: f64| match raw.get(k) {
+        None => Some(or),
+        Some(v) => v.parse::<f64>().ok().filter(|v| v.is_finite()),
+    };
+    let kind = PlantKind::ALL
+        .into_iter()
+        .find(|k| format!("{k:?}") == raw[0]);
+    let nth = raw.get(3).map_or(Some(0), |v| v.parse().ok());
+    match (kind, number(1, 0.0), number(2, 180.0), nth) {
+        (Some(kind), Some(distance_m), Some(azimuth_deg), Some(nth))
+            if distance_m > 0.0 && raw.len() <= 4 =>
+        {
+            Ok(Some(ByPlant {
+                kind,
+                distance_m,
+                azimuth_deg,
+                nth,
+            }))
+        }
+        _ => Err(bad()),
+    }
+}
+
 /// How far above the fly's horizon `--macro` looks from (degrees).
 const MACRO_ELEVATION_DEG: f32 = 25.0;
 
@@ -2624,6 +2739,9 @@ enum Craft {
     /// The leader of the military flight of this id (the region's first, if none), its azimuth
     /// round from astern.
     Warplane(Option<String>),
+    /// The first tank on the training ground of this id (the region's first, if none), its azimuth
+    /// round from astern.
+    Tank(Option<String>),
     /// The bus of this number, once one is chosen, its azimuth round from astern.
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
@@ -2684,7 +2802,7 @@ impl AloftFollow {
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
-            "airship", "warplane", "balloon", "bus", "truck", "crane", "farm",
+            "airship", "warplane", "balloon", "bus", "tank", "truck", "crane", "farm",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2698,6 +2816,7 @@ impl AloftFollow {
         let (craft, most, azimuth) = match kind {
             "airship" => (Craft::Airship(id), 3, 60.0),
             "warplane" => (Craft::Warplane(id), 3, 60.0),
+            "tank" => (Craft::Tank(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
             "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
@@ -2726,7 +2845,8 @@ impl AloftFollow {
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
-                     --bus=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
+                     --tank=<metres>[,<degrees>[,<ground>]], --bus=<metres>[,<degrees>], \
+                     --crane=<metres>[,<degrees>], \
                      --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]]"
             )),
@@ -2763,6 +2883,16 @@ impl AloftFollow {
                 let pose = circuit.pose(now);
                 let at = pose.position(circuit.height_m(ground), DVec3::ZERO);
                 (at, pose.yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Tank(id) => {
+                let drive = timefly_core::transport::tanks::drives(&grid.spec)
+                    .into_iter()
+                    .find(|d| id.as_ref().is_none_or(|id| *id == d.ground))?;
+                let pose = drive.pose(now, 0, ground);
+                let ahead = pose.turn * DVec3::X;
+                let yaw = (-ahead.z).atan2(ahead.x);
+                let middle = pose.at + DVec3::Y * 1.2;
+                (middle, yaw + std::f64::consts::PI + azimuth)
             }
             Craft::Balloon => {
                 let near = timefly_core::aviation::balloons::balloons(&grid.spec)
@@ -2822,7 +2952,7 @@ fn follow_aloft(
         return;
     };
     let rise = match follow.craft {
-        Craft::Bus(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
+        Craft::Bus(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
         _ => -0.1,
     };
@@ -2914,6 +3044,243 @@ fn follow_camp(
     }
 }
 
+/// Which party of ducks `--duck` looks for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Flotilla {
+    /// The nearest but so many.
+    Nth(usize),
+    Of(Duck),
+    WithDucklings,
+    /// With some on the bank, which it looks at.
+    OnBank,
+}
+
+impl Flotilla {
+    fn named(name: &str) -> Option<Self> {
+        let duck = || Duck::ALL.into_iter().find(|d| format!("{d:?}") == name);
+        match name {
+            "Ducklings" => Some(Self::WithDucklings),
+            "Bank" => Some(Self::OnBank),
+            _ => name
+                .parse()
+                .ok()
+                .map(Self::Nth)
+                .or_else(|| duck().map(Self::Of)),
+        }
+    }
+
+    /// Where the fly looks at `party` at `t` (s), if it is one of these.
+    fn sight(self, party: &Party, t: f64) -> Option<QuarrySight> {
+        let has = |role: DuckRole| party.members.iter().any(|m| m.role == role);
+        let ours = match self {
+            Self::Nth(_) => true,
+            Self::Of(kind) => party.kind == kind,
+            Self::WithDucklings => has(DuckRole::Duckling),
+            Self::OnBank => party.members.iter().any(|m| m.rests.is_some()),
+        };
+        let bank = self == Self::OnBank;
+        let all = party.members.iter().enumerate();
+        let poses: Vec<_> = all
+            .filter(|(_, m)| m.rests.is_some() == bank)
+            .map(|(i, _)| party.pose(i, t))
+            .collect();
+        let first = poses.first().filter(|_| ours)?;
+        let middle = poses.iter().map(|p| p.at).sum::<DVec3>() / poses.len() as f64;
+        let faces = Quat::from_rotation_y(first.yaw as f32) * Vec3::X;
+        Some((middle + DVec3::Y * 0.1, faces, 0.22))
+    }
+}
+
+/// What `--flock`, `--dumpster`, `--duck` and `--squirrel` look for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Quarry {
+    Flock(Option<WireBird>),
+    /// The nearest dumpster with raccoons but so many.
+    Dumpster(usize),
+    /// A party of ducks, and the time (s) it is held at.
+    Ducks(Flotilla, f64),
+    /// The nearest leap but so many, and how long (s) past its middle.
+    Squirrel(usize, f32),
+}
+
+/// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
+/// the region's centre, `AZ` degrees round from where its first bird faces, facing it; and
+/// `--dumpster` and `--squirrel` likewise.
+#[derive(Resource, Clone)]
+struct FlockFollow {
+    distance_m: f64,
+    azimuth_deg: f64,
+    quarry: Quarry,
+    /// The shot's region: in a batch the last shot's stays up until this one's is ready.
+    region: RegionRequested,
+    /// The fly's place and yaw once the flock is found.
+    pose: Option<(DVec3, f32)>,
+    /// When (real seconds) the fly was first held by its flock.
+    posed_at: Option<f32>,
+}
+
+impl FlockFollow {
+    /// Whether the fly has been held by its flock long enough for the shaded shot.
+    fn ready(&self, now: f32) -> bool {
+        self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
+    }
+}
+
+/// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
+fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
+    const FLAGS: [&str; 4] = ["--flock=", "--dumpster=", "--duck=", "--squirrel="];
+    let ours = |a: &String| FLAGS.iter().any(|f| a.starts_with(f));
+    let Some(i) = argv.iter().position(ours) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let bad = || {
+        format!(
+            "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
+             --dumpster=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
+             kind>[,<s>]]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
+        )
+    };
+    let (name, values) = flag.split_once('=').ok_or_else(bad)?;
+    let raw: Vec<&str> = values.split(',').collect();
+    let number = |i: usize, usual: Option<f64>| match raw.get(i) {
+        Some(v) => v.parse().ok().filter(|v: &f64| v.is_finite()),
+        None => usual,
+    };
+    let nth = || match raw.get(2) {
+        Some(k) => k.parse().ok(),
+        None => Some(0),
+    };
+    let away = number(0, None).filter(|d| *d > 0.0);
+    let (most, usual_deg, quarry) = match name {
+        "--flock" => {
+            let named = |v: &&str| (WireBird::ALL.into_iter()).find(|b| format!("{b:?}") == **v);
+            let bird = match raw.get(2) {
+                Some(name) => Some(named(name).ok_or_else(bad)?),
+                None => None,
+            };
+            (3, 50.0, Some(Quarry::Flock(bird)))
+        }
+        "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
+        "--duck" => {
+            let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
+            let held = which.zip(number(3, Some(0.0)));
+            (4, 60.0, held.map(|(which, t)| Quarry::Ducks(which, t)))
+        }
+        _ => {
+            let past = number(3, Some(0.0));
+            let leap = nth().zip(past);
+            (4, 90.0, leap.map(|(k, s)| Quarry::Squirrel(k, s as f32)))
+        }
+    };
+    let round = number(1, Some(usual_deg));
+    match (away, round, quarry) {
+        (Some(away), Some(round), Some(quarry)) if raw.len() <= most => {
+            Ok(Some((away, round, quarry)))
+        }
+        _ => Err(bad()),
+    }
+}
+
+/// A place to look at (region-local, m), the way it faces, and how steeply down on it the fly
+/// looks (rise over run).
+type QuarrySight = (DVec3, Vec3, f64);
+
+/// The sight of `seen` that is nearest the region's centre but `k`.
+fn nearest_sight(seen: impl Iterator<Item = QuarrySight>, k: usize) -> Option<QuarrySight> {
+    let mut seen: Vec<QuarrySight> = seen.collect();
+    seen.sort_by(|a, b| a.0.xz().length().total_cmp(&b.0.xz().length()));
+    if !seen.is_empty() {
+        info!(found = seen.len(), "region tour quarry");
+    }
+    seen.into_iter().nth(k)
+}
+
+fn follow_flock(
+    mut commands: Commands,
+    mut follow: ResMut<FlockFollow>,
+    real: Res<Time<Real>>,
+    settlements: Option<Res<SettlementTiles>>,
+    rounds: Query<&timefly::SquirrelRounds>,
+    ducks: Option<Res<timefly::Ducks>>,
+    fly: Option<ResMut<FlyState>>,
+) {
+    use timefly_core::settlement::city::wire_birds::wire_birds;
+    use timefly_settlement::street_detail::Piece;
+    use timefly_settlement::street_detail::wire_birds::perch;
+    let Some(mut fly) = fly else {
+        return;
+    };
+    if follow.pose.is_none() {
+        let ours = |spec: &RegionSpec| {
+            spec.snapshot == follow.region.snapshot
+                && spec.center.0.distance(follow.region.era_dir.0) < 1e-4
+        };
+        let settled = settlements.as_deref().filter(|s| s.settled());
+        let Some((tiles, source)) = settled
+            .and_then(|s| s.source().map(|source| (s, source)))
+            .filter(|(_, s)| ours(&s.grid.spec))
+        else {
+            return;
+        };
+        let spec = &source.grid.spec;
+        let chunks = tiles
+            .shown()
+            .flat_map(|(_, tile)| tile.layout.survey.chunks.values());
+        let facing = |yaw: f32| Quat::from_rotation_y(yaw) * Vec3::X;
+        let sight = match follow.quarry {
+            Quarry::Flock(wanted) => {
+                let geo = render_to_geo(spec.frame().local_to_dir(0.0, 0.0));
+                let birds = wire_birds(geo, spec.snapshot.date());
+                let flocks = chunks
+                    .flat_map(|chunk| perch(&chunk.street, birds))
+                    .filter(|b| b.leads && wanted.is_none_or(|kind| kind == b.bird))
+                    .map(|b| (b.at.as_dvec3() + DVec3::Y * 0.15, facing(b.yaw), 0.12));
+                nearest_sight(flocks, 0)
+            }
+            Quarry::Dumpster(k) => {
+                let dumpsters = chunks.flat_map(|c| &c.street).filter_map(|p| match p {
+                    Piece::Dumpster(d) if !d.raccoons().is_empty() => {
+                        Some((d.at.as_dvec3() + DVec3::Y * 1.25, facing(d.facing), 0.3))
+                    }
+                    _ => None,
+                });
+                nearest_sight(dumpsters, k)
+            }
+            Quarry::Ducks(which, t) => {
+                commands.insert_resource(timefly::HoldDucks(t));
+                let parties = ducks.iter().flat_map(|d| d.parties());
+                let k = match which {
+                    Flotilla::Nth(k) => k,
+                    _ => 0,
+                };
+                nearest_sight(parties.filter_map(|p| which.sight(p, t)), k)
+            }
+            Quarry::Squirrel(k, past) => {
+                commands.insert_resource(timefly::HoldSquirrels(past));
+                let leaps = rounds.iter().flat_map(|r| &r.0).map(|round| {
+                    let (at, ahead) = round.leap();
+                    (at, ahead, 0.05)
+                });
+                nearest_sight(leaps, k)
+            }
+        };
+        let Some((at, faces, steep)) = sight else {
+            return;
+        };
+        let turn = f64::from((-faces.z).atan2(faces.x)) - follow.azimuth_deg.to_radians();
+        let out = DVec3::new(turn.cos(), steep, -turn.sin());
+        let eye = at + out * follow.distance_m;
+        follow.pose = Some((eye, out.x.atan2(out.z) as f32));
+        follow.posed_at = Some(real.elapsed_secs());
+        info!(quarry = ?follow.quarry, local = ?at, "region tour flock");
+    }
+    if let Some((at, yaw)) = follow.pose {
+        fly.pos_m = at;
+        fly.yaw = yaw;
+    }
+}
+
 /// What `--home` shows.
 #[derive(Copy, Clone, Debug, PartialEq)]
 enum HomeSight {
@@ -2924,6 +3291,8 @@ enum HomeSight {
     Window,
     /// A saloon's half doors, from between them.
     HalfDoors,
+    /// A saloon's sign, from the street.
+    Sign,
 }
 
 /// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass, its
@@ -2949,6 +3318,9 @@ impl HomeView {
     const ENTERS_FROM_M: f64 = 2.0;
     /// How far (m) before a glass the fly is held.
     const BEFORE_GLASS_M: f64 = 0.45;
+    /// How far (m) before a saloon's doors the fly is held for its sign, and how high.
+    const BEFORE_SIGN_M: f64 = 12.0;
+    const SIGN_UP_M: f64 = 3.4;
 
     fn ready(&self, now: f32) -> bool {
         self.pose.is_some() && self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
@@ -2958,7 +3330,7 @@ impl HomeView {
     fn poses(&self, home: &HomeRooms) -> Vec<(DVec3, DVec3)> {
         let role = match self.what {
             HomeSight::Room(role) => role,
-            HomeSight::HalfDoors => Role::Saloon,
+            HomeSight::HalfDoors | HomeSight::Sign => Role::Saloon,
             HomeSight::Tub => return home.tubs.clone(),
             HomeSight::Window => return home.windows.clone(),
             HomeSight::Mirror => {
@@ -2973,6 +3345,15 @@ impl HomeView {
             }
         };
         let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
+        if self.what == HomeSight::Sign {
+            return rooms
+                .map(|(_, r)| {
+                    let into = (r.ends[0] - r.ends[1]).normalize_or_zero();
+                    let up = DVec3::Y * Self::SIGN_UP_M;
+                    (r.ends[1] - into * Self::BEFORE_SIGN_M + up, r.ends[1] + up)
+                })
+                .collect();
+        }
         if self.what == HomeSight::HalfDoors {
             return rooms
                 .map(|(_, r)| {
@@ -3016,6 +3397,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "one" => HomeSight::Room(Role::One),
         "saloon" => HomeSight::Room(Role::Saloon),
         "half-doors" => HomeSight::HalfDoors,
+        "sign" => HomeSight::Sign,
         _ => return Err(bad()),
     };
     Ok(Some(HomeView {
@@ -3741,23 +4123,26 @@ struct ShotSpec {
     eye_agl: Option<EyeAgl>,
     drift_m: Option<f32>,
     heading_deg: Option<f32>,
+    at_m: [f64; 2],
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
     aloft_follow: Option<AloftFollow>,
     camp_follow: Option<CampFollow>,
+    flock_follow: Option<FlockFollow>,
     home: Option<HomeView>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
     beside: Option<Beside>,
     macro_view: Option<Macro>,
+    plant_view: Option<ByPlant>,
     low_shots: (f32, f32),
     from_shot: Option<String>,
     shot_pose: Option<ShotPose>,
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -3783,6 +4168,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             _ => return Err(format!("bad {flag:?}: want --eye-agl=<positive metres>")),
         }
     }
+    let plant_view = parse_plant(&mut argv)?;
     let mut drift_m = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--drift=")) {
         let flag = argv.remove(i);
@@ -3802,6 +4188,17 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
                 ));
             }
         }
+    }
+    let mut at_m = [0.0; 2];
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--at=")) {
+        let flag = argv.remove(i);
+        let read: Option<Vec<f64>> = flag["--at=".len()..]
+            .split(',')
+            .map(|v| v.parse().ok().filter(|v: &f64| v.is_finite()))
+            .collect();
+        at_m = read
+            .and_then(|v| v.try_into().ok())
+            .ok_or_else(|| format!("bad {flag:?}: want --at=<metres east>,<metres south>"))?;
     }
     let mut pitch_deg = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--pitch=")) {
@@ -3871,6 +4268,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             _ => return Err(format!("bad {flag:?}: want --camp=<metres>[,<degrees>]")),
         };
     }
+    let flock_follow = take_flock_flag(&mut argv)?;
     let home = take_home_flag(&mut argv)?;
     let stream = take_stream_flag(&mut argv)?;
     let under = take_under_flag(&mut argv)?.map(|under| UnderView {
@@ -4052,6 +4450,14 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         pose: None,
         posed_at: None,
     });
+    let flock_follow = flock_follow.map(|(distance_m, azimuth_deg, quarry)| FlockFollow {
+        distance_m,
+        azimuth_deg,
+        quarry,
+        region: launch_request(&region),
+        pose: None,
+        posed_at: None,
+    });
     Ok(ShotSpec {
         settings: RunSettings {
             size,
@@ -4075,14 +4481,17 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         later_s,
         timed_cloud,
         skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
+        plant_view,
         eye_agl,
         drift_m,
         heading_deg,
+        at_m,
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
         aloft_follow,
         camp_follow,
+        flock_follow,
         home,
         stream,
         under,
@@ -4192,6 +4601,7 @@ fn tour_for(shot: &ShotSpec, batch: bool, started: f32) -> Tour {
         burst: 0,
         drift_m: shot.drift_m,
         heading_deg: shot.heading_deg,
+        at_m: shot.at_m,
         require_water: shot.require_water,
         pitch_deg: shot.pitch_deg,
         drifted: false,
@@ -4484,6 +4894,9 @@ fn main() -> AppExit {
             macro_eye
                 .run_if(resource_exists::<Macro>)
                 .after(FlySystems::Apply),
+            eye_by_plant
+                .run_if(resource_exists::<ByPlant>)
+                .after(FlySystems::Apply),
             follow_boat
                 .run_if(resource_exists::<BoatFollow>)
                 .before(FlySystems::Step),
@@ -4492,6 +4905,9 @@ fn main() -> AppExit {
                 .before(FlySystems::Step),
             follow_camp
                 .run_if(resource_exists::<CampFollow>)
+                .before(FlySystems::Step),
+            follow_flock
+                .run_if(resource_exists::<FlockFollow>)
                 .before(FlySystems::Step),
             stay_at_home
                 .run_if(resource_exists::<HomeView>)
@@ -4520,6 +4936,9 @@ fn main() -> AppExit {
     if let Some(eye) = first.eye_agl {
         app.insert_resource(eye);
     }
+    if let Some(view) = first.plant_view {
+        app.insert_resource(view);
+    }
     if let Some(view) = first.macro_view {
         app.insert_resource(view);
     }
@@ -4530,6 +4949,9 @@ fn main() -> AppExit {
         app.insert_resource(follow);
     }
     if let Some(follow) = first.camp_follow.clone() {
+        app.insert_resource(follow);
+    }
+    if let Some(follow) = first.flock_follow.clone() {
         app.insert_resource(follow);
     }
     if let Some(view) = first.home.clone() {
@@ -4727,9 +5149,13 @@ fn start_shot(
     commands.remove_resource::<HeldCamera>();
     commands.remove_resource::<EyeAgl>();
     commands.remove_resource::<Macro>();
+    commands.remove_resource::<ByPlant>();
     commands.remove_resource::<BoatFollow>();
     commands.remove_resource::<AloftFollow>();
     commands.remove_resource::<CampFollow>();
+    commands.remove_resource::<FlockFollow>();
+    commands.remove_resource::<timefly::HoldSquirrels>();
+    commands.remove_resource::<timefly::HoldDucks>();
     commands.remove_resource::<HomeView>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
@@ -4742,6 +5168,9 @@ fn start_shot(
     }
     if let Some(eye) = shot.eye_agl {
         commands.insert_resource(eye);
+    }
+    if let Some(view) = shot.plant_view {
+        commands.insert_resource(view);
     }
     if let Some(view) = shot.macro_view {
         commands.insert_resource(view);
@@ -4759,6 +5188,9 @@ fn start_shot(
         commands.insert_resource(follow.clone());
     }
     if let Some(follow) = &shot.camp_follow {
+        commands.insert_resource(follow.clone());
+    }
+    if let Some(follow) = &shot.flock_follow {
         commands.insert_resource(follow.clone());
     }
     if let Some(beside) = &shot.beside {
@@ -4841,6 +5273,7 @@ mod tests {
                 burst: 0,
                 drift_m: None,
                 heading_deg: None,
+                at_m: [0.0; 2],
                 require_water: false,
                 pitch_deg: None,
                 drifted: false,
@@ -4916,6 +5349,8 @@ mod tests {
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         let bus = parse("--bus=25").unwrap();
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
+        let tank = parse("--tank=20,-60,kubinka").unwrap();
+        assert_eq!(tank.craft, Craft::Tank(Some("kubinka".into())));
         let truck = parse("--truck=30,-70,2").unwrap();
         assert_eq!(truck.craft, Craft::Truck(None, Some(2)));
         let farm = parse("--farm=12,-40,combine").unwrap();
@@ -4952,6 +5387,32 @@ mod tests {
     }
 
     #[test]
+    fn a_plant_is_found_by_its_kind() {
+        let spec = |flag: &str| parse_batch(&format!("out 800x600 5,117,0 a shaded {flag}"), &[]);
+        let plant = |flag: &str| spec(flag).unwrap()[0].1.plant_view.unwrap();
+        let giant = plant("--plant=ButtressTree,20");
+        assert_eq!(giant.kind, PlantKind::ButtressTree);
+        assert_eq!(
+            (giant.distance_m, giant.azimuth_deg, giant.nth),
+            (20.0, 180.0, 0)
+        );
+        let third = plant("--plant=Mushroom,0.5,90,2");
+        assert_eq!(
+            (third.distance_m, third.azimuth_deg, third.nth),
+            (0.5, 90.0, 2)
+        );
+        for bad in [
+            "--plant=",
+            "--plant=Tree,3",
+            "--plant=Palm",
+            "--plant=Palm,0",
+            "--plant=Palm,3,x",
+        ] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn a_home_is_entered_by_its_room() {
         let spec = |flag: &str| parse_batch(&format!("out 800x600 48,2,0 a shaded {flag}"), &[]);
         let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
@@ -4959,9 +5420,42 @@ mod tests {
         assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
         let doors = home("--home=half-doors,1");
         assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
+        assert_eq!(home("--home=sign").what, HomeSight::Sign);
         let glass = home("--home=mirror,2");
         assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_flock_is_looked_for_by_its_bird() {
+        let spec =
+            |flag: &str| parse_batch(&format!("out 800x600 40.7,-74,0 a shaded {flag}"), &[]);
+        let flock = |flag: &str| {
+            let follow = spec(flag).unwrap()[0].1.flock_follow.clone().unwrap();
+            (follow.distance_m, follow.azimuth_deg, follow.quarry)
+        };
+        assert_eq!(flock("--flock=3"), (3.0, 50.0, Quarry::Flock(None)));
+        let crows = (4.0, 90.0, Quarry::Flock(Some(WireBird::HouseCrow)));
+        assert_eq!(flock("--flock=4,90,HouseCrow"), crows);
+        let second = (3.0, 25.0, Quarry::Dumpster(1));
+        assert_eq!(flock("--dumpster=3,25,1"), second);
+        let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));
+        assert_eq!(flock("--squirrel=2,90,0,0.2"), landing);
+        let hens = Quarry::Ducks(Flotilla::WithDucklings, 12.5);
+        assert_eq!(flock("--duck=2,40,Ducklings,12.5"), (2.0, 40.0, hens));
+        let mallards = Quarry::Ducks(Flotilla::Of(Duck::Mallard), 0.0);
+        assert_eq!(flock("--duck=2,40,Mallard"), (2.0, 40.0, mallards));
+        for bad in [
+            "--duck=2,40,Goose",
+            "--dumpster=3,0,-1",
+            "--squirrel=x",
+            "--squirrel=2,0,0,0,0",
+        ] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+        for bad in ["--flock=", "--flock=0", "--flock=3,x", "--flock=3,90,Dodo"] {
             assert!(spec(bad).is_err(), "{bad}");
         }
     }
@@ -4988,6 +5482,11 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         assert_eq!(low.eye_agl.map(|e| e.0), Some(40.0));
         assert_eq!(low.pitch_deg, Some(-10.0));
         assert_eq!(low.heading_deg, None);
+        assert_eq!(low.at_m, [0.0; 2]);
+        let field =
+            |flag: &str| parse_batch(&format!("out 800x600 48,34,0 a shaded 5 {flag}"), &[]);
+        assert_eq!(field("--at=190,-135").unwrap()[0].1.at_m, [190.0, -135.0]);
+        assert!(field("--at=190").is_err() && field("--at=1,x").is_err());
         assert!(!low.settings.show_window);
         // Only the high mode goes under the ground, into a mine.
         let mine = |mode: &str| parse_batch(&format!("out 800x600 5,-74,0 mine {mode} -60\n"), &[]);

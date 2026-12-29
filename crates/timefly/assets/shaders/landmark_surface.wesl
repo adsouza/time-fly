@@ -3,7 +3,8 @@
 // coordinates carried in UV_0 (x, y) and UV_1.x (z), matching coat.wesl. The linear tint matches
 // each part's chosen sRGB colour around the kit texture's mean, while the normal-and-roughness
 // layer adds coursed stone, brick, plaster, limewash, timber plank, clay roof-tile, riveted steel
-// and asphalt relief. A road's asphalt is drawn from above alone, with its wear.
+// and asphalt relief. A road's asphalt is drawn from above alone, with its wear, and so is an old
+// street's or pavement's pattern, which runs along it.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -27,6 +28,25 @@ struct SurfaceLook {
     // x: how much damp darkens the foot; for a road, y: metres per repeat of its broad wear (0 for
     // every other surface), z: the texture's mean (linear), w: the wear's strength.
     wear: vec4<f32>,
+    // x: 1 where the texture runs with its street or pavement (`timefly_settlement::paving`), whose
+    // mesh carries how far along (UV_0.x) and across it (UV_1.x) lies in place of its position;
+    // y: the array layer a road's wear is read from.
+    laid: vec4<f32>,
+}
+
+// `n` leaning by a texture's normal `tn`, on a surface whose texture runs by `uv`.
+fn laid_normal(n: vec3<f32>, tn: vec2<f32>, at: vec3<f32>, uv: vec2<f32>) -> vec3<f32> {
+    let px = dpdx(at);
+    let py = dpdy(at);
+    let ux = dpdx(uv);
+    let uy = dpdy(uv);
+    let across_x = cross(n, px);
+    let across_y = cross(py, n);
+    let turn = sign(dot(cross(px, py), n));
+    let t = (across_y * ux.x + across_x * uy.x) * turn;
+    let b = (across_y * ux.y + across_x * uy.y) * turn;
+    let size = sqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+    return normalize(n + (t * tn.x + b * tn.y) / size);
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var colour_array: texture_2d_array<f32>;
@@ -70,7 +90,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let broad_px = max(fwidth(uv.x), fwidth(uv.y)) / look.wear.y
             * f32(textureDimensions(colour_array).x);
         let blur = max(log2(max(broad_px, 1e-4)), WEAR_LEVEL);
-        let broad = textureSampleLevel(colour_array, colour_sampler, uv.yx / look.wear.y, layer, blur).g;
+        let broad = textureSampleLevel(colour_array, colour_sampler, uv.yx / look.wear.y, i32(round(look.laid.y)), blur).g;
         tex_col *= mix(1.0, broad / look.wear.z, look.wear.w);
     } else {
         let uv_x = select(vec2<f32>(p.z, -p.y), vec2<f32>(-p.y, p.z), level) / scale;
@@ -106,7 +126,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let b_dir = cross(n, t_dir);
     let slope = select(tex_nr.xyz, tex_nr.yxz, level);
     let tn = slope * 2.0 - 1.0;
-    pbr_input.N = normalize(n + (t_dir * tn.x + b_dir * tn.y) * strength);
+    let leaning = normalize(n + (t_dir * tn.x + b_dir * tn.y) * strength);
+    let along = laid_normal(n, tn.xy * strength, in.world_position.xyz, p.xz);
+    pbr_input.N = select(leaning, along, look.laid.x > 0.5);
 
     pbr_input.material.perceptual_roughness = clamp(0.65 + 0.32 * tex_nr.a, 0.55, 0.98);
     pbr_input.material.base_color = vec4<f32>(colour, pbr_input.material.base_color.a);

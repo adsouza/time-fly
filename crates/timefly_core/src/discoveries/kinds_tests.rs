@@ -12,6 +12,15 @@ fn saved_ids_still_name_their_kinds() {
         ("animal/dromedary", "Dromedary"),
         ("animal/scorpion", "Scorpion"),
         ("animal/scarletmacaw", "Scarlet macaw"),
+        ("animal/pigeon", "Pigeon"),
+        ("animal/crow", "Crow"),
+        ("animal/hoodedcrow", "Hooded crow"),
+        ("animal/housecrow", "House crow"),
+        ("animal/piedcrow", "Pied crow"),
+        ("animal/greysquirrel", "Grey squirrel"),
+        ("animal/raccoon", "Raccoon"),
+        ("animal/mallard", "Mallard"),
+        ("animal/fossil/duck", "Early duck"),
         ("animal/boto", "Amazon river dolphin"),
         ("boat/chinese-junk", "Chinese junk"),
         ("train/bullet", "Bullet train"),
@@ -24,6 +33,7 @@ fn saved_ids_still_name_their_kinds() {
         ("balloon/hotair", "Hot-air balloon"),
         ("warplane/huey", "Bell Huey helicopter"),
         ("warplane/mig21", "MiG-21"),
+        ("tank/t54", "T-54 tank"),
         ("nature/geyser", "Erupting geyser"),
         ("landmark/stonehenge", "Stonehenge"),
         ("wreck/thistlegorm", "SS Thistlegorm"),
@@ -73,6 +83,13 @@ fn everything_the_game_draws_has_a_kind() {
         Find::creature(Creature::Fossil(s));
     }
     PERCHED.into_iter().map(Find::perched).for_each(drop);
+    WireBird::ALL
+        .into_iter()
+        .map(Find::wire_bird)
+        .for_each(drop);
+    Squirrel::ALL.into_iter().map(Find::squirrel).for_each(drop);
+    Find::raccoon();
+    Duck::ALL.into_iter().map(Find::duck).for_each(drop);
     AT_SEA.into_iter().map(Find::at_sea).for_each(drop);
     Swimmer::ALL.into_iter().map(Find::swimmer).for_each(drop);
     Livestock::ALL
@@ -85,11 +102,12 @@ fn everything_the_game_draws_has_a_kind() {
     Find::balloon(false);
     Find::balloon(true);
     Warplane::all().map(Find::warplane).for_each(drop);
+    Tank::all().map(Find::tank).for_each(drop);
     [true, false]
         .into_iter()
         .map(Find::aerialway)
         .for_each(drop);
-    for kind in Bus::ALL {
+    for kind in Bus::every() {
         Find::bus(kind);
     }
     Find::container_truck();

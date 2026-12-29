@@ -49,12 +49,12 @@ fn a_standing_trains_doors_open_on_its_platform() {
                 let side = if pose.turned { -way.side } else { way.side };
                 let turn = bevy_math::Quat::from_rotation_y(pose.yaw);
                 // From the middle of the car out over the platform's edge, a little way in.
-                let out = pose.at + turn * Vec3::new(0.0, 0.0, side * 3.9);
+                let [out, by] =
+                    [0.0, 0.05].map(|x| (pose.at + turn * Vec3::new(x, 0.0, side * 3.9)).xz());
                 let on = hall.platforms.iter().any(|[l, r]| {
                     (1..l.len()).any(|i| {
                         let quad = [l[i - 1], l[i], r[i], r[i - 1]];
-                        super::super::inside(out.xz(), out.xz() + Vec2::splat(1e-3), &quad)
-                            .is_some()
+                        super::super::inside(out, by, &quad).is_some()
                     })
                 });
                 assert!(on, "{} {:?} {:?}", station.name, service.track, pose);

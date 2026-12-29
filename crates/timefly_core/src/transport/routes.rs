@@ -1,4 +1,4 @@
-//! The stops of New York's subway routes in the order their trains come to them, and where a train
+//! The stops of the subway routes of New York and Beijing in the order their trains come to them, and where a train
 //! that a fly rides goes on to ([`onward`]).
 //!
 //! A station's own trains ([`super::subway::trains`]) come out of the dark and go into it again,
@@ -6,16 +6,19 @@
 //! Nobody can tell which train is which there, so a ride joins them: what leaves a station is what
 //! comes next into the one that its route goes on to.
 //!
-//! The order is today's, kept by hand in the MTA's stop numbers. Which of these stations a route
+//! New York's order is today's, kept by hand in the MTA's stop numbers; Beijing's is in its table,
+//! where two lines go round. Which of these stations a route
 //! stops at is the stations' own ([`Station::routes`](super::subway::Station::routes)). In an
 //! earlier year it is the same route over the stations that were open.
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use bevy_math::DVec2;
 
 use super::elevated;
 use super::subway;
+use super::subway::beijing;
 use super::subway::trains::Service;
 use crate::deep_time::CalendarYear;
 
@@ -72,22 +75,39 @@ const WAYS: [(&str, &str); 25] = [
 struct Way {
     route: &'static str,
     stops: Vec<Stop>,
+    /// The first follows the last.
+    round: bool,
 }
 
 static ALL: LazyLock<Vec<Way>> = LazyLock::new(|| {
     let ways = WAYS.iter().map(|&(route, text)| Way {
         route,
         stops: text.split(' ').flat_map(stops_of).collect(),
+        round: false,
     });
-    ways.map(|way| Way {
+    let ways = ways.map(|way| Way {
         stops: way
             .stops
             .into_iter()
             .filter(|s| s.routes().any(|r| r == way.route))
             .collect(),
         ..way
-    })
-    .collect()
+    });
+    let numbers: HashMap<_, _> = subway::stations()
+        .iter()
+        .enumerate()
+        .map(|(i, s)| (s.stop.as_str(), i))
+        .collect();
+    let beijings = beijing::lines().iter().map(|line| Way {
+        route: &line.route,
+        stops: line
+            .stops
+            .iter()
+            .map(|s| Stop::Under(numbers[s.as_str()]))
+            .collect(),
+        round: line.round,
+    });
+    ways.chain(beijings).collect()
 });
 
 /// The stations a word of [`WAYS`] stands for, in the order of their numbers.
@@ -121,6 +141,14 @@ impl Stop {
         routes.iter().map(String::as_str)
     }
 
+    /// Its name as the signs have it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Stop::Under(i) => subway::stations()[i].sign(),
+            Stop::Raised(i) => &elevated::stations()[i].name,
+        }
+    }
+
     /// Where it is, in metres east and north of the city's middle.
     pub fn place(self) -> DVec2 {
         let [lat, lon] = match self {
@@ -141,6 +169,82 @@ pub struct Onward {
     pub turns: bool,
 }
 
+/// A train at a stop: the open stops of its way, its own place among them, and whether it runs on
+/// toward the end of them.
+struct Heading {
+    way: Vec<Stop>,
+    at: usize,
+    up: bool,
+    /// The way's first stop follows its last.
+    round: bool,
+}
+
+/// The place after `at` of `count`, or before it.
+fn step(at: usize, up: bool, count: usize, round: bool) -> Option<usize> {
+    match (up, round) {
+        (true, true) => Some((at + 1) % count),
+        (false, true) => Some((at + count - 1) % count),
+        (true, false) => Some(at + 1).filter(|i| *i < count),
+        (false, false) => at.checked_sub(1),
+    }
+}
+
+/// How a train of `route` stands in its way at `here`, that leaves it in the direction `ahead`, or
+/// that came from the stop `from`.
+fn heading(
+    route: &str,
+    number: u64,
+    year: CalendarYear,
+    here: Stop,
+    ahead: DVec2,
+    from: Option<Stop>,
+) -> Option<Heading> {
+    let open = |way: &Way| -> (Vec<Stop>, bool) {
+        let stops = way.stops.iter().copied();
+        let stops: Vec<_> = stops.filter(|s| s.is_open(year)).collect();
+        // A line that goes round did not before the ring was closed.
+        let round = way.round && stops.len() == way.stops.len();
+        (stops, round)
+    };
+    let own = ALL.iter().filter(|w| w.route == route).map(open);
+    let mut ways: Vec<_> = own
+        .filter(|(w, _)| w.len() > 1 && w.contains(&here))
+        .collect();
+    if let Some(from) = from
+        && ways.iter().any(|(w, _)| w.contains(&from))
+    {
+        ways.retain(|(w, _)| w.contains(&from));
+    }
+    let nth = number as usize % ways.len().max(1);
+    if nth >= ways.len() {
+        return None;
+    }
+    let (way, round) = ways.swap_remove(nth);
+    let at = way.iter().position(|s| *s == here)?;
+    // By the stop it came from, else by which neighbour lies more nearly ahead.
+    let up = match from.and_then(|f| way.iter().position(|s| *s == f)) {
+        // The shorter way round.
+        Some(f) if round => (at + way.len() - f) % way.len() <= way.len() / 2,
+        Some(f) => f < at,
+        None => {
+            // Another route's trains may have called at a stop that this one passes.
+            let ahead = from.map_or(ahead, |f| here.place() - f.place());
+            let toward = |up: bool| {
+                let to = way[step(at, up, way.len(), round)?].place() - here.place();
+                Some(to.normalize_or_zero().dot(ahead))
+            };
+            let (on, back) = (toward(true), toward(false));
+            match (on, back) {
+                (Some(on), Some(back)) => on >= back,
+                // At an end of the line it is on its way out, or comes back in.
+                (Some(_), None) => true,
+                _ => false,
+            }
+        }
+    };
+    Some(Heading { way, at, up, round })
+}
+
 /// Where a train of `route` goes on to from `here` in `year`, that leaves it in the direction
 /// `ahead` (east and north), or that came from the stop `from`. `number` tells the trains of
 /// several branches apart. `None` if the route has nowhere to go: no other stop of it is open.
@@ -152,50 +256,41 @@ pub fn onward(
     ahead: DVec2,
     from: Option<Stop>,
 ) -> Option<Onward> {
-    let open = |way: &Way| -> Vec<Stop> {
-        let stops = way.stops.iter().copied();
-        stops.filter(|s| s.is_open(year)).collect()
-    };
-    let own = ALL.iter().filter(|w| w.route == route).map(open);
-    let mut ways: Vec<Vec<Stop>> = own.filter(|w| w.len() > 1 && w.contains(&here)).collect();
-    if let Some(from) = from
-        && ways.iter().any(|w| w.contains(&from))
-    {
-        ways.retain(|w| w.contains(&from));
-    }
-    let way = ways.get(number as usize % ways.len().max(1))?;
-    let at = way.iter().position(|s| *s == here)?;
-    // By the stop it came from, else by which neighbour lies more nearly ahead.
-    let up = match from.and_then(|f| way.iter().position(|s| *s == f)) {
-        Some(f) => f < at,
-        None => {
-            // Another route's trains may have called at a stop that this one passes.
-            let ahead = from.map_or(ahead, |f| here.place() - f.place());
-            let toward = |i: Option<usize>| {
-                let to = way.get(i?)?.place() - here.place();
-                Some(to.normalize_or_zero().dot(ahead))
-            };
-            let (on, back) = (toward(Some(at + 1)), toward(at.checked_sub(1)));
-            match (on, back) {
-                (Some(on), Some(back)) => on >= back,
-                // At an end of the line it is on its way out, or comes back in.
-                (Some(_), None) => true,
-                _ => false,
-            }
-        }
-    };
-    let step = |i: usize, up: bool| if up { Some(i + 1) } else { i.checked_sub(1) };
-    let get = |i: Option<usize>| i.and_then(|i| way.get(i)).copied();
-    let (turns, up) = match get(step(at, up)) {
-        Some(_) => (false, up),
-        None => (true, !up),
-    };
+    let heading = heading(route, number, year, here, ahead, from)?;
+    let Heading { way, at, up, round } = heading;
+    let step = |i: usize, up: bool| step(i, up, way.len(), round);
+    let turns = step(at, up).is_none();
+    let up = up != turns;
     let next = step(at, up)?;
     Some(Onward {
-        next: get(Some(next))?,
-        after: get(step(next, up)),
+        next: way[next],
+        after: step(next, up).map(|i| way[i]),
         turns,
     })
+}
+
+/// The end of the line that such a train is bound for: the other one, where it is at one. On a
+/// line that goes round it is the next stop, as the signs there tell the ways round apart.
+pub fn bound_for(
+    route: &str,
+    number: u64,
+    year: CalendarYear,
+    here: Stop,
+    ahead: DVec2,
+    from: Option<Stop>,
+) -> Option<Stop> {
+    let heading = heading(route, number, year, here, ahead, from)?;
+    let Heading { way, at, up, round } = heading;
+    if round {
+        return step(at, up, way.len(), round).map(|i| way[i]);
+    }
+    let last = way.len() - 1;
+    let end = if (up && at < last) || at == 0 {
+        last
+    } else {
+        0
+    };
+    way.get(end).copied()
 }
 
 /// Which of `trains`, the services of the underground station `index`, a train of `route` comes in
@@ -262,9 +357,14 @@ mod tests {
             for pair in way.stops.windows(2) {
                 let far = pair[0].place().distance(pair[1].place());
                 // The longest is the A's over the bay; the B's and the Q's leaves out the stations
-                // in the open cut of the Brighton line.
+                // in the open cut of the Brighton line. Beijing's go past its stations in the open.
+                let most = if way.route.starts_with("BJ") {
+                    40_000.0
+                } else {
+                    12_000.0
+                };
                 assert!(
-                    (150.0..12_000.0).contains(&far),
+                    (150.0..most).contains(&far),
                     "{}: {far:.0} m from {} to {}",
                     way.route,
                     name(pair[0]),
@@ -302,6 +402,34 @@ mod tests {
             on("4", "415", north, Some("416")),
             ("414", Some("413"), false)
         );
+    }
+
+    #[test]
+    fn a_line_that_goes_round_has_no_end() {
+        let here = |zh: &str| {
+            let of = |s: &subway::Station| s.zh.as_deref() == Some(zh) && s.routes == ["BJ2"];
+            Stop::Under(subway::stations().iter().position(of).expect(zh))
+        };
+        // From the ring's last station on to its first, and back.
+        let (last, first) = (here("积水潭"), here("西直门"));
+        for year in [CalendarYear(1991), NOW] {
+            let on = |at, from| onward("BJ2", 0, year, at, DVec2::X, Some(from)).unwrap();
+            let west = on(last, here("鼓楼大街"));
+            assert_eq!((west.next, west.after), (first, Some(here("车公庄"))));
+            let north = on(first, here("车公庄"));
+            assert_eq!((north.next, north.turns), (last, false));
+            let west = DVec2::new(-1.0, 0.0);
+            let bound = |ahead| bound_for("BJ2", 0, year, last, ahead, None);
+            assert_eq!(bound(west), Some(first));
+            assert_eq!(bound(-west), Some(here("鼓楼大街")));
+        }
+        // The other lines have two ends.
+        let zoo = subway::stations()
+            .iter()
+            .position(|s| s.zh.as_deref() == Some("动物园"));
+        let zoo = Stop::Under(zoo.expect("the zoo"));
+        let south = bound_for("BJ4", 0, NOW, zoo, DVec2::NEG_Y, None);
+        assert_eq!(south.map(Stop::name), Some("公益西桥"));
     }
 
     #[test]

@@ -5,13 +5,15 @@ use super::*;
 use crate::audio::{Cue, Voice};
 use cenozoic::Species;
 use modern::Animal;
+use timefly_core::fauna::ducks::Duck;
 use timefly_core::fauna::ranges::PerchedAnimal;
+use timefly_core::settlement::city::{Squirrel, WireBird};
 
 /// The voice of the animal drawn with model `kind`, if it calls.
 pub(super) fn of_kind(kind: usize) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
-    Some(match kind {
+    Some(match on_foot::resting(kind) {
         BROWSER => v(Bellow, 0.55),
         SLEEPER => v(Bellow, 0.7).at(-6.),
         BONES => return None,
@@ -64,6 +66,49 @@ pub(super) fn of_perched(animal: PerchedAnimal) -> Option<Voice> {
     })
 }
 
+/// The voice of a bird on the telephone wires (wire_birds.rs).
+pub(super) fn of_wire_bird(bird: WireBird) -> Voice {
+    match bird {
+        WireBird::Pigeon => Voice::of(Cue::Pigeon),
+        WireBird::Crow | WireBird::HoodedCrow => Voice::of(Cue::Crow),
+        // Smaller, and higher.
+        WireBird::HouseCrow => Voice::pitched(Cue::Crow, 1.2).at(-2.),
+        WireBird::PiedCrow => Voice::pitched(Cue::Crow, 0.93),
+    }
+}
+
+/// The voice of a duck (ducks.rs). A whistling duck whistles, and there is no recording of that.
+pub(super) fn of_duck(duck: Duck) -> Option<Voice> {
+    Some(match duck {
+        Duck::Mallard | Duck::BlackDuck | Duck::PacificBlack | Duck::SpotBilled => {
+            Voice::of(Cue::Duck)
+        }
+        Duck::YellowBilled | Duck::Pintail => Voice::pitched(Cue::Duck, 1.08),
+        // Small, and rather a squeal than a quack.
+        Duck::WoodDuck | Duck::Mandarin => Voice::pitched(Cue::Duck, 1.4).at(-6.),
+        Duck::Early => Voice::pitched(Cue::Duck, 1.15).at(-2.),
+        // It has next to no voice but a hiss.
+        Duck::Muscovy => Voice::pitched(Cue::Hiss, 0.9).at(-6.),
+        Duck::Whistling => return None,
+    })
+}
+
+/// The voice of a raccoon in a dumpster (raccoons.rs).
+pub(super) fn of_raccoon() -> Voice {
+    Voice::of(Cue::Raccoon)
+}
+
+/// The voice of a squirrel in a city's trees (squirrels.rs): the smaller, the higher.
+pub(super) fn of_squirrel(squirrel: Squirrel) -> Voice {
+    match squirrel {
+        Squirrel::Grey | Squirrel::Mexican => Voice::of(Cue::Squirrel),
+        Squirrel::Fox => Voice::pitched(Cue::Squirrel, 0.9),
+        Squirrel::Red | Squirrel::Finlaysons => Voice::pitched(Cue::Squirrel, 1.12),
+        Squirrel::Plantain => Voice::pitched(Cue::Squirrel, 1.2),
+        Squirrel::Palm => Voice::pitched(Cue::Squirrel, 1.45).at(-3.),
+    }
+}
+
 fn fossil(species: Species) -> Option<Voice> {
     use Cue::*;
     use Species::*;
@@ -96,9 +141,9 @@ fn living(animal: Animal) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
     Some(match animal {
-        Dragon => v(Hiss, 0.9),
+        Dragon | Boa => v(Hiss, 0.9),
+        GilaMonster => v(Hiss, 1.3).at(-7.),
         Python => Voice::of(Hiss),
-        Boa => v(Hiss, 0.9),
         Tortoise => v(Hiss, 0.8).at(-6.),
         LandIguana | MarineIguana => v(Hiss, 1.2).at(-6.),
         Panda => v(Bleat, 0.85),

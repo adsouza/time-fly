@@ -272,6 +272,7 @@ struct Materials {
     /// Matte looks with [`AFLOAT_DEPTH_BIAS`], for the parts of models that stand on water.
     afloat: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
+    stained: HashMap<([u8; 3], models::Side), Handle<glass::GlassMaterial>>,
     falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
     pond: HashMap<[u8; 3], Handle<pond::PondMaterial>>,
     screen: HashMap<[u8; 3], Handle<led_sphere::ScreenMaterial>>,
@@ -566,6 +567,16 @@ fn spawn_meshes(
                     .entry(colour)
                     .or_insert_with(|| glass.add(glass::material(colour)))
                     .clone(),
+            )),
+            (Finish::Stained(side), _) => child.insert((
+                MeshMaterial3d(
+                    looks
+                        .stained
+                        .entry((colour, side))
+                        .or_insert_with(|| glass.add(glass::stained(colour, side)))
+                        .clone(),
+                ),
+                NotShadowCaster,
             )),
             (Finish::Falls, _) => child.insert(MeshMaterial3d(
                 looks

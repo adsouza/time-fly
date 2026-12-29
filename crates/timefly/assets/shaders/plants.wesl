@@ -156,6 +156,7 @@ const PART_ROCK: u32 = 4u;
 const PART_FROND: u32 = 5u;
 const PART_MOSS: u32 = 6u;
 const PART_CROP: u32 = 7u;
+const PART_FUNGUS: u32 = 8u;
 
 // `PaletteKind` in terrain/material.rs: a biome's three palette columns.
 const PALETTE_CANOPY: u32 = 1u;
@@ -682,10 +683,15 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
         var near_albedo = vec3<f32>(0.0);
         if far < 1.0 {
             var base = LARCH_LINEAR;
-            if !larch {
+            var turn = hue;
+            if in.part == PART_FUNGUS {
+                base = vec3<f32>(in.uv, in.round);
+                // Caps keep close to their kind's colour.
+                turn = 0.4 * hue;
+            } else if !larch {
                 base = part_colour(in.part, biome, era);
             }
-            near_albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
+            near_albedo = max(turn_hue(base, turn), vec3<f32>(0.0)) * value * shade;
         }
         if far > 0.0 {
             var far_albedo = LARCH_LINEAR;

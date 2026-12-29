@@ -21,7 +21,7 @@ use timefly_core::{
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
         cultivated::{Fruit, pumpkin_range, tree_fruit},
-        kinds::{PlantKind, SizeClass},
+        kinds::SizeClass,
         place::{Plant, class_tile_m, cropland},
     },
 };
@@ -287,7 +287,7 @@ fn attach(
                         | BiomeClass::Mediterranean
                         | BiomeClass::TemperateBroadleaf
                         | BiomeClass::Steppe
-                ) && p.kind != PlantKind::Mushroom
+                ) && !p.kind.is_fungus()
                     && p.height_m <= 0.47
                     && (p.local_m.xz() - centre).abs().max_element() < 5.
                     && seed_unit(p.seed, 33) < 0.055

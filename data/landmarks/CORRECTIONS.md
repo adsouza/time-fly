@@ -2837,6 +2837,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Today's wharf stands in for the old one, and its other sheds and houses aren't modelled.
 * The Chesapeake Marine Railway and Dry Dock Company worked near here from 1868 to 1884. Its own yard isn't modelled.
 
+### George Peabody Library, Baltimore (rank 2055)
+
+* The glass ceiling's height over the floor is published, 61 feet. Every other height is a guess, and so are the stack room's length and width, read from photographs and the roof.
+* The entrance hall and the reading room are simplified, and the rooms over them and behind the stacks aren't modelled. The stairs between the tiers aren't either: the fly doesn't need them.
+* The first building, the Peabody Conservatory's today, is closed to the fly.
+* A skylight stands over the glass ceiling from 1878, as it does today.
+
 ### Thonis-Heracleion (rank 2060)
 
 * Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).
@@ -2872,6 +2879,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * 1895 for the change to tin and 1985 for the cooperatives stand for "about 1900" and "the 1980s".
 * The mine has no electric light today. Its lamps hang where the miners carry theirs.
 * The hole that opened at the summit in 2011 isn't modelled.
+
+### Lumphini Park, Bangkok (rank 2110)
+
+* The outlines of the park, its lakes and the island are today's (OpenStreetMap) at every date. The land was given in 1925; how the lakes looked then was not found.
+* Waters that touch under a footbridge are one lake here. The footbridges, pavilions and statue aren't modelled.
+* The depth (2 m) and the slope of the banks are guesses.
+* OpenStreetMap maps 62 single trees and its woods. The rest of the 3,600 are scattered over the lawns.
 
 ### Apollo Theater, New York (rank 345)
 
@@ -2951,10 +2965,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Hanging Gardens of Babylon (rank 2105)
 
 * They may never have existed. No Babylonian text names them, no remains are certain, and some scholars think the story is about Nineveh.
-* The model follows Diodorus and Strabo. The place, between the Southern Palace and the river, is a guess.
+* The model follows Diodorus and Strabo. The place, in the corner of the inner wall between the Southern Palace and the river, is a guess. They stood outside the wall at first, among fields, because the river was drawn 450 m too far west.
 * 50 BCE stands for the ruin of the palaces that Diodorus describes, and 200 for the city's end.
 
 ### Babylon's five monuments (ranks 1054 to 1058)
 
 * They stood a quarter turn off, so that the Processional Way ran from east to west across the palace's front. Their bearing is now 80 degrees, not 350, as the excavated walls on the map show.
 * The palace's two small garden terraces are gone, since the Hanging Gardens have a landmark of their own.
+* The Euphrates ran straight through the palace, and a second, painted one lay 450 m west of the wall. There is one river now. It washes the palace's side of the city until 200 CE, as Koldewey found. The city's western half, across the river, is not drawn.

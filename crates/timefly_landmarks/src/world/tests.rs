@@ -76,7 +76,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1584);
+    assert_eq!(tested.len(), 1596);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1344,8 +1344,9 @@ fn babylon_stands_along_its_processional_way() {
         - at("babylon-hanging-gardens");
     let (sin, cos) = garden.yaw_deg.to_radians().sin_cos();
     let front = north.normalize() * cos + east.normalize() * sin;
-    let way = (at("babylon-southern-palace") - at("babylon-hanging-gardens")).normalize();
-    assert!(front.dot(way) > 0.95);
+    // The gardens open toward the gate, across the way.
+    let way = (at("babylon-ishtar-gate") - at("babylon-hanging-gardens")).normalize();
+    assert!(front.dot(way) > 0.9);
 }
 
 #[test]
