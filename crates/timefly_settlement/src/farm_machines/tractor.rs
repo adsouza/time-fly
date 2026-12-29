@@ -119,7 +119,7 @@ pub fn tractor(kind: Tractor, paint: Paint, driver: Driver) -> Model {
         0.025,
     );
     let end = harrow(&mut tool, kind, paint, hitch);
-    if matches!(kind, Tractor::Steel | Tractor::Open) {
+    let driver = matches!(kind, Tractor::Steel | Tractor::Open).then(|| {
         let seat = if kind == Tractor::Steel { 0.98 } else { 1.06 };
         let hips = Vec3::new(-0.18, seat + 0.12, 0.);
         let wheel = Vec3::new(0.32, seat + 0.42, 0.);
@@ -127,13 +127,13 @@ pub fn tractor(kind: Tractor, paint: Paint, driver: Driver) -> Model {
         parts.block(BLACK, [-0.2, seat, 0.], [0.4, 0.05, 0.42]);
         parts.block(BLACK, [-0.38, seat + 0.1, 0.], [0.04, 0.2, 0.4]);
         parts.bar(IRON, [-0.2, 0.7, 0.], [-0.2, seat, 0.], 0.03);
-        seated(&mut parts, driver, hips, wheel);
-    }
+        driver.seated(hips, wheel)
+    });
     let pair = |wheel: Wheel| match kind {
         Tractor::Steel => wheel.spoked(paint.rims),
         _ => wheel.pair(paint.rims),
     };
-    let (middle, half) = parts.bounds();
+    let (middle, half) = parts.bounds_with(driver.as_ref());
     let (tool_middle, tool_half) = tool.bounds();
     let axle = |wheel: Wheel, x: f32| Spinning {
         mesh: pair(wheel),
@@ -150,6 +150,7 @@ pub fn tractor(kind: Tractor, paint: Paint, driver: Driver) -> Model {
     solid.extend(wide(front, base));
     Model {
         body: parts.mesh(),
+        driver,
         tool: tool.mesh(),
         lift: 0.32,
         wheels: vec![axle(rear, 0.), axle(front, base)],

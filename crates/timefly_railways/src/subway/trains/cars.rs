@@ -233,8 +233,7 @@ impl Works {
         self.seats(&mut inside);
         let mut ads = Paint::default();
         self.cards(&mut ads, variant);
-        let mut riders = Paint::default();
-        riders::seat(&mut riders, &self.shape, self.cab, variant, self.era);
+        let readers = riders::seat(&self.shape, self.cab, variant, self.era);
         let doors = self.shape.doors;
         let leaves = |ways: &[f32]| {
             let mut paint = Paint::default();
@@ -247,7 +246,9 @@ impl Works {
             body: body.mesh(),
             inside: inside.mesh(),
             ads: ads.mesh(),
-            riders: riders.mesh(),
+            papers: readers.papers.mesh(),
+            riders: readers.bodies.mesh(),
+            heads: readers.heads,
             shut: leaves(&[1.0, -1.0]),
             fore: leaves(&[1.0]),
             aft: leaves(&[-1.0]),

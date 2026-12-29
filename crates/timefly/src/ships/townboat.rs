@@ -7,7 +7,10 @@ use timefly_core::maritime::Hull;
 use timefly_geom::{oval, taper};
 
 use super::KitHeights;
-use super::craft::{Craft, Dress, FLOOR_M, Hat, Lines, RowerAt, Yard};
+use super::craft::{Craft, FLOOR_M, Lines, RowerAt, Yard};
+use super::crew::Dress;
+use timefly_geom::people::figure::Clothes;
+use timefly_geom::people::{Folk, Hat, Headgear};
 
 /// The kinds of boat here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -219,11 +222,15 @@ fn awning(base: Lines) -> Craft {
     );
     let rower = stern_rower(&mut yard, &l, [-0.74, -0.58], 0.62);
     let dress = Dress {
-        legs: [[40, 44, 58]; 2],
-        shirt: [INDIGO; 2],
-        sash: [40, 44, 58],
-        hat: Hat::Cone,
-        hat_colour: STRAW,
+        clothes: Clothes {
+            belt: [40, 44, 58],
+            ..Clothes::new(INDIGO, [40, 44, 58], [30, 27, 26])
+        },
+        worn: Headgear::new(Hat::Cone, STRAW),
+        folk: Folk {
+            skin: [0.0, 0.4],
+            ..Folk::everyone(1991)
+        },
     };
     let heights = KitHeights {
         deck_m: l.side_m,
@@ -271,11 +278,16 @@ fn sampan(base: Lines) -> Craft {
     }
     let rower = stern_rower(&mut yard, &l, [-0.72, -0.5], 0.78);
     let dress = Dress {
-        legs: [[38, 40, 48]; 2],
-        shirt: [[36, 60, 112]; 2],
-        sash: [150, 44, 48],
-        hat: Hat::Cone,
-        hat_colour: STRAW,
+        clothes: Clothes {
+            belt: [150, 44, 48],
+            sleeves: 0.6,
+            ..Clothes::new([36, 60, 112], [38, 40, 48], [122, 84, 52])
+        },
+        worn: Headgear::new(Hat::Cone, STRAW),
+        folk: Folk {
+            skin: [0.15, 0.6],
+            ..Folk::everyone(2026).women(0.8)
+        },
     };
     let heights = KitHeights {
         deck_m: l.side_m,

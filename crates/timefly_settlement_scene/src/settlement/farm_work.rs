@@ -33,6 +33,7 @@ use timefly_settlement::farm_machines::{
 
 use super::tiles::SettlementTiles;
 use crate::audio::{Cue, SoundLoop, Voice};
+use crate::people::{daylit, spawn_person};
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds, TrackOrigin};
 use crate::scene::{PlantView, TERRAIN_LAYER};
@@ -540,7 +541,8 @@ impl Land {
     }
 
     fn driver(&self, key: [i32; 2]) -> Driver {
-        Driver::at(self.lat, self.lon, unit_hash(key, SEED_DRIVER))
+        let year = self.age.year();
+        Driver::at(self.lat, self.lon, year, unit_hash(key, SEED_DRIVER))
     }
 
     fn tractor(&self, kind: Tractor, key: [i32; 2]) -> Model {
@@ -739,6 +741,11 @@ fn start(
     let mut spin = |parent: Entity, s: Spinning| (part(parent, s.mesh, s.at), s.at, s.radius);
     let wheels = model.wheels.into_iter().map(|s| spin(body, s)).collect();
     let reel = model.reel.map(|s| spin(tool, s));
+    if let Some(driver) = model.driver {
+        let driver = (meshes.add(driver.body), driver.head);
+        let shared = (RenderLayers::layer(TERRAIN_LAYER), drawn_to(REACH_M as f32));
+        spawn_person(commands, body, driver, daylit(), shared);
+    }
     let share = f64::from(unit_hash(job.field.key, SEED_START));
     let mut machine = Machine {
         // A combine has always some way still to go.

@@ -6,7 +6,10 @@ use timefly_core::maritime::Hull;
 use timefly_geom::{oval, taper};
 
 use super::KitHeights;
-use super::craft::{Craft, Dress, FLOOR_M, Hat, Lines, PolerAt, Yard};
+use super::craft::{Craft, FLOOR_M, Lines, PolerAt, Yard};
+use super::crew::Dress;
+use timefly_geom::people::figure::Clothes;
+use timefly_geom::people::{Folk, Hat, Headgear};
 
 /// The kinds of boat here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,11 +60,16 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
 
 fn dress() -> Dress {
     Dress {
-        legs: [[58, 62, 78]; 2],
-        shirt: [WHITE; 2],
-        sash: RED,
-        hat: Hat::Boater([60, 44, 34]),
-        hat_colour: STRAW,
+        clothes: Clothes {
+            belt: RED,
+            sleeves: 0.5,
+            ..Clothes::new(WHITE, [58, 62, 78], [30, 27, 26])
+        },
+        worn: Headgear::new(Hat::Wide(13), STRAW).banded([60, 44, 34]),
+        folk: Folk {
+            skin: [0.2, 0.7],
+            ..Folk::everyone(2026).women(0.3)
+        },
     }
 }
 

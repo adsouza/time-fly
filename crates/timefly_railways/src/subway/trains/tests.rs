@@ -137,7 +137,7 @@ fn every_kind_of_car_is_built_to_its_size() {
             stock.half_width_m() as f32 + 0.02,
         );
         for car in fleet.middles.iter().chain([&fleet.cab]) {
-            for mesh in [&car.body, &car.inside, &car.riders, &car.shut] {
+            for mesh in [&car.body, &car.inside, &car.papers, &car.riders, &car.shut] {
                 for p in positions(mesh) {
                     assert!(p.is_finite());
                     assert!(p.x.abs() < half + 0.05 && p.z.abs() < side, "{stock:?} {p}");
@@ -154,6 +154,16 @@ fn every_kind_of_car_is_built_to_its_size() {
         }
         let peopled = |car: &Car| positions(&car.riders).count() > 500;
         assert!(fleet.middles.iter().all(peopled) && peopled(&fleet.cab));
+        for car in fleet.middles.iter().chain([&fleet.cab]) {
+            assert!(car.heads.len() > 3, "{stock:?}");
+            for head in &car.heads {
+                // They face the middle of the car, their hats off its walls.
+                let ahead = bevy_math::Quat::from_rotation_y(head.yaw) * Vec3::X;
+                assert!(ahead.z * head.neck.z < -0.5, "{stock:?} {head:?}");
+                assert!(head.neck.z.abs() < side - 0.15, "{stock:?} {head:?}");
+                assert!((0.9..1.2).contains(&head.neck.y), "{stock:?} {head:?}");
+            }
+        }
     }
 }
 

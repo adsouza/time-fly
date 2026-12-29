@@ -41,9 +41,9 @@ use timefly_core::work::Checkpoint;
 
 use super::harbour::Moored;
 use super::{
-    BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, cruise_pier, double_ender,
-    dropped, fit_slides, inside, kit_heights, landing, over_water, range_to, spawn_hull,
-    spawn_wake, wake_placement, wake_size,
+    BoatPose, Rig, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, cruise_pier,
+    double_ender, dropped, fit_slides, inside, kit_heights, landing, over_water, range_to,
+    spawn_hull, spawn_wake, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -475,7 +475,9 @@ pub fn stream_boating(
         for (r, round) in one.traffic.rounds.iter().enumerate() {
             for turn in 0..round.boats(one.traffic.fleet.headway_s) {
                 out += 1;
-                let root = spawn_hull(&mut commands, &assets, one.vessel, false);
+                let seed = slot_seed(&v.id, (r as u32) << 8 | turn);
+                let rig = Rig::Set(seed);
+                let root = spawn_hull(&mut commands, &assets, one.vessel, rig);
                 let wake = craft::is_motor(&v.type_id)
                     .then(|| spawn_wake(&mut commands, assets.wake.clone(), &assets));
                 commands.entity(root).insert((
@@ -483,7 +485,7 @@ pub fn stream_boating(
                         shown: s,
                         round: r,
                         turn,
-                        seed: slot_seed(&v.id, (r as u32) << 8 | turn),
+                        seed,
                         wake,
                     },
                     crate::audio::SoundLoop {
@@ -501,7 +503,7 @@ pub fn stream_boating(
             }
         }
         for (k, berth) in one.traffic.berths.iter().enumerate() {
-            let root = spawn_hull(&mut commands, &assets, one.vessel, true);
+            let root = spawn_hull(&mut commands, &assets, one.vessel, Rig::Furled);
             commands.entity(root).insert((
                 Berthed,
                 Moored {
@@ -525,7 +527,7 @@ pub fn stream_boating(
         );
     }
     for moored in docked {
-        let root = spawn_hull(&mut commands, &assets, moored.vessel, true);
+        let root = spawn_hull(&mut commands, &assets, moored.vessel, Rig::Furled);
         let age = grid.spec.snapshot;
         fit_slides(&mut commands, &assets, (root, moored.vessel), age);
         commands.entity(root).insert((cruise_pier::Docked, moored));

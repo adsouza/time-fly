@@ -1,6 +1,9 @@
 //! The people who sit in the cars, reading newspapers and books, in the clothes of the year.
 
-use bevy_math::{Vec2, Vec3};
+use bevy_math::{Quat, Vec2, Vec3};
+use timefly_geom::people::figure::{self, Clothes, Pose};
+use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb};
+use timefly_geom::taper;
 
 use super::super::letters::Board;
 use super::super::paint::{Colour, Paint, dim, rgb};
@@ -11,109 +14,66 @@ use super::shape::{SKIN_M, Shape};
 pub const SEAT_M: f32 = 0.48;
 pub const SEAT_HIGH_M: f32 = 0.46;
 
-#[derive(Clone, Copy, PartialEq)]
-enum Hat {
-    None,
-    /// With a brim: a fedora, or a straw one.
-    Brim,
-    /// A bell over the ears, of the 1920s.
-    Cloche,
-    /// With a peak.
-    Peak,
-    /// Knitted.
-    Knit,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Hair {
-    Short,
-    Long,
-    /// Combed out round.
-    Round,
-}
-
 struct Dress {
     coat: u32,
     legs: u32,
     skirt: bool,
     shoes: u32,
     hat: (Hat, u32),
-    hair: Hair,
 }
 
-const fn dress(
-    coat: u32,
-    legs: u32,
-    skirt: bool,
-    shoes: u32,
-    hat: (Hat, u32),
-    hair: Hair,
-) -> Dress {
+const fn dress(coat: u32, legs: u32, skirt: bool, shoes: u32, hat: (Hat, u32)) -> Dress {
     Dress {
         coat,
         legs,
         skirt,
         shoes,
         hat,
-        hair,
     }
 }
 
-use Hair::{Long, Round, Short};
-use Hat::{Brim, Cloche, Knit, None as Bare, Peak};
+use Hat::{Bare, Cloche, Fedora, Knit, Peak};
 
 const NONE: (Hat, u32) = (Bare, 0);
 
 /// Until about 1965: hats, overcoats and stockings.
 const HATTED: [Dress; 6] = [
-    dress(0x3b3a3d, 0x35353a, false, 0x1c1714, (Brim, 0x4a4642), Short),
-    dress(
-        0x7a3040,
-        0x6e2b3a,
-        true,
-        0x2a1b18,
-        (Cloche, 0x5b2432),
-        Short,
-    ),
-    dress(0x6b563c, 0x4b4234, false, 0x3a2417, (Brim, 0x76603f), Short),
-    dress(0x2f4a5c, 0x2b4353, true, 0x1d1a1a, (Cloche, 0x24394a), Long),
-    dress(0x4d5145, 0x3c3d38, false, 0x241c18, (Peak, 0x55524a), Short),
-    dress(0x8a6f4e, 0x3d3630, false, 0x2b1d14, NONE, Short),
+    dress(0x3b3a3d, 0x35353a, false, 0x1c1714, (Fedora, 0x4a4642)),
+    dress(0x7a3040, 0x6e2b3a, true, 0x2a1b18, (Cloche, 0x5b2432)),
+    dress(0x6b563c, 0x4b4234, false, 0x3a2417, (Fedora, 0x76603f)),
+    dress(0x2f4a5c, 0x2b4353, true, 0x1d1a1a, (Cloche, 0x24394a)),
+    dress(0x4d5145, 0x3c3d38, false, 0x241c18, (Peak, 0x55524a)),
+    dress(0x8a6f4e, 0x3d3630, false, 0x2b1d14, NONE),
 ];
 
 /// To about 1985: wide collars, bright knits and denim.
 const SEVENTIES: [Dress; 6] = [
-    dress(0x8d4a22, 0x35507a, false, 0x4a2c1a, NONE, Round),
-    dress(0xc98a1f, 0x5a3a24, false, 0x3a2418, NONE, Long),
-    dress(0x3f5a34, 0x2f4668, false, 0x6a4a2e, (Peak, 0x2d3f6a), Short),
-    dress(0xa8323a, 0x7b2a35, true, 0x2a1c1c, NONE, Long),
-    dress(0x4b4a63, 0x4a4650, false, 0x1d1a1a, (Brim, 0x3c3a3a), Short),
-    dress(0xd8cdb4, 0x39598a, false, 0xe8e4da, NONE, Round),
+    dress(0x8d4a22, 0x35507a, false, 0x4a2c1a, NONE),
+    dress(0xc98a1f, 0x5a3a24, false, 0x3a2418, NONE),
+    dress(0x3f5a34, 0x2f4668, false, 0x6a4a2e, (Peak, 0x2d3f6a)),
+    dress(0xa8323a, 0x7b2a35, true, 0x2a1c1c, NONE),
+    dress(0x4b4a63, 0x4a4650, false, 0x1d1a1a, (Fedora, 0x3c3a3a)),
+    dress(0xd8cdb4, 0x39598a, false, 0xe8e4da, NONE),
 ];
 
 /// To about 2005: big jackets, suits and trainers.
 const NINETIES: [Dress; 6] = [
-    dress(0x2f3f7a, 0x3b5576, false, 0xe9e6e0, (Peak, 0x1f2a55), Short),
-    dress(0x6b2f6e, 0x202024, false, 0x1c1a1c, NONE, Long),
-    dress(0x4a4d52, 0x43464b, false, 0x1a1614, NONE, Short),
-    dress(0x1f7a78, 0x4a6a92, false, 0xd8d6d0, NONE, Round),
-    dress(0xb5343a, 0x24252a, true, 0x1d1a1a, NONE, Long),
-    dress(0xc9b083, 0x5b5245, false, 0x4a3020, (Knit, 0x5a2f2a), Short),
+    dress(0x2f3f7a, 0x3b5576, false, 0xe9e6e0, (Peak, 0x1f2a55)),
+    dress(0x6b2f6e, 0x202024, false, 0x1c1a1c, NONE),
+    dress(0x4a4d52, 0x43464b, false, 0x1a1614, NONE),
+    dress(0x1f7a78, 0x4a6a92, false, 0xd8d6d0, NONE),
+    dress(0xb5343a, 0x24252a, true, 0x1d1a1a, NONE),
+    dress(0xc9b083, 0x5b5245, false, 0x4a3020, (Knit, 0x5a2f2a)),
 ];
 
 const TODAY: [Dress; 6] = [
-    dress(0x1f2226, 0x2a3442, false, 0xeceae6, (Knit, 0x8a8478), Short),
-    dress(0xb78a5a, 0x1f2124, false, 0x2a2422, NONE, Long),
-    dress(0x4c5c44, 0x3d5270, false, 0x9a7650, (Peak, 0x20262e), Short),
-    dress(0x7f8a96, 0x24262b, false, 0xf0efec, NONE, Round),
-    dress(0xc85a3c, 0x2c3e58, false, 0xe4e0d8, NONE, Long),
-    dress(0x2b3a5c, 0x55585c, false, 0x33241c, NONE, Short),
+    dress(0x1f2226, 0x2a3442, false, 0xeceae6, (Knit, 0x8a8478)),
+    dress(0xb78a5a, 0x1f2124, false, 0x2a2422, NONE),
+    dress(0x4c5c44, 0x3d5270, false, 0x9a7650, (Peak, 0x20262e)),
+    dress(0x7f8a96, 0x24262b, false, 0xf0efec, NONE),
+    dress(0xc85a3c, 0x2c3e58, false, 0xe4e0d8, NONE),
+    dress(0x2b3a5c, 0x55585c, false, 0x33241c, NONE),
 ];
-
-const SKINS: [u32; 6] = [0xe0b08c, 0x7d5236, 0xc48f68, 0x5a3a28, 0xe8bfa0, 0xa8744e];
-/// Those of Beijing's riders, whose hair is black.
-const BEIJING_SKINS: [u32; 3] = [0xe8bfa0, 0xdba982, 0xe0b694];
-const HAIRS: [u32; 6] = [0x4a3526, 0x17120f, 0x241a14, 0x120e0c, 0x8a6a42, 0x5c5856];
 
 #[derive(Clone, Copy, PartialEq)]
 enum Reading {
@@ -138,13 +98,28 @@ impl Place {
         self.at + self.turned(Vec3::new(right, up, front))
     }
 
+    /// The turn (radians) of someone modelled facing `x` who sits here.
+    fn yaw(&self) -> f32 {
+        self.side * std::f32::consts::FRAC_PI_2
+    }
+
     fn turned(&self, v: Vec3) -> Vec3 {
         Vec3::new(v.x * self.side, v.y, -v.z * self.side)
     }
 }
 
+/// The people in a car.
+#[derive(Default)]
+pub(super) struct Readers {
+    /// What they read.
+    pub papers: Paint,
+    pub bodies: Layers,
+    pub heads: Vec<Head>,
+}
+
 /// Seats some readers on the benches of a car: others in each variant.
-pub(super) fn seat(paint: &mut Paint, shape: &Shape, cab: bool, variant: usize, era: Era) {
+pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Readers {
+    let mut all = Readers::default();
     let wall = shape.side_m - SKIN_M - 0.055;
     let mut n = variant * 7;
     for (k, [a, b]) in shape.benches(cab).into_iter().enumerate() {
@@ -164,197 +139,98 @@ pub(super) fn seat(paint: &mut Paint, shape: &Shape, cab: bool, variant: usize, 
                     at: Vec3::new(x, 0.0, wall * side),
                     side,
                 };
-                reader(paint, &place, n, era, shape.is_beijing());
+                reader(&mut all, &place, n, era, shape.is_beijing());
                 n += 1;
             }
         }
     }
+    all
 }
 
-fn reader(paint: &mut Paint, place: &Place, n: usize, era: Era, beijing: bool) {
-    let wardrobe = match era.year.get() {
+fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
+    let year = era.year.get();
+    let wardrobe = match year {
         ..=1965 => &HATTED,
         1966..=1985 => &SEVENTIES,
         1986..=2005 => &NINETIES,
         _ => &TODAY,
     };
     let dress = &wardrobe[(n * 5 + 1) % wardrobe.len()];
-    let of = |all: &[u32]| rgb(all[(n * 7 + 2) % all.len()]);
-    let (skin, hair) = if beijing {
-        (of(&BEIJING_SKINS), rgb(0x17120f))
-    } else {
-        (of(&SKINS), of(&HAIRS))
-    };
     let reading = match n % 5 {
         0 | 3 => Reading::Broadsheet,
         2 => Reading::Tabloid,
         _ => Reading::Book,
     };
-    let (coat, legs) = (rgb(dress.coat), rgb(dress.legs));
-    let hand = match reading {
+    let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
+    let folk = Folk {
+        skin: if beijing { [0.0, 0.35] } else { [0.0, 1.0] },
+        year,
+        women: match dress.hat.0 {
+            Cloche => 1.0,
+            _ if dress.skirt => 1.0,
+            Fedora => 0.0,
+            _ => 0.5,
+        },
+    };
+    let look = Look::new(seed, folk);
+    let look = if dress.skirt {
+        look.long_haired()
+    } else {
+        look
+    };
+    let [out, up, front] = match reading {
         Reading::Broadsheet => [0.31, 0.93, 0.4],
         Reading::Tabloid => [0.23, 0.92, 0.41],
         Reading::Book => [0.1, 0.84, 0.42],
     };
-    for s in [-1.0, 1.0] {
-        let p = |r: f32, u, f| place.at(r * s, u, f);
-        let knee = p(0.11, 0.53, 0.58);
-        taper(paint, p(0.09, 0.54, 0.16), knee, [0.095, 0.068], legs);
-        let shin = if dress.skirt { skin } else { legs };
-        let ankle = p(0.1, 0.1, 0.6);
-        taper(paint, knee, ankle, [0.064, 0.044], shin);
-        oval(
-            paint,
-            p(0.1, 0.05, 0.67),
-            Vec3::new(0.05, 0.05, 0.135),
-            [4, 6],
-            rgb(dress.shoes),
-        );
-        let shoulder = p(0.17, 1.01, 0.15);
-        let elbow = p(f32::max(hand[0], 0.2) * 0.95, 0.76, 0.24);
-        let wrist = p(hand[0], hand[1], hand[2]);
-        taper(paint, shoulder, elbow, [0.062, 0.05], dim(coat, 0.93));
-        taper(paint, elbow, wrist, [0.05, 0.036], dim(coat, 0.97));
-        oval(paint, wrist, Vec3::splat(0.043), [4, 6], skin);
-    }
+    // Modelled facing `x` over the floor under the back of their seat.
+    let both = |x, y, z: f32| [Vec3::new(x, y, -z), Vec3::new(x, y, z)];
+    let hips = Vec3::new(0.18, SEAT_HIGH_M + 0.075, 0.0);
+    let pose = Pose {
+        hips,
+        neck: hips + Vec3::new(-0.01, 0.51 * look.tall(), 0.0),
+        hands: both(front, up, out),
+        ankles: both(0.6, 0.075, 0.1),
+        knees: Vec3::new(1.0, 1.0, 0.0),
+        size: 1.0,
+    };
+    let cloth = hex(dress.legs);
+    let clothes = Clothes {
+        legs: if dress.skirt { 0.45 } else { 1.0 },
+        ..Clothes::new(hex(dress.coat), cloth, hex(dress.shoes))
+    };
+    let mut body = figure::body(&look, &clothes, &pose);
     if dress.skirt {
-        taper(
-            paint,
-            place.at(0.0, 0.56, 0.12),
-            place.at(0.0, 0.52, 0.56),
-            [0.17, 0.16],
-            legs,
-        );
+        let (lap, knee) = (Vec3::new(0.14, 0.56, 0.0), Vec3::new(0.56, 0.53, 0.0));
+        taper(body.of(cloth), lap, knee, 0.17, 0.16);
     }
-    // The body, broader than it is deep.
-    let body = |up, r: f32, f: f32| (place.at(0.0, up, 0.15), Vec3::new(r, 0.0, f));
-    let rings = [
-        body(0.47, 0.17, 0.13),
-        body(0.62, 0.17, 0.135),
-        body(0.82, 0.175, 0.125),
-        body(0.98, 0.2, 0.115),
-        body(1.06, 0.14, 0.09),
-        body(1.09, 0.06, 0.06),
-    ];
-    for w in rings.windows(2) {
-        ring_band(paint, place, w[0], w[1], coat);
-    }
-    taper(
-        paint,
-        place.at(0.0, 1.06, 0.15),
-        place.at(0.0, 1.17, 0.17),
-        [0.052, 0.05],
-        skin,
-    );
-    head(paint, place, dress, skin, hair);
+    let turn = Quat::from_rotation_y(place.yaw());
+    all.bodies.append_with(&body, |p| place.at + turn * p);
+    // Bent over the page, until a fly comes.
+    let rest = Gaze {
+        right: 0.0,
+        up: -0.38,
+    };
+    all.heads.push(Head {
+        yaw: place.yaw(),
+        mind: Mind::new(seed, rest),
+        ..Head::new(
+            look,
+            Headgear::new(dress.hat.0, hex(dress.hat.1)),
+            place.at + turn * pose.neck,
+            seed,
+        )
+    });
     match reading {
-        Reading::Book => book(paint, place, n),
-        paper => newspaper(paint, place, paper, n, beijing),
+        Reading::Book => book(&mut all.papers, place, n),
+        paper => newspaper(&mut all.papers, place, paper, n, beijing),
     }
 }
 
-fn head(paint: &mut Paint, place: &Place, dress: &Dress, skin: Colour, hair: Colour) {
-    let middle = place.at(0.0, 1.25, 0.19);
-    oval(paint, middle, Vec3::new(0.076, 0.112, 0.092), [7, 10], skin);
-    let p = |r, u, f| middle + place.turned(Vec3::new(r, u, f));
-    // Looking down at the page: the eyes are nearly shut.
-    for s in [-1.0, 1.0] {
-        let (r, u) = (0.031 * s, 0.012);
-        let c = [(-0.015, 0.0), (0.015, 0.0), (0.013, 0.01), (-0.013, 0.01)]
-            .map(|(x, y)| p(r + x, u + y, 0.0885));
-        paint.quad(c, dim(hair, 0.5), place.turned(Vec3::Z));
-    }
-    oval(
-        paint,
-        p(0.0, -0.018, 0.092),
-        Vec3::new(0.012, 0.024, 0.014),
-        [3, 5],
-        dim(skin, 0.96),
-    );
-    match dress.hair {
-        Hair::Short => oval(
-            paint,
-            p(0.0, 0.026, -0.022),
-            Vec3::new(0.083, 0.108, 0.088),
-            [6, 9],
-            hair,
-        ),
-        Hair::Long => {
-            oval(
-                paint,
-                p(0.0, 0.026, -0.024),
-                Vec3::new(0.088, 0.112, 0.09),
-                [6, 9],
-                hair,
-            );
-            taper(
-                paint,
-                p(0.0, 0.03, -0.045),
-                p(0.0, -0.21, -0.06),
-                [0.086, 0.07],
-                hair,
-            );
-        }
-        Hair::Round => oval(
-            paint,
-            p(0.0, 0.05, -0.04),
-            Vec3::new(0.145, 0.142, 0.132),
-            [7, 10],
-            hair,
-        ),
-    }
-    let colour = rgb(dress.hat.1);
-    let brim = |paint: &mut Paint, u, f, radius: [f32; 2]| {
-        let (a, b) = (p(0.0, u, f), p(0.0, u + 0.012, f));
-        taper(paint, a, b, radius, colour);
-        for (at, up) in [(b, Vec3::Y), (a, -Vec3::Y)] {
-            let rim: Vec<_> = (0..12)
-                .map(|i| {
-                    let (s, c) = (i as f32 / 12.0 * std::f32::consts::TAU).sin_cos();
-                    let q = at + Vec3::new(c, 0.0, s) * radius[0];
-                    (q, dim(colour, lit(up)), Vec2::ZERO)
-                })
-                .collect();
-            paint.face(&rim, up);
-        }
-    };
-    let crown =
-        |paint: &mut Paint, u, f, half: Vec3| oval(paint, p(0.0, u, f), half, [6, 10], colour);
-    match dress.hat.0 {
-        Hat::None => {}
-        Hat::Brim => {
-            brim(paint, 0.062, -0.005, [0.15, 0.148]);
-            crown(paint, 0.075, -0.012, Vec3::new(0.092, 0.1, 0.105));
-        }
-        Hat::Cloche => {
-            crown(paint, 0.045, -0.018, Vec3::new(0.099, 0.112, 0.112));
-            taper(
-                paint,
-                p(0.0, 0.03, -0.012),
-                p(0.0, 0.0, -0.016),
-                [0.101, 0.122],
-                dim(colour, 0.9),
-            );
-        }
-        Hat::Peak => {
-            crown(paint, 0.062, -0.014, Vec3::new(0.09, 0.085, 0.1));
-            let c = [(-0.07, 0.06), (0.07, 0.06), (0.05, 0.16), (-0.05, 0.16)];
-            for (up, y) in [(Vec3::Y, 0.066), (-Vec3::Y, 0.062)] {
-                let peak = c.map(|(r, f)| p(r, y - (f - 0.06) * 0.25, f));
-                paint.quad(peak, dim(colour, 0.8 * lit(up)), up);
-            }
-        }
-        Hat::Knit => {
-            crown(paint, 0.055, -0.016, Vec3::new(0.09, 0.105, 0.102));
-            taper(
-                paint,
-                p(0.0, 0.03, -0.012),
-                p(0.0, 0.066, -0.012),
-                [0.095, 0.096],
-                dim(colour, 0.82),
-            );
-        }
-    }
+/// A colour written `0xrrggbb`.
+fn hex(colour: u32) -> Rgb {
+    let [_, r, g, b] = colour.to_be_bytes();
+    [r, g, b]
 }
 
 /// The two halves of what is held open: for each its board from outside (what others see) and
@@ -482,63 +358,6 @@ fn book(paint: &mut Paint, place: &Place, n: usize) {
 /// How the lamps overhead light a face with this normal.
 fn lit(n: Vec3) -> f32 {
     0.74 + 0.22 * n.y + 0.05 * n.x
-}
-
-fn taper(paint: &mut Paint, a: Vec3, b: Vec3, radii: [f32; 2], colour: Colour) {
-    const SIDES: usize = 7;
-    let dir = (b - a).normalize_or(Vec3::Y);
-    let p = dir.any_orthonormal_vector();
-    let q = dir.cross(p);
-    let ring = |i: usize| {
-        let (s, c) = (i as f32 / SIDES as f32 * std::f32::consts::TAU).sin_cos();
-        p * c + q * s
-    };
-    for i in 0..SIDES {
-        let (n, m) = (ring(i), ring(i + 1));
-        let at = |p: Vec3, n: Vec3| (p, dim(colour, lit(n)), Vec2::ZERO);
-        paint.face(
-            &[
-                at(a + n * radii[0], n),
-                at(b + n * radii[1], n),
-                at(b + m * radii[1], m),
-                at(a + m * radii[0], m),
-            ],
-            n + m,
-        );
-    }
-}
-
-/// An upright band between two level ovals about the rider's middle.
-fn ring_band(
-    paint: &mut Paint,
-    place: &Place,
-    (a, ra): (Vec3, Vec3),
-    (b, rb): (Vec3, Vec3),
-    colour: Colour,
-) {
-    const SIDES: usize = 10;
-    let ring = |i: usize| {
-        let (s, c) = (i as f32 / SIDES as f32 * std::f32::consts::TAU).sin_cos();
-        place.turned(Vec3::new(c, 0.0, s))
-    };
-    let rise = (ra.x - rb.x) / (b.y - a.y).max(1e-3);
-    for i in 0..SIDES {
-        let (n, m) = (ring(i), ring(i + 1));
-        let at = |p: Vec3, r: Vec3, n: Vec3| {
-            let normal = (n + Vec3::Y * rise).normalize();
-            (p + n * r, dim(colour, lit(normal)), Vec2::ZERO)
-        };
-        let half = |r: Vec3| Vec3::new(r.x, 0.0, r.z);
-        paint.face(
-            &[
-                at(a, half(ra), n),
-                at(a, half(ra), m),
-                at(b, half(rb), m),
-                at(b, half(rb), n),
-            ],
-            n + m,
-        );
-    }
 }
 
 /// An oval with its axes along the car's: its half sizes across the rider, up, and before them.

@@ -7,17 +7,23 @@
 //! A swing's own frame: the beam at the origin along `x`, the seat below it, the child facing
 //! `+z`.
 
-use crate::{Builder, oval, taper};
-use bevy_color::prelude::*;
+use crate::people::figure::{self, Clothes};
+use crate::people::shape::{Torso, ball};
+use crate::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Surface};
+use crate::{Builder, taper};
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
+use std::f32::consts::FRAC_PI_2;
 
 type Colour = [u8; 3];
 
 /// Half the way (m) between a seat's two chains.
 pub const CHAIN_X_M: f32 = 0.22;
 /// How high (m) over the seat a child holds the chains.
-const GRIP_M: f32 = 0.4;
+const GRIP_M: f32 = 0.5;
+/// How tall a seven-year-old is of a grown-up, and how large their head of a grown-up's.
+const CHILD: f32 = 0.78;
+const CHILD_HEAD: f32 = 0.8;
 /// Where the knees are from the seat's middle, up and forward (m).
 const KNEE_M: Vec2 = Vec2::new(0.07, 0.25);
 const SHIN_M: f32 = 0.27;
@@ -63,16 +69,21 @@ pub struct Swing {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Design {
     seat: Seat,
-    /// The child's number in its wardrobe, if one is on it.
+    /// The child's number, if one is on it: each of a wardrobe's outfits is worn by several.
     child: Option<usize>,
     wardrobe: Wardrobe,
     drop_cm: u32,
 }
 
-/// A swing's meshes, painted by their vertices.
+/// How many children wear each outfit.
+const EACH: usize = 3;
+
+/// A swing's meshes, in the paint of [`crate::people`].
 pub struct Art {
     /// The chains, the seat and the child but for its lower legs.
     pub hung: Mesh,
+    /// The child's head, in the swing's frame.
+    pub head: Option<Head>,
     /// The lower legs about the knees, and where the knees are in the swing's frame.
     pub shins: Option<(Mesh, Vec3)>,
 }
@@ -93,7 +104,7 @@ impl Swing {
     }
 
     pub fn design(&self) -> Design {
-        let children = self.wardrobe.children().len();
+        let children = EACH * self.wardrobe.children().len();
         Design {
             seat: self.seat,
             child: self
@@ -150,19 +161,9 @@ impl Swing {
     }
 }
 
-/// How a child's hair is worn.
-#[derive(Clone, Copy, PartialEq)]
-enum Hair {
-    Short,
-    Tail,
-    Bob,
-    /// Combed out round.
-    Round,
-}
-
 struct Child {
-    skin: Colour,
-    hair: (Hair, Colour),
+    /// Whether the hair is long.
+    long: bool,
     top: Colour,
     legs: Colour,
     /// A frock or a skirt over the thighs, its colour that of the top.
@@ -174,10 +175,8 @@ struct Child {
     cap: Option<Colour>,
 }
 
-#[expect(clippy::too_many_arguments, reason = "a row of a table")]
 const fn child(
-    skin: Colour,
-    hair: (Hair, Colour),
+    long: bool,
     top: Colour,
     legs: Colour,
     skirt: bool,
@@ -186,8 +185,7 @@ const fn child(
     cap: Option<Colour>,
 ) -> Child {
     Child {
-        skin,
-        hair,
+        long,
         top,
         legs,
         skirt,
@@ -197,41 +195,40 @@ const fn child(
     }
 }
 
-const FAIR: Colour = [226, 178, 146];
-const TAN: Colour = [196, 143, 104];
-const BROWN: Colour = [138, 92, 62];
-const DEEP: Colour = [96, 62, 44];
-const BLACK_HAIR: Colour = [28, 22, 20];
-const BROWN_HAIR: Colour = [84, 56, 36];
-const RED_HAIR: Colour = [150, 76, 38];
-const BLOND: Colour = [204, 166, 98];
 const LEATHER: Colour = [66, 44, 32];
 const TRAINER: Colour = [232, 230, 226];
 const DENIM: Colour = [58, 84, 132];
 
 #[rustfmt::skip]
 const OLD: [Child; 6] = [
-    child(FAIR, (Hair::Short, BROWN_HAIR), [214, 206, 188], [92, 82, 70], false, true, LEATHER, Some([104, 96, 84])),
-    child(FAIR, (Hair::Bob, BLOND), [178, 62, 58], [226, 222, 212], true, true, LEATHER, None),
-    child(BROWN, (Hair::Tail, BLACK_HAIR), [222, 204, 140], [226, 222, 212], true, true, LEATHER, None),
-    child(TAN, (Hair::Short, BLACK_HAIR), [86, 104, 128], [70, 66, 62], false, true, LEATHER, None),
-    child(FAIR, (Hair::Tail, RED_HAIR), [96, 132, 164], [226, 222, 212], true, true, LEATHER, None),
-    child(DEEP, (Hair::Short, BLACK_HAIR), [198, 190, 168], [84, 70, 56], false, true, LEATHER, Some([72, 70, 74])),
+    child(false, [214, 206, 188], [92, 82, 70], false, true, LEATHER, Some([104, 96, 84])),
+    child(true, [178, 62, 58], [226, 222, 212], true, true, LEATHER, None),
+    child(true, [222, 204, 140], [226, 222, 212], true, true, LEATHER, None),
+    child(false, [86, 104, 128], [70, 66, 62], false, true, LEATHER, None),
+    child(true, [96, 132, 164], [226, 222, 212], true, true, LEATHER, None),
+    child(false, [198, 190, 168], [84, 70, 56], false, true, LEATHER, Some([72, 70, 74])),
 ];
 
 #[rustfmt::skip]
 const NEW: [Child; 8] = [
-    child(FAIR, (Hair::Short, BROWN_HAIR), [220, 60, 48], DENIM, false, false, TRAINER, None),
-    child(BROWN, (Hair::Round, BLACK_HAIR), [250, 196, 40], [60, 56, 92], false, false, TRAINER, None),
-    child(TAN, (Hair::Tail, BLACK_HAIR), [236, 96, 150], [92, 70, 140], false, false, [240, 120, 160], None),
-    child(FAIR, (Hair::Tail, BLOND), [60, 170, 180], [236, 232, 226], true, true, TRAINER, None),
-    child(DEEP, (Hair::Short, BLACK_HAIR), [60, 160, 84], [44, 46, 54], false, true, TRAINER, Some([36, 60, 120])),
-    child(TAN, (Hair::Short, BLACK_HAIR), [44, 104, 196], [196, 178, 140], false, true, [70, 76, 90], None),
-    child(FAIR, (Hair::Bob, RED_HAIR), [244, 146, 44], DENIM, false, false, [200, 60, 60], None),
-    child(DEEP, (Hair::Tail, BLACK_HAIR), [178, 92, 200], [232, 208, 90], true, true, TRAINER, None),
+    child(false, [220, 60, 48], DENIM, false, false, TRAINER, None),
+    child(false, [250, 196, 40], [60, 56, 92], false, false, TRAINER, None),
+    child(true, [236, 96, 150], [92, 70, 140], false, false, [240, 120, 160], None),
+    child(true, [60, 170, 180], [236, 232, 226], true, true, TRAINER, None),
+    child(false, [60, 160, 84], [44, 46, 54], false, true, TRAINER, Some([36, 60, 120])),
+    child(false, [44, 104, 196], [196, 178, 140], false, true, [70, 76, 90], None),
+    child(true, [244, 146, 44], DENIM, false, false, [200, 60, 60], None),
+    child(true, [178, 92, 200], [232, 208, 90], true, true, TRAINER, None),
 ];
 
 impl Wardrobe {
+    fn folk(self) -> Folk {
+        Folk::everyone(match self {
+            Wardrobe::Old => 1950,
+            Wardrobe::New => 2026,
+        })
+    }
+
     fn children(self) -> &'static [Child] {
         match self {
             Wardrobe::Old => &OLD,
@@ -246,50 +243,23 @@ const PLANK: Colour = [150, 114, 76];
 const RUBBER: Colour = [40, 41, 44];
 const BUCKET: Colour = [44, 92, 160];
 
-/// Coloured parts, painted by their vertices into one mesh.
-#[derive(Default)]
-struct Paint(Vec<(Colour, Builder)>);
-
-impl Paint {
-    fn of(&mut self, colour: Colour) -> &mut Builder {
-        let k = self.0.iter().position(|(c, _)| *c == colour);
-        let k = k.unwrap_or_else(|| {
-            self.0.push((colour, Builder::default()));
-            self.0.len() - 1
-        });
-        &mut self.0[k].1
-    }
-
-    fn mesh(self) -> Option<Mesh> {
-        let painted = self.0.into_iter().map(|([r, g, b], part)| {
-            let mesh = part.smooth_mesh();
-            let colour = Color::srgb_u8(r, g, b).to_linear().to_f32_array();
-            let n = mesh.count_vertices();
-            mesh.with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, vec![colour; n])
-        });
-        painted.reduce(|mut all, part| {
-            all.merge(&part).expect("the parts share their attributes");
-            all
-        })
-    }
-}
-
 impl Design {
     /// Draws it.
     pub fn art(&self) -> Art {
         let drop = self.drop_cm as f32 / 100.0;
-        let mut p = Paint::default();
+        let mut p = Layers::default();
         let (hang, thick) = match self.seat {
             Seat::Plank => (ROPE, 0.014),
             _ => (CHAIN, 0.011),
         };
         for x in [-CHAIN_X_M, CHAIN_X_M] {
             let foot = Vec3::new(x, 0.01 - drop, 0.0);
-            p.of(hang).prism(Vec3::X * x, foot, thick);
+            p.on(Surface::Plain, hang).prism(Vec3::X * x, foot, thick);
         }
         let seat = Vec3::Y * -drop;
         let mut slab = |colour, at: Vec3, size: Vec3| {
-            p.of(colour).cuboid(seat + at, size, Quat::IDENTITY);
+            p.on(Surface::Plain, colour)
+                .cuboid(seat + at, size, Quat::IDENTITY);
         };
         match self.seat {
             Seat::Plank => slab(PLANK, Vec3::ZERO, Vec3::new(0.52, 0.035, 0.2)),
@@ -316,164 +286,117 @@ impl Design {
                 }
             }
         }
-        let Some(child) = self.child.map(|k| &self.wardrobe.children()[k]) else {
+        let Some(k) = self.child else {
             return Art {
-                hung: p.mesh().expect("a seat hangs from its chains"),
+                hung: p.mesh(),
+                head: None,
                 shins: None,
             };
         };
+        let children = self.wardrobe.children();
+        let child = &children[k % children.len()];
+        let seed = 0x0c41_1d00 + k as u64;
+        let look = Look::child(seed, self.wardrobe.folk());
+        let look = if child.long { look.long_haired() } else { look };
         let size = if self.seat == Seat::Bucket { 0.78 } else { 1.0 };
-        child.sit(&mut p, seat, size);
-        let mut legs = Paint::default();
-        child.shins(&mut legs, size);
+        let neck = child.sit(&mut p, &look, seat, size);
+        let mut legs = Layers::default();
+        child.shins(&mut legs, &look, size);
         let knee = seat + Vec3::new(0.0, KNEE_M.x, KNEE_M.y * size);
+        let cap = child.cap.map(|colour| match self.wardrobe {
+            Wardrobe::Old => Headgear::new(Hat::Cap, colour),
+            Wardrobe::New => Headgear::new(Hat::Peak, colour),
+        });
         Art {
-            hung: p.mesh().expect("a child sits on its swing"),
-            shins: legs.mesh().map(|mesh| (mesh, knee)),
+            hung: p.mesh(),
+            head: Some(Head {
+                yaw: -FRAC_PI_2,
+                size: CHILD_HEAD * size.max(0.88),
+                mind: Mind::new(seed, Gaze::default()),
+                ..Head::new(look, cap.unwrap_or(Headgear::BARE), neck, seed)
+            }),
+            shins: Some((legs.mesh(), knee)),
         }
     }
 }
 
+/// People are modelled facing `x`: where a point of one goes for them to face `z`.
+fn faced(p: Vec3) -> Vec3 {
+    Vec3::new(-p.z, p.y, p.x)
+}
+
 impl Child {
-    /// The child, `size` times a seven-year-old, on the seat at `seat`, but for its lower legs.
-    fn sit(&self, p: &mut Paint, seat: Vec3, size: f32) {
-        let at = |x: f32, y: f32, z: f32| seat + Vec3::new(x, y, z) * size;
-        let knee = Vec3::new(0.0, KNEE_M.x, KNEE_M.y * size);
+    fn clothes(&self) -> Clothes {
+        Clothes {
+            sleeves: 0.45,
+            belt: if self.skirt { self.top } else { self.legs },
+            ..Clothes::new(self.top, self.legs, self.shoes)
+        }
+    }
+
+    /// The child, `size` times a seven-year-old, on the seat at `seat`, but for its lower legs and
+    /// its head. Returns where that goes.
+    fn sit(&self, p: &mut Layers, look: &Look, seat: Vec3, size: f32) -> Vec3 {
+        let (clothes, skin) = (self.clothes(), look.skin());
+        let mut body = Layers::default();
+        let hips = Vec3::new(-0.04, 0.07, 0.0) * size;
+        let neck = hips + Vec3::new(-0.01, 0.51 * CHILD, 0.0) * size;
+        let torso = Torso::new(hips, neck, CHILD * size, look.build);
+        figure::trunk(&mut body, &torso, &clothes);
         for s in [-1.0, 1.0] {
-            let knee = seat + knee + Vec3::X * (0.085 * s * size);
-            taper(
-                p.of(self.legs),
-                at(0.07 * s, 0.08, -0.03),
-                knee,
-                0.068 * size,
-                0.052 * size,
-            );
-            oval(p.of(self.shin()), knee, Vec3::splat(0.05 * size));
-            // The arms bend out to the chains.
-            let hand = seat + Vec3::new(s * CHAIN_X_M, GRIP_M * size, 0.012);
-            let shoulder = at(0.115 * s, 0.37, -0.05);
-            let elbow = shoulder.lerp(hand, 0.5) + Vec3::new(0.035 * s, -0.115, 0.03) * size;
-            taper(p.of(self.top), shoulder, elbow, 0.04 * size, 0.032 * size);
-            let skin = p.of(self.skin);
-            taper(skin, elbow, hand, 0.028 * size, 0.022 * size);
-            oval(skin, hand, Vec3::splat(0.034 * size));
+            let hand = Vec3::new(0.012, GRIP_M * size, s * CHAIN_X_M);
+            let dress = (&clothes, skin);
+            figure::reach(&mut body, (&torso, s), hand, CHILD * size, dress);
+            let hip = Vec3::new(-0.03, 0.08, 0.07 * s) * size;
+            let knee = Vec3::new(KNEE_M.y * size, KNEE_M.x, 0.085 * s * size);
+            let cloth = body.of(self.legs);
+            taper(cloth, hip, knee, 0.072 * size, 0.056 * size);
+            let cap = self.shin(&mut body, skin);
+            ball(cap, knee, Vec3::splat(0.054 * size), [6, 9]);
         }
         if self.skirt {
             let mut cloth = Builder::default();
+            let (back, front) = (Vec3::new(-0.07, 0.09, 0.0), Vec3::new(0.2, 0.08, 0.0));
             taper(
                 &mut cloth,
-                at(0.0, 0.09, -0.07),
-                at(0.0, 0.08, 0.2),
+                back * size,
+                front * size,
                 0.1 * size,
                 0.095 * size,
             );
-            let mid = seat.y + 0.085 * size;
-            p.of(self.top).append_with(&cloth, |v| {
-                Vec3::new(v.x * 1.55, mid + (v.y - mid) * 0.85, v.z)
-            });
+            let mid = 0.085 * size;
+            let flat = |v: Vec3| Vec3::new(v.x, mid + (v.y - mid) * 0.85, v.z * 1.55);
+            body.of(self.top).append_with(&cloth, flat);
         }
-        // The body, broader than it is deep.
-        let mut body = Builder::default();
-        for ([y0, r0], [y1, r1]) in [
-            ([0.03, 0.095], [0.16, 0.088]),
-            ([0.16, 0.088], [0.32, 0.098]),
-            ([0.32, 0.098], [0.4, 0.075]),
-            ([0.4, 0.075], [0.43, 0.035]),
-        ] {
-            taper(
-                &mut body,
-                Vec3::Y * y0 * size,
-                Vec3::Y * y1 * size,
-                r0 * size,
-                r1 * size,
-            );
-        }
-        let spine = at(0.0, 0.0, -0.05);
-        p.of(self.top)
-            .append_with(&body, |v| spine + v * Vec3::new(1.28, 1.0, 0.95));
-        self.head(p, at(0.0, 0.565, -0.035), size);
-        taper(
-            p.of(self.skin),
-            at(0.0, 0.41, -0.05),
-            at(0.0, 0.5, -0.04),
-            0.036 * size,
-            0.034 * size,
-        );
+        p.append_with(&body, |v| seat + faced(v));
+        seat + faced(neck)
     }
 
-    fn head(&self, p: &mut Paint, middle: Vec3, size: f32) {
-        let at = |x: f32, y: f32, z: f32| middle + Vec3::new(x, y, z) * size;
-        let skin = p.of(self.skin);
-        oval(skin, middle, Vec3::new(0.083, 0.108, 0.093) * size);
-        oval(skin, at(0.0, -0.012, 0.092), Vec3::splat(0.014) * size);
-        for s in [-1.0, 1.0] {
-            oval(skin, at(0.083 * s, -0.005, 0.0), Vec3::splat(0.02) * size);
+    /// What is over the shin, to add to.
+    fn shin<'a>(&self, p: &'a mut Layers, skin: Colour) -> &'a mut Builder {
+        if self.bare {
+            p.on(Surface::Skin, skin)
+        } else {
+            p.of(self.legs)
         }
-        for s in [-1.0, 1.0] {
-            let eye = at(0.032 * s, 0.014, 0.083);
-            oval(
-                p.of([36, 28, 26]),
-                eye,
-                Vec3::new(0.012, 0.014, 0.008) * size,
-            );
-        }
-        let mouth = Vec3::new(0.026, 0.007, 0.008) * size;
-        oval(p.of([164, 78, 72]), at(0.0, -0.05, 0.08), mouth);
-        let (worn, colour) = self.hair;
-        let hair = p.of(colour);
-        let (up, half) = match worn {
-            Hair::Round => (0.045, Vec3::new(0.125, 0.125, 0.12)),
-            Hair::Bob => (0.018, Vec3::new(0.1, 0.112, 0.098)),
-            Hair::Short | Hair::Tail => (0.028, Vec3::new(0.09, 0.104, 0.094)),
-        };
-        oval(hair, at(0.0, up, -0.026), half * size);
-        if worn == Hair::Tail {
-            oval(hair, at(0.0, 0.05, -0.125), Vec3::splat(0.034) * size);
-            let (a, b) = (at(0.0, 0.04, -0.13), at(0.0, -0.15, -0.16));
-            taper(hair, a, b, 0.032 * size, 0.012 * size);
-        }
-        if let Some(cap) = self.cap {
-            let cloth = p.of(cap);
-            oval(
-                cloth,
-                at(0.0, 0.052, -0.012),
-                Vec3::new(0.096, 0.085, 0.103) * size,
-            );
-            cloth.cuboid(
-                at(0.0, 0.062, 0.115),
-                Vec3::new(0.12, 0.012, 0.075) * size,
-                Quat::from_rotation_x(0.18),
-            );
-        }
-    }
-
-    fn shin(&self) -> Colour {
-        if self.bare { self.skin } else { self.legs }
     }
 
     /// Both lower legs, hanging from the knees at the origin.
-    fn shins(&self, p: &mut Paint, size: f32) {
+    fn shins(&self, p: &mut Layers, look: &Look, size: f32) {
+        let mut legs = Layers::default();
         for s in [-1.0, 1.0] {
-            let x = 0.085 * s * size;
-            let ankle = Vec3::new(x, -SHIN_M * size, 0.0);
-            taper(
-                p.of(self.shin()),
-                Vec3::X * x,
-                ankle,
-                0.048 * size,
-                0.034 * size,
-            );
+            let knee = Vec3::Z * (0.085 * s * size);
+            let ankle = knee - Vec3::Y * (SHIN_M * size);
+            let shin = self.shin(&mut legs, look.skin());
+            taper(shin, knee, ankle, 0.05 * size, 0.037 * size);
             if self.bare {
-                let sock = p.of([238, 236, 230]);
+                let sock = legs.of([238, 236, 230]);
                 let top = ankle + Vec3::Y * 0.07 * size;
-                taper(sock, top, ankle, 0.042 * size, 0.037 * size);
+                taper(sock, top, ankle, 0.045 * size, 0.04 * size);
             }
-            oval(
-                p.of(self.shoes),
-                ankle + Vec3::new(0.0, -0.022, 0.032) * size,
-                Vec3::new(0.038, 0.034, 0.082) * size,
-            );
+            figure::shoe(&mut legs, ankle, knee, 0.72 * size, self.shoes);
         }
+        p.append_with(&legs, faced);
     }
 }
 
@@ -509,7 +432,12 @@ mod tests {
         {
             let one = swing(seat, seed);
             let art = one.design().art();
-            let hung = points(&art.hung);
+            let mut hung = points(&art.hung);
+            if let Some(head) = art.head {
+                let turn = Quat::from_rotation_y(head.yaw);
+                let head_at = |v: Vec3| head.neck + turn * v * head.size;
+                hung.extend(points(&head.far_mesh()).into_iter().map(head_at));
+            }
             let shins = art.shins.map(|(m, knee)| (points(&m), knee));
             for k in 0..240 {
                 let t = k as f32 * 0.25;
@@ -535,7 +463,7 @@ mod tests {
         let taken = all.iter().filter(|s| s.taken()).count();
         assert!((240..320).contains(&taken), "{taken} of 400");
         let designs: std::collections::HashSet<_> = all.iter().map(Swing::design).collect();
-        assert_eq!(designs.len(), NEW.len() + 1);
+        assert_eq!(designs.len(), EACH * NEW.len() + 1);
         let busy: Vec<_> = all.iter().filter(|s| s.taken()).take(8).collect();
         for (i, a) in busy.iter().enumerate() {
             for b in &busy[i + 1..] {

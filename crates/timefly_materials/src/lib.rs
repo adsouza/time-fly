@@ -10,6 +10,7 @@ pub mod creature;
 pub mod globe;
 pub mod gpu_table;
 pub mod landmarks;
+pub mod people;
 pub mod plants;
 pub mod scatter;
 pub mod settlement;

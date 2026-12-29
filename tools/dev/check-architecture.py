@@ -356,7 +356,7 @@ STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "fligh
 ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "updates", "usage", "web_startup", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature", "escalators",
-                "globe", "gpu_table", "idle_views", "landmarks", "night", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "swings", "tanks", "terrain",
+                "globe", "gpu_table", "idle_views", "landmarks", "night", "people", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "swings", "tanks", "terrain",
                 "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "webgl", "wildlife", "wildlife_bridge")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
@@ -393,7 +393,8 @@ RAW_YEARS = re.compile(
     r"|\bPRESENT_YEAR_CE\s*-"
     r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
 )
-RAW_YEAR_FILES = ("deep_time.rs",)
+# The geometry crate knows nothing of the core, so its people take a plain year.
+RAW_YEAR_FILES = ("deep_time.rs", "people/look.rs")
 
 # A date with a fraction is a `YearCe` (or a whole `CalendarYear`) in every crate, never a bare
 # scalar. Spans of years (`lead_years`, `step_years`) are plain numbers.

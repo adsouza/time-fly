@@ -7,6 +7,7 @@ use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
 pub mod lettering;
+pub mod people;
 mod pierce;
 pub mod sculpt;
 mod scutes;

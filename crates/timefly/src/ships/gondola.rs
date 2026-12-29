@@ -12,7 +12,10 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::craft::{Craft, Dress, FLOOR_M, Finish, Hat, Layers, Lines, RowerAt, linear};
+use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, RowerAt, linear};
+use super::crew::Dress;
+use timefly_geom::people::figure::Clothes;
+use timefly_geom::people::{Folk, Hat, Headgear};
 
 /// What stands amidships.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,16 +53,23 @@ const NAVY: [u8; 3] = [32, 42, 78];
 const STRAW: [u8; 3] = [222, 196, 132];
 const RED: [u8; 3] = [170, 36, 34];
 const GOLD: [u8; 3] = [208, 162, 62];
+const SHOE: [u8; 3] = [30, 27, 26];
 
 /// The look of `type_id`; `None` for a type that isn't a gondola.
 pub fn look(type_id: &str) -> Option<Look> {
-    let livery = Dress {
-        legs: [WHITE; 2],
-        shirt: [WHITE, WHITE],
-        sash: RED,
-        hat: Hat::Cap,
-        hat_colour: RED,
+    let dressed = |clothes: Clothes, worn, year| Dress {
+        clothes,
+        worn,
+        folk: Folk {
+            skin: [0.0, 0.65],
+            ..Folk::everyone(year).women(if year < 2010 { 0.0 } else { 0.15 })
+        },
     };
+    let white = Clothes {
+        belt: RED,
+        ..Clothes::new(WHITE, WHITE, SHOE)
+    };
+    let livery = dressed(white, Headgear::new(Hat::Cap, RED), 1776);
     let black = Look {
         shelter: Shelter::Felze,
         ferro: true,
@@ -74,35 +84,40 @@ pub fn look(type_id: &str) -> Option<Look> {
             ferro: false,
             hull: [44, 34, 30],
             trim: GOLD,
-            dress: Dress {
-                legs: [RED, WHITE],
-                shirt: [[58, 92, 70], [58, 92, 70]],
-                sash: GOLD,
-                hat_colour: [120, 28, 30],
-                ..livery
-            },
+            dress: dressed(
+                Clothes {
+                    hose: Some(RED),
+                    belt: GOLD,
+                    ..Clothes::new([58, 92, 70], WHITE, SHOE)
+                },
+                Headgear::new(Hat::Cap, [120, 28, 30]),
+                1526,
+            ),
             ..black
         },
         "two-oared-gondola" => Look { rowers: 2, ..black },
         "cabin-gondola" => Look {
-            dress: Dress {
-                sash: NAVY,
-                hat: Hat::Boater(NAVY),
-                hat_colour: STRAW,
-                ..livery
-            },
+            dress: dressed(
+                Clothes {
+                    belt: NAVY,
+                    ..white
+                },
+                Headgear::new(Hat::Boater, STRAW).banded(NAVY),
+                1900,
+            ),
             ..black
         },
         "gondola" => Look {
             shelter: Shelter::Seats,
             trim: BRASS,
-            dress: Dress {
-                legs: [[24, 24, 28]; 2],
-                shirt: [WHITE, NAVY],
-                sash: [24, 24, 28],
-                hat: Hat::Boater(RED),
-                hat_colour: STRAW,
-            },
+            dress: dressed(
+                Clothes {
+                    stripes: Some(NAVY),
+                    ..Clothes::new(WHITE, [24, 24, 28], SHOE)
+                },
+                Headgear::new(Hat::Boater, STRAW).banded(RED),
+                2026,
+            ),
             ..black
         },
         _ => return None,
