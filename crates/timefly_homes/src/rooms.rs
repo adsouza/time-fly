@@ -489,7 +489,20 @@ fn opening(r: &Room, run: &Run, o: &Opening, style: &Style, face: &Finish, out: 
                 out,
             );
         }
-        Gap::Window { open: false } => bars(run, o, style, mid, out),
+        Gap::Window { open: false } => {
+            bars(run, o, style, mid, out);
+            if new && r.role == Role::Bath {
+                on_wall(
+                    run,
+                    S::Frosted,
+                    crate::patch::tint(0xd9e6e4),
+                    [lo.x, hi.x],
+                    [lo.y, hi.y],
+                    [mid - 0.008, mid + 0.008],
+                    out,
+                );
+            }
+        }
         _ => {}
     }
     let hung = window && new && r.role != Role::Bath && r.role != Role::Kitchen;

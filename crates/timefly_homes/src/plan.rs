@@ -857,7 +857,14 @@ fn open_ways(
     let mut ways: Vec<Way> = Vec::new();
     let mut chances = Vec::new();
     for (r, room) in rooms.iter().enumerate() {
+        let bath = room.role == Role::Bath;
         for (w, run) in room.walls.iter().enumerate().filter(|w| w.1.side.is_some()) {
+            // A bathroom's window is never open on the street, and elsewhere only for want of
+            // others.
+            if bath && run.side == Some(Side::Front) {
+                continue;
+            }
+            let last = if bath { 3.0 } else { 0.0 };
             for (n, o) in run.openings.iter().enumerate() {
                 let door = matches!(o.gap, Gap::Door { .. });
                 if !door && o.gap == Gap::Passage {
@@ -873,7 +880,8 @@ fn open_ways(
                     } else {
                         widened(room, run, o.rect)
                     },
-                    order: unit(seed ^ id.wrapping_mul(0x1b87_3593)) + if door { 4.0 } else { 0.0 },
+                    order: unit(seed ^ id.wrapping_mul(0x1b87_3593))
+                        + if door { 4.0 } else { last },
                 });
             }
             let id = (r * 64 + w) as u32;
@@ -882,7 +890,7 @@ fn open_ways(
                 wall: w,
                 opening: Err(rect),
                 rect,
-                order: 8.0 + unit(seed ^ id.wrapping_mul(0xe654_6b64)),
+                order: 8.0 + last + unit(seed ^ id.wrapping_mul(0xe654_6b64)),
             }));
         }
     }

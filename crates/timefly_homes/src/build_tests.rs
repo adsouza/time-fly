@@ -570,6 +570,52 @@ fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
     }
 }
 
+/// Bathrooms lie to the back or the side of a home, and hardly ever on the street; there they keep
+/// their window shut.
+#[test]
+fn bathrooms_are_off_the_street() {
+    use crate::cut::Side;
+    use crate::layout::Role;
+    use crate::plan::Gap;
+    let (mut baths, mut street, mut none) = (0, 0, 0);
+    for case in cases().iter().filter(|c| habits(&c.3, 0).1) {
+        let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+        for seed in (0..12).map(pcg) {
+            let Some(shell) = shell(index as u16, Vec3::from(case.1)) else {
+                continue;
+            };
+            let site = Site {
+                shell,
+                mesh: &form_meshes()[index],
+                scale: Vec3::from(case.1),
+                seed,
+                facade: case.2,
+                rise_m: 0.1,
+                modern: true,
+                bath: true,
+                clear: &|_| true,
+            };
+            let Some(house) = house(&site) else {
+                none += 1;
+                continue;
+            };
+            let rooms = house.homes.iter().flat_map(|h| &h.rooms);
+            for room in rooms.filter(|r| r.role == Role::Bath) {
+                baths += 1;
+                let mut walls = room.walls.iter();
+                if let Some(wall) = walls.find(|w| w.side == Some(Side::Front)) {
+                    street += 1;
+                    let open = Gap::Window { open: true };
+                    let what = format!("{} {seed}: {wall:?}", case.0);
+                    assert!(wall.openings.iter().all(|o| o.gap != open), "{what}");
+                }
+            }
+        }
+    }
+    println!("{street} of {baths} on the street, {none} houses shut");
+    assert!(street * 20 <= baths, "{street} of {baths} on the street");
+}
+
 /// A tub with a shower over it needs a stretch of wall with no open window behind it, and most new
 /// homes have one, with room left to hang a towel.
 #[test]
