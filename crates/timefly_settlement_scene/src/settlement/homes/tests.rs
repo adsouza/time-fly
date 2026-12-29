@@ -106,6 +106,44 @@ fn homes_open_by_the_fly_and_shut_behind_it() {
     assert!(middles.iter().all(|p| meets(world, *p)));
 }
 
+/// Those who are in come and go with their home, and move while they are seen.
+#[test]
+fn people_are_at_home() {
+    let mut app = town(DVec3::new(0.0, 48.0, 0.0));
+    let count = |w: &World| {
+        let homes = w.resource::<Homes>().open.values();
+        homes
+            .filter_map(|h| w.get::<HomeRooms>(h.root))
+            .map(|r| r.people.len())
+            .sum::<usize>()
+    };
+    assert!(run_until(&mut app, |w| count(w) >= 2), "nobody at home");
+    let world = app.world_mut();
+    let mut all = world.query::<(Entity, &people::AtHome)>();
+    let there: Vec<Entity> = all.iter(world).map(|(e, _)| e).collect();
+    assert_eq!(there.len(), count(world));
+    let parts = |w: &World, one: Entity| -> Vec<Transform> {
+        let children = w.get::<Children>(one).unwrap();
+        children.iter().map(|c| *w.get(c).unwrap()).collect()
+    };
+    let was: Vec<_> = there.iter().map(|e| parts(world, *e)).collect();
+    // Nothing is seen without a camera.
+    for e in &there[1..] {
+        world.get_mut::<ViewVisibility>(*e).unwrap().set_visible();
+    }
+    let time = world.resource_mut::<Time<Virtual>>();
+    time.into_inner().advance_by(Duration::from_millis(1300));
+    world.run_system_cached(people::live).unwrap();
+    for (k, (e, was)) in there.iter().zip(was).enumerate() {
+        assert_eq!(parts(world, *e) != was, k > 0);
+    }
+    move_to(&mut app, DVec3::new(0.0, 400.0, 0.0));
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    assert_eq!(all.iter(world).count(), 0);
+}
+
 #[test]
 fn a_home_goes_with_its_region() {
     let mut app = town(DVec3::new(0.0, 48.0, 0.0));

@@ -14,6 +14,7 @@
 mod half_doors;
 mod mapped;
 mod mirror;
+mod people;
 mod solid;
 mod stalls;
 
@@ -41,6 +42,7 @@ use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
 use timefly_homes::market;
 use timefly_homes::patch::Surface;
+pub use timefly_homes::people::Doing;
 use timefly_homes::plan::Site;
 use timefly_homes::saloon;
 use timefly_homes::shell::{balconied, shell};
@@ -52,6 +54,7 @@ use timefly_settlement::roads::paved_m;
 use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
 use timefly_shell::night::{Night, night_gain};
+use timefly_shell::people::PersonMaterial;
 
 use self::stalls::Stall;
 use super::darks::{OpenShops, ShopKey, darken};
@@ -98,10 +101,17 @@ impl Plugin for HomesPlugin {
             .init_resource::<BoxObstacles>()
             .init_resource::<Patterns>()
             .init_resource::<OpenShops>()
+            .init_resource::<Assets<PersonMaterial>>()
             .add_systems(Update, patterns::broadcast)
             .add_systems(
                 PostUpdate,
-                (open_homes, darken, mirror::reflect, half_doors::swing)
+                (
+                    open_homes,
+                    darken,
+                    mirror::reflect,
+                    half_doors::swing,
+                    people::live,
+                )
                     .chain()
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
@@ -169,6 +179,8 @@ pub struct HomeRooms {
     pub windows: Vec<(DVec3, DVec3)>,
     /// A place in each furnished room that shows most of it, and what to look at from there.
     pub views: Vec<(Role, DVec3, DVec3)>,
+    /// What each of those who are in is doing, and a place to see them at it from.
+    pub people: Vec<(Doing, DVec3, DVec3)>,
 }
 
 /// A building standing open.
@@ -268,6 +280,7 @@ struct Drawing<'w> {
     materials: ResMut<'w, Assets<StandardMaterial>>,
     images: ResMut<'w, Assets<Image>>,
     patterns: ResMut<'w, Patterns>,
+    people: ResMut<'w, Assets<PersonMaterial>>,
 }
 
 /// Opens the homes the fly comes near and shuts those it has left.
@@ -977,6 +990,10 @@ fn spawn(
             ChildOf(root),
         ));
     }
+    for one in &inside.people {
+        let assets = (&mut *assets.meshes, &mut *assets.people);
+        people::seat(commands, assets, root, one, indoors.clone());
+    }
     let hang = |(m, space): &_| mirror.hang(commands, assets, root, (stand, m, space));
     let hung: Vec<mirror::Hung> = inside.mirrors.iter().map(hang).collect();
     let rooms = inside.spaces.iter().map(|s| (s.role, room(&stand, s)));
@@ -991,6 +1008,9 @@ fn spawn(
             .collect(),
         views: (inside.views.iter())
             .map(|(role, [eye, to])| (*role, stand.region(*eye), stand.region(*to)))
+            .collect(),
+        people: (inside.people.iter().zip(&inside.sights))
+            .map(|((one, _), [eye, to])| (one.doing, stand.region(*eye), stand.region(*to)))
             .collect(),
     });
     (root, hung)

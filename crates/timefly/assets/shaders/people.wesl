@@ -5,7 +5,8 @@
 // A texel's red and green are the slope of its relief, blue the shade (a factor, halved) and alpha
 // the roughness (timefly_texgen's people.rs).
 //
-// Underground no sun reaches them, and they are as bright as the lamps leave them (`light.y`).
+// Underground and at home no sun reaches them, and they are as bright as the lamps and the windows
+// leave them (`light.yzw`).
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -57,10 +58,10 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         pbr_input.material.perceptual_roughness = texel.a;
     }
     var out: FragmentOutput;
-    if light.y > 0.5 {
+    if light.y > 0.0 {
         let n = pbr_input.N;
         let lamps = 0.76 + 0.24 * n.y + 0.05 * n.x;
-        out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(colour * lamps, 1.0));
+        out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(colour * light.yzw * lamps, 1.0));
         return out;
     }
     pbr_input.material.base_color = vec4<f32>(colour, 1.0);

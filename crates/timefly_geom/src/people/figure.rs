@@ -115,8 +115,9 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
 /// A round-toed shoe at `ankle`, whose shin comes from `shin`.
 pub fn shoe(l: &mut Layers, ankle: Vec3, shin: Vec3, size: f32, colour: Rgb) {
     let down = (ankle - shin).normalize_or(Vec3::NEG_Y);
-    // Its sole square to the shin, but never more than half turned up.
-    let lean = down.x.atan2(-down.y).clamp(-0.7, 0.7);
+    // Its sole square to the shin, but never more than half turned up, and flat where the shin
+    // lies across, as with crossed legs.
+    let lean = down.x.atan2(down.z.abs() - down.y).clamp(-0.7, 0.7);
     let turn = Quat::from_rotation_z(lean);
     let (mut upper, mut sole) = (crate::Builder::default(), crate::Builder::default());
     ball(

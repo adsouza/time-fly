@@ -701,6 +701,8 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
         before: Vec::new(),
         ways: Vec::new(),
         leaves: leaves.into(),
+        people: Vec::new(),
+        sights: Vec::new(),
         fittings: Vec::new(),
         views: vec![(r.role, view)],
     }

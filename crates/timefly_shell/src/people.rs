@@ -37,6 +37,12 @@ pub fn lamplit() -> MeshMaterial3d<PersonMaterial> {
     MeshMaterial3d(LAMPLIT)
 }
 
+/// What they are drawn in by lamps and windows whose light is of this colour, 1 as bright as
+/// underground.
+pub fn lit(light: [f32; 3]) -> PersonMaterial {
+    material(light)
+}
+
 /// Someone's head on their `body`, to spawn with its paint and layers.
 pub fn head_on(body: Entity, head: Head) -> impl Bundle {
     let face = Face::new(head);
@@ -139,7 +145,7 @@ fn paint(app: &mut App) {
     }
     if let Some(mut materials) = world.get_resource_mut::<Assets<PersonMaterial>>() {
         for (handle, lamps) in [(DAYLIT, 0.0), (LAMPLIT, 1.0)] {
-            let _ = materials.insert(handle.id(), material(lamps));
+            let _ = materials.insert(handle.id(), material([lamps; 3]));
         }
     }
 }
@@ -153,7 +159,8 @@ pub fn people_texture_array() -> Image {
     texture_array(&layers, TextureFormat::Rgba8Unorm)
 }
 
-fn material(lamps: f32) -> PersonMaterial {
+/// Where no lamp shines the sun does.
+fn material([r, g, b]: [f32; 3]) -> PersonMaterial {
     let floor = shade_floor_emissive(Color::WHITE).red;
     PersonMaterial {
         base: StandardMaterial {
@@ -163,7 +170,7 @@ fn material(lamps: f32) -> PersonMaterial {
             ..default()
         },
         extension: PersonExtension {
-            light: Vec4::new(floor, lamps, 0.0, 0.0),
+            light: Vec4::new(floor, r, g, b),
             surfaces: PEOPLE_TEXTURES,
         },
     }
