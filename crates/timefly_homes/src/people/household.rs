@@ -4,7 +4,7 @@
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::people::{Folk, Glasses, HEAD_M, Look, Rgb};
+use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb};
 
 use super::dress::{dress, folk};
 use super::pose::{CHILD, Person, Scene, Shape, Who};
@@ -80,7 +80,7 @@ pub(crate) fn household(
         }
         let who = person(&mut dice, folk, style, chance.doing);
         let scene = Scene {
-            at: laid(&chance, who.look),
+            at: laid(furniture, &chance, who.look),
             to: chance.to,
             doing: chance.doing,
             sees: chance.sees,
@@ -252,20 +252,43 @@ const FROM_HEAD_M: f32 = 0.15;
 
 /// How far their hips are from the head of a bed.
 fn down_the_bed(look: Look) -> f32 {
-    let size = if look.build == timefly_geom::people::Build::Child {
+    FROM_HEAD_M + HEAD_M + 0.51 * look.tall() * size(look)
+}
+
+fn size(look: Look) -> f32 {
+    if look.build == Build::Child {
         CHILD
     } else {
         1.0
-    };
-    FROM_HEAD_M + HEAD_M + 0.51 * look.tall() * size
+    }
 }
 
-fn laid(chance: &Chance, look: Look) -> Isometry3d {
-    let mut at = chance.at;
-    if let To::Bed { .. } = chance.to {
-        at.translation = (at * Vec3::new(0.0, -down_the_bed(look), 0.0)).into();
-    }
-    at
+fn laid(furniture: &Furniture, chance: &Chance, look: Look) -> Isometry3d {
+    let off = match chance.to {
+        To::Bed { .. } => Vec3::NEG_Y * down_the_bed(look),
+        // Near enough to its edge that their knees are over it.
+        To::Sit(seat) => {
+            let edge = edge(&furniture.pieces[chance.piece].2, chance.at, seat);
+            Vec3::X * (edge - KNEES_M * size(look)).max(0.0)
+        }
+        _ => Vec3::ZERO,
+    };
+    Isometry3d::new(chance.at * off, chance.at.rotation)
+}
+
+/// How far (m) before someone's hips the edge of the seat is, at the most: a thigh is longer.
+const KNEES_M: f32 = 0.3;
+
+/// How far ahead of someone at `at` the top `seat` high that they sit on goes, in a piece that is
+/// `patches`.
+fn edge(patches: &[Patch], at: Isometry3d, seat: f32) -> f32 {
+    let own = |p: &Patch| p.at.map(|v| at.inverse() * v);
+    let under = patches.iter().map(own).filter(|[a, b, c, d]| {
+        let [lo, hi] = around([*a, *b, *c, *d].into_iter());
+        let flat = hi.y - lo.y < 0.01 && (hi.y - seat).abs() < 0.03;
+        flat && lo.x < 0.0 && hi.x > 0.0 && lo.z < 0.0 && hi.z > 0.0
+    });
+    under.flatten().map(|p| p.x).fold(0.0, f32::max)
 }
 
 /// Whether there is room for `one`: inside the walls and under the roof, clear of the stairs, of
@@ -281,7 +304,9 @@ fn fits(home: &Home, furniture: &Furniture, chance: &Chance, one: &Person) -> bo
     };
     let inside =
         |p: Vec2, least: f32| (room.walls.iter()).all(|w| (p - w.a).dot(w.inward()) > least);
-    if !inside(one.solid.centre.xz(), 0.12) || !inside(foot.xz(), 0.05) {
+    // Whoever sits beside a window has their legs clear of its sill.
+    let aside = if on_a_seat(chance.to) { 0.22 } else { 0.05 };
+    if !inside(one.solid.centre.xz(), 0.12) || !inside(foot.xz(), aside) {
         return false;
     }
     if crown.y + 0.04 > room.over(crown.xz()) {

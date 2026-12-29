@@ -17,10 +17,10 @@ pub(super) struct Dress {
 }
 
 /// The lightest and darkest skin of those who live in `part`, on [`Folk`]'s scale.
-fn skin(part: WorldPart, year: f64) -> [f32; 2] {
+fn skin(part: WorldPart, year: YearCe) -> [f32; 2] {
     use WorldPart as P;
     // Towns with people from all over.
-    let mixed = year >= 1950.0;
+    let mixed = year >= YearCe(1950.0);
     match part {
         P::WestAfrica => [0.65, 1.0],
         P::SouthernAfrica => [0.6, 1.0],
@@ -55,7 +55,7 @@ fn skin(part: WorldPart, year: f64) -> [f32; 2] {
 pub(super) fn folk(style: &Style) -> Folk {
     let YearCe(year) = style.year;
     Folk {
-        skin: skin(style.part, year),
+        skin: skin(style.part, style.year),
         ..Folk::everyone(year as i32)
     }
 }

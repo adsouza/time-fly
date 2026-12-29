@@ -8,6 +8,7 @@ use timefly_texgen::{
     rgba_layer, unit,
 };
 
+use crate::broadcast::keys;
 use crate::patch::Surface;
 use crate::pear;
 use crate::tilework;
@@ -35,7 +36,7 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         Surface::Carpet => carpet,
         Surface::Frosted => frosted,
         Surface::Towelling => towelling,
-        // The patterned tiles and the sign draw their own colours.
+        // The patterned tiles, the sign and the keys draw their own colours.
         _ => |_, _| 1.0,
     };
     let side = timefly_texgen::TEXTURE_PX;
@@ -44,6 +45,7 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         let (u, v) = (at(x), at(y));
         let c = match surface {
             Surface::Pear => pear::paint(u, v),
+            Surface::Keys => keys::paint(u, v),
             _ => tilework::paint(surface, u, v).unwrap_or_else(|| [shade(u, v); 3]),
         };
         let [r, g, b] = c.map(|c| linear_to_srgb(c.clamp(0.0, 1.0)));

@@ -7,6 +7,7 @@ use crate::settlement::material::SettlementMaterial;
 use crate::settlement::scene_tests::region;
 use crate::settlement::{SettlementSettings, add_headless_settlement_systems};
 use bevy::asset::AssetPlugin;
+use bevy::camera::visibility::SetViewVisibility;
 use std::time::Duration;
 
 /// Paris's outskirts in 1776, on flat ground 40 m up, with the fly at `at`.

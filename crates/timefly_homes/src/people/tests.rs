@@ -16,6 +16,8 @@ struct Home {
     year: YearCe,
     people: Vec<(Person, Shape)>,
     floors: Vec<f32>,
+    /// The corners of all that is drawn facing up, that has a person near it.
+    tops: Vec<[Vec3; 4]>,
 }
 
 fn homes() -> &'static [Home] {
@@ -27,8 +29,18 @@ fn homes() -> &'static [Home] {
                 let Some(home) = made(&case, seed * 7919 + 17) else {
                     continue;
                 };
+                let near = |at: Vec3| {
+                    let close =
+                        |p: &(Person, Shape)| Vec3::from(p.0.at.translation).distance(at) < 1.5;
+                    home.people.iter().any(close)
+                };
+                let tops = (home.meshes.iter())
+                    .flat_map(|(_, m)| tops(m))
+                    .filter(|c| near(c.iter().sum::<Vec3>() / 4.0))
+                    .collect();
                 out.push(Home {
                     year: case.3.year,
+                    tops,
                     people: home.people,
                     floors: home.spaces.iter().map(|s| s.y[0]).collect(),
                 });
@@ -51,6 +63,18 @@ fn points(mesh: &Mesh) -> Vec<Vec3> {
     let at = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
     let at = at.as_float3().unwrap();
     at.iter().map(|p| Vec3::from(*p)).collect()
+}
+
+/// The faces with four corners that face up.
+fn tops(mesh: &Mesh) -> Vec<[Vec3; 4]> {
+    let at = points(mesh);
+    let up = mesh.attribute(Mesh::ATTRIBUTE_NORMAL).unwrap();
+    let up = up.as_float3().unwrap();
+    (at.as_chunks::<4>().0.iter())
+        .zip(up.iter().step_by(4))
+        .filter(|(_, n)| n[1] > 0.9)
+        .map(|(c, _)| *c)
+        .collect()
 }
 
 #[test]
@@ -138,6 +162,40 @@ fn nobody_sinks_into_the_floor_or_hovers() {
         let high = one.crown().y - lowest;
         assert!((0.6..2.0).contains(&high), "{:?} {high}", one.doing);
     }
+}
+
+/// Their legs lie on the seat and hang before it, and are not inside it.
+#[test]
+fn who_sits_has_their_legs_out_of_the_seat() {
+    let mut sitting = 0;
+    let mut worst = (0.0, None);
+    for (home, one, shape) in everyone() {
+        let hips = one.at * one.hips;
+        if one.doing.in_bed() || one.hips.y < 0.3 || one.hips.y > 0.7 {
+            continue;
+        }
+        sitting += 1;
+        let under = |c: &&[Vec3; 4]| (hips.y - 0.25..hips.y).contains(&c[0].y);
+        let seats: Vec<_> = home.tops.iter().filter(under).collect();
+        let knees = (points(&shape.still).into_iter()).filter(|p| p.x > one.hips.x + 0.12);
+        for p in knees.map(|p| one.at * p) {
+            for c in &seats {
+                let lo = c.iter().fold(c[0], |a, b| a.min(*b));
+                let hi = c.iter().fold(c[0], |a, b| a.max(*b));
+                let over = lo.x < p.x && p.x < hi.x && lo.z < p.z && p.z < hi.z;
+                let deep = c[0].y - p.y;
+                if over && deep > worst.0 {
+                    let seat = (one.hips.y, one.at.inverse() * lo, one.at.inverse() * hi);
+                    worst = (
+                        deep,
+                        Some((one.doing, one.head.look.build, home.year, seat)),
+                    );
+                }
+            }
+        }
+    }
+    assert!(sitting > 30, "{sitting}");
+    assert!(worst.0 < 0.03, "{worst:?}");
 }
 
 #[test]

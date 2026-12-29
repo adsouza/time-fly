@@ -114,7 +114,8 @@ fn fold(to: To, size: f32, tall: f32) -> Fold {
     match to {
         To::Sit(seat) | To::Table { seat, .. } | To::Desk { seat, .. } | To::Piano { seat, .. } => {
             let hips = Vec3::Y * (seat + LAP_M);
-            let foot = (hips.y - 0.47 * size).max(SOLE_M * size);
+            // The thighs level, so that they lie on the seat and not in it.
+            let foot = (hips.y - 0.44 * size).max(SOLE_M * size);
             Fold {
                 hips,
                 neck: hips + Vec3::new(0.02, up, 0.0),
@@ -729,7 +730,7 @@ fn solid(at: Isometry3d, to: To, fold: &Fold, size: f32) -> Solid {
     let lying = matches!(to, To::Bed { .. });
     let along = at.rotation * if lying { Vec3::Y } else { Vec3::X };
     Solid {
-        centre: (at * middle).into(),
+        centre: at * middle,
         half: if lying {
             Vec3::new(half.y, half.x, half.z)
         } else {
