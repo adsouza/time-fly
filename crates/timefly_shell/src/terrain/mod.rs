@@ -172,12 +172,16 @@ fn flower_fields(grid: &RegionGrid) -> [Vec4; 2 * FLOWER_FIELDS] {
 }
 
 /// [`TerrainLook::blooms`] for the region: its nearest land in bloom.
-fn blooms(grid: &RegionGrid) -> [Vec4; 2 * BLOOMS] {
-    let mut out = [Vec4::ZERO; 2 * BLOOMS];
+fn blooms(grid: &RegionGrid) -> [Vec4; 3 * BLOOMS] {
+    let mut out = [Vec4::ZERO; 3 * BLOOMS];
     let blooms = timefly_core::vegetation::blooms::painted(&grid.spec.frame(), grid.spec.snapshot);
-    for (pair, (local_m, b)) in out.as_chunks_mut::<2>().0.iter_mut().zip(blooms) {
+    for (part, (local_m, b)) in out.as_chunks_mut::<3>().0.iter_mut().zip(blooms) {
         let edges = Vec4::from_array(local_m.map(|m| m as f32));
-        *pair = [edges, Vec3::from_array(b.colour).extend(b.strength)];
+        let drifts = b.spread.map_or(Vec4::ZERO, |s| {
+            let [low, high] = s.height_m;
+            Vec4::new(low, high, s.drift_m as f32, s.level)
+        });
+        *part = [edges, Vec3::from_array(b.colour).extend(b.strength), drifts];
     }
     out
 }

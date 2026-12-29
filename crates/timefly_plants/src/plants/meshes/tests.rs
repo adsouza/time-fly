@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        16 * 3 + 8 * 2 + 11,
+        16 * 3 + 8 * 2 + 13,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -135,7 +135,10 @@ fn every_kind_has_three_variants_within_budget() {
             assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?} {lod:?}");
             let budget = match kind {
                 _ if FUNGI.contains(&kind) => FUNGUS_TRIANGLES,
-                PlantKind::Daisy | PlantKind::WildTulip => FLOWER_TRIANGLES,
+                PlantKind::Daisy
+                | PlantKind::WildTulip
+                | PlantKind::CornPoppy
+                | PlantKind::GoldenPoppy => FLOWER_TRIANGLES,
                 PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
                 _ => triangle_budget(kind.class(), lod).unwrap(),
             };
@@ -344,9 +347,8 @@ fn kinds_are_built_from_their_parts() {
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
             WildRose => &[Bark, Leaf, Painted],
-            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip => {
-                &[Painted]
-            }
+            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
+            | CornPoppy | GoldenPoppy => &[Painted],
             Prototaxites => &[Cap],
             MicrobialMat => &[Rock],
             Boulder => unreachable!(),

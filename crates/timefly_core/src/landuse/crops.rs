@@ -26,11 +26,13 @@ pub enum Crop {
     Rapeseed,
     /// Lavender and lavandin, in rows twice as far apart as other crops'.
     Lavender,
+    /// Wheat run over with corn poppies.
+    Poppy,
 }
 
 impl Crop {
     /// Every crop, in discriminant order.
-    pub const ALL: [Crop; 8] = [
+    pub const ALL: [Crop; 9] = [
         Crop::Wheat,
         Crop::Corn,
         Crop::Rice,
@@ -39,6 +41,7 @@ impl Crop {
         Crop::Rose,
         Crop::Rapeseed,
         Crop::Lavender,
+        Crop::Poppy,
     ];
 
     /// Whether its grown fields are shown in flower.
@@ -71,11 +74,12 @@ pub struct CropTable {
     pub rapeseed: Vec<Area>,
     pub rapeseed_belt: Vec<Area>,
     pub lavender: Vec<Area>,
+    pub poppy: Vec<Area>,
 }
 
 impl CropTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 18] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 19] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -95,6 +99,7 @@ impl CropTable {
             ("rapeseed", &self.rapeseed),
             ("rapeseed_belt", &self.rapeseed_belt),
             ("lavender", &self.lavender),
+            ("poppy", &self.poppy),
         ]
     }
 }
@@ -126,6 +131,12 @@ const LAVENDER_SHARE: f32 = 0.45;
 /// fields under them where they are a main crop and where they are one among many.
 const RAPESEED_FROM: f32 = 0.35;
 const RAPESEED_SHARES: [f32; 2] = [0.28, 0.12];
+
+/// Where in the rolls, among the last of the wheat's, the fields run over with poppies begin; the
+/// share of them, and what weedkillers have left of it since [`WEEDKILLERS_FROM`].
+const POPPY_FROM: f32 = 0.88;
+const POPPY_SHARES: [f32; 2] = [0.1, 0.04];
+const WEEDKILLERS_FROM: f64 = 1950.0;
 
 /// How far apart (m) the rows of lavender stand: every second row of a field.
 pub const LAVENDER_ROW_M: f64 = 1.6;
@@ -175,6 +186,7 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
     let [belt, among, gardens] = SUNFLOWER_SHARES;
     let [heart, some] = TULIP_SHARES;
     let [main, minor] = RAPESEED_SHARES;
+    let weedy = POPPY_SHARES[usize::from(age.date() >= WEEDKILLERS_FROM)];
     let sun = |share| [SUNFLOWER_FROM, SUNFLOWER_FROM + share];
     let rape = |share| [RAPESEED_FROM, RAPESEED_FROM + share];
     [
@@ -184,6 +196,7 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
         (Sunflower, sun(belt), &t.sunflower_belt, false),
         (Sunflower, sun(among), &t.sunflower, false),
         (Lavender, [0.0, LAVENDER_SHARE], &t.lavender, false),
+        (Poppy, [POPPY_FROM, POPPY_FROM + weedy], &t.poppy, false),
         (Rapeseed, rape(main), &t.rapeseed_belt, false),
         (Rapeseed, rape(minor), &t.rapeseed, false),
         (Sunflower, sun(gardens), &t.native_sunflower, true),
@@ -413,6 +426,20 @@ mod tests {
     }
 
     #[test]
+    fn poppies_run_over_the_wheat_until_the_weedkillers_came() {
+        let share = |age, lat, lon| {
+            let rolls = (0..1_000).map(|k| (k as f32 + 0.5) / 1_000.);
+            let grown = rolls.filter(|&r| choose(age, lat, lon, r) == Some(Poppy));
+            grown.count() as f32 / 1_000.
+        };
+        let close = |a: f32, b: f32| (a - b).abs() < 0.01;
+        assert!(close(share(YearsBp(5_000.), 50., 3.), 0.1));
+        assert!(close(share(YearsBp::of_year(1857), 43., 12.6), 0.1));
+        assert!(close(share(YearsBp(0.), 43., 12.6), 0.04));
+        assert_eq!(share(YearsBp(0.), 40., -95.), 0.);
+    }
+
+    #[test]
     fn the_painted_flower_fields_are_the_planted_ones() {
         let year = YearsBp::of_year;
         for (age, lat, lon) in [
@@ -425,6 +452,7 @@ mod tests {
             (year(1991), 49.5, 2.5),
             (year(1776), 28., 75.),
             (YearsBp(0.), 43.9, 5.9),
+            (YearsBp(3_000.), 43., 12.6),
         ] {
             let frame = RegionFrame {
                 center: geo_to_render(latlon_to_geo(lat, lon)),
@@ -471,6 +499,7 @@ mod tests {
             &t.rapeseed,
             &t.rapeseed_belt,
             &t.lavender,
+            &t.poppy,
         ];
         let apart = |a: [f64; 2], b: [f64; 2]| a[1] <= b[0] || b[1] <= a[0];
         for f in flowers.into_iter().flatten() {

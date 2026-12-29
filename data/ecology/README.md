@@ -130,6 +130,13 @@ A spot is in a range when any of its boxes holds it.
   [Fields were first planted in the early 20th century, above about 700 m round Sault, the Lure and Valensole; until then
   lavender was cut wild](https://www.beyond.fr/flora/lavender.html); [lavandin has been grown since the
   1950s, and Provence has some 20,000 ha of the two](https://www.reussir.fr/articles/horizon-voyage-au-coeur-de-lor-bleu-de-la-provence).
+- `crops.json`, `poppy`, and `plants.json`, `corn_poppy`: *Papaver rhoeas* is a weed of ploughed land, [native to North
+  Africa and temperate Eurasia and abundant in fields before herbicides](https://en.wikipedia.org/wiki/Papaver_rhoeas). It reddens 10 in 100 of the wheat until 1950 and 4 in 100
+  since, and six low plants in ten inside its drifts in meadows. Those are the project's own estimates.
+- `plants.json`, `golden_poppy`: *Eschscholzia californica* grows [from Washington to Baja California and east to the Sonoran
+  desert, below 7,000 feet, in coast, valley, foothill and desert](https://plants.sc.egov.usda.gov/DocumentLibrary/plantguide/pdf/pg_esca2.pdf). Its drifts are painted on the ground as well
+  as planted (`crates/timefly_core/src/vegetation/blooms.rs`), so the hills show orange from high up, as [the Antelope
+  Valley's do](https://en.wikipedia.org/wiki/Eschscholzia_californica). The boxes are the project's own.
 - `plants.json`, `wild_cherry` and `garden_cherry`, and `groves.json`: the game has no seasons, so every cherry is in
   blossom. Wild ones are 9 in 100 of the broadleaved trees: *Prunus jamasakura* grows in the
   [low mountains and secondary forests from the Kanto to Kyushu, and is said to be native to Korea](https://en.wikipedia.org/wiki/Prunus_jamasakura).
