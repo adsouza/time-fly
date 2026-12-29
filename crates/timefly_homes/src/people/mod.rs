@@ -1,12 +1,13 @@
 //! The people in a home: who is in, and what they are at, by what stands there and when
-//! ([`household`]); what they wear ([`dress`]); and how they hold themselves and move at it
-//! ([`pose`]).
+//! ([`household`]); those who work and buy in a shop ([`staff`]); what they wear ([`dress`]); and
+//! how they hold themselves and move at it ([`pose`]).
 //!
 //! Someone's own axes are [`timefly_geom::people`]'s: x ahead, y up and z to their right.
 
 mod dress;
 mod household;
 mod pose;
+mod staff;
 #[cfg(test)]
 mod tests;
 
@@ -16,6 +17,7 @@ use crate::patch::Tint;
 
 pub(crate) use household::household;
 pub use pose::{Person, Prop, Shape};
+pub(crate) use staff::staff;
 
 /// Somewhere at a piece of furniture for someone to be, in the piece's axes.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -61,6 +63,39 @@ pub enum To {
         cover: f32,
         colour: Tint,
     },
+    /// On their feet at a counter: behind it for whoever serves there, else before it or before
+    /// shelves.
+    Counter {
+        table: Table,
+        behind: bool,
+    },
+    /// In a big chair that leans back (radians), their feet on its rest, for something done to
+    /// their head.
+    Chair {
+        seat: f32,
+        back: f32,
+    },
+    /// On their feet by someone in such a chair, whose head is there from between their feet.
+    Tend(Vec3),
+    /// On their feet before an anvil or a block, the middle of whose top is there.
+    Strike {
+        at: Vec3,
+        anvil: bool,
+    },
+    /// Seated at a potter's wheel, the foot of the pot on it there.
+    Wheel {
+        seat: f32,
+        at: Vec3,
+    },
+}
+
+impl To {
+    pub(crate) fn stands(self) -> bool {
+        matches!(
+            self,
+            To::Stove(_) | To::Counter { .. } | To::Tend(_) | To::Strike { .. }
+        )
+    }
 }
 
 /// A table's top, and how far ahead its edge is.
@@ -70,7 +105,7 @@ pub struct Table {
     pub edge: f32,
 }
 
-/// What someone at home is doing.
+/// What someone in a room is doing.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Doing {
     /// A game on the television.
@@ -90,10 +125,30 @@ pub enum Doing {
     Sleep,
     /// Awake in bed.
     Rest,
+    /// Behind a counter.
+    Serve,
+    /// Before it, till they are served.
+    Wait,
+    /// Among the goods.
+    Browse,
+    /// Cutting someone's hair.
+    Trim,
+    /// Having it cut, under a cape.
+    Groomed,
+    /// Seeing to someone's teeth.
+    Treat,
+    /// Having them seen to.
+    Treated,
+    /// Iron on an anvil.
+    Hammer,
+    /// Meat on a block.
+    Chop,
+    /// A pot on the wheel.
+    Throw,
 }
 
 impl Doing {
-    pub const ALL: [Doing; 12] = [
+    pub const ALL: [Doing; 22] = [
         Doing::Play,
         Doing::Watch,
         Doing::Cook,
@@ -106,6 +161,16 @@ impl Doing {
         Doing::Mend,
         Doing::Sleep,
         Doing::Rest,
+        Doing::Serve,
+        Doing::Wait,
+        Doing::Browse,
+        Doing::Trim,
+        Doing::Groomed,
+        Doing::Treat,
+        Doing::Treated,
+        Doing::Hammer,
+        Doing::Chop,
+        Doing::Throw,
     ];
 
     pub fn in_bed(self) -> bool {
@@ -127,6 +192,16 @@ impl Doing {
             Doing::Mend => "mend",
             Doing::Sleep => "sleep",
             Doing::Rest => "rest",
+            Doing::Serve => "serve",
+            Doing::Wait => "wait",
+            Doing::Browse => "browse",
+            Doing::Trim => "trim",
+            Doing::Groomed => "groomed",
+            Doing::Treat => "treat",
+            Doing::Treated => "treated",
+            Doing::Hammer => "hammer",
+            Doing::Chop => "chop",
+            Doing::Throw => "throw",
         }
     }
 }

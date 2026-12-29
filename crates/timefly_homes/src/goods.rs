@@ -4,11 +4,12 @@
 
 use std::f32::consts::TAU;
 
-use bevy_math::Vec3;
+use bevy_math::{Vec2, Vec3};
 
 use crate::crafts;
 use crate::pastimes;
 use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
+use crate::people::{Table, To};
 use crate::services;
 use crate::stock::{FLAME, Maker, SOFT_WHITE};
 
@@ -476,6 +477,41 @@ pub(crate) fn counter(m: &mut Maker, w: f32, inside: Option<Ware>) {
         }
     }
     m.solid(w, [0.0, 0.97], [0.0, 0.62]);
+    counter_places(m, w, (COUNTER_M, [0.0, 0.62]));
+}
+
+/// Places behind and before a counter `w` wide whose top is `top` high and goes from `back` to
+/// `front`.
+pub(crate) fn counter_places(m: &mut Maker, w: f32, (top, [back, front]): (f32, [f32; 2])) {
+    let n = (w / 0.8).floor().max(1.0) as i32;
+    for k in 0..n {
+        let x = (k as f32 - (n - 1) as f32 / 2.0) * w / n as f32;
+        let edge = 0.3;
+        let to = |behind| To::Counter {
+            table: Table { top, edge },
+            behind,
+        };
+        m.perch([x, back - edge], to(true));
+        m.faces([x, front + edge], Vec2::NEG_Y, to(false));
+    }
+}
+
+/// Places before goods `w` wide that stand out to `z`.
+pub(crate) fn before_goods(m: &mut Maker, w: f32, z: f32) {
+    let n = (w / 0.8).floor().max(1.0) as i32;
+    for k in 0..n {
+        let x = (k as f32 - (n - 1) as f32 / 2.0) * w / n as f32;
+        let table = Table {
+            top: 1.25,
+            edge: 0.36,
+        };
+        let behind = false;
+        m.faces(
+            [x, z + table.edge],
+            Vec2::NEG_Y,
+            To::Counter { table, behind },
+        );
+    }
 }
 
 /// How high (m) a counter's top is.
@@ -839,6 +875,13 @@ pub(crate) fn table_for_two(m: &mut Maker) {
         &[[0.02, 0.0], [0.03, 0.05], [0.012, 0.1]],
     );
     ball(m, flower, [0.12, 0.86, -0.05], 0.025);
+    for (z, way) in [(-0.6, Vec2::Y), (0.6, Vec2::NEG_Y)] {
+        let table = Table {
+            top: 0.755,
+            edge: 0.24,
+        };
+        m.faces([0.0, z], way, To::Table { seat: 0.47, table });
+    }
 }
 
 /// A plain long table with a bench along each side, for a tavern.
@@ -848,6 +891,14 @@ pub(crate) fn board(m: &mut Maker, w: f32) {
     for z in [-0.72, 0.46] {
         m.legs(wood, w - 0.2, z, 0.26, 0.42, 0.06);
         m.mid(S::Wood, wood, w - 0.1, [0.42, 0.04], [z, 0.26]);
+        for x in [-w / 4.0, w / 4.0] {
+            let table = Table {
+                top: 0.76,
+                edge: 0.24,
+            };
+            let to = To::Table { seat: 0.46, table };
+            m.faces([x, z + 0.13], Vec2::Y * -z.signum(), to);
+        }
     }
     for k in 0..3 {
         let x = (k as f32 - 1.0) * w * 0.3;
@@ -896,6 +947,15 @@ pub(crate) fn booth(m: &mut Maker) {
         6,
         &[[0.025, 0.0], [0.025, 0.12], [0.008, 0.17]],
     );
+    for (x, way) in [(-0.44, Vec2::X), (0.45, Vec2::NEG_X)] {
+        for z in [-0.24, 0.24] {
+            let table = Table {
+                top: 0.755,
+                edge: 0.13,
+            };
+            m.faces([x, z], way, To::Table { seat: 0.45, table });
+        }
+    }
 }
 
 /// Stools in a row before a counter `w` wide.
@@ -923,6 +983,11 @@ pub(crate) fn stools(m: &mut Maker, w: f32) {
             12,
             &[[0.12, 0.0], [0.17, 0.02], [0.17, 0.07], [0.0, 0.09]],
         );
+        let table = Table {
+            top: COUNTER_M,
+            edge: 0.38,
+        };
+        m.faces([x, 0.0], Vec2::NEG_Y, To::Table { seat: 0.74, table });
     }
 }
 
@@ -1097,6 +1162,15 @@ pub(crate) fn kitchen(m: &mut Maker, how: Cooking, w: f32) {
     m.mid(S::Plain, steel, w, [0.0, 0.9], [0.0, 0.62]);
     m.mid(S::Plain, shade(steel, 1.15), w, [0.9, 0.03], [0.0, 0.64]);
     m.solid(w, [0.0, 0.95], [0.0, 0.64]);
+    let cooks = (w / 1.1) as i32;
+    for k in 0..cooks {
+        let x = (k as f32 - (cooks - 1) as f32 / 2.0) * w / cooks as f32;
+        m.faces(
+            [x, 0.97],
+            Vec2::NEG_Y,
+            To::Stove(Vec3::new(0.62, 1.12, 0.0)),
+        );
+    }
     let y = 0.93;
     let spots = |n: i32| (0..n).map(move |k| (k as f32 - (n - 1) as f32 / 2.0) * w / n as f32);
     match how {

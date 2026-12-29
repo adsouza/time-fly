@@ -6,6 +6,7 @@ use bevy_math::Vec3;
 
 use crate::goods::{Ware, ball, fill};
 use crate::patch::{Surface as S, mix, shade, skin, tint};
+use crate::people::To;
 use crate::services::{bar, disc, hoop};
 use crate::stock::{FLAME, Maker};
 
@@ -237,7 +238,7 @@ pub(crate) fn forge(m: &mut Maker) {
     m.solid(1.3, [0.0, 1.0], [0.0, 0.78]);
 }
 
-/// An anvil on a block of oak, with a hammer on it and a shoe half made.
+/// An anvil on a block of oak.
 pub(crate) fn anvil(m: &mut Maker) {
     let iron = tint(0x3a3c42);
     let oak = shade(m.style.wood, 0.9);
@@ -248,10 +249,12 @@ pub(crate) fn anvil(m: &mut Maker) {
     m.mid(S::Plain, shade(iron, 1.3), 0.36, [0.66, 0.1], [-0.07, 0.14]);
     let horn = [[0.18, 0.71, 0.0], [0.4, 0.74, 0.0]];
     bar(m, shade(iron, 1.3), horn, [0.06, 0.008]);
-    let shaft = [[-0.05, 0.775, -0.04], [-0.3, 0.8, 0.1]];
-    bar(m, m.style.wood, shaft, [0.012; 2]);
-    m.block(S::Plain, iron, [-0.09, 0.76, -0.08], [-0.03, 0.82, 0.02]);
     m.solid(0.5, [0.0, 0.8], [-0.24, 0.24]);
+    let to = To::Strike {
+        at: Vec3::new(0.44, 0.76, 0.0),
+        anvil: true,
+    };
+    m.perch([0.02, -0.44], to);
 }
 
 /// A potter's wheel with a jar half thrown, and the bench beside it.
@@ -277,7 +280,12 @@ pub(crate) fn potters_wheel(m: &mut Maker) {
     for x in [-0.46, 0.4] {
         m.block(S::Wood, wood, [x, 0.0, -0.68], [x + 0.06, 0.4, -0.5]);
     }
-    for x in [-0.32, 0.0, 0.3] {
+    let to = To::Wheel {
+        seat: 0.46,
+        at: Vec3::new(0.56, 0.615, 0.0),
+    };
+    m.perch([0.0, -0.56], to);
+    for x in [-0.4, -0.3, 0.4] {
         ball(m, shade(clay, 0.9), [x, 0.46, -0.58], 0.09);
     }
     m.solid(0.8, [0.0, 0.9], [-0.4, 0.4]);

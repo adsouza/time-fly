@@ -11,6 +11,27 @@ use timefly_shell::people::{PersonMaterial, head_on, lit};
 /// How far off (m) they are drawn: nobody sees farther into a room.
 const DRAWN_M: f32 = 45.0;
 
+/// What draws those in a home, `lit` by its lamps and windows.
+pub(super) fn at_home(
+    paints: &mut Assets<PersonMaterial>,
+    person: &Person,
+    layers: RenderLayers,
+) -> Looks {
+    Looks {
+        paint: paints.add(lit(person.light)),
+        layers,
+        range: VisibilityRange::abrupt(0.0, DRAWN_M),
+    }
+}
+
+/// What someone is drawn with, and where.
+#[derive(Clone)]
+pub(in crate::settlement) struct Looks {
+    pub paint: Handle<PersonMaterial>,
+    pub layers: RenderLayers,
+    pub range: VisibilityRange,
+}
+
 /// Someone at home, on the entity of what keeps still of them.
 #[derive(Component)]
 pub(super) struct AtHome {
@@ -41,19 +62,19 @@ impl Part {
     }
 }
 
-/// Draws `one` in the home under `root`.
-pub(super) fn seat(
+/// Draws someone in the home or the shop under `root`.
+pub(in crate::settlement) fn seat(
     commands: &mut Commands,
-    (meshes, paints): (&mut Assets<Mesh>, &mut Assets<PersonMaterial>),
+    meshes: &mut Assets<Mesh>,
     root: Entity,
     (person, shape): &(Person, Shape),
-    layers: RenderLayers,
+    looks: Looks,
 ) {
     let look = (
-        MeshMaterial3d(paints.add(lit(person.light))),
-        layers,
+        MeshMaterial3d(looks.paint),
+        looks.layers,
         NotShadowCaster,
-        VisibilityRange::abrupt(0.0, DRAWN_M),
+        looks.range,
     );
     let still = Mesh3d(meshes.add(shape.still.clone()));
     let at = Transform::from_isometry(person.at);

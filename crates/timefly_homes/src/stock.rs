@@ -238,12 +238,12 @@ impl Maker<'_> {
     }
 
     /// A place for someone who faces +z, their hips over (`x`, `z`).
-    fn perch(&mut self, [x, z]: [f32; 2], to: To) {
+    pub(crate) fn perch(&mut self, [x, z]: [f32; 2], to: To) {
         self.faces([x, z], Vec2::Y, to);
     }
 
     /// Likewise for one who faces -z, or any other way.
-    fn faces(&mut self, [x, z]: [f32; 2], front: Vec2, to: To) {
+    pub(crate) fn faces(&mut self, [x, z]: [f32; 2], front: Vec2, to: To) {
         let at = v(x, 0.0, z);
         self.out.perches.push(Perch { at, front, to });
     }

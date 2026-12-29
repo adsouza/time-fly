@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::transform::TransformSystems;
 use timefly_geom::people::{Gaze, Head, Headgear, Look};
-pub use timefly_materials::people::{PEOPLE_SHADER, PersonExtension, PersonMaterial};
+pub use timefly_materials::people::{Glass, PEOPLE_SHADER, PersonExtension, PersonMaterial};
 use timefly_texgen::logos::logo_layers;
 use timefly_texgen::people::people_layers;
 use timefly_texgen::{linear_mip, mip_chain};
@@ -135,6 +135,7 @@ fn paint(app: &mut App) {
     let world = app.world_mut();
     if let Some(mut shaders) = world.get_resource_mut::<Assets<Shader>>() {
         crate::scene::add_daylight_shader(&mut shaders);
+        crate::scene::add_shop_glass_shader(&mut shaders);
         let shader = Shader::from_wesl(
             include_str!("../../timefly/assets/shaders/people.wesl"),
             "embedded://timefly/people.wesl",
@@ -173,6 +174,7 @@ fn material([r, g, b]: [f32; 3]) -> PersonMaterial {
         extension: PersonExtension {
             light: Vec4::new(floor, r, g, b),
             surfaces: PEOPLE_TEXTURES,
+            glass: Glass::default(),
         },
     }
 }

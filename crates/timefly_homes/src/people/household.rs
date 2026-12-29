@@ -218,12 +218,18 @@ fn doings(to: To, faces_set: bool, style: &Style, night: f32) -> Vec<(Doing, f32
             out.push((Doing::Sleep, 0.45 + 2.0 * night));
             out.push((Doing::Rest, 0.3));
         }
+        // What shops have, not homes.
+        To::Counter { .. }
+        | To::Chair { .. }
+        | To::Tend(_)
+        | To::Strike { .. }
+        | To::Wheel { .. } => {}
     }
     out
 }
 
 /// Whether ordinary homes of its tradition had books by [`BOOKS_FROM`].
-fn lettered(style: &Style) -> bool {
+pub(super) fn lettered(style: &Style) -> bool {
     use Tradition as T;
     !matches!(
         style.tradition,
@@ -231,12 +237,12 @@ fn lettered(style: &Style) -> bool {
     ) || style.year >= YearCe(1950.0)
 }
 
-fn chopsticks(style: &Style) -> bool {
+pub(super) fn chopsticks(style: &Style) -> bool {
     matches!(style.part, WorldPart::China | WorldPart::JapanKorea) && style.year >= YearCe(200.0)
 }
 
 /// Where someone at a `perch` of the piece on its `stand` is, but for how long they are in a bed.
-fn stands(stand: &Stand, perch: &Perch) -> Isometry3d {
+pub(super) fn stands(stand: &Stand, perch: &Perch) -> Isometry3d {
     let ahead = stand.turn(Vec3::new(perch.front.x, 0.0, perch.front.y));
     let turn = if let To::Bed { .. } = perch.to {
         // Their face is up and their crown to the pillow.
@@ -478,7 +484,7 @@ fn smooth(patches: &mut [Patch]) {
 }
 
 /// The colour of a tint as people are painted.
-fn srgb(colour: Tint) -> Rgb {
+pub(super) fn srgb(colour: Tint) -> Rgb {
     colour.map(|c| {
         let c = c.clamp(0.0, 1.0);
         let c = if c <= 0.003_130_8 {

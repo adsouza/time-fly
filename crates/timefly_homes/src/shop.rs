@@ -16,9 +16,10 @@ use crate::furnish::Furniture;
 use crate::goods::{self, Cooking, Ware};
 use crate::jokes::{Joke, Spot};
 use crate::layout::Role;
-use crate::light::light;
+use crate::light::{self, light};
 use crate::pastimes;
 use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, mix, shade, tint};
+use crate::people::{Person, Shape, staff};
 use crate::plan::{Gap, Home, Opening, Room, Run};
 use crate::rooms::ShopFinish;
 use crate::services;
@@ -418,6 +419,8 @@ pub struct ShopRoom {
     /// All that is in it, a mesh to a surface, lit. The second set of coordinates holds the
     /// window's middle and half its width at every corner, for the shader that looks through it.
     pub meshes: Vec<(S, Mesh)>,
+    /// Those who are in it.
+    pub people: Vec<(Person, Shape)>,
     /// How far (m) its back wall is behind the glass.
     pub deep: f32,
 }
@@ -470,6 +473,9 @@ impl Filled<'_> {
             (0, crate::patch::Lamp { at, ..l })
         });
         self.out.lamps.extend(lamp);
+        let own = self.things.len();
+        let perches = model.perches.iter().map(|p| (own, stand, *p));
+        self.out.perches.extend(perches);
         self.things.extend(model.patches.iter().map(|p| Patch {
             at: p.at.map(|v| stand.place(v)),
             normal: p.normal.map(|v| stand.turn(v)),
@@ -629,7 +635,10 @@ fn browsed(shop: &Shop, room: &mut Filled) {
         let long = d - 0.35 - short;
         let at = [side * (w / 2.0 - 0.01), FLOOR_Y, -short - long / 2.0];
         let front = Vec2::new(-side, 0.0);
-        room.put(at, front, |m| goods::shelves(m, long, 2.1, shelf));
+        room.put(at, front, |m| {
+            goods::shelves(m, long, 2.1, shelf);
+            goods::before_goods(m, long, 0.3);
+        });
     }
     let [at, half] = window(shop.width);
     let shown = 2.0 * half - 0.2;
@@ -710,7 +719,10 @@ fn stocked(shop: &Shop, room: &mut Filled) {
                 room.put([side, FLOOR_Y, -1.75], Vec2::NEG_X, |m| {
                     services::rail(m, 1.6)
                 });
-                room.put([-side, FLOOR_Y, -2.2], Vec2::X, |m| services::rail(m, 1.4));
+                room.put([-side, FLOOR_Y, -2.2], Vec2::X, |m| {
+                    services::rail(m, 1.4);
+                    goods::before_goods(m, 1.4, 0.5);
+                });
             }
         }
         Trade::Perfumer => {
@@ -723,7 +735,8 @@ fn stocked(shop: &Shop, room: &mut Filled) {
                 services::waiting(m, 1.4)
             });
         }
-        Trade::Smith => room.stand(w / 2.0 - 0.75, 2.35, crafts::anvil),
+        // With room for the smith between it and the counter.
+        Trade::Smith => room.stand(w / 2.0 - 0.75, 2.75_f32.min(d - 1.0), crafts::anvil),
         Trade::Printer => room.stand(w / 2.0 - 0.7, 1.95, crafts::press),
         Trade::Chandler => {
             room.stand(w / 2.0 - 0.9, 2.05, |m| crafts::dipping_frame(m, 1.4));
@@ -841,11 +854,20 @@ fn aisles(shop: &Shop, room: &mut Filled) {
     } else {
         &[Ware::Bottles, Ware::Packets, Ware::Tins]
     };
-    room.stand(0.0, 0.0, |m| goods::shelves(m, w - 0.3, 2.0, shelf));
+    room.stand(0.0, 0.0, |m| {
+        goods::shelves(m, w - 0.3, 2.0, shelf);
+        goods::before_goods(m, w - 0.3, 0.3);
+    });
     let rows = ((w - 2.0) / 1.55).floor().max(1.0) as i32;
     for k in 0..rows {
         let x = at + (k as f32 - (rows - 1) as f32 / 2.0) * 1.55;
         room.stand(x, 1.2, |m| goods::gondola(m, d - 2.4));
+        for side in [-1.0_f32, 1.0] {
+            let at = [x + side * 0.4, FLOOR_Y, 1.2 + (d - 2.4) / 2.0 - d];
+            room.put(at, Vec2::new(side, 0.0), |m| {
+                goods::before_goods(m, d - 2.4, 0.0)
+            });
+        }
     }
     let side = w / 2.0 - 0.02;
     if tapes {
@@ -1031,9 +1053,27 @@ pub fn shop_room(shop: &Shop, hour: Hour) -> ShopRoom {
     }
     let (furniture, things) = (room.out, room.things);
     ShopRoom {
+        people: staffed(&home, &furniture, (shop.trade, &style), hour),
         meshes: meshes(&home, &furniture, things, hour, glass),
         deep,
     }
+}
+
+/// Those who are in the shop that is `home` and has `furniture`, in its light.
+pub(crate) fn staffed(
+    home: &Home,
+    furniture: &Furniture,
+    (trade, style): (Trade, &Style),
+    hour: Hour,
+) -> Vec<(Person, Shape)> {
+    let room = &home.rooms[0];
+    let mut people = staff(room, furniture, trade, style, (hour.night, home.seed));
+    for (one, _) in &mut people {
+        let chest = one.at * (one.hips + one.head.neck * 0.8);
+        let light = light::round(home, furniture, (0, chest), hour.night);
+        one.light = light.map(|c| c * hour.gain);
+    }
+    people
 }
 
 /// Whether the face of `p` can be seen through the window: whether any of the window is before

@@ -48,6 +48,18 @@ fn form(name: &str) -> Mesh {
     form_meshes().swap_remove(mesh_index(name).unwrap())
 }
 
+/// Shops of `trade` with open fronts, and when each is.
+pub(crate) fn opened(trade: Trade) -> impl Iterator<Item = (YearCe, Inside)> {
+    let house = form("house");
+    let n = Trade::ALL.iter().position(|t| *t == trade).unwrap();
+    [n % 7, (n + 3) % 7].into_iter().map(move |k| {
+        let size = Vec3::new(6.0, 6.5, [5.0, 6.5, 9.0][k % 3]);
+        let shop = front(size, Side::Front, [5.0, 3.0], trade, (n * 7 + k) as u32);
+        let made = inside((&house, size), &[shop], &place(PLACES[k]), NOON, |_| 0.0);
+        (YearCe(PLACES[k].2), made.unwrap().inside)
+    })
+}
+
 fn points(m: &Mesh) -> Vec<Vec3> {
     match m.attribute(Mesh::ATTRIBUTE_POSITION) {
         Some(VertexAttributeValues::Float32x3(at)) => at.iter().map(|p| Vec3::from(*p)).collect(),

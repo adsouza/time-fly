@@ -172,6 +172,19 @@ pub fn add_daylight_shader(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(DAYLIGHT_SHADER.id(), daylight);
 }
 
+/// `shop_glass.wesl`, a module for import: what is seen through a shop's window.
+pub const SHOP_GLASS_SHADER: Handle<Shader> = uuid_handle!("5d1f3b8a-90c7-4e62-b4a1-7c2e6f0d9b35");
+
+/// Adds the module of what is seen through shop windows, which the shops' rooms and the people in
+/// them import. Idempotent, like [`add_noise_shader`].
+pub fn add_shop_glass_shader(shaders: &mut Assets<Shader>) {
+    let glass = Shader::from_wesl(
+        include_str!("../../../timefly/assets/shaders/shop_glass.wesl"),
+        "embedded://timefly/shop_glass.wesl",
+    );
+    let _ = shaders.insert(SHOP_GLASS_SHADER.id(), glass);
+}
+
 /// What is drawn only while the camera is under water: the parts of ships and walls that the
 /// water hides from above. Spawn it hidden; `crate::underwater` shows it.
 #[derive(Component, Clone, Copy, Debug, Default)]

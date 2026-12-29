@@ -1,4 +1,4 @@
-//! What people wear at home, by how the home is furnished and when, and whom they are picked from.
+//! What people wear indoors, by how the room is furnished and when, and whom they are picked from.
 
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
@@ -13,6 +13,8 @@ pub(super) struct Dress {
     pub clothes: Clothes,
     /// What falls from their waist over their legs, if they wear a skirt, a gown or a robe.
     pub skirt: Option<Rgb>,
+    /// What is tied on before them at their work.
+    pub apron: Option<Rgb>,
     pub worn: Headgear,
 }
 
@@ -243,6 +245,17 @@ pub(super) fn dress(look: &Look, style: &Style, dice: &mut Dice) -> Dress {
     Dress {
         clothes,
         skirt: skirt.map(|c| if modern && !cut.gown { top } else { c }),
+        apron: None,
         worn,
+    }
+}
+
+/// The shoes of those who are out, or at their work: nobody has only socks on there.
+pub(super) fn shod(dress: &mut Dress, style: &Style, dice: &mut Dice) {
+    if matches!(
+        style.tradition,
+        Tradition::MidCentury | Tradition::Contemporary
+    ) {
+        dress.clothes.shoes = dice.pick(&[DARK, LEATHER, [232, 230, 224], [58, 62, 74]]);
     }
 }
