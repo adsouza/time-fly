@@ -2991,3 +2991,18 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Mathematics: The Winton Gallery is on the second floor, but where on it is a guess. It is drawn behind the East Hall, in the Centre Block, with one way in and not two, and somewhat smaller than the real one.
 * The difference engine is Bryan Donkin's of 1859, painted green. It shares its model with the one at Albany, so it is 1.70 m long and not 1.88 m. The real one stands still in a showcase; here it stands open on a plinth and works, and prints the same logarithms.
 * The Gugnunc's nose points to the way in. The benches, the showcases and what they hold, and all the engines and models in the East Hall, stand for the real ones and don't copy them.
+
+### American Museum of Natural History, New York (rank 344)
+
+* The outline and bearing are the city's own survey of its buildings. The wings behind the fronts are plain blocks, and the 77th Street front's stages of the 1890s, with the wing of 1924, stand as one from 1900. Vaux and Mould's lone building of 1877 isn't drawn: no stop of the game falls between it and 1900.
+* The halls lie where the museum's guides of 1927 and 1945 draw them. The first and the second floors are drawn as one, so the elephants, the rotunda, the canoe and the foyer share a level. The real way between them has a flight of stairs in it.
+* Every height inside is an estimate, but for the Memorial Hall's (a vault about 100 feet up, columns of 48 feet).
+* The shaft beside the foyer that climbs to the dinosaurs stands for the stairs. All the dinosaurs are in one hall on the fourth floor of the southeast wing. The real ones fill two.
+* The Tyrannosaurus stands upright with its tail on the floor at 1929 and 1991, and stalks with its tail in the air at the Present. The Barosaurus was put up in December 1991 and is there for the whole of the 1991 stop.
+* The skeletons are built from a backbone, ribs and limbs, not from surveys of the real bones. The Barosaurus's head is 15 m up, as at the museum.
+* The blue whale is 28.7 m long, the length of the model that has hung there since 1969.
+* The habitat groups' lit windows are right in number for the Akeley Hall's two floors to within a few. Which animal is in which window is a guess. The other mammal halls, the birds, the minerals and the peoples of Asia, Africa and the Pacific aren't drawn.
+* The canoe hangs in the Northwest Coast Hall. It has moved about the museum, and hung elsewhere for most of its time there.
+* The three murals in the Memorial Hall are crowds of plain figures, not copies of William Mackay's.
+* The equestrian statue of Roosevelt before the Central Park West doors (1940 to 2022) isn't drawn.
+* The Rose Center's walls have no glass drawn, only the steel that holds it, because the game's glass is opaque. The glass still stops the fly. The Gilder Center's inside isn't drawn.
