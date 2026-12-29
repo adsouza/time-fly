@@ -260,6 +260,90 @@
       "trees": ["Persimmon", "Persimmon"]
     },
     {
+      "name": "Zamora Chinchipe",
+      "area": {"lat": [-5.2, -3.7], "lon": [-79.2, -78.3], "since_ce": -3300, "note": "the oldest traces of cacao, at Santa Ana-La Florida"},
+      "share": 0.2,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Soconusco",
+      "area": {"lat": [14.4, 15.5], "lon": [-92.9, -91.8], "since_ce": -1900},
+      "share": 0.3,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Tabasco",
+      "area": {"lat": [17.6, 18.45], "lon": [-93.9, -92.5], "since_ce": -1900},
+      "share": 0.25,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Guayas and Los Ríos",
+      "area": {"lat": [-3.2, -0.3], "lon": [-80.2, -79.21], "since_ce": 1600},
+      "share": 0.35,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Barlovento",
+      "area": {"lat": [10.2, 10.65], "lon": [-66.6, -65.6], "since_ce": 1620},
+      "share": 0.4,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Trinidad",
+      "area": {"lat": [10.05, 10.85], "lon": [-61.8, -60.9], "since_ce": 1750},
+      "share": 0.25,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "The Cibao",
+      "area": {"lat": [18.9, 19.7], "lon": [-70.4, -69.2], "since_ce": 1850},
+      "share": 0.2,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Ilhéus and Itabuna",
+      "area": {"lat": [-16.0, -13.5], "lon": [-39.9, -38.9], "since_ce": 1750},
+      "share": 0.4,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "São Tomé and Príncipe",
+      "area": {"lat": [0.0, 1.7], "lon": [6.4, 7.5], "since_ce": 1824},
+      "share": 0.5,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Ghana",
+      "area": {"lat": [5.3, 7.4], "lon": [-3.1, 0.3], "since_ce": 1890},
+      "share": 0.35,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Côte d'Ivoire",
+      "area": {"lat": [5.2, 7.4], "lon": [-8.2, -3.2], "since_ce": 1920},
+      "share": 0.3,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Southwestern Nigeria",
+      "area": {"lat": [6.6, 7.8], "lon": [3.4, 5.8], "since_ce": 1900},
+      "share": 0.2,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Cameroon",
+      "area": {"lat": [2.8, 4.9], "lon": [9.8, 12.2], "since_ce": 1900},
+      "share": 0.2,
+      "trees": ["Cacao"]
+    },
+    {
+      "name": "Sulawesi",
+      "area": {"lat": [-5.2, -1.5], "lon": [119.0, 122.2], "since_ce": 1980},
+      "share": 0.25,
+      "trees": ["Cacao"]
+    },
+    {
       "name": "Fergana",
       "area": {"lat": [40.0, 41.3], "lon": [70.3, 73.1], "since_ce": -300},
       "share": 0.12,
@@ -327,6 +411,13 @@
         {"lat": [25.0, 36.5], "lon": [104.0, 122.0], "since_ce": -200, "note": "China, round the villages"},
         {"lat": [34.0, 37.5], "lon": [126.0, 129.6], "since_ce": 1300, "note": "Korea"},
         {"lat": [31.0, 38.0], "lon": [129.7, 141.0], "since_ce": 750, "note": "Japan"}
+      ]
+    },
+    {
+      "tree": "Cacao",
+      "share": 0.04,
+      "areas": [
+        {"lat": [-12.0, 2.5], "lon": [-79.0, -60.0], "since": 10000, "note": "wild along the upper Amazon"}
       ]
     }
   ]

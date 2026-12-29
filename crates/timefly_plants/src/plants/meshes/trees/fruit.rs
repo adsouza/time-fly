@@ -19,6 +19,8 @@ enum On {
     Leaves,
     /// At the ends of its bare twigs.
     Twigs,
+    /// Straight out of its trunk and the first of its limbs.
+    Trunk,
 }
 
 /// A fruit's outline.
@@ -122,12 +124,36 @@ const PERSIMMONS: Bearing = Bearing {
     ..PLAIN
 };
 
+/// Cacao's ribbed pods: red, yellow, and orange turning.
+const fn pods(colours: [[f32; 3]; 2]) -> Fruit {
+    Fruit::round(18, 0.021, 2.0, colours)
+}
+const RED_POD: [f32; 3] = [0.5, 0.045, 0.02];
+const YELLOW_POD: [f32; 3] = [0.85, 0.5, 0.02];
+const ORANGE_POD: [f32; 3] = [0.8, 0.2, 0.015];
+const CACAO: Bearing = Bearing {
+    crowns: [
+        (0.36, 0.68, 0.4, 0.27, 0.0, 6),
+        (0.4, 0.7, 0.36, 0.27, 0.0, 6),
+        (0.34, 0.67, 0.44, 0.26, 0.05, 6),
+    ],
+    leaves: LEAF_GROVE,
+    on: On::Trunk,
+    fruit: [
+        pods([RED_POD, ORANGE_POD]),
+        pods([YELLOW_POD, ORANGE_POD]),
+        pods([YELLOW_POD, RED_POD]),
+    ],
+    ..PLAIN
+};
+
 /// How `kind` is built, if it is a tree in fruit.
 fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
     Some(match kind {
         PlantKind::Citrus => &CITRUS,
         PlantKind::Pomegranate => &POMEGRANATES,
         PlantKind::Persimmon => &PERSIMMONS,
+        PlantKind::Cacao => &CACAO,
         _ => return None,
     })
 }
@@ -240,8 +266,25 @@ fn socket(
     (n, leaves): (usize, &[(Vec3, Vec3)]),
     rng: &mut Rng,
 ) -> (Vec3, Vec3) {
+    let round = heading(2.4 * n as f32 + rng.range(-0.3, 0.3));
     match bearing.on {
         On::Leaves | On::Twigs => leaves[n * leaves.len() / fruit.count],
+        On::Trunk if n % 3 < 2 => {
+            let share = rng.range(0.22, 0.98);
+            let bow = l.bow_dir * (l.bow * l.trunk_top.y * (PI * share).sin());
+            let r = l.base_r * (1.0 - 0.45 * share) + 0.8 * fruit.half;
+            let foot = Vec3::Y * (2.1 * fruit.half * fruit.long);
+            ((l.trunk_top * share + bow).max(foot) + round * r, round)
+        }
+        On::Trunk => {
+            let k = n % l.forks.len();
+            let along = rng.range(0.25, 0.7);
+            let under = Vec3::Y * BROADLEAF_LIMB_R.0;
+            (
+                l.forks[k].lerp(l.lobes[k].centre, along) - under + round * 0.01,
+                round,
+            )
+        }
     }
 }
 

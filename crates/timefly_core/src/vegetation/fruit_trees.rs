@@ -27,6 +27,7 @@ pub fn kind(tree: FruitTree) -> PlantKind {
         FruitTree::Citrus => PlantKind::Citrus,
         FruitTree::Pomegranate => PlantKind::Pomegranate,
         FruitTree::Persimmon => PlantKind::Persimmon,
+        FruitTree::Cacao => PlantKind::Cacao,
     }
 }
 
@@ -36,6 +37,7 @@ pub fn height_m(tree: FruitTree) -> [f32; 2] {
         FruitTree::Citrus => [3.6, 5.2],
         FruitTree::Pomegranate => [3.0, 4.6],
         FruitTree::Persimmon => [4.5, 7.5],
+        FruitTree::Cacao => [4.5, 7.0],
     }
 }
 
@@ -45,6 +47,7 @@ pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
         PlantKind::Citrus => (0.045, [0.17, 0.19, 0.15][v]),
         PlantKind::Pomegranate => (0.045, [0.2, 0.22, 0.18][v]),
         PlantKind::Persimmon => (0.042, [0.3, 0.33, 0.28][v]),
+        PlantKind::Cacao => (0.042, [0.36, 0.4, 0.34][v]),
         _ => return None,
     })
 }
@@ -188,5 +191,17 @@ mod tests {
         assert!((share(1526, 37.39, -5.99, true) - 0.25).abs() < 0.01);
         assert_eq!(share(1526, 37.39, -5.99, false), 0.0);
         assert_eq!(share(1991, 51.5, 0.0, true), 0.0);
+    }
+
+    #[test]
+    fn wild_fruit_grows_among_what_it_grew_among() {
+        use PlantKind::*;
+        let near = |a: f32, b: f32| (a - b).abs() < 0.01;
+        // Cacao along the upper Amazon.
+        assert!(near(
+            share(BroadleafTree, Cacao, -7000, (-4.0, -73.0), false),
+            0.04
+        ));
+        assert_eq!(share(BroadleafTree, Cacao, 1991, (-4.0, -45.0), false), 0.0);
     }
 }
