@@ -213,7 +213,7 @@ impl OnTheRoad {
     /// `beat` is the turn of the lamps that shine.
     fn draw(&mut self, commands: &mut Commands, shop: &mut Paintshop, eye: DVec3, beat: bool) {
         let buses = &self.fleet.buses;
-        let drivers = (self.traffic.garb, self.traffic.year.get());
+        let drivers = (self.traffic.garb, self.traffic.year);
         self.drawn.retain(|id, drawn| {
             let keep = buses.iter().any(|b| b.id == *id);
             if !keep {

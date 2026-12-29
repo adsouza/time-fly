@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::discoveries::Find;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::drive::{Bus, Pose};
@@ -97,7 +98,7 @@ type Driver = Option<(Handle<Mesh>, Head)>;
 #[derive(Default)]
 pub(super) struct Looks {
     kinds: HashMap<Kind, Look>,
-    drivers: HashMap<(Kind, Garb, i32, u32), Driver>,
+    drivers: HashMap<(Kind, Garb, CalendarYear, u32), Driver>,
     paints: HashMap<([u8; 3], Finish), Handle<StandardMaterial>>,
 }
 
@@ -328,7 +329,7 @@ impl Paintshop<'_> {
         commands: &mut Commands,
         bus: &Bus,
         at: DVec3,
-        (garb, year): (Garb, i32),
+        (garb, year): (Garb, CalendarYear),
     ) -> Drawn {
         // At sea level, from which the solid boxes count their heights (`TrackOrigin`).
         let origin = at.with_y(0.);

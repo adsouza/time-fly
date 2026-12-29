@@ -541,7 +541,7 @@ impl Land {
     }
 
     fn driver(&self, key: [i32; 2]) -> Driver {
-        let year = self.age.year().get();
+        let year = self.age.year();
         Driver::at(self.lat, self.lon, year, unit_hash(key, SEED_DRIVER))
     }
 

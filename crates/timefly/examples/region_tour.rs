@@ -149,6 +149,10 @@
 //! degrees round from the way they go (default 90, side-on), and holds them `T` seconds past the
 //! middle of the leap (default 0). The fly must start within some 80 m of the gap.
 //!
+//! `--person=D[,AZ[,K]]` does the same for the head of the `K`th nearest of the people drawn when
+//! the first of them come (in a boat, on a cart, on a swing), `AZ` degrees round from the way they
+//! face (default 30), and goes with them. The fly must start within 400 m of them (`--at`).
+//!
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
@@ -403,6 +407,7 @@ use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
 use timefly::navigation::World;
 use timefly::navigation::{NavPhase, Navigation, NavigationSystems, same_region};
+use timefly::people::Face;
 use timefly::plants::tiles::web_plant_budget;
 use timefly::plants::{PlantSettings, PlantTiles};
 use timefly::region::GenMode;
@@ -3197,6 +3202,8 @@ enum Quarry {
     Ducks(Flotilla, f64),
     /// The nearest leap but so many, and how long (s) past its middle.
     Squirrel(usize, f32),
+    /// Somebody's head, the nearest but so many ([`follow_person`]).
+    Person(usize),
 }
 
 /// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
@@ -3224,7 +3231,8 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 5] = [
+    const FLAGS: [&str; 6] = [
+        "--person=",
         "--flock=",
         "--dumpster=",
         "--climber=",
@@ -3239,7 +3247,8 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
     let bad = || {
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
-             --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
+             --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], \
+             --person=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
              kind>[,<s>]]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
         )
     };
@@ -3265,6 +3274,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         }
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
         "--climber" => (3, 25.0, nth().map(Quarry::Climber)),
+        "--person" => (3, 30.0, nth().map(Quarry::Person)),
         "--duck" => {
             let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
             let held = which.zip(number(3, Some(0.0)));
@@ -3311,7 +3321,7 @@ fn follow_flock(
     use timefly_core::settlement::city::wire_birds::wire_birds;
     use timefly_settlement::street_detail::Piece;
     use timefly_settlement::street_detail::wire_birds::perch;
-    let Some(mut fly) = fly else {
+    let Some(mut fly) = fly.filter(|_| !matches!(follow.quarry, Quarry::Person(_))) else {
         return;
     };
     if follow.pose.is_none() {
@@ -3377,6 +3387,7 @@ fn follow_flock(
                 });
                 nearest_sight(leaps, k)
             }
+            Quarry::Person(_) => None,
         };
         let Some((at, faces, steep)) = sight else {
             return;
@@ -3392,6 +3403,75 @@ fn follow_flock(
         fly.pos_m = at;
         fly.yaw = yaw;
     }
+}
+
+/// How long (s) people are given to come before `--person` chooses one.
+const PEOPLE_COME_SECS: f32 = 6.0;
+/// How near (m) the fly they must be.
+const PEOPLE_WITHIN_M: f32 = 400.0;
+
+/// Whom `--person` follows, and the way they faced in their body's space when they were chosen.
+type Followed = (Entity, Vec3);
+
+/// `--person`: the fly held by somebody's head, wherever they go.
+fn follow_person(
+    mut follow: ResMut<FlockFollow>,
+    real: Res<Time<Real>>,
+    origin: Res<RenderOrigin>,
+    faces: Query<(Entity, &GlobalTransform, &ChildOf), With<Face>>,
+    bodies: Query<&GlobalTransform>,
+    fly: Option<ResMut<FlyState>>,
+    (mut came, mut chosen): (Local<Option<f32>>, Local<Option<Followed>>),
+) {
+    let (Quarry::Person(k), Some(mut fly)) = (follow.quarry, fly) else {
+        return;
+    };
+    let now = real.elapsed_secs();
+    if follow.posed_at.is_none() {
+        *chosen = None;
+        let from = origin.to_render(fly.pos_m);
+        let far = |at: &GlobalTransform| at.translation().distance(from);
+        let mut all: Vec<_> = (faces.iter())
+            .filter(|(_, at, _)| far(at) < PEOPLE_WITHIN_M)
+            .collect();
+        if all.is_empty() {
+            *came = None;
+            return;
+        }
+        if now - *came.get_or_insert(now) < PEOPLE_COME_SECS {
+            return;
+        }
+        *came = None;
+        all.sort_by(|a, b| far(a.1).total_cmp(&far(b.1)));
+        info!(found = all.len(), "region tour people");
+        let Some((entity, at, body)) = all.get(k) else {
+            return;
+        };
+        let Ok(body) = bodies.get(body.parent()) else {
+            return;
+        };
+        let ahead = body.rotation().inverse() * (at.rotation() * Vec3::X);
+        *chosen = Some((*entity, ahead.with_y(0.0).normalize_or(Vec3::X)));
+        follow.posed_at = Some(now);
+    }
+    let Some((entity, ahead)) = *chosen else {
+        return;
+    };
+    let Ok((_, at, body)) = faces.get(entity) else {
+        // Gone from sight: whoever is there next.
+        follow.posed_at = None;
+        return;
+    };
+    let Ok(body) = bodies.get(body.parent()) else {
+        return;
+    };
+    let ahead = body.rotation() * ahead;
+    let turn = f64::from((-ahead.z).atan2(ahead.x)) - follow.azimuth_deg.to_radians();
+    let out = DVec3::new(turn.cos(), 0.1, -turn.sin());
+    // The middle of the head is a little over the foot of the neck.
+    let head = origin.to_local(at.translation()) + DVec3::Y * 0.2;
+    fly.pos_m = head + out * follow.distance_m;
+    fly.yaw = out.x.atan2(out.z) as f32;
 }
 
 /// What `--home` shows.
@@ -4297,7 +4377,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--climber=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--climber=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--person=D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -5064,6 +5144,9 @@ fn main() -> AppExit {
             follow_flock
                 .run_if(resource_exists::<FlockFollow>)
                 .before(FlySystems::Step),
+            follow_person
+                .run_if(resource_exists::<FlockFollow>)
+                .before(FlySystems::Step),
             stay_at_home
                 .run_if(resource_exists::<HomeView>)
                 .before(FlySystems::Step),
@@ -5606,6 +5689,8 @@ mod tests {
         assert_eq!(flock("--dumpster=3,25,1"), second);
         let rose = (6.0, 25.0, Quarry::Climber(0));
         assert_eq!(flock("--climber=6"), rose);
+        let second = (3.0, 30.0, Quarry::Person(1));
+        assert_eq!(flock("--person=3,30,1"), second);
         let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));
         assert_eq!(flock("--squirrel=2,90,0,0.2"), landing);
         let hens = Quarry::Ducks(Flotilla::WithDucklings, 12.5);

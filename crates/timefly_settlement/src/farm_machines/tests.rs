@@ -18,7 +18,7 @@ fn points(mesh: &Mesh) -> Vec<Vec3> {
 }
 
 fn machines() -> Vec<(String, Model)> {
-    let driver = Driver::at(42., -93., 1950, 0.3);
+    let driver = Driver::at(42., -93., CalendarYear(1950), 0.3);
     let tractors = TRACTORS.map(|kind| {
         (
             format!("{kind:?} tractor"),
@@ -98,7 +98,7 @@ fn the_solid_boxes_hold_the_model() {
 /// The room each machine takes on its field holds all of it, whichever way it turns.
 #[test]
 fn machines_fit_the_room_they_ask_for() {
-    let driver = Driver::at(0., 0., 1950, 0.);
+    let driver = Driver::at(0., 0., CalendarYear(1950), 0.);
     for kind in COMBINES {
         let model = combine(kind, Crop::Wheat, 0., driver);
         let reach = combine_reach(kind);
@@ -131,9 +131,14 @@ fn machines_fit_the_room_they_ask_for() {
 
 #[test]
 fn drivers_dress_for_the_sun() {
-    let brim = |lat, lon| matches!(Driver::at(lat, lon, 1950, 0.1).worn.hat, Hat::Wide(_));
+    let brim = |lat, lon| {
+        matches!(
+            Driver::at(lat, lon, CalendarYear(1950), 0.1).worn.hat,
+            Hat::Wide(_)
+        )
+    };
     assert!(brim(30.8, 75.8) && !brim(52., 0.5));
-    let shirt = |roll| Driver::at(52., 0.5, 1950, roll).shirt;
+    let shirt = |roll| Driver::at(52., 0.5, CalendarYear(1950), roll).shirt;
     assert_ne!(shirt(0.1), shirt(0.5));
     assert_eq!(shirt(1.), shirt(0.));
 }

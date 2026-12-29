@@ -4,8 +4,8 @@ use super::paint::{Rgb, mix};
 
 /// Skin from pale yellow to dark chocolate, evenly graded by eye.
 const TONES: [Rgb; 9] = [
-    [252, 218, 124],
-    [248, 202, 120],
+    [253, 210, 122],
+    [248, 197, 118],
     [238, 185, 115],
     [222, 164, 104],
     [198, 136, 82],

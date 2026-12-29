@@ -2,6 +2,7 @@
 //! or the bars in their hands, in the clothes of their land and time.
 use super::*;
 
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::trikes::Trike;
 use timefly_geom::people::figure::{self, Clothes, Pose};
@@ -166,19 +167,25 @@ fn rider(trike: Trike) -> Dress {
 
 /// The driver of `kind` in `year`, where they sit in its body's place: the one of number `who`
 /// (of [`DRIVERS`]) among those who wear `garb`. `None` for a bus with an engine.
-pub fn driver(kind: Kind, garb: Garb, year: i32, who: u32) -> Option<Figure> {
-    let (seat, dress) = match kind {
-        Kind::Trike(trike, _) => (trikes::seat(trike), rider(trike)),
-        _ => (wheels::body(kind)?.seat.into(), dress(garb)),
+pub fn driver(kind: Kind, garb: Garb, year: CalendarYear, who: u32) -> Option<Figure> {
+    let (seat, dress, floor) = match kind {
+        Kind::Trike(trike, _) => (trikes::seat(trike), rider(trike), trikes::floor(trike)),
+        _ => (wheels::body(kind)?.seat.into(), dress(garb), None),
     };
-    Some(seated(seat, &dress, year, u64::from(who % DRIVERS)))
+    // Their shoes are on the floor, if it is near.
+    let drop = floor.map_or(-0.32, |floor| (floor + SOLE_M - seat.y).max(-0.32));
+    Some(seated((seat, drop), &dress, year, u64::from(who % DRIVERS)))
 }
 
-/// A figure whose hips are at `seat`, looking ahead, with their hands before them.
-fn seated(seat: Vec3, dress: &Dress, year: i32, who: u64) -> Figure {
+/// How far the soles are under the ankles (m).
+const SOLE_M: f32 = 0.08;
+
+/// A figure whose hips are at `seat` and whose ankles are `drop` over it, looking ahead, with their
+/// hands before them.
+fn seated((seat, drop): (Vec3, f32), dress: &Dress, year: CalendarYear, who: u64) -> Figure {
     let folk = Folk {
         skin: dress.skin,
-        ..Folk::everyone(year).women(0.15)
+        ..Folk::everyone(year.get()).women(0.15)
     };
     let look = Look::new(0x000d_214e ^ who, folk);
     let v = |x: f32, y: f32, z: f32| seat + Vec3::new(x, y, z);
@@ -187,7 +194,7 @@ fn seated(seat: Vec3, dress: &Dress, year: i32, who: u64) -> Figure {
         hips: v(0.0, 0.07, 0.0),
         neck: v(0.03, 0.07 + 0.51 * look.tall(), 0.0),
         hands: both(0.38, 0.29, 0.1),
-        ankles: both(0.45, -0.32, 0.13),
+        ankles: both(0.45, drop, 0.13),
         knees: Vec3::new(1.0, 1.0, 0.0),
         size: 1.0,
     };
@@ -213,7 +220,7 @@ mod tests {
     fn a_driver_sits_on_everything_that_animals_draw_and_every_three_wheeler() {
         for kind in Kind::every() {
             for who in 0..DRIVERS {
-                let driver = driver(kind, Garb::Cap, 1900, who);
+                let driver = driver(kind, Garb::Cap, CalendarYear(1900), who);
                 let open = kind.is_drawn() || matches!(kind, Kind::Trike(..));
                 assert_eq!(driver.is_some(), open, "{kind:?}");
                 let Some(Figure { body, head }) = driver else {
@@ -225,9 +232,17 @@ mod tests {
                 };
                 let neck = head.neck - seat;
                 assert!((0.5..0.66).contains(&neck.y), "{kind:?} {neck}");
-                // Not on the ground, nor out over the kerb.
+                // Not through the floor or on the ground, nor out over the kerb.
+                let floor = match kind {
+                    Kind::Trike(trike, _) => trikes::floor(trike),
+                    _ => None,
+                };
+                let floor = floor.unwrap_or(0.25);
                 for p in points(&body) {
-                    assert!(p.y > 0.25 && p.y < head.neck.y + 0.03, "{kind:?} {p}");
+                    assert!(
+                        p.y > floor - 0.005 && p.y < head.neck.y + 0.03,
+                        "{kind:?} {p}"
+                    );
                     assert!(p.z.abs() < 1.5, "{kind:?} {p}");
                 }
             }
@@ -241,7 +256,9 @@ mod tests {
         for trike in Trike::ALL {
             let kind = Kind::Trike(trike, Hue::Any);
             for who in 0..DRIVERS {
-                let head = driver(kind, Garb::Cap, 2026, who).unwrap().head;
+                let head = driver(kind, Garb::Cap, CalendarYear(2026), who)
+                    .unwrap()
+                    .head;
                 let high = head.neck.y + HEAD_M;
                 assert!(high < trikes::size(trike)[0] - 0.03, "{trike:?} {high}");
             }
@@ -270,7 +287,7 @@ mod tests {
         };
         let looks: std::collections::HashSet<String> = garbs.into_iter().map(look).collect();
         assert_eq!(looks.len(), garbs.len());
-        let of_cabs = |who| driver(Kind::Cart(Cart::Cab), Garb::Topper, 1900, who);
+        let of_cabs = |who| driver(Kind::Cart(Cart::Cab), Garb::Topper, CalendarYear(1900), who);
         let faces: std::collections::HashSet<Look> = (0..DRIVERS)
             .map(|who| of_cabs(who).unwrap().head.look)
             .collect();

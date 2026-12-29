@@ -175,6 +175,8 @@ const TRICYCLE_M: f32 = 1.26;
 const TRICYCLE_LEFT: f32 = -0.42;
 /// How far ahead of its back axle a motorcycle's rider sits.
 const SADDLE_M: f32 = 0.32;
+const AUTO_FLOOR_M: f32 = 0.33;
+const TUK_TUK_FLOOR_M: f32 = 0.37;
 
 /// Where the driver's hips are.
 pub(super) fn seat(trike: Trike) -> Vec3 {
@@ -185,6 +187,15 @@ pub(super) fn seat(trike: Trike) -> Vec3 {
         Trike::Remork => Vec3::new(front - REMORK_M + SADDLE_M, 0.76, 0.0),
         Trike::Tricycle => Vec3::new(front - TRICYCLE_M + SADDLE_M, 0.76, TRICYCLE_LEFT),
         Trike::Mototaxi => Vec3::new(0.08, 0.77, 0.0),
+    }
+}
+
+/// The top of the floor under the driver's feet (m), where there is one.
+pub(super) fn floor(trike: Trike) -> Option<f32> {
+    match trike {
+        Trike::Auto => Some(AUTO_FLOOR_M),
+        Trike::TukTuk => Some(TUK_TUK_FLOOR_M),
+        Trike::Remork | Trike::Tricycle | Trike::Mototaxi => None,
     }
 }
 
@@ -221,7 +232,11 @@ fn auto(shapes: &mut Shapes) {
             tub(0.9, 1.22, 0.6),
         ],
     );
-    span(shapes.fixed(FLOOR), [-0.4, 0.26, -0.58], [0.9, 0.33, 0.58]);
+    span(
+        shapes.fixed(FLOOR),
+        [-0.4, 0.26, -0.58],
+        [0.9, AUTO_FLOOR_M, 0.58],
+    );
     span(shapes.fixed(SEAT), [0.02, 0.33, -0.3], [0.42, 0.58, 0.3]);
     bench(shapes, [-0.82, 0.98], 0.54, SEAT);
     // The windscreen's frame and glass, leaning back to the hood.
@@ -314,7 +329,11 @@ fn tuk_tuk(shapes: &mut Shapes) {
     for z in [-0.675, 0.665] {
         span(trim, [-1.3, 0.5, z], [-0.12, 0.6, z + 0.01]);
     }
-    span(shapes.fixed(FLOOR), [-0.2, 0.3, -0.56], [0.84, 0.37, 0.56]);
+    span(
+        shapes.fixed(FLOOR),
+        [-0.2, 0.3, -0.56],
+        [0.84, TUK_TUK_FLOOR_M, 0.56],
+    );
     span(shapes.fixed(SEAT), [0.05, 0.37, -0.32], [0.46, 0.66, 0.32]);
     bench(shapes, [-1.1, 0.88], 0.58, [176, 30, 40]);
     let chrome = shapes.fixed(CHROME);

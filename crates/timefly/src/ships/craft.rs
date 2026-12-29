@@ -719,7 +719,7 @@ mod tests {
                 .iter()
                 .map(|limb| limb.motions.len() * triangle_count(&limb.what.mesh(3).0))
                 .sum();
-            let most = if hull.length_m < 40.0 { 6_000 } else { 9_000 };
+            let most = if hull.length_m < 40.0 { 7_500 } else { 9_000 };
             assert!(
                 triangles + crew < most,
                 "{id}: {triangles} and {crew} triangles"

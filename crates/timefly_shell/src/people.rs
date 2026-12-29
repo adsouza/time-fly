@@ -238,6 +238,7 @@ fn turn_heads(
 mod tests {
     use super::*;
     use crate::fly_camera::FlyState;
+    use bevy::asset::AssetPlugin;
     use bevy::math::DVec3;
     use std::time::Duration;
     use timefly_geom::people::{Folk, Mind};
@@ -255,7 +256,7 @@ mod tests {
 
     fn app() -> App {
         let mut app = App::new();
-        app.add_plugins((TransformPlugin, PeoplePlugin))
+        app.add_plugins((AssetPlugin::default(), TransformPlugin, PeoplePlugin))
             .init_resource::<Assets<Mesh>>()
             .init_resource::<Time<Virtual>>()
             .init_resource::<FlyState>();
@@ -306,7 +307,7 @@ mod tests {
         let mut app = app();
         let face = Face::new(head(3));
         let one = app.world_mut().spawn((face, face.place())).id();
-        let mut heavy = |app: &mut App, x: f64| {
+        let heavy = |app: &mut App, x: f64| {
             app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(x, 1.0, 0.0);
             pass(app, 2);
             let mesh = app.world().get::<Mesh3d>(one).unwrap();

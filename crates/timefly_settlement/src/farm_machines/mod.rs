@@ -7,6 +7,7 @@
 use crate::prelude::*;
 use bevy_mesh::Mesh;
 use std::f32::consts::TAU;
+use timefly_core::deep_time::CalendarYear;
 use timefly_geom::people::figure::{self, Clothes, Pose};
 use timefly_geom::people::{Figure, Folk, HEAD_M, Hat, Head, Headgear, Look};
 use timefly_geom::{Builder, taper, vertex_colour};
@@ -80,7 +81,7 @@ pub struct Driver {
 
 impl Driver {
     /// A driver of the country about `lat`, `lon` (degrees) in `year`, by a roll in [0, 1).
-    pub fn at(lat: f64, lon: f64, year: i32, roll: f32) -> Driver {
+    pub fn at(lat: f64, lon: f64, year: CalendarYear, roll: f32) -> Driver {
         const SHIRTS: [Colour; 5] = [
             [86, 112, 150],
             [168, 60, 52],
@@ -107,12 +108,12 @@ impl Driver {
         let seed = u64::from(roll.to_bits());
         let folk = Folk {
             skin,
-            ..Folk::everyone(year).women(0.3)
+            ..Folk::everyone(year.get()).women(0.3)
         };
         // Those out in the sun wear straw with a wide brim.
         let worn = if lat.abs() < 40. {
             Headgear::new(Hat::Wide(11), [206, 184, 132])
-        } else if year < 1960 {
+        } else if year.get() < 1960 {
             Headgear::new(Hat::Cap, [104, 98, 86])
         } else {
             Headgear::new(Hat::Peak, [58, 92, 64])

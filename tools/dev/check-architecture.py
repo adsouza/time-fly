@@ -393,7 +393,8 @@ RAW_YEARS = re.compile(
     r"|\bPRESENT_YEAR_CE\s*-"
     r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
 )
-RAW_YEAR_FILES = ("deep_time.rs",)
+# The geometry crate knows nothing of the core, so its people take a plain year.
+RAW_YEAR_FILES = ("deep_time.rs", "people/look.rs")
 
 # A date with a fraction is a `YearCe` (or a whole `CalendarYear`) in every crate, never a bare
 # scalar. Spans of years (`lead_years`, `step_years`) are plain numbers.

@@ -158,7 +158,7 @@ fn every_kind_of_car_is_built_to_its_size() {
             assert!(car.heads.len() > 3, "{stock:?}");
             for head in &car.heads {
                 // They face the middle of the car, their hats off its walls.
-                let ahead = Quat::from_rotation_y(head.yaw) * Vec3::X;
+                let ahead = bevy_math::Quat::from_rotation_y(head.yaw) * Vec3::X;
                 assert!(ahead.z * head.neck.z < -0.5, "{stock:?} {head:?}");
                 assert!(head.neck.z.abs() < side - 0.15, "{stock:?} {head:?}");
                 assert!((0.9..1.2).contains(&head.neck.y), "{stock:?} {head:?}");

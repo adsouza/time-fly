@@ -100,7 +100,7 @@ impl Limb {
 
     /// Its stretch between two shares of it, `more` thicker (m).
     pub fn draw(&self, b: &mut Builder, [from, to]: [f32; 2], more: f32) {
-        let steps = ((to - from) * 11.0).ceil().max(1.0);
+        let steps = ((to - from) * 8.0).ceil().max(1.0);
         let mut points: Vec<(Vec3, f32)> = Vec::new();
         // A round shoulder or hip rather than a sawn-off end, in one piece with the limb.
         if from == 0.0 {
@@ -210,8 +210,8 @@ impl Torso {
 
     /// Its stretch between two shares of its height, `more` stouter (m).
     pub fn draw(&self, b: &mut Builder, [from, to]: [f32; 2], more: f32) {
-        const SIDES: usize = 16;
-        let rows = ((to - from) * 11.0).ceil().max(1.0) as usize;
+        const SIDES: usize = 14;
+        let rows = ((to - from) * 9.0).ceil().max(1.0) as usize;
         let ring = |share: f32, u: f32, open: f32| {
             let [deep, broad] = self.half_at(share).map(|h| (h + more) * open);
             let (s, c) = (TAU * u).sin_cos();
@@ -225,8 +225,13 @@ impl Torso {
                 )
         };
         b.sheet(rows, SIDES, |u, v| ring(to + (from - to) * v, u, 1.0));
-        b.sheet(1, SIDES, |u, v| ring(to, u, v));
-        b.sheet(1, SIDES, |u, v| ring(from, u, 1.0 - v));
+        // What is under the skin of the rest needs no lids.
+        if more > 0.0 || to == 1.0 {
+            b.sheet(1, SIDES, |u, v| ring(to, u, v));
+        }
+        if more > 0.0 {
+            b.sheet(1, SIDES, |u, v| ring(from, u, 1.0 - v));
+        }
     }
 
     /// Where the shoulder on `side` is (1 the right).
