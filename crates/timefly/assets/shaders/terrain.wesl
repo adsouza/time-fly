@@ -256,6 +256,7 @@ const FLOWER_SUNFLOWER: f32 = 3.0;
 const FLOWER_TULIP: f32 = 4.0;
 const FLOWER_ROSE: f32 = 5.0;
 const FLOWER_RAPESEED: f32 = 6.0;
+const FLOWER_LAVENDER: f32 = 7.0;
 const SEED_CROP: u32 = 0xa7cc91u;
 const SEED_TULIP: u32 = 0x7a11b5u;
 const TULIP_BAND_M: f32 = 16.0;
@@ -263,6 +264,12 @@ const TULIP_COLOURS: u32 = 6u;
 const SUNFLOWERS: vec3<f32> = vec3<f32>(0.62, 0.42, 0.03);
 const ROSES: vec3<f32> = vec3<f32>(0.44, 0.17, 0.2);
 const RAPESEED: vec3<f32> = vec3<f32>(0.68, 0.6, 0.02);
+// Lavender's rows and the stony ground between them, `LAVENDER_ROW_M` from row to row
+// (`crops::LAVENDER_ROW_M`).
+const LAVENDER: vec3<f32> = vec3<f32>(0.17, 0.075, 0.56);
+const LAVENDER_LANE: vec3<f32> = vec3<f32>(0.17, 0.14, 0.1);
+const LAVENDER_ROW_M: f32 = 1.6;
+const LAVENDER_ROW_SHARE: f32 = 0.75;
 const TULIPS = array<vec3<f32>, 6>(
     vec3<f32>(0.52, 0.03, 0.03),
     vec3<f32>(0.68, 0.46, 0.04),
@@ -2340,6 +2347,7 @@ fn flower_mean(flower: f32) -> vec3<f32> {
     if flower == FLOWER_SUNFLOWER { return SUNFLOWERS; }
     if flower == FLOWER_TULIP { return TULIPS_MEAN; }
     if flower == FLOWER_ROSE { return ROSES; }
+    if flower == FLOWER_LAVENDER { return mix(LAVENDER_LANE, LAVENDER, LAVENDER_ROW_SHARE); }
     return RAPESEED;
 }
 
@@ -2351,6 +2359,10 @@ fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> v
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if roll < field.x || roll >= field.y || !in_flower_box(i, xz) { continue; }
+        if field.z == FLOWER_LAVENDER {
+            let row = cos(across * (2.0 * PI / LAVENDER_ROW_M)) * octave_weight(footprint, LAVENDER_ROW_M);
+            return mix(LAVENDER_LANE, LAVENDER, LAVENDER_ROW_SHARE + (1.0 - LAVENDER_ROW_SHARE) * row);
+        }
         if field.z != FLOWER_TULIP { return flower_mean(field.z); }
         let band = i32(floor((across + 0.4) / TULIP_BAND_M));
         let pick = unit_hash(vec2<i32>(band + key.x * 31, key.y), SEED_TULIP);

@@ -24,11 +24,13 @@ pub enum Crop {
     Rose,
     /// Rapeseed, and India's mustard, in yellow flower.
     Rapeseed,
+    /// Lavender and lavandin, in rows twice as far apart as other crops'.
+    Lavender,
 }
 
 impl Crop {
     /// Every crop, in discriminant order.
-    pub const ALL: [Crop; 7] = [
+    pub const ALL: [Crop; 8] = [
         Crop::Wheat,
         Crop::Corn,
         Crop::Rice,
@@ -36,6 +38,7 @@ impl Crop {
         Crop::Tulip,
         Crop::Rose,
         Crop::Rapeseed,
+        Crop::Lavender,
     ];
 
     /// Whether its grown fields are shown in flower.
@@ -67,11 +70,12 @@ pub struct CropTable {
     pub rose: Vec<Area>,
     pub rapeseed: Vec<Area>,
     pub rapeseed_belt: Vec<Area>,
+    pub lavender: Vec<Area>,
 }
 
 impl CropTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 17] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 18] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -90,6 +94,7 @@ impl CropTable {
             ("rose", &self.rose),
             ("rapeseed", &self.rapeseed),
             ("rapeseed_belt", &self.rapeseed_belt),
+            ("lavender", &self.lavender),
         ]
     }
 }
@@ -115,10 +120,15 @@ const SUNFLOWER_SHARES: [f32; 3] = [0.2, 0.08, 0.1];
 const TULIP_SHARES: [f32; 2] = [0.6, 0.25];
 /// The share of the fields under roses in the valleys that grow them for their oil.
 const ROSE_SHARE: f32 = 0.25;
+/// The share of the fields under lavender on Provence's plateaus.
+const LAVENDER_SHARE: f32 = 0.45;
 /// Where in the rolls the rapeseed fields begin, clear of the sunflowers', and the share of the
 /// fields under them where they are a main crop and where they are one among many.
 const RAPESEED_FROM: f32 = 0.35;
 const RAPESEED_SHARES: [f32; 2] = [0.28, 0.12];
+
+/// How far apart (m) the rows of lavender stand: every second row of a field.
+pub const LAVENDER_ROW_M: f64 = 1.6;
 
 /// How wide (m) a bulb field's bands of one colour are.
 pub const TULIP_BAND_M: f64 = 16.0;
@@ -173,6 +183,7 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
         (Rose, [0.0, ROSE_SHARE], &t.rose, false),
         (Sunflower, sun(belt), &t.sunflower_belt, false),
         (Sunflower, sun(among), &t.sunflower, false),
+        (Lavender, [0.0, LAVENDER_SHARE], &t.lavender, false),
         (Rapeseed, rape(main), &t.rapeseed_belt, false),
         (Rapeseed, rape(minor), &t.rapeseed, false),
         (Sunflower, sun(gardens), &t.native_sunflower, true),
@@ -346,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn tulips_and_roses_keep_to_their_fields() {
+    fn tulips_roses_and_lavender_keep_to_their_fields() {
         let share = |crop, year, lat, lon| {
             let rolls = 1_000;
             let grown = (0..rolls)
@@ -367,8 +378,13 @@ mod tests {
         assert!((share(Rose, 1776, 42.6, 25.4) - 0.25).abs() < 0.01);
         assert_eq!(share(Rose, 1857, 37.8, 30.5), 0.);
         assert!((share(Rose, 1929, 37.8, 30.5) - 0.25).abs() < 0.01);
+        // Sault, once the wild lavender was planted out; Valensole, with the lavandin.
+        assert_eq!(share(Lavender, 1857, 44.09, 5.41), 0.);
+        assert!((share(Lavender, 1929, 44.09, 5.41) - 0.45).abs() < 0.01);
+        assert_eq!(share(Lavender, 1929, 43.84, 5.98), 0.);
+        assert!((share(Lavender, 1991, 43.84, 5.98) - 0.45).abs() < 0.01);
         // Not in Kent, nor in Utrecht.
-        for crop in [Tulip, Rose] {
+        for crop in [Tulip, Rose, Lavender] {
             assert_eq!(share(crop, 1991, 51.2, 0.7), 0.);
             assert_eq!(share(crop, 1991, 52.09, 5.3), 0.);
         }
@@ -408,6 +424,7 @@ mod tests {
             (YearsBp(0.), 52.5, -106.),
             (year(1991), 49.5, 2.5),
             (year(1776), 28., 75.),
+            (YearsBp(0.), 43.9, 5.9),
         ] {
             let frame = RegionFrame {
                 center: geo_to_render(latlon_to_geo(lat, lon)),
@@ -453,6 +470,7 @@ mod tests {
             &t.rose,
             &t.rapeseed,
             &t.rapeseed_belt,
+            &t.lavender,
         ];
         let apart = |a: [f64; 2], b: [f64; 2]| a[1] <= b[0] || b[1] <= a[0];
         for f in flowers.into_iter().flatten() {

@@ -126,6 +126,10 @@ A spot is in a range when any of its boxes holds it.
   bougainvillea is [native to South America from Brazil and Peru to Argentina, and was spread from Europe's nurseries and Kew in the 19th
   century](https://en.wikipedia.org/wiki/Bougainvillea), after [Commerson found it at Rio in the 1760s](https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/AB/Bougainvillea).
   Frost keeps it off houses higher than 500 m above the sea, or 2,200 m within 28° of the equator.
+- `crops.json`, `lavender`: 45 in 100 of the fields there, the project's own estimate, as are the boxes' edges.
+  [Fields were first planted in the early 20th century, above about 700 m round Sault, the Lure and Valensole; until then
+  lavender was cut wild](https://www.beyond.fr/flora/lavender.html); [lavandin has been grown since the
+  1950s, and Provence has some 20,000 ha of the two](https://www.reussir.fr/articles/horizon-voyage-au-coeur-de-lor-bleu-de-la-provence).
 - `plants.json`, `wild_cherry` and `garden_cherry`, and `groves.json`: the game has no seasons, so every cherry is in
   blossom. Wild ones are 9 in 100 of the broadleaved trees: *Prunus jamasakura* grows in the
   [low mountains and secondary forests from the Kanto to Kyushu, and is said to be native to Korea](https://en.wikipedia.org/wiki/Prunus_jamasakura).
