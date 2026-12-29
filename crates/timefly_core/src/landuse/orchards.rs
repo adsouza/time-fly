@@ -29,14 +29,20 @@ pub enum FruitTree {
     Persimmon,
     /// Whose pods grow from its trunk.
     Cacao,
+    /// *Opuntia*, which grows wild or as a hedge, and in no orchard.
+    PricklyPear,
+    /// A climbing cactus, trained over posts.
+    DragonFruit,
 }
 
 impl FruitTree {
-    pub const ALL: [FruitTree; 4] = [
+    pub const ALL: [FruitTree; 6] = [
         FruitTree::Citrus,
         FruitTree::Pomegranate,
         FruitTree::Persimmon,
         FruitTree::Cacao,
+        FruitTree::PricklyPear,
+        FruitTree::DragonFruit,
     ];
 
     /// Its crown's colour from high above (linear), fruit and all.
@@ -46,6 +52,7 @@ impl FruitTree {
             FruitTree::Pomegranate => [0.11, 0.115, 0.03],
             FruitTree::Persimmon => [0.3, 0.12, 0.022],
             FruitTree::Cacao => [0.035, 0.075, 0.018],
+            FruitTree::PricklyPear | FruitTree::DragonFruit => [0.085, 0.13, 0.045],
         }
     }
 }
@@ -288,6 +295,7 @@ mod tests {
             (Persimmon, (34.5, 136.0), 500, 1000),
             (Cacao, (15.0, -92.3), -2500, -1500),
             (Cacao, (6.7, -1.6), 1857, 1929),
+            (DragonFruit, (11.0, 108.0), 1929, 1991),
         ];
         for (tree, (lat, lon), before, since) in known {
             assert!(

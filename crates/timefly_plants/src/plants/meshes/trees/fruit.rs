@@ -3,6 +3,7 @@
 //! colours. They are larger than life, to be told apart from the wing. The low mesh keeps the
 //! crown alone.
 
+use super::super::cacti;
 use super::*;
 use crate::plants::material::LEAF_GROVE;
 use crate::plants::material::LEAF_ORCHARD;
@@ -164,6 +165,9 @@ pub(super) fn crowns(kind: PlantKind) -> Option<[Crown; 3]> {
 
 /// The tone of a fruit tree's leaves.
 pub(in crate::plants) fn leaves(kind: PlantKind) -> Option<f32> {
+    if kind == PlantKind::DragonFruit {
+        return Some(LEAF_ORCHARD);
+    }
     bearing(kind).map(|b| b.leaves)
 }
 
@@ -174,6 +178,16 @@ pub(super) fn cards(kind: PlantKind) -> (usize, f32) {
 
 /// Every variant of a fruit tree at `lod`.
 pub(in super::super) fn builds(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
+    let own: Option<fn(usize, PlantLod) -> PlantVariantMeshes> = match kind {
+        PlantKind::PricklyPear => Some(cacti::prickly_pear),
+        PlantKind::DragonFruit => Some(cacti::dragon_fruit),
+        _ => None,
+    };
+    if let Some(build) = own {
+        return (0..super::super::PLANT_VARIANTS)
+            .map(|v| build(v, lod))
+            .collect();
+    }
     (0..super::super::PLANT_VARIANTS)
         .map(|v| broadleaf_canopy(kind, v, lod))
         .collect()

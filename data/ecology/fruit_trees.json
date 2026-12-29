@@ -344,6 +344,18 @@
       "trees": ["Cacao"]
     },
     {
+      "name": "Bình Thuận",
+      "area": {"lat": [10.7, 11.4], "lon": [107.6, 108.9], "since_ce": 1985},
+      "share": 0.55,
+      "trees": ["DragonFruit"]
+    },
+    {
+      "name": "The Mekong delta today",
+      "area": {"lat": [9.0, 10.7], "lon": [105.0, 106.9], "since_ce": 1985, "note": "dragon fruit in Long An and Tiền Giang"},
+      "share": 0.2,
+      "trees": ["DragonFruit", "DragonFruit"]
+    },
+    {
       "name": "Fergana",
       "area": {"lat": [40.0, 41.3], "lon": [70.3, 73.1], "since_ce": -300},
       "share": 0.12,
@@ -418,6 +430,43 @@
       "share": 0.04,
       "areas": [
         {"lat": [-12.0, 2.5], "lon": [-79.0, -60.0], "since": 10000, "note": "wild along the upper Amazon"}
+      ]
+    },
+    {
+      "tree": "PricklyPear",
+      "share": 0.3,
+      "areas": [
+        {"lat": [15.0, 37.0], "lon": [-118.0, -96.0], "since": 10000, "note": "Mexico and the deserts north of it, their home"},
+        {"lat": [-1.5, 0.8], "lon": [-91.9, -89.1], "since": 10000, "note": "the Galápagos' own"}
+      ]
+    },
+    {
+      "tree": "PricklyPear",
+      "share": 0.08,
+      "areas": [
+        {"lat": [35.8, 41.0], "lon": [-9.5, 0.5], "since_ce": 1550, "note": "southern Spain and Portugal"},
+        {"lat": [35.7, 41.3], "lon": [8.0, 18.6], "since_ce": 1570, "note": "Sardinia, Sicily, Malta and Calabria"},
+        {"lat": [34.8, 38.5], "lon": [20.5, 27.5], "since_ce": 1650, "note": "southern Greece"},
+        {"lat": [29.5, 37.2], "lon": [-10.0, 7.99], "since_ce": 1600, "note": "Morocco and Algeria"},
+        {"lat": [31.0, 33.5], "lon": [34.2, 36.0], "since_ce": 1750, "note": "Palestine's hedges"},
+        {"lat": [12.5, 16.5], "lon": [37.5, 40.0], "since_ce": 1850, "note": "Eritrea and Tigray"},
+        {"lat": [13.0, 22.0], "lon": [74.0, 80.0], "since_ce": 1750, "note": "the Deccan"}
+      ]
+    },
+    {
+      "tree": "PricklyPear",
+      "share": 0.2,
+      "areas": [
+        {"lat": [27.6, 29.5], "lon": [-18.3, -13.3], "since_ce": 1560, "note": "the Canary Islands, later for cochineal"},
+        {"lat": [-34.0, -31.0], "lon": [22.0, 27.5], "since_ce": 1800, "note": "the Karoo and the eastern Cape"},
+        {"lat": [-25.7, -22.0], "lon": [43.4, 47.0], "since_ce": 1780, "note": "southern Madagascar"}
+      ]
+    },
+    {
+      "tree": "PricklyPear",
+      "share": 0.5,
+      "areas": [
+        {"lat": [-31.0, -22.5], "lon": [147.0, 152.5], "since_ce": 1870, "until_ce": 1932, "note": "Queensland and New South Wales, until the cactus moth"}
       ]
     }
   ]

@@ -28,6 +28,8 @@ pub fn kind(tree: FruitTree) -> PlantKind {
         FruitTree::Pomegranate => PlantKind::Pomegranate,
         FruitTree::Persimmon => PlantKind::Persimmon,
         FruitTree::Cacao => PlantKind::Cacao,
+        FruitTree::PricklyPear => PlantKind::PricklyPear,
+        FruitTree::DragonFruit => PlantKind::DragonFruit,
     }
 }
 
@@ -38,6 +40,8 @@ pub fn height_m(tree: FruitTree) -> [f32; 2] {
         FruitTree::Pomegranate => [3.0, 4.6],
         FruitTree::Persimmon => [4.5, 7.5],
         FruitTree::Cacao => [4.5, 7.0],
+        FruitTree::PricklyPear => [1.4, 3.2],
+        FruitTree::DragonFruit => [1.8, 2.3],
     }
 }
 
@@ -48,14 +52,17 @@ pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
         PlantKind::Pomegranate => (0.045, [0.2, 0.22, 0.18][v]),
         PlantKind::Persimmon => (0.042, [0.3, 0.33, 0.28][v]),
         PlantKind::Cacao => (0.042, [0.36, 0.4, 0.34][v]),
+        PlantKind::DragonFruit => (0.045, 0.6),
         _ => return None,
     })
 }
 
 /// Whether `tree` stands in the place of a plant of the mix of this kind.
 fn stands_for(tree: FruitTree, k: PlantKind) -> bool {
-    let _ = tree;
-    k == PlantKind::BroadleafTree
+    match tree {
+        FruitTree::PricklyPear => matches!(k, PlantKind::Cactus | PlantKind::Shrub),
+        _ => k == PlantKind::BroadleafTree,
+    }
 }
 
 /// Whether `kind` is one of these, whose height is its own and not the woods' round it.
@@ -203,5 +210,19 @@ mod tests {
             0.04
         ));
         assert_eq!(share(BroadleafTree, Cacao, 1991, (-4.0, -45.0), false), 0.0);
+        // Prickly pears among Mexico's cacti and shrubs, and in Sicily since the Spanish.
+        assert!(near(
+            share(Cactus, PricklyPear, -7000, (22.0, -101.0), false),
+            0.3
+        ));
+        assert!(near(
+            share(Shrub, PricklyPear, 1776, (37.5, 14.0), false),
+            0.08
+        ));
+        assert_eq!(share(Shrub, PricklyPear, 1000, (37.5, 14.0), false), 0.0);
+        assert_eq!(
+            share(BroadleafTree, PricklyPear, 1776, (37.5, 14.0), false),
+            0.0
+        );
     }
 }

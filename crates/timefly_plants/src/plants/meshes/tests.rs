@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        21 * 3 + 8 * 2 + 14,
+        22 * 3 + 9 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -141,6 +141,7 @@ fn every_kind_has_three_variants_within_budget() {
                 | PlantKind::GoldenPoppy
                 | PlantKind::Heather => FLOWER_TRIANGLES,
                 PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
+                PlantKind::PricklyPear if lod == PlantLod::Full => PRICKLY_PEAR_TRIANGLES,
                 _ if lod == PlantLod::Full && fruit_leaves(kind).is_some() => FRUIT_TREE_TRIANGLES,
                 _ => triangle_budget(kind.class(), lod).unwrap(),
             };
@@ -225,6 +226,7 @@ fn parts_are_coded() {
                             (PlantPart::Leaf, PlantKind::CherryTree) => &[LEAF_CHERRY],
                             (PlantPart::Leaf, PlantKind::Jacaranda) => &[LEAF_JACARANDA],
                             (PlantPart::Leaf, PlantKind::Citrus) => &[LEAF_GROVE],
+                            (PlantPart::Leaf, PlantKind::DragonFruit) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Pomegranate) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Persimmon) => &[LEAF_PERSIMMON],
                             (PlantPart::Leaf, PlantKind::Cacao) => &[LEAF_GROVE],
@@ -353,7 +355,10 @@ fn kinds_are_built_from_their_parts() {
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
-            WildRose | Citrus | Pomegranate | Persimmon | Cacao => &[Bark, Leaf, Painted],
+            PricklyPear => &[Painted],
+            WildRose | Citrus | Pomegranate | Persimmon | Cacao | DragonFruit => {
+                &[Bark, Leaf, Painted]
+            }
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
             | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
