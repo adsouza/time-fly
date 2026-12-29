@@ -127,6 +127,32 @@ pub fn room(home: &Home, index: usize, style: &Style, out: &mut Vec<Patch>) {
     }
 }
 
+/// What a shop's room is finished in: its walls, their tiled or panelled part and how high it is,
+/// the skirting, the floor and the ceiling.
+pub(crate) struct ShopFinish {
+    pub wall: (S, Tint),
+    pub dado: Option<((S, Tint), f32)>,
+    pub skirting: Tint,
+    pub floor: (S, Tint),
+    pub ceiling: (S, Tint),
+}
+
+/// The floor, the ceiling and the walls of a shop's room, its openings left bare.
+pub(crate) fn shop(r: &Room, finish: ShopFinish, out: &mut Vec<Patch>) {
+    let face = Finish {
+        wall: finish.wall,
+        dado: finish.dado,
+        skirting: Some(finish.skirting),
+        floor: finish.floor,
+        ceiling: finish.ceiling,
+    };
+    ground(r, &face, None, out);
+    ceiling(r, &face, None, out);
+    for run in &r.walls {
+        wall(r, run, &face, out);
+    }
+}
+
 /// The cells of the floor's plan within the room's walls and out of `hole`, no wider than
 /// `grain`.
 fn cells(r: &Room, hole: Option<Rect>, grain: f32, mut each: impl FnMut(&[Vec2])) {

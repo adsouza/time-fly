@@ -15,14 +15,14 @@ pub use translations::{
 use crate::deep_time::YearCe;
 
 pub const SHOP_ATLAS_COLS: u32 = 8;
-pub const SHOP_ATLAS_ROWS: u32 = 40;
+pub const SHOP_ATLAS_ROWS: u32 = 42;
 pub const SHOP_CELL_W: u32 = 256;
 pub const SHOP_CELL_H: u32 = 64;
 pub const SHOP_ATLAS_W: u32 = SHOP_ATLAS_COLS * SHOP_CELL_W;
 pub const SHOP_ATLAS_H: u32 = SHOP_ATLAS_ROWS * SHOP_CELL_H;
 
 /// Total number of commercial shop entries in [`SHOPS`].
-pub const SHOP_COUNT: usize = 316;
+pub const SHOP_COUNT: usize = 332;
 /// Index of the first ancient/early-medieval shop entry in [`SHOPS`].
 pub const ANCIENT_SHOP_START: usize = 252;
 /// Number of ancient/early-medieval shop entries in [`SHOPS`].
@@ -180,6 +180,12 @@ pub enum ShopProp {
     ChefCloche,
     SandwichSign,
     DimSumBasket,
+    OpenBook,
+    RockingHorse,
+    SpinningTop,
+    TinSoldier,
+    TeddyBear,
+    ToyBlocks,
 }
 
 /// Bitmask of world regions where a commercial storefront archetype may appear.
@@ -257,6 +263,8 @@ impl ShopEntry {
 }
 
 const INF: f64 = f64::INFINITY;
+/// The last year of the bookshops and toy shops: they belong to 1991 and before.
+const LAST_BOOKS_AND_TOYS_CE: f64 = 2005.0;
 
 const fn shop_entry(
     name: &'static str,
@@ -3481,6 +3489,154 @@ pub const SHOPS: &[ShopEntry] = &[
             .or(ShopRegions::FRANGISTAN)
             .or(ShopRegions::NORTH_AMERICA),
     ),
+    // Bookshops and toy shops (316..332), till about 2005.
+    shop_entry(
+        "Moby Thick Books",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1851.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([42, 66, 92]),
+        [28, 44, 66],
+        [238, 230, 208],
+    ),
+    shop_entry(
+        "Paige Turner & Sons",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1700.0, LAST_BOOKS_AND_TOYS_CE),
+        None,
+        [38, 58, 44],
+        [222, 190, 112],
+    ),
+    shop_entry(
+        "Crime & Punctuation",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1866.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([112, 32, 34]),
+        [30, 28, 30],
+        [232, 214, 186],
+    ),
+    regional_shop_entry(
+        "Quill & Quarto",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1480.0, LAST_BOOKS_AND_TOYS_CE),
+        None,
+        [86, 52, 34],
+        [236, 220, 180],
+        ShopRegions::FRANGISTAN.or(ShopRegions::EURASIA),
+    ),
+    shop_entry(
+        "The Dog-Eared Page",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1850.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([176, 132, 70]),
+        [92, 58, 38],
+        [244, 232, 206],
+    ),
+    shop_entry(
+        "The Novel Idea",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1740.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([58, 92, 84]),
+        [36, 74, 70],
+        [240, 230, 200],
+    ),
+    regional_shop_entry(
+        "1001 Nights, No Returns",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1700.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([34, 62, 112]),
+        [26, 42, 86],
+        [232, 196, 104],
+        ShopRegions::MENA,
+    ),
+    regional_shop_entry(
+        "Journey to the Best Books",
+        ShopProp::OpenBook,
+        SignBadge::None,
+        (1600.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([150, 38, 32]),
+        [120, 28, 26],
+        [240, 212, 132],
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    shop_entry(
+        "Hobby Horsing Around",
+        ShopProp::RockingHorse,
+        SignBadge::None,
+        (1760.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([182, 54, 46]),
+        [154, 40, 38],
+        [250, 236, 204],
+    ),
+    shop_entry(
+        "The Spinning Top Shop",
+        ShopProp::SpinningTop,
+        SignBadge::None,
+        (1500.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([60, 120, 132]),
+        [36, 92, 104],
+        [250, 232, 176],
+    ),
+    shop_entry(
+        "Tin Soldiers of Fortune",
+        ShopProp::TinSoldier,
+        SignBadge::None,
+        (1775.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([40, 58, 110]),
+        [32, 46, 92],
+        [240, 214, 130],
+    ),
+    shop_entry(
+        "Wind-Up Merchants",
+        ShopProp::ToyBlocks,
+        SignBadge::None,
+        (1870.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([210, 160, 60]),
+        [58, 92, 62],
+        [252, 236, 190],
+    ),
+    shop_entry(
+        "Bear Necessities",
+        ShopProp::TeddyBear,
+        SignBadge::Bear,
+        (1903.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([150, 98, 56]),
+        [108, 66, 38],
+        [252, 234, 200],
+    ),
+    shop_entry(
+        "Yo-Yo Ma & Pa's",
+        ShopProp::ToyBlocks,
+        SignBadge::None,
+        (1929.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([214, 72, 54]),
+        [238, 196, 66],
+        [126, 30, 36],
+    ),
+    shop_entry(
+        "Toys Were Us",
+        ShopProp::ToyBlocks,
+        SignBadge::None,
+        (1957.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([230, 120, 40]),
+        [250, 246, 236],
+        [42, 92, 176],
+    ),
+    shop_entry(
+        "Slinky Business",
+        ShopProp::ToyBlocks,
+        SignBadge::None,
+        (1945.0, LAST_BOOKS_AND_TOYS_CE),
+        Some([120, 72, 150]),
+        [84, 46, 118],
+        [252, 226, 120],
+    ),
 ];
 
 /// Returns the UV rectangle `(uv_min, uv_max)` in the shared sign atlas, inset by half a texel
@@ -3752,6 +3908,33 @@ mod tests {
         assert!(y2026.contains(&"Cracked Screen Palace"));
         assert!(!y2026.contains(&"Dots & Dashes"));
         assert!(!y2026.contains(&"Blockbluster"));
+    }
+
+    /// Every region has bookshops and toy shops in 1991 and as far back as it had such shops.
+    #[test]
+    fn books_and_toys_are_sold_in_1991_and_before() {
+        let sold = |prop: fn(ShopProp) -> bool, year: f64, region: ShopRegions| {
+            let open =
+                |&id: &u16| prop(shop(id).prop) && active_in_region(id, YearCe(year), region);
+            (0..SHOPS.len() as u16).filter(open).count()
+        };
+        let books = |p: ShopProp| p == ShopProp::OpenBook;
+        let toys = |p: ShopProp| {
+            use ShopProp as P;
+            matches!(
+                p,
+                P::RockingHorse | P::SpinningTop | P::TinSoldier | P::TeddyBear | P::ToyBlocks
+            )
+        };
+        for region in ShopRegions::ALL_REGIONS {
+            for (year, few) in [(1776.0, 1), (1857.0, 3), (1929.0, 5), (1991.0, 5)] {
+                assert!(sold(books, year, region) >= few.min(5), "{region:?} {year}");
+                assert!(sold(toys, year, region) >= few, "{region:?} {year}");
+            }
+            assert_eq!(sold(books, 2026.0, region) + sold(toys, 2026.0, region), 0);
+            assert_eq!(sold(books, 1450.0, region) + sold(toys, 1450.0, region), 0);
+        }
+        assert_eq!(sold(books, 1526.0, ShopRegions::FRANGISTAN), 1);
     }
 
     #[test]

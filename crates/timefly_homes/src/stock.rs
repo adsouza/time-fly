@@ -171,13 +171,13 @@ impl Model {
 }
 
 const WARM: Tint = [1.0, 0.62, 0.30];
-const FLAME: Tint = [1.0, 0.45, 0.13];
-const SOFT_WHITE: Tint = [1.0, 0.86, 0.68];
+pub(crate) const FLAME: Tint = [1.0, 0.45, 0.13];
+pub(crate) const SOFT_WHITE: Tint = [1.0, 0.86, 0.68];
 
-struct Maker<'a> {
-    style: &'a Style,
-    dice: Dice,
-    out: Model,
+pub(crate) struct Maker<'a> {
+    pub(crate) style: &'a Style,
+    pub(crate) dice: Dice,
+    pub(crate) out: Model,
 }
 
 fn v(x: f32, y: f32, z: f32) -> Vec3 {
@@ -185,12 +185,12 @@ fn v(x: f32, y: f32, z: f32) -> Vec3 {
 }
 
 impl Maker<'_> {
-    fn block(&mut self, s: S, c: Tint, lo: [f32; 3], hi: [f32; 3]) {
+    pub(crate) fn block(&mut self, s: S, c: Tint, lo: [f32; 3], hi: [f32; 3]) {
         block(s, c, lo.into(), hi.into(), &mut self.out.patches);
     }
 
     /// A box `w` wide about the middle, from `y` up `h` and from `z` forward `d`.
-    fn mid(&mut self, s: S, c: Tint, w: f32, [y, h]: [f32; 2], [z, d]: [f32; 2]) {
+    pub(crate) fn mid(&mut self, s: S, c: Tint, w: f32, [y, h]: [f32; 2], [z, d]: [f32; 2]) {
         self.block(s, c, [-w / 2.0, y, z], [w / 2.0, y + h, z + d]);
     }
 
@@ -199,12 +199,19 @@ impl Maker<'_> {
         self.block(S::Wood, c, lo, hi);
     }
 
-    fn turned(&mut self, s: S, c: Tint, foot: [f32; 3], sides: u32, profile: &[[f32; 2]]) {
+    pub(crate) fn turned(
+        &mut self,
+        s: S,
+        c: Tint,
+        foot: [f32; 3],
+        sides: u32,
+        profile: &[[f32; 2]],
+    ) {
         turned(s, c, foot.into(), profile, sides, &mut self.out.patches);
     }
 
     /// Four legs `t` thick under a top `w` by `d` at height `h`, from `z` forward.
-    fn legs(&mut self, c: Tint, w: f32, z: f32, d: f32, h: f32, t: f32) {
+    pub(crate) fn legs(&mut self, c: Tint, w: f32, z: f32, d: f32, h: f32, t: f32) {
         for x in [-w / 2.0, w / 2.0 - t] {
             for z in [z, z + d - t] {
                 self.block(S::Wood, c, [x, 0.0, z], [x + t, h, z + t]);
@@ -213,27 +220,27 @@ impl Maker<'_> {
     }
 
     /// A top on four legs.
-    fn table(&mut self, w: f32, d: f32, h: f32, z: f32) {
+    pub(crate) fn table(&mut self, w: f32, d: f32, h: f32, z: f32) {
         let c = self.style.wood;
         self.legs(c, w - 0.08, z + 0.04, d - 0.08, h - 0.04, 0.06);
         self.mid(S::Wood, shade(c, 1.1), w, [h - 0.045, 0.045], [z, d]);
         self.solid(w, [h - 0.1, h], [z, z + d]);
     }
 
-    fn solid(&mut self, w: f32, y: [f32; 2], z: [f32; 2]) {
+    pub(crate) fn solid(&mut self, w: f32, y: [f32; 2], z: [f32; 2]) {
         self.out
             .solids
             .push([v(-w / 2.0, y[0], z[0]), v(w / 2.0, y[1], z[1])]);
     }
 
     /// Everything made so far from the patch `from` on shines by itself.
-    fn glow(&mut self, from: usize) {
+    pub(crate) fn glow(&mut self, from: usize) {
         for p in &mut self.out.patches[from..] {
             p.glows = true;
         }
     }
 
-    fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
+    pub(crate) fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
         self.out.lamp = Some(Lamp {
             at: at.into(),
             colour,
@@ -242,7 +249,7 @@ impl Maker<'_> {
     }
 
     /// Logs with flames over them, `r` across, burning at `at`.
-    fn fire(&mut self, at: [f32; 3], r: f32) {
+    pub(crate) fn fire(&mut self, at: [f32; 3], r: f32) {
         let [x, y, z] = at;
         let char = tint(0x2b1d15);
         self.block(
@@ -295,7 +302,7 @@ impl Maker<'_> {
         );
     }
 
-    fn bowl(&mut self, foot: [f32; 3], r: f32, c: Tint) {
+    pub(crate) fn bowl(&mut self, foot: [f32; 3], r: f32, c: Tint) {
         self.turned(
             S::Plain,
             c,
@@ -329,7 +336,7 @@ impl Maker<'_> {
     }
 
     /// A chair with its back towards -z, facing +z, at (`x`, `z`); turned round where `back`.
-    fn chair(&mut self, x: f32, z: f32, back: bool, c: Tint) {
+    pub(crate) fn chair(&mut self, x: f32, z: f32, back: bool, c: Tint) {
         let (s, t) = (0.42, 0.035);
         let at = z;
         for (dx, dz) in [(0.0, 0.0), (s - t, 0.0), (0.0, s - t), (s - t, s - t)] {
@@ -401,7 +408,7 @@ impl Maker<'_> {
     }
 
     /// An upright case of `w` by `h` by `d` with `shelves` in it, open to the front.
-    fn case(&mut self, w: f32, h: f32, d: f32, shelves: u32) {
+    pub(crate) fn case(&mut self, w: f32, h: f32, d: f32, shelves: u32) {
         let c = self.style.wood;
         for x in [-w / 2.0, w / 2.0 - 0.03] {
             self.block(S::Wood, c, [x, 0.0, 0.0], [x + 0.03, h, d]);
@@ -415,7 +422,7 @@ impl Maker<'_> {
     }
 
     /// A box with doors or drawers drawn on its front as raised panels, `cols` by `rows`.
-    fn cabinet(&mut self, c: Tint, w: f32, y: [f32; 2], d: f32, cols: u32, rows: u32) {
+    pub(crate) fn cabinet(&mut self, c: Tint, w: f32, y: [f32; 2], d: f32, cols: u32, rows: u32) {
         let h = y[1] - y[0];
         self.mid(S::Wood, c, w, [y[0], h], [0.0, d]);
         let (pw, ph) = (w / cols as f32, h / rows as f32);

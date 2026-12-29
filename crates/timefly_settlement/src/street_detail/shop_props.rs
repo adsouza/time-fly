@@ -137,7 +137,180 @@ pub(super) fn prop_model(
         | ShopProp::ChefCloche
         | ShopProp::SandwichSign
         | ShopProp::DimSumBasket => restaurant_prop_b(out, &rig, y_sign, z_side, prop),
+        ShopProp::OpenBook => book_prop(out, &rig, y_sign, z_side),
+        ShopProp::RockingHorse
+        | ShopProp::SpinningTop
+        | ShopProp::TinSoldier
+        | ShopProp::TeddyBear
+        | ShopProp::ToyBlocks => {
+            rig.bracket(out, y_sign + 0.36, z_side);
+            toy_prop(out, &rig, Vec3::new(0.46, y_sign, z_side), prop);
+        }
         _ => era_prop(out, &rig, y_sign, z_side, prop, era),
+    }
+}
+
+/// An open book over the door, and a stall of secondhand ones under the window.
+fn book_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32) {
+    rig.bracket(out, y + 0.32, z);
+    let at = |x: f32, up: f32, along: f32| Vec3::new(x, y + up, z + along);
+    rig.rod(out, IRON, at(0.44, 0.12, 0.0), at(0.44, 0.32, 0.0), 0.012);
+    // The leaves fall away from the spine on either side.
+    for side in [-1.0_f32, 1.0] {
+        for (k, c) in [(0, RED), (1, WHITE), (2, LINEN), (3, WHITE)] {
+            let k = k as f32;
+            let (out_m, half) = (0.17 - 0.012 * k, 0.026);
+            let mid = at(0.44, -0.06 + 0.045 * k, side * out_m * 0.55);
+            let size = Vec3::new(0.4 - 0.02 * k, half, out_m);
+            rig.box_at(out, c, mid + Vec3::Y * 0.02 * k, size);
+        }
+    }
+    rig.rod(out, RED, at(0.24, -0.02, 0.0), at(0.64, -0.02, 0.0), 0.03);
+    let foot = Vec3::new(0.32, 0.0, -0.55);
+    for end in [-0.42, 0.42] {
+        let leg = foot + Vec3::new(0.0, 0.3, end);
+        rig.box_at(out, DARK_WOOD, leg, Vec3::new(0.28, 0.6, 0.04));
+    }
+    let tray = foot + Vec3::Y * 0.62;
+    rig.box_at(out, DARK_WOOD, tray, Vec3::new(0.34, 0.05, 0.96));
+    let spines = [
+        RED, LINEN, GREEN, BLUE, DARK_WOOD, OCHRE, PURPLE, TERRACOTTA, WHITE, BLUE, RED, BLACK,
+        LINEN, OCHRE,
+    ];
+    for (k, c) in spines.into_iter().enumerate() {
+        let tall = 0.17 + 0.03 * ((k * 5) % 4) as f32;
+        let mid = tray + Vec3::new(0.02, 0.025 + tall / 2.0, -0.42 + 0.0645 * k as f32);
+        rig.box_at(out, c, mid, Vec3::new(0.2, tall, 0.05));
+    }
+}
+
+/// A toy hung over the door, its middle at `at`.
+fn toy_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, at: Vec3, prop: ShopProp) {
+    let p = |x: f32, y: f32, z: f32| at + Vec3::new(x, y, z);
+    let hung = |out: &mut HashMap<[u8; 3], Builder>, top: f32| {
+        rig.rod(out, IRON, p(0.0, top, 0.0), p(0.0, 0.36, 0.0), 0.012);
+    };
+    match prop {
+        ShopProp::RockingHorse => {
+            hung(out, 0.1);
+            rig.rod(out, WHITE, p(-0.17, 0.02, 0.0), p(0.15, 0.02, 0.0), 0.085);
+            rig.rod(out, WHITE, p(0.13, 0.04, 0.0), p(0.24, 0.22, 0.0), 0.05);
+            rig.rod(out, WHITE, p(0.22, 0.22, 0.0), p(0.35, 0.16, 0.0), 0.042);
+            rig.rod(out, DARK_WOOD, p(0.1, 0.13, 0.0), p(0.2, 0.28, 0.0), 0.025);
+            rig.rod(
+                out,
+                DARK_WOOD,
+                p(-0.17, 0.05, 0.0),
+                p(-0.29, -0.1, 0.0),
+                0.022,
+            );
+            rig.box_at(out, RED, p(-0.02, 0.1, 0.0), Vec3::new(0.14, 0.03, 0.17));
+            for side in [-0.07, 0.07] {
+                rig.rod(out, WHITE, p(0.12, 0.0, side), p(0.2, -0.24, side), 0.022);
+                rig.rod(
+                    out,
+                    WHITE,
+                    p(-0.14, 0.0, side),
+                    p(-0.22, -0.24, side),
+                    0.022,
+                );
+                // The rocker, in three straight parts.
+                let rail = [[-0.36, -0.19], [-0.16, -0.26], [0.16, -0.26], [0.36, -0.19]];
+                for w in rail.windows(2) {
+                    let [a, b] = [w[0], w[1]].map(|[x, y]| p(x, y, side));
+                    rig.rod(out, RED, a, b, 0.02);
+                }
+            }
+        }
+        ShopProp::SpinningTop => {
+            hung(out, 0.24);
+            let rings = [
+                (IRON, -0.3, -0.22, 0.02),
+                (RED, -0.22, -0.14, 0.09),
+                (YELLOW, -0.14, -0.05, 0.17),
+                (BLUE, -0.05, 0.03, 0.22),
+                (WHITE, 0.03, 0.08, 0.18),
+                (RED, 0.08, 0.12, 0.11),
+                (WOOD, 0.12, 0.26, 0.025),
+            ];
+            for (c, lo, hi, r) in rings {
+                rig.rod(out, c, p(0.0, lo, 0.0), p(0.0, hi, 0.0), r);
+            }
+        }
+        ShopProp::TinSoldier => {
+            hung(out, 0.3);
+            rig.box_at(out, GREEN, p(0.0, -0.32, 0.0), Vec3::new(0.24, 0.03, 0.24));
+            for side in [-0.045, 0.045] {
+                rig.rod(out, BLUE, p(0.0, -0.3, side), p(0.0, -0.08, side), 0.038);
+                rig.rod(
+                    out,
+                    RED,
+                    p(0.0, 0.08, side * 2.2),
+                    p(0.02, -0.1, side * 2.4),
+                    0.028,
+                );
+            }
+            rig.rod(out, RED, p(0.0, -0.09, 0.0), p(0.0, 0.1, 0.0), 0.075);
+            rig.rod(out, WHITE, p(0.0, -0.05, 0.0), p(0.0, -0.025, 0.0), 0.079);
+            rig.rod(out, BUN, p(0.0, 0.1, 0.0), p(0.0, 0.19, 0.0), 0.048);
+            rig.rod(out, BLACK, p(0.0, 0.17, 0.0), p(0.0, 0.31, 0.0), 0.056);
+            rig.rod(out, WOOD, p(0.06, -0.12, 0.11), p(0.03, 0.26, 0.11), 0.014);
+        }
+        ShopProp::TeddyBear => {
+            hung(out, 0.24);
+            rig.box_at(out, WOOD, p(0.0, -0.25, 0.0), Vec3::new(0.34, 0.03, 0.34));
+            rig.rod(out, BUN, p(0.0, -0.23, 0.0), p(0.0, -0.01, 0.0), 0.12);
+            rig.rod(out, BUN, p(0.0, 0.0, 0.0), p(0.0, 0.16, 0.0), 0.1);
+            rig.rod(out, LINEN, p(0.08, 0.05, 0.0), p(0.14, 0.045, 0.0), 0.04);
+            rig.rod(out, BLACK, p(0.13, 0.055, 0.0), p(0.152, 0.055, 0.0), 0.016);
+            rig.rod(out, RED, p(0.0, -0.03, 0.0), p(0.0, 0.01, 0.0), 0.106);
+            for side in [-1.0_f32, 1.0] {
+                rig.rod(
+                    out,
+                    BUN,
+                    p(-0.02, 0.17, side * 0.075),
+                    p(0.02, 0.17, side * 0.075),
+                    0.042,
+                );
+                rig.rod(
+                    out,
+                    BLACK,
+                    p(0.085, 0.1, side * 0.04),
+                    p(0.1, 0.1, side * 0.04),
+                    0.013,
+                );
+                rig.rod(
+                    out,
+                    BUN,
+                    p(0.0, -0.06, side * 0.1),
+                    p(0.09, -0.14, side * 0.15),
+                    0.04,
+                );
+                rig.rod(
+                    out,
+                    BUN,
+                    p(0.04, -0.19, side * 0.08),
+                    p(0.17, -0.2, side * 0.11),
+                    0.048,
+                );
+            }
+        }
+        _ => {
+            hung(out, 0.2);
+            let cubes = [
+                (RED, WHITE, -0.12, -0.11),
+                (BLUE, YELLOW, -0.12, 0.11),
+                (YELLOW, RED, 0.09, 0.0),
+            ];
+            for (c, mark, up, along) in cubes {
+                let mid = p(0.0, up, along);
+                rig.box_at(out, c, mid, Vec3::splat(0.2));
+                // A letter's square on every side that shows.
+                rig.box_at(out, mark, mid, Vec3::new(0.208, 0.11, 0.11));
+                rig.box_at(out, mark, mid, Vec3::new(0.11, 0.11, 0.208));
+            }
+            rig.box_at(out, WOOD, p(0.0, -0.24, 0.0), Vec3::new(0.26, 0.03, 0.5));
+        }
     }
 }
 

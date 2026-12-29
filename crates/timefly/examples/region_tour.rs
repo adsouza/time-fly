@@ -114,8 +114,9 @@
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
 //! room. `mirror` holds it before a looking glass, `tub`, `toilet` and `towel` before a bathtub,
 //! a toilet or a towel rack, `window` in the air outside of an open window, `saloon` in a saloon
-//! looking out at the street, and `half-doors` pushing in through a saloon's doors. Hover low (an
-//! `AGL_M` of 12 or so) over a town.
+//! looking out at the street, and `half-doors` pushing in through a saloon's doors. `shop` holds it
+//! on the pavement before a shop's window, and a trade (`baker`, `tavern`, `grocer`, ...) before
+//! one of that trade's. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -372,6 +373,7 @@ use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::buses::Buses;
 use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{Fitting, HomeRooms, Role};
+use timefly::settlement::shops::{ShopWindow, Trade};
 use timefly::settlement::trucks::Trucks;
 use timefly::settlement::{SettlementTiles, docks::Docks};
 use timefly::sky::RegionSky;
@@ -2923,6 +2925,8 @@ enum HomeSight {
     Fitting(Fitting),
     /// An open window, from outside.
     Window,
+    /// A shop's window from the street, of any trade or of one.
+    Shop(Option<Trade>),
     /// A saloon's half doors, from between them.
     HalfDoors,
 }
@@ -2950,6 +2954,8 @@ impl HomeView {
     const ENTERS_FROM_M: f64 = 2.0;
     /// How far (m) before a glass the fly is held.
     const BEFORE_GLASS_M: f64 = 0.45;
+    /// How far (m) before a shop's window it is held.
+    const BEFORE_SHOP_M: f64 = 2.4;
 
     fn ready(&self, now: f32) -> bool {
         self.pose.is_some() && self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
@@ -2965,6 +2971,7 @@ impl HomeView {
             }
             HomeSight::HalfDoors => Role::Saloon,
             HomeSight::Window => return home.windows.clone(),
+            HomeSight::Shop(_) => return Vec::new(),
             HomeSight::Mirror => {
                 return (home.glasses.iter())
                     .map(|(middle, front)| {
@@ -2990,6 +2997,17 @@ impl HomeView {
         let views = home.views.iter().filter(|(r, ..)| *r == role);
         views.map(|(_, at, to)| (*at, *to)).collect()
     }
+
+    /// Where the fly is held before `shop`'s window, and what it faces, if that is what is shown.
+    fn before(&self, shop: &ShopWindow) -> Option<(DVec3, DVec3)> {
+        let HomeSight::Shop(trade) = self.what else {
+            return None;
+        };
+        let at = shop.glass + shop.front.as_dvec3() * Self::BEFORE_SHOP_M;
+        trade
+            .is_none_or(|t| t == shop.trade)
+            .then_some((at, shop.glass))
+    }
 }
 
 /// `--home`'s flag, taken out of the arguments.
@@ -3002,6 +3020,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
     let raw = &flag["--home=".len()..];
     let (room, nth) = raw.split_once(',').unwrap_or((raw, "0"));
     let what = match room {
+        "shop" => HomeSight::Shop(None),
         "mirror" => HomeSight::Mirror,
         "tub" => HomeSight::Fitting(Fitting::Bathtub),
         "toilet" => HomeSight::Fitting(Fitting::Toilet),
@@ -3015,7 +3034,11 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "one" => HomeSight::Room(Role::One),
         "saloon" => HomeSight::Room(Role::Saloon),
         "half-doors" => HomeSight::HalfDoors,
-        _ => return Err(bad()),
+        _ => {
+            let named = |t: &Trade| format!("{t:?}").eq_ignore_ascii_case(room);
+            let trade = Trade::ALL.into_iter().find(named).ok_or_else(bad)?;
+            HomeSight::Shop(Some(trade))
+        }
     };
     Ok(Some(HomeView {
         what,
@@ -3038,7 +3061,16 @@ fn stay_at_home(
     };
     let now = real.elapsed_secs();
     if view.pose.is_none() {
-        if homes.is_empty() || !settlements.is_some_and(|s| s.settled()) {
+        let Some(settlements) = settlements else {
+            return;
+        };
+        // A shop is gone to as soon as its street is up: its room is made once the fly is there.
+        let shops: Vec<_> = match view.what {
+            HomeSight::Shop(_) => ShopWindow::all(&settlements),
+            _ => Vec::new(),
+        };
+        let shops: Vec<_> = shops.iter().filter_map(|s| view.before(s)).collect();
+        if shops.is_empty() && (homes.is_empty() || !settlements.settled()) {
             return;
         }
         let since = *view.posed_at.get_or_insert(now);
@@ -3046,6 +3078,7 @@ fn stay_at_home(
             return;
         }
         let mut poses: Vec<(DVec3, DVec3)> = homes.iter().flat_map(|h| view.poses(h)).collect();
+        poses.extend(shops);
         let far = |p: &(DVec3, DVec3)| p.0.xz().length();
         poses.sort_by(|a, b| far(a).total_cmp(&far(b)));
         let Some(&(at, to)) = poses.get(view.nth) else {
@@ -4960,6 +4993,9 @@ mod tests {
         assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
         let glass = home("--home=mirror,2");
         assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
+        assert_eq!(home("--home=shop,3").what, HomeSight::Shop(None));
+        let baker = home("--home=baker");
+        assert_eq!(baker.what, HomeSight::Shop(Some(Trade::Baker)));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {
             assert!(spec(bad).is_err(), "{bad}");
         }

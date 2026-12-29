@@ -43,6 +43,7 @@ pub mod pools;
 pub mod roads;
 mod shop_paint;
 mod shop_signs;
+pub mod shops;
 mod stepped;
 mod street_detail;
 mod street_signs;
@@ -136,7 +137,7 @@ impl Plugin for SettlementPlugin {
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
-            .add_plugins(homes::HomesPlugin)
+            .add_plugins((homes::HomesPlugin, shops::ShopsPlugin))
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()
