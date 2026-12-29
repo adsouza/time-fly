@@ -194,6 +194,21 @@ BOXES = [
     ("takachiho", "Takachiho Gorge", 32.64, 131.23, 32.77, 131.37, None),
     ("santander", "Santander", 43.40, -3.90, 43.53, -3.72, None),
     ("eibar", "Eibar, Ermua and Elgoibar", 43.13, -2.56, 43.27, -2.34, None),
+    # The country round the great waterfalls, whose own cliffs are in falls.bin (tools/bakers/falls).
+    # The Niagara Escarpment and the gorge from the falls to Lake Ontario.
+    ("niagara", "Niagara Gorge", 43.00, -79.26, 43.29, -78.95, None),
+    # The Batoka Gorge from Victoria Falls down.
+    ("batoka", "Batoka Gorge", -18.10, 25.72, -17.82, 26.32, None),
+    # The lower Iguazu from its falls to the Paraná.
+    ("iguazu", "Lower Iguazu", -25.78, -54.64, -25.53, -54.34, None),
+    # Auyán-tepui, a table mountain a kilometre high that Angel Falls comes off.
+    ("auyan-tepui", "Auyán-tepui", 5.70, -62.76, 6.10, -62.28, None),
+    # The Potaro's gorge below Kaieteur Falls.
+    ("kaieteur", "Kaieteur Gorge", 5.08, -59.62, 5.42, -59.28, None),
+    # Yosemite Valley from the Merced's gorge at El Portal to Half Dome and Little Yosemite.
+    ("yosemite", "Yosemite Valley", 37.60, -119.82, 37.90, -119.40, None),
+    # The canyon of the Hvítá below Gullfoss.
+    ("hvita", "Hvítárgljúfur", 64.24, -20.32, 64.39, -19.96, None),
 ]
 
 
@@ -231,13 +246,12 @@ class Glo:
                 self.tiles[(a, o)] = thrice(tifffile.imread(path).astype(np.float64))
             else:
                 self.fetch(GLO_URL, name, path)
-                self.tiles[(a, o)] = tifffile.imread(path).astype(np.float64)
+                self.tiles[(a, o)] = every_second(tifffile.imread(path).astype(np.float64))
             self.used.append(name)
         return self.tiles[(a, o)]
 
     def pixels(self, lat_as: np.ndarray, lon_as: np.ndarray) -> np.ndarray:
-        """GLO-30 at whole arc-second points (rows `lat_as`, columns `lon_as`), tiles 3600 wide
-        (all boxes lie within 50 degrees of the equator)."""
+        """GLO-30 at whole arc-second points (rows `lat_as`, columns `lon_as`)."""
         out = np.empty((lat_as.size, lon_as.size))
         # A tile's rows run from its north edge (row 0) down to one arc-second over its south
         # edge, which is the row 0 of the tile below.
@@ -254,6 +268,18 @@ class Glo:
                 c = lon_as[mj] - o * 3600
                 out[np.ix_(mi, mj)] = t[np.ix_(r, c)]
         return out
+
+
+@traced
+def every_second(t: np.ndarray) -> np.ndarray:
+    """A tile whose columns lie farther apart than an arc-second (from 50 degrees of latitude on),
+    read linearly at every one."""
+    if t.shape[1] == 3600:
+        return t
+    at = np.arange(3600) * t.shape[1] / 3600
+    j = np.minimum(at.astype(int), t.shape[1] - 2)
+    f = np.minimum(at - j, 1.0)
+    return t[:, j] * (1 - f) + t[:, j + 1] * f
 
 
 @traced

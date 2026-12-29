@@ -76,6 +76,7 @@ use timefly_core::vegetation::{forests, iceland, mangroves};
 
 mod detail;
 pub mod ecology;
+mod falls;
 pub mod fine;
 mod harbour_ground;
 mod join;
@@ -2472,6 +2473,7 @@ pub async fn finalize_grid_sliced(
         timefly_core::landmarks::canals::grade(grid, courses);
     }
     harbour_ground::lay(grid, checkpoint).await;
+    falls::lay(grid, checkpoint).await;
     if let Some(courses) = canal_courses {
         timefly_core::landmarks::canals::dredge(
             grid,

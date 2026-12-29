@@ -784,6 +784,17 @@ impl FieldWaterMask {
                 );
             }
         }
+        for patch in field.falls().patches() {
+            let ([x, z], reach) = (patch.centre.map(f64::from), f64::from(patch.reach_m()));
+            mark_gorge_cells(
+                &mut cells,
+                coarse,
+                half,
+                field.size_m,
+                [x - reach, z - reach],
+                [x + reach, z + reach],
+            );
+        }
         Self {
             size_m: field.size_m,
             step_m,
@@ -1397,7 +1408,7 @@ mod tests {
         // standing water whatever the texels round it hold.
         assert!(has_code(
             WATER_WESL,
-            "w = WaterSample(0.0, -shore.y, RIBBON_NONE_M, vec2<f32>(0.0), w.tide, RIBBON_NONE_M);"
+            "w = WaterSample(0.0, -shore.y, RIBBON_NONE_M, vec2<f32>(0.0), w.tide, RIBBON_NONE_M, 1.0);"
         ));
         let cdlod = include_str!("../../timefly/assets/shaders/terrain_cdlod.wesl");
         assert_eq!(
@@ -1750,7 +1761,7 @@ mod tests {
         }
         for line in [
             "    let plume = 0.72 * tide_plume(w.tide) * (1.0 - river_w);",
-            "    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));\n    let reflection = mix(max(fresnel, sheen), 1.0, current);",
+            "    let sheen = water_sheen(water, plume + river_w * river_silt(own_speed(w)));\n    let reflection = mix(max(fresnel, sheen), 1.0, current);",
             "    let silt = river_silt(speed_mps);",
         ] {
             assert!(has_code(WATER_WESL, line), "water.wesl lacks {line:?}");

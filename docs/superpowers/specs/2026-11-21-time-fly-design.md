@@ -427,10 +427,11 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `globe` | globe sampling: rotations, endpoints, the visible surface | cube, formats, geo, geodynamics, surface |
 | `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, formats, geodynamics, globe, packed, surface, table_read |
 | `aviation` | dated landing areas and movement windows | shared, packed, region |
+| `falls` | the great waterfalls: surveyed ground, rivers and falling water, by date | shared, region, table_read |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, lookup, packed, region, surface, table_read, work |
 | `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region, table_read |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, packed, region, sha256 |
-| `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, packed, region |
+| `culture` | the chronology, the regions it captions and the captions' wording | shared, falls, globe, hydrology, landmarks, packed, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
 | `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, packed, region, transport |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
@@ -443,7 +444,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, flight, ranges, region, table_read, terrain, vegetation |
-| `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, fauna, landmarks, maritime, region, settlement, transport, voxel |
+| `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, falls, fauna, landmarks, maritime, region, settlement, transport, voxel |
 <!-- /contexts -->
 
 Outside the core:

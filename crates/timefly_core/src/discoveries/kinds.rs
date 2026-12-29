@@ -6,6 +6,7 @@
 
 use crate::aviation::{Model, airships::AirshipClass, warplanes::Warplane};
 use crate::deep_time::YearsBp;
+use crate::falls;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
 use crate::fauna::ducks::Duck;
@@ -44,6 +45,7 @@ pub enum Section {
     Aircraft,
     Phenomena,
     Volcanoes,
+    Waterfalls,
     Shipwrecks,
     Windmills,
     Solar,
@@ -94,6 +96,7 @@ impl Chapter {
                     Section::Solar,
                     Section::Shipwrecks,
                     Section::Volcanoes,
+                    Section::Waterfalls,
                 ];
                 types.into_iter().chain(more).collect()
             }
@@ -112,6 +115,7 @@ impl Section {
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
+            Section::Waterfalls => "Waterfalls",
             Section::Shipwrecks => "Shipwrecks",
             Section::Windmills => "Windmills and wind turbines",
             Section::Solar => "Solar power",
@@ -319,8 +323,8 @@ impl Find {
     }
 }
 
-/// The volcanoes and canyons a point stands in at `age`, which count as landmarks. The canyons
-/// are cut into today's terrain only.
+/// The volcanoes, canyons and great waterfalls a point stands in or by at `age`, which count as
+/// landmarks. The canyons are cut into today's terrain only.
 pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = Find> {
     let canyon = (age.0 <= FINE_RELIEF_MAX_YEARS)
         .then(|| fine_relief::shipped().canyon_at(dir))
@@ -329,6 +333,11 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
     volcano::standing_on(dir, age)
         .map(|id| Find::known(&format!("volcano/{id}")))
         .chain(canyon.map(|id| Find::known(&format!("canyon/{id}"))))
+        .chain(falls::near(dir, age).map(|(site, _)| Find::known(&fall_id(site.falls))))
+}
+
+fn fall_id(falls: &falls::Falls) -> String {
+    format!("waterfall/{}", falls.id)
 }
 
 /// The canyons of [`fine_relief`], by box id.
@@ -351,8 +360,8 @@ const CANYONS: [(&str, &str); 15] = [
 ];
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
-/// town, no canyon to count.
-const NOT_CANYONS: [&str; 37] = [
+/// town, no canyon to count, or that holds a great waterfall, which counts itself.
+const NOT_CANYONS: [&str; 44] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -390,6 +399,13 @@ const NOT_CANYONS: [&str; 37] = [
     "xochimilco",
     "santander",
     "eibar",
+    "niagara",
+    "batoka",
+    "iguazu",
+    "auyan-tepui",
+    "kaieteur",
+    "yosemite",
+    "hvita",
 ];
 
 /// `family/variant`, the variant in lower case.
@@ -1062,6 +1078,9 @@ impl Catalogue {
         }
         for (id, name) in volcano::named() {
             self.add(format!("volcano/{id}"), name, Section::Volcanoes);
+        }
+        for falls in falls::all() {
+            self.add(fall_id(falls), &falls.name, Section::Waterfalls);
         }
         // A sunken town is a landmark already.
         let ships = wrecks::shipped().iter().filter(|w| w.ship.town().is_none());

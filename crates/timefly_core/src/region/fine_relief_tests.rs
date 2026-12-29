@@ -225,7 +225,7 @@ const HILL_TOWNS: [&str; 8] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 52);
+    assert_eq!(r.boxes.len(), 59);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -238,9 +238,11 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         let ridge = matches!(b.id.as_str(), "meintjieskop" | "queribus") && highest > 150;
         // Or a gentle slope that eight locks stand on, where a few metres count.
         let slope = b.id == "fonserannes" && highest > 30;
+        // These gorges are only as deep as their falls and rapids.
+        let gorge = matches!(b.id.as_str(), "niagara" | "iguazu" | "hvita") && deepest < -80;
         let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 80;
         assert!(
-            deepest < least || ridge || slope || hills,
+            deepest < least || ridge || slope || gorge || hills,
             "{}: deepest {deepest} m, highest {highest} m",
             b.id
         );

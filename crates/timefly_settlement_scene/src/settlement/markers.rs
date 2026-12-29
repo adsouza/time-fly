@@ -163,6 +163,8 @@ enum Glyph {
     Statue,
     /// The tiny rowing boat of a boating place (`rowboat.wesl`; owner's request, 2026-12-28).
     Rowboat,
+    /// The blue drop of a great waterfall (`droplet.wesl`; owner's request, 2026-12-29).
+    Droplet,
 }
 
 impl MarkerDot {
@@ -196,7 +198,7 @@ fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     // Three co-located vertices. UV_0 carries the billboard corner index and signed size
     // (negative marks the accent: a detailed city's yellow-spike halo, or rock art's square).
     // A spade's corners are numbered from 3, a ship's from 6, a statue's from 9 and a rowing
-    // boat's from 12.
+    // boat's from 12, a waterfall's drop's from 15.
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
@@ -211,6 +213,7 @@ fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
                 Glyph::Ship => (6., dot.size),
                 Glyph::Statue => (9., dot.size),
                 Glyph::Rowboat => (12., dot.size),
+                Glyph::Droplet => (15., dot.size),
             };
             [0., 1., 2.].map(|corner| [first + corner, size])
         })

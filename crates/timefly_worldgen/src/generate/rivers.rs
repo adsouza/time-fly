@@ -70,6 +70,8 @@
 //!   and moves across a sharply turning line overtake each other, so the channel folded back
 //!   over itself: a knot of loops, a parallel strand and blunt stubs in the Niger delta at
 //!   100 years ago (4.59 N, 7.91 E), where the mapped line makes a 4 km out-and-back spur.
+//!   Into a lake (2026-12-29): a last segment that starts on a surveyed reach follows the rest of
+//!   its course ([`into_lake`]) in place of the chord to the lake's node.
 //! Mapped channel (2026-12-23): a course line that runs into a channel drawn from its mapped
 //!   banks ([`channels`]) takes steps of at most CHANNEL_SUBPOINT_M, its
 //!   levels ease to the channel's at the ends, and between them the inner field keeps its bed
@@ -1356,9 +1358,13 @@ fn corridor_points(
 /// node and its down node, a river node, both have anchors on one of today's courses and the
 /// course runs from the one to the other ([`course_lines_at`] the era), staying within
 /// `H − COURSE_CORRIDOR_M` of the great circle between them so the gather's reach holds it.
+///
+/// Or, where it runs into a lake from a surveyed reach, the rest of its course ([`into_lake`]).
 fn course_line(hydro: &EraHydrology, n: &RiverNode) -> Option<Vec<DVec3>> {
-    let Down::River(j) = n.down else {
-        return None;
+    let j = match n.down {
+        Down::River(j) => j,
+        Down::Lake(_, v) => return into_lake(hydro, n.node, v),
+        _ => return None,
     };
     let down = hydro.rivers.nodes()[j as usize].node;
     let (a, b) = (hydro.anchor(n.node)?, hydro.anchor(down)?);
@@ -1368,6 +1374,25 @@ fn course_line(hydro: &EraHydrology, n: &RiverNode) -> Option<Vec<DVec3>> {
     line.iter()
         .all(|&p| arc_distance(p, a, b).0 <= stray_m)
         .then_some(line)
+}
+
+/// A river's way into a lake from a surveyed reach: its course from node `node` on, as far as the
+/// gather's reach holds it (`H` from the chord to the lake's node `lake`). The lattice's lake may
+/// begin a node short of the shore the region draws: the Niagara ended in a field 7 km from Lake
+/// Ontario (the owner's great waterfalls, 2026-12-29).
+fn into_lake(hydro: &EraHydrology, node: u32, lake: u32) -> Option<Vec<DVec3>> {
+    let a = hydro.anchor(node)?;
+    if !surveyed_reaches::holds(a) {
+        return None;
+    }
+    let mut line = course_lines_at(hydro.age).onward(a, hydro.anchor_off_course_m(node, a))?;
+    let (b, reach_m) = (hydro.lattice.dir(lake).0, join_half_m(&hydro.lattice));
+    let held = line
+        .iter()
+        .take_while(|&&p| arc_distance(p, a, b).0 <= reach_m)
+        .count();
+    line.truncate(held);
+    (held > 1).then_some(line)
 }
 
 /// The centreline along a course line `path` (module docs, Course line): `K + 1` points at
@@ -2414,7 +2439,7 @@ impl<'a> RiverBuilder<'a> {
             seg.k_max = (points.len() - 1) as u32;
             let extra = u32::try_from(grid.len() / JOIN_SEARCH_POINTS_PER_UNIT).unwrap_or(u32::MAX);
             (points, extra)
-        } else if let Some(path) = (k == 0 && self.segs[s].end_relaxed)
+        } else if let Some(path) = (k == 0)
             .then(|| {
                 let n = &self.hydro.rivers.nodes()[self.segs[s].river as usize];
                 course_line(self.hydro, n)
@@ -2868,6 +2893,15 @@ impl<'a> RiverBuilder<'a> {
         meander_point(p, a, lambda, n, key_at)
     }
 
+    /// Whether a segment follows its surveyed reach into a lake ([`into_lake`]).
+    fn runs_into_lake(&self, seg: &Seg) -> bool {
+        self.path.ends_in_lake(seg.river)
+            && self
+                .hydro
+                .anchor(self.path.node(seg.river).node)
+                .is_some_and(surveyed_reaches::holds)
+    }
+
     /// Sub-point `k` of segment `s`, its tangent left for [`close_segment`](Self::close_segment).
     /// Only reach segments meander past their start.
     fn sub_point(&self, s: usize, k: u32, key_at: &impl Fn(RenderDir) -> (DVec3, u32)) -> SubPoint {
@@ -2880,8 +2914,11 @@ impl<'a> RiverBuilder<'a> {
         let end = f64::from(self.path.end_level(seg.river));
         let level = (bed - LEVEL_BELOW_BED * f64::from(d)).max(end);
         // Held at the water it ends in, the river is in that water's backwater: its surface is
-        // flat, so it flows slowly whatever the bed's steps (module docs, Sea floor).
-        let (speed, rapid) = if level > bed - LEVEL_BELOW_BED * f64::from(d) {
+        // flat, so it flows slowly whatever the bed's steps (module docs, Sea floor). A surveyed
+        // river runs on into its lake as fast as before ([`into_lake`]): slowed, the clear Niagara
+        // turned brown for its last few hundred metres.
+        let held = level > bed - LEVEL_BELOW_BED * f64::from(d);
+        let (speed, rapid) = if held && !self.runs_into_lake(seg) {
             river_speed_mps(d, 0.0)
         } else {
             let local = self.slope_at(s, m, SLOPE_HALF_M);
@@ -4401,6 +4438,48 @@ mod tests {
             "on today's course: {}",
             off_chord_m(&line, a, b)
         );
+    }
+
+    /// The Niagara runs on along its surveyed reach to Lake Ontario's shore at Fort Niagara
+    /// (43.262 N), past the lake's first node in the lattice; a river of no survey keeps the
+    /// corridor.
+    #[test]
+    fn a_surveyed_river_runs_on_to_its_lakes_shore() {
+        use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+        let lat = CubeLattice { n: 900 };
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        let queenston = at(43.16206, -79.04665);
+        let node = lat.nearest(queenston);
+        let shore = (0..8)
+            .filter_map(|s| lat.neighbours(node)[s])
+            .max_by(|&a, &b| lat.dir(a).0.y.total_cmp(&lat.dir(b).0.y))
+            .expect("a step north");
+        let chain = RiverChain {
+            nodes: vec![node],
+            q: vec![5_800.0],
+            bed: vec![80.0],
+            end: Down::Lake(0, shore),
+        };
+        let lake = timefly_core::hydrology::Lake {
+            level_m: 74.0,
+            spill_m: 74.0,
+            kind: timefly_core::hydrology::LakeKind::Open,
+            inflow_m3s: 7_000.0,
+            evaporation_m3s: 0.0,
+            outflow_m3s: 7_000.0,
+            area_km2: 18_960.0,
+            exit: shore,
+            surplus_m3s: 0.0,
+        };
+        let hydro = river_hydro(lat, &[chain], vec![lake]);
+        let ends_at = |anchor: RenderDir| {
+            let hydro = hydro.clone().with_anchors(&[(node, anchor.0)]);
+            let line = into_lake(&hydro, node, shore)?;
+            Some(geo_to_latlon(render_to_geo(RenderDir(*line.last()?))))
+        };
+        let (north, _) = ends_at(queenston).expect("the Niagara's own course");
+        assert!(north > 43.255, "it ends at {north} N");
+        assert_eq!(ends_at(at(43.16, -79.15)), None);
     }
 
     #[test]

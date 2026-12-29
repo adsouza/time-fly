@@ -1,0 +1,138 @@
+//! Lays the surveyed ground of the great waterfalls ([`timefly_core::falls`]) into the regions that
+//! hold them: cliff, river above and river below, over whatever the fields have there.
+
+use timefly_core::deep_time::YearsBp;
+use timefly_core::falls::{self, Falls};
+use timefly_core::region::BLEND_APRON_TEXELS;
+use timefly_core::region::falls_ground::{FallsGround, FallsPatch};
+use timefly_core::region::frame::FrameBasis;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::blended_height_m;
+use timefly_core::work::Checkpoint;
+use timefly_core::works::MAX_GRADED_STEP_M;
+
+/// Up to this many years ago the fields' ground is today's, to the metre. Before that the sea's
+/// level and the ice's weight have moved it, and a patch moves with the ground round it...
+const SAME_GROUND_YEARS: f64 = 3_000.0;
+/// ...where the two differ by more (m) than the fields' smoothing accounts for.
+const MOVED_M: f32 = 6.0;
+/// How many of a patch's edge nodes apart the two are compared.
+const EDGE_STRIDE: usize = 5;
+
+/// Lays every falls that runs at the grid's date and lies in the part of the field drawn alone.
+pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint) {
+    if grid.inner.spacing_m() > MAX_GRADED_STEP_M {
+        return;
+    }
+    let basis = grid.spec.frame().basis();
+    let mut patches = Vec::new();
+    for falls in falls::all() {
+        if !within(grid, &basis, falls) {
+            continue;
+        }
+        checkpoint.checkpoint().await;
+        let Some(mut laid) = falls.ground(grid.spec.snapshot, &basis) else {
+            continue;
+        };
+        let moved = moved_m(grid, &laid, grid.spec.snapshot);
+        for p in &mut laid {
+            p.raise(moved);
+        }
+        patches.extend(laid);
+    }
+    grid.inner.set_falls(FallsGround::new(patches));
+}
+
+/// Whether all of a falls' patches lie in the part of the inner field that is drawn alone.
+fn within(grid: &RegionGrid, basis: &FrameBasis, falls: &Falls) -> bool {
+    let edge = grid.inner.size_m / 2.0 - BLEND_APRON_TEXELS * grid.apron.spacing_m();
+    falls.patches.iter().all(|p| {
+        let reach = p.reach_m();
+        p.place(basis)
+            .is_some_and(|(c, _)| c.into_iter().all(|m| m.abs() + reach < edge))
+    })
+}
+
+/// How far (m) the fields' ground has moved since the survey: the middle of the differences along
+/// the patches' edges.
+fn moved_m(grid: &RegionGrid, patches: &[FallsPatch], age: YearsBp) -> f32 {
+    if age.0 <= SAME_GROUND_YEARS {
+        return 0.0;
+    }
+    let mut differences: Vec<f32> = patches
+        .iter()
+        .flat_map(|p| p.edge_nodes(EDGE_STRIDE))
+        .map(|([x, z], h)| blended_height_m(grid, f64::from(x), f64::from(z)) - h)
+        .collect();
+    let middle = differences.len() / 2;
+    if differences.is_empty() {
+        return 0.0;
+    }
+    let (_, moved, _) = differences.select_nth_unstable_by(middle, f32::total_cmp);
+    if moved.abs() < MOVED_M { 0.0 } else { *moved }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    use timefly_core::region::grid::{Field, RegionSpec};
+
+    fn region(falls: &Falls, years: f64, ground: f32) -> RegionGrid {
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(falls.lat, falls.lon)),
+            YearsBp(years),
+            1,
+        );
+        let field = Field::dry(
+            129,
+            40_000.0,
+            vec![ground; 129 * 129],
+            vec![[0; 4]; 129 * 129],
+        );
+        RegionGrid {
+            spec,
+            inner: field.clone(),
+            apron: field,
+            boulders: Vec::new(),
+        }
+    }
+
+    fn laid(id: &str, years: f64, ground: f32) -> RegionGrid {
+        let falls = falls::all().iter().find(|f| f.id == id).expect("a falls");
+        let mut grid = region(falls, years, ground);
+        futures_lite::future::block_on(lay(&mut grid, &mut ()));
+        grid
+    }
+
+    #[test]
+    fn a_region_holds_the_cliff_of_its_falls() {
+        let grid = laid("kaieteur", 0.0, 440.0);
+        assert_eq!(grid.inner.falls().patches().len(), 1);
+        let (x, z) = (0.0, 0.0);
+        let near: Vec<f64> = (-20..20)
+            .map(|k| f64::from(blended_height_m(&grid, x, z + f64::from(k) * 10.0)))
+            .collect();
+        let (low, high) = near
+            .iter()
+            .fold((f64::MAX, f64::MIN), |(a, b), &h| (a.min(h), b.max(h)));
+        assert!(high - low > 200.0, "{low} to {high}");
+    }
+
+    #[test]
+    fn older_ground_carries_the_falls_with_it() {
+        let height = |years: f64, ground: f32| {
+            laid("victoria", years, ground).inner.falls().patches()[0].base_m
+        };
+        let now = height(0.0, 890.0);
+        assert_eq!(height(0.0, 930.0), now, "today's survey stands as it is");
+        let moved = height(10_000.0, 930.0) - now;
+        assert!((30.0..50.0).contains(&moved), "{moved}");
+    }
+
+    #[test]
+    fn no_falls_before_its_river() {
+        assert!(laid("niagara", 21_000.0, 170.0).inner.falls().is_empty());
+        assert!(!laid("niagara", 11_995.0, 170.0).inner.falls().is_empty());
+    }
+}

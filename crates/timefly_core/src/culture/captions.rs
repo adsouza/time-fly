@@ -854,6 +854,8 @@ fn landmark_captions(input: &CaptionInput) -> Vec<Caption> {
     if let Some((site, text, d)) = marks::near([lat, lon], age, marks::CAPTION_RADIUS_M) {
         near.push((d, landmark_caption(site.id.as_str(), text)));
     }
+    let falling = crate::falls::near(crate::geo::geo_to_render(geo), age);
+    near.extend(falling.map(|(site, d)| (d, landmark_caption(&site.falls.name, site.caption()))));
     let lying = wrecks::near(geo, age, wrecks::CAPTION_RADIUS_M);
     near.extend(lying.map(|(wreck, d)| (d, landmark_caption(&wreck.name, wreck.caption()))));
     near.sort_by(|a, b| a.0.total_cmp(&b.0));

@@ -68,7 +68,7 @@
 
 import package::terrain_cdlod::{
     GORGE_RIBBON_M, SHORE_CELLS, TerrainParams, WaterSample, across_span_m, blended_water_from,
-    cdlod_morph, cell_local, field_spot, fine_shore, fog_position, gorge_ground, gorge_water,
+    cdlod_morph, cell_local, falls_fold, falls_water, field_spot, fine_shore, fog_position, gorge_ground, gorge_water,
     grid_index_of, origin_local, river_surface, texel_step, to_local,
 };
 import package::terrain_table::{terrain_params, terrain_patch};
@@ -281,7 +281,19 @@ fn water_from(params: TerrainParams, origin: vec2<f32>, offset: vec2<f32>) -> Wa
     let spot = field_spot(params.inner, origin, offset);
     let shore = fine_shore(spot.texel, spot.f);
     if shore.x > 0.0 {
-        w = WaterSample(0.0, -shore.y, RIBBON_NONE_M, vec2<f32>(0.0), w.tide, RIBBON_NONE_M);
+        w = WaterSample(0.0, -shore.y, RIBBON_NONE_M, vec2<f32>(0.0), w.tide, RIBBON_NONE_M, 1.0);
+    }
+    // A great waterfall's own rivers, as deep over the ground folded with its survey as over the
+    // survey's (`falls_water` in timefly_core::terrain).
+    let falls = falls_water(xz);
+    if falls.found {
+        let folded = falls_fold(xz, w.level - w.thickness);
+        let still = all(falls.flow == vec2<f32>(0.0));
+        let ribbon = select(GORGE_RIBBON_M, RIBBON_NONE_M, still);
+        w = WaterSample(
+            folded + falls.thickness, falls.thickness, ribbon, falls.flow, vec2<f32>(0.0), ribbon,
+            select(0.0, 1.0, still),
+        );
     }
     let g = gorge_water(xz, 0.0);
     if g.x < 0.5 {
@@ -290,7 +302,7 @@ fn water_from(params: TerrainParams, origin: vec2<f32>, offset: vec2<f32>) -> Wa
     let ground = gorge_ground(xz, w.level - w.thickness);
     let running = g.z != 0.0 || g.w != 0.0;
     let ribbon = select(RIBBON_NONE_M, GORGE_RIBBON_M, running);
-    return WaterSample(g.y, g.y - ground, ribbon, g.zw, vec2<f32>(0.0), ribbon);
+    return WaterSample(g.y, g.y - ground, ribbon, g.zw, vec2<f32>(0.0), ribbon, select(1.0, 0.0, running));
 }
 
 // `TIDE_FLOW_MPS` in water.rs: a river mouth's tidal channel flows downstream at this speed.
@@ -427,9 +439,16 @@ fn sheet_share(params: TerrainParams, render_xz: vec2<f32>, level: f32, river_w:
 }
 
 // How much of the river look applies to a sample: all of it on a river, none on standing water
-// (`RIVER_SPEED_MPS`).
+// (`RIVER_SPEED_MPS`), and in between across the cell where a river runs into a lake or the sea.
 fn river_share(w: WaterSample) -> f32 {
-    return select(0.0, smoothstep(RIVER_SPEED_MPS.x, RIVER_SPEED_MPS.y, length(w.flow)), w.ribbon < RIBBON_NONE_M);
+    let running = smoothstep(RIVER_SPEED_MPS.x, RIVER_SPEED_MPS.y, length(w.flow));
+    return select(0.0, running * (1.0 - smoothstep(0.0, 1.0, w.standing)), w.ribbon < RIBBON_NONE_M);
+}
+
+// The speed (m/s) of a sample's own river, whose flow the standing water beside it has slowed: a
+// clear river stays clear to the lake it runs into (the Niagara met Lake Ontario in a brown band).
+fn own_speed(w: WaterSample) -> f32 {
+    return length(w.flow) / max(1.0 - w.standing, 0.1);
 }
 
 // A running river's surface at region-local `xz`, `p` from the render origin: the height (m)
@@ -678,6 +697,9 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
         // than the water (Berlin's banks at a distance), a vertex kept under that ground drew
         // the water below the land and left the Spree in patches; the band clips it there.
         bounded = gorge.y;
+    } else if w.thickness <= 0.0 && falls_water(local).found {
+        // Likewise beside a waterfall's rivers: at the nearest one's level.
+        bounded = w.level - w.thickness + falls_water(local).nearest;
     } else if w.thickness <= 0.0 {
         let ground = w.level - w.thickness;
         bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level, ground);
@@ -1294,7 +1316,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         }
     }
     // Light comes through a crest and leaves a trough dark.
-    let own = mix(tidal, river_tint(water, length(w.flow)), river_w) * (1.0 + 0.45 * crest);
+    let own = mix(tidal, river_tint(water, own_speed(w)), river_w) * (1.0 + 0.45 * crest);
     let foam_colour = mix(vec3<f32>(0.85, 0.88, 0.86) * bubbles, WHITE_WATER, river_w);
     let albedo = mix(own, foam_colour, foam);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
@@ -1305,13 +1327,13 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let v = normalize(view.world_position - in.world_position.xyz);
     let fresnel = sky_share(normal, v, look.sky_zenith.w);
     let sky = reflected_sky(normal, v, look.sky_zenith.rgb, look.sky_horizon.rgb);
-    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));
+    let sheen = water_sheen(water, plume + river_w * river_silt(own_speed(w)));
     // The current's streaks show over silty water's sheen too, or on a slow river hardly any would.
     let reflection = mix(max(fresnel, sheen), 1.0, current);
     let mirrored = reflection * (1.0 - foam);
     if draws_shoals() {
         // What shows of the water's own colour over the bed, then its reflection over both.
-        let silt = saturate(plume + river_w * river_silt(length(w.flow)));
+        let silt = saturate(plume + river_w * river_silt(own_speed(w)));
         let own_share = max(shoal_opacity(water, silt), foam);
         // The bed's net of sunlight, seen through the bent ray.
         let ray = refract(-v, normal, 1.0 / 1.333);

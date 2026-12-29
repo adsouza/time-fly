@@ -1,6 +1,7 @@
 import bevy_pbr::render::mesh_functions::get_world_from_local;
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::droplet::draw_droplet;
 import package::rowboat::draw_rowboat;
 import package::ship::draw_ship;
 import package::spade::draw_spade;
@@ -23,7 +24,8 @@ struct Marker {
     // (dot_r, spike_len) in logical pixels. spike_len == 0 for ordinary dots and landmarks.
     // A landmark's dot_r is -1 where it is rock art, drawn as a blue square, and SPADE where it is
     // a mine, drawn as a black spade. SHIP marks a wreck, drawn as a tiny ship, and
-    // STATUE sculpture on the bed, drawn as a tiny statue. ROWBOAT marks a boating place.
+    // STATUE sculpture on the bed, drawn as a tiny statue. ROWBOAT marks a boating place,
+    // DROPLET a great waterfall.
     @location(2) halo: vec2<f32>,
 }
 
@@ -35,6 +37,7 @@ const SPADE: f32 = -2.0;
 const SHIP: f32 = -3.0;
 const STATUE: f32 = -4.0;
 const ROWBOAT: f32 = -5.0;
+const DROPLET: f32 = -6.0;
 // A spade's half height (logical pixels at 720 lines) from orbit and by the dive, where it is as
 // high as the one that stands over the region (SIZE_PX in landmarks/eyes.rs).
 const SPADE_PX: vec2<f32> = vec2<f32>(8.5, 11.0);
@@ -43,11 +46,12 @@ const SPADE_PX: vec2<f32> = vec2<f32>(8.5, 11.0);
 fn vertex(v: Vertex) -> Marker {
     let corners = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));
     // A spade's corners are numbered from 3, a ship's from 6, a statue's from 9, a rowing boat's
-    // from 12.
+    // from 12, a waterfall's drop's from 15.
     let is_spade = v.glyph.x > 2.5 && v.glyph.x < 5.5;
     let is_ship = v.glyph.x > 5.5 && v.glyph.x < 8.5;
     let is_statue = v.glyph.x > 8.5 && v.glyph.x < 11.5;
-    let is_rowboat = v.glyph.x > 11.5;
+    let is_rowboat = v.glyph.x > 11.5 && v.glyph.x < 14.5;
+    let is_droplet = v.glyph.x > 14.5;
     let corner = corners[u32(v.glyph.x) % 3u];
     var p = (get_world_from_local(v.instance) * vec4<f32>(v.centre, 1.0)).xyz;
     let eye = view.world_position;
@@ -92,8 +96,9 @@ fn vertex(v: Vertex) -> Marker {
             );
             radius *= square_scale;
         }
-        if is_spade || is_ship || is_statue || is_rowboat {
+        if is_spade || is_ship || is_statue || is_rowboat || is_droplet {
             halo.x = select(select(select(SPADE, SHIP, is_ship), STATUE, is_statue), ROWBOAT, is_rowboat);
+            halo.x = select(halo.x, DROPLET, is_droplet);
             let growth = clamp((-style.x - 2.5) / 5.5, 0.0, 1.0);
             radius = mix(SPADE_PX.x, SPADE_PX.y, growth) * min(viewport.x, viewport.y) / 720.0;
             // A spade stands on the site on its tip, a statue on its block. A ship is as wide as a spade is high, and lies
@@ -190,6 +195,10 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
         let square_fw = fwidth(square);
         // Between the marks, not at them: a value that is the same at all three corners need not
         // come out of the interpolation exactly the same.
+        if in.halo.x < DROPLET + 0.5 {
+            let s = draw_droplet(in.corner, px);
+            return vec4<f32>(s.rgb, in.opacity * s.a);
+        }
         if in.halo.x < ROWBOAT + 0.5 {
             let s = draw_rowboat(in.corner, px);
             return vec4<f32>(s.rgb, in.opacity * s.a);

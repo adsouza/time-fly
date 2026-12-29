@@ -167,9 +167,10 @@ const WATER_PARITY_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> terrain: TerrainBuffer;
 @group(0) @binding(1) var inner_water: texture_2d<u32>;
 @group(0) @binding(2) var apron_water: texture_2d<u32>;
-// (render x, z, LOD or DRAWN, height)
+// (render x, z, LOD, DRAWN or SURVEYED, height)
 @group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;
-// Two per query: (level, thickness, ribbon, 0), then (flow, the local xz looked up).
+// Two per query: (level, thickness, ribbon, 0), then (flow, the local xz looked up). SURVEYED:
+// (whether a waterfall's survey lies there, thickness, nearest water, relief share), then the same.
 @group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>;
 
 @compute @workgroup_size(64)
@@ -182,6 +183,12 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     // render origin as its fragments are (`DRAWN`).
     let local = to_local(terrain.params, queries[n].xy);
     var w = blended_water(inner_water, apron_water, terrain.params, local);
+    if queries[n].z < -1.5 {
+        let falls = falls_water(local);
+        out[2u * n] = vec4<f32>(f32(falls.found), falls.thickness, falls.nearest, falls.relief);
+        out[2u * n + 1u] = vec4<f32>(falls.flow, local);
+        return;
+    }
     if queries[n].z < 0.0 {
         w = blended_water_from(
             inner_water, apron_water, terrain.params, origin_local(terrain.params), queries[n].xy,
@@ -196,6 +203,9 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 
 /// In a query's LOD: read the water as a fragment does.
 const DRAWN: f32 = -1.0;
+
+/// In a query's LOD: read a great waterfall's survey (`falls_water`).
+const SURVEYED: f32 = -2.0;
 
 /// Points checked per case.
 const WATER_POINTS: usize = 4_096;
@@ -382,6 +392,10 @@ fn gpu_blended_water(
         })
     };
     let terrain_buf = storage("terrain", &buffer_bytes);
+    let feature_buf = storage(
+        "features",
+        bytemuck::cast_slice(&timefly::terrain::material::feature_rows(grid)),
+    );
     let query_buf = storage("queries", bytemuck::cast_slice(points));
     let bytes = (points.len() * 32) as u64;
     let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
@@ -419,6 +433,10 @@ fn gpu_blended_water(
             wgpu::BindGroupEntry {
                 binding: 4,
                 resource: out_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 7,
+                resource: feature_buf.as_entire_binding(),
             },
         ],
     });
@@ -794,5 +812,61 @@ fn a_rivers_edge_has_no_steps_far_from_the_centre() {
         });
         println!("the edge at {at} is off by {:.2} mm at most", 1e3 * worst);
         assert!(worst < 0.003, "the edge at {at} is off by {worst} m");
+    }
+}
+
+/// A great waterfall's two rivers, its dry banks and the country round its survey read the same in
+/// the shader (`falls_water`) as in the reference, near the region's centre and far from it. A
+/// cliff turns a place's rounding into a height: 60 m over a 10 m step, 8 mm at 86 km out.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn a_waterfalls_rivers_match_rust() {
+    use timefly_core::region::falls_ground::test_falls;
+    let center = geo_to_render(latlon_to_geo(-17.92, 25.86));
+    for (at, close_m) in [([120.0f32, -80.0f32], 2e-3), ([-85_900.0, 71_600.0], 0.12)] {
+        let mut inner = wet_rough_field(REGION_RES, REGION_SIZE_M, 5, 128_000.0, 1.0e9);
+        inner.set_falls(test_falls(at[0], at[1]));
+        let grid = RegionGrid {
+            spec: RegionSpec::new(center, YearsBp(0.0), 1),
+            inner,
+            apron: wet_rough_field(APRON_RES, APRON_SIZE_M, 6, 0.0, 155_000.0),
+            boulders: Vec::new(),
+        };
+        let points: Vec<[f32; 4]> = (-60i16..=60)
+            .flat_map(|i| (-45i16..=45).map(move |j| (f32::from(i), f32::from(j))))
+            .map(|(i, j)| [at[0] + 6.5 * i, at[1] + 6.5 * j, SURVEYED, 0.0])
+            .collect();
+        let got = gpu_blended_water(&grid, &points, &RenderOrigin::default());
+        let (mut wet, mut dry, mut off) = (0, 0, 0);
+        for (q, (g, local)) in points.iter().zip(&got) {
+            let falls = grid.inner.falls();
+            let Some(want) = falls.water(local[0], local[1]) else {
+                assert_eq!(g[0], 0.0, "a survey at {q:?}");
+                off += 1;
+                continue;
+            };
+            assert_eq!(g[0], 1.0, "no survey at {q:?}");
+            for (gpu, rust, what) in [
+                (g[1], want.thickness_m, "thickness"),
+                (g[5], falls.relief_share(local[0], local[1]), "relief"),
+                (g[3], want.flow[0], "flow east"),
+                (g[4], want.flow[1], "flow south"),
+            ] {
+                assert!(
+                    (gpu - rust).abs() <= close_m,
+                    "{what} at {q:?}: gpu {gpu} vs rust {rust}"
+                );
+            }
+            if want.thickness_m > 0.0 {
+                wet += 1;
+            } else {
+                dry += 1;
+            }
+        }
+        println!("falls at {at:?}: {wet} wet points, {dry} dry, {off} outside");
+        assert!(
+            wet > 500 && dry > 500 && off > 500,
+            "{wet} wet, {dry} dry, {off} outside"
+        );
     }
 }

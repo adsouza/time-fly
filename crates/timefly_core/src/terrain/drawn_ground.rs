@@ -78,7 +78,12 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     // Summed as the shader sums them: the relief and the rock layers, then the ground.
     let relief = detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
         * grid.inner.level_ground().relief_share(x, z)
+        * grid.inner.falls().relief_share(x as f32, z as f32)
         + vertex_strata_m(grid, x, z, blended, cell, water_fade, lod_quad);
+    // The falls' survey holds its rivers' beds: the texels' would cut trenches into it.
+    if grid.inner.falls().near(x, z, 0.0) {
+        return blended + relief;
+    }
     lowered_m(&grid.inner, settings, cell, lod, blended) + relief
 }
 

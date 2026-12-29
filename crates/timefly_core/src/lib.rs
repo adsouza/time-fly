@@ -7,6 +7,7 @@ pub mod cube;
 pub mod culture;
 pub mod deep_time;
 pub mod discoveries;
+pub mod falls;
 pub mod fauna;
 pub mod flight;
 pub mod formats;

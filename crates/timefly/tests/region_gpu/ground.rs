@@ -555,6 +555,9 @@ fn wesl_drawn_ground_matches_rust() {
     });
     grid.inner
         .set_level_ground(LevelGround::new(level.to_vec()));
+    // And a waterfall's survey over the third.
+    use timefly_core::region::falls_ground::test_falls;
+    grid.inner.set_falls(test_falls(-85_900.0, 71_600.0));
     let settings = LodSettings::region();
     let rig = MorphRig::new(&grid);
     let centre = settings.centre_cells();
@@ -591,7 +594,7 @@ fn wesl_drawn_ground_matches_rust() {
         .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
         .collect();
     let (mut worst, mut worst_ulps, mut checked, mut relief) = (0.0f32, 0.0f32, 0, 0.0f32);
-    let mut levelled = 0;
+    let (mut levelled, mut surveyed) = (0, 0);
     for at in [[0.0, 0.0], [-60_937.5, 4_687.5]] {
         let origin = render_origin(at);
         let camera = origin.to_render(DVec3::new(at[0], 3_000.0, at[1]));
@@ -629,9 +632,14 @@ fn wesl_drawn_ground_matches_rust() {
             relief = relief.max((want - blended_height_m(&grid, x, z)).abs());
             checked += 1;
             levelled += usize::from(level.iter().any(|pad| pad.elevation_m == want));
+            surveyed += usize::from(grid.inner.falls().near(x, z, 0.0));
         }
     }
     assert!(levelled > 100, "{levelled} vertices on a level ground");
+    assert!(
+        surveyed > 1_000,
+        "{surveyed} vertices on a waterfall's survey"
+    );
     println!(
         "{checked} vertices: worst {worst:e} m ({worst_ulps} ulp of the height), relief up to {relief} m"
     );
@@ -687,7 +695,8 @@ fn wesl_drawn_ground_matches_rust() {
         let [roughness, fade] = detail_ecology(&grid, x, z);
         let lod_quad = FINEST_QUAD_M * step as f32 * (1.0 + *k);
         let want = detail_relief_m(cell, [-slide[0], -slide[1]], roughness, fade, lod_quad)
-            * grid.inner.level_ground().relief_share(x, z);
+            * grid.inner.level_ground().relief_share(x, z)
+            * grid.inner.falls().relief_share(x as f32, z as f32);
         let d = (gpu_relief - want).abs();
         assert!(
             d <= MORPHED_RELIEF_TOLERANCE_M,
