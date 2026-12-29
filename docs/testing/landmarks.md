@@ -187,6 +187,18 @@ From the globe, find the black spades: Hallstatt's from 850 to 420 BCE and again
 
 The mines with no way in have a spade and no arrow: Falun's pit from 1288, Bingham Canyon, Zollverein, Kimberley, Mir, Garzweiler, and the slag heaps of Loos-en-Gohelle. It hangs over the middle of the works from every height, and is gone when the fly reaches the rim. In Kimberley, Essen and Mirny it stands beside the city's own marker.
 
+### Armories
+
+The castle-like armories of the older US cities stand on their real blocks, without a name or a star. Each has a battlemented front with a great arched gate, its own towers and a big drill hall behind.
+
+| Place | Coordinates | What you should see |
+|---|---|---|
+| Seventh Regiment, New York | 40.76724, -73.96551 | From 1900 a red brick castle on Park Avenue with a square tower at each end |
+| 23rd Regiment, Brooklyn | 40.67843, -73.95378 | From 1900 one tall round tower at the left end of the front, and a gable over the gate |
+| Kingsbridge, the Bronx | 40.86832, -73.8982 | From 1929 a very long front with two round towers by the gate, and a huge vaulted hall |
+| Squadron A, New York | 40.78614, -73.95467 | At 1900 to 1950 a castle with a vaulted hall. From 1974 only the front stands |
+| Cranston Street, Providence | 41.81261, -71.4305 | From 1929 a yellow brick castle with towers at both ends |
+
 ### Medieval monasteries
 
 The Cistercian abbeys of [Boranbay & Guerriero's table](../../data/landmarks/monasteries/README.md) stand in the countryside from their founding, without a name or a star. The Franciscans' friaries stand in the towns.

@@ -154,6 +154,32 @@ mark, caption *placed in* the year, and count as public art. `underwater/wrecks/
 The abbeys are generic landmarks. The friaries stand inside their towns. The authors' tables are
 CC BY-NC-ND, so never edit them. [Monasteries guide](monasteries/README.md)
 
+## Armories
+
+`timefly_core::landmarks::armories` compiles each row of `armories.json` into a rank 0 landmark in
+group `armories`: the castle-like armories that the older cities of the United States built for their
+militias from 1879 on. One [model](../../crates/timefly_landmarks_civic/src/world/armory.rs) draws
+them all. They never caption, and each takes the place of the mapped building on its ground.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `city` | Stable ID (lowercase letters, digits, hyphens), its usual name and its city |
+| `anchor`, `size_m` | Middle `[lat, lon]` of the footprint, and `[front to back, along the front]` in metres |
+| `faces_deg` | The way the front looks, degrees clockwise from north |
+| `built`, `gone` | The year it was finished, and the year it was pulled down |
+| `masonry` | `brownstone` (red brick over rough brownstone), `red` (red brick with pale stone), `buff` (yellow brick), `grey` (granite or limestone) or `sandstone` (red sandstone) |
+| `roof` | The drill hall's roof: `vault`, `gable` or `flat` |
+| `head_m`, `floors` | How deep the head house on the street is, in metres, and its floors |
+| `hall` | How much of the width the drill hall takes (1 when left out). 0 where it has been pulled down |
+| `gate`, `gable` | Where the gate stands, from -1 at the left end of the front as seen from the street to 1 at the right (0 when left out), and whether a gable rises over it |
+| `towers` | Each `[plan, along, back, half, height]`: `round`, `square` or `octagon`; along the front as for `gate`; from 0 at the front to 1 at the back; half its width and its height in metres |
+| `kind` | `surveyed` (outline from OpenStreetMap) or `schematic` (gone, its size from the block it filled) |
+| `sources` | At least one, for its year and what it looks like |
+
+A surveyed footprint is the least rectangle round the OpenStreetMap outline (© OpenStreetMap
+contributors, ODbL). What is estimated is in [CORRECTIONS.md](CORRECTIONS.md). An armory that never
+looked like a castle, such as the 69th Regiment's in New York, doesn't belong in the table.
+
 ## Stadiums
 
 `timefly_core::landmarks::stadiums` compiles each row of `stadiums.json` into a rank 0

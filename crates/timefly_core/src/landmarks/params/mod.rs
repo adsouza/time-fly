@@ -4,6 +4,7 @@
 //! each model takes its struct. Lengths are metres in the landmark's model space (`+x` along
 //! the entry's yaw, `+z` across it, `+y` up from the footprint's ground) unless named
 //! otherwise.
+pub mod armory;
 pub mod basilica;
 pub mod bridges;
 pub mod colosseum;
@@ -38,6 +39,8 @@ pub enum Params {
     AbbeyMount(monuments::AbbeyMount),
     #[serde(rename = "arch_bridge")]
     ArchBridge(bridges::ArchBridge),
+    #[serde(rename = "armory")]
+    Armory(armory::Armory),
     #[serde(rename = "bascule_bridge")]
     BasculeBridge(bridges::BasculeBridge),
     #[serde(rename = "cantilever_bridge")]
@@ -293,7 +296,7 @@ impl Params {
             Params::ShipLift(_) => "ship_lift",
             Params::Sphinx(_) => "sphinx",
             Params::StPeters(_) => "st_peters",
-            Params::Stadium(_) => "stadium",
+            Params::Armory(_) | Params::Stadium(_) => self.gathering_model(),
             Params::SteppedEarthwork(_) => "stepped_earthwork",
             Params::StoneCircle(_) => "stone_circle",
             Params::StoneMonument(_) => "stone_monument",
@@ -322,6 +325,15 @@ impl Params {
             "monastery"
         } else {
             "abbey_mount"
+        }
+    }
+
+    /// [`Params::model`] of the generic armories and stadiums.
+    fn gathering_model(&self) -> &'static str {
+        if matches!(self, Params::Armory(_)) {
+            "armory"
+        } else {
+            "stadium"
         }
     }
 

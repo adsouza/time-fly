@@ -3045,3 +3045,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The Astor Court's plan is from the museum's map. Its rocks, plants and window patterns are guesses.
 * The roof garden closed in October 2025 until about 2030, while a new wing goes up under it. It is drawn at the Present as it was that summer. The sculpture on it is made up.
 * The pictures are the game's own parodies of paintings that the museum owns. Where they hang is a guess.
+
+### Armories of the United States (`armories.json`)
+
+* One model stands for all 77 (Squadron A has two rows: whole until 1966, and then its front alone). Its windows, gate, battlements and buttresses are the same everywhere, so no front copies the real one stone for stone.
+* Tower heights are estimates, from the number of storeys where a source gives it. Where a source names towers but not their place or shape, their place and shape are guesses too: Albany, Cohoes, Geneva, Glens Falls, Gloversville, Hoosick Falls, Hornell, Kingston, Newburgh, Ogdensburg, Oneonta, Poughkeepsie, Saratoga Springs, Syracuse, Walton, Fall River, Frederick, Holyoke, Minneapolis, New Bedford, Portland (Maine), Philadelphia, San Francisco, Somerville, Springfield, Tacoma, Bellingham and Worcester.
+* The masonry of those is from general knowledge of the building where the source doesn't name it, and so are the years of the smaller New York armories, which the National Park Service's study dates only by group.
+* The Seventh Regiment Armory's front lost its towers' upper stages early in the 20th century. It stands without them from the start.
+* Those that are gone from New York (the armories of the 8th, 9th, 12th, 22nd and 71st Regiments and Squadron A's drill hall), the Central Armory in Cleveland, the Light Guard Armory in Detroit and the First Regiment's in Chicago are schematic: their sizes come from the blocks they filled. Chicago's stands until 1967 as a stand-in year.
+* Holyoke lost its drill shed in 2016 and Springfield in 2011. Both stand without it at every stop.
+* Medina's hipped roof, Niagara Falls's and Whitehall's hipped head houses are drawn with the model's flat roof and battlements.
