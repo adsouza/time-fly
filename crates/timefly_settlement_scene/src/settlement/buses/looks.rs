@@ -1,4 +1,4 @@
-//! What the buses, ambulances and carts are drawn with, and the entities each is made of.
+//! What the buses, cabs, ambulances and carts are drawn with, and the entities each is made of.
 use std::collections::HashMap;
 
 use bevy::camera::visibility::RenderLayers;
@@ -9,6 +9,7 @@ use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::drive::{Bus, Pose};
 use timefly_core::transport::buses::kinds::Kind;
 use timefly_settlement::buses::beasts::{self, Wheels};
+use timefly_settlement::buses::cars::spinner;
 use timefly_settlement::buses::{Paint, Parts, displays, driver, livery, model, routes, solid};
 
 use crate::scatter::ScatterAnchor;
@@ -24,6 +25,10 @@ pub(super) struct Drawn {
     pub team: Option<DrawnTeam>,
     pub origin: DVec3,
 }
+
+/// A lidar, which turns on a car's roof about its own upright axis.
+#[derive(Component)]
+pub(in crate::settlement) struct Spins;
 
 /// An ambulance's lamps, each with its turn, and whose turn it is: no one's off a call.
 pub(super) struct Lamps {
@@ -57,6 +62,8 @@ struct Look {
     /// Its signs for each route.
     signs: Painted,
     team: Option<TeamLook>,
+    /// What turns on its roof, and where that is.
+    lidar: Option<(Painted, Vec3)>,
 }
 
 struct TeamLook {
@@ -73,7 +80,7 @@ struct TeamLook {
 
 /// How paint shines.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-enum Finish {
+pub(in crate::settlement) enum Finish {
     Gloss,
     Matt,
     Lit,
@@ -99,6 +106,7 @@ impl Look {
             parts: add(meshes, model(kind)),
             signs: add(meshes, signs.collect()),
             team: beasts::team(kind).map(|team| TeamLook::new(team, meshes)),
+            lidar: spinner(kind).map(|s| (add(meshes, s.parts), s.at)),
         }
     }
 }
@@ -118,7 +126,12 @@ impl TeamLook {
 }
 
 /// The colour and finish of `paint` on the bus `id` of `kind`, in the row `row` of its animals.
-fn finish(paint: Paint, kind: Kind, id: u32, row: usize) -> ([u8; 3], Finish) {
+pub(in crate::settlement) fn finish(
+    paint: Paint,
+    kind: Kind,
+    id: u32,
+    row: usize,
+) -> ([u8; 3], Finish) {
     let id = id as usize;
     let coat = |part: usize| {
         let beast = kind.team().map(|t| beasts::coat(t.beast, id / 2 + row));
@@ -134,7 +147,7 @@ fn finish(paint: Paint, kind: Kind, id: u32, row: usize) -> ([u8; 3], Finish) {
     }
 }
 
-fn material((colour, finish): ([u8; 3], Finish)) -> StandardMaterial {
+pub(in crate::settlement) fn material((colour, finish): ([u8; 3], Finish)) -> StandardMaterial {
     let plain = crate::landmarks::material(colour);
     match finish {
         Finish::Matt => plain,
@@ -354,6 +367,11 @@ impl Paintshop<'_> {
         // A cart says nothing.
         if let Some(route) = (id as usize).checked_rem(look.signs.len()) {
             brush.put(commands, bus, &look.signs[route..=route], 0);
+        }
+        if let Some((lidar, at)) = &look.lidar {
+            let place = (Transform::from_translation(*at), Visibility::Inherited);
+            let turning = commands.spawn((ChildOf(bus), place, Spins)).id();
+            brush.put(commands, turning, lidar, 0);
         }
         let team = look.team.as_ref();
         let team = team.map(|look| brush.team(commands, look, [root, bus], origin));

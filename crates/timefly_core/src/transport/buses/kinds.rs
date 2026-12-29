@@ -1,14 +1,15 @@
 //! The kinds of bus, London's double-deckers of every age and Karachi's painted minibuses, and of
-//! New York's ambulances, and how big and how fast each is.
+//! New York's ambulances and other vehicles, and how big and how fast each is.
 //!
 //! Sizes: London Transport Museum's garden seat bus of 1881 and Routemaster RM1737, and
 //! Wikipedia's pages on the AEC NS, AEC Regent III RT and MCW Metrobus. The sources leave out how
 //! far apart the axles are, and the sizes of the knifeboard bus, the minibus and the ambulances:
 //! those are close to photographs.
 
+use super::cars::Car;
 use super::carts::{Beast, Cart, Team};
 
-/// A make of bus, ambulance or cart.
+/// A make of bus, ambulance, cab or cart.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
     /// Two horses, and one long bench along the roof: from the Great Exhibition's year.
@@ -28,6 +29,8 @@ pub enum Kind {
     NycEms,
     /// The same of the Fire Department, since 1996.
     Fdny,
+    /// A cab of New York, or a car that drives itself.
+    Car(Car),
     /// A cart or carriage of any town.
     Cart(Cart),
 }
@@ -50,13 +53,16 @@ pub struct Build {
     pub on_call: f64,
     /// Whether it halts at the bus stops.
     pub serves_stops: bool,
+    /// Whether it is short and light: it turns a corner without swinging out for it, and takes
+    /// bends and pulls away faster than a bus.
+    pub nimble: bool,
 }
 
 /// The buses of a town in a year, each with its share of them.
 pub type Mix = &'static [(Kind, f64)];
 
 impl Kind {
-    /// All but the carts ([`Cart::ALL`]).
+    /// All but the cars ([`Car::ALL`]) and the carts ([`Cart::ALL`]).
     pub const ALL: [Kind; 10] = [
         Kind::Knifeboard,
         Kind::GardenSeat,
@@ -85,6 +91,7 @@ impl Kind {
             Kind::Minibus => (7.3, 1.25, 3.85, [10.0, 13.5]),
             // As fast as they go on a call.
             Kind::NycEms | Kind::Fdny => (7.2, 1.0, 4.3, [12.0, 15.0]),
+            Kind::Car(car) => return car.build(),
             Kind::Cart(cart) => return cart.build(),
         };
         Build {
@@ -98,6 +105,7 @@ impl Kind {
             },
             on_call: if self.is_ambulance() { 0.5 } else { 0.0 },
             serves_stops: !self.is_ambulance(),
+            nimble: false,
         }
     }
 
@@ -123,9 +131,11 @@ impl Kind {
         self.team().is_some()
     }
 
-    /// Every kind, the carts too.
+    /// Every kind, the cars and carts too.
     pub fn every() -> impl Iterator<Item = Kind> {
-        Kind::ALL.into_iter().chain(Cart::ALL.map(Kind::Cart))
+        let more = Car::ALL.map(Kind::Car).into_iter();
+        let more = more.chain(Cart::ALL.map(Kind::Cart));
+        Kind::ALL.into_iter().chain(more)
     }
 }
 

@@ -55,18 +55,22 @@ fn network() -> Network {
     Network::new([((0, 0), Arc::new(roads.to_vec()))].into_iter())
 }
 
+const TRUCK: Vehicle = Vehicle::Truck(Tractor::Conventional);
+
 fn world<'a>(net: &'a Network, seen: &'a dyn Fn(DVec3) -> bool) -> World<'a> {
     World {
         net,
         manners: RIGHT,
         most: 40,
+        cars: &[],
+        most_cars: 0,
         seen,
     }
 }
 
 /// The middles of a truck's ends and of its trailer.
 fn body(truck: &Truck) -> [DVec3; 3] {
-    let (rig, shape) = (truck.rig(), truck.tractor.shape());
+    let (rig, shape) = (truck.rig(), truck.vehicle.shape());
     [
         rig.tractor.at + rig.tractor.ahead * shape.overhang,
         rig.trailer.at,
@@ -114,14 +118,20 @@ fn trucks_keep_to_their_lanes_and_never_take_the_road_that_ends() {
 }
 
 #[test]
-fn trucks_never_drive_through_each_other() {
+fn trucks_never_drive_through_each_other_nor_through_cars() {
     let net = network();
     let seen = |_: DVec3| true;
-    let world = world(&net, &seen);
-    for seed in 0..4 {
+    let trucks = world(&net, &seen);
+    let mixed = World {
+        most: 20,
+        cars: &[(Kind::Car(Car::Robotaxi), 1.0)],
+        most_cars: 20,
+        ..world(&net, &seen)
+    };
+    for (seed, world) in [(0, &trucks), (1, &trucks), (0, &mixed), (1, &mixed)] {
         let mut fleet = Fleet::new(seed);
         for step in 0..6_000 {
-            fleet.step(0.1, DVec3::new(300.0, 60.0, 0.0), &world);
+            fleet.step(0.1, DVec3::new(300.0, 60.0, 0.0), world);
             for (k, a) in fleet.trucks.iter().enumerate() {
                 for b in &fleet.trucks[k + 1..] {
                     let near = body(a)
@@ -135,6 +145,34 @@ fn trucks_never_drive_through_each_other() {
 }
 
 #[test]
+fn cars_come_on_among_the_trucks_and_drive_faster() {
+    let net = network();
+    let seen = |_: DVec3| true;
+    let world = World {
+        most: 12,
+        cars: &[
+            (Kind::Car(Car::Robotaxi), 0.5),
+            (Kind::Car(Car::RobotaxiVan), 0.5),
+        ],
+        most_cars: 9,
+        ..world(&net, &seen)
+    };
+    let mut fleet = Fleet::new(5);
+    for _ in 0..600 {
+        fleet.step(0.1, DVec3::new(300.0, 60.0, 0.0), &world);
+    }
+    let (trucks, cars) = (fleet.of(false).count(), fleet.of(true).count());
+    assert!(trucks > 6 && trucks <= 12, "{trucks}");
+    assert!(cars > 4 && cars <= 9, "{cars}");
+    for car in fleet.of(true) {
+        let rig = car.rig();
+        assert_eq!(rig.tractor, rig.trailer);
+    }
+    let fastest = |cars| fleet.of(cars).map(Truck::speed).fold(0.0, f64::max);
+    assert!(fastest(true) > fastest(false), "{}", fastest(true));
+}
+
+#[test]
 fn a_truck_on_a_road_that_ends_pulls_up_and_stays_while_it_is_seen() {
     let end = drawn(200, false, |t| [2_000.0 * t, 0.0, 0.0]);
     let net = Network::new([((0, 0), Arc::new(vec![end]))].into_iter());
@@ -142,7 +180,7 @@ fn a_truck_on_a_road_that_ends_pulls_up_and_stays_while_it_is_seen() {
     let unseen = |_: DVec3| false;
     let mut fleet = Fleet::new(1);
     let dice = Dice(1);
-    let truck = Truck::new(0, (0, 400.0, 0), &world(&net, &seen), &[], dice);
+    let truck = Truck::new((0, TRUCK), (0, 400.0, 0), &world(&net, &seen), &[], dice);
     fleet.trucks.push(truck.unwrap());
     for _ in 0..3_000 {
         fleet.step(0.1, DVec3::new(1_900.0, 5.0, 30.0), &world(&net, &seen));
@@ -167,7 +205,7 @@ fn a_truck_slows_for_a_tight_loop() {
     let net = Network::new([((0, 0), Arc::new(vec![straight, ring, away]))].into_iter());
     let seen = |_: DVec3| true;
     let world = world(&net, &seen);
-    let mut truck = Truck::new(0, (0, 60.0, 1), &world, &[], Dice(3)).unwrap();
+    let mut truck = Truck::new((0, TRUCK), (0, 60.0, 1), &world, &[], Dice(3)).unwrap();
     let mut slowest = f64::MAX;
     for _ in 0..1_500 {
         truck.step(0.05, &world, &[], &[]);

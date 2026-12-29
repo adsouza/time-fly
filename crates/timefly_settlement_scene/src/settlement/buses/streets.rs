@@ -1,5 +1,5 @@
 //! The streets that what drives about the fly drives on: those of a [`Town`]'s table, or, for the
-//! carts of anywhere else, those the settlement tiles shown lay out
+//! carts and cars of anywhere else, those the settlement tiles shown lay out
 //! ([`timefly_core::transport::buses::laid`]); and the road drawn on them.
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -17,7 +17,7 @@ use timefly_core::transport::buses::drive::Roads;
 use timefly_core::transport::buses::kinds::Mix;
 use timefly_core::transport::buses::laid::Way;
 use timefly_core::transport::buses::{Network, Town};
-use timefly_settlement::buses::lands::{carts_at, garb_at};
+use timefly_settlement::buses::lands::{garb_at, local_at};
 use timefly_settlement::roads::surface::Surface;
 use timefly_settlement::survey::CHUNK_M;
 
@@ -66,7 +66,7 @@ pub(super) struct Traffic {
 
 impl Traffic {
     /// What drives about `at` (m) in the region of `grid`: the buses or ambulances of a town, or
-    /// else the carts of the land, where the year had either.
+    /// else the cars without drivers or the carts of the place, where the year had any.
     fn at(at: DVec2, grid: &RegionGrid) -> Option<Traffic> {
         let year = grid.spec.snapshot.year();
         let geo = render_to_geo(grid.spec.frame().local_to_dir(at.x, at.y));
@@ -75,9 +75,9 @@ impl Traffic {
         let (whose, mix, most) = match town.filter(|(_, mix)| !mix.is_empty()) {
             Some((town, mix)) => (Whose::Town(town), mix, town.most()),
             None => {
-                let carts = carts_at(geo, year)?;
-                let keeps_left = carts.keeps_left;
-                (Whose::Tiles { keeps_left }, carts.mix, carts.most)
+                let local = local_at(geo, year)?;
+                let keeps_left = local.keeps_left;
+                (Whose::Tiles { keeps_left }, local.mix, local.most)
             }
         };
         let drawn = mix.iter().any(|(kind, _)| kind.is_drawn());

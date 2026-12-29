@@ -55,7 +55,11 @@ fn highway(app: &mut App) {
 
 /// A region outside New York in `year`, with the fly over a highway.
 fn app(year: i32) -> App {
-    let grid = scene_tests::region(40.7, -74.1, year, |_, _| ROAD_M);
+    app_at(40.7, -74.1, year)
+}
+
+fn app_at(lat: f64, lon: f64, year: i32) -> App {
+    let grid = scene_tests::region(lat, lon, year, |_, _| ROAD_M);
     let mut app = scene_tests::scene_app(&grid);
     app.init_resource::<SettlementTiles>()
         .init_resource::<Trucks>()
@@ -121,6 +125,33 @@ fn trucks_drive_east_on_the_road_and_leave_with_the_region() {
     app.update();
     assert_eq!(count::<Body>(&mut app), 0);
     assert_eq!(count::<ScatterAnchor>(&mut app), 0);
+}
+
+#[test]
+fn cars_that_drive_themselves_go_among_the_trucks_of_los_angeles() {
+    let mut app = app_at(34.05, -118.25, present());
+    for _ in 0..600 {
+        app.update();
+        for (_, pose) in app.world().resource::<Trucks>().cars() {
+            assert!((f64::from(ROAD_M)..3.6).contains(&pose.at.y), "{pose:?}");
+        }
+    }
+    let trucks = app.world().resource::<Trucks>().poses().count();
+    let cars = app.world().resource::<Trucks>().cars().count();
+    assert!(trucks > 5 && cars > 3, "{trucks} {cars}");
+    assert_eq!(count::<Body>(&mut app), 2 * trucks + cars);
+    assert_eq!(count::<super::super::buses::Spins>(&mut app), cars);
+    // Both axles of a car are on the road, and its middle is between them.
+    let trucks = app.world().resource::<Trucks>();
+    let land = trucks.land.as_ref().unwrap();
+    let car = land.fleet.of(true).next().unwrap();
+    let front = car.rig().tractor.at;
+    let ahead = (front - middle(car).at).dot(car.rig().tractor.ahead);
+    assert!((1.0..2.0).contains(&ahead), "{ahead}");
+
+    app.world_mut().remove_resource::<TerrainScene>();
+    app.update();
+    assert_eq!(count::<Body>(&mut app), 0);
 }
 
 #[test]

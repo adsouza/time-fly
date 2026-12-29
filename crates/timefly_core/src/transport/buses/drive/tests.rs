@@ -1,5 +1,5 @@
 use super::*;
-use crate::deep_time::CalendarYear;
+use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE};
 use crate::transport::buses::Town;
 use crate::transport::buses::kinds::Mix;
 use crate::transport::buses::tests::{frame, made_up};
@@ -401,7 +401,7 @@ fn karachis_minibuses_race_and_halt_anywhere_along_the_road() {
 
 #[test]
 fn new_yorks_ambulances_keep_right_and_those_on_a_call_stop_for_nothing() {
-    let mix = Town::NewYork.buses(CalendarYear::PRESENT);
+    let mix = &[(Kind::Fdny, 1.0)];
     let (lat, lon) = (40.7549, -73.984);
     let basis = frame(lat, lon);
     let net = Town::NewYork.streets();
@@ -427,8 +427,7 @@ fn new_yorks_ambulances_keep_right_and_those_on_a_call_stop_for_nothing() {
     };
     let (mut on_right, mut on_left) = (0, 0);
     let (mut called, mut calm) = ([0.0, 0.0], [0.0, 0.0]);
-    drive_in((Town::NewYork, mix), &Flat, [lat, lon, 12.0], |fleet| {
-        assert!(fleet.buses.len() <= 2);
+    drive_in((Town::NewYork, mix), &Flat, [lat, lon, 4.0], |fleet| {
         for bus in &fleet.buses {
             let pose = bus.pose();
             let way = pose.ahead.truncate_height().normalize();
@@ -453,6 +452,35 @@ fn new_yorks_ambulances_keep_right_and_those_on_a_call_stop_for_nothing() {
     assert!(called[0] > 60.0 && calm[0] > 60.0, "{called:?} {calm:?}");
     assert!(called[1] < called[0] * 0.05, "{called:?}");
     assert!(calm[1] > calm[0] * 0.05, "{calm:?}");
+}
+
+#[test]
+fn new_yorks_cabs_fill_its_avenues_and_never_run_into_one_another() {
+    // Times Square, and Wall Street's narrow lanes.
+    for (year, lat, lon) in [(1974, 40.757, -73.985), (PRESENT_YEAR_CE, 40.707, -74.01)] {
+        let mix = Town::NewYork.buses(CalendarYear(year));
+        let mut stood = std::collections::HashMap::<u32, f64>::new();
+        let (mut quickest, mut longest, mut most) = (0.0_f64, 0.0_f64, 0);
+        let mut corners = std::collections::HashSet::new();
+        drive_in((Town::NewYork, mix), &Flat, [lat, lon, 6.0], |fleet| {
+            most = most.max(fleet.buses.len());
+            for (k, cab) in fleet.buses.iter().enumerate() {
+                quickest = quickest.max(cab.speed());
+                let s = stood.entry(cab.id).or_default();
+                *s = if cab.speed() < 0.05 { *s + DT } else { 0.0 };
+                longest = longest.max(*s);
+                let pose = cab.pose();
+                let clear = |b: &Bus| !overlap(&pose, &b.pose());
+                assert!(fleet.buses[k + 1..].iter().all(clear), "{year} {pose:?}");
+                let way = pose.ahead.truncate_height();
+                corners.insert((cab.id, (way.to_angle() * 2.0).round() as i32));
+            }
+        });
+        assert!(most > 15, "{year}: {most}");
+        assert!(quickest > 9.0, "{year}: {quickest}");
+        assert!(longest < 90.0, "{year}: a cab stood for {longest} s");
+        assert!(corners.len() > 2 * stood.len(), "{year}: they hardly turn");
+    }
 }
 
 /// A road from side to side of a stretch, `from` to `to` metres north of a line running east.

@@ -18,7 +18,8 @@ pub use fleet::{Fleet, REACH_M};
 use track::Track;
 pub use track::aside_m;
 
-const SPEED_UP: f64 = 1.0;
+/// How fast (m/s²) a bus pulls away, or a car.
+const SPEED_UP: [f64; 2] = [1.0, 2.0];
 /// How a bus slows for what it sees coming, and the hardest it brakes (m/s²).
 const SLOW_DOWN: f64 = 1.2;
 const BRAKE: f64 = 2.6;
@@ -361,7 +362,7 @@ impl Bus {
             .min(self.for_halts(dt, ahead, traffic));
         self.speed = most.clamp(
             (self.speed - BRAKE * dt).max(0.0),
-            self.speed + SPEED_UP * dt,
+            self.speed + SPEED_UP[usize::from(self.build.nimble)] * dt,
         );
         self.idle = if self.speed < 0.05 {
             self.idle + dt
