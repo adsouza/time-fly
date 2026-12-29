@@ -333,6 +333,7 @@ mod rome;
 mod sainte_chapelle;
 mod san_diego;
 mod san_francisco;
+mod science_museum;
 mod seattle;
 mod singapore;
 mod stockholm;

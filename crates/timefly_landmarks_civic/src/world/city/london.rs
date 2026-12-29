@@ -48,6 +48,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.chimney();
         }
         "british-museum" => british_museum(s),
+        "science-museum" => super::science_museum::museum(s),
         "bt-tower" => {
             s.drum(METAL, [0., 0., 15., 15.], 0., 110.);
             s.drum(GLASS, [0., 0., 23., 23.], 110., 158.);

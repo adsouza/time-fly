@@ -70,10 +70,11 @@ fn digest(f: &Field) -> u64 {
 /// London and New York city pads also reach the London and Newark grids.
 /// Both Hong Kong grids have Kwai Chung's container yards levelled and dredged (2026-12-28),
 /// and that of 1991 the cruise ships' berths at Ocean Terminal (2026-12-29).
-/// Croydon 1929 was re-pinned on 2026-12-28 when Hyde Park, round the Serpentine, joined them.
+/// Croydon 1929 was re-pinned on 2026-12-28 when Hyde Park, round the Serpentine, joined them,
+/// and on 2026-12-29 when the Science Museum did.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0xcfdd504a1bad5549),
+    (1929, 51.36, -0.12, 0x4bbb844d50c14261),
     (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
     (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
     (1991, 22.31355, 114.2055, 0x246d71cb4793fc68),
@@ -95,10 +96,10 @@ fn airport_grade_is_unchanged() {
 }
 
 fn before_city_pads(work: &Work) -> bool {
-    // Only remove the New York and London batches and the two parks round a boating lake (Hyde
-    // Park reaches London's grids). All airport strips,
+    // Only remove the New York and London batches, the two parks round a boating lake (Hyde
+    // Park reaches London's grids) and the Science Museum. All airport strips,
     // earlier landmarks and generic venues must still reproduce the original grades.
-    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099))
+    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151))
 }
 
 #[test]
