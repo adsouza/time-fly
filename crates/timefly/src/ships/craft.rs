@@ -15,6 +15,7 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
+use super::company::Company;
 use super::crew::{Dress, Hand, Part, Post};
 use super::{
     double_ender, ferry, gondola, houseboat, passenger, rowboat, townboat, trajinera, vaporetto,
@@ -69,6 +70,8 @@ pub struct Craft {
     /// What lies under the water, for a nymph.
     pub below: Mesh,
     pub crew: Vec<Limb>,
+    /// Those it carries.
+    pub company: Company,
     pub heights: KitHeights,
     /// The mouth of its funnel.
     pub exhaust: Option<Vec3>,
@@ -113,6 +116,7 @@ pub struct Yard {
     pub gloss: Layers,
     pub matte: Layers,
     pub metal: Layers,
+    pub company: Company,
 }
 
 impl Yard {
@@ -138,6 +142,7 @@ impl Yard {
                 .collect(),
             below: painted(&below, |_| linear(bottom)),
             crew,
+            company: self.company,
             heights,
             exhaust: None,
         }

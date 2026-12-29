@@ -5,26 +5,19 @@ use super::*;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::trikes::Trike;
-use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Figure, Folk, Hat, Head, Headgear, Look, Rgb};
+use timefly_geom::people::figure::Clothes;
+use timefly_geom::people::{Figure, Folk, Hat, Headgear, Look, Rgb};
+
+use crate::sitters::{Dress, Sits, seated};
 
 /// How many people a garb's drivers are picked from: those in one garb share their meshes.
 pub const DRIVERS: u32 = 24;
-
-struct Dress {
-    clothes: Clothes,
-    /// Whether the coat falls over the knees.
-    robe: bool,
-    worn: Headgear,
-    /// The lightest and darkest skin of those who wear it, on [`Folk`]'s scale.
-    skin: [f32; 2],
-}
 
 const DARK: Rgb = [32, 26, 24];
 const LEATHER: Rgb = [58, 40, 28];
 const SANDAL: Rgb = [122, 84, 52];
 
-fn dress(garb: Garb) -> Dress {
+pub(super) fn dress(garb: Garb) -> Dress {
     let made = |coat, legs, shoes, hat, felt| Dress {
         clothes: Clothes::new(coat, legs, shoes),
         robe: false,
@@ -130,7 +123,7 @@ fn dress(garb: Garb) -> Dress {
 }
 
 /// The driver of a three-wheeler, and where their hips are.
-fn rider(trike: Trike) -> Dress {
+pub(super) fn rider(trike: Trike) -> Dress {
     let made = |shirt, trousers, cap: Option<Rgb>, skin| Dress {
         clothes: Clothes {
             sleeves: 0.42,
@@ -174,41 +167,23 @@ pub fn driver(kind: Kind, garb: Garb, year: CalendarYear, who: u32) -> Option<Fi
     };
     // Their shoes are on the floor, if it is near.
     let drop = floor.map_or(-0.32, |floor| (floor + SOLE_M - seat.y).max(-0.32));
-    Some(seated((seat, drop), &dress, year, u64::from(who % DRIVERS)))
-}
-
-/// How far the soles are under the ankles (m).
-const SOLE_M: f32 = 0.08;
-
-/// A figure whose hips are at `seat` and whose ankles are `drop` over it, looking ahead, with their
-/// hands before them.
-fn seated((seat, drop): (Vec3, f32), dress: &Dress, year: CalendarYear, who: u64) -> Figure {
+    let who = u64::from(who % DRIVERS);
     let folk = Folk {
         skin: dress.skin,
         ..Folk::everyone(year.get()).women(0.15)
     };
     let look = Look::new(0x000d_214e ^ who, folk);
-    let v = |x: f32, y: f32, z: f32| seat + Vec3::new(x, y, z);
-    let both = |x, y, z: f32| [v(x, y, -z), v(x, y, z)];
-    let pose = Pose {
-        hips: v(0.0, 0.07, 0.0),
-        neck: v(0.03, 0.07 + 0.51 * look.tall(), 0.0),
-        hands: both(0.38, 0.29, 0.1),
-        ankles: both(0.45, drop, 0.13),
-        knees: Vec3::new(1.0, 1.0, 0.0),
-        size: 1.0,
+    let sits = Sits {
+        at: seat,
+        drop,
+        lean: -0.03,
+        hands: [0.38, 0.29, 0.1],
     };
-    let mut l = figure::body(&look, &dress.clothes, &pose);
-    if dress.robe {
-        let skirt = l.of(dress.clothes.shirt);
-        taper(skirt, v(0.0, 0.08, 0.0), v(0.43, 0.07, 0.0), 0.16, 0.14);
-        taper(skirt, v(0.43, 0.1, 0.0), v(0.45, -0.27, 0.0), 0.15, 0.17);
-    }
-    Figure {
-        body: l.mesh(),
-        head: Head::new(look, dress.worn, pose.neck, who),
-    }
+    Some(seated(sits, look, &dress, who))
 }
+
+/// How far the soles are under the ankles (m).
+const SOLE_M: f32 = 0.08;
 
 #[cfg(test)]
 mod tests {

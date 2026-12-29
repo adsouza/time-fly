@@ -7,6 +7,7 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
+use super::company::Company;
 use super::craft::{Craft, Finish, Layers, Lines, linear};
 
 /// How a type of water bus looks.
@@ -263,6 +264,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             .collect(),
         below: painted(&below, |_| linear(look.band)),
         crew: Vec::new(),
+        company: Company::default(),
         heights: KitHeights {
             deck_m: deck + if look.steam { 1.35 } else { 1.6 },
             top_m,

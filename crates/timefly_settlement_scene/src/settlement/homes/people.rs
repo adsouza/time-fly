@@ -5,8 +5,10 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use timefly_geom::people::figure::{BONES, Bone};
-use timefly_homes::people::{Person, Shape};
+use timefly_homes::people::{Noise, Person, Shape};
+use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
+use timefly_shell::render_origin::RenderOrigin;
 
 /// How far off (m) they are drawn: nobody sees farther into a room.
 const DRAWN_M: f32 = 45.0;
@@ -21,6 +23,7 @@ pub(super) fn at_home(
         paint: paints.add(lit(person.light)),
         layers,
         range: VisibilityRange::abrupt(0.0, DRAWN_M),
+        hushed_db: 0.0,
     }
 }
 
@@ -30,6 +33,8 @@ pub(in crate::settlement) struct Looks {
     pub paint: Handle<PersonMaterial>,
     pub layers: RenderLayers,
     pub range: VisibilityRange,
+    /// How much (dB, at most 0) of the noise of their work the glass before them keeps in.
+    pub hushed_db: f32,
 }
 
 /// Someone at home, on the entity of what keeps still of them.
@@ -37,6 +42,7 @@ pub(in crate::settlement) struct Looks {
 pub(super) struct AtHome {
     person: Person,
     parts: Vec<(Entity, Part)>,
+    hushed_db: f32,
 }
 
 /// What moves of them.
@@ -107,6 +113,7 @@ pub(in crate::settlement) fn seat(
     commands.entity(still).insert(AtHome {
         person: person.clone(),
         parts,
+        hushed_db: looks.hushed_db,
     });
 }
 
@@ -123,5 +130,29 @@ pub(super) fn live(
                 *place = part.place(&one.person, t);
             }
         }
+    }
+}
+
+/// Makes the noise of their work, also behind the eye.
+pub(super) fn work(
+    mut commands: Commands,
+    time: Res<Time<Virtual>>,
+    origin: Option<Res<RenderOrigin>>,
+    people: Query<(&AtHome, &GlobalTransform, &InheritedVisibility)>,
+) {
+    let (now, step) = (time.elapsed_secs(), time.delta_secs());
+    let origin = origin.as_deref().copied().unwrap_or_default();
+    for (one, at, there) in &people {
+        let Some(noise) = one.person.noise(now - step, now).filter(|_| there.get()) else {
+            continue;
+        };
+        let (cue, level_db) = match noise {
+            Noise::Anvil => (Cue::Anvil, -4.0),
+            Noise::Cleaver => (Cue::Cleaver, -6.0),
+            Noise::Snip => (Cue::Scissors, -8.0),
+        };
+        let voice = Voice::of(cue).at(level_db + one.hushed_db);
+        let at_m = origin.to_local(at.translation() + Vec3::Y);
+        play_at(&mut commands, SoundAt { voice, at_m });
     }
 }

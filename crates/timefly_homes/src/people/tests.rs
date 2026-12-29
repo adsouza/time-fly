@@ -10,7 +10,7 @@ use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Build, SHUT};
 
-use super::{Doing, Person, Shape};
+use super::{Doing, Noise, Person, Shape};
 use crate::build::Hour;
 use crate::build_tests::{cases, made};
 use crate::market::tests::opened;
@@ -404,4 +404,34 @@ fn smiths_hammer_the_iron_and_not_themselves() {
         assert!(high - low > 0.4, "{low} to {high}");
     }
     assert!(smiths > 0);
+}
+
+#[test]
+fn work_is_heard_when_the_blow_lands() {
+    let step = 1.0 / 60.0;
+    let mut heard = [0; 3];
+    for (_, shop) in shops() {
+        for (one, _) in &shop.people {
+            let hand = |t: f32| one.hands(t)[1].y;
+            for k in 1..1_800 {
+                let t = 5.0 + k as f32 * step;
+                let Some(noise) = one.noise(t - step, t) else {
+                    continue;
+                };
+                heard[noise as usize] += 1;
+                let of = match noise {
+                    Noise::Anvil => Doing::Hammer,
+                    Noise::Cleaver => Doing::Chop,
+                    Noise::Snip => Doing::Trim,
+                };
+                assert_eq!(one.doing, of);
+                if noise != Noise::Snip {
+                    // Down now, and well up a moment ago.
+                    assert!(hand(t) - hand(t + 0.1) < 0.02, "{noise:?} {t}");
+                    assert!(hand(t - 0.18) - hand(t) > 0.1, "{noise:?} {t}");
+                }
+            }
+        }
+    }
+    assert!(heard.iter().all(|n| *n > 20), "{heard:?}");
 }

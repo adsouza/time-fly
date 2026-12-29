@@ -32,6 +32,7 @@
 
 pub mod below;
 pub mod boating;
+mod company;
 pub mod craft;
 mod crew;
 mod cruise;
@@ -318,11 +319,17 @@ pub struct KitAssets {
     surface: Option<Mesh>,
     /// Those who row a boating place's craft.
     crew: Vec<CrewAssets>,
+    /// Those it carries.
+    company: company::Company,
     /// How far off it is drawn (m).
     range_m: f32,
 }
 
 impl ShipAssets {
+    fn company(&self, vessel: usize) -> Option<&company::Company> {
+        Some(&self.kits.get(vessel)?.as_ref()?.company)
+    }
+
     /// What the `limb`th part of the crew of this vessel's boats is, if it is one of someone.
     fn crewman(&self, vessel: usize, limb: usize) -> Option<&craft::What> {
         match &self.kits.get(vessel)?.as_ref()?.crew.get(limb)?.what {
@@ -492,6 +499,7 @@ fn submarine_assets(
             .map(|(mesh, foot)| (meshes.add(mesh), scopes.clone(), foot)),
         surface: Some(surface),
         crew: Vec::new(),
+        company: company::Company::default(),
         range_m: SHIP_RANGE_M,
     })
 }
@@ -531,6 +539,7 @@ fn craft_assets(
         }),
         scope: None,
         surface: None,
+        company: craft.company,
         crew: craft
             .crew
             .into_iter()
@@ -672,6 +681,7 @@ pub(crate) fn load_ship_assets(
                 scope: None,
                 surface: None,
                 crew: Vec::new(),
+                company: company::Company::default(),
                 range_m: SHIP_RANGE_M,
             })
         })
@@ -723,7 +733,7 @@ pub fn add_headless_ship_systems(app: &mut App) {
             Startup,
             load_ship_assets.run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
         )
-        .add_systems(Update, crew::draw_crews)
+        .add_systems(Update, (crew::draw_crews, company::draw_company))
         .add_systems(
             Update,
             load_ship_assets
@@ -1450,6 +1460,24 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: R
                 b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
             }
             if let Rig::Set(who) = rig {
+                for kit in kit.iter() {
+                    let shown = range_to(company::COMPANY_RANGE_M.min(range.end_margin.end));
+                    for (berth, who) in kit.company.aboard(who) {
+                        let seat = kit.company.berths[berth];
+                        b.spawn((
+                            company::Taken {
+                                berth,
+                                who,
+                                vessel: index,
+                            },
+                            Transform::from_translation(seat.at)
+                                .with_rotation(Quat::from_rotation_y(seat.yaw)),
+                            Visibility::Inherited,
+                            layer.clone(),
+                            shown.clone(),
+                        ));
+                    }
+                }
                 let crew = kit.iter().flat_map(|k| &k.crew).enumerate();
                 let shown = range_to(CREW_RANGE_M.min(range.end_margin.end));
                 for (limb, one) in crew {

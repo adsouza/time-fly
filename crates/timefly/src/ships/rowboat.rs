@@ -7,6 +7,7 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
+use super::company::{Berth, Company};
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, Sculler, linear};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
@@ -204,6 +205,15 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             top_x_m: hips.x,
         },
         crew: sculler.limbs(&look.dress, if look.planked { SPRUCE } else { OAK }),
+        // Company in the stern, facing the rower.
+        company: Company {
+            berths: vec![Berth {
+                at: Vec3::new(l.x(THWARTS[0]) + 0.02, THWART_M, 0.0),
+                yaw: 0.0,
+                drop_m: FLOOR_M + 0.09 - THWART_M,
+            }],
+            share: 0.6,
+        },
         exhaust: None,
     })
 }

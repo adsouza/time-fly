@@ -47,6 +47,17 @@ pub enum Prop {
     Cleaver,
 }
 
+/// What is heard of someone's work.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Noise {
+    /// Their hammer on the iron.
+    Anvil,
+    /// Their cleaver on the block.
+    Cleaver,
+    /// Their scissors, once.
+    Snip,
+}
+
 /// What someone is drawn as, in parts that move, but for the head.
 #[derive(Clone, Debug)]
 pub struct Shape {
@@ -187,6 +198,17 @@ fn crossed(seat: f32, size: f32, up: f32) -> Fold {
         ankles: [right, left + Vec3::X * 0.09 * size],
         knees: [-1.0, 1.0].map(|side| Vec3::new(0.35, 0.12, side)),
     }
+}
+
+/// How long (s) a blow of a hammer or a cleaver takes, and which part of it is over when it lands.
+const BLOW_S: f32 = 1.25;
+const STRUCK: f32 = 0.8;
+/// How often (s) scissors snip.
+const SNIP_S: f32 = 0.88;
+
+/// Whether a blow is struck about now: they rest after every few.
+fn strikes(t: f32) -> bool {
+    (t / BLOW_S / 7.0).rem_euclid(1.0) < 0.72
 }
 
 /// From 0 up to 1 and back in a `share` of each `every` seconds; 0 for the rest of them.
@@ -421,7 +443,7 @@ impl Person {
             Doing::Trim => {
                 // Round the head a lock at a time.
                 let (s, c) = (0.9 * (TAU * t / 11.0).sin()).sin_cos();
-                let snip = Vec3::new(0.012 * wave(0.55), 0.01 * wave(0.8), 0.0);
+                let snip = Vec3::new(0.012 * wave(SNIP_S), 0.01 * wave(0.8), 0.0);
                 right += Vec3::new(-0.05 * c, 0.05 * s, 0.05 * s) + snip;
                 left += Vec3::new(0.02 * s, 0.04 * wave(5.3), -0.03 * s);
             }
@@ -468,17 +490,35 @@ impl Person {
         0.42 * (TAU * t / 2.3).sin() * (TAU * t / 5.9).sin()
     }
 
+    /// What is heard of them between two moments, neither far after the other: it falls together
+    /// with what their hands do.
+    pub fn noise(&self, from: f32, to: f32) -> Option<Noise> {
+        let (from, to) = (self.own(from), self.own(to));
+        // Whether the moment `at` of a round of `every` seconds has just gone by.
+        let gone = |every: f32, at: f32| (to / every - at).floor() > (from / every - at).floor();
+        let blow = || gone(BLOW_S, STRUCK) && strikes(to);
+        match self.doing {
+            Doing::Hammer => blow().then_some(Noise::Anvil),
+            Doing::Chop => blow().then_some(Noise::Cleaver),
+            // A few locks, then a look at them.
+            Doing::Trim => {
+                let snips = (to / SNIP_S / 9.0).rem_euclid(1.0) < 0.7;
+                (snips && gone(SNIP_S, 0.75)).then_some(Noise::Snip)
+            }
+            _ => None,
+        }
+    }
+
     /// How far up (0 to 1) what they strike with is: up slowly and down at once.
     fn raised(&self, t: f32) -> f32 {
-        let at = (t / 1.25).rem_euclid(1.0);
+        let at = (t / BLOW_S).rem_euclid(1.0);
         let up = if at < 0.62 {
             at / 0.62
         } else {
-            ((0.8 - at) / 0.18).max(0.0)
+            ((STRUCK - at) / 0.18).max(0.0)
         };
         // A rest after every few blows.
-        let works = (t / 1.25 / 7.0).rem_euclid(1.0) < 0.72;
-        if works {
+        if strikes(t) {
             up * up * (3.0 - 2.0 * up)
         } else {
             0.0
@@ -742,9 +782,9 @@ fn cape(l: &mut Layers, fold: &Fold, back: f32, size: f32) {
     // The middle of each round, and how far it reaches ahead, behind and to a side.
     let rows = [
         (neck + Vec3::Y * 0.03, [0.07, 0.07, 0.07]),
-        (neck - Vec3::Y * 0.02 * size, [0.11, 0.1, 0.13]),
-        (neck - Vec3::Y * 0.09 * size, [0.16, 0.13, 0.225]),
-        (neck - Vec3::Y * 0.24 * size, [0.22, 0.15, 0.27]),
+        (neck - Vec3::Y * 0.02 * size, [0.125, 0.115, 0.18]),
+        (neck - Vec3::Y * 0.09 * size, [0.18, 0.16, 0.29]),
+        (neck - Vec3::Y * 0.24 * size, [0.22, 0.165, 0.305]),
         (lap + Vec3::Y * 0.2 * size, [0.33, 0.155, 0.285]),
         (lap + Vec3::Y * 0.1 * size, [0.49, 0.15, 0.27]),
         (lap - Vec3::Y * 0.02 * size, [0.55, 0.13, 0.27]),

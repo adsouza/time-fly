@@ -5,6 +5,7 @@
 //! Manila tricycle and a Lima mototaxi.
 use super::display::Line;
 use super::*;
+use std::f32::consts::PI;
 use timefly_core::transport::buses::trikes::{Hue, Trike};
 use timefly_geom::oval;
 
@@ -20,7 +21,7 @@ const FLOOR: [u8; 3] = [70, 72, 76];
 /// Its height, and half its width (m).
 pub(super) const fn size(trike: Trike) -> [f32; 2] {
     match trike {
-        Trike::Auto => [1.72, 0.65],
+        Trike::Auto => [1.78, 0.65],
         Trike::TukTuk => [1.96, 0.68],
         Trike::Remork => [2.02, 0.72],
         Trike::Tricycle => [1.78, 0.78],
@@ -175,6 +176,12 @@ const TRICYCLE_M: f32 = 1.26;
 const TRICYCLE_LEFT: f32 = -0.42;
 /// How far ahead of its back axle a motorcycle's rider sits.
 const SADDLE_M: f32 = 0.32;
+/// Where the backs of the passengers' benches are, and how high their cushions.
+const AUTO_BENCH: [f32; 2] = [-0.82, 0.74];
+const TUK_TUK_BENCH: [f32; 2] = [-1.1, 0.72];
+const MOTOTAXI_BENCH: [f32; 2] = [-0.98, 0.76];
+/// How high the edge of a roof is.
+const AUTO_ROOF_M: f32 = 1.62;
 const AUTO_FLOOR_M: f32 = 0.33;
 const TUK_TUK_FLOOR_M: f32 = 0.37;
 
@@ -187,6 +194,45 @@ pub(super) fn seat(trike: Trike) -> Vec3 {
         Trike::Remork => Vec3::new(front - REMORK_M + SADDLE_M, 0.76, 0.0),
         Trike::Tricycle => Vec3::new(front - TRICYCLE_M + SADDLE_M, 0.76, TRICYCLE_LEFT),
         Trike::Mototaxi => Vec3::new(0.08, 0.77, 0.0),
+    }
+}
+
+/// Where its passengers' hips are, side by side but for a remork's, who may face each other.
+pub(super) fn benches(trike: Trike) -> Vec<Seat> {
+    let bench = |[x, y]: [f32; 2], roof: f32, apart: f32| {
+        [-apart, apart].map(|z| Seat {
+            at: Vec3::new(x + 0.25, y, z),
+            yaw: 0.0,
+            drop: -0.31,
+            room: roof - y,
+        })
+    };
+    match trike {
+        Trike::Auto => bench(AUTO_BENCH, AUTO_ROOF_M, 0.27).into(),
+        Trike::TukTuk => bench(TUK_TUK_BENCH, 1.62, 0.29).into(),
+        Trike::Mototaxi => bench(MOTOTAXI_BENCH, 1.66, 0.26).into(),
+        Trike::Remork => {
+            let [front, back] = axles(trike);
+            let (nose, end) = (front - REMORK_M - 0.5, back - 0.83);
+            let seat = |x, yaw, z| Seat {
+                at: Vec3::new(x, 0.76, z),
+                yaw,
+                drop: -0.21,
+                room: 1.05,
+            };
+            vec![
+                seat(end + 0.29, 0.0, -0.27),
+                seat(end + 0.29, 0.0, 0.27),
+                seat(nose - 0.27, PI, 0.27),
+                seat(nose - 0.27, PI, -0.27),
+            ]
+        }
+        Trike::Tricycle => vec![Seat {
+            at: Vec3::new(-0.5, 0.64, 0.27),
+            yaw: 0.0,
+            drop: -0.22,
+            room: 1.0,
+        }],
     }
 }
 
@@ -228,8 +274,8 @@ fn auto(shapes: &mut Shapes) {
         &[
             tub(0.3, 1.24, 0.6),
             tub(0.5, 1.3, 0.65),
-            tub(0.84, 1.28, 0.64),
-            tub(0.9, 1.22, 0.6),
+            tub(0.6, 1.28, 0.64),
+            tub(0.64, 1.22, 0.6),
         ],
     );
     span(
@@ -238,9 +284,9 @@ fn auto(shapes: &mut Shapes) {
         [0.9, AUTO_FLOOR_M, 0.58],
     );
     span(shapes.fixed(SEAT), [0.02, 0.33, -0.3], [0.42, 0.58, 0.3]);
-    bench(shapes, [-0.82, 0.98], 0.54, SEAT);
+    bench(shapes, AUTO_BENCH, 0.54, SEAT);
     // The windscreen's frame and glass, leaning back to the hood.
-    let (low, high) = ([1.0, 0.95], [0.72, 1.57]);
+    let (low, high) = ([1.0, 0.95], [0.72, 1.64]);
     let black = shapes.fixed(BLACK);
     bars(
         black,
@@ -260,14 +306,14 @@ fn auto(shapes: &mut Shapes) {
     );
     // The hood comes down behind the bench, round its corners.
     let hood = shapes.of(Paint::Trim);
-    roof(hood, [0.8, -1.22], side, [1.55, 1.72]);
-    span(hood, [-1.22, 0.86, -side], [-1.17, 1.58, side]);
+    roof(hood, [0.8, -1.22], side, [AUTO_ROOF_M, 1.78]);
+    span(hood, [-1.22, 0.6, -side], [-1.17, 1.65, side]);
     for z in [-side, side - 0.03] {
-        span(hood, [-1.2, 0.86, z], [-0.78, 1.58, z + 0.03]);
+        span(hood, [-1.2, 0.6, z], [-0.78, 1.65, z + 0.03]);
     }
     let black = shapes.fixed(BLACK);
     span(black, [-1.235, 1.16, -0.3], [-1.215, 1.42, 0.3]);
-    bars(black, [-0.3, 0.86, 0.6], [-0.3, 1.58, 0.6], 0.018);
+    bars(black, [-0.3, 0.6, 0.6], [-0.3, 1.65, 0.6], 0.018);
     bars(black, [0.92, 1.02, 0.3], [0.62, 0.9, 0.24], 0.018);
     bars(black, [0.92, 1.02, 0.3], [0.86, 1.02, 0.0], 0.018);
     bars(
@@ -316,30 +362,33 @@ fn tuk_tuk(shapes: &mut Shapes) {
     );
     oval(body, Vec3::new(front, 0.4, 0.0), Vec3::new(0.3, 0.12, 0.09));
     // The tub, with a band along it and rails over it.
-    let tub = |y, back, side| level(y, -0.05, back, side, 0.05);
+    let tub = |y, back, side| level(y, -0.56, back, side, 0.05);
     hull(
         body,
         &[
             tub(0.34, 1.32, 0.62),
-            tub(0.72, 1.4, 0.67),
-            tub(0.76, 1.4, 0.67),
+            tub(0.6, 1.4, 0.67),
+            tub(0.64, 1.4, 0.67),
         ],
     );
+    for z in [-0.67, 0.63] {
+        span(body, [-0.6, 0.34, z], [-0.05, 0.64, z + 0.04]);
+    }
     let trim = shapes.of(Paint::Trim);
     for z in [-0.675, 0.665] {
         span(trim, [-1.3, 0.5, z], [-0.12, 0.6, z + 0.01]);
     }
     span(
         shapes.fixed(FLOOR),
-        [-0.2, 0.3, -0.56],
-        [0.84, TUK_TUK_FLOOR_M, 0.56],
+        [-0.6, 0.3, -0.63],
+        [0.84, TUK_TUK_FLOOR_M, 0.63],
     );
     span(shapes.fixed(SEAT), [0.05, 0.37, -0.32], [0.46, 0.66, 0.32]);
-    bench(shapes, [-1.1, 0.88], 0.58, [176, 30, 40]);
+    bench(shapes, TUK_TUK_BENCH, 0.58, [176, 30, 40]);
     let chrome = shapes.fixed(CHROME);
     bars(chrome, [0.96, 0.97, 0.5], [0.74, 1.62, 0.56], 0.022);
-    bars(chrome, [-0.12, 0.74, 0.63], [-0.12, 1.62, 0.6], 0.02);
-    bars(chrome, [-1.32, 0.74, 0.62], [-1.32, 1.62, 0.6], 0.02);
+    bars(chrome, [-0.12, 0.6, 0.63], [-0.12, 1.62, 0.6], 0.02);
+    bars(chrome, [-1.32, 0.6, 0.62], [-1.32, 1.62, 0.6], 0.02);
     bars(chrome, [-1.32, 1.0, 0.63], [-0.12, 1.0, 0.63], 0.016);
     bar(chrome, [-1.36, 1.2, -0.6], [-1.36, 1.2, 0.6], 0.016);
     bar(chrome, [0.8, 1.08, -0.4], [0.8, 1.08, 0.4], 0.018);
@@ -508,8 +557,9 @@ fn tricycle(shapes: &mut Shapes) {
     }
     let trim = shapes.of(Paint::Trim);
     span(trim, [-0.8, 0.56, 0.665], [0.6, 0.66, 0.68]);
+    // Its passenger is down in it.
+    span(shapes.fixed(BLACK), [-0.74, 0.83, -0.04], [0.2, 0.85, 0.58]);
     let seat = shapes.fixed([158, 34, 38]);
-    span(seat, [-0.74, 0.84, -0.06], [-0.3, 0.94, 0.6]);
     span(seat, [-0.84, 0.9, -0.06], [-0.72, 1.36, 0.6]);
     // One roof over both, on posts, with a windscreen before the passenger.
     let chrome = shapes.fixed(CHROME);
@@ -558,8 +608,8 @@ fn mototaxi(shapes: &mut Shapes) {
         body,
         &[
             tub(0.36, 1.2, 0.56),
-            tub(0.62, 1.3, 0.61),
-            tub(0.84, 1.3, 0.61),
+            tub(0.54, 1.3, 0.61),
+            tub(0.66, 1.3, 0.61),
         ],
     );
     span(
@@ -567,12 +617,12 @@ fn mototaxi(shapes: &mut Shapes) {
         [-0.5, 0.32, -0.54],
         [-0.05, 0.38, 0.54],
     );
-    bench(shapes, [-0.98, 0.96], 0.52, SEAT);
+    bench(shapes, MOTOTAXI_BENCH, 0.52, SEAT);
     let hood = shapes.of(Paint::Trim);
     roof(hood, [0.78, -1.32], 0.61, [1.66, 1.8]);
-    span(hood, [-1.31, 0.84, -0.6], [-1.27, 1.68, 0.6]);
+    span(hood, [-1.31, 0.64, -0.6], [-1.27, 1.68, 0.6]);
     for z in [-0.6, 0.57] {
-        span(hood, [-1.29, 0.84, z], [-0.92, 1.68, z + 0.03]);
+        span(hood, [-1.29, 0.64, z], [-0.92, 1.68, z + 0.03]);
     }
     let black = shapes.fixed(BLACK);
     span(black, [-1.325, 1.2, -0.28], [-1.305, 1.46, 0.28]);

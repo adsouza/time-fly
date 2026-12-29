@@ -3,7 +3,8 @@
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Build, Folk, Hat, Headgear, Logo, Look, Rgb};
+use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb};
+use timefly_settlement::sitters::logos;
 
 use crate::style::{Dice, Style, Tradition};
 
@@ -179,16 +180,6 @@ fn cut(tradition: Tradition) -> Cut {
             false,
         ),
         T::Arctic => of(&[[214, 200, 176], [150, 118, 86]], HIDE, [1.0, 1.0], false),
-    }
-}
-
-/// The logos on the shirts of a year (Tony, 2026-12-29: Tijara Tides' in 1974 and 1991, Time Fly's
-/// in the present, and Megawatt Mogul's as well).
-fn logos(year: YearCe) -> &'static [Logo] {
-    match year {
-        y if y >= YearCe(2005.0) => &[Logo::TimeFly, Logo::MegawattMogul],
-        y if y >= YearCe(1965.0) => &[Logo::TijaraTides, Logo::MegawattMogul],
-        _ => &[],
     }
 }
 

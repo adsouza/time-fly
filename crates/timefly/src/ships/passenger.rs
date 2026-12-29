@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use timefly_core::maritime::Hull;
 use timefly_geom::{Builder, taper};
 
+use super::company::{Berth, Company};
 use super::craft::{Craft, Layers, Lines};
 use super::ferry::{
     CREAM, DECK, GLASS, House, MAROON, MUNICIPAL_ORANGE, ORANGE, STEEL, WHITE, benches, finished,
@@ -666,6 +667,7 @@ struct Parts {
     gloss: Layers,
     matte: Layers,
     metal: Layers,
+    seats: Vec<Berth>,
 }
 
 impl Deck {
@@ -689,13 +691,14 @@ impl Deck {
                     posts.prism(at, at.with_y(top - 0.05), 0.04);
                 }
             }
-            benches(
+            let seats = benches(
                 parts.matte.of(SEAT),
                 aft + 0.4,
                 fore - 0.2,
                 wide - 0.15,
                 foot,
             );
+            parts.seats.extend(seats);
         } else {
             House {
                 foot: (foot, plan(aft, fore, wide)),
@@ -808,6 +811,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         gloss: Layers::default(),
         matte: Layers::default(),
         metal: Layers::default(),
+        seats: Vec::new(),
     };
     let float = match look.form {
         Form::Single { .. } => single(look, hull, &mut parts),
@@ -851,9 +855,11 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         gloss,
         matte,
         metal,
+        seats,
     } = parts;
     let mut craft = finished([gloss, matte, metal], &float.below, heights);
     craft.exhaust = mouth;
+    craft.company = Company::on_benches(seats);
     Some(craft)
 }
 
@@ -901,7 +907,8 @@ fn railed(look: &Look, parts: &mut Parts, half: Vec2, feet: &[f32]) {
         );
         // Seats on the sun deck of a boat, not all over a ship's.
         if fore - aft < 40.0 {
-            benches(parts.matte.of(SEAT), aft + 0.6, fore - 0.6, wide - 0.5, y);
+            let seats = benches(parts.matte.of(SEAT), aft + 0.6, fore - 0.6, wide - 0.5, y);
+            parts.seats.extend(seats);
         }
     }
     // Rings to throw, by the wheelhouse.

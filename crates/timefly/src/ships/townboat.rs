@@ -7,6 +7,7 @@ use timefly_core::maritime::Hull;
 use timefly_geom::{oval, taper};
 
 use super::KitHeights;
+use super::company::Berth;
 use super::craft::{Craft, FLOOR_M, Lines, RowerAt, Yard};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
@@ -105,10 +106,17 @@ fn tour(base: Lines) -> Craft {
         plank(0.66, 0.2, 0.09, 0.03);
         plank(0.8, 0.22, 0.09, 0.03);
         plank(0.2, 0.0, 0.4, 0.05);
+        let abreast = (2.0 * half / 0.56) as usize;
+        yard.company.berths.extend((0..abreast).map(|n| Berth {
+            at: at + Vec3::new(0.0, 0.44, (n as f32 - (abreast as f32 - 1.0) / 2.0) * 0.56),
+            yaw: 0.0,
+            drop_m: 0.09 - 0.44,
+        }));
     };
     for k in 0..8 {
         bench(&mut yard, -0.58 + 0.16 * k as f32);
     }
+    yard.company.share = 0.45;
     // The motor's casing, and the wheel beside it.
     yard.gloss.of(CREAM).cuboid(
         Vec3::new(l.x(-0.86), FLOOR_M + 0.3, 0.2),

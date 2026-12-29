@@ -111,6 +111,7 @@ impl Plugin for HomesPlugin {
                     mirror::reflect,
                     half_doors::swing,
                     people::live,
+                    people::work,
                 )
                     .chain()
                     .after(SettlementTileSystems)

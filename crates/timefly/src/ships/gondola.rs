@@ -12,6 +12,7 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
+use super::company::{Berth, Company};
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, RowerAt, linear};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
@@ -357,6 +358,23 @@ fn seats(gloss: &mut Layers, matte: &mut Layers, metal: &mut Layers, l: &Lines) 
     }
 }
 
+/// Two in the armchair, and those on the stools, who face them.
+fn company(l: &Lines) -> Company {
+    let (astern, z0) = (std::f32::consts::PI, l.middle_m(0.0));
+    let seat = |x: f32, up: f32, z: f32, yaw| Berth {
+        at: Vec3::new(x, FLOOR_M + up, z0 + z),
+        yaw,
+        drop_m: 0.09 - up,
+    };
+    let berths = vec![
+        seat(-0.9, 0.42, -0.23, 0.0),
+        seat(-0.9, 0.42, 0.23, 0.0),
+        seat(0.42, 0.4, -0.36, astern),
+        seat(0.42, 0.4, 0.36, astern),
+    ];
+    Company { berths, share: 0.6 }
+}
+
 /// A crutch of carved walnut from the sheer at `u` on `side`, and where it holds the oar.
 fn crutch(b: &mut Builder, l: &Lines, u: f32, side: f32, high_m: f32) -> Vec3 {
     let foot = l.at(u, side, 1.0, 0.03);
@@ -468,6 +486,10 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             top_x_m: stand.x,
         },
         crew,
+        company: match look.shelter {
+            Shelter::Seats => company(&l),
+            Shelter::Awning | Shelter::Felze => Company::default(),
+        },
         exhaust: None,
     })
 }

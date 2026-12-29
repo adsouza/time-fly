@@ -129,6 +129,19 @@ fn running_gear(shapes: &mut Shapes, kind: Kind, body: &Body, floor: f32) {
     }
 }
 
+/// The middle of the knifeboard's seats along it and how long they are, and how high.
+pub(super) fn knifeboard_seats() -> ([f32; 2], f32) {
+    let (front, back) = (KNIFEBOARD.front - 0.85, KNIFEBOARD.back);
+    ([(front + back) / 2.0, front - back - 0.2], 2.615)
+}
+
+/// The garden seat bus's roof, and its benches: how many, and where each is along it.
+pub(super) const GARDEN_DECK_M: f32 = 2.36;
+pub(super) const GARDEN_ROWS: usize = 5;
+pub(super) fn garden_row(row: usize) -> f32 {
+    GARDEN_SEAT.back + 0.25 + 0.62 * row as f32
+}
+
 /// Seats back to back along the roof's middle, reached by iron rungs beside the door.
 pub(super) fn knifeboard(shapes: &mut Shapes) {
     let body = &KNIFEBOARD;
@@ -143,11 +156,10 @@ pub(super) fn knifeboard(shapes: &mut Shapes) {
             level(2.3, front, -back - 0.04, 0.45, 0.06),
         ],
     );
-    let middle = (front - 0.6 + back) / 2.0;
-    let long = front - 0.6 - back - 0.2;
+    let ([middle, long], top) = knifeboard_seats();
     let wood = shapes.fixed(WOOD);
     block(wood, [middle, 2.42, 0.0], [long, 0.3, 0.34]);
-    block(wood, [middle, 2.59, 0.0], [long, 0.05, 0.86]);
+    block(wood, [middle, top - 0.025, 0.0], [long, 0.05, 0.86]);
     block(wood, [middle, 2.8, 0.0], [long, 0.44, 0.06]);
     box_seat(shapes, front + 0.2, 2.1);
     // The conductor's step, and the rungs up.
@@ -176,7 +188,7 @@ pub(super) fn knifeboard(shapes: &mut Shapes) {
 pub(super) fn garden_seat(shapes: &mut Shapes) {
     let body = &GARDEN_SEAT;
     let (front, back, side) = (body.front - 0.2, body.back, 0.98);
-    let (floor, deck) = (0.78, 2.36);
+    let (floor, deck) = (0.78, GARDEN_DECK_M);
     saloon(
         shapes,
         [front, back],
@@ -210,8 +222,8 @@ pub(super) fn garden_seat(shapes: &mut Shapes) {
         [end + 0.35, deck + 0.06, -z - 0.015],
         [back, deck + 0.5, -z + 0.015],
     );
-    for row in 0..5 {
-        let x = back + 0.25 + 0.62 * row as f32;
+    for row in 0..GARDEN_ROWS {
+        let x = garden_row(row);
         for z in [-0.6, 0.6] {
             let wood = shapes.fixed(WOOD);
             for slat in 0..4 {

@@ -58,6 +58,8 @@ const COMING_M_S: f32 = 24.0;
 /// How far (m) the outer face of the glass is before the middle of a shopfront
 /// (`modern_shopfront_model`).
 const GLASS_M: f32 = 0.06;
+/// How much (dB) of the noise of work in a shop gets through its glass.
+const BEHIND_GLASS_DB: f32 = -8.0;
 /// Between how near and how far (m) those in the shops fade.
 const PEOPLE_FADE_M: std::ops::Range<f32> = 26.0..32.0;
 /// A room is made anew once the night has come this much nearer or gone (0 to 1).
@@ -405,6 +407,7 @@ impl Shops {
                     end_margin: PEOPLE_FADE_M,
                     use_aabb: false,
                 },
+                hushed_db: BEHIND_GLASS_DB,
             };
             seat(commands, &mut assets.meshes, root, one, looks);
         }

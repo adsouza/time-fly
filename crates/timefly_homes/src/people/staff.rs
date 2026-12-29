@@ -10,7 +10,7 @@ use super::household::{chopsticks, lettered, srgb, stands};
 use super::pose::{Person, Scene, Shape, Who};
 use super::{Doing, Perch, To};
 use crate::furnish::Furniture;
-use crate::patch::{Solid, Stand};
+use crate::patch::Stand;
 use crate::plan::Room;
 use crate::shop::Trade;
 use crate::style::{Dice, Style};

@@ -76,6 +76,12 @@ pub enum Cue {
     OxCart,
     /// The putter of a three-wheeler's one cylinder (a loop).
     TukTuk,
+    /// A smith's hammer on iron on the anvil.
+    Anvil,
+    /// A cleaver through to the block.
+    Cleaver,
+    /// One snip of a barber's scissors.
+    Scissors,
     /// A film song out of a minibus's loud speakers (a loop).
     FilmSong,
     /// An ambulance's siren (a loop).
@@ -129,7 +135,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 62] = [
+    pub const ALL: [Cue; 65] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -165,6 +171,9 @@ impl Cue {
         Cue::HorseTeam,
         Cue::OxCart,
         Cue::TukTuk,
+        Cue::Anvil,
+        Cue::Cleaver,
+        Cue::Scissors,
         Cue::FilmSong,
         Cue::Siren,
         Cue::CableCar,
@@ -303,6 +312,16 @@ impl Cue {
             SubwayDoorsOpen => &["vehicles/subway_doors_open.ogg"],
             SubwayDoorsClose => &["vehicles/subway_doors_close.ogg"],
             SubwayChime => &["vehicles/subway_chime.ogg"],
+            _ => self.workshop_files(),
+        }
+    }
+
+    /// [`Cue::files`] of what people do at their work.
+    fn workshop_files(self) -> &'static [&'static str] {
+        match self {
+            Cue::Anvil => &["people/anvil_1.ogg", "people/anvil_2.ogg"],
+            Cue::Cleaver => &["people/cleaver_1.ogg", "people/cleaver_2.ogg"],
+            Cue::Scissors => &["people/scissors_1.ogg", "people/scissors_2.ogg"],
             _ => &[],
         }
     }
@@ -311,14 +330,15 @@ impl Cue {
     pub fn reach_m(self) -> f32 {
         use Cue::*;
         match self {
-            Spit | BarkScratch => 25.0,
+            Spit | BarkScratch | Scissors => 25.0,
+            Cleaver => 45.0,
             Songbird | Pigeon | Duck | Raccoon | Squirrel | Hiss | Bleat | LlamaHum | Grunt => 60.0,
             Parrot | Snort | Owl | Deer | Moo => 120.0,
             Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
-            Windmill | WindPump => 90.0,
+            Windmill | WindPump | Anvil => 90.0,
             WindTurbine => 350.0,
             Fumarole => 250.0,
             LavaLake => 500.0,

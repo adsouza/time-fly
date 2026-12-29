@@ -721,6 +721,54 @@
       "edits": "cut 0.50-13.50 s, mono 44.1 kHz, 20 Hz high-pass, tail crossfaded into a loop, levelled"
     },
     {
+      "file": "people/anvil_1.ogg",
+      "title": "Anvil - Lokomo 125 kg - Hammer on 6mm steel 1 time short",
+      "author": "ldezem",
+      "source": "https://freesound.org/people/ldezem/sounds/386130/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-0.75 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/anvil_2.ogg",
+      "title": "repetitive anvil hammering.wav",
+      "author": "vestibule-door",
+      "source": "https://freesound.org/people/vestibule-door/sounds/669696/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.51-1.06 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/cleaver_1.ogg",
+      "title": "knife-chop.mp3",
+      "author": "jstan904",
+      "source": "https://freesound.org/people/jstan904/sounds/444023/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.67-2.02 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/cleaver_2.ogg",
+      "title": "Chop on cuttingboard",
+      "author": "SunBanana",
+      "source": "https://freesound.org/people/SunBanana/sounds/862542/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.16-0.50 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/scissors_1.ogg",
+      "title": "scissors",
+      "author": "richwise",
+      "source": "https://freesound.org/people/richwise/sounds/476834/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.10-0.44 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/scissors_2.ogg",
+      "title": "scissors",
+      "author": "richwise",
+      "source": "https://freesound.org/people/richwise/sounds/476834/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.03-1.42 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
       "file": "score/balafon_61.ogg",
       "title": "EthnicXylo_tradM_C#3_vl3_rr1_Mid.wav",
       "author": "Versilian Studios",
