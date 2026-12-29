@@ -74,11 +74,13 @@ impl Ways {
         let far_m = (half - apart_m * wide).max(0.25 * half);
         // Bigger animals take longer over everything.
         let slow = (long / 1.4).sqrt();
+        // Kangaroos are the restless ones.
+        let stay = if build.hops() { 0.35 } else { slow };
         Self {
             apart_m,
             far_m,
             onward_m: (0.375 * half).min(0.8 * far_m),
-            stay_s: [35. * slow, 80. * slow],
+            stay_s: [35. * stay, 80. * stay],
             patience_s: (1.9 * half / build.walk_mps).max(75. * slow),
             astray_m: 1.4 * apart_m,
             heeded_m: 3.6 * long,
@@ -101,7 +103,6 @@ struct Member {
     dam: Option<usize>,
     /// How much brisker than its own walk it follows.
     brisk: f64,
-    bow: f64,
     barred_s: f64,
     /// How often it has been held up on this walk: it brushes past the others the sooner.
     held: u8,
@@ -136,9 +137,11 @@ impl Herd {
         let centre = members.iter().map(|m| m.at).sum::<DVec2>() / members.len() as f64;
         let mut set_out = |m: Placed| {
             let brisk = dice.between(1., 1.22);
+            let mut mover = Mover::new(&m.build, m.at, m.heading);
+            mover.bow_to(1.);
             Member {
                 kind: m.kind,
-                mover: Mover::new(&m.build, m.at, m.heading),
+                mover,
                 build: m.build,
                 doing: Doing::Graze {
                     left_s: dice.between(1., 9.),
@@ -147,7 +150,6 @@ impl Herd {
                 place: m.at - centre,
                 dam: m.dam,
                 brisk: if m.dam.is_some() { 1.25 } else { brisk },
-                bow: 1.,
                 barred_s: 0.,
                 held: 0,
                 phase: dice.between(0., TAU),
@@ -192,7 +194,7 @@ impl Herd {
             // The head nods twice a stride.
             let (part, moving) = m.mover.beat();
             let nod = 0.05 * moving * (2. * TAU * part).sin();
-            figure.bow = (m.bow + nod).clamp(0., 1.) as f32;
+            figure.bow = (m.mover.bow() + nod).clamp(0., 1.) as f32;
             figure
         };
         self.members.iter().map(figure).collect()
@@ -445,7 +447,7 @@ impl Herd {
         };
         let free = m.mover.advance(&m.build, range, &others, want, dt);
         m.barred_s = if free { 0. } else { m.barred_s + dt };
-        m.bow = toward(m.bow, bow, BOW_PS * dt);
+        m.mover.bow_to(toward(m.mover.bow(), bow, BOW_PS * dt));
         m.mover.gaze = toward(m.mover.gaze, gaze, GAZE_RPS * dt);
     }
 }
@@ -498,8 +500,8 @@ mod tests {
         for _ in 0..(300. / STEP_S) as usize {
             h.advance(STEP_S);
             for m in &h.members {
-                down += usize::from(m.bow > 0.9);
-                up += usize::from(m.bow < 0.1);
+                down += usize::from(m.mover.bow() > 0.9);
+                up += usize::from(m.mover.bow() < 0.1);
             }
             let now = h.members.iter();
             let now = now.filter(|m| matches!(m.doing, Doing::Walk { .. }));

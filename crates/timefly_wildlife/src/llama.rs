@@ -4,8 +4,7 @@ use Vec3 as V;
 pub const MOUTH: V = V::new(0.945, 1.458, 0.);
 const NECK: V = V::new(0.583, 1.53, 0.);
 pub fn model() -> Model {
-    let (mut fleece, mut socks, mut feet) =
-        (Builder::default(), Builder::default(), Builder::default());
+    let mut fleece = Builder::default();
     let (mut face, mut muzzle, mut eyes, mut jaw) = (
         Builder::default(),
         Builder::default(),
@@ -19,18 +18,6 @@ pub fn model() -> Model {
     );
     for x in [-0.402, 0.386] {
         oval(&mut fleece, V::new(x, 0.84, 0.), V::new(0.24, 0.335, 0.262));
-        for d in [-1., 1.] {
-            let z = d * 0.148;
-            let knee = V::new(x + if x < 0. { -0.077 } else { 0.024 }, 0.328, z);
-            let ankle = V::new(x, 0.077, z);
-            taper(&mut fleece, V::new(x, 0.81, z), knee, 0.147, 0.061);
-            taper(&mut socks, knee, ankle, 0.066, 0.039);
-            oval(
-                &mut feet,
-                ankle + V::new(0.024, -0.036, 0.),
-                V::new(0.083, 0.042, 0.052),
-            );
-        }
     }
     taper(
         &mut fleece,
@@ -93,10 +80,8 @@ pub fn model() -> Model {
     let brown = [139, 84, 52];
     let dark = [43, 32, 27];
     let head = Motion::Head(NECK, Style::Grazer);
-    vec![
+    let mut model = vec![
         (painted(fleece, cream), Motion::Still),
-        (painted(socks, brown), Motion::Still),
-        (painted(feet, dark), Motion::Still),
         (painted(face, brown), head),
         (painted(muzzle, [203, 158, 113]), head),
         (painted(eyes, dark), Motion::Blink(1.578)),
@@ -105,7 +90,19 @@ pub fn model() -> Model {
             Motion::Jaw(V::new(0.73, 1.466, 0.), 0.32),
         ),
         (painted(spray, [213, 225, 173]), Motion::Spit),
-    ]
+    ];
+    let stand = legs::Stand {
+        make: legs::Make::Hooves,
+        shoulder: [0.33, 0.86],
+        hip: [-0.38, 0.88],
+        wide: 0.15,
+        astride: 0.13,
+        thick: 0.055,
+    };
+    for leg in legs::four(&stand) {
+        leg.feathered(&mut model, cream, brown, dark);
+    }
+    model
 }
 
 pub fn spits(seed: u32) -> bool {

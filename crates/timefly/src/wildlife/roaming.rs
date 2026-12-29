@@ -1,9 +1,10 @@
-//! The dinosaurs, and the reptiles before them, on the move: each animal of the older stops that
-//! the survey places sets out from there as a [`Party`] ([`timefly_wildlife::roam`]), alone or as
-//! a hunt. So does Iceland's horse, with its herd, and so do the animals of today that a survey
-//! stands together ([`gather`]), and the python and the boa. [`advance`] plays the parties near the
-//! fly forward and [`super::animate`] draws their animals as they then stand; [`bend`] lays a
-//! snake's body along its joints.
+//! The animals on the move: each one that the survey places sets out from there as a [`Party`]
+//! ([`timefly_wildlife::roam`]) if its model can walk: a dinosaur alone or as a hunt, a cat, a
+//! bear, an ape or another big animal of later times alone, or with those the survey stands it
+//! together with ([`gather`]), some of them at a kill, and Iceland's horse with its herd; and so do
+//! the python and the boa. [`advance`] plays the parties near the fly forward and
+//! [`super::animate`] draws their animals as they then stand; [`bend`] lays a snake's body along
+//! its joints.
 
 use super::*;
 use crate::audio::SoundAt;
@@ -58,6 +59,13 @@ impl Roaming {
             };
             beasts.map(mark).collect()
         })
+    }
+
+    /// Each animal's model and where it stands.
+    #[cfg(test)]
+    pub(crate) fn stand(&self) -> Vec<(usize, DVec3)> {
+        let beasts = self.party.beasts().into_iter().zip(&self.figures);
+        beasts.map(|(beast, f)| (beast.kind, f.at)).collect()
     }
 
     /// Has it go round the trunks and rocks as they become known.
@@ -128,6 +136,22 @@ impl Setting<'_> {
     fn limbs(&self, kind: usize) -> Vec<limbs::Limb> {
         limbs::limbs(self.models.parts[kind].iter().map(|p| p.motion))
     }
+
+    /// The tile as those that set out on `range` find it; `None` where nothing grows.
+    fn stage<'s>(
+        &'s self,
+        range: Range,
+        limbs: &'s dyn Fn(usize) -> Vec<limbs::Limb>,
+    ) -> Option<Stage<'s>> {
+        let first = self.plants.first()?;
+        Some(Stage {
+            age: self.view.grid.spec.snapshot,
+            realm: timefly_wildlife::realm(&land(self.view), first),
+            range,
+            plants: self.plants,
+            limbs,
+        })
+    }
 }
 
 fn height(view: &PlantView, p: DVec2) -> f64 {
@@ -143,18 +167,21 @@ fn party(setting: &Setting, start: Start) -> Option<Party> {
     if snakes::of(start.kind).is_some() {
         return Party::slither(setting.range(), start);
     }
-    let first = setting.plants.first()?;
-    if start.kind >= cenozoic::BASE || setting.limbs(start.kind).is_empty() {
+    if setting.limbs(start.kind).is_empty() {
         return None;
     }
-    let stage = Stage {
-        age: setting.view.grid.spec.snapshot,
-        realm: timefly_wildlife::realm(&land(setting.view), first),
-        range: setting.range(),
-        plants: setting.plants,
-        limbs: &|kind| setting.limbs(kind),
-    };
-    Party::new(stage, start)
+    let limbs = |kind| setting.limbs(kind);
+    Party::new(setting.stage(setting.range(), &limbs)?, start)
+}
+
+/// What the picture tool calls an animal of `kind`.
+fn name(kind: usize) -> String {
+    match kind {
+        herds::LIONESS => "Lioness".to_owned(),
+        k if k >= modern::BASE => format!("{:?}", modern::ALL[k - modern::BASE]),
+        k if k >= cenozoic::BASE => format!("{:?}", cenozoic::ALL[k - cenozoic::BASE]),
+        k => format!("{:?}", Ancient::ALL[k]),
+    }
 }
 
 /// Sends the animal of `placement` on its way, with those it hunts with and their prey, or with
@@ -164,6 +191,7 @@ pub(super) fn set_out(
     setting: &Setting,
     placement: &survey::Placement,
     marked: bool,
+    stays: bool,
 ) -> bool {
     let survey::Placement::Whole {
         kind,
@@ -175,8 +203,13 @@ pub(super) fn set_out(
     else {
         return false;
     };
+    // A snake can't be drawn but by its joints, so it always sets out.
+    let walks = kind < cenozoic::BASE || kind == horses::HORSE || snakes::of(kind).is_some();
+    if stays && !walks {
+        return false;
+    }
     let start = Start {
-        kind,
+        kind: on_foot::up(kind, seed),
         at: at.xz(),
         yaw,
         seed,
@@ -193,7 +226,7 @@ pub(super) fn set_out(
 const DRINKER_M: f64 = 1.2;
 
 /// Sends those of the `placements` that a survey stood together on their way as one herd, and
-/// leaves the rest.
+/// leaves the rest: one on its own, or cats and bears that rest.
 pub(super) fn gather(
     commands: &mut Commands,
     setting: &Setting,
@@ -211,7 +244,8 @@ pub(super) fn gather(
                 scale,
                 seed,
             } if goes_in_herds(kind) => {
-                first.get_or_insert(seed);
+                // They are all up, or none is.
+                let kind = on_foot::up(kind, *first.get_or_insert(seed));
                 stood.push(Stood {
                     kind,
                     at: at.xz(),
@@ -223,14 +257,18 @@ pub(super) fn gather(
             survey::Placement::Dipped { at, .. } => fixed.push((at.xz(), DRINKER_M)),
         }
     }
-    let Some(seed) = first else {
+    let Some(seed) = first.filter(|_| stood.len() > 1) else {
         return;
     };
     let mut range = setting.home(setting.centre, setting.half);
     let mut solids = crate::plants::solids(setting.tiles, setting.centre, setting.half);
     solids.extend(&fixed);
     range.stand(solids);
-    let Some(party) = Party::group(range, &|kind| setting.limbs(kind), &stood, seed) else {
+    let limbs = |kind| setting.limbs(kind);
+    let at_kill = setting
+        .stage(range.clone(), &limbs)
+        .and_then(|stage| Party::at_kill(&stage, &stood, seed));
+    let Some(party) = at_kill.or_else(|| Party::group(range, &limbs, &stood, seed)) else {
         return;
     };
     send(commands, setting, party, fixed, seed);
@@ -268,17 +306,18 @@ fn send(
         beasts.push((beast.scale, watcher));
     }
     // The name the picture tool finds it by.
-    let kind = party.beasts()[0].kind;
+    let kind = on_foot::resting(party.beasts()[0].kind);
     let name = if party.is_hunt() {
         "Hunt".to_owned()
+    } else if party.is_feast() {
+        let hunter = party.beasts().get(1).map_or(kind, |b| b.kind);
+        format!("{} feast", name(on_foot::resting(hunter)))
     } else if party.is_herd() && horses::is_horse(kind) {
         "Horse herd".to_owned()
-    } else if !joints.is_empty() {
-        format!("{:?} roaming", modern::ALL[kind - modern::BASE])
     } else if party.is_herd() {
-        format!("{:?} herd", modern::ALL[kind - modern::BASE])
+        format!("{} herd", name(kind))
     } else {
-        format!("{:?} roaming", Ancient::ALL[kind])
+        format!("{} roaming", name(kind))
     };
     commands.entity(id).insert((
         Name::new(name),

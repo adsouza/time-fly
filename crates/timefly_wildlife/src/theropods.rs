@@ -191,7 +191,7 @@ fn arm(look: &Looks, side: f32, skin: &mut Builder, dark: &mut Builder) {
 
 /// `kind`'s model, its legs and tail in pieces of their own.
 pub fn model(kind: usize) -> Model {
-    skinned_all(bare(kind), coat::Skin::Scales)
+    bitten::with_morsel(skinned_all(bare(kind), coat::Skin::Scales))
 }
 
 fn bare(kind: usize) -> Model {

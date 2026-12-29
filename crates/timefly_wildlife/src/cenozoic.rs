@@ -2,6 +2,7 @@
 //! the crust. Coordinates subdivide it into broad ranges, not fossil localities.
 use super::*;
 use Species::*;
+use legs::{Make, Stand};
 
 pub use timefly_core::fauna::cenozoic::{ALL, Species};
 pub const BASE: usize = theropods::COELOPHYSOID + 1;
@@ -88,22 +89,6 @@ fn tusks(b: &mut Builder, s: Species, root: Vec3) {
         curve(b, &path, 0.157, 0.012);
     }
 }
-fn legs(b: &mut Builder, x: f32, h: f32, w: f32, r: f32) {
-    for side in [-1., 1.] {
-        let a = Vec3::new(x, h, w * side);
-        let k = Vec3::new(x - x.signum() * 0.17, h * 0.49, w * side);
-        let f = Vec3::new(x + 0.12 * side, 0.13, w * side);
-        let shoulder = (h * 0.46).min(w * 0.82);
-        oval(
-            b,
-            a - Vec3::Y * 0.11,
-            Vec3::new(1.78 * r, shoulder, 1.25 * r),
-        );
-        taper(b, a, k, r * 1.27, r * 0.81);
-        taper(b, k, f, r * 0.84, r * 0.67);
-        oval(b, f, Vec3::new(r, (r + 0.055).min(0.26), r * 0.84));
-    }
-}
 fn elephant(s: Species) -> Model {
     let (mut hide, mut dark, mut ivory, mut trunk) = (
         Builder::default(),
@@ -147,13 +132,12 @@ fn elephant(s: Species) -> Model {
             Vec3::new(0.78, 0.52, 0.72),
         );
     }
-    for x in [-1.24, 0.98] {
-        legs(&mut hide, x, h, 0.63, 0.43);
-    }
+    let mut tail = Builder::default();
+    let root = Vec3::new(-1.94, h, 0.);
     curve(
-        &mut hide,
+        &mut tail,
         &[
-            Vec3::new(-1.94, h, 0.),
+            root,
             Vec3::new(-2.26, h - 0.48, 0.),
             Vec3::new(-2.22, h - 1.34, 0.),
         ],
@@ -222,13 +206,57 @@ fn elephant(s: Species) -> Model {
         _ => [128, 122, 115],
     };
     let look = Motion::Head(Vec3::new(1.27, h + 0.42, 0.), Style::Elephant);
-    vec![
+    let mut parts = vec![
         (painted(skull, colour), look),
         (painted(hide, colour), Motion::Still),
         (painted(dark, DARK), look),
         (painted(ivory, IVORY), Motion::Tusks(socket)),
         (painted(trunk, colour), Motion::Swing(pivot)),
-    ]
+        (painted(tail, colour), Motion::Swish(root, false)),
+    ];
+    let stand = Stand {
+        make: Make::Pillars,
+        shoulder: [0.92, h],
+        hip: [-1.2, h - 0.06],
+        wide: 0.52,
+        astride: 0.56,
+        thick: 0.31,
+    };
+    for leg in legs::four(&stand) {
+        leg.onto(&mut parts, colour, [172, 160, 138]);
+    }
+    parts
+}
+
+/// The legs of a big bird of old: a runner's long and lean, a browser's stout.
+fn bird_legs(parts: &mut Model, runner: bool, coat: [u8; 3]) {
+    let at = |x, y, z| Vec3::new(x, y, z);
+    let shanks = if runner {
+        legs::Shanks {
+            joints: [
+                at(-0.14, 1.3, 0.19),
+                at(0.12, 0.98, 0.21),
+                at(-0.2, 0.56, 0.17),
+                at(-0.02, 0., 0.13),
+            ],
+            girth: [0.17, 0.11, 0.055, 0.045],
+            toes: &[[0.3, 0.], [0.24, -0.1], [0.24, 0.1]],
+        }
+    } else {
+        legs::Shanks {
+            joints: [
+                at(-0.16, 1.02, 0.27),
+                at(0.1, 0.72, 0.3),
+                at(-0.2, 0.4, 0.27),
+                at(-0.04, 0., 0.24),
+            ],
+            girth: [0.22, 0.14, 0.085, 0.07],
+            toes: &[[0.36, 0.], [0.28, -0.13], [0.28, 0.13]],
+        }
+    };
+    for leg in legs::two(&shanks) {
+        leg.feathered(parts, coat, [120, 98, 72], DARK);
+    }
 }
 
 fn upright(s: Species) -> Model {
@@ -239,6 +267,7 @@ fn upright(s: Species) -> Model {
         Builder::default(),
     );
     let bird = matches!(s, Gastornis | TerrorBird);
+    let mut plume = Builder::default();
     let tall = s == GroundSloth;
     let h = if tall {
         1.73
@@ -314,7 +343,7 @@ fn upright(s: Species) -> Model {
             &[
                 Vec3::new(-0.43, h, 0.),
                 Vec3::new(-1., 0.51, 0.),
-                Vec3::new(if tall { -2.15 } else { -1.82 }, 0.07, 0.),
+                Vec3::new(-2.15, 0.07, 0.),
             ],
             w * 0.63,
             0.056,
@@ -328,16 +357,12 @@ fn upright(s: Species) -> Model {
             Vec3::splat(0.05),
         );
         let foot = at(-0.2, 0.086, w * 0.74);
-        let knee = at(if tall { 0.23 } else { -0.46 }, h * 0.43, w * 0.72);
-        let r = if tall {
-            0.31
-        } else if runner {
-            0.06
-        } else {
-            0.089
-        };
+        let knee = at(0.23, h * 0.43, w * 0.72);
+        let r = 0.31;
+        // A bird's legs are jointed.
+        let body = if bird { &mut plume } else { &mut body };
         oval(
-            &mut body,
+            body,
             at(-0.16, h * 0.77, w * 0.64),
             if runner {
                 Vec3::new(w * 0.8, h * 0.3, w * 0.45)
@@ -345,24 +370,19 @@ fn upright(s: Species) -> Model {
                 Vec3::new(w * 0.85, h * 0.49, w * 0.55)
             },
         );
-        taper(&mut body, at(-0.02, h, w * 0.65), knee, r * 1.53, r);
-        taper(&mut body, knee, foot, r, r * 0.79);
-        oval(&mut body, foot + Vec3::X * 0.17, Vec3::new(0.37, 0.135, r));
+        if !bird {
+            taper(body, at(-0.02, h, w * 0.65), knee, r * 1.53, r);
+            taper(body, knee, foot, r, r * 0.79);
+            oval(body, foot + Vec3::X * 0.17, Vec3::new(0.37, 0.135, r));
+        }
         if bird {
             // Small wings: a runner's were vestigial.
             if runner {
-                oval(
-                    &mut body,
-                    at(-0.1, h + 0.04, 0.26),
-                    Vec3::new(0.24, 0.15, 0.08),
-                );
+                oval(body, at(-0.1, h + 0.04, 0.26), Vec3::new(0.24, 0.15, 0.08));
             } else {
-                oval(&mut body, at(-0.21, h, 0.36), Vec3::new(0.39, 0.31, 0.13));
+                oval(body, at(-0.21, h, 0.36), Vec3::new(0.39, 0.31, 0.13));
             }
-            for z in [-0.12, 0., 0.12] {
-                taper(&mut body, foot, foot + at(0.57, -0.072, z), 0.05, 0.009);
-            }
-        } else if tall {
+        } else {
             curve(
                 &mut limbs,
                 &[
@@ -382,30 +402,11 @@ fn upright(s: Species) -> Model {
                     0.007,
                 );
             }
-        } else {
-            taper(
-                &mut head,
-                skull + at(0., 0.1, 0.11),
-                skull + at(-0.12, 0.39, 0.18),
-                0.08,
-                0.025,
-            );
-            curve(
-                &mut limbs,
-                &[
-                    at(0.16, 1.51, 0.24),
-                    at(0.24, 1.19, 0.26),
-                    at(0.56, 1.02, 0.2),
-                ],
-                0.082,
-                0.039,
-            );
         }
     }
     let coat = match s {
         Gastornis => [79, 72, 64],
         TerrorBird => [112, 78, 57],
-        Kangaroo => [177, 112, 69],
         _ => [118, 91, 63],
     };
     let nod = Motion::Nod(pivot, if bird { 0.86 } else { 0.18 });
@@ -416,6 +417,9 @@ fn upright(s: Species) -> Model {
     ];
     if !bird {
         parts.push((painted(limbs, coat), Motion::Forelimbs(pivot)));
+    } else {
+        parts.push((painted(plume, coat), Motion::Still));
+        bird_legs(&mut parts, runner, coat);
     }
     parts
 }
@@ -523,6 +527,31 @@ fn sleeper(s: Species) -> Model {
     parts
 }
 
+/// The legs of a beast `w` broad whose back is `h` high (m), on hooves if it isn't as heavy as a
+/// rhinoceros or a bear; `lean` for a deer's.
+fn beast_legs(parts: &mut Model, s: Species, [h, w]: [f32; 2], lean: bool, coat: [u8; 3]) {
+    let stand = Stand {
+        make: match s {
+            Megacerops | Rhino | Glyptodont => Make::Pillars,
+            Diprotodon | Moropus => Make::Soles,
+            _ => Make::Hooves,
+        },
+        shoulder: [0.76, h],
+        hip: [-0.93, h],
+        wide: 0.5 * w,
+        astride: 0.52 * w,
+        thick: if lean { 0.092 } else { 0.2 * w },
+    };
+    let nail = if stand.make == Make::Hooves {
+        [58, 48, 42]
+    } else {
+        [150, 138, 118]
+    };
+    for leg in legs::four(&stand) {
+        leg.onto(parts, coat, nail);
+    }
+}
+
 fn horns(b: &mut Builder, s: Species, root: Vec3) {
     for side in [-1., 1.] {
         let p = |x, y, z: f32| root + Vec3::new(x, y, z * side);
@@ -575,15 +604,11 @@ fn beast(s: Species) -> Model {
     };
     let shell = s == Glyptodont;
     let lean = matches!(s, GiantDeer | Moropus);
-    let r = if lean { 0.135 } else { 0.31 * w };
     oval(
         &mut body,
         Vec3::new(-0.16, h, 0.),
         Vec3::new(1.41, w * 1.11, w),
     );
-    for x in [-0.91, 0.79] {
-        legs(&mut body, x, h, w * 0.61, r);
-    }
     if matches!(s, Bison | Daeodon | Rhino | Moropus) {
         oval(
             &mut body,
@@ -702,17 +727,6 @@ fn beast(s: Species) -> Model {
                 0.058,
                 0.012,
             ),
-            Moropus => {
-                for z in [-0.087, 0., 0.087] {
-                    taper(
-                        &mut body,
-                        Vec3::new(0.79 + 0.12 * side, 0.18, side * w * 0.61 + z),
-                        Vec3::new(1.03 + 0.12 * side, 0.02, side * w * 0.61 + z),
-                        0.057,
-                        0.012,
-                    );
-                }
-            }
             _ => {}
         }
     }
@@ -787,6 +801,7 @@ fn beast(s: Species) -> Model {
         (painted(head, coat), nod),
         (painted(marks, DARK), nod),
     ];
+    beast_legs(&mut parts, s, [h, w], lean, coat);
     if !tail.is_empty() {
         parts.push((painted(tail, coat), Motion::Swish(root, false)));
     }
@@ -1000,7 +1015,8 @@ fn remains(s: Species) -> Model {
 pub fn model(s: Species) -> Model {
     let model = match s {
         MammothBones | HornedBones | BirdBones | CatBones => remains(s),
-        Gastornis | TerrorBird | GroundSloth | Kangaroo => upright(s),
+        Kangaroo => kangaroo::model(),
+        Gastornis | TerrorBird | GroundSloth => upright(s),
         Smilodon | CaveLion | CaveBear | MarsupialLion => sleeper(s),
         s if s.family() => elephant(s),
         _ => beast(s),
