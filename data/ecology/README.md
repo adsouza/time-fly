@@ -197,6 +197,9 @@ A spot is in a range when any of its boxes holds it.
     1890s](https://www.historylink.org/file/21288); South Tyrol sold its apples [once the railway came in 1867, and had
     cooperatives by the century's end](https://artsandculture.google.com/exhibit/gQd2n5gU). They grow wild in the Tian Shan. The
     other districts are general knowledge, without a source here.
+  - `Mango`: from India, in Southeast Asia by the 4th century BC, East Africa about the 10th century, West Africa and Brazil in
+    the 16th, and Jamaica in 1782, Florida in 1862 (Morton, *Fruits of Warm Climates*, 1987). `Papaya`: from [southern Mexico and
+    Central America, and carried round the tropics in the 16th century](https://en.wikipedia.org/wiki/Papaya).
 - `plants.json`, `watermelon`: from [north-eastern Africa more than 4,000 years ago, in Greece by the 7th century BC and
   round the Mediterranean in Roman times, and in India by 961](https://pmc.ncbi.nlm.nih.gov/articles/PMC4512189/). They lie on
   fields as the pumpkins do, and share them where both grow.

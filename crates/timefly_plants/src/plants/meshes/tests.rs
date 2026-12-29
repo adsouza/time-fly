@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        28 * 3 + 9 * 2 + 14,
+        30 * 3 + 9 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -232,10 +232,12 @@ fn parts_are_coded() {
                             (PlantPart::Leaf, PlantKind::Apple) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Pear) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Peach) => &[LEAF_ORCHARD],
+                            (PlantPart::Leaf, PlantKind::Papaya) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Persimmon) => &[LEAF_PERSIMMON],
                             (PlantPart::Leaf, PlantKind::Cacao) => &[LEAF_GROVE],
                             (PlantPart::Leaf, PlantKind::Jackfruit) => &[LEAF_GROVE],
                             (PlantPart::Leaf, PlantKind::Durian) => &[LEAF_GROVE],
+                            (PlantPart::Leaf, PlantKind::Mango) => &[LEAF_GROVE],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -364,7 +366,7 @@ fn kinds_are_built_from_their_parts() {
             PricklyPear => &[Painted],
             DatePalm => &[Bark, Frond, Painted],
             WildRose | Citrus | Pomegranate | Persimmon | Cacao | DragonFruit | Jackfruit
-            | Durian | Apple | Pear | Peach => &[Bark, Leaf, Painted],
+            | Durian | Apple | Pear | Peach | Mango | Papaya => &[Bark, Leaf, Painted],
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
             | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
@@ -398,6 +400,8 @@ fn kinds_are_built_from_their_parts() {
                 | Apple
                 | Pear
                 | Peach
+                | Mango
+                | Papaya
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

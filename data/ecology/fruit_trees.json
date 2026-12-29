@@ -353,13 +353,13 @@
       "name": "The Mekong delta",
       "area": {"lat": [9.0, 10.7], "lon": [105.0, 106.9], "since_ce": 1700, "until_ce": 1984},
       "share": 0.15,
-      "trees": ["Jackfruit", "Durian"]
+      "trees": ["Jackfruit", "Durian", "Mango", "Mango"]
     },
     {
       "name": "The Mekong delta today",
       "area": {"lat": [9.0, 10.7], "lon": [105.0, 106.9], "since_ce": 1985, "note": "dragon fruit in Long An and Tiền Giang"},
       "share": 0.2,
-      "trees": ["DragonFruit", "DragonFruit", "Jackfruit", "Durian"]
+      "trees": ["DragonFruit", "DragonFruit", "Jackfruit", "Durian", "Mango", "Mango"]
     },
     {
       "name": "Basra and the Shatt al-Arab",
@@ -455,25 +455,25 @@
       "name": "Kerala",
       "area": {"lat": [8.2, 12.6], "lon": [75.0, 77.2], "since_ce": -1000},
       "share": 0.15,
-      "trees": ["Jackfruit", "Jackfruit"]
+      "trees": ["Jackfruit", "Jackfruit", "Mango"]
     },
     {
       "name": "Bengal",
       "area": {"lat": [23.5, 24.9], "lon": [88.2, 91.3], "since_ce": -500},
       "share": 0.08,
-      "trees": ["Jackfruit"]
+      "trees": ["Jackfruit", "Mango"]
     },
     {
       "name": "Sri Lanka",
       "area": {"lat": [6.0, 8.0], "lon": [79.8, 81.4], "since_ce": -300},
       "share": 0.12,
-      "trees": ["Jackfruit", "Jackfruit"]
+      "trees": ["Jackfruit", "Jackfruit", "Mango"]
     },
     {
       "name": "Java",
       "area": {"lat": [-8.6, -6.0], "lon": [105.2, 114.6], "since_ce": 500},
       "share": 0.08,
-      "trees": ["Jackfruit", "Jackfruit", "Durian"]
+      "trees": ["Jackfruit", "Jackfruit", "Durian", "Mango"]
     },
     {
       "name": "The Malay Peninsula",
@@ -503,7 +503,7 @@
       "name": "Davao",
       "area": {"lat": [6.5, 7.7], "lon": [125.1, 126.2], "since_ce": 1950},
       "share": 0.3,
-      "trees": ["Durian", "Durian", "Jackfruit"]
+      "trees": ["Durian", "Durian", "Jackfruit", "Mango"]
     },
     {
       "name": "Kent",
@@ -764,22 +764,118 @@
       "trees": ["Apple"]
     },
     {
+      "name": "Oudh and Bihar",
+      "area": {"lat": [25.0, 27.4], "lon": [79.0, 88.1], "since_ce": -1000},
+      "share": 0.07,
+      "trees": ["Mango"]
+    },
+    {
       "name": "The Konkan",
       "area": {"lat": [15.8, 19.2], "lon": [72.7, 74.0], "since_ce": -500},
       "share": 0.2,
-      "trees": ["Jackfruit"]
+      "trees": ["Mango", "Mango", "Mango", "Jackfruit"]
+    },
+    {
+      "name": "Coastal Andhra",
+      "area": {"lat": [15.5, 17.6], "lon": [80.0, 82.4], "since_ce": 1},
+      "share": 0.12,
+      "trees": ["Mango"]
     },
     {
       "name": "Multan",
       "area": {"lat": [29.4, 30.7], "lon": [70.9, 72.2], "since_ce": 1000},
       "share": 0.2,
-      "trees": ["Date"]
+      "trees": ["Mango", "Mango", "Date"]
+    },
+    {
+      "name": "Central Burma",
+      "area": {"lat": [21.0, 22.6], "lon": [95.4, 96.7], "since_ce": -300},
+      "share": 0.08,
+      "trees": ["Mango"]
+    },
+    {
+      "name": "Siam",
+      "area": {"lat": [13.4, 15.1], "lon": [99.7, 101.05], "since_ce": 1600},
+      "share": 0.1,
+      "trees": ["Mango", "Mango", "Papaya"]
+    },
+    {
+      "name": "Luzon",
+      "area": {"lat": [15.0, 16.3], "lon": [119.8, 120.6], "since_ce": 1600},
+      "share": 0.15,
+      "trees": ["Mango", "Mango", "Mango", "Papaya"]
+    },
+    {
+      "name": "Sinaloa and Nayarit",
+      "area": {"lat": [21.0, 23.6], "lon": [-106.3, -104.7], "since_ce": 1850},
+      "share": 0.2,
+      "trees": ["Mango"]
+    },
+    {
+      "name": "Oaxaca's coast, in papayas",
+      "area": {"lat": [15.7, 17.6], "lon": [-101.0, -94.6], "since_ce": -1000, "until_ce": 1849},
+      "share": 0.05,
+      "trees": ["Papaya"]
+    },
+    {
+      "name": "Oaxaca's and Guerrero's coast",
+      "area": {"lat": [15.7, 17.6], "lon": [-101.0, -94.6], "since_ce": 1850},
+      "share": 0.2,
+      "trees": ["Mango", "Mango", "Papaya"]
+    },
+    {
+      "name": "The middle São Francisco",
+      "area": {"lat": [-9.8, -8.7], "lon": [-41.1, -39.9], "since_ce": 1975},
+      "share": 0.4,
+      "trees": ["Mango"]
     },
     {
       "name": "The Recôncavo",
       "area": {"lat": [-13.4, -11.0], "lon": [-39.5, -37.7], "since_ce": 1600},
       "share": 0.1,
-      "trees": ["Jackfruit", "Jackfruit"]
+      "trees": ["Mango", "Mango", "Jackfruit", "Jackfruit", "Papaya"]
+    },
+    {
+      "name": "Espírito Santo",
+      "area": {"lat": [-19.7, -18.0], "lon": [-40.5, -39.6], "since_ce": 1980},
+      "share": 0.3,
+      "trees": ["Papaya"]
+    },
+    {
+      "name": "Jamaica",
+      "area": {"lat": [17.7, 18.55], "lon": [-78.4, -76.1], "since_ce": 1790},
+      "share": 0.1,
+      "trees": ["Mango"]
+    },
+    {
+      "name": "Homestead, Florida",
+      "area": {"lat": [25.35, 25.75], "lon": [-80.65, -80.3], "since_ce": 1900},
+      "share": 0.3,
+      "trees": ["Mango", "Mango", "Mango", "Papaya"]
+    },
+    {
+      "name": "The Swahili coast",
+      "area": {"lat": [-8.2, -2.0], "lon": [38.6, 40.4], "since_ce": 1100},
+      "share": 0.12,
+      "trees": ["Mango"]
+    },
+    {
+      "name": "Southern Mali",
+      "area": {"lat": [10.0, 12.6], "lon": [-6.6, -4.0], "since_ce": 1900},
+      "share": 0.12,
+      "trees": ["Mango"]
+    },
+    {
+      "name": "North Queensland",
+      "area": {"lat": [-20.3, -16.7], "lon": [145.1, 147.6], "since_ce": 1900},
+      "share": 0.15,
+      "trees": ["Mango", "Mango", "Papaya"]
+    },
+    {
+      "name": "Hawaii",
+      "area": {"lat": [18.9, 22.3], "lon": [-160.0, -154.7], "since_ce": 1850},
+      "share": 0.12,
+      "trees": ["Papaya", "Papaya", "Mango"]
     }
   ],
   "scattered": [
@@ -930,6 +1026,32 @@
         {"lat": [29.0, 42.0], "lon": [44.0, 70.0], "since_ce": -1000, "note": "Persia"},
         {"lat": [36.0, 46.0], "lon": [-9.0, 30.0], "since_ce": 50, "note": "the Roman lands"},
         {"lat": [29.0, 40.0], "lon": [-100.0, -75.0], "since_ce": 1650, "note": "the American South, where native towns grew them too"}
+      ]
+    },
+    {
+      "tree": "Mango",
+      "in_towns": true,
+      "share": 0.2,
+      "areas": [
+        {"lat": [8.0, 28.0], "lon": [70.0, 93.0], "since_ce": -1000, "note": "India"},
+        {"lat": [-9.0, 21.0], "lon": [93.01, 127.0], "since_ce": -400, "note": "Southeast Asia"},
+        {"lat": [-15.0, 14.0], "lon": [-17.0, 41.0], "since_ce": 1600, "note": "Africa"},
+        {"lat": [-22.0, 23.5], "lon": [-106.0, -34.5], "since_ce": 1780, "note": "the American tropics"},
+        {"lat": [-20.5, -12.0], "lon": [130.0, 147.6], "since_ce": 1900, "note": "northern Australia"},
+        {"lat": [18.9, 22.3], "lon": [-160.0, -154.7], "since_ce": 1830, "note": "Hawaii"}
+      ]
+    },
+    {
+      "tree": "Papaya",
+      "in_towns": true,
+      "share": 0.12,
+      "areas": [
+        {"lat": [8.0, 21.5], "lon": [-99.0, -77.0], "since_ce": -1000, "note": "southern Mexico and Central America"},
+        {"lat": [-22.0, 23.5], "lon": [-76.99, -34.5], "since_ce": 1550, "note": "the Caribbean and Brazil"},
+        {"lat": [-15.0, 14.0], "lon": [-17.0, 41.0], "since_ce": 1650, "note": "Africa"},
+        {"lat": [8.0, 26.0], "lon": [70.0, 93.0], "since_ce": 1600, "note": "India"},
+        {"lat": [-9.0, 21.0], "lon": [93.01, 127.0], "since_ce": 1600, "note": "Southeast Asia"},
+        {"lat": [18.9, 22.3], "lon": [-160.0, -154.7], "since_ce": 1820, "note": "Hawaii"}
       ]
     },
     {

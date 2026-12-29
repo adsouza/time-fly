@@ -24,6 +24,8 @@ enum On {
     Trunk,
     /// Under its limbs, inside the crown.
     Boughs,
+    /// Packed round the top of its stem.
+    Stem,
 }
 
 /// A fruit's outline.
@@ -238,6 +240,37 @@ const PEACHES: Bearing = Bearing {
     ..PLAIN
 };
 
+const fn mangoes(colours: [[f32; 3]; 2]) -> Fruit {
+    Fruit::round(26, 0.022, 1.35, colours)
+}
+const MANGOES: Bearing = Bearing {
+    crowns: [
+        (0.26, 0.6, 0.46, 0.36, 0.0, 6),
+        (0.3, 0.62, 0.42, 0.35, 0.0, 6),
+        (0.25, 0.59, 0.5, 0.35, 0.0, 6),
+    ],
+    leaves: LEAF_GROVE,
+    fruit: [
+        mangoes([[0.95, 0.42, 0.02], [0.85, 0.12, 0.03]]),
+        mangoes([[0.95, 0.55, 0.03], [0.9, 0.35, 0.02]]),
+        mangoes([[0.4, 0.45, 0.04], [0.85, 0.16, 0.04]]),
+    ],
+    ..PLAIN
+};
+const PAPAYA: Fruit = Fruit::round(20, 0.034, 1.45, [[0.2, 0.36, 0.04], [0.92, 0.42, 0.02]]);
+const PAPAYAS: Bearing = Bearing {
+    crowns: [
+        (0.78, 0.88, 0.26, 0.1, 0.0, 7),
+        (0.8, 0.89, 0.23, 0.09, 0.0, 7),
+        (0.76, 0.87, 0.29, 0.1, 0.03, 7),
+    ],
+    leaves: LEAF_ORCHARD,
+    cards: (5, 0.8),
+    on: On::Stem,
+    fruit: [PAPAYA; 3],
+    ..PLAIN
+};
+
 /// How `kind` is built, if it is a tree in fruit.
 fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
     Some(match kind {
@@ -250,6 +283,8 @@ fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
         PlantKind::Apple => &APPLES,
         PlantKind::Pear => &PEARS,
         PlantKind::Peach => &PEACHES,
+        PlantKind::Mango => &MANGOES,
+        PlantKind::Papaya => &PAPAYAS,
         _ => return None,
     })
 }
@@ -426,6 +461,15 @@ fn socket(
             let k = n % l.forks.len();
             let at = l.forks[k].lerp(lobe.centre, rng.range(0.35, 0.95));
             (at - Vec3::Y * (0.12 * lobe.radius), round)
+        }
+        On::Stem => {
+            // Ring over ring, the ripest lowest.
+            let row = (n / 5) as f32;
+            let r = l.base_r * 0.6 + fruit.half * (1.15 - 0.12 * row);
+            let row = row + rng.range(-0.2, 0.2);
+            let y = l.trunk_top.y - 0.005 - row * 1.45 * fruit.half * fruit.long;
+            let round = heading(TAU * (n % 5) as f32 / 5.0 + 0.63 * row);
+            (l.trunk_top * (y / l.trunk_top.y) + round * r, round)
         }
     }
 }
