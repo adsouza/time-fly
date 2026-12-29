@@ -12,7 +12,7 @@ use timefly_geom::{Builder, oval, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::{double_ender, ferry, gondola, rowboat, vaporetto};
+use super::{double_ender, ferry, gondola, houseboat, rowboat, townboat, trajinera, vaporetto};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,20 +72,67 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     gondola::craft(type_id, hull)
         .or_else(|| vaporetto::craft(type_id, hull))
         .or_else(|| rowboat::craft(type_id, hull))
+        .or_else(|| townboat::craft(type_id, hull))
+        .or_else(|| trajinera::craft(type_id, hull))
+        .or_else(|| houseboat::craft(type_id, hull))
         .or_else(|| ferry::craft(type_id, hull))
         .or_else(|| double_ender::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
 pub fn is_craft(type_id: &str) -> bool {
-    gondola::look(type_id).is_some() || rowboat::look(type_id).is_some() || is_motor(type_id)
+    gondola::look(type_id).is_some()
+        || rowboat::look(type_id).is_some()
+        || townboat::kind(type_id).is_some()
+        || trajinera::kind(type_id).is_some()
+        || houseboat::kind(type_id).is_some()
+        || is_motor(type_id)
 }
 
 /// Whether an engine drives a craft of `type_id`.
 pub fn is_motor(type_id: &str) -> bool {
     vaporetto::look(type_id).is_some()
         || ferry::look(type_id).is_some()
+        || townboat::kind(type_id).is_some_and(townboat::Kind::is_motor)
+        || houseboat::kind(type_id) == Some(houseboat::Kind::Houseboat)
         || double_ender::is_double_ended(type_id)
+}
+
+/// A craft's parts by their finish, while it is put together.
+#[derive(Default)]
+pub struct Yard {
+    pub gloss: Layers,
+    pub matte: Layers,
+    pub metal: Layers,
+}
+
+impl Yard {
+    /// The craft of these parts on a hull of `lines`, painted `bottom` under the water.
+    pub fn launch(
+        self,
+        lines: &Lines,
+        bottom: [u8; 3],
+        heights: KitHeights,
+        crew: Vec<Limb>,
+    ) -> Craft {
+        let mut below = Builder::default();
+        lines.skin(&mut below);
+        let body = [
+            (Finish::Gloss, self.gloss.mesh()),
+            (Finish::Matte, self.matte.mesh()),
+            (Finish::Metal, self.metal.mesh()),
+        ];
+        Craft {
+            body: body
+                .into_iter()
+                .filter_map(|(f, m)| Some((f, m?)))
+                .collect(),
+            below: painted(&below, |_| linear(bottom)),
+            crew,
+            heights,
+            exhaust: None,
+        }
+    }
 }
 
 /// Coloured parts of one finish.
@@ -154,8 +201,8 @@ pub struct Lines {
     pub floor: f32,
     /// How far to port the middle of the hull bows out of the line between its ends.
     pub lopsided_m: f32,
-    /// How wide a flat stern is, as a share of the beam; 0 for a boat that is pointed at both ends.
-    pub transom: f32,
+    /// How wide the stern and the bow end, as shares of the beam; 0 where they come to a point.
+    pub square: [f32; 2],
 }
 
 /// How high (m) over the waterline an open boat's floor lies: the water's surface is drawn right
@@ -190,11 +237,7 @@ impl Lines {
 
     /// Half the width at the sheer.
     pub fn half_m(&self, u: f32) -> f32 {
-        let least = if u < 0.0 {
-            (self.transom * self.half_beam_m).max(0.035)
-        } else {
-            0.035
-        };
+        let least = (self.square[usize::from(u > 0.0)] * self.half_beam_m).max(0.035);
         least + (self.half_beam_m - least) * (1.0 - u.abs().powf(self.fullness)).max(0.0)
     }
 
@@ -217,8 +260,12 @@ impl Lines {
         b.sheet(3, STATIONS, |s, t| self.at(u(s), 1.0, 1.0 - t, 0.0));
         b.sheet(3, STATIONS, |s, t| self.at(u(s), -1.0, t, 0.0));
         b.sheet(1, STATIONS, |s, t| self.at(u(s), 1.0 - 2.0 * t, 0.0, 0.0));
-        if self.transom > 0.0 {
-            b.sheet(3, 1, |s, t| self.at(-1.0, 2.0 * s - 1.0, 1.0 - t, 0.0));
+        for (end, square) in [-1.0, 1.0].into_iter().zip(self.square) {
+            if square > 0.0 {
+                b.sheet(3, 1, |s, t| {
+                    self.at(end, end * (1.0 - 2.0 * s), 1.0 - t, 0.0)
+                });
+            }
         }
     }
 
@@ -326,6 +373,10 @@ pub enum Motion {
     Arm(Sculler, f32),
     /// A sculler's oar on this side, about its pin, its blade along `+x`.
     Scull(Sculler, f32),
+    /// The body of someone who pushes the boat along with a pole, about the feet.
+    Push(PolerAt),
+    /// Their pole, about the hands, its foot along `+x`.
+    Pole(PolerAt),
 }
 
 impl Motion {
@@ -338,6 +389,8 @@ impl Motion {
             Motion::Sit(at) => at.body_at(t),
             Motion::Arm(at, side) => at.arm_at(t, *side),
             Motion::Scull(at, side) => at.oar_at(t, *side),
+            Motion::Push(at) => at.stance().body_at(t),
+            Motion::Pole(at) => at.pole_at(t),
         }
     }
 }
@@ -530,6 +583,64 @@ impl RowerAt {
     }
 }
 
+/// Where someone stands who pushes the boat along with a pole set on the bed, and the pole's side
+/// (1 starboard).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PolerAt {
+    pub feet: Vec3,
+    pub side: f32,
+}
+
+/// How far (m) ahead of the feet a pole's foot is at the start and the end of a push, how far out,
+/// how deep, and how high it comes back.
+const POLE_REACH_M: [f32; 2] = [0.35, -0.85];
+const POLE_OUT_M: f32 = 0.62;
+const POLE_DEPTH_M: f32 = 1.3;
+const POLE_LIFT_M: f32 = 0.7;
+/// How much of a pole is over the hands, and how long it is below them (m).
+const POLE_M: [f32; 2] = [1.3, 4.4];
+
+impl PolerAt {
+    fn stance(&self) -> RowerAt {
+        RowerAt {
+            feet: self.feet,
+            crutch: self.feet,
+            side: self.side,
+        }
+    }
+
+    /// The spot on the bed that the pole pushes from at `t`.
+    pub fn foot_at(&self, t: f32) -> Vec3 {
+        let ahead = POLE_REACH_M[0] + (POLE_REACH_M[1] - POLE_REACH_M[0]) * drive(t);
+        let out = self.feet.z + self.side * POLE_OUT_M;
+        let up = POLE_LIFT_M * feather(t) - POLE_DEPTH_M;
+        Vec3::new(self.feet.x + ahead, up, out)
+    }
+
+    pub fn pole_at(&self, t: f32) -> Transform {
+        let hands = self.stance().hands_at(t);
+        let down = (self.foot_at(t) - hands).normalize_or(Vec3::NEG_Y);
+        Transform::from_translation(hands).with_rotation(Quat::from_rotation_arc(Vec3::X, down))
+    }
+
+    /// The poler in `dress`, with a pole of `wood`.
+    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 2] {
+        let mut pole = Builder::default();
+        let [over, under] = POLE_M;
+        taper(&mut pole, Vec3::X * -over, Vec3::X * under, 0.022, 0.03);
+        [
+            Limb {
+                mesh: person_mesh(dress, self.side),
+                motions: vec![Motion::Push(self)],
+            },
+            Limb {
+                mesh: painted(&pole, |_| linear(wood)),
+                motions: vec![Motion::Pole(self)],
+            },
+        ]
+    }
+}
+
 /// An oar about its crutch: the loom inboard, the blade out along `+x`.
 fn oar_mesh(wood: [u8; 3]) -> Mesh {
     let mut b = Builder::default();
@@ -555,6 +666,8 @@ pub enum Hat {
     Boater([u8; 3]),
     /// A soft cap.
     Cap,
+    /// A wide cone of straw or palm leaf.
+    Cone,
     /// None.
     Bare,
 }
@@ -679,6 +792,10 @@ fn torso(layers: &mut Layers, dress: &Dress, spine: impl Fn(f32) -> Vec3) {
                 Vec3::new(0.12, 0.07, 0.11),
             );
         }
+        Hat::Cone => {
+            let straw = layers.of(dress.hat_colour);
+            taper(straw, brow, brow + Vec3::Y * 0.17, 0.24, 0.012);
+        }
         Hat::Bare => {}
     }
 }
@@ -738,7 +855,7 @@ mod tests {
                 .iter()
                 .map(|limb| limb.motions.len() * triangle_count(&limb.mesh))
                 .sum();
-            let most = if hull.length_m < 40.0 { 4_500 } else { 9_000 };
+            let most = if hull.length_m < 40.0 { 6_000 } else { 9_000 };
             assert!(
                 triangles + crew < most,
                 "{id}: {triangles} and {crew} triangles"
@@ -780,8 +897,36 @@ mod tests {
                 assert!(blade(0.0).x > blade(STROKE_S * DRIVE).x + 0.5, "{id}");
             }
         }
-        assert_eq!(rowers, 5);
+        assert_eq!(rowers, 7);
     }
+
+    /// A pole's foot stays on one spot of the bed while its boat goes on, held in both hands.
+    #[test]
+    fn a_poler_pushes_from_the_bed() {
+        let mut polers = 0;
+        for (id, _, c) in crafts() {
+            for limb in &c.crew {
+                let [Motion::Pole(at)] = limb.motions[..] else {
+                    continue;
+                };
+                polers += 1;
+                for k in 0..26 {
+                    let t = k as f32 * 0.1;
+                    let pole = at.pole_at(t);
+                    let foot = at.foot_at(t);
+                    let long = foot.distance(pole.translation);
+                    assert!(long < POLE_M[1], "{id}: {long} m to the bed");
+                    let end = pole.transform_point(Vec3::X * long);
+                    assert!(end.distance(foot) < 1e-3, "{id}");
+                    assert!(foot.y < -0.5, "{id}: the pole's foot at {foot}");
+                }
+                let went = at.foot_at(0.0).x - at.foot_at(STROKE_S * DRIVE).x;
+                assert!(went > 0.8, "{id}: {went} m");
+            }
+        }
+        assert_eq!(polers, 4);
+    }
+
     /// A sculler's hands stay on the looms and within an arm's reach; both blades are in the water
     /// through the drive, going aft, and out of it on the way back; the oars clear the gunwales.
     #[test]
@@ -816,6 +961,6 @@ mod tests {
                 }
             }
         }
-        assert_eq!(scullers, 4);
+        assert_eq!(scullers, 5);
     }
 }

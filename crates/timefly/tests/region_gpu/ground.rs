@@ -967,10 +967,12 @@ const NORMAL_TOLERANCE: f32 = 2.0e-4;
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_normal_matches_rust() {
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     use timefly_core::terrain::lit_height_m;
-    // Giza, with its landmark pads laid as the region build lays them. The normal lights a pad
-    // as the land it was cut from and a pad alone never shortens its step to 8 m; a grid with
-    // no pad reaches neither rule, on either side.
+    // Giza, with its landmark pads laid as the region build lays them, and the banks of the docks
+    // on Egypt's coast. The normal lights a pad as the land it was cut from and a pad alone never
+    // shortens its step to 8 m, where a bank does; a grid with neither reaches no such rule, on
+    // either side.
     let center = geo_to_render(latlon_to_geo(29.9792, 31.1342));
     let mut grid = RegionGrid {
         spec: RegionSpec::new(center, YearsBp(0.0), 1),
@@ -979,12 +981,28 @@ fn wesl_normal_matches_rust() {
         boulders: Vec::new(),
     };
     timefly_core::works::grade(&mut grid, &timefly_core::terrain::drawn::field_wet);
-    let pads = grid.ground_features().to_vec();
+    let features = grid.ground_features().to_vec();
+    let pads: Vec<_> = features.iter().filter(|c| c.is_pad()).collect();
+    let banks = features.len() - pads.len();
     assert!(
-        pads.len() >= 5 && pads.iter().all(|c| c.is_pad()),
-        "{} ground features at Giza",
+        pads.len() >= 5 && banks >= 5,
+        "{} pads and {banks} banks round Giza",
         pads.len()
     );
+    // A canal's narrow bed by them, which the light reads at 2 m, not a texel (some 64 m): the same
+    // rounding of the heights tilts it that much more, so it is held to a looser tolerance, still
+    // far finer than a step of 8 m would miss by.
+    let canal = GroundFeature {
+        centre: [-300.0, 200.0],
+        half_span_m: 60.0,
+        elevation_m: lit_height_m(&grid, -300.0, 200.0) - 4.0,
+        shape: GroundShape::Bed {
+            yaw_rad: 0.4,
+            half_width_m: 8.0,
+            shoulder_m: 5.0,
+        },
+    };
+    grid.inner.ground_features_mut().insert(0, canal);
     let settings = LodSettings::region();
     let camera = Vec3::new(-20_000.0, 3_000.0, 35_000.0);
 
@@ -997,13 +1015,13 @@ fn wesl_normal_matches_rust() {
         let z = (rng.unit() * 2.0 - 1.0) * reach;
         queries.push([x.clamp(-1.19e6, 1.19e6), z.clamp(-1.19e6, 1.19e6), 0.0, 0.0]);
     }
-    // Round every pad: half inside its reach, on it and across its bank; half out to where a
+    // Round every pad and bank: half inside its reach, on it and across its bank; half out to where a
     // tap one texel away reaches back onto it.
     let texel = grid.inner.spacing_m();
-    for pad in &pads {
-        let [cx, cz] = pad.centre;
+    for feature in features.iter().chain([&canal]) {
+        let [cx, cz] = feature.centre;
         for k in 0..64 {
-            let span = pad.reach() + [0.0, 1.5 * texel as f32][k % 2];
+            let span = feature.reach() + [0.0, 1.5 * texel as f32][k % 2];
             let x = cx + (rng.unit() * 2.0 - 1.0) * span;
             let z = cz + (rng.unit() * 2.0 - 1.0) * span;
             queries.push([x, z, 0.0, 0.0]);
@@ -1163,11 +1181,14 @@ fn wesl_normal_matches_rust() {
                     }),
             );
             let want = surface_normal(&grid, [f64::from(camera.x), f64::from(camera.z)], x, z);
+            let [cx, cz] = canal.centre;
+            let by_canal = (local[0] - cx).abs().max((local[1] - cz).abs()) <= canal.reach();
+            let tolerance = NORMAL_TOLERANCE * if by_canal { 10.0 } else { 1.0 };
             for c in 0..3 {
                 let diff = (g[c] - want[c]).abs();
                 worst = worst.max(diff);
                 assert!(
-                    diff <= NORMAL_TOLERANCE,
+                    diff <= tolerance,
                     "({}, {}) from origin {at:?}, component {c}: gpu {g:?} vs rust {want:?} \
                      (diff {diff})",
                     local[0],

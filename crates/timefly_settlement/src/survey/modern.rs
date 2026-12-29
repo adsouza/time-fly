@@ -60,7 +60,7 @@ fn unpack(bytes: &[u8]) -> io::Result<Vec<Wing>> {
 }
 
 impl Frame {
-    fn modern_rows(&self) -> Result<&[Wing], &io::Error> {
+    pub(super) fn modern_rows(&self) -> Result<&[Wing], &io::Error> {
         self.modern
             .get_or_init(|| self.inflate().and_then(|bytes| unpack(&bytes)))
             .as_deref()

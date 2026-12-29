@@ -15,12 +15,14 @@ mod works;
 use bevy_math::{DVec2, DVec3, Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::transport::arrivals::has_clocks;
 use timefly_core::transport::elevated::decks::Decks;
 use timefly_core::transport::elevated::{FLIGHT_RUN_M, Flight as Stair, STAIR_RUN_M, Station};
 use timefly_core::transport::subway::Site;
 use timefly_core::transport::subway::trains::FLOOR_M;
 
 use super::Era;
+use super::clocks::PlatformClocks;
 use super::street::SIDEWALK_M;
 
 /// How far (m) under the rails the station house's floor lies: its ceiling clears the girders, and
@@ -252,6 +254,8 @@ pub struct RaisedModel {
     pub body: Mesh,
     /// The lamps, and the faces in shade: as bright as they are painted.
     pub glow: Option<Mesh>,
+    /// The advertisements on its screens, which are on the year's sheet of them.
+    pub ads: Option<Mesh>,
 }
 
 impl Raised {
@@ -336,6 +340,15 @@ impl Raised {
         sun: Vec3,
     ) -> (RaisedModel, Vec<Obstacle>) {
         model::build(self, station, era, near, sun)
+    }
+
+    /// The countdown clocks over its platforms.
+    pub fn clocks(&self, era: Era) -> Vec<PlatformClocks> {
+        if has_clocks(era.year) {
+            top::clocks(self)
+        } else {
+            Vec::new()
+        }
     }
 
     /// How far (m) `p` is from its platforms, in plan.

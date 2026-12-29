@@ -20,6 +20,7 @@ use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::farms::Livestock;
+use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
 use crate::transport::{cable, stock::Car};
 use crate::voxel::RockKind;
@@ -87,7 +88,7 @@ impl Section {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
-            Section::Trains => "Trains, trams, buses, trucks, tractors and cable cars",
+            Section::Trains => "Trains, trams, buses, trucks, tractors, carts and cable cars",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -204,7 +205,7 @@ impl Find {
         Find::known(ESCALATOR.0)
     }
 
-    /// A bus of London or Karachi, or an ambulance of New York.
+    /// A bus of London or Karachi, an ambulance of New York, or a cart or carriage of any town.
     pub fn bus(kind: Bus) -> Find {
         Find::known(bus(kind).0)
     }
@@ -212,6 +213,11 @@ impl Find {
     /// An eighteen-wheeler with a shipping container.
     pub fn container_truck() -> Find {
         Find::known(CONTAINER_TRUCK.0)
+    }
+
+    /// A quay's crane that lifts containers off ships.
+    pub fn container_crane() -> Find {
+        Find::known(CONTAINER_CRANE.0)
     }
 
     /// A tractor at work, whatever its age.
@@ -348,6 +354,7 @@ const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
 const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
+const CONTAINER_CRANE: (&str, &str) = ("truck/container-crane", "Container crane");
 const TRACTOR: (&str, &str) = ("farm/tractor", "Tractor");
 const COMBINE_HARVESTER: (&str, &str) = ("farm/combine-harvester", "Combine harvester");
 
@@ -364,6 +371,30 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
         Bus::Ns => ("bus/ns", "NS bus"),
         Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
         Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
+        Bus::Cart(cart) => self::cart(cart),
+    }
+}
+
+fn cart(cart: Cart) -> (&'static str, &'static str) {
+    match cart {
+        Cart::FarmCart => ("cart/farm-cart", "Farm cart"),
+        Cart::FarmWagon => ("cart/farm-wagon", "Farm wagon"),
+        Cart::Stagecoach => ("cart/stagecoach", "Stagecoach"),
+        Cart::Dray => ("cart/dray", "Brewer's dray"),
+        Cart::Hansom => ("cart/hansom", "Hansom cab"),
+        Cart::Cab => ("cart/cab", "Four-wheeled cab"),
+        Cart::Omnibus => ("cart/omnibus", "Horse omnibus"),
+        Cart::DeliveryVan => ("cart/van", "Horse-drawn delivery van"),
+        Cart::Conestoga => ("cart/conestoga", "Conestoga wagon"),
+        Cart::BullockCart => ("cart/bullock-cart", "Bullock cart"),
+        Cart::SolidCart => ("cart/solid-wheels", "Ox cart with solid wheels"),
+        Cart::PaintedCart => ("cart/costa-rica", "Costa Rican painted oxcart"),
+        Cart::Tonga => ("cart/tonga", "Tonga"),
+        Cart::PekingCart => ("cart/peking", "Peking cart"),
+        Cart::OxDray => ("cart/kyoto", "Japanese ox cart"),
+        Cart::Araba => ("cart/araba", "Araba"),
+        Cart::HighCart => ("cart/high-wheels", "High-wheeled cart"),
+        Cart::CapeWagon => ("cart/cape-wagon", "Cape ox wagon"),
     }
 }
 
@@ -796,12 +827,14 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        let buses = Bus::ALL.map(bus);
+        let buses = Bus::every().map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
-        for (id, name) in cables
-            .chain(buses)
-            .chain([CONTAINER_TRUCK, TRACTOR, COMBINE_HARVESTER])
-        {
+        for (id, name) in cables.chain(buses).chain([
+            CONTAINER_TRUCK,
+            CONTAINER_CRANE,
+            TRACTOR,
+            COMBINE_HARVESTER,
+        ]) {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {

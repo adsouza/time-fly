@@ -19,9 +19,11 @@
 use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
+mod ads;
 pub mod buses;
 mod courts;
 mod crowds;
+pub mod docks;
 pub mod farm_work;
 mod golf;
 pub mod homes;
@@ -128,6 +130,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::spray_water,
                     oilfields::draw,
                     courts::draw,
+                    ads::billboards::draw,
                     marina::draw,
                     street_detail::draw,
                 )
@@ -137,13 +140,16 @@ impl Plugin for SettlementPlugin {
             .add_plugins(homes::HomesPlugin)
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
+            .init_resource::<trucks::look::Looks>()
+            .init_resource::<docks::Docks>()
             .init_resource::<farm_work::FarmWork>()
             .add_systems(
                 Update,
-                (buses::drive, trucks::drive, farm_work::drive)
+                (buses::drive, trucks::drive, docks::work, farm_work::drive)
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )
+            .add_systems(Update, ads::print_sheet)
             .add_systems(
                 PostUpdate,
                 (livestock::swish_tails, livestock::peck_heads)

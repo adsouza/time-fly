@@ -256,6 +256,7 @@ mod tests {
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let entity = app.world_mut().spawn(ShownMark).id();
         let layout = TileLayout {
+            billboards: Vec::new(),
             courts: vec![
                 courts(100.0, Layout::Tennis),
                 courts(200.0, Layout::Handball),

@@ -12,6 +12,7 @@ mod bears;
 pub(crate) mod coat;
 pub(crate) mod colonies;
 mod desert;
+pub(crate) mod great_herds;
 mod llama;
 pub(crate) mod marks;
 mod monitor;
@@ -74,6 +75,7 @@ pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
     app.init_resource::<colonies::Colonies>();
+    app.init_resource::<great_herds::GreatHerds>();
     // The sound plugin reads these; register them here too for launches that make no sound.
     app.add_message::<crate::audio::SoundAt>();
     app.init_resource::<sightings::Sightings>();
@@ -94,6 +96,8 @@ pub(super) fn install(app: &mut App) {
         PostUpdate,
         (
             colonies::update.after(PlantTileSystems),
+            great_herds::update,
+            great_herds::place.after(RenderOriginSystems),
             sightings::update,
             roamers::seek,
             populate.after(PlantTileSystems),
@@ -385,7 +389,11 @@ fn populate(
     models: Option<Res<Models>>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
-    (colonies, mut sightings): (Res<colonies::Colonies>, ResMut<sightings::Sightings>),
+    (colonies, herds, mut sightings): (
+        Res<colonies::Colonies>,
+        Res<great_herds::GreatHerds>,
+        ResMut<sightings::Sightings>,
+    ),
 ) {
     let (Some(view), Some(tiles), Some(models)) = (view, tiles, models) else {
         return;
@@ -419,6 +427,10 @@ fn populate(
         let centre = tile.key.centre();
         let half = class_tile_m(SizeClass::Shrub) * 0.5;
         let Some(forest) = tiles.tile_at(SizeClass::Tree, centre) else {
+            continue;
+        };
+        // Wait too for a great herd whose animals are still to be put on their ground.
+        let Some(herd) = herds.in_tile(centre, half) else {
             continue;
         };
         // A herd that is met here roams past the tile.
@@ -469,7 +481,7 @@ fn populate(
             field: field.as_deref(),
             marked,
             colony: colonies.in_tile(centre, half),
-            penned: colonies.penned_in_tile(centre, half),
+            penned: [colonies.penned_in_tile(centre, half), herd].concat(),
             haulout: colonies.hauled_out_in_tile(centre, half),
             survey_shores,
             habitat,

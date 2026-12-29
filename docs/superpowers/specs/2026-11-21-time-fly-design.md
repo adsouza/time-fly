@@ -432,12 +432,13 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, packed, region, sha256 |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, packed, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
-| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, packed, region |
+| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, packed, region, transport |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
 | `shore_walk` | the walk of an animal down the bank into the water and back | region, terrain |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, landmarks, packed, region, shore_walk, spatial, terrain, work |
 | `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, lookup, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
+| `ads` | the advertisements of the game's shops and carriers, and the sheet they are printed on | deep_time, settlement, transport |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel |

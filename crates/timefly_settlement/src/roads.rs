@@ -3,6 +3,7 @@ use std::{collections::HashMap, sync::Arc};
 use timefly_core::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearCe};
 use timefly_core::landmarks::params::Params;
 
+use crate::paving;
 use crate::prelude::*;
 use serde::Deserialize;
 use timefly_core::{
@@ -15,9 +16,11 @@ use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
 use timefly_core::settlement::city::fabric::{self, Surface};
+use timefly_core::settlement::city::paving::{Stone, Walk};
 use timefly_core::settlement::city::replanned::{
     CAR_STREETS_FROM_CE, kept_town, lanes_on_foot, opened_by, todays_plan,
 };
+use timefly_core::settlement::city::stone_streets::paved_in_stone;
 use timefly_core::settlement::city::{footprint, street_detail};
 use timefly_core::settlement::sites::drawn_water;
 use timefly_core::works::Clearance;
@@ -28,6 +31,7 @@ pub(crate) mod grades;
 pub mod historical;
 pub mod openings;
 pub mod surface;
+pub mod ways;
 pub use grades::{Network, paved_m, sidewalks_to_walls};
 pub(crate) mod escalators;
 pub mod freeway;
@@ -123,7 +127,7 @@ pub fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Strip {
     pub corners: [Vec3; 4],
-    colour: [u8; 3],
+    pub colour: [u8; 3],
 }
 
 /// Short conjectural access roads, already split at the survey boundary and
@@ -206,8 +210,36 @@ const TOWN_CARRIAGEWAY: f64 = 0.55;
 const TOWN_PAVEMENT: [u8; 3] = [158, 154, 146];
 const TOWN_CARRIAGEWAY_RISE_M: f32 = 0.04;
 
+/// How a small town's street is made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TownStreet {
+    /// A carriageway between pavements.
+    Paved,
+    /// Broken stone.
+    Stone,
+    /// Bare trodden earth from side to side, as in the towns of the American West.
+    Dirt,
+}
+
+impl TownStreet {
+    pub fn of(
+        style: timefly_core::settlement::Style,
+        year: timefly_core::deep_time::YearCe,
+    ) -> Self {
+        if style == timefly_core::settlement::Style::Frontier {
+            Self::Dirt
+        } else if timefly_core::settlement::city::street_detail::sidewalks_in(year) {
+            Self::Paved
+        } else {
+            Self::Stone
+        }
+    }
+}
+
+const TOWN_DIRT: [u8; 3] = [139, 121, 97];
+
 /// A street of a small modern town off the mapped ones, `width` m wide between its houses' lots:
-/// a carriageway between pavements where the years had them (`paved`), else broken stone alone.
+/// a carriageway between pavements where the years had them, else broken stone or earth alone.
 /// These towns' houses stood in open grass (bug shot of Maryland, 2026-12-27).
 pub fn town_street(
     source: &SettlementSource,
@@ -215,14 +247,18 @@ pub fn town_street(
     skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
     [a, b]: [DVec2; 2],
     width: f64,
-    paved: bool,
+    made: TownStreet,
 ) {
     let steps = (a.distance(b) / TOWN_STREET_STEP_M).ceil().max(1.0) as usize;
     let at = |i: usize| a.lerp(b, i as f64 / steps as f64);
-    let carriageway = if paved { ASPHALT } else { STREET };
+    let (carriageway, share) = match made {
+        TownStreet::Paved => (ASPHALT, TOWN_CARRIAGEWAY),
+        TownStreet::Stone => (STREET, TOWN_CARRIAGEWAY),
+        TownStreet::Dirt => (TOWN_DIRT, 1.0),
+    };
     for i in 0..steps {
         let (p, q) = (at(i), at(i + 1));
-        if paved {
+        if made == TownStreet::Paved {
             lane_strip(
                 source,
                 survey,
@@ -237,7 +273,7 @@ pub fn town_street(
             survey,
             skyline,
             [p, q],
-            width * TOWN_CARRIAGEWAY,
+            width * share,
             (carriageway, TOWN_CARRIAGEWAY_RISE_M),
         );
     }
@@ -283,10 +319,14 @@ const HARD_STANDING_RISE_M: f32 = 0.15;
 const HARD_STANDING_COLOUR: [u8; 3] = [168, 163, 152];
 
 impl Strip {
+    /// Its corners relative to `origin` (region-local, m).
+    pub fn corners_from(&self, origin: DVec2) -> [Vec3; 4] {
+        let o = Vec3::new(origin.x as f32, 0., origin.y as f32);
+        self.corners.map(|v| v - o)
+    }
+
     pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
-        let p = self
-            .corners
-            .map(|v| v - Vec3::new(origin.x as f32, 0., origin.y as f32));
+        let p = self.corners_from(origin);
         meshes
             .entry(self.colour)
             .or_default()
@@ -453,6 +493,12 @@ pub const ASPHALT: [u8; 3] = [91, 91, 89];
 pub const STREET: [u8; 3] = [120, 116, 111];
 pub const FREEWAY: [u8; 3] = [70, 74, 78];
 
+/// A mapped footway of today.
+const FOOTWAY: [u8; 3] = [144, 142, 136];
+
+/// How wide (m) the street packs draw a cycleway. Footways are narrower.
+const CYCLEWAY_M: f64 = 2.0;
+
 /// Whether a road painted `colour` is one of those, drawn with their rough texture. Earth tracks,
 /// cobbles, flagstones and footways are not.
 pub fn tarred(colour: [u8; 3]) -> bool {
@@ -466,10 +512,11 @@ impl Road {
         match (self.surface, self.path, self.conjectural) {
             (_, _, 1) => [153, 136, 105],
             (1, _, _) => ASPHALT,
-            (2, _, _) => [147, 140, 128],
+            (2, STEPPED_PATH, _) => paving::SLABS,
+            (2, _, _) => paving::SETTS,
             (3, _, _) => [156, 147, 129],
             (4, _, _) => [159, 134, 104],
-            (0, 1, _) if year >= 2026. => [144, 142, 136],
+            (0, 1, _) if year >= 2026. => FOOTWAY,
             (_, 1, _) => [159, 134, 104],
             _ if year < 1850. => [157, 136, 111],
             _ => STREET,
@@ -522,9 +569,42 @@ impl Road {
         } {
             _ if year >= CAR_STREETS_FROM_CE => self.colour(year),
             Surface::Earth => [157, 136, 111],
-            Surface::Cobbles | Surface::Setts | Surface::Stone => [147, 140, 128],
+            Surface::Cobbles => paving::COBBLES,
+            Surface::Setts => paving::SETTS,
+            Surface::Stone => paving::SLABS,
             Surface::Plaster => [178, 170, 152],
             _ => STREET,
+        }
+    }
+
+    /// Whether it is one of today's streets that is paved in stone.
+    fn stone(&self) -> bool {
+        self.path == 0
+            && self.crossing <= 1
+            && self.start == f64::from(PRESENT_YEAR_CE)
+            && self
+                .points
+                .first()
+                .is_some_and(|&first| paved_in_stone(self.id, first))
+    }
+
+    /// Whether it is one of today's footways. The street packs draw a cycleway as a path too, but a
+    /// wider one.
+    fn footway(&self, year: YearCe) -> bool {
+        self.path == 1 && self.width < CYCLEWAY_M && year >= f64::from(PRESENT_YEAR_CE)
+    }
+
+    /// The paint of a road painted `colour` where its city lays pavements with `walk` and streets
+    /// with `stone`: a street in setts is laid the city's way, and so is one in tar that today's map
+    /// says is stone (`mapped`), which has been since the city had kerbs; one of today's footways
+    /// (`footway`), unless it is of earth or gravel, is laid as the pavements beside it are.
+    fn laid(colour: [u8; 3], footway: bool, mapped: bool, walk: Walk, stone: Stone) -> [u8; 3] {
+        match colour {
+            FOOTWAY | ASPHALT if footway && walk != Walk::Concrete => paving::walk_paint(walk),
+            paving::COBBLES if stone == Stone::Klinkers => paving::stone_paint(stone),
+            paving::SETTS => paving::stone_paint(stone),
+            _ if mapped && tarred(colour) => paving::stone_paint(stone),
+            _ => colour,
         }
     }
 
@@ -749,6 +829,10 @@ impl Road {
         // Whether the street runs through a city, at its first segment in reach: once a way, as
         // the footprints test is too dear for every segment of a dense city's streets.
         let urban = std::cell::OnceCell::new();
+        // What its pavements and, if it is one of stone, its carriageway are laid with: once a way
+        // too, by its first segment in reach.
+        let pavings = std::cell::OnceCell::new();
+        let mapped_stone = self.stone() && street_detail::sidewalks_in(year);
         if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
             return;
         }
@@ -763,6 +847,13 @@ impl Road {
                 && let Some(axis) = (b - a).try_normalize()
                 && let Some(colour) = self.stands(source, early, [start, end], year)
             {
+                let (walk, stone) = *pavings.get_or_init(|| {
+                    let mid = (a + b) * 0.5;
+                    let dir = render_to_geo(basis.local_to_dir(mid.x, mid.y));
+                    let walk = source.paving.walk(dir, Some(self.width));
+                    (walk, source.paving.stone(dir))
+                });
+                let colour = Self::laid(colour, self.footway(year), mapped_stone, walk, stone);
                 let segments = if mask_modern {
                     outside_modern(a, b, &|p| {
                         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
@@ -804,7 +895,8 @@ impl Road {
                                 )
                             });
                             let kerbs =
-                                crate::street_detail::kerbs(self.width, sides, urban, style);
+                                crate::street_detail::kerbs(self.width, sides, urban, style)
+                                    .laid(walk, self.width, sides);
                             let one_way = match (sides.0 >> 10) & 3 {
                                 1 => Some(true),
                                 2 => Some(false),
@@ -1010,18 +1102,21 @@ mod tests {
     #[test]
     fn a_small_towns_street_lies_between_its_pavements() {
         let source = crate::test_support::flat_source_at(39.4, -76.3, 30.);
-        let strips = |paved| {
+        let strips = |made| {
             let mut survey = Survey::default();
             let ends = [DVec2::new(10., 30.), DVec2::new(58., 30.)];
-            town_street(&source, &mut survey, &Default::default(), ends, 9., paved);
+            town_street(&source, &mut survey, &Default::default(), ends, 9., made);
             let chunks = survey.chunks.values();
             chunks.flat_map(|c| c.roads.clone()).collect::<Vec<_>>()
         };
         let wide = |s: &Strip| s.corners[0].distance(s.corners[3]);
-        let plain = strips(false);
+        let dirt = strips(TownStreet::Dirt);
+        assert_eq!(dirt.len(), 4);
+        assert!(dirt.iter().all(|s| s.colour == TOWN_DIRT && wide(s) > 8.9));
+        let plain = strips(TownStreet::Stone);
         assert_eq!(plain.len(), 4);
         assert!(plain.iter().all(|s| s.colour == STREET));
-        let paved = strips(true);
+        let paved = strips(TownStreet::Paved);
         assert_eq!(paved.len(), 8);
         for pair in paved.chunks(2) {
             let [pavement, carriageway] = pair else {
@@ -1075,13 +1170,37 @@ mod tests {
         };
         assert_eq!(road(1, 0, 1).colour(YearCe(2000.)), [153, 136, 105]);
         assert_eq!(road(1, 0, 0).colour(YearCe(2000.)), [91, 91, 89]);
-        assert_eq!(road(2, 0, 0).colour(YearCe(2000.)), [147, 140, 128]);
+        assert_eq!(road(2, 0, 0).colour(YearCe(2000.)), paving::SETTS);
         assert_eq!(road(3, 0, 0).colour(YearCe(2000.)), [156, 147, 129]);
         assert_eq!(road(0, 1, 0).colour(YearCe(2000.)), [159, 134, 104]);
         assert_eq!(road(0, 1, 0).colour(YearCe(2026.)), [144, 142, 136]);
         assert_eq!(road(4, 1, 0).colour(YearCe(2026.)), [159, 134, 104]);
         assert_eq!(road(0, 0, 0).colour(YearCe(1800.)), [157, 136, 111]);
         assert_eq!(road(0, 0, 0).colour(YearCe(1900.)), [120, 116, 111]);
+    }
+
+    #[test]
+    fn a_stone_street_and_a_footway_are_laid_their_citys_way() {
+        let laid = |colour, mapped, walk| {
+            Road::laid(colour, colour == FOOTWAY, mapped, walk, Stone::Klinkers)
+        };
+        let bricks = paving::stone_paint(Stone::Klinkers);
+        assert_eq!(laid(ASPHALT, true, Walk::Concrete), bricks);
+        assert_eq!(laid(STREET, true, Walk::Concrete), bricks);
+        assert_eq!(laid(ASPHALT, false, Walk::Panot), ASPHALT);
+        for old in [paving::SETTS, paving::COBBLES] {
+            assert_eq!(laid(old, false, Walk::Panot), bricks);
+        }
+        let earth = [157, 136, 111];
+        assert_eq!(laid(earth, true, Walk::Panot), earth);
+        assert_eq!(laid(paving::SLABS, true, Walk::Panot), paving::SLABS);
+        let tiles = paving::walk_paint(Walk::Panot);
+        assert_eq!(laid(FOOTWAY, false, Walk::Panot), tiles);
+        assert_eq!(laid(FOOTWAY, false, Walk::Concrete), FOOTWAY);
+        let cobbled = Road::laid(paving::COBBLES, false, false, Walk::Granite, Stone::Fans);
+        assert_eq!(cobbled, paving::COBBLES);
+        let tarred = |footway| Road::laid(ASPHALT, footway, false, Walk::Panot, Stone::Setts);
+        assert_eq!([tarred(true), tarred(false)], [tiles, ASPHALT]);
     }
 
     /// A street of Venice is a stone footway between its houses, without pavements, and its

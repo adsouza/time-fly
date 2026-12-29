@@ -11,6 +11,7 @@ use super::*;
 mod ashur;
 mod babylon;
 mod erbil;
+mod hanging_gardens;
 mod hatra;
 mod khorsabad;
 mod mari;
@@ -30,6 +31,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| khorsabad::build(s, id))
         .or_else(|| {
             match id {
+                "babylon-hanging-gardens" => hanging_gardens::build(s),
                 "hatra-great-temple" => hatra::sanctuary(s),
                 "ashur-ziggurat" => ashur::ziggurat(s),
                 "erbil-citadel" => erbil::citadel(s),

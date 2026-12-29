@@ -1,0 +1,1895 @@
+{
+"canal": {
+  "id": "wuzhen-canals",
+  "name": "Canals of Wuzhen",
+  "reaches": [
+    {
+      "id": "wuzhen-canal-1",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-2",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-3",
+      "name": "Canals of Wuzhen",
+      "width_m": 21.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 21 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-4",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-5",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-6",
+      "name": "Canals of Wuzhen",
+      "width_m": 10.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 10 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-7",
+      "name": "Canals of Wuzhen",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-8",
+      "name": "Canals of Wuzhen",
+      "width_m": 44.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 44 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-9",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-10",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-11",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-12",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-13",
+      "name": "Canals of Wuzhen",
+      "width_m": 46.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 46 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-14",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-15",
+      "name": "Canals of Wuzhen",
+      "width_m": 40.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 40 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-16",
+      "name": "Canals of Wuzhen",
+      "width_m": 44.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 44 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-17",
+      "name": "Canals of Wuzhen",
+      "width_m": 10.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 10 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-18",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-19",
+      "name": "Canals of Wuzhen",
+      "width_m": 36.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 36 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-20",
+      "name": "Canals of Wuzhen",
+      "width_m": 23.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 23 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-21",
+      "name": "Canals of Wuzhen",
+      "width_m": 22.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 22 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-22",
+      "name": "Canals of Wuzhen",
+      "width_m": 14.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-23",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-24",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-25",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-26",
+      "name": "Canals of Wuzhen",
+      "width_m": 37.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 37 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-27",
+      "name": "Canals of Wuzhen",
+      "width_m": 27.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 27 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-28",
+      "name": "Canals of Wuzhen",
+      "width_m": 11.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-29",
+      "name": "Canals of Wuzhen",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-30",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-31",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-32",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-33",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-34",
+      "name": "Canals of Wuzhen",
+      "width_m": 16.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-35",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-36",
+      "name": "Canals of Wuzhen",
+      "width_m": 17.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 17 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-37",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-38",
+      "name": "Canals of Wuzhen",
+      "width_m": 11.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-39",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-40",
+      "name": "Canals of Wuzhen",
+      "width_m": 17.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 17 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-41",
+      "name": "Canals of Wuzhen",
+      "width_m": 16.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-42",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-43",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-44",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-45",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-46",
+      "name": "Canals of Wuzhen",
+      "width_m": 15.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 15 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-47",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-48",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-49",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-50",
+      "name": "Canals of Wuzhen",
+      "width_m": 13.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 13 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-51",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-52",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-53",
+      "name": "Canals of Wuzhen",
+      "width_m": 24.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 24 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-54",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-55",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-56",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-57",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-58",
+      "name": "Canals of Wuzhen",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-59",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-60",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-61",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-62",
+      "name": "Canals of Wuzhen",
+      "width_m": 27.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 27 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-63",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-64",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-65",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-66",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-67",
+      "name": "Canals of Wuzhen",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-68",
+      "name": "Canals of Wuzhen",
+      "width_m": 11.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-69",
+      "name": "Canals of Wuzhen",
+      "width_m": 23.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 23 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-70",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-71",
+      "name": "Canals of Wuzhen",
+      "width_m": 15.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 15 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-72",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-73",
+      "name": "Canals of Wuzhen",
+      "width_m": 116.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 116 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-74",
+      "name": "Canals of Wuzhen",
+      "width_m": 20.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 20 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-75",
+      "name": "Canals of Wuzhen",
+      "width_m": 15.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 15 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-76",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-77",
+      "name": "Canals of Wuzhen",
+      "width_m": 80.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 80 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-78",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-79",
+      "name": "Canals of Wuzhen",
+      "width_m": 23.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 23 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-80",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-canal-81",
+      "name": "Canals of Wuzhen",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuzhen-beijing-hangzhou-grand-canal-1",
+      "name": "Beijing-Hangzhou Grand Canal",
+      "width_m": 60.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 872,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 60 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["wuzhen-canal-1",[[30753427,120483658],[30751426,120487885],[30751334,120488110],[30751217,120488507],[30751193,120488718],[30751205,120488879],[30751187,120489301],[30751202,120489369],[30751672,120489748],[30751798,120489927],[30751811,120490403],[30751844,120490542],[30752041,120490832],[30752772,120491361],[30752834,120491483]]],
+["wuzhen-canal-2",[[30739997,120486241],[30739913,120486710],[30739658,120487861],[30739062,120489932],[30738993,120490397],[30738939,120490413],[30738542,120490341],[30738415,120490293],[30738260,120490143],[30737482,120489871],[30737211,120489816],[30737013,120489722],[30736500,120489617]]],
+["wuzhen-canal-3",[[30741191,120477490],[30741910,120477662],[30742482,120477641],[30743644,120477469],[30744898,120477598],[30746088,120478076],[30746871,120478499]]],
+["wuzhen-canal-4",[[30757000,120481115],[30755717,120480425],[30755406,120480232],[30755314,120480275],[30755102,120480185],[30755056,120480189],[30753427,120483658]]],
+["wuzhen-canal-5",[[30751076,120473763],[30750826,120474642],[30749507,120479650]]],
+["wuzhen-canal-6",[[30749183,120484678],[30748479,120486638],[30746977,120489692]]],
+["wuzhen-canal-7",[[30754713,120476668],[30754698,120476734],[30754625,120476812],[30754465,120476857],[30754360,120476965],[30754229,120477052],[30754186,120477404],[30754025,120478306],[30753712,120478756],[30753583,120479395],[30753435,120479867],[30753214,120480457],[30753030,120480698],[30752781,120480886],[30752393,120481272]]],
+["wuzhen-canal-8",[[30743880,120488168],[30742090,120487233],[30740297,120486366],[30739997,120486241]]],
+["wuzhen-canal-9",[[30741178,120482059],[30741169,120479151],[30741191,120477490]]],
+["wuzhen-canal-10",[[30740708,120488680],[30740954,120488881],[30740997,120488963],[30741006,120489353],[30741077,120489446],[30741510,120489667],[30741639,120489667],[30741836,120489574],[30741934,120489556],[30742066,120489585],[30742239,120489671],[30742318,120489742],[30742340,120489839],[30742251,120490250],[30742245,120490404],[30742263,120490612],[30742300,120490755],[30742352,120490815],[30742543,120490890],[30743040,120490953]]],
+["wuzhen-canal-11",[[30740994,120474137],[30740957,120474298],[30740899,120474395],[30740475,120474348],[30740426,120474431],[30740309,120474913],[30740260,120475024],[30740189,120475046],[30739648,120475028],[30739153,120475124],[30739085,120475167],[30739055,120475235],[30738999,120475607],[30738895,120475997],[30738698,120476244],[30738594,120476503]]],
+["wuzhen-canal-12",[[30748867,120481707],[30748712,120482031],[30748459,120482326],[30747812,120483966],[30747819,120484000],[30747867,120484035],[30749183,120484678]]],
+["wuzhen-canal-13",[[30750346,120491500],[30749334,120490733],[30748644,120490406],[30746977,120489692]]],
+["wuzhen-canal-14",[[30743880,120488168],[30744003,120487986],[30744375,120486606],[30744811,120485208],[30744900,120484667],[30745035,120484283]]],
+["wuzhen-canal-15",[[30746977,120489692],[30745683,120489104],[30743880,120488168]]],
+["wuzhen-canal-16",[[30739997,120486241],[30738580,120485652],[30736864,120485153]]],
+["wuzhen-canal-17",[[30745035,120484283],[30745300,120483502],[30746078,120481009],[30746204,120480780]]],
+["wuzhen-canal-18",[[30757000,120478229],[30756963,120478086],[30756929,120477742],[30756889,120477553],[30756831,120477406],[30756603,120477145],[30756397,120477023],[30755979,120476616],[30755709,120476494],[30755583,120476476],[30755482,120476505],[30755147,120476702],[30755027,120476741],[30754713,120476668]]],
+["wuzhen-canal-19",[[30736500,120481758],[30736719,120482926],[30736944,120483958],[30736864,120485153]]],
+["wuzhen-canal-20",[[30746871,120478499],[30748549,120479100],[30749507,120479650]]],
+["wuzhen-canal-21",[[30738594,120476503],[30738723,120476517],[30739363,120476864],[30739884,120476982],[30740453,120477168],[30741191,120477490]]],
+["wuzhen-canal-22",[[30750554,120476786],[30750561,120476892],[30750471,120477213],[30750396,120477690],[30750392,120477859],[30750431,120478058],[30750402,120478358],[30750120,120479401],[30749990,120479746]]],
+["wuzhen-canal-23",[[30749497,120483912],[30748980,120483603],[30749089,120483345],[30749171,120483276],[30749317,120482931],[30749330,120482611],[30749373,120482377],[30749519,120482139],[30750033,120482372]]],
+["wuzhen-canal-24",[[30743880,120488168],[30743365,120489753],[30743056,120490890]]],
+["wuzhen-canal-25",[[30746754,120482643],[30746649,120482600],[30746631,120482532],[30746972,120482050],[30747055,120481892],[30747076,120481803],[30747046,120481742],[30746751,120481574],[30746705,120481495],[30746695,120481427],[30746729,120481324],[30746738,120481198],[30746708,120481102],[30746628,120481027],[30746259,120480848],[30746204,120480780]]],
+["wuzhen-canal-26",[[30749414,120484225],[30749627,120484330],[30749762,120484347],[30749994,120484244],[30750239,120484219],[30750550,120484138],[30750759,120483992],[30751256,120483362]]],
+["wuzhen-canal-27",[[30752393,120481272],[30752038,120481991],[30751919,120482356],[30751702,120482790],[30751622,120482862],[30751256,120483362]]],
+["wuzhen-canal-28",[[30750650,120480060],[30750489,120480924],[30750324,120481637],[30750181,120482061],[30750033,120482372]]],
+["wuzhen-canal-29",[[30746204,120480780],[30746210,120480676],[30746293,120480433],[30746431,120480158],[30746717,120479282],[30746871,120478499]]],
+["wuzhen-canal-30",[[30756567,120491500],[30756248,120491249],[30755620,120490907],[30755442,120490750],[30755291,120491376],[30755243,120491500]]],
+["wuzhen-canal-31",[[30753427,120483658],[30753288,120483444],[30753159,120483348],[30752578,120483140],[30752443,120483116],[30752330,120483180],[30752178,120483412],[30752059,120483398],[30751874,120483680]]],
+["wuzhen-canal-32",[[30751177,120485615],[30751284,120484836],[30751451,120484402],[30751681,120484242],[30751874,120483680]]],
+["wuzhen-canal-33",[[30752126,120472061],[30752055,120472052],[30751992,120472080],[30751634,120473473],[30751467,120473955]]],
+["wuzhen-canal-34",[[30753389,120474188],[30753925,120474673],[30754825,120475316]]],
+["wuzhen-canal-35",[[30748669,120473534],[30749176,120473667],[30749268,120473631],[30749348,120473517],[30749419,120473298],[30749483,120473184],[30749557,120473152],[30749876,120473298],[30750079,120473363]]],
+["wuzhen-canal-36",[[30736864,120485153],[30736762,120485888],[30736575,120486551],[30736500,120487011]]],
+["wuzhen-canal-37",[[30752698,120472362],[30752580,120472688],[30752436,120473388],[30752354,120473677],[30752317,120474200]]],
+["wuzhen-canal-38",[[30751248,120482388],[30751395,120482066],[30751545,120481600],[30751610,120481511],[30751840,120481532],[30752020,120481178],[30752130,120481019]]],
+["wuzhen-canal-39",[[30751505,120472000],[30751269,120472909],[30751076,120473763]]],
+["wuzhen-canal-40",[[30750033,120482372],[30750448,120482589],[30750586,120482758],[30750814,120482933],[30750943,120483083],[30751256,120483362]]],
+["wuzhen-canal-41",[[30751680,120477316],[30751278,120478558],[30751128,120478940]]],
+["wuzhen-canal-42",[[30742518,120482728],[30741544,120482273],[30741178,120482059]]],
+["wuzhen-canal-43",[[30752754,120478008],[30752623,120478121],[30752391,120478656],[30752245,120479077],[30752123,120479326],[30752003,120479379]]],
+["wuzhen-canal-44",[[30750033,120482372],[30749497,120483912]]],
+["wuzhen-canal-45",[[30737865,120478736],[30737837,120478465],[30737761,120478089],[30737646,120477607],[30737494,120477168]]],
+["wuzhen-canal-46",[[30753987,120472412],[30753463,120472182],[30753146,120472185],[30752698,120472362]]],
+["wuzhen-canal-47",[[30750708,120472000],[30750424,120472680],[30750079,120473363]]],
+["wuzhen-canal-48",[[30741130,120483586],[30741178,120482059]]],
+["wuzhen-canal-49",[[30749507,120479650],[30749182,120480595],[30749196,120480730],[30749378,120480854],[30749457,120480867]]],
+["wuzhen-canal-50",[[30752655,120475448],[30751994,120476711]]],
+["wuzhen-canal-51",[[30750928,120475930],[30751500,120476279],[30751994,120476711]]],
+["wuzhen-canal-52",[[30754825,120475316],[30754582,120475886],[30754601,120476031],[30754705,120476301],[30754740,120476552],[30754713,120476668]]],
+["wuzhen-canal-53",[[30737494,120477168],[30738133,120476692],[30738594,120476503]]],
+["wuzhen-canal-54",[[30751523,120474891],[30751794,120475079],[30752566,120475344],[30752655,120475448]]],
+["wuzhen-canal-55",[[30751680,120477316],[30750972,120476924],[30750613,120476776],[30750554,120476786]]],
+["wuzhen-canal-56",[[30745930,120483616],[30745484,120484174],[30745408,120484324],[30745368,120484353],[30745214,120484346],[30745035,120484283]]],
+["wuzhen-canal-57",[[30750928,120475930],[30750729,120475856],[30750456,120476532],[30750554,120476786]]],
+["wuzhen-canal-58",[[30751128,120478940],[30750792,120479819],[30750650,120480060]]],
+["wuzhen-canal-59",[[30750079,120473363],[30751076,120473763]]],
+["wuzhen-canal-60",[[30750780,120478786],[30750394,120479917]]],
+["wuzhen-canal-61",[[30751172,120474775],[30750928,120475930]]],
+["wuzhen-canal-62",[[30736500,120477344],[30736901,120477342],[30737204,120477279],[30737494,120477168]]],
+["wuzhen-canal-63",[[30750650,120480060],[30750741,120480151],[30751349,120480414],[30751552,120480466]]],
+["wuzhen-canal-64",[[30743056,120490890],[30743519,120491106],[30743707,120491220],[30743714,120491294],[30743682,120491500]]],
+["wuzhen-canal-65",[[30752003,120479379],[30751401,120479027],[30751128,120478940]]],
+["wuzhen-canal-66",[[30753168,120474577],[30753047,120474506],[30752317,120474200]]],
+["wuzhen-canal-67",[[30753168,120474577],[30752655,120475448]]],
+["wuzhen-canal-68",[[30752003,120479379],[30751930,120479760],[30751898,120480111],[30751793,120480258],[30751716,120480287]]],
+["wuzhen-canal-69",[[30753987,120472412],[30753693,120473355]]],
+["wuzhen-canal-70",[[30751467,120473955],[30751222,120474754],[30751172,120474775]]],
+["wuzhen-canal-71",[[30753693,120473355],[30753389,120474188]]],
+["wuzhen-canal-72",[[30751732,120474027],[30751523,120474891]]],
+["wuzhen-canal-73",[[30751874,120483680],[30751536,120483473],[30751256,120483362]]],
+["wuzhen-canal-74",[[30752698,120472362],[30752596,120472255],[30752443,120472261],[30752126,120472061]]],
+["wuzhen-canal-75",[[30751994,120476711],[30751680,120477316]]],
+["wuzhen-canal-76",[[30752317,120474200],[30751923,120474104],[30751732,120474027]]],
+["wuzhen-canal-77",[[30754825,120475316],[30755360,120475193]]],
+["wuzhen-canal-78",[[30751803,120480594],[30751923,120480685],[30752055,120480870],[30752066,120480940],[30752130,120481019]]],
+["wuzhen-canal-79",[[30749990,120479746],[30749507,120479650]]],
+["wuzhen-canal-80",[[30743040,120490953],[30742922,120491500]]],
+["wuzhen-canal-81",[[30749414,120484225],[30749235,120484539],[30749183,120484678]]],
+["wuzhen-beijing-hangzhou-grand-canal-1",[[30757000,120476743],[30755861,120475819],[30755524,120475434],[30755360,120475193],[30755111,120473952],[30754805,120472000]]]
+]}

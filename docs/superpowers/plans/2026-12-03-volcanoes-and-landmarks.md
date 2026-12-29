@@ -482,7 +482,8 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | 134 | Brandenburg Gate, Berlin | Religious and monumental architecture | Built 1788–1791 at the west end of Unter den Linden, the Quadriga added 1793; absent at 1776, when a plainer customs gate of the 1730s stood there. Stands at 1929; at 1991 the Berlin Wall (1961–1989) has just come down beside it *(to cite)*. *(owner, 2026-12-10)* |
 
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
-It is not on the list, because the owner ruled out new stops (2.4).
+It is not on the list, because the owner ruled out new stops (2.4). *(Added 2026-12-28 as rank 2104: the
+230 BCE stop shows it standing, and later stops show it fallen.)*
 
 ### 2.4 Rulings
 

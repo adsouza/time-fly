@@ -277,6 +277,21 @@ fn flat_mesh(positions: &[Vec3], triangles: &[[usize; 3]]) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
 }
 
+/// Triangles by their corners, with their normals and vertex colours.
+pub fn painted_mesh(
+    positions: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+    colours: Vec<[f32; 4]>,
+) -> Mesh {
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
+}
+
 // Sweep elliptical sections along +X. Each section gives x, height,
 // vertical radius and half-width.
 pub fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {

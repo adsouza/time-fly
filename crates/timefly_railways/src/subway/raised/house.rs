@@ -6,7 +6,7 @@ use timefly_core::transport::elevated::Station;
 
 use super::super::letters;
 use super::super::paint::{ALL, dim, rgb};
-use super::top::board;
+use super::super::posters::facing;
 use super::works::{Works, corners, strips};
 use super::{
     CEILING_M, Climb, Door, Flight, House, LANDING_M, Level, Porch, STAIR_HALF_M, TOP_M, Well,
@@ -346,7 +346,7 @@ fn sign(works: &mut Works, flight: &Flight, station: &Station) {
     let centre = flight.at(-0.34, 0.0, ROOF_M + 0.24);
     let across = up(left(flight.way), 0.0);
     let out = -up(flight.way, 0.0);
-    works.board(board(centre, across, out), half, &name);
+    works.board(facing(centre, across, out), half, &name);
     works.block(
         centre + up(flight.way, 0.0) * 0.06,
         across,

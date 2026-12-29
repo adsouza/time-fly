@@ -8,8 +8,9 @@ use crate::{
     args::LaunchArgs,
     asset_retry::{RETRY_DELAYS_S, reader_failure},
     diagnostics::{self, Session},
-    downloads::{self, PAGES},
+    downloads::{self, PAGES, map_data::MapData},
     region::tiles::FileEntry,
+    updates,
 };
 use bevy::{
     app::AppExit,
@@ -31,6 +32,7 @@ fn local_only(args: &LaunchArgs) -> bool {
 }
 
 struct Sources {
+    data: &'static MapData,
     roots: Vec<PathBuf>,
     cache: Option<PathBuf>,
     agent: Option<ureq::Agent>,
@@ -51,7 +53,22 @@ pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesErro
         roots.push(PathBuf::from(dir).join("../../data"));
     }
     roots.push(FileAssetReader::get_base_path().join("assets/tables"));
+    let newer = |data: &'static MapData| {
+        // All of it was downloaded before it was chosen.
+        let sources = Sources {
+            data,
+            roots: roots.clone(),
+            cache: cache_dir(),
+            agent: None,
+            progress: Progress::default(),
+        };
+        sources.load()
+    };
+    if !local && let Some(tables) = updates::data::launch(newer) {
+        return Ok(tables);
+    }
     let sources = Sources {
+        data: MapData::built(),
         roots,
         cache: cache_dir().filter(|_| !local),
         agent: (!local && !downloads::offline()).then(downloads::table_agent),
@@ -80,6 +97,7 @@ pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesErro
 #[tracing::instrument(level = "info", err)]
 pub fn prepare_for_tool(assets: &Path) -> Result<&'static InstalledTables, TablesError> {
     let sources = Sources {
+        data: MapData::built(),
         roots: tool_roots(assets),
         cache: cache_dir(),
         agent: (!downloads::offline()).then(downloads::table_agent),
@@ -135,9 +153,11 @@ impl Sources {
             let cached = self.cache.as_ref().is_some_and(|dir| {
                 std::fs::metadata(dir.join(table.sha256)).is_ok_and(|m| m.len() == table.bytes)
             });
-            cached || self.roots.iter().any(|r| r.join(table.path).exists())
+            let staged = !self.data.replaces_table(table);
+            cached || staged && self.roots.iter().any(|r| r.join(table.path).exists())
         };
-        packed::fetched_tables()
+        self.data
+            .tables()
             .iter()
             .filter(|table| !here(table))
             .map(|table| table.bytes)
@@ -176,7 +196,7 @@ impl Sources {
     }
 
     fn load(&self) -> Result<&'static InstalledTables, TablesError> {
-        let tables = packed::fetched_tables();
+        let tables = self.data.tables();
         let next = AtomicUsize::new(0);
         let first_failed = AtomicUsize::new(usize::MAX);
         let worker_count = tables.len().min(6);
@@ -207,7 +227,7 @@ impl Sources {
                                         ));
                                     }
                                 };
-                                match packed::verify(table.path, bytes) {
+                                match packed::verify(table, bytes) {
                                     Ok(item) => verified.push(item),
                                     Err(e) => {
                                         first_failed.fetch_min(idx, Ordering::AcqRel);
@@ -237,7 +257,7 @@ impl Sources {
                     .collect()
             });
         let mut first_error: Option<(usize, TablesError)> = None;
-        let mut batch = TableBatch::default();
+        let mut batch = TableBatch::of(tables).expect("the build's tables, in its order");
         for result in results {
             match result {
                 Ok(items) => {
@@ -260,9 +280,12 @@ impl Sources {
         batch.publish().map_err(TablesError::Incomplete)
     }
 
-    /// `table` from the first of the folders that has it.
+    /// `table` from the first of the folders that has it, unless theirs are of another version.
     #[tracing::instrument(level = "debug", skip_all, fields(path = table.path), err(level = "warn"))]
     fn staged(&self, table: &Table) -> io::Result<Option<Vec<u8>>> {
+        if self.data.replaces_table(table) {
+            return Ok(None);
+        }
         for root in &self.roots {
             match std::fs::File::open(root.join(table.path)) {
                 Ok(file) => {
@@ -316,7 +339,7 @@ impl Sources {
         // build can still recover its exact version from the repository that keeps it.
         let attempt = || {
             let primary = load(&format!("{PAGES}tables/{}", table.path));
-            match (primary, source_url(table)) {
+            match (primary, self.data.table_url(table)) {
                 (Err(_), Some(url)) if self.agent.is_some() && !self.progress.stopped() => {
                     load(&url)
                 }
@@ -325,20 +348,6 @@ impl Sources {
         };
         with_retries(|| self.progress.stopped(), std::thread::sleep, attempt)
     }
-}
-
-/// Where this build's exact version of `table` stays for good, when that is known.
-fn source_url(table: &Table) -> Option<String> {
-    const REPOSITORIES: &str = "https://raw.githubusercontent.com/adsouza";
-    let path = table.path;
-    if table.data_repo {
-        let revision = packed::TABLES_REVISION;
-        return Some(format!(
-            "{REPOSITORIES}/time-fly-data/{revision}/tables/{path}"
-        ));
-    }
-    downloads::DATA_REVISION
-        .map(|revision| format!("{REPOSITORIES}/time-fly/{revision}/data/{path}"))
 }
 
 pub fn stop(session: Session, error: &TablesError) -> AppExit {
@@ -374,6 +383,7 @@ mod tests {
     fn a_tool_finds_the_tables_of_the_checkout_its_assets_are_in() {
         let app = Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly");
         let sources = Sources {
+            data: MapData::built(),
             roots: tool_roots(&app.join("assets")),
             cache: None,
             agent: None,
@@ -386,6 +396,7 @@ mod tests {
     fn full_install_loads_without_a_cache_and_rejects_an_incomplete_or_wrong_set() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let sources = Sources {
+            data: MapData::built(),
             roots: vec![data],
             cache: None,
             agent: None,
@@ -399,6 +410,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let first = packed::fetched_tables()[0];
         let partial = Sources {
+            data: MapData::built(),
             roots: vec![tmp.path().into()],
             cache: None,
             agent: None,
@@ -424,6 +436,7 @@ mod tests {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let tmp = tempfile::tempdir().unwrap();
         let sources = |roots: Vec<PathBuf>| Sources {
+            data: MapData::built(),
             roots,
             cache: Some(tmp.path().into()),
             agent: None,
@@ -449,10 +462,34 @@ mod tests {
         assert_eq!(offline.progress.done(), 0);
     }
 
+    #[test]
+    fn newer_map_data_passes_over_the_packages_own_tables() {
+        use downloads::map_data::tests::{CHANGED_TABLE, data, lists};
+        let tmp = tempfile::tempdir().unwrap();
+        let (_, newer, [bytes, _], pins) = lists();
+        let sources = Sources {
+            data: data(&newer, &pins),
+            roots: vec![Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")],
+            cache: Some(tmp.path().into()),
+            agent: None,
+            progress: Progress::default(),
+        };
+        let mut tables = sources.data.tables().iter();
+        let changed = tables.find(|t| t.path == CHANGED_TABLE).unwrap();
+        assert!(sources.read(changed).is_err());
+        fs::write(tmp.path().join(changed.sha256), bytes).unwrap();
+        assert_eq!(sources.read(changed).unwrap(), bytes);
+        let kept = tables
+            .find(|t| t.path == "culture/chronology.json")
+            .unwrap();
+        assert_eq!(sources.read(kept).unwrap().len() as u64, kept.bytes);
+    }
+
     /// A load that fails after the player closed the window was stopped, not broken.
     #[test]
     fn a_stopped_load_is_told_from_a_failed_one() {
         let sources = Sources {
+            data: MapData::built(),
             roots: Vec::new(),
             cache: None,
             agent: None,
@@ -470,6 +507,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let (root, cache) = (tmp.path().join("root"), tmp.path().join("cache"));
         let sources = Sources {
+            data: MapData::built(),
             roots: vec![root.clone()],
             cache: Some(cache.clone()),
             agent: Some(downloads::table_agent()),
@@ -499,7 +537,7 @@ mod tests {
     fn a_changed_table_is_found_in_the_repository_that_keeps_it() {
         let url = |path: &str| {
             let table = packed::fetched_tables().iter().find(|t| t.path == path);
-            source_url(table.unwrap())
+            MapData::built().table_url(table.unwrap())
         };
         assert_eq!(
             url("hydrology/islands.bin").unwrap(),
@@ -519,9 +557,13 @@ mod tests {
     fn the_data_repository_has_every_table_it_keeps() {
         let agent = downloads::table_agent();
         for table in packed::fetched_tables().iter().filter(|t| t.data_repo) {
-            let bytes =
-                downloads::fetch(&agent, &source_url(table).unwrap(), table.bytes, |_| Ok(()))
-                    .unwrap();
+            let bytes = downloads::fetch(
+                &agent,
+                &MapData::built().table_url(table).unwrap(),
+                table.bytes,
+                |_| Ok(()),
+            )
+            .unwrap();
             assert_eq!(timefly_core::sha256::sha256_hex(&bytes), table.sha256);
         }
     }
@@ -574,6 +616,7 @@ mod tests {
     fn cold_start_then_offline() {
         let tmp = tempfile::tempdir().unwrap();
         let mut sources = Sources {
+            data: MapData::built(),
             roots: vec![],
             cache: Some(tmp.path().into()),
             agent: Some(downloads::table_agent()),

@@ -77,3 +77,19 @@ fn nine_lions_sat_by_the_lake_and_one_is_in_venice() {
     assert_eq!(lions(-500), 9);
     assert_eq!(lions(2026), 8);
 }
+
+#[test]
+fn the_colossus_stands_for_fifty_years_and_lies_for_eight_centuries() {
+    // 70 cubits of bronze on 15 m of marble, and a crown of rays.
+    assert!((48.5..52.).contains(&top("colossus-of-rhodes", -230)));
+    let m = at("colossus-of-rhodes", -230);
+    // Up his trunk, and out past his feet on the pedestal.
+    assert!(occupied(&m, 0., 15.5 + 22., 0.));
+    assert!(!occupied(&m, 6., 15.5 + 22., 0.));
+    let m = at("colossus-of-rhodes", 640);
+    // Only his shins are left up there. His body lies behind.
+    assert!(top("colossus-of-rhodes", 640) < 27.);
+    assert!(!occupied(&m, 0., 15.5 + 22., 0.));
+    assert!(occupied(&m, -28., 2., 0.));
+    assert!(top("colossus-of-rhodes", 700) < 4.);
+}

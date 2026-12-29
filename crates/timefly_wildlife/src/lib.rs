@@ -20,6 +20,7 @@ pub mod early;
 pub mod fauna;
 pub mod gila;
 pub mod grazers;
+pub mod great_herds;
 pub mod herds;
 pub mod horses;
 pub mod kangaroo;

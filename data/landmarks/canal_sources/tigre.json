@@ -1,0 +1,1159 @@
+{
+"canal": {
+  "id": "tigre-canals",
+  "name": "Channels of the Delta at Tigre",
+  "reaches": [
+    {
+      "id": "tigre-canal-1",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 99.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 99 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-2",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-3",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-4",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-5",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-6",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-7",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-8",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-9",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-10",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-11",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-12",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-13",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-14",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 16.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-15",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-16",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-17",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-18",
+      "name": "Channels of the Delta at Tigre",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-abra-vieja-1",
+      "name": "Arroyo Abra Vieja",
+      "width_m": 32.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 32 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-albarracin-1",
+      "name": "Arroyo Albarracín",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-anguilas-1",
+      "name": "Arroyo Anguilas",
+      "width_m": 50.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 50 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-correa-1",
+      "name": "Arroyo Correa",
+      "width_m": 20.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 20 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-curubica-1",
+      "name": "Arroyo Curubicá",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-dorado-1",
+      "name": "Arroyo Dorado",
+      "width_m": 53.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 53 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-espera-1",
+      "name": "Arroyo Espera",
+      "width_m": 57.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 57 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-esperita-1",
+      "name": "Arroyo Esperita",
+      "width_m": 27.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 27 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-felipe-1",
+      "name": "Arroyo Felipe",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-fulminante-1",
+      "name": "Arroyo Fulminante",
+      "width_m": 18.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-gambado-1",
+      "name": "Arroyo Gambado",
+      "width_m": 17.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 17 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-lolota-1",
+      "name": "Arroyo Lolota",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-los-reyes-1",
+      "name": "Arroyo Los Reyes",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-pajarito-1",
+      "name": "Arroyo Pajarito",
+      "width_m": 33.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 33 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-pineral-1",
+      "name": "Arroyo Pineral",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-rosquete-1",
+      "name": "Arroyo Rosquete",
+      "width_m": 32.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 32 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-san-carlos-1",
+      "name": "Arroyo San Carlos",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-san-jorge-1",
+      "name": "Arroyo San Jorge",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-santa-rosa-1",
+      "name": "Arroyo Santa Rosa",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-arroyo-tres-bocas-1",
+      "name": "Arroyo Tres Bocas",
+      "width_m": 59.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 59 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-1-1",
+      "name": "Canal 1",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-2-1",
+      "name": "Canal 2",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-3-1",
+      "name": "Canal 3",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-buenos-aires-1",
+      "name": "Canal Buenos Aires",
+      "width_m": 17.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 17 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-rompani-1",
+      "name": "Canal Rompani",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-canal-de-vinculacion-1",
+      "name": "Canal de Vinculación",
+      "width_m": 120.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-rio-carapachay-1",
+      "name": "Río Carapachay",
+      "width_m": 49.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 49 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-rio-lujan-1",
+      "name": "Río Luján",
+      "width_m": 120.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-rio-san-antonio-1",
+      "name": "Río San Antonio",
+      "width_m": 120.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-rio-sarmiento-1",
+      "name": "Río Sarmiento",
+      "width_m": 83.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 83 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-rio-tigre-1",
+      "name": "Río Tigre",
+      "width_m": 33.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 33 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigre-rio-de-la-reconquista-1",
+      "name": "Río de la Reconquista",
+      "width_m": 14.0,
+      "depth_m": 3.0,
+      "level_m": 1.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1820,
+          "state": "water",
+          "caption": "a channel of the delta",
+          "sources": [
+            "Wikipedia, Tigre, Buenos Aires (the town of the delta, founded in 1820 after floods had washed away its forerunners; the year is a call). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["tigre-canal-1",[[-34415128,-58580338],[-34411028,-58586940],[-34404576,-58593973],[-34402015,-58600000]]],
+["tigre-canal-2",[[-34403104,-58575308],[-34403028,-58576959],[-34403032,-58577528],[-34403148,-58580399],[-34403197,-58582496],[-34403251,-58583592],[-34403213,-58584445],[-34403255,-58584909],[-34403527,-58585832],[-34404027,-58586397],[-34404533,-58586879],[-34404638,-58586787],[-34404806,-58586330],[-34404786,-58585444],[-34404911,-58584369],[-34404971,-58583264],[-34405132,-58582797],[-34405196,-58582530],[-34405184,-58582316],[-34404883,-58580579],[-34404766,-58580214],[-34404578,-58579761],[-34404353,-58578769],[-34404357,-58578424],[-34404501,-58577913],[-34404658,-58577470],[-34404931,-58576891],[-34405187,-58576414]]],
+["tigre-canal-3",[[-34416773,-58556429],[-34416268,-58555448],[-34416173,-58555123],[-34416169,-58554186],[-34416260,-58553737],[-34416394,-58553531],[-34416619,-58553301],[-34417183,-58552828],[-34417479,-58552685],[-34417917,-58552321],[-34418974,-58550719],[-34419861,-58549022],[-34420110,-58548414],[-34420236,-58548037],[-34420224,-58547721],[-34420114,-58547128],[-34420145,-58546841],[-34420228,-58546482],[-34420465,-58545775],[-34420489,-58545493],[-34420386,-58545292],[-34420244,-58545186],[-34420232,-58544541],[-34420287,-58544192],[-34420394,-58543924],[-34420560,-58543709],[-34420765,-58543623],[-34421214,-58543690],[-34421404,-58543656],[-34421581,-58543537],[-34421680,-58543407],[-34421759,-58543197],[-34421948,-58543059]]],
+["tigre-canal-4",[[-34416126,-58549591],[-34416043,-58549605],[-34415853,-58549737],[-34415653,-58549989],[-34415552,-58550036],[-34415490,-58550102],[-34415418,-58550302],[-34415437,-58550593],[-34415412,-58550730],[-34415309,-58550932],[-34415092,-58550977],[-34414964,-58550934],[-34414863,-58550963],[-34414779,-58551007],[-34414748,-58551094],[-34414719,-58551701],[-34414746,-58551899],[-34414702,-58552398],[-34414783,-58552673],[-34414781,-58553028],[-34414842,-58553268],[-34414845,-58553600],[-34414820,-58553767],[-34414715,-58554049],[-34414673,-58554362],[-34414630,-58554445],[-34414541,-58554470],[-34414267,-58554376],[-34413993,-58554336],[-34413760,-58554555],[-34413613,-58554666],[-34413494,-58554715],[-34413320,-58554715],[-34413058,-58554576],[-34412953,-58554572],[-34412850,-58554652],[-34412800,-58554734],[-34412730,-58554960],[-34412674,-58555292],[-34412631,-58555419],[-34412621,-58555640],[-34412474,-58555833],[-34412386,-58556077],[-34412419,-58556240],[-34412425,-58556416],[-34412476,-58556590],[-34412973,-58556503],[-34413069,-58556563],[-34413149,-58556679],[-34413305,-58557009],[-34413478,-58557089],[-34413577,-58557278],[-34413744,-58557435],[-34414307,-58557824],[-34414507,-58557877],[-34414731,-58558009],[-34414876,-58558051]]],
+["tigre-canal-5",[[-34416215,-58544782],[-34416372,-58544505],[-34416475,-58544153],[-34416770,-58543368],[-34416874,-58543328],[-34417041,-58543365],[-34417524,-58543294],[-34417794,-58543199],[-34417992,-58543044],[-34418076,-58542844],[-34418059,-58542618],[-34417986,-58542391],[-34417986,-58542242],[-34418042,-58542080],[-34418146,-58542016],[-34418260,-58542036],[-34418477,-58542270],[-34418676,-58542425],[-34418960,-58542591],[-34419200,-58542540],[-34419621,-58542310],[-34420276,-58542046],[-34420567,-58541975],[-34420798,-58541999],[-34421152,-58541986],[-34421300,-58542097],[-34421468,-58542570],[-34421607,-58542767],[-34421948,-58543059]]],
+["tigre-canal-6",[[-34398959,-58542963],[-34399167,-58543126],[-34399252,-58543297],[-34399264,-58543471],[-34399390,-58543898],[-34399515,-58544217],[-34399840,-58544885],[-34400070,-58545478],[-34400112,-58545800],[-34400081,-58546046],[-34399921,-58546403],[-34399722,-58547051],[-34400029,-58547410],[-34400299,-58547616],[-34400464,-58547785],[-34400618,-58548059],[-34400722,-58548355],[-34400819,-58548810],[-34400846,-58549328],[-34400908,-58549503]]],
+["tigre-canal-7",[[-34394093,-58567748],[-34394262,-58567645],[-34396026,-58567318],[-34396788,-58567141],[-34397242,-58567085],[-34397420,-58567113],[-34397681,-58568805],[-34397708,-58569286],[-34397658,-58569794],[-34397569,-58570227]]],
+["tigre-canal-8",[[-34394093,-58567748],[-34393800,-58566983],[-34393777,-58566787],[-34395871,-58561994]]],
+["tigre-canal-9",[[-34419446,-58560008],[-34419508,-58559212],[-34419392,-58558543],[-34419305,-58558192],[-34419297,-58558012],[-34419320,-58557903],[-34419528,-58557676],[-34419677,-58557545],[-34419754,-58557539],[-34419854,-58557620],[-34419938,-58557763],[-34420000,-58557943],[-34420023,-58558111],[-34420018,-58558780],[-34419910,-58559171],[-34419446,-58560008]]],
+["tigre-canal-10",[[-34409252,-58566567],[-34409684,-58567802],[-34410047,-58568971],[-34410362,-58569865],[-34410470,-58570581]]],
+["tigre-canal-11",[[-34386873,-58561432],[-34386949,-58561234],[-34387719,-58559930],[-34387944,-58559606],[-34388750,-58558264],[-34388897,-58557960]]],
+["tigre-canal-12",[[-34432809,-58533702],[-34432746,-58533208],[-34432655,-58531932],[-34432758,-58530000]]],
+["tigre-canal-13",[[-34400321,-58565005],[-34400448,-58563141],[-34400454,-58561856],[-34400486,-58561597],[-34400525,-58561457]]],
+["tigre-canal-14",[[-34397532,-58597031],[-34397429,-58596312],[-34397527,-58595529],[-34397891,-58593862]]],
+["tigre-canal-15",[[-34397569,-58570227],[-34395302,-58570184],[-34394909,-58570221]]],
+["tigre-canal-16",[[-34395864,-58599167],[-34396322,-58598435],[-34396466,-58597634],[-34396555,-58597475],[-34397360,-58597204],[-34397532,-58597031]]],
+["tigre-canal-17",[[-34393286,-58599004],[-34393792,-58599132],[-34394244,-58599317],[-34395386,-58599671],[-34395517,-58599653]]],
+["tigre-canal-18",[[-34401674,-58565469],[-34401615,-58563688],[-34401565,-58563003],[-34401574,-58562886],[-34401648,-58562732]]],
+["tigre-arroyo-abra-vieja-1",[[-34386131,-58563028],[-34386194,-58562487],[-34386314,-58562019],[-34386522,-58561675],[-34386721,-58561442],[-34386834,-58561411],[-34387496,-58561771],[-34388234,-58562131],[-34389690,-58562744],[-34390314,-58562808],[-34390969,-58562744],[-34393444,-58562145],[-34395118,-58562119],[-34395871,-58561994],[-34396509,-58561360],[-34396661,-58561258],[-34397201,-58560991],[-34397393,-58560921],[-34398300,-58560796],[-34399062,-58560808],[-34399684,-58560952],[-34400124,-58561128],[-34400500,-58561431],[-34400728,-58561664],[-34401344,-58562410],[-34401575,-58562669],[-34401732,-58562804],[-34402452,-58563089],[-34402648,-58563108],[-34403959,-58563098],[-34404537,-58563057],[-34404944,-58562996],[-34405406,-58562901],[-34408321,-58561950],[-34410379,-58561900],[-34411520,-58561686],[-34412222,-58561437],[-34412444,-58561298],[-34412631,-58561107],[-34412841,-58560834],[-34413152,-58560315],[-34413698,-58559237],[-34413884,-58558947],[-34414083,-58558731],[-34414876,-58558051],[-34415978,-58557179],[-34416773,-58556429],[-34418796,-58554959],[-34421421,-58553887],[-34421733,-58553693],[-34422359,-58553238],[-34423459,-58552326],[-34423610,-58552236],[-34423794,-58552166],[-34424276,-58552026],[-34424719,-58551947],[-34426455,-58551837],[-34427019,-58551738],[-34428524,-58551347]]],
+["tigre-arroyo-albarracin-1",[[-34375000,-58568963],[-34376073,-58568761],[-34376721,-58568716],[-34377945,-58568796],[-34378122,-58568842],[-34379871,-58568777],[-34380050,-58568752],[-34380286,-58568672],[-34380407,-58568672],[-34380848,-58568846],[-34381448,-58569180],[-34381602,-58569320],[-34382004,-58569806]]],
+["tigre-arroyo-anguilas-1",[[-34426890,-58540646],[-34426963,-58539787],[-34427017,-58539420],[-34427502,-58537862],[-34427638,-58537218],[-34427731,-58536930],[-34427494,-58535199],[-34426738,-58533674],[-34426148,-58532889],[-34425620,-58532117],[-34425014,-58531421],[-34424727,-58530738],[-34424584,-58530291],[-34424390,-58530000]]],
+["tigre-arroyo-correa-1",[[-34406836,-58536763],[-34406875,-58536780],[-34406926,-58536752],[-34407235,-58536205],[-34407423,-58536004],[-34407556,-58535967],[-34407831,-58535959],[-34408061,-58535882],[-34408316,-58535748],[-34408422,-58535738],[-34409035,-58535853],[-34409219,-58535837],[-34409343,-58535780],[-34409438,-58535692],[-34409573,-58535494],[-34409739,-58535349],[-34409920,-58535333],[-34410265,-58535398],[-34410554,-58535333],[-34410984,-58535099],[-34411136,-58534902],[-34411362,-58534696],[-34411682,-58534782],[-34412030,-58534979],[-34412414,-58535062],[-34412558,-58535127],[-34412866,-58535370],[-34413183,-58535564],[-34414293,-58535912],[-34415279,-58536158],[-34415825,-58536328],[-34416206,-58536571],[-34416348,-58536833],[-34416446,-58537068],[-34416566,-58537587]]],
+["tigre-arroyo-curubica-1",[[-34388668,-58585357],[-34388667,-58584996],[-34388607,-58584394],[-34388557,-58584211],[-34388439,-58583918],[-34388297,-58583431],[-34388158,-58583061],[-34388082,-58582905],[-34387931,-58582722],[-34387809,-58582521],[-34387712,-58582411],[-34387571,-58582304],[-34387152,-58581704],[-34387064,-58581516],[-34387006,-58581295],[-34386970,-58580968],[-34386990,-58580853],[-34386975,-58580690],[-34386812,-58580254],[-34386513,-58579728],[-34386396,-58579431],[-34386366,-58579202],[-34386399,-58578891],[-34386590,-58578025]]],
+["tigre-arroyo-dorado-1",[[-34375000,-58534504],[-34376262,-58533968],[-34377864,-58533125],[-34378992,-58532635],[-34379259,-58532481],[-34380271,-58532067],[-34381571,-58531667],[-34382399,-58531375],[-34383209,-58531152],[-34384197,-58530932],[-34384892,-58530857],[-34385410,-58530880],[-34385627,-58530951],[-34386436,-58531301],[-34387008,-58531667],[-34387396,-58531958],[-34387552,-58532034],[-34388089,-58532200],[-34388867,-58532282]]],
+["tigre-arroyo-espera-1",[[-34375000,-58578674],[-34375279,-58578390],[-34376526,-58576804],[-34377200,-58576098],[-34378022,-58575410],[-34379039,-58574806],[-34379677,-58574600],[-34380645,-58574452],[-34381300,-58574313]]],
+["tigre-arroyo-esperita-1",[[-34378570,-58600000],[-34378855,-58599242],[-34379039,-58598539],[-34379187,-58597820],[-34379357,-58596581],[-34379418,-58595697],[-34379561,-58594852],[-34379704,-58594220],[-34379918,-58593502],[-34380088,-58593129],[-34380313,-58592743],[-34380477,-58592585],[-34381182,-58592776],[-34382618,-58593556],[-34383370,-58594077],[-34384262,-58594800],[-34385685,-58596069]]],
+["tigre-arroyo-felipe-1",[[-34375000,-58553680],[-34375352,-58553827],[-34375754,-58554063],[-34376106,-58554157],[-34376290,-58554138],[-34377010,-58553814],[-34377162,-58553814],[-34377508,-58553956],[-34377740,-58554145]]],
+["tigre-arroyo-fulminante-1",[[-34408589,-58575900],[-34409021,-58576115],[-34409386,-58576336],[-34410266,-58576809],[-34410778,-58577061],[-34411700,-58577634],[-34412228,-58577878],[-34412677,-58578135],[-34414509,-58578958],[-34415116,-58579133]]],
+["tigre-arroyo-gambado-1",[[-34399342,-58573278],[-34399480,-58573887],[-34400419,-58574846],[-34400561,-58574952],[-34400823,-58574942],[-34401155,-58574852],[-34402322,-58575055],[-34402728,-58575172],[-34403104,-58575308],[-34403596,-58575536],[-34404608,-58576203],[-34404852,-58576276],[-34405110,-58576396],[-34405297,-58576439],[-34405660,-58576353],[-34406467,-58575993],[-34407016,-58575817],[-34407471,-58575750],[-34408050,-58575691],[-34408374,-58575840],[-34408589,-58575900],[-34408718,-58576121],[-34408754,-58576348],[-34409007,-58576880],[-34409360,-58577787],[-34409578,-58578754],[-34409656,-58579600],[-34409873,-58583369],[-34409587,-58585936],[-34409618,-58586151],[-34409675,-58586322],[-34409753,-58586464],[-34409838,-58586589],[-34409990,-58586705],[-34410459,-58586836],[-34411374,-58587003]]],
+["tigre-arroyo-lolota-1",[[-34397057,-58576891],[-34397939,-58576166],[-34398047,-58576117],[-34398436,-58576206],[-34398526,-58576187],[-34398584,-58576124],[-34398659,-58575916],[-34398740,-58575548],[-34398777,-58575226],[-34398829,-58575097],[-34398900,-58574997],[-34399152,-58574874],[-34399474,-58574790],[-34399641,-58574670],[-34399949,-58574369]]],
+["tigre-arroyo-los-reyes-1",[[-34381630,-58586137],[-34381542,-58585809],[-34381430,-58585623],[-34381341,-58585490],[-34381058,-58585237],[-34380633,-58584100],[-34380533,-58583914],[-34380238,-58583486],[-34380076,-58583081],[-34379940,-58582866],[-34379849,-58582777],[-34379669,-58582427],[-34379583,-58581994],[-34379474,-58581805],[-34379401,-58581569],[-34379333,-58581297],[-34379330,-58581104],[-34379389,-58580929],[-34379619,-58580665],[-34380041,-58580411],[-34380340,-58580176],[-34380612,-58580036],[-34380914,-58579930],[-34381303,-58579703],[-34381568,-58579510],[-34382163,-58578896],[-34382374,-58578596],[-34382639,-58578010],[-34382887,-58577652],[-34383123,-58577230],[-34383403,-58576566]]],
+["tigre-arroyo-pajarito-1",[[-34397875,-58557343],[-34398205,-58556260],[-34398336,-58555996],[-34398673,-58555546],[-34398754,-58555370],[-34399101,-58553487],[-34399136,-58553114],[-34399117,-58552252],[-34398834,-58551098],[-34398869,-58550955],[-34398949,-58550780],[-34399158,-58550651],[-34399352,-58550466],[-34399547,-58550215],[-34399801,-58550026],[-34400420,-58549676],[-34400741,-58549644],[-34400908,-58549503],[-34401148,-58549447],[-34401986,-58548157],[-34403439,-58545788],[-34404233,-58544758],[-34404651,-58544422],[-34405872,-58543829],[-34406184,-58543836],[-34406774,-58544101],[-34407281,-58544172],[-34407865,-58543908],[-34409782,-58542728],[-34411934,-58541156],[-34412789,-58540713],[-34413550,-58540212],[-34414222,-58539612],[-34415478,-58538154],[-34415997,-58537761],[-34416566,-58537587],[-34417205,-58537618],[-34417866,-58537790],[-34419119,-58537029]]],
+["tigre-arroyo-pineral-1",[[-34402421,-58538975],[-34402182,-58539228],[-34401974,-58539338],[-34401689,-58539437],[-34401552,-58539748],[-34401508,-58540299],[-34401427,-58540675],[-34401363,-58540770],[-34401199,-58540904],[-34401159,-58540972],[-34401195,-58541096],[-34401332,-58541161],[-34401596,-58541127],[-34402008,-58541007],[-34402850,-58540815],[-34403504,-58540598],[-34403720,-58540558],[-34404370,-58540357],[-34405020,-58540270],[-34405220,-58540276],[-34405620,-58540384],[-34405757,-58540388],[-34405906,-58540351],[-34406028,-58540243],[-34406138,-58540065],[-34406308,-58539625],[-34406395,-58539311],[-34406712,-58538695],[-34406872,-58538185],[-34406944,-58537699],[-34406946,-58537409],[-34406875,-58536780]]],
+["tigre-arroyo-rosquete-1",[[-34424125,-58561828],[-34424328,-58561206],[-34425018,-58560283],[-34425158,-58559900],[-34425023,-58559057]]],
+["tigre-arroyo-san-carlos-1",[[-34396163,-58572556],[-34396199,-58573170],[-34396922,-58576255],[-34397136,-58577270],[-34397433,-58578476],[-34397608,-58579304],[-34398065,-58581185],[-34398239,-58581482],[-34399110,-58581904],[-34399339,-58581872],[-34399742,-58581759],[-34401136,-58581456],[-34401256,-58581383]]],
+["tigre-arroyo-san-jorge-1",[[-34401256,-58581383],[-34401316,-58581185],[-34400918,-58579344],[-34400815,-58578493],[-34400357,-58576222],[-34400352,-58575879],[-34400561,-58574952]]],
+["tigre-arroyo-santa-rosa-1",[[-34386721,-58561442],[-34386613,-58561200],[-34386549,-58560969],[-34386462,-58560808],[-34386204,-58560522],[-34385816,-58560174],[-34385576,-58559846],[-34385351,-58559428],[-34385276,-58559216],[-34385246,-58559050],[-34385270,-58558729],[-34385318,-58558596],[-34385447,-58558408],[-34386053,-58557780],[-34386796,-58557289],[-34386983,-58557202],[-34387081,-58557206],[-34387403,-58557302],[-34387490,-58557298],[-34387646,-58557237],[-34387692,-58557163],[-34387857,-58556678],[-34387968,-58556447],[-34388289,-58555965],[-34388746,-58555584],[-34388948,-58555445],[-34389222,-58555141],[-34389342,-58554964],[-34389662,-58554282],[-34389774,-58554201],[-34390134,-58554064],[-34390188,-58553968],[-34390390,-58553411],[-34390418,-58553269],[-34390368,-58552315]]],
+["tigre-arroyo-tres-bocas-1",[[-34378401,-58558472],[-34378490,-58557922],[-34378522,-58557359],[-34378456,-58556511],[-34378433,-58555579],[-34378679,-58552647]]],
+["tigre-canal-1-1",[[-34409611,-58579109],[-34412108,-58580762],[-34412537,-58580974],[-34412637,-58580985]]],
+["tigre-canal-2-1",[[-34409360,-58577787],[-34412592,-58579446]]],
+["tigre-canal-3-1",[[-34412637,-58580985],[-34412678,-58580934],[-34412651,-58579507],[-34412592,-58579446],[-34412593,-58578242]]],
+["tigre-canal-buenos-aires-1",[[-34408589,-58575900],[-34408745,-58575817],[-34409088,-58575494],[-34409558,-58575205],[-34410364,-58574460],[-34410653,-58574050],[-34410880,-58573601],[-34410919,-58573415],[-34410705,-58571811],[-34410653,-58571286],[-34410618,-58570538]]],
+["tigre-canal-rompani-1",[[-34398650,-58573088],[-34398596,-58572506],[-34398676,-58570253],[-34398654,-58565584],[-34398962,-58562470],[-34399032,-58561586],[-34399062,-58560808]]],
+["tigre-canal-de-vinculacion-1",[[-34411476,-58530000],[-34413488,-58531974],[-34421756,-58539397],[-34423483,-58540429],[-34424746,-58540721],[-34426890,-58540646],[-34430528,-58540159],[-34431489,-58540184],[-34432440,-58540350]]],
+["tigre-rio-carapachay-1",[[-34384938,-58600000],[-34385039,-58599615],[-34385509,-58596366],[-34385685,-58596069],[-34386308,-58595959],[-34387352,-58595587],[-34388170,-58595231],[-34388810,-58594756],[-34389794,-58593961],[-34390352,-58593339],[-34391007,-58592545],[-34392672,-58590969],[-34393102,-58590662],[-34393394,-58590641],[-34394079,-58590762],[-34394400,-58590887],[-34394755,-58591075],[-34395122,-58591333],[-34397488,-58593625],[-34398506,-58594249],[-34398956,-58594430],[-34399393,-58594531],[-34400053,-58594573],[-34400682,-58594566],[-34401411,-58594525],[-34402814,-58594063],[-34403671,-58594087],[-34404664,-58594170]]],
+["tigre-rio-lujan-1",[[-34402102,-58600000],[-34402530,-58598571],[-34403017,-58597218],[-34403885,-58595545],[-34404664,-58594170],[-34406331,-58592566],[-34408063,-58590697],[-34411374,-58587003],[-34411967,-58586325],[-34412696,-58585399],[-34413537,-58583692],[-34414846,-58580157],[-34415116,-58579133],[-34416348,-58572108],[-34416973,-58568410],[-34417198,-58567632],[-34417468,-58566898],[-34420678,-58562300],[-34422286,-58560522],[-34423979,-58558766],[-34428524,-58551347],[-34429724,-58549198],[-34430615,-58544949],[-34431310,-58542587],[-34432440,-58540350],[-34433963,-58539044],[-34435000,-58538275]]],
+["tigre-rio-san-antonio-1",[[-34375394,-58558336],[-34376651,-58556140],[-34377740,-58554145],[-34378679,-58552647],[-34380805,-58548754],[-34382331,-58546318],[-34382964,-58545238],[-34384310,-58542782],[-34386997,-58535689],[-34387455,-58534700],[-34388495,-58532823],[-34388867,-58532282],[-34390799,-58530000]]],
+["tigre-rio-sarmiento-1",[[-34375394,-58558336],[-34375922,-58558483],[-34376322,-58558536],[-34377956,-58558407],[-34378401,-58558472],[-34378693,-58558925],[-34379187,-58559447],[-34380057,-58559821],[-34380316,-58559894],[-34382612,-58560015],[-34383557,-58560187],[-34384074,-58560404],[-34384526,-58560713],[-34384884,-58561036],[-34385817,-58562354],[-34386030,-58562709],[-34386131,-58563028],[-34386146,-58563324],[-34386108,-58563706],[-34385794,-58565273],[-34385343,-58567096],[-34384791,-58568266],[-34384482,-58568593],[-34384193,-58568824],[-34382286,-58569631],[-34382004,-58569806],[-34381859,-58569995],[-34381703,-58570660],[-34381542,-58572103],[-34381318,-58573807],[-34381300,-58574313],[-34381367,-58574690],[-34381449,-58574881],[-34381616,-58575101],[-34382479,-58575849],[-34383403,-58576566],[-34383840,-58576808],[-34385825,-58577626],[-34386813,-58578122],[-34387026,-58578145],[-34387259,-58578100],[-34387491,-58577983],[-34387742,-58577805],[-34388007,-58577526],[-34388976,-58576152],[-34389529,-58575488],[-34390165,-58574913],[-34390621,-58574595],[-34391788,-58574032],[-34393179,-58573150],[-34393943,-58572779],[-34394622,-58572527],[-34394970,-58572438],[-34395312,-58572413],[-34395709,-58572445],[-34397275,-58572817],[-34398650,-58573088],[-34399342,-58573278],[-34399776,-58573348],[-34400312,-58573374],[-34400857,-58573488],[-34401431,-58573648],[-34402004,-58573733],[-34402598,-58573782],[-34402928,-58573755],[-34403271,-58573668],[-34405087,-58572854],[-34406539,-58571990],[-34407521,-58571493],[-34408408,-58571131],[-34410470,-58570581],[-34412633,-58569966],[-34413180,-58569753],[-34413812,-58569434],[-34415278,-58568600],[-34417198,-58567632]]],
+["tigre-rio-tigre-1",[[-34434807,-58593247],[-34434608,-58593080],[-34434518,-58592965],[-34434462,-58592842],[-34434416,-58592666],[-34434321,-58591831],[-34434259,-58591669],[-34433510,-58590287],[-34433403,-58590136],[-34433218,-58589969],[-34432454,-58589506],[-34432303,-58589361],[-34432165,-58589119],[-34432013,-58588761],[-34431842,-58588188],[-34431730,-58588025],[-34431356,-58587756],[-34431074,-58587625],[-34430759,-58587528],[-34430390,-58587588],[-34430202,-58587668],[-34429483,-58587746],[-34429015,-58587674],[-34428281,-58587369],[-34428111,-58587334],[-34427933,-58587335],[-34427432,-58587422],[-34427253,-58587410],[-34427125,-58587366],[-34426822,-58587127],[-34426696,-58586942],[-34426619,-58586794],[-34426582,-58586665],[-34426626,-58585445],[-34426583,-58585287],[-34426498,-58585153],[-34426422,-58585082],[-34426204,-58584965],[-34425680,-58584876],[-34425210,-58584743],[-34424710,-58584475],[-34423983,-58584018],[-34423637,-58583760],[-34423332,-58583486],[-34423132,-58583266],[-34422850,-58582879],[-34422677,-58582568],[-34422205,-58581566],[-34421882,-58581117],[-34420630,-58579842],[-34420204,-58579506],[-34419832,-58579257],[-34419581,-58579184],[-34419224,-58579122],[-34418782,-58579131],[-34417349,-58579299],[-34416568,-58579327],[-34416104,-58579304],[-34415116,-58579133]]],
+["tigre-rio-de-la-reconquista-1",[[-34435000,-58593268],[-34434807,-58593247],[-34434727,-58593387],[-34434333,-58593607],[-34434244,-58593620],[-34428486,-58593893],[-34427272,-58593839],[-34426969,-58593788],[-34426499,-58593591],[-34426396,-58593454],[-34426214,-58593275],[-34425496,-58592432],[-34424523,-58591076],[-34424299,-58590855],[-34423983,-58590620],[-34423479,-58590004],[-34423214,-58589602],[-34422966,-58589286],[-34422846,-58589213],[-34422735,-58589184],[-34422072,-58589119],[-34421679,-58588902],[-34421350,-58588633],[-34421275,-58588604],[-34421169,-58588592],[-34420839,-58588687],[-34420713,-58588692],[-34420495,-58588647],[-34420411,-58588594],[-34420268,-58588351],[-34420059,-58588136],[-34419896,-58588033],[-34419753,-58587990],[-34419373,-58588003],[-34418897,-58588136],[-34418656,-58588271],[-34418206,-58588609],[-34417988,-58588899],[-34417912,-58589045],[-34417884,-58589288],[-34417971,-58589730],[-34417978,-58590045],[-34417945,-58590138],[-34417842,-58590246],[-34417759,-58590296],[-34417600,-58590326],[-34416900,-58590324],[-34416639,-58590419],[-34416326,-58590598],[-34416088,-58590776],[-34415313,-58591497],[-34414676,-58591932],[-34414234,-58592127],[-34412848,-58592605],[-34412251,-58592990],[-34411749,-58593187],[-34411379,-58593243],[-34411075,-58593246],[-34410694,-58593171],[-34410302,-58592990],[-34409776,-58592578],[-34409119,-58592004],[-34408392,-58591193],[-34408063,-58590697]]]
+]}

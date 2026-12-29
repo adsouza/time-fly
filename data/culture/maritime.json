@@ -1481,6 +1481,144 @@
       "citations": [
         "Waymarking, The Boat House, Hyde Park (rowing boats and pedal boats for hire). https://www.waymarking.com/waymarks/WMMM5G_The_Boat_House_in_Hyde_Park_London_UK"
       ]
+    },
+    {
+      "id": "bruges-tour-boat",
+      "name": "Bruges tour boat",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 9.0, "beam_m": 2.2, "draft_m": 0.4 },
+      "speed_mps": 1.6,
+      "look": "An open boat with rows of benches across it.",
+      "calls": [
+        "draft and speed: calls",
+        "its first year and its colours: calls"
+      ],
+      "citations": [
+        "Oceanvolt, Bruges tourist boats (9 m long, 2.2 m broad). https://oceanvolt.com/?p=27286",
+        "Visit Bruges, Bruges by boat (five companies, from Jan van Eyck Square to the Beguinage, half an hour). https://bezoekers.brugge.be/en/bruggemetdeboot"
+      ]
+    },
+    {
+      "id": "black-awning-boat",
+      "name": "Black-awning boat",
+      "era": ["872 CE", "present"],
+      "hull": { "length_m": 7.2, "beam_m": 1.7, "draft_m": 0.25 },
+      "speed_mps": 0.9,
+      "look": "A low wooden boat under a vault of black mats, rowed from the stern.",
+      "calls": [
+        "size, draft and speed: calls",
+        "one form for all its years: a call"
+      ],
+      "citations": [
+        "Travel China Guide, Wuzhen (small boats with black awnings for six to eight). https://travelchinaguide.com/attraction/zhejiang/hangzhou/wuzhen.htm"
+      ]
+    },
+    {
+      "id": "market-sampan",
+      "name": "Market sampan",
+      "era": ["1868 CE", "present"],
+      "hull": { "length_m": 5.2, "beam_m": 1.15, "draft_m": 0.18 },
+      "speed_mps": 0.8,
+      "look": "A slim open boat full of fruit, rowed standing at the stern.",
+      "calls": [
+        "size, draft and speed: calls"
+      ],
+      "citations": [
+        "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868; traders sell from sampans). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+        "Wikipedia, Khlong Damnoen Saduak (vendors rowed boats to sell their goods). https://en.wikipedia.org/wiki/Khlong_Damnoen_Saduak"
+      ]
+    },
+    {
+      "id": "trajinera",
+      "name": "Trajinera",
+      "era": ["1906 CE", "present"],
+      "hull": { "length_m": 11.0, "beam_m": 2.2, "draft_m": 0.2 },
+      "speed_mps": 0.7,
+      "look": "A flat boat with a long table under a painted roof and an arch of flowers, pushed along with a pole.",
+      "calls": [
+        "size, draft and speed: calls",
+        "colours: a call"
+      ],
+      "citations": [
+        "México Desconocido, Las trajineras (roofed and decked with arches of flowers since the Porfiriato; landing stages built early in the 20th century). https://www.mexicodesconocido.com.mx/las-trajineras-el-ultimo-transporte-prehispanico-que-existe.html",
+        "Wikipedia, Xochimilco (trajineras poled along what is left of the lake's canals). https://en.wikipedia.org/wiki/Xochimilco"
+      ]
+    },
+    {
+      "id": "chinampa-canoe",
+      "name": "Chinampa canoe",
+      "era": ["1906 CE", "present"],
+      "hull": { "length_m": 6.0, "beam_m": 1.05, "draft_m": 0.16 },
+      "speed_mps": 0.7,
+      "look": "A plain flat canoe laden with flowers, pushed along with a pole.",
+      "calls": [
+        "size, draft and speed: calls"
+      ],
+      "citations": [
+        "Wikipedia, Xochimilco (trajineras poled along what is left of the lake's canals). https://en.wikipedia.org/wiki/Xochimilco"
+      ]
+    },
+    {
+      "id": "rice-barge",
+      "name": "Rice barge",
+      "era": ["1762 CE", "1990 CE"],
+      "hull": { "length_m": 30.0, "beam_m": 4.0, "draft_m": 0.7 },
+      "speed_mps": 0.8,
+      "look": "A long black barge of planks sewn with coir under a roof of mats, pushed along with poles.",
+      "calls": [
+        "draft and speed: calls",
+        "its first and last years: calls"
+      ],
+      "citations": [
+        "Wikipedia, Kettuvallam (some 30 m by 4 m, of planks sewn with coir under thatch over bamboo; rice barges, poled in the shallows, made into houseboats of late years). https://en.wikipedia.org/wiki/Kettuvallam",
+        "Wikipedia, Alappuzha (its port opened in 1762, with canals to bring goods from the backwaters). https://en.wikipedia.org/wiki/Alappuzha"
+      ]
+    },
+    {
+      "id": "kettuvallam",
+      "name": "Kettuvallam",
+      "era": ["1990 CE", "present"],
+      "hull": { "length_m": 30.0, "beam_m": 4.0, "draft_m": 0.7 },
+      "speed_mps": 1.3,
+      "look": "A rice barge made into a houseboat: rooms under a long roof of thatch and bamboo, with an open deck at the bow.",
+      "calls": [
+        "draft and speed: calls"
+      ],
+      "citations": [
+        "Wikipedia, Kettuvallam (some 30 m by 4 m, of planks sewn with coir under thatch over bamboo; rice barges, poled in the shallows, made into houseboats of late years). https://en.wikipedia.org/wiki/Kettuvallam",
+        "Boats and Beds, From rice barges to floating suites (the first houseboats of about 1990). https://boatsnbeds.com/alappuzha/from-rice-barges-to-floating-suites-history-of-houseboats-in-keralas-backwaters/"
+      ]
+    },
+    {
+      "id": "delta-launch",
+      "name": "Delta launch",
+      "era": ["1930 CE", "present"],
+      "hull": { "length_m": 15.0, "beam_m": 3.0, "draft_m": 0.7 },
+      "speed_mps": 3.2,
+      "look": "A long varnished launch with a row of windows under a low roof.",
+      "calls": [
+        "size, draft and speed: calls",
+        "its first year: a call"
+      ],
+      "citations": [
+        "Wikipedia, Tigre, Buenos Aires (the town of 1820; varnished launches carry people between the islands; rowing clubs). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+        "Last Frontiers, Tigre and the Paraná delta (long varnished lanchas colectivas). https://www.lastfrontiers.com"
+      ]
+    },
+    {
+      "id": "takachiho-rowing-boat",
+      "name": "Takachiho rowing boat",
+      "era": ["1965 CE", "present"],
+      "hull": { "length_m": 4.0, "beam_m": 1.45, "draft_m": 0.18 },
+      "speed_mps": 0.6,
+      "look": "A small pale boat for three, rowed below the cliffs.",
+      "calls": [
+        "size, draft and speed: calls",
+        "its first year, that of the quasi-national park, and its colours: calls"
+      ],
+      "citations": [
+        "Ministry of Land, Infrastructure, Transport and Tourism, Takachiho Gorge (cliffs 80 m high on average; boats for hire). https://www.mlit.go.jp/tagengo-db/en/H30-01356.html"
+      ]
     }
   ],
   "places": [
@@ -1571,6 +1709,81 @@
       },
       "calls": ["rows: the boats waiting for hire, drawn up by the landing stage that OpenStreetMap maps, their number a call"],
       "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the shores and the landing stages"]
+    },
+    {
+      "id": "bruges",
+      "name": "Bruges",
+      "at": [51.2072, 3.2262],
+      "on_globe": true,
+      "reaches": ["bruges-lange-rei", "bruges-sint-annarei", "bruges-spiegelrei", "bruges-groenerei", "bruges-dijver", "bruges-bakkersrei", "bruges-kraanrei", "bruges-minnewater", "bruges-gouden-handrei", "bruges-augustijnenrei", "bruges-coupure"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "wuzhen",
+      "name": "Wuzhen",
+      "at": [30.7465, 120.48],
+      "on_globe": true,
+      "reaches": ["wuzhen-canal"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "nanxun",
+      "name": "Nanxun",
+      "at": [30.8725, 120.4275],
+      "on_globe": true,
+      "reaches": ["nanxun-canal-2", "nanxun-canal-3", "nanxun-canal-41", "nanxun-canal-42", "nanxun-canal-5", "nanxun-canal-9", "nanxun-canal-11"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "damnoen-saduak",
+      "name": "Damnoen Saduak",
+      "at": [13.52, 99.9575],
+      "on_globe": true,
+      "reaches": ["damnoen"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "xochimilco",
+      "name": "Xochimilco",
+      "at": [19.2665, -99.094],
+      "on_globe": false,
+      "reaches": ["xochimilco-antiguo", "xochimilco-atizapa", "xochimilco-canal-almoloya", "xochimilco-canal-ampampilco", "xochimilco-canal-apatlaco", "xochimilco-canal-atizapa", "xochimilco-canal-belen", "xochimilco-canal-bordo", "xochimilco-canal-caltongo", "xochimilco-canal-costetexpan", "xochimilco-canal-de-axomulco", "xochimilco-canal-de-la-rosa", "xochimilco-canal-del-manantial", "xochimilco-canal-guero-lodo", "xochimilco-canal-nativitas", "xochimilco-canal-santa-cruz", "xochimilco-canal-texuilco", "xochimilco-canal-tlicuili", "xochimilco-canal-toro"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "kerala-backwaters",
+      "name": "Kerala Backwaters",
+      "at": [9.495, 76.37],
+      "on_globe": true,
+      "reaches": ["kerala-pamba", "kerala-alappuzha-to-kollam", "kerala-manimala", "kerala-valiyapallom-thodu", "kerala-puthenthodu", "kerala-canal-5", "kerala-canal-8", "kerala-canal-16"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "tigre",
+      "name": "Tigre",
+      "at": [-34.41, -58.572],
+      "on_globe": false,
+      "reaches": ["tigre-rio-lujan", "tigre-rio-sarmiento", "tigre-rio-carapachay", "tigre-rio-tigre", "tigre-rio-san-antonio", "tigre-canal-de-vinculacion", "tigre-canal-1", "tigre-arroyo-abra-vieja", "tigre-arroyo-pajarito", "tigre-arroyo-espera-1", "tigre-arroyo-dorado", "tigre-arroyo-tres-bocas"],
+      "calls": ["which canals the boats keep to: a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the canals (tools/bakers/bake_boat_towns.py)"]
+    },
+    {
+      "id": "takachiho-gorge",
+      "name": "Takachiho Gorge",
+      "at": [32.7013, 131.301],
+      "on_globe": true,
+      "reaches": [],
+      "open": [
+        { "name": "Gokase", "half_m": 6.0, "points": [[32.702501, 131.300851], [32.70233, 131.300914], [32.702156, 131.300953], [32.701977, 131.30095], [32.701797, 131.300959], [32.701618, 131.300946], [32.701436, 131.300944], [32.701262, 131.300891], [32.701085, 131.300857], [32.700907, 131.300847], [32.700728, 131.300862], [32.700555, 131.300918], [32.700384, 131.300983], [32.700208, 131.301023], [32.700043, 131.301101]] }
+      ],
+      "calls": ["open: the middle of the still water in the gorge (data/hydrology/gorges.json)"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the river (way 59879594) and its banks (relation 18574811)"]
     },
     {
       "id": "las-vegas-venetian",
@@ -9527,6 +9740,132 @@
       "traffic_per_100km": 1000.0,
       "citations": [
         "Waymarking, The Boat House, Hyde Park (rowing boats and pedal boats for hire). https://www.waymarking.com/waymarks/WMMM5G_The_Boat_House_in_Hyde_Park_London_UK"
+      ]
+    },
+    {
+      "id": "bruges-tour-boats",
+      "type": "bruges-tour-boat",
+      "culture": "Belgian",
+      "water": { "kind": "boating", "place": "bruges" },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 450.0,
+      "citations": [
+        "Visit Bruges, Bruges by boat (five companies, from Jan van Eyck Square to the Beguinage, half an hour). https://bezoekers.brugge.be/en/bruggemetdeboot"
+      ]
+    },
+    {
+      "id": "wuzhen-awning-boats",
+      "type": "black-awning-boat",
+      "culture": "Chinese",
+      "water": { "kind": "boating", "place": "wuzhen" },
+      "era": ["872 CE", "present"],
+      "traffic_per_100km": 350.0,
+      "citations": [
+        "Travel China Guide, Wuzhen (small boats with black awnings for six to eight). https://travelchinaguide.com/attraction/zhejiang/hangzhou/wuzhen.htm",
+        "Google Arts & Culture, Architectural Features of Wuzhen (the town founded in 872). https://artsandculture.google.com/story/cwUhm9yYS8-aIg"
+      ]
+    },
+    {
+      "id": "nanxun-awning-boats",
+      "type": "black-awning-boat",
+      "culture": "Chinese",
+      "water": { "kind": "boating", "place": "nanxun" },
+      "era": ["1252 CE", "present"],
+      "traffic_per_100km": 350.0,
+      "citations": [
+        "Wikipedia, Nanxun, Huzhou (the town of the 13th century; boats were the main way about). https://en.wikipedia.org/wiki/Nanxun,_Huzhou"
+      ]
+    },
+    {
+      "id": "damnoen-sampans",
+      "type": "market-sampan",
+      "culture": "Thai",
+      "water": { "kind": "boating", "place": "damnoen-saduak" },
+      "era": ["1868 CE", "present"],
+      "traffic_per_100km": 350.0,
+      "citations": [
+        "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868; traders sell from sampans). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+        "Wikipedia, Khlong Damnoen Saduak (vendors rowed boats to sell their goods). https://en.wikipedia.org/wiki/Khlong_Damnoen_Saduak"
+      ]
+    },
+    {
+      "id": "kerala-rice-barges",
+      "type": "rice-barge",
+      "culture": "Indian",
+      "water": { "kind": "boating", "place": "kerala-backwaters" },
+      "era": ["1762 CE", "1990 CE"],
+      "traffic_per_100km": 110.0,
+      "citations": [
+        "Wikipedia, Kettuvallam (some 30 m by 4 m, of planks sewn with coir under thatch over bamboo; rice barges, poled in the shallows, made into houseboats of late years). https://en.wikipedia.org/wiki/Kettuvallam",
+        "Wikipedia, Alappuzha (its port opened in 1762, with canals to bring goods from the backwaters). https://en.wikipedia.org/wiki/Alappuzha"
+      ]
+    },
+    {
+      "id": "kerala-houseboats",
+      "type": "kettuvallam",
+      "culture": "Indian",
+      "water": { "kind": "boating", "place": "kerala-backwaters" },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 140.0,
+      "citations": [
+        "Wikipedia, Kerala backwaters (more than 900 houseboats; the lagoons, canals and rivers behind the coast). https://en.wikipedia.org/wiki/Kerala_backwaters",
+        "Wikipedia, Kettuvallam (some 30 m by 4 m, of planks sewn with coir under thatch over bamboo; rice barges, poled in the shallows, made into houseboats of late years). https://en.wikipedia.org/wiki/Kettuvallam"
+      ]
+    },
+    {
+      "id": "tigre-launches",
+      "type": "delta-launch",
+      "culture": "Argentine",
+      "water": { "kind": "boating", "place": "tigre" },
+      "era": ["1930 CE", "present"],
+      "traffic_per_100km": 70.0,
+      "citations": [
+        "Wikipedia, Tigre, Buenos Aires (the town of 1820; varnished launches carry people between the islands; rowing clubs). https://en.wikipedia.org/wiki/Tigre,_Buenos_Aires",
+        "Last Frontiers, Tigre and the Paraná delta (long varnished lanchas colectivas). https://www.lastfrontiers.com"
+      ]
+    },
+    {
+      "id": "tigre-skiffs",
+      "type": "pleasure-skiff",
+      "culture": "Argentine",
+      "water": { "kind": "boating", "place": "tigre" },
+      "era": ["1873 CE", "1954 CE"],
+      "traffic_per_100km": 90.0,
+      "citations": [
+        "Buenos Aires Rowing Club, history. https://barc.com.ar/en/history/"
+      ]
+    },
+    {
+      "id": "takachiho-boats",
+      "type": "takachiho-rowing-boat",
+      "culture": "Japanese",
+      "water": { "kind": "boating", "place": "takachiho-gorge" },
+      "era": ["1965 CE", "present"],
+      "traffic_per_100km": 3500.0,
+      "citations": [
+        "Ministry of Land, Infrastructure, Transport and Tourism, Takachiho Gorge (cliffs 80 m high on average; boats for hire). https://www.mlit.go.jp/tagengo-db/en/H30-01356.html"
+      ]
+    },
+    {
+      "id": "xochimilco-trajineras",
+      "type": "trajinera",
+      "culture": "Mexican",
+      "water": { "kind": "boating", "place": "xochimilco" },
+      "era": ["1906 CE", "present"],
+      "traffic_per_100km": 300.0,
+      "citations": [
+        "México Desconocido, Las trajineras (roofed and decked with arches of flowers since the Porfiriato; landing stages built early in the 20th century). https://www.mexicodesconocido.com.mx/las-trajineras-el-ultimo-transporte-prehispanico-que-existe.html"
+      ]
+    },
+    {
+      "id": "xochimilco-canoes",
+      "type": "chinampa-canoe",
+      "culture": "Mexican",
+      "water": { "kind": "boating", "place": "xochimilco" },
+      "era": ["1906 CE", "present"],
+      "traffic_per_100km": 120.0,
+      "citations": [
+        "Wikipedia, Xochimilco (trajineras poled along what is left of the lake's canals). https://en.wikipedia.org/wiki/Xochimilco"
       ]
     }
   ]

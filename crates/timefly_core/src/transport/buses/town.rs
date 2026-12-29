@@ -2,6 +2,7 @@
 use std::sync::LazyLock;
 
 use super::Network;
+use super::carts::Cart;
 use super::kinds::{Kind, Mix};
 use crate::deep_time::CalendarYear;
 
@@ -60,16 +61,43 @@ impl Town {
         }
     }
 
-    /// The buses on its streets in `year`.
+    /// The buses on its streets in `year`, and London's cabs, drays and vans among them.
     pub fn buses(self, year: CalendarYear) -> Mix {
         let (last, now): (&[(i32, Mix)], Mix) = match self {
-            // Double-deckers, from 1851 on: when seats along the roof became general.
+            // Double-deckers, from 1851 on: when seats along the roof became general. The cabs,
+            // drays and vans about them went behind horses for as long as the buses did, and the
+            // brewers' and bakers' for longer. Before 1851 the carts of all Britain drive.
             Town::London => (
                 &[
                     (1850, &[]),
-                    (1880, &[(Kind::Knifeboard, 1.0)]),
-                    (1910, &[(Kind::GardenSeat, 1.0)]),
-                    (1938, &[(Kind::Ns, 1.0)]),
+                    (
+                        1880,
+                        &[
+                            (Kind::Knifeboard, 0.4),
+                            (Kind::Cart(Cart::Hansom), 0.2),
+                            (Kind::Cart(Cart::Cab), 0.15),
+                            (Kind::Cart(Cart::Dray), 0.15),
+                            (Kind::Cart(Cart::DeliveryVan), 0.1),
+                        ],
+                    ),
+                    (
+                        1910,
+                        &[
+                            (Kind::GardenSeat, 0.4),
+                            (Kind::Cart(Cart::Hansom), 0.25),
+                            (Kind::Cart(Cart::Cab), 0.1),
+                            (Kind::Cart(Cart::Dray), 0.12),
+                            (Kind::Cart(Cart::DeliveryVan), 0.13),
+                        ],
+                    ),
+                    (
+                        1938,
+                        &[
+                            (Kind::Ns, 0.85),
+                            (Kind::Cart(Cart::DeliveryVan), 0.1),
+                            (Kind::Cart(Cart::Dray), 0.05),
+                        ],
+                    ),
                     (1958, &[(Kind::Rt, 1.0)]),
                     // The last RTs ran until 1979.
                     (1979, &[(Kind::Routemaster, 0.85), (Kind::Rt, 0.15)]),
