@@ -3,14 +3,16 @@
 //! as the other goods do ([`crate::goods`]).
 
 use std::f32::consts::TAU;
+use std::ops::Range;
 
 use bevy_math::Vec3;
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
-use crate::broadcast::FLAT_FROM_CE;
+use crate::broadcast::{FLAT_FROM_CE, Programme};
 use crate::goods::{COUNTER_M, Ware, ball, fill, year};
 use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
+use crate::pear;
 use crate::stock::{Maker, SOFT_WHITE};
 
 const LEATHER: [u32; 5] = [0x2a1a12, 0x5a3420, 0x7a4a2a, 0x17120f, 0x8a2a22];
@@ -477,6 +479,104 @@ fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
             );
         }
     }
+}
+
+/// When Pear's computers are sold, and how much room (m) one takes with its sign.
+pub(crate) const PEAR_YEARS: Range<f64> = 1984.0..FLAT_FROM_CE;
+pub(crate) const PEAR_M: f32 = 1.0;
+
+/// A Pear on a shelf `y` up: a flat case with the screen on it, its keys and mouse before it, and
+/// a card with the maker's sign beside it.
+pub(crate) fn pear_computer(m: &mut Maker, y: f32) {
+    let (case, dark) = (tint(0xd9d3c1), tint(0x55524b));
+    let x = -0.17;
+    let boxed = |m: &mut Maker, c: Tint, [lo, hi]: [[f32; 3]; 2]| {
+        let from_shelf = |[u, v, z]: [f32; 3]| [x + u, y + v, z];
+        m.block(S::Plain, c, from_shelf(lo), from_shelf(hi));
+    };
+    boxed(m, case, [[-0.2, 0.006, 0.02], [0.2, 0.09, 0.34]]);
+    boxed(
+        m,
+        shade(case, 0.6),
+        [[-0.19, 0.0, 0.03], [0.19, 0.006, 0.33]],
+    );
+    // The slot for a disk, and the lamp that says it is on.
+    boxed(m, dark, [[0.06, 0.055, 0.34], [0.165, 0.061, 0.342]]);
+    boxed(m, dark, [[0.1, 0.05, 0.34], [0.125, 0.066, 0.3415]]);
+    boxed(
+        m,
+        tint(0x4fd05a),
+        [[0.17, 0.02, 0.34], [0.178, 0.024, 0.342]],
+    );
+    // The screen on its foot: a deep box that is narrower behind.
+    boxed(
+        m,
+        shade(case, 0.8),
+        [[-0.1, 0.09, 0.08], [0.1, 0.108, 0.28]],
+    );
+    boxed(m, case, [[-0.13, 0.13, 0.03], [0.13, 0.37, 0.16]]);
+    boxed(m, case, [[-0.185, 0.108, 0.16], [0.185, 0.412, 0.31]]);
+    boxed(
+        m,
+        shade(case, 0.55),
+        [[-0.16, 0.148, 0.31], [0.16, 0.396, 0.312]],
+    );
+    let shown = m.dice.pick(&[Programme::Files, Programme::Table]);
+    let from = m.out.patches.len();
+    m.picture(
+        S::OnAir(shown),
+        [1.2, 1.25, 1.3],
+        [[x - 0.152, y + 0.156], [x + 0.152, y + 0.388]],
+        0.314,
+        [0.0, 0.0, 1.0, 1.0],
+    );
+    m.glow(from);
+    // The sign is printed on the case and under the screen: its paper takes the case's colour.
+    let paper = tint(pear::PAPER);
+    let on_case = [0, 1, 2].map(|k| case[k] / paper[k]);
+    for (u, v, high, z) in [
+        (-0.165, 0.018, 0.052, 0.3405),
+        (-0.012, 0.114, 0.028, 0.3105),
+    ] {
+        let lo = [x + u, y + v];
+        let hi = [lo[0] + high, lo[1] + high];
+        m.picture(S::Pear, on_case, [lo, hi], z, pear::PEAR_ONLY);
+    }
+    // Rows of keys, a little higher behind.
+    boxed(m, case, [[-0.2, 0.0, 0.37], [0.2, 0.018, 0.49]]);
+    for row in 0..4 {
+        let (z, up) = (0.38 + 0.026 * row as f32, 0.028 - 0.002 * row as f32);
+        let long = if row == 3 { 0.1 } else { 0.185 };
+        let keys = if row == 3 { 1 } else { 14 };
+        let each = 2.0 * long / keys as f32;
+        for k in 0..keys {
+            let u = -long + each * k as f32;
+            boxed(
+                m,
+                shade(case, 1.1),
+                [[u + 0.0015, 0.018, z], [u + each - 0.0015, up, z + 0.022]],
+            );
+        }
+    }
+    boxed(m, case, [[0.245, 0.0, 0.39], [0.3, 0.026, 0.48]]);
+    boxed(
+        m,
+        shade(case, 0.85),
+        [[0.252, 0.026, 0.395], [0.293, 0.028, 0.42]],
+    );
+    // The card.
+    let (lo, hi) = ([0.17, y], [0.47, y + 0.3]);
+    m.block(
+        S::Plain,
+        tint(0x3a3c42),
+        [lo[0], lo[1], 0.2],
+        [hi[0], hi[1], 0.215],
+    );
+    let inner = [
+        [lo[0] + 0.008, lo[1] + 0.008],
+        [hi[0] - 0.008, hi[1] - 0.008],
+    ];
+    m.picture(S::Pear, [1.0; 3], inner, 0.2165, [0.0, 0.0, 1.0, 1.0]);
 }
 
 /// A camera: a bellows on its board, or a little one with a flash.

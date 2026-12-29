@@ -10,6 +10,7 @@ use timefly_homes::cut::Side;
 use timefly_homes::facade::pcg;
 use timefly_homes::market::Front;
 use timefly_homes::shop::Trade;
+use timefly_settlement::reach::SITE_REACH_M;
 use timefly_settlement::street_detail::{Piece, on_counter_m};
 use timefly_settlement::tiles::PlacedBuilding;
 
@@ -132,10 +133,8 @@ pub(super) fn along(
 
 /// The buildings within reach of the fly that have open shops, and how far (m) each is.
 pub(super) fn near(tiles: &SettlementTiles, fly: DVec3) -> BTreeMap<Key, (f64, Vec<Stall>)> {
-    let shown = || (tiles.shown.iter()).filter(|(key, _)| key.distance_m(fly.xz()) < 2.0 * OPEN_M);
-    let chunks = shown().flat_map(|(_, t)| t.layout.survey.chunks.values());
-    let stalls: Vec<Stall> = chunks
-        .flat_map(|c| &c.street)
+    let stalls: Vec<Stall> = tiles
+        .street_near(fly.xz(), 2.0 * OPEN_M)
         .filter_map(Stall::of)
         .filter(|s| s.at.as_dvec3().distance(fly) < 2.0 * OPEN_M)
         .collect();
@@ -143,7 +142,9 @@ pub(super) fn near(tiles: &SettlementTiles, fly: DVec3) -> BTreeMap<Key, (f64, V
     if stalls.is_empty() {
         return found;
     }
-    for (key, tile) in shown() {
+    let reach = OPEN_M + SITE_REACH_M;
+    let shown = (tiles.shown.iter()).filter(|(key, _)| key.distance_m(fly.xz()) < reach);
+    for (key, tile) in shown {
         for (k, b) in tile.layout.buildings.iter().enumerate() {
             let own = of(b, &stalls, fly);
             if !own.is_empty() {
