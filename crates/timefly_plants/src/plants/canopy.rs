@@ -23,7 +23,7 @@ use timefly_core::vegetation::kinds::PlantKind;
 use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer};
 
-use super::material::{LEAF_CHERRY, LEAF_LARCH, PlantPart, plant_vertex_colour};
+use super::material::{LEAF_CHERRY, LEAF_JACARANDA, LEAF_LARCH, PlantPart, plant_vertex_colour};
 use super::tiles::{PlantAssets, PlantSettings, PlantTiles};
 use crate::diagnostics::gpu_time::GpuFrameMeasured;
 use crate::render_origin::RenderOriginSystems;
@@ -118,18 +118,20 @@ impl Crowns {
             // A giant's broad, flat crown above the rest, on a bare trunk.
             PlantKind::ButtressTree => (0.45, 0.82, 0.58),
             PlantKind::Palm | PlantKind::TreeFern | PlantKind::GiantHorsetail => (0.36, 0.88, 0.64),
-            // A cherry's crown spreads low and wide.
-            PlantKind::CherryTree => (0.52, 0.66, 0.3),
+            // A cherry's crown and a jacaranda's spread low and wide.
+            PlantKind::CherryTree | PlantKind::Jacaranda => (0.52, 0.66, 0.3),
             _ => (0.48, 0.73, 0.36),
         };
         let base = (plant.local_m - anchor).as_vec3();
         let h = plant.height_m;
         let first = self.positions.len() as u32;
-        // A larch's crown in its needles' colour and a cherry's in blossom, as their near meshes.
+        // A larch's crown in its needles' colour, a cherry's and a jacaranda's in flower, as their near
+        // meshes.
         let mut colour = plant_vertex_colour(PlantPart::Leaf, 0.0, false);
         match plant.kind {
             PlantKind::Larch => colour[3] = LEAF_LARCH,
             PlantKind::CherryTree => colour[3] = LEAF_CHERRY,
+            PlantKind::Jacaranda => colour[3] = LEAF_JACARANDA,
             _ => {}
         }
         let mut vertex = |offset: Vec3, normal: Vec3| {

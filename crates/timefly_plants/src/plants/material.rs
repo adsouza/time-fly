@@ -116,6 +116,10 @@ pub const LEAF_LARCH: f32 = 0.0;
 /// nearest eighth.
 pub const LEAF_BRACT: f32 = 0.25;
 pub const LEAF_CHERRY: f32 = 0.375;
+/// [`PLANT_JACARANDA_LINEAR`]'s.
+pub const LEAF_JACARANDA: f32 = 0.125;
+/// A jacaranda's flowers (linear): violet blue. A `plants.wesl` constant.
+pub const PLANT_JACARANDA_LINEAR: [f32; 3] = [0.3, 0.16, 0.68];
 /// A bougainvillea's magenta bracts (linear), which clump as leaves do. A `plants.wesl` constant.
 pub const PLANT_BRACT_LINEAR: [f32; 3] = [0.6, 0.035, 0.24];
 /// Cherry blossom (linear): white just turning pink. A `plants.wesl` constant.
@@ -743,6 +747,7 @@ mod tests {
             ("LARCH", PLANT_LARCH_LINEAR),
             ("BRACT", PLANT_BRACT_LINEAR),
             ("CHERRY", PLANT_CHERRY_LINEAR),
+            ("JACARANDA", PLANT_JACARANDA_LINEAR),
         ] {
             let line = format!(
                 "const {name}_LINEAR: vec3<f32> = vec3<f32>({:?}, {:?}, {:?});",
@@ -754,10 +759,12 @@ mod tests {
         assert!(PLANTS_WESL.contains("base = vec3<f32>(in.uv, in.round);"));
         // A leaf whose alpha codes the larch's needles takes their colour, near and far.
         const { assert!(LEAF_LARCH < 0.0625 && LEAF_CANOPY > 0.5) };
-        const { assert!(LEAF_BRACT > 0.0625 && LEAF_BRACT < 0.3125) };
+        const { assert!(LEAF_JACARANDA > 0.0625 && LEAF_JACARANDA < 0.1875) };
+        const { assert!(LEAF_BRACT > 0.1875 && LEAF_BRACT < 0.3125) };
         const { assert!(LEAF_CHERRY > 0.3125 && LEAF_CHERRY < 0.5) };
         assert!(PLANTS_WESL.contains("let own = in.part == PART_LEAF && in.round < 0.5;"));
         assert!(PLANTS_WESL.contains("if tone < 0.0625 { return LARCH_LINEAR; }"));
+        assert!(PLANTS_WESL.contains("if tone < 0.1875 { return JACARANDA_LINEAR; }"));
         assert!(PLANTS_WESL.contains("if tone < 0.3125 { return BRACT_LINEAR; }"));
         // The shade floor applies after the lighting, to the jittered and darkened colour.
         assert!(PLANTS_WESL.contains(

@@ -9,6 +9,10 @@
 //! - **In Japan's towns** from [`TOWNS_FROM_CE`] on: [`TOWN_SHARE`] of the trees in yards and
 //!   cemeteries, besides the streets' ([`crate::settlement::city::street_trees`]).
 //!
+//! **Jacarandas**, the other tree in flower, are planted the same way: wild in the valleys of Bolivia
+//! and Argentina (`wild_jacaranda`), and in the yards of the towns known for them
+//! (`garden_jacaranda`).
+//!
 //! The shares are the project's own estimates.
 
 use std::sync::LazyLock;
@@ -29,6 +33,10 @@ pub const WILD_SHARE: f32 = 0.09;
 /// the years Somei-yoshino spread over the country.
 const TOWN_SHARE: f32 = 0.3;
 const TOWNS_FROM_CE: f64 = 1890.0;
+/// The share of the broadleaved trees that are jacarandas where they grow wild, and in the yards of
+/// the towns that plant them; and those trees' heights (m).
+const JACARANDA_SHARES: [f32; 2] = [0.06, 0.4];
+const JACARANDA_M: [f32; 2] = [8.0, 15.0];
 /// The trees on a hectare of a grove: one about every 7 m.
 pub const GROVE_PER_HA: f32 = 200.0;
 /// How far (m) from the water a grove along it reaches.
@@ -91,7 +99,7 @@ pub fn grove(age: YearsBp, dir: RenderDir) -> Option<&'static Grove> {
     GROVES.iter().find(|g| g.area.contains(age, lat, lon))
 }
 
-/// The tree at `dir` where the mix has `entry`: that, or a cherry in its place, `roll` (0 to 1)
+/// The tree at `dir` where the mix has `entry`: that, or a cherry or a jacaranda in its place, `roll` (0 to 1)
 /// deciding. `town`: it stands in a town's yard or cemetery.
 pub fn wild_or_town(
     entry: MixEntry,
@@ -100,10 +108,18 @@ pub fn wild_or_town(
     town: bool,
     roll: f32,
 ) -> MixEntry {
-    if entry.kind != PlantKind::BroadleafTree || roll >= WILD_SHARE.max(TOWN_SHARE) {
+    if entry.kind != PlantKind::BroadleafTree || roll >= JACARANDA_SHARES[1] {
         return entry;
     }
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let at = [&PLANTS.wild_jacaranda, &PLANTS.garden_jacaranda][usize::from(town)];
+    if roll < JACARANDA_SHARES[usize::from(town)] && any(at, age, lat, lon) {
+        return MixEntry {
+            kind: PlantKind::Jacaranda,
+            height_m: JACARANDA_M,
+            ..entry
+        };
+    }
     let planted =
         town && age.date().0 >= TOWNS_FROM_CE && any(&PLANTS.garden_cherry, age, lat, lon);
     let share = if planted { TOWN_SHARE } else { WILD_SHARE };
@@ -195,5 +211,27 @@ mod tests {
             wild_or_town(conifer, YearsBp(0.0), nara, true, 0.0),
             conifer
         );
+    }
+
+    #[test]
+    fn jacarandas_grow_wild_in_the_andes_valleys_and_were_planted_in_pretoria() {
+        let share = |year, lat, lon, town| {
+            let entry = MixEntry {
+                kind: PlantKind::BroadleafTree,
+                share: 1.0,
+                height_m: [10.0, 25.0],
+            };
+            let tree = |k: u32| {
+                let roll = (k as f32 + 0.5) / 200.0;
+                wild_or_town(entry, YearsBp::of_year(year), dir(lat, lon), town, roll).kind
+            };
+            let found = (0..200).filter(|&k| tree(k) == PlantKind::Jacaranda);
+            found.count() as f32 / 200.0
+        };
+        assert!((share(1526, -23.5, -64.5, false) - 0.06).abs() < 0.01);
+        assert_eq!(share(1857, -25.75, 28.2, true), 0.0);
+        assert!((share(1991, -25.75, 28.2, true) - 0.4).abs() < 0.01);
+        assert_eq!(share(1991, -25.75, 28.2, false), 0.0);
+        assert_eq!(share(1991, 51.5, 0.0, true), 0.0);
     }
 }
