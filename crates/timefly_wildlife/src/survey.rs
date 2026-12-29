@@ -6,7 +6,7 @@
 
 use super::{
     animal_scale, bamboo, bears, boughs, cenozoic, clearance, desert, drinking, encounter, fauna,
-    feeding_site, herds, horses, modern, near_drawn_water, sightings::Sighting,
+    feeding_site, herds, horses, modern, near_drawn_water, on_foot, sightings::Sighting,
 };
 use bevy_math::{DVec3, Quat, Vec3, Vec3Swizzles};
 use timefly_core::fauna::Creature;
@@ -315,7 +315,9 @@ fn posed(plan: &mut Plan, kind: usize, first: &Plant) -> bool {
         plan.whole(boughs::DRAPED, at, yaw, 1., first.seed);
         return true;
     }
+    // Most bears are up and about, also where there is a trunk to claw.
     if let Some(model) = bears::clawing_model(animal)
+        && on_foot::up(kind, first.seed) == kind
         && let Some((at, yaw)) = bears::site(animal, view, h.forest, centre, h.trees, cleared)
     {
         plan.whole(model, at, yaw, 1., first.seed);
