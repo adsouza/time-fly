@@ -40,7 +40,7 @@ use timefly_core::settlement::{Landing, Site};
 use timefly_core::terrain::blended_water;
 
 use super::submarine::is_submarine;
-use super::{BoatPose, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
+use super::{BoatPose, Rig, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
 use crate::render_origin::RenderOrigin;
 use crate::scene::RegionCamera;
 use crate::settlement::SettlementTiles;
@@ -324,7 +324,7 @@ pub fn moor_boats(
                     continue;
                 }
                 placed.push((berth.at_m, length));
-                let root = spawn_hull(&mut commands, &assets, vessel, true);
+                let root = spawn_hull(&mut commands, &assets, vessel, Rig::Furled);
                 commands.entity(root).insert(Moored {
                     vessel,
                     berth,

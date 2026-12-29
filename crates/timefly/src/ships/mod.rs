@@ -33,6 +33,7 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod crew;
 mod cruise;
 mod cruise_pier;
 mod double_ender;
@@ -100,6 +101,7 @@ use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::landuse::LandUse;
+use crate::people::daylit;
 use crate::region::RegionSnapshotChanged;
 use crate::render_origin::RenderOrigin;
 use crate::scene::PlantView;
@@ -316,12 +318,27 @@ pub struct KitAssets {
     range_m: f32,
 }
 
+impl ShipAssets {
+    /// What the `limb`th part of the crew of this vessel's boats is, if it is one of someone.
+    fn crewman(&self, vessel: usize, limb: usize) -> Option<&craft::What> {
+        match &self.kits.get(vessel)?.as_ref()?.crew.get(limb)?.what {
+            CrewPart::Body(what) => Some(what),
+            CrewPart::Oar(..) => None,
+        }
+    }
+}
+
 /// A part of someone rowing or of their oars, and how each of it moves.
 #[derive(Clone)]
 struct CrewAssets {
-    mesh: Handle<Mesh>,
+    what: CrewPart,
     motions: Vec<craft::Motion>,
-    look: Handle<StandardMaterial>,
+}
+
+#[derive(Clone)]
+enum CrewPart {
+    Oar(Handle<Mesh>, Handle<StandardMaterial>),
+    Body(craft::What),
 }
 
 #[derive(Clone)]
@@ -512,9 +529,13 @@ fn craft_assets(
             .crew
             .into_iter()
             .map(|limb| CrewAssets {
-                mesh: meshes.add(limb.mesh),
+                what: match limb.what {
+                    craft::What::Oar(mesh) => {
+                        CrewPart::Oar(meshes.add(mesh), look(craft::Finish::Matte))
+                    }
+                    body => CrewPart::Body(body),
+                },
                 motions: limb.motions,
-                look: look(craft::Finish::Matte),
             })
             .collect(),
         range_m: (v.hull.length_m as f32 * CRAFT_RANGE_PER_M).min(SHIP_RANGE_M),
@@ -688,6 +709,7 @@ pub fn add_headless_ship_systems(app: &mut App) {
             Startup,
             load_ship_assets.run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
         )
+        .add_systems(Update, crew::draw_crews)
         .add_systems(
             Update,
             load_ship_assets
@@ -1055,11 +1077,18 @@ fn stream_ships(
             "boats on the drawn water"
         );
         for slot in 0..count {
-            let (root, wake) = spawn_boat(&mut commands, &assets, &mut meshes, shown.vessel);
+            let seed = slot_seed(&v.id, slot);
+            let (root, wake) = spawn_boat(
+                &mut commands,
+                &assets,
+                &mut meshes,
+                shown.vessel,
+                seed.into(),
+            );
             commands.entity(root).insert(Ship {
                 route: r,
                 slot,
-                seed: slot_seed(&v.id, slot),
+                seed,
                 phase_m: v.starting_phase_m(slot, count, shown.path.length_m()),
                 wake,
             });
@@ -1233,8 +1262,9 @@ fn spawn_boat(
     assets: &ShipAssets,
     meshes: &mut Assets<Mesh>,
     index: usize,
+    seed: u64,
 ) -> (Entity, Entity) {
-    let root = spawn_hull(commands, assets, index, false);
+    let root = spawn_hull(commands, assets, index, Rig::Set(seed));
     let surface = assets.kits[index]
         .as_ref()
         .and_then(|k| k.surface.clone())
@@ -1310,9 +1340,19 @@ fn range_to(range_m: f32) -> VisibilityRange {
     }
 }
 
+/// Whether a boat is out on the water.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rig {
+    /// Its sails are taken in, not drawn, and nobody rows it.
+    Furled,
+    /// Its sails are set, and one of those who may work it is aboard, by this seed.
+    Set(u64),
+}
+
 /// A boat of vessel `index` without its wake: its body parts and its sails at their mast feet
-/// (hidden until posed). A `furled` boat's sails are taken in: not drawn, and nobody rows it.
-fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled: bool) -> Entity {
+/// (hidden until posed).
+fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: Rig) -> Entity {
+    let furled = rig == Rig::Furled;
     let layer = RenderLayers::layer(TERRAIN_LAYER);
     let kit = assets.kits[index].as_ref();
     let range = range_to(kit.map_or(SHIP_RANGE_M, |k| k.range_m));
@@ -1378,12 +1418,30 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
                 let stroke = ShipStroke::Scope { foot: *foot };
                 b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
             }
-            for crew in kit.iter().flat_map(|k| &k.crew).filter(|_| !furled) {
+            if let Rig::Set(who) = rig {
+                let crew = kit.iter().flat_map(|k| &k.crew).enumerate();
                 let shown = range_to(CREW_RANGE_M.min(range.end_margin.end));
-                for stroke in crew.motions.iter().copied().map(ShipStroke::Crew) {
-                    let mut one = part(&crew.mesh, &crew.look, stroke.pose(0.0));
-                    one.5 = shown.clone();
-                    b.spawn((stroke, one));
+                for (limb, one) in crew {
+                    for stroke in one.motions.iter().copied().map(ShipStroke::Crew) {
+                        let at = stroke.pose(0.0);
+                        let place = (
+                            stroke,
+                            at,
+                            Visibility::Inherited,
+                            layer.clone(),
+                            shown.clone(),
+                        );
+                        let mut one_of = b.spawn(place);
+                        match &one.what {
+                            CrewPart::Oar(mesh, paint) => {
+                                one_of.insert((Mesh3d(mesh.clone()), MeshMaterial3d(paint.clone())))
+                            }
+                            CrewPart::Body(_) => {
+                                let vessel = index;
+                                one_of.insert((crew::Aboard { vessel, limb, who }, daylit()))
+                            }
+                        };
+                    }
                 }
             }
             for below in kit.iter().flat_map(|k| &k.below) {

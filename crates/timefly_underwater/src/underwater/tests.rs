@@ -79,6 +79,7 @@ fn the_shade_floors_sink_with_the_daylight() {
         include_str!("../../../timefly/assets/shaders/scatter.wesl"),
         include_str!("../../../timefly/assets/shaders/plants.wesl"),
         include_str!("../../../timefly/assets/shaders/coat.wesl"),
+        include_str!("../../../timefly/assets/shaders/people.wesl"),
         include_str!("../../../timefly/assets/shaders/settlement.wesl"),
         include_str!("../../../timefly/assets/shaders/landmark_surface.wesl"),
     ] {

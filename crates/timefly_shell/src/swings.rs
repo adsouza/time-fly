@@ -6,9 +6,11 @@ use std::collections::HashMap;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
+use timefly_geom::people::{Head, Mind};
 use timefly_geom::swings::{Design, Swing};
 
-use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
+use crate::people::{daylit, head_on};
+use crate::scene::TERRAIN_LAYER;
 
 /// How far off (m) the seats are drawn: a child is a few pixels tall there.
 const DRAWN_M: f32 = 250.0;
@@ -25,14 +27,12 @@ struct Hung(Swing);
 #[derive(Component)]
 struct Shins(Swing);
 
-/// One design's meshes: the seat with its child, and the lower legs with where the knees are.
-type Meshes = (Handle<Mesh>, Option<(Handle<Mesh>, Vec3)>);
-
-/// The meshes of the designs seen so far, and the one material.
-#[derive(Default)]
+/// One design's meshes: the seat with its child, whose head goes on it, and the lower legs with
+/// where the knees are.
 struct Drawn {
-    designs: HashMap<Design, Meshes>,
-    paint: Option<Handle<StandardMaterial>>,
+    hung: Handle<Mesh>,
+    head: Option<Head>,
+    shins: Option<(Handle<Mesh>, Vec3)>,
 }
 
 pub struct SwingsPlugin;
@@ -52,28 +52,21 @@ fn hang(
     mut commands: Commands,
     new: Query<(Entity, &Swings), Added<Swings>>,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut drawn: Local<Drawn>,
+    mut drawn: Local<HashMap<Design, Drawn>>,
 ) {
     for (parent, swings) in &new {
-        let paint = drawn.paint.get_or_insert_with(|| {
-            // Painted by the vertices; the shade's floor is a middling grey's.
-            materials.add(StandardMaterial {
-                emissive: shade_floor_emissive(Color::srgb(0.45, 0.42, 0.4)),
-                perceptual_roughness: 0.9,
-                reflectance: 0.2,
-                ..default()
-            })
-        });
-        let paint = paint.clone();
         for one in &swings.0 {
-            let (hung, shins) = drawn.designs.entry(one.design()).or_insert_with_key(|d| {
+            let drawn = drawn.entry(one.design()).or_insert_with_key(|d| {
                 let art = d.art();
                 let shins = art.shins.map(|(mesh, knee)| (meshes.add(mesh), knee));
-                (meshes.add(art.hung), shins)
+                Drawn {
+                    hung: meshes.add(art.hung),
+                    head: art.head,
+                    shins,
+                }
             });
             let look = (
-                MeshMaterial3d(paint.clone()),
+                daylit(),
                 RenderLayers::layer(TERRAIN_LAYER),
                 VisibilityRange::abrupt(0.0, DRAWN_M),
             );
@@ -81,13 +74,17 @@ fn hang(
             let seat = commands
                 .spawn((
                     Hung(*one),
-                    Mesh3d(hung.clone()),
+                    Mesh3d(drawn.hung.clone()),
                     look.clone(),
                     Transform::from_translation(at).with_rotation(turn),
                     ChildOf(parent),
                 ))
                 .id();
-            if let Some((mesh, knee)) = shins {
+            if let Some(head) = drawn.head {
+                let mind = Mind::new(one.seed, head.mind.rest);
+                commands.spawn((head_on(seat, Head { mind, ..head }), look.clone()));
+            }
+            if let Some((mesh, knee)) = &drawn.shins {
                 commands.spawn((
                     Shins(*one),
                     Mesh3d(mesh.clone()),
@@ -122,6 +119,7 @@ fn swing(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::people::Face;
     use timefly_geom::swings::{Seat, Wardrobe};
 
     fn one(seed: u64) -> Swing {
@@ -141,7 +139,6 @@ mod tests {
     fn a_playgrounds_swings_come_and_go_with_it() {
         let mut app = App::new();
         app.init_resource::<Assets<Mesh>>()
-            .init_resource::<Assets<StandardMaterial>>()
             .init_resource::<Time<Virtual>>()
             .add_plugins(SwingsPlugin);
         let swings: Vec<Swing> = (0..40).map(one).collect();
@@ -158,7 +155,9 @@ mod tests {
             (seats, world.query::<&Shins>().iter(world).count())
         };
         assert_eq!(count(&mut app), (40, children));
-        assert!(app.world().resource::<Assets<Mesh>>().len() < 2 * 9);
+        assert!(app.world().resource::<Assets<Mesh>>().len() < 2 * 25);
+        let world = app.world_mut();
+        assert_eq!(world.query::<&Face>().iter(world).count(), children);
         app.world_mut().entity_mut(park).despawn();
         assert_eq!(count(&mut app), (0, 0));
     }

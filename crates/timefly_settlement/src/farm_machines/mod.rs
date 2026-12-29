@@ -7,7 +7,9 @@
 use crate::prelude::*;
 use bevy_mesh::Mesh;
 use std::f32::consts::TAU;
-use timefly_geom::{Builder, oval, taper, vertex_colour};
+use timefly_geom::people::figure::{self, Clothes, Pose};
+use timefly_geom::people::{Figure, Folk, HEAD_M, Hat, Head, Headgear, Look};
+use timefly_geom::{Builder, taper, vertex_colour};
 
 pub mod bales;
 mod combine;
@@ -31,6 +33,8 @@ pub struct Spinning {
 /// A machine, in one mesh with its colours in the vertices but for what moves.
 pub struct Model {
     pub body: Mesh,
+    /// Whoever drives it, if it has no cab.
+    pub driver: Option<Figure>,
     /// The harrow or the header, which is lifted at the end of a line.
     pub tool: Mesh,
     /// How far (m) it is lifted.
@@ -66,19 +70,17 @@ const TAIL: Colour = [160, 18, 18];
 const BEACON: Colour = [236, 128, 20];
 
 /// Whoever drives a machine without a cab.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
 pub struct Driver {
-    pub skin: Colour,
-    pub shirt: Colour,
-    pub trousers: Colour,
-    pub hat: Colour,
-    /// A straw hat's wide brim, and not a cap's.
-    pub brim: bool,
+    look: Look,
+    seed: u64,
+    shirt: Colour,
+    worn: Headgear,
 }
 
 impl Driver {
-    /// A driver of the country about a present-day `lat`, `lon` (degrees), by a roll in [0, 1).
-    pub fn at(lat: f64, lon: f64, roll: f32) -> Driver {
+    /// A driver of the country about `lat`, `lon` (degrees) in `year`, by a roll in [0, 1).
+    pub fn at(lat: f64, lon: f64, year: i32, roll: f32) -> Driver {
         const SHIRTS: [Colour; 5] = [
             [86, 112, 150],
             [168, 60, 52],
@@ -92,23 +94,55 @@ impl Driver {
         let africa = within(-35., 16., -18., 52.);
         let south_asia = within(5., 32., 66., 92.);
         let skin = if africa {
-            [92, 62, 44]
+            [0.6, 1.0]
         } else if south_asia {
-            [138, 96, 68]
+            [0.4, 0.85]
         } else if within(-56., 32.5, -118., -34.) || within(12., 42., -18., 66.) {
-            [178, 132, 100]
+            [0.2, 0.65]
         } else if within(-11., 54., 92., 146.) {
-            [206, 164, 128]
+            [0.0, 0.4]
         } else {
-            [218, 174, 146]
+            [0.0, 0.8]
         };
-        let hot = lat.abs() < 40.;
-        Driver {
+        let seed = u64::from(roll.to_bits());
+        let folk = Folk {
             skin,
+            ..Folk::everyone(year).women(0.3)
+        };
+        // Those out in the sun wear straw with a wide brim.
+        let worn = if lat.abs() < 40. {
+            Headgear::new(Hat::Wide(11), [206, 184, 132])
+        } else if year < 1960 {
+            Headgear::new(Hat::Cap, [104, 98, 86])
+        } else {
+            Headgear::new(Hat::Peak, [58, 92, 64])
+        };
+        Driver {
+            look: Look::new(seed, folk),
+            seed,
             shirt: SHIRTS[(roll * SHIRTS.len() as f32) as usize % SHIRTS.len()],
-            trousers: [58, 64, 82],
-            hat: if hot { [206, 184, 132] } else { [70, 72, 66] },
-            brim: hot,
+            worn,
+        }
+    }
+
+    /// On a seat at `hips`, with both hands on a steering wheel at `wheel`.
+    fn seated(self, hips: Vec3, wheel: Vec3) -> Figure {
+        let both = |at: Vec3, out: f32| [at - Vec3::Z * out, at + Vec3::Z * out];
+        let pose = Pose {
+            hips,
+            neck: hips + Vec3::new(-0.03, 0.51 * self.look.tall(), 0.),
+            hands: both(wheel, 0.18),
+            ankles: both(hips + Vec3::new(0.52, -0.37, 0.), 0.17),
+            knees: Vec3::new(1., 1., 0.),
+            size: 1.,
+        };
+        let clothes = Clothes {
+            sleeves: 0.5,
+            ..Clothes::new(self.shirt, [58, 64, 82], [46, 36, 30])
+        };
+        Figure {
+            body: figure::body(&self.look, &clothes, &pose).mesh(),
+            head: Head::new(self.look, self.worn, pose.neck, self.seed),
         }
     }
 }
@@ -170,6 +204,14 @@ impl Parts {
             (l.min(*p), h.max(*p))
         });
         ((low + high) / 2., (high - low) / 2.)
+    }
+
+    /// The same about whoever drives it too.
+    fn bounds_with(&self, driver: Option<&Figure>) -> (Vec3, Vec3) {
+        let (middle, half) = self.bounds();
+        let high = driver.map_or(0., |d| d.head.neck.y + HEAD_M);
+        let up = (high - middle.y - half.y).max(0.) / 2.;
+        (middle + Vec3::Y * up, half + Vec3::Y * up)
     }
 }
 
@@ -308,48 +350,6 @@ fn fender(b: &mut Builder, axle: Vec3, radius: f32, width: f32, [from, to]: [f32
         let long = 2. * radius * (step / 2.).tan() * 1.06;
         let at = axle + turn * Vec3::X * radius;
         b.cuboid(at, Vec3::new(0.03, long, width), turn);
-    }
-}
-
-/// A person on a seat at `hips`, with both hands on a steering wheel at `wheel`.
-fn seated(parts: &mut Parts, driver: Driver, hips: Vec3, wheel: Vec3) {
-    let shoulders = hips + Vec3::new(-0.04, 0.5, 0.);
-    taper(parts.of(driver.shirt), hips, shoulders, 0.16, 0.19);
-    oval(
-        parts.of(driver.shirt),
-        shoulders,
-        Vec3::new(0.12, 0.09, 0.23),
-    );
-    for side in [-1.0, 1.0f32] {
-        let z = Vec3::Z * side;
-        let elbow = shoulders.lerp(wheel, 0.5) + z * 0.24 - Vec3::Y * 0.1;
-        let hand = wheel + z * 0.15;
-        taper(
-            parts.of(driver.shirt),
-            shoulders + z * 0.2,
-            elbow,
-            0.055,
-            0.048,
-        );
-        taper(parts.of(driver.skin), elbow, hand, 0.042, 0.035);
-        let knee = hips + Vec3::new(0.42, 0.06, 0.) + z * 0.17;
-        let foot = knee + Vec3::new(0.12, -0.44, 0.);
-        taper(parts.of(driver.trousers), hips + z * 0.09, knee, 0.09, 0.07);
-        taper(parts.of(driver.trousers), knee, foot, 0.065, 0.055);
-        let shoe = foot + Vec3::new(0.06, -0.02, 0.);
-        parts.block(BLACK, shoe.to_array(), [0.24, 0.08, 0.1]);
-    }
-    let head = shoulders + Vec3::new(0.03, 0.24, 0.);
-    taper(parts.of(driver.skin), shoulders, head, 0.06, 0.06);
-    oval(parts.of(driver.skin), head, Vec3::new(0.1, 0.125, 0.085));
-    let brow = head + Vec3::Y * 0.045;
-    let hat = parts.of(driver.hat);
-    taper(hat, brow, brow + Vec3::Y * 0.1, 0.108, 0.085);
-    if driver.brim {
-        taper(hat, brow, brow + Vec3::Y * 0.015, 0.22, 0.21);
-    } else {
-        let peak = brow + Vec3::new(0.12, 0.01, 0.);
-        hat.cuboid(peak, Vec3::new(0.12, 0.015, 0.14), Quat::IDENTITY);
     }
 }
 

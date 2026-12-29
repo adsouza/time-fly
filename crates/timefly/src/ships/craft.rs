@@ -8,10 +8,12 @@
 
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
-use timefly_geom::{Builder, oval, taper};
+use timefly_geom::people::Head;
+use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
+use super::crew::{Dress, Hand, Part, Post};
 use super::{double_ender, ferry, gondola, houseboat, rowboat, townboat, trajinera, vaporetto};
 
 /// How a part takes the light.
@@ -340,9 +342,9 @@ impl Lines {
 }
 
 /// How high (m) a rower's hands are over the deck and how far ahead of the feet, upright.
-const HANDS_M: Vec2 = Vec2::new(0.36, 1.06);
+pub(super) const HANDS_M: Vec2 = Vec2::new(0.36, 1.06);
 /// How far (m) from the middle of the body toward the oar.
-const HANDS_OUT_M: f32 = 0.2;
+pub(super) const HANDS_OUT_M: f32 = 0.2;
 /// The lean (radians) at the start and the end of a stroke.
 const LEAN: [f32; 2] = [-0.03, 0.34];
 /// A stroke's time (s), and the share of it that drives the boat on.
@@ -352,24 +354,42 @@ const DRIVE: f32 = 0.45;
 const LOOM_M: f32 = 1.0;
 const SHAFT_M: f32 = 2.75;
 
+/// What a [`Limb`] is.
+#[derive(Clone)]
+pub enum What {
+    Oar(Mesh),
+    /// A part of someone, who may be any of several people.
+    Body(Hand, Part),
+}
+
 /// A part of someone aboard, or their oar, and each place it is drawn in.
 #[derive(Clone)]
 pub struct Limb {
-    pub mesh: Mesh,
+    pub what: What,
     pub motions: Vec<Motion>,
+}
+
+impl What {
+    /// Its mesh, and the head on it, if it is of the `who`th person who may be aboard.
+    pub fn mesh(&self, who: u64) -> (Mesh, Option<Head>) {
+        match self {
+            What::Oar(mesh) => (mesh.clone(), None),
+            What::Body(hand, part) => hand.part(*part, who),
+        }
+    }
 }
 
 /// How a [`Limb`] moves with the stroke.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Motion {
-    /// Not at all.
-    Still,
     /// The body of someone standing, about the feet.
     Stand(RowerAt),
     /// The oar of one who stands, about its crutch, its blade along `+x`.
     Oar(RowerAt),
     /// The body of someone sculling, about the hips.
     Sit(Sculler),
+    /// Their legs, which stay where they are.
+    Seat(Sculler),
     /// A sculler's arm on this side, about the shoulder, a metre long along `+x`.
     Arm(Sculler, f32),
     /// A sculler's oar on this side, about its pin, its blade along `+x`.
@@ -384,10 +404,10 @@ impl Motion {
     /// Its pose `t` seconds into the voyage.
     pub fn pose(&self, t: f32) -> Transform {
         match self {
-            Motion::Still => Transform::IDENTITY,
             Motion::Stand(at) => at.body_at(t),
             Motion::Oar(at) => at.oar_at(t),
             Motion::Sit(at) => at.body_at(t),
+            Motion::Seat(at) => at.seat(),
             Motion::Arm(at, side) => at.arm_at(t, *side),
             Motion::Scull(at, side) => at.oar_at(t, *side),
             Motion::Push(at) => at.stance().body_at(t),
@@ -440,10 +460,14 @@ const SHOULDER_M: Vec3 = Vec3::new(0.05, 0.44, 0.19);
 impl Sculler {
     pub fn body_at(&self, t: f32) -> Transform {
         let lean = SWING[0] + (SWING[1] - SWING[0]) * drive(t);
-        // The body is modelled facing ahead.
-        Transform::from_translation(self.hips).with_rotation(
-            Quat::from_rotation_z(lean) * Quat::from_rotation_y(std::f32::consts::PI),
-        )
+        let seat = self.seat();
+        seat.with_rotation(Quat::from_rotation_z(lean) * seat.rotation)
+    }
+
+    /// Where the hips are; those of a body that is modelled facing ahead.
+    fn seat(&self) -> Transform {
+        Transform::from_translation(self.hips)
+            .with_rotation(Quat::from_rotation_y(std::f32::consts::PI))
     }
 
     fn pin_on(&self, side: f32) -> Vec3 {
@@ -482,31 +506,6 @@ impl Sculler {
 
     /// The sculler in `dress`, with oars of `wood`.
     pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> Vec<Limb> {
-        let mut legs = Layers::default();
-        for side in [-1.0, 1.0] {
-            let hip = self.hips + Vec3::new(0.0, 0.0, side * 0.09);
-            let foot = Vec3::new(self.hips.x - 0.74, self.floor_m, side * 0.12);
-            let knee = hip.lerp(foot, 0.5) + Vec3::new(-0.04, 0.24, side * 0.03);
-            let cloth = legs.of(dress.legs[0]);
-            taper(cloth, hip, knee, 0.092, 0.066);
-            taper(cloth, knee, foot + Vec3::Y * 0.08, 0.066, 0.048);
-            legs.of(SHOE).cuboid(
-                foot + Vec3::new(-0.04, 0.05, 0.0),
-                Vec3::new(0.24, 0.09, 0.09),
-                Quat::from_rotation_z(-0.5),
-            );
-        }
-        let mut body = Layers::default();
-        torso(&mut body, dress, |t| {
-            Vec3::new(0.04 * t, 0.54 * t - 0.05, 0.0)
-        });
-        let mut arm = Layers::default();
-        let sleeve = arm.of(dress.shirt[0]);
-        oval(sleeve, Vec3::ZERO, Vec3::new(0.09, 0.06, 0.06));
-        taper(sleeve, Vec3::ZERO, Vec3::X * 0.55, 0.056, 0.044);
-        let skin = arm.of(SKIN);
-        taper(skin, Vec3::X * 0.55, Vec3::X * 0.97, 0.038, 0.028);
-        oval(skin, Vec3::X * 0.98, Vec3::new(0.07, 0.042, 0.042));
         let mut oar = Builder::default();
         let [out, inboard] = SCULL_M;
         taper(
@@ -522,21 +521,20 @@ impl Sculler {
             Quat::IDENTITY,
         );
         let both = |f: fn(Sculler, f32) -> Motion| vec![f(self, -1.0), f(self, 1.0)];
+        let post = Post::Sitting {
+            floor_m: self.floor_m - self.hips.y,
+        };
+        let hand = Hand::new(*dress, post, self.hips);
+        let of = |part, motions| Limb {
+            what: What::Body(hand, part),
+            motions,
+        };
         vec![
+            of(Part::Legs, vec![Motion::Seat(self)]),
+            of(Part::Trunk, vec![Motion::Sit(self)]),
+            of(Part::Arm, both(Motion::Arm)),
             Limb {
-                mesh: legs.mesh().expect("legs"),
-                motions: vec![Motion::Still],
-            },
-            Limb {
-                mesh: body.mesh().expect("a body"),
-                motions: vec![Motion::Sit(self)],
-            },
-            Limb {
-                mesh: arm.mesh().expect("an arm"),
-                motions: both(Motion::Arm),
-            },
-            Limb {
-                mesh: painted(&oar, |_| linear(wood)),
+                what: What::Oar(painted(&oar, |_| linear(wood))),
                 motions: both(Motion::Scull),
             },
         ]
@@ -573,11 +571,14 @@ impl RowerAt {
     pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 2] {
         [
             Limb {
-                mesh: person_mesh(dress, self.side),
+                what: What::Body(
+                    Hand::new(*dress, Post::Standing { side: self.side }, self.feet),
+                    Part::Whole,
+                ),
                 motions: vec![Motion::Stand(self)],
             },
             Limb {
-                mesh: oar_mesh(wood),
+                what: What::Oar(oar_mesh(wood)),
                 motions: vec![Motion::Oar(self)],
             },
         ]
@@ -631,11 +632,14 @@ impl PolerAt {
         taper(&mut pole, Vec3::X * -over, Vec3::X * under, 0.022, 0.03);
         [
             Limb {
-                mesh: person_mesh(dress, self.side),
+                what: What::Body(
+                    Hand::new(*dress, Post::Standing { side: self.side }, self.feet),
+                    Part::Whole,
+                ),
                 motions: vec![Motion::Push(self)],
             },
             Limb {
-                mesh: painted(&pole, |_| linear(wood)),
+                what: What::Oar(painted(&pole, |_| linear(wood))),
                 motions: vec![Motion::Pole(self)],
             },
         ]
@@ -658,147 +662,6 @@ fn oar_mesh(wood: [u8; 3]) -> Mesh {
         Quat::IDENTITY,
     );
     painted(&b, |_| linear(wood))
-}
-
-/// A hat's shape.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Hat {
-    /// A flat straw hat with a ribbon.
-    Boater([u8; 3]),
-    /// A soft cap.
-    Cap,
-    /// A wide cone of straw or palm leaf.
-    Cone,
-    /// None.
-    Bare,
-}
-
-/// What a rower wears.
-#[derive(Clone, Copy, Debug)]
-pub struct Dress {
-    pub legs: [[u8; 3]; 2],
-    /// Bands down the body, by turns.
-    pub shirt: [[u8; 3]; 2],
-    pub sash: [u8; 3],
-    pub hat: Hat,
-    pub hat_colour: [u8; 3],
-}
-
-const SKIN: [u8; 3] = [196, 146, 112];
-const HAIR: [u8; 3] = [52, 38, 30];
-const SHOE: [u8; 3] = [30, 27, 26];
-
-/// A person 1.75 m tall about the feet, standing with one foot ahead of the other, both hands on
-/// an oar on `side`.
-fn person_mesh(dress: &Dress, side: f32) -> Mesh {
-    let mut layers = Layers::default();
-    let hip = 0.92;
-    for (k, foot) in [Vec3::new(0.2, 0.0, 0.1), Vec3::new(-0.2, 0.0, -0.1)]
-        .into_iter()
-        .enumerate()
-    {
-        let knee = Vec3::new(foot.x * 0.62 + 0.05, 0.5, foot.z * 0.95);
-        let top = Vec3::new(foot.x * 0.15, hip, foot.z * 0.85);
-        let cloth = layers.of(dress.legs[k]);
-        taper(cloth, top, knee, 0.093, 0.068);
-        taper(cloth, knee, foot + Vec3::Y * 0.07, 0.068, 0.05);
-        let toe = foot + Vec3::new(0.05, 0.04, 0.0);
-        layers
-            .of(SHOE)
-            .cuboid(toe, Vec3::new(0.26, 0.08, 0.09), Quat::IDENTITY);
-    }
-    // Leaning a little into the oar.
-    let spine = |t: f32| Vec3::new(0.02 + 0.07 * t, hip - 0.04 + 0.54 * t, 0.0);
-    torso(&mut layers, dress, spine);
-    let shoulders = spine(0.9);
-    let hands = Vec3::new(HANDS_M.x, HANDS_M.y, side * HANDS_OUT_M);
-    for arm in [-1.0, 1.0] {
-        let shoulder = shoulders + Vec3::new(0.0, 0.0, arm * 0.2);
-        let hand = hands + Vec3::new(-0.03 * arm * side, 0.03 * arm * side, 0.05 * arm);
-        let elbow = shoulder.lerp(hand, 0.5) + Vec3::new(-0.03, -0.09, arm * 0.06);
-        taper(layers.of(dress.shirt[1]), shoulder, elbow, 0.055, 0.045);
-        taper(
-            layers.of(dress.shirt[0]),
-            elbow,
-            elbow.lerp(hand, 0.55),
-            0.044,
-            0.038,
-        );
-        let skin = layers.of(SKIN);
-        taper(skin, elbow.lerp(hand, 0.55), hand, 0.034, 0.03);
-        oval(skin, hand, Vec3::splat(0.045));
-    }
-    layers.mesh().expect("a person has parts")
-}
-
-/// Someone's body and head: in bands up `spine`, from the waist (0) to the neck (1).
-fn torso(layers: &mut Layers, dress: &Dress, spine: impl Fn(f32) -> Vec3) {
-    let waist = |t: f32| 0.125 + 0.05 * (std::f32::consts::PI * (0.1 + 0.62 * t)).sin();
-    const BANDS: usize = 8;
-    for k in 0..BANDS {
-        let (a, b) = (k as f32 / BANDS as f32, (k + 1) as f32 / BANDS as f32);
-        let mut band = Builder::default();
-        taper(&mut band, spine(a), spine(b), waist(a), waist(b));
-        // Broader across the shoulders than it is deep.
-        let colour = if k == 0 {
-            dress.sash
-        } else {
-            dress.shirt[k % 2]
-        };
-        layers
-            .of(colour)
-            .append_with(&band, |p| p * Vec3::new(1.0, 1.0, 1.28));
-    }
-    taper(
-        layers.of(dress.shirt[0]),
-        spine(1.0),
-        spine(1.0) + Vec3::Y * 0.05,
-        waist(1.0),
-        0.06,
-    );
-    let head = spine(1.0) + Vec3::new(0.03, 0.2, 0.0);
-    let skin = layers.of(SKIN);
-    taper(skin, spine(1.0), head, 0.055, 0.05);
-    oval(skin, head, Vec3::new(0.095, 0.125, 0.08));
-    oval(
-        layers.of(HAIR),
-        head + Vec3::new(-0.022, 0.025, 0.0),
-        Vec3::new(0.09, 0.115, 0.088),
-    );
-    let brow = head + Vec3::Y * 0.075;
-    match dress.hat {
-        Hat::Boater(ribbon) => {
-            let straw = layers.of(dress.hat_colour);
-            taper(straw, brow, brow + Vec3::Y * 0.018, 0.19, 0.19);
-            taper(
-                straw,
-                brow + Vec3::Y * 0.055,
-                brow + Vec3::Y * 0.095,
-                0.108,
-                0.104,
-            );
-            taper(
-                layers.of(ribbon),
-                brow + Vec3::Y * 0.015,
-                brow + Vec3::Y * 0.056,
-                0.111,
-                0.11,
-            );
-        }
-        Hat::Cap => {
-            let cap = layers.of(dress.hat_colour);
-            oval(
-                cap,
-                brow + Vec3::new(-0.02, 0.03, 0.0),
-                Vec3::new(0.12, 0.07, 0.11),
-            );
-        }
-        Hat::Cone => {
-            let straw = layers.of(dress.hat_colour);
-            taper(straw, brow, brow + Vec3::Y * 0.17, 0.24, 0.012);
-        }
-        Hat::Bare => {}
-    }
 }
 
 #[cfg(test)]
@@ -854,7 +717,7 @@ mod tests {
             let crew: usize = c
                 .crew
                 .iter()
-                .map(|limb| limb.motions.len() * triangle_count(&limb.mesh))
+                .map(|limb| limb.motions.len() * triangle_count(&limb.what.mesh(3).0))
                 .sum();
             let most = if hull.length_m < 40.0 { 6_000 } else { 9_000 };
             assert!(

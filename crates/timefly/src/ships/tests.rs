@@ -1004,7 +1004,8 @@ fn a_boat_is_spawned_with_all_its_kit() {
         for furled in [false, true] {
             let root = world
                 .run_system_once(move |mut commands: Commands, assets: Res<ShipAssets>| {
-                    spawn_hull(&mut commands, &assets, index, furled)
+                    let rig = if furled { Rig::Furled } else { Rig::Set(5) };
+                    spawn_hull(&mut commands, &assets, index, rig)
                 })
                 .unwrap();
             assert_eq!(world.get::<Visibility>(root), Some(&Visibility::Hidden));

@@ -4,7 +4,6 @@
 //! The shapes are close to photographs of a Bajaj RE, a Bangkok tuk-tuk, a Phnom Penh remork, a
 //! Manila tricycle and a Lima mototaxi.
 use super::display::Line;
-use super::driver::{Rider, ride};
 use super::*;
 use timefly_core::transport::buses::trikes::{Hue, Trike};
 use timefly_geom::oval;
@@ -169,37 +168,25 @@ fn roof(b: &mut Builder, ends: [f32; 2], side: f32, y: [f32; 2]) {
     );
 }
 
-const INDIAN: Rider = Rider {
-    // Khaki, as the rules of India's cities have it.
-    shirt: [176, 152, 106],
-    trousers: [120, 104, 76],
-    skin: [132, 88, 58],
-    cap: None,
-};
-const THAI: Rider = Rider {
-    shirt: [62, 92, 150],
-    trousers: [58, 60, 66],
-    skin: [196, 144, 104],
-    cap: None,
-};
-const KHMER: Rider = Rider {
-    shirt: [222, 220, 210],
-    trousers: [66, 70, 84],
-    skin: [168, 116, 78],
-    cap: Some([48, 62, 96]),
-};
-const FILIPINO: Rider = Rider {
-    shirt: [186, 54, 48],
-    trousers: [70, 86, 116],
-    skin: [184, 130, 90],
-    cap: Some([36, 38, 44]),
-};
-const PERUVIAN: Rider = Rider {
-    shirt: [92, 120, 96],
-    trousers: [60, 66, 82],
-    skin: [168, 116, 78],
-    cap: Some([168, 40, 38]),
-};
+/// How long the motorcycles of a remork and a tricycle are between their axles, and how far to the
+/// right the tricycle's is.
+const REMORK_M: f32 = 1.24;
+const TRICYCLE_M: f32 = 1.26;
+const TRICYCLE_LEFT: f32 = -0.42;
+/// How far ahead of its back axle a motorcycle's rider sits.
+const SADDLE_M: f32 = 0.32;
+
+/// Where the driver's hips are.
+pub(super) fn seat(trike: Trike) -> Vec3 {
+    let [front, _] = axles(trike);
+    match trike {
+        Trike::Auto => Vec3::new(0.2, 0.57, 0.0),
+        Trike::TukTuk => Vec3::new(0.24, 0.66, 0.0),
+        Trike::Remork => Vec3::new(front - REMORK_M + SADDLE_M, 0.76, 0.0),
+        Trike::Tricycle => Vec3::new(front - TRICYCLE_M + SADDLE_M, 0.76, TRICYCLE_LEFT),
+        Trike::Mototaxi => Vec3::new(0.08, 0.77, 0.0),
+    }
+}
 
 fn auto(shapes: &mut Shapes) {
     let [front, back] = axles(Trike::Auto);
@@ -289,7 +276,6 @@ fn auto(shapes: &mut Shapes) {
     headlamp(shapes, [1.29, 0.68, 0.0], 0.085);
     block(shapes.fixed(WHITE), [1.27, 0.5, 0.0], [0.02, 0.09, 0.3]);
     tail(shapes, -1.305, 0.62, 0.5);
-    ride(shapes, Vec3::new(0.2, 0.57, 0.0), &INDIAN);
 }
 
 fn tuk_tuk(shapes: &mut Shapes) {
@@ -370,18 +356,17 @@ fn tuk_tuk(shapes: &mut Shapes) {
         headlamp(shapes, [end - 0.14, 0.74, z], 0.05);
     }
     tail(shapes, -1.41, 0.62, 0.52);
-    ride(shapes, Vec3::new(0.24, 0.66, 0.0), &THAI);
 }
 
-/// A motorcycle whose axles are at `axles`, `z` m to the right, with its rider.
-fn motorcycle(shapes: &mut Shapes, axles: [f32; 2], z: f32, rider: &Rider) {
+/// A motorcycle whose axles are at `axles`, `z` m to the right, ridden by its driver.
+fn motorcycle(shapes: &mut Shapes, axles: [f32; 2], z: f32) {
     let [front, back] = axles;
     const WHEEL: f32 = 0.29;
     let v = |x: f32, y: f32| [x, y, z];
     for x in [front, back] {
         wheel(shapes, [x, z], WHEEL, 0.08);
     }
-    let (head, seat) = (front - 0.3, back + 0.32);
+    let (head, seat) = (front - 0.3, back + SADDLE_M);
     let chrome = shapes.fixed(CHROME);
     for side in [-0.07, 0.07] {
         bar(
@@ -422,13 +407,12 @@ fn motorcycle(shapes: &mut Shapes, axles: [f32; 2], z: f32, rider: &Rider) {
         Vec3::new(0.2, 0.045, 0.06),
     );
     headlamp(shapes, [head + 0.14, 0.9, z], 0.085);
-    ride(shapes, Vec3::new(seat, 0.76, z), rider);
 }
 
 fn remork(shapes: &mut Shapes) {
     let [front, back] = axles(Trike::Remork);
-    let motorcycle_back = front - 1.24;
-    motorcycle(shapes, [front, motorcycle_back], 0.0, &KHMER);
+    let motorcycle_back = front - REMORK_M;
+    motorcycle(shapes, [front, motorcycle_back], 0.0);
     // The carriage: a tub open at its sides, with two benches face to face.
     let (nose, end) = (motorcycle_back - 0.5, back - 0.83);
     for z in [-0.6, 0.6] {
@@ -481,8 +465,8 @@ fn remork(shapes: &mut Shapes) {
 fn tricycle(shapes: &mut Shapes) {
     let [front, back] = axles(Trike::Tricycle);
     // The motorcycle on the left, and the sidecar's wheel beside its back one.
-    let (left, right) = (-0.42, 0.66);
-    motorcycle(shapes, [front, front - 1.26], left, &FILIPINO);
+    let (left, right) = (TRICYCLE_LEFT, 0.66);
+    motorcycle(shapes, [front, front - TRICYCLE_M], left);
     wheel(shapes, [back + 0.22, right], 0.27, 0.08);
     let body = shapes.of(Paint::Livery);
     let tub = |y, front, back, cut| Level {
@@ -589,7 +573,7 @@ fn mototaxi(shapes: &mut Shapes) {
     tail(shapes, -1.31, 0.6, 0.46);
 }
 
-/// The front half of a motorcycle on `axles`, with its rider.
+/// The front half of a motorcycle on `axles`, ridden by its driver.
 fn motorcycle_front(shapes: &mut Shapes, [front, back]: [f32; 2]) {
     const WHEEL: f32 = 0.27;
     wheel(shapes, [front, 0.0], WHEEL, 0.09);
@@ -624,7 +608,6 @@ fn motorcycle_front(shapes: &mut Shapes, [front, back]: [f32; 2]) {
         Vec3::new(0.21, 0.045, 0.07),
     );
     headlamp(shapes, [head + 0.14, 0.9, 0.0], 0.085);
-    ride(shapes, Vec3::new(0.08, 0.77, 0.0), &PERUVIAN);
 }
 
 #[cfg(test)]

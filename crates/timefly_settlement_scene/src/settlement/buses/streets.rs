@@ -8,6 +8,7 @@ use std::sync::Weak;
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
@@ -62,6 +63,7 @@ pub(super) struct Traffic {
     pub most: usize,
     /// What the drivers of horses and oxen wear.
     pub garb: Garb,
+    pub year: CalendarYear,
 }
 
 impl Traffic {
@@ -87,6 +89,7 @@ impl Traffic {
             mix,
             most,
             garb,
+            year,
         })
     }
 }

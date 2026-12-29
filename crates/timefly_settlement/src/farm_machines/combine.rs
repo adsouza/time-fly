@@ -122,12 +122,18 @@ pub fn combine(kind: Combine, crop: Crop, roll: f32, driver: Driver) -> Model {
     let paint = COMBINE_PAINTS[(roll * n as f32) as usize % n];
     let shape = Shape::of(kind);
     let mut parts = Parts::default();
-    match kind {
-        Combine::Open => open(&mut parts, paint, &shape, driver),
-        Combine::Cab => cab(&mut parts, paint, &shape),
-        Combine::Large => large(&mut parts, paint, &shape),
-        Combine::Paddy => paddy(&mut parts, paint, &shape, driver),
-    }
+    let driver = match kind {
+        Combine::Open => Some(open(&mut parts, paint, &shape, driver)),
+        Combine::Cab => {
+            cab(&mut parts, paint, &shape);
+            None
+        }
+        Combine::Large => {
+            large(&mut parts, paint, &shape);
+            None
+        }
+        Combine::Paddy => Some(paddy(&mut parts, paint, &shape, driver)),
+    };
     let mut tool = Parts::default();
     let reel = if crop == Crop::Corn {
         snouts(&mut tool, paint, &shape);
@@ -151,7 +157,7 @@ pub fn combine(kind: Combine, crop: Crop, roll: f32, driver: Driver) -> Model {
             })
             .into()
     };
-    let (middle, half) = parts.bounds();
+    let (middle, half) = parts.bounds_with(driver.as_ref());
     let (tool_middle, tool_half) = tool.bounds();
     let mut solid = vec![(middle, half), (tool_middle, tool_half)];
     for (wheel, x) in [(shape.front, 0.), (shape.rear, -shape.base)] {
@@ -162,6 +168,7 @@ pub fn combine(kind: Combine, crop: Crop, roll: f32, driver: Driver) -> Model {
     }
     Model {
         body: parts.mesh(),
+        driver,
         tool: tool.mesh(),
         lift: if kind == Combine::Paddy { 0.25 } else { 0.5 },
         wheels,
@@ -320,7 +327,7 @@ fn spout(parts: &mut Parts, colour: Colour, shape: &Shape, long: f32) {
 
 /// A machine of the first decades: belts and pulleys on its sides, the driver up in front in the
 /// sun and the dust.
-fn open(parts: &mut Parts, paint: Paint, shape: &Shape, driver: Driver) {
+fn open(parts: &mut Parts, paint: Paint, shape: &Shape, driver: Driver) -> Figure {
     let (half, top) = (shape.half, shape.top);
     parts.body(
         paint.body,
@@ -396,8 +403,8 @@ fn open(parts: &mut Parts, paint: Paint, shape: &Shape, driver: Driver) {
     parts.bar(IRON, [0.18, floor, 0.], [0.18, floor + 0.5, 0.], 0.04);
     let wheel = Vec3::new(0.7, floor + 0.92, 0.);
     steering(parts, Vec3::new(0.98, floor, 0.), wheel);
-    seated(parts, driver, hips, wheel);
     ladder(parts, 0.9, -0.86, floor);
+    driver.seated(hips, wheel)
 }
 
 /// The steps up to a platform or a cab on the left side.
@@ -548,7 +555,7 @@ fn large(parts: &mut Parts, paint: Paint, shape: &Shape) {
 }
 
 /// A rice combine: a box on a pair of rubber tracks, narrow enough for a small paddy.
-fn paddy(parts: &mut Parts, paint: Paint, shape: &Shape, driver: Driver) {
+fn paddy(parts: &mut Parts, paint: Paint, shape: &Shape, driver: Driver) -> Figure {
     for side in [-1., 1.0f32] {
         track(parts, 0.45, -1.5, side * shape.front.track);
     }
@@ -575,7 +582,7 @@ fn paddy(parts: &mut Parts, paint: Paint, shape: &Shape, driver: Driver) {
     let wheel = Vec3::new(1.0, 1.85, 0.35);
     parts.block(paint.body, [1.14, 1.35, 0.35], [0.14, 0.75, 0.6]);
     steering(parts, Vec3::new(1.14, 1.6, 0.35), wheel);
-    seated(parts, driver, hips, wheel);
+    driver.seated(hips, wheel)
 }
 
 /// One rubber track about its rollers, between `front` and `back`.

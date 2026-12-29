@@ -17,6 +17,7 @@ mod tunnel;
 use bevy_math::{DVec3, Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::transport::subway::trains::{FLOOR_M, Moment, Service, Stock};
+use timefly_geom::people::Head;
 
 pub use cabin::{Block, Cabin};
 pub use cars::{fleet, signs};
@@ -40,8 +41,11 @@ pub struct Car {
     pub inside: Mesh,
     /// The advertisements over the windows, which are on the year's sheet of them.
     pub ads: Mesh,
-    /// The people in it, who are lit the same.
+    /// What the people in it read, which is lit the same.
+    pub papers: Mesh,
+    /// Those people's bodies ([`timefly_geom::people`]), and their heads.
     pub riders: Mesh,
+    pub heads: Vec<Head>,
     /// The doors of one side, all shut: the right side's.
     pub shut: Mesh,
     /// The right side's leaves that open ahead, and those that open back.

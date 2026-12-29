@@ -13,7 +13,7 @@ pub use timefly_shell::{
     aerialways, airports, airships, application, args, art, asset_retry, audio, balloons, boulders,
     build_features, clock, cloud, clusters, creature, data, device_tilt, diagnostics, discoveries,
     escalators, flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table,
-    grid_load, hydro, idle_views, landmarks, landuse, navigation, night, railways, region,
+    grid_load, hydro, idle_views, landmarks, landuse, navigation, night, people, railways, region,
     render_origin, resume, scatter, scene, session, settings, sky, spotting, storage, subway,
     swings, tables, tanks, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
@@ -414,7 +414,11 @@ pub fn app(
                 warplanes::WarplanesPlugin,
                 tanks::TanksPlugin,
             ),
-            (landmarks::LandmarksPlugin, swings::SwingsPlugin),
+            (
+                landmarks::LandmarksPlugin,
+                swings::SwingsPlugin,
+                people::PeoplePlugin,
+            ),
             volcano::VolcanoPlugin,
             plants::PlantPlugin,
             voxel::VoxelRockPlugin,

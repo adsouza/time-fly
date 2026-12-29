@@ -9,6 +9,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
 use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
@@ -18,15 +19,18 @@ use timefly_core::transport::arrivals;
 use timefly_core::transport::stock::Car as Engine;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
 use timefly_core::transport::subway::{Station, stations};
+use timefly_geom::people::Head;
 use timefly_railways::subway::trains::{
     Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, signs, slide_m,
 };
 use timefly_railways::subway::{Era, Plan};
 
 use super::clocks::Clocks;
-use super::{finished, seen, tunnel_part};
+use super::{TUNNEL_LAYER, finished, seen, tunnel_part};
 use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
+use crate::people::{head_on, lamplit};
 use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::{Body, Bounds};
 use crate::spotting::Spottable;
 
@@ -84,7 +88,9 @@ struct CarMeshes {
     body: Handle<Mesh>,
     inside: Handle<Mesh>,
     ads: Handle<Mesh>,
+    papers: Handle<Mesh>,
     riders: Handle<Mesh>,
+    heads: Vec<Head>,
     shut: Handle<Mesh>,
     leaves: [Handle<Mesh>; 2],
 }
@@ -95,7 +101,9 @@ impl CarMeshes {
             body: meshes.add(car.body),
             inside: meshes.add(car.inside),
             ads: meshes.add(car.ads),
+            papers: meshes.add(car.papers),
             riders: meshes.add(car.riders),
+            heads: car.heads,
             shut: meshes.add(car.shut),
             leaves: [car.fore, car.aft].map(|m| meshes.add(m)),
         }
@@ -590,7 +598,8 @@ impl Running {
             let straight = Transform::default();
             hang(&meshes.inside, frame.plain, straight);
             hang(&meshes.ads, frame.ads, straight);
-            let riders = hang(&meshes.riders, frame.plain, straight);
+            let riders = hang(&meshes.papers, frame.plain, straight);
+
             let side = own_side(side, pose.turned);
             let shut = hang(&meshes.shut, outside, facing(-side));
             let leaves = [0, 1].map(|k| hang(&meshes.leaves[k], outside, facing(side)));
@@ -603,6 +612,13 @@ impl Running {
             if cab {
                 let lamps = if i == 0 { &fleet.head } else { &fleet.tail };
                 own_lamps.push(hang(lamps, frame.plain, straight));
+            }
+            let layers = RenderLayers::from_layers(&[TERRAIN_LAYER, TUNNEL_LAYER]);
+            let look = (lamplit(), layers, NotShadowCaster);
+            let bodies = (Mesh3d(meshes.riders.clone()), look.clone(), ChildOf(riders));
+            commands.spawn(bodies);
+            for head in &meshes.heads {
+                commands.spawn((head_on(riders, *head), look.clone()));
             }
             CarDrawn {
                 entity,

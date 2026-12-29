@@ -212,7 +212,8 @@ impl OnTheRoad {
     /// Puts each bus's entity where the bus is, and takes away those of the buses gone.
     /// `beat` is the turn of the lamps that shine.
     fn draw(&mut self, commands: &mut Commands, shop: &mut Paintshop, eye: DVec3, beat: bool) {
-        let (buses, garb) = (&self.fleet.buses, self.traffic.garb);
+        let buses = &self.fleet.buses;
+        let drivers = (self.traffic.garb, self.traffic.year.get());
         self.drawn.retain(|id, drawn| {
             let keep = buses.iter().any(|b| b.id == *id);
             if !keep {
@@ -232,7 +233,7 @@ impl OnTheRoad {
             let drawn = self
                 .drawn
                 .entry(bus.id)
-                .or_insert_with(|| shop.spawn(commands, bus, pose.at, garb));
+                .or_insert_with(|| shop.spawn(commands, bus, pose.at, drivers));
             let mut root = commands.entity(drawn.root);
             match voice(bus.kind, bus.speed()).filter(|_| rank < HEARD) {
                 Some(voice) => root.insert(SoundLoop {

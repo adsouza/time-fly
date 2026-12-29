@@ -28,7 +28,7 @@ mod trikes;
 mod wheels;
 
 pub use display::routes;
-pub use driver::driver;
+pub use driver::{DRIVERS, driver};
 
 const RED: [u8; 3] = [200, 24, 32];
 const GLASS: [u8; 3] = [46, 56, 66];

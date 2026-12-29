@@ -1,0 +1,233 @@
+//! Shapes that people are put together from.
+use std::f32::consts::{PI, TAU};
+
+use bevy_math::prelude::*;
+
+use super::look::Build;
+use super::paint::{Layers, Rgb, Surface, mix};
+use crate::Builder;
+
+/// A ball or an egg with `rings` from top to bottom.
+pub fn ball(b: &mut Builder, centre: Vec3, radii: Vec3, [rings, sides]: [usize; 2]) {
+    b.sheet(rings, sides, |u, v| {
+        let (s, c) = (TAU * u).sin_cos();
+        let (out, up) = (PI * v).sin_cos();
+        centre + radii * Vec3::new(out * c, up, out * s)
+    });
+}
+
+/// A round thing about an upright axis through `foot`: rings of `[radius, height]` from the top
+/// down, `long` times as deep as they are broad.
+pub fn lathe(b: &mut Builder, foot: Vec3, rings: &[[f32; 2]], long: f32, sides: usize) {
+    b.sheet(rings.len() - 1, sides, |u, v| {
+        let [r, y] = rings[(v * (rings.len() - 1) as f32).round() as usize];
+        let (s, c) = (TAU * u).sin_cos();
+        foot + Vec3::new(r * c * long, y, r * s)
+    });
+}
+
+/// A bent round rod through `points` with their radii.
+pub fn cord(b: &mut Builder, points: &[(Vec3, f32)], sides: usize) {
+    let last = points.len() - 1;
+    let way = |i: usize| (points[(i + 1).min(last)].0 - points[i.saturating_sub(1)].0).normalize();
+    // Each ring's side is the last one's, carried along the bend.
+    let mut side = way(0).any_orthonormal_vector();
+    let rings: Vec<Vec<Vec3>> = (0..=last)
+        .map(|i| {
+            let on = way(i);
+            side = side.reject_from_normalized(on).normalize_or(side);
+            let up = on.cross(side);
+            let (at, r) = points[i];
+            (0..sides)
+                .map(|k| {
+                    let (s, c) = (TAU * k as f32 / sides as f32).sin_cos();
+                    at + r * (c * side + s * up)
+                })
+                .collect()
+        })
+        .collect();
+    for pair in rings.windows(2) {
+        for k in 0..sides {
+            let n = (k + 1) % sides;
+            let quad = [pair[0][k], pair[0][n], pair[1][n], pair[1][k]];
+            b.add(&quad, &[[0, 1, 2], [0, 2, 3]]);
+        }
+    }
+    for k in 0..sides {
+        let n = (k + 1) % sides;
+        b.add(&[points[0].0, rings[0][n], rings[0][k]], &[[0, 1, 2]]);
+        b.add(
+            &[points[last].0, rings[last][k], rings[last][n]],
+            &[[0, 1, 2]],
+        );
+    }
+}
+
+/// A limb of someone: two bones that meet at a joint which bends toward `bend`.
+#[derive(Clone, Copy, Debug)]
+pub struct Limb {
+    pub from: Vec3,
+    pub to: Vec3,
+    /// How far, and which way, the joint is off the straight line (m).
+    pub bend: Vec3,
+    /// How thick (m) it is at its root, its joint and its end.
+    pub thick: [f32; 3],
+}
+
+impl Limb {
+    /// Where it is a `share` of its way along, rounded at the joint.
+    pub fn at(&self, share: f32) -> Vec3 {
+        let joint = self.from.midpoint(self.to) + self.bend;
+        let straight = |t: f32| {
+            if t < 0.5 {
+                self.from.lerp(joint, 2.0 * t)
+            } else {
+                joint.lerp(self.to, 2.0 * t - 1.0)
+            }
+        };
+        let reach = 0.09_f32.min(share).min(1.0 - share).max(0.0);
+        (straight(share - reach) + 2.0 * straight(share) + straight(share + reach)) / 4.0
+    }
+
+    fn thick_at(&self, share: f32) -> f32 {
+        let [a, b, c] = self.thick;
+        if share < 0.5 {
+            a + (b - a) * 2.0 * share
+        } else {
+            b + (c - b) * (2.0 * share - 1.0)
+        }
+    }
+
+    /// Its stretch between two shares of it, `more` thicker (m).
+    pub fn draw(&self, b: &mut Builder, [from, to]: [f32; 2], more: f32) {
+        let steps = ((to - from) * 11.0).ceil().max(1.0);
+        let points: Vec<(Vec3, f32)> = (0..=steps as usize)
+            .map(|k| {
+                let share = from + (to - from) * k as f32 / steps;
+                (self.at(share), self.thick_at(share) + more)
+            })
+            .collect();
+        cord(b, &points, 9);
+        // A round shoulder, hip or knuckle rather than a sawn-off end.
+        if from == 0.0 {
+            ball(b, points[0].0, Vec3::splat(points[0].1), [4, 9]);
+        }
+    }
+}
+
+/// An arm in a sleeve of `cloth` that covers a `share` of it, with its hand.
+pub fn arm(l: &mut Layers, limb: &Limb, cloth: Rgb, share: f32, skin: Rgb) {
+    let share = share.clamp(0.05, 0.93);
+    limb.draw(l.of(cloth), [0.0, share], 0.0);
+    // The cuff, a little wider and darker, as a plastic figure's is moulded.
+    limb.draw(
+        l.of(mix(cloth, [0, 0, 0], 0.18)),
+        [share - 0.05, share],
+        0.006,
+    );
+    let bare = l.on(Surface::Skin, skin);
+    limb.draw(bare, [share - 0.02, 1.0], -0.006);
+    hand(l, limb.to, limb.to - limb.at(0.8), skin);
+}
+
+/// A plump cartoon hand at `at`, its fingers curled round what it holds, its wrist behind it.
+pub fn hand(l: &mut Layers, at: Vec3, way: Vec3, skin: Rgb) {
+    let way = way.normalize_or(Vec3::X);
+    let bare = l.on(Surface::Skin, skin);
+    ball(bare, at, Vec3::new(0.05, 0.044, 0.044), [5, 9]);
+    let thumb = at + way * 0.012 + Vec3::Y * 0.036;
+    ball(bare, thumb, Vec3::new(0.018, 0.024, 0.018), [4, 6]);
+}
+
+/// A body as broad as a toy's, from `hips` up to the foot of the neck.
+#[derive(Clone, Copy, Debug)]
+pub struct Torso {
+    pub hips: Vec3,
+    pub neck: Vec3,
+    /// Half its depth and breadth at the hips, the waist, the chest and the shoulders.
+    pub half: [[f32; 2]; 4],
+    /// How far the chest stands out before it (m).
+    pub bust: f32,
+}
+
+/// How far up it (0 to 1) each of [`Torso::half`] is.
+const AT: [f32; 4] = [0.0, 0.34, 0.66, 0.86];
+
+impl Torso {
+    /// Someone of this build, `size` times as large as a grown-up.
+    pub fn new(hips: Vec3, neck: Vec3, size: f32, build: Build) -> Self {
+        let (half, bust) = match build {
+            // Broadest at the shoulders.
+            Build::Man => (
+                [[0.12, 0.15], [0.124, 0.153], [0.138, 0.195], [0.102, 0.184]],
+                0.0,
+            ),
+            // A narrow waist over broad hips.
+            Build::Woman => (
+                [[0.132, 0.18], [0.1, 0.12], [0.114, 0.148], [0.086, 0.14]],
+                0.042,
+            ),
+            Build::Child => (
+                [
+                    [0.125, 0.16],
+                    [0.128, 0.162],
+                    [0.122, 0.168],
+                    [0.095, 0.158],
+                ],
+                0.0,
+            ),
+        };
+        Torso {
+            hips,
+            neck,
+            half: half.map(|h| h.map(|m| m * size)),
+            bust: bust * size,
+        }
+    }
+
+    /// Half its depth and breadth a `share` of the way up.
+    fn half_at(&self, share: f32) -> [f32; 2] {
+        let last = AT.len() - 1;
+        if share >= AT[last] {
+            let round = 1.0 - ((share - AT[last]) / (1.0 - AT[last])).powi(2) * 0.72;
+            return self.half[last].map(|k| k * round);
+        }
+        let k = (1..last).rev().find(|k| share >= AT[*k]).unwrap_or(0);
+        let t = (share - AT[k]) / (AT[k + 1] - AT[k]);
+        let t = t * t * (3.0 - 2.0 * t);
+        [0, 1].map(|i| self.half[k][i] + (self.half[k + 1][i] - self.half[k][i]) * t)
+    }
+
+    /// How far the chest stands out a `share` of the way up, `ahead` (0 to 1) of the side.
+    fn bust_at(&self, share: f32, ahead: f32) -> f32 {
+        let up = (share - 0.63) / if share < 0.63 { 0.12 } else { 0.17 };
+        self.bust * (-up * up).exp() * ahead.max(0.0).powf(0.8)
+    }
+
+    /// Its stretch between two shares of its height, `more` stouter (m).
+    pub fn draw(&self, b: &mut Builder, [from, to]: [f32; 2], more: f32) {
+        const SIDES: usize = 16;
+        let rows = ((to - from) * 11.0).ceil().max(1.0) as usize;
+        let ring = |share: f32, u: f32, open: f32| {
+            let [deep, broad] = self.half_at(share).map(|h| (h + more) * open);
+            let (s, c) = (TAU * u).sin_cos();
+            // Between an oval and a box.
+            let square = |v: f32| v.signum() * v.abs().powf(0.72);
+            self.hips.lerp(self.neck, share)
+                + Vec3::new(
+                    deep * square(c) + open * self.bust_at(share, c),
+                    0.0,
+                    broad * square(s),
+                )
+        };
+        b.sheet(rows, SIDES, |u, v| ring(to + (from - to) * v, u, 1.0));
+        b.sheet(1, SIDES, |u, v| ring(to, u, v));
+        b.sheet(1, SIDES, |u, v| ring(from, u, 1.0 - v));
+    }
+
+    /// Where the shoulder on `side` is (1 the right).
+    pub fn shoulder(&self, side: f32) -> Vec3 {
+        let [_, broad] = self.half_at(0.82);
+        self.hips.lerp(self.neck, 0.84) + Vec3::Z * side * broad * 0.94
+    }
+}

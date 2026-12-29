@@ -8,10 +8,14 @@ use timefly_core::discoveries::Find;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::drive::{Bus, Pose};
 use timefly_core::transport::buses::kinds::Kind;
+use timefly_geom::people::{Figure, Head};
 use timefly_settlement::buses::beasts::{self, Wheels};
 use timefly_settlement::buses::cars::spinner;
-use timefly_settlement::buses::{Paint, Parts, displays, driver, livery, model, routes, solid};
+use timefly_settlement::buses::{
+    DRIVERS, Paint, Parts, displays, driver, livery, model, routes, solid,
+};
 
+use crate::people::{daylit, spawn_person};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::{Body, Bounds, TrackOrigin};
@@ -86,11 +90,14 @@ pub(in crate::settlement) enum Finish {
     Lit,
 }
 
+/// Someone who drives a cart or carriage: their body and their head.
+type Driver = Option<(Handle<Mesh>, Head)>;
+
 /// The kinds and drivers drawn so far, and their paints.
 #[derive(Default)]
 pub(super) struct Looks {
     kinds: HashMap<Kind, Look>,
-    drivers: HashMap<(Kind, Garb), Painted>,
+    drivers: HashMap<(Kind, Garb, i32, u32), Driver>,
     paints: HashMap<([u8; 3], Finish), Handle<StandardMaterial>>,
 }
 
@@ -315,8 +322,14 @@ impl Brush<'_> {
 }
 
 impl Paintshop<'_> {
-    /// Makes the entities of a bus that came on at `at`, its driver in `garb`.
-    pub fn spawn(&mut self, commands: &mut Commands, bus: &Bus, at: DVec3, garb: Garb) -> Drawn {
+    /// Makes the entities of a bus that came on at `at`, its driver in the `garb` of the `year`.
+    pub fn spawn(
+        &mut self,
+        commands: &mut Commands,
+        bus: &Bus,
+        at: DVec3,
+        (garb, year): (Garb, i32),
+    ) -> Drawn {
         // At sea level, from which the solid boxes count their heights (`TrackOrigin`).
         let origin = at.with_y(0.);
         let (kind, id) = (bus.kind, bus.id);
@@ -328,9 +341,11 @@ impl Paintshop<'_> {
         let look = kinds
             .entry(kind)
             .or_insert_with(|| Look::new(kind, self.meshes));
-        let driver = drivers
-            .entry((kind, garb))
-            .or_insert_with(|| add(self.meshes, driver(kind, garb).unwrap_or_default()));
+        let who = id % DRIVERS;
+        let driver = drivers.entry((kind, garb, year, who)).or_insert_with(|| {
+            let Figure { body, head } = driver(kind, garb, year, who)?;
+            Some((self.meshes.add(body), head))
+        });
         let mut brush = Brush {
             paints,
             materials: self.materials,
@@ -350,7 +365,10 @@ impl Paintshop<'_> {
         let bus = (part(root), track, body(solid(kind)), found);
         let bus = commands.spawn(bus).id();
         let parts = brush.put(commands, bus, &look.parts, 0);
-        brush.put(commands, bus, driver, 0);
+        if let Some((body, head)) = driver {
+            let layer = RenderLayers::layer(TERRAIN_LAYER);
+            spawn_person(commands, bus, (body.clone(), *head), daylit(), layer);
+        }
         let mut lamps = Lamps {
             all: parts
                 .into_iter()

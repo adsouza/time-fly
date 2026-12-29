@@ -1,0 +1,161 @@
+//! Bodies: put together from where someone's hips, hands and feet are.
+use bevy_math::prelude::*;
+
+use super::look::{Build, Look};
+use super::paint::{Layers, Rgb, mix};
+use super::shape::{Limb, Torso, arm, ball};
+
+/// What someone wears below the neck.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Clothes {
+    pub shirt: Rgb,
+    /// The bands across it, if it has any.
+    pub stripes: Option<Rgb>,
+    pub trousers: Rgb,
+    /// The left leg's colour, if it is another.
+    pub hose: Option<Rgb>,
+    pub belt: Rgb,
+    pub shoes: Rgb,
+    /// How much of an arm and of a leg is covered.
+    pub sleeves: f32,
+    pub legs: f32,
+}
+
+impl Clothes {
+    pub fn new(shirt: Rgb, trousers: Rgb, shoes: Rgb) -> Self {
+        Clothes {
+            shirt,
+            stripes: None,
+            trousers,
+            hose: None,
+            belt: mix(trousers, [20, 16, 14], 0.4),
+            shoes,
+            sleeves: 0.9,
+            legs: 1.0,
+        }
+    }
+}
+
+/// How someone holds themselves, facing `x`. Pairs are the left's, then the right's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pose {
+    pub hips: Vec3,
+    /// The foot of the neck.
+    pub neck: Vec3,
+    pub hands: [Vec3; 2],
+    pub ankles: [Vec3; 2],
+    /// The way their knees bend.
+    pub knees: Vec3,
+    /// How large they are, of the usual.
+    pub size: f32,
+}
+
+/// How long (m) an arm is to the hand, and a leg to the ankle.
+pub const ARM_M: f32 = 0.6;
+pub const LEG_M: f32 = 0.82;
+
+/// How far off the straight line between two ends the joint of a limb this long is, toward `way`.
+pub fn bend(from: Vec3, to: Vec3, long: f32, way: Vec3) -> Vec3 {
+    let line = to - from;
+    let out = way.reject_from(line.normalize_or(Vec3::Y));
+    let half = (long * long - line.length_squared()).max(0.0).sqrt() / 2.0;
+    out.normalize_or_zero() * half
+}
+
+impl Pose {
+    pub fn torso(&self, build: Build) -> Torso {
+        Torso::new(self.hips, self.neck, self.size, build)
+    }
+}
+
+/// The trunk, from the hips to the neck.
+pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
+    torso.draw(l.of(clothes.trousers), [0.0, 0.12], 0.003);
+    torso.draw(l.of(clothes.belt), [0.1, 0.16], 0.006);
+    let Some(second) = clothes.stripes else {
+        torso.draw(l.of(clothes.shirt), [0.14, 1.0], 0.0);
+        return;
+    };
+    const BANDS: usize = 7;
+    for k in 0..BANDS {
+        let at = |k: usize| 0.14 + 0.86 * k as f32 / BANDS as f32;
+        let colour = [clothes.shirt, second][k % 2];
+        torso.draw(l.of(colour), [at(k), at(k + 1)], 0.0);
+    }
+}
+
+/// A leg from the hip on `side` to the ankle, with its shoe.
+pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: (&Clothes, Rgb)) {
+    let (clothes, skin) = dress;
+    let cloth = clothes.hose.filter(|_| hip.z < 0.0);
+    let cloth = cloth.unwrap_or(clothes.trousers);
+    let limb = Limb {
+        from: hip,
+        to: ankle,
+        bend: bend(hip, ankle, LEG_M * size, way),
+        thick: [0.09, 0.072, 0.054].map(|r| r * size),
+    };
+    limb.draw(l.of(cloth), [0.0, clothes.legs], 0.0);
+    if clothes.legs < 1.0 {
+        let bare = l.on(super::Surface::Skin, skin);
+        limb.draw(bare, [clothes.legs - 0.02, 1.0], -0.008);
+    }
+    shoe(l, ankle, limb.at(0.8), size, clothes.shoes);
+}
+
+/// A round-toed shoe at `ankle`, whose shin comes from `shin`.
+pub fn shoe(l: &mut Layers, ankle: Vec3, shin: Vec3, size: f32, colour: Rgb) {
+    let down = (ankle - shin).normalize_or(Vec3::NEG_Y);
+    // Its sole square to the shin, but never more than half turned up.
+    let lean = down.x.atan2(-down.y).clamp(-0.7, 0.7);
+    let turn = Quat::from_rotation_z(lean);
+    let (mut upper, mut sole) = (crate::Builder::default(), crate::Builder::default());
+    ball(
+        &mut upper,
+        Vec3::new(0.045, -0.02, 0.0),
+        Vec3::new(0.125, 0.062, 0.062),
+        [6, 10],
+    );
+    sole.cuboid(
+        Vec3::new(0.045, -0.058, 0.0),
+        Vec3::new(0.2, 0.026, 0.096),
+        Quat::IDENTITY,
+    );
+    let put = |p: Vec3| ankle + turn * p * size;
+    l.of(colour).append_with(&upper, put);
+    l.of(mix(colour, [0, 0, 0], 0.4)).append_with(&sole, put);
+}
+
+/// The arm on `side` of a trunk, from its shoulder to a `hand`.
+pub fn reach(
+    l: &mut Layers,
+    (torso, side): (&Torso, f32),
+    hand: Vec3,
+    size: f32,
+    (clothes, skin): (&Clothes, Rgb),
+) {
+    let shoulder = torso.shoulder(side);
+    let out = Vec3::new(-0.35, -1.0, 0.55 * side);
+    let limb = Limb {
+        from: shoulder,
+        to: hand,
+        bend: bend(shoulder, hand, ARM_M * size, out),
+        thick: [0.057, 0.05, 0.036].map(|r| r * size),
+    };
+    arm(l, &limb, clothes.shirt, clothes.sleeves, skin);
+}
+
+/// Someone's whole body, but for the head.
+pub fn body(look: &Look, clothes: &Clothes, pose: &Pose) -> Layers {
+    let mut l = Layers::default();
+    let torso = pose.torso(look.build);
+    let (skin, size) = (look.skin(), pose.size);
+    trunk(&mut l, &torso, clothes);
+    for (k, side) in [-1.0, 1.0].into_iter().enumerate() {
+        reach(&mut l, (&torso, side), pose.hands[k], size, (clothes, skin));
+        let hip = pose.hips + Vec3::Z * side * 0.088 * size;
+        let ankle = pose.ankles[k];
+        leg(&mut l, hip, ankle, pose.knees, size, (clothes, skin));
+    }
+    l
+}
