@@ -184,6 +184,7 @@ fn app_on_ground(lat: f64, lon: f64, year: i32, ground_m: f32) -> (App, FrameBas
         })
         .init_resource::<Mobile>()
         .add_systems(Update, (drive, spin, mobile::collect).chain())
+        .init_resource::<super::super::kiosks::KioskScreens>()
         .add_systems(Update, street_detail::draw.after(drive));
     let basis = grid.spec.frame().basis();
     app.world_mut().insert_resource(crate::scene::PlantView {

@@ -1,7 +1,7 @@
 //! City fabric: the footprints of recorded cities through time and the districts drawn on them
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), bicycle racks ([`bike_racks`]), corner
-//! bins ([`street_bins`]), mailboxes ([`mailboxes`]), playgrounds
+//! bins ([`street_bins`]), mailboxes ([`mailboxes`]), LinkNYC kiosks ([`link_kiosks`]), playgrounds
 //! ([`playgrounds`], [`mapped_playgrounds`]) with New York's climb-on animals
 //! ([`play_statues`]) and sprinklers ([`spray_showers`]), mapped car parks, pitches and
 //! cemeteries ([`mapped_grounds`]), mapped tennis, basketball and handball courts ([`courts`]), the
@@ -29,6 +29,7 @@ pub mod ghsl;
 pub mod golf;
 pub mod harappan;
 pub mod level_courts;
+pub mod link_kiosks;
 pub mod mailboxes;
 pub mod mapped_grounds;
 pub mod mapped_playgrounds;
@@ -77,7 +78,8 @@ pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay, lay_sliced};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
 pub use shopfronts::{
-    SHOPS, ShopEntry, ShopRegions, SignLanguage, active_in_region as shop_runs_in, shop_name,
+    SHOPS, ShopEntry, ShopRegions, SignLanguage, active_in_region as shop_runs_in, nearest_city_km,
+    shop_name,
 };
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};

@@ -500,6 +500,7 @@ impl Taken {
             Piece::StreetBin(bin) => (bin.at, 1.4),
             Piece::Mailbox(mailbox) => (mailbox.at, 1.6),
             Piece::Dumpster(dumpster) => (dumpster.at, 2.6),
+            Piece::LinkKiosk(kiosk) => (kiosk.at, 2.2),
             Piece::Wire { a, b, .. } => {
                 let (a, b) = (flat(*a), flat(*b));
                 let steps = (a.distance(b) / (CELL_M * 0.5)).ceil().max(1.0);

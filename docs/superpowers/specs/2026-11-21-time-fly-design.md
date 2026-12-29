@@ -439,12 +439,12 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, landmarks, packed, region, shore_walk, spatial, terrain, work |
 | `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, lookup, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
-| `ads` | the advertisements of the game's shops and carriers, and the sheet they are printed on | deep_time, settlement, transport |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, flight, ranges, region, table_read, terrain, vegetation |
 | `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, falls, fauna, landmarks, maritime, region, settlement, transport, voxel |
+| `ads` | the advertisements of the game's shops and carriers, the sheet they are printed on, and tourist boards' posters of the landmarks | shared, discoveries, landmarks, settlement, transport |
 <!-- /contexts -->
 
 Outside the core:

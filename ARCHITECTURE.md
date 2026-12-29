@@ -1112,6 +1112,15 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
   a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
   house. They go out before the bins and join their chunk's shops too.
+- **LinkNYC kiosks** (`street_detail::link_kiosks`): the core's `city::link_kiosks` holds the
+  city's own list of Manhattan's 1,227, at the Present only. Each goes to the kerb nearest its
+  listed place, and along that kerb until nothing is in its way, before the mailboxes and bins
+  are put out. Its body joins its chunk's shops; its screens are meshes of their own in four sets,
+  each with one material (`settlement::kiosks` in the scene crate), which go on to the next picture
+  every 8 s. The pictures are ads of the game's companies (`timefly_core::ads::kiosks`) in turn with
+  a tourist board's posters of landmarks not yet in the tally (`ads::posters`), each drawn
+  from the landmark's own model. One is printed at a time, on another thread, or on the web a step
+  in each frame, and few are kept.
 - **Pigeons and crows on the wires** (`street_detail::wire_birds`): the core's `city::wire_birds`
   tells which crow a country's cities have, if any, and how many of the flocks on the wires are
   crows; the rest are pigeons. One wire in ten holds a flock, always the same one while its tile

@@ -4,6 +4,8 @@
 //! The ads of a year go on one sheet, each in a place of its own ([`uv`]), so that all the boards
 //! of a place share a texture.
 
+pub mod kiosks;
+pub mod posters;
 mod zh;
 
 use crate::deep_time::{CalendarYear, YearCe};

@@ -28,6 +28,7 @@ pub mod docks;
 pub mod farm_work;
 mod golf;
 pub mod homes;
+mod kiosks;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
@@ -141,6 +142,7 @@ impl Plugin for SettlementPlugin {
                     power::draw,
                     courts::draw,
                     ads::billboards::draw,
+                    kiosks::change,
                     marina::draw,
                     street_detail::draw,
                 )
@@ -168,6 +170,7 @@ impl Plugin for SettlementPlugin {
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )
+            .init_resource::<kiosks::KioskScreens>()
             .add_systems(Update, ads::print_sheet)
             .add_systems(
                 PostUpdate,

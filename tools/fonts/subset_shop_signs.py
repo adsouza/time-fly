@@ -4,8 +4,9 @@
 # ///
 """Build Noto Sans Bold font subsets covering every commercial streetfront shop sign across all
 supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`), every
-street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`) and what
-Beijing's advertisements say (`crates/timefly_core/src/ads/zh.rs`).
+street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`), what
+Beijing's advertisements say (`crates/timefly_core/src/ads/zh.rs`) and the landmarks' names on New
+York's street kiosks (`data/landmarks/landmarks.json`).
 
 Re-running with the same pins writes byte-identical files (no timestamps; `recalcTimestamp` off):
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import json
 import re
 import subprocess
 import unicodedata
@@ -31,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
 ADS = ROOT / "crates/timefly_core/src/ads/zh.rs"
 VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
+LANDMARKS = ROOT / "data/landmarks/landmarks.json"
 DEST = ROOT / "crates/timefly/fonts"
 
 NOTO_COMMIT = "ffebf8c1ee449e544955a7e813c54f9b73848eac"
@@ -141,6 +144,11 @@ def read_voices() -> dict[str, str]:
     return dict(VOICE_RE.findall("\n".join(texts).replace("\\n", " ")))
 
 
+def landmark_letters() -> set[int]:
+    entries = json.loads(LANDMARKS.read_text(encoding="utf-8"))["entries"]
+    return {ord(ch) for entry in entries for ch in entry["name"]}
+
+
 def with_decompositions(cps: set[int], non_ascii_only: bool) -> set[int]:
     out = set(cps)
     for cp in cps:
@@ -169,6 +177,7 @@ def main() -> None:
     latin_extra = (
         collect_codepoints(LATIN_LANGS, non_ascii_only=False)
         | codepoints(latin_voices, non_ascii_only=False)
+        | landmark_letters()
     ) - atkinson_cmap
     # Ensure ASCII digits, spaces, and basic punctuation are present in NotoSans alongside
     # Cyrillic/Greek/Vietnamese so spacing and punctuation remain consistent within a sign.

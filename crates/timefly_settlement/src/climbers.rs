@@ -130,6 +130,7 @@ fn taken(survey: &Survey) -> SurveyGround {
             }
             Piece::StreetBin(bin) => (bin.at, 0.6, 0.6, 0.0),
             Piece::Dumpster(d) => (d.at, 1.4, 1.4, 0.0),
+            Piece::LinkKiosk(kiosk) => (kiosk.at, 0.8, 0.8, 0.0),
             _ => continue,
         };
         let rect = OrientedRect {

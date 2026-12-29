@@ -892,9 +892,15 @@ pub fn sign_place(geo: GeoDir, year: YearCe) -> Option<SignPlace> {
 
 /// The recorded city nearest to `geo` in `year`, and the country it lies in today.
 pub fn nearest_city(geo: GeoDir, year: YearCe) -> Option<(&'static str, &'static str)> {
+    nearest_city_km(geo, year).map(|(city, country, _)| (city, country))
+}
+
+/// [`nearest_city`], and how far (km) from its middle `geo` is.
+pub fn nearest_city_km(geo: GeoDir, year: YearCe) -> Option<(&'static str, &'static str, f64)> {
     let city = nearest_recorded_city(geo, year)?;
     let country = todays_country(&city.name).unwrap_or(&city.country);
-    Some((&city.name, country))
+    let away_km = city.centre.0.dot(geo.0).clamp(-1.0, 1.0).acos() * EARTH_RADIUS_KM;
+    Some((&city.name, country, away_km))
 }
 
 /// The country of the cities the table lists under an older one's name.
