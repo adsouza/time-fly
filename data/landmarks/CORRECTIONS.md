@@ -2835,7 +2835,8 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * 1845 stands for "the 1840s", when the Sugar House was built. The heights and windows are guesses.
 * The wharf stands 2.7 m over the water, a little higher than it looks in photographs, to clear the land drawn under its inland side.
 * Today's wharf stands in for the old one, and its other sheds and houses aren't modelled.
-* The Chesapeake Marine Railway and Dry Dock Company worked near here from 1868 to 1884. Its own yard isn't modelled.
+* The boat on the cradle and the caulkers at work on her are the builder's: the park hauls boats out, but no one boat was copied. Caulking by hand with mallet and iron is how wooden boats are still made tight.
+* The Chesapeake Marine Railway and Dry Dock Company's own yard stood 330 m to the west (rank 2057).
 
 ### George Peabody Library, Baltimore (rank 2055)
 
@@ -2850,6 +2851,16 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The church opened in May 1991. Its icon screen was blessed in 1995 and its paintings were finished in 1997, but both are there from 1991 on.
 * The four pillars, the round bays and the dome inside follow one photograph of the parish's. The rooms in the corners aren't modelled, and which saint is painted where is a guess.
 * The parish center beside it is only a plain surveyed house.
+
+### Philpot Street Marine Railway, Baltimore (rank 2057)
+
+* The yard bears the company's name only from 1866. A directory of 1853 lists James and Henry Muller's marine railway at the foot of Philpot Street; that it is the yard which the company later bought, through William Applegarth, "from a man named N. Muller", is likely but not proven. The railway may be older than 1853.
+* The plan is the insurance map's of 1880, laid over today's streets to within about 9 m. It stands in for the yard of the 1850s. A second railway on the map, just east of this one and unnamed, isn't modelled.
+* The horse capstan of the 1850s is a guess, from the "horse power" beside that second railway. The engine house is the map's, but its first year isn't known: it is drawn from 1866.
+* The schooner is a type, not a ship. Her size, the sheds' heights, the stacks of timber and the staging are guesses. Raymond's Wharf was covered with lumber in 1880, and is drawn so at every date.
+* Sources differ on the company's first year: the lease was assigned in 1866, the railway opened that February, and the charter is of 1868. Nothing between 1857 and 1900 shows in the game.
+* The lease ended in 1884, but the atlases of 1896 and 1906 still print the company's name on the yard and draw its dock open. That the yard was quiet by then is a guess.
+* When the dock was filled wasn't found. 1925 stands for a year between 1907 and 1929; if it was later, the game shows it filled too soon in 1929.
 
 ### Thonis-Heracleion (rank 2060)
 

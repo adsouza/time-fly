@@ -12,6 +12,7 @@ pub mod audio;
 pub mod balloons;
 pub mod boulders;
 pub mod build_features;
+pub mod caulkers;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod check_data;
 pub mod clock;
