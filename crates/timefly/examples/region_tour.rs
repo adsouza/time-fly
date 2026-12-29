@@ -4108,7 +4108,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 

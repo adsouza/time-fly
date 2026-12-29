@@ -39,9 +39,8 @@ mod low;
 pub(super) mod trees;
 use crate::scene::PlantLod;
 pub use fungi::FUNGUS_TRIANGLES;
-pub use trees::{browse_leaves, perch_ring};
+pub use trees::{Climb, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
-pub use trees::{Climb, Limb, climb};
 
 use bevy::prelude::*;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
