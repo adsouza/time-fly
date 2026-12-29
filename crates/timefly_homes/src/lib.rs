@@ -21,6 +21,7 @@ pub mod light;
 pub mod market;
 mod pastimes;
 pub mod patch;
+mod pear;
 pub mod plan;
 pub mod rooms;
 pub mod saloon;

@@ -3,6 +3,7 @@ use bevy_mesh::VertexAttributeValues;
 use timefly_core::settlement::city::shopfronts::SHOPS;
 
 use super::*;
+use crate::patch::Surface;
 
 const YEARS: [f64; 7] = [1857.0, 1900.0, 1929.0, 1950.0, 1974.0, 1991.0, 2026.0];
 
@@ -117,5 +118,37 @@ fn jokes_fit_the_shops_that_make_them() {
     }
     for joke in Joke::ALL {
         assert!(told.contains(&joke), "{joke:?}");
+    }
+}
+
+/// Every electronics shop of 1991 has a Pear in its window, with its sign and a screen that is on.
+#[test]
+fn a_pear_stands_in_every_electronics_window_of_1991() {
+    use crate::broadcast::Programme::{Files, Table};
+    let mut shown = [0, 0];
+    for seed in 0..30 {
+        let room = shop_room(&some(Trade::Electronics, 1991.0, seed), hour(0.0));
+        let of = |s: Surface| room.meshes.iter().filter(move |m| m.0 == s).count();
+        assert_eq!(of(Surface::Pear), 1, "{seed}");
+        let on = [of(Surface::OnAir(Files)), of(Surface::OnAir(Table))];
+        assert_eq!(on[0] + on[1], 1, "{seed}");
+        shown = [shown[0] + on[0], shown[1] + on[1]];
+        // It is near the glass, in the window's middle.
+        let sign = room.meshes.iter().find(|m| m.0 == Surface::Pear).unwrap();
+        for p in points(&sign.1) {
+            assert!(p.z > -0.8 && (p.x - WINDOW_X).abs() < 0.55, "{p}");
+        }
+    }
+    assert!(shown.iter().all(|n| *n > 5), "{shown:?}");
+    for (trade, year) in [
+        (Trade::Electronics, 1974.0),
+        (Trade::Electronics, 2026.0),
+        (Trade::Music, 1991.0),
+    ] {
+        let room = shop_room(&some(trade, year, 1), hour(0.0));
+        assert!(
+            room.meshes.iter().all(|m| m.0 != Surface::Pear),
+            "{trade:?} {year}"
+        );
     }
 }

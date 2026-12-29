@@ -16,3 +16,4 @@ data/hydrology/* -text
 crates/timefly/tests/assets/** -text
 crates/timefly_homes/src/broadcast/*.idx binary
 crates/timefly_homes/src/broadcast/*.a8 binary
+crates/timefly_homes/src/*.a8 binary

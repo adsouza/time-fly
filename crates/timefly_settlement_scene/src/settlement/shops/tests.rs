@@ -3,7 +3,10 @@
 use super::*;
 use std::time::Duration;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SHOPS, ShopEra};
+use timefly_settlement::reach::TileDetail;
 use timefly_settlement::street_detail::model;
+
+use crate::settlement::tiles::{SettlementTileKey, ShownTile, TileLayout};
 
 fn front(shop_id: u16, at: Vec3, facing: f32, width: f32) -> Piece {
     Piece::Shopfront {
@@ -145,4 +148,22 @@ fn a_shop_near_the_eye_has_its_room() {
     assert_eq!(windows, 1);
     assert!(drawn >= 4, "{drawn}");
     assert_eq!(fill(1.0).0, 1);
+}
+
+/// A shop has its room though the tile that laid its street ends far short of it.
+#[test]
+fn a_shop_past_the_edge_of_its_streets_tile_is_near() {
+    let mut app = App::new();
+    let mut layout = TileLayout::default();
+    layout.survey.detail = TileDetail::Street;
+    let at = Vec3::new(98.0, 0.0, -30.0);
+    layout.survey.lay_street_piece(front(baker(), at, 0.0, 5.0));
+    // Its square ends at 0.
+    let key = SettlementTileKey { ix: -1, iz: -1 };
+    let tile = ShownTile::bare(app.world_mut(), key, layout);
+    let mut tiles = SettlementTiles::default();
+    tiles.shown.insert(key, tile);
+    let seen = |x: f64| near(&tiles, DVec3::new(x, 2.0, -28.0)).len();
+    assert!(key.distance_m(at.as_dvec3().xz()) > f64::from(REACH_M));
+    assert_eq!((seen(104.0), seen(70.0), seen(200.0)), (1, 1, 0));
 }

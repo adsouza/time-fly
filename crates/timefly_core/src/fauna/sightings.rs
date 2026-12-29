@@ -179,7 +179,7 @@ mod tests {
                 .count();
             if a == Ancient::Bones {
                 assert_eq!(count, 0);
-            } else if a.hunts() || a.roams_in_herds() {
+            } else if a.hunts() {
                 assert!((900..1150).contains(&count), "{a:?} {count}");
             } else {
                 assert!((160..360).contains(&count), "{a:?} {count}");

@@ -409,6 +409,19 @@ impl SettlementTiles {
             .filter(|t| t.layout.survey.detail.street())
     }
 
+    /// The street pieces in the squares ([`CHUNK_M`]) within `reach` (m) of `at`, whichever tile
+    /// laid them: a street may run far past its own tile's edge.
+    pub fn street_near(&self, at: DVec2, reach: f64) -> impl Iterator<Item = &Piece> {
+        let [lo, hi] = [-reach, reach].map(|r| ((at + r) / CHUNK_M).floor().as_ivec2());
+        let cells = (lo.x..=hi.x).flat_map(move |x| (lo.y..=hi.y).map(move |z| (x, z)));
+        cells
+            .flat_map(|cell| {
+                let laid = self.shown.values();
+                laid.filter_map(move |t| t.layout.survey.chunks.get(&cell))
+            })
+            .flat_map(|c| &c.street)
+    }
+
     /// The tiles shown.
     pub fn shown(&self) -> impl Iterator<Item = (&SettlementTileKey, &ShownTile)> {
         self.shown.iter()
