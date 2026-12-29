@@ -175,7 +175,6 @@ struct Child {
     cap: Option<Colour>,
 }
 
-#[expect(clippy::too_many_arguments, reason = "a row of a table")]
 const fn child(
     long: bool,
     top: Colour,
