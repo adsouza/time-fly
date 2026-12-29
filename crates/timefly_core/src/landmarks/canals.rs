@@ -319,7 +319,7 @@ impl Table {
 
 /// The dated table and binary courses are published together after all surveys validate.
 pub fn shipped_parts() -> (&'static str, &'static [u8]) {
-    let bytes = include_bytes!("../../../timefly/assets/landmarks/canals.tfc2");
+    let bytes = crate::packed::packed_bytes!("landmarks/canals.tfc2");
     assert_eq!(&bytes[..4], b"TFC2");
     let length = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
     let (table, courses) = bytes[8..].split_at(length);

@@ -327,8 +327,8 @@ pub fn people(epoch: u16, name: &str, at: [f64; 2]) -> Option<f64> {
     }
     static PEOPLE: OnceLock<std::collections::HashMap<Key, f64>> = OnceLock::new();
     let table = PEOPLE.get_or_init(|| {
-        let table: Table = serde_json::from_str(include_str!(
-            "../../../../../data/culture/cities/ghsl_people.json"
+        let table: Table = serde_json::from_str(crate::packed::packed_text!(
+            "culture/cities/ghsl_people.json"
         ))
         .expect("the shipped footprints' people");
         table

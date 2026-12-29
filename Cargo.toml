@@ -157,8 +157,9 @@ codegen-units = 1
 
 # Dependencies (Bevy and the rest) optimize for size on the web: GitHub Pages serves at most
 # 100 MB per file, and this took the wasm's code from 61.5 MB to 47.5 MB (2026-12-10). Our own
-# crates stay at opt-level 3 (along with the vector math they lean on), except `timefly_landmarks`
-# (~7.8 MB of one-shot procedural landmark builders, called only when spawning a visited landmark).
+# crates stay at opt-level 3 (along with the vector math they lean on), except those that mostly run
+# once: the landmarks' builders, called only when spawning a visited landmark, and the insides of
+# homes, the menus, the sea floor, the railways' builder and the benchmarks.
 [profile.web-release.package."*"]
 opt-level = "s"
 
@@ -211,6 +212,21 @@ opt-level = "s"
 opt-level = "s"
 
 [profile.web-release.package.timefly_landmarks_civic]
+opt-level = "s"
+
+[profile.web-release.package.timefly_ui]
+opt-level = "s"
+
+[profile.web-release.package.timefly_homes]
+opt-level = "s"
+
+[profile.web-release.package.timefly_underwater]
+opt-level = "s"
+
+[profile.web-release.package.timefly_railways]
+opt-level = "s"
+
+[profile.web-release.package.timefly_bench]
 opt-level = "s"
 
 [profile.web-release.package.glam]

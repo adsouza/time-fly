@@ -230,7 +230,7 @@ def _corridor(line, metres):
 
 def _curated():
     """Keep the staged, surveyed canal corridors and corrected river reaches authoritative."""
-    buf = (PROJECT / "crates/timefly/assets/landmarks/canals.tfc2").read_bytes()
+    buf = (PROJECT / "data/landmarks/canals.tfc2").read_bytes()
     n = struct.unpack_from("<I", buf, 4)[0]
     table = json.loads(buf[8 : 8 + n])
     widths = {

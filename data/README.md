@@ -2719,7 +2719,7 @@ python3 tools/bakers/bake_great_wall.py wall.opl
 
 ## Canal courses
 
-The [canal database](../crates/timefly/assets/landmarks/canals.tfc2) is distributed under
+The [canal database](landmarks/canals.tfc2) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game, and also
 compiled into it. It holds the Grand Canal's reaches from
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), queried live on

@@ -11,7 +11,9 @@ use crate::deep_time::{CalendarYear, YearCe};
 use crate::table_read::{Fault, ReadError};
 
 /// The shipped gorges' JSON.
-pub const GORGES_JSON: &str = include_str!("../../../../data/hydrology/gorges.json");
+pub fn gorges_json() -> &'static str {
+    crate::packed::packed_text!("hydrology/gorges.json")
+}
 
 /// One point of a gorge's line: `[lat, lon, floor_m, floor_half_m]`.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
@@ -210,7 +212,7 @@ pub fn parse(json: &str) -> Result<Vec<Gorge>, ReadError> {
 /// The shipped gorges, parsed once. Their tests guarantee they parse.
 pub fn shipped() -> &'static [Gorge] {
     static GORGES: OnceLock<Vec<Gorge>> = OnceLock::new();
-    GORGES.get_or_init(|| parse(GORGES_JSON).expect("the shipped gorges parse"))
+    GORGES.get_or_init(|| parse(gorges_json()).expect("the shipped gorges parse"))
 }
 
 #[cfg(test)]
