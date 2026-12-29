@@ -119,19 +119,34 @@ impl Limb {
     }
 }
 
-/// An arm in a sleeve of `cloth` that covers a `share` of it, with its hand.
-pub fn arm(l: &mut Layers, limb: &Limb, cloth: Rgb, share: f32, skin: Rgb) {
-    let share = share.clamp(0.05, 0.93);
-    limb.draw(l.of(cloth), [0.0, share], 0.0);
-    // The cuff, a little wider and darker, as a plastic figure's is moulded.
-    limb.draw(
-        l.of(mix(cloth, [0, 0, 0], 0.18)),
-        [share - 0.05, share],
-        0.006,
-    );
-    let bare = l.on(Surface::Skin, skin);
-    limb.draw(bare, [share - 0.02, 1.0], -0.006);
+/// What an arm wears: a sleeve of a cloth that covers a share of it.
+#[derive(Clone, Copy, Debug)]
+pub struct Sleeve {
+    pub cloth: Rgb,
+    pub share: f32,
+}
+
+/// An arm in its `sleeve`, with its hand.
+pub fn arm(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb) {
+    arm_between(l, limb, sleeve, skin, [0.0, 1.0]);
     hand(l, limb.to, limb.to - limb.at(0.8), skin);
+}
+
+/// An arm between two shares of it.
+pub fn arm_between(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb, [from, to]: [f32; 2]) {
+    let share = sleeve.share.clamp(0.05, 0.93);
+    let stretch = |b: &mut Builder, [a, z]: [f32; 2], more: f32| {
+        let (a, z) = (a.max(from), z.min(to));
+        if z - a > 1e-3 {
+            limb.draw(b, [a, z], more);
+        }
+    };
+    stretch(l.of(sleeve.cloth), [0.0, share], 0.0);
+    // The cuff, a little wider and darker, as a plastic figure's is moulded.
+    let cuff = l.of(mix(sleeve.cloth, [0, 0, 0], 0.18));
+    stretch(cuff, [share - 0.05, share], 0.006);
+    let bare = l.on(Surface::Skin, skin);
+    stretch(bare, [share - 0.02, 1.0], -0.006);
 }
 
 /// A plump cartoon hand at `at`, its fingers curled round what it holds, its wrist behind it.

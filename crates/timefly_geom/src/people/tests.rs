@@ -169,7 +169,11 @@ fn a_limb_ends_in_a_hand_where_it_should() {
     assert!(limb.at(0.0).distance(limb.from) < 1e-6);
     assert!(limb.at(1.0).distance(limb.to) < 1e-6);
     let mut l = Layers::default();
-    shape::arm(&mut l, &limb, [40, 60, 90], 0.9, [90, 60, 40]);
+    let sleeve = shape::Sleeve {
+        cloth: [40, 60, 90],
+        share: 0.9,
+    };
+    shape::arm(&mut l, &limb, sleeve, [90, 60, 40]);
     let near = |to: Vec3| {
         let far = corners(&l.mesh()).into_iter().map(|p| p.distance(to));
         far.fold(f32::MAX, f32::min)

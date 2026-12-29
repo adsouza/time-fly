@@ -4,11 +4,13 @@
 //!
 //! Each craft paints its parts by their vertices, so that it is one mesh to a [`Finish`]. A rower
 //! stands ([`RowerAt`]), and leans forward from the feet with each stroke, or sits facing astern and
-//! sculls ([`Sculler`]); an oar turns in its crutch so that its loom stays in the rower's hands.
+//! sculls ([`Sculler`]); an oar turns in its crutch so that its loom stays in the rower's hands,
+//! whose arms bend at the elbow to keep hold of it ([`Arm`]).
 
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
 use timefly_geom::people::Head;
+use timefly_geom::people::figure::{BONES, Bone, Elbow};
 use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
@@ -345,10 +347,13 @@ impl Lines {
     }
 }
 
-/// How high (m) a rower's hands are over the deck and how far ahead of the feet, upright.
-pub(super) const HANDS_M: Vec2 = Vec2::new(0.36, 1.06);
+/// How high (m) a standing rower's hands are over the deck and how far ahead of the feet, upright,
+/// at the start and the end of a stroke: an oar is pushed away.
+const HANDS_M: [Vec2; 2] = [Vec2::new(0.22, 1.04), Vec2::new(0.46, 1.07)];
 /// How far (m) from the middle of the body toward the oar.
-pub(super) const HANDS_OUT_M: f32 = 0.2;
+const HANDS_OUT_M: f32 = 0.2;
+/// How far (m) either hand is from the middle of the two.
+const HAND_APART_M: f32 = 0.07;
 /// The lean (radians) at the start and the end of a stroke.
 const LEAN: [f32; 2] = [-0.03, 0.34];
 /// A stroke's time (s), and the share of it that drives the boat on.
@@ -394,8 +399,8 @@ pub enum Motion {
     Sit(Sculler),
     /// Their legs, which stay where they are.
     Seat(Sculler),
-    /// A sculler's arm on this side, about the shoulder, a metre long along `+x`.
-    Arm(Sculler, f32),
+    /// Half of someone's arm, like [`figure::bone`]'s.
+    Arm(Arm),
     /// A sculler's oar on this side, about its pin, its blade along `+x`.
     Scull(Sculler, f32),
     /// The body of someone who pushes the boat along with a pole, about the feet.
@@ -412,11 +417,63 @@ impl Motion {
             Motion::Oar(at) => at.oar_at(t),
             Motion::Sit(at) => at.body_at(t),
             Motion::Seat(at) => at.seat(),
-            Motion::Arm(at, side) => at.arm_at(t, *side),
+            Motion::Arm(arm) => {
+                let (at, long) = arm.elbow(t).place(arm.bone);
+                Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0))
+            }
             Motion::Scull(at, side) => at.oar_at(t, *side),
             Motion::Push(at) => at.stance().body_at(t),
             Motion::Pole(at) => at.pole_at(t),
         }
+    }
+}
+
+/// Someone who works a boat.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Crewman {
+    Sculler(Sculler),
+    Rower(RowerAt),
+    Poler(PolerAt),
+}
+
+/// Half of the arm that someone has on `side` (1 their right).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Arm {
+    pub of: Crewman,
+    pub side: f32,
+    pub bone: Bone,
+    /// Where the shoulder is on the body, which depends on who it is.
+    pub shoulder: Vec3,
+}
+
+impl Arm {
+    /// Both halves of both arms, each half's as one limb: they are modelled alike.
+    fn all(of: Crewman, hand: Hand) -> [Limb; 2] {
+        BONES.map(|bone| Limb {
+            what: What::Body(hand, Part::Arm(bone)),
+            motions: [-1.0, 1.0]
+                .map(|side| {
+                    let shoulder = hand.shoulder(0, side);
+                    Motion::Arm(Arm {
+                        of,
+                        side,
+                        bone,
+                        shoulder,
+                    })
+                })
+                .to_vec(),
+        })
+    }
+
+    pub fn elbow(&self, t: f32) -> Elbow {
+        let side = self.side;
+        let (body, hand) = match self.of {
+            // They face the other way about.
+            Crewman::Sculler(at) => (at.body_at(t), at.hand_at(t, -side)),
+            Crewman::Rower(at) => (at.body_at(t), at.hold_at(t, side)),
+            Crewman::Poler(at) => (at.stance().body_at(t), at.hold_at(t, side)),
+        };
+        Elbow::on(body.to_isometry(), self.shoulder, side, hand, 1.0)
     }
 }
 
@@ -458,8 +515,6 @@ const APART_M: f32 = 0.13;
 /// comes back.
 const SCULL_M: [f32; 2] = [1.6, 0.62];
 const DIP_M: [f32; 2] = [-0.09, 0.14];
-/// A sculler's shoulders over the hips, and how far apart they are (m).
-const SHOULDER_M: Vec3 = Vec3::new(0.05, 0.44, 0.19);
 
 impl Sculler {
     pub fn body_at(&self, t: f32) -> Transform {
@@ -494,20 +549,6 @@ impl Sculler {
         Transform::from_translation(pin).with_rotation(Quat::from_rotation_arc(Vec3::X, out))
     }
 
-    pub fn arm_at(&self, t: f32, side: f32) -> Transform {
-        // The body faces the other way about.
-        let shoulder = self
-            .body_at(t)
-            .transform_point(SHOULDER_M * Vec3::new(1.0, 1.0, -side));
-        let reach = self.hand_at(t, side) - shoulder;
-        Transform::from_translation(shoulder)
-            .with_rotation(Quat::from_rotation_arc(
-                Vec3::X,
-                reach.normalize_or(Vec3::X),
-            ))
-            .with_scale(Vec3::new(reach.length(), 1.0, 1.0))
-    }
-
     /// The sculler in `dress`, with oars of `wood`.
     pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> Vec<Limb> {
         let mut oar = Builder::default();
@@ -524,7 +565,6 @@ impl Sculler {
             Vec3::new(0.55, 0.13, 0.02),
             Quat::IDENTITY,
         );
-        let both = |f: fn(Sculler, f32) -> Motion| vec![f(self, -1.0), f(self, 1.0)];
         let post = Post::Sitting {
             floor_m: self.floor_m - self.hips.y,
         };
@@ -533,15 +573,16 @@ impl Sculler {
             what: What::Body(hand, part),
             motions,
         };
-        vec![
+        let mut all = vec![
             of(Part::Legs, vec![Motion::Seat(self)]),
             of(Part::Trunk, vec![Motion::Sit(self)]),
-            of(Part::Arm, both(Motion::Arm)),
             Limb {
                 what: What::Oar(painted(&oar, |_| linear(wood))),
-                motions: both(Motion::Scull),
+                motions: vec![Motion::Scull(self, -1.0), Motion::Scull(self, 1.0)],
             },
-        ]
+        ];
+        all.extend(Arm::all(Crewman::Sculler(self), hand));
+        all
     }
 }
 
@@ -561,8 +602,25 @@ impl RowerAt {
 
     /// Where the hands are at `t`.
     pub fn hands_at(&self, t: f32) -> Vec3 {
-        let rest = Vec3::new(HANDS_M.x, HANDS_M.y, self.side * HANDS_OUT_M);
-        self.body_at(t).transform_point(rest)
+        self.body_at(t).transform_point(self.hold(drive(t)))
+    }
+
+    /// Where the middle of the hands is on an upright body, `pushed` from 0 to 1.
+    fn hold(&self, pushed: f32) -> Vec3 {
+        let [near, far] = HANDS_M;
+        near.lerp(far, pushed).extend(self.side * HANDS_OUT_M)
+    }
+
+    /// Where the hand on `arm`'s side of the body holds the oar.
+    fn hold_at(&self, t: f32, arm: f32) -> Vec3 {
+        let hands = self.hands_at(t);
+        hands + (self.crutch - hands).normalize_or(Vec3::X) * self.apart(arm)
+    }
+
+    /// How far (m) down the oar from the middle of the hands the hand of an arm is: that on the
+    /// oar's side is lower.
+    fn apart(&self, arm: f32) -> f32 {
+        HAND_APART_M * arm * self.side
     }
 
     pub fn oar_at(&self, t: f32) -> Transform {
@@ -572,19 +630,20 @@ impl RowerAt {
     }
 
     /// The rower in `dress`, with an oar of `wood`.
-    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 2] {
+    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 4] {
+        let hand = Hand::new(*dress, Post::Standing, self.feet);
+        let [upper, fore] = Arm::all(Crewman::Rower(self), hand);
         [
             Limb {
-                what: What::Body(
-                    Hand::new(*dress, Post::Standing { side: self.side }, self.feet),
-                    Part::Whole,
-                ),
+                what: What::Body(hand, Part::Standing),
                 motions: vec![Motion::Stand(self)],
             },
             Limb {
                 what: What::Oar(oar_mesh(wood)),
                 motions: vec![Motion::Oar(self)],
             },
+            upper,
+            fore,
         ]
     }
 }
@@ -615,6 +674,19 @@ impl PolerAt {
         }
     }
 
+    /// Where the middle of the hands is at `t`: a pole that starts ahead is drawn back past them.
+    pub fn hands_at(&self, t: f32) -> Vec3 {
+        let stance = self.stance();
+        let hold = stance.hold(1.0 - drive(t));
+        stance.body_at(t).transform_point(hold)
+    }
+
+    /// Where the hand on `arm`'s side of the body holds the pole.
+    fn hold_at(&self, t: f32, arm: f32) -> Vec3 {
+        let down = self.stance().apart(arm);
+        self.pole_at(t).transform_point(Vec3::X * down)
+    }
+
     /// The spot on the bed that the pole pushes from at `t`.
     pub fn foot_at(&self, t: f32) -> Vec3 {
         let ahead = POLE_REACH_M[0] + (POLE_REACH_M[1] - POLE_REACH_M[0]) * drive(t);
@@ -624,28 +696,29 @@ impl PolerAt {
     }
 
     pub fn pole_at(&self, t: f32) -> Transform {
-        let hands = self.stance().hands_at(t);
+        let hands = self.hands_at(t);
         let down = (self.foot_at(t) - hands).normalize_or(Vec3::NEG_Y);
         Transform::from_translation(hands).with_rotation(Quat::from_rotation_arc(Vec3::X, down))
     }
 
     /// The poler in `dress`, with a pole of `wood`.
-    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 2] {
+    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 4] {
         let mut pole = Builder::default();
         let [over, under] = POLE_M;
         taper(&mut pole, Vec3::X * -over, Vec3::X * under, 0.022, 0.03);
+        let hand = Hand::new(*dress, Post::Standing, self.feet);
+        let [upper, fore] = Arm::all(Crewman::Poler(self), hand);
         [
             Limb {
-                what: What::Body(
-                    Hand::new(*dress, Post::Standing { side: self.side }, self.feet),
-                    Part::Whole,
-                ),
+                what: What::Body(hand, Part::Standing),
                 motions: vec![Motion::Push(self)],
             },
             Limb {
                 what: What::Oar(painted(&pole, |_| linear(wood))),
                 motions: vec![Motion::Pole(self)],
             },
+            upper,
+            fore,
         ]
     }
 }
@@ -674,6 +747,7 @@ mod tests {
     use crate::ships::meshes::triangle_count;
     use timefly_core::deep_time::YearsBp;
     use timefly_core::maritime::shipped_table;
+    use timefly_geom::people::figure::ARM_M;
 
     fn crafts() -> impl Iterator<Item = (&'static str, Hull, Craft)> {
         shipped_table()
@@ -724,13 +798,13 @@ mod tests {
                 .iter()
                 .map(|limb| limb.motions.len() * triangle_count(&limb.what.mesh(3).0))
                 .sum();
-            let most = if hull.length_m < 40.0 { 7_500 } else { 9_000 };
+            let most = if hull.length_m < 40.0 { 7_800 } else { 9_000 };
             assert!(
                 triangles + crew < most,
                 "{id}: {triangles} and {crew} triangles"
             );
             let moving: usize = c.crew.iter().map(|limb| limb.motions.len()).sum();
-            assert!(c.body.len() + moving <= 9, "{id}");
+            assert!(c.body.len() + moving <= 16, "{id}: {moving}");
         }
         assert!(seen >= 10, "{seen}");
         for v in &shipped_table().vessels {
@@ -830,9 +904,6 @@ mod tests {
                         let hand = at.hand_at(t, side);
                         let loom = hand.distance(at.pin_on(side));
                         assert!(loom < SCULL_M[1] + 0.12, "{id}: {loom} m up the loom");
-                        let arm = at.arm_at(t, side);
-                        assert!((0.3..0.75).contains(&arm.scale.x), "{id}: {}", arm.scale.x);
-                        assert!(arm.transform_point(Vec3::X).distance(hand) < 1e-3, "{id}");
                         let tip = blade(t);
                         assert!(tip.z * side > 1.3, "{id}: blade at {tip}");
                         let phase = t / STROKE_S;
@@ -847,5 +918,43 @@ mod tests {
             }
         }
         assert_eq!(scullers, 5);
+    }
+
+    /// Everyone's hands hold on all through the stroke, whoever they are, and their elbows bend and
+    /// straighten: nobody's arms are stretched far, or stiff.
+    #[test]
+    fn arms_bend_at_the_elbow_and_hold_on() {
+        let mut arms = 0;
+        for (id, _, c) in crafts() {
+            for limb in &c.crew {
+                let What::Body(hand, Part::Arm(Bone::Fore)) = &limb.what else {
+                    continue;
+                };
+                for motion in &limb.motions {
+                    let Motion::Arm(arm) = motion else {
+                        panic!("{id}: an arm that isn't one");
+                    };
+                    arms += 1;
+                    for who in 0..16 {
+                        let shoulder = hand.shoulder(who, arm.side);
+                        let arm = Arm { shoulder, ..*arm };
+                        let (mut least, mut most) = (f32::MAX, 0.0_f32);
+                        for k in 0..26 {
+                            let t = k as f32 * 0.1;
+                            let elbow = arm.elbow(t);
+                            let end = Motion::Arm(arm).pose(t);
+                            let end = end.transform_point(Vec3::X * 0.5 * ARM_M);
+                            assert!(end.distance(elbow.hand) < 1e-3, "{id}");
+                            let reach = elbow.shoulder.distance(elbow.hand) / ARM_M;
+                            (least, most) = (least.min(reach), most.max(reach));
+                        }
+                        let said = format!("{id}, {who}, {}: {least} to {most}", arm.side);
+                        assert!(most < 1.06 && least > 0.2, "{said}");
+                        assert!(least < 0.8 && most - least > 0.12, "{said}");
+                    }
+                }
+            }
+        }
+        assert_eq!(arms, 2 * (7 + 4 + 5));
     }
 }

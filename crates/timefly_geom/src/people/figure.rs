@@ -3,7 +3,7 @@ use bevy_math::prelude::*;
 
 use super::look::{Build, Look};
 use super::paint::{Layers, Rgb, mix};
-use super::shape::{Limb, Torso, arm, ball};
+use super::shape::{Limb, Sleeve, Torso, arm, arm_between, ball, hand as palm};
 
 /// What someone wears below the neck.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -34,6 +34,13 @@ impl Clothes {
             legs: 1.0,
         }
     }
+
+    fn sleeve(&self) -> Sleeve {
+        Sleeve {
+            cloth: self.shirt,
+            share: self.sleeves,
+        }
+    }
 }
 
 /// How someone holds themselves, facing `x`. Pairs are the left's, then the right's.
@@ -53,6 +60,8 @@ pub struct Pose {
 /// How long (m) an arm is to the hand, and a leg to the ankle.
 pub const ARM_M: f32 = 0.6;
 pub const LEG_M: f32 = 0.82;
+/// How thick (m) an arm is at the shoulder, the elbow and the wrist.
+const ARM_THICK_M: [f32; 3] = [0.057, 0.05, 0.036];
 
 /// How far off the straight line between two ends the joint of a limb this long is, toward `way`.
 pub fn bend(from: Vec3, to: Vec3, long: f32, way: Vec3) -> Vec3 {
@@ -135,24 +144,124 @@ pub fn reach(
     (clothes, skin): (&Clothes, Rgb),
 ) {
     let shoulder = torso.shoulder(side);
-    let out = Vec3::new(-0.35, -1.0, 0.55 * side);
     let limb = Limb {
         from: shoulder,
         to: hand,
-        bend: bend(shoulder, hand, ARM_M * size, out),
-        thick: [0.057, 0.05, 0.036].map(|r| r * size),
+        bend: bend(shoulder, hand, ARM_M * size, elbow_way(side)),
+        thick: ARM_THICK_M.map(|r| r * size),
     };
-    arm(l, &limb, clothes.shirt, clothes.sleeves, skin);
+    arm(l, &limb, clothes.sleeve(), skin);
+}
+
+/// The way that the elbow on `side` bends.
+fn elbow_way(side: f32) -> Vec3 {
+    Vec3::new(-0.35, -1.0, 0.55 * side)
+}
+
+/// Half an arm that moves by itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Bone {
+    /// From the shoulder to the elbow.
+    Upper,
+    /// From the elbow to the hand, with both.
+    Fore,
+}
+
+pub const BONES: [Bone; 2] = [Bone::Upper, Bone::Fore];
+
+/// Half an arm, along `+x` from the joint it turns about: [`Elbow::place`] puts it on someone.
+pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, Rgb)) {
+    let limb = Limb {
+        from: Vec3::ZERO,
+        to: Vec3::X * ARM_M * size,
+        bend: Vec3::ZERO,
+        thick: ARM_THICK_M.map(|r| r * size),
+    };
+    let sleeve = clothes.sleeve();
+    let mut half = Layers::default();
+    let from = match which {
+        Bone::Upper => {
+            arm_between(&mut half, &limb, sleeve, skin, [0.0, 0.5]);
+            0.0
+        }
+        Bone::Fore => {
+            arm_between(&mut half, &limb, sleeve, skin, [0.5, 1.0]);
+            palm(&mut half, limb.to, Vec3::X, skin);
+            let (joint, thick) = (limb.to / 2.0, ARM_THICK_M[1] * size);
+            if sleeve.share > 0.5 {
+                ball(half.of(sleeve.cloth), joint, Vec3::splat(thick), [4, 8]);
+            } else {
+                let bare = half.on(super::Surface::Skin, skin);
+                ball(bare, joint, Vec3::splat(thick - 0.006), [4, 8]);
+            }
+            joint.x
+        }
+    };
+    l.append_with(&half, |p| p - Vec3::X * from);
+}
+
+/// An arm that moves: where its ends are, and which way its elbow points.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Elbow {
+    pub shoulder: Vec3,
+    pub hand: Vec3,
+    pub way: Vec3,
+    /// The size of whom it is on.
+    pub size: f32,
+}
+
+impl Elbow {
+    /// The arm on `side` of a `body` whose shoulder is there, holding on at `hand`.
+    pub fn on(body: Isometry3d, shoulder: Vec3, side: f32, hand: Vec3, size: f32) -> Self {
+        Elbow {
+            shoulder: body * shoulder,
+            hand,
+            way: body.rotation * elbow_way(side),
+            size,
+        }
+    }
+
+    pub fn joint(&self) -> Vec3 {
+        let bent = bend(self.shoulder, self.hand, ARM_M * self.size, self.way);
+        self.shoulder.midpoint(self.hand) + bent
+    }
+
+    /// Where a [`bone`] of it goes, and how many times its length it is drawn: 1 but for an arm
+    /// that is too short, which stretches to its hand.
+    pub fn place(&self, which: Bone) -> (Isometry3d, f32) {
+        let joint = self.joint();
+        let (from, to) = match which {
+            Bone::Upper => (self.shoulder, joint),
+            Bone::Fore => (joint, self.hand),
+        };
+        let long = (to - from).length() / (0.5 * ARM_M * self.size);
+        let turn = Quat::from_rotation_arc(Vec3::X, (to - from).normalize_or(Vec3::X));
+        (Isometry3d::new(from, turn), long)
+    }
 }
 
 /// Someone's whole body, but for the head.
 pub fn body(look: &Look, clothes: &Clothes, pose: &Pose) -> Layers {
-    let mut l = Layers::default();
+    let mut l = armless(look, clothes, pose);
     let torso = pose.torso(look.build);
+    for (side, hand) in [-1.0, 1.0].into_iter().zip(pose.hands) {
+        reach(
+            &mut l,
+            (&torso, side),
+            hand,
+            pose.size,
+            (clothes, look.skin()),
+        );
+    }
+    l
+}
+
+/// The body of someone whose arms move by themselves, but for those and the head.
+pub fn armless(look: &Look, clothes: &Clothes, pose: &Pose) -> Layers {
+    let mut l = Layers::default();
     let (skin, size) = (look.skin(), pose.size);
-    trunk(&mut l, &torso, clothes);
+    trunk(&mut l, &pose.torso(look.build), clothes);
     for (k, side) in [-1.0, 1.0].into_iter().enumerate() {
-        reach(&mut l, (&torso, side), pose.hands[k], size, (clothes, skin));
         let hip = pose.hips + Vec3::Z * side * 0.088 * size;
         let ankle = pose.ankles[k];
         leg(&mut l, hip, ankle, pose.knees, size, (clothes, skin));
