@@ -8,7 +8,10 @@
 use bevy::prelude::*;
 pub use timefly_materials::landmarks::{GLASS_SHADER, GlassExtension, GlassLook, GlassMaterial};
 
+use timefly_landmarks::models::Side;
+
 use super::lamps;
+use crate::night::NIGHT_STOPS;
 use crate::scene::{REGION_AMBIENT, full_sun_illumination};
 
 /// The glass's reflectance face on (Schlick's f0): coated curtain-wall glass mirrors about a
@@ -35,6 +38,12 @@ const GLASS_ROUGHNESS: f32 = 0.2;
 /// How bright a window is with the lamps behind it lit ([`lamps::Lit`]), as a share of a surface
 /// of its colour in full sun.
 const GLOW: f32 = 0.9;
+/// The same for stained glass, whose saturated colours let little through.
+const STAINED_GLOW: f32 = 1.3;
+/// Stained glass's reflectance face on: a plain pane's, uncoated.
+const STAINED_F0: f32 = 0.04;
+/// Daylight through stained glass (linear).
+const DAYLIGHT: Vec3 = Vec3::new(1.0, 0.98, 0.94);
 
 /// The mirror's tint for glass of `colour` (sRGB): white leaning [`TINT_SHARE`] toward the
 /// colour's hue at full brightness.
@@ -55,12 +64,31 @@ pub fn material(colour: [u8; 3]) -> GlassMaterial {
         extension: GlassExtension {
             look: GlassLook {
                 tint: tint(colour).extend(GLASS_F0),
-                sky: Vec4::new(REGION_AMBIENT, GROUND_SHARE, FRAME_DARKEN, 0.0),
+                sky: Vec4::new(REGION_AMBIENT, GROUND_SHARE, FRAME_DARKEN, NIGHT_STOPS),
                 grid: Vec4::new(FLOOR_M, MULLION_M, SPANDREL_SHARE, MULLION_SHARE),
                 glow: (lamps::WARM * GLOW * full_sun_illumination()).extend(0.0),
             },
         },
     }
+}
+
+/// The material of a pane of stained glass of `colour` (sRGB), seen from `side`: no floors or
+/// mullions, and a light of its own ([`Finish::Stained`]).
+///
+/// [`Finish::Stained`]: timefly_landmarks::models::Finish::Stained
+pub fn stained(colour: [u8; 3], side: Side) -> GlassMaterial {
+    // The lamps show the glass that is dull from outside in its full colour.
+    let full = side.daylit().powf(-2.2);
+    let (light, side) = match side {
+        Side::Inside => (DAYLIGHT, 1.0),
+        Side::Outside => (lamps::WARM * full, 2.0),
+    };
+    let mut glass = material(colour);
+    let look = &mut glass.extension.look;
+    look.tint = Vec3::ONE.extend(STAINED_F0);
+    look.sky.z = 0.0;
+    look.glow = (light * STAINED_GLOW * full_sun_illumination()).extend(side);
+    glass
 }
 
 /// The shader and the material's render plugin.
@@ -99,6 +127,22 @@ mod tests {
         assert_eq!(m.base.base_color, matte.base_color);
         assert_eq!(m.base.emissive, matte.emissive);
         assert_eq!(m.extension.look.sky.x, REGION_AMBIENT);
+    }
+
+    #[test]
+    fn stained_glass_glows_by_itself_and_has_no_mullions() {
+        let c = [30, 58, 176];
+        let [inside, outside] = [Side::Inside, Side::Outside].map(|s| stained(c, s));
+        assert_eq!(inside.base.base_color, material(c).base.base_color);
+        let wesl = include_str!("../../../timefly/assets/shaders/glass.wesl");
+        for (name, m) in [("INSIDE", &inside), ("OUTSIDE", &outside)] {
+            let look = m.extension.look;
+            assert_eq!(look.sky.z, 0.0, "no frame");
+            assert!(look.tint.w < GLASS_F0);
+            let side = format!("const STAINED_{name}: f32 = {:.1};", look.glow.w);
+            assert!(wesl.contains(&side), "{side}");
+        }
+        assert_eq!(material(c).extension.look.glow.w, 0.0, "a curtain wall");
     }
 
     #[test]

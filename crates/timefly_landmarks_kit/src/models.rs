@@ -121,6 +121,24 @@ pub struct Dusk {
     pub fade_m: f32,
 }
 
+/// The side of a church's wall that its stained glass is seen from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Side {
+    Inside,
+    Outside,
+}
+
+impl Side {
+    /// How bright (a share of its sRGB colour) stained glass is from this side by day: from
+    /// outside, with a dark church behind it, it is dull.
+    pub const fn daylit(self) -> f32 {
+        match self {
+            Self::Inside => 1.0,
+            Self::Outside => 0.6,
+        }
+    }
+}
+
 /// How a part's surface takes the light.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Finish {
@@ -131,6 +149,9 @@ pub enum Finish {
     /// the face mirrors the sky (tinted by that colour) more strongly toward grazing views, so
     /// each facet reads its own share of the sky.
     Glass,
+    /// A pane of stained glass ([`crate::stained`]): inside, its colour glows with the day behind
+    /// it; outside it is dull by day and glows at night with the lamps in the church.
+    Stained(Side),
     /// Coursed stone masonry (kit `Surface::Stone`).
     Stone,
     /// Weathered brickwork in English bond (kit `Surface::BakedBrick`).
@@ -426,7 +447,7 @@ impl Model {
             }
             let is_surface = !matches!(
                 look.finish,
-                Finish::Matte | Finish::Glass | Finish::Flare | Finish::Screen
+                Finish::Matte | Finish::Glass | Finish::Stained(_) | Finish::Flare | Finish::Screen
             );
             let m = if *smooth {
                 let mut m = b.smooth_mesh();

@@ -78189,7 +78189,21 @@
           "params": {
             "site": "paris-sainte-chapelle"
           },
-          "caption": "Paris, 1248",
+          "caption": "Louis IX's chapel for the Crown of Thorns, consecrated 1248",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sainte-Chapelle"
+          ],
+          "top_m": 75.0
+        },
+        {
+          "from": 1490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-sainte-chapelle",
+            "phase": "flamboyant"
+          },
+          "caption": "its west rose remade with tracery like flames, about 1490",
           "sources": [
             "https://en.wikipedia.org/wiki/Sainte-Chapelle"
           ],

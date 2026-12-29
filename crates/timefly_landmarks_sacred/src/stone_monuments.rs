@@ -276,7 +276,8 @@ fn notre_dame_aisle(m: &mut Model, side: f32, hollow: bool, lod: Lod) {
             let y = 29. - (j as f32 + 0.5) * 2.7;
             m.collide(Vec3::new(x, y, z), Vec3::new(1.7, 3.3, 3.0));
         }
-        if lod != Lod::Far {
+        // Hollow, it has stained glass here.
+        if lod != Lod::Far && !hollow {
             block(
                 m,
                 WINDOW,
