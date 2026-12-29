@@ -24,8 +24,10 @@ const CLEARANCE: f64 = 48.;
 pub enum Animal {
     Alligator,
     Crocodile,
-    /// A lizard as long as a man, of Bangkok's river and parks.
+    /// A lizard as long as a man, of tropical Asia's waters and Bangkok's parks.
     WaterMonitor,
+    /// Its African cousin.
+    NileMonitor,
     Shark,
     Megalodon,
     Basilosaurus,
@@ -470,7 +472,7 @@ impl Encounter {
     pub fn gait(self) -> Option<Gait> {
         match self.animal {
             Animal::Alligator | Animal::Crocodile => Some(CROCODILIAN),
-            Animal::WaterMonitor => Some(WATER_MONITOR),
+            Animal::WaterMonitor | Animal::NileMonitor => Some(WATER_MONITOR),
             _ => None,
         }
     }
@@ -487,7 +489,9 @@ impl Encounter {
             Animal::Alligator | Animal::Crocodile => {
                 crocodilians::walk(grid, settings, self.centre, clear)
             }
-            Animal::WaterMonitor => monitors::walk(self, grid, settings, clear),
+            Animal::WaterMonitor | Animal::NileMonitor => {
+                monitors::walk(self, grid, settings, clear)
+            }
             _ => None,
         }
     }
@@ -495,7 +499,7 @@ impl Encounter {
     /// Where it is on its `walk`, `t` seconds after it was first seen, at rest where it lives.
     pub fn walking_pose(self, walk: &ShoreWalk, t: f64) -> Pose {
         let body = match self.animal {
-            Animal::WaterMonitor => &monitors::BODY,
+            Animal::WaterMonitor | Animal::NileMonitor => &monitors::BODY,
             _ => &crocodilians::BODY,
         };
         body.walking(self, walk, t)
@@ -505,7 +509,7 @@ impl Encounter {
         let mut p = self.pose(elapsed);
         match self.animal {
             Animal::Alligator | Animal::Crocodile => crocodilians::place(grid, &mut p),
-            Animal::WaterMonitor => monitors::place(self, grid, &mut p),
+            Animal::WaterMonitor | Animal::NileMonitor => monitors::place(self, grid, &mut p),
             Animal::Boto | Animal::SouthAsianDolphin => {
                 p.surface = blended_water(grid, p.position.x, p.position.y)
                     .level_m
@@ -520,7 +524,9 @@ impl Encounter {
     /// through takeoff and re-entry. Pitch follows the tangent of the leap.
     pub fn pose(self, elapsed: f64) -> Pose {
         let (speed, period) = match self.animal {
-            Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor => (0., 6.),
+            Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor | Animal::NileMonitor => {
+                (0., 6.)
+            }
             Animal::Megalodon => (2.8, 21.),
             Animal::Basilosaurus => (2., 27.),
             Animal::Plesiosaur => (1.7, 46.),
@@ -553,7 +559,7 @@ impl Encounter {
                 pose.position = self.centre;
                 pose.height = -0.065 + 0.009 * (TAU * t / period).sin();
             }
-            Animal::WaterMonitor => {
+            Animal::WaterMonitor | Animal::NileMonitor => {
                 pose.position = self.centre;
                 pose.height = monitors::BODY.belly_m;
             }
@@ -850,8 +856,12 @@ mod tests {
         assert!(coastal.iter().all(|e| e.animal == Animal::Crocodile));
         let inland = wetland(-15., 25.);
         let fresh = scan(&inland, DVec2::ZERO, |_| false);
-        assert!(!fresh.is_empty());
-        assert!(fresh.iter().all(|e| e.animal == Animal::Crocodile));
+        // The Zambezi has both.
+        for animal in [Animal::Crocodile, Animal::NileMonitor] {
+            assert!(fresh.iter().any(|e| e.animal == animal), "{animal:?}");
+        }
+        let both = |a| matches!(a, Animal::Crocodile | Animal::NileMonitor);
+        assert!(fresh.iter().all(|e| both(e.animal)));
         assert!(scan(&inland, DVec2::ZERO, |_| true).is_empty());
         coast.inner.elevation_m_mut().fill(9.4);
         coast.apron = coast.inner.clone();

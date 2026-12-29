@@ -10,6 +10,9 @@
 // black bands and blotches, each of its beads one colour or the other. Markings finer than a pixel
 // fade to their average tint, so a far-off zebra greys instead of shimmering.
 //
+// A perentie's and a tegu's take two colours, a dark and a pale one: a perentie's pale spots lie in
+// dark rings in rows across its back, a tegu's between its black bands.
+//
 // Under it all lies the skin (`look.skin`): fur streaks running back along the body and down
 // the legs, wavy shaggy locks, rounded scales parted by dark seams, beads side by side, or a
 // mottled, wrinkled hide.
@@ -39,6 +42,7 @@ const SHAG: f32 = 2.0;
 const SCALES: f32 = 3.0;
 const HIDE: f32 = 4.0;
 const BEADS: f32 = 5.0;
+const FINE_SCALES: f32 = 6.0;
 
 // Beads per metre: a Gila monster's are some 5 mm across.
 const BEADS_PER_M: f32 = 170.0;
@@ -202,9 +206,77 @@ fn markings(kind: f32, p: vec3<f32>) -> f32 {
     return 0.0;
 }
 
-// The snakes' patterns come last: any code from PYTHON on has a snake's small scales and belly.
-const PYTHON: f32 = 7.0;
-const BOA: f32 = 8.0;
+// The walking lizards' patterns and then the snakes' come last: any code from PYTHON on has a snake's
+// small scales and belly.
+const PERENTIE: f32 = 7.0;
+const TEGU: f32 = 8.0;
+const PYTHON: f32 = 9.0;
+const BOA: f32 = 10.0;
+
+// A walking lizard's markings at model-space `p`: how much of them is in the mark's dark colour (x)
+// and in the belly's pale one (y), over the coat. Its legs are at the height of its body, so
+// `look.shape.y` tells them apart: over all of a leg, under all of the rest.
+fn lizard_marks(kind: f32, p: vec3<f32>) -> vec2<f32> {
+    let freq = look.shape.z;
+    let warp = vec3<f32>(noise(p * freq * 0.7), noise(p * freq * 0.7 + 4.0), noise(p * freq * 0.7 + 9.0));
+    // Spots in cells of a third of a row.
+    let speck = cells(p * freq * 3.0 + 0.25 * warp);
+    let fine = fwidth(speck.x);
+    // Dark legs with small pale spots.
+    let size = select(0.34, 0.27, kind == TEGU);
+    let leg = vec2<f32>(0.0, 0.85 * cover(speck.x, size, fine, 0.16));
+    // Chosen at the end, not returned here: `fwidth` may not follow a branch on the place.
+    let on_leg = p.y < look.shape.y;
+    // How far round the body: 0 along the back, 1 along the belly.
+    let around = atan2(abs(p.z), p.y - 0.6 * look.shape.x) / 3.14159265;
+    if kind == PERENTIE {
+        // The sizes here are its model's: the neck starts at 0.2 m and the tail at -0.3.
+        let neck = smoothstep(0.17, 0.24, p.x + 0.02 * warp.x);
+        let tail = smoothstep(-0.27, -0.36, p.x + 0.03 * warp.x);
+        // Rows of spots, every other row shifted by half, no two quite alike.
+        let ragged = 0.5 * vec2<f32>(noise(p * freq * 2.6 + 3.0), noise(p * freq * 2.6 + 8.0));
+        let u = p.x * freq + 0.3 * warp.x;
+        let row = floor(u);
+        let v = around * 8.5 + fract(row * 0.5) + 0.3 * warp.y;
+        let own = hash3(vec3<i32>(vec2<i32>(vec2<f32>(row, floor(v))), select(0, 1, p.z > 0.0)));
+        let off = vec2<f32>(fract(u) - 0.5, fract(v) - 0.5) + 0.3 * ragged;
+        let spot = length(off / vec2<f32>(0.40, 0.44)) / (0.8 + 0.3 * own.x);
+        let aa = fwidth(spot);
+        let flank = 1.0 - smoothstep(0.6, 0.8, around);
+        let inside = cover(spot, 0.58, aa, 0.3);
+        // The rings are broken here and there.
+        let gap = smoothstep(-0.75, -0.3, noise(p * freq * 1.9 + 21.0));
+        let ring = (cover(spot, 1.0, aa, 0.7) - inside) * flank * gap;
+        let specks = 0.6 * cover(speck.x, 0.24, fine, 0.1);
+        let back = vec2<f32>(max(0.92 * ring, specks * (1.0 - inside)), 0.78 * inside * flank);
+        // A black net over the neck, the cheeks and the throat, finer on top of the head.
+        let mesh = cells(p * mix(66.0, 105.0, smoothstep(0.36, 0.46, p.x)) + 0.3 * warp);
+        let seam = mesh.y - mesh.x;
+        let net = cover(seam, 0.17, fwidth(seam), 0.35) * (1.0 - smoothstep(0.51, 0.56, p.x));
+        let bare = smoothstep(0.24, 0.45, around);
+        let nape = vec2<f32>(0.9 * net, mix(0.25, 0.85, bare) * (1.0 - net));
+        // Bands of dark blotches down the tail, the last of it pale.
+        let band = cos(6.2832 * (p.x * freq * 0.72 + 0.12 * warp.x)) + 1.1 * ragged.x;
+        let dark = smoothstep(-0.15, 0.2, band) * (1.0 - smoothstep(-0.95, -1.2, p.x));
+        let rings = vec2<f32>(0.85 * dark, 0.6 * (1.0 - dark));
+        return select(mix(mix(back, nape, neck), rings, tail), leg, on_leg);
+    }
+    // A tegu: crossbands of pale spots over black, wide pale bands down the tail, and a mottled
+    // head. The coat itself is the black.
+    let u = p.x * freq + 0.1 * warp.x;
+    let across = cos(6.2832 * u);
+    let head = smoothstep(0.13, 0.16, p.x);
+    let tail = smoothstep(-0.16, -0.2, p.x);
+    let bead = cells(p * freq * 5.0);
+    let edge = 0.30 + 0.24 * across + 0.1 * warp.y;
+    let spots = cover(bead.x, max(edge, 0.0), fwidth(bead.x), clamp(edge, 0.0, 1.0));
+    let bands = smoothstep(-0.05, 0.4, cos(6.2832 * u * 0.62) + 0.25 * noise(p * freq * 6.0));
+    let cheek = smoothstep(0.2, 0.55, around + 0.12 * warp.z);
+    let face = max(0.75 * cheek, 0.7 * cover(bead.x, 0.36, fwidth(bead.x), 0.3));
+    let body = mix(spots, 0.85 * bands, tail);
+    let pale = 0.92 * mix(body, face * (0.6 + 0.4 * step(-0.2, across)), head);
+    return select(vec2<f32>(0.0, pale), leg, on_leg);
+}
 
 // How far round a snake's body model-space `p` lies: 0 along the back, 1 along the belly. The
 // middle of the body is at the height `look.shape.y`.
@@ -290,6 +362,13 @@ fn skin_grain(kind: f32, p: vec3<f32>, up: f32) -> f32 {
         let dome = 0.5 - f.x;
         return (0.5 * dome - seam) * grain_fade(p, freq);
     }
+    if kind == FINE_SCALES {
+        // Some 4 mm across on a tegu, 7 on a perentie and 17 on a five metre monitor.
+        let freq = 62.0 * pow(max(height, 0.1), -0.65);
+        let f = cells(p * freq);
+        let e = f.y - f.x;
+        return (0.7 * (0.5 - f.x) - 0.8 * cover(e, 0.12, fwidth(e), 0.2)) * grain_fade(p, freq);
+    }
     if kind == BEADS {
         let f = cells(p * BEADS_PER_M);
         // Domes that touch, dark where they meet.
@@ -331,9 +410,17 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             let tint = mix(look.mark.rgb, vec3<f32>(0.3, 0.055, 0.03), mark.z);
             colour = mix(colour, tint * (1.0 - 0.7 * mark.y), mark.x);
         } else {
-            let underside = smoothstep(0.15, -0.65, up) * smoothstep(0.03 * height, 0.2 * height, p.y);
+            // A lizard's legs are as dark below.
+            let sprawled = p.y + 5.0 < look.shape.y;
+            let underside = select(1.0, 0.25, sprawled) * smoothstep(0.15, -0.65, up)
+                * smoothstep(0.03 * height, 0.2 * height, p.y);
             colour = mix(colour, look.under.rgb, underside * look.under.w);
-            colour = mix(colour, look.mark.rgb, markings(look.mark.w, p));
+            if look.mark.w >= PERENTIE {
+                let mark = lizard_marks(look.mark.w, p);
+                colour = mix(mix(colour, look.under.rgb, mark.y), look.mark.rgb, mark.x);
+            } else {
+                colour = mix(colour, look.mark.rgb, markings(look.mark.w, p));
+            }
         }
         colour = colour * max(1.0 + look.skin.y * skin_grain(look.skin.x, p, up), 0.0);
         let back = smoothstep(0.35, 0.95, up) * smoothstep(0.45 * height, 0.8 * height, p.y);

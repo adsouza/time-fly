@@ -547,7 +547,7 @@ fn cart(cart: Cart) -> (&'static str, &'static str) {
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 35] = {
+const ANIMALS: [(Animal, &str, Section); 37] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -585,11 +585,13 @@ const ANIMALS: [(Animal, &str, Section); 35] = {
         (IcelandicHorse, "Icelandic horse", Living),
         (GilaMonster, "Gila monster", Living),
         (SunBear, "Sun bear", Living),
+        (Perentie, "Perentie", Living),
+        (Tegu, "Black and white tegu", Living),
     ]
 };
 
 /// The animals between the dinosaurs and today, all but one gone.
-const SPECIES: [(Species, &str, Section); 29] = {
+const SPECIES: [(Species, &str, Section); 30] = {
     use Species::*;
     [
         (Gastornis, "Gastornis", Extinct),
@@ -617,6 +619,7 @@ const SPECIES: [(Species, &str, Section); 29] = {
         (CaveBear, "Cave bear", Extinct),
         (Buffalo, "Giant buffalo", Extinct),
         (MarsupialLion, "Marsupial lion", Extinct),
+        (Megalania, "Megalania", Extinct),
         (MammothBones, "Mammoth skeleton", Extinct),
         (HornedBones, "Horned skeleton", Extinct),
         (BirdBones, "Giant bird skeleton", Extinct),
@@ -760,12 +763,13 @@ fn duck_kind(duck: Duck) -> Named {
 
 const RACCOON: (&str, &str) = ("animal/raccoon", "Raccoon");
 
-const AT_SEA: [SeaAnimal; 12] = {
+const AT_SEA: [SeaAnimal; 13] = {
     use SeaAnimal::*;
     [
         Alligator,
         Crocodile,
         WaterMonitor,
+        NileMonitor,
         Shark,
         Whale,
         Dolphin,
@@ -784,6 +788,7 @@ fn sea_kind(sea: SeaAnimal) -> Named {
         Alligator => ("Alligator", Living),
         Crocodile => ("Crocodile", Living),
         WaterMonitor => ("Water monitor", Living),
+        NileMonitor => ("Nile monitor", Living),
         Shark => ("Shark", Living),
         Whale => ("Whale", Living),
         Dolphin => ("Dolphin", Living),
