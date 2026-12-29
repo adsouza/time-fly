@@ -191,6 +191,12 @@ A spot is in a range when any of its boxes holds it.
     first and in the Maghreb from 400 to 100 BC](https://arxiv.org/pdf/2012.00281).
   - `Jackfruit`: from the [Western Ghats, tended for 3,000 years or more](https://en.wikipedia.org/wiki/Jackfruit). `Durian`:
     from [Borneo, Sumatra and the Malay Peninsula, and grown in Thailand for some 400 years](https://en.wikipedia.org/wiki/Durian).
+  - `Peach`: [tended in China by 6000 BC, in Greece by 300 BC, Rome in the 1st century and the Americas from the
+    16th](https://en.wikipedia.org/wiki/Peach). `Pear`: Medford's orchards date from 1885, and Hood River
+    turned from apples to pears after the freeze of 1919. `Apple`: [Wenatchee's from 1884, and the irrigated ones from the
+    1890s](https://www.historylink.org/file/21288); South Tyrol sold its apples [once the railway came in 1867, and had
+    cooperatives by the century's end](https://artsandculture.google.com/exhibit/gQd2n5gU). They grow wild in the Tian Shan. The
+    other districts are general knowledge, without a source here.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

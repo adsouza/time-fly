@@ -32,6 +32,8 @@ enum Shape {
     Round,
     /// Knobbly all over.
     Spiky,
+    /// Narrow at the stalk.
+    Pear,
 }
 
 /// A tree's fruit, in shares of its height.
@@ -184,6 +186,58 @@ const DURIANS: Bearing = Bearing {
     ..PLAIN
 };
 
+const fn apples(colours: [[f32; 3]; 2]) -> Fruit {
+    Fruit::round(26, 0.027, 0.95, colours)
+}
+/// Red apples, green ones, and red and gold.
+const APPLES: Bearing = Bearing {
+    crowns: [
+        (0.26, 0.6, 0.42, 0.36, 0.0, 5),
+        (0.28, 0.61, 0.38, 0.37, 0.0, 5),
+        (0.24, 0.59, 0.46, 0.34, 0.05, 5),
+    ],
+    leaves: LEAF_ORCHARD,
+    fruit: [
+        apples([[0.62, 0.02, 0.02], [0.75, 0.06, 0.03]]),
+        apples([[0.42, 0.55, 0.05], [0.55, 0.62, 0.08]]),
+        apples([[0.7, 0.05, 0.02], [0.85, 0.45, 0.04]]),
+    ],
+    ..PLAIN
+};
+const fn pears(colours: [[f32; 3]; 2]) -> Fruit {
+    Fruit {
+        shape: Shape::Pear,
+        ..Fruit::round(15, 0.028, 1.55, colours)
+    }
+}
+/// A pear grows taller and narrower than an apple.
+const PEARS: Bearing = Bearing {
+    crowns: [
+        (0.28, 0.62, 0.3, 0.38, 0.0, 5),
+        (0.3, 0.63, 0.27, 0.38, 0.0, 5),
+        (0.27, 0.62, 0.33, 0.37, 0.03, 5),
+    ],
+    leaves: LEAF_ORCHARD,
+    fruit: [
+        pears([[0.6, 0.55, 0.05], [0.75, 0.6, 0.06]]),
+        pears([[0.42, 0.5, 0.06], [0.6, 0.42, 0.06]]),
+        pears([[0.7, 0.52, 0.05], [0.75, 0.24, 0.05]]),
+    ],
+    ..PLAIN
+};
+const PEACH: Fruit = Fruit::round(26, 0.029, 0.95, [[0.95, 0.38, 0.12], [0.85, 0.13, 0.06]]);
+/// A peach is pruned to an open vase.
+const PEACHES: Bearing = Bearing {
+    crowns: [
+        (0.2, 0.6, 0.46, 0.32, 0.0, 5),
+        (0.22, 0.61, 0.43, 0.33, 0.0, 5),
+        (0.18, 0.59, 0.5, 0.31, 0.04, 5),
+    ],
+    leaves: LEAF_ORCHARD,
+    fruit: [PEACH; 3],
+    ..PLAIN
+};
+
 /// How `kind` is built, if it is a tree in fruit.
 fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
     Some(match kind {
@@ -193,6 +247,9 @@ fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
         PlantKind::Cacao => &CACAO,
         PlantKind::Jackfruit => &JACKFRUITS,
         PlantKind::Durian => &DURIANS,
+        PlantKind::Apple => &APPLES,
+        PlantKind::Pear => &PEARS,
+        PlantKind::Peach => &PEACHES,
         _ => return None,
     })
 }
@@ -252,6 +309,16 @@ fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], pla
                 (1.0, 0.0),
             ],
             6,
+        ),
+        (Shape::Pear, _) => (
+            &[
+                (0.0, 0.12),
+                (0.32, 0.5),
+                (0.66, 1.08),
+                (0.9, 0.74),
+                (1.0, 0.0),
+            ],
+            5,
         ),
     };
     let length = 2.0 * fruit.half * fruit.long;
