@@ -67000,30 +67000,276 @@
       "group": "newyorkcity-metropolitan-museum-of-art",
       "name": "Metropolitan Museum of Art",
       "category": "museums & galleries",
-      "anchor": [40.7794, -73.9631],
+      "anchor": [
+        40.779458,
+        -73.96351
+      ],
       "yaw_deg": 29,
       "footprint": {
-        "rect": [216, 103]
+        "rect": [
+          312,
+          204
+        ]
       },
       "ground": {
         "kind": "pad",
         "shoulder_m": 3
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
-          "from": 1880,
+          "from": 1902,
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "newyorkcity-metropolitan-museum-of-art"
+            "site": "newyorkcity-metropolitan-museum-of-art",
+            "phase": "avenue"
           },
-          "caption": "New York City, 1880",
+          "caption": "three domes behind three great arches",
+          "top_m": 27.4,
           "sources": [
-            "https://en.wikipedia.org/wiki/Metropolitan_Museum_of_Art"
-          ],
-          "top_m": 37.0
+            "https://www.metmuseum.org/en/about-the-met/history (when each wing opened)",
+            "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/86003556_text (the front, the Great Hall's three domes and the staircase)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "Builder's estimates: every height inside; the wings of 1911 to 1926 stand from 1902; what hangs where"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-metropolitan-museum-of-art",
+            "phase": "now"
+          },
+          "caption": "a temple, a garden and a cavalry of knights under one roof",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.metmuseum.org/en/about-the-met/history (when each wing opened)",
+            "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/86003556_text (the front, the Great Hall's three domes and the staircase)",
+            "https://en.wikipedia.org/wiki/The_Met_Fifth_Avenue (the wings and who drew them; the roof garden opened 1 August 1987)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "https://www.architecturalrecord.com/articles/17229-continuing-education-remaking-the-metropolitan-museum-of-art (the sloping wall of glass, 200 feet by 60)",
+            "Builder's estimates: every height inside; the wings of 1980 to 1991 stand from 1978; what stands and hangs where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-temple-of-dendur",
+      "rank": 356,
+      "group": "newyorkcity-metropolitan-museum-of-art",
+      "part_of": "newyorkcity-metropolitan-museum-of-art",
+      "name": "Temple of Dendur",
+      "category": "museums & galleries",
+      "anchor": [
+        40.779458,
+        -73.96351
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          312,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1978,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-temple-of-dendur",
+            "phase": "now"
+          },
+          "caption": "from the banks of the Nile to a hall of glass",
+          "top_m": 21.6,
+          "sources": [
+            "https://www.metmuseum.org/en/art/collection/search/547802 (the temple and gate: their sizes, stone and carving)",
+            "https://en.wikipedia.org/wiki/Dendur (given by Egypt in 1965; in its hall from 1978)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "Builder's estimates: the hall's heights; the relief's figures; the statues and coffins in the galleries before it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-met-arms-and-armor",
+      "rank": 356,
+      "group": "newyorkcity-metropolitan-museum-of-art",
+      "part_of": "newyorkcity-metropolitan-museum-of-art",
+      "name": "Medieval Hall and Arms and Armor",
+      "category": "museums & galleries",
+      "anchor": [
+        40.779458,
+        -73.96351
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          312,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-met-arms-and-armor",
+            "phase": "avenue"
+          },
+          "caption": "saints, tombs and tapestries at the foot of the stairs",
+          "top_m": 22.0,
+          "sources": [
+            "https://www.metmuseum.org/en/about-the-met/history (when each wing opened)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "Builder's estimates: every height; the hall as it is now stands for the one of the 1920s, less the iron screen of 1957"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-met-arms-and-armor",
+            "phase": "knights"
+          },
+          "caption": "knights ride out four together under their banners",
+          "top_m": 22.0,
+          "sources": [
+            "https://resources.metmuseum.org/resources/metpublications/pdf/Arms_and_Armor_Permanent_Collection_The_Metropolitan_Museum_of_Art_Bulletin_v_49_no_1_Summer_1991.pdf (the armor in the Pierpont Morgan Wing since 1956)",
+            "https://www.metmuseum.org/en/about-the-met/history (when each wing opened)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "Builder's estimates: every height; the galleries as they have been since 1991 stand for those of 1956 too"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-met-arms-and-armor",
+            "phase": "now"
+          },
+          "caption": "mounted knights, and a marble bank in a court of glass",
+          "top_m": 22.0,
+          "sources": [
+            "https://resources.metmuseum.org/resources/metpublications/pdf/Arms_and_Armor_Permanent_Collection_The_Metropolitan_Museum_of_Art_Bulletin_v_49_no_1_Summer_1991.pdf (the galleries reopened in 1991 in the Pierpont Morgan Wing)",
+            "https://myarmoury.com/feature_visit_met.html (the four mounted knights in the court)",
+            "https://www.metmuseum.org/en/about-the-met/history (when each wing opened)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "Builder's estimates: every height; the armors' shapes and colours; the American Wing's court of 1980 stands from 1978"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-astor-court",
+      "rank": 356,
+      "group": "newyorkcity-metropolitan-museum-of-art",
+      "part_of": "newyorkcity-metropolitan-museum-of-art",
+      "name": "Astor Court",
+      "category": "museums & galleries",
+      "anchor": [
+        40.779458,
+        -73.96351
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          312,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1981,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astor-court",
+            "phase": "now"
+          },
+          "caption": "a Ming scholar's garden, built by craftsmen from Suzhou",
+          "top_m": 24.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Astor_Court_(Metropolitan_Museum_of_Art) (opened in 1981; after the Master of the Nets Garden)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "Builder's estimates: every size; the rocks, the plants and the patterns of the windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-met-roof-garden",
+      "rank": 356,
+      "group": "newyorkcity-metropolitan-museum-of-art",
+      "part_of": "newyorkcity-metropolitan-museum-of-art",
+      "name": "Cantor Roof Garden",
+      "category": "museums & galleries",
+      "anchor": [
+        40.779458,
+        -73.96351
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          312,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-met-roof-garden",
+            "phase": "now"
+          },
+          "caption": "sculpture over the treetops of Central Park",
+          "top_m": 26.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Met_Fifth_Avenue (the wings and who drew them; the roof garden opened 1 August 1987)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; building 1083810)",
+            "https://maps.metmuseum.org/ (the museum's own map: which gallery lies where)",
+            "https://www.timeout.com/newyork/news/the-met-rooftop-is-closing-until-2030heres-the-last-day-you-can-visit-082725 (closed since October 2025 while a new wing is built; drawn as it was)",
+            "Builder's estimates: the heights; the furniture and the planting; the sculpture is made up"
+          ]
         }
       ]
     },

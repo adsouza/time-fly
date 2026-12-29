@@ -3032,3 +3032,16 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The three murals in the Memorial Hall are crowds of plain figures, not copies of William Mackay's.
 * The equestrian statue of Roosevelt before the Central Park West doors (1940 to 2022) isn't drawn.
 * The Rose Center's walls have no glass drawn, only the steel that holds it, because the game's glass is opaque. The glass still stops the fly. The Gilder Center's inside isn't drawn.
+
+### Metropolitan Museum of Art, New York (rank 356)
+
+* The outline and bearing are the city's own survey of its buildings (building 1083810), and the halls lie where the museum's own map draws them. Every height inside is an estimate. The wings that nobody can enter are plain blocks.
+* Two shapes of the outside are drawn. The one from 1902 has Hunt's front and the avenue's wings of 1911 to 1926, so it is right for the 1929, 1950 and 1974 stops. The one from 1978 has all the wings on the park, the last of which opened in 1991. The first building of 1880 isn't drawn alone: no stop of the game falls between it and 1902.
+* The museum is five models, because one can hold only so many triangles and lamps: the front with the Great Hall, the staircase and the Asian galleries; the Temple of Dendur with the Egyptian galleries; the medieval hall with the armor and the American Wing's court; the Astor Court; and the roof garden.
+* The Great Hall's domes, colonnades and balcony are right in number. The staircase has its landing and its five arches a side. The Egyptian galleries are one hall, and the many rooms that lie beside it aren't drawn. Nor are the galleries of European paintings, the Greek and Roman wing, the wing for Africa, Oceania and the Americas, the Lehman Collection, the modern wing or the period rooms.
+* The Temple of Dendur and its gate have the sizes the museum gives. The figures cut in the walls stand for the real reliefs and don't copy them. The wall of glass has no panes drawn, only the steel that holds them, because the game's glass is opaque. The glass still stops the fly. The same goes for the roofs of the American Wing's court and the Astor Court.
+* The armor moved to the wing of 1910 in 1956, and its galleries were done anew in 1991. The later ones are drawn for both. Four knights ride in the court and a fifth behind them. The armors are plain plate in made-up colours, not copies. Where the armor stood before 1956 isn't drawn.
+* The medieval hall is drawn as it is now from 1902 on, but for the iron screen from Valladolid, which came in 1957.
+* The Astor Court's plan is from the museum's map. Its rocks, plants and window patterns are guesses.
+* The roof garden closed in October 2025 until about 2030, while a new wing goes up under it. It is drawn at the Present as it was that summer. The sculpture on it is made up.
+* The pictures are the game's own parodies of paintings that the museum owns. Where they hang is a guess.
