@@ -1005,6 +1005,67 @@ fn wildlife_horses_roam_iceland_as_a_marked_herd() {
 }
 
 #[test]
+fn wildlife_pythons_slither_over_the_drawn_ground() {
+    use crate::scene::obstacles::mobile::Body;
+    use crate::wildlife;
+    use bevy::mesh::skinning::SkinnedMesh;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
+    wildlife::install(&mut app);
+    let siam = geo_to_render(latlon_to_geo(16., 99.));
+    let grid = region_with(siam, YearsBp(0.), BiomeClass::MonsoonSavanna, 60);
+    enter(&mut app, &grid);
+    place_camera(&mut app, 1000., 2000., 10., DVec2::Y);
+    settle_plants(&mut app, 400);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_millis(200),
+    ));
+    let mut skins = app.world_mut().query::<(Entity, &SkinnedMesh)>();
+    let mut bodies = |app: &App| -> Vec<(Entity, Vec<DVec3>)> {
+        let world = app.world();
+        let origin = *world.resource::<RenderOrigin>();
+        let at = |id: &Entity| origin.to_local(world.get::<Transform>(*id).unwrap().translation);
+        skins
+            .iter(world)
+            .map(|(id, skin)| (id, skin.joints.iter().map(at).collect()))
+            .collect()
+    };
+    app.update();
+    let before = bodies(&app);
+    assert!(!before.is_empty(), "no python");
+    for _ in 0..300 {
+        app.update();
+    }
+    let after = bodies(&app);
+    let view = app.world().resource::<PlantView>();
+    let mut slithered = 0;
+    for (id, body) in &after {
+        assert_eq!(body.len(), timefly_wildlife::snakes::JOINTS);
+        for at in body {
+            let ground = drawn_ground_m(&view.grid, &view.settings, at.x, at.z, 0);
+            let over = at.y - f64::from(ground);
+            assert!(
+                (0. ..0.8).contains(&over),
+                "{at} is {over} m over the ground"
+            );
+        }
+        // It bends, and no part of it is torn from the next.
+        for next in body.windows(2) {
+            assert!(next[0].distance(next[1]) < 0.3, "{next:?}");
+        }
+        let start = before.iter().find(|(other, _)| other == id);
+        slithered += usize::from(start.is_some_and(|(_, then)| then[0].distance(body[0]) > 2.));
+        // What the fly bumps into is where the joints are, not where the skin is made.
+        assert!(app.world().get::<Body>(*id).is_none());
+        let joints = &app.world().get::<SkinnedMesh>(*id).unwrap().joints;
+        let solid = |id: &&Entity| app.world().get::<Body>(**id).is_some();
+        assert!(joints.iter().filter(solid).count() >= joints.len() / 2);
+    }
+    assert!(slithered > 0, "none of {} slithered", after.len());
+}
+
+#[test]
 fn wildlife_zebras_graze_and_walk_as_a_herd() {
     use crate::wildlife;
     use timefly_wildlife::zebras::ZEBRA;

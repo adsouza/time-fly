@@ -124,6 +124,20 @@ impl Neck {
 }
 
 impl Figure {
+    /// An animal at `at` on which nothing moves.
+    pub fn lying(at: DVec3, turn: Quat) -> Self {
+        Self {
+            at,
+            turn,
+            legs: [None; 4],
+            tail: 0.,
+            gaze: 0.,
+            gape: 0.,
+            bow: 0.,
+            neck: None,
+        }
+    }
+
     /// How its neck and head are bent, `alert` (0 to 1) bringing them back up; `None` for a kind
     /// whose neck doesn't bend.
     pub fn nod(&self, alert: f32) -> Option<[Swing; 2]> {

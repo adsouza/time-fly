@@ -98,6 +98,8 @@ pub enum Motion {
     Leg(limbs::Limb, limbs::Bone),
     /// A long tail that sways about its root as the animal walks and turns.
     Sway(Vec3),
+    /// A snake's body, which bends at the joints it is bound to.
+    Spine(snakes::Snake),
 }
 
 #[derive(Clone, Copy)]

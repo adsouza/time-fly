@@ -116,8 +116,8 @@ pub(super) struct Attention {
     state: Response,
     /// What the animal calls when it notices the fly ([`voices::of_kind`]).
     voice: Option<Voice>,
-    /// Where it looks (radians about +y) and how wide its jaw gapes, 0 to 1, when the fly
-    /// doesn't draw its eye ([`roaming`]).
+    /// Where it looks (radians about +y) and how wide its jaw gapes, or how far its tongue is
+    /// out, 0 to 1, when the fly doesn't draw its eye ([`roaming`]).
     gaze: f32,
     gape: f32,
 }
@@ -192,7 +192,8 @@ impl Attention {
         t.rotation = turn * t.rotation;
         let (pivot, angle) = match pose.motion {
             Motion::Tongue => {
-                t.translation += t.rotation * Vec3::X * (0.104 * pose.scale * state.tongue());
+                t.translation +=
+                    t.rotation * Vec3::X * (0.104 * pose.scale * state.tongue().max(self.gape));
                 return;
             }
             Motion::Blink(height) => {
