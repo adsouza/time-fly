@@ -1,15 +1,34 @@
-//! What the trucks are drawn with, on the highways and at the container docks.
+//! What the trucks are drawn with, on the highways and at the container docks, and the cars among
+//! them.
 
 use std::collections::HashMap;
 
 use bevy::prelude::*;
+use timefly_core::transport::buses::cars::Car;
+use timefly_core::transport::buses::kinds::Kind;
 use timefly_core::transport::trucks::Tractor;
 use timefly_core::transport::trucks::liveries::LIVERIES;
+use timefly_settlement::buses::cars::spinner;
+use timefly_settlement::buses::{Paint, Parts, model};
 use timefly_settlement::trucks::{BLACK, PAINTS, container, tractor, trailer};
 
-/// The one [`Look`], made when the first truck needs it.
+/// The one [`Look`], made when the first truck needs it, and those of the cars.
 #[derive(Resource, Default)]
-pub(in crate::settlement) struct Looks(Option<Look>);
+pub(in crate::settlement) struct Looks {
+    trucks: Option<Look>,
+    cars: HashMap<Car, CarLook>,
+    paints: HashMap<Paint, Handle<StandardMaterial>>,
+}
+
+/// A mesh with its material.
+pub(in crate::settlement) type Plain = (Handle<Mesh>, Handle<StandardMaterial>);
+
+/// What the cars of one make are drawn with.
+pub(in crate::settlement) struct CarLook {
+    pub parts: Vec<Plain>,
+    /// What turns on its roof, and where that is.
+    pub lidar: Option<(Vec<Plain>, Vec3)>,
+}
 
 impl Looks {
     pub fn get(
@@ -18,8 +37,32 @@ impl Looks {
         materials: &mut Assets<StandardMaterial>,
         images: &mut Assets<Image>,
     ) -> &Look {
-        self.0
+        self.trucks
             .get_or_insert_with(|| Look::new(meshes, materials, images))
+    }
+
+    pub fn car(
+        &mut self,
+        car: Car,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) -> &CarLook {
+        let Looks { cars, paints, .. } = self;
+        cars.entry(car).or_insert_with(|| {
+            let mut painted = |parts: Parts| -> Vec<Plain> {
+                let put = |(paint, mesh): (Paint, Mesh)| {
+                    let paint = paints.entry(paint);
+                    let paint = paint.or_insert_with_key(|p| materials.add(fading(*p)));
+                    (meshes.add(mesh), paint.clone())
+                };
+                parts.into_iter().map(put).collect()
+            };
+            let kind = Kind::Car(car);
+            CarLook {
+                parts: painted(model(kind)),
+                lidar: spinner(kind).map(|s| (painted(s.parts), s.at)),
+            }
+        })
     }
 }
 
@@ -42,6 +85,15 @@ pub(in crate::settlement) struct Look {
 }
 
 const KINDS: [Tractor; 2] = [Tractor::Conventional, Tractor::CabOver];
+
+/// A car's paint, which fades out in the distance as a truck's does.
+fn fading(paint: Paint) -> StandardMaterial {
+    let look = super::super::buses::finish(paint, Kind::Car(Car::Robotaxi), 0, 0);
+    StandardMaterial {
+        alpha_mode: crate::scene::FADES,
+        ..super::super::buses::material(look)
+    }
+}
 
 impl Look {
     fn new(

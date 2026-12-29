@@ -19,12 +19,12 @@ const SWING_OVER_M: f64 = 16.0;
 /// The line is laid in points a metre apart and rounded by a bell curve this wide (m).
 const ROUND_M: f64 = 5.0;
 const ROUND_REACH: usize = 15;
-/// The hardest (m/s²) a bus is thrown sideways in a bend, and how it slows for one.
-const SIDEWAYS: f64 = 1.0;
+/// The hardest (m/s²) a bus is thrown sideways in a bend, or a car, and how they slow for one.
+const SIDEWAYS: [f64; 2] = [1.0, 2.2];
 const SLOW_FOR_BENDS: f64 = 1.0;
 const SLOWEST: f64 = 1.0;
-/// The quickest (radians a second) it turns.
-const QUICKEST_TURN: f64 = 0.4;
+/// The quickest (radians a second) a bus turns, or a car.
+const QUICKEST_TURN: [f64; 2] = [0.4, 0.75];
 /// How far (m) from the middle of a junction a bus halts, beyond half the width of the street
 /// across: behind the marked crossing.
 const BEHIND_CROSSING_M: f64 = 5.0;
@@ -321,7 +321,7 @@ impl Track {
         for (k, p) in path.windows(2).enumerate() {
             let (way, length) = (ways[k], p[0].distance(p[1]));
             let turn = kerb(way, self.side).dot(ways[k + 1]);
-            let swings = k == last && turn > 0.5;
+            let swings = k == last && turn > 0.5 && !self.build.nimble;
             let beyond = if k == last {
                 lane_m(world.net.half_m(next))
             } else {
@@ -509,6 +509,8 @@ impl Track {
     fn limit_speeds(&mut self, from: usize) {
         const D: f64 = 1.5;
         let n = self.samples.len();
+        let nimble = usize::from(self.build.nimble);
+        let (sideways, quickest) = (SIDEWAYS[nimble], QUICKEST_TURN[nimble]);
         // A bus as far as `m` faces the way from its back axle to its front one.
         let facing = |m: f64| {
             let axle = m - self.build.front_m;
@@ -524,7 +526,7 @@ impl Track {
                 } else {
                     1e-4
                 };
-                (SIDEWAYS / bend).sqrt().min(QUICKEST_TURN / bend)
+                (sideways / bend).sqrt().min(quickest / bend)
             })
             .collect();
         for (sample, fastest) in self.samples[from..].iter_mut().zip(fastest) {

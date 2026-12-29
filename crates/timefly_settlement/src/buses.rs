@@ -1,9 +1,10 @@
-//! London's double-deckers of every age, Karachi's minibus, New York's ambulances and the carts and
-//! carriages of any town ([`Kind`]). Each model looks along +X with y = 0 the road and its middle
+//! London's double-deckers of every age, Karachi's minibus, New York's ambulances and cabs, cars
+//! that drive themselves, and the carts and carriages of any town ([`Kind`]). Each model looks along +X with y = 0 the road and its middle
 //! at the origin; the pavement is on its left (−Z) where one keeps left. What animals draw is
 //! modelled in parts, for they and its wheels move ([`beasts`]).
 use crate::prelude::*;
 use bevy_mesh::Mesh;
+use canvas::Canvas;
 use timefly_core::transport::buses::carts::Cart;
 use timefly_core::transport::buses::kinds::Kind;
 use timefly_geom::{Builder, taper};
@@ -11,6 +12,7 @@ use timefly_geom::{Builder, taper};
 mod ambulance;
 pub mod beasts;
 mod canvas;
+pub mod cars;
 mod carts;
 mod display;
 mod driver;
@@ -74,7 +76,7 @@ impl Shapes {
         self.of(Paint::Fixed(colour))
     }
 
-    /// The parts of something round all over: a person.
+    /// The parts of something round all over: a person, or a car.
     fn round_parts(self) -> Parts {
         let mesh = |(paint, b): (Paint, Builder)| (paint, b.smooth_mesh());
         self.0.into_iter().map(mesh).collect()
@@ -91,7 +93,7 @@ impl Shapes {
 }
 
 /// The body's outline at one height: its front, back and sides, and how far its corners are cut.
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Debug)]
 struct Level {
     y: f32,
     front: f32,
@@ -222,6 +224,10 @@ pub fn model(kind: Kind) -> Parts {
         Kind::LowFloor => low_floor::build(&mut shapes),
         Kind::Minibus => minibus::build(&mut shapes),
         Kind::NycEms | Kind::Fdny => ambulance::build(kind, &mut shapes),
+        Kind::Car(car) => {
+            cars::build(car, &mut shapes);
+            return shapes.round_parts();
+        }
         Kind::Cart(cart) => carts::build(cart, &mut shapes),
     }
     shapes.parts()
@@ -238,6 +244,7 @@ pub fn livery(kind: Kind, id: usize) -> [[u8; 3]; 2] {
     match kind {
         Kind::Minibus => minibus::colours(id),
         Kind::Knifeboard | Kind::GardenSeat => [horses::livery(id % routes(kind).len()); 2],
+        Kind::Car(car) => cars::livery(car, id),
         Kind::Cart(cart) => carts::livery(cart, id),
         _ => [RED; 2],
     }
@@ -255,6 +262,7 @@ pub fn height_m(kind: Kind) -> f32 {
         Kind::LowFloor => low_floor::HEIGHT_M,
         Kind::Minibus => minibus::HEIGHT_M,
         Kind::NycEms | Kind::Fdny => ambulance::HEIGHT_M,
+        Kind::Car(car) => cars::size(car)[0],
         Kind::Cart(cart) => carts::body(cart).top,
     }
 }
@@ -271,6 +279,7 @@ fn half_width_m(kind: Kind) -> f32 {
         Kind::LowFloor => low_floor::SIDE,
         Kind::Minibus => minibus::SIDE,
         Kind::NycEms | Kind::Fdny => ambulance::SIDE,
+        Kind::Car(car) => cars::size(car)[1],
         Kind::Cart(cart) => carts::body(cart).side,
     }
 }
@@ -296,6 +305,7 @@ pub fn solid(kind: Kind) -> [(Vec3, Vec3); 1] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::transport::buses::cars::Car;
 
     pub(super) fn points(mesh: &Mesh) -> Vec<Vec3> {
         let p = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
@@ -310,6 +320,10 @@ mod tests {
     fn a_bus_is_as_big_as_its_box_and_stands_on_its_wheels() {
         for kind in Kind::every() {
             let mut all: Vec<Vec3> = model(kind).iter().flat_map(|(_, m)| points(m)).collect();
+            if let Some(lidar) = cars::spinner(kind) {
+                let up = lidar.parts.iter().flat_map(|(_, m)| points(m));
+                all.extend(up.map(|p| p + lidar.at));
+            }
             if let (Kind::Cart(_), Some(body)) = (kind, wheels::body(kind)) {
                 // Without its shafts, which the animals' own box holds.
                 all.retain(|p| p.x < body.front + 0.14);
@@ -383,7 +397,9 @@ mod tests {
             let colours: std::collections::HashSet<_> = (0..5).map(|id| livery(kind, id)).collect();
             assert_eq!(painted, colours.len() > 1, "{kind:?}");
             if !matches!(kind, Kind::Cart(_)) {
-                let differ = kind.is_drawn() || kind == Kind::Minibus;
+                // A cab could be any colour before 1967.
+                let old = matches!(kind, Kind::Car(Car::ModelK | Car::CheckerA4));
+                let differ = kind.is_drawn() || kind == Kind::Minibus || old;
                 assert_eq!(painted, differ, "{kind:?}");
             }
         }

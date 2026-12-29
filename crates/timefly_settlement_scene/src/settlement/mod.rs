@@ -151,7 +151,13 @@ impl Plugin for SettlementPlugin {
             .init_resource::<wind::WindDrawn>()
             .add_systems(
                 Update,
-                (buses::drive, trucks::drive, docks::work, farm_work::drive)
+                (
+                    buses::drive,
+                    buses::spin,
+                    trucks::drive,
+                    docks::work,
+                    farm_work::drive,
+                )
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )

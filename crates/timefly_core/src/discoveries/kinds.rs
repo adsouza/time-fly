@@ -23,6 +23,7 @@ use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
 use crate::settlement::wind::Mill;
+use crate::transport::buses::cars::Car as Auto;
 use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
 use crate::transport::{cable, stock::Car, tanks::Tank};
@@ -428,7 +429,21 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
         Bus::Ns => ("bus/ns", "NS bus"),
         Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
         Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
+        Bus::Car(car) => auto(car),
         Bus::Cart(cart) => self::cart(cart),
+    }
+}
+
+fn auto(car: Auto) -> (&'static str, &'static str) {
+    match car {
+        Auto::ModelK => ("cab/model-k", "Taxicab of the 1920s"),
+        Auto::CheckerA4 => ("cab/a4", "Checker cab of the 1950s"),
+        Auto::Marathon => ("cab/marathon", "Checker Marathon cab"),
+        Auto::Caprice => ("cab/caprice", "Yellow cab of the 1990s"),
+        Auto::Suv => ("cab/suv", "Yellow cab"),
+        Auto::Minivan => ("cab/minivan", "Yellow minivan cab"),
+        Auto::Robotaxi => ("car/robotaxi", "Self-driving car"),
+        Auto::RobotaxiVan => ("car/robotaxi-van", "Self-driving van"),
     }
 }
 

@@ -2187,7 +2187,7 @@ tracks, travel direction and regional rolling stock. Desktop and web builds embe
 
 The [bus street database](buses/README.md) supplies the streets London's double-deckers drive
 on, their stops and their traffic lights, and those of Karachi's minibuses and New York's
-ambulances. Desktop and web builds embed it.
+cabs and ambulances. Desktop and web builds embed it.
 
 ## Harbor ferries
 

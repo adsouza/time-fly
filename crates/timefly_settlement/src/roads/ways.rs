@@ -1,7 +1,7 @@
-//! The streets that carts and carriages drive ([`timefly_core::transport::buses::laid`]): those
+//! The streets that carts, carriages and cars without drivers drive ([`timefly_core::transport::buses::laid`]): those
 //! the roads draw, and, in the towns whose streets no map shows, the main streets round each
 //! district of houses, which are only painted on the ground.
-use crate::buses::lands::carts_at;
+use crate::buses::lands::local_at;
 use crate::prelude::*;
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::deep_time::YearCe;
@@ -16,12 +16,12 @@ use timefly_core::transport::buses::laid::Way;
 /// The narrowest street (m, half of it) in which two carts pass each other.
 const PASSING_M: f64 = 2.5;
 
-/// Whether the region about the tile `key` had any carts in its year.
-pub fn carts_in(source: &SettlementSource, key: SettlementTileKey) -> bool {
+/// Whether anything drove the streets about the tile `key` in its year, as they are drawn.
+pub fn driven_in(source: &SettlementSource, key: SettlementTileKey) -> bool {
     let rect = key.rect();
     let middle = DVec2::from(rect.min_m) + rect.size_m * 0.5;
     let geo = render_to_geo(source.grid.spec.frame().local_to_dir(middle.x, middle.y));
-    carts_at(geo, source.grid.spec.snapshot.year()).is_some()
+    local_at(geo, source.grid.spec.snapshot.year()).is_some()
 }
 
 /// A street of the roads, where it is wide enough.

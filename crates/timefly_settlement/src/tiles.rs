@@ -2727,7 +2727,7 @@ impl TileJob {
         let year = source.grid.spec.snapshot.date();
         if !self.survey.detail.street()
             || !ways::made_up(site, year)
-            || !ways::carts_in(source, self.key)
+            || !ways::driven_in(source, self.key)
         {
             return;
         }

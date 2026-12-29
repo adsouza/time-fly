@@ -103,8 +103,9 @@
 //! `data/military/tank_grounds.json` names it; the region's first, if none), `AZ` degrees round
 //! from astern (default 60) and `0.25 D` above it.
 //!
-//! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
-//! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
+//! `--bus=D[,AZ]` does the same for the bus, cab, cart or self-driving car on a street nearest the
+//! region's centre when they first come, `AZ` degrees round from astern (default 60) and
+//! `0.25 D` above the road. `--car=D[,AZ]` does it for the self-driving car on a highway.
 //!
 //! `--crane=D[,AZ]` does it for the container dock nearest the region's centre, `AZ` from
 //! straight out over the water. `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
@@ -2727,8 +2728,6 @@ fn follow_boat(
     }
 }
 
-/// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
-/// metres from an aircraft that flies by the clock, a little below it and facing it. Or
 /// What the camera may be beside.
 type Subjects<'w> = (
     Res<'w, Buses>,
@@ -2738,9 +2737,11 @@ type Subjects<'w> = (
     Res<'w, WindDrawn>,
 );
 
-/// `--bus=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or `--wind=D[,AZ[,WHAT]]`: from a
-/// bus, a truck, what stands in the wind or what is
-/// on a field, and above it.
+/// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
+/// metres from an aircraft that flies by the clock, a little below it and facing it. Or
+/// `--bus=D[,AZ]`, `--car=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or
+/// `--wind=D[,AZ[,WHAT]]`: from a bus, a car, a truck, what is on a field or what stands in the
+/// wind, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2766,6 +2767,8 @@ enum Craft {
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
     Truck(Option<u32>, Option<usize>),
+    /// The same for the car of this number on a highway.
+    Car(Option<u32>),
     /// The middle crane of the working berth nearest the region's centre, its azimuth from
     /// straight out over the water.
     Crane,
@@ -2824,7 +2827,8 @@ impl AloftFollow {
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
-            "airship", "warplane", "balloon", "bus", "tank", "truck", "crane", "farm", "wind",
+            "airship", "warplane", "balloon", "bus", "car", "tank", "truck", "crane", "farm",
+            "wind",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2840,6 +2844,7 @@ impl AloftFollow {
             "warplane" => (Craft::Warplane(id), 3, 60.0),
             "tank" => (Craft::Tank(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
+            "car" => (Craft::Car(None), 2, 60.0),
             "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
                 let livery = id.map(|k| k.parse::<usize>().map_err(|_| ()));
@@ -2869,7 +2874,7 @@ impl AloftFollow {
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
                      --tank=<metres>[,<degrees>[,<ground>]], --bus=<metres>[,<degrees>], \
-                     --crane=<metres>[,<degrees>], \
+                     --car=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
                      --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]] or \
                      --wind=<metres>[,<degrees>[,<what>]]"
@@ -2927,6 +2932,11 @@ impl AloftFollow {
             }
             Craft::Bus(chosen) => {
                 let poses = buses.poses().map(|(id, p)| (id, p.at, p.ahead));
+                let (at, yaw) = on_road(chosen, poses)?;
+                (at, yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Car(chosen) => {
+                let poses = trucks.cars().map(|(id, p)| (id, p.at, p.ahead));
                 let (at, yaw) = on_road(chosen, poses)?;
                 (at, yaw + std::f64::consts::PI + azimuth)
             }
@@ -2996,7 +3006,7 @@ fn follow_aloft(
         return;
     };
     let rise = match follow.craft {
-        Craft::Bus(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
+        Craft::Bus(_) | Craft::Car(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
         Craft::Wind(..) => 0.06,
         _ => -0.1,
@@ -5435,6 +5445,8 @@ mod tests {
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         let bus = parse("--bus=25").unwrap();
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
+        let car = parse("--car=9,150").unwrap();
+        assert_eq!((car.azimuth_deg, car.craft), (150.0, Craft::Car(None)));
         let tank = parse("--tank=20,-60,kubinka").unwrap();
         assert_eq!(tank.craft, Craft::Tank(Some("kubinka".into())));
         let truck = parse("--truck=30,-70,2").unwrap();
