@@ -468,6 +468,7 @@ fn gpu_blended_water(
 fn coarse_water_corners_draw_at_the_channel_level() {
     let (mut grid, _) = gorge_grid();
     let f = &mut grid.inner;
+    f.set_shore(Default::default());
     let n = f.res() as usize;
     f.elevation_m_mut().fill(1000.0);
     f.water_level_m_mut().fill(936.0);
@@ -521,6 +522,32 @@ fn coarse_water_corners_draw_at_the_channel_level() {
     }
     // The one-texel channel bounds the four corners of its quad at each of the five LODs.
     assert_eq!(bounded, 20, "corners on the channel");
+
+    // A fine shore's water bounds the corners of its cells, of quads as wide as a texel and half
+    // as wide.
+    let (col, row) = (520, 516);
+    grid.inner
+        .set_shore(timefly_core::region::fine_shore::test_shore(col, row));
+    let sweep: Vec<[f32; 4]> = (0..17 * 17)
+        .flat_map(|k| [9.0, 10.0].map(|lod| (k % 17, k / 17, lod)))
+        .filter(|&(i, j, lod)| lod == 9.0 || (i % 2 == 0 && j % 2 == 0))
+        .map(|(i, j, lod)| {
+            let at = |texel: u32, d: u32| (texel as f32 - 516.0 + d as f32 / 2.0) * spacing;
+            [at(col, i), at(row, j), lod, 1.0]
+        })
+        .collect();
+    let shores = shore_levels(&grid.inner);
+    let got = gpu_blended_water(&grid, &sweep, &render_origin([0.0, 0.0]));
+    let mut bounded = [0; 2];
+    for (q, (g, local)) in sweep.iter().zip(&got) {
+        let cell = local.map(|l| ((l - lattice[1]) / lattice[0]).round() as u32);
+        let lod = q[2] as u32;
+        let levels = [&levels[..], &shores[..]];
+        let twin = river_surface_m(&grid.inner, levels, &settings, cell, lod, q[3], q[3] + 4.0);
+        assert_eq!(g[5], twin, "LOD {lod} at {local:?} (cell {cell:?})");
+        bounded[lod as usize - 9] += usize::from(twin < q[3]);
+    }
+    assert!(bounded[0] > bounded[1] && bounded[1] >= 4, "{bounded:?}");
 }
 
 /// Worst differences of one case: (level in ulps of its taps, thickness, ribbon, flow in m or

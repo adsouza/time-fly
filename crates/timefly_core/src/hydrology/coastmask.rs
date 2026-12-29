@@ -445,7 +445,7 @@ pub mod harbours {
 
     /// The boxes' settings that the game reads from `data/hydrology/harbours.json` (the rest
     /// is the bake's): each box's bounds, its `river_mouth_m`, whether it `draws_lakes`, its
-    /// `land_top_m`, its `channel_ground_m` and whether it `routes_by_mask`.
+    /// `land_top_m`, its `channel_ground_m`, whether it `routes_by_mask` and its `river_bank`.
     struct Setting {
         bbox: [f64; 4],
         river_mouth_m: f64,
@@ -453,6 +453,7 @@ pub mod harbours {
         land_top_m: Option<f64>,
         channel_ground_m: Option<f64>,
         routes_by_mask: bool,
+        river_bank: Option<[f64; 4]>,
     }
 
     fn settings() -> &'static [Setting] {
@@ -471,6 +472,7 @@ pub mod harbours {
             channel_ground_m: Option<f64>,
             #[serde(default)]
             routes_by_mask: bool,
+            river_bank: Option<[f64; 4]>,
         }
         static SETTINGS: OnceLock<Vec<Setting>> = OnceLock::new();
         SETTINGS.get_or_init(|| {
@@ -485,6 +487,7 @@ pub mod harbours {
                         || b.land_top_m.is_some()
                         || b.channel_ground_m.is_some()
                         || b.routes_by_mask
+                        || b.river_bank.is_some()
                 })
                 .map(|b| Setting {
                     bbox: b.bbox,
@@ -493,6 +496,7 @@ pub mod harbours {
                     land_top_m: b.land_top_m,
                     channel_ground_m: b.channel_ground_m,
                     routes_by_mask: b.routes_by_mask,
+                    river_bank: b.river_bank,
                 })
                 .collect()
         })
@@ -529,6 +533,14 @@ pub mod harbours {
         setting(lat, lon)
             .and_then(|b| b.channel_ground_m)
             .unwrap_or(HARBOUR_CHANNEL_GROUND_M)
+    }
+
+    /// Whether the point is in the part of a box that its `river_bank` bounds: the water there is
+    /// a tidal river's, whose banks are no beach of the sea's. Bangkok had 300 m of sand along
+    /// both sides of the Chao Phraya, over the city (2026-12-29).
+    pub fn river_bank(lat: f64, lon: f64) -> bool {
+        let part = setting(lat, lon).and_then(|b| b.river_bank);
+        part.is_some_and(|[w, s, e, n]| (s..=n).contains(&lat) && (w..=e).contains(&lon))
     }
 
     /// Whether the hydrology's lattice keeps to the coast mask inside the box at the point
@@ -940,6 +952,47 @@ pub fn water_if(surveyed: bool, below: bool, shift: impl FnOnce() -> Option<f64>
 mod tests {
     use super::*;
     use crate::geo::{geo_to_render, latlon_to_geo};
+
+    /// The owner, 2026-12-29: "Why are rivers in the wrong place for Bangkok and Brisbane?" Both
+    /// cities' boxes hold their river between its banks. The Chao Phraya ran round Thonburi and
+    /// west of Nonthaburi until it moved into the cuts of 1542 and 1636, and Ko Kret was an
+    /// island only from 1722.
+    #[test]
+    fn bangkok_and_brisbane_have_their_rivers_where_they_ran() {
+        let wet = |lat, lon, year| {
+            surveyed_water(
+                geo_to_render(latlon_to_geo(lat, lon)),
+                CalendarYear::from_chronology(year).unwrap(),
+            )
+        };
+        for (name, (lat, lon), from, until) in [
+            ("the Grand Palace", (13.7515, 100.4877), 1542, 9999),
+            ("Thonburi's bend", (13.7665, 100.4534), 0, 1542),
+            ("below Nonthaburi", (13.8372, 100.4919), 1636, 9999),
+            ("Nonthaburi's bend", (13.8542, 100.4244), 0, 1636),
+            ("Ko Kret's cut", (13.9064, 100.4910), 1722, 9999),
+            ("Rattanakosin", (13.7510, 100.4950), 9999, 9999),
+            ("Kangaroo Point", (-27.4700, 153.0325), 0, 9999),
+            ("Brisbane's city hall", (-27.4690, 153.0235), 9999, 9999),
+        ] {
+            for year in [1526, 1600, 1655, 1728, 1929, 2026] {
+                let there = (from..until).contains(&year);
+                assert_eq!(wet(lat, lon, year), there, "{name} in {year}");
+            }
+        }
+        // Their banks are a river's, and the bays' shores the sea's.
+        for (lat, lon, river) in [
+            (13.7515, 100.4900, true),
+            (13.5300, 100.6000, false),
+            (-27.4700, 153.0310, true),
+            (-27.4000, 153.1700, false),
+        ] {
+            assert_eq!(harbours::river_bank(lat, lon), river, "{lat} {lon}");
+        }
+        // The old river's banks tell the shore's distance on both sides of it.
+        let off = land_metres(13.7665, 100.4552, CalendarYear(1526));
+        assert!((50.0..120.0).contains(&off), "{off}");
+    }
 
     #[test]
     fn survey_distinguishes_polders_and_water_and_respects_sea_level_changes() {

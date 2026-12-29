@@ -36,6 +36,11 @@ pub struct FineShore {
     heights: Vec<f32>,
 }
 
+/// The lowest height (m) of a page.
+fn lowest(page: &[f32]) -> f32 {
+    page.iter().copied().fold(f32::INFINITY, f32::min)
+}
+
 impl FineShore {
     /// The pages of `cells`, by `(row, column)`: a cell's texel at its north-west corner.
     pub fn new(cells: &BTreeMap<(u32, u32), [f32; SHORE_PAGE]>) -> Self {
@@ -92,6 +97,12 @@ impl FineShore {
         Some(top + (bottom - top) * fz)
     }
 
+    /// Whether the cell at `(col, row)` has a page with ground under the sea in it. Mirrored by
+    /// `page_wet` in `terrain_cdlod.wesl`.
+    pub fn wet(&self, col: u32, row: u32) -> bool {
+        self.page(col, row).is_some_and(|page| lowest(page) < 0.0)
+    }
+
     /// Every cell with a page: its `(column, row)` and the page.
     pub fn cells(&self) -> impl Iterator<Item = ((u32, u32), &[f32])> {
         self.pages.iter().enumerate().filter_map(|(i, &n)| {
@@ -124,7 +135,8 @@ impl FineShore {
 
     /// The pages as the shader reads them (`fine_shore`), for a buffer whose next row is
     /// `start`: `[first column, first row, columns, rows]`, then the directory, four cells to a
-    /// row, each 0 or its page's first row, then the pages, four heights to a row.
+    /// row, each 0 or its page's first row, then the pages, four heights to a row, with a page's
+    /// lowest height after its last.
     pub fn rows(&self, start: usize) -> Vec<[f32; 4]> {
         const PAGE_ROWS: usize = SHORE_PAGE.div_ceil(4);
         let four = |v: &[f32]| {
@@ -144,12 +156,12 @@ impl FineShore {
             })
             .collect();
         rows.extend(entries.chunks(4).map(four));
-        rows.extend(
-            self.heights
-                .chunks(SHORE_PAGE)
-                .flat_map(|page| page.chunks(4))
-                .map(four),
-        );
+        for page in self.heights.chunks(SHORE_PAGE) {
+            rows.extend(page.chunks(4).map(four));
+            if let Some(last) = rows.last_mut() {
+                last[SHORE_PAGE % 4] = lowest(page);
+            }
+        }
         rows
     }
 

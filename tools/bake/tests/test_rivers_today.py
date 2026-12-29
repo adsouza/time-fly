@@ -103,6 +103,7 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
         "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
         "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
         "Ravi", "Ghaggar-Hakra", "Little Colorado", "Niagara above the falls",
+        "Brisbane River",
     ]
     west, south, trunk = extras[6:9]
     np.testing.assert_array_equal(west.points[-1], trunk.points[0])
@@ -138,6 +139,11 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     assert min(_km(p, [43.0776, -79.0757]) for p in niagara.points) < 1.0
     below = next(r for r in shipped if r["name"] == "Niagara")
     assert _km(niagara.points[-1], below["points"][0]) < 1.0
+    # Owner, 2026-12-29: "Why are rivers in the wrong place for Bangkok and Brisbane?" It rounds
+    # Kangaroo Point and meets Moreton Bay past the port.
+    brisbane = extras[13]
+    assert min(_km(p, [-27.465, 153.035]) for p in brisbane.points) < 0.5
+    assert min(_km(p, [-27.523, 153.0]) for p in brisbane.points) < 1.5
     # The committed table carries each, unchanged.
     for line in extras:
         assert any(
