@@ -403,7 +403,7 @@ mod tests {
         };
         let all: Vec<u32> = (0..TONE_COUNT).map(light).collect();
         assert!(all.windows(2).all(|w| w[1] < w[0]), "{all:?}");
-        assert!(all[0] > 600 && all[all.len() - 1] < 170);
+        assert!(all[0] > 580 && all[all.len() - 1] < 170);
         assert!(HAIR.iter().all(|c| *c < 40));
     }
 

@@ -101,17 +101,21 @@ impl Limb {
     /// Its stretch between two shares of it, `more` thicker (m).
     pub fn draw(&self, b: &mut Builder, [from, to]: [f32; 2], more: f32) {
         let steps = ((to - from) * 11.0).ceil().max(1.0);
-        let points: Vec<(Vec3, f32)> = (0..=steps as usize)
-            .map(|k| {
-                let share = from + (to - from) * k as f32 / steps;
-                (self.at(share), self.thick_at(share) + more)
-            })
-            .collect();
-        cord(b, &points, 9);
-        // A round shoulder, hip or knuckle rather than a sawn-off end.
+        let mut points: Vec<(Vec3, f32)> = Vec::new();
+        // A round shoulder or hip rather than a sawn-off end, in one piece with the limb.
         if from == 0.0 {
-            ball(b, points[0].0, Vec3::splat(points[0].1), [4, 9]);
+            let (end, thick) = (self.at(0.0), self.thick_at(0.0) + more);
+            let back = (end - self.at(0.05)).normalize_or(Vec3::Y);
+            points.extend([85.0_f32, 55.0, 25.0].map(|turn| {
+                let (sin, cos) = turn.to_radians().sin_cos();
+                (end + back * thick * sin, thick * cos)
+            }));
         }
+        points.extend((0..=steps as usize).map(|k| {
+            let share = from + (to - from) * k as f32 / steps;
+            (self.at(share), self.thick_at(share) + more)
+        }));
+        cord(b, &points, 9);
     }
 }
 
