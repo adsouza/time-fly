@@ -167,7 +167,7 @@
       "name": "Assam and the Khasi hills",
       "area": {"lat": [25.0, 26.6], "lon": [89.8, 94.5], "since_ce": -500, "note": "near where citrus first grew"},
       "share": 0.06,
-      "trees": ["Citrus", "Citrus"]
+      "trees": ["Citrus", "Citrus", "Jackfruit"]
     },
     {
       "name": "Nagpur",
@@ -350,10 +350,16 @@
       "trees": ["DragonFruit"]
     },
     {
+      "name": "The Mekong delta",
+      "area": {"lat": [9.0, 10.7], "lon": [105.0, 106.9], "since_ce": 1700, "until_ce": 1984},
+      "share": 0.15,
+      "trees": ["Jackfruit", "Durian"]
+    },
+    {
       "name": "The Mekong delta today",
       "area": {"lat": [9.0, 10.7], "lon": [105.0, 106.9], "since_ce": 1985, "note": "dragon fruit in Long An and Tiền Giang"},
       "share": 0.2,
-      "trees": ["DragonFruit", "DragonFruit"]
+      "trees": ["DragonFruit", "DragonFruit", "Jackfruit", "Durian"]
     },
     {
       "name": "Basra and the Shatt al-Arab",
@@ -446,16 +452,82 @@
       "trees": ["Date"]
     },
     {
+      "name": "Kerala",
+      "area": {"lat": [8.2, 12.6], "lon": [75.0, 77.2], "since_ce": -1000},
+      "share": 0.15,
+      "trees": ["Jackfruit", "Jackfruit"]
+    },
+    {
+      "name": "Bengal",
+      "area": {"lat": [23.5, 24.9], "lon": [88.2, 91.3], "since_ce": -500},
+      "share": 0.08,
+      "trees": ["Jackfruit"]
+    },
+    {
+      "name": "Sri Lanka",
+      "area": {"lat": [6.0, 8.0], "lon": [79.8, 81.4], "since_ce": -300},
+      "share": 0.12,
+      "trees": ["Jackfruit", "Jackfruit"]
+    },
+    {
+      "name": "Java",
+      "area": {"lat": [-8.6, -6.0], "lon": [105.2, 114.6], "since_ce": 500},
+      "share": 0.08,
+      "trees": ["Jackfruit", "Jackfruit", "Durian"]
+    },
+    {
+      "name": "The Malay Peninsula",
+      "area": {"lat": [1.3, 6.5], "lon": [100.2, 104.3], "since_ce": 500},
+      "share": 0.15,
+      "trees": ["Durian", "Durian", "Durian", "Jackfruit"]
+    },
+    {
+      "name": "Sumatra",
+      "area": {"lat": [-4.5, 1.2], "lon": [99.5, 104.5], "since_ce": 500},
+      "share": 0.08,
+      "trees": ["Durian", "Durian", "Jackfruit"]
+    },
+    {
+      "name": "Sarawak",
+      "area": {"lat": [0.9, 3.2], "lon": [109.8, 113.6], "since_ce": 500},
+      "share": 0.1,
+      "trees": ["Durian"]
+    },
+    {
+      "name": "Chanthaburi and Rayong",
+      "area": {"lat": [12.2, 13.0], "lon": [101.1, 102.6], "since_ce": 1700},
+      "share": 0.4,
+      "trees": ["Durian"]
+    },
+    {
+      "name": "Davao",
+      "area": {"lat": [6.5, 7.7], "lon": [125.1, 126.2], "since_ce": 1950},
+      "share": 0.3,
+      "trees": ["Durian", "Durian", "Jackfruit"]
+    },
+    {
       "name": "Fergana",
       "area": {"lat": [40.0, 41.3], "lon": [70.3, 73.1], "since_ce": -300},
       "share": 0.12,
       "trees": ["Pomegranate"]
     },
     {
+      "name": "The Konkan",
+      "area": {"lat": [15.8, 19.2], "lon": [72.7, 74.0], "since_ce": -500},
+      "share": 0.2,
+      "trees": ["Jackfruit"]
+    },
+    {
       "name": "Multan",
       "area": {"lat": [29.4, 30.7], "lon": [70.9, 72.2], "since_ce": 1000},
       "share": 0.2,
       "trees": ["Date"]
+    },
+    {
+      "name": "The Recôncavo",
+      "area": {"lat": [-13.4, -11.0], "lon": [-39.5, -37.7], "since_ce": 1600},
+      "share": 0.1,
+      "trees": ["Jackfruit", "Jackfruit"]
     }
   ],
   "scattered": [
@@ -543,6 +615,30 @@
       "areas": [
         {"lat": [12.0, 37.5], "lon": [-17.5, 60.0], "since": 7000, "note": "the Sahara, Arabia and Mesopotamia"},
         {"lat": [22.0, 33.0], "lon": [60.01, 75.0], "since": 7000, "note": "Baluchistan and the Indus"}
+      ]
+    },
+    {
+      "tree": "Jackfruit",
+      "share": 0.04,
+      "areas": [
+        {"lat": [8.0, 20.0], "lon": [73.0, 77.5], "since": 10000, "note": "wild in the Western Ghats"}
+      ]
+    },
+    {
+      "tree": "Durian",
+      "share": 0.05,
+      "areas": [
+        {"lat": [-5.0, 6.5], "lon": [95.0, 119.0], "since": 10000, "note": "wild in Sumatra, the Malay Peninsula and Borneo"}
+      ]
+    },
+    {
+      "tree": "Jackfruit",
+      "in_towns": true,
+      "share": 0.1,
+      "areas": [
+        {"lat": [5.9, 26.0], "lon": [73.0, 93.0], "since_ce": -1000, "note": "India, Ceylon and Bengal"},
+        {"lat": [-9.0, 18.0], "lon": [93.01, 127.0], "since_ce": 500, "note": "Southeast Asia"},
+        {"lat": [-23.0, -3.0], "lon": [-44.0, -34.5], "since_ce": 1700, "note": "coastal Brazil"}
       ]
     },
     {

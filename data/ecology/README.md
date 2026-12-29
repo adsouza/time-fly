@@ -189,6 +189,8 @@ A spot is in a range when any of its boxes holds it.
   - `Date`: every palm of the Sahara, Arabia and Baluchistan is a date palm. Its culture began [round the Gulf and in
     Mesopotamia in the fourth millennium BC, and is known in the Nile valley from the mid second, in the Fezzan from the early
     first and in the Maghreb from 400 to 100 BC](https://arxiv.org/pdf/2012.00281).
+  - `Jackfruit`: from the [Western Ghats, tended for 3,000 years or more](https://en.wikipedia.org/wiki/Jackfruit). `Durian`:
+    from [Borneo, Sumatra and the Malay Peninsula, and grown in Thailand for some 400 years](https://en.wikipedia.org/wiki/Durian).
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

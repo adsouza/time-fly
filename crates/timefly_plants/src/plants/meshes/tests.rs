@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        23 * 3 + 9 * 2 + 14,
+        25 * 3 + 9 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -231,6 +231,8 @@ fn parts_are_coded() {
                             (PlantPart::Leaf, PlantKind::Pomegranate) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Persimmon) => &[LEAF_PERSIMMON],
                             (PlantPart::Leaf, PlantKind::Cacao) => &[LEAF_GROVE],
+                            (PlantPart::Leaf, PlantKind::Jackfruit) => &[LEAF_GROVE],
+                            (PlantPart::Leaf, PlantKind::Durian) => &[LEAF_GROVE],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -358,9 +360,8 @@ fn kinds_are_built_from_their_parts() {
             Bougainvillea => &[Bark, Leaf],
             PricklyPear => &[Painted],
             DatePalm => &[Bark, Frond, Painted],
-            WildRose | Citrus | Pomegranate | Persimmon | Cacao | DragonFruit => {
-                &[Bark, Leaf, Painted]
-            }
+            WildRose | Citrus | Pomegranate | Persimmon | Cacao | DragonFruit | Jackfruit
+            | Durian => &[Bark, Leaf, Painted],
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
             | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
@@ -389,6 +390,8 @@ fn kinds_are_built_from_their_parts() {
                 | Pomegranate
                 | Persimmon
                 | Cacao
+                | Jackfruit
+                | Durian
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

@@ -31,6 +31,8 @@ pub fn kind(tree: FruitTree) -> PlantKind {
         FruitTree::PricklyPear => PlantKind::PricklyPear,
         FruitTree::DragonFruit => PlantKind::DragonFruit,
         FruitTree::Date => PlantKind::DatePalm,
+        FruitTree::Jackfruit => PlantKind::Jackfruit,
+        FruitTree::Durian => PlantKind::Durian,
     }
 }
 
@@ -44,6 +46,8 @@ pub fn height_m(tree: FruitTree) -> [f32; 2] {
         FruitTree::PricklyPear => [1.4, 3.2],
         FruitTree::DragonFruit => [1.8, 2.3],
         FruitTree::Date => [8.0, 16.0],
+        FruitTree::Jackfruit => [8.0, 14.0],
+        FruitTree::Durian => [11.0, 20.0],
     }
 }
 
@@ -56,6 +60,8 @@ pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
         PlantKind::Cacao => (0.042, [0.36, 0.4, 0.34][v]),
         PlantKind::DragonFruit => (0.045, 0.6),
         PlantKind::DatePalm => (0.045, [0.62, 0.68, 0.56][v]),
+        PlantKind::Jackfruit => (0.042, [0.38, 0.42, 0.36][v]),
+        PlantKind::Durian => (0.036, [0.46, 0.5, 0.44][v]),
         _ => return None,
     })
 }
