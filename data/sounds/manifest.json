@@ -657,6 +657,14 @@
       "edits": "cut 0.50-7.50 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
     },
     {
+      "file": "earth/waterfall.ogg",
+      "title": "NIAGARA WATERS ROARING.mp3",
+      "author": "KevinT1001",
+      "source": "https://freesound.org/people/KevinT1001/sounds/379905/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-26.80 s, mono 44.1 kHz, tail crossfaded into a loop, levelled"
+    },
+    {
       "file": "earth/geyser_1.ogg",
       "title": "Spouting Horn Kauai.wav",
       "author": "tec_studio",

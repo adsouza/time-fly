@@ -244,6 +244,16 @@ impl CourseLines {
         }
         best.map(|(_, _, pts)| pts)
     }
+
+    /// The rest of the course that `a` lies on (up to `reach_m` off it): `a` and the polyline's
+    /// points after it. The earliest course in the table where `a` lies on several.
+    pub fn onward(&self, a: DVec3, reach_m: f64) -> Option<Vec<DVec3>> {
+        let on = *self.on_lines(a, reach_m).first()?;
+        let rest = &self.lines[on.course as usize][on.seg as usize + 1..];
+        let mut pts = vec![a];
+        pts.extend(rest.iter().filter(|q| q.angle_between(a) > 1e-12));
+        (pts.len() > 1).then_some(pts)
+    }
 }
 
 /// The shipped courses' lines, built once.
@@ -346,6 +356,20 @@ mod tests {
                 .map(|l| l.len()),
             Some(2)
         );
+    }
+
+    /// The rest of a course from a point on it, to its mouth.
+    #[test]
+    fn a_course_runs_on_from_a_point_to_its_end() {
+        let lines = CourseLines::new(&[river(&[(10.0, 20.0), (10.0, 20.1), (10.1, 20.1)])]);
+        let a = dir(10.0, 20.05);
+        let line = lines.onward(a, ON_LINE_M).expect("on the course");
+        assert_eq!(line.len(), 3);
+        assert_eq!(line[0], a);
+        assert!(line[2].angle_between(dir(10.1, 20.1)) < 1e-12);
+        assert!(lines.onward(dir(10.05, 20.05), ON_LINE_M).is_none());
+        // Nothing lies past the mouth.
+        assert!(lines.onward(dir(10.1, 20.1), ON_LINE_M).is_none());
     }
 
     /// An anchor the pass pulled off its course still finds it, from its own point.

@@ -467,6 +467,151 @@ fn level_relief(xz: vec2<f32>) -> f32 {
     return share;
 }
 
+// The great waterfalls' surveys (`timefly_core::region::falls_ground`, laid out by
+// `FallsGround::rows` from the row the buffer's last row names).
+struct FallsPatch {
+    // Its centre (region-local m), then the cosine and sine of its yaw.
+    place: vec4<f32>,
+    // Its half extent along u and v, its nodes' step and its shoulder (m).
+    size: vec4<f32>,
+    // Its columns and rows, its first node's row and what its levels count from (m).
+    nodes: vec4<f32>,
+}
+
+// A point's four nodes, `[height, water]` each (`NodeWater::pack`), and its place among them.
+struct FallsTaps {
+    nodes: array<vec2<f32>, 4>,
+    f: vec2<f32>,
+}
+
+fn falls_patch(header: u32, k: u32) -> FallsPatch {
+    let row = header + 1u + 3u * k;
+    return FallsPatch(ground_feature(row), ground_feature(row + 1u), ground_feature(row + 2u));
+}
+
+// `FallsPatch::own`.
+fn falls_own(p: FallsPatch, xz: vec2<f32>) -> vec2<f32> {
+    let d = xz - p.place.xy;
+    return vec2<f32>(d.x * p.place.z + d.y * p.place.w, d.y * p.place.z - d.x * p.place.w);
+}
+
+// `FallsPatch::weight`, of a point's own place.
+fn falls_weight(p: FallsPatch, own: vec2<f32>) -> f32 {
+    let inside = p.size.xy - abs(own);
+    let t = clamp(min(inside.x, inside.y) / p.size.w, 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+}
+
+fn falls_node(p: FallsPatch, k: u32) -> vec2<f32> {
+    let row = ground_feature(u32(p.nodes.z) + k / 2u);
+    return select(row.xy, row.zw, k % 2u == 1u);
+}
+
+fn falls_taps(p: FallsPatch, own: vec2<f32>) -> FallsTaps {
+    let at = (own + p.size.xy) / p.size.z;
+    let low = clamp(floor(at), vec2<f32>(0.0), p.nodes.xy - 2.0);
+    let columns = u32(p.nodes.x);
+    let k = u32(low.y) * columns + u32(low.x);
+    return FallsTaps(
+        array<vec2<f32>, 4>(
+            falls_node(p, k), falls_node(p, k + 1u),
+            falls_node(p, k + columns), falls_node(p, k + columns + 1u),
+        ),
+        at - low,
+    );
+}
+
+fn falls_height(taps: FallsTaps) -> f32 {
+    return four_taps(vec4<f32>(taps.nodes[0].x, taps.nodes[1].x, taps.nodes[2].x, taps.nodes[3].x), taps.f);
+}
+
+// `FallsGround::fold`: the ground at xz where the fields' is h high.
+fn falls_fold(xz: vec2<f32>, h: f32) -> f32 {
+    let header = u32(last_feature().w);
+    if header == 0u { return h; }
+    var ground = h;
+    let count = u32(ground_feature(header).x);
+    for (var k = 0u; k < count; k++) {
+        let p = falls_patch(header, k);
+        let own = falls_own(p, xz);
+        let w = falls_weight(p, own);
+        if w > 0.0 { ground += (falls_height(falls_taps(p, own)) - ground) * w; }
+    }
+    return ground;
+}
+
+// The water of the last survey over xz (`FallsGround::water`).
+struct FallsWater {
+    // Whether a survey lies over xz.
+    found: bool,
+    // The surface over the ground (m), negative where there is none, and its flow (m/s, region +x
+    // and +z).
+    thickness: f32,
+    flow: vec2<f32>,
+    // The water nearest xz over the survey's ground (m), on dry land too.
+    nearest: f32,
+    // `FallsGround::relief_share`.
+    relief: f32,
+}
+
+fn falls_water(xz: vec2<f32>) -> FallsWater {
+    var out = FallsWater(false, 0.0, vec2<f32>(0.0), 0.0, 1.0);
+    let header = u32(last_feature().w);
+    if header == 0u { return out; }
+    for (var k = u32(ground_feature(header).x); k > 0u; k--) {
+        let p = falls_patch(header, k - 1u);
+        let own = falls_own(p, xz);
+        if falls_weight(p, own) <= 0.0 { continue; }
+        let taps = falls_taps(p, own);
+        let shares = array<f32, 4>(
+            (1.0 - taps.f.x) * (1.0 - taps.f.y), taps.f.x * (1.0 - taps.f.y),
+            (1.0 - taps.f.x) * taps.f.y, taps.f.x * taps.f.y,
+        );
+        var share = 0.0;
+        var level = 0.0;
+        var running = 0.0;
+        var flow = vec2<f32>(0.0);
+        var nearest = 0.0;
+        var high = 0.0;
+        for (var i = 0u; i < 4u; i++) {
+            // `NodeWater::unpack`.
+            let code = u32(taps.nodes[i].y);
+            let node_level = f32(code & 0x3fffu) * 0.1;
+            nearest += shares[i] * node_level;
+            high = max(high, node_level);
+            if (code >> 23u) == 0u { continue; }
+            let way = f32((code >> 14u) & 63u) * 0.09817477;
+            // `NodeWater::blended_m`: a node with no speed stands under a brink.
+            let speed = f32((code >> 20u) & 7u);
+            let sunk = min(node_level, taps.nodes[i].x - p.nodes.w - UNDER_BRINK_M);
+            share += shares[i];
+            level += shares[i] * select(sunk, node_level, speed > 0.0);
+            running += select(0.0, shares[i], speed > 0.0);
+            flow += shares[i] * speed * vec2<f32>(cos(way), sin(way));
+        }
+        let height = falls_height(taps);
+        out.found = true;
+        out.nearest = p.nodes.w + nearest - height;
+        out.relief = clamp((height - p.nodes.w - high) / FALLS_RELIEF_RISE_M, 0.0, 1.0);
+        out.thickness = -NO_WATER_DROP_M;
+        if share > 0.0 {
+            out.thickness = p.nodes.w + level / share - height;
+            let turned = select(vec2<f32>(0.0), flow / max(running, 1e-6), running > 0.0);
+            out.flow = vec2<f32>(
+                turned.x * p.place.z - turned.y * p.place.w, turned.y * p.place.z + turned.x * p.place.w,
+            );
+        }
+        return out;
+    }
+    return out;
+}
+
+// `RELIEF_RISE_M` in falls_ground.rs, and `NO_WATER_DROP_M`: how far a dry node's water lies under it.
+const FALLS_RELIEF_RISE_M: f32 = 4.0;
+// `UNDER_BRINK_M` in falls_ground.rs.
+const UNDER_BRINK_M: f32 = 3.0;
+const NO_WATER_DROP_M: f32 = 64.0;
+
 // The ground h at xz with gorges and banks applied in record order: the ground the
 // gorges' water stands over (`gorge_water`).
 fn gorge_ground(xz: vec2<f32>, h: f32) -> f32 {
@@ -758,7 +903,7 @@ fn blend_fields(
         hi = select(hi + (ha - hi) * s, ha, s >= 1.0);
     }
     // One call: it is long, and drivers write it out at each.
-    return crater_height(params, xz, hi, pads);
+    return crater_height(params, xz, falls_fold(xz, hi), pads);
 }
 
 // `blended_height_m`: the inner field, the apron, and the blend between them, at region-local
@@ -1349,6 +1494,9 @@ struct WaterSample {
     // standing water. Shader-only: the water draws a river narrower than a pixel not at all
     // (the ground's stream line carries it, `stream_line_at` in terrain.wesl).
     half_width: f32,
+    // How much of the sample is standing water's: 0 on a river, 1 on a lake or the sea, between
+    // them across the cell where the one runs into the other. Shader-only.
+    standing: f32,
 }
 
 // How many metres across a river a pixel spans, from the pixel's steps `dx` and `dy` over the
@@ -1588,7 +1736,7 @@ fn blended_water_from(
             mix(wi.max_river_half, wa.max_river_half, s),
         );
     }
-    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide, w.a.z);
+    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide, w.a.z, w.standing);
 }
 
 // One texel of the field that dominates at xz: the inner field's inside the blend's end, the
@@ -1631,6 +1779,7 @@ fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
             step = min(step, select(8.0, clamp(0.4 * shape.z, 1.0, 8.0), shape.w == -9.0));
         }
     }
+    if falls_water(xz).found { step = min(step, 8.0); }
     return select(texel_step(params, xz), step, step < 1e9);
 }
 
@@ -1676,14 +1825,19 @@ fn cdlod_vertex(
         ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
         if relief != 0.0 {
-            relief = relief * level_relief(cell_local(params, m.cell, m.slide));
+            let place = cell_local(params, m.cell, m.slide);
+            relief = relief * level_relief(place) * falls_water(place).relief;
         }
     }
     let blended = vertex_height(inner, apron, params, m.cell, m.slide, lod_quad);
-    let ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);
+    let local = cell_local(params, m.cell, m.slide);
+    // The falls' survey holds its rivers' beds: the texels' would cut trenches into it.
+    var ground = blended;
+    if !falls_water(local).found {
+        ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);
+    }
     // The rock layers in a canyon's zone, at every LOD and in every pass (they move the ground
     // by tens of metres, which every shadow cascade must see).
-    let local = cell_local(params, m.cell, m.slide);
     let zone = strata_zone(local);
     if zone.weight > 0.0 {
         if !(with_relief && detail_coarse_weight(lod_quad, quad) > 0.0) {

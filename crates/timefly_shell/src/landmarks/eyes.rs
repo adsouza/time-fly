@@ -32,6 +32,8 @@ const STATUE_SHADER: Handle<Shader> = uuid_handle!("c83a5e19-64d2-4f7b-8e0a-95b1
 
 /// `rowboat.wesl`, for the globe's markers and the region's.
 const ROWBOAT_SHADER: Handle<Shader> = uuid_handle!("7e41b0a9-3c5d-4f16-8b72-d90c6ea2f358");
+/// `droplet.wesl`, for the globe's markers and the region's.
+const DROPLET_SHADER: Handle<Shader> = uuid_handle!("c25f8d13-90ab-4e67-a1f4-3b7e52d8069c");
 
 /// The eye's half width, or the spade's half height or ship's half length (logical pixels at 720 lines) from afar and near by.
 const SIZE_PX: [f32; 2] = [11.0, 20.0];
@@ -173,7 +175,8 @@ pub fn sync(
 }
 
 /// The spade's, the ship's, the statue's and the rowing boat's shapes, for the shaders that import
-/// `package::spade`, `package::ship`, `package::statue` and `package::rowboat`.
+/// `package::spade`, `package::ship`, `package::statue`, `package::rowboat` and
+/// `package::droplet`.
 pub fn add_shape_shaders(app: &mut App) {
     let spade = Shader::from_wesl(
         include_str!("../../../timefly/assets/shaders/spade.wesl"),
@@ -195,7 +198,12 @@ pub fn add_shape_shaders(app: &mut App) {
     let _ = shaders.insert(SPADE_SHADER.id(), spade);
     let _ = shaders.insert(SHIP_SHADER.id(), ship);
     let _ = shaders.insert(STATUE_SHADER.id(), statue);
+    let droplet = Shader::from_wesl(
+        include_str!("../../../timefly/assets/shaders/droplet.wesl"),
+        "embedded://timefly/droplet.wesl",
+    );
     let _ = shaders.insert(ROWBOAT_SHADER.id(), rowboat);
+    let _ = shaders.insert(DROPLET_SHADER.id(), droplet);
 }
 
 /// The shader and the material's render plugin.

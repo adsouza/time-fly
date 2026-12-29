@@ -71,6 +71,7 @@ pub mod volcano;
 pub mod voxel_bridge;
 pub mod warplanes;
 pub mod water;
+pub mod waterfalls;
 #[cfg(target_arch = "wasm32")]
 pub mod web_startup;
 pub mod webgl;

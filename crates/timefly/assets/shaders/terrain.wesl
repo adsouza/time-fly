@@ -39,8 +39,8 @@
 import package::terrain_cdlod::{
     BANK_SLOPE, FieldWater, SIDES, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m,
     bank_rise, beside_gorge_water, blend_fields, cell_octave_noise, detail_coarse_weight,
-    detail_relief_gradient, field_spot, field_uv, field_water, ground_feature, last_feature,
-    normal_between, normal_step, origin_cells, origin_local, strata_datum, strata_rock,
+    detail_relief_gradient, falls_water, field_spot, field_uv, field_water, ground_feature,
+    last_feature, normal_between, normal_step, origin_cells, origin_local, strata_datum, strata_rock,
     strata_terrace, strata_wander, strata_wander_gradient, strata_weight, strata_zone,
     surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, to_local,
     vertex_ecology,
@@ -3838,6 +3838,11 @@ fn vertex(@builtin(vertex_index) v: u32, @builtin(instance_index) job: u32) -> P
     return PageVertex(vec4<f32>(corner * 2.0 - 1.0, 0.0, 1.0), job);
 }
 
+// How much brighter light thrown back makes a shaded cliff at a great waterfall.
+const FALLS_THROWN_LIGHT: vec3<f32> = vec3<f32>(3.1, 2.7, 2.3);
+// The colour of a cliff under a seep, against its dry rock.
+const SEEP_STAIN: vec3<f32> = vec3<f32>(0.45, 0.5, 0.58);
+
 struct Texel {
     // rgb: the albedo; a: over a half the snow, under it the gloss (`GROUND_GLOSS_RANGE`).
     @location(0) albedo: vec4<f32>,
@@ -3997,6 +4002,22 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     roughness = mix(roughness, WET_BANK_ROUGHNESS, wet_bank);
     // Both glossiest and bare: ground.wesl's `still_water`.
     roughness = mix(roughness, GROUND_ROUGHNESS - GROUND_GLOSS_RANGE, painted.water);
+
+    // The spray and the far wall throw light back on a great waterfall's cliffs: Angel's wall, which
+    // the sun never reaches, stood black behind its fall. Seeps stain the sheer faces in dark
+    // streaks, which run down them as the noise varies along a wall alone.
+    let shaded = 1.0 - smoothstep(-0.3, 0.1, dot(shading_normal, look.sun.xyz));
+    let thrown = shaded * smoothstep(0.6, 1.5, slope) * (1.0 - painted.snow);
+    if thrown > 0.0 && falls_water(xz).found {
+        let fine = xz / 9.0;
+        let broad = xz / 37.0;
+        let streak = smoothstep(-0.3, 0.3,
+            0.5 * gradient_noise2(vec2<i32>(floor(fine)), fract(fine), 71u)
+            + gradient_noise2(vec2<i32>(floor(broad)), fract(broad), 72u));
+        let dry = mix(0.6, streak, smoothstep(1.4, 3.5, slope));
+        let lit = FALLS_THROWN_LIGHT * mix(SEEP_STAIN, vec3<f32>(1.0), dry);
+        albedo *= mix(vec3<f32>(1.0), lit, thrown);
+    }
 
     // Ground that is wet or icy has no snow on it, so the two share a channel, a half each.
     let gloss = (GROUND_ROUGHNESS - roughness) / GROUND_GLOSS_RANGE;

@@ -7,6 +7,7 @@
 
 use bevy_math::DVec3;
 
+use super::falls_ground::FallsGround;
 use super::fine_shore::FineShore;
 use super::grid::{Boulder, Field, RegionGrid, RegionSpec};
 use super::ground_feature::{GroundFeature, GroundShape, Segment};
@@ -17,7 +18,7 @@ use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 
 const MAGIC: &[u8; 4] = b"TFRG";
-const VERSION: u32 = 4;
+const VERSION: u32 = 5;
 
 /// Why bytes could not be read as a region.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -448,6 +449,7 @@ fn write_field(w: &mut Writer, f: &Field) {
         z.write(w);
     }
     f.shore.write(w);
+    f.falls.write(w);
     w.f32s(&f.elevation_m);
     // `VolcanicSurface` is `repr(transparent)` over its byte.
     let volcanic: Vec<u8> = f.volcanic.iter().map(|v| v.0).collect();
@@ -482,6 +484,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         .map(|_| StrataZone::read(r))
         .collect::<Result<_, _>>()?;
     let shore = FineShore::read(r)?;
+    let falls = FallsGround::read(r)?;
     let elevation_m = r.f32s()?;
     let volcanic = r.bytes()?.into_iter().map(VolcanicSurface).collect();
     let surface = r.quads()?;
@@ -499,6 +502,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         level_ground: super::level_ground::LevelGround::new(level),
         strata,
         shore,
+        falls,
         res,
         size_m,
         elevation_m,
@@ -679,6 +683,7 @@ pub mod fixtures {
         let mut inner = field(33, 300_000.0, 1);
         inner.strata = crate::region::strata::test_zones();
         inner.shore = crate::region::fine_shore::test_shore(3, 4);
+        inner.falls = crate::region::falls_ground::test_falls(120.0, -80.0);
         RegionGrid {
             spec,
             inner,

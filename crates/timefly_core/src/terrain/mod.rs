@@ -122,6 +122,7 @@ fn height_pair(
         hi
     };
     let (xf, zf) = (x_m as f32, z_m as f32);
+    let blended = inner.falls().fold(xf, zf, blended);
     let mut water_ground = blended;
     let mut ground = blended;
     for c in grid.ground_features().iter().filter(|c| !c.is_pad()) {
@@ -197,7 +198,7 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
         .filter(|c| c.near(x, z, radius))
         .chain(grid.inner.level_ground().within(x, z, radius))
         .map(|c| c.elevation_m)
-        .fold(f32::NEG_INFINITY, f32::max);
+        .fold(grid.inner.falls().highest(x, z, radius), f32::max);
     if blend_weight(
         grid,
         (x.abs() - radius).max(0.0),
@@ -276,6 +277,9 @@ fn sample_water(
     if let Some(w) = gorge_water(grid, x_m, z_m, ground) {
         return w;
     }
+    if let Some(w) = grid.inner.falls().water(x_m as f32, z_m as f32) {
+        return falls_water(w, ground, water_ground);
+    }
     let s = blend_weight(grid, x_m, z_m);
     let read = |f: &Field| {
         let (t, fu, fv) = field_taps(f, x_m, z_m);
@@ -308,11 +312,39 @@ fn sample_water(
     }
 }
 
+/// The water of a great waterfall's survey ([`crate::region::falls_ground`]) over the ground
+/// folded with it: a river's channel where it runs, standing water where it does not. Mirrored in
+/// `water_from` (`water.wesl`).
+fn falls_water(
+    w: crate::region::falls_ground::FallsWater,
+    ground: f32,
+    water_ground: f32,
+) -> WaterSample {
+    let level_m = water_ground + w.thickness_m;
+    // As over a dry field: a cut in dry ground never shows a level.
+    let dry = w.thickness_m <= 0.0 && ground < water_ground;
+    let ribbon = match w.flow {
+        [x, z] if x != 0.0 || z != 0.0 => GORGE_RIBBON_M,
+        _ => RIBBON_NONE_M as f32,
+    };
+    WaterSample {
+        level_m: if dry { ground + w.thickness_m } else { level_m },
+        thickness_m: if dry { w.thickness_m } else { level_m - ground },
+        ribbon_m: ribbon,
+        half_width_m: ribbon,
+        // Region +z is south.
+        flow: [w.flow[0], -w.flow[1]],
+    }
+}
+
 /// Whether any of the four taps of either field at local `(x, z)` is a river texel
 /// ([`Field::is_river`]). Where none is, [`blended_water`]'s ribbon there is standing water's or
 /// no river's (`+RIBBON_NONE_M` from every tap), so no river bank is near: a cheap test before
 /// reading the water itself.
 pub fn river_taps_near(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
+    if grid.inner.falls().near(x_m, z_m, 0.0) {
+        return true;
+    }
     [&grid.inner, &grid.apron]
         .into_iter()
         .any(|f| taps(f, x_m, z_m).0.iter().any(|&i| f.is_river(i)))
@@ -331,6 +363,7 @@ pub fn plainly_dry(grid: &RegionGrid, x_m: f64, z_m: f64, below_m: f32) -> bool 
     let bare = || {
         !grid.ground_features().iter().any(|f| f.near(x_m, z_m, 1.0))
             && inner.level_ground().near(x_m, z_m).next().is_none()
+            && !inner.falls().near(x_m, z_m, 1.0)
     };
     if let Some(h) = shore_height_m(grid, x_m, z_m) {
         return h > below_m + DRY_ROUNDING_M && bare();
@@ -589,7 +622,9 @@ pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64
             && c.near(x_m, z_m, 0.)
     };
     let features = grid.ground_features().iter().filter(shaped);
-    let e = if let Some(step) = features.map(|c| c.light_step_m()).reduce(f32::min) {
+    let falls = grid.inner.falls().near(x_m, z_m, 0.).then_some(8.);
+    let steps = features.map(|c| c.light_step_m()).chain(falls);
+    let e = if let Some(step) = steps.reduce(f32::min) {
         f64::from(step)
     } else if x_m.abs().max(z_m.abs()) < e1 {
         grid.inner.spacing_m()

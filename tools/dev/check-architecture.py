@@ -144,10 +144,11 @@ CONTEXTS = {
     "formats": {"geodynamics"},
     "globe": {"cube", "formats", "geo", "geodynamics", "surface"},
     "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface", "table_read"},
+    "falls": SHARED | {"region", "table_read"},
     "aviation": SHARED | {"packed", "region"},
     "landmarks": SHARED | {"packed", "region", "table_read"},
     "works": SHARED | {"aviation", "cell_map", "hydrology", "landmarks", "lookup", "packed", "region", "transport"},
-    "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
+    "culture": SHARED | {"falls", "globe", "hydrology", "landmarks", "packed", "region"},
     "flight": SHARED | {"globe", "region", "voxel"},
     "heavens": SHARED,
     "hydrology": SHARED | {"cube", "formats", "lookup", "packed", "region", "surface", "table_read", "work"},
@@ -156,7 +157,7 @@ CONTEXTS = {
     "ads": {"deep_time", "settlement", "transport"},
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
-    "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
+    "discoveries": SHARED | {"aviation", "falls", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
     "fauna": SHARED | {"flight", "ranges", "region", "table_read", "terrain", "vegetation"},
     "shore_walk": {"region", "terrain"},
     # Water monitors live round a park's lakes (`landmarks::pools`).
@@ -186,6 +187,7 @@ OWNS = {
     "formats": "readers for the bake's binary formats",
     "globe": "globe sampling: rotations, endpoints, the visible surface",
     "region": "the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome",
+    "falls": "the great waterfalls: surveyed ground, rivers and falling water, by date",
     "aviation": "dated landing areas and movement windows",
     "landmarks": "large human-made features, their dated stages, footprints and typed model params",
     "works": "the ground built works take in a region: airport strips, landmarks and rail track",
@@ -357,7 +359,7 @@ ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "g
             "storage", "updates", "usage", "web_startup", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "caulkers", "cloud", "clusters", "creature", "escalators",
                 "globe", "gpu_table", "idle_views", "landmarks", "night", "people", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "swings", "tanks", "terrain",
-                "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "webgl", "wildlife", "wildlife_bridge")
+                "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "waterfalls", "webgl", "wildlife", "wildlife_bridge")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)

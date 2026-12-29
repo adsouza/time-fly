@@ -102,7 +102,7 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     assert names == [
         "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
         "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
-        "Ravi", "Ghaggar-Hakra", "Little Colorado",
+        "Ravi", "Ghaggar-Hakra", "Little Colorado", "Niagara above the falls",
     ]
     west, south, trunk = extras[6:9]
     np.testing.assert_array_equal(west.points[-1], trunk.points[0])
@@ -131,6 +131,13 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     assert min(_km(p, [35.92, -111.45]) for p in little.points) < 3.0
     colorado = [p for r in shipped if r["name"] == "Colorado" for p in r["points"]]
     assert min(_km(little.points[-1], p) for p in colorado) < 6.0
+    # Owner, 2026-12-29 (the great waterfalls): the Niagara leaves Lake Erie at Fort Erie, goes
+    # over the Horseshoe Falls and meets Natural Earth's Niagara at the Whirlpool Rapids.
+    niagara = extras[12]
+    assert _km(niagara.points[0], [42.876, -78.919]) < 2.0
+    assert min(_km(p, [43.0776, -79.0757]) for p in niagara.points) < 1.0
+    below = next(r for r in shipped if r["name"] == "Niagara")
+    assert _km(niagara.points[-1], below["points"][0]) < 1.0
     # The committed table carries each, unchanged.
     for line in extras:
         assert any(

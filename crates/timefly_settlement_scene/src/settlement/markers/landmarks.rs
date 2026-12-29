@@ -4,6 +4,7 @@ use crate::landmarks::models::{FULL_RANGE_M, far_range_m};
 use bevy::{math::DVec2, prelude::*};
 use timefly_core::{
     deep_time::YearsBp,
+    falls,
     geo::{EARTH_RADIUS_KM, geo_to_latlon, geo_to_render, latlon_to_geo},
     landmarks::{canals, lines, marks, standing_at, table, wrecks},
     maritime,
@@ -34,8 +35,8 @@ struct Site {
     size_m: f64,
     height_m: f64,
     /// A star for most. Rock art of any age has a small blue square, and a mine a black
-    /// spade (owner's requests, 2026-12-22 and 2026-12-26). A famous wreck has a tiny ship, and a
-    /// boating place a tiny rowing boat.
+    /// spade (owner's requests, 2026-12-22 and 2026-12-26). A famous wreck has a tiny ship, a
+    /// boating place a tiny rowing boat, and a great waterfall a blue drop.
     glyph: Glyph,
     /// Whether it shows on the globe too, or over its region only.
     on_globe: bool,
@@ -47,6 +48,10 @@ const ROCK_ART: &str = "rock art";
 /// A boating place's mark starts to fade at 3.2 km, where its boats begin to tell, and is gone at
 /// half that ([`Site::fade_end_m`]).
 const BOATING_SIZE_M: f64 = 50.;
+
+/// However wide a waterfall is, its drop starts to fade at 7.7 km, where its white water and mist
+/// begin to tell, and is gone at half that.
+const DROP_SIZE_M: f64 = 120.;
 
 impl Site {
     fn direction(&self) -> timefly_core::geo::RenderDir {
@@ -199,11 +204,19 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
             on_globe: place.on_globe,
         }
     }));
-    // The few squares, spades, ships, statues and boats come first: a busy neighbour's star must not hide one at altitude.
+    sites.extend(falls::sites(age).map(|site| Site {
+        rank: 0,
+        anchor: site.at,
+        size_m: site.width_m.min(DROP_SIZE_M),
+        height_m: site.drop_m,
+        glyph: Glyph::Droplet,
+        on_globe: true,
+    }));
+    // The few squares, spades, ships, statues, drops and boats come first: a busy neighbour's star must not hide one at altitude.
     let place = |glyph| match glyph {
         Glyph::Accent => 0,
         Glyph::Spade => 1,
-        Glyph::Ship | Glyph::Statue | Glyph::Rowboat => 2,
+        Glyph::Ship | Glyph::Statue | Glyph::Rowboat | Glyph::Droplet => 2,
         Glyph::Plain => 3,
     };
     sites.sort_by_key(|s| (place(s.glyph), s.rank));
@@ -218,7 +231,7 @@ pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
     }))
 }
 
-/// The region's stars, squares and rowing boats. A mine or a wreck has none here: its own spade or ship stands
+/// The region's stars, squares, rowing boats and drops. A mine or a wreck has none here: its own spade or ship stands
 /// over it at every height and leads the way in ([`crate::landmarks::eyes`]).
 pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec<MarkerDot> {
     let basis = grid.spec.frame().basis();
@@ -435,6 +448,40 @@ mod tests {
             let point = (site.direction().0 * EARTH_RADIUS_KM).as_vec3();
             assert!(!globe(age, None).candidates().contains(&point));
         }
+    }
+
+    #[test]
+    fn a_drop_marks_each_great_waterfall_on_the_globe_and_over_its_region() {
+        let drops = |age| {
+            let all = sites(YearsBp(age), None);
+            let drops = all.into_iter().filter(|s| s.glyph == Glyph::Droplet);
+            drops.collect::<Vec<_>>()
+        };
+        let today = drops(0.);
+        assert_eq!(today.len(), falls::all().len());
+        assert!(today.iter().all(|s| s.on_globe));
+        // Niagara's has moved with its edge, and there was none under the ice.
+        let niagara = DVec2::new(43.0776, -79.0753);
+        let near = |s: &&Site| (DVec2::from(s.anchor) - niagara).length() < 0.1;
+        let [now, then] = [0., 11_995.].map(|age| {
+            let all = drops(age);
+            DVec2::from(all.iter().find(near).unwrap().anchor)
+        });
+        assert!((then - now).length() > 0.03);
+        assert_eq!(drops(21_000.).iter().filter(near).count(), 0);
+        let field = |size| Field::dry(2, size, vec![150.; 4], vec![[0; 4]; 4]);
+        let grid = RegionGrid {
+            spec: RegionSpec::new(geo_to_render(latlon_to_geo(now.x, now.y)), YearsBp(0.), 1),
+            inner: field(REGION_SIZE_M),
+            apron: field(REGION_SIZE_M * 8.),
+            boulders: Vec::new(),
+        };
+        let dots = regional(&grid, None);
+        let mark = dots.iter().find(|d| d.glyph == Glyph::Droplet).unwrap();
+        assert!(
+            mark.centre.xz().length() < 1. && mark.size == 3_840.,
+            "{mark:?}"
+        );
     }
 
     #[test]

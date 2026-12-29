@@ -1,0 +1,544 @@
+//! The ground at the great waterfalls: rasters of surveyed heights, 5 to 14 m apart, with the
+//! river above the edge and the river below it, laid over the fields' ground.
+//!
+//! The inner field's texels lie 293 m apart, wider than most gorges, so a waterfall drawn from them
+//! was a slope a river ran down. A patch ([`FallsPatch`]) holds the cliff itself: each node its
+//! height and the water nearest it (its level, which way it runs and how fast, and whether it shows
+//! there). The generator lays the patches of the region's falls (`timefly_worldgen::generate::falls`)
+//! from [`crate::falls`]' surveys; [`crate::terrain`] reads them, and the `falls_*` functions of
+//! `terrain_cdlod.wesl` mirror [`FallsGround`].
+//!
+//! **The rule.** Patches fold over the blended fields in order, before the ground features: within a
+//! patch the ground goes from what lay under it, at the patch's edge, to the survey's, `shoulder_m`
+//! in ([`FallsPatch::weight`]). The water is that of the last patch over a point: it stands over the
+//! folded ground as deep as it stands over the survey's, and where the patch is dry there is none,
+//! whatever the texels hold.
+
+use super::grid::NO_WATER_DROP_M;
+use super::grid_codec::{GridDecodeError, Reader, Writer};
+
+/// `UNDER_BRINK_M` in terrain_cdlod.wesl: how far (m) under a cliff's ground its nodes' water lies.
+const UNDER_BRINK_M: f32 = 3.0;
+/// A node's water in one number an f32 holds exactly: the level in decimetres over the patch's base
+/// (14 bits), the way it runs in 64ths of a turn from +x toward +z (6 bits), its speed in m/s (3
+/// bits), and whether it shows at the node (1 bit).
+const LEVEL_BITS: u32 = 14;
+const WAY_BITS: u32 = 6;
+const SPEED_BITS: u32 = 3;
+const LEVEL_STEP_M: f32 = 0.1;
+/// How far (m) over the nearest water the ground takes the terrain's whole detail relief: none on
+/// a river's bed, whose rocks would stand out of the water.
+const RELIEF_RISE_M: f32 = 4.0;
+
+/// The water nearest a node.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct NodeWater {
+    /// Its level (m) over the patch's base.
+    pub level_m: f32,
+    /// The way it runs (64ths of a turn from +x toward +z) and its speed (m/s, 0 to 7; 0 under a brink).
+    pub way: u8,
+    pub speed_mps: u8,
+    /// Whether it reaches the node: on it, or up to its bank's edge.
+    pub shown: bool,
+}
+
+impl NodeWater {
+    pub fn pack(self) -> f32 {
+        let level = (self.level_m / LEVEL_STEP_M).round().max(0.0) as u32;
+        let code = level.min((1 << LEVEL_BITS) - 1)
+            | (u32::from(self.way) % (1 << WAY_BITS)) << LEVEL_BITS
+            | u32::from(self.speed_mps).min((1 << SPEED_BITS) - 1) << (LEVEL_BITS + WAY_BITS)
+            | u32::from(self.shown) << (LEVEL_BITS + WAY_BITS + SPEED_BITS);
+        code as f32
+    }
+
+    pub fn unpack(code: f32) -> Self {
+        let code = code as u32;
+        Self {
+            level_m: (code & ((1 << LEVEL_BITS) - 1)) as f32 * LEVEL_STEP_M,
+            way: ((code >> LEVEL_BITS) & ((1 << WAY_BITS) - 1)) as u8,
+            speed_mps: ((code >> (LEVEL_BITS + WAY_BITS)) & ((1 << SPEED_BITS) - 1)) as u8,
+            shown: (code >> (LEVEL_BITS + WAY_BITS + SPEED_BITS)) & 1 == 1,
+        }
+    }
+
+    /// The level (m over the base) it brings to the water round it, on ground `ground_m` over the
+    /// base. A node with no speed stands under a brink: `level_m` is that of the water below, and
+    /// its own water lies in the ground, or the river above would run on down the cliff.
+    fn blended_m(self, ground_m: f32) -> f32 {
+        if self.speed_mps > 0 {
+            return self.level_m;
+        }
+        self.level_m.min(ground_m - UNDER_BRINK_M)
+    }
+
+    /// Its flow (m/s) along the region's +x and +z, for a patch turned by `yaw_rad`.
+    fn flow(self, yaw_rad: f32) -> [f32; 2] {
+        let a = f32::from(self.way) * (std::f32::consts::TAU / 64.0) + yaw_rad;
+        let v = f32::from(self.speed_mps);
+        [a.cos() * v, a.sin() * v]
+    }
+}
+
+/// One surveyed raster: `columns × rows` nodes `step_m` apart, rows along the patch's own +v (its
+/// +u turned a quarter from +x toward +z), about a centre in region-local metres.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FallsPatch {
+    pub centre: [f32; 2],
+    /// The angle of +u from +x toward +z.
+    pub yaw_rad: f32,
+    pub step_m: f32,
+    /// How far in from its edge it takes over the ground.
+    pub shoulder_m: f32,
+    /// What the nodes' water levels count from (m).
+    pub base_m: f32,
+    pub columns: u32,
+    pub rows: u32,
+    /// Per node, row by row: its height (m) and its water ([`NodeWater::pack`]).
+    pub nodes: Vec<[f32; 2]>,
+}
+
+/// What the falls' patches draw at a point.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FallsWater {
+    /// The surface over the ground (m): negative where there is none.
+    pub thickness_m: f32,
+    /// Along the region's +x and +z (m/s).
+    pub flow: [f32; 2],
+}
+
+/// A point's four nodes in a patch and its place among them.
+struct Taps {
+    nodes: [[f32; 2]; 4],
+    fu: f32,
+    fv: f32,
+}
+
+impl Taps {
+    fn weights(&self) -> [f32; 4] {
+        let (u, v) = (self.fu, self.fv);
+        [(1.0 - u) * (1.0 - v), u * (1.0 - v), (1.0 - u) * v, u * v]
+    }
+
+    fn height_m(&self) -> f32 {
+        let [a, b, c, d] = self.nodes.map(|n| n[0]);
+        let top = a + (b - a) * self.fu;
+        let bottom = c + (d - c) * self.fu;
+        top + (bottom - top) * self.fv
+    }
+}
+
+impl FallsPatch {
+    /// Half its extent along u and v (m).
+    fn half(&self) -> [f32; 2] {
+        [self.columns, self.rows].map(|n| 0.5 * (n.max(1) - 1) as f32 * self.step_m)
+    }
+
+    /// A point's place in the patch's own axes, from its centre.
+    fn own(&self, x: f32, z: f32) -> [f32; 2] {
+        let (sin, cos) = self.yaw_rad.sin_cos();
+        let (dx, dz) = (x - self.centre[0], z - self.centre[1]);
+        [dx * cos + dz * sin, dz * cos - dx * sin]
+    }
+
+    /// How much of its ground a point takes: 0 on its edge and past it, 1 from `shoulder_m` in.
+    pub fn weight(&self, x: f32, z: f32) -> f32 {
+        let ([u, v], [hu, hv]) = (self.own(x, z), self.half());
+        let inside = (hu - u.abs()).min(hv - v.abs());
+        let t = (inside / self.shoulder_m).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    }
+
+    fn taps(&self, x: f32, z: f32) -> Taps {
+        let ([u, v], [hu, hv]) = (self.own(x, z), self.half());
+        let last = [self.columns, self.rows].map(|n| (n - 2) as f32);
+        let (u, v) = ((u + hu) / self.step_m, (v + hv) / self.step_m);
+        let (i, j) = (u.floor().clamp(0.0, last[0]), v.floor().clamp(0.0, last[1]));
+        let k = j as usize * self.columns as usize + i as usize;
+        let n = self.columns as usize;
+        Taps {
+            nodes: [k, k + 1, k + n, k + n + 1].map(|k| self.nodes[k]),
+            fu: u - i,
+            fv: v - j,
+        }
+    }
+
+    fn water(&self, taps: &Taps) -> FallsWater {
+        let (mut share, mut level, mut running, mut flow) = (0.0, 0.0, 0.0, [0.0; 2]);
+        for (node, w) in taps.nodes.into_iter().zip(taps.weights()) {
+            let water = NodeWater::unpack(node[1]);
+            if !water.shown {
+                continue;
+            }
+            share += w;
+            level += w * water.blended_m(node[0] - self.base_m);
+            running += if water.speed_mps > 0 { w } else { 0.0 };
+            let [x, z] = water.flow(self.yaw_rad);
+            flow = [flow[0] + w * x, flow[1] + w * z];
+        }
+        if share <= 0.0 {
+            return FallsWater {
+                thickness_m: -(NO_WATER_DROP_M as f32),
+                flow: [0.0; 2],
+            };
+        }
+        FallsWater {
+            thickness_m: self.base_m + level / share - taps.height_m(),
+            flow: flow.map(|f| if running > 0.0 { f / running } else { 0.0 }),
+        }
+    }
+
+    /// Whether a point lies over it, or within `margin` metres of it.
+    fn near(&self, x: f64, z: f64, margin: f64) -> bool {
+        let ([u, v], [hu, hv]) = (self.own(x as f32, z as f32), self.half());
+        u.abs() < hu + margin as f32 && v.abs() < hv + margin as f32
+    }
+
+    /// How far (m) from its centre it reaches along x or z.
+    pub fn reach_m(&self) -> f32 {
+        let [u, v] = self.half();
+        u.hypot(v)
+    }
+
+    /// Lifts the whole patch, ground and water, by `by` metres.
+    pub fn raise(&mut self, by: f32) {
+        self.base_m += by;
+        for node in &mut self.nodes {
+            node[0] += by;
+        }
+    }
+
+    /// Where a point `[u, height over the base, v]` of the patch lies in the region.
+    pub fn local(&self, [u, y, v]: [f32; 3]) -> [f32; 3] {
+        let [dx, dz] = self.turned([u, v]);
+        [self.centre[0] + dx, self.base_m + y, self.centre[1] + dz]
+    }
+
+    /// A way along the patch's u and v, as one along the region's x and z.
+    pub fn turned(&self, [u, v]: [f32; 2]) -> [f32; 2] {
+        let (sin, cos) = self.yaw_rad.sin_cos();
+        [u * cos - v * sin, u * sin + v * cos]
+    }
+
+    /// Every `stride`-th node round its edge: its place in the region and its height.
+    pub fn edge_nodes(&self, stride: usize) -> impl Iterator<Item = ([f32; 2], f32)> {
+        let (columns, rows) = (self.columns as usize, self.rows as usize);
+        let sides = (0..columns)
+            .flat_map(move |i| [(i, 0), (i, rows - 1)])
+            .chain((0..rows).flat_map(move |j| [(0, j), (columns - 1, j)]));
+        let [hu, hv] = self.half();
+        sides.step_by(stride).map(move |(i, j)| {
+            let (u, v) = (i as f32 * self.step_m - hu, j as f32 * self.step_m - hv);
+            let [x, _, z] = self.local([u, 0.0, v]);
+            ([x, z], self.nodes[j * columns + i][0])
+        })
+    }
+
+    fn is_sound(&self) -> bool {
+        self.columns > 1
+            && self.rows > 1
+            && self.nodes.len() as u64 == u64::from(self.columns) * u64::from(self.rows)
+            && self.step_m > 0.0
+            && self.shoulder_m > 0.0
+    }
+}
+
+/// The patches of a region's falls, in the order they fold over the ground.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FallsGround {
+    patches: Vec<FallsPatch>,
+}
+
+impl FallsGround {
+    pub fn new(patches: Vec<FallsPatch>) -> Self {
+        debug_assert!(patches.iter().all(FallsPatch::is_sound));
+        Self { patches }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.patches.is_empty()
+    }
+
+    pub fn patches(&self) -> &[FallsPatch] {
+        &self.patches
+    }
+
+    /// Whether a patch lies over a point, or within `margin` metres of it.
+    pub fn near(&self, x: f64, z: f64, margin: f64) -> bool {
+        self.patches.iter().any(|p| p.near(x, z, margin))
+    }
+
+    /// The ground at a point where the fields' is `ground` high.
+    pub fn fold(&self, x: f32, z: f32, ground: f32) -> f32 {
+        self.patches.iter().fold(ground, |ground, p| {
+            let w = p.weight(x, z);
+            if w <= 0.0 {
+                return ground;
+            }
+            ground + (p.taps(x, z).height_m() - ground) * w
+        })
+    }
+
+    /// The last patch over a point.
+    fn over(&self, x: f32, z: f32) -> Option<&FallsPatch> {
+        self.patches.iter().rev().find(|p| p.weight(x, z) > 0.0)
+    }
+
+    /// The water at a point under a patch.
+    pub fn water(&self, x: f32, z: f32) -> Option<FallsWater> {
+        self.over(x, z).map(|p| p.water(&p.taps(x, z)))
+    }
+
+    /// The share of the terrain's detail relief left at a point: none on the water's bed.
+    pub fn relief_share(&self, x: f32, z: f32) -> f32 {
+        let Some(p) = self.over(x, z) else {
+            return 1.0;
+        };
+        let taps = p.taps(x, z);
+        let level = taps
+            .nodes
+            .iter()
+            .map(|n| NodeWater::unpack(n[1]).level_m)
+            .fold(0.0, f32::max);
+        ((taps.height_m() - p.base_m - level) / RELIEF_RISE_M).clamp(0.0, 1.0)
+    }
+
+    /// The highest node of the patches that reach within `radius` of a point.
+    pub fn highest(&self, x: f64, z: f64, radius: f64) -> f32 {
+        self.patches
+            .iter()
+            .filter(|p| p.near(x, z, radius))
+            .flat_map(|p| &p.nodes)
+            .fold(f32::NEG_INFINITY, |a, n| a.max(n[0]))
+    }
+
+    /// The bytes it holds, by capacity.
+    pub fn bytes(&self) -> usize {
+        self.patches.iter().map(|p| p.nodes.capacity() * 8).sum()
+    }
+
+    /// The patches as the shader reads them (`falls_*` in `terrain_cdlod.wesl`), for a buffer whose
+    /// next row is `start`: `[patches, 0, 0, 0]`; three rows a patch, `[centre x, z, cos, sin of the
+    /// yaw]`, `[half u, half v, step, shoulder]` and `[columns, rows, first node row, base]`; then
+    /// each patch's nodes, two to a row.
+    pub fn rows(&self, start: usize) -> Vec<[f32; 4]> {
+        let mut rows = vec![[self.patches.len() as f32, 0.0, 0.0, 0.0]];
+        let mut first = start + 1 + 3 * self.patches.len();
+        for p in &self.patches {
+            let (sin, cos) = p.yaw_rad.sin_cos();
+            let [hu, hv] = p.half();
+            rows.push([p.centre[0], p.centre[1], cos, sin]);
+            rows.push([hu, hv, p.step_m, p.shoulder_m]);
+            rows.push([p.columns as f32, p.rows as f32, first as f32, p.base_m]);
+            first += p.nodes.len().div_ceil(2);
+        }
+        for p in &self.patches {
+            rows.extend(p.nodes.chunks(2).map(|n| {
+                let b = n.get(1).copied().unwrap_or_default();
+                [n[0][0], n[0][1], b[0], b[1]]
+            }));
+        }
+        rows
+    }
+
+    pub(super) fn write(&self, w: &mut Writer) {
+        w.u32(self.patches.len() as u32);
+        for p in &self.patches {
+            for v in [
+                p.centre[0],
+                p.centre[1],
+                p.yaw_rad,
+                p.step_m,
+                p.shoulder_m,
+                p.base_m,
+            ] {
+                w.f32(v);
+            }
+            w.u32(p.columns);
+            w.u32(p.rows);
+            w.f32s(p.nodes.as_flattened());
+        }
+    }
+
+    pub(super) fn read(r: &mut Reader) -> Result<Self, GridDecodeError> {
+        let count = r.u32()?;
+        let mut patches = Vec::new();
+        for _ in 0..count {
+            let patch = FallsPatch {
+                centre: [r.f32()?, r.f32()?],
+                yaw_rad: r.f32()?,
+                step_m: r.f32()?,
+                shoulder_m: r.f32()?,
+                base_m: r.f32()?,
+                columns: r.u32()?,
+                rows: r.u32()?,
+                nodes: r.f32s()?.as_chunks().0.to_vec(),
+            };
+            if !patch.is_sound() {
+                return Err(GridDecodeError::Invalid("falls patch"));
+            }
+            patches.push(patch);
+        }
+        Ok(Self { patches })
+    }
+}
+
+/// Two patches, the second lying partly over the first: a river 60 m over a gorge whose own river
+/// runs on, for byte round trips and the shader's checks.
+#[cfg(any(test, feature = "test-tables"))]
+pub fn test_falls(x: f32, z: f32) -> FallsGround {
+    let patch = |centre: [f32; 2], yaw_rad: f32, columns: u32, rows: u32| {
+        let nodes = (0..rows)
+            .flat_map(|j| (0..columns).map(move |i| (i, j)))
+            .map(|(i, j)| {
+                let (u, v) = (
+                    i as f32 / (columns - 1) as f32,
+                    j as f32 / (rows - 1) as f32,
+                );
+                let across = (v - 0.5).abs();
+                let above = u < 0.45;
+                let under_brink = !above && ((i - 1) as f32 / (columns - 1) as f32) < 0.45;
+                let level = if above { 72.0 - 3.0 * u } else { 10.0 - u };
+                let wet = across < 0.2;
+                let bank = if above {
+                    74.0 + 9.0 * across
+                } else {
+                    60.0 * across
+                };
+                let height = if wet {
+                    level - 3.0
+                } else {
+                    level.max(bank) + 1.0
+                };
+                let water = NodeWater {
+                    level_m: level,
+                    way: (4 + 7 * (j % 3)) as u8,
+                    speed_mps: if under_brink {
+                        0
+                    } else {
+                        (1 + (i + j) % 7) as u8
+                    },
+                    shown: across < 0.24,
+                };
+                [150.0 + height, water.pack()]
+            })
+            .collect();
+        FallsPatch {
+            centre,
+            yaw_rad,
+            step_m: 10.0,
+            shoulder_m: 80.0,
+            base_m: 150.0,
+            columns,
+            rows,
+            nodes,
+        }
+    };
+    FallsGround::new(vec![
+        patch([x, z], 0.4, 61, 40),
+        patch([x + 220.0, z + 130.0], -1.1, 33, 51),
+    ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_nodes_water_survives_its_packing() {
+        for (level_m, way, speed_mps, shown) in [
+            (0.0, 0, 0, false),
+            (1638.3, 63, 7, true),
+            (52.7, 17, 3, true),
+        ] {
+            let water = NodeWater {
+                level_m,
+                way,
+                speed_mps,
+                shown,
+            };
+            let back = NodeWater::unpack(water.pack());
+            assert!((back.level_m - level_m).abs() < 1e-3);
+            assert_eq!(
+                (back.way, back.speed_mps, back.shown),
+                (way, speed_mps, shown)
+            );
+        }
+    }
+
+    #[test]
+    fn a_patch_takes_the_ground_over_from_its_edge_in() {
+        let falls = test_falls(1000.0, -400.0);
+        let p = &falls.patches()[0];
+        assert_eq!(p.weight(1000.0, -400.0), 1.0);
+        let (sin, cos) = p.yaw_rad.sin_cos();
+        let at = |u: f32, v: f32| (1000.0 + u * cos - v * sin, -400.0 + u * sin + v * cos);
+        let (x, z) = at(-300.0, 0.0);
+        assert!(p.weight(x, z) < 1e-4, "its edge");
+        let (x, z) = at(-260.0, 0.0);
+        assert!((p.weight(x, z) - 0.5).abs() < 1e-3, "half its shoulder in");
+        let only = FallsGround::new(vec![p.clone()]);
+        let survey = p.taps(x, z).height_m();
+        assert!((only.fold(x, z, 400.0) - 0.5 * (survey + 400.0)).abs() < 0.01);
+        // As deep over the folded ground as over the survey's.
+        assert!((only.water(x, z).unwrap().thickness_m - 3.0).abs() < 0.2);
+    }
+
+    #[test]
+    fn the_river_drops_over_the_edge_and_the_land_beside_it_is_dry() {
+        let p = test_falls(0.0, 0.0).patches()[0].clone();
+        let falls = FallsGround::new(vec![p.clone()]);
+        let (sin, cos) = p.yaw_rad.sin_cos();
+        let level = |u: f32, v: f32| {
+            let (x, z) = (u * cos - v * sin, u * sin + v * cos);
+            let w = falls.water(x, z).unwrap();
+            (falls.fold(x, z, 0.0) + w.thickness_m, w)
+        };
+        let ((above, a), (below, b)) = (level(-100.0, 0.0), level(100.0, 0.0));
+        assert!(above > 215.0 && below < 165.0, "{above} {below}");
+        assert!(a.thickness_m > 2.0 && b.thickness_m > 2.0);
+        assert!(a.flow[0].hypot(a.flow[1]) > 0.5);
+        let (_, dry) = level(0.0, 110.0);
+        assert_eq!(dry.thickness_m, -(NO_WATER_DROP_M as f32));
+        assert!(falls.water(2000.0, 0.0).is_none());
+        assert_eq!(falls.fold(2000.0, 0.0, 37.0), 37.0);
+        assert_eq!(falls.relief_share(-100.0 * cos, -100.0 * sin), 0.0);
+        assert_eq!(falls.relief_share(2000.0, 0.0), 1.0);
+    }
+
+    #[test]
+    fn the_river_above_ends_at_its_brink_and_does_not_run_down_the_cliff() {
+        let p = test_falls(0.0, 0.0).patches()[0].clone();
+        let row = (p.rows / 2 * p.columns) as usize;
+        let nodes = &p.nodes[row..row + p.columns as usize];
+        let foot = nodes.iter().position(|n| n[0] < 190.0).unwrap();
+        let along = |share: f32| {
+            let u = (foot as f32 - 1.0 + share) * p.step_m - p.half()[0];
+            let [x, _, z] = p.local([u, 0.0, 0.0]);
+            p.water(&p.taps(x, z))
+        };
+        for share in [0.6, 0.8, 1.0, 1.2, 1.4] {
+            assert!(
+                along(share).thickness_m < 0.0,
+                "{share}: {:?}",
+                along(share)
+            );
+        }
+        // It keeps its pace up to the brink, and the river below starts within a step.
+        let brink = along(0.2);
+        assert!(brink.thickness_m > 0.0 && brink.flow[0].hypot(brink.flow[1]) > 0.9);
+        assert!(along(1.9).thickness_m > 0.0);
+        // The nodes under it hold the level of the water below, for the surface drawn beside them.
+        let under = NodeWater::unpack(nodes[foot][1]);
+        assert!(under.speed_mps == 0 && under.level_m < 10.0);
+    }
+
+    #[test]
+    fn a_damaged_patch_is_refused() {
+        let mut falls = test_falls(0.0, 0.0);
+        falls.patches[0].columns += 1;
+        let mut w = Writer(Vec::new());
+        falls.write(&mut w);
+        assert!(FallsGround::read(&mut Reader::new(&w.0)).is_err());
+    }
+}

@@ -1,0 +1,182 @@
+use super::*;
+use crate::region::frame::RegionFrame;
+
+fn basis(f: &Falls) -> FrameBasis {
+    RegionFrame {
+        center: geo_to_render(latlon_to_geo(f.lat, f.lon)),
+    }
+    .basis()
+}
+
+fn falls(id: &str) -> &'static Falls {
+    all().iter().find(|f| f.id == id).expect("a falls")
+}
+
+#[test]
+fn the_seven_great_falls_are_there_with_their_cited_drops() {
+    // The drop (m) of each at its highest: Niagara's Horseshoe 57, Victoria 108, Iguazu's Devil's
+    // Throat 62 to 82, Angel's plunge 807, Kaieteur 226, Yosemite's Upper Fall 440, Gullfoss' lower
+    // step 21. The shapes come from surveys that see a cliff to within a few metres.
+    for (id, low, high) in [
+        ("niagara", 48.0, 60.0),
+        ("victoria", 90.0, 110.0),
+        ("iguazu", 55.0, 82.0),
+        ("angel", 760.0, 810.0),
+        ("kaieteur", 215.0, 230.0),
+        ("yosemite", 400.0, 440.0),
+        ("gullfoss", 16.0, 22.0),
+    ] {
+        let curtains = falls(id).curtains(YearsBp(0.0));
+        let drop = curtains
+            .iter()
+            .flat_map(|c| &c.columns)
+            .map(Column::drop_m)
+            .fold(0.0, f32::max);
+        assert!((low..=high).contains(&drop), "{id} drops {drop} m");
+    }
+    assert_eq!(all().len(), 7);
+}
+
+/// The level of the water shown at a point of a patch, over its base.
+fn level_at(p: &FallsPatch, u: f32, v: f32) -> Option<f32> {
+    let i = (u / p.step_m + (p.columns - 1) as f32 / 2.0).round() as usize;
+    let j = (v / p.step_m + (p.rows - 1) as f32 / 2.0).round() as usize;
+    let water = NodeWater::unpack(p.nodes[j * p.columns as usize + i][1]);
+    water.shown.then_some(water.level_m)
+}
+
+#[test]
+fn every_sheet_leaves_a_river_and_lands_on_its_water() {
+    for f in all() {
+        for phase in &f.phases {
+            let age = YearsBp(phase.to_age_years.min(f.to_age_years));
+            let ground = f.ground(age, &basis(f)).expect("its ground");
+            let curtains = f.curtains(age);
+            assert!(
+                !curtains.is_empty(),
+                "{} has no fall {} years ago",
+                f.id,
+                age.0
+            );
+            for c in &curtains {
+                let p = &ground[c.patch];
+                let above = c.columns.iter().filter(|column| {
+                    let [u, y, v] = column.point(0);
+                    level_at(p, u, v).is_some_and(|level| (level - y).abs() < 4.0)
+                });
+                let share = above.count() as f32 / c.columns.len() as f32;
+                // The lower sheets at Iguazu leave a steep shelf, where a node's level can be
+                // the next ledge's, and a narrow jet's outer columns leave the bank.
+                let least = if c.columns.len() < 12 { 0.4 } else { 0.6 };
+                assert!(
+                    share > least,
+                    "{} {} years ago: {share} of a sheet leaves water",
+                    f.id,
+                    age.0
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn niagaras_brink_has_worn_upstream() {
+    let f = falls("niagara");
+    let at = |years: f64| {
+        let curtains = f.curtains(YearsBp(years));
+        let c = curtains
+            .iter()
+            .max_by_key(|c| c.columns.len())
+            .expect("a fall");
+        let [u, _, v] = c.columns[c.columns.len() / 2].point(1);
+        let ([x, z], yaw) = f.patches[c.patch].place(&basis(f)).expect("near");
+        let (sin, cos) = (yaw as f32).sin_cos();
+        [x as f32 + u * cos - v * sin, z as f32 + u * sin + v * cos]
+    };
+    let now = at(0.0);
+    let moved = |years: f64| (at(years)[0] - now[0]).hypot(at(years)[1] - now[1]);
+    assert!(moved(35.0) < 5.0);
+    // Hennepin's fall of 1678 stood about 300 m below today's (1.1 to 1.5 m a year).
+    assert!((180.0..380.0).contains(&moved(250.0)), "{}", moved(250.0));
+    assert!(
+        (700.0..1300.0).contains(&moved(1000.0)),
+        "{}",
+        moved(1000.0)
+    );
+    assert!(moved(11_995.0) > 5_000.0, "{}", moved(11_995.0));
+    assert!(
+        f.curtains(YearsBp(21_000.0)).is_empty(),
+        "the ice lay over it"
+    );
+}
+
+#[test]
+fn a_patch_keeps_its_north_beside_a_regions_middle() {
+    let f = falls("gullfoss");
+    let own = f.patches[0].place(&basis(f)).expect("near");
+    assert!(own.1.abs() < 1e-3);
+    // Two degrees to the west the meridians lean 1.8 degrees at 64 N.
+    let beside = RegionFrame {
+        center: geo_to_render(latlon_to_geo(f.lat, f.lon - 2.0)),
+    }
+    .basis();
+    let (_, yaw) = f.patches[0].place(&beside).expect("near");
+    assert!(
+        (yaw.to_degrees().abs() - 1.8).abs() < 0.05,
+        "{}",
+        yaw.to_degrees()
+    );
+}
+
+#[test]
+fn mist_rises_along_the_whole_foot() {
+    let curtains = falls("victoria").curtains(YearsBp(0.0));
+    let sources = mist_sources(&curtains, 80.0);
+    let width: f32 = sources.iter().map(|s| s.width_m).sum();
+    assert!((1000.0..1900.0).contains(&width), "{width}");
+    assert!(sources.iter().all(|s| s.drop_m > 20.0));
+}
+
+#[test]
+fn a_broken_table_is_refused() {
+    assert!(parse(b"nope").is_err());
+    assert!(parse(&FALLS_BIN[..FALLS_BIN.len() - 1]).is_err());
+}
+
+#[test]
+fn each_falls_is_marked_at_its_own_brink_of_the_time() {
+    let at = |id: &str, years: f64| {
+        let site = sites(YearsBp(years)).find(|s| s.falls.id == id);
+        site.unwrap_or_else(|| panic!("{id} {years} years ago"))
+    };
+    assert_eq!(sites(YearsBp(0.0)).count(), all().len());
+    for f in all() {
+        let site = at(&f.id, 0.0);
+        let dir = geo_to_render(latlon_to_geo(f.lat, f.lon));
+        let (found, away_m) = near(dir, YearsBp(0.0)).next().expect("near itself");
+        assert_eq!(found.falls.id, f.id);
+        assert!(away_m < 1_500.0, "{} is marked {away_m} m away", f.id);
+        assert!(site.width_m > 10.0 && site.drop_m > 3.0, "{site:?}");
+        assert_eq!(site.caption(), f.name);
+        // The mark agrees with where a region puts the brink.
+        let basis = basis(f);
+        let c = f.curtains(YearsBp(0.0));
+        let c = c.iter().max_by_key(|c| c.columns.len()).expect("a sheet");
+        let [u, _, v] = c.columns[c.columns.len() / 2].point(1);
+        let ([x, z], yaw) = f.patches[c.patch].place(&basis).expect("near");
+        let (sin, cos) = yaw.sin_cos();
+        let (u, v) = (f64::from(u), f64::from(v));
+        let mark = geo_to_render(latlon_to_geo(site.at[0], site.at[1]));
+        let (mx, mz) = basis.dir_to_local(mark).expect("near");
+        let apart = (x + u * cos - v * sin - mx).hypot(z + u * sin + v * cos - mz);
+        assert!(apart < 5.0, "{}: {apart} m apart", f.id);
+    }
+    let old = at("niagara", 11_995.0).caption();
+    assert!(
+        old.starts_with("Niagara Falls · ") && old.ends_with(" km downstream of today's"),
+        "{old}"
+    );
+    assert!(sites(YearsBp(50_000.0)).next().is_none());
+    let far = geo_to_render(latlon_to_geo(0.0, 0.0));
+    assert!(near(far, YearsBp(0.0)).next().is_none());
+}

@@ -20,6 +20,7 @@ pub mod terrain;
 pub mod ui;
 pub mod underwater;
 pub mod water;
+pub mod waterfalls;
 pub mod wildlife;
 pub mod wire;
 

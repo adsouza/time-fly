@@ -312,6 +312,9 @@ pub struct Field {
     /// The fine ground along harbour shores ([`super::fine_shore`]): the inner field's; empty
     /// elsewhere.
     pub(crate) shore: super::fine_shore::FineShore,
+    /// The surveyed ground at the great waterfalls ([`super::falls_ground`]): the inner field's;
+    /// empty elsewhere.
+    pub(crate) falls: super::falls_ground::FallsGround,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
@@ -374,6 +377,7 @@ impl Field {
             level_ground: Default::default(),
             strata: Vec::new(),
             shore: Default::default(),
+            falls: Default::default(),
             volcanic: vec![Default::default(); elevation_m.len()],
             res,
             size_m,
@@ -411,6 +415,14 @@ impl Field {
         self.changing_ground();
         self.shore = shore;
     }
+    /// The surveyed ground at the great waterfalls ([`super::falls_ground`]).
+    pub fn falls(&self) -> &super::falls_ground::FallsGround {
+        &self.falls
+    }
+    pub fn set_falls(&mut self, falls: super::falls_ground::FallsGround) {
+        self.changing_ground();
+        self.falls = falls;
+    }
     /// An empty field of `res × res` texels, `size_m` across, for a generator to fill with
     /// [`Field::append_rows`]: room for its rows, land use unset, `ground_features` recorded.
     pub fn for_rows(
@@ -425,6 +437,7 @@ impl Field {
             level_ground: Default::default(),
             strata: Vec::new(),
             shore: Default::default(),
+            falls: Default::default(),
             res,
             size_m,
             elevation_m: Vec::with_capacity(total),
@@ -723,6 +736,7 @@ impl RegionGrid {
                         .map(|z| z.datum_m.capacity() * 4)
                         .sum::<usize>()
                     + f.shore.bytes()
+                    + f.falls.bytes()
                     + f.elevation_m.capacity() * 4
                     + f.volcanic.capacity()
                     + f.surface.capacity() * 4

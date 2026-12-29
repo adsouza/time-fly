@@ -110,6 +110,8 @@ pub enum Cue {
     LavaLake,
     /// A fumarole's steady hiss (a loop).
     Fumarole,
+    /// A great waterfall's roar (a loop).
+    Waterfall,
     /// A subway train coming into a station until it stands; an older one with squealing brakes.
     SubwayArrive,
     SubwayArriveOld,
@@ -127,7 +129,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 61] = [
+    pub const ALL: [Cue; 62] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -181,6 +183,7 @@ impl Cue {
         Cue::VolcanoBlast,
         Cue::LavaLake,
         Cue::Fumarole,
+        Cue::Waterfall,
         Cue::SubwayArrive,
         Cue::SubwayArriveOld,
         Cue::SubwayLeave,
@@ -251,6 +254,7 @@ impl Cue {
             VolcanoBlast => &["earth/volcano_blast_1.ogg", "earth/volcano_blast_2.ogg"],
             LavaLake => &["earth/lava_lake.ogg"],
             Fumarole => &["earth/fumarole.ogg"],
+            Waterfall => &["earth/waterfall.ogg"],
             _ => self.vehicle_files(),
         }
     }
@@ -320,6 +324,7 @@ impl Cue {
             LavaLake => 500.0,
             GeyserErupt => 900.0,
             VolcanoRumble => 4000.0,
+            Waterfall => 5000.0,
             VolcanoBlast => 8000.0,
             CableCar | TramBell | HorseTeam | OxCart | TukTuk => 150.0,
             Tram | BoatMotor | FilmSong => 250.0,
@@ -361,6 +366,7 @@ impl Cue {
                 | VolcanoRumble
                 | LavaLake
                 | Fumarole
+                | Waterfall
         )
     }
 }
