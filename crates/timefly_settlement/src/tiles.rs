@@ -3043,6 +3043,14 @@ impl TileJob {
             source,
             &ground,
         );
+        crate::street_detail::dumpsters::put_out(
+            &mut self.survey,
+            gen_edges,
+            (&self.buildings, &self.courts),
+            &|p| rect.contains(p.x, p.y),
+            source,
+            &ground,
+        );
         crate::street_trees::plant(
             &mut self.survey,
             (&self.buildings, &self.courts),

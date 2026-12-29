@@ -1,7 +1,7 @@
 //! The animal range tables in `data/ecology/animals.json`. The code decides
 //! how often and where on a tile an animal turns up; the table says where on
 //! Earth and when it lived.
-use super::{cenozoic::Species, modern::Animal};
+use super::{cenozoic::Species, ducks::Duck, modern::Animal};
 use crate::table_read::{Fault, ReadError};
 use crate::{
     deep_time::YearsBp,
@@ -104,6 +104,8 @@ pub struct Tables {
     pub modern: Vec<Rule<Animal>>,
     /// The first matching row gives the choice of animals.
     pub cenozoic: Vec<Rule<Species>>,
+    /// Every matching row adds its kinds.
+    pub ducks: Vec<Rule<Duck>>,
     pub penguin: Vec<Area>,
     /// Real breeding colonies, where a large group always gathers ([`super::colonies`]).
     pub penguin_colonies: Vec<super::colonies::Colony>,
@@ -159,6 +161,9 @@ pub fn load(json: &str) -> Result<Tables, ReadError> {
     for (i, r) in t.cenozoic.iter_mut().enumerate() {
         resolve(&format!("cenozoic[{i}]"), &mut r.areas, &mut r.regions)?;
     }
+    for (i, r) in t.ducks.iter_mut().enumerate() {
+        resolve(&format!("ducks[{i}]"), &mut r.areas, &mut r.regions)?;
+    }
     Ok(t)
 }
 
@@ -205,6 +210,10 @@ mod tests {
             );
             ranges::check_all(&format!("cenozoic[{i}]"), &r.areas).unwrap();
         }
+        for (i, r) in t.ducks.iter().enumerate() {
+            assert!(!r.areas.is_empty() && !r.animals.is_empty(), "ducks[{i}]");
+            ranges::check_all(&format!("ducks[{i}]"), &r.areas).unwrap();
+        }
     }
 
     #[test]
@@ -234,6 +243,9 @@ mod tests {
                 dated(&r.areas);
                 assert!(r.areas.iter().all(|a| a.until.is_some()));
             }
+        }
+        for area in RANGES.ducks.iter().flat_map(|r| &r.areas) {
+            assert!(area.since.is_some() || area.since_ce.is_some(), "{area:?}");
         }
         dated(&RANGES.penguin);
         dated(&RANGES.dodo);
@@ -374,6 +386,7 @@ mod tests {
         gaps(&RANGES.perched, &ages);
         gaps(&RANGES.modern, &ages);
         gaps(&RANGES.cenozoic, &ages);
+        gaps(&RANGES.ducks, &ages);
     }
 
     #[test]

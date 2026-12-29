@@ -339,7 +339,8 @@ fn build(
             | Piece::StreetSign(_)
             | Piece::HighwaySign(_)
             | Piece::StreetBin(_)
-            | Piece::Mailbox(_) => shops.push(piece.clone()),
+            | Piece::Mailbox(_)
+            | Piece::Dumpster(_) => shops.push(piece.clone()),
             Piece::BikeRack { ends, kind } => racks.push((*ends, *kind)),
             _ => other.push(piece.clone()),
         }

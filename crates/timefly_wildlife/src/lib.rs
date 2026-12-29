@@ -14,6 +14,7 @@ pub mod coat;
 pub mod colonies;
 pub mod desert;
 pub mod drinking;
+pub mod ducks;
 pub mod early;
 pub mod fauna;
 pub mod gila;
@@ -25,14 +26,18 @@ pub mod limbs;
 pub mod llama;
 pub mod modern;
 pub mod pond_turtle;
+pub mod raccoons;
 pub mod roam;
 pub mod sightings;
 pub mod snakes;
+pub mod squirrels;
 pub mod style;
 pub mod survey;
+mod sweep;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod theropods;
+pub mod wire_birds;
 pub mod zebras;
 
 use bevy_color::Color;

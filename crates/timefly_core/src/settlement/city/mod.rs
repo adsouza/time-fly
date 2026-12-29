@@ -6,8 +6,9 @@
 //! ([`play_statues`]) and sprinklers ([`spray_showers`]), mapped car parks, pitches and
 //! cemeteries ([`mapped_grounds`]), mapped tennis, basketball and handball courts ([`courts`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
-//! ([`golf`]), the trees along streets ([`street_trees`]), surveyed ground
-//! ([`survey`]) and the Harappan city plan ([`harappan`]).
+//! ([`golf`]), the trees along streets ([`street_trees`]), the pigeons and crows on the telephone
+//! wires ([`wire_birds`]), the squirrels in the trees ([`squirrels`]), the dumpsters with raccoons
+//! in them ([`dumpsters`]), surveyed ground ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
@@ -21,6 +22,7 @@ pub mod cairo;
 pub mod civic;
 pub mod courts;
 pub mod damascus;
+pub mod dumpsters;
 pub mod fabric;
 pub mod footprint;
 pub mod ghsl;
@@ -39,6 +41,7 @@ pub mod shop_streets;
 pub mod shopfronts;
 pub mod skyline;
 pub mod spray_showers;
+pub mod squirrels;
 pub mod stone_streets;
 pub mod street_bins;
 pub mod street_detail;
@@ -49,6 +52,7 @@ pub mod survey;
 pub mod venice;
 pub mod walls;
 pub mod water_tower;
+pub mod wire_birds;
 pub mod worship;
 
 use crate::region::frame::FrameBasis;
@@ -77,9 +81,11 @@ pub use shopfronts::{
 };
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};
+pub use squirrels::Squirrel;
 pub use survey::{SurveyGround, frame_covers, in_building_window};
 pub(in crate::settlement) use walls::{has_traced_wall_at, standalone_traced_wall_holds};
 pub use water_tower::{WATER_TOWERS_FROM_CE, municipal_region as water_tower_region};
+pub use wire_birds::WireBird;
 pub use worship::{Faith, WORSHIP_FROM_CE, design_for as worship_design, faith_at, temple_design};
 
 /// Whether a city draws its own ground at `dir` at `age`: a chosen skyline, or a recorded city's

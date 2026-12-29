@@ -1072,6 +1072,27 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
   a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
   house. They go out before the bins and join their chunk's shops too.
+- **Pigeons and crows on the wires** (`street_detail::wire_birds`): the core's `city::wire_birds`
+  tells which crow a country's cities have, if any, and how many of the flocks on the wires are
+  crows; the rest are pigeons. One wire in ten holds a flock, always the same one while its tile
+  stays. The shell's `wildlife::wire_birds` draws the birds within 170 m of the camera and turns
+  their heads to the fly.
+- **Dumpsters and raccoons** (`street_detail::dumpsters`): the core's `city::dumpsters` tells how
+  many squares of 190 m have an open dumpster (towns of the United States and Canada, from 1950).
+  It stands by the wall of a building of 170 m² or more that faces no street, nearest a spot fixed
+  in its square, as the mailboxes do; it goes out after the bins and joins its chunk's shops. It
+  says itself where its raccoons are; the shell's `wildlife::raccoons` draws them. What they share
+  with the birds on the wires is in `wildlife::street_animals`.
+- **Squirrels** (the shell's `wildlife::squirrels`): the core's `city::squirrels` tells which kind a
+  country's cities have, and since when. Each tile of trees by streets laid in detail keeps its
+  pairs of broad trees with a gap of open air that a squirrel leaps (`meshes::climb` gives their
+  wood); `timefly_wildlife::squirrels::route` is the way round through both.
+- **Ducks** (the shell's `wildlife::ducks`): the core's `fauna::ducks` says which kinds live at a
+  place and year, and gives each tile of 36 m at most one party on still or slow water: its home,
+  its round as a function of the clock, who dabbles, who dozes, the ducklings behind their mother,
+  or its places on the bank. The shell looks at the tiles near the camera a few at a time, draws the
+  parties and moves them aside for boats. A park's pond is drawn flat on a plane that touches the
+  Earth at the park's middle, so `Ponds::level_m` raises its ducks with it toward the park's ends.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

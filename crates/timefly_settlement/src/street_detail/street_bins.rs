@@ -187,7 +187,7 @@ impl Around {
         (x0..=x1).flat_map(move |x| (z0..=z1).map(move |z| (x, z)))
     }
 
-    fn of<'a>(chunks: impl Iterator<Item = &'a Chunk>) -> Self {
+    pub(super) fn of<'a>(chunks: impl Iterator<Item = &'a Chunk>) -> Self {
         let mut around = Self::default();
         for piece in chunks.flat_map(|c| &c.street) {
             around.add(piece);
@@ -229,11 +229,11 @@ impl Around {
     }
 }
 
-/// What bins and mailboxes are put out by.
+/// What bins, mailboxes and dumpsters are put out by.
 pub(super) struct Site<'a, G: Ground> {
-    ground: &'a G,
-    around: &'a Around,
-    clear: &'a dyn Fn(DVec2) -> bool,
+    pub(super) ground: &'a G,
+    pub(super) around: &'a Around,
+    pub(super) clear: &'a dyn Fn(DVec2) -> bool,
 }
 
 impl<G: Ground> Site<'_, G> {
@@ -259,7 +259,7 @@ impl<G: Ground> Site<'_, G> {
         stands.then_some((Vec3::new(p.x as f32, top, p.y as f32), inward))
     }
 
-    /// The foot of a mailbox at `p` by a wall, if it may stand there: where no pavement runs.
+    /// The foot of what stands at `p` by a wall, if it may stand there: where no pavement runs.
     pub(super) fn by_wall(&self, p: DVec2) -> Option<Vec3> {
         let bare = self.around.strips(p).next().is_none();
         let stands = bare && self.around.free(p) && (self.clear)(p);
@@ -354,7 +354,7 @@ pub(crate) fn put_out(
         &site,
         crossings,
         &corner_houses(survey, buildings, blocks),
-        &Squares(&basis),
+        &Squares::of_mailboxes(&basis),
         &|p| rect.contains(p.x, p.y),
         &mut by_square(&basis, |at| mailboxes(at, year)),
     )

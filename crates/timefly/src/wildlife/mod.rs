@@ -12,16 +12,21 @@ mod bears;
 pub(crate) mod coat;
 pub(crate) mod colonies;
 mod desert;
+pub mod ducks;
 pub(crate) mod great_herds;
 mod llama;
 pub(crate) mod marks;
 mod monitor;
+mod raccoons;
 pub(crate) mod roamers;
 pub(crate) mod roaming;
 mod scales;
 pub(crate) mod sightings;
+pub mod squirrels;
+mod street_animals;
 mod voices;
 pub mod walkers;
+mod wire_birds;
 use crate::plants::PlantTiles;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::TERRAIN_LAYER;
@@ -74,6 +79,10 @@ impl Plugin for WildlifePlugin {
 pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
+    wire_birds::install(app);
+    raccoons::install(app);
+    ducks::install(app);
+    squirrels::install(app);
     app.init_resource::<colonies::Colonies>();
     app.init_resource::<great_herds::GreatHerds>();
     // The sound plugin reads these; register them here too for launches that make no sound.

@@ -628,6 +628,138 @@
       "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 100000, "until": 10000}]
     }
   ],
+  "ducks": [
+    {
+      "animals": ["Mallard", "Mallard", "Mallard"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [35, 70], "lon": [-11, 180], "since": 1000000, "note": "Europe and northern Asia"},
+        {"lat": [63, 67], "lon": [-25, -13], "since": 1000000, "note": "Iceland"},
+        {"lat": [28, 35], "lon": [-13, 36], "since": 1000000, "note": "North Africa and the Levant, in winter"},
+        {"lat": [25, 70], "lon": [-168, -90], "since": 1000000, "note": "North America west of the Great Lakes"}
+      ]
+    },
+    {
+      "animals": ["Mallard"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [22, 35], "lon": [36, 123], "since": 1000000, "note": "The Middle East, northern India and southern China, in winter"},
+        {"lat": [25, 58], "lon": [-90, -52], "since": 1000000, "note": "Eastern North America, where they were few"}
+      ]
+    },
+    {
+      "animals": ["Mallard", "Mallard", "Mallard"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [25, 58], "lon": [-90, -52], "since_ce": 1930, "note": "Released by the thousand, they became the commonest duck of the east"},
+        {"lat": [-47.5, -34], "lon": [166, 179], "since_ce": 1930, "note": "New Zealand: brought from England from 1870 on, common by the middle of the century"}
+      ]
+    },
+    {
+      "animals": ["Mallard"],
+      "areas": [
+        {"lat": [-44, -28], "lon": [138, 154], "since_ce": 1900, "note": "The parks of south-eastern Australia"}
+      ]
+    },
+    {
+      "animals": ["BlackDuck", "BlackDuck", "BlackDuck"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [33, 58], "lon": [-90, -52], "since": 1000000, "note": "Eastern North America", "until_ce": 1929}
+      ],
+      "note": "The commonest duck of the east until the mallard took over"
+    },
+    {
+      "animals": ["BlackDuck"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [33, 58], "lon": [-90, -52], "since_ce": 1930, "note": "Eastern North America"}
+      ]
+    },
+    {
+      "animals": ["WoodDuck"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [25, 50], "lon": [-100, -62], "since": 1000000, "note": "Eastern North America"},
+        {"lat": [33, 52], "lon": [-125, -115], "since": 1000000, "note": "The Pacific coast"}
+      ]
+    },
+    {
+      "animals": ["Mandarin"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [22, 52], "lon": [108, 146], "since": 1000000, "note": "East Asia"},
+        {"lat": [50.5, 57], "lon": [-5, 1.5], "since_ce": 1930, "note": "Britain: escaped from collections"}
+      ]
+    },
+    {
+      "animals": ["SpotBilled", "SpotBilled"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [6, 32], "lon": [67, 98], "since": 1000000, "note": "India and Sri Lanka: the Indian spot-billed duck"},
+        {"lat": [10, 28], "lon": [98, 110], "since": 1000000, "note": "Mainland South-East Asia"},
+        {"lat": [20, 52], "lon": [110, 146], "since": 1000000, "note": "China, Korea and Japan: the eastern spot-billed duck"}
+      ]
+    },
+    {
+      "animals": ["PacificBlack", "PacificBlack", "PacificBlack"],
+      "areas": [
+        {"lat": [-44, -10], "lon": [112, 154], "since": 1000000, "note": "Australia"},
+        {"lat": [-47.5, -34], "lon": [166, 179], "since": 1000000, "note": "New Zealand, where it is the grey duck"},
+        {"lat": [-10, 0], "lon": [118, 155], "since": 1000000, "note": "New Guinea and eastern Indonesia"},
+        {"lat": [-23, 0], "lon": [155, 180], "since": 1000000, "note": "The islands of the western Pacific"},
+        {"lat": [-23, -12], "lon": [-180, -148], "since": 1000000, "note": "Samoa, Tonga and the Society Islands"}
+      ]
+    },
+    {
+      "animals": ["YellowBilled", "YellowBilled"],
+      "except_biomes": ["TropicalRainforest", "HotDesert"],
+      "areas": [
+        {"lat": [-35, -15], "lon": [16, 37], "since": 1000000, "note": "Southern Africa"},
+        {"lat": [-15, 12], "lon": [28, 42], "since": 1000000, "note": "East Africa and Ethiopia"}
+      ]
+    },
+    {
+      "animals": ["Whistling"],
+      "except_biomes": ["TropicalRainforest"],
+      "areas": [
+        {"lat": [-30, 17], "lon": [-17, 43], "since": 1000000, "note": "Africa south of the Sahara"},
+        {"lat": [-26, -12], "lon": [43, 51], "since": 1000000, "note": "Madagascar"},
+        {"lat": [-36, 12], "lon": [-73, -35], "since": 1000000, "note": "South America's lowlands"}
+      ],
+      "elevation_m": [-100, 1500]
+    },
+    {
+      "animals": ["Muscovy"],
+      "elevation_m": [-100, 1500],
+      "areas": [
+        {"lat": [-34, 26.5], "lon": [-107, -35], "since": 1000000, "note": "From Mexico to Argentina"}
+      ]
+    },
+    {
+      "animals": ["Pintail", "Pintail"],
+      "areas": [
+        {"lat": [-56, -30], "lon": [-76, -53], "since": 1000000, "note": "Chile, Argentina and Uruguay"},
+        {"lat": [-52.5, -51], "lon": [-61.5, -57.5], "since": 1000000, "note": "The Falkland Islands"}
+      ]
+    },
+    {
+      "animals": ["Pintail"],
+      "elevation_m": [2500, 5000],
+      "areas": [
+        {"lat": [-30, 3], "lon": [-80, -64], "since": 1000000, "note": "The high Andes"}
+      ]
+    },
+    {
+      "animals": ["Early"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [36, 56], "lon": [-10, 82], "since": 28000000, "until": 11600001, "note": "Mionetta: Europe and Kazakhstan"},
+        {"lat": [20, 56], "lon": [-10, 125], "since": 11600000, "until": 1000001, "note": "The first of Anas: Hungary, the Sea of Azov and Yunnan"},
+        {"lat": [30, 50], "lon": [-125, -75], "since": 6000000, "until": 1000001, "note": "The first of Anas in North America: Kansas, South Dakota and Oregon"}
+      ]
+    }
+  ],
   "penguin": [
     {"lat": [-90, -65], "lon": [-180, 180], "since": 21000, "note": "The Antarctic coast: emperor and Adelie penguins"},
     {"lat": [-65, -60], "lon": [-64, -44], "since": 21000, "note": "The northern Antarctic Peninsula, South Shetland and South Orkney Islands: Adelie, chinstrap and gentoo colonies"},

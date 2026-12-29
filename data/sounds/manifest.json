@@ -353,6 +353,22 @@
       "edits": "Synthesised by tools/sounds/synth_cues.py: three voiced hoots near 90 Hz with breath noise; no CC0 recording of an ostrich or emu boom fit."
     },
     {
+      "file": "animals/crow_1.ogg",
+      "title": "crow.wav",
+      "author": "nigelcoop",
+      "source": "https://freesound.org/people/nigelcoop/sounds/75162/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-2.75 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/crow_2.ogg",
+      "title": "Hooded Crow: Cawing",
+      "author": "Mish7913",
+      "source": "https://freesound.org/people/Mish7913/sounds/741366/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-1.70 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
       "file": "animals/deer_1.ogg",
       "title": "Deer_Bark_5_s",
       "author": "ferventtorpor",
@@ -479,6 +495,78 @@
       "source": "https://freesound.org/people/al.barbosa/sounds/150873/",
       "licence": "CC0-1.0",
       "edits": "cut 1.00-13.50 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "animals/pigeon_1.ogg",
+      "title": "Pigeon cooing",
+      "author": "Fsu2001",
+      "source": "https://freesound.org/people/Fsu2001/sounds/795558/",
+      "licence": "CC0-1.0",
+      "edits": "cut 4.30-8.30 s, mono 44.1 kHz, 220 Hz high-pass, 2.5 kHz low-pass, denoised, faded, levelled"
+    },
+    {
+      "file": "animals/pigeon_2.ogg",
+      "title": "Pigeon cooing",
+      "author": "Fsu2001",
+      "source": "https://freesound.org/people/Fsu2001/sounds/795558/",
+      "licence": "CC0-1.0",
+      "edits": "cut 9.80-11.30 s, mono 44.1 kHz, 220 Hz high-pass, 2.5 kHz low-pass, denoised, faded, levelled"
+    },
+    {
+      "file": "animals/duck_1.ogg",
+      "title": "Mallard Duck Quack Flying Away.wav",
+      "author": "WavJunction.com",
+      "source": "https://freesound.org/s/456770/",
+      "licence": "CC0-1.0",
+      "edits": "cut 6.86-9.35 s, mono 44.1 kHz, 300 Hz high-pass, 9 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/duck_2.ogg",
+      "title": "Mallard Duck Quack Flying Away.wav",
+      "author": "WavJunction.com",
+      "source": "https://freesound.org/s/456770/",
+      "licence": "CC0-1.0",
+      "edits": "cut 9.75-12.05 s, mono 44.1 kHz, 300 Hz high-pass, 9 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/duck_3.ogg",
+      "title": "Sound of a Duck",
+      "author": "florianreichelt",
+      "source": "https://freesound.org/s/448208/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.90-3.62 s, mono 44.1 kHz, 300 Hz high-pass, 9 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/raccoon_1.ogg",
+      "title": "racoon gecker.wav",
+      "author": "h_sylvan",
+      "source": "https://freesound.org/s/637445/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.02-3.10 s, mono 44.1 kHz, 450 Hz high-pass, 7 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/raccoon_2.ogg",
+      "title": "racoon gecker.wav",
+      "author": "h_sylvan",
+      "source": "https://freesound.org/s/637445/",
+      "licence": "CC0-1.0",
+      "edits": "cut 7.30-8.35 s, mono 44.1 kHz, 450 Hz high-pass, 7 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/squirrel_1.ogg",
+      "title": "Grey Squirrel",
+      "author": "naturenotesuk",
+      "source": "https://freesound.org/people/naturenotesuk/sounds/435372/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.20-5.50 s, mono 44.1 kHz, 1 kHz high-pass, 6.5 kHz low-pass, denoised, faded, levelled"
+    },
+    {
+      "file": "animals/squirrel_2.ogg",
+      "title": "Grey Squirrel",
+      "author": "naturenotesuk",
+      "source": "https://freesound.org/people/naturenotesuk/sounds/435372/",
+      "licence": "CC0-1.0",
+      "edits": "cut 12.20-15.60 s, mono 44.1 kHz, 1 kHz high-pass, 6.5 kHz low-pass, denoised, faded, levelled"
     },
     {
       "file": "animals/raptor_1.ogg",

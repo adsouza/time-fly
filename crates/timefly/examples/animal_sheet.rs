@@ -1,5 +1,6 @@
 //! Renders every land animal model at rest with its coat material, then every farm animal in
-//! each coat and pose with the stockyards' material and every sea animal with its own, headless to a PNG (the 2026-12-07 model
+//! each coat and pose with the stockyards' material, the birds of the telephone wires, the
+//! ducks, the dumpsters' raccoons, the cities' squirrels and every sea animal with its own, headless to a PNG (the 2026-12-07 model
 //! review's check on the painted coats, smooth shading and livestock).
 //!
 //! `cargo run -p timefly --example animal_sheet -- <out.png> [width height]`
@@ -38,6 +39,10 @@ use timefly::scene::{
 use timefly::settlement::livestock_sheet;
 use timefly::terrain::view::REGION_SKY;
 use timefly::{CoatMaterial, animal_sheet_models, register_coat_material, sea_animal_sheet_models};
+use timefly_wildlife::ducks::{self, Plumage as DuckPlumage};
+use timefly_wildlife::raccoons::{self, Stance};
+use timefly_wildlife::squirrels::{self, Coat};
+use timefly_wildlife::wire_birds::{self, Plumage};
 
 /// A model's material: a wild animal's coat, a sea animal's skin, or the stockyards'
 /// vertex-coloured hide.
@@ -106,6 +111,56 @@ fn main() -> Result<(), String> {
     let farm = livestock_sheet()
         .into_iter()
         .map(|(name, mesh)| (name, vec![(mesh, Paint::Hide)]));
+    let wires = Plumage::ALL.map(|plumage| {
+        let bird = wire_birds::model(plumage);
+        let parts = [bird.body, bird.head].map(|mesh| (mesh, Paint::Hide));
+        (format!("Wire{plumage:?}"), Vec::from(parts))
+    });
+    let ducks = DuckPlumage::all().flat_map(|plumage| {
+        let duck = ducks::model(plumage);
+        let name = match plumage {
+            DuckPlumage::Drake(kind) => format!("Duck{kind:?}Drake"),
+            DuckPlumage::Plain(kind) => format!("Duck{kind:?}"),
+            DuckPlumage::Duckling => "Duckling".to_string(),
+        };
+        let [afloat, ashore] = duck.necks;
+        let head = duck.head;
+        let asleep = (head.clone())
+            .translated_by(-afloat)
+            .rotated_by(ducks::tucked())
+            .translated_by(afloat);
+        let raised = head.clone().translated_by(ashore - afloat);
+        [
+            ("", duck.afloat.clone(), head),
+            ("Ashore", duck.ashore, raised),
+            ("Asleep", duck.afloat, asleep),
+        ]
+        .map(|(how, body, head)| {
+            let parts = [body, head].map(|mesh| (mesh, Paint::Hide));
+            (format!("{name}{how}"), Vec::from(parts))
+        })
+    });
+    let raccoons = Stance::ALL.map(|stance| {
+        let head = raccoons::head().translated_by(stance.neck());
+        let parts = [raccoons::body(stance), head].map(|mesh| (mesh, Paint::Hide));
+        (format!("Raccoon{stance:?}"), Vec::from(parts))
+    });
+    let squirrels = Coat::all().flat_map(|coat| {
+        ["", "Leaping"]
+            .into_iter()
+            .enumerate()
+            .map(move |(k, how)| {
+                let squirrel = squirrels::model(coat);
+                let [body, tail] = [squirrel.bodies, squirrel.tails].map(|pair| pair[k].clone());
+                let head = squirrel.head.translated_by(squirrel.necks[k]);
+                let parts = [body, head, tail.translated_by(squirrel.rumps[k])];
+                let name = match coat {
+                    Coat::Usual(kind) => format!("Squirrel{kind:?}{how}"),
+                    Coat::Black => format!("SquirrelBlack{how}"),
+                };
+                (name, parts.map(|mesh| (mesh, Paint::Hide)).into())
+            })
+    });
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -145,6 +200,10 @@ fn main() -> Result<(), String> {
         });
     let models: Vec<(String, Vec<(Mesh, Paint)>)> = wild
         .chain(farm)
+        .chain(wires)
+        .chain(ducks)
+        .chain(raccoons)
+        .chain(squirrels)
         .chain(sea)
         .filter(|(name, _)| {
             only.as_deref()

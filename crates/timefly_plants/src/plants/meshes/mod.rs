@@ -39,7 +39,7 @@ mod low;
 pub(super) mod trees;
 use crate::scene::PlantLod;
 pub use fungi::FUNGUS_TRIANGLES;
-pub use trees::{browse_leaves, perch_ring};
+pub use trees::{Climb, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
 
 use bevy::prelude::*;
