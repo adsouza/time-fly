@@ -194255,6 +194255,1079 @@
           ]
         }
       ]
+    },
+    {
+      "id": "buhen-fortress",
+      "outside_city": true,
+      "rank": 2120,
+      "group": "buhen-fortress",
+      "name": "Buhen Fortress",
+      "category": "Historic fortresses",
+      "anchor": [
+        21.915046,
+        31.285464
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          224,
+          440
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "buhen-fortress",
+            "phase": "first"
+          },
+          "caption": "mud brick ten metres high, to say whose Nile this is",
+          "top_m": 16.1,
+          "sources": [
+            "https://ees.ac.uk/resource/buhen--an-egyptian-fortress-in-nubia.html (built under Senwosret I and III of the 12th Dynasty; the temple moved to Khartoum in 1962; under the water of Lake Nasser from 1964)",
+            "https://en.wikipedia.org/wiki/Buhen (more than 150 m along the west bank; walls about 5 m thick and 10 m high; a ditch 3 m deep; drawbridges, bastions and a double row of loops; about 3,500 people; taken by the Kushites in the 13th Dynasty and back under Ahmose I)",
+            "https://austriaca.at/0xc1aa5576_0x00238952.pdf (the great west gate 47 by 30 m; two gates to the river with towers; the ditch 6 m wide and 3 m deep; first built early under Senusret I)",
+            "https://madainproject.com/buhen_fortress (nearly 150 by 138 m)",
+            "Builder's estimates: the year; the outer wall's course, 400 m along the river; the towers' number and sizes; the streets and houses; the bearing, along the river as the game draws it"
+          ]
+        },
+        {
+          "from": -1860,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "buhen-fortress",
+            "phase": "great"
+          },
+          "caption": "a second wall, a second ditch and a drawbridge. Knock first",
+          "top_m": 16.1,
+          "sources": [
+            "https://ees.ac.uk/resource/buhen--an-egyptian-fortress-in-nubia.html (built under Senwosret I and III of the 12th Dynasty; the temple moved to Khartoum in 1962; under the water of Lake Nasser from 1964)",
+            "https://en.wikipedia.org/wiki/Buhen (more than 150 m along the west bank; walls about 5 m thick and 10 m high; a ditch 3 m deep; drawbridges, bastions and a double row of loops; about 3,500 people; taken by the Kushites in the 13th Dynasty and back under Ahmose I)",
+            "https://austriaca.at/0xc1aa5576_0x00238952.pdf (the great west gate 47 by 30 m; two gates to the river with towers; the ditch 6 m wide and 3 m deep; first built early under Senusret I)",
+            "https://madainproject.com/buhen_fortress (nearly 150 by 138 m)",
+            "https://warhistory.org/2018/09/20/ancient-egyptian-fortresses/ (a square plan with towers at its corners, the outer wall about 4 m thick, a drawbridge; Hatshepsut's temple with a colonnade; the New Kingdom, 1550 to 1070 BCE)",
+            "Builder's estimates: the year; the outer wall's course, 400 m along the river; the towers' number and sizes; the streets and houses; the bearing, along the river as the game draws it"
+          ]
+        },
+        {
+          "from": -1675,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "buhen-fortress",
+            "phase": "great"
+          },
+          "caption": "same walls, but now the king of Kush has the keys",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buhen (more than 150 m along the west bank; walls about 5 m thick and 10 m high; a ditch 3 m deep; drawbridges, bastions and a double row of loops; about 3,500 people; taken by the Kushites in the 13th Dynasty and back under Ahmose I)",
+            "https://madainproject.com/buhen_fortress (nearly 150 by 138 m)",
+            "Builder's estimates: the year; the outer wall's course, 400 m along the river; the towers' number and sizes; the streets and houses; the bearing, along the river as the game draws it"
+          ]
+        },
+        {
+          "from": -1470,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "buhen-fortress",
+            "phase": "kingdom"
+          },
+          "caption": "Egypt is back, and Hatshepsut has brought a temple",
+          "top_m": 16.1,
+          "sources": [
+            "https://warhistory.org/2018/09/20/ancient-egyptian-fortresses/ (a square plan with towers at its corners, the outer wall about 4 m thick, a drawbridge; Hatshepsut's temple with a colonnade; the New Kingdom, 1550 to 1070 BCE)",
+            "https://ees.ac.uk/resource/buhen--an-egyptian-fortress-in-nubia.html (built under Senwosret I and III of the 12th Dynasty; the temple moved to Khartoum in 1962; under the water of Lake Nasser from 1964)",
+            "https://en.wikipedia.org/wiki/Buhen (more than 150 m along the west bank; walls about 5 m thick and 10 m high; a ditch 3 m deep; drawbridges, bastions and a double row of loops; about 3,500 people; taken by the Kushites in the 13th Dynasty and back under Ahmose I)",
+            "Builder's estimates: the year; the outer wall's course, 400 m along the river; the towers' number and sizes; the streets and houses; the bearing, along the river as the game draws it"
+          ]
+        },
+        {
+          "from": -1070,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "buhen-fortress",
+            "phase": "ruin"
+          },
+          "caption": "the soldiers went home. The sand moved in",
+          "top_m": 9.5,
+          "sources": [
+            "https://warhistory.org/2018/09/20/ancient-egyptian-fortresses/ (a square plan with towers at its corners, the outer wall about 4 m thick, a drawbridge; Hatshepsut's temple with a colonnade; the New Kingdom, 1550 to 1070 BCE)",
+            "https://ees.ac.uk/resource/buhen--an-egyptian-fortress-in-nubia.html (built under Senwosret I and III of the 12th Dynasty; the temple moved to Khartoum in 1962; under the water of Lake Nasser from 1964)",
+            "Builder's estimates: what the wind left of the walls"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "buhen-fortress",
+            "phase": "ruin"
+          },
+          "caption": "under Lake Nasser, all but the temple, which moved to Khartoum",
+          "sources": [
+            "https://ees.ac.uk/resource/buhen--an-egyptian-fortress-in-nubia.html (built under Senwosret I and III of the 12th Dynasty; the temple moved to Khartoum in 1962; under the water of Lake Nasser from 1964)",
+            "https://en.wikipedia.org/wiki/Buhen (more than 150 m along the west bank; walls about 5 m thick and 10 m high; a ditch 3 m deep; drawbridges, bastions and a double row of loops; about 3,500 people; taken by the Kushites in the 13th Dynasty and back under Ahmose I)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saalburg-fort",
+      "outside_city": true,
+      "rank": 2121,
+      "group": "saalburg-fort",
+      "name": "Saalburg",
+      "category": "Historic fortresses",
+      "anchor": [
+        50.271529,
+        8.566661
+      ],
+      "yaw_deg": 161,
+      "footprint": {
+        "rect": [
+          284,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 135,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saalburg-fort",
+            "phase": "manned"
+          },
+          "caption": "500 men at the very edge of Rome",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saalburg (a cohort's fort of about 135, 147 by 221 m, for some 500 men; stone walls with mortar in the later 2nd century, whitewashed and painted with the joints of great blocks; a double ditch, four gates with two towers each; left about 260; rebuilt from 1897 to 1907, the headquarters' foundation stone laid on 11 October 1900)",
+            "https://whc.unesco.org/en/list/430 (Frontiers of the Roman Empire, the German frontier among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and gates' heights; the barracks, laid out in rows as in other forts of a cohort"
+          ]
+        },
+        {
+          "from": 260,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "saalburg-fort",
+            "phase": "ruin"
+          },
+          "caption": "the Romans moved out and the trees moved in",
+          "top_m": 22.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saalburg (a cohort's fort of about 135, 147 by 221 m, for some 500 men; stone walls with mortar in the later 2nd century, whitewashed and painted with the joints of great blocks; a double ditch, four gates with two towers each; left about 260; rebuilt from 1897 to 1907, the headquarters' foundation stone laid on 11 October 1900)",
+            "Builder's estimates: what was left, and the wood on it"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "saalburg-fort",
+            "phase": "works"
+          },
+          "caption": "the Kaiser wants his Roman fort back",
+          "top_m": 10.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saalburg (a cohort's fort of about 135, 147 by 221 m, for some 500 men; stone walls with mortar in the later 2nd century, whitewashed and painted with the joints of great blocks; a double ditch, four gates with two towers each; left about 260; rebuilt from 1897 to 1907, the headquarters' foundation stone laid on 11 October 1900)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the first walls stood again, and how far the work had come"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "saalburg-fort",
+            "phase": "now"
+          },
+          "caption": "good as new, 1,650 years late",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saalburg (a cohort's fort of about 135, 147 by 221 m, for some 500 men; stone walls with mortar in the later 2nd century, whitewashed and painted with the joints of great blocks; a double ditch, four gates with two towers each; left about 260; rebuilt from 1897 to 1907, the headquarters' foundation stone laid on 11 October 1900)",
+            "https://whc.unesco.org/en/list/430 (Frontiers of the Roman Empire, the German frontier among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jiayuguan-fort",
+      "outside_city": true,
+      "rank": 2122,
+      "group": "jiayuguan-fort",
+      "name": "Jiayuguan",
+      "category": "Historic fortresses",
+      "anchor": [
+        39.80136,
+        98.21615
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          296,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1372,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jiayuguan-fort",
+            "phase": "earth"
+          },
+          "caption": "a wall of earth where the empire stops",
+          "top_m": 7.7,
+          "sources": [
+            "http://www.sohu.com/a/537961629_121106869 (the inner wall 640 m round and 9 m high, 10.7 m with its breastwork, 6.6 m thick at the foot; first 6 m of rammed earth; the front wall 191.3 m long and 10.5 m high, from 1494; the front tower of 1495, the two inner ones of 1507, each about 17 m high; the corner towers 5.4 m over the wall; the outer wall 3.8 m high today; the front tower burned by soldiers in the 1930s or 1940s and built again in 1988)",
+            "https://en.wikipedia.org/wiki/Jiayu_Pass (from about 1372; 733 m round, over 33,500 square metres)",
+            "Builder's estimates: the tents and huts inside"
+          ]
+        },
+        {
+          "from": 1507,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jiayuguan-fort",
+            "phase": "towers"
+          },
+          "caption": "three towers to watch the desert do nothing",
+          "top_m": 28.1,
+          "sources": [
+            "http://www.sohu.com/a/537961629_121106869 (the inner wall 640 m round and 9 m high, 10.7 m with its breastwork, 6.6 m thick at the foot; first 6 m of rammed earth; the front wall 191.3 m long and 10.5 m high, from 1494; the front tower of 1495, the two inner ones of 1507, each about 17 m high; the corner towers 5.4 m over the wall; the outer wall 3.8 m high today; the front tower burned by soldiers in the 1930s or 1940s and built again in 1988)",
+            "https://en.wikipedia.org/wiki/Jiayu_Pass (from about 1372; 733 m round, over 33,500 square metres)",
+            "https://17kaodaoyou.com/daoyouci/547.html (1372; the towers 17 m high; the Wenchang pavilion rebuilt in 1822; the front tower rebuilt in 1986 to 1989)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights; the houses inside, a simpler plan"
+          ]
+        },
+        {
+          "from": 1540,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jiayuguan-fort",
+            "phase": "now"
+          },
+          "caption": "the last fort of the Great Wall. Or the first, coming from the west",
+          "top_m": 28.1,
+          "sources": [
+            "http://www.sohu.com/a/537961629_121106869 (the inner wall 640 m round and 9 m high, 10.7 m with its breastwork, 6.6 m thick at the foot; first 6 m of rammed earth; the front wall 191.3 m long and 10.5 m high, from 1494; the front tower of 1495, the two inner ones of 1507, each about 17 m high; the corner towers 5.4 m over the wall; the outer wall 3.8 m high today; the front tower burned by soldiers in the 1930s or 1940s and built again in 1988)",
+            "https://en.wikipedia.org/wiki/Jiayu_Pass (from about 1372; 733 m round, over 33,500 square metres)",
+            "https://17kaodaoyou.com/daoyouci/547.html (1372; the towers 17 m high; the Wenchang pavilion rebuilt in 1822; the front tower rebuilt in 1986 to 1989)",
+            "https://whc.unesco.org/en/list/438 (The Great Wall)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the storeys' heights; the houses inside, a simpler plan"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "jiayuguan-fort",
+            "phase": "burnt"
+          },
+          "caption": "somebody has burned the front tower for firewood",
+          "top_m": 26.6,
+          "sources": [
+            "http://www.sohu.com/a/537961629_121106869 (the inner wall 640 m round and 9 m high, 10.7 m with its breastwork, 6.6 m thick at the foot; first 6 m of rammed earth; the front wall 191.3 m long and 10.5 m high, from 1494; the front tower of 1495, the two inner ones of 1507, each about 17 m high; the corner towers 5.4 m over the wall; the outer wall 3.8 m high today; the front tower burned by soldiers in the 1930s or 1940s and built again in 1988)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, between the 1930s and the 1940s; what was left"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "jiayuguan-fort",
+            "phase": "now"
+          },
+          "caption": "the front tower is back on its wall",
+          "top_m": 28.1,
+          "sources": [
+            "http://www.sohu.com/a/537961629_121106869 (the inner wall 640 m round and 9 m high, 10.7 m with its breastwork, 6.6 m thick at the foot; first 6 m of rammed earth; the front wall 191.3 m long and 10.5 m high, from 1494; the front tower of 1495, the two inner ones of 1507, each about 17 m high; the corner towers 5.4 m over the wall; the outer wall 3.8 m high today; the front tower burned by soldiers in the 1930s or 1940s and built again in 1988)",
+            "https://17kaodaoyou.com/daoyouci/547.html (1372; the towers 17 m high; the Wenchang pavilion rebuilt in 1822; the front tower rebuilt in 1986 to 1989)",
+            "https://whc.unesco.org/en/list/438 (The Great Wall)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights; the houses inside, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-gate",
+      "rank": 2123,
+      "group": "venice-arsenal",
+      "name": "Venetian Arsenal, the gate",
+      "category": "Historic fortresses",
+      "anchor": [
+        45.434759,
+        12.350183
+      ],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [
+          18,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1104,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-gate",
+            "phase": "walls"
+          },
+          "caption": "high walls, because the ships inside are secret",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "Builder's estimates: the first towers and walls, and their heights"
+          ]
+        },
+        {
+          "from": 1460,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-gate",
+            "phase": "magna"
+          },
+          "caption": "a new gate, with a winged lion reading over it",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://www.magicoveneto.it/venezia/Venezia/Arsenale-della-Serenissima-Venezia.htm (the water gate rebuilt in 1570 and 1686; the land gate of 1460; the two great lions from Piraeus)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the wooden bridge's shape"
+          ]
+        },
+        {
+          "from": 1687,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-gate",
+            "phase": "lions"
+          },
+          "caption": "real lions now, or marble ones at least, taken from Greece",
+          "top_m": 21.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://www.magicoveneto.it/venezia/Venezia/Arsenale-della-Serenissima-Venezia.htm (the water gate rebuilt in 1570 and 1686; the land gate of 1460; the two great lions from Piraeus)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the terrace, a simpler plan; the wooden bridge's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-corderie",
+      "rank": 2124,
+      "group": "venice-arsenal",
+      "name": "Venetian Arsenal, the rope walk",
+      "category": "Historic fortresses",
+      "anchor": [
+        45.433372,
+        12.353774
+      ],
+      "yaw_deg": 94.4,
+      "footprint": {
+        "rect": [
+          318,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1303,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-corderie",
+            "phase": "old"
+          },
+          "caption": "a room as long as the ropes it makes",
+          "top_m": 9.9,
+          "sources": [
+            "https://www.labiennale.org/en/venues/arsenale (the Corderie, built in 1303 and again from 1579 to 1585; 317 m long, 21 m wide, 12.1 m high at the eaves; pillars 6 m high; the Biennale's from 1980)",
+            "Builder's estimates: the first rope walk, taken to stand on the same ground; its height and timber posts"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-corderie",
+            "phase": "great"
+          },
+          "caption": "317 metres, 84 pillars, one very long rope",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.labiennale.org/en/venues/arsenale (the Corderie, built in 1303 and again from 1579 to 1585; 317 m long, 21 m wide, 12.1 m high at the eaves; pillars 6 m high; the Biennale's from 1980)",
+            "https://www.worldhistory.org/article/2776/arsenale/ (the walls; the rope walk of 316 m in three aisles, its roof on 84 pillars more than a metre thick)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights; the wheels and posts"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-corderie",
+            "phase": "show"
+          },
+          "caption": "the ropes are out and the art is in",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.labiennale.org/en/venues/arsenale (the Corderie, built in 1303 and again from 1579 to 1585; 317 m long, 21 m wide, 12.1 m high at the eaves; pillars 6 m high; the Biennale's from 1980)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights; the works of art, all made up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venice-arsenal-sheds",
+      "rank": 2125,
+      "group": "venice-arsenal",
+      "name": "Venetian Arsenal, the galley sheds",
+      "category": "Historic fortresses",
+      "anchor": [
+        45.437526,
+        12.355803
+      ],
+      "yaw_deg": 106.8,
+      "footprint": {
+        "rect": [
+          362,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1475,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-sheds",
+            "phase": "galleys"
+          },
+          "caption": "galleys built indoors, in rows, like buns",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://air.iuav.it/retrieve/de164c2a-e908-60ee-e053-3a05fe0a7787/Temporalit%c3%a0%20Arsenale_low2.pdf (the sheds' ages: the new yard of the 1470s, its spans and their brick pillars)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: seventeen sheds in one row from the start; their heights; the galleys on their slips"
+          ]
+        },
+        {
+          "from": 1797,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venice-arsenal-sheds",
+            "phase": "idle"
+          },
+          "caption": "Napoleon came by. No more galleys",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Arsenal (founded about 1104 by tradition; the Arsenale Nuovo from 1320; the Porta Magna of about 1460; the lions from Greece, 1687; sacked in 1797)",
+            "https://air.iuav.it/retrieve/de164c2a-e908-60ee-e053-3a05fe0a7787/Temporalit%c3%a0%20Arsenale_low2.pdf (the sheds' ages: the new yard of the 1470s, its spans and their brick pillars)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; all the sheds, though some have lost their roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-sumter",
+      "outside_city": true,
+      "rank": 2126,
+      "group": "fort-sumter",
+      "name": "Fort Sumter",
+      "category": "Historic fortresses",
+      "anchor": [
+        32.75234,
+        -79.87465
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          292,
+          254
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1845,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-sumter",
+            "phase": "great"
+          },
+          "caption": "28 years of building and still not finished",
+          "top_m": 29.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Sumter (begun in 1829 on 70,000 tons of granite; five sides 170 to 190 feet long, walls 5 feet thick, 50 feet over low tide, three tiers for 135 guns; in ruins by 1865 and built up lower; Battery Huger of 1898 with two 12-inch guns, given up in 1947; a national monument from 1948)",
+            "http://www.fortwiki.com/Fort_Sumter (Battery Huger, 1897 to 1899; its guns gone in 1943)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year its walls stood on the island; the quarters, the wharf and the guns' number"
+          ]
+        },
+        {
+          "from": 1899,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fort-sumter",
+            "phase": "battery"
+          },
+          "caption": "two giant guns in what the Civil War left. They never fired at anyone",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Sumter (begun in 1829 on 70,000 tons of granite; five sides 170 to 190 feet long, walls 5 feet thick, 50 feet over low tide, three tiers for 135 guns; in ruins by 1865 and built up lower; Battery Huger of 1898 with two 12-inch guns, given up in 1947; a national monument from 1948)",
+            "http://www.fortwiki.com/Fort_Sumter (Battery Huger, 1897 to 1899; its guns gone in 1943)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the patched walls and of the fill"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fort-sumter",
+            "phase": "park"
+          },
+          "caption": "where the Civil War began. Now it's a boat trip",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Sumter (begun in 1829 on 70,000 tons of granite; five sides 170 to 190 feet long, walls 5 feet thick, 50 feet over low tide, three tiers for 135 guns; in ruins by 1865 and built up lower; Battery Huger of 1898 with two 12-inch guns, given up in 1947; a national monument from 1948)",
+            "http://www.fortwiki.com/Fort_Sumter (Battery Huger, 1897 to 1899; its guns gone in 1943)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the pier, drawn with the park from its start; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selimiye-barracks",
+      "rank": 2127,
+      "group": "selimiye-barracks",
+      "name": "Selimiye Barracks",
+      "category": "Historic fortresses",
+      "anchor": [
+        41.008137,
+        29.015949
+      ],
+      "yaw_deg": 119.4,
+      "footprint": {
+        "rect": [
+          270,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1828,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye-barracks",
+            "phase": "plain"
+          },
+          "caption": "stone this time. The wooden one burned down",
+          "top_m": 22.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Barracks (the wooden barracks of 1800, burned in 1806; the stone ones done on 6 February 1828; 200 by 267 m round a parade ground; three storeys, two on the east; the corner towers of seven storeys from the works of 1842 to 1850; Florence Nightingale's hospital from 4 November 1854; the First Army's headquarters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the gates and the yard"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye-barracks",
+            "phase": "towers"
+          },
+          "caption": "four new towers, and a nurse called Nightingale with a lamp",
+          "top_m": 43.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Barracks (the wooden barracks of 1800, burned in 1806; the stone ones done on 6 February 1828; 200 by 267 m round a parade ground; three storeys, two on the east; the corner towers of seven storeys from the works of 1842 to 1850; Florence Nightingale's hospital from 4 November 1854; the First Army's headquarters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the gates and the yard"
+          ]
+        },
+        {
+          "from": 1923,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye-barracks",
+            "phase": "now"
+          },
+          "caption": "the First Army lives here. Please don't land on the parade",
+          "top_m": 43.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Barracks (the wooden barracks of 1800, burned in 1806; the stone ones done on 6 February 1828; 200 by 267 m round a parade ground; three storeys, two on the east; the corner towers of seven storeys from the works of 1842 to 1850; Florence Nightingale's hospital from 4 November 1854; the First Army's headquarters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights, the gates and the yard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-knox-depository",
+      "outside_city": true,
+      "rank": 2128,
+      "group": "fort-knox-depository",
+      "name": "Fort Knox",
+      "category": "Historic fortresses",
+      "anchor": [
+        37.883223,
+        -85.965315
+      ],
+      "yaw_deg": 107.7,
+      "footprint": {
+        "rect": [
+          142,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-knox-depository",
+            "phase": "now"
+          },
+          "caption": "a mountain of gold behind a 20-ton door. Who left it open?",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/United_States_Bullion_Depository (built in 1936 of granite, concrete and steel; 105 by 121 feet and 42 feet high; a guard box at each corner; the vault two storeys high, its door 21 inches thick and 20 short tons; the first gold in 1937)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the plan inside, which is secret; which side is the front; the fences, a simpler ring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uss-arizona-memorial",
+      "rank": 2129,
+      "group": "pearl-harbor",
+      "name": "USS Arizona Memorial",
+      "category": "Memorials",
+      "anchor": [
+        21.364888,
+        -157.950004
+      ],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [
+          238,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uss-arizona-memorial",
+            "phase": "flag"
+          },
+          "caption": "a flag flies from a platform over the sunken battleship",
+          "top_m": 15.8,
+          "sources": [
+            "https://wikiwand.com/en/articles/Arizona_Memorial (a flag on the wreck from 1950; the memorial, 184 feet long, dedicated on 30 May 1962; across the hull without touching it; two peaks with a sag between; seven open windows on either side and in the ceiling)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the platform's size and where it stands on the wreck"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uss-arizona-memorial",
+            "phase": "now"
+          },
+          "caption": "a white bridge over the ship. It doesn't touch her",
+          "top_m": 18.0,
+          "sources": [
+            "https://wikiwand.com/en/articles/Arizona_Memorial (a flag on the wreck from 1950; the memorial, 184 feet long, dedicated on 30 May 1962; across the hull without touching it; two peaks with a sag between; seven open windows on either side and in the ceiling)",
+            "https://www.nps.gov/places/uss-arizona-memorial.htm (the USS Arizona Memorial at Pearl Harbor)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uss-missouri",
+      "rank": 2130,
+      "group": "pearl-harbor",
+      "name": "USS Missouri",
+      "category": "Museum ships",
+      "anchor": [
+        21.362125,
+        -157.953376
+      ],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [
+          274,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uss-missouri",
+            "phase": "now"
+          },
+          "caption": "the war ended on her deck. She's retired now",
+          "top_m": 50.0,
+          "sources": [
+            "https://www.usni.org/magazines/naval-history/2001/february/battleship-missouri-memorial (open from 29 January 1999 at Pier F5 on Ford Island, the Arizona's memorial some 300 yards over her starboard bow)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and shapes over the deck, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "area-51-first-hangars",
+      "outside_city": true,
+      "rank": 2131,
+      "group": "area-51",
+      "name": "Area 51",
+      "category": "Air bases",
+      "anchor": [
+        37.24473,
+        -115.814814
+      ],
+      "yaw_deg": 86.6,
+      "footprint": {
+        "rect": [
+          214,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-first-hangars",
+            "phase": "oxcart"
+          },
+          "caption": "there is no base here, and that is not a spy plane",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the hangars' heights, and which way their doors look"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-first-hangars",
+            "phase": "sheet"
+          },
+          "caption": "still no base here. There's nothing under the sheet either",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the A-12s were gone; the thing under the sheet is a joke; the hangars' heights, and which way their doors look"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-first-hangars",
+            "phase": "empty"
+          },
+          "caption": "four empty hangars, and no base anywhere",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the lane was cleared; the hangars' heights, and which way their doors look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "area-51-hangar-18",
+      "outside_city": true,
+      "rank": 2132,
+      "group": "area-51",
+      "name": "Hangar 18, Area 51",
+      "category": "Air bases",
+      "anchor": [
+        37.235836,
+        -115.813734
+      ],
+      "yaw_deg": 86.6,
+      "footprint": {
+        "rect": [
+          242,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-hangar-18",
+            "phase": "stealth"
+          },
+          "caption": "two planes the radar can't see, and one thing nobody will talk about",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://dreamlandresort.com/area51/area51_13.html (Hangar 18, Building 430: the largest hangar, about eight storeys tall; what for, nobody outside knows)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the inside. The round thing under the sheet is a joke"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "area-51-hangar-18",
+            "phase": "now"
+          },
+          "caption": "yes, all right, there is a base. No, you can't look under the sheet",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Area_51 (from April 1955; three Navy hangars and a new one by August 1961; the first A-12 flew there on 26 April 1962; the F-117 from 18 June 1981; acknowledged in 2013; signs that allow deadly force)",
+            "https://dreamlandresort.com/area51/area51_13.html (Hangar 18, Building 430: the largest hangar, about eight storeys tall; what for, nobody outside knows)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the F-117s were gone; the inside. The round thing under the sheet is a joke"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bovington-tank-museum",
+      "outside_city": true,
+      "rank": 2133,
+      "group": "bovington-tank-museum",
+      "name": "Bovington Tank Museum",
+      "category": "museums & galleries",
+      "anchor": [
+        50.69479,
+        -2.243635
+      ],
+      "yaw_deg": 116,
+      "footprint": {
+        "rect": [
+          160,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1947,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "sheds"
+          },
+          "caption": "old tanks in a repair shop, and now anyone may look",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the workshops' shape and heights; which tanks stood where"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "tiger"
+          },
+          "caption": "a Tiger moved in with the old British tanks",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the workshops' shape and heights; which tanks stood where"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "halls"
+          },
+          "caption": "more halls, because the tanks keep coming",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' heights; which tanks stood where"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bovington-tank-museum",
+            "phase": "now"
+          },
+          "caption": "almost 300 tanks, and none of them will ever fight again",
+          "top_m": 10.3,
+          "sources": [
+            "https://tankmuseum.org/article/the-tank-museum-history (a fenced yard in 1919; half of a school workshop from 1947; German tanks in the early 1950s; more halls in 1971, 1986 and 1990; the Tank Story Hall opened in 2009)",
+            "https://en.wikipedia.org/wiki/The_Tank_Museum (open to the public from 1947; almost 300 vehicles; Little Willie, a Mark I and Tiger 131 among them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' heights; which tanks stand where, 9 of almost 300"
+          ]
+        }
+      ]
     }
   ]
 }

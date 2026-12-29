@@ -1,0 +1,75 @@
+[
+  {
+    "id": "saalburg",
+    "center": [
+      50.25,
+      8.595
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "saalburg-fort"
+    ]
+  },
+  {
+    "id": "jiayuguan",
+    "center": [
+      39.79,
+      98.25
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "jiayuguan-fort"
+    ]
+  },
+  {
+    "id": "charleston-harbour",
+    "center": [
+      32.768,
+      -79.909
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fort-sumter"
+    ]
+  },
+  {
+    "id": "fort-knox",
+    "center": [
+      37.893,
+      -85.957
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fort-knox-depository"
+    ]
+  },
+  {
+    "id": "groom-lake",
+    "center": [
+      37.24,
+      -115.81
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "area-51-first-hangars",
+      "area-51-hangar-18"
+    ]
+  },
+  {
+    "id": "bovington",
+    "center": [
+      50.697,
+      -2.235
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bovington-tank-museum"
+    ]
+  }
+]

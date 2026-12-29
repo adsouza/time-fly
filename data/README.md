@@ -2620,7 +2620,9 @@ else Ming; the build is a trench for the Jin works and ditches, else the mapped 
 (stone, soil), else Ming masonry east of 111.5°E and rammed earth west of it. The decay rules
 and dated restorations are in `timefly_core::landmarks::lines` and the landmark rulings log.
 The 2026-12-08 bake: 8,174 sections, 6,642 km (Ming masonry 2,336, Ming earth 1,860, Jin trench
-1,861, Qin 296, Han 276, Warring States 11, Northern Qi 1).
+1,861, Qin 296, Han 276, Warring States 11, Northern Qi 1). Where a fort on the wall is a landmark
+with walls of its own (Jiayuguan), the course is cut at its footprint: 8,170 sections since
+2026-12-28.
 
 Rebuild on a machine with osmium-tool, from the repository root (the extract is 1.7 GB; only
 the filtered file is kept):
@@ -2749,6 +2751,12 @@ city's districts no longer lay generic canal strips between their blocks.
 ```sh
 TRACE_CACHE=<dir> uv run --script tools/bakers/bake_venice_rii.py data/hydrology/made_land.json
 ```
+
+The Arsenal's docks (`venice-arsenal-`, 2026-12-28) are written by hand in
+[`canal_sources/venice.json`](landmarks/canal_sources/venice.json) as wide `painted` and `dug` reaches: the Darsena
+Grande from 1325, fitted to OpenStreetMap contributors' water of that name (Overture Maps release 2026-11-18.0; the
+strips cover 93 percent of it), the way out through the Porta Nuova from 1810 (the year is an estimate), and the
+Darsena Vecchia with its rio from 1200 until the rii's own survey draws them in 1500.
 
 The Rideau Canal (opened 1832) runs from Ottawa to Kingston through the Rideau River, the Rideau
 Lakes and the Cataraqui River, joined by short cuts. Its courses are OpenStreetMap's centrelines

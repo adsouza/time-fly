@@ -115,6 +115,9 @@ use std::sync::LazyLock;
 /// Six more kinds of mine: 2070–2075.
 /// Gantry Plaza in New York: 2094–2096.
 /// New York's playgrounds, 2100 (the Pier 26 sturgeons) to 2102 (River Run).
+/// Military bases: 2120–2133 (Buhen, the Saalburg, Jiayuguan, the Venetian Arsenal's three parts,
+/// Fort Sumter, the Selimiye Barracks, Fort Knox, Pearl Harbor's memorial and battleship, two parts of Area 51,
+/// Bovington's Tank Museum).
 pub const MAX_RANK: u32 = 2200;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 62_285
+    assert len(tiles) == len(pins) == 62_549
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -223,6 +223,8 @@ def test_model_streets_in_shipped_packs():
     assert missing == paths | {
         # A caravan town at the edge of the Empty Quarter.
         "qaryat-al-faw",
+        # A fort on its own island in the harbour, reached by ferry.
+        "fort-sumter",
         # An empty mining island, all wall and ruins.
         "hashima-island",
         "garzweiler-ii",
@@ -257,6 +259,8 @@ def test_model_streets_in_shipped_packs():
         "drake-well",
         "spindletop",
         "bibi-heybat",
+        # A fortress drowned by Lake Nasser.
+        "buhen-fortress",
         # Cities under the sea.
         "canopus",
         "thonis-heracleion",

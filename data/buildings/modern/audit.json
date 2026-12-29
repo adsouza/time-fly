@@ -31772,17 +31772,132 @@
         "fitted": 26,
         "wings": 76
       }
+    },
+    "model-saalburg": {
+      "first_pack": 4757,
+      "packs": 2,
+      "buildings": 24646,
+      "heights": {
+        "reported": 11201,
+        "floors": 2283,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11215,
+        "default": 38,
+        "podium": 15,
+        "part_height": 15,
+        "part_floors": 9
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 37,
+        "fitted": 26,
+        "wings": 132
+      }
+    },
+    "model-jiayuguan": {
+      "first_pack": 4759,
+      "packs": 1,
+      "buildings": 5303,
+      "heights": {
+        "reported": 1,
+        "floors": 47,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5201,
+        "default": 68
+      },
+      "street_fits": {
+        "large": 127,
+        "conflicts": 7,
+        "fitted": 3,
+        "wings": 17
+      }
+    },
+    "model-charleston-harbour": {
+      "first_pack": 4760,
+      "packs": 2,
+      "buildings": 23853,
+      "heights": {
+        "reported": 20699,
+        "floors": 948,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1865,
+        "default": 9,
+        "podium": 477,
+        "part_height": 1396
+      },
+      "street_fits": {
+        "large": 159,
+        "conflicts": 41,
+        "fitted": 38,
+        "wings": 203
+      }
+    },
+    "model-fort-knox": {
+      "first_pack": 4762,
+      "packs": 1,
+      "buildings": 4135,
+      "heights": {
+        "reported": 2664,
+        "floors": 41,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1477,
+        "default": 1,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 76,
+        "conflicts": 13,
+        "fitted": 11,
+        "wings": 60
+      }
+    },
+    "model-groom-lake": {
+      "first_pack": 4763,
+      "packs": 1,
+      "buildings": 257,
+      "heights": {
+        "reported": 89,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 164,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bovington": {
+      "first_pack": 4764,
+      "packs": 1,
+      "buildings": 4397,
+      "heights": {
+        "reported": 1793,
+        "floors": 25,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2574,
+        "default": 20
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 17
+      }
     }
   },
-  "buildings": 61131067,
-  "records": 62179873,
-  "bytes": 537840361,
+  "buildings": 61193658,
+  "records": 62244214,
+  "bytes": 538416387,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 357349,
-    "conflicts": 126331,
-    "fitted": 95919,
-    "wings": 448246
+    "large": 357874,
+    "conflicts": 126432,
+    "fitted": 95999,
+    "wings": 448675
   }
 }

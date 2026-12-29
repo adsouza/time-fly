@@ -1458,3 +1458,25 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 - The Hanging Gardens of Babylon are in
   [`mesopotamia/hanging_gardens.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/hanging_gardens.rs).
   They were two small terraces on the Southern Palace before.
+
+### Military bases
+
+**Famous bases of their day (ranks 2120 to 2133)** (owner's request, 2026-12-28) are in
+[`world/garrisons/`](../../crates/timefly_landmarks_castles/src/world/garrisons/mod.rs):
+
+- Buhen, Egypt's fort at the Second Cataract. The Nile beside it is the reach `buhen` in
+  [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), an estimate, because Lake Nasser hides the old channel.
+- The Saalburg, a Roman cohort's fort on the German frontier.
+- Jiayuguan, where the Great Wall's lines are cut at the fort's footprint
+  ([`bake_great_wall.py`](../../tools/bakers/bake_great_wall.py)).
+- The Venetian Arsenal: its gate, its rope walk and its galley sheds. Its docks are painted reaches in
+  [`canal_sources/venice.json`](canal_sources/venice.json).
+- Fort Sumter in Charleston's harbour. Its granite island and the sand beside it are part of the model.
+- The Selimiye Barracks over the Bosphorus, Florence Nightingale's hospital in the Crimean War.
+- Fort Knox's gold depository. The plan inside is secret, so the vault is an estimate. Its door stands open.
+- Pearl Harbor: the memorial over the USS Arizona, and the USS Missouri. Both stand on fixed ground at sea level. The
+  Arizona's wreck is in [`wrecks.json`](wrecks.json). The ships of 1929 are left out, because the battle fleet was not based there yet.
+- Area 51: four hangars of 1962, and Hangar 18. The A-12 stood here between the stops of 1950 and 1974, so 1974
+  shows only its shape under a sheet. That and the round thing under a sheet in Hangar 18 are jokes.
+- Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
+  beside it, and a few older ones made for the museum.

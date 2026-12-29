@@ -1387,6 +1387,23 @@
       ]
     },
     {
+      "id": "buhen",
+      "name": "The Nile past Buhen",
+      "bbox": [31.235, 21.825, 31.375, 21.985],
+      "source": "Builder's estimate: the Nile before Lake Nasser covered it, along the river front of the Middle Kingdom fort on the west bank (https://en.wikipedia.org/wiki/Buhen: more than 150 m of the bank, at 21.915 N, 31.286 E) and past the old town of Wadi Halfa on the east bank; no survey of the drowned channel was read",
+      "points": [
+        [21.826, 31.248],
+        [21.862, 31.262],
+        [21.885, 31.2785],
+        [21.9, 31.28435],
+        [21.915, 31.28879],
+        [21.93, 31.29323],
+        [21.948, 31.309],
+        [21.965, 31.335],
+        [21.984, 31.366]
+      ]
+    },
+    {
       "id": "babylon",
       "name": "The Shatt al-Hilla past Babylon",
       "bbox": [44.39663, 32.50349, 44.44072, 32.56854],
