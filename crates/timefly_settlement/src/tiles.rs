@@ -53,7 +53,7 @@ use timefly_core::settlement::layout::{
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, Site, SiteCarry, SiteInputs, SiteOrigin, SiteScan,
     SiteTile, Style, WaterFit, add_landing, architecture::regional_layout, climate_at,
-    first_farming, shipped_sites,
+    first_farming, frontier_town, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 
@@ -1001,6 +1001,27 @@ fn building_seed(b: &Building) -> u32 {
     h ^= h >> 29;
     h = h.wrapping_mul(0xBF58_476D_1CE4_E5B9);
     (h >> 32) as u32
+}
+
+/// The seed of the `i`th building `b` of a site, where it is not its own: a piece of a mapped
+/// building looks like the building's tallest piece, and the saloons of a town take turns at
+/// their names.
+fn look_of(
+    (site, laid): (&Site, &Layout),
+    i: usize,
+    b: &Building,
+    carried: impl Fn(&Building) -> Option<Building>,
+) -> Option<u32> {
+    use timefly_core::settlement::architecture::Design;
+    let saloon = |b: &Building| b.form == Design::Saloon.form();
+    if site.style == Style::Frontier && saloon(b) {
+        let before = laid.buildings.iter().take(i).filter(|b| saloon(b)).count();
+        let own = building_seed(&carried(b)?);
+        return Some(frontier_town::saloon_look(site, before as u32, own));
+    }
+    let mut tallest = *b;
+    tallest.footprint.centre = *laid.wholes.get(i)?;
+    Some(building_seed(&carried(&tallest)?))
 }
 
 /// Places tile `key` (module docs): pure, so a tile is the same whenever and wherever it is
@@ -2245,7 +2266,7 @@ impl TileJob {
             return;
         }
         let houses: Vec<_> = {
-            let (_, laid) = &self.sites[seat.index];
+            let (site, laid) = &self.sites[seat.index];
             let beside_wall = |b: &Building| {
                 seat.walled.iter().any(|&j| {
                     let block = &laid.masses[j].footprint;
@@ -2283,12 +2304,7 @@ impl TileJob {
                     } else {
                         (Band::Any, None)
                     };
-                    // A piece of a mapped building looks like the building's tallest piece.
-                    let look = laid.wholes.get(i).and_then(|&centre| {
-                        let mut tallest = b;
-                        tallest.footprint.centre = centre;
-                        Some(building_seed(&seat.carry.building(basis, &tallest)?))
-                    });
+                    let look = look_of((site, laid), i, &b, |b| seat.carry.building(basis, b));
                     (
                         seat.carry.building(basis, &b),
                         band,
@@ -6300,6 +6316,40 @@ mod stream_tests {
         assert!((seated_edge.block_offset[0] - 26.0).abs() < 1e-3);
         assert_eq!(seated_b.band, Band::CityHouse);
         assert_eq!(seated_b.block_offset, [0.0; 3]);
+    }
+
+    /// The saloons of a town of the West, each with a name of its own there.
+    #[test]
+    fn the_saloons_of_a_town_have_different_names() {
+        let source = crate::test_support::flat_source_at(39.4, -104.3, 30.);
+        let basis = source.grid.spec.frame().basis();
+        let mut most = 0;
+        for seed in 0..60 {
+            let site = Site {
+                origin: SiteOrigin::Documented(0),
+                tier: timefly_core::settlement::Tier::Town,
+                kit: timefly_core::settlement::KitId(0),
+                centre: basis.local_to_dir(0.0, 0.0),
+                seed,
+                buildings: 200,
+                city: false,
+                farming: false,
+                platform_top_m: None,
+                setting: timefly_core::settlement::Setting::OPEN,
+                style: Style::Frontier,
+                room_m: None,
+            };
+            let laid = frontier_town::layout(&site);
+            let looks = laid.buildings.iter().enumerate().filter_map(|(i, b)| {
+                assert_eq!(look_of((&site, &laid), i, b, |_| None), None);
+                look_of((&site, &laid), i, b, |b| Some(*b))
+            });
+            let names: Vec<u32> = looks.map(|s| s % frontier_town::SALOON_NAMES).collect();
+            let apart: std::collections::HashSet<_> = names.iter().collect();
+            assert_eq!(apart.len(), names.len());
+            most = most.max(names.len());
+        }
+        assert!(most > 4, "{most}");
     }
 
     /// A small present-day town no mapped street comes near draws its own; one beside mapped

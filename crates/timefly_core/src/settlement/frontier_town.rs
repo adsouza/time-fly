@@ -96,6 +96,7 @@ const RAIL_OUT_M: f64 = 0.55;
 const STREAM_YAW: u32 = 0xF20_0001;
 const STREAM_FRONT: u32 = 0xF20_0002;
 const STREAM_HOUSE: u32 = 0xF20_0003;
+const STREAM_NAMES: u32 = 0xF20_0004;
 
 /// The settled American West (longitude, latitude): west of the 97th meridian, within the
 /// borders with Canada and Mexico.
@@ -217,6 +218,26 @@ fn fronts(site: &Site, n: usize) -> Vec<Design> {
     out[0] = Design::Livery;
     out[n - 1] = Design::Livery;
     out
+}
+
+/// How many names the saloons have between them.
+pub const SALOON_NAMES: u32 = 44;
+
+/// The look `look` of the saloon of the town `site` that has `nth` others before it, turned to a
+/// name no other there has: its remainder by [`SALOON_NAMES`] is the name's number. Every town
+/// starts somewhere in the list, and takes them in steps of its own (Tony, 2026-12-29: "Saloons
+/// in any given town should have unique names.").
+pub fn saloon_look(site: &Site, nth: u32, look: u32) -> u32 {
+    /// Steps that come round to every name before any twice.
+    const STEPS: [u32; 10] = [3, 5, 7, 9, 13, 15, 17, 19, 21, 23];
+    let roll = |i| seed_unit_at(site.seed, STREAM_NAMES, i);
+    let first = (roll(0) * f64::from(SALOON_NAMES)) as u32;
+    let step = STEPS[(roll(1) * STEPS.len() as f64) as usize % STEPS.len()];
+    let name = (first + nth % SALOON_NAMES * step) % SALOON_NAMES;
+    let floor = look - look % SALOON_NAMES;
+    floor
+        .checked_add(name)
+        .unwrap_or_else(|| floor - SALOON_NAMES + name)
 }
 
 /// The plan of the frontier town `site`.
