@@ -11,7 +11,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender in farm fields |
-| `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, Venus flytraps, and the flowers of meadows, scrub and house walls |
+| `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, watermelons, Venus flytraps, and the flowers of meadows, scrub and house walls |
 | `groves.json` | `crates/timefly_core/src/vegetation/cherries.rs` | Groves of flowering cherries people planted, from Mount Yoshino to Washington's Tidal Basin |
 | `fruit_trees.json` | `crates/timefly_core/src/landuse/orchards.rs` | Orchards on the farmland, and the fruit trees of town yards and of the wild |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
@@ -197,6 +197,9 @@ A spot is in a range when any of its boxes holds it.
     1890s](https://www.historylink.org/file/21288); South Tyrol sold its apples [once the railway came in 1867, and had
     cooperatives by the century's end](https://artsandculture.google.com/exhibit/gQd2n5gU). They grow wild in the Tian Shan. The
     other districts are general knowledge, without a source here.
+- `plants.json`, `watermelon`: from [north-eastern Africa more than 4,000 years ago, in Greece by the 7th century BC and
+  round the Mediterranean in Roman times, and in India by 961](https://pmc.ncbi.nlm.nih.gov/articles/PMC4512189/). They lie on
+  fields as the pumpkins do, and share them where both grow.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

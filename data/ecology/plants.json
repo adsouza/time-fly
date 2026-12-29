@@ -31,6 +31,20 @@
     {"lat": [7, 22], "lon": [-101, -60], "note": "Central America and the Caribbean", "since_ce": 1520},
     {"lat": [18, 23], "lon": [-161, -154], "note": "Hawaii", "since_ce": 1200}
   ],
+  "watermelon": [
+    {"lat": [10, 24], "lon": [22, 38], "since": 5000, "note": "the Sudan, its home"},
+    {"lat": [24, 31.6], "lon": [29, 34], "since_ce": -2400, "note": "Egypt"},
+    {"lat": [29, 46], "lon": [-10, 48], "since_ce": 1, "note": "round the Mediterranean"},
+    {"lat": [-35, 24], "lon": [-18, 52], "since_ce": 500, "note": "the rest of Africa"},
+    {"lat": [8, 34], "lon": [61, 92], "since_ce": 900, "note": "India"},
+    {"lat": [35, 48], "lon": [48, 85], "since_ce": 800, "note": "Central Asia"},
+    {"lat": [18, 46], "lon": [85, 130], "since_ce": 1000, "note": "China"},
+    {"lat": [30, 44], "lon": [129, 146], "since_ce": 1600, "note": "Japan"},
+    {"lat": [-9, 24], "lon": [92, 128], "since_ce": 1600, "note": "Southeast Asia"},
+    {"lat": [45, 53], "lon": [28, 50], "since_ce": 1650, "note": "the lower Volga and Ukraine"},
+    {"lat": [-36, 42], "lon": [-120, -34], "since_ce": 1600, "note": "the Americas"},
+    {"lat": [-38, -12], "lon": [113, 154], "since_ce": 1840, "note": "Australia"}
+  ],
   "daisy": [
     {"lat": [36, 70], "lon": [-11, 60], "note": "oxeye daisies at home: Europe to the Urals and the Caucasus"},
     {"lat": [36, 58], "lon": [-95, -52], "since_ce": 1800, "note": "eastern North America, where they were common by 1800"},
