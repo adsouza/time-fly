@@ -2962,18 +2962,19 @@ impl TileJob {
             return walls;
         }
         let rect = self.key.rect();
+        let edges = BlockEdges::of(gen_edges);
         let runs = crate::shop_runs::ShopRuns::round(basis, &self.survey.blocks, &rect, year);
         collect_mapped_shop_walls(
             &self.survey.chunks,
             &self.survey.streets,
-            gen_edges,
+            &edges,
             &runs,
             &mut walls,
         );
         collect_placed_shop_walls(
             &self.buildings,
             &self.survey.streets,
-            gen_edges,
+            &edges,
             &runs,
             &mut walls,
         );
@@ -3210,10 +3211,48 @@ fn push_outlined_block(pts: [DVec2; 4], sidewalk_m: [f32; 4], out_edges: &mut Ve
     }
 }
 
+/// The sides of the generated blocks by where they lie. A big city's tile has tens of thousands
+/// of them and as many walls.
+struct BlockEdges<'a> {
+    edges: &'a [BlockEdge],
+    cells: timefly_core::cell_map::CellMap<(i32, i32), Vec<u32>>,
+}
+
+impl<'a> BlockEdges<'a> {
+    /// How far (m) from a side the middle of a wall that stands on it may be.
+    const REACH_M: f64 = 2.5;
+    const CELL_M: f64 = 32.0;
+
+    fn of(edges: &'a [BlockEdge]) -> Self {
+        let mut cells = timefly_core::cell_map::CellMap::<_, Vec<u32>>::default();
+        for (i, (a, b, ..)) in (0..).zip(edges) {
+            let lo = Self::cell(a.min(*b) - Self::REACH_M);
+            let hi = Self::cell(a.max(*b) + Self::REACH_M);
+            for x in lo.0..=hi.0 {
+                for z in lo.1..=hi.1 {
+                    cells.entry((x, z)).or_default().push(i);
+                }
+            }
+        }
+        Self { edges, cells }
+    }
+
+    fn cell(p: DVec2) -> (i32, i32) {
+        let cell = (p / Self::CELL_M).floor().as_ivec2();
+        (cell.x, cell.y)
+    }
+
+    /// The sides that may be within reach of `p`, in the order they were laid.
+    fn beside(&self, p: DVec2) -> impl Iterator<Item = BlockEdge> {
+        let found = self.cells.get(&Self::cell(p)).into_iter().flatten();
+        timefly_core::lookup::examined("block sides beside", found).map(|&i| self.edges[i as usize])
+    }
+}
+
 fn collect_mapped_shop_walls(
     chunks: &timefly_core::cell_map::CellMap<(i32, i32), crate::survey::Chunk>,
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
     runs: &crate::shop_runs::ShopRuns,
     walls: &mut Vec<crate::street_detail::ShopWall>,
 ) {
@@ -3247,7 +3286,7 @@ fn collect_mapped_shop_walls(
                     commercial_chance: 1.0,
                     sidewalk_m: 0.0,
                 };
-                walls.extend(shop_parts(wall, streets, gen_edges, runs, false));
+                walls.extend(shop_parts(wall, streets, edges, runs, false));
             }
         }
     }
@@ -3256,7 +3295,7 @@ fn collect_mapped_shop_walls(
 fn collect_placed_shop_walls(
     buildings: &[PlacedBuilding],
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
     runs: &crate::shop_runs::ShopRuns,
     walls: &mut Vec<crate::street_detail::ShopWall>,
 ) {
@@ -3298,7 +3337,7 @@ fn collect_placed_shop_walls(
                 commercial_chance: 1.0,
                 sidewalk_m: 0.0,
             };
-            walls.extend(shop_parts(wall, streets, gen_edges, runs, tower));
+            walls.extend(shop_parts(wall, streets, edges, runs, tower));
         }
     }
 }
@@ -3342,7 +3381,7 @@ fn recorded_sidewalk_m(
 fn shop_parts(
     wall: crate::street_detail::ShopWall,
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
     runs: &crate::shop_runs::ShopRuns,
     mapped_only: bool,
 ) -> Vec<crate::street_detail::ShopWall> {
@@ -3361,7 +3400,7 @@ fn shop_parts(
     let guess = || {
         let axis = (wall.b - wall.a).normalize();
         let mid = (wall.a + wall.b) * 0.5;
-        match_shop_edge(mid, axis, wall.out, streets, gen_edges)
+        match_shop_edge(mid, axis, wall.out, streets, edges)
     };
     let hit = if mapped_only { None } else { guess() };
     hit.map(|(commercial_chance, sidewalk_m)| ShopWall {
@@ -3380,7 +3419,7 @@ fn match_shop_edge(
     axis: DVec2,
     out: DVec2,
     streets: &crate::frontages::StreetFrontages,
-    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    edges: &BlockEdges,
 ) -> Option<(f64, f32)> {
     let mut best: Option<(f64, f64, f32)> = None;
     for (a, b, half) in streets.beside(mid, 12.0) {
@@ -3408,7 +3447,7 @@ fn match_shop_edge(
     if let Some((_, chance, sw)) = best {
         return Some((chance, sw));
     }
-    for &(a, b, edge_out, sw) in gen_edges {
+    for (a, b, edge_out, sw) in edges.beside(mid) {
         let Some(ea) = (b - a).try_normalize() else {
             continue;
         };
@@ -3421,7 +3460,7 @@ fn match_shop_edge(
             continue;
         }
         let proj = a + ea * along.clamp(0.0, len);
-        if mid.distance(proj) <= 2.5 {
+        if mid.distance(proj) <= BlockEdges::REACH_M {
             let inset = (proj - mid).dot(edge_out);
             let avail = (sw + inset).clamp(0.0, 7.0) as f32;
             let chance = if sw >= 2.2 { 0.80 } else { 0.50 };
@@ -6410,6 +6449,36 @@ mod stream_tests {
         assert!(strips(Style::Frontier, true).0);
         assert!(!strips(Style::Metro, true).0);
         assert!(!strips(Style::Plain, false).0);
+    }
+
+    /// A wall finds every block side it may stand on, in the order they were laid, and reads few
+    /// others.
+    #[test]
+    fn a_wall_finds_the_block_sides_beside_it() {
+        let edges: Vec<BlockEdge> = (0..40_000)
+            .map(|k| {
+                let turn = DVec2::from_angle(f64::from(k) * 2.4);
+                let a = DVec2::new(f64::from(k % 200), f64::from(k / 200)) * 40.0 - 4_000.0;
+                (a, a + turn * f64::from(k % 97 + 3), turn.perp(), 2.0)
+            })
+            .collect();
+        let index = BlockEdges::of(&edges);
+        let gap = |&(a, b, ..): &BlockEdge, p: DVec2| {
+            let along = (p - a).dot(b - a) / (b - a).length_squared();
+            p.distance(a.lerp(b, along.clamp(0.0, 1.0)))
+        };
+        let mut found = 0;
+        for k in 0..200 {
+            let (a, b, out, _) = edges[k * 199];
+            let p = a.lerp(b, 0.3) + out * (k % 5) as f64 * 0.6;
+            let near: Vec<_> = index.beside(p).collect();
+            assert!(near.len() < 100, "{}", near.len());
+            let touching = |e: &&BlockEdge| gap(e, p) <= BlockEdges::REACH_M;
+            let all: Vec<_> = edges.iter().filter(touching).collect();
+            found += all.len();
+            assert_eq!(near.iter().filter(touching).collect::<Vec<_>>(), all);
+        }
+        assert!(found >= 200, "{found}");
     }
 
     #[test]

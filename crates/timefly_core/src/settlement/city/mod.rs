@@ -72,7 +72,9 @@ pub(in crate::settlement) use footprint::cell_centre;
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay, lay_sliced};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
-pub use shopfronts::{SHOPS, ShopEntry, ShopRegions, active_in_region as shop_runs_in};
+pub use shopfronts::{
+    SHOPS, ShopEntry, ShopRegions, SignLanguage, active_in_region as shop_runs_in, shop_name,
+};
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};
 pub use survey::{SurveyGround, frame_covers, in_building_window};

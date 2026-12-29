@@ -6,7 +6,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::Affine2;
 use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
-use timefly_core::ads::{self, SHEET};
+use timefly_core::ads::{self, City, SHEET};
 use timefly_settlement::billboards::{Billboard, DEEP_M, RIM_M};
 
 use super::super::SettlementTiles;
@@ -106,7 +106,7 @@ pub(in crate::settlement) fn draw(
         return;
     }
     if sheet.wanted().is_none() {
-        sheet.ask(year);
+        sheet.ask(year, City::NewYork);
     }
     let printed = sheet.bypass_change_detection().material(&mut materials);
     if drawn.screens.is_empty() {

@@ -1,11 +1,16 @@
-//! Letters five squares wide and seven high, as a mosaic's setter or a stencil makes them.
+//! Letters five squares wide and seven high, as a mosaic's setter or a stencil makes them, and
+//! Beijing's Chinese ones in finer squares.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::transport::subway::beijing::{self, LETTER};
+use timefly_core::transport::subway::{Division, Station};
 
 use super::paint::{Colour, Paint};
 
 const WIDE: f32 = 5.0;
 const HIGH: f32 = 7.0;
+/// How many of those squares a Chinese letter is wide and high, with the room round it.
+const HANZI: f32 = 9.0;
 
 /// Each letter's seven rows from the top, five bits each, the leftmost highest.
 #[rustfmt::skip]
@@ -62,10 +67,33 @@ fn rows(c: char) -> [u8; 7] {
     known.map_or([0; 7], |(_, rows)| *rows)
 }
 
+/// How many squares it is from one letter to the next.
+fn advance(c: char) -> f32 {
+    beijing::letter(c).map_or(WIDE + 1.0, |_| HANZI)
+}
+
 /// How wide (m) `text` is in letters `height` high.
 pub(super) fn width(text: &str, height: f32) -> f32 {
-    let n = text.chars().count() as f32;
-    (n * (WIDE + 1.0) - 1.0) * height / HIGH
+    (text.chars().map(advance).sum::<f32>() - 1.0) * height / HIGH
+}
+
+/// The rectangles that a Chinese letter's squares make: from and to, across and down.
+fn blocks(rows: &[u32; LETTER]) -> Vec<[usize; 4]> {
+    let mut left = *rows;
+    let mut found = Vec::new();
+    for y in 0..LETTER {
+        while left[y] != 0 {
+            let from = left[y].leading_zeros() as usize + LETTER - 32;
+            let run = (left[y] << (32 - LETTER + from)).leading_ones() as usize;
+            let bits = ((1u32 << run) - 1) << (LETTER - from - run);
+            let deep = left[y..].iter().take_while(|r| *r & bits == bits).count();
+            for row in &mut left[y..y + deep] {
+                *row &= !bits;
+            }
+            found.push([from, from + run, y, y + deep]);
+        }
+    }
+    found
 }
 
 /// A sign's face: the middle of it, the way its lines run and the way it faces, which are at a
@@ -98,7 +126,7 @@ impl Board {
         paint.quad(c, colour, self.out);
     }
 
-    /// A disc on it with the route `name` in its middle.
+    /// A disc on it with the sign of the route `name` in its middle.
     pub fn disc(&self, paint: &mut Paint, at: Vec2, radius: f32, name: &str, ink: [Colour; 2]) {
         const SIDES: usize = 20;
         let rim: Vec<_> = (0..SIDES)
@@ -112,7 +140,9 @@ impl Board {
             })
             .collect();
         paint.face(&rim, self.out);
-        self.write(paint, name, at, radius * 1.15, 0.018, ink[1]);
+        let sign = beijing::line(name).map_or(name, |line| &line.sign);
+        let height = if sign.len() > 1 { 0.85 } else { 1.15 };
+        self.write(paint, sign, at, radius * height, 0.018, ink[1]);
     }
 
     /// `text` in letters `height` high, its middle at `at`. Squares side by side are one face.
@@ -128,6 +158,17 @@ impl Board {
         let unit = height / HIGH;
         let mut left = at.x - width(text, height) / 2.0;
         for c in text.chars() {
+            if let Some(rows) = beijing::letter(c) {
+                let fine = HANZI * unit / LETTER as f32;
+                let top = at.y + HANZI * unit / 2.0;
+                for [x0, x1, y0, y1] in blocks(rows) {
+                    let middle = Vec2::new((x0 + x1) as f32, -((y0 + y1) as f32)) * fine / 2.0;
+                    let half = Vec2::new((x1 - x0) as f32, (y1 - y0) as f32) * fine / 2.0;
+                    self.panel(paint, Vec2::new(left, top) + middle, half, out, colour);
+                }
+                left += HANZI * unit;
+                continue;
+            }
             for (row, bits) in rows(c).into_iter().enumerate() {
                 let top = at.y + height / 2.0 - row as f32 * unit;
                 let lit = |x: u8| x < 5 && bits & (16 >> x) != 0;
@@ -167,8 +208,27 @@ pub(super) fn shown(name: &str, most: usize) -> String {
         .collect()
 }
 
+/// A station's name as its signs have it: Beijing's in both its languages where there is room.
+pub(super) fn both(station: &Station, most: usize) -> String {
+    let name = shown(station.sign(), most);
+    if station.division != Division::Beijing {
+        return name;
+    }
+    let both = format!("{name} {}", station.name.to_uppercase());
+    if both.chars().count() <= most {
+        both
+    } else {
+        name
+    }
+}
+
 /// A route's colours on the signs: its disc and its letter.
 pub(super) fn route(name: &str) -> [u32; 2] {
+    if let Some(line) = beijing::line(name) {
+        let [r, g, b] = [16, 8, 0].map(|shift| line.colour >> shift & 0xff);
+        let pale = 3 * r + 6 * g + b > 1_650;
+        return [line.colour, if pale { 0x10_10_10 } else { 0xff_ff_ff }];
+    }
     match name {
         "1" | "2" | "3" => [0xd8_23_33, 0xff_ff_ff],
         "4" | "5" | "6" => [0x00_99_52, 0xff_ff_ff],
@@ -190,14 +250,34 @@ mod tests {
     #[test]
     fn every_letter_of_every_name_has_a_shape() {
         for s in timefly_core::transport::subway::stations() {
-            for c in shown(&s.name, 24)
+            let signs = s.routes.iter();
+            let signs = signs.map(|r| beijing::line(r).map_or(r, |l| &l.sign));
+            for c in both(s, 24)
                 .chars()
-                .chain(s.routes.iter().flat_map(|r| r.chars()))
+                .chain(shown(&s.name, 24).chars())
+                .chain(signs.flat_map(|r| r.chars()))
             {
-                assert!(c == ' ' || rows(c) != [0; 7], "{c:?} in {}", s.name);
+                let known = beijing::letter(c).is_some() || rows(c) != [0; 7];
+                assert!(c == ' ' || known, "{c:?} in {}", s.name);
             }
-            assert!(shown(&s.name, 24).chars().count() <= 24);
+            assert!(both(s, 24).chars().count() <= 24);
         }
+    }
+
+    #[test]
+    fn a_chinese_letter_is_cut_into_few_blocks() {
+        let rows = beijing::letter('门').expect("a gate");
+        let blocks = blocks(rows);
+        assert!(blocks.len() < 40, "{}", blocks.len());
+        let mut again = [0u32; LETTER];
+        for [x0, x1, y0, y1] in blocks {
+            for (y, x) in (y0..y1).flat_map(|y| (x0..x1).map(move |x| (y, x))) {
+                let square = 1 << (LETTER - 1 - x);
+                assert_eq!(again[y] & square, 0);
+                again[y] |= square;
+            }
+        }
+        assert_eq!(&again, rows);
     }
 
     #[test]

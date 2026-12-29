@@ -26,8 +26,8 @@ use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::flight::underground::Room;
 use timefly_core::transport::arrivals::has_clocks;
 use timefly_core::transport::subway::{
-    BED_M, Chamber, Design, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M, STAIR_WALL_M,
-    Site, Station,
+    BED_M, Chamber, Design, Division, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M,
+    STAIR_WALL_M, Site, Station,
 };
 use timefly_geom::Hole;
 
@@ -165,6 +165,8 @@ pub struct Plan {
     pub origin: DVec3,
     /// How it is built, and in which year it stands.
     design: Design,
+    /// Its street stairs have roofs over them, as Beijing's do.
+    sheltered: bool,
     era: Era,
     /// The rooms beside the halls: the middle of each, its first side's direction and half its
     /// sides. And the piers in them.
@@ -266,6 +268,7 @@ impl Plan {
         let mut plan = Self {
             origin: DVec3::new(site.anchor.x, datum, site.anchor.y),
             design: station.design,
+            sheltered: station.division == Division::Beijing,
             era,
             chambers: joined::placed(&station.chambers, place),
             piers: Vec::new(),
@@ -752,6 +755,12 @@ impl Plan {
         rooms
     }
 
+    /// The stairs with roofs over them.
+    fn shelters(&self) -> impl Iterator<Item = &Run> {
+        let roofed = |run: &&Run| self.sheltered && run.street.is_some();
+        self.runs.iter().filter(roofed)
+    }
+
     /// Everything the fly bumps into, in region metres.
     pub fn obstacles(&self) -> Vec<Obstacle> {
         let mut out = Vec::new();
@@ -842,6 +851,9 @@ impl Plan {
             );
             let back = -wall / 2.0;
             slab(at(back, -half), at(back, half), wall, low, run.top.y - 0.1);
+        }
+        for (a, b, thick, [low, high]) in self.shelters().flat_map(street::shelter_boxes) {
+            slab(a, b, thick, low, high);
         }
         let mut slabs: Vec<([Vec3; 3], f32)> = Vec::new();
         let lift = |p: Vec2, y: f32| (self.world(p, y)).as_vec3();

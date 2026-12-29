@@ -66,6 +66,7 @@ bundle check without `--remote-osm`.
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | New York subway stations | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; USGS 3DEP; see [New York subway stations](#new-york-subway-stations) | ODbL 1.0, separate database (`railways/nyc_subway.json`) | [Subway bake](../tools/bakers/bake_subway.py) |
+| Beijing subway stations | [Wikidata](https://www.wikidata.org) (CC0); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; Copernicus GLO-30; Noto Sans SC (OFL 1.1); see [Beijing subway stations](#beijing-subway-stations) | ODbL 1.0, separate database (`railways/beijing_subway.json`) | [Beijing bake](../tools/bakers/bake_beijing_subway.py) |
 | New York elevated lines | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; see [New York elevated lines](#new-york-elevated-lines) | ODbL 1.0, separate database (`railways/nyc_elevated.json`) | [Elevated bake](../tools/bakers/bake_elevated.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | [Animal paddocks](ecology/README.md#paddocks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the Overpass API, 2026-12-28; dates and counts by hand | ODbL 1.0, separate database (`ecology/paddocks.json`) | Kept by hand |
@@ -2482,6 +2483,39 @@ their riders and the names painted on them in the 1970s are our own.
 
 [`subway.rs`](../crates/timefly_core/src/transport/subway.rs) describes the fields. To make the
 table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then `bake CACHE`.
+
+## Beijing subway stations
+
+[`beijing_subway.json`](railways/beijing_subway.json) holds 436 underground stations on 25 lines of
+the Beijing Subway, with 1,719 stairs down to them. It is a separate database under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build.
+
+- The lines, their colours, the order of their stations, the stations' names in Chinese and
+  English and the days they opened are [Wikidata](https://www.wikidata.org)'s, in the public domain
+  (CC0), fetched December 28, 2026. Two lines often share a station; Wikidata has one opening day
+  for it, so the later line's is taken from its nearest station of its own.
+- The tracks and how deep they lie, the streets and the buildings are
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)', via
+  [Overture Maps](https://overturemaps.org) release 2026-12-16.0.
+- The ground is the Copernicus DEM GLO-30's (see the credits above).
+- The letters of the signs, 24 squares each way, are drawn from
+  [Noto Sans SC](https://github.com/notofonts/noto-cjk) Bold, under the SIL Open Font License 1.1.
+
+**What is real and what is not.** Where the stations are, which way their tracks run and how far
+apart those lie are mapped, and a platform lies between two tracks with room for one, else one at
+either side. Platforms are as long as each line's trains need. Few entrances are mapped, so
+[the bake](../tools/bakers/bake_beijing_subway.py) looks for four by each station, at the corners of
+the crossing over it, with the planner that lays out New York's stations. Where another line's
+station is in the way of the stairs, a station is moved up to 160 m along its line. The stairs'
+shelters, the walls and the cars are our own, after the real ones' colours.
+
+**What is left out.** The stations in the open, 71 of them, which trains go past; the Yanfang line,
+Line S1 and the trams, which have none under the ground; passages between lines; escalators and
+elevators; and the doors along the platforms' edges that most lines have, which would keep the fly
+off the trains. Line 1 is drawn as it is today from the year each part of it opened.
+
+To make the table again, run `uv run --script tools/bakers/bake_beijing_subway.py fetch CACHE`, then
+`bake CACHE`.
 
 ## New York elevated lines
 
