@@ -6,6 +6,7 @@
 //!   with a yellow heart by the variant.
 //! - [`corn_poppy`]: scarlet bowls with a black heart on hairy stems.
 //! - [`golden_poppy`]: a clump of orange cups over feathery blue-green leaves.
+//! - [`heather`]: a mound of dark sprigs, each ending in a purple spike.
 //! - [`wild_rose`]: the plain shrub set with pink flowers.
 //! - [`bougainvillea`]: the plain shrub, most of its leaf cards in the bracts' magenta
 //!   ([`LEAF_BRACT`]).
@@ -41,6 +42,8 @@ const ORANGE: [f32; 3] = [0.92, 0.27, 0.008];
 const ORANGE_BACK: [f32; 3] = [0.88, 0.36, 0.02];
 const ORANGE_HEART: [f32; 3] = [0.7, 0.13, 0.004];
 const FEATHERY: [f32; 3] = [0.12, 0.21, 0.12];
+const SPRIG: [f32; 3] = [0.06, 0.085, 0.03];
+const HEATHER: [[f32; 3]; 3] = [[0.46, 0.13, 0.4], [0.56, 0.2, 0.46], [0.36, 0.09, 0.33]];
 const PINK: [f32; 3] = [0.84, 0.2, 0.34];
 const PINK_BACK: [f32; 3] = [0.72, 0.3, 0.38];
 
@@ -51,6 +54,7 @@ pub(super) fn builder(kind: PlantKind) -> fn(usize, PlantLod) -> PlantVariantMes
         PlantKind::WildTulip => |v, _| wild_tulip(v),
         PlantKind::CornPoppy => |v, _| corn_poppy(v),
         PlantKind::GoldenPoppy => |v, _| golden_poppy(v),
+        PlantKind::Heather => |v, _| heather(v),
         PlantKind::WildRose => wild_rose,
         _ => bougainvillea,
     }
@@ -139,6 +143,28 @@ fn golden_poppy(v: usize) -> PlantVariantMeshes {
             [ORANGE, ORANGE_HEART, ORANGE_BACK],
             sway(top),
         );
+    }
+    b.finish()
+}
+
+fn heather(v: usize) -> PlantVariantMeshes {
+    let mut rng = Rng::new(PlantKind::Heather, v);
+    let mut b = PlantBuilder::new(super::build::Normals::AsGiven);
+    let turn = rng.range(0.0, TAU);
+    let spread = [0.9, 0.75, 1.05][v];
+    let count = 34;
+    for k in 0..count {
+        let share = (k as f32 + 0.4) / count as f32;
+        let out = heading(turn + k as f32 * 2.4);
+        let root = out * (share.sqrt() * spread * rng.range(0.8, 1.05));
+        // A mound: the middle sprigs stand highest, the outer ones lean away.
+        let height = (1.0 - 0.45 * share) * rng.range(0.82, 1.0);
+        let tip = root + out * (0.3 * share) + Vec3::Y * height;
+        let neck = root.lerp(tip, 0.45);
+        b.paint(SPRIG);
+        b.strap(root, neck, 0.045, sway);
+        b.paint(HEATHER[k % 3]);
+        b.strap(neck, tip, 0.042, sway);
     }
     b.finish()
 }

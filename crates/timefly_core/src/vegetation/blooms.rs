@@ -43,9 +43,9 @@ pub struct Spread {
 }
 
 /// The low flowers that spread.
-fn spreads() -> [Spread; 1] {
+fn spreads() -> [Spread; 2] {
     let t = &*PLANTS;
-    [Spread {
+    let poppy = Spread {
         kind: PlantKind::GoldenPoppy,
         areas: &t.golden_poppy,
         height_m: [20.0, 1_400.0],
@@ -55,7 +55,20 @@ fn spreads() -> [Spread; 1] {
         tall_m: [0.2, 0.42],
         colour: [0.72, 0.235, 0.012],
         strength: 0.8,
-    }]
+    };
+    // The grouse moors above the farms and below the bare tops.
+    let heather = Spread {
+        kind: PlantKind::Heather,
+        areas: &t.heather,
+        height_m: [220.0, 850.0],
+        drift_m: 340.0,
+        level: -0.06,
+        share: 0.85,
+        tall_m: [0.25, 0.55],
+        colour: [0.21, 0.078, 0.175],
+        strength: 0.82,
+    };
+    [poppy, heather]
 }
 
 /// The flower that stands at `dir`, `height_m` m above the sea, in place of a low plant like
@@ -177,6 +190,19 @@ mod tests {
                 .iter()
                 .any(|(_, b)| b.spread.is_some())
         );
+    }
+
+    #[test]
+    fn heather_covers_the_high_moors() {
+        let moor = |year, at, height| share(YearsBp::of_year(year), at, height);
+        for at in [[57.13, -3.25], [54.05, -2.0], [54.4, -1.0]] {
+            let (kind, now) = moor(1991, at, 400.0);
+            assert_eq!(kind, Some(PlantKind::Heather));
+            assert!((0.25..0.8).contains(&now), "{at:?}: {now}");
+        }
+        assert_eq!(moor(1991, [57.13, -3.25], 60.0).1, 0.0);
+        assert_eq!(moor(1991, [57.13, -3.25], 1_100.0).1, 0.0);
+        assert_eq!(moor(1991, [46.5, 9.0], 500.0).1, 0.0);
     }
 
     #[test]

@@ -37,11 +37,12 @@ pub struct PlantTable {
     pub garden_cherry: Vec<Area>,
     pub corn_poppy: Vec<Area>,
     pub golden_poppy: Vec<Area>,
+    pub heather: Vec<Area>,
 }
 
 impl PlantTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 14] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 15] {
         [
             ("coconut", &self.coconut),
             ("pineapple", &self.pineapple),
@@ -57,6 +58,7 @@ impl PlantTable {
             ("garden_cherry", &self.garden_cherry),
             ("corn_poppy", &self.corn_poppy),
             ("golden_poppy", &self.golden_poppy),
+            ("heather", &self.heather),
         ]
     }
 }

@@ -137,6 +137,11 @@ A spot is in a range when any of its boxes holds it.
   desert, below 7,000 feet, in coast, valley, foothill and desert](https://plants.sc.egov.usda.gov/DocumentLibrary/plantguide/pdf/pg_esca2.pdf). Its drifts are painted on the ground as well
   as planted (`crates/timefly_core/src/vegetation/blooms.rs`), so the hills show orange from high up, as [the Antelope
   Valley's do](https://en.wikipedia.org/wiki/Eschscholzia_californica). The boxes are the project's own.
+- `plants.json`, `heather`: on open ground between 220 and 850 m, painted from above like the golden poppies. Heath covers [an
+  estimated 21 to 31% of Scotland, above the enclosed farmland and below the montane zone at around
+  600 m](https://www.nature.scot/landscapes-and-habitats/habitat-types/mountains-heaths-and-bogs/heath). [Virtually all of the moorland was once woodland](https://www.environment.gov.scot/media/1197/land-mountains-and-uplands.pdf): the game shows heather
+  only where the land's clearing has taken the trees, so the moors spread as the woods go. The boxes and heights are the
+  project's own estimates.
 - `plants.json`, `wild_cherry` and `garden_cherry`, and `groves.json`: the game has no seasons, so every cherry is in
   blossom. Wild ones are 9 in 100 of the broadleaved trees: *Prunus jamasakura* grows in the
   [low mountains and secondary forests from the Kanto to Kyushu, and is said to be native to Korea](https://en.wikipedia.org/wiki/Prunus_jamasakura).
