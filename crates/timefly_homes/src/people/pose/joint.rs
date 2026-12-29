@@ -27,7 +27,7 @@ const SLICE_M: [f32; 2] = [0.03, 0.018];
 const CUT_M: f32 = 0.0035;
 /// How far (m) from the hand with the cleaver its middle passes, along the blade.
 const REACH_M: f32 = 0.19;
-/// From the middle of the block's near side to the tray, and to the top of the pile.
+/// From what is struck to the tray, and to the top of the pile.
 const TRAY: Vec3 = Vec3::new(0.18, 0.012, 0.135);
 const PILE: Vec3 = Vec3::new(0.18, 2.0 * HALF.y, -0.125);
 /// How many cuts are drawn: those across it, and then those along it.
