@@ -724,6 +724,8 @@ pub struct TileLayout {
     pub mapped_grounds: Vec<Ground>,
     /// The nets, hoops, walls and fences of its mapped courts ([`crate::courts`]).
     pub courts: Vec<crate::courts::PlacedCourts>,
+    /// The advertisements round Times Square ([`crate::billboards`]).
+    pub billboards: Vec<crate::billboards::Billboard>,
     /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
     pub oil_pads: Vec<crate::oilfields::PlacedOilPad>,
 }
@@ -758,6 +760,8 @@ pub struct SettlementSource {
     pub kits: &'static KitTable,
     pub documented: &'static [DocumentedSite],
     pub city_footprints: Arc<Vec<footprint::CityFootprint>>,
+    /// What its cities' pavements and stone streets are laid with.
+    pub paving: Arc<timefly_core::settlement::city::paving::Paving>,
     mapped_skyline: Arc<RwLock<SkylineFootprints>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
@@ -843,6 +847,12 @@ impl SettlementSource {
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             city_footprints: footprint::region_footprints(&grid),
+            paving: Arc::new(timefly_core::settlement::city::paving::Paving::near(
+                timefly_core::settlement::recorded::shipped_cities(),
+                centre,
+                reach_m,
+                grid.spec.snapshot.date(),
+            )),
             mapped_skyline: Default::default(),
             grid,
             settings,
@@ -1064,6 +1074,7 @@ pub struct TileJob {
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
     courts: Vec<crate::courts::PlacedCourts>,
+    billboards: Vec<crate::billboards::Billboard>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
     paddocks_laid: bool,
@@ -1713,6 +1724,7 @@ impl TileJob {
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
             courts: Vec::new(),
+            billboards: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
             paddocks_laid: false,
@@ -2165,6 +2177,7 @@ impl TileJob {
         self.stand_rooftop_water_towers(source, basis, seat.first);
         self.stand_rooftop_badgirs(source, basis, seat.first);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
+        self.seat_main_streets(source, basis, &seat);
         self.seat_street_detail(source, basis, &seat);
         self.seat_grounds(source, basis, &seat);
         Stage::Field {
@@ -2675,6 +2688,54 @@ impl TileJob {
         self.buildings.extend(added);
     }
 
+    /// Notes the main streets round a city district that no map shows, for the carts of the year
+    /// ([`crate::roads::ways`]): those clear of what stands there.
+    fn seat_main_streets(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+    ) {
+        use crate::roads::ways;
+        let (site, _) = &self.sites[seat.index];
+        let year = source.grid.spec.snapshot.date();
+        if !self.survey.detail.street()
+            || !ways::made_up(site, year)
+            || !ways::carts_in(source, self.key)
+        {
+            return;
+        }
+        let survey = &self.survey;
+        let clear = |[a, b]: [DVec2; 2]| {
+            const LOOK_EVERY_M: f64 = 10.0;
+            let (way, length) = (b - a).normalize_and_length();
+            let (middle, half) = ((a + b) * 0.5, DVec2::new(length * 0.5, 1.5));
+            let strip = timefly_core::settlement::layout::OrientedRect {
+                centre: middle.into(),
+                half: half.into(),
+                yaw: -way.y.atan2(way.x),
+            };
+            let n = (length / LOOK_EVERY_M).ceil() as usize;
+            let taken = |k| {
+                let p = a.lerp(b, k as f64 / n as f64);
+                source.works.reserved(p.x, p.y)
+                    || source.works.in_precinct(p.x, p.y)
+                    || timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y)
+                        .is_some()
+            };
+            !survey.blocks.overlaps(&strip)
+                && !source.works.overlaps_landmark(middle, way, half)
+                && !source.works.within_canal(middle, way, half, 0.0)
+                && !(0..=n).any(taken)
+        };
+        let carry = |p| seat.carry.point(basis, p).map(DVec2::from);
+        let ways: Vec<_> = ways::main_streets(site, year, carry)
+            .into_iter()
+            .filter(|w| clear(w.ends))
+            .collect();
+        Arc::make_mut(&mut self.survey.ways).extend(ways);
+    }
+
     /// Lays a paved city district's era street detail
     /// ([`timefly_core::settlement::city::street_detail`]): the pavements round its blocks
     /// from [`timefly_core::settlement::city::street_detail::SIDEWALKS_FROM_CE`], those clear of
@@ -2788,11 +2849,14 @@ impl TileJob {
                 .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
             if let [Some(a), Some(b), Some(c), Some(e)] = corners {
                 paved.push(([a, b, c, e], block.sidewalk_m));
+                let dir = render_to_geo(basis.local_to_dir(x, z));
+                let paint = crate::paving::walk_paint(source.paving.walk(dir, None));
                 crate::street_detail::block_sidewalks(
                     &mut pieces,
                     &ground,
                     [a, b, c, e],
                     block.sidewalk_m,
+                    paint,
                 );
                 crate::street_detail::furnish_block(
                     &mut pieces,
@@ -2950,6 +3014,8 @@ impl TileJob {
         let crossings = self.survey.crossings.clone();
         crate::street_signs::seat::put_up(&mut self.survey, &self.buildings, source, &ground);
         let rect = self.key.rect();
+        self.billboards =
+            crate::billboards::hang(&self.survey, &self.buildings, source, &rect, &ground);
         street_bins::put_out(
             &mut self.survey,
             &crossings,
@@ -3795,6 +3861,7 @@ impl TileJob {
             mapped_playgrounds: self.mapped_playgrounds,
             mapped_grounds: self.mapped_grounds,
             courts: self.courts,
+            billboards: self.billboards,
             oil_pads: self.oil_pads,
         }
     }

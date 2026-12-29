@@ -20,6 +20,7 @@ use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::farms::Livestock;
+use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
 use crate::transport::{cable, stock::Car};
 use crate::voxel::RockKind;
@@ -87,7 +88,7 @@ impl Section {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
-            Section::Trains => "Trains, trams, buses, trucks, tractors and cable cars",
+            Section::Trains => "Trains, trams, buses, trucks, tractors, carts and cable cars",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -204,7 +205,7 @@ impl Find {
         Find::known(ESCALATOR.0)
     }
 
-    /// A bus of London or Karachi, or an ambulance of New York.
+    /// A bus of London or Karachi, an ambulance of New York, or a cart or carriage of any town.
     pub fn bus(kind: Bus) -> Find {
         Find::known(bus(kind).0)
     }
@@ -370,11 +371,35 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
         Bus::Ns => ("bus/ns", "NS bus"),
         Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
         Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
+        Bus::Cart(cart) => self::cart(cart),
+    }
+}
+
+fn cart(cart: Cart) -> (&'static str, &'static str) {
+    match cart {
+        Cart::FarmCart => ("cart/farm-cart", "Farm cart"),
+        Cart::FarmWagon => ("cart/farm-wagon", "Farm wagon"),
+        Cart::Stagecoach => ("cart/stagecoach", "Stagecoach"),
+        Cart::Dray => ("cart/dray", "Brewer's dray"),
+        Cart::Hansom => ("cart/hansom", "Hansom cab"),
+        Cart::Cab => ("cart/cab", "Four-wheeled cab"),
+        Cart::Omnibus => ("cart/omnibus", "Horse omnibus"),
+        Cart::DeliveryVan => ("cart/van", "Horse-drawn delivery van"),
+        Cart::Conestoga => ("cart/conestoga", "Conestoga wagon"),
+        Cart::BullockCart => ("cart/bullock-cart", "Bullock cart"),
+        Cart::SolidCart => ("cart/solid-wheels", "Ox cart with solid wheels"),
+        Cart::PaintedCart => ("cart/costa-rica", "Costa Rican painted oxcart"),
+        Cart::Tonga => ("cart/tonga", "Tonga"),
+        Cart::PekingCart => ("cart/peking", "Peking cart"),
+        Cart::OxDray => ("cart/kyoto", "Japanese ox cart"),
+        Cart::Araba => ("cart/araba", "Araba"),
+        Cart::HighCart => ("cart/high-wheels", "High-wheeled cart"),
+        Cart::CapeWagon => ("cart/cape-wagon", "Cape ox wagon"),
     }
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 33] = {
+const ANIMALS: [(Animal, &str, Section); 34] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -410,6 +435,7 @@ const ANIMALS: [(Animal, &str, Section); 33] = {
         (SnowLeopard, "Snow leopard", Living),
         (Emu, "Emu", Living),
         (IcelandicHorse, "Icelandic horse", Living),
+        (GilaMonster, "Gila monster", Living),
     ]
 };
 
@@ -533,11 +559,12 @@ fn perched_kind(perched: PerchedAnimal) -> Named {
     animal(perched, name, Living)
 }
 
-const AT_SEA: [SeaAnimal; 11] = {
+const AT_SEA: [SeaAnimal; 12] = {
     use SeaAnimal::*;
     [
         Alligator,
         Crocodile,
+        WaterMonitor,
         Shark,
         Whale,
         Dolphin,
@@ -555,6 +582,7 @@ fn sea_kind(sea: SeaAnimal) -> Named {
     let (name, section) = match sea {
         Alligator => ("Alligator", Living),
         Crocodile => ("Crocodile", Living),
+        WaterMonitor => ("Water monitor", Living),
         Shark => ("Shark", Living),
         Whale => ("Whale", Living),
         Dolphin => ("Dolphin", Living),
@@ -799,7 +827,7 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        let buses = Bus::ALL.map(bus);
+        let buses = Bus::every().map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
         for (id, name) in cables.chain(buses).chain([
             CONTAINER_TRUCK,

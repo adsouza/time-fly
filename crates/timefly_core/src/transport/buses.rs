@@ -13,8 +13,10 @@ use bevy_math::DVec2;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
 
+pub mod carts;
 pub mod drive;
 pub mod kinds;
+pub mod laid;
 pub mod lights;
 mod town;
 

@@ -16,7 +16,9 @@ pub mod desert;
 pub mod drinking;
 pub mod early;
 pub mod fauna;
+pub mod gila;
 pub mod grazers;
+pub mod great_herds;
 pub mod herds;
 pub mod horses;
 pub mod limbs;
@@ -96,6 +98,8 @@ pub enum Motion {
     Leg(limbs::Limb, limbs::Bone),
     /// A long tail that sways about its root as the animal walks and turns.
     Sway(Vec3),
+    /// A snake's body, which bends at the joints it is bound to.
+    Spine(snakes::Snake),
 }
 
 #[derive(Clone, Copy)]
@@ -994,6 +998,7 @@ mod tests {
             ("modern_Rhino", Skin::Hide),
             ("modern_Dragon", Skin::Scales),
             ("modern_Python", Skin::Scales),
+            ("modern_GilaMonster", Skin::Beads),
             ("cenozoic_Woolly", Skin::Shag),
             ("cenozoic_StraightTusk", Skin::Hide),
             ("desert_Bactrian", Skin::Shag),

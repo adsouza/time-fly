@@ -76,8 +76,11 @@ mod tests {
             (Pattern::Zebra, "ZEBRA"),
             (Pattern::Tiger, "TIGER"),
             (Pattern::Leopard, "LEOPARD"),
+            (Pattern::Python, "PYTHON"),
+            (Pattern::Boa, "BOA"),
             (Pattern::Giraffe, "GIRAFFE"),
             (Pattern::Pied, "PIED"),
+            (Pattern::Gila, "GILA"),
         ] {
             let line = format!("const {name}: f32 = {:.1};", p.code());
             assert!(wesl.contains(&line), "coat.wesl lacks `{line}`");
@@ -87,6 +90,7 @@ mod tests {
             (Skin::Shag, "SHAG"),
             (Skin::Scales, "SCALES"),
             (Skin::Hide, "HIDE"),
+            (Skin::Beads, "BEADS"),
         ] {
             let line = format!("const {name}: f32 = {:.1};", s.code());
             assert!(wesl.contains(&line), "coat.wesl lacks `{line}`");

@@ -4,7 +4,9 @@
 //! - **Surfaces** ([`Surface`]): weathered baked brick in 1:2:4 proportions laid in English
 //!   bond in mud mortar, mud plaster with cracks, whitewash, bundled reed, thatch, timber
 //!   planks, coursed stone, hide and fired roof tile (pan and cover); and for roads and
-//!   bridges, asphalt (stone chips in tar) and painted steel (riveted plates).
+//!   bridges, asphalt (stone chips in tar) and painted steel (riveted plates); and for old
+//!   streets and pavements, brick, cobbles, setts, slabs and tiles in their patterns
+//!   ([`crate::paving`]).
 //! - **Layers.** Each surface is a colour layer (`Rgba8UnormSrgb`) and a normal-and-roughness
 //!   layer (`Rgba8Unorm`: the tangent-space normal's x and y in red and green, z in blue, the
 //!   roughness in alpha) of [`KIT_TEXTURE_PX`]², with a full mip chain, packed into two texture
@@ -28,9 +30,10 @@ use timefly_texgen::{
 pub const KIT_TEXTURE_PX: u32 = TEXTURE_PX;
 /// The wall one texture spans (m, each way).
 pub const KIT_TEXTURE_M: f32 = 1.2;
-/// All kit textures together, mips included, stay within this many bytes (8 MB: the plan's
-/// 6, and the roads' and bridges' surfaces of 2026-12-27).
-pub const KIT_TEXTURE_BUDGET_BYTES: usize = 8 * 1024 * 1024;
+/// All kit textures together, mips included, stay within this many bytes (14 MB: the plan's
+/// 6, the roads' and bridges' surfaces of 2026-12-27, and the old streets' paving of the day
+/// after).
+pub const KIT_TEXTURE_BUDGET_BYTES: usize = 14 * 1024 * 1024;
 
 /// Brick courses per texture: a course (brick and joint) is a unit, a header two, a stretcher
 /// four (the 1:2:4 brick).
@@ -60,11 +63,27 @@ pub enum Surface {
     Asphalt,
     /// Riveted steel plates under coats of paint: a bridge's towers and girders.
     PaintedSteel,
+    /// Paving bricks in herringbone: old pavements of New England, India and China, and Dutch streets.
+    Herringbone,
+    /// Paving bricks in pairs, turned about: a brick pavement.
+    Basketweave,
+    /// Round river stones set in sand: a street of before the 19th century.
+    Cobbles,
+    /// Squared granite blocks in courses across the street.
+    Setts,
+    /// Small stone cubes in arcs: the pavements of central Europe and Rome's streets.
+    Fans,
+    /// Large sawn or split slabs: York stone, bluestone, basalt.
+    Flags,
+    /// Barcelona's cement tiles, a flower pressed in each.
+    Panot,
+    /// Portugal's small limestone cubes, with waves of black ones.
+    Calcada,
 }
 
 impl Surface {
     /// Every surface, in layer order (`ALL[i].layer() == i`).
-    pub const ALL: [Surface; 11] = [
+    pub const ALL: [Surface; 19] = [
         Surface::BakedBrick,
         Surface::MudPlaster,
         Surface::Whitewash,
@@ -76,6 +95,14 @@ impl Surface {
         Surface::RoofTile,
         Surface::Asphalt,
         Surface::PaintedSteel,
+        Surface::Herringbone,
+        Surface::Basketweave,
+        Surface::Cobbles,
+        Surface::Setts,
+        Surface::Fans,
+        Surface::Flags,
+        Surface::Panot,
+        Surface::Calcada,
     ];
 
     /// Its layer in the texture arrays.
@@ -97,6 +124,14 @@ impl Surface {
             Surface::RoofTile => "roof_tile",
             Surface::Asphalt => "asphalt",
             Surface::PaintedSteel => "painted_steel",
+            Surface::Herringbone => "herringbone",
+            Surface::Basketweave => "basketweave",
+            Surface::Cobbles => "cobbles",
+            Surface::Setts => "setts",
+            Surface::Fans => "fans",
+            Surface::Flags => "flags",
+            Surface::Panot => "panot",
+            Surface::Calcada => "calcada",
         }
     }
 
@@ -120,6 +155,14 @@ impl Surface {
             Surface::RoofTile => [164, 94, 66],
             Surface::Asphalt => [96, 96, 95],
             Surface::PaintedSteel => [176, 176, 174],
+            Surface::Herringbone => [148, 92, 74],
+            Surface::Basketweave => [142, 96, 78],
+            Surface::Cobbles => [134, 128, 117],
+            Surface::Setts => [126, 124, 120],
+            Surface::Fans => [142, 139, 133],
+            Surface::Flags => [158, 152, 139],
+            Surface::Panot => [166, 161, 150],
+            Surface::Calcada => [182, 177, 166],
         }
     }
 
@@ -127,6 +170,9 @@ impl Surface {
     fn relief(self) -> f32 {
         match self {
             Surface::BakedBrick | Surface::Stone => 3.0,
+            Surface::Cobbles => 3.0,
+            Surface::Setts | Surface::Herringbone | Surface::Basketweave | Surface::Fans => 2.2,
+            Surface::Flags | Surface::Panot | Surface::Calcada => 1.6,
             Surface::Reed | Surface::Thatch | Surface::RoofTile | Surface::Asphalt => 2.5,
             Surface::Timber => 1.5,
             Surface::MudPlaster | Surface::Hide | Surface::PaintedSteel => 1.2,
@@ -444,6 +490,306 @@ fn painted_steel(u: f32, v: f32) -> Texel {
     }
 }
 
+/// Paving bricks across a texture of [`Surface::Herringbone`] or [`Surface::Basketweave`], each two
+/// units long: 10 by 20 cm at the pavements' 1.6 m repeat.
+const PAVER_UNITS: f32 = 16.0;
+
+/// A paving brick whose nearest edge is `edge` units off, with its own `id`: its firing, its worn
+/// arrises and the sand in its joints.
+fn paver(u: f32, v: f32, edge: f32, id: u32) -> Texel {
+    let edge = edge - 0.03 * fbm(u, v, 64, 64, 2, 121);
+    let brick = smooth(((edge - 0.035) / 0.05).clamp(0.0, 1.0));
+    let fire = unit(id);
+    let hue = if fire < 0.12 {
+        [1.12, 1.14, 1.08]
+    } else if fire > 0.9 {
+        [0.78, 0.74, 0.78]
+    } else {
+        [1.0, 0.98, 0.96]
+    };
+    let tone = 0.84 + 0.3 * unit(id.rotate_right(11));
+    let grain = 0.88 + 0.24 * fbm(u, v, 48, 48, 3, 122);
+    // Trodden dirt, broad and faint, so that the repeat doesn't show.
+    let dirt = 0.93 + 0.14 * fbm(u, v, 3, 3, 3, 123);
+    let worn = 0.86 + 0.14 * smooth((edge / 0.2).clamp(0.0, 1.0));
+    let sand = 0.62 + 0.2 * periodic_noise(u, v, 128, 128, 124);
+    let shade = [0, 1, 2].map(|k| {
+        let face = tone * hue[k] * grain * worn;
+        let joint = sand * [0.86, 1.0, 1.04][k];
+        (joint + (face - joint) * brick) * dirt
+    });
+    Texel {
+        shade,
+        height: 0.15 + 0.7 * brick + 0.15 * grain,
+        rough: 0.95 - 0.12 * brick,
+    }
+}
+
+/// Bricks laid square to one another in zigzags, each end against its neighbour's side.
+fn herringbone(u: f32, v: f32) -> Texel {
+    let (x, y) = (u * PAVER_UNITS, v * PAVER_UNITS);
+    let (i, j) = (x.floor(), y.floor());
+    let (fx, fy) = (x - i, y - j);
+    // Along each row of units the bricks repeat every four: one lying, then two standing halves.
+    let (dx, dy, ci, cj, lying) = match (i - j).rem_euclid(4.0) as u32 {
+        0 => (fx, fy.min(1.0 - fy), i, j, 0),
+        1 => (1.0 - fx, fy.min(1.0 - fy), i - 1.0, j, 0),
+        2 => (fx.min(1.0 - fx), 1.0 - fy, i, j - 1.0, 1),
+        _ => (fx.min(1.0 - fx), fy, i, j, 1),
+    };
+    let wrap = |c: f32| c.rem_euclid(PAVER_UNITS) as u32;
+    let id = hash3(wrap(ci), wrap(cj), 125 + lying);
+    paver(u, v, dx.min(dy), id)
+}
+
+/// Bricks laid in pairs, each pair turned across the ones beside it.
+fn basketweave(u: f32, v: f32) -> Texel {
+    let (x, y) = (u * PAVER_UNITS, v * PAVER_UNITS);
+    let (i, j) = ((x / 2.0).floor(), (y / 2.0).floor());
+    let (fx, fy) = (x - 2.0 * i, y - 2.0 * j);
+    let across = ((i + j).rem_euclid(2.0)) as u32;
+    let (along, over) = if across == 0 { (fx, fy) } else { (fy, fx) };
+    let half = over.floor().min(1.0);
+    let edge = along
+        .min(2.0 - along)
+        .min(over - half)
+        .min(half + 1.0 - over);
+    let wrap = |c: f32| c.rem_euclid(PAVER_UNITS / 2.0) as u32;
+    paver(u, v, edge, hash3(wrap(i), wrap(j), 127 + half as u32))
+}
+
+/// Cobbles in a row across the texture, and rows down it: stones of 11 to 14 cm at the streets'
+/// 1.6 m repeat.
+const COBBLES: [u32; 2] = [12, 14];
+
+/// The cobbles nearest to `(u, v)`: how far (stones) the nearest's middle lies, how far inside its
+/// own share of the ground this is, and its id. They lie nested, each row moved half a stone, and a
+/// little anyhow.
+fn cobble(u: f32, v: f32) -> (f32, f32, u32) {
+    let [across, rows] = COBBLES;
+    let (x, y) = (u * across as f32, v * rows as f32);
+    let (mut first, mut second, mut id) = (f32::MAX, f32::MAX, 0);
+    let row = y.floor() as i32;
+    for j in row - 1..=row + 1 {
+        let shift = 0.5 * j.rem_euclid(2) as f32;
+        let column = (x - shift).floor() as i32;
+        for i in column - 1..=column + 1 {
+            let wrapped = |c: i32, n: u32| c.rem_euclid(n as i32) as u32;
+            let h = hash3(wrapped(i, across), wrapped(j, rows), 133);
+            let px = i as f32 + shift + 0.5 + 0.34 * (unit(h) - 0.5);
+            let py = j as f32 + 0.5 + 0.34 * (unit(h.rotate_right(7)) - 0.5);
+            // Each stone claims a little more or less than its share.
+            let d = (px - x).hypot(py - y) - 0.12 * (unit(h.rotate_right(14)) - 0.5);
+            if d < first {
+                (second, first, id) = (first, d, h);
+            } else if d < second {
+                second = d;
+            }
+        }
+    }
+    (first, 0.5 * (second - first), id)
+}
+
+/// River cobbles: round heads of many greys and browns, standing out of packed earth.
+fn cobbles(u: f32, v: f32) -> Texel {
+    let (from_middle, from_next, id) = cobble(u, v);
+    // The corners between stones are the earth's.
+    let inside = from_next.min(0.8 * (0.62 - from_middle));
+    let stone = smooth(((inside - 0.025) / 0.09).clamp(0.0, 1.0));
+    let dome = smooth((inside / 0.4).clamp(0.0, 1.0));
+    let kind = unit(id.rotate_right(9));
+    let hue = if kind < 0.3 {
+        [1.05, 1.0, 0.92]
+    } else if kind < 0.45 {
+        [0.96, 0.99, 1.04]
+    } else {
+        [1.0, 1.0, 0.98]
+    };
+    let tone = 0.8 + 0.38 * unit(id.rotate_right(17));
+    let grain = 0.9 + 0.2 * fbm(u, v, 40, 40, 3, 134);
+    let earth = 0.48 + 0.18 * periodic_noise(u, v, 128, 128, 135);
+    let shade = [0, 1, 2].map(|k| {
+        let face = tone * hue[k] * grain * (0.74 + 0.32 * dome);
+        let joint = earth * [1.04, 0.98, 0.86][k];
+        joint + (face - joint) * stone
+    });
+    Texel {
+        shade,
+        height: 0.1 + stone * (0.35 + 0.5 * dome),
+        rough: 0.95 - 0.25 * stone * dome,
+    }
+}
+
+/// Courses of setts across the texture's `u`: each 10 cm deep at the streets' 1.6 m repeat.
+const SETT_COURSES: f32 = 16.0;
+
+/// Granite setts: courses running across the street, broken joints, worn round at the edges.
+fn setts(u: f32, v: f32) -> Texel {
+    let x = u * SETT_COURSES + 0.10 * (periodic_noise(u, v, 4, 8, 141) - 0.5);
+    let course = x.floor();
+    let fx = x - course;
+    let c = course.rem_euclid(SETT_COURSES) as u32;
+    // Nine stones along each course of 1.6 m, their joints moved a little by hand.
+    const LONG: f32 = 9.0;
+    let y = v * LONG + 0.5 * course.rem_euclid(2.0) + 0.3 * unit(hash3(c, 0, 142));
+    let joint = |k: f32| k + 0.22 * (unit(hash3(k.rem_euclid(LONG) as u32, c, 143)) - 0.5);
+    let near = y.round();
+    let k = if y >= joint(near) { near } else { near - 1.0 };
+    let id = hash3(k.rem_euclid(LONG) as u32, c, 144);
+    let dy = (y - joint(k)).min(joint(k + 1.0) - y) * (SETT_COURSES / LONG);
+    let edge = fx.min(1.0 - fx).min(dy) - 0.05 * fbm(u, v, 48, 48, 2, 145);
+    let stone = smooth(((edge - 0.03) / 0.09).clamp(0.0, 1.0));
+    let dome = smooth((edge / 0.42).clamp(0.0, 1.0));
+    let tone = 0.78 + 0.42 * unit(id);
+    let warm = 0.06 * (unit(id.rotate_right(13)) - 0.5);
+    let grain = 0.86 + 0.28 * fbm(u, v, 64, 64, 3, 146);
+    let shade = [1.0 + warm, 1.0, 1.0 - warm].map(|hue| {
+        let face = tone * hue * grain * (0.82 + 0.22 * dome);
+        0.5 + (face - 0.5) * stone
+    });
+    Texel {
+        shade,
+        height: 0.1 + stone * (0.45 + 0.4 * dome),
+        rough: 0.93 - 0.2 * dome,
+    }
+}
+
+/// Stone cubes along one arc of [`Surface::Fans`], and arcs up the texture: cubes of 8 cm at the
+/// 1.6 m repeat.
+const FAN_CUBES: f32 = 20.0;
+/// How far (textures) an arc rises over its ends.
+const FAN_RISE: f32 = 0.19;
+
+/// Small cubes laid in segments of arcs, one over the other, as central Europe paves its
+/// pavements and Rome its streets.
+fn fans(u: f32, v: f32) -> Texel {
+    let across = 2.0 * u.rem_euclid(1.0) - 1.0;
+    let arc = v + FAN_RISE * across * across;
+    let y = arc * FAN_CUBES;
+    let row = y.floor();
+    let fy = y - row;
+    let r = row.rem_euclid(FAN_CUBES) as u32;
+    // Rows break joint; the cubes shrink a little toward an arc's steep ends.
+    let bent = across * (1.0 - 0.10 * across * across) / 0.90;
+    let x = (bent + 1.0) * 0.5 * FAN_CUBES + 0.5 * (r % 2) as f32;
+    let jog = 0.12 * (unit(hash3(r, 1, 151)) - 0.5);
+    let k = (x + jog).floor();
+    let fx = x + jog - k;
+    let id = hash3(k.rem_euclid(FAN_CUBES) as u32, r, 152);
+    let seam = (1.0 - across.abs()) * 0.5 * FAN_CUBES;
+    let edge = fx.min(1.0 - fx).min(fy.min(1.0 - fy)).min(seam + 0.02);
+    let edge = edge - 0.05 * fbm(u, v, 64, 64, 2, 153);
+    let stone = smooth(((edge - 0.05) / 0.12).clamp(0.0, 1.0));
+    let tone = 0.78 + 0.4 * unit(id);
+    let warm = 0.08 * (unit(id.rotate_right(13)) - 0.5);
+    let grain = 0.9 + 0.2 * fbm(u, v, 64, 64, 2, 154);
+    let shade = [1.0 + warm, 1.0, 1.0 - warm].map(|hue| {
+        let face = tone * hue * grain;
+        0.5 + (face - 0.5) * stone
+    });
+    Texel {
+        shade,
+        height: 0.2 + 0.65 * stone,
+        rough: 0.92 - 0.15 * stone,
+    }
+}
+
+/// Courses of slabs across the texture's `u`: each 64 cm deep at the pavements' 3.2 m repeat.
+const FLAG_COURSES: f32 = 5.0;
+
+/// Large slabs in courses across the pavement, each of its own length and tone, riven and worn.
+fn flags(u: f32, v: f32) -> Texel {
+    const LONG: f32 = 4.0;
+    let x = u * FLAG_COURSES;
+    let course = x.floor();
+    let fx = x - course;
+    let c = course.rem_euclid(FLAG_COURSES) as u32;
+    let y = v * LONG + unit(hash3(c, 0, 161));
+    let joint = |k: f32| k + 0.5 * (unit(hash3(k.rem_euclid(LONG) as u32, c, 162)) - 0.5);
+    let near = y.round();
+    let k = if y >= joint(near) { near } else { near - 1.0 };
+    let id = hash3(k.rem_euclid(LONG) as u32, c, 163);
+    let dy = (y - joint(k)).min(joint(k + 1.0) - y) * (FLAG_COURSES / LONG);
+    let edge = fx.min(1.0 - fx).min(dy) - 0.006 * fbm(u, v, 48, 48, 2, 164);
+    let slab = smooth(((edge - 0.006) / 0.018).clamp(0.0, 1.0));
+    let tone = 0.86 + 0.26 * unit(id);
+    let warm = 0.09 * (unit(id.rotate_right(13)) - 0.5);
+    let bed = fbm(u, v, 9, 14, 4, 165 + id % 7 * 11);
+    let grain = 0.94 + 0.12 * periodic_noise(u, v, 128, 128, 166);
+    let shade = [1.0 + warm, 1.0, 1.0 - warm].map(|hue| {
+        let face = tone * hue * grain * (0.86 + 0.28 * bed);
+        0.55 + (face - 0.55) * slab
+    });
+    Texel {
+        shade,
+        height: 0.2 + 0.5 * slab + 0.2 * bed,
+        rough: 0.92 - 0.12 * slab,
+    }
+}
+
+/// Tiles across a texture of [`Surface::Panot`]: 20 cm each at its 80 cm repeat.
+const PANOTS: f32 = 4.0;
+
+/// Barcelona's flower tile: four petals round an eye, pressed as grooves in grey cement.
+fn panot(u: f32, v: f32) -> Texel {
+    let (x, y) = (u * PANOTS, v * PANOTS);
+    let (i, j) = (x.floor(), y.floor());
+    let (px, py) = (x - i - 0.5, y - j - 0.5);
+    let edge = 0.5 - px.abs().max(py.abs());
+    let r = px.hypot(py);
+    // The petals are four rounds on the tile's diagonals, cut off by the eye.
+    let petal = (px.abs() - 0.185).hypot(py.abs() - 0.185) - 0.165;
+    let groove = |d: f32| 1.0 - smooth((d.abs() / 0.024).clamp(0.0, 1.0));
+    let eye = r - 0.095;
+    let vein = if r > 0.1 && r < 0.3 {
+        groove((px.abs() - py.abs()) * 0.7) * 0.7
+    } else {
+        0.0
+    };
+    let petals = if eye > 0.0 { groove(petal) } else { 0.0 };
+    let cut = petals.max(groove(eye)).max(vein);
+    let joint = 1.0 - smooth((edge / 0.022).clamp(0.0, 1.0));
+    let wrap = |c: f32| c.rem_euclid(PANOTS) as u32;
+    let tone = 0.92 + 0.16 * unit(hash3(wrap(i), wrap(j), 171));
+    let worn = 0.9 + 0.2 * fbm(u, v, 6, 6, 4, 172);
+    let grain = 0.95 + 0.1 * periodic_noise(u, v, 128, 128, 173);
+    let shade = tone * worn * grain * (1.0 - 0.36 * cut) * (1.0 - 0.45 * joint);
+    Texel {
+        shade: [shade, shade, shade * 0.99],
+        height: 0.8 - 0.45 * cut - 0.55 * joint,
+        rough: 0.88,
+    }
+}
+
+/// Cubes across a texture of [`Surface::Calcada`]: 5 cm each at its 3.2 m repeat.
+const CALCADA_CUBES: u32 = 60;
+
+/// Portuguese pavement: small broken cubes of white limestone, with a wave of black ones.
+fn calcada(u: f32, v: f32) -> Texel {
+    let cells = worley(u, v, CALCADA_CUBES, 181);
+    let inside = 0.5 * (cells.f2 - cells.f1);
+    let stone = smooth(((inside - 0.02) / 0.12).clamp(0.0, 1.0));
+    // Two waves along the street, one band of them for each repeat across it.
+    let ragged = 0.012 * (unit(cells.id) - 0.5);
+    let middle = 0.38 + 0.075 * (2.0 * std::f32::consts::TAU * u).sin();
+    let off = (v.rem_euclid(1.0) - middle + ragged).abs();
+    let black = 1.0 - smooth(((off - 0.085) / 0.006).clamp(0.0, 1.0));
+    let tone = 0.86 + 0.28 * unit(cells.id.rotate_right(11));
+    let worn = 0.93 + 0.14 * fbm(u, v, 5, 5, 4, 182);
+    let white = [1.02, 1.0, 0.95];
+    let basalt = [0.24, 0.245, 0.26];
+    let shade = [0, 1, 2].map(|k| {
+        let face = (white[k] + (basalt[k] - white[k]) * black) * tone * worn;
+        let joint = 0.52 * (1.0 - 0.6 * black);
+        joint + (face - joint) * stone
+    });
+    Texel {
+        shade,
+        height: 0.3 + 0.5 * stone,
+        rough: 0.8 - 0.15 * stone,
+    }
+}
+
 fn texel(surface: Surface, u: f32, v: f32) -> Texel {
     match surface {
         Surface::BakedBrick => baked_brick(u, v),
@@ -457,6 +803,14 @@ fn texel(surface: Surface, u: f32, v: f32) -> Texel {
         Surface::RoofTile => roof_tile(u, v),
         Surface::Asphalt => asphalt(u, v),
         Surface::PaintedSteel => painted_steel(u, v),
+        Surface::Herringbone => herringbone(u, v),
+        Surface::Basketweave => basketweave(u, v),
+        Surface::Cobbles => cobbles(u, v),
+        Surface::Setts => setts(u, v),
+        Surface::Fans => fans(u, v),
+        Surface::Flags => flags(u, v),
+        Surface::Panot => panot(u, v),
+        Surface::Calcada => calcada(u, v),
     }
 }
 

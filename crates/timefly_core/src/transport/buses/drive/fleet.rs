@@ -3,6 +3,8 @@ use bevy_math::DVec2;
 
 use super::{Bus, DECIDE_M, Dice, Halt, ONE_PLACE_M, OnGround, Pose, Roads, Traffic, World, meet};
 use crate::geo::{geo_to_latlon, render_to_geo};
+use crate::region::frame::FrameBasis;
+use crate::transport::buses::Network;
 use crate::transport::buses::kinds::Mix;
 use crate::transport::buses::lights::Lights;
 
@@ -57,6 +59,12 @@ impl Fleet {
             wait: 0.0,
             filling: FILL_S,
         }
+    }
+
+    /// Has them all go on along the streets of `net`, once those known have changed. Any with no
+    /// street there are taken off.
+    pub fn follow(&mut self, net: &Network, basis: &FrameBasis) {
+        self.buses.retain_mut(|b| b.track.follow(net, basis));
     }
 
     /// Lets `dt` seconds pass, with the eye over `eye`.

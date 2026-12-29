@@ -244,8 +244,9 @@ fn the_grand_canal_is_dug_from_end_to_end() {
         }
     }
     assert!(walked_m > 3_500.0, "{walked_m} m");
-    // Another city's painted canals are not dug.
-    let amsterdam = for_region(&courses, &spec(52.37, 4.89, 2026));
+    // Another city's painted canals are not dug (Bruges', in the same region, are).
+    let mut amsterdam = for_region(&courses, &spec(52.37, 4.89, 2026));
+    amsterdam.retain(|p| !p.reach.starts_with("bruges"));
     assert!(!amsterdam.is_empty() && dug(&amsterdam).is_empty());
 }
 

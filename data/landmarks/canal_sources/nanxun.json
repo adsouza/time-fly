@@ -1,0 +1,998 @@
+{
+"canal": {
+  "id": "nanxun-canals",
+  "name": "Canals of Nanxun",
+  "reaches": [
+    {
+      "id": "nanxun-canal-1",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-2",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-3",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-4",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-5",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-6",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-7",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-8",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-9",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-10",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-11",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-12",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-13",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-14",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-15",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-16",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-17",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-18",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-19",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-20",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-21",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-22",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-23",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-24",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-25",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-26",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-27",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-28",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-29",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-30",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-31",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-32",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-33",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-34",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-35",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-36",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-37",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-38",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-39",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-40",
+      "name": "Canals of Nanxun",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-41",
+      "name": "甲午港",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-42",
+      "name": "薛塘",
+      "width_m": 12.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 12 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanxun-canal-43",
+      "name": "頔塘",
+      "width_m": 74.0,
+      "depth_m": 2.0,
+      "level_m": 1.6,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1252,
+          "state": "water",
+          "caption": "a canal of the town",
+          "sources": [
+            "Wikipedia, Nanxun, Huzhou (the town of the 13th century where its river meets the old canal, its streets along the water; the year is a call). https://en.wikipedia.org/wiki/Nanxun,_Huzhou",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 74 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["nanxun-canal-1",[[30880687,120416500],[30880397,120416636],[30879269,120417286],[30878976,120417430],[30878815,120417559],[30878758,120417572],[30878661,120417536],[30878546,120417528],[30878442,120417577],[30878146,120417885],[30874100,120419800],[30872585,120420187]]],
+["nanxun-canal-2",[[30874811,120432932],[30874339,120431400],[30874509,120431072],[30874540,120430951],[30874500,120430666],[30874423,120430614],[30873999,120430566],[30873823,120430473],[30873651,120429892],[30873441,120429378],[30873358,120429224],[30873177,120429170],[30872636,120429206],[30871955,120429430],[30871161,120429267],[30870627,120429406],[30870093,120429500],[30869948,120428704],[30869850,120428348]]],
+["nanxun-canal-3",[[30881384,120429101],[30881049,120429301],[30880365,120429574],[30879292,120429934],[30877759,120430509],[30876989,120430835],[30876297,120430969],[30876220,120431015],[30876174,120431159],[30876226,120431832],[30876154,120432084],[30875980,120432210],[30875673,120432328],[30875543,120432415],[30875424,120432528],[30875327,120432690],[30875234,120432767],[30874811,120432932]]],
+["nanxun-canal-4",[[30880454,120425191],[30880480,120424882],[30880607,120424415],[30880850,120424165],[30881168,120423950],[30881404,120423606],[30881610,120423176],[30881656,120422449],[30881598,120421945],[30881659,120420732],[30881351,120419136],[30881436,120418299],[30881631,120417633]]],
+["nanxun-canal-5",[[30867264,120426299],[30866211,120426668],[30865499,120426856],[30865337,120426787],[30865182,120426536],[30864912,120425762],[30864446,120423636],[30864105,120422569]]],
+["nanxun-canal-6",[[30869498,120436554],[30869104,120436427],[30868453,120436530],[30867896,120436530],[30867109,120436664],[30866946,120436569],[30866654,120436641],[30865873,120436696],[30865492,120436785],[30864617,120436807],[30864190,120436870]]],
+["nanxun-canal-7",[[30864105,120422569],[30864057,120421761],[30864075,120420875],[30863286,120417937],[30863055,120416500]]],
+["nanxun-canal-8",[[30884500,120433947],[30883827,120433297],[30883437,120432879],[30883131,120432443],[30882536,120431689],[30882235,120431185],[30882033,120430675],[30881853,120430097],[30881384,120429101]]],
+["nanxun-canal-9",[[30877553,120425926],[30877823,120426775],[30878282,120428560],[30880826,120427281]]],
+["nanxun-canal-10",[[30884078,120424304],[30884180,120424769],[30884246,120425233],[30884230,120425488],[30884163,120425744],[30883856,120426166],[30883262,120426888],[30882719,120427416],[30881239,120428677]]],
+["nanxun-canal-11",[[30868180,120421728],[30868198,120422109],[30867982,120422604],[30867587,120423016],[30866648,120423343],[30866887,120424584],[30867264,120426299]]],
+["nanxun-canal-12",[[30872157,120418478],[30871004,120418638],[30870782,120418505],[30869370,120419042],[30868377,120419314],[30867773,120419453]]],
+["nanxun-canal-13",[[30873874,120425731],[30873976,120425562],[30873703,120424495],[30873155,120423103],[30872919,120422362],[30872748,120421694],[30872708,120421478],[30872886,120421127]]],
+["nanxun-canal-14",[[30869498,120436554],[30870445,120436279],[30870694,120435881],[30871292,120435660],[30871258,120435109],[30871698,120434941],[30872150,120434807],[30872286,120435031],[30872460,120435236]]],
+["nanxun-canal-15",[[30871898,120417263],[30872495,120417093],[30872795,120416964],[30872919,120416948],[30873014,120416995],[30873166,120417262],[30873223,120417485],[30873390,120417664],[30874154,120417284],[30874828,120417038],[30874635,120416500]]],
+["nanxun-canal-16",[[30867773,120419453],[30867079,120417720],[30866231,120417881],[30865942,120416500]]],
+["nanxun-canal-17",[[30880454,120425191],[30880715,120425147],[30882158,120424688],[30882741,120424552],[30884078,120424304]]],
+["nanxun-canal-18",[[30874858,120433730],[30875014,120435375],[30875103,120436562],[30875226,120436859],[30876061,120436852]]],
+["nanxun-canal-19",[[30868180,120421728],[30868674,120421685],[30868761,120421715],[30868836,120421796],[30868855,120421913],[30868914,120422056],[30869029,120422064],[30869377,120421923],[30869634,120421848],[30870390,120421675],[30870488,120422106],[30870731,120422745]]],
+["nanxun-canal-20",[[30872460,120435236],[30873482,120434356],[30874858,120433730]]],
+["nanxun-canal-21",[[30884500,120422092],[30883877,120422079],[30883862,120422664],[30883944,120423686],[30884078,120424304]]],
+["nanxun-canal-22",[[30867264,120426299],[30867653,120427784],[30867899,120428917]]],
+["nanxun-canal-23",[[30867773,120419453],[30868144,120420952],[30868180,120421728]]],
+["nanxun-canal-24",[[30883895,120416500],[30883936,120416997],[30884055,120417336],[30884192,120417591],[30884500,120418603]]],
+["nanxun-canal-25",[[30862269,120422858],[30864105,120422569]]],
+["nanxun-canal-26",[[30880826,120427281],[30880442,120425332],[30880454,120425191]]],
+["nanxun-canal-27",[[30872181,120424216],[30872868,120426079]]],
+["nanxun-canal-28",[[30872585,120420187],[30872157,120418478]]],
+["nanxun-canal-29",[[30872360,120437000],[30872460,120435236]]],
+["nanxun-canal-30",[[30881239,120428677],[30880826,120427281]]],
+["nanxun-canal-31",[[30874172,120427045],[30873964,120426622],[30873848,120426070],[30873874,120425731]]],
+["nanxun-canal-32",[[30872157,120418478],[30871880,120417576],[30871898,120417263]]],
+["nanxun-canal-33",[[30872886,120421127],[30873925,120420742]]],
+["nanxun-canal-34",[[30872868,120426079],[30873874,120425731]]],
+["nanxun-canal-35",[[30872868,120426079],[30872962,120426445],[30873093,120427245]]],
+["nanxun-canal-36",[[30877650,120425894],[30877551,120425429],[30877465,120424874]]],
+["nanxun-canal-37",[[30872886,120421127],[30872585,120420187]]],
+["nanxun-canal-38",[[30862000,120421975],[30862269,120422858]]],
+["nanxun-canal-39",[[30874811,120432932],[30874858,120433730]]],
+["nanxun-canal-40",[[30871898,120417263],[30871891,120416929],[30871768,120416500]]],
+["nanxun-canal-41",[[30866946,120436569],[30866681,120435676],[30866627,120435185],[30866844,120434948],[30867122,120434806],[30867190,120434371],[30867000,120433390],[30866668,120432220],[30866572,120431800],[30866586,120431508],[30866735,120431381],[30867000,120431318],[30867082,120431002],[30867088,120430701],[30867034,120430235],[30866905,120429847],[30866694,120429504]]],
+["nanxun-canal-42",[[30862000,120430695],[30865651,120429835],[30866694,120429504],[30866790,120429341],[30867207,120429080],[30867981,120428897],[30869952,120428318],[30870928,120427937],[30873179,120427219],[30874172,120427045],[30877650,120425894],[30878550,120425628],[30879849,120425317],[30880249,120425292],[30880442,120425332]]],
+["nanxun-canal-43",[[30884500,120421690],[30884199,120421402],[30881896,120418428],[30881631,120417633],[30881380,120416500]]]
+]}

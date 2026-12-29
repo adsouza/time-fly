@@ -14,14 +14,16 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::discoveries::Find;
+use timefly_core::transport::arrivals;
 use timefly_core::transport::stock::Car as Engine;
-use timefly_core::transport::subway::Station;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
+use timefly_core::transport::subway::{Station, stations};
 use timefly_railways::subway::trains::{
     Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, signs, slide_m,
 };
 use timefly_railways::subway::{Era, Plan};
 
+use super::clocks::Clocks;
 use super::{finished, seen, tunnel_part};
 use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
 use crate::scatter::ScatterAnchor;
@@ -81,6 +83,7 @@ fn step_of(lit: f32) -> usize {
 struct CarMeshes {
     body: Handle<Mesh>,
     inside: Handle<Mesh>,
+    ads: Handle<Mesh>,
     riders: Handle<Mesh>,
     shut: Handle<Mesh>,
     leaves: [Handle<Mesh>; 2],
@@ -91,6 +94,7 @@ impl CarMeshes {
         Self {
             body: meshes.add(car.body),
             inside: meshes.add(car.inside),
+            ads: meshes.add(car.ads),
             riders: meshes.add(car.riders),
             shut: meshes.add(car.shut),
             leaves: [car.fore, car.aft].map(|m| meshes.add(m)),
@@ -258,6 +262,9 @@ struct Line {
 /// The trains of a station near the fly.
 pub(super) struct Trains {
     lines: Vec<Line>,
+    /// The station's number in the table.
+    index: usize,
+    clocks: Clocks,
     /// When they were last looked at (s).
     clock_s: Option<f64>,
 }
@@ -268,6 +275,7 @@ pub(super) struct Frame<'a, 'w, 's> {
     pub meshes: &'a mut Assets<Mesh>,
     pub cars: &'a CarPaints,
     pub plain: &'a Handle<StandardMaterial>,
+    pub ads: &'a Handle<StandardMaterial>,
     pub yard: &'a mut Yard,
     pub era: Era,
     pub clock_s: f64,
@@ -285,8 +293,11 @@ impl Trains {
                 lent: None,
             }
         });
+        let all = stations().iter();
         Self {
             lines: lines.collect(),
+            index: all.take_while(|s| s.stop != station.stop).count(),
+            clocks: Clocks::new(plan.clocks()),
             clock_s: None,
         }
     }
@@ -311,6 +322,20 @@ impl Trains {
         for line in &mut self.lines {
             line.run(frame, plan, station_root, last_s.unwrap_or(frame.clock_s));
         }
+        let (index, lines) = (self.index, &self.lines);
+        let next = |platform| {
+            let services: Vec<Service> = lines.iter().map(|l| l.service.clone()).collect();
+            arrivals::under(index, &services, platform, frame.era.year, frame.clock_s)
+        };
+        let (commands, meshes) = (&mut *frame.commands, &mut *frame.meshes);
+        self.clocks.show(
+            commands,
+            meshes,
+            frame.plain,
+            station_root,
+            frame.clock_s,
+            next,
+        );
     }
 }
 
@@ -564,6 +589,7 @@ impl Running {
             };
             let straight = Transform::default();
             hang(&meshes.inside, frame.plain, straight);
+            hang(&meshes.ads, frame.ads, straight);
             let riders = hang(&meshes.riders, frame.plain, straight);
             let side = own_side(side, pose.turned);
             let shut = hang(&meshes.shut, outside, facing(-side));

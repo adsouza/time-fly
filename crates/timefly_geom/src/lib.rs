@@ -277,6 +277,21 @@ fn flat_mesh(positions: &[Vec3], triangles: &[[usize; 3]]) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
 }
 
+/// Triangles by their corners, with their normals and vertex colours.
+pub fn painted_mesh(
+    positions: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+    colours: Vec<[f32; 4]>,
+) -> Mesh {
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
+}
+
 // Sweep elliptical sections along +X. Each section gives x, height,
 // vertical radius and half-width.
 pub fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {
@@ -301,6 +316,74 @@ pub fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {
             &[[0, 1, 2], [3, 4, 5]],
         );
     }
+}
+
+/// A smooth body through `sections` (as [`profile`]'s), closed at both ends: a ring of `cols`
+/// points about every `step` along it, its line and its girth curving through the sections without
+/// overshooting them.
+pub fn loft(b: &mut Builder, sections: &[[f32; 4]], step: f32, cols: usize) {
+    let ends = [sections[0][0], sections[sections.len() - 1][0]];
+    loft_between(b, sections, ends, step, cols);
+}
+
+/// The piece of a [`loft`] from one `x` to another, closed at both.
+pub fn loft_between(
+    b: &mut Builder,
+    sections: &[[f32; 4]],
+    [from, to]: [f32; 2],
+    step: f32,
+    cols: usize,
+) {
+    let long = to - from;
+    let rows = (long / step).ceil().max(1.0) as usize;
+    let ring = |along: f32| section_through(sections, from + long * along);
+    b.sheet(rows, cols, |around, along| {
+        let [x, y, h, w] = ring(along);
+        let (s, c) = (std::f32::consts::TAU * around).sin_cos();
+        Vec3::new(x, y + h * c, w * s)
+    });
+    for (along, turn) in [(0.0, -1.0), (1.0, 1.0)] {
+        let [x, y, h, w] = ring(along);
+        b.sheet(1, cols, |around, out| {
+            let (s, c) = (std::f32::consts::TAU * turn * around).sin_cos();
+            Vec3::new(x, y + h * c * (1.0 - out), w * s * (1.0 - out))
+        });
+    }
+}
+
+/// The section at `x` on the smooth curve through `sections`: a cubic between neighbours whose
+/// slope at each is the harmonic mean of the slopes either side, and level at a peak (Fritsch and
+/// Butland 1984).
+pub fn section_through(sections: &[[f32; 4]], x: f32) -> [f32; 4] {
+    let last = sections.len() - 1;
+    let k = sections[1..last].partition_point(|s| s[0] < x);
+    let (a, b) = (sections[k], sections[k + 1]);
+    let long = b[0] - a[0];
+    let t = ((x - a[0]) / long).clamp(0.0, 1.0);
+    let rise = |i: usize, c: usize| {
+        (sections[i + 1][c] - sections[i][c]) / (sections[i + 1][0] - sections[i][0])
+    };
+    let slope = |i: usize, c: usize| {
+        if i == 0 || i == last {
+            return rise(i.min(last - 1), c);
+        }
+        let (before, after) = (rise(i - 1, c), rise(i, c));
+        if before * after <= 0.0 {
+            0.0
+        } else {
+            2.0 * before * after / (before + after)
+        }
+    };
+    std::array::from_fn(|c| {
+        if c == 0 {
+            return a[0] + long * t;
+        }
+        let (t2, t3) = (t * t, t * t * t);
+        (2.0 * t3 - 3.0 * t2 + 1.0) * a[c]
+            + (t3 - 2.0 * t2 + t) * long * slope(k, c)
+            + (3.0 * t2 - 2.0 * t3) * b[c]
+            + (t3 - t2) * long * slope(k + 1, c)
+    })
 }
 
 /// A faceted ellipsoid.
@@ -408,6 +491,38 @@ pub fn coloured_mesh<const N: usize>(parts: [(Builder, [u8; 3]); N]) -> Mesh {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_loft_runs_smoothly_through_its_sections_and_faces_out() {
+        let sections = [
+            [-1.0, 0.0, 0.1, 0.1],
+            [0.0, 0.2, 0.4, 0.5],
+            [0.5, 0.2, 0.4, 0.5],
+            [1.0, 0.1, 0.2, 0.3],
+        ];
+        for s in sections {
+            let through = super::section_through(&sections, s[0]);
+            for (a, b) in s.into_iter().zip(through) {
+                assert!((a - b).abs() < 1e-6, "{s:?} {through:?}");
+            }
+        }
+        for k in 0..=40 {
+            let [_, y, h, w] = super::section_through(&sections, -1.0 + 0.05 * k as f32);
+            assert!((0.0..=0.2001).contains(&y) && h <= 0.4001 && w <= 0.5001);
+        }
+        let mut b = super::Builder::default();
+        super::loft(&mut b, &sections, 0.05, 16);
+        let middle = Vec3::new(0.25, 0.2, 0.0);
+        for t in b.faces() {
+            let n = (t[1] - t[0]).cross(t[2] - t[0]);
+            let at = (t[0] + t[1] + t[2]) / 3.0;
+            let axis = Vec3::new(at.x.clamp(-0.9, 0.9), 0.15, 0.0);
+            assert!(n.length() < 1e-9 || n.dot(at - axis) > -1e-6, "{t:?}");
+        }
+        let long = b.positions().iter().map(|p| p.x);
+        assert_eq!(long.fold(f32::MIN, f32::max), 1.0);
+        assert!(b.positions().iter().any(|p| p.distance(middle) > 0.39));
+    }
+
     use super::*;
 
     fn corners(mesh: &Mesh) -> (Vec<Vec3>, Vec<Vec3>, Vec<[f32; 2]>) {

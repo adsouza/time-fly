@@ -1606,8 +1606,10 @@ fn terrain_normal(
     return normal_between(params, xz, lit_heights_beside(inner, apron, params, xz, e), e);
 }
 
-// How far to each side of xz `terrain_normal` reads the ground.
+// How far to each side of xz `terrain_normal` reads the ground: closer beside a narrow bank, a
+// canal's, or the level street 8 m off it is shaded as the bank (`GroundFeature::light_step_m`).
 fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    var step = 1e9;
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
         let shape = ground_feature(i + 1u);
@@ -1617,10 +1619,10 @@ fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
         let vent = ground_feature(i);
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {
-            return 8.0;
+            step = min(step, select(8.0, clamp(0.4 * shape.z, 1.0, 8.0), shape.w == -9.0));
         }
     }
-    return texel_step(params, xz);
+    return select(texel_step(params, xz), step, step < 1e9);
 }
 
 // `terrain_normal` from the heights `e` metres to its sides (`lit_heights_beside`).

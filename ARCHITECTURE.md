@@ -56,7 +56,9 @@ The main components are listed below.
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
    `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
-   the zebras (`zebras`) that a survey stands together (`Party::group`).
+   the zebras (`zebras`) that a survey stands together (`Party::group`). Pythons and boas wind over
+   the ground (`Slither`), each part of the body passing where the head went; `snakes` gives the
+   body's joints and the skin that bends with them.
    Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
@@ -148,7 +150,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
 | `packaging/` | The web page (`web/index.html`), Linux and Mac packages and scripts for fetching surveys, checking railway tiles and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
-| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), the tests those two can run (`package-tests.yml`) and cache cleanup. |
+| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), newer map data for that (`map-data.yml`), the tests the two packages can run (`package-tests.yml`) and cache cleanup. |
 
 ## Principles that shape the code
 
@@ -663,6 +665,7 @@ the player's username and hostname go along only if they said so.
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
 | `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, and ends the game to swap them. |
+| `MapDataPlugin` | `updates::data` | Downloads newer map data for a packaged game's next launch, and deletes from the cache what that replaced. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -967,7 +970,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
   are marked and range past their tile, but not into a village.
-  Zebras roam within the tile they stand in; one that drinks stays at the water. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  Zebras roam within the tile they stand in; one that drinks stays at the water. Pythons and boas
+  slither about their tile, coil up and set off again; theirs are the only skinned meshes
+  (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
@@ -1318,6 +1323,21 @@ The same code builds for both targets. The main differences are:
   by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
   check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
   the address of a server that answers as GitHub's releases do. It may be plain HTTP.
+- **Newer map data.** A packaged game can draw newer surveyed streets, railways, buildings,
+  industry and golf courses than its package was made with. The binary holds its package's commit
+  (`TIMEFLY_PACKAGE_COMMIT`), and `updates::data` asks the release `map-data` for the list with that
+  name: the commits and hashes of the tables and packs to use, in place of the compiled ones
+  (`downloads::map_data`). The tables that differ are downloaded in the background and all of it
+  takes effect at the next launch. After two launches in a row that don't end well, the game goes
+  back to its package's data, until there is another list. The borders, water, coasts and ground
+  stay as in the package, because other files or compiled data must agree with them.
+  `map-data.yml` runs when that data changes on main or a Mac package is published. It checks out
+  the latest Mac package's code, reads the changed packs with it and lays out some of their
+  settlements and tracks (`newer_packs_tests` in `timefly_settlement`, `newer_tiles_tests` in
+  `timefly_railways`), and only then publishes the list
+  (`packaging/map_data_list.py`). Data that this code can't read needs a new package.
+  To try it all without publishing, also compile with `TIMEFLY_STAND_IN_REPOSITORIES` set to the
+  address of a server that has files as `raw.githubusercontent.com/adsouza` does.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.

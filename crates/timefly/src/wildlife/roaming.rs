@@ -1,8 +1,9 @@
 //! The dinosaurs, and the reptiles before them, on the move: each animal of the older stops that
 //! the survey places sets out from there as a [`Party`] ([`timefly_wildlife::roam`]), alone or as
 //! a hunt. So does Iceland's horse, with its herd, and so do the animals of today that a survey
-//! stands together ([`gather`]). [`advance`] plays the parties near the fly forward and
-//! [`super::animate`] draws their animals as they then stand.
+//! stands together ([`gather`]), and the python and the boa. [`advance`] plays the parties near the
+//! fly forward and [`super::animate`] draws their animals as they then stand; [`bend`] lays a
+//! snake's body along its joints.
 
 use super::*;
 use crate::audio::SoundAt;
@@ -11,11 +12,14 @@ use timefly_wildlife::limbs;
 use timefly_wildlife::roam::{
     Beast, Figure, HOME_M, Party, Range, Stage, Start, Stood, goes_in_herds,
 };
+use timefly_wildlife::snakes;
 
 /// How far off (m) a party goes on moving: a little farther than its animals are drawn.
 const NEAR_M: f64 = 300.0;
 /// The longest a party goes on for in one frame (s): after a hitch it takes up where it was.
 const LONGEST_S: f64 = 0.25;
+/// Every so many of a snake's joints there is a box to bump into.
+const BOX_EVERY: usize = 2;
 
 /// A party of animals in the tile it is a child of.
 #[derive(Component)]
@@ -24,6 +28,9 @@ pub(crate) struct Roaming {
     /// How each stands now, and its size and [`Attention`].
     figures: Vec<Figure>,
     beasts: Vec<(f32, Option<Entity>)>,
+    /// A snake's joints and how each lies now ([`Party::spine`]).
+    joints: Vec<Entity>,
+    spine: Vec<(DVec3, Quat)>,
     /// What stays where it is in its tile, to go round: one of its kind that drinks, say.
     fixed: Vec<(DVec2, f64)>,
     /// How many of the tiles with trunks and rocks round it are known: they come in one by one.
@@ -103,7 +110,7 @@ impl Setting<'_> {
             self.half,
             crate::plants::solids(self.tiles, self.centre, self.half),
             |p| self.ground(p),
-            |p| near_drawn_water(&self.view.grid, p.x, p.y),
+            |p| near_drawn_water(&self.view.grid, p.x, p.y) || (self.cleared)(p.x, p.y),
         )
     }
 
@@ -132,6 +139,9 @@ fn party(setting: &Setting, start: Start) -> Option<Party> {
     if start.kind == horses::HORSE {
         let limbs = setting.limbs(start.kind);
         return Party::herd(setting.home(start.at, HOME_M), &limbs, start);
+    }
+    if snakes::of(start.kind).is_some() {
+        return Party::slither(setting.range(), start);
     }
     let first = setting.plants.first()?;
     if start.kind >= cenozoic::BASE || setting.limbs(start.kind).is_empty() {
@@ -238,6 +248,8 @@ fn send(
 ) {
     let id = commands.spawn(ChildOf(setting.tile)).id();
     let figures = party.figures(&|p| setting.ground(p));
+    let spine = party.spine(&|p| setting.ground(p)).unwrap_or_default();
+    let joints = joints(commands, setting.tile, &party, spine.len());
     let mut beasts = Vec::new();
     for (i, (beast, figure)) in party.beasts().iter().zip(&figures).enumerate() {
         let watcher = spawn_parts(
@@ -251,6 +263,7 @@ fn send(
             seed.wrapping_add(i as u32 * 7919),
             [0.; 2],
             Some((id, i)),
+            &joints,
         );
         beasts.push((beast.scale, watcher));
     }
@@ -260,6 +273,8 @@ fn send(
         "Hunt".to_owned()
     } else if party.is_herd() && horses::is_horse(kind) {
         "Horse herd".to_owned()
+    } else if !joints.is_empty() {
+        format!("{:?} roaming", modern::ALL[kind - modern::BASE])
     } else if party.is_herd() {
         format!("{:?} herd", modern::ALL[kind - modern::BASE])
     } else {
@@ -273,10 +288,53 @@ fn send(
             party,
             figures,
             beasts,
+            joints,
+            spine,
             fixed,
             known: 0,
         },
     ));
+}
+
+/// Puts up the `count` joints that the body of the snake of `party` bends at.
+fn joints(commands: &mut Commands, tile: Entity, party: &Party, count: usize) -> Vec<Entity> {
+    let beast = party.beasts()[0];
+    let Some(snake) = snakes::of(beast.kind) else {
+        return Vec::new();
+    };
+    let apart = snake.spacing_m();
+    let joint = |i: usize| {
+        let scale = Transform::from_scale(Vec3::splat(beast.scale));
+        let mut joint = commands.spawn((ChildOf(tile), scale, Visibility::default()));
+        if i.is_multiple_of(BOX_EVERY) {
+            let round = snake.radius_m(i as f32 * apart);
+            let long = 0.5 * BOX_EVERY as f32 * apart;
+            joint.insert(Body::boxes([Vec3::new(long, round, round)]));
+        }
+        joint.id()
+    };
+    (0..count).map(joint).collect()
+}
+
+/// Lays the snakes' bodies along their joints.
+pub(super) fn bend(
+    origin: Option<Res<RenderOrigin>>,
+    parties: Query<&Roaming>,
+    mut places: Query<&mut Transform, Without<Roaming>>,
+) {
+    let origin = origin.as_deref().copied().unwrap_or_default();
+    for roaming in &parties {
+        for (id, &(at, turn)) in roaming.joints.iter().zip(&roaming.spine) {
+            if let Ok(mut place) = places.get_mut(*id) {
+                let scale = place.scale;
+                place.set_if_neq(Transform {
+                    translation: origin.to_render(at),
+                    rotation: turn,
+                    scale,
+                });
+            }
+        }
+    }
 }
 
 /// Plays the parties near the fly forward.
@@ -304,6 +362,10 @@ pub(super) fn advance(
                 Vec::new()
             };
             roaming.figures = roaming.party.figures(&|p| height(&view, p));
+            roaming.spine = roaming
+                .party
+                .spine(&|p| height(&view, p))
+                .unwrap_or_default();
             for (figure, &(scale, watcher)) in roaming.figures.iter().zip(&roaming.beasts) {
                 if let Some(mut animal) = watcher.and_then(|id| animals.get_mut(id).ok()) {
                     animal.follow(figure, scale);

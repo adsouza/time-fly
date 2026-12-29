@@ -436,8 +436,9 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
 | `shore_walk` | the walk of an animal down the bank into the water and back | region, terrain |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
-| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, packed, region, shore_walk, spatial, terrain, work |
+| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, landmarks, packed, region, shore_walk, spatial, terrain, work |
 | `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, lookup, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
+| `ads` | the advertisements of the game's shops and carriers, and the sheet they are printed on | deep_time, settlement, transport |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel |

@@ -2873,6 +2873,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The mine has no electric light today. Its lamps hang where the miners carry theirs.
 * The hole that opened at the summit in 2011 isn't modelled.
 
+### Lumphini Park, Bangkok (rank 2110)
+
+* The outlines of the park, its lakes and the island are today's (OpenStreetMap) at every date. The land was given in 1925; how the lakes looked then was not found.
+* Waters that touch under a footbridge are one lake here. The footbridges, pavilions and statue aren't modelled.
+* The depth (2 m) and the slope of the banks are guesses.
+* OpenStreetMap maps 62 single trees and its woods. The rest of the 3,600 are scattered over the lawns.
+
 ### Apollo Theater, New York (rank 345)
 
 * It stood as three plain boxes, wholly east of the front. Now the front on 125th Street and the hall on 126th Street stand on their mapped outlines, and the shops between them are the city's own.
