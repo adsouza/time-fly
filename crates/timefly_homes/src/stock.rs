@@ -2,7 +2,7 @@
 //! cloths, pots and metal are the home's own, and its size varies a little from home to home.
 //! A piece stands with its back at z = 0 and its front towards +z, its middle at x = 0.
 
-use std::f32::consts::{FRAC_PI_2, TAU};
+use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
@@ -100,6 +100,8 @@ pub enum Piece {
     SoakingTub,
     Shower,
     BucketAndTap,
+    TowelRack,
+    TowelRing,
 }
 
 /// Where a piece goes in a room.
@@ -129,6 +131,8 @@ impl Piece {
             Hanging => Spot::Hung(150),
             Icons => Spot::Hung(165),
             LookingGlass => Spot::Hung(125),
+            TowelRack => Spot::Hung(70),
+            TowelRing => Spot::Hung(95),
             Pendant | Lantern | Fan => Spot::Ceiling,
             _ => Spot::Wall,
         }
@@ -167,13 +171,13 @@ impl Model {
 }
 
 const WARM: Tint = [1.0, 0.62, 0.30];
-const FLAME: Tint = [1.0, 0.45, 0.13];
-const SOFT_WHITE: Tint = [1.0, 0.86, 0.68];
+pub(crate) const FLAME: Tint = [1.0, 0.45, 0.13];
+pub(crate) const SOFT_WHITE: Tint = [1.0, 0.86, 0.68];
 
-struct Maker<'a> {
-    style: &'a Style,
-    dice: Dice,
-    out: Model,
+pub(crate) struct Maker<'a> {
+    pub(crate) style: &'a Style,
+    pub(crate) dice: Dice,
+    pub(crate) out: Model,
 }
 
 fn v(x: f32, y: f32, z: f32) -> Vec3 {
@@ -181,12 +185,12 @@ fn v(x: f32, y: f32, z: f32) -> Vec3 {
 }
 
 impl Maker<'_> {
-    fn block(&mut self, s: S, c: Tint, lo: [f32; 3], hi: [f32; 3]) {
+    pub(crate) fn block(&mut self, s: S, c: Tint, lo: [f32; 3], hi: [f32; 3]) {
         block(s, c, lo.into(), hi.into(), &mut self.out.patches);
     }
 
     /// A box `w` wide about the middle, from `y` up `h` and from `z` forward `d`.
-    fn mid(&mut self, s: S, c: Tint, w: f32, [y, h]: [f32; 2], [z, d]: [f32; 2]) {
+    pub(crate) fn mid(&mut self, s: S, c: Tint, w: f32, [y, h]: [f32; 2], [z, d]: [f32; 2]) {
         self.block(s, c, [-w / 2.0, y, z], [w / 2.0, y + h, z + d]);
     }
 
@@ -195,12 +199,19 @@ impl Maker<'_> {
         self.block(S::Wood, c, lo, hi);
     }
 
-    fn turned(&mut self, s: S, c: Tint, foot: [f32; 3], sides: u32, profile: &[[f32; 2]]) {
+    pub(crate) fn turned(
+        &mut self,
+        s: S,
+        c: Tint,
+        foot: [f32; 3],
+        sides: u32,
+        profile: &[[f32; 2]],
+    ) {
         turned(s, c, foot.into(), profile, sides, &mut self.out.patches);
     }
 
     /// Four legs `t` thick under a top `w` by `d` at height `h`, from `z` forward.
-    fn legs(&mut self, c: Tint, w: f32, z: f32, d: f32, h: f32, t: f32) {
+    pub(crate) fn legs(&mut self, c: Tint, w: f32, z: f32, d: f32, h: f32, t: f32) {
         for x in [-w / 2.0, w / 2.0 - t] {
             for z in [z, z + d - t] {
                 self.block(S::Wood, c, [x, 0.0, z], [x + t, h, z + t]);
@@ -209,27 +220,27 @@ impl Maker<'_> {
     }
 
     /// A top on four legs.
-    fn table(&mut self, w: f32, d: f32, h: f32, z: f32) {
+    pub(crate) fn table(&mut self, w: f32, d: f32, h: f32, z: f32) {
         let c = self.style.wood;
         self.legs(c, w - 0.08, z + 0.04, d - 0.08, h - 0.04, 0.06);
         self.mid(S::Wood, shade(c, 1.1), w, [h - 0.045, 0.045], [z, d]);
         self.solid(w, [h - 0.1, h], [z, z + d]);
     }
 
-    fn solid(&mut self, w: f32, y: [f32; 2], z: [f32; 2]) {
+    pub(crate) fn solid(&mut self, w: f32, y: [f32; 2], z: [f32; 2]) {
         self.out
             .solids
             .push([v(-w / 2.0, y[0], z[0]), v(w / 2.0, y[1], z[1])]);
     }
 
     /// Everything made so far from the patch `from` on shines by itself.
-    fn glow(&mut self, from: usize) {
+    pub(crate) fn glow(&mut self, from: usize) {
         for p in &mut self.out.patches[from..] {
             p.glows = true;
         }
     }
 
-    fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
+    pub(crate) fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
         self.out.lamp = Some(Lamp {
             at: at.into(),
             colour,
@@ -238,7 +249,7 @@ impl Maker<'_> {
     }
 
     /// Logs with flames over them, `r` across, burning at `at`.
-    fn fire(&mut self, at: [f32; 3], r: f32) {
+    pub(crate) fn fire(&mut self, at: [f32; 3], r: f32) {
         let [x, y, z] = at;
         let char = tint(0x2b1d15);
         self.block(
@@ -291,7 +302,7 @@ impl Maker<'_> {
         );
     }
 
-    fn bowl(&mut self, foot: [f32; 3], r: f32, c: Tint) {
+    pub(crate) fn bowl(&mut self, foot: [f32; 3], r: f32, c: Tint) {
         self.turned(
             S::Plain,
             c,
@@ -325,7 +336,7 @@ impl Maker<'_> {
     }
 
     /// A chair with its back towards -z, facing +z, at (`x`, `z`); turned round where `back`.
-    fn chair(&mut self, x: f32, z: f32, back: bool, c: Tint) {
+    pub(crate) fn chair(&mut self, x: f32, z: f32, back: bool, c: Tint) {
         let (s, t) = (0.42, 0.035);
         let at = z;
         for (dx, dz) in [(0.0, 0.0), (s - t, 0.0), (0.0, s - t), (s - t, s - t)] {
@@ -397,7 +408,7 @@ impl Maker<'_> {
     }
 
     /// An upright case of `w` by `h` by `d` with `shelves` in it, open to the front.
-    fn case(&mut self, w: f32, h: f32, d: f32, shelves: u32) {
+    pub(crate) fn case(&mut self, w: f32, h: f32, d: f32, shelves: u32) {
         let c = self.style.wood;
         for x in [-w / 2.0, w / 2.0 - 0.03] {
             self.block(S::Wood, c, [x, 0.0, 0.0], [x + 0.03, h, d]);
@@ -411,7 +422,7 @@ impl Maker<'_> {
     }
 
     /// A box with doors or drawers drawn on its front as raised panels, `cols` by `rows`.
-    fn cabinet(&mut self, c: Tint, w: f32, y: [f32; 2], d: f32, cols: u32, rows: u32) {
+    pub(crate) fn cabinet(&mut self, c: Tint, w: f32, y: [f32; 2], d: f32, cols: u32, rows: u32) {
         let h = y[1] - y[0];
         self.mid(S::Wood, c, w, [y[0], h], [0.0, d]);
         let (pw, ph) = (w / cols as f32, h / rows as f32);
@@ -482,6 +493,7 @@ pub fn make(piece: Piece, style: &Style, seed: u32) -> Model {
     washing(piece, &mut m);
     toilets(piece, &mut m);
     baths(piece, &mut m);
+    linen(piece, &mut m);
     m.out
 }
 
@@ -1443,7 +1455,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
             }
         }
         Piece::KitchenUnits => {
-            let w = m.dice.between(1.7, 2.6);
+            let w = m.dice.between(1.4, 2.6);
             let front = if after(m, 1960.0) {
                 m.dice
                     .pick(&[0xf1efe9, 0x7f9a94, 0xb98f5e, 0x39424a, 0xd8d2c2])
@@ -1453,13 +1465,51 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.cabinet(tint(front), w, [0.08, 0.86], 0.58, 4, 1);
             m.mid(S::Plain, tint(0x4b4a48), w, [0.86, 0.04], [0.0, 0.62]);
             // The hob, the sink and its tap.
-            m.block(
-                S::Plain,
-                tint(0x151517),
-                [-w / 2.0 + 0.1, 0.9, 0.08],
-                [-w / 2.0 + 0.66, 0.915, 0.54],
-            );
-            m.pot([-w / 2.0 + 0.25, 0.915, 0.2], 0.1, 0.16, shade(metal, 0.9));
+            if after(m, 1975.0) {
+                m.block(
+                    S::Plain,
+                    tint(0x151517),
+                    [-w / 2.0 + 0.1, 0.9, 0.08],
+                    [-w / 2.0 + 0.66, 0.93, 0.54],
+                );
+            } else {
+                // An enamelled cooker with four rings and an oven door.
+                let (x, enamel) = (-w / 2.0 + 0.38, tint(0xf0ece0));
+                m.block(
+                    S::Plain,
+                    enamel,
+                    [x - 0.3, 0.03, 0.02],
+                    [x + 0.3, 0.915, 0.62],
+                );
+                m.block(
+                    S::Plain,
+                    enamel,
+                    [x - 0.3, 0.915, 0.02],
+                    [x + 0.3, 1.1, 0.06],
+                );
+                m.block(
+                    S::Plain,
+                    tint(0x2a2a2c),
+                    [x - 0.22, 0.3, 0.62],
+                    [x + 0.22, 0.58, 0.63],
+                );
+                m.block(
+                    S::Plain,
+                    metal,
+                    [x - 0.24, 0.66, 0.62],
+                    [x + 0.24, 0.69, 0.66],
+                );
+                for (dx, z) in [(-0.13, 0.2), (0.13, 0.2), (-0.13, 0.45), (0.13, 0.45)] {
+                    m.turned(
+                        S::Plain,
+                        tint(0x1c1c1e),
+                        [x + dx, 0.915, z],
+                        8,
+                        &[[0.09, 0.0], [0.09, 0.015], [0.0, 0.015]],
+                    );
+                }
+            }
+            m.pot([-w / 2.0 + 0.25, 0.93, 0.2], 0.1, 0.16, shade(metal, 0.9));
             m.block(S::Plain, metal, [0.1, 0.9, 0.1], [0.66, 0.91, 0.52]);
             m.block(
                 S::Plain,
@@ -1470,8 +1520,9 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.block(S::Plain, metal, [0.36, 0.9, 0.05], [0.39, 1.16, 0.08]);
             m.block(S::Plain, metal, [0.36, 1.13, 0.05], [0.39, 1.16, 0.26]);
             // Under a window there are no cupboards over it.
-            if after(m, 1935.0) && m.dice.chance(0.6) {
-                m.mid(S::Tiles, tint(0xe6e8e4), w, [0.9, 0.5], [0.0, 0.012]);
+            if after(m, 1935.0) && m.dice.chance(0.85) {
+                let (tiles, c) = m.style.tiling.wall;
+                m.mid(tiles, c, w, [0.9, 0.5], [0.0, 0.012]);
                 m.cabinet(tint(front), w, [1.4, 2.0], 0.32, 4, 1);
             }
             m.solid(w, [0.0, 1.0], [0.0, 0.62]);
@@ -1932,15 +1983,19 @@ fn toilets(piece: Piece, m: &mut Maker) {
                 ],
             );
             m.mid(S::Plain, china, 0.2, [0.0, 0.36], [0.02, z + 0.12]);
-            let seat = if fitted(m) { shade(china, 1.03) } else { wood };
+            let (stuff, seat) = if fitted(m) {
+                (S::Plain, shade(china, 1.03))
+            } else {
+                (S::Wood, wood)
+            };
             m.turned(
-                S::Wood,
+                stuff,
                 seat,
                 [0.0, 0.39, z + 0.27],
                 14,
                 &[[0.215, 0.0], [0.215, 0.025], [0.13, 0.025], [0.13, 0.0]],
             );
-            m.mid(S::Wood, seat, 0.4, [0.41, 0.4], [z + 0.02, 0.025]);
+            m.mid(stuff, seat, 0.4, [0.41, 0.4], [z + 0.02, 0.025]);
             if fitted(m) {
                 m.mid(S::Plain, china, 0.42, [0.4, 0.36], [0.0, 0.17]);
                 m.mid(
@@ -1958,7 +2013,19 @@ fn toilets(piece: Piece, m: &mut Maker) {
                 m.block(S::Plain, chrome, [0.2, 1.05, 0.1], [0.208, 1.78, 0.108]);
                 m.block(S::Plain, china, [0.185, 0.98, 0.085], [0.223, 1.06, 0.123]);
             }
-            m.block(S::Plain, china, [0.42, 0.62, 0.0], [0.54, 0.74, 0.11]);
+            let side = if m.dice.chance(0.5) { 1.0 } else { -1.0 };
+            paper_holder(m, side * 0.35, 0.72);
+            // The wall over it is free.
+            m.out.parts.extend([
+                [
+                    v(-0.25, 0.0, 0.0),
+                    v(0.25, if fitted(m) { 0.81 } else { 2.06 }, z + 0.5),
+                ],
+                [
+                    v(side * 0.35 - 0.08, 0.5, 0.0),
+                    v(side * 0.35 + 0.08, 0.8, 0.15),
+                ],
+            ]);
             m.solid(0.42, [0.0, 0.45], [0.0, z + 0.48]);
             m.solid(0.42, [0.45, 0.8], [0.0, z + 0.05]);
         }
@@ -2004,6 +2071,11 @@ fn toilets(piece: Piece, m: &mut Maker) {
             };
             m.block(S::Plain, chrome, [0.33, 0.5, 0.0], [0.36, 0.53, 0.12]);
             m.pot([0.34, 0.16, 0.14], 0.075, 0.18, jug);
+            // Paper, where people don't wash with water instead.
+            let paper = matches!(m.style.part, WorldPart::China | WorldPart::JapanKorea);
+            if paper && after(m, 1950.0) {
+                paper_holder(m, -0.34, 0.8);
+            }
             m.solid(0.9, [0.0, 0.18], [0.02, 1.02]);
         }
         Piece::Latrine => {
@@ -2164,6 +2236,236 @@ fn screen(m: &mut Maker, w: f32, z: f32, rim: f32, doors: bool) {
     }
 }
 
+/// A ring of `sides` points `r` from the line along x through `y` and `z`, at `x` along it.
+fn hoop([x, y, z]: [f32; 3], r: f32, sides: u8) -> Vec<Vec3> {
+    let way = |k| Vec2::from_angle(f32::from(k) / f32::from(sides) * TAU) * r;
+    let point = |p: Vec2| v(x, y + p.y, z + p.x);
+    (0..sides).map(way).map(point).collect()
+}
+
+/// A roll of paper on a holder on the wall, its middle at `x` and `y`, with a sheet hanging.
+fn paper_holder(m: &mut Maker, x: f32, y: f32) {
+    const HALF_M: f32 = 0.05;
+    const CORE_M: f32 = 0.02;
+    let metal = chrome(m);
+    let paper = tint(0xf6f4ee);
+    // Some of it is used.
+    let r = m.dice.between(0.036, 0.056);
+    let z = 0.078;
+    for side in [-1.0, 1.0] {
+        let at = x + side * (HALF_M + 0.008);
+        let (lo, hi) = (at - 0.003, at + 0.003);
+        m.block(
+            S::Plain,
+            metal,
+            [lo, y - 0.012, 0.004],
+            [hi, y + 0.012, z + 0.012],
+        );
+    }
+    let plate = HALF_M + 0.018;
+    m.block(
+        S::Plain,
+        metal,
+        [x - plate, y - 0.022, 0.0],
+        [x + plate, y + 0.022, 0.006],
+    );
+    let bar = [-HALF_M - 0.008, HALF_M + 0.008].map(|dx| hoop([x + dx, y, z], 0.008, 8));
+    skin(S::Plain, metal, &bar, &mut m.out.patches);
+    // Round, and flat at its ends as far as the core, each its own skin to keep the edge sharp.
+    let rings = |of: [(f32, f32); 2]| of.map(|(dx, r)| hoop([x + dx, y, z], r, 16));
+    for (c, of) in [
+        (paper, [(-HALF_M, r), (HALF_M, r)]),
+        (shade(paper, 0.94), [(-HALF_M, CORE_M), (-HALF_M, r)]),
+        (shade(paper, 0.94), [(HALF_M, r), (HALF_M, CORE_M)]),
+        (tint(0xa58a68), [(-HALF_M, 0.0), (-HALF_M, CORE_M)]),
+        (tint(0xa58a68), [(HALF_M, CORE_M), (HALF_M, 0.0)]),
+    ] {
+        skin(S::Plain, c, &rings(of), &mut m.out.patches);
+    }
+    let long = m.dice.between(0.07, 0.15);
+    m.block(
+        S::Plain,
+        paper,
+        [x - HALF_M, y - long, z + r - 0.003],
+        [x + HALF_M, y, z + r],
+    );
+}
+
+/// What a towel hangs over: a bar along x through `y` and `z`, `r` thick with the towel's fold.
+#[derive(Copy, Clone)]
+struct Bar {
+    y: f32,
+    z: f32,
+    r: f32,
+}
+
+/// A towel of colour `c` hung over `bar` between `x`'s ends, `front` long before it and `back`
+/// behind, `thick`, with a woven border of `trim` over its hem.
+fn towel(m: &mut Maker, bar: Bar, x: [f32; 2], [front, back]: [f32; 2], thick: f32, c: Tint) {
+    let Bar { y, z, r } = bar;
+    let wave = [m.dice.roll() * TAU, m.dice.between(9.0, 15.0)];
+    // Down from the bar it hangs in soft folds, fuller towards its hem.
+    let sway = |x: f32, down: f32| 0.012 * down / front * (x * wave[1] + wave[0]).sin();
+    // Its middle line, from the front's hem up over the bar and down behind, and the way out.
+    let line: Vec<(Vec2, Vec2)> = [1.0, 0.97, 0.7, 0.35, 0.0]
+        .map(|t| (Vec2::new(r, -t * front), Vec2::X))
+        .into_iter()
+        .chain((1..6).map(|k| {
+            let way = Vec2::from_angle(k as f32 / 6.0 * PI);
+            (way * r, way)
+        }))
+        .chain([0.0, 0.5, 0.97, 1.0].map(|t| (Vec2::new(-r, -t * back), Vec2::NEG_X)))
+        .collect();
+    let last = line.len() - 1;
+    let ring = |x: f32| -> Vec<Vec3> {
+        let point = |k: usize, side: f32| {
+            let (at, out) = line[k];
+            // The hems are thinner, so they look rounded.
+            let half = side * thick / 2.0 * if k == 0 || k == last { 0.45 } else { 1.0 };
+            let p = at + out * half;
+            let sway = if at.x > 0.0 && at.y < 0.0 {
+                sway(x, -at.y)
+            } else {
+                0.0
+            };
+            v(x, y + p.y, z + p.x + sway.max(-0.4 * r))
+        };
+        let outside = (0..=last).map(|k| point(k, 1.0));
+        outside
+            .chain((0..=last).rev().map(|k| point(k, -1.0)))
+            .collect()
+    };
+    const STEPS: u8 = 8;
+    let rings: Vec<_> = (0..=STEPS)
+        .map(|k| ring(x[0] + (x[1] - x[0]) * f32::from(k) / f32::from(STEPS)))
+        .collect();
+    skin(S::Towelling, c, &rings, &mut m.out.patches);
+    // Its two edges, closed across.
+    for (ring, way) in [(&rings[0], -1.0), (&rings[usize::from(STEPS)], 1.0)] {
+        let sides = ring.len();
+        for k in 0..last {
+            let mut at = [
+                ring[k],
+                ring[k + 1],
+                ring[sides - 2 - k],
+                ring[sides - 1 - k],
+            ];
+            if way > 0.0 {
+                at.reverse();
+            }
+            m.out.patches.push(flat(S::Towelling, c, at, Vec2::ZERO));
+        }
+    }
+    // The border: flat woven, without loops, in two stripes.
+    let trim = shade(c, if c[1] > 0.4 { 0.72 } else { 1.7 });
+    for (up, high) in [(0.06, 0.022), (0.092, 0.007)] {
+        for k in 0..STEPS {
+            let at = |k: u8| x[0] + (x[1] - x[0]) * f32::from(k) / f32::from(STEPS);
+            let (a, b) = (at(k), at(k + 1));
+            let face = |x: f32, up: f32| {
+                let down = front - up;
+                let fold = sway(x, down).max(-0.4 * r);
+                v(x, y - down, z + r + thick / 2.0 + fold + 0.0025)
+            };
+            let at = [
+                face(a, up),
+                face(b, up),
+                face(b, up + high),
+                face(a, up + high),
+            ];
+            m.out
+                .patches
+                .push(flat(S::Cloth, trim, at, Vec2::new(a, up)));
+        }
+    }
+}
+
+/// The colour of a home's towels.
+fn towel_colour(m: &mut Maker) -> Tint {
+    // White, with little else before the dyes and the fashions after the war.
+    if !after(m, 1950.0) {
+        return tint(m.dice.pick(&[0xf0ede4, 0xf0ede4, 0xe6dcc6, 0xc9d3d6]));
+    }
+    tint(m.dice.pick(&[
+        0xf2f0ea, 0xe9e0cf, 0x8fa89a, 0x3d566e, 0xb5654a, 0x8d8f92, 0xd9a441, 0xb98a95, 0x5f8f96,
+    ]))
+}
+
+fn linen(piece: Piece, m: &mut Maker) {
+    let metal = chrome(m);
+    let c = towel_colour(m);
+    match piece {
+        Piece::TowelRack => {
+            // A bath towel folded over a bar, and a smaller one beside it if there is room.
+            let w = m.dice.between(0.42, 0.72);
+            let bar = Bar {
+                y: 0.72,
+                z: 0.075,
+                r: 0.02,
+            };
+            let rod = [-w / 2.0, w / 2.0].map(|x| hoop([x, bar.y, bar.z], 0.009, 8));
+            skin(S::Plain, metal, &rod, &mut m.out.patches);
+            for x in [-w / 2.0, w / 2.0 - 0.014] {
+                let (lo, hi) = (bar.y - 0.014, bar.y + 0.014);
+                m.block(
+                    S::Plain,
+                    metal,
+                    [x, lo, 0.0],
+                    [x + 0.014, hi, bar.z + 0.012],
+                );
+                m.block(
+                    S::Plain,
+                    metal,
+                    [x - 0.012, lo - 0.014, 0.0],
+                    [x + 0.026, hi + 0.014, 0.008],
+                );
+            }
+            let (from, to) = (-w / 2.0 + 0.03, w / 2.0 - 0.03);
+            let two = w > 0.55;
+            let end = if two {
+                from + 0.33
+            } else {
+                to.min(from + 0.42)
+            };
+            let long = m.dice.between(0.5, 0.62);
+            towel(m, bar, [from, end], [long, long - 0.06], 0.02, c);
+            if two {
+                let other = if m.dice.chance(0.6) {
+                    c
+                } else {
+                    towel_colour(m)
+                };
+                let long = m.dice.between(0.3, 0.38);
+                towel(m, bar, [end + 0.025, to], [long, long - 0.04], 0.014, other);
+            }
+            m.solid(w, [bar.y - long, bar.y + 0.03], [0.0, 0.12]);
+        }
+        Piece::TowelRing => {
+            // A hand towel through a ring by the basin.
+            let bar = Bar {
+                y: 0.36,
+                z: 0.05,
+                r: 0.012,
+            };
+            m.block(S::Plain, metal, [-0.02, 0.47, 0.0], [0.02, 0.51, 0.012]);
+            m.block(S::Plain, metal, [-0.007, 0.483, 0.0], [0.007, 0.497, 0.055]);
+            let hoops: Vec<_> = (0..=16)
+                .map(|k| {
+                    let out = Vec2::from_angle(k as f32 / 16.0 * TAU).extend(0.0);
+                    let middle = v(0.0, 0.42, 0.05) + out * 0.072;
+                    (0..6_u8)
+                        .map(|j| Vec2::from_angle(f32::from(j) / 6.0 * TAU) * 0.004)
+                        .map(|p| middle + out * p.x + Vec3::Z * p.y)
+                        .collect()
+                })
+                .collect();
+            skin(S::Plain, metal, &hoops, &mut m.out.patches);
+            towel(m, bar, [-0.07, 0.07], [0.34, 0.3], 0.014, c);
+        }
+        _ => {}
+    }
+}
+
 /// A bathtub of enamelled cast iron `w` long: rounded and sloping where one leans back, nearly
 /// square at the taps, with a rolled rim, on four claw feet that hold a ball each.
 fn claw_foot_tub(m: &mut Maker, w: f32, full: bool) {
@@ -2286,7 +2588,8 @@ fn baths(piece: Piece, m: &mut Maker) {
             if claws {
                 claw_foot_tub(m, w, full);
             } else {
-                m.mid(S::Tiles, shade(china, 0.95), w, [0.0, 0.52], [0.68, 0.04]);
+                let (tiles, c) = m.style.tiling.wall;
+                m.mid(tiles, c, w, [0.0, 0.52], [0.68, 0.04]);
                 m.mid(S::Plain, china, w, [0.0, 0.1], [0.04, 0.64]);
                 for (lo, hi) in [
                     ([-w / 2.0, 0.04], [w / 2.0, 0.1]),
@@ -2369,7 +2672,8 @@ fn baths(piece: Piece, m: &mut Maker) {
         }
         Piece::Shower => {
             m.mid(S::Plain, china, 0.86, [0.0, 0.1], [0.0, 0.86]);
-            m.mid(S::Tiles, shade(water, 1.5), 0.86, [0.1, 1.95], [0.0, 0.012]);
+            let (tiles, c) = m.style.tiling.wall;
+            m.mid(tiles, c, 0.86, [0.1, 1.95], [0.0, 0.012]);
             for x in [-0.43, 0.41] {
                 m.block(S::Plain, chrome, [x, 0.1, 0.84], [x + 0.02, 2.0, 0.86]);
                 m.block(S::Plain, chrome, [x, 1.98, 0.0], [x + 0.02, 2.0, 0.86]);
@@ -2503,15 +2807,17 @@ mod tests {
     use crate::style::{Place, style};
     use timefly_core::deep_time::YearCe;
 
-    /// The tub `seed` makes in a North American home of `year`.
-    fn tub(year: f64, seed: u32) -> Model {
+    /// The tub `seed` makes in a North American home of `year`, and what is tiled there.
+    fn tub(year: f64, seed: u32) -> (Model, S) {
         let place = Place {
             kit: "metro",
             form: "porch_house",
             part: WorldPart::NorthAmerica,
+            lat_lon: [40.7, -74.0],
             year: YearCe(year),
         };
-        make(Piece::Bathtub, &style(&place, seed), seed)
+        let style = style(&place, seed);
+        (make(Piece::Bathtub, &style, seed), style.tiling.wall.0)
     }
 
     /// Every tub before 1955, and a few kept since, stands on claw feet clear of the floor, with
@@ -2523,8 +2829,8 @@ mod tests {
             .into_iter()
             .flat_map(|y| (0..60).map(move |s| (y, s)))
         {
-            let model = tub(year, seed);
-            if model.patches.iter().any(|p| p.surface == S::Tiles) {
+            let (model, tiles) = tub(year, seed);
+            if model.patches.iter().any(|p| p.surface == tiles) {
                 assert!(year > 1955.0, "{year} {seed}");
                 continue;
             }
@@ -2551,6 +2857,46 @@ mod tests {
         assert!((3..20).contains(&kept), "{kept}");
     }
 
+    /// Towels hang clear of the wall over their bar, their loops and their borders facing out,
+    /// and a roll of paper is at every seat.
+    #[test]
+    fn towels_hang_on_their_racks_and_paper_by_the_seat() {
+        let place = Place {
+            kit: "metro",
+            form: "porch_house",
+            part: WorldPart::NorthAmerica,
+            lat_lon: [40.7, -74.0],
+            year: YearCe(1991.0),
+        };
+        for seed in 0..60 {
+            let style = style(&place, seed);
+            for piece in [Piece::TowelRack, Piece::TowelRing, Piece::Toilet] {
+                let model = make(piece, &style, seed);
+                let [lo, hi] = model.bounds();
+                assert!(lo.z > -1e-4 && lo.y > -1e-3, "{piece:?} {seed}: {lo}");
+                for p in &model.patches {
+                    let wound = (p.at[2] - p.at[0]).cross(p.at[3] - p.at[1]);
+                    assert!(
+                        p.normal.iter().all(|n| n.dot(wound) > 0.0),
+                        "{piece:?} {p:?}"
+                    );
+                }
+                let of = |s: S| model.patches.iter().filter(move |p| p.surface == s);
+                if piece == Piece::Toilet {
+                    let paper = of(S::Plain).filter(|p| p.colour == tint(0xf6f4ee));
+                    assert!(
+                        paper
+                            .flat_map(|p| p.at)
+                            .all(|p| p.x.abs() > 0.26 && p.y > 0.5)
+                    );
+                } else {
+                    assert!(hi.z < 0.16, "{piece:?} {seed}: {hi}");
+                    assert!(of(S::Towelling).count() > 100 && of(S::Cloth).count() > 7);
+                }
+            }
+        }
+    }
+
     /// A bathtub has a curtain on a rod overhead or doors of frosted glass, those only once homes
     /// had them, and the fly gets in over its rim beside them.
     #[test]
@@ -2560,7 +2906,7 @@ mod tests {
             .into_iter()
             .flat_map(|y| (0..60).map(move |s| (y, s)))
         {
-            let model = tub(year, seed);
+            let (model, _) = tub(year, seed);
             let high = |s: S| {
                 let of = model.patches.iter().filter(|p| p.surface == s);
                 of.flat_map(|p| p.at).any(|p| p.y > 1.8)

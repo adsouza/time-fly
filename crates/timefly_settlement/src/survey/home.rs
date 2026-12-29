@@ -29,6 +29,38 @@ impl Solid {
             && self.floor_m2() <= HOMES_M2
     }
 
+    /// Whether shops may stand on its walls with rooms behind them.
+    pub fn has_street_front(&self) -> bool {
+        self.streetfront_outline().is_some() && self.eaves_m() >= 2.6
+    }
+
+    /// The colour of its walls, where shops may stand on them and they have no windows: a
+    /// basilica's, a warehouse's.
+    pub fn plain_front(&self) -> Option<[u8; 3]> {
+        (self.facade.is_none() && self.has_street_front()).then_some(self.wall)
+    }
+
+    /// Draws one with a [`Self::plain_front`] as [`Self::draw`] does, but for its walls: those go
+    /// into `walls`, where they can be told from its neighbours'.
+    pub fn draw_apart(
+        &self,
+        origin: DVec2,
+        meshes: &mut HashMap<[u8; 3], Builder>,
+        walls: &mut Facades,
+        obstacles: &mut Vec<Obstacle>,
+    ) {
+        let facade = Some(Facade {
+            seed: 0,
+            material: 0,
+            kit: None,
+        });
+        let apart = Self {
+            facade,
+            ..self.clone()
+        };
+        apart.draw(origin, meshes, walls, obstacles);
+    }
+
     fn floor_m2(&self) -> f64 {
         let corner = |k: usize| self.rings.iter().flatten().nth(k).copied();
         let area = |t: &[usize; 3]| {
@@ -61,11 +93,16 @@ impl Solid {
         self.facade.map(|f| (f.seed, MaterialId(f.material), f.kit))
     }
 
-    /// It drawn by itself in the chunk at `origin`; `None` where it has no windows.
+    /// It drawn by itself in the chunk at `origin`; `None` where it has neither windows nor a
+    /// [`Self::plain_front`].
     pub fn alone(&self, origin: DVec2) -> Option<Alone> {
         let (mut plain, mut facades) = (HashMap::new(), Facades::default());
         let mut obstacles = Vec::new();
-        self.draw(origin, &mut plain, &mut facades, &mut obstacles);
+        if self.plain_front().is_some() {
+            self.draw_apart(origin, &mut plain, &mut facades, &mut obstacles);
+        } else {
+            self.draw(origin, &mut plain, &mut facades, &mut obstacles);
+        }
         let walls = facades.into_values().next()?.finish()?;
         Some(Alone { walls, obstacles })
     }
@@ -95,6 +132,14 @@ impl Solid {
             roof: [128, 130, 126],
         }
     }
+
+    /// It with plain walls.
+    pub fn without_windows(self) -> Self {
+        Self {
+            facade: None,
+            ..self
+        }
+    }
 }
 
 #[cfg(test)]
@@ -114,6 +159,14 @@ mod tests {
         let alone = house.alone(origin).unwrap();
         assert_eq!(alone.obstacles, solid);
         assert_eq!(facades[&None].len(), 4);
+        assert_eq!(alone.walls.count_vertices(), 16);
+
+        // One with plain walls has them apart from the rest of its chunk's too.
+        let plain = house.clone().without_windows();
+        assert_eq!((house.plain_front(), plain.homely()), (None, false));
+        assert_eq!(plain.plain_front(), Some([138, 134, 128]));
+        let alone = plain.alone(origin).unwrap();
+        assert_eq!(alone.obstacles, solid);
         assert_eq!(alone.walls.count_vertices(), 16);
 
         // Too broad, too high or too low for a home.

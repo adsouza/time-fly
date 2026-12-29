@@ -124,6 +124,61 @@ fn a_home_goes_with_its_region() {
     assert_eq!(roots.iter(world).count(), 0);
 }
 
+/// Shops of before there was glass stand open to the fly, and are shut and dark behind it.
+#[test]
+fn the_fly_flies_into_the_shops_of_a_town_without_glass() {
+    let middle = DVec3::new(0.0, 48.0, 0.0);
+    let mut app = place(middle, (41.8925, 12.4853, 117));
+    assert!(run_until(&mut app, |w| {
+        w.resource::<SettlementTiles>().settled()
+    }));
+    // To the nearest shop.
+    let shops = crate::settlement::shops::ShopWindow::all(app.world().resource());
+    let far = |s: &&crate::settlement::shops::ShopWindow| s.glass.xz().length();
+    let nearest = shops.iter().min_by(|a, b| far(a).total_cmp(&far(b)));
+    let nearest = *nearest.expect("no shops in Rome");
+    move_to(
+        &mut app,
+        nearest.glass + nearest.front.as_dvec3() * 3.0 + DVec3::Y * 0.5,
+    );
+    let open = |w: &World| w.resource::<OpenShops>().0.len();
+    assert!(run_until(&mut app, |w| open(w) >= 3), "no shops opened");
+    let world = app.world();
+    let homes = world.resource::<Homes>();
+    let mut middles = Vec::new();
+    for home in homes.open.values().filter(|h| !h.shops.is_empty()) {
+        assert_eq!(home.rooms.len(), home.shops.len());
+        for r in &home.rooms {
+            middles.push((r.ends[0] + r.ends[1]) / 2.0 + DVec3::Y * (0.72 * r.height_m));
+        }
+    }
+    let free = middles.iter().filter(|p| !meets(world, **p)).count();
+    let all = middles.len();
+    assert!(free * 10 >= all * 9, "{free} of {all}");
+    // The way in from the street is clear.
+    let ways: Vec<(DVec3, DVec3)> = {
+        let mut rooms = app.world_mut().query::<&HomeRooms>();
+        let all = rooms.iter(app.world());
+        let shops = all.filter(|h| h.rooms.iter().any(|r| r.0 == Role::Shop));
+        shops.flat_map(|h| h.windows.clone()).collect()
+    };
+    assert_eq!(ways.len(), all);
+    let clear = |(out, way): &(DVec3, DVec3)| {
+        let out = *way + (*out - *way) * 0.15;
+        let inner = *way * 1.2 - out * 0.2;
+        let up = DVec3::Y * 0.35;
+        (0..=20).all(|k| !meets(app.world(), out.lerp(inner, f64::from(k) / 20.0) + up))
+    };
+    let through = ways.iter().filter(|w| clear(w)).count();
+    assert!(through * 10 >= all * 9, "{through} of {all}");
+
+    move_to(&mut app, middle + DVec3::Y * 400.0);
+    app.update();
+    app.update();
+    assert_eq!(open(app.world()), 0);
+    assert!(middles.iter().all(|p| meets(app.world(), *p)));
+}
+
 /// A mapped house on empty ground, its walls and slabs drawn by the survey.
 fn mapped_house() -> (App, SettlementTileKey) {
     use crate::settlement::{survey, tiles::SettlementTileSystems};
@@ -152,6 +207,66 @@ fn mapped_house() -> (App, SettlementTileKey) {
     tiles.shown_revision += 1;
     app.add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
     (app, key)
+}
+
+/// A shop with no glass on the wall of a mapped house, which has no homes to enter then: the fly
+/// goes in from the street, and the house is solid beside, over and under the shop's room.
+#[test]
+fn a_shop_in_a_mapped_house_opens() {
+    shop_in_a_mapped_house(true);
+}
+
+/// As above for a hall whose walls have no windows.
+#[test]
+fn a_shop_in_a_mapped_hall_opens() {
+    shop_in_a_mapped_house(false);
+}
+
+fn shop_in_a_mapped_house(windows: bool) {
+    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
+    let (mut app, key) = mapped_house();
+    let out = DVec2::new(3.0, -12.0).normalize();
+    let mid = DVec2::new(36.0, 15.5) + out * 0.04;
+    let front = Piece::Shopfront {
+        at: Vec3::new(mid.x as f32, 40.05, mid.y as f32),
+        facing: (-out.y).atan2(out.x) as f32,
+        width: 6.0,
+        height: 3.2,
+        shop_id: 0,
+        lang: None,
+        era: ShopEra::Open,
+        emblem: PharmacyEmblem::GreenCross,
+        wire_to: None,
+        patio: false,
+    };
+    let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+    let tile = tiles.shown.get_mut(&key).unwrap();
+    let chunks = Arc::make_mut(&mut Arc::make_mut(&mut tile.layout).survey.chunks);
+    let chunk = chunks.entry((0, 0)).or_default();
+    chunk.street.push(front);
+    if !windows {
+        let house = chunk.buildings.pop().unwrap();
+        chunk.buildings.push(house.without_windows());
+    }
+    tiles.shown_revision += 1;
+    let open = |w: &World| w.resource::<OpenShops>().0.len();
+    assert!(run_until(&mut app, |w| open(w) == 1), "no shop opened");
+    let world = app.world();
+    let at = |deep: f64, across: f64, up: f64| {
+        let p = mid - out * deep + out.perp() * across;
+        DVec3::new(p.x, 40.0 + up, p.y)
+    };
+    let home = world.resource::<Homes>().open.values().next().unwrap();
+    assert_eq!((home.rooms.len(), home.shops.len()), (1, 1));
+    // In over the counter, and beside it.
+    for k in 0..=20 {
+        let p = at(-1.0 + 0.15 * f64::from(k), 0.0, 1.9);
+        assert!(!meets(world, p), "{p}");
+    }
+    let beside = |across: f64| (0..=20).any(|k| meets(world, at(0.1 * f64::from(k), across, 1.6)));
+    assert!(beside(4.6) && beside(-4.6), "no walls beside it");
+    assert!((0..20).any(|k| meets(world, at(1.5, 0.0, 2.2 + 0.1 * f64::from(k)))));
+    assert!((0..20).any(|k| meets(world, at(1.5, 0.0, 1.5 - 0.1 * f64::from(k)))));
 }
 
 #[test]
@@ -314,10 +429,12 @@ fn nothing_of_a_building_stands_before_its_open_windows() {
                 let order = Order {
                     building: Building::Built(b, form.clone()),
                     part: WorldPart::NorthernEurope,
+                    lat_lon: [48.9, 2.4],
                     year: YearCe(1776.0),
                     grid: Arc::clone(&grid),
                     settings: LodSettings::region(),
                     neighbours: Vec::new(),
+                    stalls: Vec::new(),
                     shops: Vec::new(),
                     hour: Hour {
                         night: 0.0,

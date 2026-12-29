@@ -1,5 +1,7 @@
-//! The textures of a home's surfaces, generated: greys that the patches' colours tint, each
-//! repeating without a seam.
+//! The textures of a home's surfaces, generated: greys that the patches' colours tint, and the
+//! patterned tiles in their own colours, each repeating without a seam.
+
+use std::collections::BTreeSet;
 
 use timefly_texgen::{
     Layer, colour_mip, fbm, hash3, linear_to_srgb, mip_chain, mip_levels, periodic_noise, ramp,
@@ -7,9 +9,13 @@ use timefly_texgen::{
 };
 
 use crate::patch::Surface;
+use crate::tilework;
 
 /// A texture as its side, its number of sizes, and all their texels (sRGB).
 pub type Texture = (u32, u32, Vec<u8>);
+
+/// Some surfaces' textures: none for a plain one.
+pub type Textures = Vec<(Surface, Option<Texture>)>;
 
 /// The texture of `surface`; `None` for the plain one.
 pub fn texture(surface: Surface) -> Option<Texture> {
@@ -27,16 +33,30 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         Surface::Cloth => cloth,
         Surface::Carpet => carpet,
         Surface::Frosted => frosted,
+        Surface::Towelling => towelling,
+        // The patterned tiles draw their own colours.
+        _ => |_, _| 1.0,
     };
     let side = timefly_texgen::TEXTURE_PX;
     let at = |k: u32| (k as f32 + 0.5) / side as f32;
     let layer: Layer = rgba_layer(|x, y| {
-        let v = linear_to_srgb(shade(at(x), at(y)).clamp(0.0, 1.0));
-        [v, v, v, 255]
+        let (u, v) = (at(x), at(y));
+        let c = tilework::paint(surface, u, v).unwrap_or_else(|| [shade(u, v); 3]);
+        let [r, g, b] = c.map(|c| linear_to_srgb(c.clamp(0.0, 1.0)));
+        [r, g, b, 255]
     });
     let levels = mip_chain(&layer, colour_mip);
-    let bytes = levels.into_iter().flatten().flatten().collect();
-    Some((side, mip_levels(), bytes))
+    let finest = u32::from(tilework::coarse(surface));
+    let kept = levels.into_iter().skip(finest as usize);
+    let bytes = kept.flatten().flatten().collect();
+    Some((side >> finest, mip_levels() - finest, bytes))
+}
+
+/// The textures of `surfaces`, but for those of `made`, which are there already.
+pub fn textures(surfaces: impl IntoIterator<Item = Surface>, made: &[Surface]) -> Textures {
+    let wanted: BTreeSet<Surface> = surfaces.into_iter().collect();
+    let new = wanted.into_iter().filter(|s| !made.contains(s));
+    new.map(|s| (s, texture(s))).collect()
 }
 
 /// A number in [0, 1) for a tile or a board.
@@ -181,6 +201,17 @@ fn frosted(u: f32, v: f32) -> f32 {
     0.82 + 0.1 * fbm(u, v, 24, 24, 2, 121) + 0.1 * (periodic_noise(u, v, 100, 100, 122) - 0.5)
 }
 
+fn towelling(u: f32, v: f32) -> f32 {
+    // Rows of loops, each lying its own way, half a loop on from the row before.
+    const LOOPS: f32 = 40.0;
+    let row = (v * LOOPS).floor();
+    let x = u * LOOPS + 0.5 * (row % 2.0);
+    let own = each(x.floor() % LOOPS, row, 131);
+    let (p, q) = (x.fract() - 0.5, (v * LOOPS).fract() - 0.5);
+    let round = 1.0 - ramp(0.2, 0.62, p.hypot(q + 0.16 * (own - 0.5)));
+    0.62 + 0.3 * round + 0.12 * (own - 0.5) + 0.12 * (fbm(u, v, 4, 4, 3, 132) - 0.5)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,7 +227,7 @@ mod tests {
             let greys = || first.iter().step_by(4).copied();
             let mean = greys().map(f64::from).sum::<f64>() / f64::from(side * side);
             let spread = greys().max().unwrap() - greys().min().unwrap();
-            assert!((165.0..=250.0).contains(&mean), "{s:?}: {mean}");
+            assert!((105.0..=250.0).contains(&mean), "{s:?}: {mean}");
             assert!(spread > 15, "{s:?}: {spread}");
             assert!(levels > 6 && bytes.len() < 400_000);
         }

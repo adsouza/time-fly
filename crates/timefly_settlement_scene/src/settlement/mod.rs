@@ -23,6 +23,7 @@ mod ads;
 pub mod buses;
 mod courts;
 mod crowds;
+mod darks;
 pub mod docks;
 pub mod farm_work;
 mod golf;
@@ -33,6 +34,7 @@ mod livestock;
 mod mapped_roofs;
 mod marina;
 mod oilfields;
+mod patterns;
 pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
@@ -43,6 +45,7 @@ pub mod pools;
 pub mod roads;
 mod shop_paint;
 mod shop_signs;
+pub mod shops;
 mod stepped;
 mod street_detail;
 mod street_signs;
@@ -137,7 +140,7 @@ impl Plugin for SettlementPlugin {
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
-            .add_plugins(homes::HomesPlugin)
+            .add_plugins((homes::HomesPlugin, shops::ShopsPlugin))
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()

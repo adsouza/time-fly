@@ -137,24 +137,32 @@ pub(super) fn outer(stand: &Stand, own: &[Obstacle], inside: &Inside) -> Vec<Obs
 const ROOF_M: f32 = 0.1;
 
 /// What the mapped building at `stand` meets the air with: what is left of its `own` slabs
-/// outside of the part `taken` by its homes, their roof over the `eaves` (m), and their walls.
+/// outside of the parts `taken` by its homes, each up to its own height (m) and with a roof over
+/// it, and their walls.
 pub(super) fn mapped_outer(
     stand: &Stand,
     own: &[Obstacle],
-    (taken, eaves): (Rect, f32),
+    taken: &[(Rect, f32)],
     walls: &[Solid],
 ) -> Vec<Obstacle> {
-    let under = SlabBottom::Foundation(stand.foot.y as f32 + eaves - ROOF_M);
     let mut out = placed(stand, walls);
     for o in own {
         let Obstacle::Slab { top, bottom } = *o else {
             out.push(*o);
             continue;
         };
-        let face = top.map(|p| stand.own(p.as_dvec3()));
-        let (within, beside) = parted(&face, &taken);
-        out.extend(slabs(stand, &within, under));
-        out.extend(beside.iter().flat_map(|p| slabs(stand, p, bottom)));
+        let mut left = vec![top.map(|p| stand.own(p.as_dvec3())).to_vec()];
+        for (part, up_to) in taken {
+            let under = SlabBottom::Foundation(stand.foot.y as f32 + up_to - ROOF_M);
+            let mut rest = Vec::new();
+            for face in left {
+                let (within, beside) = parted(&face, part);
+                out.extend(slabs(stand, &within, under));
+                rest.extend(beside);
+            }
+            left = rest;
+        }
+        out.extend(left.iter().flat_map(|p| slabs(stand, p, bottom)));
     }
     out
 }

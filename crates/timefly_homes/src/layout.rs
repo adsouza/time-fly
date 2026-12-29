@@ -20,6 +20,8 @@ pub enum Role {
     Bath,
     /// A saloon's one room ([`crate::saloon`]), which no layout has.
     Saloon,
+    /// A shop open to the street ([`crate::market`]), which no layout has either.
+    Shop,
 }
 
 /// A floor cut in two, and in two again, down to its rooms.
@@ -276,6 +278,34 @@ fn lay(cut: &Cut, floor: Rect, long_x: bool, flip: [bool; 2], out: &mut Vec<(Rol
     lay(&parts[1], second, long_x, flip, out);
 }
 
+/// Whether the outline `r` of a room on a floor of `rooms` has a wall on the street, which is to
+/// the front.
+fn on_street(rooms: &[(Role, Rect)], r: &Rect) -> bool {
+    let front = rooms.iter().map(|r| r.1.hi.y).fold(f32::MIN, f32::max);
+    r.hi.y > front - 0.2
+}
+
+/// Turns the floor round, front to back, where that takes a bathroom off the street.
+fn bath_to_the_back(floor: Rect, rooms: &mut [(Role, Rect)]) {
+    let street = |rooms: &[(Role, Rect)]| {
+        let mut baths = rooms.iter().filter(|r| r.0 == Bath);
+        baths.any(|r| on_street(rooms, &r.1))
+    };
+    if !street(rooms) {
+        return;
+    }
+    let about = floor.lo.y + floor.hi.y;
+    let turn = |rooms: &mut [(Role, Rect)]| {
+        for (_, r) in rooms {
+            (r.lo.y, r.hi.y) = (about - r.hi.y, about - r.lo.y);
+        }
+    };
+    turn(rooms);
+    if street(rooms) {
+        turn(rooms);
+    }
+}
+
 /// Every way of laying `floor` out for a home of `kind`, the one its `seed` picks first: the
 /// rooms with their outlines, wall to wall.
 pub fn layouts(floor: Rect, kind: Kind, seed: u32) -> Vec<Vec<(Role, Rect)>> {
@@ -296,6 +326,7 @@ pub fn layouts(floor: Rect, kind: Kind, seed: u32) -> Vec<Vec<(Role, Rect)>> {
         .map(|l| {
             let mut rooms = Vec::new();
             lay(&l.cut, floor, long_x, flip, &mut rooms);
+            bath_to_the_back(floor, &mut rooms);
             rooms
         })
         .filter(|rooms| {
@@ -347,31 +378,45 @@ pub fn round_court(outer: Rect, court: Rect, up: bool, seed: u32) -> Vec<(Role, 
 const BATH_LEAST_M: f32 = 1.8;
 const BATH_M: f32 = 2.3;
 
-/// Makes one of the rooms on `floors` a bathroom, or walls one off from another: a small back
-/// room for choice, clear of the `stairs`. Whether there was room for one.
-pub fn with_bath(floors: &mut [Vec<(Role, Rect)>], stairs: Option<Rect>) -> bool {
-    if floors.iter().flatten().any(|r| r.0 == Bath) {
-        return true;
-    }
-    let off_stairs = |r: &Rect| stairs.is_none_or(|s| !s.meets(&r.grown(0.1)));
-    let small = floors.iter_mut().flatten().find(|(role, r)| {
-        matches!(role, Store | Study) && r.size().element_product() < 11.0 && off_stairs(r)
-    });
-    if let Some(room) = small {
-        room.0 = Bath;
-        return true;
-    }
-    let mut best: Option<(f32, usize, usize, Rect, Rect)> = None;
+/// A bathroom walled off from one of a home's rooms.
+#[derive(Clone, Copy)]
+struct WalledOff {
+    /// How well it lies: below 0 on the street.
+    score: f32,
+    floor: usize,
+    room: usize,
+    bath: Rect,
+    /// What the room keeps.
+    rest: Rect,
+}
+
+/// The best place for one on `floors`, clear of the stairs as `off_stairs` has it.
+fn walled_off(
+    floors: &[Vec<(Role, Rect)>],
+    off_stairs: impl Fn(&Rect) -> bool,
+) -> Option<WalledOff> {
+    let mut best: Option<WalledOff> = None;
     for (f, floor) in floors.iter().enumerate() {
         for (n, (role, room)) in floor.iter().enumerate() {
             let size = room.size();
-            let along = if size.x >= size.y { Vec2::X } else { Vec2::Y };
-            let (long, short) = (size.max_element(), size.min_element());
-            let deep = (long * 0.42).min(BATH_M);
-            if deep < BATH_LEAST_M || short < BATH_LEAST_M {
-                continue;
-            }
-            for end in [false, true] {
+            let of = match role {
+                Store | Study => 40.0,
+                Hall => 15.0,
+                Bed | Kitchen => 8.0,
+                _ => 0.0,
+            };
+            let long_x = size.x >= size.y;
+            for (along, end) in [
+                (Vec2::X, false),
+                (Vec2::X, true),
+                (Vec2::Y, false),
+                (Vec2::Y, true),
+            ] {
+                let (long, short) = (size.dot(along), size.dot(Vec2::ONE - along));
+                let deep = (long * 0.42).min(BATH_M);
+                if deep < BATH_LEAST_M || short < BATH_LEAST_M {
+                    continue;
+                }
                 let (mut bath, mut rest) = (*room, *room);
                 if end {
                     bath.lo += along * (long - deep);
@@ -380,23 +425,65 @@ pub fn with_bath(floors: &mut [Vec<(Role, Rect)>], stairs: Option<Rect>) -> bool
                     bath.hi -= along * (long - deep);
                     rest.lo += along * deep;
                 }
-                if !off_stairs(&bath) || stairs.is_some_and(|s| s.meets(&bath)) {
+                if !off_stairs(&bath) {
                     continue;
                 }
-                let of = match role {
-                    Store | Study => 40.0,
-                    Hall => 15.0,
-                    Bed | Kitchen => 8.0,
-                    _ => 0.0,
+                let mut score = 1.0 + of + size.element_product().min(40.0);
+                score += if end { 0.5 } else { 0.0 };
+                // A room is cut across its length unless that leaves the bathroom on the street.
+                score *= if (along == Vec2::X) == long_x {
+                    1.0
+                } else {
+                    0.3
                 };
-                let score = of + size.element_product().min(40.0) + if end { 0.5 } else { 0.0 };
-                if best.is_none_or(|b| score > b.0) {
-                    best = Some((score, f, n, bath, rest));
+                score -= if on_street(floor, &bath) { 1000.0 } else { 0.0 };
+                if best.is_none_or(|b| score > b.score) {
+                    best = Some(WalledOff {
+                        score,
+                        floor: f,
+                        room: n,
+                        bath,
+                        rest,
+                    });
                 }
             }
         }
     }
-    let Some((_, f, n, bath, rest)) = best else {
+    best
+}
+
+/// Makes one of the rooms on `floors` a bathroom, or walls one off from another: a small back
+/// room for choice, clear of the `stairs`, and one on the street only where there is no other.
+/// Whether there was room for one.
+pub fn with_bath(floors: &mut [Vec<(Role, Rect)>], stairs: Option<Rect>) -> bool {
+    if floors.iter().flatten().any(|r| r.0 == Bath) {
+        return true;
+    }
+    let off_stairs = |r: &Rect| stairs.is_none_or(|s| !s.meets(&r.grown(0.1)));
+    let small = |(role, r): &(Role, Rect)| {
+        matches!(role, Store | Study) && r.size().element_product() < 11.0 && off_stairs(r)
+    };
+    let walled = walled_off(floors, off_stairs);
+    let quiet = walled.is_some_and(|w| w.score > 0.0);
+    for street in [false, true] {
+        for floor in &mut *floors {
+            let fits = |r: &(Role, Rect)| small(r) && on_street(floor, &r.1) == street;
+            if let Some(n) = floor.iter().position(fits)
+                && !(street && quiet)
+            {
+                floor[n].0 = Bath;
+                return true;
+            }
+        }
+    }
+    let Some(WalledOff {
+        floor: f,
+        room: n,
+        bath,
+        rest,
+        ..
+    }) = walled
+    else {
         return false;
     };
     floors[f][n].1 = rest;
@@ -472,6 +559,9 @@ mod tests {
                     assert!((area - w * d).abs() < 1e-2);
                     let bath = floors[0].iter().find(|r| r.0 == Bath).unwrap().1;
                     assert!(bath.size().min_element() >= 1.7, "{w}×{d}: {bath:?}");
+                    // It is off the street wherever a room can be cut in two from front to back.
+                    let street = on_street(&floors[0], &bath);
+                    assert!(!street || d < 4.3, "{kind:?} {w}×{d}: {floors:?}");
                 }
             }
         }

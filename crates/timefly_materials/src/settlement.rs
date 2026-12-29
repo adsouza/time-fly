@@ -1,7 +1,7 @@
 //! Settlement and marker material types, crowd layouts, and plugin registrations.
 
 use bevy_app::App;
-use bevy_asset::{Asset, Handle, uuid_handle};
+use bevy_asset::{Asset, Assets, Handle, uuid_handle};
 use bevy_image::Image;
 use bevy_material::AlphaMode;
 use bevy_math::Vec4;
@@ -30,6 +30,9 @@ pub const SETTLEMENT_SHADER: Handle<Shader> = uuid_handle!("6b1f3a52-8d4e-4c7a-9
 
 /// `settlement_markers.wesl`: dated settlements and standalone landmarks.
 pub const MARKER_SHADER: Handle<Shader> = uuid_handle!("bb686f8f-4214-4432-b637-56442b4acdf4");
+
+/// `shop_window.wesl`: the rooms seen through shop windows.
+pub const SHOP_WINDOW_SHADER: Handle<Shader> = uuid_handle!("c93e1f07-5b2a-4d86-9f31-0a7de4b8c652");
 
 /// Vertex attributes and shader locations shared by all settlement meshes.
 pub const SETTLEMENT_VERTEX_ATTRIBUTES: [(MeshVertexAttribute, u32); 4] = [
@@ -202,6 +205,46 @@ impl Material for MarkerMaterial {
     fn enable_shadows() -> bool {
         false
     }
+}
+
+/// What stands in a shop, seen through its window.
+pub type ShopWindowMaterial = ExtendedMaterial<StandardMaterial, ShopWindowExtension>;
+
+/// `shop_window.wesl`'s `WindowLook`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, ShaderType, Reflect)]
+pub struct ShopWindowLook {
+    /// x, y: the window's foot and head (m); z: how far off (m) rooms are gone; w: over how many
+    /// metres they fade.
+    pub rect: Vec4,
+}
+
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+pub struct ShopWindowExtension {
+    #[uniform(100)]
+    pub look: ShopWindowLook,
+}
+
+impl MaterialExtension for ShopWindowExtension {
+    fn fragment_shader() -> ShaderRef {
+        SHOP_WINDOW_SHADER.into()
+    }
+    // The room stands within a building: only its shader knows where it is seen.
+    fn enable_prepass() -> bool {
+        false
+    }
+    fn enable_shadows() -> bool {
+        false
+    }
+}
+
+/// Registers the material of what is seen through shop windows, and its shader's `source`.
+pub fn register_shop_window_material(app: &mut App, source: &'static str) {
+    app.add_plugins(MaterialPlugin::<ShopWindowMaterial>::default());
+    let shader = Shader::from_wesl(source, "embedded://timefly/shop_window.wesl");
+    let _ = app
+        .world_mut()
+        .resource_mut::<Assets<Shader>>()
+        .insert(SHOP_WINDOW_SHADER.id(), shader);
 }
 
 /// Registers the settlement material plugin.

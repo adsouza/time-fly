@@ -3,7 +3,8 @@
 
 use bevy_math::{Vec2, Vec3};
 
-/// What a patch is made of: a texture of its own, in greys, that the patch's colour tints.
+/// What a patch is made of: a texture of its own that the patch's colour tints, in greys but for
+/// the patterned tiles ([`crate::tilework`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[repr(u8)]
 pub enum Surface {
@@ -29,10 +30,30 @@ pub enum Surface {
     Carpet,
     /// Frosted glass, which light comes through but no shapes.
     Frosted,
+    /// Terry cloth, all small loops.
+    Towelling,
+    /// Painted tiles: Portugal's blue ones and its older yellow and blue, Tunisia's, Turkey's,
+    /// Holland's and Mexico's; and Morocco's cut ones.
+    Azulejo,
+    Tapete,
+    Qallaline,
+    Zellige,
+    Iznik,
+    Delft,
+    Talavera,
+    /// Cement tiles pressed with flowers, small white hexagons, white tiles laid like bricks,
+    /// black and white by turns, glass mosaic, the flowers of about 1970, and marble chips.
+    Cement,
+    Hexagons,
+    Metro,
+    Checks,
+    Mosaic,
+    Seventies,
+    Terrazzo,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 13] = [
+    pub const ALL: [Surface; 28] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -46,6 +67,21 @@ impl Surface {
         Surface::Cloth,
         Surface::Carpet,
         Surface::Frosted,
+        Surface::Towelling,
+        Surface::Azulejo,
+        Surface::Tapete,
+        Surface::Qallaline,
+        Surface::Zellige,
+        Surface::Iznik,
+        Surface::Delft,
+        Surface::Talavera,
+        Surface::Cement,
+        Surface::Hexagons,
+        Surface::Metro,
+        Surface::Checks,
+        Surface::Mosaic,
+        Surface::Seventies,
+        Surface::Terrazzo,
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -61,6 +97,17 @@ impl Surface {
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,
             Surface::Frosted => 0.4,
+            Surface::Towelling => 0.24,
+            Surface::Azulejo | Surface::Tapete | Surface::Qallaline => 0.28,
+            Surface::Iznik | Surface::Zellige | Surface::Seventies => 0.3,
+            Surface::Delft => 0.26,
+            Surface::Talavera => 0.22,
+            Surface::Cement => 0.4,
+            Surface::Hexagons => 0.26,
+            Surface::Metro => 0.6,
+            Surface::Checks => 0.8,
+            Surface::Mosaic => 0.36,
+            Surface::Terrazzo => 0.5,
         }
     }
 
@@ -257,8 +304,8 @@ pub fn turned(
     }
 }
 
-/// A smooth skin over `rings`, each as many points round the same upright axis, from x towards z,
-/// from its foot up. A ring drawn together into a line or a point closes it.
+/// A smooth skin over `rings`, each as many points round the same axis, from its foot on: round
+/// an upright one from x towards z, and round one along x from z upwards. A ring drawn together into a line or a point closes it.
 pub fn skin(surface: Surface, colour: Tint, rings: &[Vec<Vec3>], out: &mut Vec<Patch>) {
     let Some(sides) = rings.first().map(Vec::len) else {
         return;

@@ -1,0 +1,121 @@
+use bevy_math::Vec3;
+use bevy_mesh::VertexAttributeValues;
+use timefly_core::settlement::city::shopfronts::SHOPS;
+
+use super::*;
+
+const YEARS: [f64; 7] = [1857.0, 1900.0, 1929.0, 1950.0, 1974.0, 1991.0, 2026.0];
+
+fn hour(night: f32) -> Hour {
+    Hour { night, gain: 1.0 }
+}
+
+fn some(trade: Trade, year: f64, seed: u32) -> Shop {
+    Shop {
+        trade,
+        width: 4.4 + 0.9 * (seed % 5) as f32,
+        part: [
+            WorldPart::NorthernEurope,
+            WorldPart::China,
+            WorldPart::MiddleEast,
+        ][seed as usize % 3],
+        lat_lon: [40.0, 0.0],
+        year: YearCe(year),
+        seed: seed.wrapping_mul(0x9e37_79b9),
+        joke: None,
+    }
+}
+
+fn points(m: &Mesh) -> Vec<Vec3> {
+    match m.attribute(Mesh::ATTRIBUTE_POSITION) {
+        Some(VertexAttributeValues::Float32x3(at)) => at.iter().map(|p| Vec3::from(*p)).collect(),
+        _ => panic!("no positions"),
+    }
+}
+
+/// Everything stands inside the room, and none of it is too fine or too plain.
+#[test]
+fn every_food_shops_room_holds_its_goods() {
+    for trade in Trade::ALL {
+        for year in YEARS {
+            for seed in 0..5 {
+                let shop = some(trade, year, seed);
+                let room = shop_room(&shop, hour(0.0));
+                let half = shop.width / 2.0 - 0.1;
+                let mut corners = 0;
+                for (s, m) in &room.meshes {
+                    corners += m.count_vertices();
+                    for p in points(m) {
+                        let within = p.x.abs() < half + 0.02
+                            && (-room.deep - 0.02..0.0 + 1e-3).contains(&p.z)
+                            && (FLOOR_Y - 0.01..CEILING_Y + 0.01).contains(&p.y);
+                        assert!(within, "{shop:?} {s:?} {p}");
+                    }
+                }
+                assert!((2_000..80_000).contains(&corners), "{shop:?}: {corners}");
+            }
+        }
+    }
+}
+
+/// By night the lamps leave the room bright enough to see from the street.
+#[test]
+fn a_shop_is_lit_after_dark() {
+    for trade in Trade::ALL {
+        for year in YEARS {
+            let room = shop_room(&some(trade, year, 1), hour(1.0));
+            let (mut sum, mut n) = (0.0, 0);
+            for (_, m) in &room.meshes {
+                let Some(VertexAttributeValues::Float32x4(c)) = m.attribute(Mesh::ATTRIBUTE_COLOR)
+                else {
+                    panic!("no colours");
+                };
+                sum += c.iter().map(|c| f64::from(c[1])).sum::<f64>();
+                n += c.len();
+            }
+            let mean = sum / n as f64;
+            assert!((0.06..1.5).contains(&mean), "{trade:?} {year}: {mean}");
+        }
+    }
+}
+
+/// All the food and drink shops have a room, which is well over a third of them.
+#[test]
+fn the_shops_that_feed_people_have_rooms() {
+    let fed = SHOPS.iter().filter(|s| Trade::of(s.prop).is_some()).count();
+    assert!(fed * 3 > SHOPS.len(), "{fed} of {}", SHOPS.len());
+}
+
+/// Every joke belongs to a shop of the catalogue that has a room, and fits in it.
+#[test]
+fn jokes_fit_the_shops_that_make_them() {
+    let mut told = Vec::new();
+    for entry in SHOPS {
+        let Some(joke) = Joke::of(entry.name) else {
+            continue;
+        };
+        told.push(joke);
+        let trade = Trade::of(entry.prop).unwrap();
+        for seed in 0..5 {
+            let year = entry.from_ce.max(1840.0);
+            let plain = some(trade, year, seed);
+            let joked = Shop {
+                joke: Some(joke),
+                ..plain
+            };
+            let [a, b] = [plain, joked].map(|s| shop_room(&s, hour(0.0)));
+            let count =
+                |r: &ShopRoom| -> usize { r.meshes.iter().map(|(_, m)| m.count_vertices()).sum() };
+            assert!(count(&b) > count(&a), "{joke:?} is not seen");
+            for p in b.meshes.iter().flat_map(|(_, m)| points(m)) {
+                let within = p.x.abs() < plain.width / 2.0
+                    && (-b.deep - 0.02..1e-3).contains(&p.z)
+                    && (FLOOR_Y - 0.01..CEILING_Y + 0.01).contains(&p.y);
+                assert!(within, "{joke:?} {p}");
+            }
+        }
+    }
+    for joke in Joke::ALL {
+        assert!(told.contains(&joke), "{joke:?}");
+    }
+}

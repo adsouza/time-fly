@@ -28,8 +28,8 @@ pub struct Furniture {
     /// Each lamp with its room.
     pub lamps: Vec<(usize, Lamp)>,
     pub mirrors: Vec<Mirror>,
-    /// Where each bathtub stands, and its room.
-    pub tubs: Vec<(usize, Stand)>,
+    /// Where each bathtub, toilet and towel rack stands, and its room.
+    pub fittings: Vec<(usize, Piece, Stand)>,
 }
 
 /// A rectangle on the floor turned any way.
@@ -150,7 +150,14 @@ fn ancient(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
             );
             add(
                 bed,
-                &[(PlainBed, 0.8), (Chest, 0.7), (Mats, 0.4), (LampStand, 0.4)],
+                &[
+                    (PlainBed, 0.8),
+                    (Chest, 0.7),
+                    (Mats, 0.4),
+                    (LampStand, 0.4),
+                    (Jars, 0.4),
+                    (Stools, 0.3),
+                ],
             );
         }
         T::Classical => {
@@ -536,7 +543,15 @@ fn eastern(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
             );
             add(
                 bed,
-                &[(MatBed, 1.0), (MatBed, 0.6), (Chest, 0.7), (Hammock, 0.3)],
+                &[
+                    (MatBed, 1.0),
+                    (MatBed, 0.6),
+                    (Chest, 0.7),
+                    (Hammock, 0.3),
+                    (Baskets, 0.6),
+                    (Mats, 0.4),
+                    (Hanging, 0.4),
+                ],
             );
         }
         _ => {}
@@ -569,7 +584,17 @@ fn southern(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)
                 kitchen,
                 &[(Mortar, 0.9), (Jars, 0.9), (Baskets, 0.8), (Hanging, 0.5)],
             );
-            add(bed, &[(SleepingBench, 0.7), (MatBed, 0.5), (Chest, 0.4)]);
+            add(
+                bed,
+                &[
+                    (SleepingBench, 0.7),
+                    (MatBed, 0.5),
+                    (Chest, 0.4),
+                    (Baskets, 0.6),
+                    (Hanging, 0.4),
+                    (Mats, 0.4),
+                ],
+            );
         }
         T::Adobe => {
             add(
@@ -598,6 +623,9 @@ fn southern(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)
                     (Hammock, 0.4),
                     (SleepingBench, 0.4),
                     (Baskets, 0.5),
+                    (Mats, 0.5),
+                    (Hanging, 0.4),
+                    (Jars, 0.4),
                 ],
             );
         }
@@ -834,6 +862,8 @@ fn fittings(style: &Style, seed: u32) -> Wants {
             (wash, 1.0),
             (Basin, 1.0),
             (Toilet, 1.0),
+            (TowelRack, 1.0),
+            (TowelRing, 0.6),
             (light.0, 1.0),
             (Plant, 0.2),
         ],
@@ -841,6 +871,7 @@ fn fittings(style: &Style, seed: u32) -> Wants {
             (SquatToilet, 1.0),
             (Basin, if style.year.0 >= 1920.0 { 1.0 } else { 0.4 }),
             (if japan { SoakingTub } else { BucketAndTap }, 1.0),
+            (TowelRack, if style.year.0 >= 1950.0 { 0.9 } else { 0.0 }),
             light,
         ],
         Plumbing::Latrine => vec![
@@ -1132,8 +1163,8 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
-        if piece == Bathtub {
-            self.out.tubs.push((self.index, stand));
+        if matches!(piece, Bathtub | Toilet | TowelRack) {
+            self.out.fittings.push((self.index, piece, stand));
         }
         self.out
             .solids
@@ -1162,6 +1193,12 @@ impl Filling<'_> {
 
 /// The share of a room's floor its furniture covers at most.
 const FULL: f32 = 0.42;
+/// The share under which it looks bare.
+const BARE: f32 = 0.2;
+/// So does one with fewer pieces than this.
+const FEW: usize = 4;
+/// The floor from which a room holds several of a thing.
+const HALL_M2: f32 = 36.0;
 
 fn floor_m2(room: &Room) -> f32 {
     let c = room.outline();
@@ -1170,6 +1207,35 @@ fn floor_m2(room: &Room) -> f32 {
         .sum::<f32>()
         .abs()
         / 2.0
+}
+
+/// The pieces a room gets from its list, and those it gets besides if it is still bare.
+fn choose(
+    list: Vec<(Piece, f32)>,
+    dice: &mut Dice,
+    role: Role,
+    area: f32,
+) -> (Vec<Piece>, Vec<Piece>) {
+    let (mut chosen, mut spare) = (Vec::new(), Vec::new());
+    for (piece, chance) in list {
+        if dice.chance(chance) {
+            chosen.push(piece);
+        } else if chance > 0.0 && role != Role::Bath {
+            spare.push(piece);
+        }
+    }
+    // Nobody's bedroom goes without a bed, which comes first.
+    if role == Role::Bed && !chosen.iter().any(|p| to_sleep_on(*p)) {
+        let bed = spare.iter().position(|p| to_sleep_on(*p));
+        chosen.insert(0, bed.map_or(MatBed, |k| spare.remove(k)));
+    }
+    // A hall takes more of the same.
+    if area > HALL_M2 {
+        let all = chosen.iter().chain(&spare).copied();
+        let more: Vec<Piece> = all.filter(|p| comes_in_numbers(*p)).collect();
+        spare.extend([&more[..], &more[..]].concat());
+    }
+    (chosen, spare)
 }
 
 /// Furnishes the home in its `style`.
@@ -1186,15 +1252,22 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
         let area = floor_m2(room);
         let mut fill = Filling::new(room, n, &home.stairs, seed, &mut out);
         let mut covered = 0.0;
-        for (piece, chance) in list {
-            if !fill.dice.chance(chance) || (covered > FULL * area && !bath && standing(piece)) {
+        let beds = room.role == Role::Bed;
+        let (chosen, spare) = choose(list, &mut fill.dice, room.role, area);
+        let first = chosen.len();
+        let mut placed = 0;
+        // A room still bare gets some of the spare ones too.
+        for (k, piece) in chosen.into_iter().chain(spare).enumerate() {
+            let enough = k >= first && placed >= FEW && covered > BARE * area;
+            if enough || (!bath && standing(piece) && covered > FULL * area) {
                 continue;
             }
             let before = fill.taken.len();
             // Fittings are tried in more places, and sizes.
             let tries = match piece {
                 Bathtub => 12,
-                _ if bath || piece == KitchenUnits => 5,
+                KitchenUnits => 9,
+                _ if bath || beds && to_sleep_on(piece) => 5,
                 _ => 1,
             };
             let done = (0..tries).any(|_| fill.put(piece, style));
@@ -1207,6 +1280,11 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
                 };
                 less.iter().any(|p| fill.put(*p, style));
             }
+            // A bedroom too small for its bed gets a narrow one.
+            if !done && beds && k == 0 {
+                [PlainBed, MatBed].iter().any(|p| fill.put(*p, style));
+            }
+            placed += usize::from(done);
             covered += fill.taken[before..]
                 .iter()
                 .filter(|_| standing(piece))
@@ -1215,6 +1293,46 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
         }
     }
     out
+}
+
+/// What a large room has more than one of.
+fn comes_in_numbers(piece: Piece) -> bool {
+    matches!(
+        piece,
+        Divan
+            | Rug
+            | TrayTable
+            | Cushions
+            | Chest
+            | Bench
+            | Sofa
+            | Armchair
+            | Bookcase
+            | Lantern
+            | Pendant
+            | Picture
+            | Hanging
+            | Plant
+            | Jars
+            | ShelfOfPots
+    )
+}
+
+pub(crate) fn to_sleep_on(piece: Piece) -> bool {
+    matches!(
+        piece,
+        Furs | SleepingBench
+            | MatBed
+            | BoxBed
+            | FourPoster
+            | PlainBed
+            | BrassBed
+            | ModernBed
+            | Kang
+            | Charpoy
+            | Hammock
+            | Couch
+    )
 }
 
 fn standing(piece: Piece) -> bool {

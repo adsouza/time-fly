@@ -1,0 +1,148 @@
+//! The rooms behind a street's shop windows, headless.
+
+use super::*;
+use std::time::Duration;
+use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SHOPS, ShopEra};
+use timefly_settlement::street_detail::model;
+
+fn front(shop_id: u16, at: Vec3, facing: f32, width: f32) -> Piece {
+    Piece::Shopfront {
+        at,
+        facing,
+        width,
+        height: 3.4,
+        shop_id,
+        lang: None,
+        era: ShopEra::Modern,
+        emblem: PharmacyEmblem::GreenCross,
+        wire_to: None,
+        patio: false,
+    }
+}
+
+fn baker() -> u16 {
+    let bakes = |s: &timefly_core::settlement::city::shopfronts::ShopEntry| {
+        Trade::of(s.prop) == Some(Trade::Baker)
+    };
+    SHOPS.iter().position(bakes).unwrap() as u16
+}
+
+/// The room's window is the shopfront's glass: its outer face, from edge to edge.
+#[test]
+fn a_room_looks_out_of_the_glass_that_is_drawn() {
+    for width in [2.1, 4.2, 5.0, 9.6] {
+        for facing in [0.0, 1.1, -2.4] {
+            let piece = front(baker(), Vec3::new(3.0, 0.2, -7.0), facing, width);
+            let front = Front::of(&piece).unwrap();
+            let back = front.turn().inverse();
+            let [middle, half] = window(width);
+            let own = |p: Vec3| back * (p.as_dvec3() - front.foot()).as_vec3();
+            let meshes = model(&[piece], bevy::math::DVec2::ZERO);
+            let panes = meshes.iter().filter(|(_, m)| {
+                let (lo, hi) = bounds(m.positions().iter().copied().map(own));
+                (lo.x - (middle - half)).abs() < 2e-3
+                    && (hi.x - (middle + half)).abs() < 2e-3
+                    && (lo.y - WINDOW_Y[0]).abs() < 2e-3
+                    && (hi.y - WINDOW_Y[1]).abs() < 2e-3
+                    && hi.z.abs() < 2e-3
+            });
+            assert_eq!(panes.count(), 1, "{width} {facing}");
+        }
+    }
+}
+
+fn bounds(points: impl Iterator<Item = Vec3>) -> (Vec3, Vec3) {
+    points.fold((Vec3::INFINITY, Vec3::NEG_INFINITY), |(lo, hi), p| {
+        (lo.min(p), hi.max(p))
+    })
+}
+
+#[test]
+fn the_shader_reads_the_look_it_is_given() {
+    let wesl = include_str!("../../../../timefly/assets/shaders/shop_window.wesl");
+    assert!(wesl.contains("@binding(100) var<uniform> look: WindowLook;"));
+    assert!(wesl.contains("rect: vec4<f32>,"));
+}
+
+/// Rooms are seen no farther than the nearest shop without one, and come into view by and by.
+#[test]
+fn rooms_come_into_view_once_they_are_made() {
+    let mut materials = Assets::<ShopWindowMaterial>::default();
+    let mut shops = Shops::default();
+    let paint = materials.add(ShopWindowMaterial {
+        base: StandardMaterial::default(),
+        extension: ShopWindowExtension::default(),
+    });
+    shops.paints.insert(Surface::Plaster, paint.clone());
+    let at = |x: f32| Front::of(&front(baker(), Vec3::X * x, 0.0, 5.0)).unwrap();
+    let near = [(10.0, at(10.0)), (30.0, at(30.0))];
+    let mut step = |shops: &mut Shops| {
+        for _ in 0..100 {
+            shops.show(&near, 0.1, &mut materials);
+        }
+        materials.get(&paint).unwrap().extension.look.rect.z
+    };
+    let mut world = World::new();
+    let mut fill = |k: usize| {
+        let root = world.spawn_empty().id();
+        (near[k].1.key, Filled { root, night: 0.0 })
+    };
+    let (key, filled) = fill(0);
+    shops.filled.insert(key, filled);
+    assert!((step(&mut shops) - 27.5).abs() < 0.3);
+    let (key, filled) = fill(1);
+    shops.filled.insert(key, filled);
+    assert!((step(&mut shops) - REACH_M).abs() < 0.3);
+    shops.filled.clear();
+    assert!((step(&mut shops) - 7.5).abs() < 0.3);
+}
+
+/// A room is made for the shop, drawn behind its glass, and made anew by night.
+#[test]
+fn a_shop_near_the_eye_has_its_room() {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<ShopWindowMaterial>()
+        .init_resource::<Shops>()
+        .init_resource::<Patterns>();
+    let view = PlantView {
+        grid: crate::settlement::scene_tests::region(40.7, -74.0, 1991, |_, _| 10.0),
+        settings: timefly_core::terrain::LodSettings::region(),
+        camera_local_m: DVec3::ZERO,
+        heading: bevy::math::DVec2::Y,
+    };
+    let near = [(
+        6.0,
+        Front::of(&front(baker(), Vec3::X * 6.0, 1.0, 5.0)).unwrap(),
+    )];
+    let mut fill = move |night: f32| {
+        let view = view.clone();
+        let step = move |mut commands: Commands, mut assets: Drawing, mut shops: ResMut<Shops>| {
+            shops.finish(&mut commands, &mut assets);
+            shops.start(&near, &view, night, &assets.patterns);
+        };
+        let step = app.world_mut().register_system(step);
+        let lit = |app: &App| {
+            let filled = app.world().resource::<Shops>().filled.get(&near[0].1.key);
+            filled.map(|f| f.night)
+        };
+        for _ in 0..2000 {
+            app.world_mut().run_system(step).unwrap();
+            if lit(&app) == Some(night) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(lit(&app), Some(night));
+        let world = app.world_mut();
+        let windows = world.query::<&ShopWindow>().iter(world).count();
+        let drawn = world.query::<&Mesh3d>().iter(world).count();
+        (windows, drawn)
+    };
+    let (windows, drawn) = fill(0.0);
+    assert_eq!(windows, 1);
+    assert!(drawn >= 4, "{drawn}");
+    assert_eq!(fill(1.0).0, 1);
+}

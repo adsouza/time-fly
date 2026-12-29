@@ -678,6 +678,13 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
             mesh: mesh(own.iter().map(|p| (p, [p.colour; 4]))),
         }
     });
+    // From well inside, across the room and out at the street.
+    let (up, door) = ((0.62 * (r.y[1] - r.y[0])).min(1.6), z_of(SALOON_ROOM.1[0]));
+    let across = 0.15 * whole.size().x;
+    let view = [
+        v(across, r.y[0] + up, whole.mid().y * 1.28 - door * 0.28),
+        v(-2.0 * across, r.y[0] + 0.7 * up, door),
+    ];
     Inside {
         cut: form.clone(),
         meshes: meshes(&all),
@@ -694,7 +701,8 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
         before: Vec::new(),
         ways: Vec::new(),
         leaves: leaves.into(),
-        tubs: Vec::new(),
+        fittings: Vec::new(),
+        views: vec![(r.role, view)],
     }
 }
 
@@ -716,6 +724,7 @@ mod tests {
             form: "saloon",
             part: WorldPart::NorthAmerica,
             year: YearCe(year),
+            lat_lon: [38.5, -106.0],
         };
         inside(
             &mesh(sign(5).iter().map(|p| (p, [p.colour; 4]))),

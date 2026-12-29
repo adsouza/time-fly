@@ -15,43 +15,48 @@ mod half_doors;
 mod mapped;
 mod mirror;
 mod solid;
+mod stalls;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
 use bevy::ecs::system::SystemParam;
-use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DQuat, DVec2, DVec3};
 use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use timefly_core::deep_time::YearCe;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Room;
-use timefly_core::geo::render_to_geo;
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::city::street_detail::{KERB_M, SIDEWALKS_FROM_CE};
 use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_homes::build::{Hour, Inside, Space, habits, inside};
 use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
+use timefly_homes::market;
 use timefly_homes::patch::Surface;
 use timefly_homes::plan::Site;
 use timefly_homes::saloon;
 use timefly_homes::shell::{balconied, shell};
+pub use timefly_homes::stock::Piece as Fitting;
 use timefly_homes::style::Place;
-use timefly_homes::texture::{Texture, texture};
+use timefly_homes::texture::{Textures, textures};
+use timefly_settlement::roads::paved_m;
 use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
 use timefly_shell::night::{Night, night_gain};
 
+use self::stalls::Stall;
+use super::darks::{OpenShops, ShopKey, darken};
 use super::finishes::Finish;
 use super::kits::{Facade, shipped_kits};
 use super::meshes::{MESHES, balconies};
+use super::patterns::Patterns;
 use super::pools::SettlementAssets;
 use super::tiles::{SettlementTileSystems, SettlementTiles};
 use crate::application::flight::FlyEye;
@@ -70,6 +75,8 @@ const SALOON_OPEN_M: f64 = 120.0;
 const KEEP_M: f64 = 15.0;
 /// At most this many buildings stand open at once, the nearest.
 const MOST: usize = if cfg!(target_arch = "wasm32") { 4 } else { 8 };
+/// As [`MOST`] for buildings with shops that have no glass, which open besides the homes.
+const MOST_SHOPS: usize = if cfg!(target_arch = "wasm32") { 4 } else { 10 };
 /// One building in this many has its windows open.
 const ONE_IN: u32 = 2;
 /// Within this far (m) of a home the fly meets its furniture and its inner walls too.
@@ -87,9 +94,11 @@ impl Plugin for HomesPlugin {
         app.init_resource::<Underground>()
             .init_resource::<Homes>()
             .init_resource::<BoxObstacles>()
+            .init_resource::<Patterns>()
+            .init_resource::<OpenShops>()
             .add_systems(
                 PostUpdate,
-                (open_homes, mirror::reflect, half_doors::swing)
+                (open_homes, darken, mirror::reflect, half_doors::swing)
                     .chain()
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
@@ -151,10 +160,12 @@ pub struct HomeRooms {
     pub rooms: Vec<(Role, Room)>,
     /// The middle of each looking glass and the way it faces, in the region.
     pub glasses: Vec<(DVec3, Vec3)>,
-    /// A place before each bathtub, and what to look at from there.
-    pub tubs: Vec<(DVec3, DVec3)>,
+    /// A place before each bathtub, toilet and towel rack, and what to look at from there.
+    pub fittings: Vec<(Fitting, DVec3, DVec3)>,
     /// A place in the open air before each open window, and the window.
     pub windows: Vec<(DVec3, DVec3)>,
+    /// A place in each furnished room that shows most of it, and what to look at from there.
+    pub views: Vec<(Role, DVec3, DVec3)>,
 }
 
 /// A building standing open.
@@ -176,6 +187,8 @@ struct Open {
     night: f32,
     /// How near the fly was to be for it to open (m).
     opens_m: f64,
+    /// The shops open in it.
+    shops: Vec<ShopKey>,
 }
 
 impl Open {
@@ -203,7 +216,7 @@ struct Making {
     night: f32,
     /// The building's own boxes.
     own: Vec<Obstacle>,
-    task: Task<Option<Made>>,
+    task: Task<Option<(Made, Textures)>>,
 }
 
 /// A building's homes, made.
@@ -213,8 +226,10 @@ struct Made {
     /// Half its footprint round where it stands, and its height (m).
     half: DVec2,
     height_m: f64,
-    /// The part of a mapped building its homes take, up to its eaves (m).
-    taken: Option<(Rect, f32)>,
+    /// The parts of a mapped building its homes take, each up to so high (m).
+    taken: Option<Vec<(Rect, f32)>>,
+    /// The shops with a room open to the street, if those are what is in it.
+    shops: Vec<ShopKey>,
 }
 
 /// The homes near the fly.
@@ -229,20 +244,18 @@ struct Homes {
     looked: Option<(DVec3, u64)>,
     /// The buildings to open, nearest first.
     wanted: Vec<Key>,
+    /// Those near the fly with open shopfronts, and how far (m) they are.
+    stalls: BTreeMap<Key, (f64, Vec<Stall>)>,
     boxes: solid::Boxes,
-    paints: Option<Paints>,
-    /// The surfaces' textures, made once off the main thread, for `paints`.
-    textures: Option<Task<Textures>>,
+    paints: Paints,
     mirror: mirror::Mirror,
 }
 
-/// Each surface's texture, if it has one.
-type Textures = Vec<(Surface, Option<Texture>)>;
-
-/// What the homes are drawn in.
+/// What the homes are drawn in, each made for the first home that has it.
+#[derive(Default)]
 struct Paints {
     surfaces: HashMap<Surface, Handle<StandardMaterial>>,
-    outside: Handle<StandardMaterial>,
+    outside: Option<Handle<StandardMaterial>>,
 }
 
 /// What the homes are drawn with.
@@ -251,6 +264,7 @@ struct Drawing<'w> {
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
     images: ResMut<'w, Assets<Image>>,
+    patterns: ResMut<'w, Patterns>,
 }
 
 /// Opens the homes the fly comes near and shuts those it has left.
@@ -259,7 +273,11 @@ fn open_homes(
     (view, fly, night): (Option<Res<PlantView>>, FlyEye, Option<Res<Night>>),
     (tiles, kit): (Res<SettlementTiles>, Option<Res<SettlementAssets>>),
     mut assets: Drawing,
-    (mut underground, mut boxes): (ResMut<Underground>, ResMut<BoxObstacles>),
+    (mut underground, mut boxes, mut open): (
+        ResMut<Underground>,
+        ResMut<BoxObstacles>,
+        ResMut<OpenShops>,
+    ),
     mut homes: ResMut<Homes>,
     (mut drawn, mut chunks): (Query<&mut Mesh3d>, mapped::Chunks),
 ) {
@@ -285,13 +303,16 @@ fn open_homes(
             );
         }
         changed |= homes.finish(&mut commands, &tiles, &kit, &mut assets, &mut chunks);
-        homes.start(&tiles, (&kit, &assets.meshes), &chunks, &view, night);
+        let from = (&*kit, &*assets.meshes, &*assets.patterns);
+        homes.start(&tiles, from, &chunks, &view, night);
         homes.swap_meshes(&tiles, &mut drawn);
         homes.publish_boxes(&tiles, &mut boxes, fly, changed);
     }
     if changed {
         let rooms = homes.open.values().flat_map(|h| &h.rooms);
         underground.homes.0 = rooms.copied().collect();
+        let shops = homes.open.values().flat_map(|h| &h.shops);
+        open.set_if_neq(OpenShops(shops.copied().collect()));
     }
 }
 
@@ -334,6 +355,7 @@ impl Homes {
         self.shut.clear();
         self.looked = None;
         self.wanted.clear();
+        self.stalls.clear();
         any
     }
 
@@ -367,10 +389,23 @@ impl Homes {
             }
         }
         near.extend(mapped::near(tiles, fly));
-        near.retain(|(_, key)| !self.shut.contains(key));
+        self.stalls = stalls::near(tiles, fly);
+        near.retain(|(_, key)| !self.stalls.contains_key(key));
+        let mut shops: Vec<_> = self.stalls.iter().map(|(key, s)| (s.0, *key)).collect();
+        for (near, most) in [(&mut near, MOST), (&mut shops, MOST_SHOPS)] {
+            near.retain(|(_, key)| !self.shut.contains(key));
+            near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            near.truncate(most);
+        }
+        near.extend(shops);
         near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-        near.truncate(MOST);
         self.wanted = near.into_iter().map(|(_, key)| key).collect();
+    }
+
+    /// Whether as many buildings stand open as may, of those with shops or of the others.
+    fn full(&self, shops: bool) -> bool {
+        let alike = self.open.values().filter(|h| h.shops.is_empty() != shops);
+        alike.count() >= if shops { MOST_SHOPS } else { MOST }
     }
 
     /// The homes that are far off, or are lit for another hour, or whose buildings are gone.
@@ -380,7 +415,7 @@ impl Homes {
         chunks: &mapped::Chunks,
         (fly, night): (DVec3, f32),
     ) -> Vec<Key> {
-        let full = self.open.len() >= MOST;
+        let full = [false, true].map(|shops| self.full(shops));
         let wanted = &self.wanted;
         self.open
             .iter()
@@ -393,7 +428,7 @@ impl Homes {
                 };
                 gone || shown.is_none_or(|t| t.entity != home.tile)
                     || away > home.opens_m + KEEP_M
-                    || (full && !wanted.contains(key))
+                    || (full[usize::from(!home.shops.is_empty())] && !wanted.contains(key))
                     || (away > 1.0 && (night - home.night).abs() > DUSK)
             })
             .map(|(key, _)| *key)
@@ -431,21 +466,19 @@ impl Homes {
     fn start(
         &mut self,
         tiles: &SettlementTiles,
-        (kit, meshes): (&SettlementAssets, &Assets<Mesh>),
+        (kit, meshes, patterns): (&SettlementAssets, &Assets<Mesh>, &Patterns),
         chunks: &mapped::Chunks,
         view: &PlantView,
         night: f32,
     ) {
-        if self.making.is_some() || self.open.len() >= MOST {
+        if self.making.is_some() {
             return;
         }
-        if self.paints.is_none() && self.textures.is_none() && !self.wanted.is_empty() {
-            let all = async { Surface::ALL.map(|s| (s, texture(s))).to_vec() };
-            self.textures = Some(AsyncComputeTaskPool::get().spawn(all));
-        }
+        let full = [false, true].map(|shops| self.full(shops));
         let next = self.wanted.iter().find(|key| {
             !self.open.contains_key(key)
                 && !self.shut.contains(key)
+                && !full[usize::from(self.stalls.contains_key(key))]
                 && (drawn_as(tiles, **key).is_some() || mapped::drawn(tiles, chunks, **key))
         });
         let Some(&key) = next else { return };
@@ -476,22 +509,26 @@ impl Homes {
         let order = Order {
             building,
             part: world_part(render_to_geo(spec.center), spec.snapshot),
+            lat_lon: geo_to_latlon(render_to_geo(spec.center)).into(),
             year: spec.snapshot.date(),
             grid: Arc::clone(&view.grid),
             settings: view.settings,
             neighbours: self.neighbours(tiles, chunks, (at, reach), &own),
             shops: shops(tiles, at, reach),
+            stalls: self.stalls.get(&key).map_or(Vec::new(), |s| s.1.clone()),
             hour: Hour {
                 night,
                 gain: night_gain(night),
             },
         };
+        let painted = patterns.made();
         self.making = Some(Making {
             key,
             tile: tile.entity,
             night,
             own,
-            task: AsyncComputeTaskPool::get().spawn(async move { order.make() }),
+            task: AsyncComputeTaskPool::get()
+                .spawn(async move { order.make_with_textures(&painted) }),
         });
     }
 
@@ -527,14 +564,6 @@ impl Homes {
         assets: &mut Drawing,
         chunks: &mut mapped::Chunks,
     ) -> bool {
-        if self.paints.is_none() {
-            let made = self.textures.as_mut();
-            let Some(made) = made.and_then(|t| block_on(poll_once(t))) else {
-                return false;
-            };
-            self.textures = None;
-            self.paints = Some(Paints::new(&mut assets.materials, &mut assets.images, made));
-        }
         let Some(done) = self
             .making
             .as_mut()
@@ -552,14 +581,14 @@ impl Homes {
         else {
             return false;
         };
-        let Some(made) = done else {
+        let Some((made, textures)) = done else {
             self.shut.insert(key);
             // Another may be opened in its place.
             self.looked = None;
             return false;
         };
         let shown = tiles.shown.get(&key.0).filter(|t| t.entity == tile);
-        let (Some(shown), Some(paints)) = (shown, &self.paints) else {
+        let Some(shown) = shown else {
             return false;
         };
         let cut = assets.meshes.add(made.inside.cut.clone());
@@ -576,16 +605,23 @@ impl Homes {
             return false;
         };
         let (stand, inside) = (made.stand, &made.inside);
+        assets.patterns.add(&mut assets.images, textures);
+        self.paints.mix(assets, inside);
+        let paints = &self.paints;
         let (root, glasses) = spawn(commands, assets, paints, &mut self.mirror, stand, inside);
-        if let Some(own_kit) = mapped::kit(tiles, key) {
-            commands.spawn((
+        if let Drawn::Mapped(hidden) = &drawn {
+            let mut walls = commands.spawn((
                 Mesh3d(cut),
-                MeshMaterial3d(kit.material(own_kit).clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
                 // The mesh is along the region's axes.
                 Transform::from_rotation(stand.turn().inverse().as_quat()),
                 ChildOf(root),
             ));
+            if let Some(paint) = &hidden.paint {
+                walls.insert(MeshMaterial3d(paint.clone()));
+            } else if let Some(own_kit) = mapped::kit(tiles, key) {
+                walls.insert(MeshMaterial3d(kit.material(own_kit).clone()));
+            }
         }
         let saloon = !inside.leaves.is_empty();
         let home = Open {
@@ -601,12 +637,13 @@ impl Homes {
                 // Its own boxes leave its room and its doorway open.
                 None if saloon => own.clone(),
                 None => solid::outer(&stand, &own, inside),
-                Some(taken) => solid::mapped_outer(&stand, &own, taken, &inside.outer),
+                Some(taken) => solid::mapped_outer(&stand, &own, &taken, &inside.outer),
             },
             inner: solid::placed(&stand, &inside.inner),
             own,
             glasses,
             night,
+            shops: made.shops,
         };
         self.open.insert(key, home);
         true
@@ -715,11 +752,15 @@ impl Building {
 struct Order {
     building: Building,
     part: WorldPart,
+    /// Where the region is (degrees north and east).
+    lat_lon: [f64; 2],
     year: YearCe,
     grid: Arc<RegionGrid>,
     settings: LodSettings,
     neighbours: Vec<Obstacle>,
     shops: Vec<(DVec3, f64, f64)>,
+    /// The shops without glass on its walls.
+    stalls: Vec<Stall>,
     hour: Hour,
 }
 
@@ -731,19 +772,42 @@ impl Order {
         }
     }
 
+    /// Makes it, with the textures it needs besides the `painted` ones.
+    fn make_with_textures(&self, painted: &[Surface]) -> Option<(Made, Textures)> {
+        let made = self.make()?;
+        let surfaces = made.inside.meshes.iter().map(|(s, _)| *s);
+        let textures = textures(surfaces, painted);
+        Some((made, textures))
+    }
+
     fn ground(&self, p: DVec3) -> f64 {
         f64::from(drawn_ground_m(&self.grid, &self.settings, p.x, p.z, 0))
     }
 
-    /// How far (m) the ground climbs over the foot of a building here, half this size.
+    /// How far (m) the ground, and any pavement over it, climbs over the foot of a building here,
+    /// half this size.
     fn rise_m(&self, stand: &Stand, half: Vec2) -> f32 {
-        let edge = (0..16).map(|k| {
-            let (s, c) = (k as f32 * std::f32::consts::TAU / 16.0).sin_cos();
-            // Out to the footprint's edge.
-            let p = Vec2::new(s, c) / s.abs().max(c.abs()) * half;
-            self.ground(stand.region(Vec3::new(p.x, 0.0, p.y))) - stand.foot.y
+        self.climb_m(stand, Rect::around(Vec2::ZERO, 2.0 * half))
+    }
+
+    /// As [`Self::rise_m`] under a part of its plan.
+    fn climb_m(&self, stand: &Stand, plan: Rect) -> f32 {
+        /// Steps from its middle to its edge.
+        const STEPS: i32 = 4;
+        // A pavement is laid past a mapped building's walls in places.
+        let paved = self.year >= SIDEWALKS_FROM_CE;
+        let under = (-STEPS..=STEPS).flat_map(|x| (-STEPS..=STEPS).map(move |z| (x, z)));
+        let climb = under.map(|(x, z)| {
+            let p = plan.mid() + Vec2::new(x as f32, z as f32) / STEPS as f32 * plan.size() / 2.0;
+            let p = stand.region(Vec3::new(p.x, 0.0, p.y));
+            let top = if paved {
+                f64::from(paved_m(&self.grid, &self.settings, p.xz())) + KERB_M + 0.02
+            } else {
+                self.ground(p)
+            };
+            top - stand.foot.y
         });
-        edge.fold(0.0, f64::max) as f32
+        climb.fold(0.0, f64::max) as f32
     }
 
     /// Whether there is open air at `p`, past the building's own walls.
@@ -763,6 +827,7 @@ impl Order {
             kit: &family.id,
             form: MESHES[usize::from(b.mesh)],
             part: self.part,
+            lat_lon: self.lat_lon,
             year: self.year,
         };
         // A finish of its own has no windows painted on (`settlement.wesl`).
@@ -779,6 +844,7 @@ impl Order {
                 half,
                 height_m: f64::from(b.building.height_m),
                 taken: None,
+                shops: Vec::new(),
             });
         }
         let balconies = balconies::variant(b.mesh, &b.building, false);
@@ -788,6 +854,12 @@ impl Order {
             stand.yaw += std::f64::consts::FRAC_PI_2;
         }
         let (across, height) = (half.as_vec2(), b.building.height_m);
+        if !self.stalls.is_empty() {
+            let shops = self.row(&stand, (form, across, height), &place);
+            if shops.is_some() || !airs(b) {
+                return shops;
+            }
+        }
         let (modern, bath) = habits(&place, b.seed);
         let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
         let site = Site {
@@ -810,6 +882,29 @@ impl Order {
             half,
             height_m: f64::from(height),
             taken: None,
+            shops: Vec::new(),
+        })
+    }
+
+    /// The rooms of the shops on the walls of the building at `stand`, half the size `across`.
+    fn row(
+        &self,
+        stand: &Stand,
+        (form, across, height): (&Mesh, Vec2, f32),
+        place: &Place,
+    ) -> Option<Made> {
+        let on = |s: &Stall| Some((s.key, s.on(stand, across)?));
+        let (keys, fronts): (Vec<_>, Vec<_>) = self.stalls.iter().filter_map(on).unzip();
+        let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
+        let climb = |plan| self.climb_m(stand, plan);
+        let row = market::inside((form, scale), &fronts, place, self.hour, climb)?;
+        Some(Made {
+            inside: row.inside,
+            stand: *stand,
+            half: across.as_dvec2(),
+            height_m: f64::from(height),
+            taken: None,
+            shops: row.open.into_iter().map(|k| keys[k]).collect(),
         })
     }
 }
@@ -857,19 +952,20 @@ fn spawn(
             ChildOf(root),
         ));
     }
-    if let Some(mesh) = &inside.outside {
+    if let (Some(mesh), Some(paint)) = (&inside.outside, &paints.outside) {
         commands.spawn((
             Mesh3d(assets.meshes.add(mesh.clone())),
-            MeshMaterial3d(paints.outside.clone()),
+            MeshMaterial3d(paint.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
             ChildOf(root),
         ));
     }
-    for leaf in &inside.leaves {
+    let leaves = inside.leaves.iter().zip(paints.outside.iter().cycle());
+    for (leaf, paint) in leaves {
         commands.spawn((
             Mesh3d(assets.meshes.add(leaf.mesh.clone())),
-            MeshMaterial3d(paints.outside.clone()),
+            MeshMaterial3d(paint.clone()),
             RenderLayers::from_layers(&[TERRAIN_LAYER, HOME_LAYER]),
             Transform::from_translation(leaf.hinge),
             half_doors::HalfDoor::new(stand, leaf),
@@ -882,73 +978,34 @@ fn spawn(
     commands.entity(root).insert(HomeRooms {
         rooms: rooms.collect(),
         glasses: hung.iter().map(mirror::Hung::place).collect(),
-        tubs: (inside.tubs.iter())
-            .map(|[eye, tub]| (stand.region(*eye), stand.region(*tub)))
+        fittings: (inside.fittings.iter())
+            .map(|(what, [eye, to])| (*what, stand.region(*eye), stand.region(*to)))
             .collect(),
         windows: (inside.ways.iter())
             .map(|w| (stand.region(w.middle(4.5)), stand.region(w.middle(0.0))))
+            .collect(),
+        views: (inside.views.iter())
+            .map(|(role, [eye, to])| (*role, stand.region(*eye), stand.region(*to)))
             .collect(),
     });
     (root, hung)
 }
 
 impl Paints {
-    fn new(
-        materials: &mut Assets<StandardMaterial>,
-        images: &mut Assets<Image>,
-        textures: Textures,
-    ) -> Self {
-        // The rooms' light is worked out with them, in their colours.
-        let mut paint = |(surface, texture): (Surface, Option<Texture>)| {
-            let texture = texture.map(|t| images.add(pattern(t)));
-            let material = StandardMaterial {
-                base_color: Color::WHITE.with_alpha(surface.opacity()),
-                alpha_mode: if surface.opacity() < 1.0 {
-                    AlphaMode::Blend
-                } else {
-                    AlphaMode::Opaque
-                },
-                base_color_texture: texture,
-                unlit: true,
-                ..default()
-            };
-            (surface, materials.add(material))
-        };
-        Self {
-            surfaces: textures.into_iter().map(&mut paint).collect(),
-            outside: materials.add(StandardMaterial {
+    /// Mixes what `inside` is painted with and no home before it was.
+    fn mix(&mut self, assets: &mut Drawing, inside: &Inside) {
+        for (surface, _) in &inside.meshes {
+            let mixed = || assets.materials.add(assets.patterns.lit_paint(*surface));
+            self.surfaces.entry(*surface).or_insert_with(mixed);
+        }
+        self.outside.get_or_insert_with(|| {
+            assets.materials.add(StandardMaterial {
                 perceptual_roughness: 0.8,
                 reflectance: 0.2,
                 ..default()
-            }),
-        }
+            })
+        });
     }
-}
-
-/// A surface's pattern: its side, its sizes and their texels.
-fn pattern((side, levels, data): (u32, u32, Vec<u8>)) -> Image {
-    let mut image = Image::new_uninit(
-        Extent3d {
-            width: side,
-            height: side,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::RENDER_WORLD,
-    );
-    image.data = Some(data);
-    image.texture_descriptor.mip_level_count = levels;
-    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        address_mode_u: ImageAddressMode::Repeat,
-        address_mode_v: ImageAddressMode::Repeat,
-        mag_filter: ImageFilterMode::Linear,
-        min_filter: ImageFilterMode::Linear,
-        mipmap_filter: ImageFilterMode::Linear,
-        anisotropy_clamp: 8,
-        ..default()
-    });
-    image
 }
 
 #[cfg(test)]

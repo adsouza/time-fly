@@ -8,21 +8,29 @@
 //! place of business among them.
 
 pub mod build;
+mod crafts;
 pub mod cut;
 pub mod facade;
 pub mod footprint;
 pub mod furnish;
+mod goods;
+pub mod jokes;
 pub mod layout;
 pub mod light;
+pub mod market;
+mod pastimes;
 pub mod patch;
 pub mod plan;
 pub mod rooms;
 pub mod saloon;
+mod services;
 pub mod shell;
+pub mod shop;
 pub mod solids;
 pub mod stock;
 pub mod style;
 pub mod texture;
+mod tilework;
 
 #[cfg(test)]
 mod build_tests;

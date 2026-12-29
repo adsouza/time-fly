@@ -80,12 +80,11 @@ fn finish(style: &Style, room: &Room, seed: u32) -> Finish {
     let hard =
         room.role == Role::Bath || (room.role == Role::Kitchen && style.year.0 >= 1910.0 && new);
     if hard && (piped || new) {
-        let tiles = [0xe9ece8, 0xbfd5d2, 0xd9c9b4, 0xa9bfcf, 0xe4d9a8];
-        let pale = tint(tiles[(seed >> 5) as usize % tiles.len()]);
-        f.floor = (S::Tiles, shade(mix(pale, tint(0x6f7472), 0.35), 0.9));
+        let tiling = &style.tiling;
+        f.floor = tiling.floor;
         f.wall = (S::Plaster, mix(f.wall.1, [0.8, 0.8, 0.78], 0.5));
         if room.role == Role::Bath {
-            f.dado = Some(((S::Tiles, pale), 1.35));
+            f.dado = Some((tiling.wall, tiling.high));
         }
     } else if room.role == Role::Bath {
         f.floor = (S::Tiles, tint(0x9c8f7a));
@@ -125,6 +124,32 @@ pub fn room(home: &Home, index: usize, style: &Style, out: &mut Vec<Patch>) {
     }
     if let Some(stair) = above {
         flight(stair, style, out);
+    }
+}
+
+/// What a shop's room is finished in: its walls, their tiled or panelled part and how high it is,
+/// the skirting, the floor and the ceiling.
+pub(crate) struct ShopFinish {
+    pub wall: (S, Tint),
+    pub dado: Option<((S, Tint), f32)>,
+    pub skirting: Tint,
+    pub floor: (S, Tint),
+    pub ceiling: (S, Tint),
+}
+
+/// The floor, the ceiling and the walls of a shop's room, its openings left bare.
+pub(crate) fn shop(r: &Room, finish: ShopFinish, out: &mut Vec<Patch>) {
+    let face = Finish {
+        wall: finish.wall,
+        dado: finish.dado,
+        skirting: Some(finish.skirting),
+        floor: finish.floor,
+        ceiling: finish.ceiling,
+    };
+    ground(r, &face, None, out);
+    ceiling(r, &face, None, out);
+    for run in &r.walls {
+        wall(r, run, &face, out);
     }
 }
 
@@ -331,8 +356,12 @@ fn wall(r: &Room, run: &Run, face: &Finish, out: &mut Vec<Patch>) {
             ];
             let mut patch = flat(s, c, quad, Vec2::ZERO);
             patch.normal = [run.inward().extend(0.0).xzy(); 4];
-            patch.uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
-                .map(|(a, b)| Vec2::new(u[a], -y[b].min(tops[a])) / s.repeat_m());
+            // Whole tiles end at the rail.
+            let top = rail.filter(|_| Some((s, c)) == face.dado.map(|d| d.0));
+            patch.uv = [(0, 0), (1, 0), (1, 1), (0, 1)].map(|(a, b)| {
+                let down = top.unwrap_or(0.0) - y[b].min(tops[a]);
+                Vec2::new(u[a], down) / s.repeat_m()
+            });
             out.push(patch);
         }
     }
@@ -460,7 +489,20 @@ fn opening(r: &Room, run: &Run, o: &Opening, style: &Style, face: &Finish, out: 
                 out,
             );
         }
-        Gap::Window { open: false } => bars(run, o, style, mid, out),
+        Gap::Window { open: false } => {
+            bars(run, o, style, mid, out);
+            if new && r.role == Role::Bath {
+                on_wall(
+                    run,
+                    S::Frosted,
+                    crate::patch::tint(0xd9e6e4),
+                    [lo.x, hi.x],
+                    [lo.y, hi.y],
+                    [mid - 0.008, mid + 0.008],
+                    out,
+                );
+            }
+        }
         _ => {}
     }
     let hung = window && new && r.role != Role::Bath && r.role != Role::Kitchen;

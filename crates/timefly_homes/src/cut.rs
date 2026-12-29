@@ -169,6 +169,12 @@ fn triangles(mesh: &Mesh) -> Vec<(u32, [Corner; 3])> {
         .collect()
 }
 
+/// The triangles of a form's unit `mesh` drawn at `scale`.
+pub fn surfaces(mesh: &Mesh, scale: Vec3) -> Vec<[Vec3; 3]> {
+    let all = triangles(mesh).into_iter();
+    all.map(|(_, t)| t.map(|c| c.at * scale)).collect()
+}
+
 /// The upright walls of a form's unit `mesh` drawn at `scale`, its building's seed and what
 /// faces its walls being `seed` and `facade`.
 pub fn faces(mesh: &Mesh, scale: Vec3, seed: u32, facade: Facade) -> Vec<Face> {

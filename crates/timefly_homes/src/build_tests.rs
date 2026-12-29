@@ -33,6 +33,7 @@ fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> P
         kit,
         form,
         part,
+        lat_lon: [48.0, 2.0],
         year: YearCe(date),
     }
 }
@@ -569,10 +570,56 @@ fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
     }
 }
 
-/// A tub with a shower over it needs a stretch of wall with no open window behind it, and most new
-/// homes have one.
+/// Bathrooms lie to the back or the side of a home, and hardly ever on the street; there they keep
+/// their window shut.
 #[test]
-fn most_new_houses_have_room_for_a_bathtub() {
+fn bathrooms_are_off_the_street() {
+    use crate::cut::Side;
+    use crate::layout::Role;
+    use crate::plan::Gap;
+    let (mut baths, mut street, mut none) = (0, 0, 0);
+    for case in cases().iter().filter(|c| habits(&c.3, 0).1) {
+        let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+        for seed in (0..12).map(pcg) {
+            let Some(shell) = shell(index as u16, Vec3::from(case.1)) else {
+                continue;
+            };
+            let site = Site {
+                shell,
+                mesh: &form_meshes()[index],
+                scale: Vec3::from(case.1),
+                seed,
+                facade: case.2,
+                rise_m: 0.1,
+                modern: true,
+                bath: true,
+                clear: &|_| true,
+            };
+            let Some(house) = house(&site) else {
+                none += 1;
+                continue;
+            };
+            let rooms = house.homes.iter().flat_map(|h| &h.rooms);
+            for room in rooms.filter(|r| r.role == Role::Bath) {
+                baths += 1;
+                let mut walls = room.walls.iter();
+                if let Some(wall) = walls.find(|w| w.side == Some(Side::Front)) {
+                    street += 1;
+                    let open = Gap::Window { open: true };
+                    let what = format!("{} {seed}: {wall:?}", case.0);
+                    assert!(wall.openings.iter().all(|o| o.gap != open), "{what}");
+                }
+            }
+        }
+    }
+    println!("{street} of {baths} on the street, {none} houses shut");
+    assert!(street * 20 <= baths, "{street} of {baths} on the street");
+}
+
+/// A tub with a shower over it needs a stretch of wall with no open window behind it, and most new
+/// homes have one, with room left to hang a towel.
+#[test]
+fn most_new_houses_have_room_for_a_bathtub_and_towels() {
     use crate::furnish::furnish;
     use crate::stock::Piece;
     use crate::style::style;
@@ -584,7 +631,7 @@ fn most_new_houses_have_room_for_a_bathtub() {
             part: WorldPart::NorthAmerica,
             ..case.3
         };
-        let (mut tubs, mut all) = (0, 0);
+        let (mut tubs, mut towels, mut all) = (0, 0, 0);
         for seed in (0..12).map(pcg) {
             let site = Site {
                 shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
@@ -600,11 +647,13 @@ fn most_new_houses_have_room_for_a_bathtub() {
             for home in house(&site).unwrap().homes {
                 all += 1;
                 let furniture = furnish(&home, &style(&place, home.seed));
-                let tub = furniture.pieces.iter().any(|p| p.1 == Piece::Bathtub);
-                tubs += usize::from(tub);
+                let has = |piece| furniture.pieces.iter().any(|p| p.1 == piece);
+                tubs += usize::from(has(Piece::Bathtub));
+                towels += usize::from(has(Piece::TowelRack));
             }
         }
         assert!(tubs * 4 >= all * 3, "{}: {tubs} of {all}", case.0);
+        assert!(towels * 10 >= all * 9, "{}: {towels} of {all}", case.0);
     }
 }
 
@@ -648,6 +697,7 @@ fn a_mapped_buildings_open_windows_lead_to_each_other() {
         kit,
         form: "low_rise",
         part: WorldPart::NorthAmerica,
+        lat_lon: [48.0, 2.0],
         year: YearCe(year),
     };
     let house = [[0.0, 0.0], [0.0, 9.0], [12.0, 9.0], [12.0, 0.0]];
@@ -702,6 +752,7 @@ fn balcony_doors_lead_into_flats() {
         kit: "metro",
         form: "low_rise",
         part: WorldPart::Mediterranean,
+        lat_lon: [48.0, 2.0],
         year: YearCe(2026.0),
     };
     for (variant, mesh) in balconies::variants().enumerate().skip(2) {
@@ -784,4 +835,60 @@ fn nothing_of_the_building_hangs_in_its_rooms() {
             );
         }
     }
+}
+
+/// Rooms are furnished as homes are, and the fly can be put where it sees most of what is in each
+/// of them, clear of it.
+#[test]
+fn rooms_are_not_bare_and_each_has_a_view() {
+    use crate::furnish::{furnish, to_sleep_on};
+    use crate::layout::Role;
+    use crate::stock::Spot;
+    use crate::style::style;
+    let (mut large, mut bare) = (0, 0);
+    for case in cases() {
+        let inside = made(&case, 5).unwrap();
+        for (role, [eye, _]) in &inside.views {
+            let space = (inside.spaces.iter())
+                .find(|s| s.plan.grown(0.3).holds(Vec2::new(eye.x, eye.z)) && s.role == *role);
+            assert!(space.is_some(), "{}: {role:?} {eye}", case.0);
+            let blocked = inside.inner.iter().any(|s| s.touches(*eye, 0.02));
+            assert!(!blocked, "{}: {role:?} {eye}", case.0);
+        }
+        let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+        let site = Site {
+            shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+            mesh: &form_meshes()[index],
+            scale: Vec3::from(case.1),
+            seed: 5,
+            facade: case.2,
+            rise_m: 0.1,
+            modern: habits(&case.3, 5).0,
+            bath: false,
+            clear: &|_| true,
+        };
+        for home in house(&site).unwrap().homes {
+            let furniture = furnish(&home, &style(&case.3, home.seed));
+            for (n, room) in home.rooms.iter().enumerate() {
+                let lived_in = !matches!(room.role, Role::Hall | Role::Store | Role::Bath);
+                if !lived_in || room.bounds().size().min_element() < 2.6 {
+                    continue;
+                }
+                let own = |p: &&(usize, _, _)| p.0 == n;
+                let pieces = furniture.pieces.iter().filter(own);
+                let stand = pieces.filter(|p| p.1.spot() != Spot::Ceiling).count();
+                large += 1;
+                bare += usize::from(stand < 3);
+                if room.role == Role::Bed {
+                    let bed = furniture
+                        .pieces
+                        .iter()
+                        .filter(own)
+                        .any(|p| to_sleep_on(p.1));
+                    assert!(bed, "{} {:?}", case.0, room.bounds());
+                }
+            }
+        }
+    }
+    assert!(bare * 12 < large, "{bare} of {large}");
 }

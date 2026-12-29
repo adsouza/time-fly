@@ -13,6 +13,7 @@ use bevy::math::DVec2;
 use bevy::prelude::*;
 
 use super::buses::Buses;
+use super::darks::Darks;
 use super::livestock::{LivestockAssets, stand_at_trough};
 use super::shop_paint::ShopPaint;
 use super::subway_stairs::Stairs;
@@ -27,7 +28,7 @@ use timefly_core::transport::buses::lights::Lights;
 use timefly_settlement::paving::Laid;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
-    BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, laid, model,
+    ALCOVE_DARK, BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, laid, model,
     shopfront_signs_meshes, signals,
 };
 use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
@@ -406,6 +407,19 @@ fn build(
                 RenderLayers::layer(TERRAIN_LAYER),
                 NotShadowCaster,
                 VisibilityRange::abrupt(0.0, bike_racks::SEEN_M),
+                ChildOf(parent),
+            ));
+        }
+        let middle = Vec3::new(centre.x as f32, height, centre.y as f32);
+        if let Some(darks) = Darks::of(&shops, -middle, paint.uv(ALCOVE_DARK)) {
+            commands.spawn((
+                Mesh3d(meshes.add(darks.mesh())),
+                MeshMaterial3d(paint.material.clone()),
+                darks,
+                Transform::default(),
+                RenderLayers::layer(TERRAIN_LAYER),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
         }
