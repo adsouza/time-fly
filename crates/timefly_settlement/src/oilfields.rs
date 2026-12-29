@@ -109,6 +109,7 @@ fn overlaps_built(survey: &Survey, x: f64, z: f64) -> bool {
     survey.blocks.overlaps(&rect)
         || survey.ground.overlaps(&rect)
         || survey.generated_only.overlaps(&rect)
+        || survey.wayleaves.overlaps(&rect)
 }
 
 fn reserve_pad(survey: &mut Survey, x: f64, z: f64) {

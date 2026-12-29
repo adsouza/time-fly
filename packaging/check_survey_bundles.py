@@ -28,6 +28,7 @@ LAYERS = (
     # One street detail pack per street pack (crates/timefly_core/src/settlement/city/street_detail.rs).
     ("modern-streets", "roads/modern", "sds", 1),
     ("modern-golf", "golf", "glf", 1),
+    ("modern-power", "power", "pwl", 1),
     ("ohm-buildings", "landmarks/ohm", "ohb", FRAMES_PER_PACK),
     ("modern-piers", "industry/modern", "ohb", FRAMES_PER_PACK),
     ("ohm-industry", "industry/ohm", "ohb", FRAMES_PER_PACK),
@@ -86,7 +87,13 @@ def check(assets, *, remote_osm=False, remote_modern=False, remote_historical=Fa
             missing = sorted(expected - actual)
             extra = sorted(actual - expected)
             raise ValueError(f"{directory}: missing {missing}, unexpected {extra}")
-        if directory in ("modern-buildings", "modern-golf", "osm-buildings", "osm-roads"):
+        if directory in (
+            "modern-buildings",
+            "modern-golf",
+            "modern-power",
+            "osm-buildings",
+            "osm-roads",
+        ):
             for number, bounds in enumerate(index):
                 magic = b"TMB2" if directory == "modern-buildings" else b"TRD1"
                 _bounded_pack(assets / directory / f"{number}.{extension}", bounds, magic)

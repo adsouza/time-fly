@@ -134,6 +134,7 @@ pub struct Frame {
     streets:
         std::sync::OnceLock<io::Result<timefly_core::settlement::city::street_detail::FrameDetail>>,
     golf: CachedRows<timefly_core::settlement::city::golf::Course>,
+    power: CachedRows<timefly_core::settlement::power::Run>,
     compressed: Vec<u8>,
     decoded: CachedRows<Row>,
 }
@@ -174,6 +175,7 @@ impl Frame {
             modern: default(),
             streets: default(),
             golf: default(),
+            power: default(),
         }
     }
 
@@ -222,6 +224,16 @@ impl Frame {
         self.golf
             .get_or_init(|| {
                 timefly_core::settlement::city::golf::decode_frame(&self.inflate()?)
+                    .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+            })
+            .as_deref()
+    }
+
+    /// A power line pack frame's runs ([`Layer::Power`]).
+    pub fn power_runs(&self) -> Result<&[timefly_core::settlement::power::Run], &io::Error> {
+        self.power
+            .get_or_init(|| {
+                timefly_core::settlement::power::decode_frame(&self.inflate()?)
                     .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
             })
             .as_deref()
@@ -418,10 +430,12 @@ pub enum Layer {
     ModernStreetDetails,
     /// Golf courses ([`timefly_core::settlement::city::golf`]), each with its own years.
     Golf,
+    /// Power lines ([`timefly_core::settlement::power`]), each with its own years.
+    Power,
 }
 impl Layer {
     #[cfg(test)]
-    const ALL: [Layer; 10] = [
+    const ALL: [Layer; 11] = [
         Self::Buildings,
         Self::Industry,
         Self::OsmBuildings,
@@ -432,6 +446,7 @@ impl Layer {
         Self::ModernBuildings,
         Self::ModernStreetDetails,
         Self::Golf,
+        Self::Power,
     ];
 
     pub fn is_road(self) -> bool {
@@ -446,7 +461,11 @@ impl Layer {
         self.is_road()
             || matches!(
                 self,
-                Self::ModernBuildings | Self::OsmBuildings | Self::ModernStreetDetails | Self::Golf
+                Self::ModernBuildings
+                    | Self::OsmBuildings
+                    | Self::ModernStreetDetails
+                    | Self::Golf
+                    | Self::Power
             )
     }
     /// The extension of the layer's pack files.
@@ -454,6 +473,7 @@ impl Layer {
         match self {
             Self::ModernStreetDetails => "sds",
             Self::Golf => "glf",
+            Self::Power => "pwl",
             _ if self.is_road() => "rds",
             _ => "ohb",
         }
@@ -465,7 +485,8 @@ impl Layer {
             | Self::ModernRoads
             | Self::ModernPiers
             | Self::ModernStreetDetails
-            | Self::Golf => "modern://",
+            | Self::Golf
+            | Self::Power => "modern://",
             Self::Buildings | Self::Industry | Self::HistoricalRoads => "ohm://",
         }
     }
@@ -480,6 +501,7 @@ impl Layer {
             Self::ModernRoads => "modern-roads",
             Self::ModernStreetDetails => "modern-streets",
             Self::Golf => "modern-golf",
+            Self::Power => "modern-power",
             Self::HistoricalRoads => "historical-roads",
         }
     }
@@ -585,6 +607,12 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
             .into_iter()
             .map(|id| (Layer::Golf, id * FRAMES_PER_PACK)),
     );
+    // Nor under a power line.
+    frames.extend(
+        timefly_core::settlement::city::survey::nearby_power_packs(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::Power, id * FRAMES_PER_PACK)),
+    );
     frames
 }
 
@@ -662,6 +690,13 @@ pub struct Survey {
     pub planted_only: Arc<SurveyGround>,
     /// The turbines and windmills that stand in the tile ([`crate::wind`]).
     pub wind: Vec<crate::wind::Placed>,
+    /// The pylons that stand in the tile, with their wires ([`crate::power`]).
+    pub power: Vec<crate::power::Placed>,
+    /// The ground of the tile under wires, where no tree grows.
+    pub under_lines: Vec<timefly_core::settlement::field::Round>,
+    /// The strips under the wires, where no made-up house stands but a road may pass, until the
+    /// tile is laid out.
+    pub wayleaves: Arc<SurveyGround>,
     /// The windmills' ground, until the mapped buildings are placed: one there is the mill.
     pub mills: Arc<SurveyGround>,
     // The mapped footways, tracks and steps alone (also reserved above), which a mapped
@@ -916,6 +951,14 @@ impl Inputs {
         if layer == Layer::Golf {
             match frame.golf_courses() {
                 Ok(courses) => crate::golf::lay(source, key, survey, courses),
+                Err(error) => self.failures.push(frame.failure(error)),
+            }
+            self.frames.pop();
+            return;
+        }
+        if layer == Layer::Power {
+            match frame.power_runs() {
+                Ok(runs) => crate::power::lay(source, key, survey, runs),
                 Err(error) => self.failures.push(frame.failure(error)),
             }
             self.frames.pop();
@@ -2418,7 +2461,7 @@ mod tests {
     fn each_layer_reads_its_own_directory() {
         let all = Layer::ALL;
         // `ALL` holds each variant once: the last one's number is its length less one.
-        assert_eq!(Layer::Golf as usize + 1, all.len());
+        assert_eq!(Layer::Power as usize + 1, all.len());
         assert!(all.iter().enumerate().all(|(i, l)| *l as usize == i));
         let dirs: std::collections::HashSet<_> = all.iter().map(|l| l.directory()).collect();
         assert_eq!(dirs.len(), all.len());

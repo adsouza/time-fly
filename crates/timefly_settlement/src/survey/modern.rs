@@ -321,6 +321,7 @@ mod tests {
                     roads: Default::default(),
                     streets: Default::default(),
                     golf: Default::default(),
+                    power: Default::default(),
                     compressed: vec![],
                 })],
                 ..Default::default()

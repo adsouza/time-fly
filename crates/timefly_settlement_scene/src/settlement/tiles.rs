@@ -518,6 +518,9 @@ impl SettlementTiles {
             .filter_map(|k| self.shown.get(&k))
             .flat_map(|tile| tile.layout.survey.wind.iter())
             .filter_map(timefly_settlement::wind::Placed::open_round);
+        let under_lines = tiles_in(k0, k1)
+            .filter_map(|k| self.shown.get(&k))
+            .flat_map(|tile| tile.layout.survey.under_lines.iter().copied());
         let grounds = tiles_in(k0, k1)
             .filter_map(|k| self.shown.get(&k))
             .flat_map(|tile| tile.layout.mapped_grounds.iter());
@@ -526,7 +529,7 @@ impl SettlementTiles {
             .with_surveys(surveys)
             .with_playgrounds(mapped)
             .with_grounds(grounds)
-            .with_windy(windy);
+            .with_windy(windy.chain(under_lines));
         let field = Arc::new(if works {
             field.with_works(source.works.clone())
         } else {

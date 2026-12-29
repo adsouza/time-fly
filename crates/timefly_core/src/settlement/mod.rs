@@ -55,6 +55,7 @@ pub mod oilfields;
 pub mod outline;
 pub mod pacific;
 pub mod params;
+pub mod power;
 pub mod recorded;
 pub mod sites;
 pub mod solar;

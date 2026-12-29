@@ -123,6 +123,10 @@
 //! they face (default 35), and for a grazing `sheep` or one `resting` there, `AZ` degrees round from
 //! along the rows.
 //!
+//! `--power=D[,AZ[,WHAT]]` does the same for the pylon of the kind `WHAT` (as `Pylon` names them,
+//! in lower case: `barrel`, `hframe`), or the `yard` where a line ends, nearest the region's centre,
+//! `AZ` degrees round from the way its wires go on (default 35).
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -424,6 +428,7 @@ use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::buses::Buses;
 use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{Fitting, HomeRooms, Role};
+use timefly::settlement::power::PowerDrawn;
 use timefly::settlement::shops::{ShopWindow, Trade};
 use timefly::settlement::solar::{Sight as SunFarm, SolarDrawn};
 use timefly::settlement::trucks::Trucks;
@@ -457,6 +462,7 @@ use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
+use timefly_settlement::power::Placed as PlacedPylon;
 use timefly_settlement::solar_flock::Doing;
 use timefly_settlement::wind::Placed;
 
@@ -2751,6 +2757,7 @@ type Subjects<'w> = (
     Res<'w, FarmWork>,
     Res<'w, WindDrawn>,
     Res<'w, SolarDrawn>,
+    Res<'w, PowerDrawn>,
 );
 type Sights<'a> = (
     &'a Buses,
@@ -2759,13 +2766,14 @@ type Sights<'a> = (
     &'a FarmWork,
     &'a WindDrawn,
     &'a SolarDrawn,
+    &'a PowerDrawn,
 );
 
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
 /// metres from an aircraft that flies by the clock, a little below it and facing it. Or
 /// `--bus=D[,AZ]`, `--car=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or
-/// `--wind=D[,AZ[,WHAT]]` or `--solar=D[,AZ[,WHAT]]`: from a bus, a car, a truck, what is on a
-/// field, what stands in the wind or some of a solar farm, and above it.
+/// `--wind=D[,AZ[,WHAT]]`, `--solar=D[,AZ[,WHAT]]` or `--power=D[,AZ[,WHAT]]`: from a bus, a car, a
+/// truck, what is on a field, what stands in the wind, some of a solar farm or a pylon, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2802,6 +2810,8 @@ enum Craft {
     Wind(Option<Vec3>, Option<String>),
     /// The same for some of a solar farm.
     Solar(Option<DVec3>, Option<String>),
+    /// The same for a pylon or a yard.
+    Power(Option<Vec3>, Option<String>),
 }
 
 /// What `--farm` looks for.
@@ -2854,7 +2864,7 @@ impl AloftFollow {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
             "airship", "warplane", "balloon", "bus", "car", "tank", "truck", "crane", "farm",
-            "wind", "solar",
+            "wind", "solar", "power",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2887,6 +2897,7 @@ impl AloftFollow {
             }
             "wind" => (Craft::Wind(None, id), 3, 40.0),
             "solar" => (Craft::Solar(None, id), 3, 35.0),
+            "power" => (Craft::Power(None, id), 3, 35.0),
             _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
@@ -2905,7 +2916,8 @@ impl AloftFollow {
                      --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]] or \
                      --wind=<metres>[,<degrees>[,<what>]] or \
-                     --solar=<metres>[,<degrees>[,<what>]]"
+                     --solar=<metres>[,<degrees>[,<what>]] or \
+                     --power=<metres>[,<degrees>[,<what>]]"
             )),
         })
     }
@@ -2919,7 +2931,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks, docks, farms, wind, solar): Sights,
+        (buses, trucks, docks, farms, wind, solar, power): Sights,
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -3028,6 +3040,25 @@ impl AloftFollow {
                 let yaw = f64::from((-sight.facing.y).atan2(sight.facing.x));
                 (sight.at + DVec3::Y * up, yaw + azimuth)
             }
+            Craft::Power(chosen, what) => {
+                let from = chosen.unwrap_or(Vec3::ZERO).xz();
+                let far = |p: &&PlacedPylon| p.stood.at.xz().distance(from);
+                let wanted = |p: &&PlacedPylon| match what.as_deref() {
+                    None => !p.shared && p.yard.is_none(),
+                    Some("yard") => p.yard.is_some(),
+                    Some(kind) => {
+                        let own = format!("{:?}", p.line.pylon).to_lowercase();
+                        !p.shared && p.yard.is_none() && own == kind
+                    }
+                };
+                let near = power.standing().filter(wanted);
+                let placed = near.min_by(|a, b| far(a).total_cmp(&far(b)))?;
+                *chosen = Some(placed.stood.at);
+                let up = f64::from(placed.stood.height) * 0.6;
+                let yaw = placed.yard.map_or(placed.stood.yaw, |y| y.yaw);
+                let at = placed.stood.at.as_dvec3() + DVec3::Y * up;
+                (at, f64::from(yaw) + azimuth)
+            }
             Craft::Farm(chosen, what) => {
                 let from = chosen.unwrap_or(DVec3::ZERO).xz();
                 let far = |s: &Sight| s.at.xz().distance(from);
@@ -3047,20 +3078,22 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks, docks, farms, wind, solar): Subjects,
+    (buses, trucks, docks, farms, wind, solar, power): Subjects,
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let sights = (&*buses, &*trucks, &*docks, &*farms, &*wind, &*solar);
+    let sights = (
+        &*buses, &*trucks, &*docks, &*farms, &*wind, &*solar, &*power,
+    );
     let Some((at, out)) = follow.pose(&scene.grid, sights, time.elapsed_secs_f64()) else {
         return;
     };
     let rise = match follow.craft {
         Craft::Bus(_) | Craft::Car(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
-        Craft::Wind(..) => 0.06,
+        Craft::Wind(..) | Craft::Power(..) => 0.06,
         Craft::Solar(..) => 0.2,
         _ => -0.1,
     };
