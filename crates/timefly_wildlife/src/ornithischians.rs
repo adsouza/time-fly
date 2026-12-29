@@ -165,7 +165,7 @@ const CLUBBED: Armour = Armour {
     skull: [2.2, 0.98, 0.35, 0.48],
     hide: [128, 104, 76],
     belly: [176, 156, 118],
-    plates: [158, 134, 98],
+    plates: [140, 116, 82],
 };
 
 /// *Sauropelta* and its like: a narrower skull, a long limber tail and spines on its neck and
@@ -226,7 +226,7 @@ const SPINY: Armour = Armour {
     skull: [1.76, 0.84, 0.24, 0.28],
     hide: [104, 70, 52],
     belly: [184, 142, 108],
-    plates: [166, 126, 90],
+    plates: [150, 112, 82],
 };
 
 /// The body between two of its `rings` at `x`.
