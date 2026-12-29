@@ -174,6 +174,8 @@ A spot is in a range when any of its boxes holds it.
     2017](https://journals.ashs.org/hortsci/view/journals/hortsci/52/6/article-p814.xml)). Florida had [oranges
     from 1565](https://en.wikipedia.org/wiki/Orange_(fruit)) and sold them from about 1872; the missions brought them to
     California, where Riverside's navel oranges date from 1873.
+  - `Pomegranate`: from the [Caucasus and Iran, in the Levant and Mesopotamia since the Early Bronze Age and in Greece and
+    Cyprus since the Late](https://en.wikipedia.org/wiki/Pomegranate); China had it in the Han and New Spain in the late 16th century.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

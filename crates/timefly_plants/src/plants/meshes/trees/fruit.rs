@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::plants::material::LEAF_GROVE;
+use crate::plants::material::LEAF_ORCHARD;
 
 /// The most triangles of a fruit tree seen from close by: more than another tree's, so that its
 /// fruit is round.
@@ -56,6 +57,8 @@ struct Bearing {
     /// The leaf cards on each of its limbs, and their size.
     cards: (usize, f32),
     on: On,
+    /// Of ten fruit, how many have split over their seeds.
+    split: usize,
     /// A kind of fruit to each variant.
     fruit: [Fruit; 3],
 }
@@ -66,6 +69,7 @@ const PLAIN: Bearing = Bearing {
     leaves: LEAF_CANOPY,
     cards: (BROADLEAF_CARDS, BROADLEAF_CARD),
     on: On::Leaves,
+    split: 0,
     fruit: [ORANGE; 3],
 };
 
@@ -84,10 +88,28 @@ const CITRUS: Bearing = Bearing {
     ..PLAIN
 };
 
+/// Pomegranates, scarlet where they are ripe.
+const POMEGRANATE: Fruit = Fruit::round(17, 0.038, 1.0, [[0.6, 0.02, 0.02], [0.75, 0.07, 0.03]]);
+/// The pith and the seeds of one that has split.
+const PITH: [f32; 3] = [0.85, 0.66, 0.36];
+const SEEDS: [f32; 3] = [0.4, 0.0, 0.03];
+const POMEGRANATES: Bearing = Bearing {
+    crowns: [
+        (0.2, 0.55, 0.38, 0.4, 0.0, 5),
+        (0.22, 0.56, 0.34, 0.42, 0.0, 5),
+        (0.18, 0.54, 0.42, 0.38, 0.06, 5),
+    ],
+    leaves: LEAF_ORCHARD,
+    split: 3,
+    fruit: [POMEGRANATE; 3],
+    ..PLAIN
+};
+
 /// How `kind` is built, if it is a tree in fruit.
 fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
     Some(match kind {
         PlantKind::Citrus => &CITRUS,
+        PlantKind::Pomegranate => &POMEGRANATES,
         _ => return None,
     })
 }
@@ -140,6 +162,20 @@ fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], pla
         ),
         |_, _| 1.0,
     );
+}
+
+/// A fruit split open on its side toward `out`: its pith, and the seeds within.
+fn split(b: &mut PlantBuilder, at: Vec3, out: Vec3, fruit: &Fruit) {
+    let out = Vec3::new(out.x, 0.0, out.z).normalize_or(Vec3::X);
+    for (off, size, colour) in [(0.42, 0.8, PITH), (0.72, 0.58, SEEDS)] {
+        let inner = Fruit {
+            half: fruit.half * size,
+            ..*fruit
+        };
+        let drop = fruit.half * fruit.long * (1.0 - size);
+        let at = at + out * (fruit.half * off) - Vec3::Y * drop;
+        hang_one(b, at, &inner, colour, false);
+    }
 }
 
 /// Places on the outside of the leaves, where a fruit shows: each on the face of a leaf card, as
@@ -211,11 +247,14 @@ pub(super) fn hang(
         ..*whole
     };
     for n in 0..fruit.count {
-        let (at, _) = socket(l, bearing, &fruit, (n, &leaves), &mut rng);
+        let (at, out) = socket(l, bearing, &fruit, (n, &leaves), &mut rng);
         let colour = fruit.colours[usize::from(rng.unit() < 0.4)];
         if mid && n % 2 == 1 {
             continue;
         }
         hang_one(b, at, &fruit, colour, mid);
+        if !mid && n % 10 < bearing.split {
+            split(b, at, out, &fruit);
+        }
     }
 }

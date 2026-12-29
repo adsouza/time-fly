@@ -71,7 +71,7 @@
       "name": "Antalya, Mersin and Adana",
       "area": {"lat": [36.2, 37.3], "lon": [30.6, 36.2], "since_ce": 1930},
       "share": 0.25,
-      "trees": ["Citrus", "Citrus", "Citrus"]
+      "trees": ["Citrus", "Citrus", "Citrus", "Pomegranate"]
     },
     {
       "name": "The Argolis",
@@ -107,7 +107,7 @@
       "name": "California's Central Valley, the south",
       "area": {"lat": [35.2, 37.0], "lon": [-119.45, -118.8], "since_ce": 1890},
       "share": 0.4,
-      "trees": ["Citrus", "Citrus", "Citrus"]
+      "trees": ["Citrus", "Citrus", "Citrus", "Pomegranate"]
     },
     {
       "name": "The lower Rio Grande",
@@ -186,6 +186,54 @@
       "area": {"lat": [33.0, 34.3], "lon": [131.9, 135.7], "since_ce": 1600, "note": "mandarins, shipped to Edo from the 1630s"},
       "share": 0.2,
       "trees": ["Citrus", "Citrus", "Citrus"]
+    },
+    {
+      "name": "Persia",
+      "area": {"lat": [28.9, 35.3], "lon": [51.7, 55.2], "since_ce": -3000, "note": "Saveh, Yazd and Fars"},
+      "share": 0.08,
+      "trees": ["Pomegranate"]
+    },
+    {
+      "name": "Goychay",
+      "area": {"lat": [40.4, 40.9], "lon": [47.3, 48.3], "since_ce": -3000},
+      "share": 0.25,
+      "trees": ["Pomegranate"]
+    },
+    {
+      "name": "Kandahar and Tagab",
+      "area": {"lat": [31.3, 34.9], "lon": [65.0, 69.6], "since_ce": -2000},
+      "share": 0.12,
+      "trees": ["Pomegranate"]
+    },
+    {
+      "name": "The Levant's hills and the Jordan",
+      "area": {"lat": [31.4, 33.6], "lon": [35.41, 36.4], "since_ce": -3000},
+      "share": 0.08,
+      "trees": ["Pomegranate", "Pomegranate"]
+    },
+    {
+      "name": "Babylonia",
+      "area": {"lat": [31.3, 34.5], "lon": [43.5, 47.1], "since_ce": -2500},
+      "share": 0.1,
+      "trees": ["Pomegranate"]
+    },
+    {
+      "name": "Solapur",
+      "area": {"lat": [17.0, 18.6], "lon": [74.2, 76.5], "since_ce": 1980},
+      "share": 0.15,
+      "trees": ["Pomegranate"]
+    },
+    {
+      "name": "Lintong",
+      "area": {"lat": [34.2, 34.5], "lon": [108.9, 109.6], "since_ce": 100, "note": "where the pomegranate came to in the Han"},
+      "share": 0.15,
+      "trees": ["Pomegranate"]
+    },
+    {
+      "name": "Fergana",
+      "area": {"lat": [40.0, 41.3], "lon": [70.3, 73.1], "since_ce": -300},
+      "share": 0.12,
+      "trees": ["Pomegranate"]
     }
   ],
   "scattered": [
@@ -210,6 +258,26 @@
       "areas": [
         {"lat": [21.5, 30.0], "lon": [104.0, 121.0], "since_ce": -300, "note": "southern China"},
         {"lat": [19.0, 27.5], "lon": [74.0, 94.0], "since_ce": -500, "note": "India"}
+      ]
+    },
+    {
+      "tree": "Pomegranate",
+      "in_towns": true,
+      "share": 0.12,
+      "areas": [
+        {"lat": [36.0, 41.0], "lon": [-7.5, 0.4], "since_ce": 750, "note": "Granada and the rest of southern Spain"},
+        {"lat": [29.8, 37.0], "lon": [-10.0, 11.2], "since_ce": -800, "note": "the Maghreb"},
+        {"lat": [34.5, 41.5], "lon": [12.0, 30.0], "since_ce": -1300, "note": "Greece, Italy and western Anatolia"},
+        {"lat": [27.0, 42.0], "lon": [30.01, 72.0], "since_ce": -3000, "note": "from Egypt and the Levant to the Indus"},
+        {"lat": [18.0, 23.0], "lon": [-104.0, -97.0], "since_ce": 1600, "note": "New Spain"},
+        {"lat": [32.5, 38.5], "lon": [-122.5, -116.0], "since_ce": 1800, "note": "California"}
+      ]
+    },
+    {
+      "tree": "Pomegranate",
+      "share": 0.03,
+      "areas": [
+        {"lat": [34.5, 42.5], "lon": [44.0, 58.0], "since": 10000, "note": "wild from the Caucasus to northern Iran"}
       ]
     }
   ]

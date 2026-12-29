@@ -176,6 +176,8 @@ const CHERRY_LINEAR: vec3<f32> = vec3<f32>(0.9, 0.46, 0.59);
 const JACARANDA_LINEAR: vec3<f32> = vec3<f32>(0.3, 0.16, 0.68);
 // `PLANT_GROVE_LINEAR`: the dark leaves of oranges and mangoes, `LEAF_GROVE`.
 const GROVE_LINEAR: vec3<f32> = vec3<f32>(0.03, 0.105, 0.018);
+// `PLANT_ORCHARD_LINEAR`: a tended fruit tree's leaves, `LEAF_ORCHARD`.
+const ORCHARD_LINEAR: vec3<f32> = vec3<f32>(0.075, 0.15, 0.03);
 
 // The colour of leaves that keep their own, by their alpha (below one half).
 fn own_leaf(tone: f32) -> vec3<f32> {
@@ -183,7 +185,8 @@ fn own_leaf(tone: f32) -> vec3<f32> {
     if tone < 0.09375 { return GROVE_LINEAR; }
     if tone < 0.1875 { return JACARANDA_LINEAR; }
     if tone < 0.3125 { return BRACT_LINEAR; }
-    return CHERRY_LINEAR;
+    if tone < 0.40625 { return CHERRY_LINEAR; }
+    return ORCHARD_LINEAR;
 }
 
 // `BASE_SHADE` and `BASE_SHADE_HEIGHT` in plants/material.rs.

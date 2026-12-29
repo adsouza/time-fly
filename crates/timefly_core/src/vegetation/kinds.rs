@@ -88,6 +88,8 @@ pub enum PlantKind {
     /// An orange or a lemon tree in fruit: a low round crown of dark leaves
     /// ([`fruit_trees`](super::fruit_trees), as those after it).
     Citrus,
+    /// A pomegranate: a low, many-limbed tree, some of its red fruit split over their seeds.
+    Pomegranate,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -182,7 +184,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 41] = [
+    pub const ALL: [PlantKind; 42] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -224,6 +226,7 @@ impl PlantKind {
         PlantKind::Heather,
         PlantKind::Jacaranda,
         PlantKind::Citrus,
+        PlantKind::Pomegranate,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -263,7 +266,9 @@ impl PlantKind {
         match self {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
-            | Larch | ButtressTree | CherryTree | Jacaranda | Citrus => SizeClass::Tree,
+            | Larch | ButtressTree | CherryTree | Jacaranda | Pomegranate | Citrus => {
+                SizeClass::Tree
+            }
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
                 SizeClass::Shrub
             }
@@ -332,7 +337,7 @@ pub fn kind_allowed(
         // Of the mushrooms, living species: earlier forests' floors keep to the plain kind.
         GrassTuft | Bulrush | FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
         Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather
-        | Jacaranda | Citrus => era == E::Modern,
+        | Jacaranda | Pomegranate | Citrus => era == E::Modern,
         GoldenPoppy => era == E::Modern && continent == Continent::Americas,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
@@ -378,6 +383,7 @@ mod tests {
             CherryTree,
             Jacaranda,
             Citrus,
+            Pomegranate,
         ];
         let shrub = [
             Cycad,

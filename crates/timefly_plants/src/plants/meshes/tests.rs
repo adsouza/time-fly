@@ -6,7 +6,7 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{
-    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_GROVE, LEAF_JACARANDA, LEAF_LARCH,
+    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_GROVE, LEAF_JACARANDA, LEAF_LARCH, LEAF_ORCHARD,
     PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
 };
 use crate::scene::PlantLod;
@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        18 * 3 + 8 * 2 + 14,
+        19 * 3 + 8 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -225,6 +225,7 @@ fn parts_are_coded() {
                             (PlantPart::Leaf, PlantKind::CherryTree) => &[LEAF_CHERRY],
                             (PlantPart::Leaf, PlantKind::Jacaranda) => &[LEAF_JACARANDA],
                             (PlantPart::Leaf, PlantKind::Citrus) => &[LEAF_GROVE],
+                            (PlantPart::Leaf, PlantKind::Pomegranate) => &[LEAF_ORCHARD],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -350,7 +351,7 @@ fn kinds_are_built_from_their_parts() {
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
-            WildRose | Citrus => &[Bark, Leaf, Painted],
+            WildRose | Citrus | Pomegranate => &[Bark, Leaf, Painted],
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
             | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
@@ -376,6 +377,7 @@ fn kinds_are_built_from_their_parts() {
                 | CherryTree
                 | Jacaranda
                 | Citrus
+                | Pomegranate
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");
