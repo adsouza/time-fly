@@ -82,7 +82,7 @@ pub fn of_country(country: &str) -> Option<LanguageGroup> {
         "Austria" | "Belgium" | "Denmark" | "Finland" | "Germany" | "Netherlands" | "Norway"
         | "Suriname" | "Sweden" | "Switzerland" => Germanic,
         // All of Latin America shares one voice, Brazil too (Tony, 2026-12-21).
-        "Argentina" | "Bolivia" | "Brazil" | "Chile" | "Colombia" | "Cuba"
+        "Argentina" | "Bolivia" | "Brazil" | "Chile" | "Colombia" | "Costa Rica" | "Cuba"
         | "Dominican Republic" | "Ecuador" | "El Salvador" | "Guatemala" | "Honduras"
         | "Mexico" | "Nicaragua" | "Panama" | "Paraguay" | "Peru" | "Puerto Rico" | "Spain"
         | "Uraguay" | "Venezuela" => Spanish,

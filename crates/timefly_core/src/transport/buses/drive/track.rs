@@ -4,7 +4,8 @@ use std::collections::VecDeque;
 use bevy_math::{DVec2, DVec3};
 
 use super::{AT_STOP_S, Build, Dice, Gate, HAILED_S, Halt, OnGround, Roads, STOPS, World};
-use crate::transport::buses::Run;
+use crate::region::frame::FrameBasis;
+use crate::transport::buses::{Network, Run};
 
 /// The middle of a bus keeps this far (m) from the kerb, and at least [`OFF_MIDDLE_M`] from the
 /// middle of the street.
@@ -40,6 +41,8 @@ const MISSING: usize = 1;
 /// at most for the road as it was, in steps this long.
 const ASIDE_M: f64 = 7.0;
 const ASIDE_STEP_M: f64 = 0.5;
+/// It does so anew this often (m) along a street, for a road that ran at an angle to today's.
+const ASIDE_EVERY_M: f64 = 40.0;
 /// The road reaches at least this far (m) from a bus's middle to its kerb side.
 const KERB_SIDE_M: f64 = 1.2;
 
@@ -68,6 +71,8 @@ pub(super) struct Track {
     /// The street the lane's end is on: laid up to its start.
     run: Run,
     path: Vec<DVec2>,
+    /// How far (m) from the street's own start that path starts ([`Track::follow`]).
+    from_m: f64,
     /// Whether the last corner was a turn to its own side that it swung out for.
     swung: bool,
     /// How much nearer (m) the kerb than its lane it keeps, for the road as it is drawn.
@@ -132,6 +137,15 @@ fn aside_along(ends: [DVec2; 2], side: f64, off: f64, roads: &impl Roads) -> Opt
     found.get(found.len() / 2).copied()
 }
 
+/// `path` with its long straights in pieces of [`ASIDE_EVERY_M`] or somewhat more.
+fn in_pieces(path: &[DVec2]) -> Vec<DVec2> {
+    let straights = path.windows(2).flat_map(|p| {
+        let n = (p[0].distance(p[1]) / ASIDE_EVERY_M).floor().max(1.0) as usize;
+        (0..n).map(move |k| p[0].lerp(p[1], k as f64 / n as f64))
+    });
+    straights.chain(path.last().copied()).collect()
+}
+
 /// Whether the road along `path` is drawn all the way.
 fn drawn(path: &[DVec2], side: f64, roads: &impl Roads) -> bool {
     let mut height = None;
@@ -165,7 +179,8 @@ impl Track {
         }
         let way = (path[1] - path[0]).normalize_or_zero();
         let off = lane_m(world.net.half_m(run));
-        let aside = aside_along([path[0], path[1]], side, off, world.roads).unwrap_or(0.0);
+        let first = in_pieces(&path[..2]);
+        let aside = aside_along([first[0], first[1]], side, off, world.roads).unwrap_or(0.0);
         let start = path[0] + kerb(way, side) * (off + aside);
         Some(Track {
             build,
@@ -175,9 +190,22 @@ impl Track {
             forgotten: 0,
             run,
             path,
+            from_m: 0.0,
             swung: false,
             aside,
         })
+    }
+
+    /// Goes on along the streets of `net`, another network of the same place. `false` where that
+    /// has no street here.
+    pub(super) fn follow(&mut self, net: &Network, basis: &FrameBasis) -> bool {
+        let Some((run, path)) = net.same_way([self.path[0], self.path[1]], basis) else {
+            return false;
+        };
+        let left: f64 = path.windows(2).map(|p| p[0].distance(p[1])).sum();
+        self.from_m = net.length_m(run) - left;
+        (self.run, self.path) = (run, path);
+        true
     }
 
     /// How far it is laid (m).
@@ -279,7 +307,8 @@ impl Track {
     /// Lays the lane from where it ends to the corner with `next`, in points at most a metre
     /// apart. Says how far along its street (m) each of them is.
     fn lay_lane<R: Roads>(&mut self, world: &World<R>, next: Run, after: &[DVec2]) -> Vec<f64> {
-        let path = std::mem::take(&mut self.path);
+        let path = in_pieces(&std::mem::take(&mut self.path));
+        let after = &in_pieces(&after[..2])[..];
         let ways: Vec<DVec2> = path
             .windows(2)
             .chain([&after[..2]])
@@ -288,7 +317,7 @@ impl Track {
         let off = lane_m(world.net.half_m(self.run));
         let last = path.len() - 2;
         let mut along = Vec::new();
-        let mut start_m = 0.0;
+        let mut start_m = std::mem::take(&mut self.from_m);
         for (k, p) in path.windows(2).enumerate() {
             let (way, length) = (ways[k], p[0].distance(p[1]));
             let turn = kerb(way, self.side).dot(ways[k + 1]);
@@ -382,7 +411,7 @@ impl Track {
             }
         }
         for m in net.stops(run) {
-            if self.build.on_call == 0.0 && dice.roll() < STOPS {
+            if self.build.serves_stops && dice.roll() < STOPS {
                 found.push(Halt::Stop {
                     mark: mark(m + 2.0),
                     wait: dice.between(AT_STOP_S),

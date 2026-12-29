@@ -6,7 +6,9 @@
 //! far apart the axles are, and the sizes of the knifeboard bus, the minibus and the ambulances:
 //! those are close to photographs.
 
-/// A make of bus or ambulance.
+use super::carts::{Beast, Cart, Team};
+
+/// A make of bus, ambulance or cart.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
     /// Two horses, and one long bench along the roof: from the Great Exhibition's year.
@@ -26,6 +28,8 @@ pub enum Kind {
     NycEms,
     /// The same of the Fire Department, since 1996.
     Fdny,
+    /// A cart or carriage of any town.
+    Cart(Cart),
 }
 
 /// How big a bus is and how it drives.
@@ -44,12 +48,15 @@ pub struct Build {
     /// The share of them that are on their way to a call, with lights and siren: they halt for
     /// nothing. The rest take their time.
     pub on_call: f64,
+    /// Whether it halts at the bus stops.
+    pub serves_stops: bool,
 }
 
 /// The buses of a town in a year, each with its share of them.
 pub type Mix = &'static [(Kind, f64)];
 
 impl Kind {
+    /// All but the carts ([`Cart::ALL`]).
     pub const ALL: [Kind; 10] = [
         Kind::Knifeboard,
         Kind::GardenSeat,
@@ -78,6 +85,7 @@ impl Kind {
             Kind::Minibus => (7.3, 1.25, 3.85, [10.0, 13.5]),
             // As fast as they go on a call.
             Kind::NycEms | Kind::Fdny => (7.2, 1.0, 4.3, [12.0, 15.0]),
+            Kind::Cart(cart) => return cart.build(),
         };
         Build {
             length_m,
@@ -89,6 +97,7 @@ impl Kind {
                 _ => None,
             },
             on_call: if self.is_ambulance() { 0.5 } else { 0.0 },
+            serves_stops: !self.is_ambulance(),
         }
     }
 
@@ -96,9 +105,27 @@ impl Kind {
         matches!(self, Kind::NycEms | Kind::Fdny)
     }
 
-    /// Whether horses draw it.
-    pub const fn has_horses(self) -> bool {
-        matches!(self, Kind::Knifeboard | Kind::GardenSeat)
+    /// The animals that draw it, if any do.
+    pub const fn team(self) -> Option<Team> {
+        match self {
+            Kind::Knifeboard | Kind::GardenSeat => Some(Team {
+                beast: Beast::Horse,
+                abreast: 2,
+                rows: 1,
+            }),
+            Kind::Cart(cart) => Some(cart.team()),
+            _ => None,
+        }
+    }
+
+    /// Whether animals draw it.
+    pub const fn is_drawn(self) -> bool {
+        self.team().is_some()
+    }
+
+    /// Every kind, the carts too.
+    pub fn every() -> impl Iterator<Item = Kind> {
+        Kind::ALL.into_iter().chain(Cart::ALL.map(Kind::Cart))
     }
 }
 
@@ -108,12 +135,12 @@ mod tests {
 
     #[test]
     fn axles_are_under_the_bus_and_horses_are_slow() {
-        for kind in Kind::ALL {
+        for kind in Kind::every() {
             let b = kind.build();
             assert!(b.front_m > 0.0 && b.wheelbase_m > 1.0, "{kind:?}");
             assert!(b.front_m + b.wheelbase_m < b.length_m, "{kind:?}");
             assert!(b.cruise[0] < b.cruise[1], "{kind:?}");
-            assert_eq!(b.cruise[1] < 4.0, kind.has_horses(), "{kind:?}");
+            assert_eq!(b.cruise[1] < 4.0, kind.is_drawn(), "{kind:?}");
         }
     }
 }
