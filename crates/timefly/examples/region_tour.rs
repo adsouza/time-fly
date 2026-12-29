@@ -120,7 +120,8 @@
 //!
 //! `--solar=D[,AZ[,WHAT]]` does the same for the rows of `fixed` or `tracked` panels, the `troughs`,
 //! the `mirrors` on posts or the `tower` nearest the region's centre, `AZ` degrees round from the way
-//! they face (default 35).
+//! they face (default 35), and for a grazing `sheep` or one `resting` there, `AZ` degrees round from
+//! along the rows.
 //!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
@@ -451,6 +452,7 @@ use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
+use timefly_settlement::solar_flock::Doing;
 use timefly_settlement::wind::Placed;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
@@ -2998,19 +3000,26 @@ impl AloftFollow {
                 (at, f64::from(placed.yaw) + azimuth)
             }
             Craft::Solar(chosen, what) => {
-                let name = |kind: Option<timefly_core::settlement::solar::Kind>| {
-                    kind.map_or("tower".into(), |k| format!("{k:?}").to_lowercase())
+                let name = |s: &SunFarm| match s.kind {
+                    _ if s.sheep == Some(Doing::Grazing) => "sheep".into(),
+                    _ if s.sheep.is_some() => "resting".into(),
+                    Some(kind) => format!("{kind:?}").to_lowercase(),
+                    None => "tower".into(),
                 };
                 let from = chosen.unwrap_or(DVec3::ZERO).xz();
                 let far = |s: &SunFarm| s.at.xz().distance(from);
                 let wanted = |s: &SunFarm| match what {
-                    Some(what) => *what == name(s.kind),
-                    None => s.kind.is_some(),
+                    Some(what) => *what == name(s),
+                    None => s.kind.is_some() && s.sheep.is_none(),
                 };
                 let near = solar.sights().filter(wanted);
                 let sight = near.min_by(|a, b| far(a).total_cmp(&far(b)))?;
                 *chosen = Some(sight.at);
-                let up = if sight.kind.is_none() { 90. } else { 1.5 };
+                let up = match name(&sight).as_str() {
+                    "tower" => 90.,
+                    "sheep" | "resting" => 0.6,
+                    _ => 1.5,
+                };
                 let yaw = f64::from((-sight.facing.y).atan2(sight.facing.x));
                 (sight.at + DVec3::Y * up, yaw + azimuth)
             }

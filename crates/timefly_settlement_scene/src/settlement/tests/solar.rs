@@ -1,3 +1,4 @@
+use bevy::ecs::system::RunSystemOnce;
 use timefly_core::region::land_cover::{Cover, Survey};
 use timefly_core::settlement::solar::Rows;
 use timefly_core::terrain::LodSettings;
@@ -51,6 +52,10 @@ fn app(grid: &Arc<RegionGrid>) -> App {
         .init_asset::<StandardMaterial>()
         .init_resource::<SolarDrawn>()
         .add_systems(Update, draw);
+    let world = app.world_mut();
+    world
+        .run_system_once(crate::settlement::livestock::load)
+        .unwrap();
     look_from(&mut app, grid, over(300., 20.));
     app
 }
@@ -66,7 +71,13 @@ fn count<C: Component>(app: &mut App) -> usize {
 
 fn farms(app: &App) -> Vec<Sight> {
     let all = app.world().resource::<SolarDrawn>().sights();
-    all.filter(|s| s.kind.is_some()).collect()
+    all.filter(|s| s.kind.is_some() && s.sheep.is_none())
+        .collect()
+}
+
+fn flock(app: &App) -> Vec<Sight> {
+    let all = app.world().resource::<SolarDrawn>().sights();
+    all.filter(|s| s.sheep.is_some()).collect()
 }
 
 #[test]
@@ -139,4 +150,42 @@ fn a_square_is_built_quickly() {
     let each = started.elapsed().as_secs_f64() * 1e3 / built as f64;
     println!("{built} squares, {each:.2} ms each");
     assert!(each < 60., "{each} ms");
+}
+
+/// Sheep graze some squares of the panels and stay on the ground, and none are among the mirrors.
+#[test]
+fn flocks_graze_between_the_panels() {
+    let round = |kind| {
+        let grid = field(kind, 2_026);
+        let mut app = app(&grid);
+        let mut all = Vec::new();
+        for x in (300..4_500).step_by(500) {
+            look_from(&mut app, &grid, over(f64::from(x), 20.));
+            all.extend(flock(&app));
+        }
+        all
+    };
+    let sheep = round(Kind::Tracked);
+    assert!(sheep.len() > 20, "{}", sheep.len());
+    for s in &sheep {
+        let ground = f64::from(GROUND_M) + 0.02 * s.at.x;
+        assert!((s.at.y - ground).abs() < 0.5 && s.at.x > 0., "{s:?}");
+    }
+    assert_eq!(round(Kind::Mirrors), []);
+}
+
+/// Without what the sheep are drawn with, the rows are built all the same.
+#[test]
+fn the_rows_do_not_wait_for_the_sheep() {
+    let grid = field(Kind::Fixed, 2_026);
+    let mut app = app(&grid);
+    app.world_mut().remove_resource::<LivestockAssets>();
+    let at = over(3_000., 20.);
+    app.world_mut().resource_mut::<PlantView>().camera_local_m = at;
+    for _ in 0..200 {
+        app.update();
+    }
+    let near = |s: &&Sight| s.at.distance(at) < 200.;
+    assert!(farms(&app).iter().filter(near).count() > 4);
+    assert_eq!(flock(&app), []);
 }

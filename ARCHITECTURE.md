@@ -563,6 +563,8 @@ tables and answers that depend only on the place and the age.
   `timefly_settlement::solar` works out the same ones, a square at a time, to stand the panels, troughs
   and mirrors on them; `settlement/solar.rs` in the settlement scene builds the squares near the fly.
   They need no settlement tile. The towers of a region are all built when it opens.
+  On some farms a flock grazes there (`timefly_settlement::solar_flock`); the sheep's wool is
+  `timefly_settlement::fleece`, shells round the body that show the curls of one picture.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative

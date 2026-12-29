@@ -593,7 +593,7 @@ fn boulder_cell(
                     && !on_bare_shore(field.grid, x, z, blended_height_m(field.grid, x, z)))
         }) || town_factor(field.grid, x, z) < 1.0
             || ploughed(field.grid, x, z)
-            || field.grid.surveyed_land().at(x, z) == Some(crate::region::land_cover::Cover::Solar)
+            || on_solar_farm(field.grid, x, z)
             || field.grid.volcanic_at(x, z).excluded()
     };
     if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
@@ -898,7 +898,7 @@ impl<'a> Stand<'a> {
         // shore's own plants, which grow only by the water, may. Nor does any root in pebbles or
         // bare rock the storms reach.
         let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
-        let bulrush = self.bulrush(&water, ground.slope);
+        let bulrush = self.bulrush(&water, ground.slope) && !on_solar_farm(grid, x, z);
         let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
         // Standing water only: beside a river the blend of its texels' levels is no shore's.
         if !shore_plant
@@ -919,6 +919,8 @@ impl<'a> Stand<'a> {
             let range = if class == SizeClass::Tree {
                 let iceland = self.iceland.then_some(self.field.age);
                 stand_heights(entry, range, forest, self.cell.dir, self.era, iceland)
+            } else if class == SizeClass::Ground && on_solar_farm(grid, x, z) {
+                [0, 1].map(|k| range[k].min(MOWN_M[k]))
             } else {
                 range
             };
@@ -1065,6 +1067,14 @@ pub fn open_country(grid: &RegionGrid, x: f64, z: f64) -> bool {
         && land_share(grid, x, z, LANDUSE_BUILT) < TOWN_PLANT_BUILT.0
         && (farmland_share(grid, x, z) > 0.25 || blended_byte(grid, x, z, wooded) < 0.5)
 }
+
+fn on_solar_farm(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    grid.surveyed_land().at(x, z) == Some(crate::region::land_cover::Cover::Solar)
+}
+
+/// How high (m) the wild plants of the ground grow on a solar farm, where sheep or mowers keep them
+/// under the panels: left tall, the tufts between the rows looked like a crop (Tony, 2026-12-29).
+const MOWN_M: [f32; 2] = [0.06, 0.2];
 
 /// The slope from which the paint lays no field: the midpoint of the terrain shader's fade (0.075
 /// to 0.16).

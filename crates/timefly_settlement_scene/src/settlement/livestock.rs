@@ -20,6 +20,8 @@ use timefly_core::{
     },
 };
 use timefly_landmarks::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
+use timefly_settlement::fleece;
+use timefly_settlement::solar_flock::{Doing, Sheep};
 use timefly_settlement::troughs::{facing, pen_animal, pen_floor_m};
 
 /// Coats per species, mixed by each animal's seed.
@@ -55,6 +57,10 @@ pub(super) struct LivestockAssets {
     /// and head, and the neck and head that dip on their own.
     heads: Vec<[Option<Heads>; COATS]>,
     hide: Handle<StandardMaterial>,
+    /// The sheep's: for their skin and fleece, and for the shells round it.
+    wool: [Handle<StandardMaterial>; 2],
+    /// `[coat][pose]`: the shells of a sheep's fleece.
+    shells: [[Handle<Mesh>; POSES]; COATS],
 }
 
 /// A pecking animal in three parts: the body, which stays put, and the neck and head, which
@@ -172,6 +178,7 @@ pub(super) fn load(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
@@ -214,6 +221,13 @@ pub(super) fn load(
             })
         })
         .collect();
+    let sheep = &beasts[Livestock::Sheep as usize];
+    let shells = std::array::from_fn(|coat| {
+        Pose::ALL.map(|pose| {
+            let fleece = sheep[coat].fleece(pose).expect("a sheep has a fleece");
+            meshes.add(fleece::shells(&fleece))
+        })
+    });
     let meshes = beasts
         .iter()
         .map(|coats| {
@@ -226,6 +240,8 @@ pub(super) fn load(
         meshes,
         tails,
         heads,
+        wool: wool(&mut images).map(|look| materials.add(look)),
+        shells,
         // The colours, gradients included, ride in the vertices.
         hide: materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
@@ -234,6 +250,37 @@ pub(super) fn load(
             ..default()
         }),
     });
+}
+
+/// What a sheep is drawn with, and the shells round its fleece ([`fleece`]).
+fn wool(images: &mut Assets<Image>) -> [StandardMaterial; 2] {
+    use crate::textures::{linear_to_srgb, mip_chain, rgba_layer, texture_array};
+    let side = crate::textures::TEXTURE_PX as f32;
+    let layer = rgba_layer(|x, y| {
+        let (shade, height) = fleece::wool_texel((x as f32 + 0.5) / side, (y as f32 + 0.5) / side);
+        let [r, g, b] = shade.map(linear_to_srgb);
+        [r, g, b, (height * 255.).round() as u8]
+    });
+    let format = bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb;
+    let picture = texture_array(&[mip_chain(&layer, fleece::wool_mip)], format);
+    // Seen edge on, a picture is averaged until every shell is whole and the outline smooth: the
+    // shells' is not, or only a little.
+    let mut sharp = picture.clone();
+    if let bevy::image::ImageSampler::Descriptor(sampler) = &mut sharp.sampler {
+        sampler.lod_max_clamp = 1.5;
+    }
+    [picture, sharp].map(|picture| {
+        let picture = images.add(picture);
+        StandardMaterial {
+            base_color_texture: Some(picture.clone()),
+            perceptual_roughness: 0.95,
+            reflectance: 0.2,
+            emissive: crate::scene::shade_floor_emissive(Color::srgb(0.62, 0.59, 0.54)),
+            emissive_texture: Some(picture),
+            alpha_mode: AlphaMode::Mask(fleece::CUTOFF),
+            ..default()
+        }
+    })
 }
 
 const DARK: [u8; 3] = [36, 30, 27];
@@ -314,6 +361,8 @@ struct Beast {
     ground: f32,
     /// The height it reaches for in a trough (m).
     trough: f32,
+    /// The colour of the layers that are wool.
+    wool: Option<[u8; 3]>,
 }
 
 fn layer(layers: &mut Vec<(Builder, [u8; 3])>, colour: [u8; 3]) -> &mut Builder {
@@ -420,6 +469,23 @@ impl Beast {
     /// The animal in the pose, with its swishing tail at rest if `tail` (the tail is otherwise
     /// a mesh of its own).
     fn mesh(&self, pose: Pose, tail: bool) -> Mesh {
+        let mut skin = self.layers(pose, tail);
+        skin.retain(|(_, c)| Some(*c) != self.wool);
+        match self.fleece(pose) {
+            Some(fleece) => fleece::woolly(shaded_mesh_in(&skin, self.height()), fleece),
+            None => shaded_mesh(&skin),
+        }
+    }
+
+    /// Its wool in the pose, if it has any.
+    fn fleece(&self, pose: Pose) -> Option<Mesh> {
+        let wool = self.wool?;
+        let mut layers = self.layers(pose, false);
+        layers.retain(|(_, c)| *c == wool);
+        Some(shaded_mesh_in(&layers, self.height()))
+    }
+
+    fn layers(&self, pose: Pose, tail: bool) -> Vec<(Builder, [u8; 3])> {
         let (neck, head) = self.turns(pose);
         let (bend, nod) = (Quat::from_rotation_z(neck), Quat::from_rotation_z(head));
         let poll = self.pivot + bend * (self.poll - self.pivot);
@@ -435,7 +501,7 @@ impl Beast {
         for (b, c) in &self.head {
             layer(&mut layers, *c).append_with(b, |p| poll + nod * (p - self.poll));
         }
-        shaded_mesh(&layers)
+        layers
     }
 }
 
@@ -651,44 +717,71 @@ fn bovine(kind: Livestock, coat: [u8; 3], face: [u8; 3]) -> Beast {
     b
 }
 
-fn sheep(fleece: [u8; 3], face: [u8; 3]) -> Beast {
+fn sheep(wool: [u8; 3], face: [u8; 3]) -> Beast {
     let mut b = Beast {
-        pivot: v(0.25, 0.72, 0.),
-        poll: v(0.6, 0.86, 0.),
-        muzzle: v(0.84, 0.68, 0.),
+        pivot: v(0.3, 0.72, 0.),
+        poll: v(0.62, 0.9, 0.),
+        muzzle: v(0.86, 0.74, 0.),
         bow: -1.2,
         ground: 0.07,
+        wool: Some(wool),
         ..default()
     };
     let (poll, muzzle) = (b.poll, b.muzzle);
-    // A lumpy fleece over the barrel.
-    oval(b.body(fleece), v(0., 0.62, 0.), v(0.5, 0.3, 0.28));
-    for (x, y, r) in [
-        (0.24, 0.7, 0.25),
-        (-0.24, 0.7, 0.26),
-        (0.02, 0.78, 0.22),
-        (-0.42, 0.62, 0.18),
-    ] {
-        oval(b.body(fleece), v(x, y, 0.), v(r * 1.1, r, r));
+    // A deep round barrel, full at the rump and the breast.
+    fleece::lumpy(
+        b.body(wool),
+        &[
+            [-0.55, 0.62, 0.08, 0.07],
+            [-0.5, 0.63, 0.2, 0.18],
+            [-0.32, 0.64, 0.28, 0.25],
+            [0.05, 0.63, 0.29, 0.27],
+            [0.32, 0.65, 0.27, 0.23],
+            [0.46, 0.68, 0.18, 0.16],
+            [0.5, 0.69, 0.08, 0.07],
+        ],
+    );
+    oval(b.body(wool), v(-0.55, 0.6, 0.), v(0.05, 0.13, 0.05));
+    four_legs(&mut b, face, DARK, 0.3, -0.32, 0.13, 0.46, 0.05);
+    // Breeches and sleeves of wool.
+    for (x, z) in [(0.3, 0.13), (-0.34, 0.14)] {
+        for s in [-1., 1.] {
+            taper(
+                b.body(wool),
+                v(x, 0.52, s * z),
+                v(x, 0.29, s * z),
+                0.1,
+                0.06,
+            );
+        }
     }
-    oval(b.body(fleece), v(-0.5, 0.62, 0.), v(0.06, 0.1, 0.05));
-    four_legs(&mut b, face, DARK, 0.3, -0.3, 0.13, 0.46, 0.05);
-    oval(b.neck(fleece), v(0.46, 0.76, 0.), v(0.16, 0.17, 0.16));
-    taper(b.head(face), poll, muzzle, 0.09, 0.05);
+    taper(
+        b.neck(wool),
+        v(0.34, 0.74, 0.),
+        v(0.6, 0.88, 0.),
+        0.18,
+        0.12,
+    );
+    taper(b.head(face), poll, muzzle, 0.085, 0.05);
     oval(b.head(face), poll + v(0.03, 0., 0.), v(0.09, 0.08, 0.08));
     oval(
-        b.head(fleece),
-        poll + v(-0.02, 0.05, 0.),
-        v(0.07, 0.05, 0.07),
+        b.head(face),
+        muzzle - v(0.02, -0.01, 0.),
+        v(0.045, 0.04, 0.045),
+    );
+    oval(
+        b.head(wool),
+        poll + v(-0.03, 0.05, 0.),
+        v(0.09, 0.06, 0.085),
     );
     for s in [-1., 1.] {
         oval(
             b.head(face),
-            poll + v(-0.02, 0., s * 0.1),
+            poll + v(-0.02, -0.01, s * 0.13),
             v(0.035, 0.022, 0.08),
         );
     }
-    eyes(&mut b, poll + v(0.08, 0., 0.065), 0.016);
+    eyes(&mut b, poll + v(0.08, 0.01, 0.067), 0.016);
     b
 }
 
@@ -1134,6 +1227,31 @@ pub(super) fn stand_at_trough(
     }
 }
 
+/// Stands a sheep of a solar farm's flock under `root`, which is on the ground there.
+pub(super) fn graze(commands: &mut Commands, assets: &LivestockAssets, root: Entity, s: &Sheep) {
+    /// Lying, a sheep's legs are folded away under it: its barrel is this much lower (m).
+    const LIES_M: f32 = 0.3;
+    let (pose, down) = match s.doing {
+        Doing::Grazing => (Pose::Grazing, 0.),
+        Doing::Standing => (Pose::Standing, 0.),
+        Doing::Lying => (Pose::Standing, LIES_M),
+    };
+    let turn = Quat::from_rotation_y(s.yaw);
+    // One in twelve is a black sheep.
+    let coat = match s.seed >> 8 {
+        r if r % 12 == 0 => 2,
+        _ => s.breed,
+    };
+    let place = Transform::from_xyz(0., -down, 0.).with_rotation(turn);
+    stand(
+        commands,
+        assets,
+        root,
+        (Livestock::Sheep, pose, coat),
+        place,
+    );
+}
+
 /// Stands one animal of `kind` in `pose` under `pivot` at `place`, its coat and phases from `r`.
 fn stand(
     commands: &mut Commands,
@@ -1151,7 +1269,11 @@ fn stand(
     let animal = commands.spawn((
         Mesh3d(mesh.clone()),
         body.clone(),
-        MeshMaterial3d(assets.hide.clone()),
+        MeshMaterial3d(if kind == Livestock::Sheep {
+            assets.wool[0].clone()
+        } else {
+            assets.hide.clone()
+        }),
         Spottable::new(Find::livestock(kind), if pecks(kind) { 0.5 } else { 1.8 }),
         place,
         ChildOf(pivot),
@@ -1168,6 +1290,21 @@ fn stand(
         Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
     ) {
         commands.entity(animal).insert(NotShadowCaster);
+    }
+    if kind == Livestock::Sheep {
+        commands.spawn((
+            Mesh3d(assets.shells[coat][pose as usize].clone()),
+            MeshMaterial3d(assets.wool[1].clone()),
+            Transform::IDENTITY,
+            ChildOf(animal),
+            RenderLayers::layer(TERRAIN_LAYER),
+            VisibilityRange {
+                start_margin: 0.0..0.0,
+                end_margin: SHELLS_RANGE_M,
+                use_aabb: false,
+            },
+            NotShadowCaster,
+        ));
     }
     if let Some(heads) = heads {
         attach_head(commands, assets, animal, heads, r);
@@ -1241,25 +1378,37 @@ fn attach_tail(
 }
 
 /// Where a farm animal fades out (m).
-const ANIMAL_RANGE_M: std::ops::Range<f32> = 120.0..150.0;
+pub(super) const ANIMAL_RANGE_M: std::ops::Range<f32> = 120.0..150.0;
 
 /// Where a farm animal's swishing tail fades out (m): past it the tail is under a pixel or two
 /// wide, and the animal draws without it.
 const TAIL_RANGE_M: std::ops::Range<f32> = 70.0..90.0;
 
+/// Where the shells of a sheep's fleece fade out (m), before their curls are finer than pixels.
+const SHELLS_RANGE_M: std::ops::Range<f32> = 16.0..22.0;
+
+/// A mesh, and what it is drawn with if that isn't the plain hide.
+pub type Painted = (Mesh, Option<StandardMaterial>);
+
 /// Every kind in each coat and pose, by name, as the stockyards draw them (the `animal_sheet`
 /// example).
-pub fn sheet() -> Vec<(String, Mesh)> {
+pub fn sheet(images: &mut Assets<Image>) -> Vec<(String, Vec<Painted>)> {
+    let woolly = wool(images);
     Livestock::ALL
         .iter()
-        .flat_map(|&kind| {
-            (0..COATS).map(move |coat| {
-                let pose = Pose::ALL[coat % POSES];
-                (
-                    format!("farm_{kind:?}_{coat}_{pose:?}"),
-                    model(kind, coat).mesh(pose, true),
-                )
-            })
+        .flat_map(|&kind| (0..COATS).map(move |coat| (kind, coat)))
+        .map(|(kind, coat)| {
+            let pose = Pose::ALL[coat % POSES];
+            let beast = model(kind, coat);
+            let mesh = beast.mesh(pose, true);
+            let meshes = match beast.fleece(pose) {
+                Some(fleece) => {
+                    let [skin, shells] = woolly.clone().map(Some);
+                    vec![(mesh, skin), (fleece::shells(&fleece), shells)]
+                }
+                None => vec![(mesh, None)],
+            };
+            (format!("farm_{kind:?}_{coat}_{pose:?}"), meshes)
         })
         .collect()
 }
@@ -1292,7 +1441,8 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()))
             .init_asset::<Mesh>()
-            .init_asset::<StandardMaterial>();
+            .init_asset::<StandardMaterial>()
+            .init_asset::<Image>();
         let world = app.world_mut();
         world.run_system_once(load).unwrap();
         for kind in Livestock::ALL {
@@ -1331,7 +1481,9 @@ mod tests {
                 let coat = r as usize % COATS;
                 let tail = usize::from(!model(kind, coat).tail.is_empty());
                 assert_eq!(swishing, tail, "{kind:?}");
-                assert_eq!(parts.len(), pecking + swishing);
+                // Round a sheep's fleece are its shells.
+                let shells = usize::from(kind == Livestock::Sheep);
+                assert_eq!(parts.len(), pecking + swishing + shells);
                 assert!(count(&|e| world.get::<NotShadowCaster>(e).is_some()) == parts.len());
             }
         }

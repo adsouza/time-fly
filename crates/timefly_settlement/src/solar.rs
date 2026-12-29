@@ -68,7 +68,7 @@ impl Fields {
     }
 
     /// The rows at `p`: those that the paint shows.
-    fn at(&self, p: DVec2) -> Option<Rows> {
+    pub(crate) fn at(&self, p: DVec2) -> Option<Rows> {
         let p = p.as_vec2();
         let mut best: Option<(Rows, f32)> = None;
         for ([a, b, c], rows, rank) in &self.0 {
@@ -195,7 +195,7 @@ impl Stand {
     }
 
     /// Half how wide a row is over its slope (m), and its middle's height over the ground.
-    fn face(&self) -> (f32, f32) {
+    pub(crate) fn face(&self) -> (f32, f32) {
         match self.rows.kind {
             Kind::Fixed => {
                 let half = 0.5 * self.rows.width_m() as f32 / self.lean.cos();
