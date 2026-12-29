@@ -22,12 +22,16 @@ enum On {
     Twigs,
     /// Straight out of its trunk and the first of its limbs.
     Trunk,
+    /// Under its limbs, inside the crown.
+    Boughs,
 }
 
 /// A fruit's outline.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 enum Shape {
     Round,
+    /// Knobbly all over.
+    Spiky,
 }
 
 /// A tree's fruit, in shares of its height.
@@ -148,6 +152,38 @@ const CACAO: Bearing = Bearing {
     ..PLAIN
 };
 
+/// Jackfruit, the largest fruit that grows on a tree.
+const JACKFRUIT: Fruit = Fruit {
+    shape: Shape::Spiky,
+    ..Fruit::round(11, 0.024, 1.55, [[0.17, 0.23, 0.02], [0.3, 0.29, 0.03]])
+};
+const JACKFRUITS: Bearing = Bearing {
+    crowns: [
+        (0.38, 0.68, 0.34, 0.3, 0.0, 6),
+        (0.42, 0.7, 0.3, 0.3, 0.0, 6),
+        (0.36, 0.67, 0.37, 0.29, 0.03, 6),
+    ],
+    leaves: LEAF_GROVE,
+    on: On::Trunk,
+    fruit: [JACKFRUIT; 3],
+    ..PLAIN
+};
+const DURIAN: Fruit = Fruit {
+    shape: Shape::Spiky,
+    ..Fruit::round(10, 0.024, 1.2, [[0.3, 0.31, 0.04], [0.42, 0.36, 0.06]])
+};
+const DURIANS: Bearing = Bearing {
+    crowns: [
+        (0.46, 0.7, 0.26, 0.28, 0.0, 6),
+        (0.5, 0.72, 0.23, 0.27, 0.0, 6),
+        (0.44, 0.69, 0.29, 0.29, 0.03, 6),
+    ],
+    leaves: LEAF_GROVE,
+    on: On::Boughs,
+    fruit: [DURIAN; 3],
+    ..PLAIN
+};
+
 /// How `kind` is built, if it is a tree in fruit.
 fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
     Some(match kind {
@@ -155,6 +191,8 @@ fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
         PlantKind::Pomegranate => &POMEGRANATES,
         PlantKind::Persimmon => &PERSIMMONS,
         PlantKind::Cacao => &CACAO,
+        PlantKind::Jackfruit => &JACKFRUITS,
+        PlantKind::Durian => &DURIANS,
         _ => return None,
     })
 }
@@ -205,6 +243,16 @@ fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], pla
     let (rings, sides): (&[(f32, f32)], usize) = match (fruit.shape, plain) {
         (_, true) => (&[(0.0, 0.0), (0.5, 1.12), (1.0, 0.0)], 4),
         (Shape::Round, _) => (&[(0.0, 0.0), (0.24, 0.87), (0.76, 0.87), (1.0, 0.0)], 5),
+        (Shape::Spiky, _) => (
+            &[
+                (0.0, 0.0),
+                (0.2, 0.74),
+                (0.5, 0.98),
+                (0.8, 0.74),
+                (1.0, 0.0),
+            ],
+            6,
+        ),
     };
     let length = 2.0 * fruit.half * fruit.long;
     b.paint(colour);
@@ -219,7 +267,13 @@ fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], pla
             sides,
             sway,
         ),
-        |_, _| 1.0,
+        |ring, side| {
+            if !plain && fruit.shape == Shape::Spiky && (ring + side) % 2 == 0 {
+                1.28
+            } else {
+                1.0
+            }
+        },
     );
 }
 
@@ -281,6 +335,7 @@ fn socket(
     (n, leaves): (usize, &[(Vec3, Vec3)]),
     rng: &mut Rng,
 ) -> (Vec3, Vec3) {
+    let lobe = l.lobes[n % l.lobes.len()];
     let round = heading(2.4 * n as f32 + rng.range(-0.3, 0.3));
     match bearing.on {
         On::Leaves | On::Twigs => leaves[n * leaves.len() / fruit.count],
@@ -299,6 +354,11 @@ fn socket(
                 l.forks[k].lerp(l.lobes[k].centre, along) - under + round * 0.01,
                 round,
             )
+        }
+        On::Boughs => {
+            let k = n % l.forks.len();
+            let at = l.forks[k].lerp(lobe.centre, rng.range(0.35, 0.95));
+            (at - Vec3::Y * (0.12 * lobe.radius), round)
         }
     }
 }
