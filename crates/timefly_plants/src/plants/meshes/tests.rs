@@ -6,8 +6,8 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{
-    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES, PlantPart,
-    plant_part_of,
+    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES,
+    PlantPart, plant_part_of,
 };
 use crate::scene::PlantLod;
 
@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        16 * 3 + 8 * 2 + 14,
+        17 * 3 + 8 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -222,6 +222,7 @@ fn parts_are_coded() {
                         let tones: &[f32] = match (part, kind) {
                             (PlantPart::Leaf, PlantKind::Larch) => &[LEAF_LARCH],
                             (PlantPart::Leaf, PlantKind::CherryTree) => &[LEAF_CHERRY],
+                            (PlantPart::Leaf, PlantKind::Jacaranda) => &[LEAF_JACARANDA],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -339,7 +340,7 @@ fn kinds_are_built_from_their_parts() {
         let want: &[PlantPart] = match kind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Ginkgo
             | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch | ButtressTree
-            | CherryTree => &[Bark, Leaf],
+            | CherryTree | Jacaranda => &[Bark, Leaf],
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
             Bulrush => &[Grass, Bark],
@@ -371,6 +372,7 @@ fn kinds_are_built_from_their_parts() {
                 | Larch
                 | ButtressTree
                 | CherryTree
+                | Jacaranda
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

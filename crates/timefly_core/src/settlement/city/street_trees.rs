@@ -26,7 +26,11 @@
 //! elms); ginkgos too in East Asia since about 1900, and flowering cherries in Japan, where they
 //! also line the canals, and South Korea (cherries have been Japan's second street tree since at
 //! least 1987, after the ginkgo: NILIM Technical Note 1050); palms on the coasts and in the deserts of the
-//! warm lands; eucalypts in Australia. The shares are Claude's own.
+//! warm lands; eucalypts in Australia; and jacarandas in the cities they are known for
+//! ([`JACARANDAS`]): Pretoria from 1906 (theheritageportal.co.za), Buenos Aires under Carlos Thays
+//! (matadornetwork.com/es), Mexico City under Pascual Ortiz Rubio (mexiconewsdaily.com), southern
+//! California from Kate Sessions's nursery (laist.com). The shares, and the other cities' years, are
+//! Claude's own.
 //!
 //! **How they are kept** ([`Guard`]): in timber before iron was cheap, in low iron railings after.
 //! New York's rules today ask for at least 18 inches of height and a foot from the kerb
@@ -53,6 +57,18 @@ const GINKGOS_FROM_CE: f64 = 1900.0;
 /// South Korea's streets.
 const CHERRIES_FROM_CE: f64 = 1890.0;
 const KOREAN_CHERRIES_FROM_CE: f64 = 1960.0;
+/// The cities known for their jacarandas, the year from which their streets have them, and the share
+/// of the street trees they are.
+const JACARANDAS: [(&str, f64, f64); 8] = [
+    ("Pretoria", 1906.0, 0.75),
+    ("Johannesburg", 1910.0, 0.3),
+    ("Buenos Aires", 1895.0, 0.25),
+    ("Mexico City", 1932.0, 0.35),
+    ("Brisbane", 1900.0, 0.3),
+    ("Sydney", 1900.0, 0.15),
+    ("Los Angeles", 1920.0, 0.25),
+    ("San Diego", 1900.0, 0.25),
+];
 /// The year from which a street tree's railing is iron.
 const IRON_FROM_CE: f64 = COMMON_FROM_CE;
 
@@ -144,6 +160,8 @@ pub enum StreetTreeKind {
     Eucalyptus,
     /// In blossom.
     Cherry,
+    /// In flower.
+    Jacaranda,
 }
 
 /// How a place plants its streets.
@@ -154,6 +172,8 @@ pub struct StreetTrees {
     /// Whether they line its canals too, and with what where that isn't one of the streets' kinds.
     pub quays: bool,
     quay_kind: Option<StreetTreeKind>,
+    /// The share (0..1) of its trees that are jacarandas.
+    jacarandas: f64,
     /// The kinds, each with its share of the streets.
     kinds: &'static [(StreetTreeKind, f64)],
 }
@@ -161,7 +181,10 @@ pub struct StreetTrees {
 impl StreetTrees {
     /// The kind of tree along a street, by its `dice` in 0..1.
     pub fn kind(&self, dice: f64) -> StreetTreeKind {
-        let mut left = dice;
+        if dice < self.jacarandas {
+            return StreetTreeKind::Jacaranda;
+        }
+        let mut left = (dice - self.jacarandas) / (1.0 - self.jacarandas);
         for &(kind, share) in self.kinds {
             left -= share;
             if left < 0.0 {
@@ -210,6 +233,7 @@ pub fn street_trees(geo: GeoDir, year: YearCe, biome: BiomeClass) -> Option<Stre
         share,
         quays: cherries || matches!(country, "Netherlands" | "Belgium"),
         quay_kind: cherries.then_some(StreetTreeKind::Cherry),
+        jacarandas: jacarandas(city, year),
         kinds: kinds(country, year, biome),
     })
 }
@@ -226,6 +250,15 @@ fn common(year: YearCe) -> [f64; 2] {
     let ((from, a), (to, b)) = (COMMON[k - 1], COMMON[k]);
     let t = (year.0 - from) / (to - from);
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
+}
+
+/// The share of `city`'s street trees that are jacarandas in `year`.
+fn jacarandas(city: &str, year: YearCe) -> f64 {
+    let here = |&&(name, from, _): &&(&str, f64, f64)| name == city && year >= from;
+    JACARANDAS
+        .iter()
+        .find(here)
+        .map_or(0.0, |&(.., share)| share)
 }
 
 fn kinds(country: &str, year: YearCe, biome: BiomeClass) -> &'static [(StreetTreeKind, f64)] {
@@ -262,7 +295,7 @@ fn kinds(country: &str, year: YearCe, biome: BiomeClass) -> &'static [(StreetTre
 mod tests {
     use super::*;
     use crate::geo::latlon_to_geo;
-    use BiomeClass::{HotDesert, Mediterranean, TemperateBroadleaf};
+    use BiomeClass::{HotDesert, Mediterranean, MonsoonSavanna, TemperateBroadleaf};
 
     fn at(lat: f64, lon: f64, year: f64, biome: BiomeClass) -> Option<StreetTrees> {
         street_trees(latlon_to_geo(lat, lon), YearCe(year), biome)
@@ -309,7 +342,7 @@ mod tests {
 
     #[test]
     fn each_place_has_its_own_kinds() {
-        use StreetTreeKind::{Broadleaf, Cherry, Eucalyptus, Ginkgo, Palm};
+        use StreetTreeKind::{Broadleaf, Cherry, Eucalyptus, Ginkgo, Jacaranda, Palm};
         let has = |t: &StreetTrees, kind| (0..100).any(|k| t.kind(f64::from(k) / 100.0) == kind);
         let london = at(51.51, -0.13, 2026.0, TemperateBroadleaf).unwrap();
         assert!([Ginkgo, Palm, Eucalyptus].iter().all(|&k| !has(&london, k)));
@@ -320,10 +353,16 @@ mod tests {
             (-37.81, 144.96, TemperateBroadleaf, Eucalyptus),
             (30.04, 31.24, HotDesert, Palm),
             (41.39, 2.17, Mediterranean, Palm),
+            (-25.75, 28.19, MonsoonSavanna, Jacaranda),
+            (-34.61, -58.38, TemperateBroadleaf, Jacaranda),
+            (19.43, -99.13, MonsoonSavanna, Jacaranda),
+            (34.05, -118.24, Mediterranean, Jacaranda),
         ] {
             let trees = at(lat, lon, 2026.0, biome).unwrap();
             assert!(has(&trees, kind) && has(&trees, Broadleaf), "{kind:?}");
         }
+        let pretoria = at(-25.75, 28.19, 1900.0, MonsoonSavanna).unwrap();
+        assert!(!has(&pretoria, Jacaranda) && !has(&london, Jacaranda));
         let tokyo = at(35.68, 139.76, 1880.0, TemperateBroadleaf).unwrap();
         assert!(!has(&tokyo, Ginkgo) && !has(&tokyo, Cherry) && !tokyo.quays);
         // Its canals are lined with cherries; Amsterdam's are not.

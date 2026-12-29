@@ -95,5 +95,13 @@
     {"lat": [-19, -10], "lon": [128, 146], "note": "northern Australia"},
     {"lat": [45.3, 46.8], "lon": [47, 49.5], "note": "the Volga's delta"}
   ],
-  "yellow_lotus": [{"lat": [25, 43.5], "lon": [-98, -74], "note": "eastern North America"}]
+  "yellow_lotus": [{"lat": [25, 43.5], "lon": [-98, -74], "note": "eastern North America"}],
+  "wild_jacaranda": [{"lat": [-28, -17.5], "lon": [-66.5, -62], "note": "the valleys of southern Bolivia and north-western Argentina"}],
+  "garden_jacaranda": [
+    {"lat": [-26.4, -25.6], "lon": [27.7, 28.5], "since_ce": 1906, "note": "Pretoria and Johannesburg"},
+    {"lat": [-35, -34.3], "lon": [-59, -58.2], "since_ce": 1895, "note": "Buenos Aires"},
+    {"lat": [19.2, 19.6], "lon": [-99.35, -98.95], "since_ce": 1932, "note": "Mexico City"},
+    {"lat": [32.5, 34.4], "lon": [-119, -116.9], "since_ce": 1920, "note": "San Diego and Los Angeles"},
+    {"lat": [-34.2, -27], "lon": [150.6, 153.6], "since_ce": 1900, "note": "Sydney, Grafton and Brisbane"}
+  ]
 }

@@ -12,7 +12,7 @@ use timefly_core::vegetation::kinds::PlantKind;
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
 use super::low;
-use crate::plants::material::{LEAF_CANOPY, LEAF_CHERRY, PlantPart};
+use crate::plants::material::{LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, PlantPart};
 use crate::scene::PlantLod;
 
 /// Bark's sway on a tree: none at the base, rising with the square of the height (a trunk
@@ -189,11 +189,18 @@ const CHERRY_CROWNS: [Crown; 3] = [
     (0.3, 0.64, 0.4, 0.32, 0.0, 6),
     (0.24, 0.62, 0.54, 0.24, 0.08, 7),
 ];
+/// A jacaranda's limbs rise from a bare trunk to an open umbrella.
+const JACARANDA_CROWNS: [Crown; 3] = [
+    (0.36, 0.7, 0.5, 0.24, 0.0, 6),
+    (0.4, 0.7, 0.42, 0.27, 0.05, 6),
+    (0.32, 0.68, 0.55, 0.22, 0.08, 7),
+];
 
 fn broadleaf_layout(kind: PlantKind, v: usize) -> Broadleaf {
     // The vines hang on the plain tree.
     let (kind, crowns) = match kind {
         PlantKind::CherryTree => (kind, CHERRY_CROWNS),
+        PlantKind::Jacaranda => (kind, JACARANDA_CROWNS),
         _ => (PlantKind::BroadleafTree, BROADLEAF_CROWNS),
     };
     let mut rng = Rng::new(kind, v);
@@ -236,9 +243,13 @@ pub(super) fn broadleaf(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     broadleaf_canopy(PlantKind::BroadleafTree, v, lod)
 }
 
-/// A cherry in blossom, most of its leaf cards flowers and from afar all of them.
-pub(super) fn cherry(v: usize, lod: PlantLod) -> PlantVariantMeshes {
-    broadleaf_canopy(PlantKind::CherryTree, v, lod)
+/// A tree in flower: a cherry, most of its leaf cards blossom and from afar all of them, or a
+/// jacaranda before its leaves come.
+pub(super) fn in_flower(kind: PlantKind) -> fn(usize, PlantLod) -> PlantVariantMeshes {
+    match kind {
+        PlantKind::Jacaranda => |v, lod| broadleaf_canopy(PlantKind::Jacaranda, v, lod),
+        _ => |v, lod| broadleaf_canopy(PlantKind::CherryTree, v, lod),
+    }
 }
 
 pub(super) fn vine_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
@@ -249,6 +260,7 @@ fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMes
     let l = broadleaf_layout(kind, v);
     let tone = match kind {
         PlantKind::CherryTree => LEAF_CHERRY,
+        PlantKind::Jacaranda => LEAF_JACARANDA,
         _ => LEAF_CANOPY,
     };
     let (crown, extent) = envelope(&l.lobes);

@@ -146,6 +146,11 @@ A spot is in a range when any of its boxes holds it.
   and India, with outlying stands by the Caspian](https://en.wikipedia.org/wiki/Nelumbo_nucifera); [*Nelumbo* also grows in Southeast Asia and probably Australia, and
   *N. lutea* in the eastern United States](https://en.wikipedia.org/wiki/Nelumbo). They stand in still or slow water up to 1.7 m deep
   (`crates/timefly_core/src/vegetation/bed_life.rs`). Water lilies grow anywhere warm enough.
+- `plants.json`, `wild_jacaranda` and `garden_jacaranda`: *Jacaranda mimosifolia* is [native to the valleys of southern Bolivia
+  and north-western Argentina, and was in Sydney's botanic garden about 1850 and Brisbane's in 1864](https://en.wikipedia.org/wiki/Blue_jacaranda). Pretoria [planted its
+  streets from 1906 and had 17,000 trees by 1939](https://www.theheritageportal.co.za/article/history-jacaranda-trees-pretoria). The shares are the project's own estimates: 6 in 100 broadleaved
+  trees in the wild, and 40 in 100 in those towns' yards. The streets' are in
+  `crates/timefly_core/src/settlement/city/street_trees.rs`.
 - `plants.json`, `wild_cherry` and `garden_cherry`, and `groves.json`: the game has no seasons, so every cherry is in
   blossom. Wild ones are 9 in 100 of the broadleaved trees: *Prunus jamasakura* grows in the
   [low mountains and secondary forests from the Kanto to Kyushu, and is said to be native to Korea](https://en.wikipedia.org/wiki/Prunus_jamasakura).

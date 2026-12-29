@@ -82,6 +82,8 @@ pub enum PlantKind {
     /// Heather: a low springy bush of purple spikes that covers the open moors
     /// ([`blooms`](super::blooms)).
     Heather,
+    /// A jacaranda in flower: an open, spreading crown of violet blue.
+    Jacaranda,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -117,6 +119,7 @@ pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
         ButtressTree => (buttress::TRUNK_RADIUS * 1.15, [0.6, 0.64, 0.58][v]),
         BroadleafTree | VineTree => (0.04, [0.42, 0.38, 0.42][v]),
         CherryTree => (0.042, [0.26, 0.3, 0.24][v]),
+        Jacaranda => (0.042, [0.36, 0.4, 0.32][v]),
         ConiferTree => (0.026, 0.9),
         Palm => [(0.03, 0.6), (0.034, 0.84), (0.05, 0.6)][v],
         TreeFern => (0.04, [0.72, 0.66, 0.55][v]),
@@ -175,7 +178,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 39] = [
+    pub const ALL: [PlantKind; 40] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -215,6 +218,7 @@ impl PlantKind {
         PlantKind::CornPoppy,
         PlantKind::GoldenPoppy,
         PlantKind::Heather,
+        PlantKind::Jacaranda,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -244,6 +248,7 @@ impl PlantKind {
                 | CornPoppy
                 | GoldenPoppy
                 | Heather
+                | Jacaranda
         )
     }
 
@@ -253,7 +258,7 @@ impl PlantKind {
         match self {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
-            | Larch | ButtressTree | CherryTree => SizeClass::Tree,
+            | Larch | ButtressTree | CherryTree | Jacaranda => SizeClass::Tree,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
                 SizeClass::Shrub
             }
@@ -319,12 +324,10 @@ pub fn kind_allowed(
         BroadleafTree | Shrub => matches!(era, E::FloweringPlants | E::Modern),
         Palm => matches!(era, E::FloweringPlants | E::Modern) && ma < params::PALM_MAX_MA,
         Mushroom => matches!(era, E::FloweringPlants | E::Modern),
-        GrassTuft | Bulrush => era == E::Modern,
-        // Living species: earlier forests' floors keep to the plain kind.
-        FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
-        Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather => {
-            era == E::Modern
-        }
+        // Of the mushrooms, living species: earlier forests' floors keep to the plain kind.
+        GrassTuft | Bulrush | FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
+        Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather
+        | Jacaranda => era == E::Modern,
         GoldenPoppy => era == E::Modern && continent == Continent::Americas,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
@@ -368,6 +371,7 @@ mod tests {
             Larch,
             ButtressTree,
             CherryTree,
+            Jacaranda,
         ];
         let shrub = [
             Cycad,
