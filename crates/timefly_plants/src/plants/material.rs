@@ -122,6 +122,11 @@ pub const LEAF_JACARANDA: f32 = 0.125;
 pub const LEAF_GROVE: f32 = 0.0625;
 /// The dark, glossy leaves of oranges, mangoes and their like (linear). A `plants.wesl` constant.
 pub const PLANT_GROVE_LINEAR: [f32; 3] = [0.03, 0.105, 0.018];
+/// [`PLANT_ORCHARD_LINEAR`]'s.
+pub const LEAF_ORCHARD: f32 = 0.46875;
+/// The leaves of tended fruit trees, watered through the dry months (linear). A `plants.wesl`
+/// constant.
+pub const PLANT_ORCHARD_LINEAR: [f32; 3] = [0.075, 0.15, 0.03];
 /// A jacaranda's flowers (linear): violet blue. A `plants.wesl` constant.
 pub const PLANT_JACARANDA_LINEAR: [f32; 3] = [0.3, 0.16, 0.68];
 /// A bougainvillea's magenta bracts (linear), which clump as leaves do. A `plants.wesl` constant.
@@ -753,6 +758,7 @@ mod tests {
             ("CHERRY", PLANT_CHERRY_LINEAR),
             ("JACARANDA", PLANT_JACARANDA_LINEAR),
             ("GROVE", PLANT_GROVE_LINEAR),
+            ("ORCHARD", PLANT_ORCHARD_LINEAR),
         ] {
             let line = format!(
                 "const {name}_LINEAR: vec3<f32> = vec3<f32>({:?}, {:?}, {:?});",
@@ -768,11 +774,13 @@ mod tests {
         const { assert!(LEAF_JACARANDA > 0.09375 && LEAF_JACARANDA < 0.1875) };
         const { assert!(LEAF_BRACT > 0.1875 && LEAF_BRACT < 0.3125) };
         const { assert!(LEAF_CHERRY > 0.3125 && LEAF_CHERRY < 0.40625) };
+        const { assert!(LEAF_ORCHARD > 0.453125 && LEAF_ORCHARD < 0.5) };
         assert!(PLANTS_WESL.contains("let own = in.part == PART_LEAF && in.round < 0.5;"));
         assert!(PLANTS_WESL.contains("if tone < 0.03125 { return LARCH_LINEAR; }"));
         assert!(PLANTS_WESL.contains("if tone < 0.09375 { return GROVE_LINEAR; }"));
         assert!(PLANTS_WESL.contains("if tone < 0.1875 { return JACARANDA_LINEAR; }"));
         assert!(PLANTS_WESL.contains("if tone < 0.3125 { return BRACT_LINEAR; }"));
+        assert!(PLANTS_WESL.contains("if tone < 0.40625 { return CHERRY_LINEAR; }"));
         // The shade floor applies after the lighting, to the jittered and darkened colour.
         assert!(PLANTS_WESL.contains(
             "color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);"
