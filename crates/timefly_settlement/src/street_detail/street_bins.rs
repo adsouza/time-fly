@@ -22,7 +22,7 @@ use timefly_geom::{Builder, taper};
 use super::bike_racks::{by_railway, tube};
 use super::generic::hash_at;
 use super::mailboxes::Squares;
-use super::{CYCLE_TRACK_M, Ground, Piece, SIDEWALK, turn, yaw};
+use super::{CYCLE_TRACK_M, Ground, Piece, turn, yaw};
 use crate::street_signs::Stand;
 use crate::street_signs::corners::{Corner, Crossing};
 use crate::street_signs::seat::{BlockEdge, by_square, corner_houses, stands};
@@ -136,7 +136,7 @@ impl Strip {
         let [a, b] = edge.map(|p| p + Vec3::Y * *rise);
         Some(Self {
             corners: [a, b, outer[1], outer[0]],
-            pavement: *colour == SIDEWALK,
+            pavement: crate::paving::is_walk(*colour),
         })
     }
 
@@ -674,6 +674,8 @@ pub(super) mod tests {
             walked: true,
             cycle: [cycle; 2],
             surface: None,
+            paving: crate::paving::CONCRETE,
+            guessed: [false; 2],
         };
         let mut pieces = Vec::new();
         for dir in [DVec2::X, DVec2::Y, -DVec2::X, -DVec2::Y] {
