@@ -206,6 +206,7 @@ impl Cart {
             },
             on_call: 0.0,
             serves_stops: false,
+            nimble: false,
         }
     }
 }

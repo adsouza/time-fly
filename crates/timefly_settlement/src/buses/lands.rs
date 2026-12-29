@@ -1,15 +1,19 @@
-//! The carts about a place in a year: what [`timefly_core::transport::buses::carts`] says of the
-//! land that its nearest town lies in.
+//! What drives a place's streets in a year where no table says ([`Town`] has the towns that have
+//! one): the cars that drive themselves today ([`cars`]), or the carts of the land that its
+//! nearest town lies in ([`carts`]).
+//!
+//! [`Town`]: timefly_core::transport::buses::Town
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{GeoDir, geo_to_latlon};
 use timefly_core::settlement::city::shopfronts::nearest_city;
 use timefly_core::settlement::city::street_detail::country_style;
+use timefly_core::transport::buses::cars::{self, MOST_ROBOTAXIS};
 use timefly_core::transport::buses::carts::{self, Garb};
 use timefly_core::transport::buses::kinds::Mix;
 
-/// The carts of a place in a year.
+/// The cars or carts of a place in a year.
 #[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Carts {
+pub struct Local {
     pub mix: Mix,
     /// The most of them about the eye at once.
     pub most: usize,
@@ -22,8 +26,21 @@ pub fn garb_at(geo: GeoDir, year: CalendarYear) -> Garb {
     near.map_or(Garb::Cap, |(_, country)| carts::garb_in(country, year))
 }
 
-/// The carts on the streets of the towns about `geo` in `year`, if there were any.
-pub fn carts_at(geo: GeoDir, year: CalendarYear) -> Option<Carts> {
+/// What drives the streets of the towns about `geo` in `year`, if anything does.
+pub fn local_at(geo: GeoDir, year: CalendarYear) -> Option<Local> {
+    let (lat, lon) = geo_to_latlon(geo);
+    let mix = cars::robotaxis_at(lat, lon, year);
+    if !mix.is_empty() {
+        return Some(Local {
+            mix,
+            most: MOST_ROBOTAXIS,
+            keeps_left: false,
+        });
+    }
+    carts_at(geo, year)
+}
+
+fn carts_at(geo: GeoDir, year: CalendarYear) -> Option<Local> {
     // The search for the nearest town is long.
     if year < carts::FIRST {
         return None;
@@ -31,7 +48,7 @@ pub fn carts_at(geo: GeoDir, year: CalendarYear) -> Option<Carts> {
     let (city, country) = nearest_city(geo, year.into())?;
     let (lat, lon) = geo_to_latlon(geo);
     let mix = carts::carts_near((city, country), [lat, lon], year);
-    (!mix.is_empty()).then(|| Carts {
+    (!mix.is_empty()).then(|| Local {
         mix,
         most: carts::most(year),
         keeps_left: country_style(city, country, year.into()).left_hand(),
@@ -42,6 +59,7 @@ pub fn carts_at(geo: GeoDir, year: CalendarYear) -> Option<Carts> {
 mod tests {
     use super::*;
     use timefly_core::geo::latlon_to_geo;
+    use timefly_core::transport::buses::kinds::Kind;
 
     #[test]
     fn carts_keep_to_their_lands_side() {
@@ -53,6 +71,19 @@ mod tests {
         for year in [-5000, 500, 1991] {
             assert_eq!(about(48.86, 2.35, year), None, "{year}");
         }
+    }
+
+    #[test]
+    fn cars_drive_themselves_in_phoenix_today() {
+        let about = |year| local_at(latlon_to_geo(33.45, -112.07), CalendarYear(year));
+        let robots = |l: Local| {
+            let robot = |k: Kind| matches!(k, Kind::Car(c) if c.is_robotaxi());
+            l.mix.iter().all(|m| robot(m.0))
+        };
+        let today = about(CalendarYear::PRESENT.0).unwrap();
+        assert!(robots(today) && !today.keeps_left);
+        assert_eq!(about(1991), None);
+        assert!(!robots(about(1900).unwrap()));
     }
 
     #[test]

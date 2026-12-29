@@ -50,7 +50,7 @@ pub fn routes(kind: Kind) -> &'static [(&'static str, &'static str)] {
         Kind::Fdny => &[("FDNY", "AMBULANCE")],
         Kind::Knifeboard | Kind::GardenSeat => &HORSE_LINES,
         // They say nothing.
-        Kind::Cart(_) => &[],
+        Kind::Car(_) | Kind::Cart(_) => &[],
         _ => &LAST_CENTURY,
     }
 }
@@ -104,10 +104,10 @@ fn dots(letter: char) -> [u8; 5] {
 
 /// A line of writing: the middle of its top edge, the way it faces and a dot's size (m).
 #[derive(Copy, Clone)]
-struct Line {
-    at: Vec3,
-    out: Vec3,
-    dot: f32,
+pub(super) struct Line {
+    pub at: Vec3,
+    pub out: Vec3,
+    pub dot: f32,
 }
 
 fn width(text: &str, dot: f32) -> f32 {
@@ -116,7 +116,7 @@ fn width(text: &str, dot: f32) -> f32 {
 
 impl Line {
     /// Writes `text` in dots that fill this share of their squares.
-    fn write(self, b: &mut Builder, text: &str, fill: f32) {
+    pub fn write(self, b: &mut Builder, text: &str, fill: f32) {
         let way = -self.out.cross(Vec3::Y);
         let start = self.at - way * width(text, self.dot) / 2.0;
         let (right, down) = (way * self.dot, -Vec3::Y * self.dot);
@@ -160,6 +160,7 @@ const FRONT: Vec3 = Vec3::X;
 const BACK: Vec3 = Vec3::NEG_X;
 const LEFT: Vec3 = Vec3::NEG_Z;
 const RIGHT: Vec3 = Vec3::Z;
+pub(super) const SIDES: [Vec3; 2] = [RIGHT, LEFT];
 
 /// The boards of a make of bus, and the paints of the boards and of what they say.
 struct Signs {
@@ -188,7 +189,7 @@ fn signs_of(kind: Kind) -> Signs {
         ]
     };
     match kind {
-        Kind::Cart(_) => Signs {
+        Kind::Car(_) | Kind::Cart(_) => Signs {
             boards: Vec::new(),
             board: None,
             ink: Paint::Fixed(GOLD),

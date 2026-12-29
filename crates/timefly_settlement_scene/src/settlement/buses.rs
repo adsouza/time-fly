@@ -1,8 +1,8 @@
-//! London's and Karachi's buses, New York's ambulances and the carts and carriages of every other
-//! town, of the kinds that drove in the year shown, driving the streets about the fly
-//! ([`timefly_core::transport::buses`]): puts them where the core's motion says, on the roads the
-//! settlement tiles draw ([`streets`]). The traffic lights they change are drawn with the rest of
-//! the street detail ([`super::street_detail`]).
+//! London's and Karachi's buses, New York's cabs and ambulances, the cars that drive themselves
+//! and the carts and carriages of every other town, of the kinds that drove in the year shown,
+//! driving the streets about the fly ([`timefly_core::transport::buses`]): puts them where the
+//! core's motion says, on the roads the settlement tiles draw ([`streets`]). The traffic lights
+//! they change are drawn with the rest of the street detail ([`super::street_detail`]).
 
 use std::collections::HashMap;
 use std::sync::Weak;
@@ -13,16 +13,20 @@ use timefly_core::deep_time::CalendarYear;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::drawn_ground_m;
+use timefly_core::transport::buses::cars::Car;
 use timefly_core::transport::buses::carts::Beast;
 use timefly_core::transport::buses::drive::{Bus, Fleet, Pose, World};
 use timefly_core::transport::buses::kinds::Kind;
 use timefly_core::transport::buses::lights::Lights;
+
+use timefly_settlement::buses::cars::TURNS_A_SECOND;
 
 use super::tiles::SettlementTiles;
 use crate::application::flight::FlyEye;
 use crate::audio::{Cue, SoundLoop, Voice};
 use crate::terrain::TerrainScene;
 use looks::{Drawn, Looks, Paintshop, placed};
+pub(super) use looks::{Spins, finish, material};
 use streets::{Asked, Streets, Traffic};
 
 mod looks;
@@ -30,7 +34,8 @@ mod streets;
 
 /// No buses drive while the fly is higher than this over the ground (m).
 const CEILING_M: f64 = 1_000.0;
-/// How many buses are heard at once, the nearest: the other sounds need room too.
+/// How many buses are heard at once, the nearest, but those with a siren before any other: the
+/// other sounds need room too.
 const HEARD: usize = 2;
 /// How long (s) one half of an ambulance's lamps shine before the other half do.
 const BEAT_S: f64 = 0.33;
@@ -71,6 +76,24 @@ impl Buses {
     }
 }
 
+/// The hum of an electric car at `speed` m/s, which rises as it goes.
+pub(super) fn electric(speed: f64) -> Voice {
+    Voice::pitched(Cue::ElectricTrain, 0.8 + 0.03 * speed as f32).at(-15.0)
+}
+
+/// A cab's engine, quieter than a bus's.
+fn petrol(idle: f32, speed: f32) -> Voice {
+    Voice::pitched(Cue::DieselTrain, idle + 0.03 * speed).at(-14.0)
+}
+
+/// Turns the lidars on the cars that drive themselves.
+pub(super) fn spin(time: Res<Time<Virtual>>, mut lidars: Query<&mut Transform, With<Spins>>) {
+    let turns = (time.elapsed_secs_f64() * f64::from(TURNS_A_SECOND)).fract() as f32;
+    for mut lidar in &mut lidars {
+        lidar.rotation = Quat::from_rotation_y(-std::f32::consts::TAU * turns);
+    }
+}
+
 /// How a bus of `kind` sounds at `speed` m/s: an engine, deeper as it stands and rising as it
 /// goes, or the hooves of its horses or the creak of a cart behind oxen, silent as they stand.
 fn voice(kind: Kind, speed: f64) -> Option<Voice> {
@@ -85,6 +108,10 @@ fn voice(kind: Kind, speed: f64) -> Option<Voice> {
         return (speed > 0.3).then_some(voice);
     }
     let idle = match kind {
+        Kind::Car(car) if car.is_robotaxi() => return Some(electric(f64::from(speed))),
+        // Four or six small cylinders, or a hybrid's.
+        Kind::Car(Car::ModelK | Car::Suv) => return Some(petrol(1.45, speed)),
+        Kind::Car(_) => return Some(petrol(1.25, speed)),
         // A petrol engine, lighter than the diesels.
         Kind::Ns => 1.3,
         Kind::Rt | Kind::Routemaster => 0.95,
@@ -190,7 +217,8 @@ impl OnTheRoad {
         let mut heard: Vec<&Bus> = buses.iter().collect();
         heard.sort_by(|a, b| {
             let far = |b: &Bus| b.pose().at.distance_squared(eye);
-            far(a).total_cmp(&far(b))
+            let siren_first = b.on_call().cmp(&a.on_call());
+            siren_first.then(far(a).total_cmp(&far(b)))
         });
         for (rank, bus) in heard.into_iter().enumerate() {
             let pose = bus.pose();

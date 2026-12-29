@@ -2269,7 +2269,7 @@ impl BusRoads {
     }
 
     /// Drives the vehicles of `year` for three minutes. They keep to the roads drawn and turn no
-    /// quicker than a bus can. Gives how many times one was looked at.
+    /// quicker than a bus, or a car, can. Gives how many times one was looked at.
     fn driven(&self, year: i32) -> f64 {
         use timefly_core::transport::buses::drive::{Fleet, Pose, Roads, World};
         let world = World {
@@ -2280,7 +2280,7 @@ impl BusRoads {
         let mix = self.town.buses(timefly_core::deep_time::CalendarYear(year));
         let mut fleet = Fleet::new(7, mix, self.town.most());
         let mut before = std::collections::HashMap::<u32, Pose>::new();
-        let (mut on, mut off, mut quickest) = (0.0, 0.0, 0.0_f64);
+        let (mut on, mut off, mut quickest) = (0.0, 0.0, [0.0_f64; 2]);
         const DT: f64 = 0.05;
         for _ in 0..(180.0 / DT) as usize {
             fleet.step(DT, DVec2::splat(Self::SIZE_M / 2.0), &world);
@@ -2293,12 +2293,14 @@ impl BusRoads {
                     off += 1.0;
                 }
                 if let Some(old) = before.insert(bus.id, pose) {
-                    quickest = quickest.max(old.ahead.angle_between(pose.ahead) / DT);
+                    let quickest = &mut quickest[usize::from(bus.kind.build().nimble)];
+                    *quickest = quickest.max(old.ahead.angle_between(pose.ahead) / DT);
                 }
             }
         }
         assert!(off < on * 0.03, "{on} on, {off} off");
-        assert!(quickest < 0.9, "{quickest} radians a second");
+        let [bus, car] = quickest;
+        assert!(bus < 0.9 && car < 1.4, "{bus}, {car} radians a second");
         on
     }
 }
@@ -2337,9 +2339,9 @@ fn karachis_bus_streets_are_drawn_where_the_minibuses_drive() {
     }
 }
 
-/// So do New York's ambulances, on the right. In 1991 a fifth of the streets have no road.
+/// So do New York's cabs and ambulances, on the right. In 1991 a fifth of the streets have no road.
 #[test]
-fn new_yorks_streets_are_drawn_where_the_ambulances_drive() {
+fn new_yorks_streets_are_drawn_where_the_cabs_drive() {
     for year in [1991, timefly_core::deep_time::PRESENT_YEAR_CE] {
         let roads = BusRoads::of(year, BusRoads::MIDTOWN);
         let (drawn, missing, steps) = roads.lanes();

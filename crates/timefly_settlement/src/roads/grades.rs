@@ -575,10 +575,11 @@ impl Network {
         }
     }
 
-    /// Notes the streets that carts drive, if there were any here then: each in the tile that holds
+    /// Notes the streets that carts or cars drive, if there were any here then: each in the tile that holds
     /// its middle.
     fn note_ways(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
-        if !survey.detail.street() || self.edges.is_empty() || !super::ways::carts_in(source, key) {
+        if !survey.detail.street() || self.edges.is_empty() || !super::ways::driven_in(source, key)
+        {
             return;
         }
         let rect = key.rect();
