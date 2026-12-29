@@ -79,6 +79,9 @@ pub enum PlantKind {
     /// California's poppies: low orange cups over feathery blue-green leaves, whole hillsides of
     /// them ([`blooms`](super::blooms)).
     GoldenPoppy,
+    /// Heather: a low springy bush of purple spikes that covers the open moors
+    /// ([`blooms`](super::blooms)).
+    Heather,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -172,7 +175,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 38] = [
+    pub const ALL: [PlantKind; 39] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -211,6 +214,7 @@ impl PlantKind {
         PlantKind::CherryTree,
         PlantKind::CornPoppy,
         PlantKind::GoldenPoppy,
+        PlantKind::Heather,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -232,7 +236,14 @@ impl PlantKind {
         use PlantKind::*;
         matches!(
             self,
-            Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | GoldenPoppy
+            Daisy
+                | WildTulip
+                | WildRose
+                | Bougainvillea
+                | CherryTree
+                | CornPoppy
+                | GoldenPoppy
+                | Heather
         )
     }
 
@@ -246,8 +257,8 @@ impl PlantKind {
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
                 SizeClass::Shrub
             }
-            GrassTuft | Daisy | WildTulip | CornPoppy | GoldenPoppy | Bulrush | Mushroom
-            | FlyAgaric | WoodlandMushroom | TropicalMushroom | Moss | EarlyStalk
+            GrassTuft | Daisy | WildTulip | CornPoppy | GoldenPoppy | Heather | Bulrush
+            | Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Moss | EarlyStalk
             | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
         }
@@ -311,7 +322,9 @@ pub fn kind_allowed(
         GrassTuft | Bulrush => era == E::Modern,
         // Living species: earlier forests' floors keep to the plain kind.
         FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
-        Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy => era == E::Modern,
+        Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather => {
+            era == E::Modern
+        }
         GoldenPoppy => era == E::Modern && continent == Continent::Americas,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
@@ -380,6 +393,7 @@ mod tests {
             WildTulip,
             CornPoppy,
             GoldenPoppy,
+            Heather,
         ];
         for k in PlantKind::ALL {
             let want = if tree.contains(&k) {

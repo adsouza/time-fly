@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        16 * 3 + 8 * 2 + 13,
+        16 * 3 + 8 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -138,7 +138,8 @@ fn every_kind_has_three_variants_within_budget() {
                 PlantKind::Daisy
                 | PlantKind::WildTulip
                 | PlantKind::CornPoppy
-                | PlantKind::GoldenPoppy => FLOWER_TRIANGLES,
+                | PlantKind::GoldenPoppy
+                | PlantKind::Heather => FLOWER_TRIANGLES,
                 PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
                 _ => triangle_budget(kind.class(), lod).unwrap(),
             };
@@ -348,7 +349,7 @@ fn kinds_are_built_from_their_parts() {
             Bougainvillea => &[Bark, Leaf],
             WildRose => &[Bark, Leaf, Painted],
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
-            | CornPoppy | GoldenPoppy => &[Painted],
+            | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
             MicrobialMat => &[Rock],
             Boulder => unreachable!(),
