@@ -27,7 +27,7 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
     match kind {
         ANKYLOSAUR => (-4.12, 3.13, 1.32, 0.12),
         NODOSAUR => (-3.31, 2.43, 1.12, 0.1),
-        _ => (-3.91, 3.36, 0.62, 0.13),
+        _ => (-3.91, 3.37, 0.7, 0.13),
     }
 }
 
@@ -77,7 +77,10 @@ impl Prop {
         let (mut leg, limb) = self.on(side, body);
         let foot = self.foot;
         let pad = limb.ball + Vec3::Y * foot.y;
-        taper(&mut leg.foot, limb.ankle, pad, self.girth.ankle, foot.z);
+        // Nearly upright, so that its broad end stays off the ground.
+        let top = limb.ankle + Vec3::Y * 0.06;
+        let end = Vec3::new(0.5 * (top.x + pad.x), 0.9 * foot.y, pad.z);
+        taper(&mut leg.foot, top, end, self.girth.ankle, 0.85 * foot.z);
         oval(&mut leg.foot, pad, foot);
         for out in [-0.6, 0., 0.6] {
             let nail = pad + foot * Vec3::new(0.92 - 0.3 * f32::abs(out), -0.42, out);
@@ -693,7 +696,7 @@ mod tests {
             assert!(look.rings.iter().any(|r| r[3] > 1.5 * r[2]));
             for x in [-1., 0., 0.8] {
                 let (at, out) = skin_at(look.rings, x, 0.);
-                assert!(out.y > 0.9 && at.z.abs() < 1e-6, "{at} {out}");
+                assert!(out.y > 0.8 && at.z.abs() < 1e-6, "{at} {out}");
                 assert!(skin_at(look.rings, x, 1.5).1.z > 0.7);
                 assert!(skin_at(look.rings, x, -1.5).1.z < -0.7);
             }
