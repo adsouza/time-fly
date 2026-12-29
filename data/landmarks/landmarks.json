@@ -196138,6 +196138,642 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bunratty-castle",
+      "outside_city": true,
+      "rank": 2170,
+      "group": "bunratty-castle",
+      "name": "Bunratty Castle",
+      "category": "Historic fortresses",
+      "anchor": [
+        52.696635,
+        -8.811875
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          66,
+          61
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 6.5,
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          52.696635,
+          -8.811875
+        ],
+        "rect": [
+          104,
+          96
+        ],
+        "yaw_deg": 112,
+        "sources": [
+          "Builder's estimate: open ground round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1425,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-castle",
+            "phase": "macnamara"
+          },
+          "caption": "the fourth castle on this spot, and the first to last",
+          "top_m": 25.9,
+          "sources": [
+            "https://clarelibrary.ie/eolas/coclare/archaeology/earthworks_and_castle_bunratty.htm (T. J. Westropp: a block of three storeys with square towers of about 7 m at its corners, 6.35 m apart on the north; walls 9 feet thick; a hall 46 by 30 feet; an arch at each end that joins the towers below their top floor)",
+            "https://buildingsofireland.ie/buildings-search/building/20406204/ (1400 to 1450, restored about 1955)",
+            "https://www.tourismireland.com/international/news-releases/article/bunratty-at-600--ireland-s-storybook-castle-through-the-ages (about 1425; the O'Briens from 1475 and their formal gardens; bought by Viscount Gort in 1954)",
+            "https://en.wikipedia.org/wiki/Bunratty_Castle (the fourth castle here; begun about 1450 in this account; Donogh O'Brien's lead roof; Bunratty House of 1804; a police barracks in the mid-1800s; the hall's roof fell in the late 1800s; bought and restored by Viscount Gort in 1956; open since 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the windows, the yard's wall and the roof's shingles"
+          ]
+        },
+        {
+          "from": 1617,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-castle",
+            "phase": "thomond"
+          },
+          "caption": "an earl lives here now, under a roof of lead",
+          "top_m": 25.9,
+          "sources": [
+            "https://clarelibrary.ie/eolas/coclare/archaeology/earthworks_and_castle_bunratty.htm (T. J. Westropp: a block of three storeys with square towers of about 7 m at its corners, 6.35 m apart on the north; walls 9 feet thick; a hall 46 by 30 feet; an arch at each end that joins the towers below their top floor)",
+            "https://en.wikipedia.org/wiki/Bunratty_Castle (the fourth castle here; begun about 1450 in this account; Donogh O'Brien's lead roof; Bunratty House of 1804; a police barracks in the mid-1800s; the hall's roof fell in the late 1800s; bought and restored by Viscount Gort in 1956; open since 1960)",
+            "https://www.tourismireland.com/international/news-releases/article/bunratty-at-600--ireland-s-storybook-castle-through-the-ages (about 1425; the O'Briens from 1475 and their formal gardens; bought by Viscount Gort in 1954)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the windows, the yard's wall and the garden; the year, early in Donogh O'Brien's rebuilding"
+          ]
+        },
+        {
+          "from": 1804,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-castle",
+            "phase": "neglect"
+          },
+          "caption": "the family has moved to a house with fewer draughts",
+          "top_m": 25.7,
+          "sources": [
+            "https://clarelibrary.ie/eolas/coclare/archaeology/earthworks_and_castle_bunratty.htm (T. J. Westropp: a block of three storeys with square towers of about 7 m at its corners, 6.35 m apart on the north; walls 9 feet thick; a hall 46 by 30 feet; an arch at each end that joins the towers below their top floor)",
+            "https://en.wikipedia.org/wiki/Bunratty_Castle (the fourth castle here; begun about 1450 in this account; Donogh O'Brien's lead roof; Bunratty House of 1804; a police barracks in the mid-1800s; the hall's roof fell in the late 1800s; bought and restored by Viscount Gort in 1956; open since 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the windows, the yard's wall and the ivy"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-castle",
+            "phase": "ruin"
+          },
+          "caption": "the great hall has lost its roof, and let the rain in",
+          "top_m": 25.3,
+          "sources": [
+            "https://clarelibrary.ie/eolas/coclare/archaeology/earthworks_and_castle_bunratty.htm (T. J. Westropp: a block of three storeys with square towers of about 7 m at its corners, 6.35 m apart on the north; walls 9 feet thick; a hall 46 by 30 feet; an arch at each end that joins the towers below their top floor)",
+            "https://en.wikipedia.org/wiki/Bunratty_Castle (the fourth castle here; begun about 1450 in this account; Donogh O'Brien's lead roof; Bunratty House of 1804; a police barracks in the mid-1800s; the hall's roof fell in the late 1800s; bought and restored by Viscount Gort in 1956; open since 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the windows, the yard's wall and the ivy; the year, late in the 1800s"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-castle",
+            "phase": "restored"
+          },
+          "caption": "a viscount has bought it a new roof",
+          "top_m": 30.0,
+          "sources": [
+            "https://clarelibrary.ie/eolas/coclare/archaeology/earthworks_and_castle_bunratty.htm (T. J. Westropp: a block of three storeys with square towers of about 7 m at its corners, 6.35 m apart on the north; walls 9 feet thick; a hall 46 by 30 feet; an arch at each end that joins the towers below their top floor)",
+            "https://buildingsofireland.ie/buildings-search/building/20406204/ (1400 to 1450, restored about 1955)",
+            "https://en.wikipedia.org/wiki/Bunratty_Castle (the fourth castle here; begun about 1450 in this account; Donogh O'Brien's lead roof; Bunratty House of 1804; a police barracks in the mid-1800s; the hall's roof fell in the late 1800s; bought and restored by Viscount Gort in 1956; open since 1960)",
+            "https://www.tourismireland.com/international/news-releases/article/bunratty-at-600--ireland-s-storybook-castle-through-the-ages (about 1425; the O'Briens from 1475 and their formal gardens; bought by Viscount Gort in 1954)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the windows, the yard's wall and the flags"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-castle",
+            "phase": "today"
+          },
+          "caption": "medieval banquets every evening, forks not provided",
+          "top_m": 30.0,
+          "sources": [
+            "https://clarelibrary.ie/eolas/coclare/archaeology/earthworks_and_castle_bunratty.htm (T. J. Westropp: a block of three storeys with square towers of about 7 m at its corners, 6.35 m apart on the north; walls 9 feet thick; a hall 46 by 30 feet; an arch at each end that joins the towers below their top floor)",
+            "https://buildingsofireland.ie/buildings-search/building/20406204/ (1400 to 1450, restored about 1955)",
+            "https://en.wikipedia.org/wiki/Bunratty_Castle (the fourth castle here; begun about 1450 in this account; Donogh O'Brien's lead roof; Bunratty House of 1804; a police barracks in the mid-1800s; the hall's roof fell in the late 1800s; bought and restored by Viscount Gort in 1956; open since 1960)",
+            "https://www.clareecho.ie/exhibition-marks-60-years-of-the-bunratty-castle-medieval-banquet (banquets since April 1963)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the windows, the yard's wall and the flags; Durty Nelly's inn beside it, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunratty-folk-park",
+      "outside_city": true,
+      "rank": 2171,
+      "group": "bunratty-folk-park",
+      "name": "Bunratty Folk Park",
+      "category": "museums & galleries",
+      "anchor": [
+        52.697823,
+        -8.812085
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          92,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          52.697823,
+          -8.812085
+        ],
+        "rect": [
+          104,
+          144
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: open ground round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bunratty-folk-park",
+            "phase": "today"
+          },
+          "caption": "a village where everybody goes home at closing time",
+          "top_m": 9.0,
+          "sources": [
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps) (which houses these are)",
+            "Builder's estimates: the year, in the 1960s; the houses' heights, doors and windows; the walls, ricks and trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blarney-castle",
+      "outside_city": true,
+      "rank": 2172,
+      "group": "blarney-castle",
+      "name": "Blarney Castle",
+      "category": "Historic fortresses",
+      "anchor": [
+        51.929037,
+        -8.570728
+      ],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [
+          94,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 62.5,
+        "shoulder_m": 26
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          51.929037,
+          -8.570728
+        ],
+        "rect": [
+          190,
+          160
+        ],
+        "yaw_deg": 74,
+        "sources": [
+          "Builder's estimate: open ground round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1446,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "blarney-castle",
+            "phase": "maccarthy"
+          },
+          "caption": "somebody has just put a very ordinary stone in the wall",
+          "top_m": 34.0,
+          "sources": [
+            "https://www.corkhist.ie/wp-content/uploads/jfiles/1896/b1896-086.pdf (the keep 60 by 36 feet with a tower of 18 by 12 feet at its north-west corner; walls 18 feet thick at the foot)",
+            "https://en.wikipedia.org/wiki/Blarney_Castle (1446, by Cormac Laidir MacCarthy; the battlements about 90 feet up; the Gothick house of the Jefferyes, destroyed by fire; Blarney House of 1874)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the rock's shape, the windows, and the yard's wall, much smaller than the real one of 8 acres"
+          ]
+        },
+        {
+          "from": 1739,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blarney-castle",
+            "phase": "court"
+          },
+          "caption": "a new house leans on the old one",
+          "top_m": 34.0,
+          "sources": [
+            "https://www.corkhist.ie/wp-content/uploads/jfiles/1896/b1896-086.pdf (the keep 60 by 36 feet with a tower of 18 by 12 feet at its north-west corner; walls 18 feet thick at the foot)",
+            "https://www.hmdb.org/m.asp?m=301977 (the Court: four Gothick storeys against the keep's east wall, 1739; burned in 1820, its materials sold)",
+            "https://en.wikipedia.org/wiki/Blarney_Castle (1446, by Cormac Laidir MacCarthy; the battlements about 90 feet up; the Gothick house of the Jefferyes, destroyed by fire; Blarney House of 1874)",
+            "https://theirishaesthete.com/tag/blarney/ (the Gothick house, its bow and its round stair)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the rock's shape, the windows, and the house's plan, from what is left"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "blarney-castle",
+            "phase": "burnt"
+          },
+          "caption": "the new house has burned. The old one hasn't noticed",
+          "top_m": 32.7,
+          "sources": [
+            "https://www.corkhist.ie/wp-content/uploads/jfiles/1896/b1896-086.pdf (the keep 60 by 36 feet with a tower of 18 by 12 feet at its north-west corner; walls 18 feet thick at the foot)",
+            "https://www.hmdb.org/m.asp?m=301977 (the Court: four Gothick storeys against the keep's east wall, 1739; burned in 1820, its materials sold)",
+            "https://en.wikipedia.org/wiki/Blarney_Castle (1446, by Cormac Laidir MacCarthy; the battlements about 90 feet up; the Gothick house of the Jefferyes, destroyed by fire; Blarney House of 1874)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the rock's shape, the windows, and what was left of the house"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "blarney-castle",
+            "phase": "today"
+          },
+          "caption": "people climb to the top to kiss a stone upside down",
+          "top_m": 32.7,
+          "sources": [
+            "https://www.corkhist.ie/wp-content/uploads/jfiles/1896/b1896-086.pdf (the keep 60 by 36 feet with a tower of 18 by 12 feet at its north-west corner; walls 18 feet thick at the foot)",
+            "https://www.hmdb.org/m.asp?m=301977 (the Court: four Gothick storeys against the keep's east wall, 1739; burned in 1820, its materials sold)",
+            "https://en.wikipedia.org/wiki/Blarney_Castle (1446, by Cormac Laidir MacCarthy; the battlements about 90 feet up; the Gothick house of the Jefferyes, destroyed by fire; Blarney House of 1874)",
+            "https://blarneycastle.ie/ (the stone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the rock's shape, the windows, and when the house's last walls came down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-castle",
+      "outside_city": true,
+      "rank": 2173,
+      "group": "trim-castle",
+      "name": "Trim Castle",
+      "category": "Historic fortresses",
+      "anchor": [
+        53.554344,
+        -6.78981
+      ],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [
+          178,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          53.554344,
+          -6.78981
+        ],
+        "rect": [
+          190,
+          138
+        ],
+        "yaw_deg": 147,
+        "sources": [
+          "Builder's estimate: open ground round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1176,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "trim-castle",
+            "phase": "works"
+          },
+          "caption": "the first one was wood, and it burned. This one won't",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trim_Castle (a ringwork burned in 1173; the keep begun about 1176 by Hugh de Lacy, with later work in 1196 and 1206; complete about 1224; twenty corners; about 30,000 square metres inside the wall; the great hall and other buildings of the late 1200s; decline in the 1400s; Cromwell's army in 1649; bought by the State in 1993 and open since 2000; the film Braveheart)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height, the windows, and the scaffold, the bank and fence, and the huts"
+          ]
+        },
+        {
+          "from": 1224,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trim-castle",
+            "phase": "complete"
+          },
+          "caption": "a keep with twenty corners, for looking round all of them",
+          "top_m": 27.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trim_Castle (a ringwork burned in 1173; the keep begun about 1176 by Hugh de Lacy, with later work in 1196 and 1206; complete about 1224; twenty corners; about 30,000 square metres inside the wall; the great hall and other buildings of the late 1200s; decline in the 1400s; Cromwell's army in 1649; bought by the State in 1993 and open since 2000; the film Braveheart)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height, the windows, and the roofs"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trim-castle",
+            "phase": "hall"
+          },
+          "caption": "there is a great hall by the river for the big dinners",
+          "top_m": 27.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trim_Castle (a ringwork burned in 1173; the keep begun about 1176 by Hugh de Lacy, with later work in 1196 and 1206; complete about 1224; twenty corners; about 30,000 square metres inside the wall; the great hall and other buildings of the late 1200s; decline in the 1400s; Cromwell's army in 1649; bought by the State in 1993 and open since 2000; the film Braveheart)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height, the windows, and the hall's plan and roof"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trim-castle",
+            "phase": "decline"
+          },
+          "caption": "nobody has mended the roof for a while",
+          "top_m": 27.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trim_Castle (a ringwork burned in 1173; the keep begun about 1176 by Hugh de Lacy, with later work in 1196 and 1206; complete about 1224; twenty corners; about 30,000 square metres inside the wall; the great hall and other buildings of the late 1200s; decline in the 1400s; Cromwell's army in 1649; bought by the State in 1993 and open since 2000; the film Braveheart)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height, the windows, and what had fallen by then"
+          ]
+        },
+        {
+          "from": 1649,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "trim-castle",
+            "phase": "ruin"
+          },
+          "caption": "Cromwell's army came to stay",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trim_Castle (a ringwork burned in 1173; the keep begun about 1176 by Hugh de Lacy, with later work in 1196 and 1206; complete about 1224; twenty corners; about 30,000 square metres inside the wall; the great hall and other buildings of the late 1200s; decline in the 1400s; Cromwell's army in 1649; bought by the State in 1993 and open since 2000; the film Braveheart)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height, the windows, and which stretches of wall fell, from what stands today"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "trim-castle",
+            "phase": "today"
+          },
+          "caption": "it has been in a film, as the city of York",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trim_Castle (a ringwork burned in 1173; the keep begun about 1176 by Hugh de Lacy, with later work in 1196 and 1206; complete about 1224; twenty corners; about 30,000 square metres inside the wall; the great hall and other buildings of the late 1200s; decline in the 1400s; Cromwell's army in 1649; bought by the State in 1993 and open since 2000; the film Braveheart)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height, the windows, and the low walls of the hall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rock-of-cashel",
+      "outside_city": true,
+      "rank": 2174,
+      "group": "rock-of-cashel",
+      "name": "The Rock of Cashel",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        52.520184,
+        -7.89069
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          146,
+          168
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 111,
+        "shoulder_m": 45
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          52.520184,
+          -7.89069
+        ],
+        "rect": [
+          250,
+          270
+        ],
+        "yaw_deg": 92,
+        "sources": [
+          "Builder's estimate: open ground round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1101,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "tower"
+          },
+          "caption": "a king has given the bishops his rock",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the wooden churches and the bank round them"
+          ]
+        },
+        {
+          "from": 1134,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "chapel"
+          },
+          "caption": "even the roof of the new chapel is stone",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the chapel's arches"
+          ]
+        },
+        {
+          "from": 1270,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "cathedral"
+          },
+          "caption": "a cathedral squeezed in between the older two",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the roofs"
+          ]
+        },
+        {
+          "from": 1440,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "archbishops"
+          },
+          "caption": "the archbishop lives at one end and prays at the other",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the year, among works of the whole century"
+          ]
+        },
+        {
+          "from": 1749,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "roofless"
+          },
+          "caption": "the archbishop has taken the roof off",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the ivy and the graves"
+          ]
+        },
+        {
+          "from": 1848,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "fallen"
+          },
+          "caption": "a storm has knocked half the west tower down",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the ivy and the graves"
+          ]
+        },
+        {
+          "from": 1867,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "cross"
+          },
+          "caption": "there is a new cross taller than most houses",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the cross's shape and height"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rock-of-cashel",
+            "phase": "today"
+          },
+          "caption": "the choir's old hall has its roof back. The cathedral is still waiting",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_of_Cashel (the rock given to the Church in 1101; the round tower, 28 m high, of about 1100; Cormac's Chapel, 1127 to 1134; the cathedral, 1235 to 1270; the hall of the vicars choral, 1400s; the sack of 1647; the roof taken off in the 1700s; Scully's Cross of 1867, broken by lightning in 1976)",
+            "https://heritageireland.ie/assets/uploads/2020/03/Rock-of-Cashel-English.pdf (the plan; the residential tower at the west end, part of which fell in 1848; the hall restored in 1975)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the roofs of the hall and the long house"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1484,3 +1484,18 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
   shows only its shape under a sheet. That and the round thing under a sheet in Hangar 18 are jokes.
 - Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
   beside it, and a few older ones made for the museum.
+
+### Ireland
+
+**Castles and the Rock of Cashel (ranks 2170 to 2174)** (owner's request, 2026-12-29) are in
+[`world/ireland/`](../../crates/timefly_landmarks_castles/src/world/ireland/mod.rs):
+
+- Bunratty Castle, from its first owners to its medieval banquets, with Durty Nelly's inn beside it. The nearest
+  houses of Bunratty Folk Park are a landmark of their own (rank 2171). The Ratty runs past as the painted reach
+  `bunratty-ratty` in [`canal_sources/ireland.json`](canal_sources/ireland.json).
+- Blarney Castle. The Gothick house that leaned on it stands at the 1776 stop.
+- Trim Castle, first as a half-built keep inside a wooden fence. The Boyne beside it is the reach `boyne-trim` in
+  [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), with its true width painted on (`trim-boyne`, in the
+  same file as the Ratty).
+- The Rock of Cashel: a round tower, Cormac's Chapel, and a cathedral that gains towers and loses its roof. The rock
+  is part of the model, because the ground here is too smooth for it.
