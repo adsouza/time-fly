@@ -550,6 +550,12 @@ tables and answers that depend only on the place and the age.
   (`settlement/farm_work.rs` in the settlement scene, models in
   `timefly_settlement::farm_machines`) agree without asking one another, but for how far a
   combine has got.
+- **Wind** (`timefly_core::settlement::wind`, `data/industry/wind*`): the turbines and surviving
+  windmills with a known place, for today and 1991 (`wind.bin`), the mills that villages had
+  (`villages`) and the pumps out in the country (`pumps`), the last two worked out from the year and
+  the place alone. `timefly_settlement::wind` stands them on a tile's ground and
+  `wind_models` builds them; `settlement/wind.rs` in the settlement scene draws those near enough
+  to see, whichever tile they came from, and turns them.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative

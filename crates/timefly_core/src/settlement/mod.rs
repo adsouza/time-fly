@@ -64,6 +64,7 @@ pub mod styles;
 pub mod temple_town;
 pub mod troughs;
 pub mod variety;
+pub mod wind;
 pub mod world_parts;
 
 #[cfg(test)]
