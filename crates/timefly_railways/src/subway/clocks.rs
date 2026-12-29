@@ -5,6 +5,7 @@
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::transport::arrivals::{Arrival, TOLD};
+use timefly_core::transport::subway::beijing;
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Paint, rgb};
@@ -112,9 +113,12 @@ impl PlatformClocks {
                         Vec2::new(from + letters::width(text, LETTERS_M) / 2.0, y)
                     };
                     face.write(&mut paint, &to, at(left, &to), LETTERS_M, 0.006, white);
-                    let when = match row.minutes {
-                        0 => "NOW".to_owned(),
-                        m => format!("{m} MIN"),
+                    let when = match (row.minutes, beijing::line(row.route)) {
+                        (0, None) => "NOW".to_owned(),
+                        (m, None) => format!("{m} MIN"),
+                        // "Coming in", as Beijing's have it.
+                        (0, Some(_)) => "进站".to_owned(),
+                        (m, Some(_)) => format!("{m}分钟"),
                     };
                     let right = HALF.x - 0.07 - letters::width(&when, LETTERS_M);
                     face.write(&mut paint, &when, at(right, &when), LETTERS_M, 0.006, amber);

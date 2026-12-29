@@ -7,11 +7,9 @@ mod pictures;
 use bevy::image::{ImageAddressMode, ImageSampler};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use timefly_core::ads::{self, Ad, CELL, SHEET};
+use timefly_core::ads::{self, Ad, CELL, City, SHEET};
 use timefly_core::deep_time::CalendarYear;
-use timefly_core::settlement::city::shopfronts::{
-    SHOP_ATLAS_H, SHOP_ATLAS_W, ShopRegions, SignLanguage,
-};
+use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 
 use super::shop_signs::{SignRenderer, put_px};
 use super::street_signs::with_smaller_copies;
@@ -20,7 +18,6 @@ use crate::scene::AdSheet;
 // The shop signs' pixels are put down in rows this wide.
 const _: () = assert!(SHEET[0] == SHOP_ATLAS_W && SHEET[1] <= SHOP_ATLAS_H);
 
-const SCRIPT: SignLanguage = SignLanguage::English;
 /// The letters' heights (texels), from the largest tried.
 const NAMES: &[f32] = &[76.0, 68.0, 60.0, 54.0, 48.0, 42.0, 37.0, 33.0, 29.0];
 const LINES: &[f32] = &[40.0, 36.0, 32.0, 29.0, 26.0, 23.0, 21.0];
@@ -57,7 +54,7 @@ fn backdrop(style: usize, [x, y]: [u32; 2], [ground, ink]: [Rgb; 2]) -> Rgb {
     mix(ground, ink, if marked { FAINT } else { 0.0 })
 }
 
-fn print(renderer: &mut SignRenderer, texels: &mut [u8], ad: &Ad, place: usize) {
+fn print(renderer: &mut SignRenderer, texels: &mut [u8], (ad, city): (&Ad, City), place: usize) {
     let [ox, oy] = ads::origin(place);
     let [w, h] = CELL;
     let [ground, ink] = ad.colours();
@@ -81,7 +78,7 @@ fn print(renderer: &mut SignRenderer, texels: &mut [u8], ad: &Ad, place: usize) 
     }
     let mut write = |text: &str, [x, y]: [u32; 2], room: [u32; 2], sizes: &[f32], colour: Rgb| {
         let avail = room.map(|n| n as f32);
-        let layout = renderer.fit_words(text, SCRIPT, (avail[0], avail[1]), sizes);
+        let layout = renderer.fit_words(text, city.language(), (avail[0], avail[1]), sizes);
         let lower = (avail[1] - layout.height()).max(0.0) / 2.0;
         let at = ((ox + x) as f32, (oy + y) as f32 + lower);
         let clip = [ox + x, oy + y, ox + x + room[0], oy + y + room[1]].map(|n| n as i32);
@@ -90,27 +87,28 @@ fn print(renderer: &mut SignRenderer, texels: &mut [u8], ad: &Ad, place: usize) 
     };
     let left = PAD + side + PAD;
     let name = [w - left - PAD, top - 2 * PAD];
-    write(ad.name(), [left, PAD], name, NAMES, ink);
+    let [firm, says] = ad.words(city);
+    write(firm, [left, PAD], name, NAMES, ink);
     let line = [w - 2 * PAD, STRIP - 12];
-    write(ad.line, [PAD, top + 6], line, LINES, ground);
+    write(says, [PAD, top + 6], line, LINES, ground);
 }
 
-/// The ads of `year`, as sRGB texels.
-fn sheet(year: CalendarYear) -> Vec<u8> {
+/// The ads of `year` in `city`, as sRGB texels.
+fn sheet(year: CalendarYear, city: City) -> Vec<u8> {
     let mut texels = vec![255; (SHEET[0] * SHEET[1] * 4) as usize];
-    let mut renderer = SignRenderer::new(SCRIPT);
-    let ads = ads::sheet(year, ShopRegions::NORTH_AMERICA);
+    let mut renderer = SignRenderer::new(city.language());
+    let ads = ads::sheet(year, city);
     for (place, ad) in ads.into_iter().enumerate() {
-        print(&mut renderer, &mut texels, ad, place);
+        print(&mut renderer, &mut texels, (ad, city), place);
     }
     texels
 }
 
-/// Which year's sheet is up, and the next one on its way.
+/// Which sheet is up, and the next one on its way.
 #[derive(Default)]
 pub(super) struct Printing {
-    up: Option<CalendarYear>,
-    next: Option<(CalendarYear, Task<Image>)>,
+    up: Option<(CalendarYear, City)>,
+    next: Option<((CalendarYear, City), Task<Image>)>,
 }
 
 /// Prints the sheet that is asked for, and takes it down once none is.
@@ -125,7 +123,10 @@ pub(super) fn print_sheet(
     };
     let wanted = sheets.wanted();
     let Printing { up, next } = &mut *printing;
-    if next.as_ref().is_some_and(|(year, _)| Some(*year) != wanted) {
+    if next
+        .as_ref()
+        .is_some_and(|(sheet, _)| Some(*sheet) != wanted)
+    {
         *next = None;
     }
     if *up == wanted {
@@ -133,9 +134,9 @@ pub(super) fn print_sheet(
     }
     let texture = match (wanted, next.as_mut()) {
         (None, _) => None,
-        (Some(year), None) => {
+        (Some((year, city)), None) => {
             let task = async move {
-                let mut image = with_smaller_copies(sheet(year), SHEET);
+                let mut image = with_smaller_copies(sheet(year, city), SHEET);
                 // The billboards go round and round it.
                 if let ImageSampler::Descriptor(sampler) = &mut image.sampler {
                     sampler.address_mode_u = ImageAddressMode::Repeat;
@@ -143,7 +144,7 @@ pub(super) fn print_sheet(
                 }
                 image
             };
-            *next = Some((year, AsyncComputeTaskPool::get().spawn(task)));
+            *next = Some(((year, city), AsyncComputeTaskPool::get().spawn(task)));
             return;
         }
         (Some(_), Some((_, task))) => {
@@ -169,14 +170,17 @@ mod tests {
 
     #[test]
     fn every_ad_fits_and_can_be_written() {
-        let mut renderer = SignRenderer::new(SCRIPT);
+        let cities = [City::NewYork, City::Beijing];
+        let mut renderers = cities.map(|city| SignRenderer::new(city.language()));
         let side = DOT * pictures::DOTS;
         let name = [CELL[0] - side - 3 * PAD, CELL[1] - STRIP - 2 * PAD];
         let line = [CELL[0] - 2 * PAD, STRIP - 12];
-        for ad in &ADS {
-            for (text, room, sizes) in [(ad.name(), name, NAMES), (ad.line, line, LINES)] {
+        for (ad, k) in ADS.iter().flat_map(|ad| [(ad, 0), (ad, 1)]) {
+            let (renderer, city) = (&mut renderers[k], cities[k]);
+            let [firm, says] = ad.words(city);
+            for (text, room, sizes) in [(firm, name, NAMES), (says, line, LINES)] {
                 let avail = room.map(|n| n as f32);
-                let layout = renderer.fit_words(text, SCRIPT, (avail[0], avail[1]), sizes);
+                let layout = renderer.fit_words(text, city.language(), (avail[0], avail[1]), sizes);
                 assert!(layout.width() <= avail[0], "{text}");
                 assert!(layout.height() <= avail[1], "{text}: {}", layout.height());
                 for line in layout.lines() {
@@ -223,7 +227,7 @@ mod tests {
         assert!(!printed(&mut app));
         app.world_mut()
             .resource_mut::<AdSheet>()
-            .ask(CalendarYear(1929));
+            .ask(CalendarYear(1929), City::NewYork);
         let start = std::time::Instant::now();
         while !printed(&mut app) {
             assert!(start.elapsed().as_secs() < 60);
@@ -241,13 +245,15 @@ mod tests {
     fn write_ad_sheets() {
         let folder = std::env::var("TIMEFLY_SIGN_SHEETS").expect("a folder");
         let [w, h] = SHEET;
-        for year in [1929, 1950, 1991, 2026] {
+        let years = [1929, 1950, 1991, 2026].map(|year| (year, City::NewYork));
+        let beijings = [1991, 2026].map(|year| (year, City::Beijing));
+        for (year, city) in years.into_iter().chain(beijings) {
             let head = format!(
                 "P7\nWIDTH {w}\nHEIGHT {h}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n"
             );
             let mut bytes = head.into_bytes();
-            bytes.extend(sheet(CalendarYear(year)));
-            std::fs::write(format!("{folder}/ads-{year}.pam"), bytes).expect("written");
+            bytes.extend(sheet(CalendarYear(year), city));
+            std::fs::write(format!("{folder}/ads-{city:?}-{year}.pam"), bytes).expect("written");
         }
     }
 }

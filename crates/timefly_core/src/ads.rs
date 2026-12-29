@@ -1,11 +1,15 @@
 //! Advertisements for the game's own shops ([`SHOPS`]) and trucking companies ([`LIVERIES`]), which
-//! hang in New York's subway and shine over Times Square.
+//! hang in New York's subway and Beijing's and shine over Times Square.
 //!
 //! The ads of a year go on one sheet, each in a place of its own ([`uv`]), so that all the boards
 //! of a place share a texture.
 
+mod zh;
+
 use crate::deep_time::{CalendarYear, YearCe};
-use crate::settlement::city::{SHOPS, ShopEntry, ShopRegions, shop_runs_in};
+use crate::settlement::city::{
+    SHOPS, ShopEntry, ShopRegions, SignLanguage, shop_name, shop_runs_in,
+};
 use crate::transport::trucks::liveries::{LIVERIES, Livery};
 
 /// What an ad has a picture of.
@@ -43,6 +47,29 @@ pub enum Picture {
     Box,
     Feather,
     Cat,
+}
+
+/// A city whose people the ads are for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum City {
+    NewYork,
+    Beijing,
+}
+
+impl City {
+    pub fn language(self) -> SignLanguage {
+        match self {
+            City::NewYork => SignLanguage::English,
+            City::Beijing => SignLanguage::ChineseSimplified,
+        }
+    }
+
+    fn region(self) -> ShopRegions {
+        match self {
+            City::NewYork => ShopRegions::NORTH_AMERICA,
+            City::Beijing => ShopRegions::EAST_ASIA,
+        }
+    }
 }
 
 /// Who pays for an ad, by the name on the shop or on the container.
@@ -440,6 +467,21 @@ impl Ad {
         }
     }
 
+    /// The firm's name and what the ad says, as they are printed in `city`.
+    pub fn words(&self, city: City) -> [&'static str; 2] {
+        match city {
+            City::NewYork => [self.name(), self.line],
+            City::Beijing => {
+                let shop = self.shop().map(|(id, _)| shop_name(id, city.language()));
+                let line = zh::LINES.iter().find(|(name, _)| *name == self.name());
+                [
+                    shop.unwrap_or(self.name()),
+                    line.map_or(self.line, |(_, line)| line),
+                ]
+            }
+        }
+    }
+
     /// The firm's own colours (sRGB): its sign's ground and its letters.
     pub fn colours(&self) -> [[u8; 3]; 2] {
         let shop = self.shop().map(|(_, s)| [s.sign_bg, s.sign_fg]);
@@ -485,9 +527,10 @@ pub fn uv(place: usize) -> [[f32; 2]; 2] {
     })
 }
 
-/// The ads that hang in `region` in `year`, in their places: those of the time first, and the
-/// others taking turns from year to year.
-pub fn sheet(year: CalendarYear, region: ShopRegions) -> Vec<&'static Ad> {
+/// The ads that hang in `city` in `year`, in their places: those of the time first, and the
+/// others taking turns from year to year. Where there are too few, some hang in two places.
+pub fn sheet(year: CalendarYear, city: City) -> Vec<&'static Ad> {
+    let region = city.region();
     let mut found: Vec<_> = ADS.iter().filter(|ad| ad.runs(year, region)).collect();
     let turn = |k: usize| {
         (k as u32 ^ year.get() as u32)
@@ -502,7 +545,7 @@ pub fn sheet(year: CalendarYear, region: ShopRegions) -> Vec<&'static Ad> {
     let others = shuffled.iter().filter(|a| !a.dated());
     found = of_time.chain(others).copied().take(PLACES).collect();
     found.sort_by_key(|ad| turn(ad.line.len() * 31 + ad.name().len()));
-    found
+    found.iter().copied().cycle().take(PLACES).collect()
 }
 
 #[cfg(test)]
@@ -525,7 +568,7 @@ mod tests {
     #[test]
     fn a_sheet_is_full_of_different_ads_of_its_time() {
         for year in STOPS.map(CalendarYear) {
-            let ads = sheet(year, ShopRegions::NORTH_AMERICA);
+            let ads = sheet(year, City::NewYork);
             assert_eq!(ads.len(), PLACES, "{year:?}");
             for (k, ad) in ads.iter().enumerate() {
                 assert!(ad.runs(year, ShopRegions::NORTH_AMERICA));
@@ -533,15 +576,36 @@ mod tests {
             }
         }
         let has = |year, name| {
-            let ads = sheet(CalendarYear(year), ShopRegions::NORTH_AMERICA);
+            let ads = sheet(CalendarYear(year), City::NewYork);
             ads.iter().any(|a| a.name() == name)
         };
         assert!(has(1929, "Short & Sweet STOP") && !has(2026, "Short & Sweet STOP"));
         let trucks = |year| {
-            let ads = sheet(CalendarYear(year), ShopRegions::NORTH_AMERICA);
+            let ads = sheet(CalendarYear(year), City::NewYork);
             ads.iter().filter(|a| a.carrier().is_some()).count()
         };
         assert!(trucks(1950) == 0 && trucks(2026) >= 4);
+    }
+
+    #[test]
+    fn beijings_ads_are_in_chinese() {
+        for (name, _) in zh::LINES {
+            assert!(ADS.iter().any(|a| a.name() == name), "{name}");
+        }
+        for ad in &ADS {
+            let [name, line] = ad.words(City::Beijing);
+            assert!(!line.is_ascii() && line.chars().count() <= 16, "{line}");
+            assert!(ad.shop().is_none() || !name.is_ascii(), "{name}");
+            assert_eq!(ad.words(City::NewYork), [ad.name(), ad.line]);
+        }
+        for year in [1991, 2026].map(CalendarYear) {
+            let ads = sheet(year, City::Beijing);
+            assert_eq!(ads.len(), PLACES);
+            let mut names: Vec<_> = ads.iter().map(|a| a.name()).collect();
+            names.sort_unstable();
+            names.dedup();
+            assert!(names.len() >= 16, "{year:?}: {}", names.len());
+        }
     }
 
     #[test]

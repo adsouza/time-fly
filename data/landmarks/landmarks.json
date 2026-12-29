@@ -191085,6 +191085,71 @@
       ]
     },
     {
+      "id": "baltimore-peabody-library",
+      "rank": 2055,
+      "group": "baltimore-peabody-library",
+      "name": "George Peabody Library",
+      "category": "education, science & libraries",
+      "anchor": [
+        39.29705,
+        -76.61504
+      ],
+      "yaw_deg": 267.3,
+      "footprint": {
+        "rect": [
+          58,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-peabody-library",
+            "phase": "hall"
+          },
+          "caption": "marble halls for lectures and music, the gift of George Peabody",
+          "top_m": 18.5,
+          "sources": [
+            "https://sah-archipedia.org/buildings/MD-01-510-0002-01 (Edmund G. Lind; the first building, 1858 to 1861, opened in 1866)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roofs",
+            "Photographs of the 1860s on Wikimedia Commons: the two fronts",
+            "Builder's estimates: every height, and the depth of the first building"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-peabody-library",
+            "phase": "library"
+          },
+          "caption": "iron balconies in five tiers round a hall of books, under a ceiling of glass",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/George_Peabody_Library (opened in 1878; Edmund G. Lind with Nathaniel H. Morison; the atrium 61 feet high, over a floor of black and white marble)",
+            "https://sah-archipedia.org/buildings/MD-01-510-0002-01 (the library wing beside the first building)",
+            "https://explore.baltimoreheritage.org/items/show/54 (the five tiers of cast-iron balconies)",
+            "https://engineering.jhu.edu/magazine/2017/05/when-the-sky-lights-the-limit/ (the skylight 61 feet over the floor)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roofs",
+            "Photographs on Wikimedia Commons: the fronts and the stack room",
+            "Builder's estimates: the stack room's length and width, the tiers' heights and every other height; the plan of the entrance hall and the reading room; the bust in the hall"
+          ]
+        }
+      ]
+    },
+    {
       "id": "naica-mine",
       "outside_city": true,
       "rank": 2070,

@@ -3,22 +3,23 @@
 //! settlements, which letter signs, print it.
 
 use bevy::prelude::*;
+use timefly_core::ads::City;
 use timefly_core::deep_time::CalendarYear;
 
 #[derive(Resource, Default)]
 pub struct AdSheet {
-    wanted: Option<CalendarYear>,
+    wanted: Option<(CalendarYear, City)>,
     material: Option<Handle<StandardMaterial>>,
 }
 
 impl AdSheet {
-    /// The year whose ads are to be seen; `None` while none are.
-    pub fn wanted(&self) -> Option<CalendarYear> {
+    /// The year and the city whose ads are to be seen; `None` while none are.
+    pub fn wanted(&self) -> Option<(CalendarYear, City)> {
         self.wanted
     }
 
-    pub fn ask(&mut self, year: CalendarYear) {
-        self.wanted = Some(year);
+    pub fn ask(&mut self, year: CalendarYear, city: City) {
+        self.wanted = Some((year, city));
     }
 
     /// Says that no ads are to be seen any more: the region they hang in is left.

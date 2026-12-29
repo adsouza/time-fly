@@ -3,8 +3,9 @@
 # dependencies = ["fonttools==4.54.1"]
 # ///
 """Build Noto Sans Bold font subsets covering every commercial streetfront shop sign across all
-supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`) and every
-street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`).
+supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`), every
+street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`) and what
+Beijing's advertisements say (`crates/timefly_core/src/ads/zh.rs`).
 
 Re-running with the same pins writes byte-identical files (no timestamps; `recalcTimestamp` off):
 
@@ -28,6 +29,7 @@ from fetch_and_subset import rename_family
 
 ROOT = Path(__file__).resolve().parents[2]
 TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
+ADS = ROOT / "crates/timefly_core/src/ads/zh.rs"
 VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
 DEST = ROOT / "crates/timefly/fonts"
 
@@ -183,6 +185,8 @@ def main() -> None:
             raise ValueError(f"{name}: sha256 {actual} != pinned {digest}")
 
         spoken = "\n".join(voices[voice] for voice in VOICES[name])
+        if name == "SC":
+            spoken += ADS.read_text(encoding="utf-8")
         if name == "NotoSans":
             keep = with_decompositions(
                 collect_codepoints(stems, non_ascii_only=False)

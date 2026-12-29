@@ -18,11 +18,18 @@ const NOW: Era = Era {
 
 /// Every station on that ground.
 pub(super) static PLANS: LazyLock<Vec<(&'static Station, Plan)>> = LazyLock::new(|| {
-    let center = geo_to_render(latlon_to_geo(40.7, -74.0));
-    let basis = RegionFrame { center }.basis();
+    let basis = |lat, lon| {
+        let center = geo_to_render(latlon_to_geo(lat, lon));
+        RegionFrame { center }.basis()
+    };
+    let (new_york, beijing) = (basis(40.7, -74.0), basis(39.9, 116.4));
+    let site = |s: &Station| match s.division {
+        Division::Beijing => s.site(&beijing),
+        _ => s.site(&new_york),
+    };
     stations()
         .iter()
-        .map(|s| (s, Plan::new(s, &s.site(&basis).unwrap(), NOW, ground)))
+        .map(|s| (s, Plan::new(s, &site(s).unwrap(), NOW, ground)))
         .collect()
 });
 
@@ -109,10 +116,10 @@ fn a_fly_gets_from_every_sidewalk_down_to_the_station() {
                     start.y - end.y
                 ));
             }
-            // And over its railings from above.
-            let above = at(3.0, 5.0);
+            // And over its railings from above, unless there is a roof.
+            let above = at(3.0, 6.5);
             let (_, left) = walk(&cavity, &close, above, &[at(3.0, 0.3)]);
-            if left > 0.5 {
+            if (left > 0.5) != plan.sheltered {
                 stuck.push(format!(
                     "{} {} from above {left:.1}",
                     station.name, station.stop
@@ -215,7 +222,7 @@ fn a_station_has_its_walls_and_its_name() {
                 count(&inside.plain)
             );
             assert!(count(&inside.glow) > 100);
-            let out = street(plan, station, era);
+            let out = street(plan, station, era, Vec3::Y);
             assert!(count(&out.iron) > 1_000 && count(&out.globes) > 0);
         }
         assert!(plan.walls.len() > 8);
@@ -311,7 +318,7 @@ fn city_hall_is_fitted_out_for_its_years() {
         let inside = interior(&plan, station, plan.era);
         assert!(count(inside.woven.as_ref().expect("vaults")) > 5_000);
         assert!(count(&inside.plain) < 260_000, "{}", count(&inside.plain));
-        let out = street(&plan, station, plan.era);
+        let out = street(&plan, station, plan.era, Vec3::Y);
         (count(&inside.plain), count(&out.globes))
     });
     // The plaques were away in the 1970s, and the lamps over the stairs went with the roofs.

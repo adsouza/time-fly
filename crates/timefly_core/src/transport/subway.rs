@@ -1,4 +1,4 @@
-//! New York's underground stations: where each lies, what its stairs, ticket halls and platforms
+//! New York's and Beijing's ([`beijing`]) underground stations: where each lies, what its stairs, ticket halls and platforms
 //! are, and when it opened. `data/railways/nyc_subway.json`, baked by
 //! `tools/bakers/bake_subway.py` from the MTA's list of entrances and OpenStreetMap's platforms.
 //!
@@ -13,6 +13,7 @@
 //! here (`tools/bakers/subway_joined.py` joins their lines'). The first City Hall station is no longer on any of
 //! those lists, so [`city_hall`] lays it out from the plans of 1904.
 
+pub mod beijing;
 mod city_hall;
 pub mod trains;
 
@@ -52,6 +53,9 @@ const REACH_M: f64 = 420.0;
 #[derive(Clone, Debug, serde::Deserialize)]
 pub struct Station {
     pub name: String,
+    /// Its name in Chinese, on a station of Beijing's.
+    #[serde(default)]
+    pub zh: Option<String>,
     /// The MTA's id of its stop.
     pub stop: String,
     /// The company that built it, which set its look: IRT, BMT or IND.
@@ -102,7 +106,7 @@ pub struct Chamber {
     pub height: f64,
 }
 
-/// The three systems that became the city's subway.
+/// The three systems that became New York's subway, and Beijing's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
 pub enum Division {
     #[serde(rename = "IRT")]
@@ -111,6 +115,7 @@ pub enum Division {
     Bmt,
     #[serde(rename = "IND")]
     Ind,
+    Beijing,
 }
 
 /// Platforms and tracks side by side.
@@ -176,10 +181,11 @@ static STATIONS: LazyLock<Vec<Station>> = LazyLock::new(|| {
     let table = include_str!("../../../../data/railways/nyc_subway.json");
     let mut all: Vec<Station> = serde_json::from_str(table).expect("the subway stations");
     all.push(city_hall::station());
+    all.extend(beijing::stations());
     all
 });
 
-/// Every station: the table's, which is compiled in and checked by its tests, and City Hall's.
+/// Every station: the tables', which are compiled in and checked by their tests, and City Hall's.
 pub fn stations() -> &'static [Station] {
     &STATIONS
 }
@@ -208,6 +214,11 @@ impl Station {
     /// Whether it is open in `year`.
     pub fn is_open(&self, year: CalendarYear) -> bool {
         year >= i32::from(self.opened)
+    }
+
+    /// Its name as its signs have it.
+    pub fn sign(&self) -> &str {
+        self.zh.as_deref().unwrap_or(&self.name)
     }
 
     /// The year it opened.
@@ -404,18 +415,29 @@ pub fn near_by(
     near: DVec2,
     reach_m: f64,
 ) -> impl Iterator<Item = (&'static Station, Site)> {
-    let open = year >= FIRST_STATIONS && in_new_york(basis);
+    let near_new_york = reaches(basis, 40.74, -73.95);
+    let near_beijing = in_beijing(basis);
+    let open = year >= FIRST_STATIONS && (near_new_york || near_beijing);
     let found = if open { stations() } else { &[] };
-    found.iter().filter_map(move |s| {
+    let of_city = move |s: &&Station| match s.division {
+        Division::Beijing => near_beijing,
+        _ => near_new_york,
+    };
+    found.iter().filter(of_city).filter_map(move |s| {
         let site = s.is_open(year).then(|| s.site(basis))??;
         (site.anchor.distance(near) <= reach_m + REACH_M).then_some((s, site))
     })
 }
 
-/// Whether the region of `basis` reaches the city.
-fn in_new_york(basis: &FrameBasis) -> bool {
+/// Whether the region of `basis` reaches Beijing.
+pub fn in_beijing(basis: &FrameBasis) -> bool {
+    reaches(basis, 39.93, 116.40)
+}
+
+/// Whether the region of `basis` reaches the city at `lat`, `lon`.
+fn reaches(basis: &FrameBasis, lat: f64, lon: f64) -> bool {
     const FAR_M: f64 = 400_000.0;
-    let city = geo_to_render(latlon_to_geo(40.74, -73.95));
+    let city = geo_to_render(latlon_to_geo(lat, lon));
     basis
         .dir_to_local(city)
         .is_some_and(|(x, z)| DVec2::new(x, z).length() < FAR_M)
@@ -433,11 +455,14 @@ mod tests {
 
     #[test]
     fn the_table_holds_every_underground_station() {
-        assert_eq!(stations().len(), 276);
-        let stairs: usize = stations().iter().map(|s| s.stairs.len()).sum();
+        let of_beijing = |s: &&Station| s.division == Division::Beijing;
+        let new_york = stations().iter().filter(|s| !of_beijing(s));
+        assert_eq!(new_york.clone().count(), 276);
+        let stairs: usize = new_york.map(|s| s.stairs.len()).sum();
         assert!(stairs > 1_100, "{stairs}");
+        assert_eq!(stations().iter().filter(of_beijing).count(), 436);
         for s in stations() {
-            assert!((1904..=2017).contains(&s.opened), "{}", s.name);
+            assert!((1904..=2026).contains(&s.opened), "{}", s.name);
             assert!(!s.stairs.is_empty(), "{} has no way in", s.name);
             let above = s.rooms.len() + s.chambers.len();
             assert!(!s.halls.is_empty() && s.direct == (above == 0));

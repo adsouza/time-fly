@@ -9,6 +9,7 @@ mod domino;
 mod douglass;
 mod fort_mchenry;
 mod maritime;
+mod peabody;
 mod pratt;
 mod roundhouse;
 mod science;
@@ -40,6 +41,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "city-hall" => uptown::city_hall(s),
         "washington-monument" => uptown::washington_monument(s),
         "basilica" => uptown::basilica(s)?,
+        "peabody-library" => peabody::institute(s)?,
         "pratt-library" => pratt::central(s),
         "pratt-library-annex" => pratt::annex(s),
         "science-center" => science::center(s)?,

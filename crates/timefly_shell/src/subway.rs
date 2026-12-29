@@ -31,6 +31,7 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
+use timefly_core::ads::City;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Room;
 use timefly_core::region::grid::RegionGrid;
@@ -49,7 +50,7 @@ use crate::application::view::Underground;
 use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::SubwayObstacles;
-use crate::scene::{AdSheet, TERRAIN_LAYER, TUNNEL_LAYER};
+use crate::scene::{AdSheet, REGION_SUN_DIRECTION, TERRAIN_LAYER, TUNNEL_LAYER};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// How far (m) from the fly the entrances on the street are drawn.
@@ -200,7 +201,13 @@ fn sync(
         };
         changed |= build(net, &mut commands, &mut assets, era, eye);
         if assets.ads.wanted().is_none() && (!net.near.is_empty() || net.elevated.any()) {
-            assets.ads.ask(era.year);
+            let beijing = stations::in_beijing(&scene.grid.spec.frame().basis());
+            let city = if beijing {
+                City::Beijing
+            } else {
+                City::NewYork
+            };
+            assets.ads.ask(era.year, city);
         }
         // Where the tracks are being laid again, both are there for a moment.
         net.elevated.follow(&mut commands, lines.iter().last());
@@ -290,7 +297,7 @@ fn look_round(
                 Laid {
                     rooms: plan.rooms(),
                     obstacles: plan.obstacles(),
-                    street: Some(street(&plan, station, era)),
+                    street: Some(street(&plan, station, era, REGION_SUN_DIRECTION)),
                     plan,
                 }
             });

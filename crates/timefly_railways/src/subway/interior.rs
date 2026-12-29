@@ -59,7 +59,7 @@ fn seed(station: &Station) -> u32 {
 
 /// A station's own colours.
 pub(super) struct Look {
-    tile: Colour,
+    pub tile: Colour,
     pub band: Colour,
     pub edge: Colour,
     /// The name's ground and its letters.
@@ -93,14 +93,25 @@ impl Look {
                 let c = pick(&[0x7a3f8f, 0x2f6fb3, 0x2f8a55, 0xd9a22b, 0xb8342f], 1);
                 (c, dim(c, 0.45))
             }
+            // Beijing's stations have their line's.
+            Division::Beijing => {
+                let line = rgb(letters::route(&station.routes[0])[0]);
+                (line, dim(line, 0.45))
+            }
         };
         let tablet = match station.division {
             _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
             Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
+            Division::Beijing => [rgb(0xf4f3ec), rgb(0x17181a)],
             _ => [dim(band, 0.8), rgb(0xf0ead6)],
         };
+        // Slabs of marble, not white tiles, and its columns are clad in it.
+        let (tile, steel) = match station.division {
+            Division::Beijing => (rgb(0xd9d4c6), rgb(0xe4e0d4)),
+            _ => (rgb(0xf1efe6), steel),
+        };
         Self {
-            tile: rgb(0xf1efe6),
+            tile,
             band,
             edge,
             tablet,
@@ -282,10 +293,16 @@ impl Works<'_> {
         let along = wall.to - wall.from;
         let length = along.length();
         let platform = matches!(wall.kind, Use::Hall(_));
-        let name = letters::shown(&self.station.name, 22);
+        let name = letters::shown(self.station.sign(), 22);
+        // Beijing's in letters that all can read, under its own.
+        let beijing = self.station.division == Division::Beijing;
+        let under = beijing.then(|| letters::shown(&self.station.name, 22));
         let own_band = self.station.division == Division::Ind;
         let height = if own_band { 0.2 } else { 0.24 };
-        let wide = letters::width(&name, height) + 0.36;
+        let second = under
+            .as_ref()
+            .map_or(0.0, |text| letters::width(text, height / 2.0));
+        let wide = letters::width(&name, height).max(second) + 0.36;
         if length < wide + 0.6 || !(platform || length > 9.0) {
             self.posters(wall, &[], 0.0);
             return;
@@ -314,7 +331,8 @@ impl Works<'_> {
                 along: up(dir, 0.0),
                 out: up(wall.inward, 0.0),
             };
-            let half = Vec2::new(wide / 2.0, height / 2.0 + 0.13);
+            let deep = if beijing { 0.24 } else { 0.13 };
+            let half = Vec2::new(wide / 2.0, height / 2.0 + deep);
             let [ground, ink] = self.look.tablet.map(|c| dim(c, l));
             if !own_band {
                 board.panel(
@@ -341,7 +359,15 @@ impl Works<'_> {
                     ground,
                 );
             }
-            board.write(&mut self.plain, &name, Vec2::ZERO, height, 0.014, ink);
+            let mut write = |text: &str, y: f32, height: f32| {
+                board.write(&mut self.plain, text, Vec2::Y * y, height, 0.014, ink);
+            };
+            if let Some(under) = &under {
+                write(&name, 0.09, height);
+                write(under, -0.2, height / 2.0);
+            } else {
+                write(&name, 0.0, height);
+            }
         }
     }
 
@@ -608,9 +634,15 @@ impl Works<'_> {
                 (hall.walls[0][1] - hall.walls[0][0]).normalize_or_zero(),
                 0.0,
             );
-            // An H of rolled steel: two flanges and the web between them.
             let mid = up(p, (low + top) / 2.0);
             let tall = (top - low) / 2.0;
+            if self.station.division == Division::Beijing {
+                let half = Vec3::new(0.17, tall, 0.17);
+                self.plain
+                    .block(mid, along, half, dim(steel, Light::WALL), STANDING);
+                continue;
+            }
+            // An H of rolled steel: two flanges and the web between them.
             let across = along.cross(Vec3::Y);
             for side in [-0.12, 0.12] {
                 self.plain.block(
@@ -657,7 +689,7 @@ impl Works<'_> {
 
     /// The signs that hang over the platforms and tell the station and its trains.
     fn platform_signs(&mut self, hall: &BuiltHall) {
-        let name = letters::shown(&self.station.name, 20);
+        let name = letters::both(self.station, 20);
         let y = hall.floor + hall.height - 0.85;
         let black = self.era.black_signs();
         let routes = if hall.routes.is_empty() {
