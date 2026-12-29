@@ -66262,30 +66262,241 @@
       "group": "newyorkcity-american-museum-of-natural-history",
       "name": "American Museum of Natural History",
       "category": "museums & galleries",
-      "anchor": [40.78083, -73.97444],
-      "yaw_deg": 29,
+      "anchor": [
+        40.781195,
+        -73.974171
+      ],
+      "yaw_deg": 119,
       "footprint": {
-        "rect": [140, 96]
+        "rect": [
+          226,
+          208
+        ]
       },
       "ground": {
         "kind": "pad",
         "shoulder_m": 3
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
-          "from": 1877,
+          "from": 1900,
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "newyorkcity-american-museum-of-natural-history"
+            "site": "newyorkcity-american-museum-of-natural-history",
+            "phase": "south"
           },
-          "caption": "New York City, 1877",
+          "caption": "dinosaurs up the stairs, and a cedar canoe 19 m long",
+          "top_m": 46.0,
           "sources": [
-            "https://en.wikipedia.org/wiki/American_Museum_of_Natural_History"
-          ],
-          "top_m": 49.0
+            "https://en.wikipedia.org/wiki/American_Museum_of_Natural_History (the first building of 1877; the 77th Street front of the 1890s)",
+            "https://www.amnh.org/about/historical-timeline (when each wing and hall opened)",
+            "https://data.library.amnh.org/archives-authorities/id/amnhc_4000062 (the halls and what stood in them)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "The museum's general guides of 1927 and 1945 (floor plans: which hall lies where)",
+            "Builder's estimates: the heights; the foyer, the shaft and the ways between halls; what stands where in them"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-american-museum-of-natural-history",
+            "phase": "memorial"
+          },
+          "caption": "a blue whale, a herd of elephants, and a dinosaur that rears up to fight",
+          "top_m": 46.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/American_Museum_of_Natural_History (the Roosevelt Memorial and the Akeley Hall of 1936; the blue whale, 94 feet long; the Barosaurus)",
+            "https://s-media.nyc.gov/agencies/lpc/lp/0889.pdf (the Memorial Hall: 67 by 120 feet, a vault about 100 feet up, red marble columns 48 feet tall, William Mackay's murals)",
+            "https://www.amnh.org/about/historical-timeline (when each wing and hall opened)",
+            "https://en.wikipedia.org/wiki/Akeley_Hall_of_African_Mammals (eight elephants, 28 habitat groups on two floors)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "The museum's general guide of 1945 (floor plans: which hall lies where)",
+            "Builder's estimates: the heights inside; two floors drawn as one; which animal stands in which window; the murals' figures"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-american-museum-of-natural-history",
+            "phase": "now"
+          },
+          "caption": "a blue whale, a herd of elephants, and a Tyrannosaurus on the prowl",
+          "top_m": 46.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/American_Museum_of_Natural_History (the Tyrannosaurus mounted anew in the 1990s; the blue whale; the Barosaurus)",
+            "https://s-media.nyc.gov/agencies/lpc/lp/0889.pdf (the Memorial Hall: 67 by 120 feet, a vault about 100 feet up, red marble columns 48 feet tall, William Mackay's murals)",
+            "https://www.amnh.org/about/historical-timeline (when each wing and hall opened)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "Builder's estimates: as in 1936"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-roosevelt-memorial",
+      "rank": 344,
+      "group": "newyorkcity-american-museum-of-natural-history",
+      "part_of": "newyorkcity-american-museum-of-natural-history",
+      "name": "Theodore Roosevelt Memorial",
+      "category": "museums & galleries",
+      "anchor": [
+        40.781195,
+        -73.974171
+      ],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [
+          226,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-roosevelt-memorial",
+            "phase": "open"
+          },
+          "caption": "a triumphal arch on the park, and a dinosaur that rears up inside",
+          "top_m": 38.8,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/0889.pdf (the Memorial Hall: 67 by 120 feet, a vault about 100 feet up, red marble columns 48 feet tall, William Mackay's murals)",
+            "https://www.amnh.org/about/historical-timeline (when each wing and hall opened)",
+            "https://en.wikipedia.org/wiki/American_Museum_of_Natural_History (the memorial of 1936 by John Russell Pope; the Barosaurus)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "Builder's estimates: the front's heights; the murals' figures; the coffers' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-hayden-planetarium",
+      "rank": 344,
+      "group": "newyorkcity-american-museum-of-natural-history",
+      "part_of": "newyorkcity-american-museum-of-natural-history",
+      "name": "Hayden Planetarium",
+      "category": "museums & galleries",
+      "anchor": [
+        40.781195,
+        -73.974171
+      ],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [
+          226,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-hayden-planetarium",
+            "phase": "hayden"
+          },
+          "caption": "a theatre for the stars under a copper dome",
+          "top_m": 27.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hayden_Planetarium (opened in October 1935; closed in January 1997)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "Builder's estimates: its size and place on the site of the Rose Center"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-hayden-planetarium",
+            "phase": "hayden"
+          },
+          "caption": "pulled down for a new one",
+          "top_m": 27.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hayden_Planetarium (closed in January 1997)"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-hayden-planetarium",
+            "phase": "rose"
+          },
+          "caption": "a white sphere in a cube of glass",
+          "top_m": 29.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rose_Center_for_Earth_and_Space (Polshek's glass cube; the sphere of 87 feet; opened 19 February 2000)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "Builder's estimates: the cube's height, the ramp's line, the planets hung about the sphere"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-gilder-center",
+      "rank": 344,
+      "group": "newyorkcity-american-museum-of-natural-history",
+      "part_of": "newyorkcity-american-museum-of-natural-history",
+      "name": "Gilder Center",
+      "category": "museums & galleries",
+      "anchor": [
+        40.781195,
+        -73.974171
+      ],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [
+          226,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-gilder-center",
+            "phase": "open"
+          },
+          "caption": "pink granite curved like a canyon",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Richard_Gilder_Center_for_Science,_Education,_and_Innovation (Studio Gang; opened 4 May 2023; Milford pink granite)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline and bearing; buildings 1083846 and 1090575)",
+            "Builder's estimates: its height, the line of its front and its windows; the inside is not drawn"
+          ]
         }
       ]
     },
