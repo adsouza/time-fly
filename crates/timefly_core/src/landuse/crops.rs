@@ -22,22 +22,31 @@ pub enum Crop {
     Tulip,
     /// Damask roses, grown for their oil.
     Rose,
+    /// Rapeseed, and India's mustard, in yellow flower.
+    Rapeseed,
+    /// Lavender and lavandin, in rows twice as far apart as other crops'.
+    Lavender,
+    /// Wheat run over with corn poppies.
+    Poppy,
 }
 
 impl Crop {
     /// Every crop, in discriminant order.
-    pub const ALL: [Crop; 6] = [
+    pub const ALL: [Crop; 9] = [
         Crop::Wheat,
         Crop::Corn,
         Crop::Rice,
         Crop::Sunflower,
         Crop::Tulip,
         Crop::Rose,
+        Crop::Rapeseed,
+        Crop::Lavender,
+        Crop::Poppy,
     ];
 
     /// Whether its grown fields are shown in flower.
     pub fn blooms(self) -> bool {
-        matches!(self, Crop::Sunflower | Crop::Tulip | Crop::Rose)
+        !matches!(self, Crop::Wheat | Crop::Corn | Crop::Rice)
     }
 }
 
@@ -62,11 +71,15 @@ pub struct CropTable {
     pub tulip: Vec<Area>,
     pub tulip_heart: Vec<Area>,
     pub rose: Vec<Area>,
+    pub rapeseed: Vec<Area>,
+    pub rapeseed_belt: Vec<Area>,
+    pub lavender: Vec<Area>,
+    pub poppy: Vec<Area>,
 }
 
 impl CropTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 15] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 19] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -83,6 +96,10 @@ impl CropTable {
             ("tulip", &self.tulip),
             ("tulip_heart", &self.tulip_heart),
             ("rose", &self.rose),
+            ("rapeseed", &self.rapeseed),
+            ("rapeseed_belt", &self.rapeseed_belt),
+            ("lavender", &self.lavender),
+            ("poppy", &self.poppy),
         ]
     }
 }
@@ -108,6 +125,21 @@ const SUNFLOWER_SHARES: [f32; 3] = [0.2, 0.08, 0.1];
 const TULIP_SHARES: [f32; 2] = [0.6, 0.25];
 /// The share of the fields under roses in the valleys that grow them for their oil.
 const ROSE_SHARE: f32 = 0.25;
+/// The share of the fields under lavender on Provence's plateaus.
+const LAVENDER_SHARE: f32 = 0.45;
+/// Where in the rolls the rapeseed fields begin, clear of the sunflowers', and the share of the
+/// fields under them where they are a main crop and where they are one among many.
+const RAPESEED_FROM: f32 = 0.35;
+const RAPESEED_SHARES: [f32; 2] = [0.28, 0.12];
+
+/// Where in the rolls, among the last of the wheat's, the fields run over with poppies begin; the
+/// share of them, and what weedkillers have left of it since [`WEEDKILLERS_FROM`].
+const POPPY_FROM: f32 = 0.88;
+const POPPY_SHARES: [f32; 2] = [0.1, 0.04];
+const WEEDKILLERS_FROM: f64 = 1950.0;
+
+/// How far apart (m) the rows of lavender stand: every second row of a field.
+pub const LAVENDER_ROW_M: f64 = 1.6;
 
 /// How wide (m) a bulb field's bands of one colour are.
 pub const TULIP_BAND_M: f64 = 16.0;
@@ -153,13 +185,20 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
     let t = &*CROPS;
     let [belt, among, gardens] = SUNFLOWER_SHARES;
     let [heart, some] = TULIP_SHARES;
+    let [main, minor] = RAPESEED_SHARES;
+    let weedy = POPPY_SHARES[usize::from(age.date() >= WEEDKILLERS_FROM)];
     let sun = |share| [SUNFLOWER_FROM, SUNFLOWER_FROM + share];
+    let rape = |share| [RAPESEED_FROM, RAPESEED_FROM + share];
     [
         (Tulip, [0.0, heart], &t.tulip_heart, false),
         (Tulip, [0.0, some], &t.tulip, false),
         (Rose, [0.0, ROSE_SHARE], &t.rose, false),
         (Sunflower, sun(belt), &t.sunflower_belt, false),
         (Sunflower, sun(among), &t.sunflower, false),
+        (Lavender, [0.0, LAVENDER_SHARE], &t.lavender, false),
+        (Poppy, [POPPY_FROM, POPPY_FROM + weedy], &t.poppy, false),
+        (Rapeseed, rape(main), &t.rapeseed_belt, false),
+        (Rapeseed, rape(minor), &t.rapeseed, false),
         (Sunflower, sun(gardens), &t.native_sunflower, true),
     ]
     .into_iter()
@@ -184,32 +223,39 @@ pub struct PaintedFields {
     pub crop: Crop,
 }
 
-/// The flower fields of the region round `frame`'s centre at `age`, the nearest first, for the
-/// ground's paint. A box runs along the meridians and parallels through its own middle and the
-/// centre, so near its edges it is out by a field or so from what [`choose`] says.
-pub fn painted(frame: &RegionFrame, age: YearsBp) -> Vec<PaintedFields> {
+/// The part of `area` within [`PAINTED_M`] of `frame`'s centre in its local metres, `[west, north,
+/// east, south]`, and how far off it is (m); `None` where there is none. It runs along the
+/// meridians and parallels through its own middle and the centre.
+pub(crate) fn box_near(frame: &RegionFrame, area: &Area) -> Option<([f64; 4], f64)> {
     let (lat, lon) = geo_to_latlon(render_to_geo(frame.center));
     let reach = (PAINTED_M / EARTH_RADIUS_M).to_degrees();
     let clip = |[lo, hi]: [f64; 2], at: f64, reach: f64| {
         let [lo, hi] = [lo.max(at - reach), hi.min(at + reach)];
         (lo < hi).then_some([lo, hi])
     };
+    let [s, n] = clip(area.lat, lat, reach)?;
+    let [w, e] = clip(area.lon, lon, reach / lat.to_radians().cos().max(0.2))?;
+    let local = |lat, lon| frame.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
+    // The box's own middle, held to the part that is near.
+    let (along, up) = ((w + e) / 2.0, (s + n) / 2.0);
+    let [west, north, east, south] = [
+        local(up, w)?.0,
+        local(n, along)?.1,
+        local(up, e)?.0,
+        local(s, along)?.1,
+    ];
+    let away = f64::hypot(0f64.clamp(west, east), 0f64.clamp(north, south));
+    Some(([west, north, east, south], away))
+}
+
+/// The flower fields of the region round `frame`'s centre at `age`, the nearest first, for the
+/// ground's paint. Near the edges of a box ([`box_near`]) it is out by a field or so from what
+/// [`choose`] says.
+pub fn painted(frame: &RegionFrame, age: YearsBp) -> Vec<PaintedFields> {
+    let (lat, lon) = geo_to_latlon(render_to_geo(frame.center));
     let mut out: Vec<(f64, PaintedFields)> = flower_fields(age, native_fields(age, lat, lon))
         .filter_map(|f| {
-            let [s, n] = clip(f.area.lat, lat, reach)?;
-            let wide = reach / lat.to_radians().cos().max(0.2);
-            let [w, e] = clip(f.area.lon, lon, wide)?;
-            let local = |lat, lon| frame.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
-            // The box's own middle, held to the part that is near.
-            let (along, up) = ((w + e) / 2.0, (s + n) / 2.0);
-            let local_m = [
-                local(up, w)?.0,
-                local(n, along)?.1,
-                local(up, e)?.0,
-                local(s, along)?.1,
-            ];
-            let [west, north, east, south] = local_m;
-            let away = f64::hypot(0f64.clamp(west, east), 0f64.clamp(north, south));
+            let (local_m, away) = box_near(frame, f.area)?;
             let (rolls, crop) = (f.rolls, f.crop);
             let fields = PaintedFields {
                 local_m,
@@ -324,7 +370,7 @@ mod tests {
     }
 
     #[test]
-    fn tulips_and_roses_keep_to_their_fields() {
+    fn tulips_roses_and_lavender_keep_to_their_fields() {
         let share = |crop, year, lat, lon| {
             let rolls = 1_000;
             let grown = (0..rolls)
@@ -345,11 +391,52 @@ mod tests {
         assert!((share(Rose, 1776, 42.6, 25.4) - 0.25).abs() < 0.01);
         assert_eq!(share(Rose, 1857, 37.8, 30.5), 0.);
         assert!((share(Rose, 1929, 37.8, 30.5) - 0.25).abs() < 0.01);
+        // Sault, once the wild lavender was planted out; Valensole, with the lavandin.
+        assert_eq!(share(Lavender, 1857, 44.09, 5.41), 0.);
+        assert!((share(Lavender, 1929, 44.09, 5.41) - 0.45).abs() < 0.01);
+        assert_eq!(share(Lavender, 1929, 43.84, 5.98), 0.);
+        assert!((share(Lavender, 1991, 43.84, 5.98) - 0.45).abs() < 0.01);
         // Not in Kent, nor in Utrecht.
-        for crop in [Tulip, Rose] {
+        for crop in [Tulip, Rose, Lavender] {
             assert_eq!(share(crop, 1991, 51.2, 0.7), 0.);
             assert_eq!(share(crop, 1991, 52.09, 5.3), 0.);
         }
+    }
+
+    #[test]
+    fn rapeseed_turns_the_fields_yellow_where_it_was_grown() {
+        let share = |year, lat, lon| {
+            let rolls = (0..1_000).map(|k| (k as f32 + 0.5) / 1_000.);
+            let grown =
+                rolls.filter(|&r| choose(YearsBp::of_year(year), lat, lon, r) == Some(Rapeseed));
+            grown.count() as f32 / 1_000.
+        };
+        let close = |a: f32, b: f32| (a - b).abs() < 0.01;
+        // Saskatchewan and Picardy since their booms, Lincolnshire once Britain joined in.
+        assert_eq!(share(1929, 52.5, -106.), 0.);
+        assert!(close(share(1991, 52.5, -106.), 0.28));
+        assert!(close(share(1991, 49.5, 2.5), 0.12) && close(share(1991, 53., -0.3), 0.12));
+        assert_eq!(share(1929, 53., -0.3), 0.);
+        // Flanders pressed it for its lamps until mineral oil came.
+        assert!(close(share(1776, 51., 3.5), 0.12));
+        assert_eq!(share(1929, 51., 3.5), 0.);
+        // Rajasthan's mustard, long since.
+        assert!(close(share(1526, 27.5, 75.5), 0.28) && close(share(2020, 27.5, 75.5), 0.28));
+        assert_eq!(share(2020, 40., -3.7), 0.);
+    }
+
+    #[test]
+    fn poppies_run_over_the_wheat_until_the_weedkillers_came() {
+        let share = |age, lat, lon| {
+            let rolls = (0..1_000).map(|k| (k as f32 + 0.5) / 1_000.);
+            let grown = rolls.filter(|&r| choose(age, lat, lon, r) == Some(Poppy));
+            grown.count() as f32 / 1_000.
+        };
+        let close = |a: f32, b: f32| (a - b).abs() < 0.01;
+        assert!(close(share(YearsBp(5_000.), 50., 3.), 0.1));
+        assert!(close(share(YearsBp::of_year(1857), 43., 12.6), 0.1));
+        assert!(close(share(YearsBp(0.), 43., 12.6), 0.04));
+        assert_eq!(share(YearsBp(0.), 40., -95.), 0.);
     }
 
     #[test]
@@ -361,6 +448,11 @@ mod tests {
             (year(1929), 42.6, 25.4),
             (YearsBp(500.), 35.5, -87.),
             (YearsBp(0.), 48.4, -122.4),
+            (YearsBp(0.), 52.5, -106.),
+            (year(1991), 49.5, 2.5),
+            (year(1776), 28., 75.),
+            (YearsBp(0.), 43.9, 5.9),
+            (YearsBp(3_000.), 43., 12.6),
         ] {
             let frame = RegionFrame {
                 center: geo_to_render(latlon_to_geo(lat, lon)),
@@ -404,6 +496,10 @@ mod tests {
             &t.tulip,
             &t.tulip_heart,
             &t.rose,
+            &t.rapeseed,
+            &t.rapeseed_belt,
+            &t.lavender,
+            &t.poppy,
         ];
         let apart = |a: [f64; 2], b: [f64; 2]| a[1] <= b[0] || b[1] <= a[0];
         for f in flowers.into_iter().flatten() {

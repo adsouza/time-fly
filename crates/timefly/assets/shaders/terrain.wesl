@@ -251,15 +251,30 @@ const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
 const RIPE_CROP: vec3<f32> = vec3<f32>(0.34, 0.28, 0.12);
 // Fields in flower, as they look from above: the blooms with some leaf showing between them. A
 // bulb field has a band of each colour (`tulip_colour` in `landuse/crops.rs`).
-const FLOWER_FIELDS: u32 = 4u;
+const FLOWER_FIELDS: u32 = 8u;
 const FLOWER_SUNFLOWER: f32 = 3.0;
 const FLOWER_TULIP: f32 = 4.0;
+const FLOWER_ROSE: f32 = 5.0;
+const FLOWER_RAPESEED: f32 = 6.0;
+const FLOWER_LAVENDER: f32 = 7.0;
+const FLOWER_POPPY: f32 = 8.0;
 const SEED_CROP: u32 = 0xa7cc91u;
 const SEED_TULIP: u32 = 0x7a11b5u;
 const TULIP_BAND_M: f32 = 16.0;
 const TULIP_COLOURS: u32 = 6u;
 const SUNFLOWERS: vec3<f32> = vec3<f32>(0.62, 0.42, 0.03);
 const ROSES: vec3<f32> = vec3<f32>(0.44, 0.17, 0.2);
+const RAPESEED: vec3<f32> = vec3<f32>(0.68, 0.6, 0.02);
+// Ripe wheat run over with poppies: thicker in some places than others, `POPPY_PATCH_M` across.
+const POPPIES: vec3<f32> = vec3<f32>(0.56, 0.06, 0.025);
+const POPPY_SHARE: f32 = 0.6;
+const POPPY_PATCH_M: f32 = 30.0;
+// Lavender's rows and the stony ground between them, `LAVENDER_ROW_M` from row to row
+// (`crops::LAVENDER_ROW_M`).
+const LAVENDER: vec3<f32> = vec3<f32>(0.17, 0.075, 0.56);
+const LAVENDER_LANE: vec3<f32> = vec3<f32>(0.17, 0.14, 0.1);
+const LAVENDER_ROW_M: f32 = 1.6;
+const LAVENDER_ROW_SHARE: f32 = 0.75;
 const TULIPS = array<vec3<f32>, 6>(
     vec3<f32>(0.52, 0.03, 0.03),
     vec3<f32>(0.68, 0.46, 0.04),
@@ -1495,6 +1510,8 @@ struct Fields {
     weight: f32,
     // How much of the farmed ground is bare tilled soil (the rest is grass or crops).
     tilled: f32,
+    // How much of it is under a crop, tilled or grown.
+    crop: f32,
     // What the land use leaves of the canopy cover: none on a farmed parcel, and on a wild one
     // enough that the parcels together keep 1 - clearing, as the trees do
     // (`timefly_core::vegetation::place::clearing_factor`).
@@ -2313,10 +2330,57 @@ fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, b
     return false;
 }
 
+const BLOOMS: u32 = 4u;
+
+const SEED_DRIFT: u32 = 0xda15u;
+// The heights (m) over which a bloom gives out, and how soft the noise makes a drift's edge.
+const BLOOM_FADE_M: f32 = 60.0;
+const DRIFT_EDGE: f32 = 0.08;
+
+// The land in bloom at xz, `height` m above the sea (`vegetation::blooms`): its colour, and how
+// much it hides of the open ground or, where trees are in flower, of the canopy, which covers
+// `canopy` of the ground.
+fn bloom_over(xz: vec2<f32>, height: f32, canopy: f32, footprint: f32) -> vec4<f32> {
+    var out = vec4<f32>(0.0);
+    for (var i = 0u; i < BLOOMS; i += 1u) {
+        let box = look.blooms[3u * i];
+        let bloom = look.blooms[3u * i + 1u];
+        let grows = look.blooms[3u * i + 2u];
+        if bloom.w <= 0.0 { break; }
+        if any(xz < box.xy) || any(xz >= box.zw) { continue; }
+        var share = canopy;
+        if grows.z > 0.0 {
+            share = (1.0 - canopy) * smoothstep(grows.x - BLOOM_FADE_M, grows.x + BLOOM_FADE_M, height)
+                * (1.0 - smoothstep(grows.y - BLOOM_FADE_M, grows.y + BLOOM_FADE_M, height));
+            if share > 0.0 {
+                let p = planet_position_m(
+                    xz, look.frame_center.xyz, look.frame_north.xyz, look.frame_east.xyz, look.frame_center.w
+                );
+                let noise = planet_noise(p, grows.z, SEED_DRIFT);
+                let drift = smoothstep(grows.w - DRIFT_EDGE, grows.w + DRIFT_EDGE, noise);
+                let mean = clamp(0.5 - 1.6 * grows.w, 0.0, 1.0);
+                share *= mix(mean, drift, octave_weight(footprint, grows.z));
+            }
+        }
+        if share * bloom.w > out.w { out = vec4<f32>(bloom.rgb, share * bloom.w); }
+    }
+    return out;
+}
+
 // Whether the region's part `i` with flower fields holds xz.
 fn in_flower_box(i: u32, xz: vec2<f32>) -> bool {
     let box = look.flowers[2u * i];
     return all(xz >= box.xy) && all(xz < box.zw);
+}
+
+// The mean colour of a field of this flower (FLOWER_*).
+fn flower_mean(flower: f32) -> vec3<f32> {
+    if flower == FLOWER_SUNFLOWER { return SUNFLOWERS; }
+    if flower == FLOWER_TULIP { return TULIPS_MEAN; }
+    if flower == FLOWER_ROSE { return ROSES; }
+    if flower == FLOWER_POPPY { return mix(RIPE_CROP, POPPIES, POPPY_SHARE); }
+    if flower == FLOWER_LAVENDER { return mix(LAVENDER_LANE, LAVENDER, LAVENDER_ROW_SHARE); }
+    return RAPESEED;
 }
 
 // The colour of the grown field of this `key` at xz, `across` its rows (m): RIPE_CROP, or its
@@ -2327,8 +2391,15 @@ fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> v
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if roll < field.x || roll >= field.y || !in_flower_box(i, xz) { continue; }
-        if field.z == FLOWER_SUNFLOWER { return SUNFLOWERS; }
-        if field.z != FLOWER_TULIP { return ROSES; }
+        if field.z == FLOWER_POPPY {
+            let patches = weighted_brush(xz, POPPY_PATCH_M, 0x70b1u, footprint, 1.0);
+            return mix(RIPE_CROP, POPPIES, clamp(POPPY_SHARE + 0.6 * patches, 0.1, 0.9));
+        }
+        if field.z == FLOWER_LAVENDER {
+            let row = cos(across * (2.0 * PI / LAVENDER_ROW_M)) * octave_weight(footprint, LAVENDER_ROW_M);
+            return mix(LAVENDER_LANE, LAVENDER, LAVENDER_ROW_SHARE + (1.0 - LAVENDER_ROW_SHARE) * row);
+        }
+        if field.z != FLOWER_TULIP { return flower_mean(field.z); }
         let band = i32(floor((across + 0.4) / TULIP_BAND_M));
         let pick = unit_hash(vec2<i32>(band + key.x * 31, key.y), SEED_TULIP);
         let colour = TULIPS[min(u32(pick * f32(TULIP_COLOURS)), TULIP_COLOURS - 1u)];
@@ -2344,9 +2415,7 @@ fn mean_grown_colour(xz: vec2<f32>) -> vec3<f32> {
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if !in_flower_box(i, xz) { continue; }
-        let tulips = select(ROSES, TULIPS_MEAN, field.z == FLOWER_TULIP);
-        let colour = select(tulips, SUNFLOWERS, field.z == FLOWER_SUNFLOWER);
-        mean = mix(mean, colour, field.y - field.x);
+        mean = mix(mean, flower_mean(field.z), field.y - field.x);
     }
     return mean;
 }
@@ -2364,6 +2433,7 @@ fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> 
         let across = dot(xz, vec2<f32>(-sin(angle), cos(angle)));
         let rows = sin(across * (2.0 * PI / CROP_ROW_M)) * octave_weight(footprint, CROP_ROW_M);
         out.tilled = select(0.0, 1.0, tint < 0.25);
+        out.crop = 1.0;
         // The planted rows' key (`crops::surveyed_key`).
         let grown = grown_colour(xz, vec2<i32>(i32(code >> 11u), 0), across, footprint);
         let crop = select(select(grown, YOUNG_CROP, tint < 0.66), TILLED_SOIL, tint < 0.25);
@@ -2436,6 +2506,7 @@ fn fields_at(
     out.colour = ground;
     out.weight = 0.0;
     out.tilled = 0.0;
+    out.crop = 0.0;
     out.cover = 1.0 - clamp(clearing, 0.0, 1.0);
     if crop + pasture <= 0.002 {
         return out;
@@ -2525,6 +2596,7 @@ fn fields_at(
     out.colour = mix(colour, TRACK, track);
     out.weight = mix(weight, FIELD_STRENGTH, track);
     out.tilled = mix(tilled * is_crop, crop / 3.0, far);
+    out.crop = mix(is_crop, crop, far);
     let farm = min(crop + pasture, 1.0);
     // Only where there is a wood to stop (the biome's canopy cover, `wood`) does a wild parcel
     // keep a grassy margin beside a field: in open country it read as a pale halo round every
@@ -3297,12 +3369,14 @@ fn paint(
     let farmable = (1.0 - canopy) * (1.0 - bared) * (1.0 - mats) * (1.0 - dune_sea);
     var field_weight = 0.0;
     var field_tilled = 0.0;
+    var field_crop = 0.0;
     // The field the clearing took away.
     var field_cleared = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
         field_cleared = farm.weight * farmable * field_margin * settled;
         field_weight = farm.weight * farmable * field_margin * (1.0 - settled);
         field_tilled = farm.tilled;
+        field_crop = farm.crop;
         c = mix(c, farm.colour, field_weight);
     }
     // Meadow on the wild parcels the clearing bared beyond the fields (MEADOW_GREEN's docs), where
@@ -3313,6 +3387,13 @@ fn paint(
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
         let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight);
         c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
+    }
+    // Land in bloom, off the crops, the towns and the clearings: grazed moors and hills flower too.
+    let bloom = bloom_over(xz, height, canopy, footprint);
+    if bloom.a > 0.0 {
+        let open = (1.0 - bared) * (1.0 - mats) * (1.0 - dune_sea) * (1.0 - settled)
+            * (1.0 - clamp(field_crop + lu.z, 0.0, 1.0));
+        c = mix(c, bloom.rgb * (1.0 + 0.16 * n60 + 0.2 * n9), bloom.a * open);
     }
     if surveyed == SOLAR_COVER {
         c = mix(c, solar_ground(xz, surveyed_code, c, footprint, 1.0 - smoothstep(SOLAR_STAND_M.x, SOLAR_STAND_M.y, camera_distance)),

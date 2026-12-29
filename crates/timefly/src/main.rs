@@ -97,7 +97,7 @@ fn main() -> AppExit {
                 if gpu.can_start() {
                     advance_startup("data tables", "Loading the world’s data…");
                     session.startup_stage("data tables");
-                    let ready = match tables.await {
+                    let ready = match tables.finish().await {
                         Ok(ready) => ready,
                         Err(error) => {
                             stop_startup();

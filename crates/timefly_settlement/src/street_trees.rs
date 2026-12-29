@@ -654,7 +654,11 @@ pub(crate) fn plant(
     });
     let mut trees = Vec::new();
     for (row, how, biome) in &planted {
-        let kind = how.kind(unit_dice(row.line, SALT_KIND));
+        let dice_of_kind = unit_dice(row.line, SALT_KIND);
+        let kind = match row.footing {
+            Footing::Quay => how.quay_kind(dice_of_kind),
+            _ => how.kind(dice_of_kind),
+        };
         for s in row.places() {
             let spot = STEPS_M.iter().find_map(|step| {
                 let (kerb, k) = row.at(s + step)?;

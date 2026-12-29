@@ -65,5 +65,43 @@
     {"lat": [-38, -10], "lon": [113, 154], "since_ce": 1880, "note": "Australia"},
     {"lat": [-25, 23], "lon": [155, 180], "since_ce": 1900, "note": "the western Pacific"},
     {"lat": [-25, 23], "lon": [-180, -120], "since_ce": 1880, "note": "Hawaii and Polynesia"}
+  ],
+  "wild_cherry": [
+    {"lat": [30, 41.6], "lon": [129.4, 142.2], "note": "Kyushu, Shikoku and Honshu"},
+    {"lat": [33, 38.5], "lon": [126, 129.6], "note": "southern Korea and Jeju"}
+  ],
+  "garden_cherry": [{"lat": [30, 45.6], "lon": [129.4, 145.9], "since_ce": 1890, "note": "Japan's towns, as Somei-yoshino spread"}],
+  "corn_poppy": [
+    {"lat": [36, 58], "lon": [-10, 32], "note": "Europe, but for the far north"},
+    {"lat": [30, 46], "lon": [26, 55], "note": "Anatolia, the Levant, the Caucasus and Iran"},
+    {"lat": [30, 37.5], "lon": [-10, 11.5], "note": "the Maghreb"}
+  ],
+  "golden_poppy": [
+    {"lat": [32.5, 39.5], "lon": [-123.8, -117], "note": "California's hills and valleys"},
+    {"lat": [39.5, 46], "lon": [-124.3, -120.5], "note": "northern California and Oregon"},
+    {"lat": [31, 35], "lon": [-117, -109], "note": "the Sonoran desert's edge in Arizona"}
+  ],
+  "heather": [
+    {"lat": [55.9, 58.7], "lon": [-6.4, -2], "note": "the Scottish Highlands"},
+    {"lat": [54.7, 55.9], "lon": [-5, -1.7], "note": "the Southern Uplands and the Cheviots"},
+    {"lat": [53.2, 54.7], "lon": [-3.3, -0.6], "note": "the Pennines, the Lake District and the North York Moors"},
+    {"lat": [51.7, 53.2], "lon": [-4.2, -2.8], "note": "the Welsh mountains"},
+    {"lat": [50.4, 51.25], "lon": [-4.2, -3.3], "note": "Dartmoor and Exmoor"},
+    {"lat": [52.7, 53.3], "lon": [-6.6, -6.1], "note": "the Wicklow Mountains"}
+  ],
+  "lotus": [
+    {"lat": [5, 33], "lon": [68, 100], "note": "India and Burma"},
+    {"lat": [0, 48.5], "lon": [100, 142], "note": "China, Indochina, Korea, Japan and the Amur"},
+    {"lat": [-19, -10], "lon": [128, 146], "note": "northern Australia"},
+    {"lat": [45.3, 46.8], "lon": [47, 49.5], "note": "the Volga's delta"}
+  ],
+  "yellow_lotus": [{"lat": [25, 43.5], "lon": [-98, -74], "note": "eastern North America"}],
+  "wild_jacaranda": [{"lat": [-28, -17.5], "lon": [-66.5, -62], "note": "the valleys of southern Bolivia and north-western Argentina"}],
+  "garden_jacaranda": [
+    {"lat": [-26.4, -25.6], "lon": [27.7, 28.5], "since_ce": 1906, "note": "Pretoria and Johannesburg"},
+    {"lat": [-35, -34.3], "lon": [-59, -58.2], "since_ce": 1895, "note": "Buenos Aires"},
+    {"lat": [19.2, 19.6], "lon": [-99.35, -98.95], "since_ce": 1932, "note": "Mexico City"},
+    {"lat": [32.5, 34.4], "lon": [-119, -116.9], "since_ce": 1920, "note": "San Diego and Los Angeles"},
+    {"lat": [-34.2, -27], "lon": [150.6, 153.6], "since_ce": 1900, "note": "Sydney, Grafton and Brisbane"}
   ]
 }
