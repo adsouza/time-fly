@@ -538,6 +538,17 @@ impl Crowned {
         sway: (f32, f32),
         shape: impl Fn(usize, usize) -> f32,
     ) -> PlantVariantMeshes {
+        self.build(lod, bark_top, sway, shape).finish()
+    }
+
+    /// [`Crowned::full`], to be added to.
+    fn build(
+        &self,
+        lod: PlantLod,
+        bark_top: f32,
+        sway: (f32, f32),
+        shape: impl Fn(usize, usize) -> f32,
+    ) -> PlantBuilder {
         let mut b = PlantBuilder::detailed(lod);
         b.tube(
             PlantPart::Bark,
@@ -557,7 +568,7 @@ impl Crowned {
                 &frond(spine, |i, t| pinnate(t, i, w, gap), sway, self.fold),
             );
         }
-        b.finish()
+        b
     }
 
     /// The low mesh: a three-sided trunk and up to `count` fronds as bent diamonds.
@@ -654,6 +665,90 @@ pub(crate) fn coconut_socket(variant: usize, height: f32) -> Option<(Vec3, f32)>
         top * height + outward * (radius + 0.098) - Vec3::Y * 0.115,
         bark_sway(0.5)(top),
     ))
+}
+
+/// A date palm: stouter, stiffer and closer in the crown than the wild palms, amber bunches
+/// bowed under it on their stalks.
+fn date_palm_layout(v: usize) -> Crowned {
+    let mut rng = Rng::new(PlantKind::DatePalm, v);
+    let (height, bow, count, length) = [
+        (0.62, 0.05, 12, 0.38),
+        (0.68, 0.02, 12, 0.33),
+        (0.56, 0.1, 12, 0.42),
+    ][v];
+    let bow_dir = heading(rng.range(0.0, TAU));
+    let segs = 6;
+    let at = |i: usize| i as f32 / segs as f32;
+    let trunk = (0..=segs)
+        .map(|i| Vec3::Y * (height * at(i)) + bow_dir * (bow * height * at(i) * at(i)))
+        .collect();
+    let radii = (0..=segs)
+        .map(|i| (0.036 - 0.006 * at(i)) * if i == 0 { 1.4 } else { 1.0 })
+        .collect();
+    let fronds = crown_fronds(&mut rng, count, (0.6, 1.15), (1.6, 2.3), length);
+    Crowned {
+        trunk,
+        radii,
+        fronds,
+        width: 0.055,
+        fold: 0.45,
+        segments: 7,
+        gap: 0.5,
+    }
+}
+
+/// The bunches' colours (linear), a kind of date to each palm: amber, red and yellow.
+const DATES: [[f32; 3]; 3] = [[0.62, 0.17, 0.012], [0.42, 0.045, 0.015], [0.8, 0.4, 0.02]];
+/// How far down a bunch each ring is, and its share of the half width.
+type Rings = &'static [(f32, f32)];
+const DATE_STALK: [f32; 3] = [0.85, 0.42, 0.04];
+
+pub(super) fn date_palm(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    let l = date_palm_layout(v);
+    let sway = (0.4, 0.75);
+    if lod == PlantLod::Low {
+        return l.low(8, 0.5, sway);
+    }
+    // The old fronds' stubs stand out of the trunk.
+    let mut b = l.build(lod, 0.5, sway, |ring, side| {
+        if (ring + side) % 2 == 1 { 1.12 } else { 0.96 }
+    });
+    let hang = |p: Vec3| bark_sway(0.5)(p);
+    let mut rng = Rng::new(PlantKind::DatePalm, v + 16);
+    for k in 0..7 {
+        let out = heading(TAU * (k as f32 + rng.range(-0.25, 0.25)) / 7.0);
+        let bend = l.top() + out * 0.09 + Vec3::Y * 0.015;
+        let head = l.top() + out * rng.range(0.11, 0.13) - Vec3::Y * 0.035;
+        if lod == PlantLod::Full {
+            b.paint(DATE_STALK);
+            for (from, to) in [(l.top(), bend), (bend, head)] {
+                b.strap(from, to, 0.006, hang);
+            }
+        }
+        let long = rng.range(0.13, 0.17);
+        // A broom of strings, where it is seen from close by: light ones between dark.
+        let rings: Rings = &[
+            (0.0, 0.0),
+            (0.14, 0.5),
+            (0.5, 0.88),
+            (0.92, 1.0),
+            (1.0, 0.0),
+        ];
+        let bunches: &[(Rings, usize, f32)] = if lod == PlantLod::Full {
+            &[(rings, 5, 1.0), (rings, 5, 0.5)]
+        } else {
+            &[(&[(0.0, 0.0), (0.7, 1.1), (1.0, 0.0)], 4, 0.85)]
+        };
+        for (n, (rings, sides, shade)) in bunches.iter().enumerate() {
+            b.paint(DATES[v].map(|c| c * shade));
+            let turn = TAU * n as f32 / (2 * sides) as f32;
+            let spine = rings.iter().map(|r| head - Vec3::Y * (long * r.0));
+            let radii = rings.iter().map(|r| 0.034 * r.1).collect();
+            let bunch = Tube::along(spine.collect(), radii, *sides, hang).phase(turn);
+            b.tube(PlantPart::Painted, &bunch, |_, _| 1.0);
+        }
+    }
+    b.finish()
 }
 
 pub(super) fn palm(v: usize, lod: PlantLod) -> PlantVariantMeshes {

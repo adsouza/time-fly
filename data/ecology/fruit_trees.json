@@ -47,7 +47,7 @@
       "name": "The Nile delta",
       "area": {"lat": [30.0, 31.4], "lon": [30.2, 32.0], "since_ce": 950},
       "share": 0.1,
-      "trees": ["Citrus", "Citrus"]
+      "trees": ["Citrus", "Citrus", "Date"]
     },
     {
       "name": "The Souss",
@@ -209,13 +209,13 @@
       "name": "The Levant's hills and the Jordan",
       "area": {"lat": [31.4, 33.6], "lon": [35.41, 36.4], "since_ce": -3000},
       "share": 0.08,
-      "trees": ["Pomegranate", "Pomegranate"]
+      "trees": ["Pomegranate", "Pomegranate", "Date"]
     },
     {
       "name": "Babylonia",
       "area": {"lat": [31.3, 34.5], "lon": [43.5, 47.1], "since_ce": -2500},
       "share": 0.1,
-      "trees": ["Pomegranate"]
+      "trees": ["Date", "Date", "Date", "Pomegranate"]
     },
     {
       "name": "Solapur",
@@ -356,10 +356,106 @@
       "trees": ["DragonFruit", "DragonFruit"]
     },
     {
+      "name": "Basra and the Shatt al-Arab",
+      "area": {"lat": [29.9, 31.2], "lon": [47.2, 48.65], "since_ce": -3000},
+      "share": 0.5,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Khuzestan and Bushehr",
+      "area": {"lat": [28.8, 31.6], "lon": [48.7, 51.6], "since_ce": -2500},
+      "share": 0.12,
+      "trees": ["Date"]
+    },
+    {
+      "name": "The Nile valley",
+      "area": {"lat": [24.0, 29.9], "lon": [30.6, 33.2], "since_ce": -1500},
+      "share": 0.08,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Al-Hasa",
+      "area": {"lat": [25.2, 25.8], "lon": [49.4, 49.9], "since_ce": -2500},
+      "share": 0.6,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Qassim",
+      "area": {"lat": [25.6, 26.8], "lon": [43.3, 44.4], "since_ce": -500},
+      "share": 0.35,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Medina",
+      "area": {"lat": [24.2, 25.0], "lon": [39.3, 39.9], "since_ce": -500},
+      "share": 0.5,
+      "trees": ["Date"]
+    },
+    {
+      "name": "The Batinah",
+      "area": {"lat": [23.4, 24.7], "lon": [56.2, 58.0], "since_ce": -2500},
+      "share": 0.45,
+      "trees": ["Date"]
+    },
+    {
+      "name": "The Jerid, the Souf and Biskra",
+      "area": {"lat": [32.8, 34.95], "lon": [4.9, 8.9], "since_ce": -200},
+      "share": 0.5,
+      "trees": ["Date"]
+    },
+    {
+      "name": "The Draa and Tafilalt",
+      "area": {"lat": [29.9, 31.7], "lon": [-7.0, -4.0], "since_ce": 700},
+      "share": 0.5,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Siwa",
+      "area": {"lat": [29.05, 29.35], "lon": [25.2, 25.9], "since_ce": -500},
+      "share": 0.6,
+      "trees": ["Date"]
+    },
+    {
+      "name": "The Fezzan",
+      "area": {"lat": [25.8, 27.7], "lon": [12.7, 15.2], "since_ce": -800, "note": "the Garamantes' gardens"},
+      "share": 0.45,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Bam",
+      "area": {"lat": [28.7, 29.3], "lon": [57.9, 58.7], "since_ce": -300},
+      "share": 0.45,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Turbat and Panjgur",
+      "area": {"lat": [25.8, 27.2], "lon": [61.8, 64.5], "since_ce": -3000},
+      "share": 0.3,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Khairpur",
+      "area": {"lat": [26.9, 27.7], "lon": [68.4, 69.1], "since_ce": -2500},
+      "share": 0.15,
+      "trees": ["Date"]
+    },
+    {
+      "name": "Coachella",
+      "area": {"lat": [33.45, 33.79], "lon": [-116.4, -115.9], "since_ce": 1910},
+      "share": 0.5,
+      "trees": ["Date"]
+    },
+    {
       "name": "Fergana",
       "area": {"lat": [40.0, 41.3], "lon": [70.3, 73.1], "since_ce": -300},
       "share": 0.12,
       "trees": ["Pomegranate"]
+    },
+    {
+      "name": "Multan",
+      "area": {"lat": [29.4, 30.7], "lon": [70.9, 72.2], "since_ce": 1000},
+      "share": 0.2,
+      "trees": ["Date"]
     }
   ],
   "scattered": [
@@ -430,6 +526,23 @@
       "share": 0.04,
       "areas": [
         {"lat": [-12.0, 2.5], "lon": [-79.0, -60.0], "since": 10000, "note": "wild along the upper Amazon"}
+      ]
+    },
+    {
+      "tree": "Date",
+      "share": 1,
+      "areas": [
+        {"lat": [12.0, 37.5], "lon": [-17.5, 60.0], "since": 7000, "note": "the Sahara, Arabia and Mesopotamia"},
+        {"lat": [22.0, 33.0], "lon": [60.01, 75.0], "since": 7000, "note": "Baluchistan and the Indus"}
+      ]
+    },
+    {
+      "tree": "Date",
+      "in_towns": true,
+      "share": 1,
+      "areas": [
+        {"lat": [12.0, 37.5], "lon": [-17.5, 60.0], "since": 7000, "note": "the Sahara, Arabia and Mesopotamia"},
+        {"lat": [22.0, 33.0], "lon": [60.01, 75.0], "since": 7000, "note": "Baluchistan and the Indus"}
       ]
     },
     {

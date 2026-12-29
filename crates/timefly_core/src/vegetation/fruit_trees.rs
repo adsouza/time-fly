@@ -30,6 +30,7 @@ pub fn kind(tree: FruitTree) -> PlantKind {
         FruitTree::Cacao => PlantKind::Cacao,
         FruitTree::PricklyPear => PlantKind::PricklyPear,
         FruitTree::DragonFruit => PlantKind::DragonFruit,
+        FruitTree::Date => PlantKind::DatePalm,
     }
 }
 
@@ -42,6 +43,7 @@ pub fn height_m(tree: FruitTree) -> [f32; 2] {
         FruitTree::Cacao => [4.5, 7.0],
         FruitTree::PricklyPear => [1.4, 3.2],
         FruitTree::DragonFruit => [1.8, 2.3],
+        FruitTree::Date => [8.0, 16.0],
     }
 }
 
@@ -53,6 +55,7 @@ pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
         PlantKind::Persimmon => (0.042, [0.3, 0.33, 0.28][v]),
         PlantKind::Cacao => (0.042, [0.36, 0.4, 0.34][v]),
         PlantKind::DragonFruit => (0.045, 0.6),
+        PlantKind::DatePalm => (0.045, [0.62, 0.68, 0.56][v]),
         _ => return None,
     })
 }
@@ -61,6 +64,7 @@ pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
 fn stands_for(tree: FruitTree, k: PlantKind) -> bool {
     match tree {
         FruitTree::PricklyPear => matches!(k, PlantKind::Cactus | PlantKind::Shrub),
+        FruitTree::Date => k == PlantKind::Palm,
         _ => k == PlantKind::BroadleafTree,
     }
 }
@@ -224,5 +228,8 @@ mod tests {
             share(BroadleafTree, PricklyPear, 1776, (37.5, 14.0), false),
             0.0
         );
+        // The palms of the Sahara are date palms, and those of Brazil are not.
+        assert_eq!(share(Palm, DatePalm, 1000, (33.0, 6.0), false), 1.0);
+        assert_eq!(share(Palm, DatePalm, 1000, (-10.0, -50.0), false), 0.0);
     }
 }

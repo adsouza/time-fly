@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        22 * 3 + 9 * 2 + 14,
+        23 * 3 + 9 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -142,6 +142,7 @@ fn every_kind_has_three_variants_within_budget() {
                 | PlantKind::Heather => FLOWER_TRIANGLES,
                 PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
                 PlantKind::PricklyPear if lod == PlantLod::Full => PRICKLY_PEAR_TRIANGLES,
+                PlantKind::DatePalm if lod == PlantLod::Full => FRUIT_TREE_TRIANGLES,
                 _ if lod == PlantLod::Full && fruit_leaves(kind).is_some() => FRUIT_TREE_TRIANGLES,
                 _ => triangle_budget(kind.class(), lod).unwrap(),
             };
@@ -356,6 +357,7 @@ fn kinds_are_built_from_their_parts() {
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
             PricklyPear => &[Painted],
+            DatePalm => &[Bark, Frond, Painted],
             WildRose | Citrus | Pomegranate | Persimmon | Cacao | DragonFruit => {
                 &[Bark, Leaf, Painted]
             }

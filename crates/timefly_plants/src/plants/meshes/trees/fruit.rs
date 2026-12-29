@@ -181,6 +181,7 @@ pub(in super::super) fn builds(kind: PlantKind, lod: PlantLod) -> Vec<PlantVaria
     let own: Option<fn(usize, PlantLod) -> PlantVariantMeshes> = match kind {
         PlantKind::PricklyPear => Some(cacti::prickly_pear),
         PlantKind::DragonFruit => Some(cacti::dragon_fruit),
+        PlantKind::DatePalm => Some(date_palm),
         _ => None,
     };
     if let Some(build) = own {
