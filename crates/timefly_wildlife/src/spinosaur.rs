@@ -205,10 +205,13 @@ pub fn model() -> Model {
     let [mut claws, mut face, mut eyes, mut teeth, mut jaw] =
         std::array::from_fn(|_| Builder::default());
     let [root, neck] = split_body([&mut tail, &mut trunk, &mut head], &BODY, TURNS);
-    let under: Vec<_> = BODY[TURNS[0]..=TURNS[1]]
+    let mut under: Vec<_> = BODY[TURNS[0]..=TURNS[1]]
         .iter()
         .map(|&[x, y, h, w]| [x, y - 0.16 * h, 0.87 * h, 0.9 * w])
         .collect();
+    // Its hind end is inside the hips.
+    under[0][2] *= 0.6;
+    under[0][3] *= 0.6;
     profile(&mut belly, &under, 0.);
     web(&mut sails, [-1.25, 2.95], 1., sail);
     web(&mut fins, [-7.05, -1.35], 1., fin);
