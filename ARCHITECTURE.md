@@ -556,6 +556,13 @@ tables and answers that depend only on the place and the age.
   the place alone. `timefly_settlement::wind` stands them on a tile's ground and
   `wind_models` builds them; `settlement/wind.rs` in the settlement scene draws those near enough
   to see, whichever tile they came from, and turns them.
+- **Solar farms** (`timefly_core::settlement::solar`, `data/industry/solar*`): region generation files
+  the plants' outlines with the surveyed land (`Cover::Solar`), over any other cover, so trees, crops,
+  boulders and made-up villages keep off them. A triangle's code also holds its `Rows`: which way they
+  run, how far apart, and of what. `solar_ground` in `terrain.wesl` paints the rows from that, and
+  `timefly_settlement::solar` works out the same ones, a square at a time, to stand the panels, troughs
+  and mirrors on them; `settlement/solar.rs` in the settlement scene builds the squares near the fly.
+  They need no settlement tile. The towers of a region are all built when it opens.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative

@@ -116,6 +116,8 @@ fn everything_the_game_draws_has_a_kind() {
     Find::combine_harvester();
     Find::wind_turbine();
     let _ = Mill::ALL.map(Find::windmill);
+    let _ = solar::Kind::ALL.map(|kind| Find::solar(Some(kind)));
+    Find::solar(None);
     Find::scorpion();
     Find::camel(Camel::Bactrian);
     Find::cable_car(cable::Kind::Hyde);

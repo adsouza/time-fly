@@ -3,7 +3,7 @@ use std::io::Read;
 use std::sync::LazyLock;
 use timefly_core::deep_time::YearCe;
 
-use bevy_math::vec2;
+use bevy_math::{dvec2, vec2};
 use serde::Deserialize;
 
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
@@ -11,7 +11,12 @@ use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis};
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::work::Checkpoint;
 
-use timefly_core::region::land_cover::Survey;
+use timefly_core::region::land_cover::{Cover, Survey};
+use timefly_core::settlement::solar::{self, Rows};
+
+/// The solar farms' triangles are grouped by squares of this side (m).
+const SOLAR_CHUNK_M: f32 = 16_000.0;
+
 #[derive(Deserialize)]
 struct Frame(i32, i32, i32, i32, f64, f64, usize, usize);
 #[derive(Deserialize)]
@@ -127,9 +132,74 @@ pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Check
         }
         checkpoint.checkpoint().await;
     }
+    for chunk in project_solar(spec, &basis, limit) {
+        chunks.push((chunk[0], chunk));
+        checkpoint.checkpoint().await;
+    }
     let mut rows = Vec::new();
     tree(&mut chunks, &mut rows, 1, &|chunk, rows| rows.append(chunk));
     Survey::from_rows(rows)
+}
+
+/// The solar farms' triangles, by squares of [`SOLAR_CHUNK_M`].
+fn project_solar(
+    spec: &RegionSpec,
+    basis: &FrameBasis,
+    limit: f32,
+) -> impl Iterator<Item = Vec<Bounds>> + use<> {
+    let place = geo_to_latlon(render_to_geo(spec.frame().center));
+    let reach = (f64::from(limit) * std::f64::consts::SQRT_2 / EARTH_RADIUS_M).to_degrees();
+    let mut chunks = std::collections::BTreeMap::<_, Vec<_>>::new();
+    for plant in solar::plants_near(place, reach, spec.snapshot.year()) {
+        let local = |lat: f64, lon: f64| {
+            let at = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
+            at.map(|(x, z)| dvec2(x, z))
+        };
+        let degrees = |c: solar::Corner| c.map(|v| f64::from(v) * 1e-5);
+        let points: Vec<_> = plant
+            .ring
+            .iter()
+            .map(|c| {
+                let [lat, lon] = degrees(*c);
+                local(lat, lon).map(|p| p.as_vec2())
+            })
+            .collect();
+        // Which way the rows run here, a little way along them.
+        let [lat, lon] = degrees(plant.ring[0]);
+        let (east, north) = f64::from(plant.way_deg).to_radians().sin_cos();
+        let ahead = local(
+            lat + 1e-3 * north,
+            lon + 1e-3 * east / lat.to_radians().cos(),
+        );
+        let Some(along) = local(lat, lon).zip(ahead).map(|(a, b)| b - a) else {
+            continue;
+        };
+        let axis = along.to_angle().to_degrees().round().rem_euclid(180.) as u8;
+        let code = Cover::Solar as u32 | Rows::at(plant.kind, axis, lat).code();
+        // Over every other cover, and a rough outline under an exact one.
+        let rank = if plant.rough { -1. } else { -2. };
+        for corners in plant.triangles() {
+            let [Some(a), Some(b), Some(c)] = corners.map(|k| points[k]) else {
+                continue;
+            };
+            let (lo, hi) = (a.min(b).min(c), a.max(b).max(c));
+            if lo.max_element() > limit || hi.min_element() < -limit {
+                continue;
+            }
+            let cell = ((lo + hi) / 2. / SOLAR_CHUNK_M).floor().as_ivec2();
+            chunks.entry((cell.x, cell.y)).or_default().push((
+                [lo.x, lo.y, hi.x, hi.y],
+                [[a.x, a.y, b.x, b.y], [c.x, c.y, code as f32, rank]],
+            ));
+        }
+    }
+    chunks.into_values().map(|mut triangles| {
+        let mut chunk = Vec::new();
+        tree(&mut triangles, &mut chunk, 4, &|tri, rows| {
+            rows.extend(*tri)
+        });
+        chunk
+    })
 }
 
 fn project_parcels(
@@ -192,7 +262,6 @@ fn project_parcels(
 mod tests {
     use super::*;
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::region::land_cover::Cover;
 
     fn cover(lat: f64, lon: f64, year: f64, east_offset: f64) -> Option<Cover> {
         let point = geo_to_render(latlon_to_geo(lat, lon));
@@ -242,6 +311,27 @@ mod tests {
                 Some(Cover::Forest)
             );
         }
+    }
+
+    #[test]
+    fn solar_farms_lie_over_the_land_with_their_rows() {
+        // Ivanpah's mirrors; Solana's troughs, from north to south.
+        assert_eq!(cover(35.54, -115.4516, 2026., 0.), Some(Cover::Solar));
+        assert_eq!(cover(35.54, -115.4516, 1991., 0.), None);
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(32.925, -112.97)),
+            YearsBp(0.),
+            1,
+        );
+        let survey = futures_lite::future::block_on(project(&spec, 5000., &mut ()));
+        let near = bevy_math::Vec2::splat(200.);
+        let fields = survey.solar_fields(-near, near);
+        assert!(!fields.is_empty());
+        // The region's -z is north.
+        assert!(fields.iter().all(|(_, rows, _)| {
+            rows.kind == solar::Kind::Troughs && rows.axis_deg.abs_diff(90) < 4
+        }));
+        assert!(survey.solar_fields(near * 1e4, near * 1.1e4).is_empty());
     }
 
     #[test]

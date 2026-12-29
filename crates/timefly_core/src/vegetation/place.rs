@@ -577,8 +577,8 @@ pub(crate) fn decide_cell(
     d
 }
 
-/// Boulders keep off settled ground, off the fields of crops, whose farmers cleared them, off a
-/// town's or a city's built-up ground (but for the bare rock below its waterfront), and off the roofscape the terrain paints, and out of lava lakes and ground an active vent buries.
+/// Boulders keep off settled ground, off the fields of crops, whose farmers cleared them, off solar
+/// farms, off a town's or a city's built-up ground (but for the bare rock below its waterfront), and off the roofscape the terrain paints, and out of lava lakes and ground an active vent buries.
 fn boulder_cell(
     field: &PlantField,
     cell: &LatticeCell,
@@ -593,6 +593,7 @@ fn boulder_cell(
                     && !on_bare_shore(field.grid, x, z, blended_height_m(field.grid, x, z)))
         }) || town_factor(field.grid, x, z) < 1.0
             || ploughed(field.grid, x, z)
+            || field.grid.surveyed_land().at(x, z) == Some(crate::region::land_cover::Cover::Solar)
             || field.grid.volcanic_at(x, z).excluded()
     };
     if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
