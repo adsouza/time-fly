@@ -8,6 +8,7 @@ use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, heading};
+use super::round::Round;
 use super::{fruit_leaves, low};
 use crate::plants::material::{LEAF_CANOPY, PlantPart};
 use crate::scene::PlantLod;
@@ -113,6 +114,16 @@ fn pads(v: usize) -> Vec<Pad> {
     out
 }
 
+/// A fruit as [`fruit`] sets it, round, for the eye close by.
+fn round(at: Vec3, out: Vec3, half: f32, long: f32) -> Round {
+    Round {
+        middle: at + out * (0.65 * half * long),
+        axis: out,
+        long: 1.1 * half * long,
+        half: 1.08 * half,
+    }
+}
+
 /// A fruit from `at` along `out`.
 fn fruit(b: &mut PlantBuilder, at: Vec3, out: Vec3, half: f32, long: f32, top: f32) {
     // The large ones are round, the small ones lozenges.
@@ -155,6 +166,7 @@ pub(super) fn prickly_pear(v: usize, lod: PlantLod) -> PlantVariantMeshes {
         for t in [-0.6, 0.15, 0.8] {
             let (at, out) = pad.rim(t);
             fruit(&mut b, at, out, 0.026, 1.4, 0.25);
+            b.close_up(|b| round(at, out, 0.026, 1.4).oval(b, sway(0.25)));
         }
     }
     b.finish()
@@ -220,6 +232,12 @@ pub(super) fn dragon_fruit(v: usize, lod: PlantLod) -> PlantVariantMeshes {
         if lod == PlantLod::Full {
             b.paint(SCALES);
             fruit(&mut b, at + out * 0.085, out, 0.018, 1.4, top);
+            b.close_up(|b| {
+                let whole = round(at, out, 0.045, 1.2);
+                whole.spikes(b, (16, 0.26, 0.5), sway(top));
+                b.paint(DRAGON);
+                whole.oval(b, sway(top));
+            });
         }
     }
     b.finish()
