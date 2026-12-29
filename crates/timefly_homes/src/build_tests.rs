@@ -26,7 +26,7 @@ const HOUR: Hour = Hour {
 const FLY_M: f32 = 0.1;
 
 /// A building to test: its form, size (m), facade, and where and when.
-type Case = (&'static str, [f32; 3], Facade, Place<'static>);
+pub(crate) type Case = (&'static str, [f32; 3], Facade, Place<'static>);
 
 fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> Place<'static> {
     Place {
@@ -39,7 +39,7 @@ fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> P
 }
 
 /// Each form at sizes it is drawn at.
-fn cases() -> Vec<Case> {
+pub(crate) fn cases() -> Vec<Case> {
     use Facade::{House, Plain, Windows};
     use WorldPart as P;
     let mut out: Vec<Case> = Vec::new();
@@ -339,7 +339,7 @@ fn cases() -> Vec<Case> {
     out
 }
 
-fn made(case: &Case, seed: u32) -> Option<Inside> {
+pub(crate) fn made(case: &Case, seed: u32) -> Option<Inside> {
     let (form, size, facade, place) = case;
     let index = MESHES.iter().position(|m| m == form).unwrap();
     let (modern, bath) = habits(place, seed);

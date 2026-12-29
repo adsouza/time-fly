@@ -7,6 +7,7 @@ use crate::settlement::material::SettlementMaterial;
 use crate::settlement::scene_tests::region;
 use crate::settlement::{SettlementSettings, add_headless_settlement_systems};
 use bevy::asset::AssetPlugin;
+use bevy::camera::visibility::SetViewVisibility;
 use std::time::Duration;
 
 /// Paris's outskirts in 1776, on flat ground 40 m up, with the fly at `at`.
@@ -106,15 +107,40 @@ fn homes_open_by_the_fly_and_shut_behind_it() {
     assert!(middles.iter().all(|p| meets(world, *p)));
 }
 
+/// Those who are in move while they are seen, and all of it goes with the region.
 #[test]
 fn a_home_goes_with_its_region() {
     let mut app = town(DVec3::new(0.0, 48.0, 0.0));
-    assert!(run_until(&mut app, |w| !w
-        .resource::<Homes>()
-        .open
-        .is_empty()));
-    app.world_mut().remove_resource::<PlantView>();
-    app.world_mut().remove_resource::<ActiveRegion>();
+    let count = |w: &World| {
+        let homes = w.resource::<Homes>().open.values();
+        homes
+            .filter_map(|h| w.get::<HomeRooms>(h.root))
+            .map(|r| r.people.len())
+            .sum::<usize>()
+    };
+    assert!(run_until(&mut app, |w| count(w) >= 2), "nobody at home");
+    let world = app.world_mut();
+    let mut all = world.query::<(Entity, &people::AtHome)>();
+    let there: Vec<Entity> = all.iter(world).map(|(e, _)| e).collect();
+    assert_eq!(there.len(), count(world));
+    let parts = |w: &World, one: Entity| -> Vec<Transform> {
+        let children = w.get::<Children>(one).unwrap();
+        children.iter().map(|c| *w.get(c).unwrap()).collect()
+    };
+    let was: Vec<_> = there.iter().map(|e| parts(world, *e)).collect();
+    // Nothing is seen without a camera.
+    for e in &there[1..] {
+        world.get_mut::<ViewVisibility>(*e).unwrap().set_visible();
+    }
+    let time = world.resource_mut::<Time<Virtual>>();
+    time.into_inner().advance_by(Duration::from_millis(1300));
+    world.run_system_cached(people::live).unwrap();
+    for (k, (e, was)) in there.iter().zip(was).enumerate() {
+        assert_eq!(parts(world, *e) != was, k > 0);
+    }
+
+    world.remove_resource::<PlantView>();
+    world.remove_resource::<ActiveRegion>();
     app.update();
     app.update();
     let world = app.world_mut();
@@ -122,6 +148,7 @@ fn a_home_goes_with_its_region() {
     assert!(world.resource::<Underground>().homes.0.is_empty());
     let mut roots = world.query::<&ScatterAnchor>();
     assert_eq!(roots.iter(world).count(), 0);
+    assert_eq!(all.iter(world).count(), 0);
 }
 
 /// Shops of before there was glass stand open to the fly, and are shut and dark behind it.

@@ -108,7 +108,7 @@ pub struct Look {
     pub nose_size: u8,
     /// How thick the lips are, from 0, a line, to 4.
     pub lips: u8,
-    /// How far (from 0 to 3) the lids are down.
+    /// How far (from 0 to 3) the lids are down, or [`SHUT`].
     pub lids: u8,
     pub brows: u8,
     pub glasses: Glasses,
@@ -132,6 +132,9 @@ pub enum Build {
     Woman,
     Child,
 }
+
+/// The [`Look::lids`] of someone asleep.
+pub const SHUT: u8 = 9;
 
 /// Who someone is a pick from.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -261,6 +264,15 @@ impl Look {
                 look.glasses
             },
             ..look
+        }
+    }
+
+    /// The same, asleep, with nothing on their nose.
+    pub fn asleep(self) -> Look {
+        Look {
+            lids: SHUT,
+            glasses: Glasses::None,
+            ..self
         }
     }
 

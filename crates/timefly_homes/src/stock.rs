@@ -7,8 +7,9 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
-use crate::broadcast::{FLAT_FROM_CE, Programme};
+use crate::broadcast::{FLAT_FROM_CE, Programme, keys};
 use crate::patch::{Lamp, Patch, Surface as S, Tint, block, flat, mix, shade, skin, tint, turned};
+use crate::people::{Perch, Table, To};
 use crate::style::{Dice, Style};
 
 /// Something a home can hold.
@@ -159,6 +160,8 @@ pub struct Model {
     pub glass: Option<Glass>,
     /// The boxes it needs free, where the one round all of it is far too large.
     pub parts: Vec<[Vec3; 2]>,
+    /// Where people can be at it.
+    pub perches: Vec<Perch>,
 }
 
 impl Model {
@@ -234,6 +237,31 @@ impl Maker<'_> {
             .push([v(-w / 2.0, y[0], z[0]), v(w / 2.0, y[1], z[1])]);
     }
 
+    /// A place for someone who faces +z, their hips over (`x`, `z`).
+    fn perch(&mut self, [x, z]: [f32; 2], to: To) {
+        self.faces([x, z], Vec2::Y, to);
+    }
+
+    /// Likewise for one who faces -z, or any other way.
+    fn faces(&mut self, [x, z]: [f32; 2], front: Vec2, to: To) {
+        let at = v(x, 0.0, z);
+        self.out.perches.push(Perch { at, front, to });
+    }
+
+    /// A place to lie, `long` from the pillow at `z` along the middle of what is at `x`, on a
+    /// sheet `top` high under a cover `cover` over that.
+    fn bed(&mut self, [x, top, z]: [f32; 3], long: f32, cover: f32, colour: Tint) {
+        self.out.perches.push(Perch {
+            at: v(x, top, z),
+            front: Vec2::Y,
+            to: To::Bed {
+                long,
+                cover,
+                colour,
+            },
+        });
+    }
+
     /// Everything made so far from the patch `from` on shines by itself.
     pub(crate) fn glow(&mut self, from: usize) {
         for p in &mut self.out.patches[from..] {
@@ -250,14 +278,28 @@ impl Maker<'_> {
         } else {
             [1.35, 1.5, 1.65]
         };
-        self.picture(
-            S::OnAir(programme),
-            light,
-            [lo, hi],
-            z,
-            [0.0, 0.0, 1.0, 1.0],
-        );
+        self.screen(programme, light, [lo, hi], z);
+    }
+
+    /// A screen with a `programme` on it, as [`Self::shows`].
+    fn screen(&mut self, programme: Programme, light: Tint, ends: [[f32; 2]; 2], z: f32) {
+        let whole = [0.0, 0.0, 1.0, 1.0];
+        self.picture(S::OnAir(programme), light, ends, z, whole);
         self.glow(self.out.patches.len() - 1);
+    }
+
+    /// A computer's keys at `y`, from one `x` and `z` to the other, for whoever faces -z: the part
+    /// of their picture from one height to the other.
+    fn keys(&mut self, [x, z]: [[f32; 2]; 2], y: f32, down: [f32; 2]) {
+        let at = [[0, 1], [1, 1], [1, 0], [0, 0]];
+        self.out.patches.push(Patch {
+            surface: S::Keys,
+            colour: [1.0; 3],
+            glows: false,
+            at: at.map(|[i, j]: [usize; 2]| v(x[i], y, z[j])),
+            normal: [Vec3::Y; 4],
+            uv: at.map(|[i, j]| Vec2::new(i as f32, down[j])),
+        });
     }
 
     /// A picture from one corner to the other at `z`, facing +z: the part of `surface`'s texture
@@ -427,6 +469,10 @@ impl Maker<'_> {
                 [x + 0.03, h + 0.15, 0.1],
                 [x + each - 0.03, h + 0.27, 0.46],
             );
+        }
+        for k in 0..pillows {
+            let x = w * ((k as f32 + 0.5) / pillows as f32 - 0.5);
+            self.bed([x, h + 0.16, 0.0], long, 0.03, cover);
         }
         self.solid(w, [0.0, h + 0.2], [0.0, long]);
     }
@@ -678,6 +724,11 @@ fn fires(piece: Piece, m: &mut Maker) {
             m.fire([0.0, 0.0, 0.0], r * 0.62);
             m.light([0.0, 0.5, 0.0], FLAME, 0.85);
             m.solid(2.0 * r, [0.0, 0.3], [-r, r]);
+            let far = r + 0.55;
+            for way in [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y] {
+                let foot = way * -far;
+                m.faces([foot.x, foot.y], way, To::Fire(Vec2::new(far, 0.42)));
+            }
         }
         Piece::Brazier => {
             m.turned(
@@ -750,6 +801,10 @@ fn fires(piece: Piece, m: &mut Maker) {
             m.glow(from);
             m.light([0.0, 0.45, 0.8], FLAME, 0.3);
             m.solid(0.58, [0.0, 0.8], [0.0, 0.6]);
+            // Beside its pipe, on the side of the pan.
+            let pan = shade(iron, 1.7);
+            m.pot([0.17, 0.78, 0.42], 0.1, 0.15, pan);
+            m.faces([0.17, 0.88], Vec2::NEG_Y, To::Stove(v(0.46, 0.93, 0.0)));
         }
         Piece::GreatStove => {
             let white = tint(m.dice.pick(&[0xece7dc, 0xd9d4c8, 0xc9b79a]));
@@ -762,6 +817,7 @@ fn fires(piece: Piece, m: &mut Maker) {
             let cover = m.cloth(0);
             m.mid(S::Cloth, cover, 1.5, [1.35, 0.08], [0.72, 0.58]);
             m.solid(1.7, [0.0, 1.4], [0.0, 1.4]);
+            m.faces([0.0, 1.98], Vec2::NEG_Y, To::Stove(v(0.62, 0.92, 0.0)));
         }
         Piece::ClayOven => {
             let clay = shade(m.style.pot, 0.95);
@@ -782,6 +838,7 @@ fn fires(piece: Piece, m: &mut Maker) {
             m.fire([0.0, 0.08, 0.98], 0.09);
             m.light([0.0, 0.4, 1.2], FLAME, 0.45);
             m.solid(0.8, [0.0, 0.75], [0.0, 0.95]);
+            m.faces([0.0, 1.72], Vec2::NEG_Y, To::Fire(Vec2::new(0.76, 0.3)));
         }
         Piece::Range => {
             m.mid(S::Plain, iron, 1.1, [0.06, 0.8], [0.02, 0.58]);
@@ -805,6 +862,7 @@ fn fires(piece: Piece, m: &mut Maker) {
             m.pot([-0.2, 0.86, 0.3], 0.15, 0.24, pot);
             m.light([0.0, 0.5, 0.9], FLAME, 0.3);
             m.solid(1.1, [0.0, 0.9], [0.0, 0.62]);
+            m.faces([-0.2, 0.86], Vec2::NEG_Y, To::Stove(v(0.56, 1.1, 0.0)));
         }
         Piece::LampStand => {
             m.turned(
@@ -970,6 +1028,7 @@ fn beds(piece: Piece, m: &mut Maker) {
             m.mid(S::Cloth, sheet, 1.0, [0.0, 0.09], [0.05, 1.95]);
             m.mid(S::Cloth, cover, 1.1, [0.05, 0.1], [0.65, 1.3]);
             m.mid(S::Cloth, m.style.cloth[1], 0.42, [0.09, 0.09], [0.12, 0.24]);
+            m.bed([0.0, 0.09, 0.0], 1.95, 0.06, cover);
         }
         Piece::Charpoy => {
             m.legs(wood, 0.95, 0.03, 1.85, 0.46, 0.07);
@@ -979,6 +1038,7 @@ fn beds(piece: Piece, m: &mut Maker) {
             m.mid(S::Matting, tint(0xc9b17c), 0.84, [0.38, 0.03], [0.05, 1.8]);
             let c = m.cloth(0);
             m.mid(S::Cloth, c, 0.84, [0.41, 0.05], [0.6, 1.25]);
+            m.bed([0.0, 0.41, 0.0], 1.85, 0.05, c);
             m.solid(0.95, [0.3, 0.46], [0.0, 1.9]);
         }
         Piece::Couch => {
@@ -1006,6 +1066,7 @@ fn beds(piece: Piece, m: &mut Maker) {
             );
             let pot = m.style.pot;
             m.bowl([-0.25, 0.47, 1.12], 0.1, pot);
+            m.perch([0.38, 0.52], To::Sit(0.56));
         }
         Piece::BoxBed => {
             let c = wood;
@@ -1108,6 +1169,11 @@ fn beds(piece: Piece, m: &mut Maker) {
             m.block(S::Wood, wood, [0.15, 0.78, 0.5], [0.75, 0.82, 1.0]);
             m.block(S::Wood, wood, [0.2, 0.58, 0.55], [0.7, 0.78, 0.95]);
             m.solid(w, [0.0, 0.6], [0.0, 1.6]);
+            let table = Some(Table {
+                top: 0.82,
+                edge: 0.3,
+            });
+            m.faces([0.45, 1.3], Vec2::NEG_Y, To::Ground { seat: 0.58, table });
         }
         Piece::Hammock => {
             let c = m.cloth(0);
@@ -1166,11 +1232,15 @@ fn seats(piece: Piece, m: &mut Maker) {
                         [0.0, h - 0.02],
                     ],
                 );
+                m.perch([x, z], To::Sit(h - 0.01));
             }
         }
         Piece::Bench => {
             let w = m.dice.between(1.3, 2.0);
             m.table(w, 0.34, 0.44, 0.02);
+            for x in [-w / 4.0, w / 4.0] {
+                m.perch([x, 0.2], To::Sit(0.44));
+            }
         }
         Piece::Divan => {
             let w = m.dice.between(1.9, 2.8);
@@ -1190,6 +1260,9 @@ fn seats(piece: Piece, m: &mut Maker) {
                 );
             }
             m.solid(w, [0.0, 0.45], [0.0, 0.8]);
+            for x in [-w / 4.0, w / 4.0] {
+                m.perch([x, 0.36], To::Sit(0.4));
+            }
         }
         Piece::Cushions => {
             for (k, (x, z)) in [(-0.62, 0.0), (0.62, 0.05), (0.0, 0.62), (0.0, -0.62)]
@@ -1199,17 +1272,27 @@ fn seats(piece: Piece, m: &mut Maker) {
                 let c = m.cloth(k);
                 let s = m.dice.between(0.22, 0.28);
                 m.block(S::Cloth, c, [x - s, 0.0, z - s], [x + s, 0.09, z + s]);
+                // They face each other across the middle.
+                let front = -Vec2::new(x, z).normalize();
+                let to = To::Ground {
+                    seat: 0.09,
+                    table: None,
+                };
+                m.faces([x, z], front, to);
             }
         }
         Piece::Settle => {
-            m.mid(S::Boards, wood, 1.6, [0.0, 0.46], [0.02, 0.46]);
-            m.mid(S::Boards, wood, 1.6, [0.46, 0.85], [0.0, 0.05]);
+            m.mid(S::Boards, wood, 1.6, [0.0, 0.4], [0.02, 0.46]);
+            m.mid(S::Boards, wood, 1.6, [0.4, 0.91], [0.0, 0.05]);
             for x in [-0.8, 0.75] {
-                m.block(S::Wood, wood, [x, 0.46, 0.0], [x + 0.05, 0.85, 0.46]);
+                m.block(S::Wood, wood, [x, 0.4, 0.0], [x + 0.05, 0.85, 0.46]);
             }
             let c = m.cloth(0);
-            m.mid(S::Cloth, c, 1.46, [0.46, 0.06], [0.06, 0.4]);
+            m.mid(S::Cloth, c, 1.46, [0.4, 0.06], [0.06, 0.4]);
             m.solid(1.6, [0.0, 0.55], [0.0, 0.5]);
+            for x in [-0.36, 0.36] {
+                m.perch([x, 0.2], To::Sit(0.46));
+            }
         }
         Piece::Armchair | Piece::Sofa => {
             let w = if piece == Piece::Sofa {
@@ -1219,10 +1302,10 @@ fn seats(piece: Piece, m: &mut Maker) {
             };
             let c = m.cloth(0);
             let soft = shade(c, 1.12);
-            m.mid(S::Cloth, c, w, [0.1, 0.24], [0.04, 0.8]);
-            m.mid(S::Cloth, c, w, [0.34, 0.52], [0.04, 0.2]);
+            m.mid(S::Cloth, c, w, [0.1, 0.18], [0.04, 0.8]);
+            m.mid(S::Cloth, c, w, [0.28, 0.58], [0.04, 0.2]);
             for x in [-w / 2.0, w / 2.0 - 0.16] {
-                m.block(S::Cloth, c, [x, 0.34, 0.04], [x + 0.16, 0.6, 0.84]);
+                m.block(S::Cloth, c, [x, 0.28, 0.04], [x + 0.16, 0.6, 0.84]);
             }
             let seats = ((w - 0.3) / 0.6).round().max(1.0);
             for k in 0..seats as u32 {
@@ -1231,15 +1314,23 @@ fn seats(piece: Piece, m: &mut Maker) {
                 m.block(
                     S::Cloth,
                     soft,
-                    [x + 0.01, 0.34, 0.24],
-                    [x + each - 0.01, 0.48, 0.86],
+                    [x + 0.01, 0.28, 0.24],
+                    [x + each - 0.01, SOFA_M, 0.86],
                 );
                 m.block(
                     S::Cloth,
                     soft,
-                    [x + 0.01, 0.48, 0.2],
+                    [x + 0.01, SOFA_M, 0.2],
                     [x + each - 0.01, 0.84, 0.36],
                 );
+            }
+            if piece == Piece::Sofa {
+                // The third seat, if it has one, is for whoever lies down.
+                for x in [-w / 2.0 + 0.47, w / 2.0 - 0.47] {
+                    m.perch([x, 0.49], To::Sit(SOFA_M));
+                }
+            } else {
+                m.perch([0.0, 0.49], To::Sit(SOFA_M));
             }
             m.legs(wood, w - 0.1, 0.1, 0.68, 0.1, 0.05);
             if m.dice.chance(0.6) {
@@ -1247,8 +1338,8 @@ fn seats(piece: Piece, m: &mut Maker) {
                 m.block(
                     S::Cloth,
                     b,
-                    [-w / 2.0 + 0.2, 0.48, 0.34],
-                    [-w / 2.0 + 0.52, 0.78, 0.46],
+                    [-w / 2.0 + 0.2, SOFA_M, 0.34],
+                    [-w / 2.0 + 0.52, 0.72, 0.46],
                 );
             }
             m.solid(w, [0.0, 0.55], [0.0, 0.86]);
@@ -1257,6 +1348,9 @@ fn seats(piece: Piece, m: &mut Maker) {
         _ => {}
     }
 }
+
+/// How high (m) the seats of sofas and armchairs are.
+const SOFA_M: f32 = 0.42;
 
 fn tables(piece: Piece, m: &mut Maker) {
     let (wood, pot, metal) = (m.style.wood, m.style.pot, m.style.metal);
@@ -1276,6 +1370,12 @@ fn tables(piece: Piece, m: &mut Maker) {
             for (k, side) in [-1.0, 1.0].into_iter().enumerate() {
                 let (c, z) = (m.cloth(k), side * (d / 2.0 + 0.3));
                 m.block(S::Cloth, c, [-0.25, 0.0, z - 0.24], [0.25, 0.06, z + 0.24]);
+                let table = Some(Table {
+                    top: h + 0.01,
+                    edge: 0.3,
+                });
+                let to = To::Ground { seat: 0.06, table };
+                m.faces([0.0, z], Vec2::Y * -side, to);
             }
             m.solid(w, [0.0, h + 0.05], [-d / 2.0, d / 2.0]);
         }
@@ -1305,6 +1405,14 @@ fn tables(piece: Piece, m: &mut Maker) {
                 m.bowl([0.25 * a.cos(), 0.355, 0.25 * a.sin()], 0.05, pot);
             }
             m.solid(0.8, [0.0, 0.42], [-0.4, 0.4]);
+            for way in [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y] {
+                let foot = way * -0.78;
+                let table = Some(Table {
+                    top: 0.38,
+                    edge: 0.37,
+                });
+                m.faces([foot.x, foot.y], way, To::Ground { seat: 0.0, table });
+            }
         }
         Piece::RoundTable => {
             let c = m.cloth(1);
@@ -1342,6 +1450,8 @@ fn tables(piece: Piece, m: &mut Maker) {
             }
             m.chair(-0.62, -0.2, false, wood);
             m.chair(0.66, -0.2, true, wood);
+            m.perch([-0.62, 0.0], To::Sit(0.47));
+            m.faces([0.66, 0.02], Vec2::NEG_Y, To::Sit(0.47));
             m.solid(1.0, [0.0, 0.78], [-0.5, 0.5]);
         }
         Piece::Trestle => {
@@ -1361,6 +1471,15 @@ fn tables(piece: Piece, m: &mut Maker) {
                     );
                 }
             }
+            for (z, way) in [(-0.68, Vec2::Y), (0.68, Vec2::NEG_Y)] {
+                for x in [-w / 4.0, w / 4.0] {
+                    let table = Table {
+                        top: 0.75,
+                        edge: 0.32,
+                    };
+                    m.faces([x, z], way, To::Table { seat: 0.45, table });
+                }
+            }
             m.laid(w, 0.72, 0.75, -0.36);
             m.solid(w, [0.0, 0.8], [-0.36, 0.36]);
             m.solid(w, [0.0, 0.45], [-0.82, 0.82]);
@@ -1372,6 +1491,13 @@ fn tables(piece: Piece, m: &mut Maker) {
             for x in [-w * 0.26, w * 0.26] {
                 m.chair(x, -0.78, false, c);
                 m.chair(x, 0.36, true, c);
+                for (z, way) in [(-0.58, Vec2::Y), (0.58, Vec2::NEG_Y)] {
+                    let table = Table {
+                        top: 0.75,
+                        edge: 0.18,
+                    };
+                    m.faces([x, z], way, To::Table { seat: 0.47, table });
+                }
             }
             m.laid(w, 0.8, 0.75, -0.4);
         }
@@ -1379,6 +1505,9 @@ fn tables(piece: Piece, m: &mut Maker) {
             m.table(0.9, 0.9, 0.82, -0.45);
             m.chair(-0.76, -0.21, false, wood);
             m.chair(0.76, -0.21, false, wood);
+            for x in [-0.76, 0.76] {
+                m.perch([x, -0.01], To::Sit(0.47));
+            }
             m.pot([0.0, 0.82, 0.0], 0.08, 0.16, pot);
             m.bowl([0.22, 0.82, 0.15], 0.05, pot);
             m.bowl([-0.22, 0.82, 0.12], 0.05, pot);
@@ -1393,8 +1522,22 @@ fn tables(piece: Piece, m: &mut Maker) {
                 [w / 2.0 - 0.04, 0.7, 0.58],
             );
             m.chair(-0.15, 0.6, true, wood);
+            let keys = match m.style.year.0 {
+                y if y >= 2005.0 => Some(0.54),
+                y if y >= 1984.0 => Some(0.32),
+                _ => None,
+            };
+            let table = Table {
+                top: 0.745,
+                edge: 0.17,
+            };
+            let to = To::Desk {
+                seat: 0.47,
+                table,
+                keys,
+            };
+            m.faces([-0.15, 0.82], Vec2::NEG_Y, to);
             let grey = tint(0xcfcabb);
-            let screen = [0.35, 0.6, 1.0];
             if after(m, 2005.0) {
                 m.block(
                     S::Plain,
@@ -1408,20 +1551,17 @@ fn tables(piece: Piece, m: &mut Maker) {
                     [-0.32, 0.76, 0.18],
                     [0.04, 0.99, 0.195],
                 );
-                let from = m.out.patches.len();
-                m.block(S::Plain, screen, [-0.3, 0.775, 0.195], [0.02, 0.975, 0.198]);
-                m.glow(from);
+                let top = [[-0.316, 0.036], [0.203, 0.437]];
+                m.keys(top, 0.7605, [0.0, keys::DECK]);
+                let (lo, hi) = ([-0.3, 0.785], [0.02, 0.965]);
+                m.screen(Programme::Laptop, [1.25; 3], [lo, hi], 0.1955);
             } else if after(m, 1984.0) {
                 m.block(S::Plain, grey, [-0.36, 0.75, 0.1], [0.04, 1.12, 0.48]);
                 m.block(S::Plain, grey, [-0.38, 0.745, 0.5], [0.06, 0.775, 0.62]);
-                let from = m.out.patches.len();
-                m.block(
-                    S::Plain,
-                    shade(screen, 0.7),
-                    [-0.31, 0.82, 0.48],
-                    [-0.01, 1.07, 0.485],
-                );
-                m.glow(from);
+                m.keys([[-0.375, 0.055], [0.503, 0.617]], 0.7755, keys::KEYS);
+                let (lo, hi) = ([-0.31, 0.83], [-0.01, 1.055]);
+                let shown = m.dice.pick(&[Programme::Files, Programme::Table]);
+                m.screen(shown, [1.1; 3], [lo, hi], 0.4805);
             } else {
                 m.block(
                     S::Plain,
@@ -1686,6 +1826,11 @@ fn vessels(piece: Piece, m: &mut Maker) {
                 m.cabinet(tint(front), w, [1.4, 2.0], 0.32, 4, 1);
             }
             m.solid(w, [0.0, 1.0], [0.0, 0.62]);
+            m.faces(
+                [-w / 2.0 + 0.3, 0.86],
+                Vec2::NEG_Y,
+                To::Stove(v(0.66, 1.06, -0.05)),
+            );
         }
         Piece::Fridge => {
             let old = !after(m, 1975.0);
@@ -1837,6 +1982,11 @@ fn works(piece: Piece, m: &mut Maker) {
             m.mid(S::Wood, c, 0.5, [0.0, 0.44], [0.9, 0.1]);
             m.solid(1.45, [0.0, 1.22], [0.0, 0.36]);
             m.solid(1.45, [0.0, 0.76], [0.0, 0.6]);
+            let to = To::Piano {
+                seat: 0.5,
+                keys: Vec2::new(0.45, 0.75),
+            };
+            m.faces([0.0, 0.94], Vec2::NEG_Y, to);
         }
         Piece::LongClock => {
             m.mid(S::Wood, wood, 0.46, [0.0, 0.5], [0.0, 0.28]);

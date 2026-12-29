@@ -119,6 +119,24 @@ pub fn light(
         .collect()
 }
 
+/// The light on someone round `p` in room `n`, for whom one colour has to do.
+pub(crate) fn round(home: &Home, furniture: &Furniture, (n, p): (usize, Vec3), night: f32) -> Tint {
+    let lit = room_light(
+        home,
+        furniture,
+        (n, &home.rooms[n]),
+        1.0 - 0.97 * night,
+        night,
+    );
+    let ways = [Vec3::Y, Vec3::X, Vec3::NEG_X, Vec3::Z, Vec3::NEG_Z];
+    let mut light = [0.0; 3];
+    for way in ways {
+        let on = lit.at(p, way);
+        light = [0, 1, 2].map(|k| light[k] + on[k] / ways.len() as f32);
+    }
+    light
+}
+
 fn room_light<'a>(
     home: &Home,
     furniture: &Furniture,

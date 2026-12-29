@@ -278,6 +278,8 @@ pub fn inside(
             leaves: Vec::new(),
             fittings: Vec::new(),
             views: row.views,
+            people: Vec::new(),
+            sights: Vec::new(),
         },
     })
 }

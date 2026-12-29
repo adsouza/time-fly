@@ -1,3 +1,4 @@
+use super::shape::Torso;
 use super::*;
 use crate::Builder;
 use std::f32::consts::PI;
@@ -169,7 +170,11 @@ fn a_limb_ends_in_a_hand_where_it_should() {
     assert!(limb.at(0.0).distance(limb.from) < 1e-6);
     assert!(limb.at(1.0).distance(limb.to) < 1e-6);
     let mut l = Layers::default();
-    shape::arm(&mut l, &limb, [40, 60, 90], 0.9, [90, 60, 40]);
+    let sleeve = shape::Sleeve {
+        cloth: [40, 60, 90],
+        share: 0.9,
+    };
+    shape::arm(&mut l, &limb, sleeve, [90, 60, 40]);
     let near = |to: Vec3| {
         let far = corners(&l.mesh()).into_iter().map(|p| p.distance(to));
         far.fold(f32::MAX, f32::min)
@@ -206,4 +211,58 @@ fn men_and_women_are_shaped_their_own_way() {
     let [hips, waist, bust] = parts.map(|s| breadth(Build::Woman, s));
     assert!(hips[0] > 1.35 * waist[0] && hips[0] > 1.1 * bust[0]);
     assert!(bust[1] > 1.3 * waist[1] && bust[0] < 0.85 * chest[0]);
+}
+
+/// What is printed on a shirt lies on the chest, faces ahead and can be read from there.
+#[test]
+fn logos_are_on_the_chest() {
+    for build in [Build::Man, Build::Woman, Build::Child] {
+        let size = if build == Build::Child { 0.6 } else { 1.0 };
+        let torso = Torso::new(Vec3::ZERO, Vec3::new(-0.02, 0.51 * size, 0.0), size, build);
+        let shirt = [0.14, 1.0];
+        let mut plain = Layers::default();
+        torso.draw(plain.of([200; 3]), shirt, 0.0);
+        let mut print = Layers::default();
+        torso.print(&mut print, (Surface::Logo(Logo::TimeFly), [200; 3]), shirt);
+        let read = |l: &Layers, a| {
+            let mesh = l.mesh();
+            mesh.attribute(a).unwrap().as_float3().unwrap().to_vec()
+        };
+        let chest = plain.mesh();
+        let at = read(&plain, Mesh::ATTRIBUTE_POSITION);
+        let order: Vec<usize> = chest.indices().unwrap().iter().collect();
+        // How far ahead the shirt is at a height and a side.
+        let ahead = |y: f32, z: f32| {
+            let hit = |t: &[usize]| {
+                let [a, b, c] = [0, 1, 2].map(|k| Vec3::from(at[t[k]]));
+                let n = (b - a).cross(c - a);
+                let within = |p: Vec3, q: Vec3| {
+                    let (e, r) = ((q - p).zy(), Vec2::new(z, y) - p.zy());
+                    e.perp_dot(r) * n.x.signum() <= 1e-7
+                };
+                let inside = within(a, b) && within(b, c) && within(c, a);
+                let x = a.x - (n.y * (y - a.y) + n.z * (z - a.z)) / n.x;
+                (n.x.abs() > 1e-9 && inside).then_some(x)
+            };
+            order.chunks(3).filter_map(hit).fold(f32::MIN, f32::max)
+        };
+        let normals = read(&print, Mesh::ATTRIBUTE_NORMAL);
+        for (p, n) in read(&print, Mesh::ATTRIBUTE_POSITION).iter().zip(normals) {
+            assert!(n[0] > 0.7, "{build:?} {n:?}");
+            let off = p[0] - ahead(p[1], p[2]);
+            assert!((0.001..0.006).contains(&off), "{build:?} {p:?} {off}");
+        }
+        let mesh = print.mesh();
+        let Some(bevy_mesh::VertexAttributeValues::Float32x2(uv)) =
+            mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("no texture");
+        };
+        // The picture's left is on the wearer's right, and its top is up.
+        for (p, [u, v]) in read(&print, Mesh::ATTRIBUTE_POSITION).iter().zip(uv) {
+            assert!((u - 0.5) * p[2] <= 1e-6, "{p:?} {u}");
+            assert!((0.0..=1.0).contains(v));
+        }
+        assert!(uv.iter().any(|[_, v]| *v == 0.0) && uv.iter().any(|[_, v]| *v == 1.0));
+    }
 }

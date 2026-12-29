@@ -20,6 +20,7 @@
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
 //!   (32 MB) with mips.
 
+pub mod logos;
 pub mod people;
 pub mod scales;
 pub mod wood;

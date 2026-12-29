@@ -25,9 +25,10 @@ mod tests;
 pub use gaze::{Gaze, Mind};
 pub use hats::{Hat, Headgear};
 pub use look::{
-    Beard, Build, Curl, FRAMES, Folk, Front, Glasses, HAIR, Length, Look, Nose, TONE_COUNT, roll,
+    Beard, Build, Curl, FRAMES, Folk, Front, Glasses, HAIR, Length, Look, Nose, SHUT, TONE_COUNT,
+    roll,
 };
-pub use paint::{Layers, Rgb, Surface, mix};
+pub use paint::{Layers, Logo, Rgb, Surface, mix};
 
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
