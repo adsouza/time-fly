@@ -66,8 +66,8 @@ use timefly_core::terrain::river_floor::{river_floor_levels, river_surface_level
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 pub use timefly_materials::terrain::{
-    FLOWER_FIELDS, GROUND_SHADER, GroundPaint, MOUTHS, TERRAIN_PREPASS_SHADER, TerrainExtension,
-    TerrainLook, TerrainMaterial, drop_uvs,
+    BLOOMS, FLOWER_FIELDS, GROUND_SHADER, GroundPaint, MOUTHS, TERRAIN_PREPASS_SHADER,
+    TerrainExtension, TerrainLook, TerrainMaterial, drop_uvs,
 };
 
 use super::ground_tiles::{SAVED_TABLE, SavedImages};
@@ -259,6 +259,7 @@ pub fn terrain_look(
         sky_zenith: zenith.extend(crate::scene::WATER_F0),
         sky_horizon: zenith.extend(0.0),
         flowers: [Vec4::ZERO; 2 * FLOWER_FIELDS],
+        blooms: [Vec4::ZERO; 3 * BLOOMS],
         plants: {
             let (range, band) =
                 crate::scene::canopy_floor_range(crate::scene::PlantTier::current());
@@ -1676,7 +1677,8 @@ mod tests {
                 "mouths",
                 "sky_zenith",
                 "sky_horizon",
-                "flowers"
+                "flowers",
+                "blooms"
             ]
         );
     }
@@ -1684,20 +1686,32 @@ mod tests {
     #[test]
     fn flower_fields_mirror_the_wesl() {
         use crate::art::wesl_const_f32;
-        use timefly_core::landuse::crops::{Crop, SEED_CROP, TULIP_BAND_M, TULIP_COLOURS};
+        use timefly_core::landuse::crops::{
+            Crop, LAVENDER_ROW_M, SEED_CROP, TULIP_BAND_M, TULIP_COLOURS,
+        };
         let code = |name| wesl_const_f32(TERRAIN_WESL, name);
         assert_eq!(code("FLOWER_SUNFLOWER"), f32::from(Crop::Sunflower as u8));
         assert_eq!(code("FLOWER_TULIP"), f32::from(Crop::Tulip as u8));
+        assert_eq!(code("FLOWER_ROSE"), f32::from(Crop::Rose as u8));
+        assert_eq!(code("FLOWER_RAPESEED"), f32::from(Crop::Rapeseed as u8));
+        use timefly_core::vegetation::flowers::SEED_DRIFT;
+        assert_eq!(code("FLOWER_POPPY"), f32::from(Crop::Poppy as u8));
+        assert_eq!(code("FLOWER_LAVENDER"), f32::from(Crop::Lavender as u8));
+        assert_eq!(code("LAVENDER_ROW_M"), LAVENDER_ROW_M as f32);
         assert_eq!(code("TULIP_BAND_M"), TULIP_BAND_M as f32);
         for line in [
             format!("const FLOWER_FIELDS: u32 = {FLOWER_FIELDS}u;"),
+            format!("const BLOOMS: u32 = {BLOOMS}u;"),
+            format!("const SEED_DRIFT: u32 = {SEED_DRIFT:#x}u;"),
             format!("const TULIP_COLOURS: u32 = {TULIP_COLOURS}u;"),
             format!("const SEED_CROP: u32 = {SEED_CROP:#x}u;"),
         ] {
             assert!(TERRAIN_WESL.contains(&line), "{line}");
         }
-        let slots = format!("flowers: array<vec4<f32>, {}>", 2 * FLOWER_FIELDS);
-        assert!(TERRAIN_CDLOD_WESL.contains(&slots));
+        for (name, slots) in [("flowers", 2 * FLOWER_FIELDS), ("blooms", 3 * BLOOMS)] {
+            let slots = format!("{name}: array<vec4<f32>, {slots}>");
+            assert!(TERRAIN_CDLOD_WESL.contains(&slots), "{slots}");
+        }
     }
 
     #[test]

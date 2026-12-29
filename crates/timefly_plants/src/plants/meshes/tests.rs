@@ -6,7 +6,8 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{
-    LEAF_BRACT, LEAF_CANOPY, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
+    LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES,
+    PlantPart, plant_part_of,
 };
 use crate::scene::PlantLod;
 
@@ -96,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        15 * 3 + 8 * 2 + 11,
+        17 * 3 + 8 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -134,7 +135,11 @@ fn every_kind_has_three_variants_within_budget() {
             assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?} {lod:?}");
             let budget = match kind {
                 _ if FUNGI.contains(&kind) => FUNGUS_TRIANGLES,
-                PlantKind::Daisy | PlantKind::WildTulip => FLOWER_TRIANGLES,
+                PlantKind::Daisy
+                | PlantKind::WildTulip
+                | PlantKind::CornPoppy
+                | PlantKind::GoldenPoppy
+                | PlantKind::Heather => FLOWER_TRIANGLES,
                 PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
                 _ => triangle_budget(kind.class(), lod).unwrap(),
             };
@@ -216,6 +221,8 @@ fn parts_are_coded() {
                     } else {
                         let tones: &[f32] = match (part, kind) {
                             (PlantPart::Leaf, PlantKind::Larch) => &[LEAF_LARCH],
+                            (PlantPart::Leaf, PlantKind::CherryTree) => &[LEAF_CHERRY],
+                            (PlantPart::Leaf, PlantKind::Jacaranda) => &[LEAF_JACARANDA],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -332,9 +339,8 @@ fn kinds_are_built_from_their_parts() {
         }
         let want: &[PlantPart] = match kind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Ginkgo
-            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch | ButtressTree => {
-                &[Bark, Leaf]
-            }
+            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch | ButtressTree
+            | CherryTree | Jacaranda => &[Bark, Leaf],
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
             Bulrush => &[Grass, Bark],
@@ -343,9 +349,8 @@ fn kinds_are_built_from_their_parts() {
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
             WildRose => &[Bark, Leaf, Painted],
-            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip => {
-                &[Painted]
-            }
+            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
+            | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
             MicrobialMat => &[Rock],
             Boulder => unreachable!(),
@@ -366,6 +371,8 @@ fn kinds_are_built_from_their_parts() {
                 | Mangrove
                 | Larch
                 | ButtressTree
+                | CherryTree
+                | Jacaranda
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

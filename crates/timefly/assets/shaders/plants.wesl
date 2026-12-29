@@ -168,9 +168,20 @@ const CAP_LINEAR: vec3<f32> = vec3<f32>(0.62, 0.5, 0.36);
 // `PLANT_LARCH_LINEAR`: a larch's soft needles, for leaves whose colour alpha (`round`) is
 // `LEAF_LARCH` (below one half) rather than `LEAF_CANOPY`.
 const LARCH_LINEAR: vec3<f32> = vec3<f32>(0.125, 0.23, 0.055);
-// `PLANT_BRACT_LINEAR`: a bougainvillea's bracts, for leaves whose alpha is `LEAF_BRACT` (between
-// one eighth and one half).
+// `PLANT_BRACT_LINEAR`: a bougainvillea's bracts, for leaves whose alpha is `LEAF_BRACT`.
 const BRACT_LINEAR: vec3<f32> = vec3<f32>(0.6, 0.035, 0.24);
+// `PLANT_CHERRY_LINEAR`: cherry blossom, `LEAF_CHERRY`.
+const CHERRY_LINEAR: vec3<f32> = vec3<f32>(0.9, 0.46, 0.59);
+// `PLANT_JACARANDA_LINEAR`: a jacaranda's flowers, `LEAF_JACARANDA`.
+const JACARANDA_LINEAR: vec3<f32> = vec3<f32>(0.3, 0.16, 0.68);
+
+// The colour of leaves that keep their own, by their alpha (below one half).
+fn own_leaf(tone: f32) -> vec3<f32> {
+    if tone < 0.0625 { return LARCH_LINEAR; }
+    if tone < 0.1875 { return JACARANDA_LINEAR; }
+    if tone < 0.3125 { return BRACT_LINEAR; }
+    return CHERRY_LINEAR;
+}
 
 // `BASE_SHADE` and `BASE_SHADE_HEIGHT` in plants/material.rs.
 const BASE_SHADE: f32 = 0.6;
@@ -674,10 +685,10 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let grounded = in.part == PART_BARK || in.part == PART_ROCK || in.part == PART_GRASS
         || in.part == PART_MOSS;
     let shade = select(1.0, base_shade(in.height), grounded);
-    // A larch's needles and a bougainvillea's bracts keep their own colour, near and far (the
+    // A larch's needles, a bougainvillea's bracts and blossom keep their own colour, near and far (the
     // paint lightens a larch forest).
     let own = in.part == PART_LEAF && in.round < 0.5;
-    let own_colour = select(LARCH_LINEAR, BRACT_LINEAR, in.round > 0.125);
+    let own_colour = own_leaf(in.round);
     // Far away the plant takes the terrain's painted canopy look: the flat canopy colour, lit
     // as level ground (ruling R9-1), so thinning forest melts into the paint.
     let far = smoothstep(look.far.x, look.far.y, in.distance) * look.far.z;

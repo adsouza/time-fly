@@ -75,6 +75,8 @@ fn plant_of(t: &StreetTree, era: VegetationEra) -> Plant {
             StreetTreeKind::Ginkgo => PlantKind::Ginkgo,
             StreetTreeKind::Palm => PlantKind::Palm,
             StreetTreeKind::Eucalyptus => PlantKind::Eucalyptus,
+            StreetTreeKind::Cherry => PlantKind::CherryTree,
+            StreetTreeKind::Jacaranda => PlantKind::Jacaranda,
         },
         local_m: t.at.as_dvec3() - DVec3::Y * SUNK_M,
         height_m: t.height,

@@ -1,10 +1,10 @@
-//! Where and when flowers grow outside the fields: daisies in meadows, wild tulips on the steppes,
+//! Where and when flowers grow outside the fields: daisies and red poppies in meadows, wild tulips on the steppes,
 //! wild roses among the shrubs, bougainvillea in South America's woods; and the roses and
 //! bougainvillea people grow up their houses' walls ([`on_walls`]).
 //!
 //! The places and dates are in `data/ecology/plants.json` ([`super::cultivated::PLANTS`]). A wild
 //! flower takes the place of some of the plants the mix would grow there ([`in_flower`]), so the
-//! land stays as thickly grown as it was; daisies and tulips keep together in drifts. How many
+//! land stays as thickly grown as it was; the low ones keep together in drifts. How many
 //! there are is the project's own estimate.
 
 use bevy_math::DVec3;
@@ -28,7 +28,14 @@ const DRIFT_SHARES: [f32; 2] = [0.7, 0.03];
 const ROSE_SHARE: f32 = 0.14;
 const BOUGAINVILLEA_SHARE: f32 = 0.08;
 
-const SEED_DRIFT: u32 = 0xda15;
+/// How wide (m) the drifts of corn poppies are, the noise's level inside one, and their share of
+/// the low plants there. They take the place of the other flowers.
+const POPPY_DRIFT_M: f64 = 34.0;
+const IN_POPPIES: f32 = 0.2;
+const POPPY_SHARE: f32 = 0.6;
+
+/// The noise the drifts are cut from: `SEED_DRIFT` in `terrain.wesl`.
+pub const SEED_DRIFT: u32 = 0xda15;
 
 /// The flower that may grow in place of a `kind` in `biome`, with its boxes and its heights (m).
 fn flower_for(
@@ -58,12 +65,37 @@ fn flower_for(
     })
 }
 
-/// Whether `dir` lies in a drift of flowers.
-fn in_drift(dir: RenderDir) -> bool {
-    let q = dir.0.normalize() * (EARTH_RADIUS_M / DRIFT_M);
+/// The noise (-1 to 1) of drifts `wide_m` m across at `dir`: high in the middle of one.
+pub(super) fn drift(dir: RenderDir, wide_m: f64) -> f32 {
+    let q = dir.0.normalize() * (EARTH_RADIUS_M / wide_m);
     let c: DVec3 = q.floor();
     let cell = c.as_ivec3().to_array();
-    gradient_noise3(cell, (q - c).as_vec3().to_array(), SEED_DRIFT) > IN_DRIFT
+    gradient_noise3(cell, (q - c).as_vec3().to_array(), SEED_DRIFT)
+}
+
+/// The corn poppy that stands among low plants like `entry` at `dir`, if one does.
+fn corn_poppy(
+    entry: MixEntry,
+    age: YearsBp,
+    biome: BiomeClass,
+    dir: RenderDir,
+    roll: f32,
+) -> Option<MixEntry> {
+    use BiomeClass::*;
+    let meadow = matches!(entry.kind, PlantKind::GrassTuft | PlantKind::Moss)
+        && matches!(
+            biome,
+            TemperateBroadleaf | TemperateRainforest | Mediterranean | Steppe
+        );
+    if !meadow || roll >= POPPY_SHARE || drift(dir, POPPY_DRIFT_M) <= IN_POPPIES {
+        return None;
+    }
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    any(&PLANTS.corn_poppy, age, lat, lon).then_some(MixEntry {
+        kind: PlantKind::CornPoppy,
+        height_m: [0.35, 0.7],
+        ..entry
+    })
 }
 
 /// The plant that grows at `dir` in `biome` at `age` where the mix has `entry`: that, or the
@@ -78,13 +110,16 @@ pub fn in_flower(
     if vegetation_era(age) != VegetationEra::Modern || roll >= DRIFT_SHARES[0] {
         return entry;
     }
+    if let Some(poppy) = corn_poppy(entry, age, biome, dir, roll) {
+        return poppy;
+    }
     let Some((kind, areas, height_m)) = flower_for(entry.kind, biome) else {
         return entry;
     };
     let share = match kind {
         PlantKind::WildRose => ROSE_SHARE,
         PlantKind::Bougainvillea => BOUGAINVILLEA_SHARE,
-        _ if in_drift(dir) => DRIFT_SHARES[0],
+        _ if drift(dir, DRIFT_M) > IN_DRIFT => DRIFT_SHARES[0],
         _ => DRIFT_SHARES[1],
     };
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
@@ -207,6 +242,33 @@ mod tests {
             share(Mushroom, PRESENT, TemperateBroadleaf, [51.2, 0.7]),
             0.0
         );
+    }
+
+    #[test]
+    fn poppies_redden_the_old_worlds_meadows() {
+        let poppies = |year, biome, at: [f64; 2]| {
+            let entry = MixEntry {
+                kind: PlantKind::GrassTuft,
+                share: 1.0,
+                height_m: [0.1, 0.5],
+            };
+            let found = (0..3_600).filter(|k| {
+                let [i, j] = [k % 60, k / 60].map(f64::from);
+                let dir = geo_to_render(latlon_to_geo(at[0] + i * 5e-5, at[1] + j * 5e-5));
+                let roll = (f64::from(k * 7919 % 3600) + 0.5) / 3600.0;
+                let age = YearsBp::of_year(year);
+                in_flower(entry, age, biome, dir, roll as f32).kind == PlantKind::CornPoppy
+            });
+            found.count() as f32 / 3_600.0
+        };
+        for (biome, at) in [
+            (TemperateRainforest, [50.0, 2.7]),
+            (Mediterranean, [43.0, 12.6]),
+        ] {
+            let share = poppies(1857, biome, at);
+            assert!((0.03..0.35).contains(&share), "{at:?}: {share}");
+        }
+        assert_eq!(poppies(1857, TemperateBroadleaf, [40.0, -85.0]), 0.0);
     }
 
     #[test]

@@ -241,7 +241,7 @@ impl Practice {
         let left = match crop {
             Crop::Wheat => pick(self.straw, key, SEED_LEFT),
             Crop::Corn => self.shocks.then_some(Left::Shock),
-            Crop::Rice | Crop::Sunflower | Crop::Tulip | Crop::Rose => None,
+            _ => None,
         };
         let combine = match crop {
             Crop::Rice => self.paddy.then_some(Combine::Paddy),

@@ -969,7 +969,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   `timefly_core::transport::cruise_berths` says which ship lies at a berth at a date, and where its
   pier and causeway go; `works::grade` dredges the water there. The piers stand with the ferries'
   landings (`ships/boating.rs`) and their ships are moored ones. `ships/cruise.rs` has the five
-  designs, at sea as well. Every cargo ship has the name of another made-up company, Tijara Tides,
+  designs, at sea as well, and `ships/water_slides.rs` the slides on top of the two largest at the
+  Present. Every cargo ship has the name of another made-up company, Tijara Tides,
   on its sides (`timefly_geom::lettering`).
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
@@ -1413,7 +1414,8 @@ The same code builds for both targets. The main differences are:
   `tables::TablesError` that names the table.
   Tests and examples that call core APIs without a game session have fixtures through the
   dev-only `test-tables` feature. The core does no filesystem or network I/O.
-  The browser fetches `assets/tables/` at startup. On desktop, Cargo runs prefer the source
+  The browser fetches `assets/tables/` at startup, and its loading screen counts what has
+  arrived (`tables::arrivals`; a new folder of tables needs a name there). On desktop, Cargo runs prefer the source
   checkout's `data/` and full packages supply `assets/tables/` beside the executable.
   For missing files, `tables::native` checks the digest cache, then Pages, then the repository
   that keeps the table: Time Fly Data at its pinned commit, or this one at the last Git revision

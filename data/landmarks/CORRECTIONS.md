@@ -2973,3 +2973,12 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * They stood a quarter turn off, so that the Processional Way ran from east to west across the palace's front. Their bearing is now 80 degrees, not 350, as the excavated walls on the map show.
 * The palace's two small garden terraces are gone, since the Hanging Gardens have a landmark of their own.
 * The Euphrates ran straight through the palace, and a second, painted one lay 450 m west of the wall. There is one river now. It washes the palace's side of the city until 200 CE, as Koldewey found. The city's western half, across the river, is not drawn.
+
+### Dudley Observatory, Albany (rank 2150)
+
+* The stop at 1857 shows the Scheutz difference engine at work. It reached Albany that April but stayed in its crates until the winter, and its first published sums are from 1858.
+* Nobody wrote down which room it stood in. The western computing room is a guess, and so are the table, the desks, the shelves and the lamps.
+* The sizes of the hall, the instrument rooms, the library and the computing rooms are published. How the north arm's rooms lie, and every height but the basement's and the round room's, are guesses.
+* The round room over the hall is closed to the fly, so the heliometer it was planned for isn't shown.
+* The engine's fifteen columns, its five rows and its size are as published. It works out logarithms from 1000 to 1049, correct to seven figures, one every twelve seconds. The real ones took half a minute ([120 lines an hour](https://www.cambridge.org/core/books/babbages-calculating-engines/institution-of-civil-engineers-a-volume-of-logarithms-calculated-and-stereomoulded/5DA133138D565F7E7D653506295EFDF9)).
+* The house beside the observatory isn't modelled.

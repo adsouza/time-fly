@@ -390,7 +390,16 @@ pub(super) struct Body<'a> {
     pieces: Vec<Piece>,
 }
 
-impl Body<'_> {
+impl<'a> Body<'a> {
+    pub(super) fn new(kit: &'a VesselKit) -> Self {
+        let pieces = Vec::new();
+        Self { kit, pieces }
+    }
+
+    pub(super) fn pieces(self) -> Vec<Piece> {
+        self.pieces
+    }
+
     /// `timber`, if `colour` is a wood's.
     fn timber(&self, colour: usize, timber: Timber) -> Option<Timber> {
         self.kit.colours[colour].wood.map(|coat| match coat {
@@ -582,10 +591,7 @@ fn deck_detail(body: &mut Body, (half_l, half_b): (f32, f32), deck: f32) {
 
 /// The kit's geometry for `hull` (module docs).
 pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
-    let mut body = Body {
-        kit,
-        pieces: Vec::new(),
-    };
+    let mut body = Body::new(kit);
     let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
     let deck = kit.form.deck_m;
     if kit.twin || kit.outrigger.is_some() {

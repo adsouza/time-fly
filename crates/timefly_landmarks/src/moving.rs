@@ -1,22 +1,25 @@
-//! Parts of a landmark that open as the fly comes near and close behind it: SkyDome's roof, and
-//! the doors of the buildings it may enter.
+//! Parts of a landmark that move: those that open as the fly comes near and close behind it
+//! (SkyDome's roof, and the doors of the buildings it may enter), and an engine that runs by the
+//! clock.
 //!
 //! A landmark has any number of [`Mover`]s ([`movers`]), each with one opening from 0 (closed) to
 //! 1, which its [`Trigger`] eases by the fly's distance. A mover draws one or more parts; each part
 //! is a [`Model`] made where it stands closed and carried by [`Mover::pose`], so opening costs no
-//! new meshes. [`Mover::colliders`] gives its boxes at any opening. [`super::model_of`] leaves the
+//! new meshes. Parts alike may share a mesh ([`Mover::draws`]). [`Mover::colliders`] gives its boxes at any opening. [`super::model_of`] leaves the
 //! parts out of the landmark's own model; the shell draws them as its children, poses them each
 //! frame and hands the boxes to the fly with the landmark's own.
 //!
 //! To add a kind: a variant of [`Kind`], its arms here, and its landmark in [`movers`]. A door
-//! ([`Door`]) needs only hanging in its model ([`Model::doors`]).
+//! ([`Door`]) needs only hanging in its model ([`Model::doors`]), and a difference engine
+//! ([`Engine`]) only standing in its ([`Model::engines`]).
 
 use crate::prelude::*;
 use timefly_core::landmarks::params::Params;
 
-use super::doors::Door;
+use super::doors::{Door, Lamp};
 use super::models::{Collider, Lod, Model};
 use super::skydome;
+use timefly_landmarks_kit::difference_engine::Engine;
 
 pub use timefly_landmarks_kit::moving::Trigger;
 
@@ -27,6 +30,8 @@ pub enum Kind {
     Roof(skydome::Roof),
     /// A door's two leaves.
     Door(Door),
+    /// A difference engine, which runs whether or not the fly is near.
+    Engine(Engine),
 }
 
 /// One thing of a landmark's that opens.
@@ -37,21 +42,40 @@ pub struct Mover {
 }
 
 impl Mover {
-    /// Its parts' meshes at `lod`, each where it stands closed, in the landmark's model space.
+    /// The meshes of its parts at `lod`, each where it stands closed, in the landmark's model
+    /// space (an engine's, about its own axis).
     pub fn parts(&self, lod: Lod) -> Vec<Model> {
         match self.kind {
             Kind::Roof(roof) => skydome::PANELS.map(|p| roof.panel(p, lod)).into(),
             // Far off the building is solid, and has no doors.
             Kind::Door(_) if lod == Lod::Far => Vec::new(),
             Kind::Door(door) => (0..Door::LEAVES).map(|i| door.leaf(i, lod)).collect(),
+            Kind::Engine(_) if lod == Lod::Full => Engine::parts(),
+            Kind::Engine(_) => Vec::new(),
         }
     }
 
-    /// Where its part `part` (an index of [`Self::parts`]) stands with it `open`.
-    pub fn pose(&self, part: usize, open: f32) -> (Vec3, Quat) {
+    /// For each of its parts at `lod`, which of the `meshes` of [`Self::parts`] it draws.
+    pub fn draws(&self, lod: Lod, meshes: usize) -> Vec<usize> {
+        match self.kind {
+            Kind::Engine(_) if lod == Lod::Full => Engine::draws(),
+            _ => (0..meshes).collect(),
+        }
+    }
+
+    /// The lamps that light its parts, about each part's own middle, if it stands in the
+    /// lamplight.
+    pub fn lamps(&self) -> Option<&'static [Lamp]> {
+        matches!(self.kind, Kind::Engine(_)).then_some(&Engine::GLOW)
+    }
+
+    /// Where its part `part` (an index of [`Self::draws`]) stands with it `open`, `clock_s`
+    /// seconds into the game.
+    pub fn pose(&self, part: usize, open: f32, clock_s: f64) -> (Vec3, Quat) {
         match self.kind {
             Kind::Roof(roof) => roof.pose(skydome::PANELS[part], open),
             Kind::Door(door) => door.pose(part, open),
+            Kind::Engine(engine) => engine.pose(part, clock_s),
         }
     }
 
@@ -60,11 +84,22 @@ impl Mover {
         match self.kind {
             Kind::Roof(roof) => roof.colliders(open),
             Kind::Door(door) => door.colliders(open),
+            // The still parts' box holds it.
+            Kind::Engine(_) => Vec::new(),
         }
     }
 }
 
-/// What opens in a landmark's stage, given its `full` model: nothing, in most.
+/// The trigger of what never opens.
+const NEVER: Trigger = Trigger {
+    at: Vec2::ZERO,
+    height: None,
+    opens_m: 0.0,
+    closes_m: 0.0,
+    seconds: 1.0,
+};
+
+/// What moves in a landmark's stage, given its `full` model: nothing, in most.
 pub fn movers(params: &Params, full: &Model) -> Vec<Mover> {
     let roof = match params {
         Params::Stadium(p) => skydome::Roof::of(p),
@@ -78,7 +113,11 @@ pub fn movers(params: &Params, full: &Model) -> Vec<Mover> {
         trigger: door.trigger(),
         kind: Kind::Door(door),
     });
-    roof.into_iter().chain(doors).collect()
+    let engines = full.engines.iter().map(|&engine| Mover {
+        trigger: NEVER,
+        kind: Kind::Engine(engine),
+    });
+    roof.into_iter().chain(doors).chain(engines).collect()
 }
 
 #[cfg(test)]

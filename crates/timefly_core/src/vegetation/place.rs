@@ -90,6 +90,8 @@ use crate::terrain::{
     LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
     drawn_ground_m, river_taps_near, taps,
 };
+use crate::vegetation::blooms::in_bloom;
+use crate::vegetation::cherries::{self, Grove};
 use crate::vegetation::continent::{Continent, conifers_native, flora, fly_agaric_native};
 use crate::vegetation::flowers::in_flower;
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
@@ -156,6 +158,8 @@ pub struct PlantField<'a> {
     pub age: YearsBp,
     /// Settlements' footprints and paths, which plants keep off (M5 Task 10).
     pub settlements: Option<&'a crate::settlement::SettlementField>,
+    /// Whether a planted grove of cherries lies in the region.
+    pub groves: bool,
 }
 
 impl<'a> PlantField<'a> {
@@ -167,7 +171,17 @@ impl<'a> PlantField<'a> {
             settings,
             age: grid.spec.snapshot,
             settlements: None,
+            groves: cherries::near(&grid.spec.frame(), grid.spec.snapshot),
         }
+    }
+
+    /// The planted grove whose cherries stand at `dir`, local `(x, z)`.
+    fn grove(&self, dir: crate::geo::RenderDir, x: f64, z: f64) -> Option<&'static Grove> {
+        if !self.groves {
+            return None;
+        }
+        cherries::grove(self.age, dir)
+            .filter(|g| !g.by_water || water_within(self.grid, x, z, cherries::WATERSIDE_M))
     }
 
     /// The same region, era and settlements, for the voxel tier's rock placement.
@@ -619,6 +633,8 @@ struct Stand<'a> {
     mapped: Option<(forests::Forest, u8)>,
     /// A tree or shrub of Iceland's birch age ([`iceland::holds`]).
     iceland: bool,
+    /// The grove of cherries this tree is one of.
+    grove: Option<&'static Grove>,
 }
 
 /// The ground rules read at a cell that may keep a plant.
@@ -690,7 +706,13 @@ impl<'a> Stand<'a> {
         };
         // The forest map, for the Modern era's trees (not the mangroves').
         let mapped = mapped_forest(f.forest()[i], class, era, mangrove);
-        let mix = thicken_to_map(mix, mapped, biome);
+        let grove = (class == SizeClass::Tree && era == VegetationEra::Modern && !mangrove)
+            .then(|| field.grove(cell.dir, x, z))
+            .flatten();
+        let mut mix = thicken_to_map(mix, mapped, biome);
+        if grove.is_some() {
+            mix.per_ha = cherries::GROVE_PER_HA;
+        }
         if mix.per_ha <= 0.0 {
             return None;
         }
@@ -712,6 +734,7 @@ impl<'a> Stand<'a> {
             mix,
             mapped,
             iceland,
+            grove,
         })
     }
 
@@ -769,7 +792,9 @@ impl<'a> Stand<'a> {
         // (HYDE counts all of Brooklyn cleared) and the roofscape round it leave.
         d.p = expected
             * f64::from(factor)
-            * if self.in_cemetery(x, z) {
+            * if self.grove.is_some() {
+                self.clear_of_houses(x, z)
+            } else if self.in_cemetery(x, z) {
                 CEMETERY_TREE_SHARE
             } else {
                 clearing_factor(class, grid, x, z, slope, gallery, || {
@@ -810,6 +835,14 @@ impl<'a> Stand<'a> {
                 Planting::Cemetery => CEMETERY_TREE_SHARE,
             })
         })
+    }
+
+    /// 1 where a grove's tree at `(x, z)` stands clear of the houses, else 0.
+    fn clear_of_houses(&self, x: f64, z: f64) -> f64 {
+        use crate::settlement::field::YARD_TREE_CLEAR_M;
+        let by_house =
+            |s: &crate::settlement::SettlementField| s.near_building(x, z, YARD_TREE_CLEAR_M);
+        f64::from(u8::from(!self.field.settlements.is_some_and(by_house)))
     }
 
     /// Whether a tree of this class at `(x, z)` stands in a mapped cemetery, clear of its tombs.
@@ -869,8 +902,37 @@ impl<'a> Stand<'a> {
             }
         }
         let flower = seed_unit(seed, STREAM_FLOWER) as f32;
-        let entry = in_flower(entry, self.field.age, self.biome, self.cell.dir, flower);
+        let entry = if self.class == SizeClass::Tree {
+            self.or_cherry(entry, flower)
+        } else {
+            let (age, dir) = (self.field.age, self.cell.dir);
+            in_bloom(entry, age, dir, ground.height, flower)
+                .unwrap_or_else(|| in_flower(entry, age, self.biome, dir, flower))
+        };
         (entry, riverside)
+    }
+
+    /// The tree the mix gives, or the cherry that stands there instead, by `roll`.
+    fn or_cherry(&self, entry: MixEntry, roll: f32) -> MixEntry {
+        if self.mangrove || self.era != VegetationEra::Modern {
+            return entry;
+        }
+        if let Some(grove) = self.grove {
+            return if roll < grove.share {
+                MixEntry {
+                    kind: PlantKind::CherryTree,
+                    height_m: cherries::PLANTED_M,
+                    ..entry
+                }
+            } else {
+                entry
+            };
+        }
+        let town = self
+            .field
+            .settlements
+            .is_some_and(|s| s.planting(self.x, self.z).is_some());
+        cherries::wild_or_town(entry, self.field.age, self.cell.dir, town, roll)
     }
 
     /// Picks the kept cell's kind and, unless water or the swash takes it, its plant.
@@ -896,7 +958,7 @@ impl<'a> Stand<'a> {
         // The beach the swash washes over: no tree, shrub or grass stands in its water at the
         // top of each wave (bug shots of 2026-12-03, a forest on a Lake Erie shore). The
         // shore's own plants, which grow only by the water, may. Nor does any root in pebbles or
-        // bare rock the storms reach.
+        // bare rock the storms reach. A grove was planted along a wall that keeps the waves off.
         let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
         let bulrush = self.bulrush(&water, ground.slope);
         let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
@@ -905,6 +967,7 @@ impl<'a> Stand<'a> {
             && !bulrush
             && !self.mangrove
             && standing
+            && self.grove.is_none()
             && (swash_crest_m(grid, x, z) > 0.0 || on_bare_shore(grid, x, z, height))
         {
             d.in_swash = true;
@@ -916,7 +979,8 @@ impl<'a> Stand<'a> {
         } else {
             let range = variant_height_m(entry, plant_variant(seed));
             let forest = self.texel.forest()[self.i];
-            let range = if class == SizeClass::Tree {
+            let planted = entry.kind == PlantKind::CherryTree && range == cherries::PLANTED_M;
+            let range = if class == SizeClass::Tree && !planted {
                 let iceland = self.iceland.then_some(self.field.age);
                 stand_heights(entry, range, forest, self.cell.dir, self.era, iceland)
             } else {
@@ -1342,6 +1406,11 @@ const SHORE_PROBES: usize = 16;
 /// water at least 600 m from each texel, so more than the reach from any point between them,
 /// at texels no wider than 1.1 km) is answered without probing.
 pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    water_within(grid, x, z, SHORE_REACH_M)
+}
+
+/// [`near_drawn_water`], but within `reach` m.
+fn water_within(grid: &RegionGrid, x: f64, z: f64, reach: f64) -> bool {
     let far = |f: &Field| {
         let (idx, _, _) = taps(f, x, z);
         f.spacing_m() <= 1_150.0
@@ -1360,7 +1429,7 @@ pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
         return true;
     }
     (1..=4).any(|ring| {
-        let r = SHORE_REACH_M * f64::from(ring) / 4.0;
+        let r = reach * f64::from(ring) / 4.0;
         (0..SHORE_PROBES).any(|k| {
             let a = std::f64::consts::TAU * k as f64 / SHORE_PROBES as f64;
             wet(x + r * a.cos(), z + r * a.sin())

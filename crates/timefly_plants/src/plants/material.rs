@@ -112,10 +112,18 @@ pub const PLANT_LARCH_LINEAR: [f32; 3] = crate::scene::LARCH_NEEDLES_LINEAR;
 /// [`PLANT_LARCH_LINEAR`].
 pub const LEAF_CANOPY: f32 = 1.0;
 pub const LEAF_LARCH: f32 = 0.0;
-/// [`PLANT_BRACT_LINEAR`]'s (between one eighth and one half).
+/// [`PLANT_BRACT_LINEAR`]'s and [`PLANT_CHERRY_LINEAR`]'s: `own_leaf` in `plants.wesl` takes the
+/// nearest eighth.
 pub const LEAF_BRACT: f32 = 0.25;
+pub const LEAF_CHERRY: f32 = 0.375;
+/// [`PLANT_JACARANDA_LINEAR`]'s.
+pub const LEAF_JACARANDA: f32 = 0.125;
+/// A jacaranda's flowers (linear): violet blue. A `plants.wesl` constant.
+pub const PLANT_JACARANDA_LINEAR: [f32; 3] = [0.3, 0.16, 0.68];
 /// A bougainvillea's magenta bracts (linear), which clump as leaves do. A `plants.wesl` constant.
 pub const PLANT_BRACT_LINEAR: [f32; 3] = [0.6, 0.035, 0.24];
+/// Cherry blossom (linear): white just turning pink. A `plants.wesl` constant.
+pub const PLANT_CHERRY_LINEAR: [f32; 3] = [0.9, 0.46, 0.59];
 
 /// The Earth's radius (m) for the curvature drop, as the terrain's and the scatter's.
 const EARTH_RADIUS_M: f32 = (crate::globe::EARTH_RADIUS_KM * 1000.0) as f32;
@@ -738,6 +746,8 @@ mod tests {
             ("CAP", PLANT_CAP_LINEAR),
             ("LARCH", PLANT_LARCH_LINEAR),
             ("BRACT", PLANT_BRACT_LINEAR),
+            ("CHERRY", PLANT_CHERRY_LINEAR),
+            ("JACARANDA", PLANT_JACARANDA_LINEAR),
         ] {
             let line = format!(
                 "const {name}_LINEAR: vec3<f32> = vec3<f32>({:?}, {:?}, {:?});",
@@ -748,10 +758,14 @@ mod tests {
         // A mushroom's colour is its vertices' own.
         assert!(PLANTS_WESL.contains("base = vec3<f32>(in.uv, in.round);"));
         // A leaf whose alpha codes the larch's needles takes their colour, near and far.
-        const { assert!(LEAF_LARCH < 0.125 && LEAF_CANOPY > 0.5) };
-        const { assert!(LEAF_BRACT > 0.125 && LEAF_BRACT < 0.5) };
+        const { assert!(LEAF_LARCH < 0.0625 && LEAF_CANOPY > 0.5) };
+        const { assert!(LEAF_JACARANDA > 0.0625 && LEAF_JACARANDA < 0.1875) };
+        const { assert!(LEAF_BRACT > 0.1875 && LEAF_BRACT < 0.3125) };
+        const { assert!(LEAF_CHERRY > 0.3125 && LEAF_CHERRY < 0.5) };
         assert!(PLANTS_WESL.contains("let own = in.part == PART_LEAF && in.round < 0.5;"));
-        assert!(PLANTS_WESL.contains("select(LARCH_LINEAR, BRACT_LINEAR, in.round > 0.125)"));
+        assert!(PLANTS_WESL.contains("if tone < 0.0625 { return LARCH_LINEAR; }"));
+        assert!(PLANTS_WESL.contains("if tone < 0.1875 { return JACARANDA_LINEAR; }"));
+        assert!(PLANTS_WESL.contains("if tone < 0.3125 { return BRACT_LINEAR; }"));
         // The shade floor applies after the lighting, to the jittered and darkened colour.
         assert!(PLANTS_WESL.contains(
             "color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);"

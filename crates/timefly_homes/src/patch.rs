@@ -56,7 +56,7 @@ pub enum Surface {
 }
 
 impl Surface {
-    pub const ALL: [Surface; 35] = [
+    pub const ALL: [Surface; 36] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -92,6 +92,7 @@ impl Surface {
         Surface::OnAir(Programme::Invaders),
         Surface::OnAir(Programme::Bricks),
         Surface::OnAir(Programme::Runner),
+        Surface::OnAir(Programme::TimeFly),
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.

@@ -150,9 +150,11 @@ impl Sheet {
             };
             let mesh = world.resource_mut::<Assets<Mesh>>().add(body.mesh());
             let face = Face::new(head);
-            world
-                .spawn((Mesh3d(mesh), paint.clone(), place))
-                .with_child((face, face.place(), paint));
+            let mut person = world.spawn((paint.clone(), place, Visibility::default()));
+            if whole {
+                person.insert(Mesh3d(mesh));
+            }
+            person.with_child((face, face.place(), paint));
         }
     }
 

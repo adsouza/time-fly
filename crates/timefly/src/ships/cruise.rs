@@ -9,6 +9,8 @@
 //! - **Giant** (from 2009): two such blocks with a park between them.
 //! - **Expedition**: a small red ship for ice and narrow fjords.
 //! - **Sail** (from 1986): a low hull under four masts.
+//!
+//! Today's modern and giant ships have water slides on top as well ([`super::water_slides`]).
 
 use bevy::prelude::*;
 
@@ -28,14 +30,17 @@ pub enum Design {
 }
 
 /// The palette every ship of the line shares, after its hull's own colour.
-const WHITE: usize = 1;
-const RED: usize = 2;
+pub(super) const WHITE: usize = 1;
+pub(super) const RED: usize = 2;
 const DARK: usize = 3;
 const GLOW: usize = 4;
-const GOLD: usize = 5;
+pub(super) const GOLD: usize = 5;
 const GLASS: usize = 6;
-const TEAK: usize = 7;
+pub(super) const TEAK: usize = 7;
 const GREEN: usize = 8;
+/// The water slides' ([`super::water_slides`]).
+pub(super) const AQUA: usize = 9;
+pub(super) const BLUE: usize = 10;
 
 /// The design of a type of vessel; `None` for one that is no cruise ship.
 pub fn of_type(type_id: &str) -> Option<Design> {
@@ -50,7 +55,9 @@ pub fn of_type(type_id: &str) -> Option<Design> {
 }
 
 /// The height of a deck, floor to floor (m).
-const STOREY_M: f32 = 3.1;
+pub(super) const STOREY_M: f32 = 3.1;
+/// How far the planks of a top deck lie over its last storey (m).
+pub(super) const PLANKS_M: f32 = 1.03;
 /// How deep a balcony is (m).
 const BALCONY_M: f32 = 1.4;
 /// Panels round a big top, red and white by turns.
@@ -95,8 +102,10 @@ pub fn kit(design: Design) -> VesselKit {
         paint(0.07, 0.24, 0.32, 0.3),
         paint(0.62, 0.47, 0.32, 0.8),
         paint(0.16, 0.38, 0.13, 0.9),
+        paint(0.05, 0.66, 0.74, 0.6),
+        paint(0.08, 0.27, 0.78, 0.4),
     ]);
-    debug_assert_eq!(k.colours.len(), GREEN + 1);
+    debug_assert_eq!(k.colours.len(), BLUE + 1);
     k.deck_colour = TEAK;
     k.spar_colour = WHITE;
     k.sail_colour = WHITE;
@@ -304,7 +313,7 @@ impl Fit<'_, '_> {
             TEAK,
             [x[0] + 0.5, x[1] - 0.5],
             inside,
-            [top, top + 1.03],
+            [top, top + PLANKS_M],
             d.nose,
         );
     }

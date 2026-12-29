@@ -12,7 +12,7 @@ use timefly_core::vegetation::kinds::PlantKind;
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
 use super::low;
-use crate::plants::material::PlantPart;
+use crate::plants::material::{LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, PlantPart};
 use crate::scene::PlantLod;
 
 /// Bark's sway on a tree: none at the base, rising with the square of the height (a trunk
@@ -174,14 +174,37 @@ impl Broadleaf {
     }
 }
 
-fn broadleaf_layout(v: usize) -> Broadleaf {
-    let mut rng = Rng::new(PlantKind::BroadleafTree, v);
-    // Round (oak), tall oval (beech), broad and leaning (spreading).
-    let (trunk_h, centre_y, radius, height, lean, count) = [
-        (0.42, 0.64, 0.36, 0.30, 0.0, 5),
-        (0.38, 0.62, 0.25, 0.36, 0.0, 6),
-        (0.42, 0.68, 0.42, 0.26, 0.09, 6),
-    ][v];
+/// A broadleaf crown's trunk height, its middle's height, its radius and half its depth, its lean
+/// and how many limbs carry it.
+type Crown = (f32, f32, f32, f32, f32, usize);
+/// Round (oak), tall oval (beech), broad and leaning (spreading).
+const BROADLEAF_CROWNS: [Crown; 3] = [
+    (0.42, 0.64, 0.36, 0.30, 0.0, 5),
+    (0.38, 0.62, 0.25, 0.36, 0.0, 6),
+    (0.42, 0.68, 0.42, 0.26, 0.09, 6),
+];
+/// A cherry forks low and spreads as wide as it is tall: a dome, a vase, an old leaning tree.
+const CHERRY_CROWNS: [Crown; 3] = [
+    (0.26, 0.62, 0.48, 0.28, 0.0, 7),
+    (0.3, 0.64, 0.4, 0.32, 0.0, 6),
+    (0.24, 0.62, 0.54, 0.24, 0.08, 7),
+];
+/// A jacaranda's limbs rise from a bare trunk to an open umbrella.
+const JACARANDA_CROWNS: [Crown; 3] = [
+    (0.36, 0.7, 0.5, 0.24, 0.0, 6),
+    (0.4, 0.7, 0.42, 0.27, 0.05, 6),
+    (0.32, 0.68, 0.55, 0.22, 0.08, 7),
+];
+
+fn broadleaf_layout(kind: PlantKind, v: usize) -> Broadleaf {
+    // The vines hang on the plain tree.
+    let (kind, crowns) = match kind {
+        PlantKind::CherryTree => (kind, CHERRY_CROWNS),
+        PlantKind::Jacaranda => (kind, JACARANDA_CROWNS),
+        _ => (PlantKind::BroadleafTree, BROADLEAF_CROWNS),
+    };
+    let mut rng = Rng::new(kind, v);
+    let (trunk_h, centre_y, radius, height, lean, count) = crowns[v];
     let lean_dir = heading(rng.range(0.0, TAU));
     let trunk_top = Vec3::new(0.0, trunk_h, 0.0) + lean_dir * lean;
     let centre = Vec3::new(0.0, centre_y, 0.0) + lean_dir * (lean * 1.3);
@@ -217,19 +240,34 @@ fn broadleaf_layout(v: usize) -> Broadleaf {
 }
 
 pub(super) fn broadleaf(v: usize, lod: PlantLod) -> PlantVariantMeshes {
-    broadleaf_canopy(v, lod, false)
+    broadleaf_canopy(PlantKind::BroadleafTree, v, lod)
+}
+
+/// A tree in flower: a cherry, most of its leaf cards blossom and from afar all of them, or a
+/// jacaranda before its leaves come.
+pub(super) fn in_flower(kind: PlantKind) -> fn(usize, PlantLod) -> PlantVariantMeshes {
+    match kind {
+        PlantKind::Jacaranda => |v, lod| broadleaf_canopy(PlantKind::Jacaranda, v, lod),
+        _ => |v, lod| broadleaf_canopy(PlantKind::CherryTree, v, lod),
+    }
 }
 
 pub(super) fn vine_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
-    broadleaf_canopy(v, lod, true)
+    broadleaf_canopy(PlantKind::VineTree, v, lod)
 }
 
-fn broadleaf_canopy(v: usize, lod: PlantLod, vines: bool) -> PlantVariantMeshes {
-    let l = broadleaf_layout(v);
+fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    let l = broadleaf_layout(kind, v);
+    let tone = match kind {
+        PlantKind::CherryTree => LEAF_CHERRY,
+        PlantKind::Jacaranda => LEAF_JACARANDA,
+        _ => LEAF_CANOPY,
+    };
     let (crown, extent) = envelope(&l.lobes);
     match lod {
         PlantLod::Full | PlantLod::Mid => {
             let mut b = PlantBuilder::detailed(lod);
+            b.leaf_tone(tone);
             let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
             let (spine, radii) = l.trunk();
             b.tube(
@@ -257,13 +295,14 @@ fn broadleaf_canopy(v: usize, lod: PlantLod, vines: bool) -> PlantVariantMeshes 
                 );
             }
             // Lianas are too fine to see past the full mesh's range.
-            if vines && lod == PlantLod::Full {
+            if kind == PlantKind::VineTree && lod == PlantLod::Full {
                 regional::vines(&mut b, &l, v);
             }
             b.finish()
         }
         PlantLod::Low => {
             let mut b = PlantBuilder::new(Normals::OutOfAxis);
+            b.leaf_tone(tone);
             low::trunk(
                 &mut b,
                 l.trunk_top,
@@ -1088,7 +1127,7 @@ pub fn climb(kind: PlantKind, variant: usize) -> Option<Climb> {
     if !matches!(kind, PlantKind::BroadleafTree | PlantKind::VineTree) {
         return None;
     }
-    let l = broadleaf_layout(variant);
+    let l = broadleaf_layout(kind, variant);
     let (spine, radii) = l.trunk();
     let limbs = l.lobes.iter().zip(&l.forks);
     let limbs = limbs.map(|(lobe, fork)| Limb {
@@ -1106,7 +1145,7 @@ pub fn climb(kind: PlantKind, variant: usize) -> Option<Climb> {
 pub fn perch_ring(kind: PlantKind, variant: usize) -> Option<(Vec3, f32)> {
     let (ring, sway) = match kind {
         PlantKind::BroadleafTree | PlantKind::VineTree => {
-            let l = broadleaf_layout(variant);
+            let l = broadleaf_layout(kind, variant);
             (l.trunk().0[2], BROADLEAF_SWAY)
         }
         PlantKind::ConiferTree if variant == 1 => (conifer_layout(variant).trunk_top * 0.25, 0.4),

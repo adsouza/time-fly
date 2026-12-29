@@ -26,7 +26,11 @@ extern "C" {
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = memoryWaitsForGraphics)]
     pub fn memory_waits_for_graphics() -> bool;
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = fetchTable)]
-    pub fn fetch_table(url: &str, reload: bool) -> js_sys::Promise;
+    pub fn fetch_table(
+        url: &str,
+        reload: bool,
+        on_bytes: &wasm_bindgen::JsValue,
+    ) -> js_sys::Promise;
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = smoothsEdgesAfter)]
     pub fn smooths_edges_after(webgl: bool) -> bool;
 }
