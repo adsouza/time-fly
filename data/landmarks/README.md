@@ -712,7 +712,9 @@ and Parthian city across both banks of the Euphrates:
   1800 BCE–200 CE, OSM way `1230319334`) and Nebuchadnezzar II outer enclosure (`babylon-outer`,
   600 BCE–200 CE, OSM way `901146569`).
 - **Waterways** (`canal_sources/babylon.json`, compiled into `canals.tfc2`): painted
-  Euphrates/Arahtu channel, inner moat, Libil-hegalla canal, and outer moat.
+  inner moat, Libil-hegalla canal, and outer moat.
+- **Euphrates** (`../hydrology/`): along the west side of the inner wall until 200 CE (`rivers_past.json`), and in
+  today's bed up to 450 m further west after that (`surveyed_reaches.json`, `babylon`).
 - **Landmarks** (`landmarks.json`, ranks 1054–1058,
   [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
   (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of

@@ -4,7 +4,7 @@
 //! a theatre" on brick vaults to 50 cubits, planted with full-grown trees and watered by screws
 //! from the Euphrates.
 //!
-//! Local `+x` is the open front, toward the palace. The river is behind.
+//! Local `+x` is the open front, toward the Processional Way. The city wall and the river are behind.
 use super::super::falls::Fall;
 use super::super::levant_kit::acre::palm;
 use super::*;

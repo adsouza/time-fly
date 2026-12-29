@@ -2951,10 +2951,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Hanging Gardens of Babylon (rank 2105)
 
 * They may never have existed. No Babylonian text names them, no remains are certain, and some scholars think the story is about Nineveh.
-* The model follows Diodorus and Strabo. The place, between the Southern Palace and the river, is a guess.
+* The model follows Diodorus and Strabo. The place, in the corner of the inner wall between the Southern Palace and the river, is a guess. They stood outside the wall at first, among fields, because the river was drawn 450 m too far west.
 * 50 BCE stands for the ruin of the palaces that Diodorus describes, and 200 for the city's end.
 
 ### Babylon's five monuments (ranks 1054 to 1058)
 
 * They stood a quarter turn off, so that the Processional Way ran from east to west across the palace's front. Their bearing is now 80 degrees, not 350, as the excavated walls on the map show.
 * The palace's two small garden terraces are gone, since the Hanging Gardens have a landmark of their own.
+* The Euphrates ran straight through the palace, and a second, painted one lay 450 m west of the wall. There is one river now. It washes the palace's side of the city until 200 CE, as Koldewey found. The city's western half, across the river, is not drawn.

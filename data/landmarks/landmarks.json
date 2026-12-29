@@ -192606,7 +192606,7 @@
       "group": "babylon",
       "name": "Hanging Gardens of Babylon",
       "category": "Ancient and medieval monuments",
-      "anchor": [32.542498, 44.417875],
+      "anchor": [32.54405, 44.42085],
       "yaw_deg": 80,
       "footprint": {
         "rect": [124, 124]
@@ -192630,7 +192630,7 @@
           "top_m": 36.7,
           "sources": [
             "https://en.wikipedia.org/wiki/Hanging_Gardens_of_Babylon (Diodorus 2.10: a square four plethra a side, its terraces rising like a theatre on vaulted galleries to 50 cubits, with earth deep enough for the largest trees and engines that raised the river's water; Strabo 16.1.5: water screws and vaults of baked brick; no Babylonian text names them and their place, or whether they stood at all, is not known)",
-            "Builder's estimates: the whole design within Diodorus's and Strabo's words, six terraces about 25 m high under full-grown trees; the place, between the Southern Palace and the river, where several scholars have looked for them"
+            "Builder's estimates: the whole design within Diodorus's and Strabo's words, six terraces about 25 m high under full-grown trees; the place, in the corner of the inner wall between the Southern Palace and the river: Berossus puts them in the palace, Curtius on the citadel and Diodorus near the Euphrates"
           ]
         },
         {

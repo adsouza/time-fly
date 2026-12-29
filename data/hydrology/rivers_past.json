@@ -16706,6 +16706,110 @@
           -90.162
         ]
       ]
+    },
+    {
+      "name": "Shatt al Hillah",
+      "scalerank": 7,
+      "bce": [
+        1719,
+        -200
+      ],
+      "detour": true,
+      "straight": true,
+      "waypoints": [
+        [
+          32.55525,
+          44.42232
+        ],
+        [
+          32.5525,
+          44.4212
+        ],
+        [
+          32.5495,
+          44.4198
+        ],
+        [
+          32.5465,
+          44.4185
+        ],
+        [
+          32.544,
+          44.418
+        ],
+        [
+          32.5415,
+          44.4177
+        ],
+        [
+          32.5388,
+          44.4176
+        ],
+        [
+          32.5362,
+          44.4177
+        ],
+        [
+          32.5336,
+          44.4177
+        ],
+        [
+          32.5315,
+          44.4176
+        ],
+        [
+          32.5298,
+          44.41718
+        ]
+      ],
+      "source": "The Euphrates (Arahtu) at Babylon from the Kassite period to the city's end about 200 CE. Koldewey ('The Excavations at Babylon', 1914, Project Gutenberg 71398, read 2026-12-28): in Nebuchadnezzar's time the river ran from north to south and washed the west front of the Kasr, the palace mound, where the village of Kweiresh stood in his day. The waypoints leave today's bed 1 km north of the inner wall, run about 100 m outside the wall's west side as it is mapped (data/culture/cities/walls.json, babylon-inner), and meet today's bed again where that comes back to the wall's line in the south.",
+      "note": "The span starts when Sumer's older Euphrates (3500-1720 BCE above) falls dry. Koldewey also has the river east of the Kasr for a time under the Persians and the Greeks; that loop is not drawn. Today's bed lies up to 450 m further west (surveyed_reaches.json, babylon).",
+      "points": [
+        [
+          32.55525,
+          44.42232
+        ],
+        [
+          32.5525,
+          44.4212
+        ],
+        [
+          32.5495,
+          44.4198
+        ],
+        [
+          32.5465,
+          44.4185
+        ],
+        [
+          32.544,
+          44.418
+        ],
+        [
+          32.5415,
+          44.4177
+        ],
+        [
+          32.5388,
+          44.4176
+        ],
+        [
+          32.5362,
+          44.4177
+        ],
+        [
+          32.5336,
+          44.4177
+        ],
+        [
+          32.5315,
+          44.4176
+        ],
+        [
+          32.5298,
+          44.41718
+        ]
+      ]
     }
   ]
 }

@@ -400,6 +400,48 @@ fn the_qinhuai_runs_outside_nanjings_wall() {
     }
 }
 
+/// Until 200 CE the Euphrates washed the west side of Babylon's inner wall, and the palace and the
+/// Hanging Gardens stood inside it (the owner, 2026-12-28: "Why are the gardens on farmland outside
+/// the City wall?"). At each one's latitude the river lies west of the wall, and the wall west of it.
+#[test]
+fn babylons_wall_stands_between_the_river_and_the_gardens() {
+    let age = YearsBp::of_year(-419);
+    let river = crate::hydrology::today_rivers::past_rivers_at(age)
+        .find(|p| p.river.name == "Shatt al Hillah")
+        .expect("the river's old bed");
+    let wall: Vec<[f64; 2]> = traced_standing(YearCe(-419.0), [32.538, 44.419], 100.0)
+        .filter(|s| s.built == CalendarYear(-1799))
+        .flat_map(|s| s.points.iter().map(|p| [p[0], p[1]]))
+        .collect();
+    // The westernmost crossing of the parallel through `lat`.
+    let west = |line: &[[f64; 2]], lat: f64| {
+        line.windows(2)
+            .filter(|w| (w[0][0] - lat) * (w[1][0] - lat) <= 0.0 && w[0][0] != w[1][0])
+            .map(|w| w[0][1] + (lat - w[0][0]) / (w[1][0] - w[0][0]) * (w[1][1] - w[0][1]))
+            .fold(f64::INFINITY, f64::min)
+    };
+    let bed: Vec<[f64; 2]> = river.river.points.iter().map(|&(a, b)| [a, b]).collect();
+    let m_per_deg = M_PER_DEG * 32.54_f64.to_radians().cos();
+    for id in ["babylon-southern-palace", "babylon-hanging-gardens"] {
+        let site = crate::landmarks::table::shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == id)
+            .expect(id);
+        let [lat, lon] = site.anchor;
+        let (wall, river) = (west(&wall, lat), west(&bed, lat));
+        let half = site.footprint.rect[0] / 2.0;
+        assert!(
+            (lon - wall) * m_per_deg > half + 20.0,
+            "{id}: wall at {wall}"
+        );
+        assert!(
+            (80.0..160.0).contains(&((wall - river) * m_per_deg)),
+            "{id}: river at {river}, wall at {wall}"
+        );
+    }
+}
+
 #[test]
 fn the_modern_town_lays_no_wall() {
     assert_eq!(wall_rule(Style::Modern), None);

@@ -1154,7 +1154,6 @@ fn babylon_waterways_stand_through_the_parthian_era() {
     let t = table();
     let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
     for id in [
-        "babylon-euphrates-arahtu",
         "babylon-inner-moat",
         "babylon-libil-hegalla",
         "babylon-outer-moat",
