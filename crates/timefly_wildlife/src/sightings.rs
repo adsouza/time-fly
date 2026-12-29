@@ -2,6 +2,7 @@
 //! there when the camera lands: what a cell of the sightings lattice holds ([`scan`]). The
 //! shell's `wildlife::sightings` keeps the cells round the camera.
 
+use crate::spinosaur::SPINOSAUR;
 use crate::*;
 use timefly_core::fauna::ancient::Ancient;
 use timefly_core::fauna::colonies::colony_ground;
@@ -114,6 +115,25 @@ fn bank(v: &Land<'_>, corner: DVec2, roll: u32) -> Option<Sighting> {
         let jitter = DVec2::new(seed_unit(roll, 20 + 2 * k), seed_unit(roll, 21 + 2 * k));
         let p = corner + (DVec2::new(f64::from(k % BANKS), f64::from(k / BANKS)) + jitter) * step;
         fishing(v, p)
+    })
+}
+
+/// The spinosaur marked at `spot` in the tile of `h`, now that the trunks and clearings there are
+/// known: as near its mark as the bank has room for it, if it has any.
+pub fn on_bank(h: &herds::Habitat, spot: DVec2) -> Option<Sighting> {
+    /// The spots looked at are this far apart (m), and as many each way from the middle.
+    const APART_M: f64 = 4.;
+    const EACH_WAY: i32 = 7;
+    let mut spots: Vec<_> = (-EACH_WAY..=EACH_WAY)
+        .flat_map(|i| (-EACH_WAY..=EACH_WAY).map(move |j| DVec2::new(i.into(), j.into())))
+        .map(|p| h.centre + APART_M * p)
+        .chain([spot])
+        .collect();
+    spots.sort_by(|a, b| (a.distance_squared(spot)).total_cmp(&b.distance_squared(spot)));
+    spots.into_iter().find_map(|p| {
+        let s = fishing(h.view, p).filter(|_| !(h.cleared)(p.x, p.y))?;
+        let axis = herds::heading(s.yaw, 0).xz();
+        (clearance(p, axis, SPINOSAUR, h.trees) >= 1.6).then_some(s)
     })
 }
 
@@ -307,6 +327,17 @@ mod tests {
             assert!((-16. ..0.).contains(&s.at.x), "{s:?}");
             assert!(herds::heading(s.yaw, 0).x > 0.5, "{s:?}");
             assert_eq!(place(&v, s.sight, s.at.xz(), 1.), Some(*s));
+            // With a trunk on its spot it stands a little farther along the bank.
+            let tile = |trees| herds::Habitat {
+                view: &v,
+                centre: s.at.xz(),
+                forest: &[],
+                trees,
+                cleared: &|_, _| false,
+            };
+            assert_eq!(on_bank(&tile(&[]), s.at.xz()), Some(*s));
+            let aside = on_bank(&tile(&[(s.at.xz(), 0.5)]), s.at.xz()).unwrap();
+            assert!((2. ..45.).contains(&aside.at.distance(s.at)), "{aside:?}");
             let other = Sight::Land(Creature::Ancient(Ancient::Allosaur));
             assert_eq!(place(&v, other, s.at.xz(), s.yaw), None);
         }

@@ -8,6 +8,7 @@
 use super::*;
 use std::collections::HashMap;
 use std::sync::Arc;
+use timefly_core::fauna::ancient::Ancient;
 use timefly_core::fauna::has_land_fauna;
 use timefly_core::fauna::modern::Animal;
 use timefly_core::fauna::sightings::{CELL_M, REACH_M, Sight};
@@ -57,6 +58,10 @@ impl Sightings {
             ) = creature
             {
                 *slot = island(habitat);
+                return *slot;
+            }
+            if creature == Creature::Ancient(Ancient::Spinosaur) {
+                *slot = on_bank(habitat, s.at.xz());
                 return *slot;
             }
             let axis = marks::heading(s.yaw, 0).xz();
