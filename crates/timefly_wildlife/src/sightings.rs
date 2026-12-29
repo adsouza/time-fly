@@ -43,8 +43,10 @@ pub fn scan(v: &Land<'_>, cell: IVec2) -> Option<Sighting> {
         v.grid.spec.frame().local_to_dir(mid.x, mid.y),
     ));
     let yaw = (roll % 628) as f32 * 0.01;
-    if spinosaur_at(v.grid, mid.x, mid.y, roll) {
-        return bank(v, corner, roll);
+    if spinosaur_at(v.grid, mid.x, mid.y, roll)
+        && let Some(s) = bank(v, corner, roll)
+    {
+        return Some(s);
     }
     let Some(sight) = sought(v.grid.spec.snapshot, lat, lon, roll) else {
         // Sample one shrub tile well inside the cell, leaving space around its centre
@@ -107,30 +109,29 @@ pub fn island(h: &herds::Habitat) -> Option<Sighting> {
 
 /// A spinosaur on a bank in the cell at `corner`, facing water it can wade in, if there is one.
 fn bank(v: &Land<'_>, corner: DVec2, roll: u32) -> Option<Sighting> {
-    /// How far (m) from the water it stands, and the ways it looks for that in.
-    const NEAR_M: f64 = 14.;
+    /// How far (m) from the water it stands, at the least and the most, and the ways it looks for
+    /// that in.
+    const NEAR_M: [u32; 2] = [6, 14];
     const WAYS: u32 = 8;
     let step = CELL_M / f64::from(BANKS);
+    let depth = |q: DVec2| drawn_spot(v.grid, v.settings, q).depth_m();
     (0..BANKS * BANKS).find_map(|k| {
         let jitter = DVec2::new(seed_unit(roll, 20 + 2 * k), seed_unit(roll, 21 + 2 * k));
         let p = corner + (DVec2::new(f64::from(k % BANKS), f64::from(k / BANKS)) + jitter) * step;
-        let dry = |q: DVec2| drawn_spot(v.grid, v.settings, q).depth_m() == 0.;
-        if near_drawn_water(v.grid, p.x, p.y) {
+        // Most of the land is far from any water.
+        if !near_drawn_water(v.grid, p.x, p.y) || depth(p) > 0. {
             return None;
         }
         (0..WAYS).find_map(|i| {
             let way = DVec2::from_angle(f64::from(i) * std::f64::consts::TAU / f64::from(WAYS));
-            let q = p + way * NEAR_M;
-            let water = blended_water(v.grid, q.x, q.y);
-            if water.thickness_m <= 0. || !dry(p) {
-                return None;
-            }
-            // Its feet stay dry, and the water shelves.
-            let edge = (1..=7)
-                .map(|m| p + way * 2. * f64::from(m))
-                .find(|q| !dry(*q))?;
-            let depth = |m: f64| drawn_spot(v.grid, v.settings, edge + way * m).depth_m();
-            let shelves = [2., 5.].iter().any(|m| (0.3..=1.2).contains(&depth(*m)));
+            let edge = (2..=NEAR_M[1])
+                .step_by(2)
+                .find(|m| depth(p + way * f64::from(*m)) > 0.)
+                .filter(|m| *m >= NEAR_M[0])?;
+            // The water shelves, so that it can wade in.
+            let shelves = [2, 5]
+                .iter()
+                .any(|m| (0.3..=1.2).contains(&depth(p + way * f64::from(edge + m))));
             let ground = drawn_spot(v.grid, v.settings, p).ground_m;
             shelves.then(|| Sighting {
                 sight: Sight::Land(Creature::Ancient(Ancient::Spinosaur)),
