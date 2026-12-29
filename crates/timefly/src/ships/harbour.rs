@@ -11,7 +11,8 @@
 //!   hull. Where the nearest craft finds no berth (a deep-draught ship off a shallow river), the
 //!   harbour moors the next nearest that does (owner, 2026-12-05: "moor local river craft when
 //!   the lane's ship can't fit"). A harbour with no such route near moors nothing, and none
-//!   moors a raider's ships.
+//!   moors a raider's ships
+//!   or a cruise ship ([`super::cruise_pier`] has those).
 //! - **Streaming.** Harbours follow the shown settlement tiles: a tile's boats are moored when the
 //!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
 //!   the tiles are not yet placed from it.
@@ -108,7 +109,12 @@ pub fn harbour_vessels(shown: &[ShownRoute], at: DVec2, standing: bool) -> Vec<u
         let mut found: Vec<(usize, f64)> = shown
             .iter()
             .filter(|r| river == matches!(vessels[r.vessel].water, Water::River { .. }))
-            .filter(|r| !is_submarine(&vessels[r.vessel].type_id) && !vessels[r.vessel].raids)
+            .filter(|r| {
+                let v = &vessels[r.vessel];
+                let elsewhere =
+                    is_submarine(&v.type_id) || super::cruise::of_type(&v.type_id).is_some();
+                !elsewhere && !v.raids
+            })
             .filter_map(|r| {
                 let d = r
                     .path
@@ -212,6 +218,12 @@ pub fn moor_boats(
         .iter()
         .flat_map(|dock| dock.berths().collect::<Vec<_>>())
         .map(|b| (b.origin + b.out * 40.0, f64::from(b.length_m)))
+        // And the cruise ports theirs.
+        .chain(
+            timefly_core::transport::cruise_berths::for_region(&grid.spec)
+                .iter()
+                .map(|b| (b.ship_at(), b.pier_length_m())),
+        )
         .collect();
     harbours
         .by_tile

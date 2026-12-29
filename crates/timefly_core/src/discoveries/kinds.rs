@@ -22,10 +22,12 @@ use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
+use crate::settlement::solar;
 use crate::settlement::wind::Mill;
 use crate::transport::buses::cars::Car as Auto;
 use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
+use crate::transport::buses::trikes::Trike;
 use crate::transport::{cable, stock::Car, tanks::Tank};
 use crate::voxel::RockKind;
 use std::collections::HashMap;
@@ -44,6 +46,7 @@ pub enum Section {
     Volcanoes,
     Shipwrecks,
     Windmills,
+    Solar,
     Landmarks(LandmarkType),
 }
 
@@ -86,7 +89,12 @@ impl Chapter {
             Chapter::Phenomena => vec![Section::Phenomena],
             Chapter::Landmarks => {
                 let types = LandmarkType::ALL.map(Section::Landmarks);
-                let more = [Section::Windmills, Section::Shipwrecks, Section::Volcanoes];
+                let more = [
+                    Section::Windmills,
+                    Section::Solar,
+                    Section::Shipwrecks,
+                    Section::Volcanoes,
+                ];
                 types.into_iter().chain(more).collect()
             }
         }
@@ -106,6 +114,7 @@ impl Section {
             Section::Volcanoes => "Volcanoes",
             Section::Shipwrecks => "Shipwrecks",
             Section::Windmills => "Windmills and wind turbines",
+            Section::Solar => "Solar power",
             Section::Landmarks(kind) => kind.name(),
         }
     }
@@ -267,6 +276,11 @@ impl Find {
         Find::known(windmill(mill).0)
     }
 
+    /// A solar farm with such rows, or a tower that mirrors shine at.
+    pub fn solar(kind: Option<solar::Kind>) -> Find {
+        Find::known(kind.map_or(SOLAR_TOWER, solar_farm).0)
+    }
+
     pub fn aircraft(model: Model) -> Find {
         Find::known(&variant_id("plane", model))
     }
@@ -402,6 +416,17 @@ const COMBINE_HARVESTER: (&str, &str) = ("farm/combine-harvester", "Combine harv
 
 const WIND_TURBINE: (&str, &str) = ("wind/turbine", "Wind turbine");
 
+const SOLAR_TOWER: (&str, &str) = ("solar/tower", "Solar power tower");
+
+fn solar_farm(kind: solar::Kind) -> (&'static str, &'static str) {
+    match kind {
+        solar::Kind::Fixed => ("solar/panels", "Solar farm"),
+        solar::Kind::Tracked => ("solar/tracking-panels", "Solar farm that follows the sun"),
+        solar::Kind::Troughs => ("solar/troughs", "Solar troughs"),
+        solar::Kind::Mirrors => ("solar/mirrors", "Field of solar mirrors"),
+    }
+}
+
 fn windmill(mill: Mill) -> (&'static str, &'static str) {
     match mill {
         Mill::Post => ("wind/post-mill", "Post mill"),
@@ -430,6 +455,7 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
         Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
         Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
         Bus::Car(car) => auto(car),
+        Bus::Trike(trike, _) => self::trike(trike),
         Bus::Cart(cart) => self::cart(cart),
     }
 }
@@ -444,6 +470,16 @@ fn auto(car: Auto) -> (&'static str, &'static str) {
         Auto::Minivan => ("cab/minivan", "Yellow minivan cab"),
         Auto::Robotaxi => ("car/robotaxi", "Self-driving car"),
         Auto::RobotaxiVan => ("car/robotaxi-van", "Self-driving van"),
+    }
+}
+
+fn trike(trike: Trike) -> (&'static str, &'static str) {
+    match trike {
+        Trike::Auto => ("trike/auto", "Auto rickshaw"),
+        Trike::TukTuk => ("trike/tuk-tuk", "Tuk-tuk"),
+        Trike::Remork => ("trike/remork", "Cambodian remork"),
+        Trike::Tricycle => ("trike/tricycle", "Philippine tricycle"),
+        Trike::Mototaxi => ("trike/mototaxi", "Mototaxi"),
     }
 }
 
@@ -965,6 +1001,10 @@ impl Catalogue {
         }
         for (id, name) in Mill::ALL.map(windmill).into_iter().chain([WIND_TURBINE]) {
             self.add(id.into(), name, Section::Windmills);
+        }
+        let farms = solar::Kind::ALL.map(solar_farm);
+        for (id, name) in farms.into_iter().chain([SOLAR_TOWER]) {
+            self.add(id.into(), name, Section::Solar);
         }
         for class in Tank::all() {
             self.add(

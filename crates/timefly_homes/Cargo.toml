@@ -9,6 +9,7 @@ edition = "2024"
 # spawns them.
 [dependencies]
 timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
 timefly_settlement = { path = "../timefly_settlement" }
 timefly_texgen = { path = "../timefly_texgen" }
 bevy_asset = "0.20"

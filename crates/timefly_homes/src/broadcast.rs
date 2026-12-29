@@ -1,6 +1,15 @@
-//! What is on television: the news of about 1950, read by two people in turn, and a game of Pong,
-//! which people played on their sets from 1972 on. Each is drawn a frame at a time from the time
-//! alone, so that every set shows the same.
+//! What is on television: the news of about 1950, read by two people in turn; a game of Pong, which
+//! people played on their sets from 1972 on; the games in colour that came after it; and, today,
+//! Time Fly. Each is drawn a frame at a time from the time alone, so that every set that has it on
+//! shows the same.
+
+mod blocks;
+mod bricks;
+mod canvas;
+mod invaders;
+mod maze;
+mod runner;
+mod time_fly;
 
 use std::sync::OnceLock;
 
@@ -9,41 +18,74 @@ use timefly_core::deep_time::YearCe;
 use timefly_texgen::{hash3, ramp, smooth, unit};
 
 use crate::patch::Surface;
+use crate::style::Dice;
+use canvas::{Canvas, GAME_HZ};
 
-/// A picture's size (texels).
-pub const WIDE: u32 = 128;
-pub const HIGH: u32 = 96;
+/// The size (texels) of a picture on a tube.
+const WIDE: u32 = 128;
+const HIGH: u32 = 96;
+
+/// From when on sets are flat and wide.
+pub const FLAT_FROM_CE: f64 = 2008.0;
 
 /// What a set shows.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Programme {
     News,
     Pong,
+    Maze,
+    Blocks,
+    Invaders,
+    Bricks,
+    Runner,
+    /// This game, on a flat screen.
+    TimeFly,
 }
 
 impl Programme {
-    pub const ALL: [Programme; 2] = [Programme::News, Programme::Pong];
+    pub const ALL: [Programme; 8] = [
+        Programme::News,
+        Programme::Pong,
+        Programme::Maze,
+        Programme::Blocks,
+        Programme::Invaders,
+        Programme::Bricks,
+        Programme::Runner,
+        Programme::TimeFly,
+    ];
+    /// The games in colour, which the sets of about 1991 have one each of.
+    pub const GAMES: [Programme; 5] = [
+        Programme::Maze,
+        Programme::Blocks,
+        Programme::Invaders,
+        Programme::Bricks,
+        Programme::Runner,
+    ];
 
-    /// What the sets of `year` show, if it moves.
-    pub fn of(YearCe(year): YearCe) -> Option<Self> {
+    /// What a set of `year` shows.
+    pub fn of(YearCe(year): YearCe, dice: &mut Dice) -> Self {
         match year {
-            y if y < 1965.0 => Some(Programme::News),
-            y if y < 1985.0 => Some(Programme::Pong),
-            _ => None,
+            y if y < 1965.0 => Programme::News,
+            y if y < 1985.0 => Programme::Pong,
+            y if y < FLAT_FROM_CE => dice.pick(&Self::GAMES),
+            _ => Programme::TimeFly,
         }
     }
 
-    /// The surface its picture is.
-    pub fn surface(self) -> Surface {
+    /// How wide and high (texels) its picture is.
+    pub fn size(self) -> [u32; 2] {
         match self {
-            Programme::News => Surface::News,
-            Programme::Pong => Surface::Pong,
+            Programme::TimeFly => time_fly::SIZE,
+            _ => [WIDE, HIGH],
         }
     }
 
     /// What `surface` shows, if it is a set's picture.
     pub fn on(surface: Surface) -> Option<Self> {
-        Self::ALL.into_iter().find(|p| p.surface() == surface)
+        match surface {
+            Surface::OnAir(programme) => Some(programme),
+            _ => None,
+        }
     }
 
     /// How many pictures a second it needs.
@@ -51,32 +93,48 @@ impl Programme {
         match self {
             Programme::News => 15.0,
             Programme::Pong => 30.0,
+            _ => GAME_HZ,
         }
     }
 
     /// Its picture `t` seconds in, as sRGB texels with alpha, from the top.
     pub fn picture(self, t: f32) -> Vec<u8> {
-        let grey: Box<dyn Fn(Vec2) -> f32> = match self {
+        let grey = |grey: f32| ([grey; 3], 0.05);
+        // The games' colours are clean: they come by a cable.
+        let game = |canvas: Canvas| move |x, y, _| (canvas.at(x, y), 0.02);
+        match self {
             Programme::News => {
                 let desk = NewsDesk::at(t);
-                Box::new(move |p| desk.grey(p))
+                self.on_tube(t, |_, _, p| grey(desk.grey(p)))
             }
             Programme::Pong => {
                 let game = Game::at(t);
-                Box::new(move |p| game.grey(p))
+                self.on_tube(t, |_, _, p| grey(game.grey(p)))
             }
-        };
+            Programme::Maze => self.on_tube(t, game(maze::picture(t))),
+            Programme::Blocks => self.on_tube(t, game(blocks::picture(t))),
+            Programme::Invaders => self.on_tube(t, game(invaders::picture(t))),
+            Programme::Bricks => self.on_tube(t, game(bricks::picture(t))),
+            Programme::Runner => self.on_tube(t, game(runner::picture(t))),
+            Programme::TimeFly => time_fly::picture(t),
+        }
+    }
+
+    /// The picture whose texels have the colours, and as much snow, as `paint` says for each and
+    /// its middle.
+    fn on_tube(self, t: f32, paint: impl Fn(u32, u32, Vec2) -> ([f32; 3], f32)) -> Vec<u8> {
         let tick = (t * self.rate_hz()) as u32;
         let tube = TUBE.get_or_init(tube);
         let mut texels = Vec::with_capacity((WIDE * HIGH * 4) as usize);
         for y in 0..HIGH {
             for x in 0..WIDE {
                 let p = vec2(x as f32 + 0.5, y as f32 + 0.5);
-                let snow = 0.05 * (unit(hash3(x, y, tick)) - 0.5);
+                let (colour, much) = paint(x, y, p);
+                let snow = much * (unit(hash3(x, y, tick)) - 0.5);
                 let shown = tube[(y * WIDE + x) as usize];
-                let c = ((grey(p) + snow) * shown).clamp(0.0, 1.0);
-                let c = (c * 255.0) as u8;
-                texels.extend([c, c, c, 255]);
+                let [r, g, b] =
+                    colour.map(|c| (((c + snow) * shown).clamp(0.0, 1.0) * 255.0) as u8);
+                texels.extend([r, g, b, 255]);
             }
         }
         texels
@@ -527,16 +585,23 @@ mod tests {
 
     #[test]
     fn each_age_has_its_programme() {
-        let on = |year: f64| Programme::of(YearCe(year));
-        assert_eq!(on(1950.0), Some(Programme::News));
-        assert_eq!(on(1974.0), Some(Programme::Pong));
-        assert_eq!(on(1991.0), None);
+        let mut dice = Dice::new(5);
+        let mut on = |year: f64| Programme::of(YearCe(year), &mut dice);
+        assert_eq!(on(1950.0), Programme::News);
+        assert_eq!(on(1974.0), Programme::Pong);
+        assert_eq!(on(2026.0), Programme::TimeFly);
+        // Each set of 1991 has one of the games, and there are some with each.
+        let games: Vec<_> = (0..100).map(|_| on(1991.0)).collect();
+        for game in Programme::GAMES {
+            assert!(games.iter().filter(|g| **g == game).count() > 8);
+        }
         for p in Programme::ALL {
-            assert_eq!(Programme::on(p.surface()), Some(p));
-            assert_eq!(p.picture(1.0).len(), (WIDE * HIGH * 4) as usize);
+            assert_eq!(Programme::on(Surface::OnAir(p)), Some(p));
+            let [wide, high] = p.size();
+            assert_eq!(p.picture(1.0).len(), (wide * high * 4) as usize);
             // It moves, and its corners are dark.
             assert_ne!(p.picture(2.0), p.picture(2.5));
-            assert!(mean(&p.picture(3.0), [0, 0], [2, 2]) < 4.0);
+            assert!(p == Programme::TimeFly || mean(&p.picture(3.0), [0, 0], [2, 2]) < 4.0);
         }
         assert_eq!(Programme::on(Surface::Plain), None);
     }

@@ -556,6 +556,13 @@ tables and answers that depend only on the place and the age.
   the place alone. `timefly_settlement::wind` stands them on a tile's ground and
   `wind_models` builds them; `settlement/wind.rs` in the settlement scene draws those near enough
   to see, whichever tile they came from, and turns them.
+- **Solar farms** (`timefly_core::settlement::solar`, `data/industry/solar*`): region generation files
+  the plants' outlines with the surveyed land (`Cover::Solar`), over any other cover, so trees, crops,
+  boulders and made-up villages keep off them. A triangle's code also holds its `Rows`: which way they
+  run, how far apart, and of what. `solar_ground` in `terrain.wesl` paints the rows from that, and
+  `timefly_settlement::solar` works out the same ones, a square at a time, to stand the panels, troughs
+  and mirrors on them; `settlement/solar.rs` in the settlement scene builds the squares near the fly.
+  They need no settlement tile. The towers of a region are all built when it opens.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -938,9 +945,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
   of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
   changes. New York's cabs and ambulances share the fleet. Where no table holds a town's streets
-  they are put together from the tiles' (`transport::buses::laid`): for carts, and for the cars that
-  drive themselves about American cities at the Present (`transport::buses::cars`), whose lidars
-  `buses::spin` turns on the streets and the highways alike.
+  they are put together from the tiles' (`transport::buses::laid`): for carts, for tuk-tuks and
+  other three-wheelers (`transport::buses::trikes`), and for the cars that drive themselves about
+  American cities at the Present (`transport::buses::cars`), whose lidars `buses::spin` turns on
+  the streets and the highways alike.
 - **Trucks** (`settlement/trucks.rs` in the settlement scene) carry shipping containers along the
   highways about the fly at the Present. As a settlement tile paints its highways
   (`timefly_settlement::roads::freeway`) it keeps them as stretches, leaving out
@@ -956,6 +964,14 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   so nothing has to be simulated for the docks out of sight. The region's ground is levelled under
   the yard and dredged before the quay (`works::grade`). Models: `timefly_settlement::docks`; the
   trucks and their companies are the highways'.
+- **Cruise ports** (`ships/cruise_pier.rs`): ships of the made-up line Ocean Circus at piers of
+  their own, from the year each [port](data/ports/README.md) is known to have had them.
+  `timefly_core::transport::cruise_berths` says which ship lies at a berth at a date, and where its
+  pier and causeway go; `works::grade` dredges the water there. The piers stand with the ferries'
+  landings (`ships/boating.rs`) and their ships are moored ones. `ships/cruise.rs` has the five
+  designs, at sea as well, and `ships/water_slides.rs` the slides on top of the two largest at the
+  Present. Every cargo ship has the name of another made-up company, Tijara Tides,
+  on its sides (`timefly_geom::lettering`).
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the

@@ -39,6 +39,7 @@ pub mod reach;
 pub mod remote;
 pub mod roads;
 mod shop_runs;
+pub mod solar;
 pub mod street_detail;
 pub mod street_fronts;
 pub mod street_signs;

@@ -96,7 +96,7 @@ pub fn mean_colour(mesh: &Mesh) -> Vec3 {
 
 /// A round (or many-sided) body about the y axis through the `(y, radius)` points of `outline`,
 /// from the bottom up. Its first side faces +X.
-fn turned(b: &mut Builder, outline: &[(f32, f32)], sides: usize, middle: Vec3) {
+pub(crate) fn turned(b: &mut Builder, outline: &[(f32, f32)], sides: usize, middle: Vec3) {
     let point = |(y, r): (f32, f32), k: usize| {
         let (s, c) = (TAU * ((k % sides) as f32 + 0.5) / sides as f32).sin_cos();
         middle + Vec3::new(r * c, y, r * s)

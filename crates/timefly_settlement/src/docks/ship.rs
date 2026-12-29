@@ -2,6 +2,7 @@
 //! the bridge, set well aft.
 
 use timefly_core::transport::docks::{ABREAST_M, BAY_M, BIG, Berth, TALL_M, mix};
+use timefly_geom::lettering;
 
 use super::{BLACK, GLASS, HOUSE, Paints, Rgb};
 use crate::prelude::*;
@@ -15,6 +16,8 @@ const HULLS: [Rgb; 5] = [
     [40, 42, 46],
 ];
 const BOTTOM: Rgb = [132, 42, 34];
+/// The line that every cargo ship sails for, a made-up company (Tony, 2026-12-29).
+const LINE: &str = "TIJARA TIDES";
 const HATCH: Rgb = [112, 66, 50];
 /// How deep it lies in the water, and how high the red shows over it (m).
 const DRAFT_M: f32 = 9.0;
@@ -119,10 +122,31 @@ pub(super) fn hull(m: &mut Paints, berth: &Berth) {
             [x + 6.3, class.hatch, z + wide / 2.0],
         );
     }
+    name(m, berth, deck);
     superstructure(m, berth, deck);
     // The foremast.
     let foot = Vec3::new(half * 0.93, deck + 4.0, z);
     m.bar(HOUSE, foot, foot + Vec3::Y * 11.0, 0.3);
+}
+
+/// The line's name down both sides, amidships, where they are flat.
+fn name(m: &mut Paints, berth: &Berth, deck: f32) {
+    let class = berth.class;
+    let long = lettering::length(LINE);
+    let tall = (0.62 * (deck - BOOT_M)).min(0.6 * class.length / long);
+    let foot = BOOT_M + (deck - BOOT_M - tall) / 2.0;
+    let letters = lettering::pieces(LINE);
+    for side in [-1.0, 1.0f32] {
+        let z = berth.ship_z() + side * (class.beam / 2.0 + 0.06);
+        // To the right for one who reads it from the water or the quay.
+        let at = |p: Vec2| {
+            let x = side * (p.x - long / 2.0) * tall - 0.06 * class.length;
+            Vec3::new(x, foot + p.y * tall, z)
+        };
+        for corners in &letters {
+            face(m, HOUSE, corners.map(at), false);
+        }
+    }
 }
 
 /// The top of the house over the water, so that the bridge sees over the containers (m).
@@ -231,6 +255,26 @@ mod tests {
                 assert_eq!(abreast(&b, bay.round() as i32), class.rows);
             }
             assert!(bays(&b).count() >= 9);
+        }
+    }
+
+    #[test]
+    fn the_lines_name_is_on_both_sides() {
+        for class in [SMALL, BIG] {
+            let b = berth(class);
+            let mut m = Paints::default();
+            name(&mut m, &b, class.hatch - 1.8);
+            for side in [-1.0, 1.0f32] {
+                let faces = m.0.iter().flat_map(|(_, b)| b.faces());
+                let outward = faces.filter(|[a, b, c]| (*b - *a).cross(*c - *a).z * side > 0.0);
+                let xs = outward.flatten().map(|p| {
+                    assert!((p.z - b.ship_z()) * side > class.beam / 2.0);
+                    p.x
+                });
+                let (from, to) = xs.fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(x), b.max(x)));
+                assert!(to - from > 0.15 * class.length);
+                assert!(from > -0.43 * class.length && to < 0.25 * class.length);
+            }
         }
     }
 

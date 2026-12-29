@@ -17,6 +17,8 @@
   "hydrology/lake_outlines.bin": {"bytes": 3860907, "sha256": "467b3f15c6f62d661bc872ff037828bc0999aac6aead5a04b034af52700ab0d7"},
   "hydrology/ohm/waterways.bin": {"bytes": 3624855, "sha256": "3a1c2bc4a5047f4a424d84471c31d7824af41fad49303c8b9a9ff58054d1ebcf"},
   "hydrology/rivers_hybrid.json": {"bytes": 10223151, "sha256": "32bb2fd2560a3ea200c27f06363e2edc08482519ae96754b1c4f3ee7162c8369"},
+  "industry/solar_sam.bin": {"bytes": 5363202, "sha256": "4b75a39f9a57e09849ba831a715a5f25135267fc08d244f91a3fa1e1c29e92f6"},
+  "industry/solar_osm.bin": {"bytes": 3693618, "sha256": "864cb8da926149749644904be0fe4aad6d5e391d96b74232b22e9f52c86224c5"},
   "industry/wind.bin": {"bytes": 2490279, "sha256": "9613b25dfc62c26c02879a47921c3f4dfaff77c0e693306709aebaf4472d895a"},
   "landuse/ohm/polygons.bin": {"bytes": 9699953, "sha256": "29d688a844cd7a99cc7aed42697e53f12cb1a97f816afab55f05cb4844f63129"},
   "terrain/fine_relief.bin": {"bytes": 2616296, "sha256": "17238edcc8dfa3b3570824397c7f6a102e67c7b75377ffa6aa0a9c2ac46ef650"},

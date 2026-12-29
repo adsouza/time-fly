@@ -31,3 +31,31 @@ PYTHONPATH=tools/bake uv run --script tools/bakers/bake_port_quays.py /tmp/port-
 ```
 
 [bake_port_quays.py](../../tools/bakers/bake_port_quays.py) describes how the quays are fitted.
+
+# Cruise ports
+
+[cruise_berths.json](cruise_berths.json) is a separate database derived from © OpenStreetMap
+contributors, under the same licence and by the same way. It lists 156 berths at 98 of the world's
+big cruise ports, where ships of Ocean Circus, a made-up company, lie at piers. A row holds
+
+- `at`: the latitude and longitude of the middle of the pier's edge,
+- `out`: the bearing out over the water, in degrees,
+- `ship`: the largest kind of ship that comes there (`giant`, `modern`, `expedition` or `sail`),
+- `prow`: 1 where the ship's prow points to the right of one who looks from the water to the pier,
+  otherwise -1,
+- `way` and `reach`: which way a causeway leads to the land (`back` from the pier's middle, or on past
+  an end, `ahead` or `astern`) and how far it is, in metres,
+- `from`, `until` and `name`: the port's years and name.
+
+[cruise_ports.json](cruise_ports.json) has the ports and is edited by hand: where their ships lie,
+how many berths to lay, the largest kind of ship, and the years with the pages they come from. A
+port without `from` shows at the Present only. So far 16 have it. The berths are fitted to the shores
+that the game draws and to OpenStreetMap's piers, so they can be some tens of metres off the real
+ones. Ten ports lie where the game has no fine shore yet and get no berth: Cozumel's Punta Langosta,
+Grand Turk, Falmouth, Castries, Roatán, Costa Maya, Bermuda, Civitavecchia, Hamburg and Flåm.
+
+After a change to either the ports or the drawn shores:
+
+```sh
+PYTHONPATH=tools/bake uv run --script tools/bakers/bake_cruise_berths.py /tmp/cruise-cache
+```

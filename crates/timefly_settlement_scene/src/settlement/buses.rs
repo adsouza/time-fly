@@ -1,5 +1,5 @@
 //! London's and Karachi's buses, New York's cabs and ambulances, the cars that drive themselves
-//! and the carts and carriages of every other town, of the kinds that drove in the year shown,
+//! and the tuk-tuks, carts and carriages of other towns, of the kinds that drove in the year shown,
 //! driving the streets about the fly ([`timefly_core::transport::buses`]): puts them where the
 //! core's motion says, on the roads the settlement tiles draw ([`streets`]). The traffic lights
 //! they change are drawn with the rest of the street detail ([`super::street_detail`]).
@@ -34,8 +34,8 @@ mod streets;
 
 /// No buses drive while the fly is higher than this over the ground (m).
 const CEILING_M: f64 = 1_000.0;
-/// How many buses are heard at once, the nearest, but those with a siren before any other: the
-/// other sounds need room too.
+/// How many buses are heard at once, the nearest, but those with a siren or a song before any
+/// other: the other sounds need room too.
 const HEARD: usize = 2;
 /// How long (s) one half of an ambulance's lamps shine before the other half do.
 const BEAT_S: f64 = 0.33;
@@ -86,6 +86,11 @@ fn petrol(idle: f32, speed: f32) -> Voice {
     Voice::pitched(Cue::DieselTrain, idle + 0.03 * speed).at(-14.0)
 }
 
+/// The one cylinder of a three-wheeler.
+fn putter(speed: f32) -> Voice {
+    Voice::pitched(Cue::TukTuk, 0.75 + 0.07 * speed).at(-8.0)
+}
+
 /// Turns the lidars on the cars that drive themselves.
 pub(super) fn spin(time: Res<Time<Virtual>>, mut lidars: Query<&mut Transform, With<Spins>>) {
     let turns = (time.elapsed_secs_f64() * f64::from(TURNS_A_SECOND)).fract() as f32;
@@ -112,6 +117,7 @@ fn voice(kind: Kind, speed: f64) -> Option<Voice> {
         // Four or six small cylinders, or a hybrid's.
         Kind::Car(Car::ModelK | Car::Suv) => return Some(petrol(1.45, speed)),
         Kind::Car(_) => return Some(petrol(1.25, speed)),
+        Kind::Trike(..) => return Some(putter(speed)),
         // A petrol engine, lighter than the diesels.
         Kind::Ns => 1.3,
         Kind::Rt | Kind::Routemaster => 0.95,
@@ -217,8 +223,9 @@ impl OnTheRoad {
         let mut heard: Vec<&Bus> = buses.iter().collect();
         heard.sort_by(|a, b| {
             let far = |b: &Bus| b.pose().at.distance_squared(eye);
-            let siren_first = b.on_call().cmp(&a.on_call());
-            siren_first.then(far(a).total_cmp(&far(b)))
+            let loud = |b: &Bus| b.on_call() || b.kind == Kind::Minibus;
+            let loud_first = loud(b).cmp(&loud(a));
+            loud_first.then(far(a).total_cmp(&far(b)))
         });
         for (rank, bus) in heard.into_iter().enumerate() {
             let pose = bus.pose();

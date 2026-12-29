@@ -59,7 +59,10 @@ pub fn gear(type_id: &str) -> Option<Gear> {
     Some(match type_id {
         "steamship" | "oil-tanker" | "bulk-carrier" | "cargo-ship" | "motor-barge" => steel(1, 1),
         "mail-liner" | "ferry" | "river-cargo-ship" => steel(1, 2),
-        "cruise-ship" => steel(2, 2),
+        "classic-cruise-ship" | "cruise-ship" | "expedition-ship" => steel(2, 2),
+        // On three pods that steer it.
+        "giant-cruise-ship" => steel(0, 3),
+        "sailing-cruise-ship" => steel(1, 1),
         "express-liner" | "deco-liner" => steel(1, 4),
         // Its four propellers hang on pods that steer it.
         "atlantic-liner" => steel(0, 4),

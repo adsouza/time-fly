@@ -148,6 +148,29 @@ pub fn driver(kind: Kind, garb: Garb) -> Option<Parts> {
     Some(shapes.round_parts())
 }
 
+/// How the driver of a three-wheeler looks.
+pub(super) struct Rider {
+    pub shirt: [u8; 3],
+    pub trousers: [u8; 3],
+    pub skin: [u8; 3],
+    pub cap: Option<[u8; 3]>,
+}
+
+/// A driver whose hips are at `seat`, with their hands on the bars before them.
+pub(super) fn ride(shapes: &mut Shapes, seat: Vec3, rider: &Rider) {
+    let dress = Dress {
+        coat: rider.shirt,
+        legs: rider.trousers,
+        robe: false,
+        shoes: DARK,
+        skin: rider.skin,
+        hair: DARK,
+        beard: false,
+        hat: rider.cap.map_or((Hat::Bare, DARK), |c| (Hat::Cap, c)),
+    };
+    seated(shapes, seat, &dress);
+}
+
 /// A figure whose hips are at `seat`, looking ahead.
 fn seated(shapes: &mut Shapes, seat: Vec3, dress: &Dress) {
     let v = |x: f32, y: f32, z: f32| seat + Vec3::new(x, y, z);

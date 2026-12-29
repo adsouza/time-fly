@@ -436,8 +436,18 @@ fn every_kit_keeps_to_its_hull() {
             + g.sails.len()
             + usize::from(g.oars.is_some())
             + usize::from(g.wheel.is_some());
-        assert!(draws <= 8, "{}: {draws} draws", t.id);
-        let most = if kit.shields.is_some() { 2_800 } else { 2_000 };
+        // A cruise ship is the largest thing on the water, and few are ever near.
+        let cruises = cruise::of_type(&t.id).is_some();
+        assert!(
+            draws <= if cruises { 13 } else { 8 },
+            "{}: {draws} draws",
+            t.id
+        );
+        let most = match (cruises, kit.shields.is_some()) {
+            (true, _) => 9_000,
+            (_, true) => 2_800,
+            _ => 2_000,
+        };
         assert!(triangles < most, "{}: {triangles}", t.id);
     }
     // The river types sail first.
@@ -798,11 +808,12 @@ fn distant_route_points_are_dropped_without_joining_separate_visits() {
 #[test]
 fn passenger_generations_have_distinct_profiles_and_working_funnels() {
     let archive = archived_liners();
-    for (id, age, stacks, working) in [
-        ("ocean-mail", 136., 2, 2),
-        ("ocean-express", 97., 4, 3),
-        ("ocean-normandie", 91., 3, 2),
-        ("ocean-cunard", 0., 1, 0),
+    // Each stack is its casing and its mouth, but for a cruise ship's, in its big top.
+    for (id, age, funnels, working) in [
+        ("ocean-mail", 136., 4, 2),
+        ("ocean-express", 97., 8, 3),
+        ("ocean-normandie", 91., 6, 2),
+        ("ocean-cunard", 0., 2, 0),
         ("ocean-alaska", 0., 1, 0),
     ] {
         let v = shipped_vessels()
@@ -813,7 +824,7 @@ fn passenger_generations_have_distinct_profiles_and_working_funnels() {
         assert!(sails(v, YearsBp(age)));
         assert_eq!(sails(v, YearsBp(0.)), age == 0.);
         let kit = kits::kit(&v.type_id).unwrap();
-        assert_eq!(kit.funnels.len(), stacks * 2);
+        assert_eq!(kit.funnels.len(), funnels);
         let mouths = exhausts(&kit, v.hull.length_m as f32);
         assert_eq!(mouths.len(), working);
         assert!(mouths.iter().all(|p| p.y > kit.form.deck_m + 15.));
@@ -1071,7 +1082,8 @@ fn a_submarine_shows_its_periscope_above_and_its_hull_below() {
     assert_eq!(turned.translation, foot);
     assert!((turned.rotation * Vec3::Y - Vec3::Y).length() < 1e-6);
     assert!((turned.rotation * Vec3::X - Vec3::X).length() > 0.1);
-    // Of two routes by a quay, only the ship's moors a vessel there.
+    // Of three routes by a quay, only the cargo ship's moors a vessel there: a cruise
+    // ship lies at its own pier.
     let index = |id: &str| vessels.iter().position(|v| v.id == id).unwrap();
     let route = |id: &str| ShownRoute {
         vessel: index(id),
@@ -1080,10 +1092,14 @@ fn a_submarine_shows_its_periscope_above_and_its_hull_below() {
             vec![1_000.0; 2],
         )),
     };
-    let shown = [route("sub-kilo-hormuz"), route("ocean-med")];
+    let shown = [
+        route("sub-kilo-hormuz"),
+        route("cruise-med-west"),
+        route("med-west-cargo"),
+    ];
     assert_eq!(
         harbour::harbour_vessels(&shown, DVec2::Y * 100.0, true),
-        vec![index("ocean-med")]
+        vec![index("med-west-cargo")]
     );
 }
 

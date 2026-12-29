@@ -1376,6 +1376,10 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 Turbines and surviving windmills stand where OpenStreetMap, GOWIRES, the US Wind Turbine Database and Wikidata place them. Two hand-kept tables add the mills that villages once had and the pumps that stood out in the country, by century and kind. [Wind turbines, windmills and wind pumps](industry/wind_README.md)
 
+## Solar farms
+
+Today's solar farms lie where OpenStreetMap and TransitionZero's Solar Asset Mapper map them, with their rows the way that the mapped ones run. A hand-kept table adds the first plants in the Mojave, which stood in 1991, and the towers that fields of mirrors shine at. The two world tables have licences of their own, one of them non-commercial (CC BY-NC 4.0). [Solar farms](industry/solar_README.md)
+
 ## Modern waterfront piers
 
 The 2026 view streams 10,987 decks and 797 buildings across 177 survey areas.

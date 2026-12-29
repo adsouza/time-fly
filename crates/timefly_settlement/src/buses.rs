@@ -1,7 +1,8 @@
 //! London's double-deckers of every age, Karachi's minibus, New York's ambulances and cabs, cars
-//! that drive themselves, and the carts and carriages of any town ([`Kind`]). Each model looks along +X with y = 0 the road and its middle
-//! at the origin; the pavement is on its left (−Z) where one keeps left. What animals draw is
-//! modelled in parts, for they and its wheels move ([`beasts`]).
+//! that drive themselves, three-wheelers for hire, and the carts and carriages of any town
+//! ([`Kind`]). Each model looks along +X with y = 0 the road and its middle at the origin; the
+//! pavement is on its left (−Z) where one keeps left. What animals draw is modelled in parts, for
+//! they and its wheels move ([`beasts`]).
 use crate::prelude::*;
 use bevy_mesh::Mesh;
 use canvas::Canvas;
@@ -23,6 +24,7 @@ mod low_floor;
 mod metrobus;
 mod minibus;
 mod ns;
+mod trikes;
 mod wheels;
 
 pub use display::routes;
@@ -115,14 +117,16 @@ const fn level(y: f32, front: f32, back: f32, side: f32, cut: f32) -> Level {
 impl Level {
     fn ring(self) -> [Vec3; 8] {
         let (f, b, s, c) = (self.front, -self.back, self.side, self.cut);
+        // A short body's back corners are cut less, or they would cross the front ones.
+        let e = c.min(f - c - b).max(0.0);
         [
             (f, -s + c),
             (f, s - c),
             (f - c, s),
-            (b + c, s),
-            (b, s - c),
-            (b, -s + c),
-            (b + c, -s),
+            (b + e, s),
+            (b, s - e),
+            (b, -s + e),
+            (b + e, -s),
             (f - c, -s),
         ]
         .map(|(x, z)| Vec3::new(x, self.y, z))
@@ -228,6 +232,10 @@ pub fn model(kind: Kind) -> Parts {
             cars::build(car, &mut shapes);
             return shapes.round_parts();
         }
+        Kind::Trike(trike, _) => {
+            trikes::build(trike, &mut shapes);
+            return shapes.round_parts();
+        }
         Kind::Cart(cart) => carts::build(cart, &mut shapes),
     }
     shapes.parts()
@@ -245,6 +253,7 @@ pub fn livery(kind: Kind, id: usize) -> [[u8; 3]; 2] {
         Kind::Minibus => minibus::colours(id),
         Kind::Knifeboard | Kind::GardenSeat => [horses::livery(id % routes(kind).len()); 2],
         Kind::Car(car) => cars::livery(car, id),
+        Kind::Trike(_, hue) => trikes::livery(hue, id),
         Kind::Cart(cart) => carts::livery(cart, id),
         _ => [RED; 2],
     }
@@ -263,6 +272,7 @@ pub fn height_m(kind: Kind) -> f32 {
         Kind::Minibus => minibus::HEIGHT_M,
         Kind::NycEms | Kind::Fdny => ambulance::HEIGHT_M,
         Kind::Car(car) => cars::size(car)[0],
+        Kind::Trike(trike, _) => trikes::size(trike)[0],
         Kind::Cart(cart) => carts::body(cart).top,
     }
 }
@@ -280,6 +290,7 @@ fn half_width_m(kind: Kind) -> f32 {
         Kind::Minibus => minibus::SIDE,
         Kind::NycEms | Kind::Fdny => ambulance::SIDE,
         Kind::Car(car) => cars::size(car)[1],
+        Kind::Trike(trike, _) => trikes::size(trike)[1],
         Kind::Cart(cart) => carts::body(cart).side,
     }
 }
@@ -399,7 +410,8 @@ mod tests {
             if !matches!(kind, Kind::Cart(_)) {
                 // A cab could be any colour before 1967.
                 let old = matches!(kind, Kind::Car(Car::ModelK | Car::CheckerA4));
-                let differ = kind.is_drawn() || kind == Kind::Minibus || old;
+                let any = matches!(kind, Kind::Minibus | Kind::Trike(..));
+                let differ = kind.is_drawn() || any || old;
                 assert_eq!(painted, differ, "{kind:?}");
             }
         }
