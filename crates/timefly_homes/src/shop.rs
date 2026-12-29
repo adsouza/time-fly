@@ -693,7 +693,14 @@ fn stocked(shop: &Shop, room: &mut Filled) {
         return;
     }
     let ware = room.dice.pick(front);
-    room.stand(at, d - 0.6, |m| goods::display(m, shown, ware));
+    if shop.trade == Trade::Electronics && services::PEAR_YEARS.contains(&year) {
+        room.stand(at, d - 0.6, |m| {
+            goods::display_beside(m, shown, ware, services::PEAR_M);
+            services::pear_computer(m, goods::DISPLAY_M);
+        });
+    } else {
+        room.stand(at, d - 0.6, |m| goods::display(m, shown, ware));
+    }
     let side = w / 2.0 - 0.02;
     match shop.trade {
         Trade::Draper | Trade::Hatter | Trade::Boutique => {

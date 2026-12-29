@@ -250,15 +250,35 @@ impl Maker<'_> {
         } else {
             [1.35, 1.5, 1.65]
         };
+        self.picture(
+            S::OnAir(programme),
+            light,
+            [lo, hi],
+            z,
+            [0.0, 0.0, 1.0, 1.0],
+        );
+        self.glow(self.out.patches.len() - 1);
+    }
+
+    /// A picture from one corner to the other at `z`, facing +z: the part of `surface`'s texture
+    /// from its left and top to its right and bottom.
+    pub(crate) fn picture(
+        &mut self,
+        surface: S,
+        colour: Tint,
+        ends: [[f32; 2]; 2],
+        z: f32,
+        [left, top, right, bottom]: [f32; 4],
+    ) {
         let at = [[0, 0], [1, 0], [1, 1], [0, 1]];
-        let ends = [lo, hi];
+        let (across, down) = ([left, right], [bottom, top]);
         self.out.patches.push(Patch {
-            surface: S::OnAir(programme),
-            colour: light,
-            glows: true,
+            surface,
+            colour,
+            glows: false,
             at: at.map(|[i, j]: [usize; 2]| v(ends[i][0], ends[j][1], z)),
             normal: [Vec3::Z; 4],
-            uv: at.map(|[i, j]| Vec2::new(i as f32, 1.0 - j as f32)),
+            uv: at.map(|[i, j]| Vec2::new(across[i], down[j])),
         });
     }
 

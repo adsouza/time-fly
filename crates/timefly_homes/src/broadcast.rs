@@ -6,9 +6,11 @@
 mod blocks;
 mod bricks;
 mod canvas;
+mod desk;
 mod invaders;
 mod maze;
 mod runner;
+mod screen;
 mod time_fly;
 
 use std::sync::OnceLock;
@@ -40,10 +42,13 @@ pub enum Programme {
     Runner,
     /// This game, on a flat screen.
     TimeFly,
+    /// The files, or a table of figures, of a computer in a shop about 1991.
+    Files,
+    Table,
 }
 
 impl Programme {
-    pub const ALL: [Programme; 8] = [
+    pub const ALL: [Programme; 10] = [
         Programme::News,
         Programme::Pong,
         Programme::Maze,
@@ -52,6 +57,8 @@ impl Programme {
         Programme::Bricks,
         Programme::Runner,
         Programme::TimeFly,
+        Programme::Files,
+        Programme::Table,
     ];
     /// The games in colour, which the sets of about 1991 have one each of.
     pub const GAMES: [Programme; 5] = [
@@ -76,6 +83,7 @@ impl Programme {
     pub fn size(self) -> [u32; 2] {
         match self {
             Programme::TimeFly => time_fly::SIZE,
+            Programme::Files | Programme::Table => desk::SIZE,
             _ => [WIDE, HIGH],
         }
     }
@@ -93,6 +101,7 @@ impl Programme {
         match self {
             Programme::News => 15.0,
             Programme::Pong => 30.0,
+            Programme::Files | Programme::Table => desk::HZ,
             _ => GAME_HZ,
         }
     }
@@ -117,6 +126,8 @@ impl Programme {
             Programme::Bricks => self.on_tube(t, game(bricks::picture(t))),
             Programme::Runner => self.on_tube(t, game(runner::picture(t))),
             Programme::TimeFly => time_fly::picture(t),
+            Programme::Files => desk::picture(false, t),
+            Programme::Table => desk::picture(true, t),
         }
     }
 
@@ -600,8 +611,8 @@ mod tests {
             let [wide, high] = p.size();
             assert_eq!(p.picture(1.0).len(), (wide * high * 4) as usize);
             // It moves, and its corners are dark.
-            assert_ne!(p.picture(2.0), p.picture(2.5));
-            assert!(p == Programme::TimeFly || mean(&p.picture(3.0), [0, 0], [2, 2]) < 4.0);
+            assert_ne!(p.picture(1.6), p.picture(2.5));
+            assert!(p.size() != [WIDE, HIGH] || mean(&p.picture(3.0), [0, 0], [2, 2]) < 4.0);
         }
         assert_eq!(Programme::on(Surface::Plain), None);
     }

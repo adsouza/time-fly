@@ -47,6 +47,7 @@ use timefly_homes::shell::{balconied, shell};
 pub use timefly_homes::stock::Piece as Fitting;
 use timefly_homes::style::Place;
 use timefly_homes::texture::{Textures, textures};
+use timefly_settlement::reach::SITE_REACH_M;
 use timefly_settlement::roads::paved_m;
 use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
@@ -373,7 +374,7 @@ impl Homes {
         self.looked = Some((fly, seen));
         let mut near: Vec<(f64, Key)> = Vec::new();
         for (key, tile) in &tiles.shown {
-            if key.distance_m(fly.xz()) > SALOON_OPEN_M {
+            if key.distance_m(fly.xz()) > SALOON_OPEN_M + SITE_REACH_M {
                 continue;
             }
             for (k, b) in tile.layout.buildings.iter().enumerate() {
@@ -543,7 +544,8 @@ impl Homes {
         (at, reach): (DVec2, f64),
         own: &[Obstacle],
     ) -> Vec<Obstacle> {
-        let tiles = tiles.shown.iter().filter(|(k, _)| k.distance_m(at) < reach);
+        let within = reach + SITE_REACH_M;
+        let tiles = (tiles.shown.iter()).filter(|(k, _)| k.distance_m(at) < within);
         let surveyed = chunks.iter().filter_map(|c| c.2.filter(|o| o.near(at)));
         // An open mapped building's are out of its chunk.
         let open = self.open.iter();
@@ -704,10 +706,8 @@ fn drawn_as(tiles: &SettlementTiles, (key, slot): Key) -> Option<Entity> {
 /// The shopfronts within `reach` (m) of `at`: their middles at the ground, half their widths and
 /// their heights. They stand before the windows of the ground floor.
 fn shops(tiles: &SettlementTiles, at: DVec2, reach: f64) -> Vec<(DVec3, f64, f64)> {
-    let tiles = tiles.shown.iter().filter(|(k, _)| k.distance_m(at) < reach);
-    let chunks = tiles.flat_map(|(_, t)| t.layout.survey.chunks.values());
-    chunks
-        .flat_map(|c| &c.street)
+    tiles
+        .street_near(at, reach)
         .filter_map(|p| match *p {
             Piece::Shopfront {
                 at, width, height, ..
