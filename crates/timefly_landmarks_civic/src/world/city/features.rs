@@ -251,19 +251,6 @@ impl Site<'_> {
             self.shard(TILE, [x - 1., 9., 4., 3.], h - 3., h);
         }
     }
-    pub(super) fn palace(&mut self) {
-        for i in 0..12 {
-            let p = radial(i, 12) * 13.;
-            self.roundel(PALE, p.into(), &[(1.6, 0.), (1.3, 23.)]);
-        }
-        self.ring(SAND, Vec2::ZERO, [10., 16.], 23., 27.);
-        self.dome_on(BRICK, [0., 0.], 27., 16., 13.);
-        for i in 0..24 {
-            let p = Vec2::from_angle(-PI * i as f32 / 23.) * 49.;
-            self.block(PALE, [p.x, p.y, 2., 2.], 0., 14.);
-            self.block(SAND, [p.x, p.y, 8., 8.], 14., 16.);
-        }
-    }
     pub(super) fn salesforce(&mut self) {
         self.turn(
             GLASS,
