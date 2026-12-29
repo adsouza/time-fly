@@ -5,7 +5,7 @@
 //! [`super::TileReader`] reads, under the same pins, so the next launch carries on from there.
 //! They stand aside while the game itself waits for a download.
 
-use super::{InUse, OHM_PACKS, asset_url, cached_or_fetch, fetch, https_agent};
+use super::{InUse, asset_url, cached_or_fetch, fetch, https_agent, map_data::MapData};
 use crate::{
     application::position::FlyPlace,
     asset_retry::{PATIENT_DELAYS_S, reader_failure},
@@ -37,15 +37,15 @@ struct Pack {
 }
 
 /// Every pack that a slim install leaves to the download, and what it covers.
-fn packs() -> Vec<Pack> {
+fn packs(data: &MapData) -> Vec<Pack> {
     let pack = |name: String, covers| {
-        let pin = OHM_PACKS.get(Path::new(&name))?.clone();
+        let pin = data.pack(Path::new(&name))?.clone();
         Some(Pack { name, pin, covers })
     };
     let roads = historical_road_boxes()
         .enumerate()
         .filter_map(|(id, covers)| pack(format!("historical-roads/{id}.rds"), covers));
-    let borders = OHM_PACKS.keys().filter_map(|path| {
+    let borders = data.pack_names().filter_map(|path| {
         let name = path.to_str()?;
         let cell = name.strip_prefix("ohm-political/")?.strip_suffix(".opm")?;
         let (x, y) = cell.split_once('-')?;
@@ -165,10 +165,12 @@ impl Queue {
 }
 
 /// Those of `packs` that are neither installed in `assets` nor whole in `cache`.
-fn missing(packs: Vec<Pack>, assets: &Path, cache: &Path) -> Vec<Pack> {
+fn missing(data: &MapData, packs: Vec<Pack>, assets: &Path, cache: &Path) -> Vec<Pack> {
     let here = |pack: &Pack| {
         let cached = std::fs::metadata(cache.join(&pack.pin.sha256));
-        cached.is_ok_and(|m| m.len() == pack.pin.bytes) || assets.join(&pack.name).exists()
+        let installed =
+            || !data.replaces_pack(Path::new(&pack.name)) && assets.join(&pack.name).exists();
+        cached.is_ok_and(|m| m.len() == pack.pin.bytes) || installed()
     };
     packs.into_iter().filter(|pack| !here(pack)).collect()
 }
@@ -189,7 +191,8 @@ fn follow_fly(place: Option<Res<FlyPlace>>, queue: Res<Queue>) {
 #[tracing::instrument(level = "debug", skip_all)]
 fn download_missing(queue: &Queue, cache: &Path, wanted_now: &InUse) {
     let assets = FileAssetReader::get_base_path().join("assets");
-    let left = missing(packs(), &assets, cache);
+    let data = MapData::in_use();
+    let left = missing(data, packs(data), &assets, cache);
     if left.is_empty() {
         return;
     }
@@ -201,7 +204,10 @@ fn download_missing(queue: &Queue, cache: &Path, wanted_now: &InUse) {
     );
     queue.state().left = left;
     let agent = https_agent();
-    let download = |pack: &Pack| fetch(&agent, &asset_url(&pack.name), pack.pin.bytes, |_| Ok(()));
+    let download = |pack: &Pack| {
+        let url = asset_url(data, &pack.name);
+        fetch(&agent, &url, pack.pin.bytes, |_| Ok(()))
+    };
     std::thread::scope(|scope| {
         for _ in 0..WORKERS {
             scope.spawn(|| queue.work(cache, wanted_now, &download));

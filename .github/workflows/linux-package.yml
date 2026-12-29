@@ -192,6 +192,8 @@ jobs:
       - name: Optimized build
         env:
           TIMEFLY_GIT_SHA: ${{ steps.meta.outputs.short_sha }}
+          # The commit by which the installed game finds newer map data (updates/data.rs).
+          TIMEFLY_PACKAGE_COMMIT: ${{ github.sha }}
           # Players of the owner's packages are asked whether the game may count how it is played.
           TIMEFLY_COUNT_USAGE: ${{ github.repository == 'adsouza/time-fly' && github.ref == 'refs/heads/main' && '1' || '' }}
         run: |

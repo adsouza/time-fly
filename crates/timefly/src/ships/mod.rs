@@ -37,6 +37,7 @@ mod double_ender;
 mod ferry;
 mod gondola;
 pub mod harbour;
+mod houseboat;
 mod ice;
 pub mod kits;
 pub mod landing;
@@ -46,6 +47,8 @@ mod rowboat;
 mod slip;
 pub mod submarine;
 pub mod timber;
+mod townboat;
+mod trajinera;
 mod vaporetto;
 pub mod wake;
 

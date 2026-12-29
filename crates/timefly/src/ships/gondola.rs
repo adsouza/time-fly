@@ -142,7 +142,7 @@ fn lines(look: &Look, hull: &Hull) -> Lines {
         } else {
             0.0
         },
-        transom: 0.0,
+        square: [0.0; 2],
     }
 }
 

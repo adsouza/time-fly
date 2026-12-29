@@ -16,6 +16,7 @@ fn bronx(year: i32) -> App {
         .init_resource::<SubwayObstacles>()
         .init_resource::<crate::application::flight::FlyCarry>()
         .init_resource::<FlyState>()
+        .init_resource::<crate::scene::AdSheet>()
         .insert_resource(Time::<()>::default())
         .add_systems(Update, super::super::sync);
     if let Some(decks) = decks {

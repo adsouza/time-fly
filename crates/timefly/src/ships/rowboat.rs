@@ -79,6 +79,14 @@ pub fn look(type_id: &str) -> Option<Look> {
             planked: false,
             dress: today([84, 124, 160]),
         },
+        "takachiho-rowing-boat" => Look {
+            hull: [132, 184, 204],
+            inside: WHITE,
+            gunwale: [44, 98, 140],
+            thwarts: [206, 208, 206],
+            planked: false,
+            dress: today([214, 150, 60]),
+        },
         _ => return None,
     })
 }
@@ -109,7 +117,7 @@ fn lines(look: &Look, hull: &Hull) -> Lines {
         fullness: if look.planked { 2.2 } else { 2.9 },
         floor: 0.68,
         lopsided_m: 0.0,
-        transom: if look.planked { 0.5 } else { 0.72 },
+        square: [if look.planked { 0.5 } else { 0.72 }, 0.0],
     }
 }
 

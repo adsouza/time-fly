@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::terrain::{curvature_drop_m, drawn_ground_m};
+use timefly_core::transport::arrivals;
 use timefly_core::transport::elevated::decks::Decks;
 use timefly_core::transport::elevated::near_by;
 use timefly_core::transport::elevated::trips::{Moment, Run, runs};
@@ -21,6 +22,7 @@ use timefly_railways::subway::Era;
 use timefly_railways::subway::raised::{Raised, RaisedModel};
 use timefly_railways::subway::trains::{OpenWay, Pose, TrackEnd, slide_m};
 
+use super::clocks::Clocks;
 use super::trains::{Consist, Frame, Heard, Running, nearest};
 use super::{Paints, finished, part};
 use crate::railways::ElevatedLines;
@@ -46,6 +48,7 @@ struct Drawn {
     near: bool,
     solid: Vec<Obstacle>,
     root: Entity,
+    clocks: Clocks,
 }
 
 struct Built {
@@ -341,6 +344,11 @@ impl Timetable {
 }
 
 impl Elevated {
+    /// Whether any station is near.
+    pub fn any(&self) -> bool {
+        !self.stations.is_empty()
+    }
+
     /// Takes everything down; whether there was anything.
     pub fn clear(&mut self, commands: &mut Commands) -> bool {
         let old = std::mem::take(self);
@@ -461,7 +469,21 @@ impl Elevated {
                     ChildOf(root),
                 ));
             }
+            if let Some(ads) = built.model.ads {
+                commands.spawn((
+                    part(meshes.add(ads), &paints.ads),
+                    bevy::light::NotShadowCaster,
+                    ChildOf(root),
+                ));
+            }
+            let clocks = if built.near {
+                let year = decks.year;
+                built.raised.clocks(Era { year })
+            } else {
+                Vec::new()
+            };
             let drawn = Drawn {
+                clocks: Clocks::new(clocks),
                 raised: built.raised,
                 near: built.near,
                 // From farther off nothing of it can be met.
@@ -531,6 +553,19 @@ impl Elevated {
         }
         for train in old.into_values() {
             train.running.take_away(frame.commands);
+        }
+        for (&index, station) in &mut self.stations {
+            let Some(drawn) = &mut station.drawn else {
+                continue;
+            };
+            let next = |platform| {
+                arrivals::raised(index, &timetable.runs, platform, frame.era.year, clock_s)
+            };
+            let (commands, meshes) = (&mut *frame.commands, &mut *frame.meshes);
+            let root = drawn.root;
+            drawn
+                .clocks
+                .show(commands, meshes, frame.plain, root, clock_s, next);
         }
     }
 }

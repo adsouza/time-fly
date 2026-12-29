@@ -35,6 +35,8 @@ mod home;
 pub use home::Alone;
 pub mod modern;
 #[cfg(test)]
+mod newer_packs_tests;
+#[cfg(test)]
 mod step_tests;
 
 type Rings = Vec<Vec<[i32; 2]>>;
@@ -586,6 +588,44 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
     frames
 }
 
+/// The frames of `pack` a tile reads: every frame covering the tile for roads and mapped
+/// buildings, otherwise the one frame `i` names.
+pub fn take_frames(
+    inputs: &mut Inputs,
+    layer: Layer,
+    i: usize,
+    pack: &Pack,
+    at: (f64, f64, f64, YearCe),
+) {
+    if layer.covering() {
+        take_covering(inputs, layer, pack, at);
+    } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
+        inputs.frames.push((layer, frame.clone()));
+    }
+}
+
+fn take_covering(
+    inputs: &mut Inputs,
+    layer: Layer,
+    pack: &Pack,
+    (lat, lon, dy, year): (f64, f64, f64, YearCe),
+) {
+    // Today's streets serve earlier stops too, but their frames are dated at the Present.
+    let year = if layer == Layer::ModernRoads {
+        year.max(YearCe::PRESENT)
+    } else {
+        year
+    };
+    let covers = |b| timefly_core::settlement::city::survey::frame_covers(&b, lat, lon, dy, year);
+    for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {
+        if layer == Layer::ModernBuildings {
+            inputs.modern.push(frame.clone());
+        } else {
+            inputs.frames.push((layer, frame.clone()));
+        }
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Inputs {
     pub failures: Vec<FrameFailure>,
@@ -640,6 +680,8 @@ pub struct Survey {
     /// The sides of streets with room for trees, until they are planted
     /// ([`crate::street_trees`]).
     pub tree_rows: Vec<crate::street_trees::Row>,
+    /// The streets that carts drive, where the year had any ([`crate::roads::ways`]).
+    pub ways: Arc<Vec<timefly_core::transport::buses::laid::Way>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

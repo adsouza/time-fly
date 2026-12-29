@@ -41,6 +41,7 @@ pub enum Animal {
     SnowLeopard,
     Emu,
     IcelandicHorse,
+    GilaMonster,
 }
 pub const ALL: &[Animal] = &[
     Dragon,
@@ -76,6 +77,7 @@ pub const ALL: &[Animal] = &[
     SnowLeopard,
     Emu,
     IcelandicHorse,
+    GilaMonster,
 ];
 
 /// A living animal on land at `age`, or `None`; `seed` rolls the encounter, the pick among the
@@ -115,7 +117,7 @@ pub fn choose(
 }
 
 /// Predators and the biggest animals turn up a third as often as the
-/// grazers around them.
+/// grazers around them, and so do Gila monsters, which spend most of their lives underground.
 pub fn sparse_roll(seed: u32) -> bool {
     (seed / 1000).is_multiple_of(3)
 }
@@ -139,6 +141,7 @@ impl Animal {
                 | Panda
                 | Rhino
                 | IcelandicHorse
+                | GilaMonster
         )
     }
 
@@ -214,6 +217,47 @@ mod tests {
             (-17., -57., Alpine),
         ] {
             assert!(!seen(0., Americas, lat, lon, biome).contains(&GiantAnteater));
+        }
+    }
+
+    #[test]
+    fn gila_monsters_keep_to_the_deserts_of_the_american_southwest() {
+        let there = |age: f64, lat: f64, lon: f64, biome, height: f64| {
+            (0..9_000).any(|seed| {
+                choose(YearsBp(age), Americas, lat, lon, biome, height, seed) == Some(GilaMonster)
+            })
+        };
+        for (place, lat, lon, biome, height) in [
+            ("Tucson", 32.2, -110.9, HotDesert, 750.),
+            ("Phoenix", 33.4, -112.1, HotDesert, 340.),
+            ("St George", 37.1, -113.6, Steppe, 850.),
+            ("Red Rock Canyon", 36.1, -115.4, ColdDesert, 1100.),
+            ("Hermosillo", 29.1, -110.9, HotDesert, 250.),
+            ("Los Mochis", 25.9, -108.9, MonsoonSavanna, 60.),
+            (
+                "Gila Cliff Dwellings' lowlands",
+                32.8,
+                -108.6,
+                Steppe,
+                1400.,
+            ),
+        ] {
+            for age in [0., 21_000.] {
+                assert!(there(age, lat, lon, biome, height), "{place} at {age}");
+            }
+            assert!(!there(21_001., lat, lon, biome, height), "{place}");
+            assert!(!there(0., lat, lon, biome, 1_900.), "over {place}");
+            assert!(!there(0., lat, lon, IceCap, height), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Baja California", 28., -113.5),
+            ("Los Angeles", 34., -118.2),
+            ("El Paso", 31.8, -106.4),
+            ("Flagstaff", 35.2, -111.7),
+            ("Grand Canyon", 36.1, -112.1),
+            ("Mexico City", 19.4, -99.1),
+        ] {
+            assert!(!there(0., lat, lon, HotDesert, 500.), "{place}");
         }
     }
 

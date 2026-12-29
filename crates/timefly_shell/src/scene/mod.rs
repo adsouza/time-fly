@@ -8,6 +8,7 @@
 //! what it shares from here rather than from another feature, so no two features import each
 //! other. Nothing here imports a feature; the architecture check fails on either.
 
+mod ads;
 mod atmosphere;
 pub mod drawn_once;
 mod edges;
@@ -23,6 +24,7 @@ pub mod stream;
 pub mod tail;
 mod towns;
 
+pub use ads::AdSheet;
 pub use atmosphere::*;
 pub use drawn_once::DrawnOncePlugin;
 pub use edges::{EdgesPlugin, edges};

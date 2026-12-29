@@ -4,13 +4,14 @@ use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::hydrology::EraHydrology;
 use crate::region::grid::RegionGrid;
-use crate::shore_walk::{ShoreWalk, WalkPose};
+use crate::shore_walk::{CROCODILIAN, Gait, ShoreWalk, WATER_MONITOR, WalkPose};
 use crate::spatial::{TileRect, blended_byte, lattice_cells_salted, seed_unit};
 use crate::terrain::{LodSettings, blended_water};
 use bevy_math::DVec2;
 use std::f64::consts::TAU;
 
 mod crocodilians;
+mod monitors;
 mod tidal;
 
 const CELL: f64 = 560.;
@@ -23,6 +24,8 @@ const CLEARANCE: f64 = 48.;
 pub enum Animal {
     Alligator,
     Crocodile,
+    /// A lizard as long as a man, of Bangkok's river and parks.
+    WaterMonitor,
     Shark,
     Megalodon,
     Basilosaurus,
@@ -46,6 +49,9 @@ pub struct Encounter {
     pub member: u8,
     pub centre: DVec2,
     pub seed: u32,
+    /// How high (m) the bank it lives on is over the ground of the region's grid, which a park's
+    /// lakes are finer than ([`crate::landmarks::pools`]).
+    pub raised_m: f64,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -293,6 +299,7 @@ fn leaders(
                 animal,
                 centre,
                 seed: cell.seed,
+                raised_m: 0.,
             });
         }
     }
@@ -324,11 +331,13 @@ fn leaders(
                     animal,
                     centre,
                     seed: cell.seed,
+                    raised_m: 0.,
                 });
             }
         }
     }
     crocodilians::scan(grid, tile, &ocean, &keep, &mut encounters);
+    monitors::scan(grid, tile, &ocean, &keep, &mut encounters);
     tidal::scan(grid, tile, &ocean, &keep, &mut encounters);
     encounters
 }
@@ -388,6 +397,36 @@ fn dolphin_track(t: f64, period: f64) -> (f64, f64) {
     (height, way * rise)
 }
 
+/// How an animal that walks carries its body.
+struct Carriage {
+    gait: Gait,
+    /// How high (m) its middle is over the ground it lies on, and how much farther it lifts itself to
+    /// walk.
+    belly_m: f64,
+    lifted_m: f64,
+}
+
+impl Carriage {
+    /// The pose of `e` on its walk ([`Encounter::walking_pose`]).
+    fn walking(&self, e: Encounter, walk: &ShoreWalk, t: f64) -> Pose {
+        // It has been resting a while, each its own.
+        let w = walk.pose(t + 0.8 * self.gait.ashore_s * seed_unit(e.seed, 4));
+        let slope = -(w.up.x * w.heading.x + w.up.z * w.heading.y);
+        Pose {
+            position: w.at,
+            heading: w.heading,
+            surface: w.feet_m,
+            height: self.belly_m
+                + self.lifted_m * w.moving * (1. - w.afloat)
+                + 0.009 * w.afloat * (TAU * t / 6.).sin(),
+            pitch: slope.atan2(w.up.y),
+            spray: None,
+            foam: 0.,
+            walk: Some(w),
+        }
+    }
+}
+
 impl Encounter {
     fn group_size(self) -> u8 {
         match self.animal {
@@ -426,27 +465,47 @@ impl Encounter {
         (radius, lag, delay)
     }
 
-    /// The walk of an alligator or a crocodile between the bank and the water it lives by, round
-    /// what `clear` says no to; `None` for another animal, or where there is no way.
+    /// How it goes between the bank and the water it lives by, for an animal that walks
+    /// ([`Self::walk`]).
+    pub fn gait(self) -> Option<Gait> {
+        match self.animal {
+            Animal::Alligator | Animal::Crocodile => Some(CROCODILIAN),
+            Animal::WaterMonitor => Some(WATER_MONITOR),
+            _ => None,
+        }
+    }
+
+    /// The walk of an alligator, a crocodile or a water monitor between the bank and the water it
+    /// lives by, round what `clear` says no to; `None` for another animal, or where there is no way.
     pub fn walk(
         self,
         grid: &RegionGrid,
         settings: &LodSettings,
         clear: impl Fn(DVec2) -> bool,
     ) -> Option<ShoreWalk> {
-        matches!(self.animal, Animal::Alligator | Animal::Crocodile)
-            .then(|| crocodilians::walk(grid, settings, self.centre, clear))?
+        match self.animal {
+            Animal::Alligator | Animal::Crocodile => {
+                crocodilians::walk(grid, settings, self.centre, clear)
+            }
+            Animal::WaterMonitor => monitors::walk(self, grid, settings, clear),
+            _ => None,
+        }
     }
 
     /// Where it is on its `walk`, `t` seconds after it was first seen, at rest where it lives.
     pub fn walking_pose(self, walk: &ShoreWalk, t: f64) -> Pose {
-        crocodilians::walking(self, walk, t)
+        let body = match self.animal {
+            Animal::WaterMonitor => &monitors::BODY,
+            _ => &crocodilians::BODY,
+        };
+        body.walking(self, walk, t)
     }
 
     pub fn placed_pose(self, grid: &RegionGrid, elapsed: f64) -> Pose {
         let mut p = self.pose(elapsed);
         match self.animal {
             Animal::Alligator | Animal::Crocodile => crocodilians::place(grid, &mut p),
+            Animal::WaterMonitor => monitors::place(self, grid, &mut p),
             Animal::Boto | Animal::SouthAsianDolphin => {
                 p.surface = blended_water(grid, p.position.x, p.position.y)
                     .level_m
@@ -461,7 +520,7 @@ impl Encounter {
     /// through takeoff and re-entry. Pitch follows the tangent of the leap.
     pub fn pose(self, elapsed: f64) -> Pose {
         let (speed, period) = match self.animal {
-            Animal::Alligator | Animal::Crocodile => (0., 6.),
+            Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor => (0., 6.),
             Animal::Megalodon => (2.8, 21.),
             Animal::Basilosaurus => (2., 27.),
             Animal::Plesiosaur => (1.7, 46.),
@@ -493,6 +552,10 @@ impl Encounter {
             Animal::Alligator | Animal::Crocodile => {
                 pose.position = self.centre;
                 pose.height = -0.065 + 0.009 * (TAU * t / period).sin();
+            }
+            Animal::WaterMonitor => {
+                pose.position = self.centre;
+                pose.height = monitors::BODY.belly_m;
             }
             Animal::Megalodon => {
                 pose.height = -1.95 + 1.52 * (TAU * t / period).cos();
@@ -600,6 +663,7 @@ mod tests {
                 animal,
                 centre: DVec2::new(231., 429.),
                 seed: 589,
+                raised_m: 0.,
             };
             let mut spray = false;
             let mut peak = f64::NEG_INFINITY;
@@ -642,6 +706,7 @@ mod tests {
                 animal,
                 centre: DVec2::ZERO,
                 seed: 589,
+                raised_m: 0.,
             };
             let step = 0.001;
             let mut level = 0;
@@ -678,6 +743,7 @@ mod tests {
                     centre: DVec2::ZERO,
                     seed,
                     member: 0,
+                    raised_m: 0.,
                 };
                 let group = fill_pool(vec![leader]);
                 sizes.insert(group.len());
@@ -703,6 +769,7 @@ mod tests {
             centre: DVec2::ZERO,
             seed: 0,
             member: 0,
+            raised_m: 0.,
         };
         let first = (0..200)
             .map(|seed| Encounter { seed, ..leader })
@@ -937,6 +1004,7 @@ mod tests {
             animal: Animal::Dolphin,
             centre: DVec2::ZERO,
             seed: 589,
+            raised_m: 0.,
         };
         let h = 1e-4;
         let (mut tops, mut splashes, mut deepest) = (Vec::new(), 0, f64::INFINITY);

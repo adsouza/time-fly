@@ -1,5 +1,5 @@
 //! Optional, streamed 5° rail tiles. Pure decoding, geometry, routing, and cutting builders live
-//! in [`timefly_railways`]; this module owns the asset loader, `INDEX`, landmark crossing
+//! in [`timefly_railways`]; this module owns the asset loader, the tiles' index, landmark crossing
 //! profiles, ECS spawning, and `TerrainRailCuts` publishing.
 #[cfg(test)]
 mod build_tests;
@@ -48,7 +48,21 @@ use crate::scene::TERRAIN_LAYER;
 use crate::spotting::Spottable;
 use crate::terrain::{TerrainRailCuts, TerrainScene, TerrainSceneSystems};
 
+#[cfg(any(target_arch = "wasm32", test))]
 const INDEX: &[u8; 2592] = include_bytes!("../../timefly/assets/railways/index.bin");
+
+/// Whether any track was ever laid in 5° tile number `tile`. The desktop's map data can be newer
+/// than the build's index.
+fn has_tracks(tile: usize) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    return INDEX[tile] != 0;
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let name = format!("railways/{tile}.rail");
+        let data = crate::downloads::map_data::MapData::in_use();
+        data.pack(name.as_ref()).is_some()
+    }
+}
 
 // Distance the fly travels before railways rebuild around it.
 pub(super) const REBUILD_M: f64 = 800.;
@@ -311,7 +325,7 @@ fn start_build(
     let cells = gather::cells_round(&scene.grid, eye);
     st.trams.retain(&cells);
     st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
-    for cell in cells.iter().filter(|c| INDEX[c.tile] != 0) {
+    for cell in cells.iter().filter(|c| has_tracks(c.tile)) {
         st.tiles.entry(cell.tile).or_insert_with(|| {
             crate::asset_retry::SceneryLoad::new(
                 server.load(format!("railways/{}.rail", cell.tile)),

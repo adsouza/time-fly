@@ -441,7 +441,7 @@ pub fn app(
     }
     #[cfg(not(target_arch = "wasm32"))]
     if resume::saves_flight(&args) && asset_reach(&args, bench.is_some()) == AssetReach::Play {
-        app.add_plugins(updates::UpdatesPlugin);
+        app.add_plugins((updates::UpdatesPlugin, updates::data::MapDataPlugin));
     }
     app.world_mut()
         .resource_mut::<globe::political::PoliticalMap>()

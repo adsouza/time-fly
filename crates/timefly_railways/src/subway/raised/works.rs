@@ -5,6 +5,7 @@ use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 
 use super::super::Era;
 use super::super::paint::{ALL, Colour, Faces, Paint, dim, rgb};
+use super::super::posters;
 use super::{Axis, Flight, Well, up};
 
 /// How a station of its year is painted.
@@ -57,6 +58,9 @@ impl Look {
 pub(super) struct Works {
     pub body: Paint,
     pub glow: Paint,
+    pub ads: Paint,
+    /// How many of those hang so far.
+    pub hung: usize,
     pub solid: Vec<Obstacle>,
     pub look: Look,
     /// Whether it is seen from near by, and has its small parts.
@@ -247,6 +251,15 @@ impl Works {
         let size = Vec3::new(0.45, 0.04, 0.09);
         self.glow
             .block(at, up(along, 0.0), size, rgb(0xff_f3_d6), ALL);
+    }
+
+    /// A poster on a board, drawn from near by.
+    pub fn poster(&mut self, board: &super::super::letters::Board) {
+        if self.near {
+            let paints = (&mut self.body, &mut self.ads);
+            posters::poster(paints, board, self.look.band, self.hung, 1.0);
+            self.hung += 1;
+        }
     }
 
     /// Words on a board that faces `out`, drawn from near by.

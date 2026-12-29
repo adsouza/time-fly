@@ -1,0 +1,221 @@
+# Newer map data for the installed game: tries main's surveyed streets, railways, buildings,
+# industry and golf courses with the code of the latest Mac package, and then publishes the list by which that
+# package's game takes them (crates/timefly_shell/src/updates/data.rs), without a new package.
+#
+# The lists are files of the release `map-data`, each named after its package's commit. That
+# release is a prerelease, so it can't become the latest one, which the README's command installs.
+# If the package's code can't read the data, its game stays with what it has until a new package.
+# That is no failure of this workflow: it says so in the run's summary.
+#
+# To take a list back, delete its file from the release. Games that already use it keep it, unless
+# they crash twice.
+name: map-data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/modern/**'
+      - 'data/historical/**'
+      - 'data/osm/history/**'
+      - 'data/tables/**'
+      - 'data/buildings/**'
+      - 'data/golf/**'
+      - 'data/industry/**'
+      - 'data/landmarks/ohm/**'
+      - 'data/railways/**'
+      - 'data/roads/**'
+  # The data can have changed since the commit that a new package was made from.
+  workflow_run:
+    workflows: [mac-package]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time. Of several that wait, GitHub keeps the newest.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+env:
+  CARGO_TERM_COLOR: always
+  RELEASES: https://github.com/${{ github.repository }}/releases
+
+jobs:
+  try:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      package: ${{ steps.package.outputs.commit }}
+      readable: ${{ steps.read.outputs.readable }}
+    steps:
+      - name: Find the latest package's commit
+        id: package
+        run: |
+          code=$(curl -sSL --retry 3 -o app.json -w '%{http_code}' "$RELEASES/latest/download/time-fly-app.json")
+          case "$code" in
+            200) echo "commit=$(jq -er '.commit | select(test("^[0-9a-f]{40}$"))' app.json)" >>"$GITHUB_OUTPUT" ;;
+            404) echo "The latest release is of a game that doesn't look for map data." >>"$GITHUB_STEP_SUMMARY" ;;
+            *) echo "GitHub answered $code" >&2; exit 1 ;;
+          esac
+
+      # The package's code at the top, as its Rust build expects, and main's data beside it.
+      - uses: actions/checkout@v7
+        if: steps.package.outputs.commit
+        with:
+          ref: ${{ steps.package.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        if: steps.package.outputs.commit
+        with:
+          path: newer
+          persist-credentials: false
+
+      - name: Fetch the tables of both
+        if: steps.package.outputs.commit
+        env:
+          XDG_CACHE_HOME: ''
+        run: |
+          python3 packaging/fetch_tables.py
+          python3 newer/packaging/fetch_tables.py
+
+      - name: Compare
+        id: compare
+        if: steps.package.outputs.commit
+        env:
+          PACKAGE: ${{ steps.package.outputs.commit }}
+        run: |
+          args=()
+          code=$(curl -sSL --retry 3 -o published.json -w '%{http_code}' "$RELEASES/download/map-data/$PACKAGE.json")
+          case "$code" in
+            200) args=(--published published.json) ;;
+            404) ;;
+            *) echo "GitHub answered $code" >&2; exit 1 ;;
+          esac
+          python3 newer/packaging/map_data_list.py . newer map-data "${args[@]}"
+          if [[ ! -e map-data/list.json ]]; then
+            echo "The game of ${PACKAGE:0:7} already has this data." >>"$GITHUB_STEP_SUMMARY"
+          elif [[ ! -e crates/timefly_railways/src/newer_tiles_tests.rs ]]; then
+            echo "The game of ${PACKAGE:0:7} is from before newer data could be tried with it." >>"$GITHUB_STEP_SUMMARY"
+          else
+            echo "newer=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      # ci.yml keeps the packs of main in caches under these keys and paths.
+      - uses: actions/cache/restore@v6
+        if: steps.compare.outputs.newer
+        with:
+          path: |
+            crates/timefly/assets/modern-buildings
+            crates/timefly/assets/modern-roads
+            crates/timefly/assets/modern-streets
+            crates/timefly/assets/modern-golf
+            crates/timefly/assets/modern-piers
+          key: modern-surveys-${{ hashFiles('newer/data/modern/packs.json', 'newer/data/modern/revision.txt') }}
+      - uses: actions/cache/restore@v6
+        if: steps.compare.outputs.newer
+        with:
+          path: |
+            crates/timefly/assets/ohm-buildings
+            crates/timefly/assets/ohm-industry
+            crates/timefly/assets/ohm-political
+            crates/timefly/assets/historical-roads
+            crates/timefly/assets/today-districts
+            data/culture/political/areas-*.bin
+          key: historical-surveys-true-${{ hashFiles('newer/data/historical/*.json', 'newer/data/historical/revision.txt') }}
+      - name: Fetch the newer packs
+        if: steps.compare.outputs.newer
+        run: |
+          for layer in modern historical; do
+            fetch=(python3 "newer/packaging/fetch_$layer.py")
+            "${fetch[@]}" --check crates/timefly/assets || "${fetch[@]}" crates/timefly/assets
+          done
+          python3 newer/packaging/fetch_osm_history.py crates/timefly/assets
+          # These need the newer index beside them.
+          python3 newer/packaging/fetch_railways.py newer/crates/timefly/assets/railways
+          rm -r crates/timefly/assets/railways
+          mv newer/crates/timefly/assets/railways crates/timefly/assets/
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        if: steps.compare.outputs.newer
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.compare.outputs.newer
+        with:
+          shared-key: map-data
+
+      - name: Build the package's code
+        if: steps.compare.outputs.newer
+        run: cargo test --locked --profile real-data -p timefly_settlement -p timefly_railways --lib --no-run
+
+      - name: Read the newer data with it
+        id: read
+        if: steps.compare.outputs.newer
+        env:
+          PACKAGE: ${{ steps.package.outputs.commit }}
+          TIMEFLY_PACKS: ${{ github.workspace }}/crates/timefly/assets
+          TIMEFLY_CHANGED_PACKS: ${{ github.workspace }}/map-data/changed-packs.txt
+          RUST_BACKTRACE: 0
+        run: |
+          packs=$(wc -l <"$TIMEFLY_CHANGED_PACKS")
+          if cargo test --locked --no-fail-fast --profile real-data -p timefly_settlement -p timefly_railways --lib -- \
+            --ignored --exact --nocapture \
+            survey::newer_packs_tests::installed_games_can_read_newer_packs \
+            newer_tiles_tests::installed_games_can_read_newer_railways \
+            2>&1 | tee read.log; then
+            test "$(grep -Fc 'test result: ok. 1 passed; 0 failed;' read.log)" = 2
+            echo "readable=true" >>"$GITHUB_OUTPUT"
+            echo "The game of ${PACKAGE:0:7} can read the $packs changed packs." >>"$GITHUB_STEP_SUMMARY"
+          else
+            # Not this workflow's failure: the data is for newer code.
+            grep -Fq 'test result: FAILED. 0 passed; 1 failed;' read.log
+            echo "::notice::The game of ${PACKAGE:0:7} can't read this data. It needs a new package."
+            echo "The game of ${PACKAGE:0:7} can't read this data. It needs a new package." >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: steps.read.outputs.readable
+        with:
+          name: map-data
+          path: map-data/list.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: try
+    if: needs.try.outputs.readable
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PACKAGE: ${{ needs.try.outputs.package }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: map-data
+      - name: Publish the list for the package
+        run: |
+          mv list.json "$PACKAGE.json"
+          gh release view map-data >/dev/null 2>&1 ||
+            gh release create map-data --prerelease --target "$GITHUB_SHA" --title "Newer map data" \
+              --notes "Lists of newer map data that installed games fetch by themselves. There is nothing to install here."
+          gh release upload map-data "$PACKAGE.json" --clobber
+          for _ in 1 2 3 4 5 6; do
+            if curl -fsSL "$RELEASES/download/map-data/$PACKAGE.json" | cmp - "$PACKAGE.json"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The release still has another list" >&2
+          exit 1

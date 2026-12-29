@@ -159,6 +159,8 @@ fn block_sides(&(pts, walks): &Block) -> [(DVec2, Street); 4] {
                 walked: true,
                 cycle: [Cycle::None; 2],
                 surface: None,
+                paving: crate::paving::CONCRETE,
+                guessed: [false; 2],
             },
             one_way: false,
         };
@@ -372,6 +374,8 @@ mod tests {
             walked: true,
             cycle: [Cycle::None; 2],
             surface: None,
+            paving: crate::paving::CONCRETE,
+            guessed: [false; 2],
         };
         let streets: Vec<Street> = arms
             .iter()
