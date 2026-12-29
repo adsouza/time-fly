@@ -1809,7 +1809,8 @@ impl<F: CoarseField> Sampler<'_, F> {
         let gx = ((c[0] + c[2]) - (c[1] + c[3])) / (2.0 * s);
         let gz = ((c[0] + c[1]) - (c[2] + c[3])) / (2.0 * s);
         let slope = gx.hypot(gz);
-        let detail = self.blended_detail_m(dir, &coarse, slope, layer.octaves);
+        let levelled = self.lattices[layer.lattice].levelled(read);
+        let detail = (1.0 - levelled) * self.blended_detail_m(dir, &coarse, slope, layer.octaves);
         let h0 = if self.paleo_coast() {
             detail::paleo_height(coarse.elevation_m, detail, c)
         } else {

@@ -9,7 +9,10 @@ pub(super) const HEAD: Vec3 = Vec3::new(0.065, 0.365, 0.);
 pub(super) fn eligible(p: &Plant) -> bool {
     p.seed.is_multiple_of(19)
         && p.height_m >= 8.
-        && matches!(p.kind, PlantKind::BroadleafTree | PlantKind::VineTree)
+        && matches!(
+            p.kind,
+            PlantKind::BroadleafTree | PlantKind::VineTree | PlantKind::ButtressTree
+        )
 }
 
 pub(super) fn model(species: PerchedAnimal) -> [(Mesh, Part); 2] {

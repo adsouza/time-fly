@@ -28,8 +28,10 @@
 //! [`kind_allowed`](super::kinds::kind_allowed) (tested over all inputs).
 //!
 //! - **Modern** (< 20 Ma):
-//!   - *Tropical rainforest:* tall broadleaf (20–45 m) with palms; ferns and shrubs below; a
-//!     dark floor of moss and mushrooms.
+//!   - *Tropical rainforest:* tall broadleaf (20–45 m), a fifth of the trees giants on buttress
+//!     roots (28–50 m), with palms; ferns and shrubs below; a
+//!     dark floor of moss and mushrooms, more than half of them the tropics' own (veiled
+//!     stinkhorns, cup fungi, pinwheels).
 //!   - *Monsoon savanna:* scattered broadleaf (acacia, baobab look, 4–14 m) and palms; shrubs,
 //!     with candelabra spurges in Africa and Asia and cacti in the Americas; tall grass.
 //!   - *Hot desert:* rare trees by water (acacia, date palms); sparse shrubs with cacti (the
@@ -44,7 +46,8 @@
 //!   - *Temperate broadleaf:* broadleaf with some conifers; shrubs and ferns; grass, moss and
 //!     mushrooms.
 //!   - *Temperate rainforest:* giant conifers (25–60 m) with broadleaf; ferns; a moss floor.
-//!   - *Boreal:* 85% conifers with birch; low shrubs and ferns; a moss floor with mushrooms.
+//!   - *Boreal:* 85% conifers with birch; low shrubs and ferns; a moss floor with mushrooms,
+//!     fly agarics most of all where they are native.
 //!   - *Tundra:* no trees; dwarf shrubs (≤ 0.6 m); moss and sedge tufts.
 //!   - *Alpine:* krummholz conifers (2–10 m); low shrubs; short grass and moss (the ground
 //!     rules thin them to bare rock at the snowline).
@@ -280,7 +283,8 @@ pub fn oasis_trees(
 
 /// The height range a plant of `entry` drawing mesh `variant` takes: the entry's, but barrel
 /// cacti ([`BARREL_CACTUS_VARIANT`](super::kinds::BARREL_CACTUS_VARIANT)) at most
-/// [`BARREL_CACTUS_HEIGHT_M`](super::params::BARREL_CACTUS_HEIGHT_M) (ruling R9-2).
+/// [`BARREL_CACTUS_HEIGHT_M`](super::params::BARREL_CACTUS_HEIGHT_M) (ruling R9-2), and each
+/// mushroom of a mixed kind its species' own size.
 pub fn variant_height_m(entry: &MixEntry, variant: usize) -> [f32; 2] {
     use crate::vegetation::kinds::BARREL_CACTUS_VARIANT;
     use crate::vegetation::params::BARREL_CACTUS_HEIGHT_M;
@@ -291,7 +295,17 @@ pub fn variant_height_m(entry: &MixEntry, variant: usize) -> [f32; 2] {
             hi.min(BARREL_CACTUS_HEIGHT_M[1]),
         ]
     } else {
-        entry.height_m
+        match (entry.kind, variant) {
+            // Chanterelles, ink caps, puffballs.
+            (PlantKind::WoodlandMushroom, 0) => [0.04, 0.09],
+            (PlantKind::WoodlandMushroom, 1) => [0.1, 0.2],
+            (PlantKind::WoodlandMushroom, _) => [0.05, 0.18],
+            // Veiled stinkhorns, cup fungi, pinwheels.
+            (PlantKind::TropicalMushroom, 0) => [0.13, 0.22],
+            (PlantKind::TropicalMushroom, 1) => [0.04, 0.07],
+            (PlantKind::TropicalMushroom, _) => [0.04, 0.08],
+            _ => entry.height_m,
+        }
     }
 }
 
@@ -615,7 +629,11 @@ mod tables {
                 TropicalRainforest => {
                     const {
                         &[
-                            e(BroadleafTree, 0.58, 20., 45.),
+                            e(BroadleafTree, 0.38, 20., 45.),
+                            // 12 to 35 trees in a hundred stand on buttresses in tropical
+                            // forests (Chapman et al. 1998, Milliken 1998), the big ones above
+                            // all.
+                            e(ButtressTree, 0.2, 28., 50.),
                             e(VineTree, 0.22, 20., 45.),
                             e(Palm, 0.2, 8., 25.),
                         ]
@@ -868,7 +886,13 @@ mod tables {
             },
             VegetationEra::Modern => match biome {
                 TropicalRainforest => {
-                    const { &[e(Moss, 0.7, 0.02, 0.1), e(Mushroom, 0.3, 0.03, 0.15)] }
+                    const {
+                        &[
+                            e(Moss, 0.7, 0.02, 0.1),
+                            e(Mushroom, 0.12, 0.03, 0.15),
+                            e(TropicalMushroom, 0.18, 0.04, 0.22),
+                        ]
+                    }
                 }
                 MonsoonSavanna => const { &[e(GrassTuft, 1.0, 0.3, 1.5)] },
                 HotDesert => const { &[e(GrassTuft, 1.0, 0.1, 0.5)] },
@@ -879,7 +903,8 @@ mod tables {
                         &[
                             e(GrassTuft, 0.8, 0.1, 0.6),
                             e(Moss, 0.1, 0.02, 0.08),
-                            e(Mushroom, 0.1, 0.03, 0.12),
+                            e(Mushroom, 0.06, 0.03, 0.12),
+                            e(WoodlandMushroom, 0.04, 0.04, 0.2),
                         ]
                     }
                 }
@@ -888,19 +913,30 @@ mod tables {
                         &[
                             e(GrassTuft, 0.4, 0.1, 0.5),
                             e(Moss, 0.4, 0.02, 0.1),
-                            e(Mushroom, 0.2, 0.03, 0.15),
+                            e(Mushroom, 0.08, 0.03, 0.15),
+                            e(WoodlandMushroom, 0.06, 0.04, 0.2),
+                            e(FlyAgaric, 0.06, 0.08, 0.22),
                         ]
                     }
                 }
                 TemperateRainforest => {
-                    const { &[e(Moss, 0.8, 0.02, 0.15), e(Mushroom, 0.2, 0.03, 0.15)] }
+                    const {
+                        &[
+                            e(Moss, 0.8, 0.02, 0.15),
+                            e(Mushroom, 0.08, 0.03, 0.15),
+                            e(WoodlandMushroom, 0.06, 0.04, 0.2),
+                            e(FlyAgaric, 0.06, 0.08, 0.22),
+                        ]
+                    }
                 }
                 Boreal => {
                     const {
                         &[
-                            e(Moss, 0.75, 0.02, 0.12),
+                            e(Moss, 0.7, 0.02, 0.12),
                             e(GrassTuft, 0.1, 0.1, 0.4),
-                            e(Mushroom, 0.15, 0.03, 0.15),
+                            e(Mushroom, 0.05, 0.03, 0.15),
+                            e(WoodlandMushroom, 0.03, 0.04, 0.2),
+                            e(FlyAgaric, 0.12, 0.08, 0.22),
                         ]
                     }
                 }
@@ -947,6 +983,23 @@ mod tests {
         }
     }
 
+    /// A mixed kind's mushrooms each keep their species' size, inside the mix's range.
+    #[test]
+    fn mushrooms_grow_to_their_own_size() {
+        let mix = |biome| tables::ground(VegetationEra::Modern, biome);
+        for (biome, kind) in [
+            (BiomeClass::TemperateBroadleaf, PlantKind::WoodlandMushroom),
+            (BiomeClass::TropicalRainforest, PlantKind::TropicalMushroom),
+            (BiomeClass::Boreal, PlantKind::FlyAgaric),
+        ] {
+            let entry = mix(biome).iter().find(|e| e.kind == kind).unwrap();
+            for v in 0..3 {
+                let [lo, hi] = variant_height_m(entry, v);
+                assert!(lo < hi && lo >= entry.height_m[0] && hi <= entry.height_m[1]);
+            }
+        }
+    }
+
     /// The map's needleleaved share picks the leaf, each group by its shares; a group the mix
     /// lacks takes a plain tree over the mix's heights; no share known keeps the plain shares.
     #[test]
@@ -981,7 +1034,7 @@ mod tests {
         let pine = pick_by_leaf(rain, 0.5, Some(1.0));
         assert_eq!(
             (pine.kind, pine.height_m),
-            (PlantKind::ConiferTree, [8.0, 45.0])
+            (PlantKind::ConiferTree, [8.0, 50.0])
         );
         // A mix of none: a plain tree by the map's leaf, broadleaf when unknown.
         assert_eq!(
@@ -1198,13 +1251,14 @@ mod tests {
             (Eucalyptus, Australia, TemperateBroadleaf),
             (Eucalyptus, Australia, TemperateRainforest),
             (VineTree, Americas, TropicalRainforest),
+            (ButtressTree, Africa, TropicalRainforest),
         ] {
             let share = |ma, c, b| share_of(&mix(ma, b, c, SizeClass::Tree), kind);
             assert!(share(0., home, biome) > 0.);
             assert!(share(5., home, biome) > 0.);
             assert_eq!(share(50., home, biome), 0.);
             assert_eq!(share(0., home, Boreal), 0.);
-            if kind != VineTree {
+            if !matches!(kind, VineTree | ButtressTree) {
                 assert_eq!(share(0., Americas, biome), 0.);
             }
         }
@@ -1248,7 +1302,9 @@ mod tests {
             SizeClass::Tree,
         );
         assert!(share_of(&trees, PlantKind::Palm) > 0.0);
-        assert!(share_of(&trees, PlantKind::BroadleafTree) >= 0.5);
+        let broadleaved =
+            share_of(&trees, PlantKind::BroadleafTree) + share_of(&trees, PlantKind::ButtressTree);
+        assert!(broadleaved >= 0.5);
     }
 
     #[test]

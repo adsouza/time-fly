@@ -9,10 +9,10 @@
 //! - **Split by material.** Bark, caps and rock go to the opaque mesh; leaves, fronds and grass
 //!   to the alpha-masked foliage mesh (leaf cards only there). Task 9 makes one pool per (kind,
 //!   LOD, material).
-//! - **Shapes** (`trees`, `understorey`, `ground`): trunks with leaf-card crowns for broadleaf,
+//! - **Shapes** (`trees`, `understorey`, `ground`, `fungi`): trunks with leaf-card crowns for broadleaf,
 //!   ginkgo and clubmoss trees, toothed drooping skirts for conifers, fronds for palms, ferns,
 //!   cycads and seed ferns, ribbed columns for cacti and spurges, a channelled rosette for
-//!   aloes, a cap and stem for mushrooms, crossed two-sided blades for grass, lumpy domes for
+//!   aloes, caps, funnels, cups and a lace veil for mushrooms, each in its own colours, crossed two-sided blades for grass, lumpy domes for
 //!   moss, forked stalks for the early plants, a wrinkled film for microbial mats and a pale
 //!   column for *Prototaxites*. Normals are soft: crowns shade as their ellipsoid, skirts and
 //!   domes as lathes. Each variant's layout comes from a seed (`build::Rng`) shared by both LODs.
@@ -27,16 +27,18 @@
 //!   normal facing out of the plant's axis and up, so the cards shade like the volume they stand
 //!   for. As wide as the full mesh, with the same foliage; shrubs drop their stems.
 //! - **Budgets** ([`triangle_budget`]): trees 600 full, 290 middle and 24 low, shrubs 300 and 12, ground
-//!   kinds 60 (one LOD).
+//!   kinds 60 (one LOD), mushrooms [`FUNGUS_TRIANGLES`].
 //! - **Boulders** keep the scatter material and their centred origin: their meshes are
 //!   [`crate::boulders::boulder_meshes`] (Low) and [`crate::boulders::boulder_meshes_fine`]
 //!   (Full), and this module has none for them.
 
 mod build;
+mod fungi;
 mod ground;
 mod low;
 pub(super) mod trees;
 use crate::scene::PlantLod;
+pub use fungi::FUNGUS_TRIANGLES;
 pub use trees::{browse_leaves, perch_ring};
 mod understorey;
 
@@ -93,6 +95,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         VineTree => trees::vine_tree,
         Mangrove => trees::regional::mangrove,
         Larch => trees::regional::larch,
+        ButtressTree => trees::regional::buttress_tree,
         Acacia | Baobab | Eucalyptus => {
             return (0..PLANT_VARIANTS)
                 .map(|v| trees::regional::woodland(kind, v, lod))
@@ -113,7 +116,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         Succulent => understorey::succulent,
         Bulrush => |v, _| ground::bulrush(v),
         GrassTuft => |v, _| ground::grass_tuft(v),
-        Mushroom => |v, _| ground::mushroom(v),
+        Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom => fungi::builder(kind),
         Moss => |v, _| ground::moss(v),
         EarlyStalk => |v, _| ground::early_stalk(v),
         MicrobialMat => |v, _| ground::microbial_mat(v),

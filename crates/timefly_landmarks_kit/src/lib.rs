@@ -19,6 +19,7 @@ pub mod paintings;
 pub mod parts;
 pub mod presidents;
 pub mod stadium;
+pub mod stained;
 pub mod surveyed_parts;
 #[cfg(feature = "test-support")]
 #[path = "test_json_tests.rs"]

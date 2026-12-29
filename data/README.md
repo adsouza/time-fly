@@ -95,13 +95,13 @@ bundle check without `--remote-osm`.
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../tools/bakers/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../tools/bakers/bake_canals.py), [Panama bake](../tools/bakers/bake_panama.py), [Amsterdam bake](../tools/bakers/bake_amsterdam.py), [Venice rii bake](../tools/bakers/bake_venice_rii.py), [Rideau bake](../tools/bakers/bake_rideau.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../tools/bakers/bake_canals.py), [Panama bake](../tools/bakers/bake_panama.py), [Amsterdam bake](../tools/bakers/bake_amsterdam.py), [Venice rii bake](../tools/bakers/bake_venice_rii.py), [Rideau bake](../tools/bakers/bake_rideau.py), [boat towns bake](../tools/bakers/bake_boat_towns.py) |
 | New York's ferries | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (routes, stops, piers) and USDA NAIP aerial photographs (landings, public domain); see [Harbor ferries](#harbor-ferries) | ODbL 1.0, separate database ([`culture/ferries.json`](culture/ferries.json)) | [Ferry bake](../tools/bakers/bake_ferries.py) |
 | New York's double-ended ferries | Lines read off maps of 1855 and the 1890s (public domain) and lists of ferries; slips fitted to the game's own shore; see [Double-ended ferries](#double-ended-ferries) | The project's own ([`culture/double_enders.json`](culture/double_enders.json)) | [Double-ender bake](../tools/bakers/bake_double_enders.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, read 2026-12-28; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad, Gjirokastër, Xochimilco and Takachiho terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, Xochimilco and Takachiho, read 2026-12-28; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City sizes from 1950 (which cities the globe names first) | Natural Earth 1:10m populated places 5.1.2, whose series from 1950 are the United Nations' World Urbanization Prospects; see [City sizes from 1950](#city-sizes-from-1950-natural-earth) | Public domain | [World city bake](../tools/bakers/bake_world_cities.py) |
@@ -2731,6 +2731,23 @@ files and keeps the rest:
 TRACE_CACHE=<dir> uv run --script tools/bakers/bake_rideau.py
 ```
 
+The waters that the boats of `culture/maritime.json`'s boating places keep to (2026-12-28) are
+Bruges' reien, the canals of Wuzhen, Nanxun, Damnoen Saduak and Xochimilco, and the channels of the
+Kerala Backwaters round Alappuzha and of the Paraná delta at Tigre: 595 reaches, 322 km. Their courses are OpenStreetMap contributors' (`waterway=canal`, `river`, and
+Xochimilco's wider ditches) inside each town's box, read through the Overpass API, less tunnels.
+Widths are the median of OpenStreetMap's water across each course every 10 m, or the town's own
+where none is mapped (a builder's estimate, named in the reach's sources), 120 m at most. Every
+reach is `painted` and `dug`; those between a town's streets are `walled`. A town's canals are one
+level pound a little under the lowest ground the game draws along them, not their true level.
+Kerala's lie at the sea's level, which they are open to. The years are those of each town's canals
+where a source gives them and calls elsewhere; Xochimilco's begin in 1906, when the last of the open
+lake is gone (`hydrology/historical_lakes.json`). `bake_boat_towns.py` replaces each town's reaches:
+
+```sh
+uv run --script tools/bakers/bake_boat_towns.py fetch <cache dir>
+uv run --script tools/bakers/bake_boat_towns.py bake <cache dir>
+```
+
 ## Nazca lines
 
 The [Nazca database](landmarks/nazca.json) is distributed under
@@ -2801,6 +2818,12 @@ Reclamation), falling 0.51 m per km downstream, less 4 m of river, rising over t
 upstream to 330 m to meet Boulder Basin, which the terrain draws at Lake Mead's level. Lake
 Mohave's level is Copernicus GLO-30's water surface (194.5 m). The line was traced by a
 hand-run script (`canyon.py`, `gen_gorge.py` in the 2026-12-11 Hoover thread's scratch).
+
+`takachiho-gorge` (2026-12-28) is the Gokase at Takachiho in Japan, where people row below the cliffs. The line is
+[OpenStreetMap's river](https://www.openstreetmap.org/way/59879594) moved to the middle of [its mapped
+banks](https://www.openstreetmap.org/relation/18574811), which give the widths, at least 13 m where the boats go and
+7 m elsewhere. Floors follow the lowest Copernicus GLO-30 heights along it, smoothed by hand to fall downstream. The
+still water that boats are let out on is one level, 221 m. Its valley has a box in `terrain/fine_relief.bin`.
 
 `gdw-N` (2026-12-11, [`tools/bakers/bake_dam_gorges.py`](../tools/bakers/bake_dam_gorges.py)): a gorge
 at each dam of the reservoir table where the 1′ terrain draws the ground at the dam at least

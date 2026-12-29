@@ -1,7 +1,8 @@
 //! Animals on the move. At the older stops a dinosaur that walks from plant to plant
 //! ([`Wander`]), and hunters that go round prey that keeps turning to face them ([`Hunt`]); and
-//! today a herd that grazes its way along and walks on together ([`Herd`]). A
-//! [`Party`] is whichever of them sets out from an animal the survey placed.
+//! today a herd that grazes its way along and walks on together ([`Herd`]), and a python or a boa
+//! that winds its way over the ground ([`Slither`]). A [`Party`] is whichever of them sets out from
+//! an animal the survey placed.
 //!
 //! Unlike the walks along a shore ([`timefly_core::shore_walk`]), which repeat, these are played
 //! forward a step at a time from a seed, so no two rounds are alike. An animal ([`Mover`]) gets
@@ -16,6 +17,7 @@ mod hunt;
 mod mover;
 mod party;
 mod range;
+mod slither;
 mod wander;
 
 pub use gait::{Figure, Ground, Neck};
@@ -25,6 +27,7 @@ pub use hunt::{Cast, Hunt, room_for};
 pub use mover::{Build, Mover};
 pub use party::{Beast, Party, Stage, Start, Stood, goes_in_herds};
 pub use range::Range;
+pub use slither::Slither;
 pub use wander::Wander;
 
 use crate::herds::mix;

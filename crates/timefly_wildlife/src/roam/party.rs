@@ -1,12 +1,13 @@
 //! What sets out from the animal a survey places: a grazer or a hunter that walks about on its
 //! own, or a hunt round the prey of that hunter's time; or a herd, of horses or of the animals a
-//! survey stood together.
+//! survey stood together; or a snake.
 
 use super::gait::{Figure, Ground};
-use super::{Build, Cast, Dice, Herd, Hunt, Mover, Placed, Range, Wander, horse_herd, room_for};
+use super::{Build, Cast, Dice, Herd, Hunt, Mover, Placed, Range, Slither, Wander};
+use super::{horse_herd, room_for};
 use crate::limbs::Limb;
-use crate::{BROWSER, HORNED, PLATED, animal_scale, zebras};
-use bevy_math::{DVec2, Vec3Swizzles};
+use crate::{BROWSER, HORNED, PLATED, animal_scale, snakes, zebras};
+use bevy_math::{DVec2, DVec3, Quat, Vec3Swizzles};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::ancient::{Ancient, Realm, hunt};
 use timefly_core::vegetation::place::Plant;
@@ -70,6 +71,7 @@ enum Act {
     Alone(Box<Wander>),
     Hunt(Box<Hunt>),
     Herd(Box<Herd>),
+    Slither(Box<Slither>),
 }
 
 /// Animals on the move together, or one alone.
@@ -139,6 +141,15 @@ impl Party {
         Some(Self(Act::Herd(Box::new(herd))))
     }
 
+    /// The snake of `start`, on `range`; `None` for any other animal.
+    pub fn slither(range: Range, start: Start) -> Option<Self> {
+        let snake = snakes::of(start.kind)?;
+        // Few are as long as the longest.
+        let scale = 0.8 + 0.3 * Dice::new(start.seed ^ 0x2f1b_90c7).unit() as f32;
+        let it = Slither::new(start.kind, snake, scale, range, start.at, start.seed);
+        Some(Self(Act::Slither(Box::new(it))))
+    }
+
     pub fn is_hunt(&self) -> bool {
         matches!(self.0, Act::Hunt(_))
     }
@@ -164,15 +175,20 @@ impl Party {
             Act::Herd(h) => (h.animals())
                 .map(|(kind, scale)| Beast { kind, scale })
                 .collect(),
+            Act::Slither(s) => vec![Beast {
+                kind: s.kind(),
+                scale: s.scale(),
+            }],
         }
     }
 
-    /// Where each is, in the order of [`Party::beasts`].
+    /// Where each that walks is, in the order of [`Party::beasts`].
     pub fn movers(&self) -> Vec<&Mover> {
         match &self.0 {
             Act::Alone(w) => vec![w.mover()],
             Act::Hunt(h) => std::iter::once(h.prey()).chain(h.hunters()).collect(),
             Act::Herd(h) => h.movers().collect(),
+            Act::Slither(_) => Vec::new(),
         }
     }
 
@@ -182,6 +198,16 @@ impl Party {
             Act::Alone(w) => vec![w.figure(ground)],
             Act::Hunt(h) => h.figures(ground),
             Act::Herd(h) => h.figures(ground),
+            Act::Slither(s) => vec![s.figure(ground)],
+        }
+    }
+
+    /// Where a snake's body is on `ground` at each of its joints, from the neck to the tail, and
+    /// how it is turned there; `None` for any other animal.
+    pub fn spine(&self, ground: &Ground) -> Option<Vec<(DVec3, Quat)>> {
+        match &self.0 {
+            Act::Slither(s) => Some(s.spine(ground)),
+            _ => None,
         }
     }
 
@@ -195,6 +221,7 @@ impl Party {
                 Act::Alone(w) => w.advance(dt / steps),
                 Act::Hunt(h) => calls.extend(h.advance(dt / steps).into_iter().map(|i| i + 1)),
                 Act::Herd(h) => h.advance(dt / steps),
+                Act::Slither(s) => s.advance(dt / steps),
             }
         }
         calls
@@ -206,6 +233,7 @@ impl Party {
             Act::Alone(w) => w.range(),
             Act::Hunt(h) => h.range(),
             Act::Herd(h) => h.range(),
+            Act::Slither(s) => s.range(),
         }
     }
 
@@ -214,6 +242,7 @@ impl Party {
             Act::Alone(w) => w.range_mut(),
             Act::Hunt(h) => h.range_mut(),
             Act::Herd(h) => h.range_mut(),
+            Act::Slither(s) => s.range_mut(),
         }
     }
 }
@@ -404,6 +433,39 @@ mod tests {
         for kind in [crate::SLEEPER, crate::BONES, early::ARTHRO] {
             assert!(party(kind, false, &[], 9).is_none());
         }
+    }
+
+    #[test]
+    fn a_snake_slithers_and_nothing_else_does() {
+        use crate::modern::{self, Animal};
+        let start = |kind| Start {
+            kind,
+            at: DVec2::new(4., -3.),
+            yaw: 0.7,
+            seed: 9,
+            marked: false,
+        };
+        let range = || Range::new(DVec2::ZERO, 32., Vec::new(), |_| 0., |_| false);
+        for snake in [Animal::Python, Animal::Boa] {
+            let kind = modern::BASE + snake as usize;
+            let mut p = Party::slither(range(), start(kind)).unwrap();
+            let beast = p.beasts()[0];
+            assert_eq!((beast.kind, p.beasts().len()), (kind, 1));
+            assert!((0.8..=1.1).contains(&beast.scale));
+            let at = p.spine(&|_| 0.).unwrap()[0].0;
+            for _ in 0..90 {
+                assert!(p.advance(1.).is_empty());
+            }
+            assert!(p.spine(&|_| 0.).unwrap()[0].0.distance(at) > 1.);
+            assert_eq!(p.figures(&|_| 0.).len(), 1);
+        }
+        assert!(Party::slither(range(), start(HORNED)).is_none());
+        assert!(
+            party(HORNED, false, &[], 9)
+                .unwrap()
+                .spine(&|_| 0.)
+                .is_none()
+        );
     }
 
     #[test]

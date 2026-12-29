@@ -40,9 +40,9 @@ use timefly_core::work::Checkpoint;
 
 use super::harbour::Moored;
 use super::{
-    BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, WAKE_LIFT_M, craft, double_ender,
-    dropped, inside, kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake,
-    wake_placement, wake_size,
+    BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, double_ender, dropped,
+    inside, kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake, wake_placement,
+    wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -154,7 +154,8 @@ fn pond_level_m(grid: &RegionGrid, pond: &Pond) -> Option<f32> {
 }
 
 /// The channels of `place` in the region of `spec`: its canals at that year, and the open water they
-/// lead into; with the reach each canal is of.
+/// lead into; with the reach each canal is of. A place without canals has its boats on those courses
+/// alone (the Takachiho Gorge).
 fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(String, Channel)> {
     let canals = pieces.iter().filter(|p| place.holds(&p.reach)).map(|p| {
         // Clear of a sloping bank's foot.
@@ -177,7 +178,7 @@ fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(S
             Channel {
                 points,
                 half_m,
-                open: true,
+                open: !place.reaches.is_empty(),
             },
         ))
     });
@@ -640,6 +641,11 @@ pub fn round_pose(
     Some((pose, speed))
 }
 
+/// A wake floats this far above a canal's water (m): higher than one at sea, since where a canal
+/// opens into a lagoon the water drawn there stands a few centimetres over the canal's own level
+/// and hid the wake just astern (a houseboat's in Kerala).
+const CANAL_WAKE_LIFT_M: f32 = 0.15;
+
 type Boats<'w, 's> = Query<
     'w,
     's,
@@ -790,7 +796,7 @@ pub fn pose_boating(
             };
             let ahead = DVec3::new(pose.heading.x, 0.0, pose.heading.y) * f64::from(end);
             let apex = pose.at_m - ahead * (v.hull.length_m / 2.0);
-            let at = DVec3::new(apex.x, f64::from(pose.level_m + WAKE_LIFT_M), apex.z);
+            let at = DVec3::new(apex.x, f64::from(pose.level_m + CANAL_WAKE_LIFT_M), apex.z);
             let at = origin.to_render(at);
             let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, size));
             *wake = Transform::from_translation(at)
@@ -897,17 +903,46 @@ mod tests {
                 (1900, &["cabin-gondola", "steam-vaporetto"], 200),
                 (2026, &["gondola", "vaporetto"], 200),
             ] {
-                scope.spawn(move || check(year, types, least));
+                scope.spawn(move || check("venice", year, types, least));
             }
         });
     }
 
-    fn check(year: i32, types: &[&str], least: usize) {
-        let shown = sail(year);
+    /// So do those of the other canal towns, from the years of their canals on.
+    #[test]
+    fn canal_towns_boats_keep_to_their_canals_and_apart() {
+        std::thread::scope(|scope| {
+            for (id, year, types, least) in [
+                ("bruges", 1776, &[][..], 0),
+                ("bruges", 2026, &["bruges-tour-boat"], 15),
+                ("wuzhen", 1350, &["black-awning-boat"], 30),
+                ("nanxun", 2026, &["black-awning-boat"], 12),
+                ("damnoen-saduak", 2026, &["market-sampan"], 60),
+                ("kerala-backwaters", 1929, &["rice-barge"], 15),
+                ("kerala-backwaters", 2026, &["kettuvallam"], 20),
+                ("tigre", 1929, &["pleasure-skiff"], 25),
+                ("tigre", 2026, &["delta-launch"], 15),
+                ("takachiho-gorge", 1929, &[], 0),
+                ("takachiho-gorge", 2026, &["takachiho-rowing-boat"], 5),
+                ("xochimilco", 1776, &[], 0),
+                ("xochimilco", 2026, &["trajinera", "chinampa-canoe"], 50),
+            ] {
+                scope.spawn(move || check(id, year, types, least));
+            }
+        });
+    }
+
+    fn check(id: &str, year: i32, types: &[&str], least: usize) {
+        let place = shipped_table().places.iter().find(|p| p.id == id).unwrap();
+        let spec = RegionSpec::new(geo_to_render(place.at), YearsBp::of_year(year), 7);
+        let mut shown = bevy::tasks::block_on(traffic_in(spec, &mut ()));
+        // A neighbour's boats are in the region too: Wuzhen's and Nanxun's are 15 km apart.
+        shown.retain(|s| match &shipped_vessels()[s.vessel].water {
+            Water::Boating { place, .. } => place.id == id,
+            _ => false,
+        });
         let found: Vec<&str> = shown.iter().map(type_of).collect();
-        assert_eq!(found, types, "{year}");
-        let place = &shipped_table().places[0];
-        let spec = venice(year);
+        assert_eq!(found, types, "{id} {year}");
         let pieces = for_region(shipped_courses(), &spec);
         let water: Vec<Channel> = channels(place, &pieces, &spec)
             .into_iter()
@@ -934,7 +969,7 @@ mod tests {
                     .map(move |r| r.boats(headway_s) as usize)
             })
             .sum();
-        assert!(out >= least, "{year}: {out} boats out");
+        assert!(out >= least, "{id} {year}: {out} boats out");
         for k in 0..6 {
             let elapsed_s = 47.3 + 1_234.5 * f64::from(k);
             let boats = afloat(&shown, elapsed_s);
@@ -942,7 +977,7 @@ mod tests {
             for (i, a) in marks.iter().enumerate() {
                 for &p in a {
                     let m = inside_m(p);
-                    assert!(m > 0.0, "{year}: {m} m ashore at {p}, {elapsed_s} s");
+                    assert!(m > 0.0, "{id} {year}: {m} m ashore at {p}, {elapsed_s} s");
                 }
                 for (j, b) in marks[..i].iter().enumerate() {
                     let (one, other) = (boats[i], boats[j]);
@@ -950,13 +985,17 @@ mod tests {
                         continue;
                     }
                     let near = between(a, b);
-                    assert!(near > 0.1, "{year}: two boats {near} m apart");
+                    assert!(near > 0.1, "{id} {year}: two boats {near} m apart");
                 }
             }
         }
         for s in shown.iter().filter(|s| type_of(s).ends_with("vaporetto")) {
             let r = &s.traffic.rounds;
-            assert_eq!(r.len(), 1, "{year}: one line up and down the Grand Canal");
+            assert_eq!(
+                r.len(),
+                1,
+                "{id} {year}: one line up and down the Grand Canal"
+            );
             assert!(s.traffic.berths.is_empty());
             // It waits at every stop.
             let line = place.line.as_ref().unwrap();
@@ -970,7 +1009,7 @@ mod tests {
                         speed < 0.01 && at.distance(stop) < 3.0
                     })
                     .count();
-                assert!(waits > 15, "{year}: {waits} s at {stop}");
+                assert!(waits > 15, "{id} {year}: {waits} s at {stop}");
             }
         }
     }

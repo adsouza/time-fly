@@ -12,9 +12,7 @@ use timefly_core::settlement::city::shopfronts::{
     PharmacyEmblem, SHOPS, ShopEra, SignLanguage, allows_patio, shop_badge,
 };
 use timefly_landmarks::geometry::Builder;
-use timefly_settlement::street_detail::{
-    ALCOVE_DARK, Piece, bike_racks, mailboxes, model, street_bins,
-};
+use timefly_settlement::street_detail::{Piece, bike_racks, mailboxes, model, street_bins};
 
 /// The texture's side in texels.
 const SIDE: u32 = 32;
@@ -34,7 +32,7 @@ fn colours() -> BTreeSet<[u8; 3]> {
         PharmacyEmblem::EastAsiaKanji,
         PharmacyEmblem::MortarPestle,
     ];
-    let mut found = BTreeSet::from([ALCOVE_DARK]);
+    let mut found = BTreeSet::from([timefly_settlement::street_detail::ALCOVE_DARK]);
     for (shop_id, era) in every_shop() {
         // A shop is built alike in every language that gives it the same sign.
         let mut badges = Vec::new();

@@ -27,6 +27,9 @@ Priority merge order (lower wins):
 
     uv run --script tools/bakers/bake_metro_civic.py data/buildings/modern/building_uses.bin CACHE_DIR PACKS_DIR
 
+`--only ID...` scans those windows alone and keeps every other row of the table, for windows added
+since the last whole bake (the Arctic towns: `--only murmansk norilsk talnakh tromso`).
+
 The map data is © OpenStreetMap contributors (ODbL 1.0), via Overture Maps.
 """
 
@@ -471,14 +474,20 @@ def main():
     parser.add_argument("building_uses", type=Path)
     parser.add_argument("cache", type=Path)
     parser.add_argument("packs", type=Path)
+    parser.add_argument("--only", nargs="+", metavar="ID", help="scan these windows alone, and add to the table")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
 
     existing = decode_uses(args.building_uses)
-    kept = [(lat, lon, k) for lat, lon, k in existing if k in (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD)]
-    print(f"Preserved {len(kept)} existing rows (kinds 1..=4) from {args.building_uses}", flush=True)
+    kinds = range(1, 12) if args.only else (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD)
+    kept = [(lat, lon, k) for lat, lon, k in existing if k in kinds]
+    print(f"Preserved {len(kept)} existing rows from {args.building_uses}", flush=True)
 
     every = list(grounds.windows())
+    if args.only:
+        missing = set(args.only) - {name for name, _ in every}
+        assert not missing, f"no such windows: {sorted(missing)}"
+        every = [window for window in every if window[0] in args.only]
     win_boxes = [b for _, bs in every for b in bs]
     win_tree = shapely.STRtree([shapely.box(*b) for b in win_boxes])
 

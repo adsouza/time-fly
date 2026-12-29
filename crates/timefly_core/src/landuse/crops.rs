@@ -14,6 +14,7 @@ pub enum Crop {
     Wheat,
     Corn,
     Rice,
+    Sunflower,
 }
 
 /// `data/ecology/crops.json`: the places and dates of each crop.
@@ -31,11 +32,14 @@ pub struct CropTable {
     pub paddy: Vec<Area>,
     pub old_world_maize: Vec<Area>,
     pub wheat: Vec<Area>,
+    pub native_sunflower: Vec<Area>,
+    pub sunflower: Vec<Area>,
+    pub sunflower_belt: Vec<Area>,
 }
 
 impl CropTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 9] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 12] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -46,6 +50,9 @@ impl CropTable {
             ("paddy", &self.paddy),
             ("old_world_maize", &self.old_world_maize),
             ("wheat", &self.wheat),
+            ("native_sunflower", &self.native_sunflower),
+            ("sunflower", &self.sunflower),
+            ("sunflower_belt", &self.sunflower_belt),
         ]
     }
 }
@@ -58,6 +65,33 @@ pub static CROPS: LazyLock<CropTable> = LazyLock::new(|| {
 
 /// The seed of a field's `roll` for [`choose`], hashed with the field's key.
 pub const SEED_CROP: u32 = 0xa7cc91;
+
+/// Where in the regional mix's rolls the sunflower fields begin: past the maize, in what is
+/// otherwise wheat's.
+const SUNFLOWER_FROM: f32 = 0.65;
+/// The share of the fields under sunflowers in the belts where they are a main crop (Ukraine,
+/// southern Russia, the lower Danube, Thrace), where they are one crop among many, and in the
+/// gardens of the peoples of North America before settlers came.
+const SUNFLOWER_SHARES: [f32; 3] = [0.2, 0.08, 0.1];
+
+/// The contact table speaks from this year on: every American field before it is its own
+/// people's.
+const CONTACT_FROM: f64 = 1500.0;
+
+/// Whether `roll` falls among the sunflower fields at `lat`, `lon`, where `native` peoples or
+/// else the farmers of the modern oil crop till them.
+fn sunflowers(age: YearsBp, lat: f64, lon: f64, roll: f32, native: bool) -> bool {
+    let t = &*CROPS;
+    let at = |areas: &[Area]| any(areas, age, lat, lon);
+    let [belt, among, gardens] = SUNFLOWER_SHARES;
+    let share = match native {
+        true if at(&t.native_sunflower) => gardens,
+        false if at(&t.sunflower_belt) => belt,
+        false if at(&t.sunflower) => among,
+        _ => 0.0,
+    };
+    (SUNFLOWER_FROM..SUNFLOWER_FROM + share).contains(&roll)
+}
 
 /// The crop a field at `lat`, `lon` grows at `age`, with `roll` in `[0, 1)` picking within the
 /// regional mix; `None` where nobody farmed yet. Stylised regional mixes on land already
@@ -73,6 +107,10 @@ pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
         // European wheat joins maize, and maize spreads past its old fields, only where and
         // once settlers farm.
         let settled = super::frontier::settled(lat, lon, age.date());
+        let native = age.date() < CONTACT_FROM || !settled;
+        if sunflowers(age, lat, lon, roll, native) {
+            return Some(Sunflower);
+        }
         if settled && at(&t.colonial_wheat) && roll >= 0.65 {
             return Some(Wheat);
         }
@@ -83,6 +121,9 @@ pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
     }
     if at(&t.paddy) && (roll < 0.72 || lat.abs() < 24.) {
         return Some(Rice);
+    }
+    if sunflowers(age, lat, lon, roll, false) {
+        return Some(Sunflower);
     }
     if at(&t.old_world_maize) && roll < 0.3 {
         return Some(Corn);
@@ -109,6 +150,38 @@ mod tests {
         assert_eq!(choose(YearsBp(1000.), 48., 3., 0.1), Some(Wheat));
         assert_eq!(choose(YearsBp(0.), 24., 101., 0.3), Some(Rice));
         assert_eq!(choose(YearsBp(15000.), 35., -90., 0.1), None);
+    }
+
+    #[test]
+    fn sunflowers_follow_their_spread() {
+        let share = |age: YearsBp, lat, lon| {
+            let rolls = 1_000;
+            let grown = (0..rolls)
+                .filter(|k| {
+                    choose(age, lat, lon, (*k as f32 + 0.5) / rolls as f32) == Some(Sunflower)
+                })
+                .count();
+            grown as f32 / rolls as f32
+        };
+        let year = YearsBp::of_year;
+        // Ukraine's steppe, a main crop from the nineteenth century on; none before.
+        assert_eq!(share(year(1776), 48., 34.), 0.);
+        assert!((share(YearsBp(0.), 48., 34.) - 0.2).abs() < 0.01);
+        assert!((share(year(1929), 48., 34.) - 0.2).abs() < 0.01);
+        // South-western France and Tuscany, La Mancha, the Dakotas: late, and one crop of many.
+        for (lat, lon) in [(43.8, 1.), (43.3, 11.3), (39.5, -3.), (47., -99.)] {
+            assert_eq!(share(year(1929), lat, lon), 0., "({lat}, {lon})");
+            let now = share(YearsBp(0.), lat, lon);
+            assert!((now - 0.08).abs() < 0.01, "({lat}, {lon}): {now}");
+        }
+        // The Tennessee valley's first gardens grew them before maize came, and beside it.
+        assert_eq!(share(YearsBp(5_500.), 35.5, -87.), 0.);
+        assert!((share(YearsBp(3_000.), 35.5, -87.) - 0.1).abs() < 0.01);
+        assert!((share(YearsBp(500.), 35.5, -87.) - 0.1).abs() < 0.01);
+        assert_eq!(share(year(1929), 35.5, -87.), 0.);
+        // Never in England's fields, nor a paddy.
+        assert_eq!(share(YearsBp(0.), 52., -1.), 0.);
+        assert_eq!(share(YearsBp(0.), 24., 101.), 0.);
     }
 
     #[test]

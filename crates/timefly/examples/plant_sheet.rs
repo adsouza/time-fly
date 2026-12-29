@@ -331,6 +331,14 @@ fn main() -> Result<(), String> {
             }),
             ClusterConfig::None,
             Tonemapping::AcesFitted,
+            // The plants' shader reads the region's haze; none of it reaches this near.
+            DistanceFog {
+                falloff: FogFalloff::Linear {
+                    start: 1e6,
+                    end: 2e6,
+                },
+                ..default()
+            },
             Exposure {
                 ev100: REGION_EV100,
             },

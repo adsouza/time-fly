@@ -435,3 +435,62 @@ fn wesl_windows_light_up_only_at_night() {
     }
     assert!(far.x > far.y && far.y > far.z, "lamplight is warm: {far}");
 }
+
+const CHURCH_ENTRY: &str = r#"
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+@group(0) @binding(2) var<storage, read> seeds: array<vec4<u32>>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&out)) {
+        return;
+    }
+    // (metres across a window, metres up it, a pixel's width, night).
+    let q = queries[n];
+    out[n] = vec4<f32>(church_light(stained_panes(q.xy, q.z, seeds[0].x), q.w), 1.0);
+}
+"#;
+
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_church_windows_glow_in_colour_only_at_night() {
+    let mut src = String::new();
+    for c in [
+        "NIGHT_STOPS",
+        "STAINED_BLUE",
+        "STAINED_RUBY",
+        "STAINED_GOLD",
+        "STAINED_GREEN",
+        "STAINED_MEAN",
+    ] {
+        src += &format!("{}\n", wesl_const(SETTLEMENT, c));
+    }
+    for f in ["pcg", "stained_panes", "church_light"] {
+        src += &format!("{}\n", wesl_fn(SETTLEMENT, f));
+    }
+    src += CHURCH_ENTRY;
+    const SIDE: usize = 256;
+    let glass = |pixel: f32, night: f32| -> Vec<Vec3> {
+        let queries: Vec<[f32; 4]> = (0..SIDE * SIDE)
+            .map(|n| {
+                let at = |k: usize| 0.043 * k as f32;
+                [at(n % SIDE), at(n / SIDE), pixel, night]
+            })
+            .collect();
+        let got = evaluate_with_buffer(src.clone(), &queries, &[[f32::from_bits(7); 4]]);
+        got.iter().map(|g| Vec3::new(g[0], g[1], g[2])).collect()
+    };
+    assert!(glass(0.01, 0.0).iter().all(|l| *l == Vec3::ZERO), "by day");
+    let near = glass(0.01, 1.0);
+    let bright = |f: &dyn Fn(Vec3) -> bool| near.iter().filter(|l| f(**l)).count();
+    let blue = bright(&|l| l.z > 4.0 * l.x);
+    let red = bright(&|l| l.x > 4.0 * l.y.max(l.z));
+    assert!(blue.min(red) > SIDE * SIDE / 6, "{blue} blue, {red} red");
+    // From afar the window is what its panes come to.
+    let far = glass(2.0, 1.0)[0];
+    let mean = near.iter().sum::<Vec3>() / near.len() as f32;
+    let off = (mean - far).abs() / far;
+    assert!(off.max_element() < 0.08, "{mean} near, {far} far");
+}

@@ -19,6 +19,7 @@
 use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
+mod ads;
 pub mod buses;
 mod courts;
 mod crowds;
@@ -132,6 +133,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::spray_water,
                     oilfields::draw,
                     courts::draw,
+                    ads::billboards::draw,
                     marina::draw,
                     street_detail::draw,
                 )
@@ -150,6 +152,7 @@ impl Plugin for SettlementPlugin {
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )
+            .add_systems(Update, ads::print_sheet)
             .add_systems(
                 PostUpdate,
                 (livestock::swish_tails, livestock::peck_heads)

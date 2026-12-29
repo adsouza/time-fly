@@ -23,6 +23,8 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("berlin-reichstag-building", 1),
     ("london-british-museum", 3),
     ("paris-musee-dorsay", 2),
+    // One chapel over another, a door to each.
+    ("paris-sainte-chapelle", 2),
     ("pantheon-rome", 2),
     ("nara-daibutsu", 3),
     ("kamakura-daibutsu", 1),

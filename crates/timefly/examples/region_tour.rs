@@ -62,6 +62,12 @@
 //! Task 5's detail relief; since Task 11 the fly itself may skim at 0.5 m too).
 //! The terrain selects its patches by this camera, so the finest levels come in under it.
 //!
+//! `--plant=KIND,D[,AZ[,K]]`, anywhere among the arguments, holds the region camera `D` metres from
+//! the plant of `KIND` (`ButtressTree`: what `PlantKind` calls it) nearest the region's centre, or
+//! from the `K`th nearest (from 0), `AZ` degrees clockwise from north of it (default 180, so
+//! looking north) and `0.2 D` above the ground there, looking at its foot: a portrait of a plant
+//! where it stands. Ground plants show only near the fly: keep it low (an `AGL_M` of 5).
+//!
 //! `--macro=D[,AZ]`, anywhere among the arguments, holds the region camera `D` metres from the
 //! fly every frame, after the chase camera places it, [`MACRO_ELEVATION_DEG`] above the fly's
 //! horizon and `AZ` degrees round from behind it (0 behind, 90 on its right; default 0),
@@ -114,10 +120,10 @@
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
 //! room. `mirror` holds it before a looking glass, `tub`, `toilet` and `towel` before a bathtub,
 //! a toilet or a towel rack, `window` in the air outside of an open window, `saloon` in a saloon
-//! looking out at the street, `stall` in a shop open to the street, and `half-doors` pushing in
-//! through a saloon's doors. `shop` holds it on the pavement before a shop, and a trade (`baker`,
-//! `tavern`, `grocer`, ...) before one of that trade's. Hover low (an `AGL_M` of 12 or so) over a
-//! town.
+//! looking out at the street, `stall` in a shop open to the street, `half-doors` pushing in
+//! through a saloon's doors, and `sign` in the street before a saloon's sign. `shop` holds it on
+//! the pavement before a shop, and a trade (`baker`, `tavern`, `grocer`, ...) before one of that
+//! trade's. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -174,6 +180,10 @@
 //! `--heading=DEG`, anywhere among the arguments, starts the fly (and the chase camera behind
 //! it) facing `DEG` degrees clockwise from north instead of north, for views of a landmark's
 //! other faces (`bugshot` keeps its own heading).
+//!
+//! `--at=EAST,SOUTH`, anywhere among the arguments, holds the fly that many metres east and south
+//! of the region's centre until the shot, in place of over it: a field or a shore near by, seen
+//! without a region of its own.
 //!
 //! `--pitch=DEG`, anywhere among the arguments, starts the fly with the view pitch `DEG`
 //! degrees (the game's `FlyState::pitch`, negative looks down) instead of the start pitch
@@ -402,7 +412,7 @@ use timefly_core::region::tidal_rivers;
 use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
-use timefly_core::vegetation::kinds::SizeClass;
+use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
 /// shadow cascades settle.
@@ -645,6 +655,8 @@ struct Tour {
     drifted: bool,
     /// `--heading=DEG`: the fly starts facing this many degrees clockwise from north.
     heading_deg: Option<f32>,
+    /// `--at=EAST,SOUTH`: where the fly is held (region-local x and z, m).
+    at_m: [f64; 2],
     require_water: bool,
     /// `--pitch=DEG`: the fly starts with this view pitch (degrees, negative looks down).
     pitch_deg: Option<f32>,
@@ -1033,7 +1045,8 @@ fn tour(
             return;
         }
         if let Some(r) = region.as_ref() {
-            let surface = timefly_core::terrain::blended_surface_m(&r.grid, 0.0, 0.0);
+            let [x, z] = tour.at_m;
+            let surface = timefly_core::terrain::blended_surface_m(&r.grid, x, z);
             let above = (FLY_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m);
             if !above && tour.agl_m >= 0.0 {
                 error!(
@@ -1047,7 +1060,7 @@ fn tour(
             }
             // A nymph stays in the water it is held in, which tells the years open to it.
             if under.is_none_or(|view| view.depth_m <= 0.0) {
-                fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
+                fly.pos_m = DVec3::new(x, f64::from(surface + tour.agl_m), z);
             }
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
@@ -2413,6 +2426,83 @@ fn lower_eye(
     *camera = Transform::from_translation(translation).looking_to(look, Vec3::Y);
 }
 
+/// `--plant=KIND,D[,AZ[,K]]`: the region camera held by a plant of `kind`. Runs after the chase
+/// camera, as [`lower_eye`] does.
+#[derive(Resource, Copy, Clone)]
+struct ByPlant {
+    kind: PlantKind,
+    distance_m: f64,
+    azimuth_deg: f64,
+    nth: usize,
+}
+
+fn eye_by_plant(
+    view: Res<ByPlant>,
+    plants: Res<PlantTiles>,
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    mut cameras: Query<(&mut Transform, &mut Projection), With<RegionCamera>>,
+) {
+    let (Some(scene), Ok((mut camera, mut projection))) = (scene, cameras.single_mut()) else {
+        return;
+    };
+    let mut found: Vec<DVec3> = plants
+        .placed()
+        .filter(|t| t.key.class == view.kind.class())
+        .flat_map(|t| t.plants.iter())
+        .filter(|p| p.kind == view.kind)
+        .map(|p| p.local_m)
+        .collect();
+    found.sort_by(|a, b| a.xz().length().total_cmp(&b.xz().length()));
+    let Some(&plant) = found.get(view.nth) else {
+        return;
+    };
+    let (sin, cos) = view.azimuth_deg.to_radians().sin_cos();
+    let mut eye = plant + DVec3::new(sin, 0.0, -cos) * view.distance_m;
+    let up = 0.2 * view.distance_m;
+    eye.y = ground_under_m(&scene.grid, eye).max(plant.y) + up;
+    *camera = Transform::from_translation(origin.to_render(eye))
+        .looking_at(origin.to_render(plant + DVec3::Y * (0.25 * up)), Vec3::Y);
+    let near = timefly::fly_camera::region_near_m(view.distance_m, 0.0);
+    if let Projection::Perspective(p) = &mut *projection
+        && p.near != near
+    {
+        p.near = near;
+        p.near_clip_plane.w = -near;
+    }
+}
+
+/// Takes `--plant=` out of `argv`.
+fn parse_plant(argv: &mut Vec<String>) -> Result<Option<ByPlant>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--plant=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let bad = || format!("bad {flag:?}: want --plant=<kind>,<metres>[,<degrees>[,<which>]]");
+    let raw: Vec<&str> = flag["--plant=".len()..].split(',').collect();
+    let number = |k: usize, or: f64| match raw.get(k) {
+        None => Some(or),
+        Some(v) => v.parse::<f64>().ok().filter(|v| v.is_finite()),
+    };
+    let kind = PlantKind::ALL
+        .into_iter()
+        .find(|k| format!("{k:?}") == raw[0]);
+    let nth = raw.get(3).map_or(Some(0), |v| v.parse().ok());
+    match (kind, number(1, 0.0), number(2, 180.0), nth) {
+        (Some(kind), Some(distance_m), Some(azimuth_deg), Some(nth))
+            if distance_m > 0.0 && raw.len() <= 4 =>
+        {
+            Ok(Some(ByPlant {
+                kind,
+                distance_m,
+                azimuth_deg,
+                nth,
+            }))
+        }
+        _ => Err(bad()),
+    }
+}
+
 /// How far above the fly's horizon `--macro` looks from (degrees).
 const MACRO_ELEVATION_DEG: f32 = 25.0;
 
@@ -2932,6 +3022,8 @@ enum HomeSight {
     Stall,
     /// A saloon's half doors, from between them.
     HalfDoors,
+    /// A saloon's sign, from the street.
+    Sign,
 }
 
 /// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass, its
@@ -2961,6 +3053,9 @@ impl HomeView {
     const BEFORE_SHOP_M: f64 = 2.4;
     /// How far (m) into an open shop it is held: the eye is behind it.
     const IN_STALL_M: f64 = 1.5;
+    /// How far (m) before a saloon's doors the fly is held for its sign, and how high.
+    const BEFORE_SIGN_M: f64 = 12.0;
+    const SIGN_UP_M: f64 = 3.4;
 
     fn ready(&self, now: f32) -> bool {
         self.pose.is_some() && self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
@@ -2974,7 +3069,7 @@ impl HomeView {
                 let those = home.fittings.iter().filter(|(f, ..)| *f == what);
                 return those.map(|(_, at, to)| (*at, *to)).collect();
             }
-            HomeSight::HalfDoors => Role::Saloon,
+            HomeSight::HalfDoors | HomeSight::Sign => Role::Saloon,
             HomeSight::Window => return home.windows.clone(),
             HomeSight::Shop(_) | HomeSight::Stall => return Vec::new(),
             HomeSight::Mirror => {
@@ -2988,8 +3083,17 @@ impl HomeView {
                     .collect();
             }
         };
+        let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
+        if self.what == HomeSight::Sign {
+            return rooms
+                .map(|(_, r)| {
+                    let into = (r.ends[0] - r.ends[1]).normalize_or_zero();
+                    let up = DVec3::Y * Self::SIGN_UP_M;
+                    (r.ends[1] - into * Self::BEFORE_SIGN_M + up, r.ends[1] + up)
+                })
+                .collect();
+        }
         if self.what == HomeSight::HalfDoors {
-            let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
             return rooms
                 .map(|(_, r)| {
                     // Just past the hinges, so that it holds the doors open before it.
@@ -3045,6 +3149,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "one" => HomeSight::Room(Role::One),
         "saloon" => HomeSight::Room(Role::Saloon),
         "half-doors" => HomeSight::HalfDoors,
+        "sign" => HomeSight::Sign,
         // From within a shop open to the street.
         "stall" => HomeSight::Stall,
         _ => {
@@ -3786,6 +3891,7 @@ struct ShotSpec {
     eye_agl: Option<EyeAgl>,
     drift_m: Option<f32>,
     heading_deg: Option<f32>,
+    at_m: [f64; 2],
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
@@ -3796,13 +3902,14 @@ struct ShotSpec {
     under: Option<UnderView>,
     beside: Option<Beside>,
     macro_view: Option<Macro>,
+    plant_view: Option<ByPlant>,
     low_shots: (f32, f32),
     from_shot: Option<String>,
     shot_pose: Option<ShotPose>,
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -3828,6 +3935,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             _ => return Err(format!("bad {flag:?}: want --eye-agl=<positive metres>")),
         }
     }
+    let plant_view = parse_plant(&mut argv)?;
     let mut drift_m = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--drift=")) {
         let flag = argv.remove(i);
@@ -3847,6 +3955,17 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
                 ));
             }
         }
+    }
+    let mut at_m = [0.0; 2];
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--at=")) {
+        let flag = argv.remove(i);
+        let read: Option<Vec<f64>> = flag["--at=".len()..]
+            .split(',')
+            .map(|v| v.parse().ok().filter(|v: &f64| v.is_finite()))
+            .collect();
+        at_m = read
+            .and_then(|v| v.try_into().ok())
+            .ok_or_else(|| format!("bad {flag:?}: want --at=<metres east>,<metres south>"))?;
     }
     let mut pitch_deg = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--pitch=")) {
@@ -4120,9 +4239,11 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         later_s,
         timed_cloud,
         skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
+        plant_view,
         eye_agl,
         drift_m,
         heading_deg,
+        at_m,
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
@@ -4237,6 +4358,7 @@ fn tour_for(shot: &ShotSpec, batch: bool, started: f32) -> Tour {
         burst: 0,
         drift_m: shot.drift_m,
         heading_deg: shot.heading_deg,
+        at_m: shot.at_m,
         require_water: shot.require_water,
         pitch_deg: shot.pitch_deg,
         drifted: false,
@@ -4529,6 +4651,9 @@ fn main() -> AppExit {
             macro_eye
                 .run_if(resource_exists::<Macro>)
                 .after(FlySystems::Apply),
+            eye_by_plant
+                .run_if(resource_exists::<ByPlant>)
+                .after(FlySystems::Apply),
             follow_boat
                 .run_if(resource_exists::<BoatFollow>)
                 .before(FlySystems::Step),
@@ -4564,6 +4689,9 @@ fn main() -> AppExit {
     );
     if let Some(eye) = first.eye_agl {
         app.insert_resource(eye);
+    }
+    if let Some(view) = first.plant_view {
+        app.insert_resource(view);
     }
     if let Some(view) = first.macro_view {
         app.insert_resource(view);
@@ -4772,6 +4900,7 @@ fn start_shot(
     commands.remove_resource::<HeldCamera>();
     commands.remove_resource::<EyeAgl>();
     commands.remove_resource::<Macro>();
+    commands.remove_resource::<ByPlant>();
     commands.remove_resource::<BoatFollow>();
     commands.remove_resource::<AloftFollow>();
     commands.remove_resource::<CampFollow>();
@@ -4787,6 +4916,9 @@ fn start_shot(
     }
     if let Some(eye) = shot.eye_agl {
         commands.insert_resource(eye);
+    }
+    if let Some(view) = shot.plant_view {
+        commands.insert_resource(view);
     }
     if let Some(view) = shot.macro_view {
         commands.insert_resource(view);
@@ -4886,6 +5018,7 @@ mod tests {
                 burst: 0,
                 drift_m: None,
                 heading_deg: None,
+                at_m: [0.0; 2],
                 require_water: false,
                 pitch_deg: None,
                 drifted: false,
@@ -4997,6 +5130,32 @@ mod tests {
     }
 
     #[test]
+    fn a_plant_is_found_by_its_kind() {
+        let spec = |flag: &str| parse_batch(&format!("out 800x600 5,117,0 a shaded {flag}"), &[]);
+        let plant = |flag: &str| spec(flag).unwrap()[0].1.plant_view.unwrap();
+        let giant = plant("--plant=ButtressTree,20");
+        assert_eq!(giant.kind, PlantKind::ButtressTree);
+        assert_eq!(
+            (giant.distance_m, giant.azimuth_deg, giant.nth),
+            (20.0, 180.0, 0)
+        );
+        let third = plant("--plant=Mushroom,0.5,90,2");
+        assert_eq!(
+            (third.distance_m, third.azimuth_deg, third.nth),
+            (0.5, 90.0, 2)
+        );
+        for bad in [
+            "--plant=",
+            "--plant=Tree,3",
+            "--plant=Palm",
+            "--plant=Palm,0",
+            "--plant=Palm,3,x",
+        ] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn a_home_is_entered_by_its_room() {
         let spec = |flag: &str| parse_batch(&format!("out 800x600 48,2,0 a shaded {flag}"), &[]);
         let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
@@ -5004,6 +5163,7 @@ mod tests {
         assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
         let doors = home("--home=half-doors,1");
         assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
+        assert_eq!(home("--home=sign").what, HomeSight::Sign);
         let glass = home("--home=mirror,2");
         assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
         assert_eq!(home("--home=shop,3").what, HomeSight::Shop(None));
@@ -5036,6 +5196,11 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         assert_eq!(low.eye_agl.map(|e| e.0), Some(40.0));
         assert_eq!(low.pitch_deg, Some(-10.0));
         assert_eq!(low.heading_deg, None);
+        assert_eq!(low.at_m, [0.0; 2]);
+        let field =
+            |flag: &str| parse_batch(&format!("out 800x600 48,34,0 a shaded 5 {flag}"), &[]);
+        assert_eq!(field("--at=190,-135").unwrap()[0].1.at_m, [190.0, -135.0]);
+        assert!(field("--at=190").is_err() && field("--at=1,x").is_err());
         assert!(!low.settings.show_window);
         // Only the high mode goes under the ground, into a mine.
         let mine = |mode: &str| parse_batch(&format!("out 800x600 5,-74,0 mine {mode} -60\n"), &[]);

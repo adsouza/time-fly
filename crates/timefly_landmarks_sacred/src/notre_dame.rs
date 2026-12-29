@@ -17,8 +17,10 @@ use super::doors;
 use super::interiors::{
     FLOOR_Y, FOOTING_M, Shell, arch_rise, column, deck, deco_box, floor, solid_box, vault, wall,
 };
-use super::models::{Lod, Model};
-use super::parts::{block, hollow_dome, shell_collide, shell_seg};
+use super::models::{Lod, Model, Side};
+use super::ornament::Panel;
+use super::parts::{hollow_dome, shell_collide, shell_seg};
+use super::stained::{NORTH_ROSE, PALE_GLASS, PARIS, SOUTH_ROSE, Stained};
 
 /// The west front's inner face, the narthex's east end and the apse's centre (m).
 pub(super) const WEST_IN: f32 = -61.5;
@@ -44,9 +46,10 @@ const OAK: Colour = [112, 78, 48];
 const CHARRED: Colour = [46, 40, 36];
 const RUBBLE: Colour = [150, 140, 122];
 const ALTAR_GILT: Colour = [204, 164, 72];
-/// Glass (used only with [`Model::glass_part`]): the clerestories' and the roses' blues and reds.
-const GLASS_BLUE: Colour = [52, 76, 150];
-const GLASS_RED: Colour = [150, 46, 58];
+/// The transept's roses, over a row of lights that stands on the portal's wall: their middles and
+/// radius, and the row's sill and height. They are the width of the arms, near enough.
+const ROSE: [f32; 2] = [20.5, 5.7];
+const ROW: [f32; 2] = [10.2, 4.2];
 
 /// The stone inside, by stage: soot-darkened before the restorations, cleaned in 2024.
 fn inner_stone(phase: &str) -> Colour {
@@ -239,13 +242,6 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
         );
         let plane = s * (TRANSEPT_END - 0.6);
         m.hang_doors(doors::OAK, true, &TRANSEPT_PORTAL, [plane, -s], FLOOR_Y);
-        let g = m.glass_part(if s > 0.0 { GLASS_RED } else { GLASS_BLUE });
-        let zr = s * (TRANSEPT_END - 1.86);
-        block(
-            g,
-            Vec3::new(1.0, 15.5, zr - 0.04),
-            Vec3::new(11.0, 25.5, zr + 0.04),
-        );
     }
 
     // The vaults: the nave's from the west front to the apse (open over the crossing after
@@ -312,7 +308,7 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
     }
 
     apse(m, stone, lod);
-    glass(m, lod);
+    glass(m, phase, stone, lod);
     fittings(m, phase, stone, lod);
     lamps(m);
 }
@@ -440,29 +436,68 @@ fn apse(m: &mut Model, stone: Colour, lod: Lod) {
     }
 }
 
-/// Clerestory glass under the vaults' springing, down both sides of the nave.
-fn glass(m: &mut Model, lod: Lod) {
+/// The stained glass, inside and out: the west rose, the transept's two over their rows of
+/// lights, and pairs of lights under a round one down the clerestory and round the choir. The
+/// roses are the thirteenth century's. The canons had the rest taken out for pale glass in the
+/// 1750s, and coloured windows came back in the 1960s.
+fn glass(m: &mut Model, phase: &str, stone: Colour, lod: Lod) {
+    let high = match phase {
+        "spireless" | "viollet" => PALE_GLASS,
+        _ => PARIS,
+    };
+    // The tracery stands dark against the light.
+    let dark = stone.map(|c| c / 5 * 2);
+    let mut inside = Stained::new(Side::Inside, lod, dark, high);
+    let mut outside = Stained::new(Side::Outside, Lod::Mid, PALE, high);
     let step = if lod == Lod::Full { 4.8 } else { 9.6 };
     let [t0, t1] = TRANSEPT;
     for s in [-1.0f32, 1.0] {
-        let z = s * (ARCADE[0] - 0.05);
+        let out = Vec3::Z * s;
         let mut x = -44.6;
         while x < APSE_X - 2.0 {
             if !(t0 - 2.0..t1 + 2.0).contains(&x) {
-                let g = m.glass_part(if (x / 4.8) as i32 % 2 == 0 {
-                    GLASS_BLUE
-                } else {
-                    GLASS_RED
-                });
-                block(
-                    g,
-                    Vec3::new(x - 1.1, 15.0, z - 0.04),
-                    Vec3::new(x + 1.1, SPRING - 0.6, z + 0.04),
-                );
+                let at = Vec3::new(x, 12.6, s * (ARCADE[0] - 0.02));
+                inside.window(&Panel::wall(at, -out), [2.9, 9.2], 2);
             }
             x += step;
         }
+        for i in 0..10 {
+            let x = -43.2 + i as f32 * 9.6;
+            if !(t0 - 2.0..t1 + 2.0).contains(&x) {
+                let at = Vec3::new(x, 20.4, s * (ARCADE[1] + 0.02));
+                outside.window(&Panel::wall(at, out), [3.6, 9.4], 2);
+            }
+        }
     }
+    for k in 0..6 {
+        let way = Vec2::from_angle(-FRAC_PI_2 + PI * (k as f32 + 0.5) / 6.0);
+        // Just clear of the round wall's flat sides.
+        let p = Vec2::new(APSE_X, 0.0) + way * (ARCADE[0] * 0.97);
+        let at = Vec3::new(p.x, 11.8, p.y);
+        let into = Vec3::new(-way.x, 0.0, -way.y);
+        inside.window(&Panel::wall(at, into), [2.4, 7.8], 2);
+    }
+    let middle = (t0 + t1) * 0.5;
+    for (s, rose) in [(-1.0f32, NORTH_ROSE), (1.0, SOUTH_ROSE)] {
+        let out = Vec3::Z * s;
+        for (glass, z, look) in [
+            (&mut inside, TRANSEPT_END - 1.82, -out),
+            (&mut outside, TRANSEPT_END + 0.02, out),
+        ] {
+            let at = |x: f32, y: f32| Panel::wall(Vec3::new(middle + x, y, s * z), look);
+            glass.of(rose).rose(&at(0.0, ROSE[0]), ROSE[1], 16, 0.0);
+            for i in 0..8 {
+                let x = 1.4 * (i as f32 - 3.5);
+                glass.window(&at(x, ROW[0]), [1.25, ROW[1]], 1);
+            }
+        }
+    }
+    let west = Panel::wall(Vec3::new(WEST_IN + 0.02, 24.6, 0.0), Vec3::X);
+    inside.of(PARIS).rose(&west, 4.85, 12, 0.0);
+    let front = Panel::wall(Vec3::new(-63.87, 24.6, 0.0), Vec3::NEG_X);
+    outside.of(PARIS).rose(&front, 4.6, 12, 0.0);
+    inside.draw(m);
+    outside.draw(m);
 }
 
 /// What the stage has inside: the medieval rood screen, Viollet-le-Duc's chairs, the fire's

@@ -15,6 +15,10 @@ pub enum Pattern {
     Tiger,
     /// Rosettes on the body, solid spots on the legs.
     Leopard,
+    /// Dark, black-edged blotches along a python's back and flanks.
+    Python,
+    /// Dark saddles round pale ovals along a boa's back, red toward the tail.
+    Boa,
     /// Brown patches parted by pale lines, fading down the legs.
     Giraffe,
     /// A pinto's big white patches.
@@ -31,6 +35,8 @@ impl Pattern {
             Pattern::Zebra | Pattern::FineZebra => 1.,
             Pattern::Tiger => 2.,
             Pattern::Leopard => 3.,
+            Pattern::Python => 7.,
+            Pattern::Boa => 8.,
             Pattern::Giraffe => 4.,
             Pattern::Pied => 5.,
             Pattern::Gila => 6.,
@@ -41,6 +47,8 @@ impl Pattern {
         match self {
             Pattern::Giraffe => [128, 66, 30],
             Pattern::Pied => [232, 224, 210],
+            Pattern::Python => [98, 66, 38],
+            Pattern::Boa => [84, 52, 38],
             _ => [32, 26, 24],
         }
     }
@@ -52,6 +60,8 @@ impl Pattern {
             Pattern::FineZebra => 13.,
             Pattern::Tiger => 5.4,
             Pattern::Leopard => 10.,
+            Pattern::Python => 6.2,
+            Pattern::Boa => 7.2,
             Pattern::Giraffe => 3.4,
             Pattern::Pied => 1.7,
             Pattern::Gila => 19.,
@@ -63,6 +73,8 @@ impl Pattern {
         match self {
             Pattern::Tiger => Some(([240, 233, 214], 0.9)),
             Pattern::Leopard => Some(([236, 222, 190], 0.75)),
+            Pattern::Python => Some(([232, 214, 172], 0.9)),
+            Pattern::Boa => Some(([226, 208, 180], 0.85)),
             Pattern::Giraffe => Some(([226, 204, 160], 0.55)),
             Pattern::Gila => Some(([214, 150, 118], 0.4)),
             _ => None,
@@ -114,7 +126,8 @@ impl Skin {
 }
 
 /// A part's coat: its pattern, the height (model metres) below which the legs start, where
-/// stripes turn to rings, rosettes to spots and giraffe patches fade, and its skin.
+/// stripes turn to rings, rosettes to spots and giraffe patches fade (for a snake, the height of
+/// the middle of its body), and its skin.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Coat {
     pub pattern: Pattern,
