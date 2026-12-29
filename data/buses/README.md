@@ -37,6 +37,12 @@ them down.
 New York's streets are for its ambulances, which don't stop at the bus stops. Half of them are on a
 call: the lights turn green for those.
 
+London's hansoms, cabs, drays and delivery vans of 1857, 1900 and 1929 drive the same streets among
+its buses. The horse and ox carts of every other town have no table: the game puts their streets
+together from those it draws in the year shown
+([laid.rs](../../crates/timefly_core/src/transport/buses/laid.rs)). Which carts each land had, and
+when, is in [carts.rs](../../crates/timefly_core/src/transport/buses/carts.rs).
+
 The buses do not follow real routes. They turn where they like, and the numbers on their displays
 are only names. The lights change to suit them: no real timings are used.
 

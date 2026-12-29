@@ -48,7 +48,9 @@ pub fn routes(kind: Kind) -> &'static [(&'static str, &'static str)] {
         Kind::Minibus => &KARACHI,
         Kind::NycEms => &[("NYC EMS", "AMBULANCE")],
         Kind::Fdny => &[("FDNY", "AMBULANCE")],
-        _ if kind.has_horses() => &HORSE_LINES,
+        Kind::Knifeboard | Kind::GardenSeat => &HORSE_LINES,
+        // They say nothing.
+        Kind::Cart(_) => &[],
         _ => &LAST_CENTURY,
     }
 }
@@ -186,6 +188,11 @@ fn signs_of(kind: Kind) -> Signs {
         ]
     };
     match kind {
+        Kind::Cart(_) => Signs {
+            boards: Vec::new(),
+            board: None,
+            ink: Paint::Fixed(GOLD),
+        },
         Kind::LowFloor => Signs {
             boards: vec![
                 board([end - 0.09, 2.47, 0.4], FRONT, [1.3, 0.5], End, 0.033),
@@ -274,20 +281,15 @@ fn signs_of(kind: Kind) -> Signs {
             ink: Paint::Fixed(RED),
         },
         Kind::Knifeboard | Kind::GardenSeat => {
-            let body = horses::body(kind).expect("a horse bus");
+            let body = wheels::body(kind).expect("a horse bus");
+            let [name, end] = horses::boards(kind);
             let x = (body.front + body.back) / 2.0;
             let boards = [(LEFT, -1.0), (RIGHT, 1.0)]
                 .into_iter()
                 .flat_map(|(out, z)| {
                     [
-                        board(
-                            [x, body.name.0, z * body.name.1],
-                            out,
-                            [0.0; 2],
-                            Name,
-                            0.038,
-                        ),
-                        board([x, body.end.0, z * body.end.1], out, [0.0; 2], End, 0.03),
+                        board([x, name.0, z * name.1], out, [0.0; 2], Name, 0.038),
+                        board([x, end.0, z * end.1], out, [0.0; 2], End, 0.03),
                     ]
                 });
             Signs {
