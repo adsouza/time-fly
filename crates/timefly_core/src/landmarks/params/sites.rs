@@ -241,8 +241,10 @@ pub struct NarrowIsland {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum IslandEdge {
-    /// A sheer stone sea wall.
+    /// A sheer stone sea wall, with grass on top.
     Wall,
+    /// A stone mole, paved on top.
+    Mole,
     /// A sand beach sloping into the water.
     Beach,
 }

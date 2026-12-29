@@ -381,21 +381,29 @@ impl PatchCache {
 }
 
 /// The region's ground marks, made once per region. Painted canals' water (Amsterdam's,
-/// Venice's, the Rideau's) rides with the marks.
-fn mark_list_for(
-    cached: &mut Option<(
+/// Venice's, the Rideau's) rides with the marks, and so do the trails and wallows of the great
+/// bison herds.
+fn mark_list_for<'a>(
+    cached: &'a mut Option<(
         timefly_core::region::grid::RegionSpec,
         Vec<timefly_core::landmarks::marks::Mark>,
         bool,
     )>,
-    spec: timefly_core::region::grid::RegionSpec,
-) -> (&[timefly_core::landmarks::marks::Mark], bool) {
+    grid: &RegionGrid,
+) -> (&'a [timefly_core::landmarks::marks::Mark], bool) {
+    let spec = grid.spec;
     if cached.as_ref().is_none_or(|(s, ..)| *s != spec) {
-        use timefly_core::landmarks::canals;
+        use timefly_core::landmarks::{canals, marks::Mark};
         let mut list = timefly_core::landmarks::marks::for_region(&spec);
         let pieces = canals::for_region(crate::region::canals::courses(), &spec);
         list.extend(canals::water_marks(&pieces));
         list.extend(timefly_core::landmarks::waterways::for_region(&spec).marks());
+        let tracks = timefly_core::fauna::great_herds::tracks(grid);
+        list.extend((tracks.iter()).map(|t| Mark::Stroke {
+            a: t.a,
+            b: t.b,
+            half: [t.half_m; 2],
+        }));
         *cached = Some((spec, list, canals::in_lagoon(&pieces)));
     }
     cached
@@ -1481,7 +1489,7 @@ fn update_patches(
             }
             if marks_changed {
                 let spec = scene.grid.spec;
-                let (list, lagoon) = mark_list_for(&mut cached.mark_list, spec);
+                let (list, lagoon) = mark_list_for(&mut cached.mark_list, &scene.grid);
                 let mut written = marks::mark_slots_at(list, DVec2::from(mark_focus));
                 marks::set_lagoon(&mut written, lagoon);
                 data[mark_section.clone()].copy_from_slice(bytemuck::cast_slice(&written));

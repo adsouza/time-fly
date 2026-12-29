@@ -14,6 +14,7 @@ fn bronx(year: i32) -> App {
     let mut app = scene_app(&grid);
     app.init_resource::<crate::application::view::Underground>()
         .init_resource::<SubwayObstacles>()
+        .init_resource::<crate::application::flight::FlyCarry>()
         .init_resource::<FlyState>()
         .insert_resource(Time::<()>::default())
         .add_systems(Update, super::super::sync);

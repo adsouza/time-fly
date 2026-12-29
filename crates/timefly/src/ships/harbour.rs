@@ -207,6 +207,12 @@ pub fn moor_boats(
     let vessels = shipped_vessels();
     let basis = grid.spec.frame().basis();
     let chart = super::ice::Chart::new(&grid);
+    // The container docks have their own ships.
+    let docked: Vec<(DVec2, f64)> = timefly_core::transport::docks::for_region(&grid.spec)
+        .iter()
+        .flat_map(|dock| dock.berths().collect::<Vec<_>>())
+        .map(|b| (b.origin + b.out * 40.0, f64::from(b.length_m)))
+        .collect();
     harbours
         .by_tile
         .retain(|key, boats| match tiles.shown().any(|(k, _)| k == key) {
@@ -296,7 +302,12 @@ pub fn moor_boats(
                     continue;
                 }
                 let length = v.hull.length_m;
-                let others = harbours.spots.values().flatten().chain(placed.iter());
+                let others = harbours
+                    .spots
+                    .values()
+                    .flatten()
+                    .chain(&placed)
+                    .chain(&docked);
                 if !clear_of(others, berth.at_m, length) {
                     continue;
                 }

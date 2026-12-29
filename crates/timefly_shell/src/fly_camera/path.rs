@@ -6,6 +6,7 @@ use crate::scene::obstacles::{
     SubwayObstacles, SurveyObstacles, Underground,
 };
 use bevy::ecs::system::SystemParam;
+use bevy::math::DVec3;
 use bevy::prelude::*;
 use std::borrow::Cow;
 use timefly_core::flight::obstacles::Obstacle;
@@ -20,6 +21,16 @@ pub(crate) struct FlightPath<'w, 's> {
 }
 
 impl FlightPath<'_, '_> {
+    /// The wall of a subway car, `half_m` wide, that is at `there` now.
+    pub(super) fn car_wall(&self, there: DVec3, half_m: Vec3) -> Option<Obstacle> {
+        let same = |o: &&Obstacle| {
+            matches!(o, Obstacle::OrientedBox { centre_m, half_m: half, .. }
+                if *half == half_m && centre_m.distance(there) < 0.2)
+        };
+        let walls = SubwayObstacles::cars(self.subway.as_deref(), true);
+        walls.iter().find(same).copied()
+    }
+
     pub(crate) fn obstacles<'a>(
         &self,
         near: &'a [Obstacle],
@@ -27,6 +38,10 @@ impl FlightPath<'_, '_> {
         input: &FlyInput,
         ground: &impl Fn(f64, f64) -> f64,
     ) -> Cow<'a, [Obstacle]> {
+        if SubwayObstacles::is_shut_in(self.subway.as_deref()) {
+            // What is by it is the car it is in.
+            return Cow::Borrowed(near);
+        }
         let from = fly.pos_m;
         let dt = input.dt_s.clamp(0., MAX_STEP_S);
         let bounce = fly.bounce.as_dvec3()
@@ -57,7 +72,8 @@ impl FlightPath<'_, '_> {
                     .flat_map(|b| b.iter()),
             )
             .chain(self.landmarks.iter().flat_map(|l| &l.0))
-            .chain(SubwayObstacles::of(self.subway.as_deref(), below));
+            .chain(SubwayObstacles::of(self.subway.as_deref(), below))
+            .chain(SubwayObstacles::cars(self.subway.as_deref(), below));
         let mut list = Cow::Borrowed(near);
         for o in extra {
             if o.top_m() >= low

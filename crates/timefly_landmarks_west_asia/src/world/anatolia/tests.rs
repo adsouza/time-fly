@@ -30,6 +30,8 @@ fn heights_follow_the_surveys() {
         ("ani-cathedral", "dome", 38., 0.1),
         ("pergamon-theatre", "worn", 36., 0.7),
         ("ephesus-celsus-library", "raised", 16.7, 0.5),
+        // Pliny's 140 Roman or Greek feet: 41.4 to 44.8 m.
+        ("halicarnassus-mausoleum", "whole", 44., 1.),
     ] {
         let got = top(&model(site, phase, Lod::Full));
         assert!((got - height).abs() <= within, "{site}: {got}");
@@ -87,5 +89,23 @@ fn an_arch_runs_round_to_its_crown() {
         assert!((high - 5.).abs() < 1e-4);
         assert_eq!(line.first().map(|p| p.x), Some(1.));
         assert_eq!(line.last().map(|p| (p.x, p.y)), Some((-1., 0.)));
+    }
+}
+
+#[test]
+fn mausolus_has_36_columns_with_air_between_them() {
+    use super::halicarnassus::RING;
+    let ring = RING.ring();
+    assert_eq!(ring.len(), 36);
+    let m = model("halicarnassus-mausoleum", "whole", Lod::Full);
+    let y = RING.floor_m() + 6.;
+    let blocked = |p: Vec2| {
+        m.colliders
+            .iter()
+            .any(|c| ((point(p, y) - c.centre).abs() - c.half).max_element() <= 0.)
+    };
+    for (i, &p) in ring.iter().enumerate() {
+        assert!(blocked(p), "column {i}");
+        assert!(!blocked((p + ring[(i + 1) % 36]) * 0.5), "bay {i}");
     }
 }
