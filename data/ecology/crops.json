@@ -1,5 +1,5 @@
 {
-  "about": "Where and when farm fields grow wheat, maize, rice, sunflowers, tulips and roses, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
+  "about": "Where and when farm fields grow wheat, maize, rice, sunflowers, tulips, roses, rapeseed, lavender and poppies, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
   "farming": [
     {
       "lat": [-65, 65],
@@ -69,5 +69,27 @@
   "rose": [
     {"lat": [42.5, 42.78], "lon": [24.6, 25.85], "since_ce": 1700, "note": "the Rose Valley: Karlovo and Kazanlak"},
     {"lat": [37.6, 38.1], "lon": [30.2, 30.9], "since_ce": 1890, "note": "Isparta, from Kazanlak's roses"}
+  ],
+  "lavender": [
+    {"lat": [43.95, 44.35], "lon": [5.2, 5.9], "since_ce": 1905, "note": "the Sault and Albion plateaus and the Lure"},
+    {"lat": [44.35, 44.65], "lon": [5, 5.6], "since_ce": 1920, "note": "the Baronnies, in the Drome"},
+    {"lat": [43.7, 43.95], "lon": [5.85, 6.25], "since_ce": 1950, "note": "the Valensole plateau"}
+  ],
+  "poppy": [
+    {"lat": [36, 57], "lon": [-10, 26], "note": "wheat run over with corn poppies: Europe"},
+    {"lat": [30, 47], "lon": [26, 48], "note": "the Black Sea's shores, Anatolia and the Near East"},
+    {"lat": [30, 36], "lon": [-10, 11.5], "note": "the Maghreb"}
+  ],
+  "rapeseed_belt": [
+    {"lat": [49, 56.5], "lon": [-120, -96.5], "since_ce": 1960, "note": "Canada's prairies"},
+    {"lat": [24, 30], "lon": [71, 78], "since": 4000, "note": "mustard in Rajasthan, Haryana and Gwalior"},
+    {"lat": [36.3, 38.1], "lon": [99, 102.3], "since_ce": 1950, "note": "Qinghai Lake and Menyuan"},
+    {"lat": [33, 33.4], "lon": [106.4, 107.8], "since_ce": 1950, "note": "the Hanzhong basin"}
+  ],
+  "rapeseed": [
+    {"lat": [50, 54.8], "lon": [2, 12], "since_ce": 1600, "until_ce": 1870, "note": "lamp oil: Flanders, Holland and northern Germany"},
+    {"lat": [46.5, 51], "lon": [-1.5, 7.5], "since_ce": 1970, "note": "northern and central France"},
+    {"lat": [50.7, 57.7], "lon": [-4, 1.8], "since_ce": 1973, "note": "England and eastern Scotland"},
+    {"lat": [48.2, 57.6], "lon": [7.5, 24], "since_ce": 1970, "note": "Germany, Denmark, Poland, Czechia and southern Sweden"}
   ]
 }

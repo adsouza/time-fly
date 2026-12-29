@@ -10,8 +10,9 @@ crop turns up, rarity, and where on a tile it stands.
 | `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos, ducks |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
-| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips and roses in farm fields |
+| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, Venus flytraps, and the flowers of meadows, scrub and house walls |
+| `groves.json` | `crates/timefly_core/src/vegetation/cherries.rs` | Groves of flowering cherries people planted, from Mount Yoshino to Washington's Tidal Basin |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
 | `farm_machines.json` | `crates/timefly_core/src/settlement/farm_work/mod.rs` | Tractors and combine harvesters on the fields, and the bales, stooks and haycocks a harvest leaves |
@@ -106,6 +107,15 @@ A spot is in a range when any of its boxes holds it.
   [the Damascus rose's way to Kazanlak in the 17th century](https://aramcoworld.com/articles/2022/the-long-wandering-of-the-damascus-rose)
   and [from Bulgaria to Isparta in the 1870s](https://www.dailysabah.com/feature/2017/07/12/centuries-old-tradition-of-rose-cultivation-continues-in-isparta). A grown bulb field stands in bands
   16 m wide, each of one of six colours.
+- `crops.json`, rapeseed: 28 in 100 of the fields in `rapeseed_belt` (in India it stands for mustard, its close
+  kin) and 12 in 100 in `rapeseed`. Those shares, the boxes' edges and China's dates are the project's own estimates; the
+  Yangtze's, grown in turn with rice, is left out because its fields are drawn as paddies. What the rest leans on:
+  [India's *sarson* in writings from as early as 2000 BCE, and Europe's lamp oil from Belgium's fields of the 17th century
+  until mineral oil replaced it in the 19th](https://core.ac.uk/download/60545714.pdf); [Rajasthan's 4.17 million hectares of rapeseed and mustard in
+  2021-22](https://epubs.icar.org.in/index.php/JOB/article/view/156795); [Canada's first crop in the Second World War, 143,000 ha in 1956 and
+  5 million in 2006, 99% of it on the prairies](https://www150.statcan.gc.ca/n1/pub/96-325-x/2007000/article/10778-eng.htm); [Britain's, which took off in the
+  1970s](https://discoveringbritain.org/activities/east-of-england/aerial-2/britain-from-the-air-rape-fields.html); and [1.4 to 1.6 million hectares each in France and Germany
+  in the 2010s](https://www.ocl-journal.org/10.1051/ocl/2013054).
 - `plants.json`, flowers: the wild ones take the place of some of the grass, moss and shrubs, only in today's kind
   of vegetation; `climbing_rose` and `garden_bougainvillea` say where and when people grew them up their houses, on
   about one house in six. How many there are is the project's own estimate. What the boxes lean on: oxeye daisies are
@@ -116,6 +126,42 @@ A spot is in a range when any of its boxes holds it.
   bougainvillea is [native to South America from Brazil and Peru to Argentina, and was spread from Europe's nurseries and Kew in the 19th
   century](https://en.wikipedia.org/wiki/Bougainvillea), after [Commerson found it at Rio in the 1760s](https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/AB/Bougainvillea).
   Frost keeps it off houses higher than 500 m above the sea, or 2,200 m within 28° of the equator.
+- `crops.json`, `lavender`: 45 in 100 of the fields there, the project's own estimate, as are the boxes' edges.
+  [Fields were first planted in the early 20th century, above about 700 m round Sault, the Lure and Valensole; until then
+  lavender was cut wild](https://www.beyond.fr/flora/lavender.html); [lavandin has been grown since the
+  1950s, and Provence has some 20,000 ha of the two](https://www.reussir.fr/articles/horizon-voyage-au-coeur-de-lor-bleu-de-la-provence).
+- `crops.json`, `poppy`, and `plants.json`, `corn_poppy`: *Papaver rhoeas* is a weed of ploughed land, [native to North
+  Africa and temperate Eurasia and abundant in fields before herbicides](https://en.wikipedia.org/wiki/Papaver_rhoeas). It reddens 10 in 100 of the wheat until 1950 and 4 in 100
+  since, and six low plants in ten inside its drifts in meadows. Those are the project's own estimates.
+- `plants.json`, `golden_poppy`: *Eschscholzia californica* grows [from Washington to Baja California and east to the Sonoran
+  desert, below 7,000 feet, in coast, valley, foothill and desert](https://plants.sc.egov.usda.gov/DocumentLibrary/plantguide/pdf/pg_esca2.pdf). Its drifts are painted on the ground as well
+  as planted (`crates/timefly_core/src/vegetation/blooms.rs`), so the hills show orange from high up, as [the Antelope
+  Valley's do](https://en.wikipedia.org/wiki/Eschscholzia_californica). The boxes are the project's own.
+- `plants.json`, `heather`: on open ground between 220 and 850 m, painted from above like the golden poppies. Heath covers [an
+  estimated 21 to 31% of Scotland, above the enclosed farmland and below the montane zone at around
+  600 m](https://www.nature.scot/landscapes-and-habitats/habitat-types/mountains-heaths-and-bogs/heath). [Virtually all of the moorland was once woodland](https://www.environment.gov.scot/media/1197/land-mountains-and-uplands.pdf): the game shows heather
+  only where the land's clearing has taken the trees, so the moors spread as the woods go. The boxes and heights are the
+  project's own estimates.
+- `plants.json`, `lotus` and `yellow_lotus`: the sacred lotus is native to [East Asia north to the Amur, northern Indochina
+  and India, with outlying stands by the Caspian](https://en.wikipedia.org/wiki/Nelumbo_nucifera); [*Nelumbo* also grows in Southeast Asia and probably Australia, and
+  *N. lutea* in the eastern United States](https://en.wikipedia.org/wiki/Nelumbo). They stand in still or slow water up to 1.7 m deep
+  (`crates/timefly_core/src/vegetation/bed_life.rs`). Water lilies grow anywhere warm enough.
+- `plants.json`, `wild_jacaranda` and `garden_jacaranda`: *Jacaranda mimosifolia* is [native to the valleys of southern Bolivia
+  and north-western Argentina, and was in Sydney's botanic garden about 1850 and Brisbane's in 1864](https://en.wikipedia.org/wiki/Blue_jacaranda). Pretoria [planted its
+  streets from 1906 and had 17,000 trees by 1939](https://www.theheritageportal.co.za/article/history-jacaranda-trees-pretoria). The shares are the project's own estimates: 6 in 100 broadleaved
+  trees in the wild, and 40 in 100 in those towns' yards. The streets' are in
+  `crates/timefly_core/src/settlement/city/street_trees.rs`.
+- `plants.json`, `wild_cherry` and `garden_cherry`, and `groves.json`: the game has no seasons, so every cherry is in
+  blossom. Wild ones are 9 in 100 of the broadleaved trees: *Prunus jamasakura* grows in the
+  [low mountains and secondary forests from the Kanto to Kyushu, and is said to be native to Korea](https://en.wikipedia.org/wiki/Prunus_jamasakura).
+  In Japan's towns three yard and cemetery trees in ten are cherries from 1890, as Somei-yoshino
+  [spread over the country after 1868 and in the 20th century](https://ndl.go.jp/kaleido/e/entry/9/2.html). Those shares are the
+  project's own estimates. The groves: [Mount Yoshino's, planted since the Heian period and more than 30,000 trees
+  today](https://en.wikipedia.org/wiki/Mount_Yoshino); [Ueno's by Tokugawa Iemitsu, the Sumida's under Ietsuna, and Asukayama's and
+  Gotenyama's under Yoshimune](https://ndl.go.jp/kaleido/e/entry/9/1.html), with years picked within those shoguns' lives;
+  [Washington's, 3,020 trees in 1912, planted round the Tidal Basin and in East Potomac Park by
+  1920](https://www.nps.gov/subjects/cherryblossom/history-of-the-cherry-trees.htm). The streets' cherries are in
+  `crates/timefly_core/src/settlement/city/street_trees.rs`.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

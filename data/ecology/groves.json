@@ -1,0 +1,43 @@
+{
+  "about": "Groves of flowering cherries people planted, in present-day latitude and longitude, each an area (data/ecology/README.md gives the box format), `share` of whose trees are cherries; `by_water` ones stand only along the water's edge.",
+  "groves": [
+    {
+      "name": "Mount Yoshino",
+      "area": {"lat": [34.337, 34.373], "lon": [135.848, 135.876], "since_ce": 900, "note": "planted since the Heian period"},
+      "share": 0.75
+    },
+    {
+      "name": "Ueno, Tokyo",
+      "area": {"lat": [35.7108, 35.7185], "lon": [139.7705, 139.7765], "since_ce": 1640, "note": "Tokugawa Iemitsu's, round Kan'ei-ji"},
+      "share": 0.85
+    },
+    {
+      "name": "The Sumida's banks, Tokyo",
+      "area": {"lat": [35.7075, 35.735], "lon": [139.796, 139.812], "since_ce": 1670, "note": "Tokugawa Ietsuna's, on both banks from Asakusa up"},
+      "by_water": true,
+      "share": 1
+    },
+    {
+      "name": "Asukayama, Tokyo",
+      "area": {"lat": [35.7488, 35.7532], "lon": [139.7362, 139.7398], "since_ce": 1720, "note": "Tokugawa Yoshimune's"},
+      "share": 0.9
+    },
+    {
+      "name": "Gotenyama, Tokyo",
+      "area": {"lat": [35.6205, 35.6255], "lon": [139.735, 139.7405], "since_ce": 1720, "until_ce": 1853, "note": "Tokugawa Yoshimune's, dug away for the forts against Perry's ships"},
+      "share": 0.9
+    },
+    {
+      "name": "The Tidal Basin, Washington",
+      "area": {"lat": [38.8788, 38.8892], "lon": [-77.0455, -77.0322], "since_ce": 1912, "note": "Tokyo's gift; planted 1912 to 1920"},
+      "by_water": true,
+      "share": 1
+    },
+    {
+      "name": "East Potomac Park, Washington",
+      "area": {"lat": [38.855, 38.8788], "lon": [-77.037, -77.018], "since_ce": 1920, "note": "the rest of Tokyo's gift"},
+      "by_water": true,
+      "share": 1
+    }
+  ]
+}

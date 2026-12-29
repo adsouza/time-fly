@@ -195328,6 +195328,66 @@
           ]
         }
       ]
+    },
+    {
+      "id": "albany-dudley-observatory",
+      "rank": 2150,
+      "group": "albany-dudley-observatory",
+      "name": "Dudley Observatory",
+      "category": "education, science & libraries",
+      "anchor": [
+        42.6673927,
+        -73.7560651
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          36,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1856,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "albany-dudley-observatory"
+          },
+          "caption": "a brass engine in a back room works out tables of numbers by itself",
+          "top_m": 17,
+          "sources": [
+            "https://www.gutenberg.org/ebooks/16227 (the dedication of 28 August 1856: the plan as a cross, the size of each room, the round room 22 feet 6 inches across and 24 feet high, the basement six feet high, brick with freestone trim, the porch of four columns, the pier, the electric clock and the niche for a bust)",
+            "https://en.wikipedia.org/wiki/Dudley_Observatory (opened in 1856, sold to the city in 1892)",
+            "https://dudleyobservatory.org/2023/05/no-longer-in-the-collection-scheutz-difference-engine/ (the engine came in April 1857 and was unpacked the next winter)",
+            "https://www.si.edu/object/nmah_997042 (the engine: 56 cm high, 170 cm long and 58 cm deep; metal on a wooden base; its look)",
+            "https://repository.si.edu/items/d3bd18bb-9a77-4ca1-82c9-54db5f6e6d42 (Uta C. Merzbach, Georg Scheutz and the First Printing Calculator: how it works; what it did at Albany)",
+            "https://www.openstreetmap.org/node/6061298559 (contributors, ODbL 1.0; the place)",
+            "https://friendsofalbanyhistory.wordpress.com/2018/01/31/the-dudley-observatory/ (a photograph of about 1890, an engraving of 1883 and a map of 1876: the outside)",
+            "Builder's estimates: the length of the north arm and how its rooms lie, the tower's and every other height, the windows; the engine's room, and what else was in each"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "moved",
+          "model": "world_site",
+          "params": {
+            "site": "albany-dudley-observatory"
+          },
+          "caption": "The astronomers moved to a new observatory, 1893",
+          "sources": [
+            "https://dudleyobservatory.org/2023/05/where-was-dudley/ (the move of 1893)",
+            "https://friendsofalbanyhistory.wordpress.com/2018/01/31/the-dudley-observatory/ (the old building empty, then burned)"
+          ]
+        }
+      ]
     }
   ]
 }

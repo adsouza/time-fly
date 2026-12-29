@@ -1414,7 +1414,8 @@ The same code builds for both targets. The main differences are:
   `tables::TablesError` that names the table.
   Tests and examples that call core APIs without a game session have fixtures through the
   dev-only `test-tables` feature. The core does no filesystem or network I/O.
-  The browser fetches `assets/tables/` at startup. On desktop, Cargo runs prefer the source
+  The browser fetches `assets/tables/` at startup, and its loading screen counts what has
+  arrived (`tables::arrivals`; a new folder of tables needs a name there). On desktop, Cargo runs prefer the source
   checkout's `data/` and full packages supply `assets/tables/` beside the executable.
   For missing files, `tables::native` checks the digest cache, then Pages, then the repository
   that keeps the table: Time Fly Data at its pinned commit, or this one at the last Git revision
@@ -1464,6 +1465,9 @@ CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check,
 check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
 (`git config core.hooksPath .githooks`) runs the water shader's tests when a `.wesl` file is
 staged and, on a Mac, every GPU test when a shader or the ground it draws changes.
+The pre-push hook there refuses a branch that changes a crate whose unit tests nobody has timed.
+`tools/dev/test-times.py --record` times them and fails on slow ones: a test over 10 seconds, or
+over 20 seconds of new tests in one branch. The hook itself builds nothing.
 
 ## Where to start
 

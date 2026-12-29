@@ -31,7 +31,7 @@
       background: #101c28;
     }
     #startup img { width: min(100%, 60rem); height: min(63vh, 34rem); object-fit: contain; }
-    #startup-status { white-space: pre-line; }
+    #startup-status { white-space: pre-line; font-variant-numeric: tabular-nums; }
     #startup > div { width: min(100%, 20rem); }
     #startup p { margin: 0 0 0.5rem; }
     #startup code { user-select: all; -webkit-user-select: all; }
@@ -141,6 +141,8 @@
       finishStage(now);
       stage = nextStage;
       startedAt = now;
+      // The last stage's count is over.
+      progress.removeAttribute("value");
       if (message) status.textContent = message;
     }
 

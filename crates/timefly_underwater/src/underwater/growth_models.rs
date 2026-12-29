@@ -21,6 +21,14 @@ const YELLOW_GREEN: Vec3 = Vec3::new(0.19, 0.24, 0.045);
 const DEEP_GREEN: Vec3 = Vec3::new(0.035, 0.105, 0.035);
 const REED: Vec3 = Vec3::new(0.17, 0.20, 0.07);
 const PAD_BELOW: Vec3 = Vec3::new(0.15, 0.055, 0.045);
+const PAD: Vec3 = Vec3::new(0.10, 0.22, 0.05);
+const LILY_WHITE: Vec3 = Vec3::new(0.86, 0.84, 0.80);
+const LILY_PINK: Vec3 = Vec3::new(0.82, 0.30, 0.44);
+const LILY_HEART: Vec3 = Vec3::new(0.86, 0.55, 0.05);
+const LOTUS_LEAF: Vec3 = Vec3::new(0.12, 0.27, 0.12);
+const LOTUS_PINK: Vec3 = Vec3::new(0.86, 0.27, 0.42);
+const LOTUS_YELLOW: Vec3 = Vec3::new(0.86, 0.74, 0.30);
+const LOTUS_HEART: Vec3 = Vec3::new(0.80, 0.60, 0.10);
 const KELP: Vec3 = Vec3::new(0.16, 0.115, 0.022);
 const KELP_FLOAT: Vec3 = Vec3::new(0.27, 0.20, 0.05);
 const BARK: Vec3 = Vec3::new(0.055, 0.042, 0.028);
@@ -232,6 +240,8 @@ impl Shapes {
             Grown::Reed => self.reeds(s),
             Grown::Horsetail => self.horsetails(s),
             Grown::Lily => self.lily(s),
+            Grown::Lotus => self.lotus(s, [LOTUS_PINK, LOTUS_HEART]),
+            Grown::YellowLotus => self.lotus(s, [LOTUS_YELLOW, LOTUS_HEART]),
             Grown::Log => self.log(s),
             Grown::Kelp => self.kelp(s),
             Grown::Seaweed => self.seaweed(s),
@@ -402,9 +412,112 @@ impl Shapes {
         }
     }
 
-    /// Stalks up to the pads that float on the surface.
+    /// A disc of `sides` about `middle`, its rim `cup` higher, with a notch at `turn` where the
+    /// stalk joins; `up` says which way it is seen from, in the middle's and the rim's colours.
+    fn pad(
+        &mut self,
+        middle: Vec3,
+        [radius, cup, turn]: [f32; 3],
+        sides: usize,
+        up: Vec3,
+        [inner, outer]: [Vec3; 2],
+    ) {
+        let centre = self.push(middle, up, inner, 0.0);
+        for i in 0..=sides {
+            let angle = turn + 0.25 + (TAU - 0.5) * i as f32 / sides as f32;
+            let (sin, cos) = angle.sin_cos();
+            let at = middle + Vec3::new(cos * radius, cup, sin * radius);
+            let rim = self.push(at, up, outer, 0.0);
+            if i > 0 {
+                self.indices.extend([centre, rim - 1, rim]);
+            }
+        }
+    }
+
+    /// An open flower at `at`: `whorls` of pointed petals, the inner ones steeper, round a heart.
+    fn flower(
+        &mut self,
+        at: Vec3,
+        reach: f32,
+        whorls: usize,
+        [petal, heart]: [Vec3; 2],
+        turn: f32,
+    ) {
+        for whorl in 0..whorls {
+            let steep = 0.35 + 0.85 * whorl as f32 / whorls as f32;
+            let long = reach * (1.0 - 0.18 * whorl as f32);
+            let count = 8 - whorl;
+            for k in 0..count {
+                let angle = turn + TAU * (k as f32 + 0.5 * whorl as f32) / count as f32;
+                let out = Vec2::from_angle(angle);
+                let (rise, run) = steep.sin_cos();
+                let way = Vec3::new(out.x * run, rise, out.y * run);
+                let across = Vec3::new(-out.y, 0.0, out.x);
+                self.leaf(
+                    [(0.05, 0.05, 0.8), (0.55, 0.19, 1.0), (1.0, 0.015, 0.9)].map(
+                        |(d, half, light)| Joint {
+                            at: at + way * long * d,
+                            half_width: half * long,
+                            colour: petal * light,
+                            sway_m: 0.0,
+                        },
+                    ),
+                    across,
+                );
+            }
+        }
+        let r = 0.2 * reach;
+        let ring = [[0.6 * r, 0.0], [r, 0.9 * r], [0.05 * r, 1.05 * r]];
+        self.turned(at, Quat::IDENTITY, 6, &ring, |_, _| (heart, 0.0));
+    }
+
+    /// A lotus: leaves like shallow bowls on stalks that stand out of the water, some lower than
+    /// others, and a flower or two above them.
+    fn lotus(&mut self, s: &Stand, colours: [Vec3; 2]) {
+        let sides = if FINE { 10 } else { 7 };
+        let stalk = |shapes: &mut Self, tip: Vec3| {
+            shapes.stem(
+                3,
+                [0.0, 0.5, 1.0].map(|t: f32| Joint {
+                    at: s.foot + Vec3::new(tip.x * t * t, tip.y * t, tip.z * t * t),
+                    half_width: 0.007,
+                    colour: GREEN * (FOOT_SHADE + 0.55 * t),
+                    sway_m: 0.02 * (PI * t).sin(),
+                }),
+            );
+            s.foot + tip
+        };
+        let leaves = 6;
+        for k in 0..leaves {
+            let out = Vec2::from_angle(s.yaw + 2.4 * k as f32) * (0.25 + 0.75 * s.chance(k));
+            let y = s.tall_m - 0.4 * s.chance(k + 20);
+            let top = stalk(self, Vec3::new(out.x, y, out.y));
+            let shape = [0.2 + 0.13 * s.chance(k + 40), 0.05, TAU * s.chance(k + 50)];
+            let green = LOTUS_LEAF * (0.8 + 0.4 * s.chance(k + 60));
+            self.pad(top, shape, sides, Vec3::Y, [green * 1.25, green]);
+            let below = top - Vec3::Y * 0.006;
+            self.pad(below, shape, sides, Vec3::NEG_Y, [green * 0.6, green * 0.7]);
+        }
+        for k in 0..1 + usize::from(s.chance(80) > 0.45) {
+            let out =
+                Vec2::from_angle(s.yaw + 1.0 + 2.9 * k as f32) * (0.15 + 0.4 * s.chance(k + 81));
+            let y = s.tall_m + 0.06 + 0.1 * s.chance(k + 84);
+            let top = stalk(self, Vec3::new(out.x, y, out.y));
+            let reach = 0.13 + 0.04 * s.chance(k + 87);
+            self.flower(top, reach, 2, colours, s.yaw + k as f32);
+        }
+    }
+
+    /// Stalks up to the pads that float on the surface, and a flower among them.
     fn lily(&mut self, s: &Stand) {
         let top = s.tall_m - 0.05;
+        if s.chance(70) < 0.7 {
+            let out = Vec2::from_angle(s.yaw + 0.8) * (0.1 + 0.25 * s.chance(71));
+            let at = s.foot + Vec3::new(out.x, s.tall_m + 0.05, out.y);
+            let petal = [LILY_WHITE, LILY_PINK][usize::from(s.chance(72) > 0.75)];
+            let reach = 0.075 + 0.035 * s.chance(73);
+            self.flower(at, reach, 2, [petal, LILY_HEART], s.yaw);
+        }
         for k in 0..4 {
             let away = 0.2 + 0.45 * s.tall_m * s.chance(k + 5);
             let out = Vec2::from_angle(s.yaw + TAU * k as f32 / 4.0 + s.chance(k)) * away;
@@ -423,23 +536,18 @@ impl Shapes {
                 }),
             );
             let radius = 0.09 + 0.09 * s.chance(k + 13);
-            let middle = self.push(pad, Vec3::NEG_Y, PAD_BELOW, 0.0);
-            let sides = 12;
-            let turn = TAU * s.chance(k + 30);
-            for i in 0..=sides {
-                // A notch where the stalk joins.
-                let angle = turn + 0.25 + (TAU - 0.5) * i as f32 / sides as f32;
-                let (sin, cos) = angle.sin_cos();
-                let rim = self.push(
-                    pad + Vec3::new(cos * radius, 0.004, sin * radius),
-                    Vec3::NEG_Y,
-                    PAD_BELOW.lerp(GREEN, 0.55),
-                    0.0,
-                );
-                if i > 0 {
-                    self.indices.extend([middle, rim - 1, rim]);
-                }
-            }
+            let shape = [radius, 0.004, TAU * s.chance(k + 30)];
+            self.pad(
+                pad,
+                shape,
+                12,
+                Vec3::NEG_Y,
+                [PAD_BELOW, PAD_BELOW.lerp(GREEN, 0.55)],
+            );
+            // Its green face, just out of the water.
+            let face = pad + Vec3::Y * 0.075;
+            let green = PAD * (0.85 + 0.4 * s.chance(k + 45));
+            self.pad(face, shape, 12, Vec3::Y, [green * 1.15, green]);
         }
     }
 
