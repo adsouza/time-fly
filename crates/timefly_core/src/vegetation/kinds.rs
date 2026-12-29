@@ -61,6 +61,16 @@ pub enum PlantKind {
     /// Veiled stinkhorns, pink cup fungi and wine-red pinwheels, a variant each: the rainforests
     /// of every tropical continent.
     TropicalMushroom,
+    /// Oxeye daisies, white with yellow middles, in drifts across the meadows
+    /// ([`flowers`](super::flowers), as the three after them).
+    Daisy,
+    /// The steppe's short tulips, a colour to each variant: red, yellow, and white with a yellow
+    /// heart.
+    WildTulip,
+    /// Dog roses and their kin: a bush of arching stems set with pink flowers.
+    WildRose,
+    /// A sprawling shrub covered in magenta bracts.
+    Bougainvillea,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -153,7 +163,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 31] = [
+    pub const ALL: [PlantKind; 35] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -185,6 +195,10 @@ impl PlantKind {
         PlantKind::FlyAgaric,
         PlantKind::WoodlandMushroom,
         PlantKind::TropicalMushroom,
+        PlantKind::Daisy,
+        PlantKind::WildTulip,
+        PlantKind::WildRose,
+        PlantKind::Bougainvillea,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -201,6 +215,12 @@ impl PlantKind {
         )
     }
 
+    /// Whether its own flowers colour it ([`flowers`](super::flowers)).
+    pub fn is_flower(self) -> bool {
+        use PlantKind::*;
+        matches!(self, Daisy | WildTulip | WildRose | Bougainvillea)
+    }
+
     /// The kind's size class.
     pub fn class(self) -> SizeClass {
         use PlantKind::*;
@@ -208,9 +228,11 @@ impl PlantKind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
             | Larch | ButtressTree => SizeClass::Tree,
-            Cycad | SeedFern | Fern | Shrub | Cactus | Succulent => SizeClass::Shrub,
-            GrassTuft | Bulrush | Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom
-            | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
+            Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
+                SizeClass::Shrub
+            }
+            GrassTuft | Daisy | WildTulip | Bulrush | Mushroom | FlyAgaric | WoodlandMushroom
+            | TropicalMushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
         }
     }
@@ -273,6 +295,7 @@ pub fn kind_allowed(
         GrassTuft | Bulrush => era == E::Modern,
         // Living species: earlier forests' floors keep to the plain kind.
         FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
+        Daisy | WildTulip | WildRose | Bougainvillea => era == E::Modern,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
         Cactus => era == E::Modern && continent == Continent::Americas,
@@ -315,7 +338,16 @@ mod tests {
             Larch,
             ButtressTree,
         ];
-        let shrub = [Cycad, SeedFern, Fern, Shrub, Cactus, Succulent];
+        let shrub = [
+            Cycad,
+            SeedFern,
+            Fern,
+            Shrub,
+            Cactus,
+            Succulent,
+            WildRose,
+            Bougainvillea,
+        ];
         let ground = [
             GrassTuft,
             Bulrush,
@@ -326,6 +358,8 @@ mod tests {
             Moss,
             EarlyStalk,
             MicrobialMat,
+            Daisy,
+            WildTulip,
         ];
         for k in PlantKind::ALL {
             let want = if tree.contains(&k) {

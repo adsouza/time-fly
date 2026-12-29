@@ -17,6 +17,7 @@
 
 pub mod billboards;
 pub mod buses;
+pub mod climbers;
 pub mod courts;
 pub mod docks;
 pub mod farm_machines;

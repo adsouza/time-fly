@@ -249,6 +249,26 @@ const CROP_ROW_M: f32 = 4.0;
 const TILLED_SOIL: vec3<f32> = vec3<f32>(0.21, 0.14, 0.085);
 const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
 const RIPE_CROP: vec3<f32> = vec3<f32>(0.34, 0.28, 0.12);
+// Fields in flower, as they look from above: the blooms with some leaf showing between them. A
+// bulb field has a band of each colour (`tulip_colour` in `landuse/crops.rs`).
+const FLOWER_FIELDS: u32 = 4u;
+const FLOWER_SUNFLOWER: f32 = 3.0;
+const FLOWER_TULIP: f32 = 4.0;
+const SEED_CROP: u32 = 0xa7cc91u;
+const SEED_TULIP: u32 = 0x7a11b5u;
+const TULIP_BAND_M: f32 = 16.0;
+const TULIP_COLOURS: u32 = 6u;
+const SUNFLOWERS: vec3<f32> = vec3<f32>(0.62, 0.42, 0.03);
+const ROSES: vec3<f32> = vec3<f32>(0.44, 0.17, 0.2);
+const TULIPS = array<vec3<f32>, 6>(
+    vec3<f32>(0.52, 0.03, 0.03),
+    vec3<f32>(0.68, 0.46, 0.04),
+    vec3<f32>(0.58, 0.17, 0.28),
+    vec3<f32>(0.56, 0.55, 0.44),
+    vec3<f32>(0.17, 0.05, 0.2),
+    vec3<f32>(0.62, 0.17, 0.03),
+);
+const TULIPS_MEAN: vec3<f32> = vec3<f32>(0.522, 0.238, 0.17);
 const PASTURE: vec3<f32> = vec3<f32>(0.18, 0.23, 0.085);
 const TRACK: vec3<f32> = vec3<f32>(0.25, 0.21, 0.15);
 // A city's roofscape seen from above (city fabric, far band): fired tile, slate or grey tile,
@@ -2293,6 +2313,44 @@ fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, b
     return false;
 }
 
+// Whether the region's part `i` with flower fields holds xz.
+fn in_flower_box(i: u32, xz: vec2<f32>) -> bool {
+    let box = look.flowers[2u * i];
+    return all(xz >= box.xy) && all(xz < box.zw);
+}
+
+// The colour of the grown field of this `key` at xz, `across` its rows (m): RIPE_CROP, or its
+// flowers where the CPU plants some (`crops::choose`).
+fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> vec3<f32> {
+    let roll = unit_hash(key, SEED_CROP);
+    for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
+        let field = look.flowers[2u * i + 1u];
+        if field.y <= 0.0 { break; }
+        if roll < field.x || roll >= field.y || !in_flower_box(i, xz) { continue; }
+        if field.z == FLOWER_SUNFLOWER { return SUNFLOWERS; }
+        if field.z != FLOWER_TULIP { return ROSES; }
+        let band = i32(floor((across + 0.4) / TULIP_BAND_M));
+        let pick = unit_hash(vec2<i32>(band + key.x * 31, key.y), SEED_TULIP);
+        let colour = TULIPS[min(u32(pick * f32(TULIP_COLOURS)), TULIP_COLOURS - 1u)];
+        return mix(TULIPS_MEAN, colour, octave_weight(footprint, TULIP_BAND_M));
+    }
+    return RIPE_CROP;
+}
+
+// The mean colour of the grown fields round xz, for where the parcels are too small to tell.
+fn mean_grown_colour(xz: vec2<f32>) -> vec3<f32> {
+    var mean = RIPE_CROP;
+    for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
+        let field = look.flowers[2u * i + 1u];
+        if field.y <= 0.0 { break; }
+        if !in_flower_box(i, xz) { continue; }
+        let tulips = select(ROSES, TULIPS_MEAN, field.z == FLOWER_TULIP);
+        let colour = select(tulips, SUNFLOWERS, field.z == FLOWER_SUNFLOWER);
+        mean = mix(mean, colour, field.y - field.x);
+    }
+    return mean;
+}
+
 // A mapped field is already one parcel. Its boundary and cover come from the
 // survey tree; only actual arable fields carry rows, parallel to their long axis.
 fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> Fields {
@@ -2306,7 +2364,9 @@ fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> 
         let across = dot(xz, vec2<f32>(-sin(angle), cos(angle)));
         let rows = sin(across * (2.0 * PI / CROP_ROW_M)) * octave_weight(footprint, CROP_ROW_M);
         out.tilled = select(0.0, 1.0, tint < 0.25);
-        let crop = select(select(RIPE_CROP, YOUNG_CROP, tint < 0.66), TILLED_SOIL, tint < 0.25);
+        // The planted rows' key (`crops::surveyed_key`).
+        let grown = grown_colour(xz, vec2<i32>(i32(code >> 11u), 0), across, footprint);
+        let crop = select(select(grown, YOUNG_CROP, tint < 0.66), TILLED_SOIL, tint < 0.25);
         out.colour = crop * (1.0 + 0.12 * rows);
     }
     out.colour *= 1.0 + 0.09 * weighted_brush(xz, 38.0, 0x6d33u, footprint, 1.0);
@@ -2380,16 +2440,17 @@ fn fields_at(
         key = vec2<i32>(i32(floor(strip.x / strip.y)), i32(strip.z));
     }
     let kind = unit_hash(key, 0x51a7e9u);
+    let across_rows = select(q.y, strip.x, strip.y > 0.0);
     // The crop: tilled soil, young or ripe, by the parcel's own hash.
     let crop_colour = select(
-        select(RIPE_CROP, YOUNG_CROP, kind < 0.66),
+        select(grown_colour(xz, key, across_rows, footprint), YOUNG_CROP, kind < 0.66),
         TILLED_SOIL,
         kind < 0.33,
     );
     let tilled = select(0.0, 1.0, kind < 0.33);
     // Rows across the parcel's short side, light and dark, faded below two pixels a row.
     let rows = octave_weight(footprint, CROP_ROW_M);
-    let row = sin(select(q.y, strip.x, strip.y > 0.0) * (2.0 * PI / CROP_ROW_M));
+    let row = sin(across_rows * (2.0 * PI / CROP_ROW_M));
     let rowed = crop_colour * (1.0 + 0.14 * row * rows);
     let pasture_colour = mix(ground, PASTURE, 0.7) * (0.92 + 0.16 * kind);
     // The parcel's edges: a darker bund or hedge line a couple of metres wide.
@@ -2408,7 +2469,7 @@ fn fields_at(
     var weight = (is_crop + is_pasture) * FIELD_STRENGTH;
     // Far out the parcels sparkle; blend toward their mean colour and share instead.
     let far = 1.0 - octave_weight(footprint, select(size.y, strip.y, strip.y > 0.0));
-    let mean_crop = (TILLED_SOIL + YOUNG_CROP + RIPE_CROP) / 3.0;
+    let mean_crop = (TILLED_SOIL + YOUNG_CROP + mean_grown_colour(xz)) / 3.0;
     let mean = (mean_crop * crop + mix(ground, PASTURE, 0.7) * pasture) / max(crop + pasture, 1e-3);
     colour = mix(colour, mean, far);
     weight = mix(weight, min(crop + pasture, 1.0) * FIELD_STRENGTH, far);

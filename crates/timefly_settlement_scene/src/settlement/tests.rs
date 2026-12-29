@@ -1832,15 +1832,20 @@ fn venices_surveyed_houses_stand_by_their_canals() {
     println!("Venice: {plastered} of {real} plastered");
     assert!(real > 40, "{real} houses");
     assert!(plastered * 10 > real * 9, "{plastered} of {real}");
-    // Its streets, in the 400 m chunk at the region's middle, have shops but no pavements.
+    // Its streets, in the 400 m chunk at the region's middle, have shops and what climbs up the
+    // houses, but no pavements.
     let chunk = &layout.survey.chunks[&(0, 0)];
-    let shop = |p: &_| {
-        matches!(
-            p,
-            timefly_settlement::street_detail::Piece::Shopfront { .. }
-        )
+    let on_wall = |p: &_| {
+        use timefly_settlement::street_detail::Piece;
+        matches!(p, Piece::Shopfront { .. } | Piece::Climber(_))
     };
-    assert!(!chunk.roads.is_empty() && chunk.street.iter().all(shop));
+    assert!(!chunk.roads.is_empty() && chunk.street.iter().all(on_wall));
+    let climbers = layout.survey.chunks.values().flat_map(|c| &c.street);
+    let climbers = climbers
+        .filter(|p| matches!(p, timefly_settlement::street_detail::Piece::Climber(_)))
+        .count();
+    println!("Venice: {climbers} climbers");
+    assert!(climbers > 0, "no rose on any wall");
 }
 
 /// Kitchener's middle is laid as its survey stands, on lawns with nothing made up between its

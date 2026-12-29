@@ -1,5 +1,5 @@
 //! The mushrooms, one LOD each, at most [`FUNGUS_TRIANGLES`] triangles, painted in their own
-//! colours ([`PlantPart::Fungus`]):
+//! colours ([`PlantPart::Painted`]):
 //!
 //! - [`mushroom`]: a penny bun's brown cap on a stout pale stem, a tan cluster of honey fungus, a
 //!   scaly parasol on a tall thin stem.
@@ -79,7 +79,7 @@ fn turned_with(
     let spine = rings.iter().map(|&(_, y)| at + Vec3::Y * y).collect();
     let radius = rings.iter().map(|&(r, _)| r).collect();
     b.tube(
-        PlantPart::Fungus,
+        PlantPart::Painted,
         &Tube::along(spine, radius, sides, sway),
         shape,
     );
@@ -125,7 +125,7 @@ impl Cap {
         let spine = vec![foot - up * sunk, foot + up * (0.55 * size)];
         b.paint(WART);
         let stud = Tube::along(spine, vec![size * 1.35, 0.0], 6, sway);
-        b.tube(PlantPart::Fungus, &stud, |_, _| 1.0);
+        b.tube(PlantPart::Painted, &stud, |_, _| 1.0);
     }
 }
 

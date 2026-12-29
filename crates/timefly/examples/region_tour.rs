@@ -129,6 +129,9 @@
 //! `--dumpster=D[,AZ[,K]]` does the same for the `K`th nearest dumpster with raccoons in it (from
 //! 0, the default), `AZ` degrees round from its front (default 25), looking down into it.
 //!
+//! `--climber=D[,AZ[,K]]` does the same for the `K`th nearest rose or bougainvillea up a house's
+//! wall, `AZ` degrees round from the way out of the wall (default 25).
+//!
 //! `--duck=D[,AZ[,K[,T]]]` does the same for the `K`th nearest party of ducks (`K` may name a
 //! kind instead, `Mallard`, or `Ducklings` or `Bank` for the nearest with some), `AZ` degrees round
 //! from the way its first duck faces (default 60), and holds them as they are at `T` seconds
@@ -3104,12 +3107,14 @@ impl Flotilla {
     }
 }
 
-/// What `--flock`, `--dumpster`, `--duck` and `--squirrel` look for.
+/// What `--flock`, `--dumpster`, `--climber`, `--duck` and `--squirrel` look for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Quarry {
     Flock(Option<WireBird>),
     /// The nearest dumpster with raccoons but so many.
     Dumpster(usize),
+    /// The nearest climber on a wall but so many.
+    Climber(usize),
     /// A party of ducks, and the time (s) it is held at.
     Ducks(Flotilla, f64),
     /// The nearest leap but so many, and how long (s) past its middle.
@@ -3118,7 +3123,7 @@ enum Quarry {
 
 /// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
 /// the region's centre, `AZ` degrees round from where its first bird faces, facing it; and
-/// `--dumpster` and `--squirrel` likewise.
+/// `--dumpster`, `--climber` and `--squirrel` likewise.
 #[derive(Resource, Clone)]
 struct FlockFollow {
     distance_m: f64,
@@ -3141,7 +3146,13 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 4] = ["--flock=", "--dumpster=", "--duck=", "--squirrel="];
+    const FLAGS: [&str; 5] = [
+        "--flock=",
+        "--dumpster=",
+        "--climber=",
+        "--duck=",
+        "--squirrel=",
+    ];
     let ours = |a: &String| FLAGS.iter().any(|f| a.starts_with(f));
     let Some(i) = argv.iter().position(ours) else {
         return Ok(None);
@@ -3150,7 +3161,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
     let bad = || {
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
-             --dumpster=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
+             --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
              kind>[,<s>]]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
         )
     };
@@ -3175,6 +3186,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
             (3, 50.0, Some(Quarry::Flock(bird)))
         }
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
+        "--climber" => (3, 25.0, nth().map(Quarry::Climber)),
         "--duck" => {
             let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
             let held = which.zip(number(3, Some(0.0)));
@@ -3259,6 +3271,16 @@ fn follow_flock(
                     _ => None,
                 });
                 nearest_sight(dumpsters, k)
+            }
+            Quarry::Climber(k) => {
+                let climbers = chunks.flat_map(|c| &c.street).filter_map(|p| match p {
+                    Piece::Climber(c) => {
+                        let middle = c.at.as_dvec3() + DVec3::Y * (0.5 * f64::from(c.height));
+                        Some((middle, facing(c.facing), 0.1))
+                    }
+                    _ => None,
+                });
+                nearest_sight(climbers, k)
             }
             Quarry::Ducks(which, t) => {
                 commands.insert_resource(timefly::HoldDucks(t));
@@ -4196,7 +4218,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--climber=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -5500,6 +5522,8 @@ mod tests {
         assert_eq!(flock("--flock=4,90,HouseCrow"), crows);
         let second = (3.0, 25.0, Quarry::Dumpster(1));
         assert_eq!(flock("--dumpster=3,25,1"), second);
+        let rose = (6.0, 25.0, Quarry::Climber(0));
+        assert_eq!(flock("--climber=6"), rose);
         let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));
         assert_eq!(flock("--squirrel=2,90,0,0.2"), landing);
         let hens = Quarry::Ducks(Flotilla::WithDucklings, 12.5);

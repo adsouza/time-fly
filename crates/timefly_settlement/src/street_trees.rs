@@ -530,6 +530,7 @@ impl Taken {
             | Piece::SewerLid { .. }
             | Piece::Shopfront { .. }
             | Piece::StreetTree(_)
+            | Piece::Climber(_)
             | Piece::Flag { .. }
             | Piece::Fence { .. } => return,
         };

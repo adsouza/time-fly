@@ -91,6 +91,7 @@ use crate::terrain::{
     drawn_ground_m, river_taps_near, taps,
 };
 use crate::vegetation::continent::{Continent, conifers_native, flora, fly_agaric_native};
+use crate::vegetation::flowers::in_flower;
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
 use crate::vegetation::iceland;
 use crate::vegetation::kinds::plant_variant;
@@ -125,6 +126,7 @@ pub const STREAM_YAW: u32 = 5;
 const STREAM_BULRUSH: u32 = 6;
 const STREAM_MANGROVE: u32 = 7;
 const STREAM_GALLERY: u32 = 8;
+const STREAM_FLOWER: u32 = 11;
 /// Where the tree height map knows a stand's height (its taller trees'), its trees stand this
 /// share of it, from the understorey's younger trees to a few emergents above it
 /// ([`stand_heights`]).
@@ -865,6 +867,8 @@ impl<'a> Stand<'a> {
                 entry.kind = PlantKind::Mushroom;
             }
         }
+        let flower = seed_unit(seed, STREAM_FLOWER) as f32;
+        let entry = in_flower(entry, self.field.age, self.biome, self.cell.dir, flower);
         (entry, riverside)
     }
 

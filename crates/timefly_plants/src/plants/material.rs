@@ -112,6 +112,10 @@ pub const PLANT_LARCH_LINEAR: [f32; 3] = crate::scene::LARCH_NEEDLES_LINEAR;
 /// [`PLANT_LARCH_LINEAR`].
 pub const LEAF_CANOPY: f32 = 1.0;
 pub const LEAF_LARCH: f32 = 0.0;
+/// [`PLANT_BRACT_LINEAR`]'s (between one eighth and one half).
+pub const LEAF_BRACT: f32 = 0.25;
+/// A bougainvillea's magenta bracts (linear), which clump as leaves do. A `plants.wesl` constant.
+pub const PLANT_BRACT_LINEAR: [f32; 3] = [0.6, 0.035, 0.24];
 
 /// The Earth's radius (m) for the curvature drop, as the terrain's and the scatter's.
 const EARTH_RADIUS_M: f32 = (crate::globe::EARTH_RADIUS_KM * 1000.0) as f32;
@@ -130,8 +134,8 @@ pub enum PlantPart {
     Moss = 6,
     /// Row crops carry linear RGB in UV and colour alpha.
     Crop = 7,
-    /// Mushrooms: solid, carrying linear RGB as the crops do.
-    Fungus = 8,
+    /// Mushrooms and the petals and stems of flowers: solid, carrying linear RGB as the crops do.
+    Painted = 8,
 }
 
 impl PlantPart {
@@ -144,7 +148,7 @@ impl PlantPart {
         PlantPart::Frond,
         PlantPart::Moss,
         PlantPart::Crop,
-        PlantPart::Fungus,
+        PlantPart::Painted,
     ];
 
     /// Leaves, fronds and grass: alpha-masked, and dithered out near the camera.
@@ -641,7 +645,7 @@ mod tests {
         assert!(PlantPart::Leaf.is_foliage() && PlantPart::Frond.is_foliage());
         assert!(PlantPart::Grass.is_foliage() && !PlantPart::Bark.is_foliage());
         assert!(!PlantPart::Cap.is_foliage() && !PlantPart::Rock.is_foliage());
-        assert!(!PlantPart::Fungus.is_foliage());
+        assert!(!PlantPart::Painted.is_foliage());
         assert!(PLANTS_WESL.contains(&format!("const PLANT_SAMPLES: u32 = {PLANT_SAMPLES}u;")));
         assert_eq!(PLANT_SAMPLES, crate::boulders::COLLAR_SAMPLES);
     }
@@ -733,6 +737,7 @@ mod tests {
             ("BARK", PLANT_BARK_LINEAR),
             ("CAP", PLANT_CAP_LINEAR),
             ("LARCH", PLANT_LARCH_LINEAR),
+            ("BRACT", PLANT_BRACT_LINEAR),
         ] {
             let line = format!(
                 "const {name}_LINEAR: vec3<f32> = vec3<f32>({:?}, {:?}, {:?});",
@@ -743,8 +748,10 @@ mod tests {
         // A mushroom's colour is its vertices' own.
         assert!(PLANTS_WESL.contains("base = vec3<f32>(in.uv, in.round);"));
         // A leaf whose alpha codes the larch's needles takes their colour, near and far.
-        const { assert!(LEAF_LARCH < 0.5 && LEAF_CANOPY > 0.5) };
-        assert!(PLANTS_WESL.contains("let larch = in.part == PART_LEAF && in.round < 0.5;"));
+        const { assert!(LEAF_LARCH < 0.125 && LEAF_CANOPY > 0.5) };
+        const { assert!(LEAF_BRACT > 0.125 && LEAF_BRACT < 0.5) };
+        assert!(PLANTS_WESL.contains("let own = in.part == PART_LEAF && in.round < 0.5;"));
+        assert!(PLANTS_WESL.contains("select(LARCH_LINEAR, BRACT_LINEAR, in.round > 0.125)"));
         // The shade floor applies after the lighting, to the jittered and darkened colour.
         assert!(PLANTS_WESL.contains(
             "color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);"

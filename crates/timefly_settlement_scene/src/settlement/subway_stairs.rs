@@ -128,6 +128,7 @@ impl Stairs {
             | Piece::HighwaySign(_)
             | Piece::Canopy(_)
             | Piece::StreetTree(_)
+            | Piece::Climber(_)
             | Piece::Flag { .. }
             | Piece::Fence { .. }
             | Piece::Trough { .. } => false,

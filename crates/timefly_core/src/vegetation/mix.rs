@@ -48,6 +48,8 @@
 //!   - *Temperate rainforest:* giant conifers (25–60 m) with broadleaf; ferns; a moss floor.
 //!   - *Boreal:* 85% conifers with birch; low shrubs and ferns; a moss floor with mushrooms,
 //!     fly agarics most of all where they are native.
+//!   - Daisies, wild tulips, wild roses and bougainvillea take the place of some of the grass and
+//!     shrubs of these ([`super::flowers`]).
 //!   - *Tundra:* no trees; dwarf shrubs (≤ 0.6 m); moss and sedge tufts.
 //!   - *Alpine:* krummholz conifers (2–10 m); low shrubs; short grass and moss (the ground
 //!     rules thin them to bare rock at the snowline).

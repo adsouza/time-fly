@@ -156,7 +156,7 @@ const PART_ROCK: u32 = 4u;
 const PART_FROND: u32 = 5u;
 const PART_MOSS: u32 = 6u;
 const PART_CROP: u32 = 7u;
-const PART_FUNGUS: u32 = 8u;
+const PART_PAINTED: u32 = 8u;
 
 // `PaletteKind` in terrain/material.rs: a biome's three palette columns.
 const PALETTE_CANOPY: u32 = 1u;
@@ -168,6 +168,9 @@ const CAP_LINEAR: vec3<f32> = vec3<f32>(0.62, 0.5, 0.36);
 // `PLANT_LARCH_LINEAR`: a larch's soft needles, for leaves whose colour alpha (`round`) is
 // `LEAF_LARCH` (below one half) rather than `LEAF_CANOPY`.
 const LARCH_LINEAR: vec3<f32> = vec3<f32>(0.125, 0.23, 0.055);
+// `PLANT_BRACT_LINEAR`: a bougainvillea's bracts, for leaves whose alpha is `LEAF_BRACT` (between
+// one eighth and one half).
+const BRACT_LINEAR: vec3<f32> = vec3<f32>(0.6, 0.035, 0.24);
 
 // `BASE_SHADE` and `BASE_SHADE_HEIGHT` in plants/material.rs.
 const BASE_SHADE: f32 = 0.6;
@@ -671,8 +674,10 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let grounded = in.part == PART_BARK || in.part == PART_ROCK || in.part == PART_GRASS
         || in.part == PART_MOSS;
     let shade = select(1.0, base_shade(in.height), grounded);
-    // A larch's needles keep their own colour, near and far (the paint lightens its forest).
-    let larch = in.part == PART_LEAF && in.round < 0.5;
+    // A larch's needles and a bougainvillea's bracts keep their own colour, near and far (the
+    // paint lightens a larch forest).
+    let own = in.part == PART_LEAF && in.round < 0.5;
+    let own_colour = select(LARCH_LINEAR, BRACT_LINEAR, in.round > 0.125);
     // Far away the plant takes the terrain's painted canopy look: the flat canopy colour, lit
     // as level ground (ruling R9-1), so thinning forest melts into the paint.
     let far = smoothstep(look.far.x, look.far.y, in.distance) * look.far.z;
@@ -682,20 +687,20 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     } else {
         var near_albedo = vec3<f32>(0.0);
         if far < 1.0 {
-            var base = LARCH_LINEAR;
+            var base = own_colour;
             var turn = hue;
-            if in.part == PART_FUNGUS {
+            if in.part == PART_PAINTED {
                 base = vec3<f32>(in.uv, in.round);
-                // Caps keep close to their kind's colour.
+                // Caps and petals keep close to their kind's colour.
                 turn = 0.4 * hue;
-            } else if !larch {
+            } else if !own {
                 base = part_colour(in.part, biome, era);
             }
             near_albedo = max(turn_hue(base, turn), vec3<f32>(0.0)) * value * shade;
         }
         if far > 0.0 {
-            var far_albedo = LARCH_LINEAR;
-            if !larch {
+            var far_albedo = own_colour;
+            if !own {
                 far_albedo = part_colour(PART_LEAF, biome, era);
             }
             albedo = mix(near_albedo, far_albedo, far);
