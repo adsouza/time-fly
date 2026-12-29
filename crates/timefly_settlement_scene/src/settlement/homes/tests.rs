@@ -107,9 +107,9 @@ fn homes_open_by_the_fly_and_shut_behind_it() {
     assert!(middles.iter().all(|p| meets(world, *p)));
 }
 
-/// Those who are in come and go with their home, and move while they are seen.
+/// Those who are in move while they are seen, and all of it goes with the region.
 #[test]
-fn people_are_at_home() {
+fn a_home_goes_with_its_region() {
     let mut app = town(DVec3::new(0.0, 48.0, 0.0));
     let count = |w: &World| {
         let homes = w.resource::<Homes>().open.values();
@@ -138,22 +138,9 @@ fn people_are_at_home() {
     for (k, (e, was)) in there.iter().zip(was).enumerate() {
         assert_eq!(parts(world, *e) != was, k > 0);
     }
-    move_to(&mut app, DVec3::new(0.0, 400.0, 0.0));
-    app.update();
-    app.update();
-    let world = app.world_mut();
-    assert_eq!(all.iter(world).count(), 0);
-}
 
-#[test]
-fn a_home_goes_with_its_region() {
-    let mut app = town(DVec3::new(0.0, 48.0, 0.0));
-    assert!(run_until(&mut app, |w| !w
-        .resource::<Homes>()
-        .open
-        .is_empty()));
-    app.world_mut().remove_resource::<PlantView>();
-    app.world_mut().remove_resource::<ActiveRegion>();
+    world.remove_resource::<PlantView>();
+    world.remove_resource::<ActiveRegion>();
     app.update();
     app.update();
     let world = app.world_mut();
@@ -161,6 +148,7 @@ fn a_home_goes_with_its_region() {
     assert!(world.resource::<Underground>().homes.0.is_empty());
     let mut roots = world.query::<&ScatterAnchor>();
     assert_eq!(roots.iter(world).count(), 0);
+    assert_eq!(all.iter(world).count(), 0);
 }
 
 /// Shops of before there was glass stand open to the fly, and are shut and dark behind it.

@@ -1,5 +1,5 @@
 //! What is on a laptop of today: Time Fly, as on the television, and by turns with it a table of
-//! what trips through time cost, which somebody fills in.
+//! what trips to far cities cost, which somebody fills in.
 
 use std::sync::OnceLock;
 
@@ -21,13 +21,7 @@ const HEADS: u32 = 0xeef1f4;
 const GREEN: u32 = 0x1d7a4c;
 const FAINT: u32 = 0x7a838c;
 
-const TRIPS: [&str; 5] = [
-    "Rome 80",
-    "Paris 1776",
-    "London 1857",
-    "New York 1929",
-    "Tokyo 1991",
-];
+const TRIPS: [&str; 5] = ["Tashkent", "La Paz", "Nairobi", "Timbuktu", "Ulaanbaatar"];
 const COSTS: [&str; 3] = ["Fare", "Food", "Hats"];
 /// The table's left and top corner, how wide the column of names and the others are, and how high
 /// each row is.
@@ -53,7 +47,7 @@ pub fn picture(t: f32) -> Vec<u8> {
 /// What the `trip`th took of the `k`th cost.
 fn cost(trip: usize, k: usize) -> u32 {
     let most = [900.0, 160.0, 95.0][k];
-    let far = [1.0, 0.62, 0.55, 0.42, 0.3][trip];
+    let far = [0.72, 0.55, 0.8, 0.66, 1.0][trip];
     let share = if k == 0 {
         far
     } else {

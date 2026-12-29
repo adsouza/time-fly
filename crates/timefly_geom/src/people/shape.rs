@@ -169,6 +169,11 @@ pub struct Torso {
     pub bust: f32,
 }
 
+/// How many corners it has round it.
+const SIDES: usize = 14;
+/// How far up it the middle of what is printed on a shirt is, and how far (m) off the cloth.
+const PRINT_AT: f32 = 0.68;
+const PRINT_M: f32 = 0.0025;
 /// How far up it (0 to 1) each of [`Torso::half`] is.
 const AT: [f32; 4] = [0.0, 0.34, 0.66, 0.86];
 
@@ -223,22 +228,30 @@ impl Torso {
         self.bust * (-up * up).exp() * ahead.max(0.0).powf(0.8)
     }
 
+    /// A point of the ring around it a `share` of the way up, `u` of the way round from the front
+    /// to the right, `more` stouter (m) and `open` of the way out from the middle.
+    fn ring(&self, share: f32, u: f32, more: f32, open: f32) -> Vec3 {
+        let [deep, broad] = self.half_at(share).map(|h| (h + more) * open);
+        let (s, c) = (TAU * u).sin_cos();
+        // Between an oval and a box.
+        let square = |v: f32| v.signum() * v.abs().powf(0.72);
+        self.hips.lerp(self.neck, share)
+            + Vec3::new(
+                deep * square(c) + open * self.bust_at(share, c),
+                0.0,
+                broad * square(s),
+            )
+    }
+
+    /// How many rows its stretch between two shares is drawn in.
+    fn rows([from, to]: [f32; 2]) -> usize {
+        ((to - from) * 9.0).ceil().max(1.0) as usize
+    }
+
     /// Its stretch between two shares of its height, `more` stouter (m).
     pub fn draw(&self, b: &mut Builder, [from, to]: [f32; 2], more: f32) {
-        const SIDES: usize = 14;
-        let rows = ((to - from) * 9.0).ceil().max(1.0) as usize;
-        let ring = |share: f32, u: f32, open: f32| {
-            let [deep, broad] = self.half_at(share).map(|h| (h + more) * open);
-            let (s, c) = (TAU * u).sin_cos();
-            // Between an oval and a box.
-            let square = |v: f32| v.signum() * v.abs().powf(0.72);
-            self.hips.lerp(self.neck, share)
-                + Vec3::new(
-                    deep * square(c) + open * self.bust_at(share, c),
-                    0.0,
-                    broad * square(s),
-                )
-        };
+        let rows = Self::rows([from, to]);
+        let ring = |share: f32, u: f32, open: f32| self.ring(share, u, more, open);
         b.sheet(rows, SIDES, |u, v| ring(to + (from - to) * v, u, 1.0));
         // What is under the skin of the rest needs no lids.
         if more > 0.0 || to == 1.0 {
@@ -247,6 +260,39 @@ impl Torso {
         if more > 0.0 {
             b.sheet(1, SIDES, |u, v| ring(from, u, 1.0 - v));
         }
+    }
+
+    /// A picture on the chest of what is drawn over the `stretch`, as near to that as a print is.
+    pub fn print(&self, l: &mut Layers, paint: (Surface, Rgb), stretch: [f32; 2]) {
+        let [from, to] = stretch;
+        let rows = Self::rows(stretch) as f32;
+        let tall = self.neck.distance(self.hips);
+        let half = (0.5 * self.half_at(PRINT_AT)[1]).min(0.2 * tall);
+        let [low, high] = [-1.0, 1.0].map(|way| PRINT_AT + way * half / tall);
+        // A row of its own wherever the trunk has one.
+        let mut shares = vec![high];
+        let own = (0..=rows as usize)
+            .rev()
+            .map(|k| from + (to - from) * k as f32 / rows);
+        shares.extend(own.filter(|s| (low + 0.01..high - 0.01).contains(s)));
+        shares.push(low);
+        // On the flat faces between the trunk's corners, not on the round they stand for.
+        let on = |share: f32, z: f32| {
+            let row = ((share - from) / (to - from) * rows).clamp(0.0, rows);
+            let below = row.floor().min(rows - 1.0);
+            let corner = |k: f32, u: f32| self.ring(from + (to - from) * k / rows, u, 0.0, 1.0);
+            let up = |u: f32| corner(below, u).lerp(corner(below + 1.0, u), row - below);
+            let side = up(z.signum() / SIDES as f32);
+            let mid = up(0.0);
+            mid.lerp(side, (z / (side.z - mid.z)).abs()) + Vec3::X * PRINT_M
+        };
+        l.combed(paint, [shares.len() - 1, 4], |across, row| {
+            let share = shares[row];
+            let down = (high - share) / (high - low);
+            // Its right is the wearer's left.
+            let z = half * (2.0 * across - 1.0);
+            (on(share, z), Vec2::new(1.0 - across, down))
+        });
     }
 
     /// Where the shoulder on `side` is (1 the right).

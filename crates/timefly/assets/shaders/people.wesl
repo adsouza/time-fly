@@ -19,6 +19,11 @@ import bevy_pbr::render::pbr_functions::visibility_range_dither;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var surfaces: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var surface_sampler: sampler;
 
+// The last surface with a relief, the weave of clothes: what comes after it is printed on that,
+// so many repeats of it across.
+const LAST_RELIEF: f32 = 5.0;
+const PRINT_WEAVES: f32 = 1.3;
+
 // `n` leant by the slope `t`, whose axes run the way that `uv` does over the surface through `p`.
 fn leant(n: vec3<f32>, t: vec2<f32>, p_dx: vec3<f32>, p_dy: vec3<f32>, uv_dx: vec2<f32>, uv_dy: vec2<f32>) -> vec3<f32> {
     let across_y = cross(p_dy, n);
@@ -48,9 +53,18 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let p_dy = dpdy(in.world_position.xyz);
     let uv_dx = dpdx(uv);
     let uv_dy = dpdy(uv);
-    let layer = max(i32(surface + 0.5) - 1, 0);
-    let texel = textureSampleGrad(surfaces, surface_sampler, uv, layer, uv_dx, uv_dy);
     var colour = pbr_input.material.base_color.rgb;
+    let printed = surface > LAST_RELIEF + 0.5;
+    // What is printed on a shirt is a picture (timefly_texgen's logos.rs) over the shirt's weave.
+    let print = textureSampleGrad(
+        surfaces, surface_sampler, uv, max(i32(surface + 0.5) - 1, 0), uv_dx, uv_dy);
+    if printed {
+        colour = mix(colour, pow(print.rgb, vec3<f32>(2.2)), print.a);
+    }
+    let layer = clamp(i32(surface + 0.5), 1, i32(LAST_RELIEF)) - 1;
+    let fine = select(1.0, PRINT_WEAVES, printed);
+    let texel = textureSampleGrad(
+        surfaces, surface_sampler, uv * fine, layer, uv_dx * fine, uv_dy * fine);
     if surface > 0.5 {
         colour = colour * texel.b * 2.0;
         let slope = texel.rg * 2.0 - vec2<f32>(1.0);

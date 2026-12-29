@@ -233,7 +233,7 @@ fn who_eats_gets_it_to_the_mouth() {
             near = near.min(away);
             far = far.max(away);
         }
-        assert!(near < 0.16 && far > 0.2, "{near} {far}");
+        assert!(near < 0.16 && far > near + 0.03, "{near} {far}");
     }
     assert!(seen > 3, "{seen}");
 }

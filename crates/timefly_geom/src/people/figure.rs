@@ -2,7 +2,7 @@
 use bevy_math::prelude::*;
 
 use super::look::{Build, Look};
-use super::paint::{Layers, Rgb, mix};
+use super::paint::{Layers, Logo, Rgb, Surface, mix};
 use super::shape::{Limb, Sleeve, Torso, arm, arm_between, ball, hand as palm};
 
 /// What someone wears below the neck.
@@ -11,6 +11,8 @@ pub struct Clothes {
     pub shirt: Rgb,
     /// The bands across it, if it has any.
     pub stripes: Option<Rgb>,
+    /// What is printed on its chest, if it has no bands.
+    pub logo: Option<Logo>,
     pub trousers: Rgb,
     /// The left leg's colour, if it is another.
     pub hose: Option<Rgb>,
@@ -26,6 +28,7 @@ impl Clothes {
         Clothes {
             shirt,
             stripes: None,
+            logo: None,
             trousers,
             hose: None,
             belt: mix(trousers, [20, 16, 14], 0.4),
@@ -77,12 +80,19 @@ impl Pose {
     }
 }
 
+/// The part of the trunk's height that a shirt covers.
+const SHIRT: [f32; 2] = [0.14, 1.0];
+
 /// The trunk, from the hips to the neck.
 pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
     torso.draw(l.of(clothes.trousers), [0.0, 0.12], 0.003);
     torso.draw(l.of(clothes.belt), [0.1, 0.16], 0.006);
     let Some(second) = clothes.stripes else {
-        torso.draw(l.of(clothes.shirt), [0.14, 1.0], 0.0);
+        torso.draw(l.of(clothes.shirt), SHIRT, 0.0);
+        if let Some(logo) = clothes.logo {
+            let print = (Surface::Logo(logo), clothes.shirt);
+            torso.print(l, print, SHIRT);
+        }
         return;
     };
     const BANDS: usize = 7;
@@ -106,7 +116,7 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
     };
     limb.draw(l.of(cloth), [0.0, clothes.legs], 0.0);
     if clothes.legs < 1.0 {
-        let bare = l.on(super::Surface::Skin, skin);
+        let bare = l.on(Surface::Skin, skin);
         limb.draw(bare, [clothes.legs - 0.02, 1.0], -0.008);
     }
     shoe(l, ankle, limb.at(0.8), size, clothes.shoes);
@@ -192,7 +202,7 @@ pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, 
             if sleeve.share > 0.5 {
                 ball(half.of(sleeve.cloth), joint, Vec3::splat(thick), [4, 8]);
             } else {
-                let bare = half.on(super::Surface::Skin, skin);
+                let bare = half.on(Surface::Skin, skin);
                 ball(bare, joint, Vec3::splat(thick - 0.006), [4, 8]);
             }
             joint.x

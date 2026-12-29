@@ -11,6 +11,7 @@ use bevy::render::render_resource::TextureFormat;
 use bevy::transform::TransformSystems;
 use timefly_geom::people::{Gaze, Head, Headgear, Look};
 pub use timefly_materials::people::{PEOPLE_SHADER, PersonExtension, PersonMaterial};
+use timefly_texgen::logos::logo_layers;
 use timefly_texgen::people::people_layers;
 use timefly_texgen::{linear_mip, mip_chain};
 
@@ -150,10 +151,10 @@ fn paint(app: &mut App) {
     }
 }
 
-/// The array of [`people_layers`] with their mips.
+/// The array of [`people_layers`] and then [`logo_layers`], with their mips.
 pub fn people_texture_array() -> Image {
-    let layers: Vec<_> = people_layers()
-        .iter()
+    let (surfaces, logos) = (people_layers(), logo_layers());
+    let layers: Vec<_> = (surfaces.iter().chain(&logos))
         .map(|layer| mip_chain(layer, linear_mip))
         .collect();
     texture_array(&layers, TextureFormat::Rgba8Unorm)

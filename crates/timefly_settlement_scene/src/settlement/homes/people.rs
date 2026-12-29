@@ -58,7 +58,13 @@ pub(super) fn seat(
     let still = Mesh3d(meshes.add(shape.still.clone()));
     let at = Transform::from_isometry(person.at);
     let still = commands
-        .spawn((still, at, look.clone(), ChildOf(root)))
+        .spawn((
+            still,
+            at,
+            look.clone(),
+            Visibility::Inherited,
+            ChildOf(root),
+        ))
         .id();
     let mut moving = vec![(Part::Trunk, meshes.add(shape.trunk.clone()))];
     for (bone, mesh) in BONES.into_iter().zip(&shape.bones) {

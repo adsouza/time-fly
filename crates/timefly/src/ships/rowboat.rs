@@ -10,7 +10,7 @@ use super::below::painted;
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, Sculler, linear};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear};
+use timefly_geom::people::{Folk, Hat, Headgear, Logo};
 
 /// How a type of rowing boat looks.
 #[derive(Clone, Copy, Debug)]
@@ -40,6 +40,7 @@ pub fn look(type_id: &str) -> Option<Look> {
         clothes: Clothes {
             belt: [52, 40, 32],
             sleeves: 0.35,
+            logo: Some(Logo::TimeFly),
             ..Clothes::new(shirt, DENIM, [226, 226, 224])
         },
         worn: Headgear::BARE,

@@ -30,7 +30,7 @@ use timefly::scene::{
 };
 use timefly::terrain::view::REGION_SKY;
 use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Look, Rgb, roll};
+use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, roll};
 
 const SETTLE_FRAMES: u32 = 30;
 const CLOTHES: [Rgb; 8] = [
@@ -82,6 +82,12 @@ fn standing(look: &Look, seed: u64, size: f32) -> (Layers, Vec3) {
     let clothes = Clothes {
         sleeves: 0.4 + 0.5 * roll(seed, 92),
         stripes: (roll(seed, 93) < 0.25).then_some([236, 232, 220]),
+        logo: [
+            None,
+            Some(Logo::TimeFly),
+            Some(Logo::TijaraTides),
+            Some(Logo::MegawattMogul),
+        ][seed as usize % 4],
         ..Clothes::new(pick(90), pick(91), [40, 34, 32])
     };
     (figure::body(look, &clothes, &pose), pose.neck)
