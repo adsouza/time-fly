@@ -383,6 +383,7 @@ pub fn entry(r: &Row, left: u8, sources: &[String]) -> Entry {
     Entry {
         id: format!("light-{}", r.id),
         outside_city: false,
+        castle: false,
         rank: GENERIC_RANK,
         group: GROUP.into(),
         name: r.name.clone(),

@@ -24,7 +24,7 @@
         {
           "from": -1000,
           "state": "water",
-          "caption": "The Ratty running past Bunratty Castle to the Shannon",
+          "caption": "",
           "sources": [
             "https://en.wikipedia.org/wiki/Bunratty_Castle",
             "https://www.openstreetmap.org (contributors, ODbL 1.0; the river's line today, from Overture Maps 2026-12-16)"
@@ -53,7 +53,7 @@
         {
           "from": -1000,
           "state": "water",
-          "caption": "The Boyne running past Trim Castle",
+          "caption": "",
           "sources": [
             "https://en.wikipedia.org/wiki/Trim_Castle",
             "https://www.openstreetmap.org (contributors, ODbL 1.0; the river's line today, from Overture Maps 2026-12-16)"
