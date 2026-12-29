@@ -920,6 +920,12 @@ impl<'a> Stand<'a> {
             self.or_cherry(entry, flower)
         } else {
             let (age, dir) = (self.field.age, self.cell.dir);
+            let modern_shrub = self.class == SizeClass::Shrub && self.era == VegetationEra::Modern;
+            let entry = if modern_shrub {
+                fruit_trees::scattered(entry, age, dir, false, 1.0 - flower)
+            } else {
+                entry
+            };
             in_bloom(entry, age, dir, ground.height, flower)
                 .unwrap_or_else(|| in_flower(entry, age, self.biome, dir, flower))
         };

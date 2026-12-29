@@ -94,6 +94,10 @@ pub enum PlantKind {
     Persimmon,
     /// A cacao tree, red and yellow pods straight out of its trunk.
     Cacao,
+    /// A prickly pear: a thicket of flat pads edged with magenta fruit.
+    PricklyPear,
+    /// A dragon fruit cactus hanging over its post.
+    DragonFruit,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -188,7 +192,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 44] = [
+    pub const ALL: [PlantKind; 46] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -233,6 +237,8 @@ impl PlantKind {
         PlantKind::Pomegranate,
         PlantKind::Persimmon,
         PlantKind::Cacao,
+        PlantKind::PricklyPear,
+        PlantKind::DragonFruit,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -273,7 +279,8 @@ impl PlantKind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
             | Larch | ButtressTree | CherryTree | Jacaranda | Pomegranate | Persimmon | Cacao
-            | Citrus => SizeClass::Tree,
+            | DragonFruit | Citrus => SizeClass::Tree,
+            PricklyPear => SizeClass::Shrub,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
                 SizeClass::Shrub
             }
@@ -342,7 +349,9 @@ pub fn kind_allowed(
         // Of the mushrooms, living species: earlier forests' floors keep to the plain kind.
         GrassTuft | Bulrush | FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
         Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather
-        | Jacaranda | Pomegranate | Persimmon | Cacao | Citrus => era == E::Modern,
+        | Jacaranda | Pomegranate | Persimmon | Cacao | PricklyPear | DragonFruit | Citrus => {
+            era == E::Modern
+        }
         GoldenPoppy => era == E::Modern && continent == Continent::Americas,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
@@ -391,6 +400,7 @@ mod tests {
             Pomegranate,
             Persimmon,
             Cacao,
+            DragonFruit,
         ];
         let shrub = [
             Cycad,
@@ -401,6 +411,7 @@ mod tests {
             Succulent,
             WildRose,
             Bougainvillea,
+            PricklyPear,
         ];
         let ground = [
             GrassTuft,
