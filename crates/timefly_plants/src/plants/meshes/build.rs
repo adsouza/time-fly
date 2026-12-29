@@ -129,7 +129,7 @@ pub(super) struct PlantBuilder {
     thin: Option<Thin>,
     /// Leaf cards offered so far (the middle LOD keeps one in [`Thin::cards`]).
     cards: usize,
-    /// The colour (linear) of the [`PlantPart::Fungus`] vertices that follow.
+    /// The colour (linear) of the [`PlantPart::Painted`] vertices that follow.
     paint: [f32; 3],
     /// Its leaves' colour alpha ([`LEAF_CANOPY`] unless [`PlantBuilder::larch_needles`]).
     leaf_tone: f32,
@@ -194,6 +194,11 @@ impl PlantBuilder {
         }
     }
 
+    /// The colour alpha of the leaves that follow ([`LEAF_CANOPY`] or `LEAF_BRACT`).
+    pub fn leaf_tone(&mut self, tone: f32) {
+        self.leaf_tone = tone;
+    }
+
     /// A builder for a tree's full or middle mesh: the full shapes with their own normals, the
     /// middle one thinned ([`Thin`]) so the same calls give the same tree, lighter.
     pub fn detailed(lod: PlantLod) -> PlantBuilder {
@@ -224,7 +229,7 @@ impl PlantBuilder {
         uv: Vec2,
         sway: f32,
     ) -> Vx {
-        if part == PlantPart::Fungus {
+        if part == PlantPart::Painted {
             // Its own colour, in the UV and the alpha.
             let [r, g, blue] = self.paint;
             return self.vertex_with(part, card, p, n, Vec2::new(r, g), sway, blue);
@@ -496,7 +501,7 @@ impl PlantBuilder {
         }
     }
 
-    /// Paints the [`PlantPart::Fungus`] shapes that follow in `colour` (linear, each 0 to 1).
+    /// Paints the [`PlantPart::Painted`] shapes that follow in `colour` (linear, each 0 to 1).
     pub fn paint(&mut self, colour: [f32; 3]) {
         self.paint = colour;
     }
@@ -514,7 +519,7 @@ impl PlantBuilder {
         let steep = (rim.1 - bottom.1) / (rim.0 - bottom.0).max(1e-3);
         let foot = at + Vec3::Y * bottom.1;
         let middle = self.vertex(
-            PlantPart::Fungus,
+            PlantPart::Painted,
             false,
             foot,
             Vec3::Y,
@@ -526,7 +531,7 @@ impl PlantBuilder {
                 let out = heading(std::f32::consts::TAU * k as f32 / sides as f32);
                 let p = at + out * (rim.0 * shape(k)) + Vec3::Y * rim.1;
                 let n = Vec3::Y - out * steep;
-                self.vertex(PlantPart::Fungus, false, p, n, Vec2::ZERO, sway(p))
+                self.vertex(PlantPart::Painted, false, p, n, Vec2::ZERO, sway(p))
             })
             .collect();
         for k in 0..sides {
@@ -534,7 +539,52 @@ impl PlantBuilder {
         }
     }
 
-    /// A flat cord of [`PlantPart::Fungus`] from `a` to `b`, `half` to either side, lying against
+    /// An open flower at `at` that faces `up`: a star of `petals` petals `reach` long, lifted
+    /// toward their tips by `cup`, a dome over its middle and a plain back, each in its colour.
+    pub fn bloom(
+        &mut self,
+        (at, up): (Vec3, Vec3),
+        (petals, reach, cup): (usize, f32, f32),
+        [colour, heart, back]: [[f32; 3]; 3],
+        sway: f32,
+    ) {
+        let up = up.normalize_or(Vec3::Y);
+        let side = up.any_orthonormal_vector();
+        let across = up.cross(side);
+        let star = |k: usize| {
+            let turn = std::f32::consts::PI * k as f32 / petals as f32;
+            let (sin, cos) = turn.sin_cos();
+            // Every other point lies in the notch between two petals.
+            let (r, lift) = [(reach, cup), (0.62 * reach, 0.6 * cup)][k % 2];
+            at + (side * cos + across * sin) * r + up * lift
+        };
+        let edge: Vec<Vec3> = (0..2 * petals).map(star).collect();
+        self.paint(colour);
+        self.fan(at, &edge, up, sway);
+        self.paint(back);
+        let tips: Vec<Vec3> = edge.iter().copied().step_by(2).collect();
+        self.fan(at - up * (0.08 * reach), &tips, -up, sway);
+        self.paint(heart);
+        let ring: Vec<Vec3> = (0..5)
+            .map(|k| {
+                let (sin, cos) = (std::f32::consts::TAU * k as f32 / 5.0).sin_cos();
+                at + (side * cos + across * sin) * (0.3 * reach) + up * (0.32 * cup + 0.03 * reach)
+            })
+            .collect();
+        self.fan(at + up * (0.32 * cup + 0.2 * reach), &ring, up, sway);
+    }
+
+    /// A fan of [`PlantPart::Painted`] triangles from `middle` out to `ring`, facing `n`.
+    fn fan(&mut self, middle: Vec3, ring: &[Vec3], n: Vec3, sway: f32) {
+        let mut at = |p| self.vertex(PlantPart::Painted, false, p, n, Vec2::ZERO, sway);
+        let m = at(middle);
+        let ring: Vec<Vx> = ring.iter().map(|&p| at(p)).collect();
+        for k in 0..ring.len() {
+            self.triangle(m, ring[k], ring[(k + 1) % ring.len()]);
+        }
+    }
+
+    /// A flat cord of [`PlantPart::Painted`] from `a` to `b`, `half` to either side, lying against
     /// the plant's sides and seen from inside and out.
     pub fn strap(&mut self, a: Vec3, b: Vec3, half: f32, sway: impl Fn(Vec3) -> f32) {
         let along = (b - a).normalize_or(Vec3::Y);
@@ -543,7 +593,7 @@ impl PlantBuilder {
         let across = along.cross(out).normalize_or(Vec3::X) * half;
         for n in [out, -out] {
             let [p, q, r, s] = [a - across, a + across, b + across, b - across]
-                .map(|p| self.vertex(PlantPart::Fungus, false, p, n, Vec2::ZERO, sway(p)));
+                .map(|p| self.vertex(PlantPart::Painted, false, p, n, Vec2::ZERO, sway(p)));
             self.quad(p, q, r, s);
         }
     }

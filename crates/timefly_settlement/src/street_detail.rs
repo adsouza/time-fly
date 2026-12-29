@@ -14,6 +14,7 @@
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
+use crate::climbers::{self, WallClimber};
 use crate::frontages::StreetFrontages;
 use crate::paving;
 use crate::prelude::*;
@@ -218,6 +219,8 @@ pub enum Piece {
     /// A tree in a railed bed, its railing drawn here and the tree with the region's plants
     /// ([`crate::street_trees`]).
     StreetTree(StreetTree),
+    /// A rose or a bougainvillea up a house's wall ([`crate::climbers`]).
+    Climber(WallClimber),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
     /// One bay of a paddock's fence ([`crate::paddocks`]): a post standing on the ground at
@@ -260,7 +263,8 @@ impl Piece {
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. })
-            | Piece::StreetTree(StreetTree { at, .. }) => *at,
+            | Piece::StreetTree(StreetTree { at, .. })
+            | Piece::Climber(WallClimber { at, .. }) => *at,
         }
     }
 }
@@ -1356,6 +1360,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::StreetTree(tree) => street_trees::railing(&mut out, tree, o),
+            Piece::Climber(climber) => climbers::climber_model(&mut out, climber, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
             Piece::Fence { ends } => generic::fence_model(&mut out, ends.map(|p| p - o)),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),

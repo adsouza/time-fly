@@ -1,5 +1,5 @@
 {
-  "about": "Where and when farm fields grow wheat, maize, rice and sunflowers, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
+  "about": "Where and when farm fields grow wheat, maize, rice, sunflowers, tulips and roses, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
   "farming": [
     {
       "lat": [-65, 65],
@@ -55,5 +55,19 @@
     {"lat": [-30, -25.5], "lon": [24.5, 30], "since_ce": 1970, "note": "South Africa's Free State and North West"},
     {"lat": [37.5, 44], "lon": [105, 123], "since_ce": 1975, "note": "Inner Mongolia and its neighbours"},
     {"lat": [43, 48], "lon": [80, 90], "since_ce": 1975, "note": "northern Xinjiang"}
+  ],
+  "tulip_heart": [
+    {"lat": [52.13, 52.36], "lon": [4.36, 4.7], "since_ce": 1850, "note": "the Bollenstreek: Noordwijk, Lisse, Hillegom, and the Haarlemmermeer's edge"}
+  ],
+  "tulip": [
+    {"lat": [52.36, 52.45], "lon": [4.55, 4.68], "since_ce": 1600, "note": "round Haarlem, where they were first grown for sale"},
+    {"lat": [52.48, 52.65], "lon": [4.62, 4.85], "since_ce": 1890, "note": "Limmen and Kennemerland"},
+    {"lat": [52.6, 52.96], "lon": [4.68, 5.32], "since_ce": 1920, "note": "West Friesland and the Anna Paulownapolder"},
+    {"lat": [52.3, 52.87], "lon": [5.32, 6], "since_ce": 1960, "note": "the Noordoostpolder and Flevoland"},
+    {"lat": [48.3, 48.52], "lon": [-122.55, -122.25], "since_ce": 1910, "note": "the Skagit valley, Washington"}
+  ],
+  "rose": [
+    {"lat": [42.5, 42.78], "lon": [24.6, 25.85], "since_ce": 1700, "note": "the Rose Valley: Karlovo and Kazanlak"},
+    {"lat": [37.6, 38.1], "lon": [30.2, 30.9], "since_ce": 1890, "note": "Isparta, from Kazanlak's roses"}
   ]
 }

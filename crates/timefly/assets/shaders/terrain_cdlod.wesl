@@ -102,6 +102,10 @@ struct TerrainLook {
     // rivers (`bare_banks`).
     sky_zenith: vec4<f32>,
     sky_horizon: vec4<f32>,
+    // Where the region's fields may be in flower, two to each part: its box (local m: west,
+    // north, east, south); then the rolls of the fields under the flower (x to y) and which
+    // flower (z: FLOWER_*). Zeros past the last.
+    flowers: array<vec4<f32>, 8>,
 }
 
 @if(!TABLE_TEXTURES) {

@@ -10,7 +10,7 @@ use timefly_core::vegetation::kinds::PlantKind;
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
 use super::low;
-use crate::plants::material::PlantPart;
+use crate::plants::material::{LEAF_CANOPY, PlantPart};
 use crate::scene::PlantLod;
 
 /// Sway rising with height from nothing at the ground: `top` at the top.
@@ -259,13 +259,17 @@ pub(super) fn fern(v: usize, lod: PlantLod) -> PlantVariantMeshes {
 
 // --- Shrubs ----------------------------------------------------------------------------------
 
-struct Shrub {
-    /// Stems from the base to each lobe.
-    lobes: Vec<(Vec3, f32)>,
+/// The shape of a bush of any kind.
+pub(super) struct Bush {
+    /// Its crown's lobes, each at a stem's end: the middle and the radius.
+    pub lobes: Vec<(Vec3, f32)>,
+    /// The middle of the whole crown, and how far it reaches from there.
+    pub crown: Vec3,
+    extent: Vec3,
 }
 
-fn shrub_layout(v: usize) -> Shrub {
-    let mut rng = Rng::new(PlantKind::Shrub, v);
+fn bush_layout(kind: PlantKind, v: usize) -> Bush {
+    let mut rng = Rng::new(kind, v);
     // A round bush; a wide low spreading one; an upright broom.
     let (count, spread, height, radius) = [
         (4, 0.32, 0.55, 0.26),
@@ -281,29 +285,44 @@ fn shrub_layout(v: usize) -> Shrub {
         })
         .collect();
     lobes.push((Vec3::Y * (height + radius * 0.6), radius * 0.9));
-    Shrub { lobes }
-}
-
-pub(super) fn shrub(v: usize, lod: PlantLod) -> PlantVariantMeshes {
-    let l = shrub_layout(v);
-    let leaf_sway = |y: f32| 0.15 + 0.6 * y;
     // The crown reaches the ground (the stems' feet), so the low cards stand on it.
-    let lo = l
-        .lobes
+    let lo = lobes
         .iter()
         .map(|(c, r)| *c - Vec3::splat(*r))
         .fold(Vec3::MAX, Vec3::min);
     let lo = Vec3::new(lo.x, 0.0, lo.z);
-    let hi = l
-        .lobes
+    let hi = lobes
         .iter()
         .map(|(c, r)| *c + Vec3::splat(*r))
         .fold(Vec3::MIN, Vec3::max);
-    let (crown, extent) = ((lo + hi) / 2.0, (hi - lo) / 2.0);
+    Bush {
+        lobes,
+        crown: (lo + hi) / 2.0,
+        extent: (hi - lo) / 2.0,
+    }
+}
+
+pub(super) fn shrub(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    bush(PlantKind::Shrub, v, lod, |_| LEAF_CANOPY, |_, _| {})
+}
+
+/// A bush of `kind`: its leaf cards in the `tone` of each (by its number), and what `flowers` adds
+/// to the full mesh.
+pub(super) fn bush(
+    kind: PlantKind,
+    v: usize,
+    lod: PlantLod,
+    tone: impl Fn(usize) -> f32,
+    flowers: impl Fn(&mut PlantBuilder, &Bush),
+) -> PlantVariantMeshes {
+    let l = bush_layout(kind, v);
+    let (crown, extent) = (l.crown, l.extent);
+    let leaf_sway = |y: f32| 0.15 + 0.6 * y;
     match lod {
         PlantLod::Full | PlantLod::Mid => {
             let mut b = PlantBuilder::new(Normals::AsGiven);
-            let mut rng = Rng::new(PlantKind::Shrub, v + 16);
+            let mut rng = Rng::new(kind, v + 16);
+            let mut cards = 0;
             for &(c, r) in &l.lobes {
                 let foot = Vec3::new(c.x * 0.15, 0.0, c.z * 0.15);
                 let mid = (foot + c) / 2.0 + Vec3::Y * 0.05;
@@ -315,6 +334,8 @@ pub(super) fn shrub(v: usize, lod: PlantLod) -> PlantVariantMeshes {
                     |_, _| 1.0,
                 );
                 for _ in 0..8 {
+                    b.leaf_tone(tone(cards));
+                    cards += 1;
                     let mut d = rng.direction();
                     d.y = d.y.abs() * 0.7 + d.y * 0.3;
                     let at = c + d * r * rng.range(0.3, 1.0);
@@ -331,10 +352,12 @@ pub(super) fn shrub(v: usize, lod: PlantLod) -> PlantVariantMeshes {
                     );
                 }
             }
+            flowers(&mut b, &l);
             b.finish()
         }
         PlantLod::Low => {
             let mut b = PlantBuilder::new(Normals::OutOfAxis);
+            b.leaf_tone(tone(0));
             low::blob_crown(&mut b, crown, extent, 2, true, leaf_sway);
             b.finish()
         }

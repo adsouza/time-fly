@@ -82,10 +82,10 @@ pub use golf::TerrainGolf;
 use ground_tiles::SavedImages;
 use holes::HoleArea;
 use material::{
-    GroundPaint, MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainLook,
-    TerrainMaterial, TerrainParams, add_terrain_shaders, banked_height_image, ecology_image,
-    height_image, palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look,
-    terrain_material, water_image, write_patch_slots,
+    FLOWER_FIELDS, GroundPaint, MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES,
+    TerrainLook, TerrainMaterial, TerrainParams, add_terrain_shaders, banked_height_image,
+    ecology_image, height_image, palette_image, patch_instance, surface_image,
+    terrain_buffer_bytes, terrain_look, terrain_material, water_image, write_patch_slots,
 };
 pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
 pub use overlays::{TerrainMappedFeatures, TerrainRailCuts};
@@ -154,7 +154,20 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
     ));
     look.sun.w = f32::from(timefly_core::settlement::city::footprint::garden_suburb_region(grid));
     look.mouths = mine_mouths(grid);
+    look.flowers = flower_fields(grid);
     look
+}
+
+/// [`TerrainLook::flowers`] for the region: its nearest flower fields.
+fn flower_fields(grid: &RegionGrid) -> [Vec4; 2 * FLOWER_FIELDS] {
+    let mut out = [Vec4::ZERO; 2 * FLOWER_FIELDS];
+    let fields = timefly_core::landuse::crops::painted(&grid.spec.frame(), grid.spec.snapshot);
+    for (pair, f) in out.as_chunks_mut::<2>().0.iter_mut().zip(fields) {
+        let [from, to] = f.rolls;
+        let edges = Vec4::from_array(f.local_m.map(|m| m as f32));
+        pair.copy_from_slice(&[edges, Vec4::new(from, to, f32::from(f.crop as u8), 0.0)]);
+    }
+    out
 }
 
 /// Whether the region's rivers grow no wood of their own on their banks: Iceland's.

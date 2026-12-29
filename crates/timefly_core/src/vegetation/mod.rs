@@ -8,6 +8,7 @@
 //! - [`params`]: the constants.
 //! - [`continent`]: the continent a point's crust belongs to (Task 3, for the ecology field).
 //! - [`buttress`]: the plank roots round the rainforest's giants, for their meshes and colliders.
+//! - [`flowers`]: daisies, tulips, roses and bougainvillea by place and date, wild and on houses.
 //! - [`mangroves`]: where mangrove forests stand today (the ecology field's mangrove level).
 //! - [`forests`]: where forests stood at 1991 and Present and the kind of their trees (the forest
 //!   field).
@@ -22,6 +23,7 @@ pub mod bed_life;
 pub mod buttress;
 pub mod continent;
 pub mod cultivated;
+pub mod flowers;
 pub mod forests;
 pub mod iceland;
 pub mod kinds;

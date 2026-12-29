@@ -34,6 +34,9 @@ pub const TERRAIN_PREPASS_SHADER: Handle<Shader> =
 pub const ATTRIBUTE_SOLID: MeshVertexAttribute =
     MeshVertexAttribute::new("TimeflySolidGround", 0x7f1e_0a02, VertexFormat::Unorm8x4);
 
+/// The most boxes of flower fields a region is painted with.
+pub const FLOWER_FIELDS: usize = 4;
+
 /// How many mine mouths `TerrainLook` carries.
 pub const MOUTHS: usize = 2;
 
@@ -144,6 +147,10 @@ pub struct TerrainLook {
     pub sky_zenith: Vec4,
     /// The horizon's colour (linear); `w`: 1 where no wood lines the rivers.
     pub sky_horizon: Vec4,
+    /// The [`FLOWER_FIELDS`] parts of the region whose fields may be in flower, two to each: the
+    /// box (local m: west, north, east, south); then the rolls of the fields under the flower
+    /// (from, to) and which flower (`timefly_core::landuse::crops::Crop`). Zeros past the last.
+    pub flowers: [Vec4; 2 * FLOWER_FIELDS],
 }
 
 /// The drawn ground's material.
