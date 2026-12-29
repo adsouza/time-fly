@@ -12,7 +12,7 @@ use crate::cenozoic::{self, Species};
 use crate::herds;
 use crate::limbs::Limb;
 use crate::modern::{self, Animal};
-use crate::{BROWSER, HORNED, PLATED, animal_scale, on_foot, snakes, zebras};
+use crate::{BROWSER, animal_scale, low_browse, on_foot, snakes, zebras};
 use bevy_math::{DVec2, DVec3, Quat, Vec3Swizzles};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::ancient::{Ancient, Realm, hunt};
@@ -446,10 +446,9 @@ fn spot(cast: &Cast, range: &Range, at: DVec2, dice: &mut Dice) -> Option<DVec2>
 fn food(kind: usize, plants: &[Plant]) -> Vec<DVec2> {
     let tall = match kind {
         BROWSER => 1.08 * animal_scale(kind)..f32::MAX,
-        HORNED | PLATED => 0.2..1.65,
         k if hunts(k) || paces::eats_meat(k) => return Vec::new(),
         k if k >= crate::cenozoic::BASE => paces::browse(k),
-        _ => 0.0..1.2,
+        _ => low_browse(kind).unwrap_or(0.0..1.2),
     };
     let mut all: Vec<_> = plants
         .iter()
@@ -471,7 +470,7 @@ mod tests {
     use super::super::herds_tests::legs_of;
     use super::*;
     use crate::limbs::limbs;
-    use crate::{early, grazers, theropods};
+    use crate::{HORNED, PLATED, early, grazers, ornithischians, theropods};
     use bevy_math::DVec3;
     use timefly_core::region::biome::VegetationEra;
     use timefly_core::vegetation::kinds::PlantKind;
@@ -481,6 +480,7 @@ mod tests {
             BROWSER => crate::browser(),
             HORNED => grazers::horned(),
             PLATED => grazers::plated(),
+            k if ornithischians::ALL.contains(&k) => ornithischians::model(k),
             k if theropods::ALL.contains(&k) => theropods::model(k),
             _ => return Vec::new(),
         };

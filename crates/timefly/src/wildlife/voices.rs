@@ -14,20 +14,7 @@ pub(super) fn of_kind(kind: usize) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
     Some(match on_foot::resting(kind) {
-        BROWSER => v(Bellow, 0.55),
-        SLEEPER => v(Bellow, 0.7).at(-6.),
-        BONES => return None,
-        HORNED => v(Bellow, 0.65),
-        PLATED => v(Bellow, 0.7),
-        theropods::TYRANNOSAUR => v(Bellow, 0.6),
-        theropods::ALLOSAUR => v(Bellow, 0.72),
-        theropods::ABELISAUR => v(Bellow, 0.78),
-        theropods::COELOPHYSOID => v(Hiss, 0.9),
-        early::LYSTRO => v(Grunt, 0.8),
-        early::PROTERO => v(Hiss, 0.8),
-        early::PROCOLOPHONID => v(Hiss, 1.3).at(-6.),
-        early::SAIL => v(Hiss, 0.7),
-        early::ARTHRO | early::MEGANEURA => return None,
+        k if k < cenozoic::BASE => return ancient(k),
         k if (cenozoic::BASE..modern::BASE).contains(&k) => {
             return fossil(cenozoic::ALL[k - cenozoic::BASE]);
         }
@@ -46,6 +33,31 @@ pub(super) fn of_kind(kind: usize) -> Option<Voice> {
                 .then(|| living(Animal::IcelandicHorse))
                 .flatten();
         }
+    })
+}
+
+/// The voice of an animal of the older stops: none for the skeleton, the giant millipede and the
+/// giant dragonfly.
+fn ancient(kind: usize) -> Option<Voice> {
+    use Cue::*;
+    let v = Voice::pitched;
+    Some(match kind {
+        BROWSER => v(Bellow, 0.55),
+        SLEEPER => v(Bellow, 0.7).at(-6.),
+        HORNED => v(Bellow, 0.65),
+        PLATED => v(Bellow, 0.7),
+        theropods::TYRANNOSAUR => v(Bellow, 0.6),
+        theropods::ALLOSAUR => v(Bellow, 0.72),
+        theropods::ABELISAUR => v(Bellow, 0.78),
+        theropods::COELOPHYSOID => v(Hiss, 0.9),
+        ornithischians::ANKYLOSAUR => v(Bellow, 0.68),
+        ornithischians::NODOSAUR => v(Bellow, 0.76),
+        ornithischians::IGUANODONT => v(Bellow, 0.74),
+        early::LYSTRO => v(Grunt, 0.8),
+        early::PROTERO => v(Hiss, 0.8),
+        early::PROCOLOPHONID => v(Hiss, 1.3).at(-6.),
+        early::SAIL => v(Hiss, 0.7),
+        _ => return None,
     })
 }
 
@@ -187,6 +199,9 @@ mod tests {
             theropods::TYRANNOSAUR,
             theropods::ALLOSAUR,
             theropods::ABELISAUR,
+            ornithischians::ANKYLOSAUR,
+            ornithischians::NODOSAUR,
+            ornithischians::IGUANODONT,
         ] {
             let voice = of_kind(kind).unwrap();
             assert_eq!(voice.cue, Cue::Bellow);

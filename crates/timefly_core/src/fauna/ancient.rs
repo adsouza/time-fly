@@ -32,10 +32,16 @@ pub enum Ancient {
     Abelisaur,
     /// A slender crested hunter of the earliest Jurassic.
     Coelophysoid,
+    /// A tail-clubbed armoured dinosaur: *Ankylosaurus* in Laramidia, *Tarchia* in Asia.
+    Ankylosaur,
+    /// Its spiny relative without a club.
+    Nodosaur,
+    /// A big browser with a spike for a thumb, like *Iguanodon*.
+    Iguanodont,
 }
 
 impl Ancient {
-    pub const ALL: [Ancient; 15] = {
+    pub const ALL: [Ancient; 18] = {
         use Ancient::*;
         [
             Browser,
@@ -53,6 +59,9 @@ impl Ancient {
             Allosaur,
             Abelisaur,
             Coelophysoid,
+            Ankylosaur,
+            Nodosaur,
+            Iguanodont,
         ]
     };
 
@@ -128,8 +137,15 @@ fn plated_age(age: YearsBp) -> bool {
     (145e6..=155e6).contains(&age.0)
 }
 
+/// The middle of the Cretaceous, 113 to 94 million years ago (Albian and Cenomanian).
+fn mid_cretaceous(age: YearsBp) -> bool {
+    (94e6..=113e6).contains(&age.0)
+}
+
 /// The dinosaur stops' encounter at `age`. Sauropods of full size came after the earliest
-/// Jurassic. A hunter comes with its hunt ([`hunt`]).
+/// Jurassic. A hunter comes with its hunt ([`hunt`]). The last ankylosaurs with clubs lived in
+/// Laramidia and Asia; in the middle of the Cretaceous nodosaurs lived in the north and
+/// iguanodonts nearly everywhere. *Iguanodon* itself fell between two stops, some 125 million years ago.
 pub fn dinosaur(seed: u32, age: YearsBp, realm: Realm) -> Option<Ancient> {
     match seed % 10 {
         0 | 1 if age.0 < 195e6 => Some(Ancient::Browser),
@@ -137,7 +153,10 @@ pub fn dinosaur(seed: u32, age: YearsBp, realm: Realm) -> Option<Ancient> {
         3 => Some(Ancient::Bones),
         4 | 5 if horned_age(age) && realm == Realm::NorthAmerica => Some(Ancient::Horned),
         4 | 5 if plated_age(age) => Some(Ancient::Plated),
+        4 | 5 if mid_cretaceous(age) => Some(Ancient::Iguanodont),
         6 => Some(hunt(age, realm).hunter),
+        7 if horned_age(age) && realm != Realm::South => Some(Ancient::Ankylosaur),
+        7 if mid_cretaceous(age) && realm != Realm::South => Some(Ancient::Nodosaur),
         _ => None,
     }
 }
@@ -181,6 +200,24 @@ mod tests {
                 if matches!(h.prey, Ancient::Horned | Ancient::Plated) {
                     assert_eq!(dinosaur(4, age, realm), Some(h.prey), "{myr} {realm:?}");
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn armoured_and_thumb_spiked_dinosaurs_keep_to_their_times_and_lands() {
+        use Ancient::*;
+        let at = |myr, realm| {
+            let age = YearsBp::from_myr(myr);
+            [Ankylosaur, Nodosaur, Iguanodont]
+                .map(|a| (0..10).any(|seed| dinosaur(seed, age, realm) == Some(a)))
+        };
+        for realm in [Realm::NorthAmerica, Realm::Asia, Realm::South] {
+            let north = realm != Realm::South;
+            assert_eq!(at(66., realm), [north, false, false], "{realm:?}");
+            assert_eq!(at(100., realm), [false, north, true], "{realm:?}");
+            for myr in [150., 200.] {
+                assert_eq!(at(myr, realm), [false; 3], "{myr} {realm:?}");
             }
         }
     }

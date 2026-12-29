@@ -50,7 +50,7 @@ use timefly_wildlife::limbs::Swing;
 use timefly_wildlife::*;
 use timefly_wildlife::{
     bamboo, boughs, carcass, cenozoic, drinking, early, grazers, herds, horses, modern, on_foot,
-    survey, theropods, zebras,
+    ornithischians, survey, theropods, zebras,
 };
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
@@ -268,6 +268,7 @@ fn setup(
     assert_eq!(parts.len(), early::LYSTRO);
     parts.extend(early::models().map(|m| build(m, None)));
     parts.extend(theropods::ALL.map(|kind| build(theropods::model(kind), None)));
+    parts.extend(ornithischians::ALL.map(|kind| build(ornithischians::model(kind), None)));
     assert_eq!(parts.len(), cenozoic::BASE);
     parts.extend(
         cenozoic::ALL

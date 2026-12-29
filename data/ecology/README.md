@@ -201,6 +201,29 @@ The game does not reproduce seasonal migration or every island population.
   `livestock.json`. These windows describe the game's coverage. They do not
   date species origins.
 
+## Armoured dinosaurs and iguanodonts
+
+`fauna::ancient` in `timefly_core` places them at the Cretaceous stops.
+
+- **Ankylosaurs with clubs** stand at 66 million years in North America and Asia. *Ankylosaurus*
+  lived in Laramidia at the very end of the Cretaceous; its club, half rings, horns and low plates
+  follow [Arbour and Mallon 2017](https://facetsjournal.com/doi/10.1139/facets-2017-0063).
+  [*Tarchia*](https://en.wikipedia.org/wiki/Tarchia), the youngest known in Asia, bears tooth marks
+  laid to *Tarbosaurus*. The southern lands' few late kinds had
+  [another sort of tail](https://en.wikipedia.org/wiki/Parankylosauria) and are left out.
+- **Nodosaurs**, without a club, stand at 100 million years in the north. The model follows
+  [*Sauropelta*](https://en.wikipedia.org/wiki/Sauropelta) for its spines and long tail and
+  [*Borealopelta*](https://en.wikipedia.org/wiki/Borealopelta) for its reddish brown back and pale
+  belly. The smaller [*Animantarx*](https://en.wikipedia.org/wiki/Animantarx) lived in Utah 106 to
+  97 million years ago.
+- **Iguanodonts** stand at 100 million years on every continent.
+  [*Iguanodon*](https://en.wikipedia.org/wiki/Iguanodon) itself, whose hands and stiff tail the
+  model follows, lived 130 to 120 million years ago, between two stops. Its relatives lived on:
+  [*Eolambia*](https://en.wikipedia.org/wiki/Eolambia) in Utah 97 million years ago,
+  [*Probactrosaurus*](https://en.wikipedia.org/wiki/Probactrosaurus) in China and, more distantly,
+  [*Muttaburrasaurus*](https://en.wikipedia.org/wiki/Muttaburrasaurus) in Australia, whose thumb
+  spike is in doubt. One model for all of them is a simplification.
+
 ## The end of the Ice Age
 
 The slider stops at 10,000, 11,085, 11,995 and 21,000 years. North America's mammoths,

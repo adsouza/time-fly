@@ -153,6 +153,8 @@ mod tests {
             Ancient::Plated,
             Ancient::Horned,
             Ancient::Tyrannosaur,
+            Ancient::Ankylosaur,
+            Ancient::Iguanodont,
             Ancient::Bones,
         ] {
             let count = (0..2048)

@@ -5,7 +5,8 @@ use super::gait::{Figure, Gait, Ground, Neck, Step, Stoop};
 use super::{Range, paces, toward, way, wrapped};
 use crate::limbs::Limb;
 use crate::{
-    BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, kangaroo, theropods, zebras,
+    BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, kangaroo, ornithischians,
+    theropods, zebras,
 };
 use bevy_math::DVec2;
 
@@ -49,6 +50,7 @@ fn pace(kind: usize) -> Option<(f64, f64)> {
         early::PROCOLOPHONID => (0.16, 1.1),
         early::SAIL => (0.22, 0.8),
         horses::HORSE | zebras::ZEBRA => (1.2, 0.8),
+        k if ornithischians::ALL.contains(&k) => return ornithischians::pace(k),
         _ => {
             let (walk, turn, _) = paces::pace(kind)?;
             (walk, turn)
@@ -67,6 +69,7 @@ impl Build {
         let step = match kind {
             horses::HORSE | zebras::ZEBRA => Step::HORSE,
             _ if kind >= crate::cenozoic::BASE => paces::pace(kind)?.2,
+            ornithischians::ANKYLOSAUR | ornithischians::NODOSAUR => Step::PILLARS,
             _ if biped => Step::TWO_LEGS,
             _ => Step::FOUR_LEGS,
         };

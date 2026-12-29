@@ -890,6 +890,10 @@ fn wildlife_descent_to_a_dinosaur_mark_streams_the_full_sized_browser() {
         .map(|s| s.at)
         .min_by(|a, b| a.length_squared().total_cmp(&b.length_squared()))
         .expect("a sauropod visible from flying height");
+    // On a busy machine it would walk off its mark before it is looked for.
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_millis(1),
+    ));
     place_camera(&mut app, spot.x, spot.z, 50., DVec2::Y);
     settle_plants(&mut app, 400);
     let mut poses = app
