@@ -476,7 +476,7 @@ pub fn stream_boating(
             for turn in 0..round.boats(one.traffic.fleet.headway_s) {
                 out += 1;
                 let seed = slot_seed(&v.id, (r as u32) << 8 | turn);
-                let rig = Rig::Set(seed.into());
+                let rig = Rig::Set(seed);
                 let root = spawn_hull(&mut commands, &assets, one.vessel, rig);
                 let wake = craft::is_motor(&v.type_id)
                     .then(|| spawn_wake(&mut commands, assets.wake.clone(), &assets));

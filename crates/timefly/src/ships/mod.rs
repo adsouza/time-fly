@@ -341,7 +341,7 @@ struct CrewAssets {
 #[derive(Clone)]
 enum CrewPart {
     Oar(Handle<Mesh>, Handle<StandardMaterial>),
-    Body(craft::What),
+    Body(Box<craft::What>),
 }
 
 #[derive(Clone)]
@@ -538,7 +538,7 @@ fn craft_assets(
                     craft::What::Oar(mesh) => {
                         CrewPart::Oar(meshes.add(mesh), look(craft::Finish::Matte))
                     }
-                    body => CrewPart::Body(body),
+                    body => CrewPart::Body(Box::new(body)),
                 },
                 motions: limb.motions,
             })
@@ -1091,13 +1091,7 @@ fn stream_ships(
         );
         for slot in 0..count {
             let seed = slot_seed(&v.id, slot);
-            let (root, wake) = spawn_boat(
-                &mut commands,
-                &assets,
-                &mut meshes,
-                shown.vessel,
-                seed.into(),
-            );
+            let (root, wake) = spawn_boat(&mut commands, &assets, &mut meshes, shown.vessel, seed);
             fit_slides(&mut commands, &assets, (root, shown.vessel), age);
             commands.entity(root).insert(Ship {
                 route: r,

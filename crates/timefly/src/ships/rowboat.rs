@@ -44,7 +44,7 @@ pub fn look(type_id: &str) -> Option<Look> {
         },
         worn: Headgear::BARE,
         folk: Folk {
-            skin: skin,
+            skin,
             ..Folk::everyone(2026)
         },
     };
