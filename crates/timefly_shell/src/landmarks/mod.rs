@@ -280,8 +280,9 @@ struct Materials {
     flare: HashMap<[u8; 3], Handle<StandardMaterial>>,
     /// Textured looks, afloat (with [`AFLOAT_DEPTH_BIAS`]) or not.
     surface: HashMap<(Look, bool), Handle<surface::SurfaceMaterial>>,
-    /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list.
-    lit: HashMap<(usize, [u8; 3]), Handle<lamps::LampMaterial>>,
+    /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list and
+    /// whether they are those of its parts that turn.
+    lit: HashMap<(usize, bool, [u8; 3]), Handle<lamps::LampMaterial>>,
 }
 
 /// How a landmark's meshes draw, beyond their looks.
@@ -291,6 +292,8 @@ struct Dress<'a> {
     afloat: bool,
     /// Its place in the region's list and the lamps that light it.
     lit: Option<(usize, &'a [doors::Lamp], Option<models::Dusk>)>,
+    /// It turns, and `lit` holds lamps of its own.
+    turns: bool,
 }
 
 #[derive(Default)]
@@ -459,11 +462,17 @@ fn animate_pumpjacks(time: Res<Time<Virtual>>, mut beams: Query<(&PumpjackBeam, 
     }
 }
 
-fn animate_moving(openings: Res<Openings>, mut parts: Query<(&MovingPart, &mut Transform)>) {
+fn animate_moving(
+    time: Res<Time<Virtual>>,
+    openings: Res<Openings>,
+    mut parts: Query<(&MovingPart, &mut Transform)>,
+) {
+    let clock_s = time.elapsed_secs_f64();
     for (p, mut transform) in &mut parts {
         let open = openings.0.get(&p.key).copied().unwrap_or(0.0);
-        let (translation, rotation) = p.mover.pose(p.part, open);
-        *transform = Transform::from_translation(translation).with_rotation(rotation);
+        let (translation, rotation) = p.mover.pose(p.part, open, clock_s);
+        let posed = Transform::from_translation(translation).with_rotation(rotation);
+        transform.set_if_neq(posed);
     }
 }
 
@@ -538,7 +547,7 @@ fn spawn_meshes(
             (Finish::Matte, Some((landmark, lamps, dusk))) => child.insert(MeshMaterial3d(
                 looks
                     .lit
-                    .entry((landmark, colour))
+                    .entry((landmark, dress.turns, colour))
                     .or_insert_with(|| lamplit.add(lamps::material(colour, lamps, dusk)))
                     .clone(),
             )),
@@ -833,6 +842,7 @@ fn spawn_drawn_landmark(
                 &shown.lamps[..],
                 shown.dusk,
             )),
+            turns: false,
         },
         caches.materials,
         (materials, glass, falls, pond, surface, lamplit, screen),
@@ -910,7 +920,7 @@ fn spawn_drawn_landmark(
                 })
                 .collect()
         });
-        for (part, looks) in parts.iter().enumerate() {
+        for (part, &mesh) in mover.draws(lod, parts.len()).iter().enumerate() {
             let piece = commands
                 .spawn((
                     MovingPart {
@@ -926,8 +936,12 @@ fn spawn_drawn_landmark(
             spawn_meshes(
                 commands,
                 piece,
-                looks,
-                Dress::default(),
+                &parts[mesh],
+                Dress {
+                    afloat: false,
+                    lit: mover.lamps().map(|lamps| (i, lamps, None)),
+                    turns: true,
+                },
                 caches.materials,
                 (materials, glass, falls, pond, surface, lamplit, screen),
             );
@@ -1342,6 +1356,43 @@ mod tests {
         settle(&mut app, far);
         assert_eq!(tags(&mut app), [0], "dark again");
         assert!(shut(&app), "shut again");
+    }
+
+    #[test]
+    fn the_difference_engine_at_albany_works_on_by_lamplight() {
+        let grid = region(42.667_392_7, -73.756_065_1, 1857, |_, _| 60.0);
+        let (mut app, dudley) = app_in(&grid, "albany-dudley-observatory");
+        app.init_resource::<FlyState>();
+        let tick = std::time::Duration::from_millis(100);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(tick));
+        // Every turning piece the engine is made of, with how it lies.
+        let engine = |app: &mut App| -> HashMap<Entity, Transform> {
+            app.world_mut()
+                .query::<(Entity, &MovingPart, &Transform)>()
+                .iter(app.world())
+                .filter(|(_, p, _)| p.mover.lamps().is_some())
+                .map(|(e, _, t)| (e, *t))
+                .collect()
+        };
+        let near = |app: &mut App| {
+            fly_to(app, dudley.centre.x, 70.0, dudley.centre.y + 30.0);
+        };
+        near(&mut app);
+        let before = engine(&mut app);
+        assert!(before.len() > 60, "{} pieces", before.len());
+        for _ in 0..5 {
+            near(&mut app);
+        }
+        let after = engine(&mut app);
+        let turned = after.iter().filter(|(e, t)| before[*e] != **t).count();
+        assert!(turned > 0, "its flywheel turns, at the least");
+        // The lamp over its table lights the wheels too, so each piece has lamplit meshes.
+        let mut lit = app
+            .world_mut()
+            .query::<(&ChildOf, &MeshMaterial3d<lamps::LampMaterial>)>();
+        let lit: std::collections::HashSet<Entity> =
+            lit.iter(app.world()).map(|(of, _)| of.parent()).collect();
+        assert!(after.keys().all(|e| lit.contains(e)));
     }
 
     #[test]

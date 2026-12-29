@@ -7,6 +7,7 @@ pub mod aircraft;
 pub mod beckon;
 pub mod carved;
 pub mod castles;
+pub mod difference_engine;
 pub mod doors;
 pub mod fountains;
 pub mod interiors;
