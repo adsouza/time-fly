@@ -270,6 +270,17 @@ The game does not reproduce seasonal migration or every island population.
   [*Muttaburrasaurus*](https://en.wikipedia.org/wiki/Muttaburrasaurus) in Australia, whose thumb
   spike is in doubt. One model for all of them is a simplification.
 
+## Sun bears
+
+`SunBear` lives in the rainforests and seasonal forests of Southeast Asia, from north-eastern India
+and Yunnan to Sumatra and Borneo, over the last 21,000 years. Its boxes follow the countries in
+[Wikipedia's account](https://en.wikipedia.org/wiki/Sun_bear): the range before it shrank in the
+last centuries, simplified. The top of 2,100 m is a round figure between the 1,200 m usual in
+Thailand and Malaysia and the 3,000 m reported from India. Java, where only Pleistocene fossils are
+known, is left out. The model is 1.2 m long and 70 cm tall at the shoulder, black, with a pale
+muzzle and a golden crescent on its chest. It walks, stands up and claws at trunks as it does after
+bees' nests; that it also climbs and sleeps in trees is not shown.
+
 ## The end of the Ice Age
 
 The slider stops at 10,000, 11,085, 11,995 and 21,000 years. North America's mammoths,

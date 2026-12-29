@@ -23,19 +23,24 @@ pub(super) fn pace(kind: usize) -> Option<(f64, f64, Step)> {
 /// Whether `kind` leaves the plants alone.
 pub(super) fn eats_meat(kind: usize) -> bool {
     let kind = on_foot::resting(kind);
-    let bear = |k| k == modern::BASE + Animal::Grizzly as usize || k == FOSSIL_BEAR;
+    let bear =
+        |k| k == modern::BASE + Animal::Grizzly as usize || k == FOSSIL_BEAR || k == SUN_BEAR;
     let rests = on_foot::RESTING.contains(&kind) && !bear(kind);
     rests || kind == cenozoic::BASE + Species::TerrorBird as usize
 }
 
 /// Whether `kind` feeds at big kills: the hunters of the older stops, the cats, and the bears but
-/// for the cave bear, which lived on plants (Bocherens et al. 1994).
+/// for the cave bear, which lived on plants (Bocherens et al. 1994), and the sun bear, which
+/// lives on insects, honey and fruit.
 pub(super) fn eats_kills(kind: usize) -> bool {
     let rests = on_foot::resting(kind);
     theropods::ALL.contains(&kind)
-        || on_foot::RESTING.contains(&rests) && rests != kind && rests != FOSSIL_BEAR
+        || on_foot::RESTING.contains(&rests)
+            && rests != kind
+            && !matches!(rests, FOSSIL_BEAR | SUN_BEAR)
 }
 
+const SUN_BEAR: usize = modern::BASE + Animal::SunBear as usize;
 const FOSSIL_BEAR: usize = cenozoic::BASE + Species::CaveBear as usize;
 
 /// How tall (m) the plants are that `kind` feeds at.
@@ -64,6 +69,7 @@ fn rested(kind: usize) -> Option<(f64, f64, Step)> {
             Animal::SnowLeopard => (0.85, 0.95, Step::CAT),
             Animal::Grizzly => (0.95, 0.65, Step::BEAR),
             Animal::Polar => (1.1, 0.6, Step::BEAR),
+            Animal::SunBear => (0.75, 0.95, Step::BEAR),
             _ => (1.05, 0.8, Step::CAT),
         });
     }

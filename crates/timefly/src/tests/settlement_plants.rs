@@ -1027,7 +1027,7 @@ fn wildlife_pythons_slither_over_the_drawn_ground() {
     let siam = geo_to_render(latlon_to_geo(16., 99.));
     let grid = region_with(siam, YearsBp(0.), BiomeClass::MonsoonSavanna, 60);
     enter(&mut app, &grid);
-    place_camera(&mut app, 1000., 2000., 10., DVec2::Y);
+    place_camera(&mut app, 2200., 2000., 10., DVec2::Y);
     settle_plants(&mut app, 400);
     app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
         std::time::Duration::from_millis(200),
