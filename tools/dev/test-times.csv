@@ -15,7 +15,7 @@ timefly,ships::tests::a_boat_is_where_the_clock_says_however_it_got_there,12
 timefly,ships::tests::a_date_change_to_the_1340_bce_stop_removes_the_boat_before_the_new_world_shows,9
 timefly,ships::tests::under_the_water_far_boats_are_lost_in_the_murk,7
 timefly_core,fauna::swimmers::tests::every_stop_has_something_swimming_in_its_sea,9
-timefly_core,hydrology::coastmask::harbour_tests::harbour_boxes_meet_the_coast_mask_without_a_step,6
+timefly_core,hydrology::coastmask::harbour_tests::harbour_boxes_meet_the_coast_mask_without_a_step,9
 timefly_core,hydrology::coastmask::indexed_boxes::tests::the_city_index_finds_what_a_scan_of_every_box_finds,7
 timefly_core,hydrology::pass::tests::any_world_passes_the_universal_checks,39
 timefly_core,hydrology::pass::tests::the_pass_is_the_same_for_any_step_size,6

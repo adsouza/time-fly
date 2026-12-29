@@ -154,6 +154,47 @@ mark, caption *placed in* the year, and count as public art. `underwater/wrecks/
 The abbeys are generic landmarks. The friaries stand inside their towns. The authors' tables are
 CC BY-NC-ND, so never edit them. [Monasteries guide](monasteries/README.md)
 
+## Armories
+
+`timefly_core::landmarks::armories` compiles each row of `armories.json` into a rank 0 landmark in
+group `armories`: the castle-like armories that the older cities of the United States built for their
+militias from 1879 on. One [model](../../crates/timefly_landmarks_civic/src/world/armory.rs) draws
+them all. They never caption, and each takes the place of the mapped building on its ground.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `city` | Stable ID (lowercase letters, digits, hyphens), its usual name and its city |
+| `anchor`, `size_m` | Middle `[lat, lon]` of the footprint, and `[front to back, along the front]` in metres |
+| `faces_deg` | The way the front looks, degrees clockwise from north |
+| `built`, `gone` | The year it was finished, and the year it was pulled down |
+| `masonry` | `brownstone` (red brick over rough brownstone), `red` (red brick with pale stone), `buff` (yellow brick), `grey` (granite or limestone) or `sandstone` (red sandstone) |
+| `roof` | The drill hall's roof: `vault`, `gable` or `flat` |
+| `head_m`, `floors` | How deep the head house on the street is, in metres, and its floors |
+| `hall` | How much of the width the drill hall takes (1 when left out). 0 where it has been pulled down |
+| `gate` | Where the gate stands, from -1 at the left end of the front as seen from the street to 1 at the right (0 when left out). It opens through the foot of a square tower that stands there |
+| `gable` | What rises over the gate in place of battlements: `pointed`, `broad` (plain, a third of the front wide) or `stepped` |
+| `hip` | `true` where the head house has a hipped roof with eaves, in place of battlements |
+| `twin` | `true` where a second, equal head house closes the far end of the drill hall |
+| `towers` | Its towers and turrets, as below. Leave it out where there are none, or no source describes them |
+| `kind` | `surveyed` (outline from OpenStreetMap) or `schematic` (gone, its size from the block it filled) |
+| `sources` | At least one, for its year and what it looks like |
+
+| Tower field | Meaning |
+|---|---|
+| `plan` | `round`, `square` or `octagon` |
+| `at` | `[along, back]`: along the front as for `gate`, and from 0 at the front to 1 at the back |
+| `half_m`, `height_m` | Half its width, and the top of its walls |
+| `from_m` | The height that a round or eight-sided turret is corbelled out of the wall at. 0 or left out, it stands on the ground |
+| `cap` | `battlements` (when left out), or a steep roof: `cone` in slate, `copper` in green copper |
+| `turrets` | `true` where a slender round turret climbs each corner of a square tower |
+
+Check each tower against a photo or a written description before you add it. A tower that no source
+shows stays out.
+
+A surveyed footprint is the least rectangle round the OpenStreetMap outline (© OpenStreetMap
+contributors, ODbL). What is estimated is in [CORRECTIONS.md](CORRECTIONS.md). An armory that never
+looked like a castle, such as the 69th Regiment's in New York, doesn't belong in the table.
+
 ## Stadiums
 
 `timefly_core::landmarks::stadiums` compiles each row of `stadiums.json` into a rank 0
@@ -1484,3 +1525,18 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
   shows only its shape under a sheet. That and the round thing under a sheet in Hangar 18 are jokes.
 - Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
   beside it, and a few older ones made for the museum.
+
+### Ireland
+
+**Castles and the Rock of Cashel (ranks 2170 to 2174)** (owner's request, 2026-12-29) are in
+[`world/ireland/`](../../crates/timefly_landmarks_castles/src/world/ireland/mod.rs):
+
+- Bunratty Castle, from its first owners to its medieval banquets, with Durty Nelly's inn beside it. The nearest
+  houses of Bunratty Folk Park are a landmark of their own (rank 2171). The Ratty runs past as the painted reach
+  `bunratty-ratty` in [`canal_sources/ireland.json`](canal_sources/ireland.json).
+- Blarney Castle. The Gothick house that leaned on it stands at the 1776 stop.
+- Trim Castle, first as a half-built keep inside a wooden fence. The Boyne beside it is the reach `boyne-trim` in
+  [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), with its true width painted on (`trim-boyne`, in the
+  same file as the Ratty).
+- The Rock of Cashel: a round tower, Cormac's Chapel, and a cathedral that gains towers and loses its roof. The rock
+  is part of the model, because the ground here is too smooth for it.

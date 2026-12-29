@@ -2871,6 +2871,12 @@ uv run --script tools/bakers/bake_boat_towns.py fetch <cache dir>
 uv run --script tools/bakers/bake_boat_towns.py bake <cache dir>
 ```
 
+The two rivers beside Ireland's castles (2026-12-29), the Ratty at Bunratty and the Boyne at Trim, are
+too small for the game's own rivers. `landmarks/canal_sources/ireland.json` paints them on
+OpenStreetMap contributors' lines, read through Overture Maps (release 2026-12-16). Their widths at
+the castles are twice the area of the mapped water over its outline; they taper to 6 or 7 m upstream
+by estimate.
+
 ## Nazca lines
 
 The [Nazca database](landmarks/nazca.json) is distributed under

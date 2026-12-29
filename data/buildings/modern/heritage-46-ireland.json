@@ -1,0 +1,51 @@
+[
+  {
+    "id": "bunratty",
+    "center": [
+      52.6968,
+      -8.812
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bunratty-castle",
+      "bunratty-folk-park"
+    ]
+  },
+  {
+    "id": "blarney",
+    "center": [
+      51.929,
+      -8.571
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "blarney-castle"
+    ]
+  },
+  {
+    "id": "trim",
+    "center": [
+      53.5543,
+      -6.7897
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "trim-castle"
+    ]
+  },
+  {
+    "id": "cashel",
+    "center": [
+      52.5201,
+      -7.8904
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "rock-of-cashel"
+    ]
+  }
+]

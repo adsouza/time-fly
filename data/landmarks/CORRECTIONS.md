@@ -3045,3 +3045,24 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The Astor Court's plan is from the museum's map. Its rocks, plants and window patterns are guesses.
 * The roof garden closed in October 2025 until about 2030, while a new wing goes up under it. It is drawn at the Present as it was that summer. The sculpture on it is made up.
 * The pictures are the game's own parodies of paintings that the museum owns. Where they hang is a guess.
+
+### Armories of the United States (`armories.json`)
+
+* One model stands for all 77 (Squadron A has two rows: whole until 1966, and then its front alone). Its windows, gate, battlements and buttresses are the same everywhere, so no front copies the real one stone for stone.
+* Each armory's towers were checked against a photo or a written description, named in its sources (owner report 2026-12-29: "I don't think the actual armories had those towers"). Their widths and heights are estimates, from the photo or the number of storeys.
+* Five have no towers in the table. Photos of Baltimore's Fifth Regiment Armory show none. No source found describes those of the Central Armory in Cleveland, or the armories of Bellingham, Somerville and Tacoma, though they may have had some.
+* A source names towers but not their shape or place, so those are guesses: Detroit; Portland (Maine); the 9th and 12th Regiments; which end of the front the 71st Regiment's 72 m tower stood at; the low round towers of Kingsbridge, Whitehall and Hornell; and the square ones of East Greenwich.
+* Left out because the model can't draw them: the balconies, the oriels, Rochester's stepped tower, the belfry that the Seventh Regiment's middle tower carried until 1909, and the triple arches of Gloversville, Oneonta and Whitehall.
+* The masonry is from general knowledge of the building where no source names it, and so are the years of the smaller New York armories, which the National Park Service's study dates only by group.
+* Those that are gone from New York (the armories of the 8th, 9th, 12th, 22nd and 71st Regiments and Squadron A's drill hall), the Central Armory in Cleveland, the Light Guard Armory in Detroit and the First Regiment's in Chicago are schematic: their sizes come from the blocks they filled. Chicago's stands until 1967 as a stand-in year.
+* Holyoke lost its drill shed in 2016 and Springfield in 2011. Both stand without it at every stop.
+
+### Ireland (ranks 2170 to 2174)
+
+* Bunratty: sources give two dates for the present castle. The National Inventory of Architectural Heritage and Tourism Ireland say about 1425; other accounts say about 1450 or 1460 to 1467. It stands from 1425 here. The hall's roof fell "late in the 19th century"; the game says 1890. A Viscount Gort bought the castle in 1954 or 1956. It is restored from 1956.
+* Bunratty: the plan follows the mapped outline and Westropp's sizes. No source gives a height, so 24 m to the head of the towers is an estimate from photographs. The yard's wall is mapped in part only. The river beside it, the Ratty, is too small for the game's own rivers, so it is painted on its mapped line, 6 m wide upstream and 35 m at the castle. Its tides and the medieval moat it filled are not shown.
+* Bunratty Folk Park: eleven of its houses, where the map has them. The village street further north is drawn as ordinary surveyed houses. The opening year, 1964, is a guess within the 1960s.
+* Blarney: the older slim tower and the keep are both there from 1446, though the slim tower may be earlier or later by a few decades. The first yard was 8 acres; a small one is drawn. The Gothick house of 1739 follows its four storeys and its surviving bow and stair. The rest of its plan is a guess. The river's valley north of the castle isn't in the game's ground, so the rock is a small rise.
+* Trim: at the 1200 stop the keep is half built, between its works of 1176 and 1206. Its height, 21 m with turrets to 26 m, is an estimate. The ditch and its water aren't drawn. The north tower of the keep and most of the river wall are gone from 1649.
+* Trim: the Boyne's mapped course passed about 300 m south of the castle. It now takes its surveyed channel for 16 km. The game's river is only a few metres wide so near its head, so the water is painted 27 m wide on the same line.
+* The Rock of Cashel: the top is level here and the real one isn't. The roof came off in 1749 in the common account. The cross of 1867 broke in 1976, and the choir's hall was restored about 1975, so one stage from 1976 shows both. The scaffolds of the 2010s fall between the stops.

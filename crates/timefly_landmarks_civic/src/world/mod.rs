@@ -18,6 +18,7 @@ const TURF: Colour = [112, 134, 78];
 
 use std::ops::{Deref, DerefMut};
 
+mod armory;
 mod beit_al_ajaib;
 mod biodome;
 mod buckingham;
@@ -409,6 +410,13 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| ny_pools::build(s, id))
         .or_else(|| city::brick_apartments::build(s, id))
         .or_else(|| city::build(s, id))
+}
+
+/// A castle-like armory of the armories' table (`armory`).
+pub fn armory(p: &timefly_core::landmarks::params::armory::Armory, lod: Lod) -> Model {
+    let mut s = Site::new(lod, None, false);
+    armory::draw(&mut s, p);
+    s.0.m
 }
 
 pub fn build_direct(
