@@ -1974,8 +1974,8 @@ fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: ve
     var colour = SURFACE_EARTH;
     var stone_m = 0.0;
     switch surface {
-        case 1u: { colour = SURFACE_COBBLES; stone_m = 0.2; }
-        case 2u: { colour = SURFACE_SETTS; stone_m = 0.25; }
+        case 1u: { colour = SURFACE_COBBLES; stone_m = 0.16; }
+        case 2u: { colour = SURFACE_SETTS; stone_m = 0.22; }
         case 3u: { colour = SURFACE_STONE; stone_m = 0.7; }
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
@@ -2051,13 +2051,17 @@ fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: ve
     if stone_m > 0.0 {
         let seen = octave_weight(footprint, stone_m);
         if seen > 0.0 {
-            // Setts run in courses across the street; cobbles and slabs lie as they fall.
-            let course = select(0.0, 0.5, surface == 2u) * floor(xz.y / stone_m);
-            let stone = vec2<i32>(floor(vec2<f32>(xz.x / stone_m + course, xz.y / stone_m)));
-            let f = fract(vec2<f32>(xz.x / stone_m + course, xz.y / stone_m));
-            let joint = 1.0 - smoothstep(0.0, 0.12, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
-            let tone = 0.85 + 0.3 * unit_hash(stone, 0x57e8u);
-            colour = mix(colour, colour * tone * (1.0 - 0.35 * joint), seen);
+            // Rows along the district's streets, every other moved half a stone: round cobbles,
+            // setts twice as long as they are wide, and slabs.
+            let size = stone_m * select(vec2<f32>(1.0), vec2<f32>(0.5, 1.0), surface == 2u);
+            let row = floor(uv.x / size.x);
+            let at = vec2<f32>(uv.x / size.x, uv.y / size.y + 0.5 * (row - 2.0 * floor(0.5 * row)));
+            let stone = vec2<i32>(floor(at));
+            let f = abs(fract(at) - 0.5);
+            let from_edge = select(0.5 - max(f.x, f.y), 0.56 - length(f), surface == 1u);
+            let joint = 1.0 - smoothstep(0.0, select(0.1, 0.2, surface == 1u), from_edge);
+            let tone = 0.8 + 0.4 * unit_hash(stone, 0x57e8u);
+            colour = mix(colour, colour * tone * (1.0 - 0.5 * joint), seen);
         }
     }
     return colour;
@@ -2995,7 +2999,8 @@ fn paint(
     let suppressed_fields = surveyed == 0u && mapped != 0u && lu.x + lu.y > 0.002;
     if surveyed != 0u {
         land.y = 0.0;
-        if surveyed != 5u { land.x = 0.0; }
+        // A landmark's lawn lies over the mapped parcel (Lumphini Park's is a park).
+        if surveyed != 5u { land.x *= smoothstep(0.0, 0.5, district.lawn); }
         lu = surveyed_shares(surveyed);
         if surveyed == 1u && surf.flags.y < 0.5 {
             surf.flags.x = max(0.8, surf.flags.x);

@@ -26,6 +26,8 @@ RUN_BY = {
     ("timefly/tests/region_bench.rs", "the_plants_line_survives_a_busy_compute_pool"): "proptest.yml, nightly",
     ("timefly_shell/src/railways.rs", "shipped_network_spans_six_continents_and_both_eras"): "ci.yml, with the railway bake",
     ("timefly_settlement/src/survey.rs", "dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals"): "ci.yml, when a survey changes",
+    ("timefly_railways/src/newer_tiles_tests.rs", "installed_games_can_read_newer_railways"): "map-data.yml, on data for installed games",
+    ("timefly_settlement/src/survey/newer_packs_tests.rs", "installed_games_can_read_newer_packs"): "map-data.yml, on data for installed games",
     ("timefly/tests/shader_compile.rs", "dump_composed_wgsl"): "tools/dev/tint-check.sh",
     ("timefly_core/src/globe/plate_lod/tests.rs", "patch_counts_on_the_real_plates"): "by hand, on a bake's plates",
 }

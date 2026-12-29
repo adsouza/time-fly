@@ -247,6 +247,8 @@ pub(crate) fn rows_of_roads(roads: impl Iterator<Item = (DVec2, DVec2, f64)>) ->
                 walked: true,
                 cycle: [Cycle::None; 2],
                 surface: None,
+                paving: crate::paving::CONCRETE,
+                guessed: [false; 2],
             },
             one_way: false,
         })
@@ -870,6 +872,8 @@ mod tests {
                 walked: true,
                 cycle: [Cycle::None; 2],
                 surface: None,
+                paving: crate::paving::CONCRETE,
+                guessed: [false; 2],
             },
             one_way: false,
         }

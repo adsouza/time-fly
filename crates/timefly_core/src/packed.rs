@@ -15,9 +15,15 @@ pub struct Table {
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 
 /// The tables the game loads before the game starts, in `data/fetched_tables.txt`'s
-/// order.
+/// order, as this build pins them.
 pub fn fetched_tables() -> &'static [Table] {
     TABLES
+}
+
+/// [`fetched_tables`] as the game loaded them: an installed game may have newer ones than its
+/// build's ([`TableBatch::of`]).
+pub fn tables_in_use() -> &'static [Table] {
+    INSTALLED.get().map_or(TABLES, |installed| installed.tables)
 }
 
 /// Why a fetched table was refused.
@@ -27,7 +33,7 @@ pub enum InstallError {
     Unknown(String),
     /// Publishing an incomplete batch names its first missing table.
     Missing(&'static str),
-    /// Its size or hash isn't the one this build was made with: a different deploy's table.
+    /// Its size or hash isn't the pinned one: a different deploy's table.
     Mismatch { path: String },
 }
 
@@ -43,25 +49,31 @@ impl std::fmt::Display for InstallError {
 
 impl std::error::Error for InstallError {}
 
-/// Published once for this build, indexed in manifest order.
+/// Published once, indexed in manifest order.
 static INSTALLED: std::sync::OnceLock<InstalledTables> = std::sync::OnceLock::new();
 
 /// Proof that every table in this build's manifest has been verified and published.
 #[derive(Debug)]
-pub struct InstalledTables(Vec<Vec<u8>>);
+pub struct InstalledTables {
+    tables: &'static [Table],
+    bytes: Vec<Vec<u8>>,
+}
 
 impl InstalledTables {
     pub fn get(&self, path: &str) -> Option<&[u8]> {
-        index_of(path).map(|k| self.0[k].as_slice())
+        index_of(path).map(|k| self.bytes[k].as_slice())
     }
 }
 
 /// One loader's unpublished tables. Failed and concurrent attempts are isolated.
-pub struct TableBatch(Vec<Option<Vec<u8>>>);
+pub struct TableBatch {
+    tables: &'static [Table],
+    bytes: Vec<Option<Vec<u8>>>,
+}
 
 impl Default for TableBatch {
     fn default() -> Self {
-        Self((0..TABLES.len()).map(|_| None).collect())
+        Self::empty(TABLES)
     }
 }
 
@@ -69,48 +81,62 @@ fn index_of(path: &str) -> Option<usize> {
     TABLES.iter().position(|t| t.path == path)
 }
 
-/// A table whose path, length and SHA-256 matched the build manifest.
+/// A table whose path, length and SHA-256 matched its pin.
 pub struct VerifiedTable {
     index: usize,
     bytes: Vec<u8>,
 }
 
-/// Verify a table's path, size and SHA-256 against the build manifest, releasing spare capacity.
-pub fn verify(path: &str, mut bytes: Vec<u8>) -> Result<VerifiedTable, InstallError> {
-    let index = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
-    let table = TABLES[index];
+/// Verify `bytes` against `table`'s size and SHA-256, releasing spare capacity.
+pub fn verify(table: &Table, mut bytes: Vec<u8>) -> Result<VerifiedTable, InstallError> {
+    let path = || table.path.to_owned();
+    let index = index_of(table.path).ok_or_else(|| InstallError::Unknown(path()))?;
     if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
-        return Err(InstallError::Mismatch {
-            path: path.to_owned(),
-        });
+        return Err(InstallError::Mismatch { path: path() });
     }
     bytes.shrink_to_fit();
     Ok(VerifiedTable { index, bytes })
 }
 
 impl TableBatch {
-    /// Insert a table already verified by [`verify`].
-    pub fn insert_verified(&mut self, verified: VerifiedTable) {
-        self.0[verified.index] = Some(verified.bytes);
+    fn empty(tables: &'static [Table]) -> Self {
+        Self {
+            tables,
+            bytes: vec![None; tables.len()],
+        }
     }
 
-    /// Accept only the bytes pinned for this path by the build. The table is kept for the
+    /// For other versions of the build's tables: all of them, in its order. None if `tables` are
+    /// not that.
+    pub fn of(tables: &'static [Table]) -> Option<Self> {
+        let paths = |tables: &'static [Table]| tables.iter().map(|t| t.path);
+        paths(tables).eq(paths(TABLES)).then(|| Self::empty(tables))
+    }
+
+    /// Insert a table already verified by [`verify`].
+    pub fn insert_verified(&mut self, verified: VerifiedTable) {
+        self.bytes[verified.index] = Some(verified.bytes);
+    }
+
+    /// Accept only the bytes pinned for this path. The table is kept for the
     /// whole game, so spare capacity from reading it (a read grows its buffer by doubling, up
     /// to twice the table) is given back.
     pub fn insert(&mut self, path: &str, bytes: Vec<u8>) -> Result<(), InstallError> {
-        self.insert_verified(verify(path, bytes)?);
+        let index = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
+        self.insert_verified(verify(&self.tables[index], bytes)?);
         Ok(())
     }
 
     /// A repeated successful load reuses the identical set already published.
     pub fn publish(self) -> Result<&'static InstalledTables, InstallError> {
-        let tables = self
-            .0
+        let tables = self.tables;
+        let bytes = self
+            .bytes
             .into_iter()
-            .zip(TABLES)
+            .zip(tables)
             .map(|(slot, table)| slot.ok_or(InstallError::Missing(table.path)))
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(INSTALLED.get_or_init(|| InstalledTables(tables)))
+        Ok(INSTALLED.get_or_init(|| InstalledTables { tables, bytes }))
     }
 }
 
@@ -195,6 +221,23 @@ mod tests {
     }
 
     #[test]
+    fn a_batch_can_be_of_newer_tables_but_not_of_others() {
+        let path = "culture/chronology.json";
+        let newer = b"newer".to_vec();
+        let mut tables = TABLES.to_vec();
+        let table = tables.iter_mut().find(|t| t.path == path).unwrap();
+        table.bytes = newer.len() as u64;
+        table.sha256 = Box::leak(crate::sha256::sha256_hex(&newer).into_boxed_str());
+        let tables: &'static [Table] = Vec::leak(tables);
+        let mut batch = TableBatch::of(tables).expect("the build's tables");
+        assert_eq!(batch.insert(path, newer.clone()), Ok(()));
+        assert!(TableBatch::default().insert(path, newer).is_err());
+        assert!(TableBatch::of(&tables[1..]).is_none());
+        let reversed: Vec<_> = tables.iter().rev().copied().collect();
+        assert!(TableBatch::of(Vec::leak(reversed)).is_none());
+    }
+
+    #[test]
     fn install_takes_only_this_builds_tables() {
         let mut batch = TableBatch::default();
         let path = "culture/chronology.json";
@@ -220,7 +263,7 @@ mod tests {
         let mut roomy = Vec::with_capacity(good.len() * 2);
         roomy.extend_from_slice(&good);
         assert_eq!(batch.insert(path, roomy), Ok(()));
-        let kept = batch.0[index_of(path).unwrap()].as_ref().unwrap();
+        let kept = batch.bytes[index_of(path).unwrap()].as_ref().unwrap();
         assert_eq!(kept.capacity(), good.len(), "spare capacity kept");
         assert!(matches!(batch.publish(), Err(InstallError::Missing(_))));
     }

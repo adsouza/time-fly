@@ -156,7 +156,8 @@ CONTEXTS = {
     "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
     "fauna": SHARED | {"flight", "ranges", "region", "table_read", "terrain", "vegetation"},
     "shore_walk": {"region", "terrain"},
-    "maritime": SHARED | {"hydrology", "packed", "region", "shore_walk", "spatial", "terrain", "work"},
+    # Water monitors live round a park's lakes (`landmarks::pools`).
+    "maritime": SHARED | {"hydrology", "landmarks", "packed", "region", "shore_walk", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "lookup", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
     "vegetation": SHARED | {"cube", "flight", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial",

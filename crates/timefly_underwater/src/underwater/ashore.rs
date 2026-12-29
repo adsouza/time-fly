@@ -1,8 +1,8 @@
 //! The animals that walk out of the water and back into it: the turtles that nest on a shore
 //! ([`Walker`]) and the crabs of a sandy beach, which this brings in round the camera
 //! ([`scuttle`]). They have the bodies that swim under the water ([`super::animals`]), so one
-//! that goes in is the same one the nymph meets there. The crocodiles and alligators walk with
-//! the sea animals ([`crate::wildlife::aquatic`]).
+//! that goes in is the same one the nymph meets there. The crocodiles, alligators and
+//! water monitors walk with the sea animals ([`crate::wildlife::aquatic`]).
 
 use std::collections::HashMap;
 use std::f32::consts::TAU;

@@ -783,14 +783,16 @@ impl Edge {
             && let (Some(kerbs), Some(ends), false, 0) = (self.kerbs, ends, raised, self.crossing)
         {
             let mut kerbs = kerbs;
-            // An older stop's streets have no tags to say which side is a divided street's
-            // middle (Bangkok 1991 renders, 2026-12-23: pale strips down Sukhumvit Road).
-            if source.grid.spec.snapshot.year() != CalendarYear::PRESENT {
-                let right = drawn.axis.perp();
-                for (m, out) in kerbs.sidewalk_m.iter_mut().zip([-right, right]) {
-                    if survey.streets.divided(centre, drawn.axis, drawn.half, out) {
-                        *m = 0.;
-                    }
+            // An older stop's streets, and many of today's, have no tags to say which side is a
+            // divided street's middle (Bangkok 1991 renders, 2026-12-23: pale strips down
+            // Sukhumvit Road; Beijing at the Present, 2026-12-28).
+            let right = drawn.axis.perp();
+            for (k, out) in [-right, right].into_iter().enumerate() {
+                if kerbs.guessed[k]
+                    && kerbs.sidewalk_m[k] > 0.
+                    && survey.streets.divided(centre, drawn.axis, drawn.half, out)
+                {
+                    kerbs.sidewalk_m[k] = 0.;
                 }
             }
             drawn.kerbs(survey, (a, b), &kerbs, ends, mouths);

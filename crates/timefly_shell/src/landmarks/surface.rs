@@ -8,6 +8,7 @@ use timefly_landmarks::models::Finish;
 pub use timefly_materials::landmarks::{
     SURFACE_SHADER, SurfaceExtension, SurfaceLook, SurfaceMaterial,
 };
+use timefly_settlement::paving::Look;
 use timefly_settlement::textures::Surface;
 
 use crate::scene::{BOULDER_SHADE_FLOOR, full_sun_illumination};
@@ -17,8 +18,9 @@ use crate::textures::{KIT_COLOUR_TEXTURES, KIT_NORMAL_TEXTURES};
 /// road's wear. Both divide a survey chunk (400 m), so that the roads' chunks meet without a seam.
 pub const ROAD_REPEAT_M: f32 = 1.6;
 pub const ROAD_WEAR_M: f32 = 400.0 / 23.0;
-/// How strongly the wear lightens and darkens a road.
+/// How strongly the wear lightens and darkens a road, and a paving in a pattern.
 const ROAD_WEAR: f32 = 1.0;
+const PAVING_WEAR: f32 = 0.6;
 /// How much damp darkens the foot of a wall by the water.
 const DAMP: f32 = 0.16;
 
@@ -80,6 +82,24 @@ pub fn road_mesh(mut mesh: Mesh) -> Mesh {
     mesh
 }
 
+/// Metres to the repeat of the wear over a paving in a pattern.
+const PAVING_WEAR_M: f32 = timefly_settlement::paving::PHASE_M;
+
+/// A street or pavement of `colour` (sRGB) in its pattern, lifted toward the eye by `depth_bias`.
+/// Its mesh is a [`timefly_settlement::paving::Laid`], or else carries its positions
+/// ([`road_mesh`]).
+pub fn paving(colour: [u8; 3], look: Look, depth_bias: f32) -> SurfaceMaterial {
+    let mut material = asphalt(colour, depth_bias);
+    let of = &mut material.extension.look;
+    of.tint = linear_tint(look.surface, colour).extend(look.surface.layer() as f32);
+    of.params.x = look.repeat_m;
+    of.params.y = look.relief;
+    of.wear.y = PAVING_WEAR_M;
+    of.wear.w = PAVING_WEAR;
+    of.laid.x = 1.0;
+    material
+}
+
 /// Builds the textured material for `finish` tinted to `colour` (sRGB).
 pub fn material(finish: Finish, colour: [u8; 3]) -> SurfaceMaterial {
     let (surface, scale_m, relief, weather) =
@@ -100,6 +120,7 @@ pub fn material(finish: Finish, colour: [u8; 3]) -> SurfaceMaterial {
                 tint: tint.extend(surface.layer() as f32),
                 params: Vec4::new(scale_m, relief, weather, shade_floor),
                 wear: wear(finish),
+                laid: Vec4::new(0.0, Surface::Asphalt.layer() as f32, 0.0, 0.0),
             },
         },
     }
@@ -160,6 +181,19 @@ mod tests {
             let times = timefly_settlement::survey::CHUNK_M / f64::from(repeat);
             assert!((times - times.round()).abs() < 1e-3, "{repeat}");
         }
+        let red = Look {
+            surface: Surface::Herringbone,
+            repeat_m: 1.6,
+            relief: 0.7,
+        };
+        let pavement = paving(Surface::Herringbone.palette(), red, 300.0);
+        assert_eq!(pavement.base.depth_bias, 300.0);
+        let of = pavement.extension.look;
+        assert_eq!((of.laid.x, of.params.x, of.params.y), (1.0, 1.6, 0.7));
+        assert_eq!(of.tint.w, Surface::Herringbone.layer() as f32);
+        // Its wear is the asphalt's: its own pattern drawn large would show.
+        assert_eq!((of.laid.y, look.laid.x), (look.tint.w, 0.0));
+        assert!((of.tint.xyz() - Vec3::ONE).length() < 1e-4 && of.wear.x == 0.0);
         for finish in [Finish::Stone, Finish::PaintedSteel] {
             let look = material(finish, [192, 54, 36]).extension.look;
             assert_eq!((look.wear.x, look.wear.y), (DAMP, 0.0));

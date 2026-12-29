@@ -380,6 +380,19 @@
       ]
     },
     {
+      "animals": ["GilaMonster"],
+      "continents": ["Americas"],
+      "biomes": ["HotDesert", "ColdDesert", "Steppe", "Mediterranean", "MonsoonSavanna"],
+      "elevation_m": [0, 1500],
+      "areas": [
+        {"lat": [34.9, 37.4], "lon": [-115.7, -113.2], "note": "the eastern Mojave: south-western Utah, southern Nevada and the edges of California and Arizona"},
+        {"lat": [31.4, 34.9], "lon": [-114.5, -110.6], "note": "western and southern Arizona"},
+        {"lat": [31.2, 33.3], "lon": [-110.6, -108.2], "note": "south-eastern Arizona and south-western New Mexico"},
+        {"lat": [28, 31.4], "lon": [-112.8, -108.9], "note": "Sonora"},
+        {"lat": [25.5, 28], "lon": [-111, -108.2], "note": "southern Sonora and northern Sinaloa"}
+      ]
+    },
+    {
       "animals": ["Tapir"],
       "continents": ["Americas"],
       "biomes": ["TropicalRainforest"],
