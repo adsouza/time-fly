@@ -144,7 +144,7 @@ CONTEXTS = {
     "formats": {"geodynamics"},
     "globe": {"cube", "formats", "geo", "geodynamics", "surface"},
     "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface", "table_read"},
-    "falls": SHARED | {"region", "table_read"},
+    "falls": SHARED | {"packed", "region", "table_read"},
     "aviation": SHARED | {"packed", "region"},
     "landmarks": SHARED | {"packed", "region", "table_read"},
     "works": SHARED | {"aviation", "cell_map", "hydrology", "landmarks", "lookup", "packed", "region", "transport"},

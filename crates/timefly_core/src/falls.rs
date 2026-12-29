@@ -21,7 +21,9 @@ use crate::region::grid::RegionGrid;
 use crate::table_read::{Fault, ReadError, inflated};
 
 /// The shipped falls.
-pub const FALLS_BIN: &[u8] = include_bytes!("../../../data/terrain/falls.bin");
+pub fn falls_bin() -> &'static [u8] {
+    crate::packed::packed_bytes!("terrain/falls.bin")
+}
 
 /// The points down a curtain's column.
 pub const PROFILE_POINTS: usize = 12;
@@ -142,7 +144,7 @@ pub fn all() -> &'static [Falls] {
 fn table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
     TABLE.get_or_init(|| {
-        let (table, _) = parse(FALLS_BIN).unwrap_or_else(|e| panic!("falls.bin: {e}"));
+        let (table, _) = parse(falls_bin()).unwrap_or_else(|e| panic!("falls.bin: {e}"));
         table
     })
 }
@@ -177,10 +179,11 @@ fn parse(bytes: &[u8]) -> Result<(Table, usize), ReadError> {
 }
 
 fn frame(k: usize) -> Vec<u8> {
-    let head = u32::from_le_bytes([FALLS_BIN[4], FALLS_BIN[5], FALLS_BIN[6], FALLS_BIN[7]]);
+    let bytes = falls_bin();
+    let head = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]);
     let [at, length] = table().frames[k];
     let start = 8 + head as usize + at;
-    inflated(&FALLS_BIN[start..start + length]).unwrap_or_else(|e| panic!("falls.bin: {e:?}"))
+    inflated(&bytes[start..start + length]).unwrap_or_else(|e| panic!("falls.bin: {e:?}"))
 }
 
 /// A frame's bytes, read front to back.

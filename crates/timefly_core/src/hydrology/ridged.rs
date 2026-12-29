@@ -126,8 +126,8 @@ pub fn shipped_ridged_steps() -> &'static RidgedSteps {
 pub(super) fn historical_ridged_steps() -> &'static RidgedSteps {
     static TABLE: OnceLock<RidgedSteps> = OnceLock::new();
     TABLE.get_or_init(|| {
-        RidgedSteps::parse(include_bytes!(
-            "../../../../data/hydrology/historical_ridged_steps.bin"
+        RidgedSteps::parse(crate::packed::packed_bytes!(
+            "hydrology/historical_ridged_steps.bin"
         ))
         .expect("historical ridged_steps")
     })

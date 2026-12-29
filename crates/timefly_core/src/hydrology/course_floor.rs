@@ -172,8 +172,8 @@ pub fn shipped_course_floors() -> &'static CourseFloors {
 pub(super) fn historical_course_floors() -> &'static CourseFloors {
     static TABLE: OnceLock<CourseFloors> = OnceLock::new();
     TABLE.get_or_init(|| {
-        CourseFloors::parse(include_bytes!(
-            "../../../../data/hydrology/historical_course_floors.bin"
+        CourseFloors::parse(crate::packed::packed_bytes!(
+            "hydrology/historical_course_floors.bin"
         ))
         .expect("historical course_floors")
     })

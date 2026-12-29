@@ -9,7 +9,7 @@ from .log import traced
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCES = ROOT / "data/landmarks/canal_sources"
-BUNDLE = ROOT / "crates/timefly/assets/landmarks/canals.tfc2"
+BUNDLE = ROOT / "data/landmarks/canals.tfc2"
 # Preserve the published order of courses, including Venice's two independent surveys.
 SURVEYS = ("grand", "panama", "venice", "suez", "amsterdam", "venice-rii", "rideau", "chicago", "thonburi", "kronverk", "suzhou", "cairo", "alexandria", "damascus", "beijing", "hanoi", "xian", "ur", "uruk", "babylon", "nineveh", "thebes", "osaka", "bruges", "wuzhen", "nanxun", "damnoen", "xochimilco", "kerala", "tigre")
 

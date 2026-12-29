@@ -19,7 +19,7 @@ struct Band {
 type Atlas = std::collections::BTreeMap<i32, Vec<Band>>;
 static ATLAS: LazyLock<Atlas> = LazyLock::new(|| {
     let countries: std::collections::BTreeMap<String, Tradition> =
-        serde_json::from_str(include_str!("../../../../data/culture/kites.json"))
+        serde_json::from_str(crate::packed::packed_text!("culture/kites.json"))
             .expect("the shipped kite traditions parse");
     let mut atlas = Atlas::new();
     for country in countries.values() {

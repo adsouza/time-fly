@@ -92,8 +92,8 @@ impl Polygon {
 }
 
 static OUTLINES: LazyLock<BTreeMap<Area, Vec<Polygon>>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
-        "../../../../data/culture/political/regional-outlines.json"
+    serde_json::from_str(crate::packed::packed_text!(
+        "culture/political/regional-outlines.json"
     ))
     .expect("regional caption footprints")
 });
@@ -181,8 +181,8 @@ struct Province {
 }
 
 static PROVINCES: LazyLock<BTreeMap<String, Province>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
-        "../../../../data/culture/political/china-provinces.json"
+    serde_json::from_str(crate::packed::packed_text!(
+        "culture/political/china-provinces.json"
     ))
     .expect("modern mainland provinces")
 });
