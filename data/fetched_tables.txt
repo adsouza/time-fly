@@ -10,9 +10,15 @@ hydrology/lake_shores.bin
 hydrology/lake_outlines.bin
 hydrology/coast_mask.bin
 hydrology/ridged_steps.bin
+hydrology/historical_ridged_steps.bin
 hydrology/course_floors.bin
+hydrology/historical_course_floors.bin
+hydrology/rivers_past.json
+hydrology/same_water.bin
+hydrology/gorges.json
 terrain/fine_relief.bin
 terrain/shore_ground.bin
+terrain/falls.bin
 vegetation/mangroves.bin
 vegetation/forests.bin
 vegetation/tree_heights.bin
@@ -24,6 +30,11 @@ culture/cities/world_cities.json
 culture/cities/ghsl_E1975.bin
 culture/cities/ghsl_E1990.bin
 culture/cities/ghsl_E2020.bin
+culture/cities/ghsl_people.json
+culture/political/regional-outlines.json
+culture/political/china-provinces.json
+culture/political/empires.json
+culture/kites.json
 culture/regions.json
 culture/maritime.json
 culture/double_enders.json
@@ -32,6 +43,7 @@ culture/world_ferries.json
 culture/chronology.json
 landmarks/sites/historic-precincts.json
 landmarks/landmarks.json
+landmarks/canals.tfc2
 landmarks/sites/landscapes.json
 landmarks/stadiums.json
 landmarks/lighthouses/lights.json
@@ -50,9 +62,11 @@ buildings/modern/windows.bin
 buildings/modern/playgrounds.bin
 buildings/modern/shop_streets.bin
 streetcars/lines.bin
+aerialways/lines.bin
 roads/historical/index.json
 roads/modern/index.json
 roads/modern/coverage.bin
+roads/modern/stone-streets.bin
 roads/modern/fringe.json
 roads/modern/road-clearance.bin
 roads/modern/rail-clearance.bin

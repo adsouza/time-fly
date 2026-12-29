@@ -81,6 +81,8 @@ mod tests {
             (Pattern::Giraffe, "GIRAFFE"),
             (Pattern::Pied, "PIED"),
             (Pattern::Gila, "GILA"),
+            (Pattern::Perentie, "PERENTIE"),
+            (Pattern::Tegu, "TEGU"),
         ] {
             let line = format!("const {name}: f32 = {:.1};", p.code());
             assert!(wesl.contains(&line), "coat.wesl lacks `{line}`");
@@ -91,6 +93,7 @@ mod tests {
             (Skin::Scales, "SCALES"),
             (Skin::Hide, "HIDE"),
             (Skin::Beads, "BEADS"),
+            (Skin::FineScales, "FINE_SCALES"),
         ] {
             let line = format!("const {name}: f32 = {:.1};", s.code());
             assert!(wesl.contains(&line), "coat.wesl lacks `{line}`");

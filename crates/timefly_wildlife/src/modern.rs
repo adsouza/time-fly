@@ -37,6 +37,8 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         Dodo => (-0.52, 0.68, 0.29, 0.06),
         GilaMonster => (-0.27, 0.24, 0.1, 0.03),
         SunBear => (-0.62, 1., 0.3, 0.07),
+        Perentie => lizards::footprint(lizards::Lizard::Perentie),
+        Tegu => lizards::footprint(lizards::Lizard::Tegu),
         Llama => (-0.79, 0.98, 0.34, 0.082),
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
@@ -89,6 +91,7 @@ pub fn skin(s: Animal) -> coat::Skin {
         Giraffe | Zebra | Moose | Tiger | Lion | Leopard | IcelandicHorse | Roo | SunBear => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | LandIguana | MarineIguana | Python | Boa => Scales,
+        Perentie | Tegu => FineScales,
         GilaMonster => Beads,
     }
 }
@@ -112,6 +115,8 @@ fn bare_model(s: Animal) -> Model {
         IcelandicHorse => horses::model(0),
         Zebra => zebras::model(),
         GilaMonster => gila::model(),
+        Perentie => lizards::model(lizards::Lizard::Perentie),
+        Tegu => lizards::model(lizards::Lizard::Tegu),
         _ => quadruped(s, true),
     }
 }
@@ -1940,6 +1945,7 @@ mod tests {
             (Australia, -27., 142., Steppe),
             (Americas, -5., -63., TropicalRainforest),
             (Americas, 32.2, -110.9, HotDesert),
+            (Americas, -31., -63., Steppe),
             (Americas, -16., -69., Alpine),
             (Eurasia, 28., 86.9, Alpine),
             (Eurasia, 18., 77., MonsoonSavanna),

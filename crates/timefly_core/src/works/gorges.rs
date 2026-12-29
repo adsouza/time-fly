@@ -28,7 +28,7 @@
 use bevy_math::DVec2;
 
 use crate::geo::{geo_to_render, latlon_to_geo};
-pub use crate::hydrology::gorges::{GORGES_JSON, Gorge, Point, Water, parse, shipped};
+pub use crate::hydrology::gorges::{Gorge, Point, Water, gorges_json, parse, shipped};
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
 use crate::region::ground_feature::{GORGE_RELIEF_M, GORGE_WALL_SLOPE, GroundFeature};

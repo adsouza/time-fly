@@ -25,6 +25,11 @@ pub enum Pattern {
     Pied,
     /// Black bands and blotches, bead by bead (with [`Skin::Beads`]).
     Gila,
+    /// Rows of pale spots in dark rings across a perentie's back, a black net over its head and
+    /// neck, bands round its tail and pale spots on dark legs.
+    Perentie,
+    /// A tegu's black bands, those between them broken up into pale spots.
+    Tegu,
 }
 
 impl Pattern {
@@ -35,11 +40,13 @@ impl Pattern {
             Pattern::Zebra | Pattern::FineZebra => 1.,
             Pattern::Tiger => 2.,
             Pattern::Leopard => 3.,
-            Pattern::Python => 7.,
-            Pattern::Boa => 8.,
+            Pattern::Python => 9.,
+            Pattern::Boa => 10.,
             Pattern::Giraffe => 4.,
             Pattern::Pied => 5.,
             Pattern::Gila => 6.,
+            Pattern::Perentie => 7.,
+            Pattern::Tegu => 8.,
         }
     }
     /// The markings' colour (sRGB).
@@ -49,6 +56,7 @@ impl Pattern {
             Pattern::Pied => [232, 224, 210],
             Pattern::Python => [98, 66, 38],
             Pattern::Boa => [84, 52, 38],
+            Pattern::Perentie => [70, 47, 31],
             _ => [32, 26, 24],
         }
     }
@@ -65,6 +73,8 @@ impl Pattern {
             Pattern::Giraffe => 3.4,
             Pattern::Pied => 1.7,
             Pattern::Gila => 19.,
+            Pattern::Perentie => 16.5,
+            Pattern::Tegu => 17.,
         }
     }
     /// The belly's colour (sRGB) and how far it replaces the coat there, `None` for a coat
@@ -77,6 +87,8 @@ impl Pattern {
             Pattern::Boa => Some(([226, 208, 180], 0.85)),
             Pattern::Giraffe => Some(([226, 204, 160], 0.55)),
             Pattern::Gila => Some(([214, 150, 118], 0.4)),
+            Pattern::Perentie => Some(([238, 226, 192], 0.8)),
+            Pattern::Tegu => Some(([226, 218, 190], 0.6)),
             _ => None,
         }
     }
@@ -94,6 +106,8 @@ pub enum Skin {
     Shag,
     /// Rounded scales parted by dark seams, larger along the back.
     Scales,
+    /// Small, even scales, as fine as a monitor's or a tegu's are for its size.
+    FineScales,
     /// Round beads side by side, each of one colour (Gila monsters).
     Beads,
     /// Thick hide: mottled blotches and fine wrinkles (elephants, rhinos, tapirs, walruses).
@@ -110,6 +124,7 @@ impl Skin {
             Skin::Scales => 3.,
             Skin::Hide => 4.,
             Skin::Beads => 5.,
+            Skin::FineScales => 6.,
         }
     }
     /// How strongly its grain lightens and darkens the colour.
@@ -119,6 +134,7 @@ impl Skin {
             Skin::Fur => 0.24,
             Skin::Shag => 0.34,
             Skin::Scales => 0.32,
+            Skin::FineScales => 0.22,
             Skin::Hide => 0.24,
             Skin::Beads => 0.55,
         }
@@ -127,7 +143,8 @@ impl Skin {
 
 /// A part's coat: its pattern, the height (model metres) below which the legs start, where
 /// stripes turn to rings, rosettes to spots and giraffe patches fade (for a snake, the height of
-/// the middle of its body), and its skin.
+/// the middle of its body; for a perentie or a tegu, whose legs are at the height of their bodies,
+/// more than any height for the legs and 0 for the rest), and its skin.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Coat {
     pub pattern: Pattern,

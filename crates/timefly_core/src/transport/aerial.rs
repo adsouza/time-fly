@@ -7,7 +7,10 @@ use crate::{
 };
 use bevy_math::DVec2;
 
-const DATABASE: &[u8] = include_bytes!("../../../../data/aerialways/lines.bin");
+/// The shipped lines.
+fn database() -> &'static [u8] {
+    crate::packed::packed_bytes!("aerialways/lines.bin")
+}
 
 /// No line in the table ran before this year, so earlier regions draw none.
 pub const FIRST_YEAR: CalendarYear = CalendarYear(1912);
@@ -47,7 +50,7 @@ pub struct Line {
 /// Every line in the table. The table is compiled in and checked by its tests; the records
 /// are borrowed straight from it, even on wasm.
 pub fn lines() -> impl Iterator<Item = Line> {
-    let mut data = DATABASE;
+    let mut data = database();
     std::iter::from_fn(move || {
         if data.is_empty() {
             return None;

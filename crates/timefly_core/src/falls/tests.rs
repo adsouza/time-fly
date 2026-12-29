@@ -176,7 +176,7 @@ fn mist_rises_along_the_whole_foot() {
 #[test]
 fn a_broken_table_is_refused() {
     assert!(parse(b"nope").is_err());
-    assert!(parse(&FALLS_BIN[..FALLS_BIN.len() - 1]).is_err());
+    assert!(parse(&falls_bin()[..falls_bin().len() - 1]).is_err());
 }
 
 #[test]

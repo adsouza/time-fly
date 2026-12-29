@@ -27,6 +27,7 @@ pub mod horses;
 pub mod kangaroo;
 pub mod legs;
 pub mod limbs;
+pub mod lizards;
 pub mod llama;
 pub mod modern;
 pub mod nests;
@@ -1079,6 +1080,8 @@ mod tests {
             ("modern_Dragon", Skin::Scales),
             ("modern_Python", Skin::Scales),
             ("modern_GilaMonster", Skin::Beads),
+            ("modern_Perentie", Skin::FineScales),
+            ("cenozoic_Megalania", Skin::FineScales),
             ("cenozoic_Woolly", Skin::Shag),
             ("cenozoic_StraightTusk", Skin::Hide),
             ("desert_Bactrian", Skin::Shag),

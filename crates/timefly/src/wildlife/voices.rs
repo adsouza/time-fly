@@ -144,6 +144,7 @@ fn fossil(species: Species) -> Option<Voice> {
         CaveLion => v(Growl, 0.9),
         Smilodon => v(Growl, 0.95),
         MarsupialLion => v(Growl, 1.05),
+        Megalania => v(Hiss, 0.6),
         Glyptodont => v(Hiss, 0.7).at(-4.),
         Aurochs | Buffalo => v(Moo, 0.9),
         Bison => v(Moo, 0.85),
@@ -157,9 +158,9 @@ fn living(animal: Animal) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
     Some(match animal {
-        Dragon | Boa => v(Hiss, 0.9),
+        Dragon | Boa | Perentie => v(Hiss, 0.9),
         GilaMonster => v(Hiss, 1.3).at(-7.),
-        Python => Voice::of(Hiss),
+        Python | Tegu => Voice::of(Hiss),
         Tortoise => v(Hiss, 0.8).at(-6.),
         LandIguana | MarineIguana => v(Hiss, 1.2).at(-6.),
         Panda => v(Bleat, 0.85),

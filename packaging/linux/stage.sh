@@ -148,8 +148,6 @@ uv run --script "$root/packaging/stage_railways.py" "$assets/railways" "$lib/ass
 # The Great Wall's course (`landmarks/wall_scene.rs`), a separate ODbL database.
 mkdir -p "$lib/assets/landmarks"
 install -m 0644 "$assets/landmarks/great_wall.tfl" "$lib/assets/landmarks/"
-# The canal courses are compiled in; the separate ODbL database ships beside them.
-install -m 0644 "$assets/landmarks/canals.tfc2" "$lib/assets/landmarks/"
 # The Sistine Chapel's frescoes and the Guggenheim's parodies (`landmarks/paintings.rs`).
 mkdir -p "$lib/assets/landmarks/paintings"
 cp "$assets"/landmarks/paintings/*.jpg "$lib/assets/landmarks/paintings/"

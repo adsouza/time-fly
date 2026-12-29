@@ -309,7 +309,7 @@ impl Basin<'_> {
 pub fn shipped_same_water() -> &'static SameWater {
     static TABLE: OnceLock<SameWater> = OnceLock::new();
     TABLE.get_or_init(|| {
-        SameWater::parse(include_bytes!("../../../../data/hydrology/same_water.bin"))
+        SameWater::parse(crate::packed::packed_bytes!("hydrology/same_water.bin"))
             .expect("the shipped same-water table parses")
     })
 }

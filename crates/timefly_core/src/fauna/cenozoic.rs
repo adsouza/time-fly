@@ -34,6 +34,7 @@ pub enum Species {
     CaveBear,
     Buffalo,
     MarsupialLion,
+    Megalania,
     MammothBones,
     HornedBones,
     BirdBones,
@@ -65,6 +66,7 @@ pub const ALL: &[Species] = &[
     CaveBear,
     Buffalo,
     MarsupialLion,
+    Megalania,
     MammothBones,
     HornedBones,
     BirdBones,
@@ -99,8 +101,10 @@ pub fn choose(
         .find(|r| r.holds(spot))?
         .animals;
     let animal = choices[(seed as usize / 10) % choices.len()];
-    if matches!(animal, CaveLion | Smilodon | MarsupialLion | CaveBear)
-        && !super::modern::sparse_roll(seed)
+    if matches!(
+        animal,
+        CaveLion | Smilodon | MarsupialLion | Megalania | CaveBear
+    ) && !super::modern::sparse_roll(seed)
     {
         return None;
     }
