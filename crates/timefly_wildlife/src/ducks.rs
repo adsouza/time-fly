@@ -10,6 +10,9 @@ use bevy_mesh::Mesh;
 use timefly_core::fauna::ducks::{Duck, Role};
 use timefly_geom::{Builder, oval, profile, shaded_mesh_in, taper};
 
+mod paddles;
+pub use paddles::{Stroke, paddling};
+
 type Rgb = [u8; 3];
 
 /// What a duck looks like.
@@ -54,6 +57,11 @@ pub struct Model {
     pub head: Mesh,
     /// Where the neck turns, afloat and ashore.
     pub necks: [Vec3; 2],
+    /// The shank and the foot of one that swims ([`Stroke::place`]), and where its legs come out.
+    pub paddles: [Mesh; 2],
+    pub hips: [Vec3; 2],
+    /// Its size beside a mallard's.
+    pub size: f32,
 }
 
 /// The model's own length (m) before it is scaled.
@@ -814,6 +822,8 @@ pub fn model(plumage: Plumage) -> Model {
     hull(&mut body, &paint, chick);
     let mut standing = Vec::new();
     hull(&mut standing, &paint, chick);
+    let [toes, web] = paddles::foot();
+    let darker = paint.legs.map(|c| (f32::from(c) * 0.78) as u8);
     let mut under = Builder::default();
     legs(&mut under, paint.legs_long);
     standing.push((under, paint.legs));
@@ -822,6 +832,12 @@ pub fn model(plumage: Plumage) -> Model {
         ashore: mesh(standing, stands),
         head: mesh(head(&paint, chick), Vec3::ZERO),
         necks: [NECK * size, (NECK + stands) * size],
+        paddles: [
+            mesh(vec![(paddles::shank(), paint.legs)], Vec3::ZERO),
+            mesh(vec![(toes, paint.legs), (web, darker)], Vec3::ZERO),
+        ],
+        hips: paddles::HIPS.map(|hip| hip * size),
+        size,
     }
 }
 
@@ -829,6 +845,7 @@ pub fn model(plumage: Plumage) -> Model {
 mod tests {
     use super::*;
     use crate::test_support::bounds;
+    use bevy_transform::components::Transform;
 
     #[test]
     fn each_duck_is_its_own_size_and_sits_in_the_water() {
@@ -873,6 +890,32 @@ mod tests {
                 "{plumage:?}: {head_lo}"
             );
         }
+    }
+
+    #[test]
+    fn its_feet_push_back_spread_and_come_forward_folded_under_the_water() {
+        let duck = model(Plumage::Plain(Duck::Mallard));
+        let toes = Vec3::NEG_Y * 0.06;
+        let steps = 200;
+        let at = |k: usize| Stroke::at(k as f32 / steps as f32, 1.0);
+        let place = |k| at(k).place(Transform::IDENTITY, duck.hips[0], duck.size)[1];
+        for k in 0..steps {
+            let (now, next) = (place(k), place(k + 1));
+            let (from, to) = (now.transform_point(toes), next.transform_point(toes));
+            assert!(from.y < -0.06 && now.translation.y < -0.06, "{k}: {from}");
+            assert!(from.distance(to) < 0.02, "{k}: it jumps");
+            // Wide on the way back, and never wide halfway on the way forward.
+            if to.x < from.x - 1e-3 && k < 85 {
+                assert!(at(k).spread > 0.95, "{k}");
+            }
+        }
+        let (forward, back) = (at(0), at(90));
+        assert!(forward.shank > 0.5 && back.shank < -0.7);
+        assert!(at(145).spread < 0.4, "folded");
+        // Slack legs trail.
+        assert_eq!(Stroke::at(0.1, 0.0), Stroke::at(0.8, 0.0));
+        let ((lazy, _), (busy, _)) = (paddling(0.57, 0.0), paddling(0.57, 0.4));
+        assert!(busy > 3.0 * lazy && paddling(0.17, 0.4).0 > 1.5 * busy);
     }
 
     #[test]

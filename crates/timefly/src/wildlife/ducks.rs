@@ -4,9 +4,11 @@
 //! them aside for a boat. A duck that sees the fly turns to it, and one of the party quacks.
 use super::aquatic::unseen_tiles;
 use super::attention::{Response, Style};
-use super::street_animals::{Drawn, Look, Reach, fur_or_feathers, head_on, put};
+use super::street_animals::{
+    Drawn, Look, Reach, drawn_part, fur_or_feathers, head_on, point_at_swatches, put,
+};
 use super::*;
-use crate::application::dive::Waters;
+use crate::application::dive::{DiveState, WaterHere, Waters};
 use crate::application::view::Canals;
 use crate::audio::SoundAt;
 use crate::ships::boating::{Boating, OnRound};
@@ -26,12 +28,15 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, blended_height_m, curvature_drop_m};
 use timefly_core::vegetation::continent::continent_of_present;
 use timefly_landmarks::park::WATER_Y;
-use timefly_wildlife::ducks::{Plumage, model, tucked};
+use timefly_wildlife::ducks::{Plumage, Stroke, model, paddling, tucked};
 
 const REACH: Reach = Reach {
     spawn_m: 190.0,
     keep_m: 205.0,
 };
+/// Their feet are drawn this near (m), and fade out over the last of it.
+const FEET_M: f64 = 24.0;
+const FEET_FADE_M: std::ops::Range<f32> = 18.0..23.0;
 /// They fade out over this distance (m).
 const FADE_M: std::ops::Range<f32> = 155.0..185.0;
 /// How many tiles are looked at in a frame: those round the camera within half a second.
@@ -200,6 +205,9 @@ fn seek(
 struct Plumed {
     looks: [Look; 2],
     necks: [Vec3; 2],
+    paddles: [Handle<Mesh>; 2],
+    hips: [Vec3; 2],
+    size: f32,
     length_m: f32,
 }
 
@@ -210,6 +218,12 @@ impl Plumed {
             looks: [duck.afloat, duck.ashore]
                 .map(|body| Look::new([body, duck.head.clone()], meshes)),
             necks: duck.necks,
+            paddles: duck.paddles.map(|mut mesh| {
+                point_at_swatches(&mut mesh);
+                meshes.add(mesh)
+            }),
+            hips: duck.hips,
+            size: duck.size,
             length_m: plumage.length_m(),
         }
     }
@@ -233,7 +247,7 @@ fn setup(
     });
 }
 
-/// A duck's body or its head.
+/// A duck's body, its head, or a part of a leg.
 #[derive(Component, Clone, Copy)]
 struct DuckPart;
 
@@ -244,6 +258,69 @@ struct Swimming {
     drawn: Drawn,
     /// How far (m) it has moved out of a boat's way, or the fly's.
     aside: DVec2,
+    /// The shank and the foot of its left leg and its right one, while the fly is near.
+    legs: Option<[[Entity; 2]; 2]>,
+    /// How many strokes it has made with each.
+    strokes: f32,
+}
+
+impl Swimming {
+    fn despawn(&self, commands: &mut Commands) {
+        self.drawn.despawn(commands);
+        self.drop_legs(commands);
+    }
+
+    fn drop_legs(&self, commands: &mut Commands) {
+        for part in self.legs.iter().flatten().flatten() {
+            commands.entity(*part).try_despawn();
+        }
+    }
+
+    /// Its legs' places under `body` as it goes on paddling for `dt` seconds at `speed_mps`.
+    fn paddle(
+        &mut self,
+        plumed: &Plumed,
+        body: Transform,
+        pose: &Pose,
+        speed_mps: f32,
+        dt: f32,
+    ) -> Vec<(Entity, Transform)> {
+        // It kicks to stay tipped up, and hardly stirs asleep.
+        let speed = speed_mps.max(0.25 * pose.tip as f32);
+        let awake = 1.0 - 0.8 * pose.tucked as f32;
+        let (rate, hard) = paddling(plumed.length_m, speed);
+        self.strokes = (self.strokes + rate * awake * dt).fract();
+        let legs = self.legs.iter().flatten().zip(plumed.hips).zip([0.0, 0.5]);
+        legs.flat_map(|((parts, hip), behind)| {
+            let stroke = Stroke::at(self.strokes + behind, hard * awake);
+            parts
+                .iter()
+                .copied()
+                .zip(stroke.place(body, hip, plumed.size))
+        })
+        .collect()
+    }
+
+    /// Draws its legs, or takes them away, as the fly is `near` or not.
+    fn show_legs(
+        &mut self,
+        near: bool,
+        commands: &mut Commands,
+        plumed: &Plumed,
+        paint: &Handle<StandardMaterial>,
+    ) {
+        if near && self.legs.is_none() {
+            self.legs = Some([(); 2].map(|()| {
+                plumed.paddles.each_ref().map(|mesh| {
+                    let drawn = drawn_part(mesh.clone(), paint, FEET_FADE_M);
+                    commands.spawn((DuckPart, drawn)).id()
+                })
+            }));
+        } else if !near {
+            self.drop_legs(commands);
+            self.legs = None;
+        }
+    }
 }
 
 /// Where a duck's body and head are, `at` being its waterline or its feet in render space, and
@@ -279,6 +356,14 @@ fn stand(
     ([body, head_on(body, neck, turn)], noticed)
 }
 
+/// How high (m) a duck floats that swims at `y_m` on `wet`: at the surface over the nymph once it
+/// is `under` a park's pond, whose water from below lies on the ground that the park draws it over.
+fn floats_at_m(wet: &Wet, y_m: f64, under: Option<WaterHere>) -> f64 {
+    under
+        .filter(|_| wet.park)
+        .map_or(y_m, |water| water.level_m)
+}
+
 /// The boats near `eye` in region-local metres: the ends of each hull, and half its beam.
 fn hulls(
     boats: &Query<(&OnRound, &Transform), Without<DuckPart>>,
@@ -311,6 +396,7 @@ fn draw(
     origin: Res<RenderOrigin>,
     time: Res<Time<Virtual>>,
     held: Option<Res<HoldDucks>>,
+    dive: Option<Res<DiveState>>,
     boating: Option<Res<Boating>>,
     boats: Query<(&OnRound, &Transform), Without<DuckPart>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -320,7 +406,7 @@ fn draw(
 ) {
     let (Some(view), Some(mut looks)) = (view, looks) else {
         for (_, duck) in swimming.drain() {
-            duck.drawn.despawn(&mut commands);
+            duck.despawn(&mut commands);
         }
         return;
     };
@@ -331,7 +417,7 @@ fn draw(
         let party = ducks.tiles.get(tile).and_then(Option::as_ref);
         let keep = party.is_some_and(|p| *i < p.members.len() && away(p) <= REACH.keep_m);
         if !keep {
-            duck.drawn.despawn(&mut commands);
+            duck.despawn(&mut commands);
         }
         keep
     });
@@ -349,9 +435,20 @@ fn draw(
                 let look = &plumed.looks[usize::from(member.rests.is_some())];
                 let sight = Spottable::new(Find::duck(party.kind), plumed.length_m);
                 let at = party.pose(i, t).at;
+                let drawn = look.spawn(&mut commands, DuckPart, paint, at, FADE_M, sight);
+                let place = if member.rests.is_some() {
+                    "ashore"
+                } else {
+                    "afloat"
+                };
+                let name = Name::new(format!("{:?} {place}", party.kind));
+                commands.entity(drawn.parts[0]).insert(name);
                 Swimming {
-                    drawn: look.spawn(&mut commands, DuckPart, paint, at, FADE_M, sight),
+                    drawn,
                     aside: DVec2::ZERO,
+                    legs: None,
+                    // No two in time.
+                    strokes: 7.0 * member.own as f32,
                 }
             });
         }
@@ -361,6 +458,7 @@ fn draw(
     }
     let camera = origin.to_render(eye);
     let now = (time.elapsed_secs_wrapped(), time.delta_secs());
+    let under = dive.and_then(|dive| dive.view());
     let hulls = hulls(&boats, boating.as_deref(), &origin, eye.xz());
     let gives = 1.0 - (-GIVES_WAY_PER_S * f64::from(now.1)).exp();
     for ((tile, i), duck) in swimming.iter_mut() {
@@ -370,7 +468,9 @@ fn draw(
         let member = &party.members[*i];
         let afloat = member.rests.is_none();
         let mut pose = party.pose(*i, t);
+        let was_aside = duck.aside;
         if afloat {
+            pose.at.y = floats_at_m(&party.wet, pose.at.y, under);
             let here = pose.at.xz();
             let mut wants: DVec2 = (hulls.iter())
                 .map(|(hull, half)| gives_way(here, *hull, half + CLEAR_OF_BOAT_M))
@@ -401,6 +501,18 @@ fn draw(
         }
         for (part, to) in duck.drawn.parts.into_iter().zip(poses) {
             put(&mut commands, &mut parts, part, to);
+        }
+        let near = afloat && pose.at.distance(eye) < FEET_M;
+        duck.show_legs(near, &mut commands, plumed, &looks.paint);
+        if near {
+            // Over the next moment, so that one that is held still for a picture paddles too.
+            const SOON_S: f64 = 0.1;
+            let swims = party.pose(*i, t + SOON_S).at.distance(party.pose(*i, t).at) / SOON_S;
+            let dodges = duck.aside.distance(was_aside) / f64::from(now.1).max(1e-3);
+            let speed = (swims + dodges) as f32;
+            for (part, to) in duck.paddle(plumed, poses[0], &pose, speed, now.1) {
+                put(&mut commands, &mut parts, part, to);
+            }
         }
         // One quacks for them all.
         if noticed
@@ -452,6 +564,58 @@ mod tests {
         let near = Vec3::new(2.0, 0.5, 0.5);
         let (looks, noticed) = bill(Pose { tip: 1.0, ..AFLOAT }, near);
         assert!(looks.y > 0.1 && noticed == 1, "{looks}");
+    }
+
+    #[test]
+    fn its_feet_go_under_the_water_with_it_and_faster_when_it_hurries() {
+        let mut meshes = Assets::<Mesh>::default();
+        let plumed = Plumed::new(Plumage::Duckling, &mut meshes);
+        let legs = [[1, 2], [3, 4]].map(|leg| leg.map(|k| Entity::from_raw_u32(k).unwrap()));
+        let mut duck = Swimming {
+            drawn: Drawn {
+                parts: legs[0],
+                response: Response::default(),
+            },
+            aside: DVec2::ZERO,
+            legs: Some(legs),
+            strokes: 0.0,
+        };
+        let body = Transform::from_xyz(5.0, 2.0, 1.0);
+        let mut strokes = |speed: f32| {
+            let mut made = 0.0;
+            for _ in 0..100 {
+                let before = duck.strokes;
+                let placed = duck.paddle(&plumed, body, &AFLOAT, speed, 0.01);
+                assert_eq!(placed.len(), 4);
+                assert!(placed.iter().all(|(_, to)| to.translation.y < 2.0));
+                made += (duck.strokes - before).rem_euclid(1.0);
+            }
+            made
+        };
+        let (still, hurried) = (strokes(0.0), strokes(0.6));
+        assert!(still > 0.5 && hurried > 3.0 * still, "{still} {hurried}");
+    }
+
+    #[test]
+    fn on_a_parks_pond_it_floats_at_the_surface_that_the_fly_sees_from_below() {
+        let pond = Wet {
+            water: Water::Lake,
+            level_m: 16.6,
+            depth_m: 1.5,
+            park: true,
+        };
+        let bed = timefly_core::flight::dive::Column {
+            bed_m: 14.4,
+            level_m: 15.9,
+        };
+        let under = Some(WaterHere::new(bed, Water::Lake, 15.5));
+        assert_eq!(floats_at_m(&pond, 16.6, None), 16.6);
+        assert_eq!(floats_at_m(&pond, 16.6, under), 15.9);
+        let lake = Wet {
+            park: false,
+            ..pond
+        };
+        assert_eq!(floats_at_m(&lake, 16.6, under), 16.6);
     }
 
     #[test]
