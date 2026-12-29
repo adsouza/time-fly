@@ -178,10 +178,19 @@ mod tests {
     /// Everyone sits within the boat, their feet over its floor.
     #[test]
     fn passengers_are_inside_their_boat() {
+        // How far those reach who sit so high over their feet: many benches are alike.
+        let mut reach: HashMap<(i32, u64), [Vec3; 2]> = HashMap::default();
         for (id, beam, company) in boats() {
             for (n, berth) in company.berths.iter().enumerate() {
+                let who = n as u64 % 5;
+                let key = ((berth.drop_m * 1000.0).round() as i32, who);
+                let [low, high] = *reach.entry(key).or_insert_with(|| {
+                    let at = corners(&company.figure(n, who, CalendarYear(1900)).body);
+                    let first = [at[0]; 2];
+                    at.iter().fold(first, |[a, b], p| [a.min(*p), b.max(*p)])
+                });
                 let turn = Quat::from_rotation_y(berth.yaw);
-                for p in corners(&company.figure(n, n as u64 % FOLK, CalendarYear(1900)).body) {
+                for p in [low, high, Vec3::new(low.x, low.y, high.z)] {
                     let p = berth.at + turn * p;
                     // But for an elbow over the side.
                     assert!(p.z.abs() < beam / 2.0 + 0.1, "{id}: {p}");

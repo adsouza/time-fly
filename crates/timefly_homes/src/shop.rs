@@ -949,6 +949,33 @@ fn tables(shop: &Shop, room: &mut Filled) {
 
 /// Makes the room of `shop` at `hour`.
 pub fn shop_room(shop: &Shop, hour: Hour) -> ShopRoom {
+    let shell = fitted_out(shop);
+    let (home, furniture) = (&shell.home, &shell.furniture);
+    ShopRoom {
+        people: staffed(home, furniture, (shop.trade, &shell.style), hour),
+        deep: shell.deep,
+        meshes: shell.meshes(hour),
+    }
+}
+
+/// A shop's room with all that is in it but people.
+pub(crate) struct Fitted {
+    home: Home,
+    style: Style,
+    furniture: Furniture,
+    things: Vec<Patch>,
+    /// Where the window's middle is, and half its width.
+    glass: [f32; 2],
+    pub deep: f32,
+}
+
+impl Fitted {
+    pub fn meshes(self, hour: Hour) -> Vec<(S, Mesh)> {
+        meshes(&self.home, &self.furniture, self.things, hour, self.glass)
+    }
+}
+
+pub(crate) fn fitted_out(shop: &Shop) -> Fitted {
     let place = Place {
         kit: "",
         form: "",
@@ -1056,9 +1083,12 @@ pub fn shop_room(shop: &Shop, hour: Hour) -> ShopRoom {
         }
     }
     let (furniture, things) = (room.out, room.things);
-    ShopRoom {
-        people: staffed(&home, &furniture, (shop.trade, &style), hour),
-        meshes: meshes(&home, &furniture, things, hour, glass),
+    Fitted {
+        home,
+        style,
+        furniture,
+        things,
+        glass,
         deep,
     }
 }

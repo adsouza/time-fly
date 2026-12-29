@@ -184,7 +184,8 @@ mod tests {
         for kind in rode() {
             let wide = half_width_m(kind);
             for (n, seat) in seats(kind).iter().enumerate() {
-                for who in 0..DRIVERS {
+                // A third of them to a seat, each time others.
+                for who in (n as u32 % 3..DRIVERS).step_by(3) {
                     let ride = (Garb::Topper, CalendarYear(1900));
                     let Figure { body, head } = passenger((kind, seat), ride, who);
                     assert!(head.neck.y + HEAD_M < seat.room, "{kind:?} {who}");

@@ -41,14 +41,14 @@ fn every_food_shops_room_holds_its_goods() {
         for year in YEARS {
             for seed in 0..5 {
                 let shop = some(trade, year, seed);
-                let room = shop_room(&shop, hour(0.0));
-                let half = shop.width / 2.0 - 0.1;
+                let room = fitted_out(&shop);
+                let (deep, half) = (room.deep, shop.width / 2.0 - 0.1);
                 let mut corners = 0;
-                for (s, m) in &room.meshes {
+                for (s, m) in &room.meshes(hour(0.0)) {
                     corners += m.count_vertices();
                     for p in points(m) {
                         let within = p.x.abs() < half + 0.02
-                            && (-room.deep - 0.02..0.0 + 1e-3).contains(&p.z)
+                            && (-deep - 0.02..0.0 + 1e-3).contains(&p.z)
                             && (FLOOR_Y - 0.01..CEILING_Y + 0.01).contains(&p.y);
                         assert!(within, "{shop:?} {s:?} {p}");
                     }
@@ -64,9 +64,9 @@ fn every_food_shops_room_holds_its_goods() {
 fn a_shop_is_lit_after_dark() {
     for trade in Trade::ALL {
         for year in YEARS {
-            let room = shop_room(&some(trade, year, 1), hour(1.0));
+            let room = fitted_out(&some(trade, year, 1));
             let (mut sum, mut n) = (0.0, 0);
-            for (_, m) in &room.meshes {
+            for (_, m) in &room.meshes(hour(1.0)) {
                 let Some(VertexAttributeValues::Float32x4(c)) = m.attribute(Mesh::ATTRIBUTE_COLOR)
                 else {
                     panic!("no colours");

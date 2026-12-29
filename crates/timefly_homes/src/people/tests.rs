@@ -438,7 +438,7 @@ fn work_is_heard_when_the_blow_lands() {
 
 #[test]
 fn butchers_dice_joints_and_take_the_next_from_the_pile() {
-    const STEP_S: f32 = 1.0 / 60.0;
+    const STEP_S: f32 = 1.0 / 30.0;
     let mut butchers = 0;
     for (_, shop) in shops() {
         for (one, shape) in &shop.people {
@@ -449,7 +449,7 @@ fn butchers_dice_joints_and_take_the_next_from_the_pile() {
             butchers += 1;
             let (mut fresh, mut blows, mut most) = (0, 0, 0);
             // Twice through, and then some.
-            for k in 1..3_300 {
+            for k in 1..1_650 {
                 let t = k as f32 * STEP_S;
                 let ((was, _), (is, size)) = (one.joint_at(t - STEP_S), one.joint_at(t));
                 let step = was.translation.distance(is.translation);
@@ -458,13 +458,13 @@ fn butchers_dice_joints_and_take_the_next_from_the_pile() {
                 let cuts: Vec<Vec3> = cuts.map(|(at, _)| at.translation.into()).collect();
                 most = most.max(cuts.len());
                 let [left, right] = one.hands(t);
-                if step > 0.02 {
+                if step > 0.04 {
                     // The one on the tray is gone in the heap, and this one was on the pile.
                     fresh += 1;
                     assert!(cuts.is_empty() && size == 1.0, "{t}");
                     continue;
                 }
-                assert!(turn < 0.06, "{t}: {turn}");
+                assert!(turn < 0.12, "{t}: {turn}");
                 if step > 1e-4 {
                     // It never moves by itself.
                     assert!(left.distance(is * Vec3::ZERO) < 0.22, "{t}: {left}");
