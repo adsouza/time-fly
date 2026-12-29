@@ -19,8 +19,10 @@ use crate::deep_time::YearsBp;
 use crate::flight::bed::BedMix;
 use crate::flight::dive::Water;
 use crate::maritime::sea_ice::global_temperature_c;
+use crate::ranges::any;
 use crate::region::biome::BiomeClass;
 use crate::region::noise::gradient_noise2;
+use crate::vegetation::cultivated::PLANTS;
 
 /// Something that grows, or lies dead, on the bed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -35,7 +37,7 @@ pub enum Grown {
     Reed,
     /// Horsetails, where reeds stood later.
     Horsetail,
-    /// Water lilies: stalks from the mud and pads on the surface.
+    /// Water lilies: stalks from the mud, pads on the surface and white or pink flowers among them.
     Lily,
     /// A sunken trunk.
     Log,
@@ -64,6 +66,10 @@ pub enum Grown {
     Sponge,
     /// Domes laid down by microbes.
     Stromatolite,
+    /// The sacred lotus: round leaves held above the water, and great pink flowers over them.
+    Lotus,
+    /// North America's lotus, whose flowers are pale yellow.
+    YellowLotus,
 }
 
 /// The two sizes of tile on which things grow, by how far off they are seen.
@@ -122,7 +128,7 @@ const FIRM: BedMix = [0.0, 0.05, 0.8, 1.0];
 const ANY: BedMix = [0.6, 1.0, 1.0, 1.0];
 
 impl Grown {
-    pub const ALL: [Grown; 21] = [
+    pub const ALL: [Grown; 23] = [
         Grown::Ribbonweed,
         Grown::Pondweed,
         Grown::Stonewort,
@@ -144,6 +150,8 @@ impl Grown {
         Grown::Stromatoporoid,
         Grown::Sponge,
         Grown::Stromatolite,
+        Grown::Lotus,
+        Grown::YellowLotus,
     ];
 
     /// Whether it belongs to a reef.
@@ -166,7 +174,16 @@ impl Grown {
 
     /// Whether it stands up through the surface, or lies on it.
     pub fn breaks_surface(self) -> bool {
-        matches!(self, Grown::Reed | Grown::Horsetail | Grown::Lily)
+        matches!(
+            self,
+            Grown::Reed | Grown::Horsetail | Grown::Lily | Grown::Lotus | Grown::YellowLotus
+        )
+    }
+
+    /// Whether it is seen on the water from the air. The reeds that stand in the water's edge there
+    /// are the land's plants ([`PlantKind::Bulrush`](super::kinds::PlantKind::Bulrush)).
+    pub fn on_the_water(self) -> bool {
+        matches!(self, Grown::Lily | Grown::Lotus | Grown::YellowLotus)
     }
 
     /// Whether it lives in `water`.
@@ -176,7 +193,7 @@ impl Grown {
             // Leaves that stream need a current, or at least stand it.
             Ribbonweed => matches!(water, Water::River { .. } | Water::Lake),
             Pondweed => water != Water::Sea,
-            Lily => match water {
+            Lily | Lotus | YellowLotus => match water {
                 Water::River { half_width_m } => half_width_m < 25.0,
                 water => water == Water::Lake,
             },
@@ -234,6 +251,13 @@ impl Grown {
                 patch_m: 30.0,
                 warmth_c: [6.0, 60.0],
                 ..fresh([0.0, 110.0], [0.8, 2.6], 0.35, [1.0, 2.6])
+            },
+            // In shallower water than the lilies.
+            Lotus | YellowLotus => Needs {
+                plot: Plot::Large,
+                patch_m: 38.0,
+                warmth_c: [9.0, 60.0],
+                ..fresh([0.0, 2.6], [0.25, 1.7], 0.3, [1.0, 2.6])
             },
             Log => Needs {
                 ma: [0.0, 375.0],
@@ -412,6 +436,16 @@ impl Habitat {
             && within(SPONGE_REEF_MA, self.age.myr())
     }
 
+    /// Whether this is a part of the world where a lotus grows; other kinds are at home anywhere.
+    fn at_home(&self, kind: Grown) -> bool {
+        let areas = match kind {
+            Grown::Lotus => &PLANTS.lotus,
+            Grown::YellowLotus => &PLANTS.yellow_lotus,
+            _ => return true,
+        };
+        any(areas, self.age, self.lat_deg, self.lon_deg)
+    }
+
     /// The kinds that live here, with how many of each a square metre holds where they thrive.
     pub fn kinds(&self, plot: Plot) -> Vec<(Grown, f32)> {
         if self.lifeless() {
@@ -427,6 +461,7 @@ impl Habitat {
                 && within(needs.warmth_c, warmth)
                 && (reefs || !g.of_reef())
                 && (*g != Grown::Log || wooded(self.biome))
+                && self.at_home(*g)
         };
         let thrives = |g: Grown| {
             let share = match g {
@@ -436,7 +471,7 @@ impl Habitat {
                 {
                     0.15
                 }
-                Grown::Lily if self.brisk => 0.0,
+                Grown::Lily | Grown::Lotus | Grown::YellowLotus if self.brisk => 0.0,
                 Grown::Sponge if self.sponge_reefs() => 4.0,
                 _ => 1.0,
             };
@@ -549,6 +584,7 @@ pub fn growths(
             let tall_m = match kind {
                 // Up through the surface, or up to it.
                 Grown::Reed | Grown::Horsetail => tall.max(depth + 0.7),
+                Grown::Lotus | Grown::YellowLotus => tall.max(depth + 0.55),
                 Grown::Lily => depth,
                 Grown::Kelp => tall.min(depth - 0.4),
                 Grown::Pondweed | Grown::Ribbonweed | Grown::Seagrass | Grown::Seaweed => {
@@ -813,5 +849,24 @@ mod tests {
         for g in grow() {
             assert_eq!((g.at / side).floor().as_ivec2(), IVec2::new(-7, 12));
         }
+    }
+
+    #[test]
+    fn lotuses_keep_to_their_homes() {
+        let pond = |ma, lat_deg, lon_deg| {
+            let here = Habitat {
+                lat_deg,
+                lon_deg,
+                ..fresh(Water::Lake, ma, BiomeClass::TemperateBroadleaf)
+            };
+            let all = found(&here, MUD, 1.0);
+            assert!(all.contains(&Grown::Lily));
+            [Grown::Lotus, Grown::YellowLotus].map(|g| all.contains(&g))
+        };
+        assert_eq!(pond(0.0, 30.25, 120.14), [true, false], "Hangzhou");
+        assert_eq!(pond(0.005, 26.0, 82.0), [true, false], "the Ganges");
+        assert_eq!(pond(0.0, 38.9, -76.9), [false, true], "Washington");
+        assert_eq!(pond(0.0, 51.5, 0.0), [false, false], "Essex");
+        assert_eq!(pond(60.0, 30.25, 120.14), [false, false]);
     }
 }

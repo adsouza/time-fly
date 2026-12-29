@@ -88,5 +88,12 @@
     {"lat": [51.7, 53.2], "lon": [-4.2, -2.8], "note": "the Welsh mountains"},
     {"lat": [50.4, 51.25], "lon": [-4.2, -3.3], "note": "Dartmoor and Exmoor"},
     {"lat": [52.7, 53.3], "lon": [-6.6, -6.1], "note": "the Wicklow Mountains"}
-  ]
+  ],
+  "lotus": [
+    {"lat": [5, 33], "lon": [68, 100], "note": "India and Burma"},
+    {"lat": [0, 48.5], "lon": [100, 142], "note": "China, Indochina, Korea, Japan and the Amur"},
+    {"lat": [-19, -10], "lon": [128, 146], "note": "northern Australia"},
+    {"lat": [45.3, 46.8], "lon": [47, 49.5], "note": "the Volga's delta"}
+  ],
+  "yellow_lotus": [{"lat": [25, 43.5], "lon": [-98, -74], "note": "eastern North America"}]
 }

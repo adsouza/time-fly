@@ -310,17 +310,19 @@ pub(super) fn plant_bed(
         let side = plot.tile_m();
         let floor = TileFloor::read(&waters, tile.as_dvec2() * side, side);
         let middle = (tile.as_dvec2() + 0.5) * side;
-        let all = growths(tile, plot, &read.here, |p| {
+        let ground = |p| {
             if wrecks.iter().any(|w| w.holds(p)) {
                 return None;
             }
-            let ground = ground_at(&floor, &bed, &region, p).filter(|_| !waters.too_salt(p));
-            ground.filter(|(_, depth)| looked.shows(*depth))
-        });
-        let all: Vec<_> = all
-            .into_iter()
-            .filter(|g| !looked.from_air || !g.kind.breaks_surface())
-            .collect();
+            ground_at(&floor, &bed, &region, p).filter(|_| !waters.too_salt(p))
+        };
+        // From the air, what lies on the water and what shows through it.
+        let seen = |g: &Growth| {
+            let shows = |at| ground(at).is_some_and(|(_, depth)| looked.shows(depth));
+            !looked.from_air || g.kind.on_the_water() || !g.kind.breaks_surface() && shows(g.at)
+        };
+        let all = growths(tile, plot, &read.here, ground);
+        let all: Vec<_> = all.into_iter().filter(seen).collect();
         let planted = plant(&all, &floor, middle, read.drift);
         let mut entity = commands.spawn((
             Name::new("Growth on the bed"),
