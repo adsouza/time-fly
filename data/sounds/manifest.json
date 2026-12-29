@@ -738,11 +738,11 @@
     },
     {
       "file": "people/cleaver_1.ogg",
-      "title": "knife-chop.mp3",
-      "author": "jstan904",
-      "source": "https://freesound.org/people/jstan904/sounds/444023/",
+      "title": "Chop on cuttingboard",
+      "author": "SunBanana",
+      "source": "https://freesound.org/people/SunBanana/sounds/862542/",
       "licence": "CC0-1.0",
-      "edits": "cut 1.67-2.02 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+      "edits": "cut 0.16-0.50 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
       "file": "people/cleaver_2.ogg",
@@ -750,7 +750,7 @@
       "author": "SunBanana",
       "source": "https://freesound.org/people/SunBanana/sounds/862542/",
       "licence": "CC0-1.0",
-      "edits": "cut 0.16-0.50 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+      "edits": "cut 0.16-0.50 s, slowed 8 %, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
       "file": "people/scissors_1.ogg",

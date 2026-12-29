@@ -183,7 +183,8 @@ mod tests {
                 let turn = Quat::from_rotation_y(berth.yaw);
                 for p in corners(&company.figure(n, n as u64 % FOLK, CalendarYear(1900)).body) {
                     let p = berth.at + turn * p;
-                    assert!(p.z.abs() < beam / 2.0 + 0.05, "{id}: {p}");
+                    // But for an elbow over the side.
+                    assert!(p.z.abs() < beam / 2.0 + 0.1, "{id}: {p}");
                     assert!(p.y > 0.05, "{id}: {p}");
                 }
             }

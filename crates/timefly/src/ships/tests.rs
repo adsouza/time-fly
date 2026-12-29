@@ -19,6 +19,7 @@ use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::settlement::bce_age;
 use timefly_core::terrain::LodSettings;
 
+use super::company::Taken;
 use super::*;
 use crate::fly_camera::FlyState;
 use crate::region::RegionSnapshotChanged;
@@ -1041,7 +1042,11 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 Visibility::Inherited
             };
             assert_eq!(sails, vec![look; kit.sails.len()]);
+            let aboard = parts.iter().filter(|e| world.get::<Taken>(**e).is_some());
+            let aboard = aboard.count();
+            assert!(!furled || aboard == 0);
             let whole = kit.body.len() + sails.len() + smoke + oars + wheels + scopes + crew;
+            let whole = whole + aboard;
             assert_eq!(parts.len(), whole + below.map_or(0, |_| 1 + screws));
             smoking += usize::from(smoke > 0);
             rowed += usize::from(oars > 0);
