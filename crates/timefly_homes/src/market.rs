@@ -17,7 +17,7 @@ use crate::furnish::Furniture;
 use crate::goods::{self, Ware};
 use crate::layout::Role;
 use crate::light::light;
-use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, shade, tint};
+use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, shade};
 use crate::people::{Perch, Person, Shape, Table, To};
 use crate::plan::{Gap, Home, Opening, Room, Run, Way};
 use crate::rooms::ShopFinish;
