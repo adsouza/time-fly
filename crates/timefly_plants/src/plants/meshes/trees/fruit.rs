@@ -4,6 +4,7 @@
 //! crown alone.
 
 use super::super::cacti;
+use super::super::round::Round;
 use super::*;
 use crate::plants::material::LEAF_GROVE;
 use crate::plants::material::LEAF_ORCHARD;
@@ -329,6 +330,51 @@ fn sway(p: Vec3) -> f32 {
     0.1 + BROADLEAF_SWAY * p.y.clamp(0.0, 1.0)
 }
 
+/// A pear's outline from close by: the way down it (-1 to 1), and its share of the half width.
+const PEAR: [(f32, f32); 11] = [
+    (-1.05, 0.0),
+    (-1.0, 0.2),
+    (-0.82, 0.36),
+    (-0.6, 0.47),
+    (-0.32, 0.62),
+    (-0.04, 0.87),
+    (0.2, 1.09),
+    (0.42, 1.16),
+    (0.66, 1.05),
+    (0.88, 0.74),
+    (1.06, 0.0),
+];
+/// How much larger the round fruit are than the coarse ones that they hide.
+const ROUNDED: f32 = 1.07;
+
+/// The same fruit from close by.
+fn hang_round(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3]) {
+    let long = fruit.half * fruit.long;
+    let round = |size: f32| Round {
+        middle: at - Vec3::Y * long,
+        axis: Vec3::NEG_Y,
+        long: long * size,
+        half: fruit.half * size,
+    };
+    b.close_up(|b| match fruit.shape {
+        Shape::Round => {
+            b.paint(colour);
+            round(ROUNDED).oval(b, sway);
+        }
+        Shape::Pear => {
+            b.paint(colour);
+            round(1.0).lathe(b, &PEAR, sway);
+        }
+        Shape::Spiky => {
+            // Dark between the spikes.
+            b.paint(colour.map(|c| c * 0.62));
+            round(1.2).oval(b, sway);
+            b.paint(colour.map(|c| c * 1.1));
+            round(1.2).spikes(b, (90, 0.17, 0.17), sway);
+        }
+    });
+}
+
 /// One fruit hanging down from `at`, `plain` where it is seen from further off.
 fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], plain: bool) {
     // Each ring's way down the fruit and its share of the half width; then the sides.
@@ -356,6 +402,9 @@ fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], pla
             5,
         ),
     };
+    if !plain {
+        hang_round(b, at, fruit, colour);
+    }
     let length = 2.0 * fruit.half * fruit.long;
     b.paint(colour);
     b.tube(
@@ -524,6 +573,40 @@ pub(super) fn hang(
         hang_one(b, at, &fruit, colour, mid);
         if !mid && n % 10 < bearing.split {
             split(b, at, out, &fruit);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn places(mesh: &Mesh) -> Vec<Vec3> {
+        let places = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+        let places = places.as_float3().unwrap();
+        places.iter().map(|p| Vec3::from(*p)).collect()
+    }
+
+    /// Both are drawn close by, so a corner of the coarse fruit would show.
+    #[test]
+    fn the_round_fruit_hides_the_coarse_one() {
+        for fruit in [ORANGE, LEMON, PERSIMMON, CACAO.fruit[0], PEARS.fruit[0]] {
+            let mut b = PlantBuilder::new(Normals::AsGiven);
+            hang_one(&mut b, Vec3::Y, &fruit, [0.5; 3], false);
+            let meshes = b.finish();
+            // The round one's outline: each ring's height, and how far in its flat sides lie.
+            let mut outline: Vec<(f32, f32)> = places(&meshes.close.unwrap())
+                .iter()
+                .map(|p| (p.y, p.xz().length() * (PI / 12.0).cos()))
+                .collect();
+            outline.sort_by(|a, b| a.0.total_cmp(&b.0));
+            for p in places(&meshes.opaque.unwrap()) {
+                let above = outline.iter().find(|o| o.0 >= p.y).unwrap();
+                let below = outline.iter().rev().find(|o| o.0 <= p.y).unwrap();
+                let share = (p.y - below.0) / (above.0 - below.0).max(1e-6);
+                let out = below.1 + (above.1 - below.1) * share;
+                assert!(p.xz().length() <= out, "{fruit:?}: {p} past {out}");
+            }
         }
     }
 }

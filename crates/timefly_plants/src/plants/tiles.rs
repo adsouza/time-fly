@@ -449,6 +449,8 @@ fn reach_of_mesh(mesh: &Mesh) -> f32 {
 pub struct PlantAssets {
     pub(super) canopy: Handle<PlantMaterial>,
     meshes: HashMap<PoolKey, VariantHandles>,
+    /// The kinds' close-up meshes ([`super::close_fruit`]), by variant.
+    close: HashMap<PlantKind, [Handle<Mesh>; PLANT_VARIANTS]>,
     /// One material per class and surface: each class has its own thinning, cap and far colour
     /// (`PlantLook::thin`, `PlantLook::far`; ruling R9-1).
     materials: HashMap<(SizeClass, PlantSurface), Handle<PlantMaterial>>,
@@ -473,6 +475,11 @@ impl PlantAssets {
     /// The field boulders' meshes for `lod`, by shape.
     pub fn boulder_meshes(&self, lod: PlantLod) -> &[Handle<Mesh>] {
         &self.boulder_meshes[lod as usize]
+    }
+
+    /// What is drawn over a plant of `kind` near the eye, if anything is.
+    pub(super) fn close_mesh(&self, kind: PlantKind, variant: usize) -> Option<&Handle<Mesh>> {
+        self.close.get(&kind).map(|m| &m[variant])
     }
 
     /// The material of a class's surface.
@@ -536,9 +543,14 @@ fn load_plant_assets(
     let start = Instant::now();
     let palette = images.add(palette_image());
     let mut handles = HashMap::new();
+    let mut close = HashMap::new();
     for kind in PlantKind::ALL {
         for &lod in plant_lods(kind) {
-            let variants = plant_meshes(kind, lod);
+            let mut variants = plant_meshes(kind, lod);
+            let rounded: Vec<_> = variants.iter_mut().filter_map(|v| v.close.take()).collect();
+            if let Ok(rounded) = <[Mesh; PLANT_VARIANTS]>::try_from(rounded) {
+                close.insert(kind, rounded.map(|m| meshes.add(m)));
+            }
             for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
                 let mut radii = [0.0; PLANT_VARIANTS];
                 let parts: Vec<Option<Handle<Mesh>>> = variants
@@ -609,6 +621,7 @@ fn load_plant_assets(
     commands.insert_resource(PlantAssets {
         canopy: materials.add(canopy),
         meshes: handles,
+        close,
         materials: by_class,
         crowd_materials,
         boulder_meshes,
