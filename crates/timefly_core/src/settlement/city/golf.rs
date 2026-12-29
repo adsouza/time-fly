@@ -61,6 +61,9 @@ pub enum Shape {
     /// A strip of a paddock's grass ([`crate::fauna::paddocks`]), which is no part of a course: rough
     /// alone, with nothing mown. No course's record holds one.
     Meadow,
+    /// The dirt of a tank circuit ([`crate::transport::tanks`]), churned by tracks: no part of a
+    /// course either.
+    Dirt,
 }
 
 impl Shape {
@@ -79,7 +82,7 @@ impl Shape {
             Shape::Fairway | Shape::Green => 45.0,
             Shape::Tee => 14.0,
             Shape::Meadow => 10.0,
-            Shape::Bunker | Shape::Water => 0.0,
+            Shape::Bunker | Shape::Water | Shape::Dirt => 0.0,
         }
     }
 }

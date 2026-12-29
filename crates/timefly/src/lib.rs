@@ -15,7 +15,7 @@ pub use timefly_shell::{
     escalators, flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table,
     grid_load, hydro, idle_views, landmarks, landuse, navigation, night, railways, region,
     render_origin, resume, scatter, scene, session, settings, sky, spotting, storage, subway,
-    swings, tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
+    swings, tables, tanks, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, updates, window_memory};
@@ -408,6 +408,7 @@ pub fn app(
                 airships::AirshipsPlugin,
                 balloons::BalloonsPlugin,
                 warplanes::WarplanesPlugin,
+                tanks::TanksPlugin,
             ),
             (landmarks::LandmarksPlugin, swings::SwingsPlugin),
             volcano::VolcanoPlugin,

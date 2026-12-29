@@ -22,7 +22,7 @@ use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::farms::Livestock;
 use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
-use crate::transport::{cable, stock::Car};
+use crate::transport::{cable, stock::Car, tanks::Tank};
 use crate::voxel::RockKind;
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -34,6 +34,7 @@ pub enum Section {
     ExtinctAnimals,
     Boats,
     Trains,
+    Tanks,
     Aircraft,
     Phenomena,
     Volcanoes,
@@ -71,7 +72,12 @@ impl Chapter {
     pub fn sections(self) -> Vec<Section> {
         match self {
             Chapter::Animals => vec![Section::LivingAnimals, Section::ExtinctAnimals],
-            Chapter::Vehicles => vec![Section::Boats, Section::Trains, Section::Aircraft],
+            Chapter::Vehicles => vec![
+                Section::Boats,
+                Section::Trains,
+                Section::Tanks,
+                Section::Aircraft,
+            ],
             Chapter::Phenomena => vec![Section::Phenomena],
             Chapter::Landmarks => {
                 let types = LandmarkType::ALL.map(Section::Landmarks);
@@ -89,6 +95,7 @@ impl Section {
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
             Section::Trains => "Trains, trams, buses, trucks, tractors, carts and cable cars",
+            Section::Tanks => "Tanks",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -244,6 +251,10 @@ impl Find {
 
     pub fn warplane(class: Warplane) -> Find {
         Find::known(&variant_id("warplane", class))
+    }
+
+    pub fn tank(class: Tank) -> Find {
+        Find::known(&variant_id("tank", class))
     }
 
     pub fn phenomenon(what: Phenomenon) -> Find {
@@ -836,6 +847,13 @@ impl Catalogue {
             COMBINE_HARVESTER,
         ]) {
             self.add(id.into(), name, Section::Trains);
+        }
+        for class in Tank::all() {
+            self.add(
+                variant_id("tank", class),
+                class.frame().name,
+                Section::Tanks,
+            );
         }
         for model in Model::ALL {
             let name = model.airframe().name;

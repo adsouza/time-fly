@@ -99,6 +99,10 @@
 //! `--warplane=D[,AZ[,ID]]` does the same for the leader of the military flight `ID` (the
 //! region's first, if none), its azimuth round from astern (default 60).
 //!
+//! `--tank=D[,AZ[,ID]]` does the same for the first tank on the training ground `ID` (as
+//! `data/military/tank_grounds.json` names it; the region's first, if none), `AZ` degrees round
+//! from astern (default 60) and `0.25 D` above it.
+//!
 //! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
 //! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
 //!
@@ -2714,6 +2718,9 @@ enum Craft {
     /// The leader of the military flight of this id (the region's first, if none), its azimuth
     /// round from astern.
     Warplane(Option<String>),
+    /// The first tank on the training ground of this id (the region's first, if none), its azimuth
+    /// round from astern.
+    Tank(Option<String>),
     /// The bus of this number, once one is chosen, its azimuth round from astern.
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
@@ -2774,7 +2781,7 @@ impl AloftFollow {
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
-            "airship", "warplane", "balloon", "bus", "truck", "crane", "farm",
+            "airship", "warplane", "balloon", "bus", "tank", "truck", "crane", "farm",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2788,6 +2795,7 @@ impl AloftFollow {
         let (craft, most, azimuth) = match kind {
             "airship" => (Craft::Airship(id), 3, 60.0),
             "warplane" => (Craft::Warplane(id), 3, 60.0),
+            "tank" => (Craft::Tank(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
             "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
@@ -2816,7 +2824,8 @@ impl AloftFollow {
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
-                     --bus=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
+                     --tank=<metres>[,<degrees>[,<ground>]], --bus=<metres>[,<degrees>], \
+                     --crane=<metres>[,<degrees>], \
                      --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]]"
             )),
@@ -2853,6 +2862,16 @@ impl AloftFollow {
                 let pose = circuit.pose(now);
                 let at = pose.position(circuit.height_m(ground), DVec3::ZERO);
                 (at, pose.yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Tank(id) => {
+                let drive = timefly_core::transport::tanks::drives(&grid.spec)
+                    .into_iter()
+                    .find(|d| id.as_ref().is_none_or(|id| *id == d.ground))?;
+                let pose = drive.pose(now, 0, ground);
+                let ahead = pose.turn * DVec3::X;
+                let yaw = (-ahead.z).atan2(ahead.x);
+                let middle = pose.at + DVec3::Y * 1.2;
+                (middle, yaw + std::f64::consts::PI + azimuth)
             }
             Craft::Balloon => {
                 let near = timefly_core::aviation::balloons::balloons(&grid.spec)
@@ -2912,7 +2931,7 @@ fn follow_aloft(
         return;
     };
     let rise = match follow.craft {
-        Craft::Bus(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
+        Craft::Bus(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
         _ => -0.1,
     };
@@ -5049,6 +5068,8 @@ mod tests {
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         let bus = parse("--bus=25").unwrap();
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
+        let tank = parse("--tank=20,-60,kubinka").unwrap();
+        assert_eq!(tank.craft, Craft::Tank(Some("kubinka".into())));
         let truck = parse("--truck=30,-70,2").unwrap();
         assert_eq!(truck.craft, Craft::Truck(None, Some(2)));
         let farm = parse("--farm=12,-40,combine").unwrap();
