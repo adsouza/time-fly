@@ -18,6 +18,7 @@ pub mod ducks;
 pub mod early;
 pub mod fauna;
 pub mod grazers;
+pub mod great_herds;
 pub mod herds;
 pub mod horses;
 pub mod limbs;

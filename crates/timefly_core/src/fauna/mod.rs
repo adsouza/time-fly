@@ -13,6 +13,7 @@ pub mod basking;
 pub mod cenozoic;
 pub mod colonies;
 pub mod ducks;
+pub mod great_herds;
 pub mod haulouts;
 pub mod modern;
 pub mod paddocks;
