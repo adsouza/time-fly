@@ -73,7 +73,7 @@ pub const MARKS: u8 = ELEVATED | ARCHES | MOUTH_FIRST | MOUTH_LAST;
 /// Empty when the tile has no classes.
 pub fn classes(raw: &[u8]) -> Vec<u8> {
     let hash = crate::sha256::sha256(raw);
-    let mut data = include_bytes!("../../../../data/railways/traffic.bin").as_slice();
+    let mut data = crate::packed::packed_bytes!("railways/traffic.bin");
     while let Some((header, rest)) = data.split_at_checked(36) {
         let n = u32::from_le_bytes(header[32..].try_into().unwrap()) as usize;
         let Some((frame, tail)) = rest.split_at_checked(n) else {

@@ -73,19 +73,26 @@ fn a_real_download_is_asked_for_again_only_when_its_failure_may_pass() {
 fn each_tile_in_the_compiled_railway_index_has_a_pin() {
     let index = include_bytes!("../../../timefly/assets/railways/index.bin");
     let used = index.iter().filter(|&&used| used != 0).count();
-    assert_eq!(RAILWAY_TILES.len(), used);
+    let data = MapData::built();
+    let tiles = data
+        .pack_names()
+        .filter(|name| name.starts_with("railways"));
+    assert_eq!(tiles.count(), used);
     for (id, &used) in index.iter().enumerate() {
         let tile = format!("railways/{id}.rail");
-        assert_eq!(RAILWAY_TILES.contains_key(Path::new(&tile)), used != 0);
+        assert_eq!(data.pack(Path::new(&tile)).is_some(), used != 0);
     }
     // Never where only the newest build's tiles are.
-    let url = asset_url("railways/525.rail");
+    let url = asset_url(data, "railways/525.rail");
     assert!(url.starts_with("https://raw.githubusercontent.com/adsouza/time-fly-data/"));
     assert!(url.ends_with("/railways/525.rail"));
     let pins: Index =
         serde_json::from_str(include_str!("../../../../data/native_downloads.json")).unwrap();
     assert!(pins.keys().eq([Path::new(TILE_MANIFEST_PATH)]));
-    for entry in pins.values().chain(RAILWAY_TILES.values()) {
+    for entry in pins
+        .values()
+        .chain(data.pack_names().filter_map(|name| data.pack(name)))
+    {
         assert!(entry.bytes > 0);
         assert_eq!(entry.sha256.len(), 64);
         assert!(entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
@@ -160,12 +167,14 @@ fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
         "ohm-political/globe.opg",
     ] {
         let key = Path::new(name);
-        let (root, expected) = if name.starts_with("modern-") {
-            (crate::modern_assets(), &MODERN_PACKS[key])
+        let root = if name.starts_with("modern-") {
+            crate::modern_assets()
         } else {
-            (crate::ohm_assets(), &OHM_PACKS[key])
+            crate::ohm_assets()
         };
-        assert_eq!(asset_url(name), format!("{root}/{name}"));
+        let data = MapData::built();
+        let expected = data.pack(key).unwrap();
+        assert_eq!(asset_url(data, name), format!("{root}/{name}"));
         let bytes = fs::read(assets.join(name)).unwrap();
         assert_eq!(pin(&bytes), *expected);
         let file = cache.join(&expected.sha256);
@@ -186,9 +195,7 @@ fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
         "ohm-political/../globe.opg",
         "historical-roads/999999.rds",
     ] {
-        assert!(!MODERN_PACKS.contains_key(Path::new(path)));
-        assert!(!OHM_PACKS.contains_key(Path::new(path)));
-        assert!(!OSM_PACKS.contains_key(Path::new(path)));
+        assert!(MapData::built().pack(Path::new(path)).is_none());
     }
 }
 
@@ -217,11 +224,7 @@ fn buildings_then_offline() {
             "osm-roads/0.rds",
         ] {
             let key = Path::new(name);
-            let expected = OHM_PACKS
-                .get(key)
-                .or_else(|| MODERN_PACKS.get(key))
-                .or_else(|| OSM_PACKS.get(key))
-                .unwrap();
+            let expected = MapData::built().pack(key).unwrap();
             assert_eq!(&pin(&read_patiently(&reader, name)), expected);
         }
     }
@@ -278,7 +281,10 @@ fn pages_then_offline() {
             timefly_core::formats::read_tfgrid(&bytes).unwrap();
         }
         let rail = read_patiently(&reader, "railways/525.rail");
-        assert_eq!(pin(&rail), RAILWAY_TILES[Path::new("railways/525.rail")]);
+        assert_eq!(
+            Some(&pin(&rail)),
+            MapData::built().pack(Path::new("railways/525.rail"))
+        );
         timefly_railways::Tile::parse(rail).unwrap();
     }
 }
@@ -392,4 +398,26 @@ fn a_tools_assets_folder_finds_the_grids_of_a_cached_manifest() {
     assert!(assets.read(&overview).is_err());
     assets.read(TILE_MANIFEST_PATH).unwrap();
     assert_eq!(assets.read(&overview).unwrap(), b"grid");
+}
+
+/// An installed file of another version than the game's newer data is passed over for the right one.
+#[test]
+fn newer_map_data_passes_over_the_packages_own_version() {
+    use map_data::tests::{CHANGED_PACK, data, lists};
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let (_, newer, [_, pack], pins) = lists();
+    let reader = TileReader {
+        data: data(&newer, &pins),
+        ..TileReader::new(FileAssetReader::new(root), Some(root.into()), false)
+    };
+    fs::create_dir(root.join("modern-roads")).unwrap();
+    for name in [CHANGED_PACK, "modern-roads/1.rds", "modern-roads/2.rds"] {
+        fs::write(root.join(name), b"installed").unwrap();
+    }
+    assert!(read(&reader, CHANGED_PACK).is_err());
+    fs::write(root.join(sha256_hex(pack)), pack).unwrap();
+    assert_eq!(read(&reader, CHANGED_PACK).unwrap(), pack);
+    assert_eq!(read(&reader, "modern-roads/1.rds").unwrap(), b"installed");
+    assert!(read(&reader, "modern-roads/2.rds").is_err());
 }
