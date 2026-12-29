@@ -670,7 +670,8 @@ pub(super) fn install_settlement_tiles(
                 .with_surveys(layout.survey.reservations().cloned().collect())
                 .with_playgrounds(&layout.mapped_playgrounds)
                 .with_grounds(&layout.mapped_grounds)
-                .with_windy(layout.survey.wind.iter().filter_map(Placed::open_round)),
+                .with_windy(layout.survey.wind.iter().filter_map(Placed::open_round))
+                .with_windy(layout.survey.under_lines.iter().copied()),
             None => SettlementField::default(),
         };
         tiles.forget_fields_reading(key);
@@ -686,7 +687,7 @@ pub(super) fn install_settlement_tiles(
                 max_height_m,
                 kite_roofs,
                 pens,
-                obstacles: layout_obstacles(&layout.buildings, &layout.survey.wind),
+                obstacles: layout_obstacles(&layout.buildings, &layout.survey),
                 ranking: Ranking::of(&layout.buildings, anchor),
                 layout: Arc::new(layout),
                 field: Arc::new(field),
@@ -773,13 +774,17 @@ pub(super) fn fade_blocks_at_cap(
 }
 
 /// A tile's colliders, allocated once at exactly their count.
-fn layout_obstacles(buildings: &[PlacedBuilding], wind: &[Placed]) -> Arc<[Obstacle]> {
+fn layout_obstacles(
+    buildings: &[PlacedBuilding],
+    survey: &timefly_settlement::survey::Survey,
+) -> Arc<[Obstacle]> {
     // A street block's box stands over its houses and yards: the houses collide.
     buildings
         .iter()
         .filter(|b| b.band != Band::CityBlock)
         .flat_map(PlacedBuilding::obstacles)
-        .chain(wind.iter().flat_map(|w| w.obstacles()))
+        .chain(survey.wind.iter().flat_map(|w| w.obstacles()))
+        .chain(survey.power.iter().flat_map(|p| p.obstacles()))
         .collect()
 }
 

@@ -133,6 +133,16 @@ pub fn nearby_golf_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize
     frames_in(&COURSES, lat, lon, dy, year)
 }
 
+/// The packs of power lines ([`crate::settlement::power`]) within `dy` degrees that `year` could
+/// have.
+pub fn nearby_power_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
+    static LINES: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("power/index.json"))
+            .expect("power line index")
+    });
+    frames_in(&LINES, lat, lon, dy, year)
+}
+
 /// Whether the present-day building survey covers `(lat, lon)`: it lies in one of the windows the
 /// survey was cut to. A pack's own bounds reach over ground that no window covers.
 pub fn in_building_window(lat: f64, lon: f64) -> bool {

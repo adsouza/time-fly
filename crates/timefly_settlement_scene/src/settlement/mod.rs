@@ -42,6 +42,7 @@ mod markers;
 pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
+pub mod power;
 pub mod roads;
 mod shop_paint;
 mod shop_signs;
@@ -105,6 +106,7 @@ impl Plugin for SettlementPlugin {
                 material::SettlementMaterialPlugin,
                 markers::SettlementMarkersPlugin,
                 crowds::SettlementCrowdDrawPlugin,
+                power::WiresPlugin,
             ))
             .init_resource::<crate::scene::RegionAssetTurn>()
             .add_systems(Startup, start_warming_settlement_tables)
@@ -136,6 +138,7 @@ impl Plugin for SettlementPlugin {
                     oilfields::draw,
                     wind::draw,
                     solar::draw,
+                    power::draw,
                     courts::draw,
                     ads::billboards::draw,
                     marina::draw,
@@ -152,6 +155,7 @@ impl Plugin for SettlementPlugin {
             .init_resource::<farm_work::FarmWork>()
             .init_resource::<wind::WindDrawn>()
             .init_resource::<solar::SolarDrawn>()
+            .init_resource::<power::PowerDrawn>()
             .add_systems(
                 Update,
                 (

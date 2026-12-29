@@ -35,6 +35,8 @@ pub mod oilfields;
 pub mod paddocks;
 pub mod paving;
 pub mod playgrounds;
+pub mod power;
+pub mod pylons;
 pub mod quays;
 pub mod ranking;
 pub mod reach;

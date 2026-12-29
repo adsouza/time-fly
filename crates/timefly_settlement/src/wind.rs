@@ -529,6 +529,7 @@ fn open_ground(
         || survey.ground.overlaps(&rect)
         || survey.lanes.overlaps(&rect)
         || survey.generated_only.overlaps(&rect)
+        || survey.wayleaves.overlaps(&rect)
         || survey.planted_only.overlaps(&rect)
         || on_a_track(layout, offset);
     let points = std::iter::once(at).chain(rect.corners().map(DVec2::from));

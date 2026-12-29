@@ -9,7 +9,7 @@ OUT/changed-packs.txt, the names of the packs to try with the package's code. Fo
 tables and their pins are also copied into PACKAGE's data. Writes nothing if the data is the same as in LIST, the
 last one published for this package, or without one the same as in the package.
 
-What the game's surveyed streets, railways, buildings, industry and golf courses are made of comes
+What the game's surveyed streets, railways, buildings, industry, golf courses and power lines are made of comes
 from the newer checkout (`NEWER_TABLES`, `PACKS`). Everything else stays as in the package, because
 its code or its other files go with it: the borders and districts have their cells, dates and names
 compiled in, and the ground, the water and the coasts have to agree with each other.
@@ -37,6 +37,7 @@ NEWER_TABLES = (
     "industry/",
     "landmarks/ohm/",
     "osm/history/",
+    "power/",
     "railways/",
     "roads/",
 )

@@ -1515,6 +1515,7 @@ fn blocked(
             })
             || survey.generated_only.overlaps(f)
             || survey.planted_only.overlaps(f)
+            || survey.wayleaves.overlaps(f)
             || hits_viaduct(survey, f, 0.0, b.height_m)
     };
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
@@ -1826,6 +1827,7 @@ impl TileJob {
             self.paddocks_laid = true;
             crate::paddocks::lay(source, self.key, &mut self.survey);
             crate::tank_circuits::lay(source, self.key, &mut self.survey);
+            crate::power::settle(&mut self.survey);
         }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);
@@ -3918,6 +3920,7 @@ impl TileJob {
         self.survey.paths = Default::default();
         self.survey.mills = Default::default();
         self.survey.planted_only = Default::default();
+        self.survey.wayleaves = Default::default();
         self.survey.pier_decks = Default::default();
         self.survey.factory_zones.clear_boundary();
         let rect = self.key.rect();

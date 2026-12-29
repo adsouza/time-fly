@@ -23,6 +23,7 @@ use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
+use crate::settlement::power::Pylon;
 use crate::settlement::solar;
 use crate::settlement::wind::Mill;
 use crate::transport::buses::cars::Car as Auto;
@@ -49,6 +50,7 @@ pub enum Section {
     Shipwrecks,
     Windmills,
     Solar,
+    Power,
     Landmarks(LandmarkType),
 }
 
@@ -94,6 +96,7 @@ impl Chapter {
                 let more = [
                     Section::Windmills,
                     Section::Solar,
+                    Section::Power,
                     Section::Shipwrecks,
                     Section::Volcanoes,
                     Section::Waterfalls,
@@ -119,6 +122,7 @@ impl Section {
             Section::Shipwrecks => "Shipwrecks",
             Section::Windmills => "Windmills and wind turbines",
             Section::Solar => "Solar power",
+            Section::Power => "Power lines",
             Section::Landmarks(kind) => kind.name(),
         }
     }
@@ -285,6 +289,11 @@ impl Find {
         Find::known(kind.map_or(SOLAR_TOWER, solar_farm).0)
     }
 
+    /// What holds a power line up, or the yard it ends in.
+    pub fn power_line(pylon: Option<Pylon>) -> Find {
+        Find::known(pylon.map_or(SUBSTATION, power_line).0)
+    }
+
     pub fn aircraft(model: Model) -> Find {
         Find::known(&variant_id("plane", model))
     }
@@ -440,6 +449,19 @@ fn solar_farm(kind: solar::Kind) -> (&'static str, &'static str) {
         solar::Kind::Tracked => ("solar/tracking-panels", "Solar farm that follows the sun"),
         solar::Kind::Troughs => ("solar/troughs", "Solar troughs"),
         solar::Kind::Mirrors => ("solar/mirrors", "Field of solar mirrors"),
+    }
+}
+
+const SUBSTATION: (&str, &str) = ("power/substation", "Substation");
+
+fn power_line(pylon: Pylon) -> (&'static str, &'static str) {
+    match pylon {
+        Pylon::Barrel | Pylon::Danube | Pylon::Delta | Pylon::Triangle => {
+            ("power/lattice", "Steel pylon")
+        }
+        Pylon::HFrame => ("power/h-frame", "Wooden power line"),
+        Pylon::Tube | Pylon::Pole => ("power/pole", "Power line on single poles"),
+        Pylon::Guyed => ("power/guyed", "Guyed pylon"),
     }
 }
 
@@ -1024,6 +1046,11 @@ impl Catalogue {
         let farms = solar::Kind::ALL.map(solar_farm);
         for (id, name) in farms.into_iter().chain([SOLAR_TOWER]) {
             self.add(id.into(), name, Section::Solar);
+        }
+        // Several pylons are one kind of find.
+        let own = [Pylon::Barrel, Pylon::HFrame, Pylon::Tube, Pylon::Guyed].map(power_line);
+        for (id, name) in own.into_iter().chain([SUBSTATION]) {
+            self.add(id.into(), name, Section::Power);
         }
         for class in Tank::all() {
             self.add(

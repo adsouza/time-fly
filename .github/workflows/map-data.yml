@@ -1,5 +1,5 @@
 # Newer map data for the installed game: tries main's surveyed streets, railways, buildings,
-# industry and golf courses with the code of the latest Mac package, and then publishes the list by which that
+# industry, golf courses and power lines with the code of the latest Mac package, and then publishes the list by which that
 # package's game takes them (crates/timefly_shell/src/updates/data.rs), without a new package.
 #
 # The lists are files of the release `map-data`, each named after its package's commit. That
@@ -23,6 +23,7 @@ on:
       - 'data/golf/**'
       - 'data/industry/**'
       - 'data/landmarks/ohm/**'
+      - 'data/power/**'
       - 'data/railways/**'
       - 'data/roads/**'
       - '.github/workflows/map-data.yml'
@@ -120,6 +121,7 @@ jobs:
             crates/timefly/assets/modern-roads
             crates/timefly/assets/modern-streets
             crates/timefly/assets/modern-golf
+            crates/timefly/assets/modern-power
             crates/timefly/assets/modern-piers
           key: modern-surveys-${{ hashFiles('newer/data/modern/packs.json', 'newer/data/modern/revision.txt') }}
       - uses: actions/cache/restore@v6

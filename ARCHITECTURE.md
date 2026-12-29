@@ -67,7 +67,7 @@ The main components are listed below.
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
    surveyed buildings and roads it reads from the survey packs, street frontages, suburban
-   infill, factories, playgrounds, mapped roofs and golf courses. It has no ECS either; the shell's
+   infill, factories, playgrounds, mapped roofs, golf courses and power lines. It has no ECS either; the shell's
    `settlement` module streams the tiles, loads the survey packs as assets, and draws the
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
@@ -566,6 +566,13 @@ tables and answers that depend only on the place and the age.
   They need no settlement tile. The towers of a region are all built when it opens.
   On some farms a flock grazes there (`timefly_settlement::solar_flock`); the sheep's wool is
   `timefly_settlement::fleece`, shells round the body that show the curls of one picture.
+- **Power lines** (`timefly_core::settlement::power`, `data/power/`): the world's mapped lines in runs
+  of up to 32 pylons, which stream as the survey layer `modern-power`. `timefly_settlement::power`
+  stands a tile's pylons on its ground, high enough for their wires to clear it, and keeps trees and
+  made-up houses from under them; every tile works out a pylon from its line alone, so two tiles
+  that share a span agree. `pylons` builds the models and says where the wires hang.
+  `settlement/power.rs` in the settlement scene draws those near the fly; its wires are ribbons
+  that `wire.wesl` turns to the viewer and never draws thinner than a pixel, only fainter.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -1385,7 +1392,7 @@ The same code builds for both targets. The main differences are:
   check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
   the address of a server that answers as GitHub's releases do. It may be plain HTTP.
 - **Newer map data.** A packaged game can draw newer surveyed streets, railways, buildings,
-  industry and golf courses than its package was made with. The binary holds its package's commit
+  industry, golf courses and power lines than its package was made with. The binary holds its package's commit
   (`TIMEFLY_PACKAGE_COMMIT`), and `updates::data` asks the release `map-data` for the list with that
   name: the commits and hashes of the tables and packs to use, in place of the compiled ones
   (`downloads::map_data`). The tables that differ are downloaded in the background and all of it

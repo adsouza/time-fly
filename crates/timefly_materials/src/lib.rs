@@ -22,6 +22,7 @@ pub mod underwater;
 pub mod water;
 pub mod waterfalls;
 pub mod wildlife;
+pub mod wire;
 
 /// Whether LODs switch instantaneously without `VISIBILITY_RANGE_DITHER` (WebGL2 on wasm32).
 pub const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
