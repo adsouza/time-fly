@@ -81,6 +81,28 @@ pub fn mix(n: u32) -> u32 {
     n ^ n >> 15
 }
 
+/// What a quay takes of a region's ground and water, as middles and half sizes along it and out.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Quayside {
+    /// The unit direction along it.
+    pub along: DVec2,
+    /// The ground levelled behind its edge; `None` for a pier off the shore.
+    pub ground: Option<(DVec2, DVec2)>,
+    /// Whether that ground is filled up to the quay, not only cut down to it.
+    pub filled: bool,
+    /// The water dredged before it, and how deep (m).
+    pub basin: (DVec2, DVec2),
+    pub depth_m: f64,
+}
+
+/// What every quay of a region takes at its date: the container docks' and the cruise ships'.
+pub fn quaysides(spec: &RegionSpec) -> Vec<Quayside> {
+    let docks = for_region(spec);
+    let berths = super::cruise_berths::for_region(spec);
+    let docks = docks.iter().map(Dock::quayside);
+    docks.chain(berths.iter().map(|b| b.quayside())).collect()
+}
+
 /// A quay in a region at its date (region-local, metres east and south).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Dock {
@@ -151,6 +173,16 @@ impl Dock {
     pub fn basin(&self) -> (DVec2, DVec2) {
         let half = DVec2::new(self.length_m, BASIN_M) / 2.0;
         (self.middle + self.out * half.y, half)
+    }
+
+    pub fn quayside(&self) -> Quayside {
+        Quayside {
+            along: self.along(),
+            ground: Some(self.ground()),
+            filled: true,
+            basin: self.basin(),
+            depth_m: DEPTH_M,
+        }
     }
 
     /// Its berths, in their order along it.

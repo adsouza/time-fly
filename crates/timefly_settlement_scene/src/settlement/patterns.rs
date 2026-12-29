@@ -8,7 +8,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use timefly_homes::broadcast::{HIGH, Programme, WIDE};
+use timefly_homes::broadcast::Programme;
 use timefly_homes::patch::Surface;
 use timefly_homes::texture::{Texture, Textures};
 
@@ -67,7 +67,7 @@ pub(super) fn broadcast(
         if *shown == Some(next) || !sets.iter().any(in_view) {
             continue;
         }
-        let Some(Some(handle)) = patterns.0.get(&programme.surface()) else {
+        let Some(Some(handle)) = patterns.0.get(&Surface::OnAir(programme)) else {
             continue;
         };
         // The texture is written over where it is, so what is painted with it needs no change.
@@ -80,10 +80,11 @@ pub(super) fn broadcast(
 
 /// The picture a programme starts with.
 fn first_picture(programme: Programme) -> Image {
+    let [width, height] = programme.size();
     let mut image = Image::new(
         Extent3d {
-            width: WIDE,
-            height: HIGH,
+            width,
+            height,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
@@ -138,7 +139,7 @@ mod tests {
                 100,
             )))
             .add_systems(Update, broadcast);
-        let pong = Surface::Pong;
+        let pong = Surface::OnAir(Programme::Pong);
         let handle = app
             .world_mut()
             .resource_scope(|world, mut p: Mut<Patterns>| {

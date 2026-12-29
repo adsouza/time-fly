@@ -12,10 +12,12 @@
 use bevy::mesh::Indices;
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
+use timefly_geom::lettering::{length, pieces};
 use timefly_landmarks::geometry::Builder;
 use timefly_texgen::wood::Wood;
 
-use super::kits::{Coat, DeckDetail, Ends, HullForm, Rig, VesselKit};
+use super::cruise;
+use super::kits::{Coat, DeckDetail, Ends, HullForm, HullName, Rig, VesselKit};
 use super::longship;
 use super::timber::{Part, SPAR, Timber};
 
@@ -30,10 +32,11 @@ pub const OARED_SHARE: f32 = 0.55;
 /// The hull's half-beam at `u` (−1 stern, 1 prow) as a share of the half-beam: full amidships,
 /// drawing in toward the ends to `form.end_share`.
 pub fn half_beam_share(form: &HullForm, u: f32) -> f32 {
-    (1.0 - u.abs().powf(form.fineness))
-        .max(0.0)
-        .sqrt()
-        .max(form.end_share)
+    let [fineness, least] = form
+        .stern
+        .filter(|_| u < 0.0)
+        .unwrap_or([form.fineness, form.end_share]);
+    (1.0 - u.abs().powf(fineness)).max(0.0).sqrt().max(least)
 }
 
 /// The sheer (the hull's top edge) at `u` above the waterline (m): the deck amidships, rising
@@ -382,12 +385,21 @@ pub struct KitGeometry {
 }
 
 /// The body's pieces as they are built.
-struct Body<'a> {
-    kit: &'a VesselKit,
+pub(super) struct Body<'a> {
+    pub(super) kit: &'a VesselKit,
     pieces: Vec<Piece>,
 }
 
-impl Body<'_> {
+impl<'a> Body<'a> {
+    pub(super) fn new(kit: &'a VesselKit) -> Self {
+        let pieces = Vec::new();
+        Self { kit, pieces }
+    }
+
+    pub(super) fn pieces(self) -> Vec<Piece> {
+        self.pieces
+    }
+
     /// `timber`, if `colour` is a wood's.
     fn timber(&self, colour: usize, timber: Timber) -> Option<Timber> {
         self.kit.colours[colour].wood.map(|coat| match coat {
@@ -413,11 +425,11 @@ impl Body<'_> {
         &mut self.pieces[k].part
     }
 
-    fn boards(&mut self, colour: usize) -> &mut Part {
+    pub(super) fn boards(&mut self, colour: usize) -> &mut Part {
         self.on(colour, self.kit.boards())
     }
 
-    fn spars(&mut self, colour: usize) -> &mut Part {
+    pub(super) fn spars(&mut self, colour: usize) -> &mut Part {
         self.on(colour, SPAR)
     }
 }
@@ -471,11 +483,34 @@ pub fn wheel(radius_m: f32, width_m: f32) -> Part {
     b
 }
 
+/// How far lettering stands off the plates (m).
+const LETTERING_M: f32 = 0.08;
+
+/// The hull's name down both sides, to be read from the ship's left to the right on either.
+fn hull_name(body: &mut Body, h: &Hull, name: &HullName) {
+    let form = body.kit.form;
+    let half_l = h.length_m as f32 / 2.0;
+    let half = length(name.word) / 2.0;
+    for side in [-1.0, 1.0f32] {
+        for piece in pieces(name.word) {
+            // To someone who looks at the starboard side the prow is on the right.
+            let corners = piece.map(|p| {
+                let u = name.at + side * (p.x - half) * name.height_m / half_l;
+                let (rail, down) = side_at(h, &form, u, side);
+                let y = name.foot_m + p.y * name.height_m;
+                rail + down * ((rail.y - y) / -down.y) + Vec3::Z * (side * LETTERING_M)
+            });
+            body.boards(name.colour)
+                .boarded(&corners, &[[0, 1, 2], [0, 2, 3]]);
+        }
+    }
+}
+
 /// The deck's detail: container stacks, a tanker's pipe runs, or a liner's windows.
 fn deck_detail(body: &mut Body, (half_l, half_b): (f32, f32), deck: f32) {
     let kit = body.kit;
     match kit.detail {
-        DeckDetail::Plain => {}
+        DeckDetail::Plain | DeckDetail::Cruise(_) => {}
         DeckDetail::Containers => {
             // Three tiers of grouped stacks with alleys between the bays.
             for bay in 0..9 {
@@ -513,7 +548,7 @@ fn deck_detail(body: &mut Body, (half_l, half_b): (f32, f32), deck: f32) {
                 );
             }
         }
-        DeckDetail::Passenger { steam, cruise } => {
+        DeckDetail::Passenger { steam } => {
             let roof = kit.funnels[0].base_m;
             for side in [-1., 1.] {
                 for i in -4..=4 {
@@ -524,11 +559,7 @@ fn deck_detail(body: &mut Body, (half_l, half_b): (f32, f32), deck: f32) {
                     );
                 }
                 // Flush, double-sided panes on the promenade's dark bands.
-                for c in kit
-                    .cabins
-                    .iter()
-                    .filter(|c| c.colour == if cruise { 6 } else { 3 })
-                {
+                for c in kit.cabins.iter().filter(|c| c.colour == 3) {
                     let count = if steam { 24 } else { 32 };
                     for i in 0..count {
                         if (i * 7 + (c.base_m as usize)).is_multiple_of(5) {
@@ -560,10 +591,7 @@ fn deck_detail(body: &mut Body, (half_l, half_b): (f32, f32), deck: f32) {
 
 /// The kit's geometry for `hull` (module docs).
 pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
-    let mut body = Body {
-        kit,
-        pieces: Vec::new(),
-    };
+    let mut body = Body::new(kit);
     let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
     let deck = kit.form.deck_m;
     if kit.twin || kit.outrigger.is_some() {
@@ -661,7 +689,13 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
             size,
         );
     }
-    deck_detail(&mut body, (half_l, half_b), deck);
+    if let Some(name) = &kit.name {
+        hull_name(&mut body, h, name);
+    }
+    match kit.detail {
+        DeckDetail::Cruise(design) => cruise::fit_out(&mut body, design, h),
+        _ => deck_detail(&mut body, (half_l, half_b), deck),
+    }
     for f in &kit.funnels {
         let foot = Vec3::new(f.at * half_l, deck + f.base_m, f.z_share * half_b);
         body.spars(f.colour)

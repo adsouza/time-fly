@@ -87,6 +87,12 @@ impl Parts {
         let k = Finish::ALL.iter().position(|f| *f == finish).unwrap();
         self.0[k].of(colour).append_with(other, |p| axes.out(p));
     }
+
+    /// A mesh of each finish that has parts.
+    pub fn meshes(&self) -> Vec<(Finish, Mesh)> {
+        let each = Finish::ALL.into_iter().zip(&self.0);
+        each.filter_map(|(f, l)| Some((f, l.mesh()?))).collect()
+    }
 }
 
 pub fn built(f: impl FnOnce(&mut Builder)) -> Builder {
@@ -414,10 +420,9 @@ pub fn model(
             .collect();
         slip::house(&mut parts, &mut obstacles, &axes, house, floor_m, &doors);
     }
-    let meshes = Finish::ALL.into_iter().zip(&parts.0);
     Some(Model {
         at_m,
-        parts: meshes.filter_map(|(f, l)| Some((f, l.mesh()?))).collect(),
+        parts: parts.meshes(),
         obstacles,
     })
 }

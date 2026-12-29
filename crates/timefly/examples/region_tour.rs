@@ -118,6 +118,10 @@
 //! `WHAT` (as `Mill` names them, in lower case: `smock`, `farmpump`; whichever, if none) nearest the
 //! region's centre, `AZ` degrees round from where it faces (default 40).
 //!
+//! `--solar=D[,AZ[,WHAT]]` does the same for the rows of `fixed` or `tracked` panels, the `troughs`,
+//! the `mirrors` on posts or the `tower` nearest the region's centre, `AZ` degrees round from the way
+//! they face (default 35).
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -415,6 +419,7 @@ use timefly::settlement::buses::Buses;
 use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{Fitting, HomeRooms, Role};
 use timefly::settlement::shops::{ShopWindow, Trade};
+use timefly::settlement::solar::{Sight as SunFarm, SolarDrawn};
 use timefly::settlement::trucks::Trucks;
 use timefly::settlement::wind::WindDrawn;
 use timefly::settlement::{SettlementTiles, docks::Docks};
@@ -2738,13 +2743,22 @@ type Subjects<'w> = (
     Res<'w, Docks>,
     Res<'w, FarmWork>,
     Res<'w, WindDrawn>,
+    Res<'w, SolarDrawn>,
+);
+type Sights<'a> = (
+    &'a Buses,
+    &'a Trucks,
+    &'a Docks,
+    &'a FarmWork,
+    &'a WindDrawn,
+    &'a SolarDrawn,
 );
 
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
 /// metres from an aircraft that flies by the clock, a little below it and facing it. Or
 /// `--bus=D[,AZ]`, `--car=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or
-/// `--wind=D[,AZ[,WHAT]]`: from a bus, a car, a truck, what is on a field or what stands in the
-/// wind, and above it.
+/// `--wind=D[,AZ[,WHAT]]` or `--solar=D[,AZ[,WHAT]]`: from a bus, a car, a truck, what is on a
+/// field, what stands in the wind or some of a solar farm, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2779,6 +2793,8 @@ enum Craft {
     Farm(Option<DVec3>, OnField),
     /// The turbine or windmill, by where it stands once chosen, and the kind wanted.
     Wind(Option<Vec3>, Option<String>),
+    /// The same for some of a solar farm.
+    Solar(Option<DVec3>, Option<String>),
 }
 
 /// What `--farm` looks for.
@@ -2831,7 +2847,7 @@ impl AloftFollow {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
             "airship", "warplane", "balloon", "bus", "car", "tank", "truck", "crane", "farm",
-            "wind",
+            "wind", "solar",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2863,6 +2879,7 @@ impl AloftFollow {
                 (Craft::Farm(None, what), 3, 60.0)
             }
             "wind" => (Craft::Wind(None, id), 3, 40.0),
+            "solar" => (Craft::Solar(None, id), 3, 35.0),
             _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
@@ -2880,7 +2897,8 @@ impl AloftFollow {
                      --car=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
                      --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]] or \
-                     --wind=<metres>[,<degrees>[,<what>]]"
+                     --wind=<metres>[,<degrees>[,<what>]] or \
+                     --solar=<metres>[,<degrees>[,<what>]]"
             )),
         })
     }
@@ -2894,7 +2912,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks, docks, farms, wind): (&Buses, &Trucks, &Docks, &FarmWork, &WindDrawn),
+        (buses, trucks, docks, farms, wind, solar): Sights,
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -2979,6 +2997,23 @@ impl AloftFollow {
                 let at = placed.at.as_dvec3() + DVec3::Y * f64::from(up);
                 (at, f64::from(placed.yaw) + azimuth)
             }
+            Craft::Solar(chosen, what) => {
+                let name = |kind: Option<timefly_core::settlement::solar::Kind>| {
+                    kind.map_or("tower".into(), |k| format!("{k:?}").to_lowercase())
+                };
+                let from = chosen.unwrap_or(DVec3::ZERO).xz();
+                let far = |s: &SunFarm| s.at.xz().distance(from);
+                let wanted = |s: &SunFarm| match what {
+                    Some(what) => *what == name(s.kind),
+                    None => s.kind.is_some(),
+                };
+                let near = solar.sights().filter(wanted);
+                let sight = near.min_by(|a, b| far(a).total_cmp(&far(b)))?;
+                *chosen = Some(sight.at);
+                let up = if sight.kind.is_none() { 90. } else { 1.5 };
+                let yaw = f64::from((-sight.facing.y).atan2(sight.facing.x));
+                (sight.at + DVec3::Y * up, yaw + azimuth)
+            }
             Craft::Farm(chosen, what) => {
                 let from = chosen.unwrap_or(DVec3::ZERO).xz();
                 let far = |s: &Sight| s.at.xz().distance(from);
@@ -2998,13 +3033,13 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks, docks, farms, wind): Subjects,
+    (buses, trucks, docks, farms, wind, solar): Subjects,
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let sights = (&*buses, &*trucks, &*docks, &*farms, &*wind);
+    let sights = (&*buses, &*trucks, &*docks, &*farms, &*wind, &*solar);
     let Some((at, out)) = follow.pose(&scene.grid, sights, time.elapsed_secs_f64()) else {
         return;
     };
@@ -3012,6 +3047,7 @@ fn follow_aloft(
         Craft::Bus(_) | Craft::Car(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
         Craft::Wind(..) => 0.06,
+        Craft::Solar(..) => 0.2,
         _ => -0.1,
     };
     fly.pos_m = at + (out + DVec3::Y * rise) * follow.distance_m;

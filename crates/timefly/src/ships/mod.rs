@@ -33,6 +33,8 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod cruise;
+mod cruise_pier;
 mod double_ender;
 mod ferry;
 mod gondola;
@@ -51,6 +53,7 @@ mod townboat;
 mod trajinera;
 mod vaporetto;
 pub mod wake;
+mod water_slides;
 
 #[cfg(test)]
 mod tests;
@@ -296,6 +299,8 @@ pub type OarAssets = (Handle<Mesh>, Handle<StandardMaterial>, Vec<(Vec3, f32)>);
 pub struct KitAssets {
     exhaust: Vec<Vec3>,
     pub body: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
+    /// The water slides that today's have on top ([`water_slides`]).
+    slides: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
     pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
     /// The oar every thole carries, and the tholes with their sides (−1 port, 1 starboard).
     pub oars: Option<OarAssets>,
@@ -455,6 +460,7 @@ fn submarine_assets(
     Some(KitAssets {
         exhaust: Vec::new(),
         body: vec![(meshes.add(above.fixed), scopes.clone())],
+        slides: Vec::new(),
         sails: Vec::new(),
         oars: None,
         wheel: None,
@@ -496,6 +502,7 @@ fn craft_assets(
             .into_iter()
             .map(|(finish, mesh)| (meshes.add(mesh), look(finish)))
             .collect(),
+        slides: Vec::new(),
         sails: Vec::new(),
         oars: None,
         wheel: None,
@@ -610,6 +617,14 @@ pub(crate) fn load_ship_assets(
                         } else {
                             shape.smooth_mesh()
                         };
+                        let (mesh, paint, wood) = dressed(piece, mesh, &kit);
+                        (meshes.add(mesh), material(paint, false, wood))
+                    })
+                    .collect(),
+                slides: water_slides::pieces(&kit)
+                    .iter()
+                    .map(|piece| {
+                        let mesh = piece.part.shape().smooth_mesh();
                         let (mesh, paint, wood) = dressed(piece, mesh, &kit);
                         (meshes.add(mesh), material(paint, false, wood))
                     })
@@ -1054,6 +1069,7 @@ fn stream_ships(
         );
         for slot in 0..count {
             let (root, wake) = spawn_boat(&mut commands, &assets, &mut meshes, shown.vessel);
+            fit_slides(&mut commands, &assets, (root, shown.vessel), age);
             commands.entity(root).insert(Ship {
                 route: r,
                 slot,
@@ -1185,7 +1201,7 @@ impl ShipStroke {
 // Only working steam funnels emit. The last stacks on the four- and
 // three-funnel designs represent ventilation and service spaces.
 fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
-    if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true, .. }) {
+    if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true }) {
         return vec![];
     }
     let (stacks, remainder) = kit.funnels.as_chunks::<2>();
@@ -1221,6 +1237,28 @@ fn drift_smoke(time: Res<Time<Virtual>>, mut smoke: Query<(&Smoke, &mut Transfor
         transform.translation =
             p.mouth + Vec3::new(-48. * p.way * t, 23. * t.sqrt(), 2. * t) * p.size;
         transform.scale = Vec3::new(1.65, 1., 1.) * radius * p.size;
+    }
+}
+
+/// Puts the water slides of `age` on `root`, a boat of vessel `index` ([`spawn_hull`]).
+fn fit_slides(
+    commands: &mut Commands,
+    assets: &ShipAssets,
+    (root, index): (Entity, usize),
+    age: YearsBp,
+) {
+    if !water_slides::sailing(age) {
+        return;
+    }
+    for (mesh, material) in assets.kits[index].iter().flat_map(|k| &k.slides) {
+        commands.entity(root).with_child((
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(material.clone()),
+            Transform::default(),
+            Visibility::Inherited,
+            RenderLayers::layer(TERRAIN_LAYER),
+            range_to(SHIP_RANGE_M),
+        ));
     }
 }
 

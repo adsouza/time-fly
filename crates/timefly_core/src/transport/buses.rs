@@ -19,6 +19,7 @@ pub mod kinds;
 pub mod laid;
 pub mod lights;
 mod town;
+pub mod trikes;
 
 pub use town::Town;
 

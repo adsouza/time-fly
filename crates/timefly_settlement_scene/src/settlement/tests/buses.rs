@@ -10,6 +10,7 @@ use timefly_core::transport::buses::Town;
 use timefly_core::transport::buses::cars::Car;
 use timefly_core::transport::buses::carts::Cart;
 use timefly_core::transport::buses::laid::Way;
+use timefly_core::transport::buses::trikes::{Hue, Trike};
 use timefly_settlement::ranking::Ranking;
 use timefly_settlement::roads::freeway::Span;
 use timefly_settlement::street_detail::Piece;
@@ -301,7 +302,7 @@ fn karachis_minibuses_play_their_songs_as_they_race_by() {
     for year in [1991, present()] {
         let mut app = app_at(24.861, 67.018, year);
         let (mut coming, mut going) = (0, 0);
-        for _ in 0..400 {
+        for _ in 0..1_200 {
             app.update();
             let mut sounds = app.world_mut().query::<(&SoundLoop, Has<Body>)>();
             for (sound, on_body) in sounds.iter(app.world()) {
@@ -312,14 +313,43 @@ fn karachis_minibuses_play_their_songs_as_they_race_by() {
         }
         assert!(coming > 20 && going > 20, "{year}: {coming} {going}");
         let found = found(&mut app);
-        assert_eq!(found.len(), 1, "{year}: {found:?}");
-        assert!(found[&Find::bus(Kind::Minibus)] > 8, "{year}: {found:?}");
+        assert!(found[&Find::bus(Kind::Minibus)] > 4, "{year}: {found:?}");
+        let auto = Find::bus(Kind::Trike(Trike::Auto, Hue::Any));
+        assert!(found[&auto] > 3, "{year}: {found:?}");
         // An engine and a song each, for the nearest.
         assert_eq!(count::<SoundLoop>(&mut app), 2 * HEARD);
     }
     // The minibuses before them were plain vans.
     let mut app = app_at(24.861, 67.018, 1974);
     for _ in 0..40 {
+        app.update();
+    }
+    assert!(!found(&mut app).contains_key(&Find::bus(Kind::Minibus)));
+}
+
+#[test]
+fn three_wheelers_putter_through_the_towns_that_have_them() {
+    const DELHI: (f64, f64) = (28.65, 77.22);
+    const BANGKOK: (f64, f64) = (13.75, 100.5);
+    const MANILA: (f64, f64) = (14.6, 120.98);
+    let towns = [
+        (DELHI, present(), Trike::Auto),
+        (BANGKOK, 1991, Trike::TukTuk),
+        (MANILA, 1974, Trike::Tricycle),
+    ];
+    for (at, year, trike) in towns {
+        let mut app = blocks_app(at, year, false);
+        let found = carts(&mut app);
+        let find = Find::bus(Kind::Trike(trike, Hue::Any));
+        assert!(found[&find] > 5, "{year}: {found:?}");
+        let mut sounds = app.world_mut().query::<&SoundLoop>();
+        let heard: Vec<Cue> = sounds.iter(app.world()).map(|s| s.voice.cue).collect();
+        assert!(!heard.is_empty() && heard.len() <= HEARD, "{heard:?}");
+        assert!(heard.iter().all(|c| *c == Cue::TukTuk), "{heard:?}");
+    }
+    // Bangkok's streets had none before the 1960s, only what people pulled and pedalled.
+    let mut app = blocks_app(BANGKOK, 1929, false);
+    for _ in 0..100 {
         app.update();
     }
     assert_eq!(count::<Body>(&mut app), 0);

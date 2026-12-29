@@ -921,7 +921,6 @@ mod tests {
     use super::*;
     use crate::settlement::layout::{FORM_HOUSE, MATERIAL_REED};
 
-    /// A layout's bounds are its houses' box and the margin round it, wherever it stands.
     #[test]
     fn trees_keep_off_a_mills_wind() {
         let field = SettlementField::default().with_windy([([500., -20.], 90.)]);
@@ -932,6 +931,7 @@ mod tests {
         assert!(!field.in_crown_reach(600., -20.) && !field.in_crown_reach(500., 75.));
     }
 
+    /// A layout's bounds are its houses' box and the margin round it, wherever it stands.
     #[test]
     fn a_layouts_bounds_hold_its_houses_and_the_margin() {
         let house = |centre: [f64; 2]| Building {

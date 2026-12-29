@@ -42,8 +42,10 @@ London's hansoms, cabs, drays and delivery vans of 1857, 1900 and 1929 drive the
 its buses. The horse and ox carts of every other town have no table: the game puts their streets
 together from those it draws in the year shown
 ([laid.rs](../../crates/timefly_core/src/transport/buses/laid.rs)). Which carts each land had, and
-when, is in [carts.rs](../../crates/timefly_core/src/transport/buses/carts.rs). The cars that drive
-themselves about American cities today have no table either: where they go, and which cars they are,
+when, is in [carts.rs](../../crates/timefly_core/src/transport/buses/carts.rs). The tuk-tuks, auto
+rickshaws and other three-wheelers that followed them drive on such streets too, by the tables in
+[trikes.rs](../../crates/timefly_core/src/transport/buses/trikes.rs); Karachi's drive among its
+minibuses. The cars that drive themselves about American cities today have no table either: where they go, and which cars they are,
 is in [cars.rs](../../crates/timefly_core/src/transport/buses/cars.rs), with New York's cabs.
 
 The buses do not follow real routes. They turn where they like, and the numbers on their displays

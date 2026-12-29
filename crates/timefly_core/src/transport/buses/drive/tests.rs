@@ -374,7 +374,7 @@ fn horses_go_before_their_bus_and_turn_first() {
 
 #[test]
 fn karachis_minibuses_race_and_halt_anywhere_along_the_road() {
-    let mix = Town::Karachi.buses(CalendarYear::PRESENT);
+    let mix = &[(Kind::Minibus, 1.0)];
     // The old town and Tariq Road.
     for (lat, lon) in [(24.855, 67.005), (24.875, 67.06)] {
         let mut stood = std::collections::HashMap::<u32, f64>::new();
@@ -397,6 +397,36 @@ fn karachis_minibuses_race_and_halt_anywhere_along_the_road() {
         assert!(halts > 60, "{halts}");
         assert!(longest < 90.0, "a bus stood for {longest} s");
     }
+}
+
+#[test]
+fn rickshaws_weave_among_karachis_minibuses_and_touch_none() {
+    let mix = Town::Karachi.buses(CalendarYear::PRESENT);
+    let (mut trikes, mut buses, mut quickest) = (0, 0, 0.0_f64);
+    let mut stood = std::collections::HashMap::<u32, f64>::new();
+    drive_in(
+        (Town::Karachi, mix),
+        &Flat,
+        [24.855, 67.005, 6.0],
+        |fleet| {
+            for (k, bus) in fleet.buses.iter().enumerate() {
+                if matches!(bus.kind, Kind::Trike(..)) {
+                    trikes += 1;
+                    quickest = quickest.max(bus.speed());
+                } else {
+                    buses += 1;
+                }
+                let s = stood.entry(bus.id).or_default();
+                *s = if bus.speed() < 0.05 { *s + DT } else { 0.0 };
+                assert!(*s < 90.0, "{:?} stood for {s} s", bus.kind);
+                let pose = bus.pose();
+                let clear = |b: &Bus| !overlap(&pose, &b.pose());
+                assert!(fleet.buses[k + 1..].iter().all(clear), "{pose:?}");
+            }
+        },
+    );
+    assert!(trikes * 3 > buses && buses * 3 > trikes, "{trikes} {buses}");
+    assert!(quickest > 8.0, "{quickest}");
 }
 
 #[test]

@@ -8,6 +8,7 @@ use bevy_math::Vec3;
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
+use crate::broadcast::FLAT_FROM_CE;
 use crate::goods::{COUNTER_M, Ware, ball, fill, year};
 use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
 use crate::stock::{Maker, SOFT_WHITE};
@@ -434,17 +435,10 @@ fn tape(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
 /// A wireless, a television, a computer or a flat screen, as the year has them, switched on.
 fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
     let t = year(m);
-    let glow = [
-        [0.25, 0.75, 1.3],
-        [1.2, 0.8, 0.35],
-        [0.4, 1.1, 0.5],
-        [0.9, 0.95, 1.1],
-    ];
-    let shown = glow[(m.dice.roll() * 3.99) as usize];
     let d = (deep / 2.0).min(0.17);
     let (body, w, h, foot, back) = match t {
         t if t < 1984.0 => (shade(m.style.wood, 0.9), 0.21, 0.3, 0.02, d),
-        t if t < 2004.0 => (tint(0xcfc8b4), 0.17, 0.27, 0.05, d),
+        t if t < FLAT_FROM_CE => (tint(0xcfc8b4), 0.17, 0.27, 0.05, d),
         _ => (tint(0x17181a), 0.23, 0.27, 0.05, 0.015),
     };
     m.block(
@@ -462,16 +456,7 @@ fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
     let right = if t < 1984.0 { 0.45 } else { 0.86 };
     let lo = [x - w * 0.88, y + foot + h * 0.14];
     let hi = [x + w * right, y + foot + h * 0.9];
-    if !m.shows(lo, hi, z + d + 0.002) {
-        let from = m.out.patches.len();
-        m.block(
-            S::Plain,
-            shown,
-            [lo[0], lo[1], z + d],
-            [hi[0], hi[1], z + d + 0.002],
-        );
-        m.glow(from);
-    }
+    m.shows(lo, hi, z + d + 0.002);
     if t < 1984.0 {
         for up in [0.3, 0.6] {
             let at = [x + w * 0.72, y + foot + h * up, z + d];

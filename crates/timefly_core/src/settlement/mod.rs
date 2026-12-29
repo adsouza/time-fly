@@ -57,6 +57,7 @@ pub mod pacific;
 pub mod params;
 pub mod recorded;
 pub mod sites;
+pub mod solar;
 pub mod south_asia;
 pub mod southeast_asia;
 pub mod steppe;

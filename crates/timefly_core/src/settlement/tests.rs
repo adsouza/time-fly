@@ -662,6 +662,29 @@ fn plants_skip_works() {
     }
 }
 
+#[test]
+fn boulders_keep_off_solar_farms() {
+    use crate::region::land_cover::Survey;
+    use crate::settlement::solar::{Kind, Rows};
+    let mut g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let tile = SiteTile {
+        min_m: [-600.0; 2],
+        size_m: class_tile_m(SizeClass::Boulder),
+    };
+    let stones = |g: &RegionGrid| {
+        let field = PlantField::new(g, LodSettings::region());
+        place_tile(&field, SizeClass::Boulder, tile).len()
+    };
+    assert!(stones(&g) > 0);
+    let code = 6 | Rows::at(Kind::Fixed, 0, 40.).code();
+    let far = 9_000.0;
+    g.inner.set_surveyed_land(Survey::from_rows(vec![
+        [-far, -far, far, -far],
+        [0., far, code as f32, -2.],
+    ]));
+    assert_eq!(stones(&g), 0);
+}
+
 /// Field boulders keep off a town's built-up ground and off a village's footprints and paths;
 /// those outside are unchanged.
 #[test]

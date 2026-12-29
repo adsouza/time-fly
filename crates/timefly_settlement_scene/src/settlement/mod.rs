@@ -46,6 +46,7 @@ pub mod roads;
 mod shop_paint;
 mod shop_signs;
 pub mod shops;
+pub mod solar;
 mod stepped;
 mod street_detail;
 mod street_signs;
@@ -134,6 +135,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::spray_water,
                     oilfields::draw,
                     wind::draw,
+                    solar::draw,
                     courts::draw,
                     ads::billboards::draw,
                     marina::draw,
@@ -149,6 +151,7 @@ impl Plugin for SettlementPlugin {
             .init_resource::<docks::Docks>()
             .init_resource::<farm_work::FarmWork>()
             .init_resource::<wind::WindDrawn>()
+            .init_resource::<solar::SolarDrawn>()
             .add_systems(
                 Update,
                 (

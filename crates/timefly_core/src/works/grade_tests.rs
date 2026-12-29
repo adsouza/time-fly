@@ -68,14 +68,15 @@ fn digest(f: &Field) -> u64 {
 /// survey correction changes this grid. Grand Central Terminal (1913) also falls inside it.
 /// Ellis Island's station lost its pad on 2026-12-23: it stands on narrow land.
 /// London and New York city pads also reach the London and Newark grids.
-/// Both Hong Kong grids have Kwai Chung's container yards levelled and dredged (2026-12-28).
+/// Both Hong Kong grids have Kwai Chung's container yards levelled and dredged (2026-12-28),
+/// and that of 1991 the cruise ships' berths at Ocean Terminal (2026-12-29).
 /// Croydon 1929 was re-pinned on 2026-12-28 when Hyde Park, round the Serpentine, joined them.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (1929, 51.36, -0.12, 0xcfdd504a1bad5549),
     (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
     (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
-    (1991, 22.31355, 114.2055, 0xec5585f0044e5610),
+    (1991, 22.31355, 114.2055, 0x246d71cb4793fc68),
     (2026, 22.308, 113.918, 0x5fdd9d9d2d7bf410),
     (1929, 40.69, -74.17, 0x7b2142469765a1eb),
 ];
@@ -983,6 +984,27 @@ fn ships_have_deep_water_right_up_to_every_quay() {
             }
             let yard = ground(edge - dock.out * 60.0);
             assert!((yard - 3.0).abs() < 0.05, "{along}: {yard}");
+        }
+    }
+}
+
+#[test]
+fn cruise_ships_have_deep_water_beside_their_piers() {
+    let mut grid = grid(2026, 25.7765, -80.17);
+    grade(&mut grid, &nowhere_wet);
+    let mut berths = crate::transport::cruise_berths::for_region(&grid.spec);
+    berths.retain(|b| b.middle.abs().max_element() < SIZE_M / 2.0 - 2_000.0);
+    assert!(berths.len() >= 4);
+    let ground = |p: DVec2| raised_ground(&grid.inner, grid.ground_features(), p).unwrap();
+    for b in berths {
+        for along in [-0.5, -0.25, 0.0, 0.25, 0.5] {
+            for across in [-0.35, 0.0, 0.5] {
+                let at = b.ship_at()
+                    + b.along() * along * b.ship.length_m
+                    + b.out * across * b.ship.beam_m;
+                let bed = f64::from(ground(at));
+                assert!(bed < -b.ship.draft_m - 0.5, "{along} {across}: {bed}");
+            }
         }
     }
 }

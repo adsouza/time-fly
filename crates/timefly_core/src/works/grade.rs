@@ -51,7 +51,7 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let mut pads = analytic_pads(&grid.inner, &works, &raised, wet);
     pads.extend(quays(
         &mut grid.inner,
-        &docks::for_region(&grid.spec),
+        &docks::quaysides(&grid.spec),
         &raised,
     ));
     grid.inner.ground_features_mut().extend(raised);
@@ -67,19 +67,19 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     grid.inner.ground_features_mut().extend(pads);
 }
 
-/// The ground of the container docks: level yards just under their paving, behind basins dredged
-/// deep enough for the ships right up to the quay. The basins come last, and all are banks, which
-/// the terrain lays in this order: a yard's shoulder can reach far and would fill the water before
-/// its own quay or the next one.
-fn quays(f: &mut Field, docks: &[docks::Dock], raised: &[GroundFeature]) -> Vec<GroundFeature> {
+/// The ground of the container docks and the cruise berths: level yards just under their paving
+/// (only cut down to it under a cruise berth's pier, which stands on piles), behind basins dredged
+/// deep enough for the ships right up to the quay. The basins come last, and all are banks, which the terrain lays in this order: a yard's shoulder can reach far and would
+/// fill the water before its own quay or the next one.
+fn quays(f: &mut Field, quays: &[docks::Quayside], raised: &[GroundFeature]) -> Vec<GroundFeature> {
     let step = step_m(f);
     if step > MAX_GRADED_STEP_M {
         return Vec::new();
     }
     let level = f64::from(docks::DECK_M) - UNDER_PAVING_M;
-    let pad = |dock: &docks::Dock, (centre, half), height_m, shoulder_m| Pad {
+    let pad = |along: DVec2, (centre, half), height_m, shoulder_m| Pad {
         centre,
-        axis: dock.along(),
+        axis: along,
         half,
         shoulder_m,
         height_m: Some(height_m),
@@ -87,21 +87,40 @@ fn quays(f: &mut Field, docks: &[docks::Dock], raised: &[GroundFeature]) -> Vec<
         walled: false,
     };
     let mut records = Vec::new();
-    for dock in docks {
-        let yard = pad(dock, dock.ground(), level, 12.0);
+    for (quay, ground) in quays.iter().filter_map(|q| Some((q, q.ground?))) {
+        let yard = pad(quay.along, ground, level, 12.0);
         smooth_under(f, &yard, step);
+        if !quay.filled {
+            records.push(cut(&yard, level, yard.shoulder_m));
+            continue;
+        }
         // No wider than the basin: past it, it would raise the sea bed, and surf would break there.
         let shoulder = yard.shoulder_for(f, raised, level).min(docks::BASIN_M);
         records.push(bank(&yard, level, shoulder));
     }
-    for dock in docks {
+    for quay in quays {
         // The quay's paving stands over the last of the slope.
-        let basin = pad(dock, dock.basin(), -docks::DEPTH_M, QUAY_WALL_M);
+        let basin = pad(quay.along, quay.basin, -quay.depth_m, QUAY_WALL_M);
         smooth_under(f, &basin, step);
-        let deep = bank(&basin, -docks::DEPTH_M, QUAY_WALL_M);
+        let deep = bank(&basin, -quay.depth_m, QUAY_WALL_M);
         emit_sea_basin(&mut records, &basin, deep, QUAY_WALL_M);
     }
     records
+}
+
+/// A long pad's ground where the land is higher than it, and the land as it is where not.
+fn cut(pad: &Pad, height_m: f64, shoulder_m: f64) -> GroundFeature {
+    GroundFeature {
+        centre: pad.centre.as_vec2().to_array(),
+        // It is as far round each end as at the sides.
+        half_span_m: (pad.half.x - pad.half.y) as f32,
+        elevation_m: height_m as f32,
+        shape: GroundShape::Bed {
+            yaw_rad: pad.axis.y.atan2(pad.axis.x) as f32,
+            shoulder_m: shoulder_m as f32,
+            half_width_m: pad.half.y as f32,
+        },
+    }
 }
 
 /// A pad's ground as part of the relief.
