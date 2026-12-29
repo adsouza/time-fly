@@ -59,3 +59,10 @@ After a change to either the ports or the drawn shores:
 ```sh
 PYTHONPATH=tools/bake uv run --script tools/bakers/bake_cruise_berths.py /tmp/cruise-cache
 ```
+
+# Ferry harbors
+
+[ferry_harbours.json](ferry_harbours.json) is edited by hand and derived in part from
+© OpenStreetMap contributors, under the same licence: the places that the ferries of 39 harbors and
+straits land at, their lines, how often they sail and the stops of the game they run at, with the pages they come
+from. [World ferries](../README.md#world-ferries) tells how the game's lines are made from it.

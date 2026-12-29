@@ -513,7 +513,7 @@
     },
     {
       "id": "beam-ferry",
-      "name": "Staten Island side-wheel ferry",
+      "name": "Two-decked side-wheel ferry",
       "era": ["1888 CE", "1912 CE"],
       "hull": { "length_m": 68.0, "beam_m": 18.6, "draft_m": 3.0 },
       "speed_mps": 6.2,
@@ -589,6 +589,306 @@
       "citations": [
         "New York City Department of Transportation, Staten Island Ferry Facts (310 by 70 ft, 16 knots). https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml",
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "water-taxi",
+      "name": "Water taxi",
+      "era": ["1975 CE", "present"],
+      "hull": { "length_m": 14.0, "beam_m": 4.6, "draft_m": 0.9 },
+      "speed_mps": 5.2,
+      "look": "A small white and blue boat with a flat canopy over rows of benches, open sides and a little wheelhouse at the front.",
+      "calls": [
+        "size: a call, by the boats at Baltimore's landings",
+        "one boat for several cities"
+      ],
+      "citations": [
+        "Wikipedia, Baltimore Water Taxi. https://en.wikipedia.org/wiki/Baltimore_Water_Taxi"
+      ]
+    },
+    {
+      "id": "bay-catamaran",
+      "name": "Bay catamaran ferry",
+      "era": ["1986 CE", "present"],
+      "hull": { "length_m": 41.0, "beam_m": 11.5, "draft_m": 1.9 },
+      "speed_mps": 15.4,
+      "look": "A long white aluminum catamaran with two decks of dark windows, blue stripes along its hulls, a wheelhouse forward and a sun deck behind it.",
+      "calls": [
+        "size: between the Napa of 1999 (143 by 39 ft) and the Mendocino (141 by 34 ft)",
+        "speed: 30 knots, less than their 36",
+        "one livery for many lines"
+      ],
+      "citations": [
+        "Golden Gate Bridge, Highway and Transportation District, Ferry vessels. https://www.goldengate.org/ferry/history-research/fleet/",
+        "Wikipedia, San Francisco Bay Ferry. https://en.wikipedia.org/wiki/San_Francisco_Bay_Ferry"
+      ]
+    },
+    {
+      "id": "bay-ferry",
+      "name": "Bay passenger ferry",
+      "era": ["1970 CE", "present"],
+      "hull": { "length_m": 51.5, "beam_m": 10.4, "draft_m": 1.8 },
+      "speed_mps": 10.3,
+      "look": "A long white ship with a blue stripe, two decks of windows, an open top deck, a raked wheelhouse and a short funnel aft.",
+      "calls": [
+        "size: the Spaulding boats of 1976 (169 by 34 ft)",
+        "speed: 20 knots",
+        "one look for the bay's lines and for smaller excursion boats"
+      ],
+      "citations": [
+        "Golden Gate Bridge, Highway and Transportation District, Ferry vessels. https://www.goldengate.org/ferry/history-research/fleet/"
+      ]
+    },
+    {
+      "id": "ropax-ferry",
+      "name": "Cruise ferry",
+      "era": ["1985 CE", "present"],
+      "hull": { "length_m": 212.4, "beam_m": 30.6, "draft_m": 7.1 },
+      "speed_mps": 13.4,
+      "look": "A tall white ship with a dark blue line along its hull, long rows of windows over a closed car deck, a bow that lifts, orange lifeboats and a broad blue funnel aft.",
+      "calls": [
+        "size: MyStar of 2022",
+        "speed: 26 knots",
+        "one ship for several companies"
+      ],
+      "citations": [
+        "Wikipedia, MyStar. https://en.wikipedia.org/wiki/MyStar",
+        "Ferrygogo, Helsinki to Tallinn ferries. https://ferrygogo.co.uk/finland/helsinki-tallinn-ferries/"
+      ]
+    },
+    {
+      "id": "fast-ferry",
+      "name": "Large catamaran ferry",
+      "era": ["1990 CE", "present"],
+      "hull": { "length_m": 130.0, "beam_m": 32.0, "draft_m": 2.6 },
+      "speed_mps": 12.9,
+      "look": "A broad white and blue catamaran as long as a city block, with a closed car deck, one long row of windows over it and a wheelhouse set back on top.",
+      "calls": [
+        "size and speed: China Zorrilla of 2025 (130 by 32 m, 25 knots)"
+      ],
+      "citations": [
+        "Wikipedia, China Zorrilla (ship). https://en.wikipedia.org/wiki/China_Zorrilla_(ship)"
+      ]
+    },
+    {
+      "id": "star-ferry",
+      "name": "Star Ferry",
+      "era": ["1898 CE", "present"],
+      "hull": { "length_m": 34.0, "beam_m": 8.6, "draft_m": 2.4 },
+      "speed_mps": 5.6,
+      "look": "A small double-ended boat, green below and white above, with two open decks under flat roofs and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, by the boats of the 1950s",
+        "one look for every date"
+      ],
+      "citations": [
+        "Wikipedia, Star Ferry. https://en.wikipedia.org/wiki/Star_Ferry"
+      ]
+    },
+    {
+      "id": "lady-ferry",
+      "name": "Sydney harbor steamer",
+      "era": ["1890 CE", "present"],
+      "hull": { "length_m": 34.0, "beam_m": 8.0, "draft_m": 2.3 },
+      "speed_mps": 5.4,
+      "look": "A small double-ended boat with a dark green hull, two decks of cream and varnished cabins, a thin black funnel and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, by the Lady boats of the 1910s"
+      ],
+      "citations": [
+        "Wikipedia, Sydney Ferries. https://en.wikipedia.org/wiki/Sydney_Ferries"
+      ]
+    },
+    {
+      "id": "first-fleeter",
+      "name": "Sydney harbor ferry",
+      "era": ["1984 CE", "present"],
+      "hull": { "length_m": 25.4, "beam_m": 10.0, "draft_m": 2.0 },
+      "speed_mps": 5.8,
+      "look": "A short, wide double-ended boat with a green hull, two cream decks with dark windows and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, by the First Fleet boats of 1984"
+      ],
+      "citations": [
+        "Wikipedia, First Fleet-class ferry. https://en.wikipedia.org/wiki/First_Fleet-class_ferry"
+      ]
+    },
+    {
+      "id": "manly-ferry",
+      "name": "Manly ferry",
+      "era": ["1982 CE", "present"],
+      "hull": { "length_m": 70.4, "beam_m": 13.1, "draft_m": 3.3 },
+      "speed_mps": 8.2,
+      "look": "A big double-ended ship with a green hull, two long cream decks, a green and black funnel in the middle and a wheelhouse at each end.",
+      "calls": [
+        "size: the Freshwater class of 1982"
+      ],
+      "citations": [
+        "Wikipedia, Freshwater-class ferry. https://en.wikipedia.org/wiki/Freshwater-class_ferry"
+      ]
+    },
+    {
+      "id": "evergreen-ferry",
+      "name": "Puget Sound ferry",
+      "era": ["1951 CE", "present"],
+      "hull": { "length_m": 118.0, "beam_m": 24.0, "draft_m": 5.0 },
+      "speed_mps": 8.7,
+      "look": "A broad white double-ender with green edges along its decks, an open car deck through its middle, a glazed passenger deck, two green-topped funnels and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, between the Evergreen State boats (310 ft) and the jumbo ones (460 ft)"
+      ],
+      "citations": [
+        "Wikipedia, Washington State Ferries. https://en.wikipedia.org/wiki/Washington_State_Ferries"
+      ]
+    },
+    {
+      "id": "strait-ferry",
+      "name": "Strait ferry",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 90.0, "beam_m": 17.0, "draft_m": 3.8 },
+      "speed_mps": 7.2,
+      "look": "A white double-ended ship with a blue band, a car deck open at both ends, a deck of windows above it, two short blue funnels and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, one ship for several straits, whose own run from 70 to 125 m"
+      ],
+      "citations": [
+        "Wikipedia, HH Ferry route. https://en.wikipedia.org/wiki/HH_Ferry_route",
+        "Wikipedia, Strait of Messina. https://en.wikipedia.org/wiki/Strait_of_Messina"
+      ]
+    },
+    {
+      "id": "island-ferry",
+      "name": "Toronto Island ferry",
+      "era": ["1935 CE", "present"],
+      "hull": { "length_m": 36.9, "beam_m": 10.2, "draft_m": 2.4 },
+      "speed_mps": 4.2,
+      "look": "A broad white double-ended boat with a black hull, open ends on its main deck, benches on the deck above, a short funnel and a wheelhouse at each end.",
+      "calls": [
+        "size: the Sam McBride of 1939",
+        "speed: a call, from crossings of about 13 minutes",
+        "paint: a call"
+      ],
+      "citations": [
+        "Wikipedia, Sam McBride (ferry). https://en.wikipedia.org/wiki/Sam_McBride_(ferry)",
+        "Wikipedia, Toronto Island ferries. https://en.wikipedia.org/wiki/Toronto_Island_ferries"
+      ]
+    },
+    {
+      "id": "shuttle-ferry",
+      "name": "Harbor shuttle ferry",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 42.0, "beam_m": 12.0, "draft_m": 2.2 },
+      "speed_mps": 5.2,
+      "look": "A plain white double-ended boat with blue trim, a low open deck with cabins over it, a small funnel and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, one boat for many harbors, whose own run from 30 to 60 m"
+      ],
+      "citations": [
+        "Wikipedia, Sakurajima Ferry. https://en.wikipedia.org/wiki/Sakurajima_Ferry",
+        "Wikipedia, Penang ferry service. https://en.wikipedia.org/wiki/Penang_ferry_service",
+        "Wikipedia, Halifax-Dartmouth Ferry Service. https://en.wikipedia.org/wiki/Halifax%E2%80%93Dartmouth_Ferry_Service"
+      ]
+    },
+    {
+      "id": "seabus",
+      "name": "SeaBus",
+      "era": ["1977 CE", "present"],
+      "hull": { "length_m": 34.7, "beam_m": 12.5, "draft_m": 2.0 },
+      "speed_mps": 5.8,
+      "look": "A square double-ended catamaran, white over a dark blue band, one wide deck glazed all round and a wheelhouse at each end.",
+      "calls": [
+        "size: a call, by the boats of 1977"
+      ],
+      "citations": [
+        "Wikipedia, SeaBus. https://en.wikipedia.org/wiki/SeaBus"
+      ]
+    },
+    {
+      "id": "mersey-ferry",
+      "name": "Mersey ferry",
+      "era": ["1890 CE", "present"],
+      "hull": { "length_m": 46.6, "beam_m": 12.2, "draft_m": 2.7 },
+      "speed_mps": 6.2,
+      "look": "A sturdy ship with a black hull, white cabins under an open promenade deck, a wide bridge from side to side and a red funnel with a black top.",
+      "calls": [
+        "size: the boats of 1960 (Royal Iris and Snowdrop)",
+        "one look for every date"
+      ],
+      "citations": [
+        "Wikipedia, Mersey Ferry. https://en.wikipedia.org/wiki/Mersey_Ferry"
+      ]
+    },
+    {
+      "id": "vapur",
+      "name": "Bosphorus ferry",
+      "era": ["1911 CE", "present"],
+      "hull": { "length_m": 62.0, "beam_m": 10.5, "draft_m": 2.8 },
+      "speed_mps": 6.7,
+      "look": "A slim white ship with two long decks of windows, open side benches, a wheelhouse forward and a tall yellow funnel with a black top.",
+      "calls": [
+        "size: a call, between the steamers of 1911 and the boats of today",
+        "speed: 13 knots"
+      ],
+      "citations": [
+        "Wikipedia, Şehir Hatları. https://en.wikipedia.org/wiki/%C5%9Eehir_Hatlar%C4%B1"
+      ]
+    },
+    {
+      "id": "cacilheiro",
+      "name": "Cacilheiro",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 38.0, "beam_m": 9.0, "draft_m": 2.1 },
+      "speed_mps": 5.6,
+      "look": "A stubby orange and white ship with two decks of windows, a wheelhouse over the bow and a short funnel.",
+      "calls": [
+        "size: a call, by the Transtejo boats of the 1980s"
+      ],
+      "citations": [
+        "Wikipedia, Transtejo & Soflusa. https://en.wikipedia.org/wiki/Transtejo_%26_Soflusa"
+      ]
+    },
+    {
+      "id": "harbor-launch",
+      "name": "Harbor launch",
+      "era": ["1930 CE", "present"],
+      "hull": { "length_m": 20.0, "beam_m": 5.6, "draft_m": 1.3 },
+      "speed_mps": 4.6,
+      "look": "A broad wooden boat with a painted hull, benches under one flat roof, more seats and a rail on top, and a small wheelhouse in front.",
+      "calls": [
+        "size: a call, by the launches at the Gateway of India"
+      ],
+      "citations": [
+        "Wikipedia, Gateway of India. https://en.wikipedia.org/wiki/Gateway_of_India"
+      ]
+    },
+    {
+      "id": "abra",
+      "name": "Abra",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 10.5, "beam_m": 3.0, "draft_m": 0.6 },
+      "speed_mps": 2.8,
+      "look": "A low open wooden boat with one bench along its middle, a flat canopy on thin posts and a raised bow.",
+      "calls": [
+        "size: a call",
+        "speed: about 5 knots"
+      ],
+      "citations": [
+        "Wikipedia, Abra (boat). https://en.wikipedia.org/wiki/Abra_(boat)"
+      ]
+    },
+    {
+      "id": "river-bus",
+      "name": "River bus",
+      "era": ["1996 CE", "present"],
+      "hull": { "length_m": 36.0, "beam_m": 9.0, "draft_m": 1.3 },
+      "speed_mps": 12.3,
+      "look": "A low, wide catamaran with one long glazed cabin, a blue and white hull, a small wheelhouse just behind the bow and an open deck at the stern.",
+      "calls": [
+        "size: a call, between the boats of London and of Brisbane"
+      ],
+      "citations": [
+        "Wikipedia, Thames Clippers. https://en.wikipedia.org/wiki/Thames_Clippers",
+        "Wikipedia, CityCat. https://en.wikipedia.org/wiki/CityCat"
       ]
     },
     {
@@ -3327,7 +3627,7 @@
       "id": "nyc-ferry",
       "type": "harbour-catamaran",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "nyc-ferry" },
+      "water": { "kind": "ferries", "networks": ["nyc-ferry"] },
       "era": ["2017 CE", "present"],
       "citations": [
         "The five routes since December 2025: NYC Ferry. https://ferry.nyc/blog/systemwide-route-specific-changes-now-in-effect"
@@ -3337,7 +3637,7 @@
       "id": "ny-waterway",
       "type": "commuter-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "ny-waterway" },
+      "water": { "kind": "ferries", "networks": ["ny-waterway"] },
       "era": ["2009 CE", "present"],
       "note": "Its boats have crossed the Hudson since 1986; the landings and routes in the ferry table are today's, the last of them (Brookfield Place) open since 2009.",
       "citations": [
@@ -3349,7 +3649,7 @@
       "id": "east-river-twin",
       "type": "twin-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "east-river" },
+      "water": { "kind": "ferries", "networks": ["east-river"] },
       "era": ["1814 CE", "1835 CE"],
       "citations": [
         "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
@@ -3359,7 +3659,7 @@
       "id": "hudson-twin",
       "type": "twin-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "hudson" },
+      "water": { "kind": "ferries", "networks": ["hudson"] },
       "era": ["1812 CE", "1835 CE"],
       "citations": [
         "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
@@ -3369,7 +3669,7 @@
       "id": "east-river-sidewheeler",
       "type": "sidewheel-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "east-river" },
+      "water": { "kind": "ferries", "networks": ["east-river"] },
       "era": ["1836 CE", "1910 CE"],
       "citations": [
         "Wikipedia, List of ferries across the East River. https://en.wikipedia.org/wiki/List_of_ferries_across_the_East_River"
@@ -3379,7 +3679,7 @@
       "id": "hudson-sidewheeler",
       "type": "sidewheel-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "hudson" },
+      "water": { "kind": "ferries", "networks": ["hudson"] },
       "era": ["1836 CE", "1887 CE"],
       "citations": [
         "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
@@ -3389,7 +3689,7 @@
       "id": "hudson-steam-ferry",
       "type": "steam-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "hudson" },
+      "water": { "kind": "ferries", "networks": ["hudson"] },
       "era": ["1888 CE", "1967 CE"],
       "citations": [
         "Wikipedia, List of ferries across the Hudson River to New York City. https://en.wikipedia.org/wiki/List_of_ferries_across_the_Hudson_River_to_New_York_City"
@@ -3399,7 +3699,7 @@
       "id": "narrows-steam-ferry",
       "type": "steam-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "narrows" },
+      "water": { "kind": "ferries", "networks": ["narrows"] },
       "era": ["1912 CE", "1964 CE"],
       "citations": [
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
@@ -3409,7 +3709,7 @@
       "id": "staten-island-sidewheeler",
       "type": "sidewheel-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "staten-island" },
+      "water": { "kind": "ferries", "networks": ["staten-island"] },
       "era": ["1836 CE", "1887 CE"],
       "citations": [
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
@@ -3419,7 +3719,7 @@
       "id": "staten-island-beam-ferry",
       "type": "beam-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "staten-island" },
+      "water": { "kind": "ferries", "networks": ["staten-island"] },
       "era": ["1888 CE", "1904 CE"],
       "citations": [
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
@@ -3429,7 +3729,7 @@
       "id": "staten-island-steamer",
       "type": "staten-island-steamer",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "staten-island" },
+      "water": { "kind": "ferries", "networks": ["staten-island"] },
       "era": ["1926 CE", "1964 CE"],
       "citations": [
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
@@ -3439,7 +3739,7 @@
       "id": "staten-island-kennedy",
       "type": "kennedy-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "staten-island" },
+      "water": { "kind": "ferries", "networks": ["staten-island"] },
       "era": ["1965 CE", "2004 CE"],
       "citations": [
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
@@ -3449,10 +3749,420 @@
       "id": "staten-island-ollis",
       "type": "ollis-ferry",
       "culture": "New Yorker",
-      "water": { "kind": "ferries", "network": "staten-island" },
+      "water": { "kind": "ferries", "networks": ["staten-island"] },
       "era": ["2005 CE", "present"],
       "citations": [
         "Wikipedia, Staten Island Ferry. https://en.wikipedia.org/wiki/Staten_Island_Ferry"
+      ]
+    },
+    {
+      "id": "water-taxi",
+      "type": "water-taxi",
+      "culture": "American",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "baltimore-water-taxi",
+          "harbor-connector",
+          "treasure-island",
+          "toronto-water-taxi"
+        ]
+      },
+      "era": ["1975 CE", "present"],
+      "citations": [
+        "Wikipedia, Baltimore Water Taxi. https://en.wikipedia.org/wiki/Baltimore_Water_Taxi"
+      ]
+    },
+    {
+      "id": "bay-catamaran",
+      "type": "bay-catamaran",
+      "culture": "Global",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "sf-bay-ferry",
+          "golden-gate-fast",
+          "mbta",
+          "fullers",
+          "guanabara-fast",
+          "outlying-islands",
+          "naples-jet",
+          "red-jet",
+          "wightlink-fastcat",
+          "robben-island",
+          "batam-fast",
+          "aegina"
+        ]
+      },
+      "era": ["1986 CE", "present"],
+      "citations": [
+        "Golden Gate Bridge, Highway and Transportation District, Ferry vessels. https://www.goldengate.org/ferry/history-research/fleet/",
+        "Wikipedia, San Francisco Bay Ferry. https://en.wikipedia.org/wiki/San_Francisco_Bay_Ferry"
+      ]
+    },
+    {
+      "id": "bay-ferry",
+      "type": "bay-ferry",
+      "culture": "American",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "golden-gate",
+          "alcatraz",
+          "angel-island",
+          "riverlink"
+        ]
+      },
+      "era": ["1970 CE", "present"],
+      "citations": [
+        "Golden Gate Bridge, Highway and Transportation District, Ferry vessels. https://www.goldengate.org/ferry/history-research/fleet/"
+      ]
+    },
+    {
+      "id": "ropax-ferry",
+      "type": "ropax-ferry",
+      "culture": "European",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "tallinn-shuttle",
+          "dover-calais"
+        ]
+      },
+      "era": ["1985 CE", "present"],
+      "citations": [
+        "Wikipedia, MyStar. https://en.wikipedia.org/wiki/MyStar",
+        "Ferrygogo, Helsinki to Tallinn ferries. https://ferrygogo.co.uk/finland/helsinki-tallinn-ferries/"
+      ]
+    },
+    {
+      "id": "fast-ferry",
+      "type": "fast-ferry",
+      "culture": "Argentine",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "buquebus",
+          "tarifa-tangier"
+        ]
+      },
+      "era": ["1990 CE", "present"],
+      "citations": [
+        "Wikipedia, China Zorrilla (ship). https://en.wikipedia.org/wiki/China_Zorrilla_(ship)"
+      ]
+    },
+    {
+      "id": "star-ferry",
+      "type": "star-ferry",
+      "culture": "Chinese and British",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "star-ferry"
+        ]
+      },
+      "era": ["1898 CE", "present"],
+      "citations": [
+        "Wikipedia, Star Ferry. https://en.wikipedia.org/wiki/Star_Ferry"
+      ]
+    },
+    {
+      "id": "lady-ferry",
+      "type": "lady-ferry",
+      "culture": "Australian",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "sydney-inner"
+        ]
+      },
+      "era": ["1890 CE", "1983 CE"],
+      "citations": [
+        "Wikipedia, Sydney Ferries. https://en.wikipedia.org/wiki/Sydney_Ferries"
+      ]
+    },
+    {
+      "id": "first-fleeter",
+      "type": "first-fleeter",
+      "culture": "Australian",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "sydney-inner"
+        ]
+      },
+      "era": ["1984 CE", "present"],
+      "citations": [
+        "Wikipedia, First Fleet-class ferry. https://en.wikipedia.org/wiki/First_Fleet-class_ferry"
+      ]
+    },
+    {
+      "id": "manly-ferry",
+      "type": "manly-ferry",
+      "culture": "Australian",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "manly"
+        ]
+      },
+      "era": ["1982 CE", "present"],
+      "citations": [
+        "Wikipedia, Freshwater-class ferry. https://en.wikipedia.org/wiki/Freshwater-class_ferry"
+      ]
+    },
+    {
+      "id": "evergreen-ferry",
+      "type": "evergreen-ferry",
+      "culture": "American",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "washington-state"
+        ]
+      },
+      "era": ["1951 CE", "present"],
+      "citations": [
+        "Wikipedia, Washington State Ferries. https://en.wikipedia.org/wiki/Washington_State_Ferries"
+      ]
+    },
+    {
+      "id": "strait-ferry",
+      "type": "strait-ferry",
+      "culture": "European",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "oresund",
+          "messina",
+          "wightlink",
+          "red-funnel",
+          "sirkeci-harem",
+          "salamina"
+        ]
+      },
+      "era": ["1950 CE", "present"],
+      "citations": [
+        "Wikipedia, HH Ferry route. https://en.wikipedia.org/wiki/HH_Ferry_route",
+        "Wikipedia, Strait of Messina. https://en.wikipedia.org/wiki/Strait_of_Messina"
+      ]
+    },
+    {
+      "id": "island-ferry",
+      "type": "island-ferry",
+      "culture": "Canadian",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "toronto-island"
+        ]
+      },
+      "era": ["1935 CE", "present"],
+      "citations": [
+        "Wikipedia, Sam McBride (ferry). https://en.wikipedia.org/wiki/Sam_McBride_(ferry)",
+        "Wikipedia, Toronto Island ferries. https://en.wikipedia.org/wiki/Toronto_Island_ferries"
+      ]
+    },
+    {
+      "id": "shuttle-ferry",
+      "type": "shuttle-ferry",
+      "culture": "Global",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "sakurajima",
+          "miyajima",
+          "penang",
+          "kigamboni",
+          "halifax-modern",
+          "gvb-ij",
+          "suomenlinna",
+          "woolwich",
+          "guanabara",
+          "sun-ferry",
+          "shanghai-ferry",
+          "devonport"
+        ]
+      },
+      "era": ["1950 CE", "present"],
+      "citations": [
+        "Wikipedia, Sakurajima Ferry. https://en.wikipedia.org/wiki/Sakurajima_Ferry",
+        "Wikipedia, Penang ferry service. https://en.wikipedia.org/wiki/Penang_ferry_service",
+        "Wikipedia, Halifax-Dartmouth Ferry Service. https://en.wikipedia.org/wiki/Halifax%E2%80%93Dartmouth_Ferry_Service"
+      ]
+    },
+    {
+      "id": "seabus",
+      "type": "seabus",
+      "culture": "Canadian",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "seabus"
+        ]
+      },
+      "era": ["1977 CE", "present"],
+      "citations": [
+        "Wikipedia, SeaBus. https://en.wikipedia.org/wiki/SeaBus"
+      ]
+    },
+    {
+      "id": "mersey-ferry",
+      "type": "mersey-ferry",
+      "culture": "British",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "mersey"
+        ]
+      },
+      "era": ["1890 CE", "present"],
+      "citations": [
+        "Wikipedia, Mersey Ferry. https://en.wikipedia.org/wiki/Mersey_Ferry"
+      ]
+    },
+    {
+      "id": "vapur",
+      "type": "vapur",
+      "culture": "Turkish",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "sehir-hatlari"
+        ]
+      },
+      "era": ["1911 CE", "present"],
+      "citations": [
+        "Wikipedia, Şehir Hatları. https://en.wikipedia.org/wiki/%C5%9Eehir_Hatlar%C4%B1"
+      ]
+    },
+    {
+      "id": "cacilheiro",
+      "type": "cacilheiro",
+      "culture": "Portuguese",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "cacilheiros"
+        ]
+      },
+      "era": ["1950 CE", "present"],
+      "citations": [
+        "Wikipedia, Transtejo & Soflusa. https://en.wikipedia.org/wiki/Transtejo_%26_Soflusa"
+      ]
+    },
+    {
+      "id": "harbor-launch",
+      "type": "harbor-launch",
+      "culture": "Global",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "mumbai-launches",
+          "kochi-boats",
+          "gosport",
+          "djurgarden"
+        ]
+      },
+      "era": ["1930 CE", "present"],
+      "citations": [
+        "Wikipedia, Gateway of India. https://en.wikipedia.org/wiki/Gateway_of_India"
+      ]
+    },
+    {
+      "id": "abra",
+      "type": "abra",
+      "culture": "Arabian, Persian and Indian",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "abras"
+        ]
+      },
+      "era": ["1950 CE", "present"],
+      "citations": [
+        "Wikipedia, Abra (boat). https://en.wikipedia.org/wiki/Abra_(boat)"
+      ]
+    },
+    {
+      "id": "river-bus",
+      "type": "river-bus",
+      "culture": "Global",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "thames-clippers",
+          "havnebus",
+          "stockholm-commuter",
+          "king-county-water-taxi",
+          "sydney-fast"
+        ]
+      },
+      "era": ["1996 CE", "present"],
+      "citations": [
+        "Wikipedia, Thames Clippers. https://en.wikipedia.org/wiki/Thames_Clippers",
+        "Wikipedia, CityCat. https://en.wikipedia.org/wiki/CityCat"
+      ]
+    },
+    {
+      "id": "world-sidewheeler",
+      "type": "sidewheel-ferry",
+      "culture": "American",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "locust-point-ferry",
+          "sf-side-wheel",
+          "east-boston-early",
+          "delaware-early",
+          "halifax-early",
+          "toronto-ferry-company"
+        ]
+      },
+      "era": ["1836 CE", "1910 CE"],
+      "citations": [
+        "Wikipedia, Ferries of San Francisco Bay. https://en.wikipedia.org/wiki/Ferries_of_San_Francisco_Bay"
+      ]
+    },
+    {
+      "id": "san-francisco-side-wheeler",
+      "type": "beam-ferry",
+      "culture": "American",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "southern-pacific",
+          "sf-steam"
+        ]
+      },
+      "era": ["1888 CE", "1912 CE"],
+      "citations": [
+        "Wikipedia, Ferries of San Francisco Bay. https://en.wikipedia.org/wiki/Ferries_of_San_Francisco_Bay"
+      ]
+    },
+    {
+      "id": "world-steam-ferry",
+      "type": "steam-ferry",
+      "culture": "British and American",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "east-boston",
+          "delaware-steam",
+          "halifax",
+          "guanabara-steam",
+          "woolwich-steam",
+          "devonport-steam",
+          "oakland-pier",
+          "richmond-san-rafael",
+          "manly"
+        ]
+      },
+      "era": ["1888 CE", "1967 CE"],
+      "citations": [
+        "Wikipedia, Ferries of San Francisco Bay. https://en.wikipedia.org/wiki/Ferries_of_San_Francisco_Bay",
+        "Wikipedia, Manly ferry services. https://en.wikipedia.org/wiki/Manly_ferry_services",
+        "Wikipedia, Woolwich Ferry. https://en.wikipedia.org/wiki/Woolwich_Ferry"
       ]
     },
     {
@@ -3468,7 +4178,7 @@
         ],
         "note": "across the Strait of Dover"
       },
-      "era": ["1960 CE", "present"],
+      "era": ["1960 CE", "1984 CE"],
       "traffic_per_100km": 4.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3487,7 +4197,7 @@
         ],
         "note": "across the Gulf of Finland"
       },
-      "era": ["1960 CE", "present"],
+      "era": ["1960 CE", "1984 CE"],
       "traffic_per_100km": 4.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"

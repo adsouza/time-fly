@@ -735,7 +735,7 @@ def _route_row(key, elements, times):
         "id": key,
         "network": network,
         "name": name,
-        "per_hour": per_hour,
+        "headway_s": 3600 // per_hour,
         "start_s": times[0],
         "layover_s": times[1],
         "calls": rows,

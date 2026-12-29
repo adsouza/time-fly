@@ -512,10 +512,11 @@ so a place and an age always give the same answer on every region that covers it
   water moors boats. A boating place (Venice) is canals of the canal table with courses over the
   open water beside them. `rounds` works out closed rounds through them that keep right and clear
   of the walls and of every other boat, a water bus's line with its stops, and berths; a boat's
-  place on its round is a function of the clock. `ferries` sails a harbour's ferries (New
-  York's) on a timetable in which no two meet: today's small ones (`ferries.json`) bow first to
-  their berths and back off them, and double-enders, the Staten Island Ferry and the steam ferries
-  of 1820 to 1950 (`double_enders.json`), either end first in and out of their slips. A submarine's draft is the depth of its keel with the periscope up, so its
+  place on its round is a function of the clock. `ferries` sails a harbour's ferries
+  on a timetable in which no two meet: those with one bow (New York's small ones, `ferries.json`) bow
+  first to their berths and back off them, and double-enders (the Staten Island Ferry and the steam
+  ferries of 1820 to 1950, `double_enders.json`) either end first in and out of their slips.
+  `world_ferries.json` has both, in 39 more harbours and straits. A submarine's draft is the depth of its keel with the periscope up, so its
   lanes keep to water that hides it.
 
 ### Nature, works and landforms

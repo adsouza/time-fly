@@ -1,5 +1,6 @@
-//! Ferries with a bow at each end ([`super::craft`]): the Staten Island Ferry through its years, and
-//! New York's steam ferries from Fulton's twin hulls to the railroads' screw boats.
+//! Ferries with a bow at each end ([`super::craft`]): the Staten Island Ferry through its years,
+//! New York's steam ferries from Fulton's twin hulls to the railroads' screw boats, and the boats of
+//! other harbours that sail either end first, from Hong Kong's Star Ferry to Puget Sound's.
 //!
 //! All but the twin hulls are one build ([`Look`]): a hull with a wide rounded deck over it, tiers of
 //! cabins ([`Tier`]) and a pilothouse at each end. Side-wheelers add paddle boxes and a walking beam.
@@ -11,7 +12,7 @@ use timefly_core::maritime::Hull;
 use timefly_geom::{Builder, oval, taper};
 
 use super::craft::{Craft, Layers, Lines};
-use super::ferry::{MAROON, MUNICIPAL_ORANGE as ORANGE, WHITE, finished, plan, rail, slab};
+use super::ferry::{CREAM, MAROON, MUNICIPAL_ORANGE as ORANGE, WHITE, finished, plan, rail, slab};
 
 const GLASS: [u8; 3] = [30, 40, 48];
 const SHADE: [u8; 3] = [38, 36, 34];
@@ -26,6 +27,8 @@ const CANVAS: [u8; 3] = [226, 218, 196];
 const DARK_GREEN: [u8; 3] = [34, 66, 52];
 const BUFF: [u8; 3] = [206, 172, 116];
 const NAVY: [u8; 3] = [28, 40, 78];
+const STAR_GREEN: [u8; 3] = [32, 96, 70];
+const STRAIT_BLUE: [u8; 3] = [32, 84, 150];
 
 /// A deck of cabins, one over another.
 struct Tier {
@@ -224,6 +227,232 @@ static OLLIS: Look = Look {
     ..KENNEDY
 };
 
+static STAR: Look = Look {
+    hull: STAR_GREEN,
+    trim: WHITE,
+    slim: 0.86,
+    deck_m: 1.5,
+    edge_m: 0.35,
+    square: 2.6,
+    tiers: &[
+        Tier {
+            windows: [0.42, 0.86],
+            porch_m: 2.6,
+            ..tier([0.76, 0.94], 2.3, STAR_GREEN)
+        },
+        Tier {
+            windows: [0.38, 0.88],
+            porch_m: 3.0,
+            ..tier([0.66, 0.9], 2.2, WHITE)
+        },
+    ],
+    pilothouse: WHITE,
+    stack: (STAR_GREEN, [0.55, 2.6, 0.0]),
+    steam: false,
+    side_wheels: false,
+    boats: 1,
+};
+
+static LADY: Look = Look {
+    hull: [30, 62, 46],
+    trim: [120, 78, 44],
+    tiers: &[
+        Tier {
+            windows: [0.42, 0.86],
+            porch_m: 2.4,
+            ..tier([0.78, 0.92], 2.3, [138, 92, 54])
+        },
+        Tier {
+            windows: [0.4, 0.88],
+            porch_m: 3.2,
+            ..tier([0.6, 0.86], 2.2, CREAM)
+        },
+    ],
+    pilothouse: [138, 92, 54],
+    stack: (BLACK, [0.5, 5.2, 0.0]),
+    steam: true,
+    ..STAR
+};
+
+static FLEETER: Look = Look {
+    hull: [24, 88, 62],
+    trim: [24, 88, 62],
+    slim: 0.94,
+    deck_m: 1.6,
+    edge_m: 0.3,
+    square: 4.0,
+    tiers: &[
+        Tier {
+            windows: [0.34, 0.86],
+            pane_m: 1.3,
+            porch_m: 1.2,
+            ..tier([0.8, 0.92], 2.4, CREAM)
+        },
+        Tier {
+            windows: [0.34, 0.88],
+            pane_m: 1.3,
+            porch_m: 1.6,
+            ..tier([0.56, 0.7], 2.2, CREAM)
+        },
+    ],
+    pilothouse: CREAM,
+    stack: ([24, 88, 62], [0.35, 1.8, 1.5]),
+    ..STAR
+};
+
+static MANLY: Look = Look {
+    hull: [24, 88, 62],
+    trim: [24, 88, 62],
+    slim: 0.9,
+    deck_m: 2.4,
+    edge_m: 0.5,
+    square: 2.6,
+    tiers: &[
+        Tier {
+            windows: [0.4, 0.8],
+            pane_m: 1.8,
+            porch_m: 4.0,
+            ..tier([0.8, 0.96], 3.0, CREAM)
+        },
+        Tier {
+            windows: [0.36, 0.82],
+            pane_m: 1.8,
+            porch_m: 6.0,
+            ..tier([0.7, 0.9], 2.8, CREAM)
+        },
+    ],
+    pilothouse: CREAM,
+    stack: ([24, 88, 62], [1.5, 4.6, 0.0]),
+    steam: false,
+    side_wheels: false,
+    boats: 2,
+};
+
+static EVERGREEN: Look = Look {
+    hull: WHITE,
+    trim: [20, 92, 72],
+    slim: 0.8,
+    deck_m: 3.0,
+    edge_m: 0.7,
+    square: 2.6,
+    tiers: &[
+        Tier {
+            windows: [0.5, 0.76],
+            pane_m: 3.0,
+            porch_m: 6.0,
+            ..tier([0.86, 0.98], 5.2, WHITE)
+        },
+        Tier {
+            windows: [0.32, 0.8],
+            pane_m: 2.4,
+            porch_m: 9.0,
+            ..tier([0.7, 0.92], 3.2, WHITE)
+        },
+        Tier {
+            windows: [0.36, 0.8],
+            pane_m: 2.4,
+            porch_m: 8.0,
+            ..tier([0.42, 0.6], 2.8, WHITE)
+        },
+    ],
+    pilothouse: WHITE,
+    stack: ([20, 92, 72], [1.25, 6.0, 3.4]),
+    steam: false,
+    side_wheels: false,
+    boats: 2,
+};
+
+static STRAIT: Look = Look {
+    trim: STRAIT_BLUE,
+    deck_m: 2.6,
+    edge_m: 0.6,
+    square: 3.4,
+    tiers: &[
+        Tier {
+            windows: [0.58, 0.78],
+            pane_m: 3.0,
+            porch_m: 4.0,
+            ..tier([0.86, 0.98], 4.8, WHITE)
+        },
+        Tier {
+            windows: [0.34, 0.8],
+            pane_m: 2.2,
+            porch_m: 6.0,
+            ..tier([0.68, 0.92], 2.9, WHITE)
+        },
+    ],
+    stack: (STRAIT_BLUE, [1.0, 4.4, 2.6]),
+    ..EVERGREEN
+};
+
+static SHUTTLE: Look = Look {
+    hull: WHITE,
+    trim: STRAIT_BLUE,
+    slim: 0.86,
+    deck_m: 1.7,
+    edge_m: 0.4,
+    square: 5.0,
+    tiers: &[
+        Tier {
+            windows: [0.4, 0.82],
+            pane_m: 1.7,
+            porch_m: 3.0,
+            ..tier([0.7, 0.95], 3.2, WHITE)
+        },
+        Tier {
+            windows: [0.34, 0.84],
+            porch_m: 3.4,
+            ..tier([0.5, 0.78], 2.4, WHITE)
+        },
+    ],
+    pilothouse: WHITE,
+    stack: (STRAIT_BLUE, [0.5, 2.8, 2.2]),
+    steam: false,
+    side_wheels: false,
+    boats: 1,
+};
+
+static ISLAND: Look = Look {
+    hull: BLACK,
+    trim: BLACK,
+    square: 3.4,
+    tiers: &[
+        Tier {
+            windows: [0.4, 0.86],
+            pane_m: 1.6,
+            porch_m: 3.4,
+            ..tier([0.74, 0.94], 2.6, WHITE)
+        },
+        Tier {
+            windows: [0.42, 0.9],
+            pane_m: 1.6,
+            porch_m: 4.0,
+            ..tier([0.52, 0.86], 2.3, WHITE)
+        },
+    ],
+    stack: (BLACK, [0.6, 2.4, 0.0]),
+    boats: 2,
+    ..SHUTTLE
+};
+
+static SEABUS: Look = Look {
+    hull: NAVY,
+    trim: NAVY,
+    slim: 0.96,
+    deck_m: 1.5,
+    edge_m: 0.3,
+    square: 7.0,
+    tiers: &[Tier {
+        windows: [0.26, 0.84],
+        pane_m: 1.6,
+        porch_m: 1.4,
+        ..tier([0.86, 0.95], 3.0, WHITE)
+    }],
+    stack: (NAVY, [0.4, 1.6, 2.6]),
+    boats: 0,
+    ..SHUTTLE
+};
+
 /// The one build's look for `type_id`; `None` for another type.
 fn look(type_id: &str) -> Option<&'static Look> {
     Some(match type_id {
@@ -233,6 +462,15 @@ fn look(type_id: &str) -> Option<&'static Look> {
         "staten-island-steamer" => &MAROON_STEAMER,
         "kennedy-ferry" => &KENNEDY,
         "ollis-ferry" => &OLLIS,
+        "star-ferry" => &STAR,
+        "lady-ferry" => &LADY,
+        "first-fleeter" => &FLEETER,
+        "manly-ferry" => &MANLY,
+        "evergreen-ferry" => &EVERGREEN,
+        "strait-ferry" => &STRAIT,
+        "shuttle-ferry" => &SHUTTLE,
+        "island-ferry" => &ISLAND,
+        "seabus" => &SEABUS,
         _ => return None,
     })
 }
@@ -349,10 +587,17 @@ fn windows(b: &mut Builder, oval: &Oval, [sill, head]: [f32; 2], pane: f32, mout
     }
 }
 
-/// A round pilothouse with windows all about, its foot at `at`; returns its top's height.
-fn pilothouse(gloss: &mut Layers, matte: &mut Layers, look: &Look, at: Vec3, modern: bool) -> f32 {
-    let (half, square, high) = if modern {
-        (Vec2::new(2.3, 3.4), 4.0, 2.7)
+/// A round pilothouse with windows all about, its foot at `at`, a modern one no larger than `most`
+/// (half its length and width, m); returns its top's height.
+fn pilothouse(
+    gloss: &mut Layers,
+    matte: &mut Layers,
+    look: &Look,
+    at: Vec3,
+    most: Option<Vec2>,
+) -> f32 {
+    let (half, square, high) = if let Some(most) = most {
+        (Vec2::new(2.3, 3.4).min(most), 4.0, 2.7)
     } else {
         (Vec2::splat(1.45), 2.2, 2.5)
     };
@@ -559,7 +804,7 @@ fn double_ender(hull: &Hull, look: &Look) -> Craft {
     let out = if look.side_wheels {
         ends_m - 2.4
     } else {
-        ends_m.max(half.x * 0.62) - 4.0
+        ends_m.max(half.x * 0.62) - 4.0f32.min(half.x * 0.14)
     };
     // One on the upper of two roofs stands farther in than the lower deck's ends.
     for end in [-1.0, 1.0] {
@@ -576,7 +821,7 @@ fn double_ender(hull: &Hull, look: &Look) -> Craft {
             &mut matte,
             look,
             Vec3::new(end * x, foot, 0.0),
-            modern,
+            modern.then_some(half * Vec2::new(0.12, 0.62)),
         );
     }
     let (paint, [radius, high, apart]) = look.stack;
@@ -603,9 +848,9 @@ fn double_ender(hull: &Hull, look: &Look) -> Craft {
     if apart > 0.0 {
         slab(
             gloss.of(STEEL_DECK),
-            plan(-5.0, 5.0, apart + 1.3),
-            roof_m + 2.2,
-            2.2,
+            plan(-radius * 6.25, radius * 6.25, apart + radius + 0.5),
+            roof_m + high * 0.34,
+            high * 0.34,
         );
     }
     let mut top_m = roof_m - 0.2 + high;

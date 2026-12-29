@@ -15,7 +15,7 @@
 //! - **Boating places** ([`BoatingPlace`]): towns whose canals are their streets (Venice). Boats
 //!   there go on rounds between the walls ([`rounds`]) instead of up and down a route. So do those
 //!   on a landmark's pool ([`Pool`]).
-//! - **Ferries** ([`ferries`]): a harbour's small ferries shuttle between their landings.
+//! - **Ferries** ([`ferries`]): ferries shuttle about a harbour, or across a strait.
 
 pub mod drawn;
 pub mod ferries;
@@ -67,8 +67,8 @@ pub enum Water {
         place: Arc<BoatingPlace>,
         on_the_line: bool,
     },
-    /// The routes of a ferry operator, a `network` of the table of [`ferries`].
-    Ferries { network: String },
+    /// The routes of these ferry operators, each a `network` of the table of [`ferries`].
+    Ferries { networks: Vec<String> },
 }
 
 /// A place known for the boats on its small waters, which go on [`rounds`].
@@ -541,7 +541,7 @@ fn water_of(w: &serde_json::Value, places: &[Arc<BoatingPlace>]) -> Result<Water
             }
         }
         Some("ferries") => Water::Ferries {
-            network: text_of(w, "network")?,
+            networks: serde_json::from_value(w["networks"].clone()).map_err(|_| "networks")?,
         },
         _ => return Err("water kind"),
     })
@@ -571,7 +571,7 @@ pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlac
 /// "citations": [...] }] }` (`raids` may be left out: not a raider). A water is `{ "kind": "river", "river", "from": [lat, lon], "to": [lat, lon] | null }`,
 /// `{ "kind": "lake", "lake", "at": [lat, lon] }`, `{ "kind": "coast" | "sea_lane", "name",
 /// "points": [[lat, lon], ...] }`, `{ "kind": "boating", "place", "on_the_line" }` or `{ "kind":
-/// "ferries", "network" }`. Every type
+/// "ferries", "networks" }`. Every type
 /// and vessel needs an era whose start is no later than its end and at least one citation; every
 /// type a positive hull and speed; every vessel a known type, coordinates in range, two points or
 /// more on a coast or lane, and a positive traffic (but for ferries). What the parts say together (a vessel's era
