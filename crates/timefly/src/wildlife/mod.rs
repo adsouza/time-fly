@@ -15,6 +15,7 @@ mod desert;
 pub(crate) mod great_herds;
 mod llama;
 pub(crate) mod marks;
+mod monitor;
 pub(crate) mod roamers;
 pub(crate) mod roaming;
 mod scales;

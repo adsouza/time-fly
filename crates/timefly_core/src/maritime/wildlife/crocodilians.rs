@@ -23,7 +23,7 @@ fn range(YearsBp(age): YearsBp, lat: f64, lon: f64) -> bool {
 // Generic Crocodylus. Allow estuaries only in the American and
 // Indo-Pacific coastal ranges. The same bank test excludes open ocean.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Habitat {
+pub(super) enum Habitat {
     Inland,
     Coastal,
     Both,
@@ -109,7 +109,7 @@ fn sheltered(grid: &RegionGrid, p: DVec2) -> bool {
         <= OPEN_MOST
 }
 
-fn suitable(
+pub(super) fn suitable(
     grid: &RegionGrid,
     p: DVec2,
     habitat: Habitat,
@@ -201,15 +201,17 @@ pub(super) fn scan(
                 animal,
                 centre,
                 seed: cell.seed,
+                raised_m: 0.,
             });
         }
     }
 }
 
-/// How high (m) its middle is over the ground it lies on.
-const BELLY_M: f64 = 0.155;
-/// How much farther (m) it lifts itself to walk.
-const LIFTED_M: f64 = 0.05;
+pub(super) const BODY: Carriage = Carriage {
+    gait: CROCODILIAN,
+    belly_m: 0.155,
+    lifted_m: 0.05,
+};
 
 /// The way between the bank and the water from `home` ([`Encounter::walk`]).
 pub(super) fn walk(
@@ -223,30 +225,11 @@ pub(super) fn walk(
     })
 }
 
-/// Its pose on its walk ([`Encounter::walking_pose`]).
-pub(super) fn walking(e: Encounter, walk: &ShoreWalk, t: f64) -> Pose {
-    // It has been resting a while, each its own.
-    let w = walk.pose(t + 0.8 * CROCODILIAN.ashore_s * seed_unit(e.seed, 4));
-    let slope = -(w.up.x * w.heading.x + w.up.z * w.heading.y);
-    Pose {
-        position: w.at,
-        heading: w.heading,
-        surface: w.feet_m,
-        height: BELLY_M
-            + LIFTED_M * w.moving * (1. - w.afloat)
-            + 0.009 * w.afloat * (TAU * t / 6.).sin(),
-        pitch: slope.atan2(w.up.y),
-        spray: None,
-        foam: 0.,
-        walk: Some(w),
-    }
-}
-
 pub(super) fn place(grid: &RegionGrid, pose: &mut Pose) {
     if let Some((site, h)) = sample(grid, pose.position) {
         pose.surface = h;
         if site == Site::Bank {
-            pose.height = BELLY_M;
+            pose.height = BODY.belly_m;
         }
     }
 }

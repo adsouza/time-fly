@@ -75,6 +75,17 @@ The generic model appears from 5 million years ago in the Old World and
 [Crocodylus fossil record](https://pubmed.ncbi.nlm.nih.gov/21459152/).
 The lowland ranges are approximate and do not model past range shifts.
 
+## Water monitors
+
+In Bangkok, look round the lakes of Lumphini Park (13.7309, 100.5414, from the 1929 stop on) and
+along low banks of the Chao Phraya. They are two metres long, dark brown with rows of yellow spots
+over the back and pale rings down the tail, with a banded snout. One rests on the bank, walks
+down into the water, swims out with sweeps of its tail and comes back. Its tail bends in three
+places and a forked tongue flicks out every few seconds. In the park it walks on the drawn banks and
+swims at the drawn water. Nobody meets one outside greater Bangkok, or in the park before 1925.
+
+`animal_sheet` draws it alone (`ANIMAL_SHEET_ONLY=sea_WaterMonitor`).
+
 ## Checks
 
 - Run focused tests matching `wildlife_` in the core and app libraries.
