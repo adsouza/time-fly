@@ -5,7 +5,7 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use timefly_geom::people::figure::{BONES, Bone};
-use timefly_homes::people::{Noise, Person, Shape};
+use timefly_homes::people::{CUTS, Noise, Person, Shape};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
 use timefly_shell::render_origin::RenderOrigin;
@@ -52,6 +52,13 @@ enum Part {
     /// Half an arm on a side.
     Arm(usize, Bone),
     Held,
+    /// What a butcher slices, and a cut in it.
+    Joint,
+    Cut(usize),
+}
+
+fn sized((at, size): (Isometry3d, f32)) -> Transform {
+    Transform::from_isometry(at).with_scale(Vec3::splat(size))
 }
 
 impl Part {
@@ -60,6 +67,9 @@ impl Part {
         match self {
             Part::Trunk => Transform::from_isometry(one.trunk_at(t)),
             Part::Held => Transform::from_isometry(one.held_at(t)),
+            Part::Joint => sized(one.joint_at(t)),
+            // Too small to be seen until it is made.
+            Part::Cut(k) => sized(one.cut_at(t, k).unwrap_or((one.joint_at(t).0, 0.01))),
             Part::Arm(side, bone) => {
                 let (at, long) = one.arm(t, side, bone);
                 Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0))
@@ -99,6 +109,14 @@ pub(in crate::settlement) fn seat(
         moving.extend([0, 1].map(|side| (Part::Arm(side, bone), mesh.clone())));
     }
     moving.extend((shape.held.iter()).map(|m| (Part::Held, meshes.add(m.clone()))));
+    if let Some(joint) = &shape.joint {
+        let [joint, across, along] = joint.clone().map(|m| meshes.add(m));
+        moving.push((Part::Joint, joint));
+        moving.extend((0..CUTS).map(|k| {
+            let cut = if k < CUTS / 2 { &across } else { &along };
+            (Part::Cut(k), cut.clone())
+        }));
+    }
     let mut parts = Vec::new();
     for (part, mesh) in moving {
         let place = part.place(person, 0.0);

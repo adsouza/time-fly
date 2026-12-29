@@ -10,7 +10,7 @@ use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Build, SHUT};
 
-use super::{Doing, Noise, Person, Shape};
+use super::{CUTS, Doing, Noise, Person, Shape};
 use crate::build::Hour;
 use crate::build_tests::{cases, made};
 use crate::market::tests::opened;
@@ -434,4 +434,59 @@ fn work_is_heard_when_the_blow_lands() {
         }
     }
     assert!(heard.iter().all(|n| *n > 20), "{heard:?}");
+}
+
+#[test]
+fn butchers_dice_joints_and_take_the_next_from_the_pile() {
+    const STEP_S: f32 = 1.0 / 60.0;
+    let mut butchers = 0;
+    for (_, shop) in shops() {
+        for (one, shape) in &shop.people {
+            assert_eq!(shape.joint.is_some(), one.doing == Doing::Chop);
+            if shape.joint.is_none() {
+                continue;
+            }
+            butchers += 1;
+            let (mut fresh, mut blows, mut most) = (0, 0, 0);
+            // Twice through, and then some.
+            for k in 1..3_300 {
+                let t = k as f32 * STEP_S;
+                let ((was, _), (is, size)) = (one.joint_at(t - STEP_S), one.joint_at(t));
+                let step = was.translation.distance(is.translation);
+                let turn = was.rotation.angle_between(is.rotation);
+                let cuts = (0..CUTS).filter_map(|k| one.cut_at(t, k));
+                let cuts: Vec<Vec3> = cuts.map(|(at, _)| at.translation.into()).collect();
+                most = most.max(cuts.len());
+                let [left, right] = one.hands(t);
+                if step > 0.02 {
+                    // The one on the tray is gone in the heap, and this one was on the pile.
+                    fresh += 1;
+                    assert!(cuts.is_empty() && size == 1.0, "{t}");
+                    continue;
+                }
+                assert!(turn < 0.06, "{t}: {turn}");
+                if step > 1e-4 {
+                    // It never moves by itself.
+                    assert!(left.distance(is * Vec3::ZERO) < 0.22, "{t}: {left}");
+                }
+                if one.noise(t - STEP_S, t).is_none() {
+                    continue;
+                }
+                blows += 1;
+                assert!(step < 1e-4 && turn < 5e-3, "{t}: it moves as it is cut");
+                let held = one.held_at(t);
+                let across = held.rotation * Vec3::Z;
+                assert!(
+                    (right - left).dot(across) > 0.04,
+                    "{t}: the hand is in the way"
+                );
+                let off = |cut: &Vec3| (*cut - right).dot(across).abs();
+                let under = cuts.iter().filter(|cut| off(cut) < 0.002).count();
+                assert!(under > 0, "{t}: no cut under the blade");
+            }
+            assert!(fresh >= 2 && blows >= 28, "{fresh} {blows}");
+            assert_eq!(most, CUTS);
+        }
+    }
+    assert!(butchers > 0);
 }

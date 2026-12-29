@@ -13,6 +13,10 @@ use super::dress::Dress;
 use super::{Doing, To};
 use crate::patch::{Solid, Stand, Tint};
 
+mod joint;
+
+pub use joint::CUTS;
+
 /// How large a child is of a grown-up, and its head.
 pub(super) const CHILD: f32 = 0.74;
 const CHILD_HEAD: f32 = 0.84;
@@ -69,6 +73,8 @@ pub struct Shape {
     pub bones: [Mesh; 2],
     /// What they hold.
     pub held: Option<Mesh>,
+    /// The joint a butcher slices, and one of its [`CUTS`] across it and one along it.
+    pub joint: Option<[Mesh; 3]>,
 }
 
 /// Someone in a home, in the building's axes: where they are, and how they move.
@@ -206,9 +212,14 @@ const STRUCK: f32 = 0.8;
 /// How often (s) scissors snip.
 const SNIP_S: f32 = 0.88;
 
-/// Whether a blow is struck about now: they rest after every few.
-fn strikes(t: f32) -> bool {
-    (t / BLOW_S / 7.0).rem_euclid(1.0) < 0.72
+/// How many blows a smith strikes on end, and how long it is from the first of them to the first of
+/// the next few, in blows.
+const FORGING: [f32; 2] = [5.0, 7.0];
+
+/// From 0 to 1, slow at both ends.
+fn smooth(x: f32) -> f32 {
+    let x = x.clamp(0.0, 1.0);
+    x * x * (3.0 - 2.0 * x)
 }
 
 /// From 0 up to 1 and back in a `share` of each `every` seconds; 0 for the rest of them.
@@ -218,8 +229,7 @@ fn now_and_then(t: f32, every: f32, share: f32) -> f32 {
         return 0.0;
     }
     let up = (1.0 - (2.0 * at - 1.0).abs()) * 2.4;
-    let up = up.min(1.0);
-    up * up * (3.0 - 2.0 * up)
+    smooth(up)
 }
 
 impl Person {
@@ -300,6 +310,7 @@ impl Person {
             trunk: about.mesh(),
             bones,
             held: held.map(|p| drawn(p, work, rest)),
+            joint: (doing == Doing::Chop).then(joint::drawn),
         };
         let person = Person {
             doing,
@@ -339,7 +350,8 @@ impl Person {
             Doing::Eat => -0.05 - 0.07 * now_and_then(t, 5.0, 0.5),
             Doing::Cook | Doing::Write | Doing::Type | Doing::Mend => -0.07 + 0.008 * breath,
             Doing::Trim | Doing::Treat | Doing::Throw => -0.09 + 0.02 * (TAU * t / 7.3).sin(),
-            Doing::Hammer | Doing::Chop => -0.06 - 0.1 * (1.0 - self.raised(t)),
+            Doing::Hammer => -0.06 - 0.1 * (1.0 - self.raised(t)),
+            Doing::Chop => -0.06 - 0.1 * (1.0 - self.raised(t)) - 0.24 * joint::leans(t),
             Doing::Wait | Doing::Browse => 0.02 * (TAU * t / 8.7).sin(),
             Doing::Serve => -0.06 * now_and_then(t, 11.0, 0.4),
             // The head on a rest, and the lap where it is.
@@ -454,6 +466,9 @@ impl Person {
                 let up = self.raised(t);
                 // Out from the head, which the hammer passes on its way.
                 right += Vec3::new(-0.13, 0.42, 0.17) * up * self.size;
+                if self.doing == Doing::Chop {
+                    left = self.at_joint(t);
+                }
             }
             Doing::Throw => {
                 // The wall of the pot drawn up between the fingers.
@@ -496,7 +511,7 @@ impl Person {
         let (from, to) = (self.own(from), self.own(to));
         // Whether the moment `at` of a round of `every` seconds has just gone by.
         let gone = |every: f32, at: f32| (to / every - at).floor() > (from / every - at).floor();
-        let blow = || gone(BLOW_S, STRUCK) && strikes(to);
+        let blow = || gone(BLOW_S, STRUCK) && self.beat(to) < self.blows();
         match self.doing {
             Doing::Hammer => blow().then_some(Noise::Anvil),
             Doing::Chop => blow().then_some(Noise::Cleaver),
@@ -509,6 +524,22 @@ impl Person {
         }
     }
 
+    /// How many blows they strike before a rest.
+    fn blows(&self) -> f32 {
+        match self.doing {
+            Doing::Chop => joint::BLOWS,
+            _ => FORGING[0],
+        }
+    }
+
+    /// How far on they are since the first blow after a rest, in blows, at a time of their own.
+    fn beat(&self, t: f32) -> f32 {
+        match self.doing {
+            Doing::Chop => joint::beat(t),
+            _ => (t / BLOW_S).rem_euclid(FORGING[1]),
+        }
+    }
+
     /// How far up (0 to 1) what they strike with is: up slowly and down at once.
     fn raised(&self, t: f32) -> f32 {
         let at = (t / BLOW_S).rem_euclid(1.0);
@@ -517,11 +548,15 @@ impl Person {
         } else {
             ((STRUCK - at) / 0.18).max(0.0)
         };
-        // A rest after every few blows.
-        if strikes(t) {
-            up * up * (3.0 - 2.0 * up)
+        // A rest after every few blows, with a cleaver held over the joint while it is turned.
+        let over = if self.doing == Doing::Chop { 0.5 } else { 0.0 };
+        let (beat, blows) = (self.beat(t), self.blows());
+        if beat < 1.0 && at < 0.62 {
+            over + (1.0 - over) * smooth(up)
+        } else if beat < blows {
+            smooth(up)
         } else {
-            0.0
+            over * smooth((beat - blows) / 0.35)
         }
     }
 
@@ -704,8 +739,13 @@ fn hands(doing: Doing, to: To, fold: &Fold, size: f32) -> ([Vec3; 2], Vec3) {
             let left = head + Vec3::new(-0.13, 0.07, -0.13);
             ([left, right], head + Vec3::Y * 0.05)
         }
-        (_, To::Strike { at, .. }) => {
-            let right = at + Vec3::new(-0.27, 0.095, 0.12);
+        (_, To::Strike { at, anvil }) => {
+            let right = if anvil {
+                Vec3::new(-0.27, 0.095, 0.12)
+            } else {
+                Vec3::new(-0.27, 0.082, 0.08)
+            };
+            let right = at + right;
             let left = at + Vec3::new(-0.2, 0.05, -0.2);
             ([left, right], at)
         }
@@ -850,27 +890,7 @@ fn lay(l: &mut Layers, scene: &Scene, fold: &Fold, work: Vec3, size: f32, cloth:
             };
             cape(l, fold, back, size);
         }
-        Doing::Chop => {
-            // A joint of meat on the bone, and what is cut from it.
-            let red = l.on(Surface::Plain, [178, 58, 62]);
-            ball(
-                red,
-                work + Vec3::new(-0.01, 0.022, -0.07),
-                Vec3::new(0.075, 0.034, 0.1),
-                [5, 10],
-            );
-            ball(
-                red,
-                work + Vec3::new(0.02, 0.008, 0.075),
-                Vec3::new(0.05, 0.014, 0.035),
-                [4, 8],
-            );
-            let bone = [
-                (work + Vec3::new(-0.02, 0.025, -0.14), 0.013),
-                (work + Vec3::new(-0.05, 0.03, -0.22), 0.016),
-            ];
-            cord(l.on(Surface::Plain, [236, 226, 204]), &bone, 6);
-        }
+        Doing::Chop => joint::heaps(l, work),
         Doing::Hammer => {
             // A bar with a hot end, held by tongs.
             let left = work + Vec3::new(-0.2, 0.05, -0.2);
@@ -1017,7 +1037,7 @@ fn drawn(prop: Prop, work: Vec3, rest: [Vec3; 2]) -> Mesh {
         Prop::Cleaver => {
             let grip = [(Vec3::X * -0.06, 0.014), (Vec3::X * 0.09, 0.012)];
             cord(l.on(Surface::Weave, WOOD), &grip, 6);
-            let blade = Vec3::new(0.2, 0.1, 0.005);
+            let blade = Vec3::new(0.22, 0.1, 0.005);
             l.on(Surface::Plain, STEEL)
                 .cuboid(Vec3::new(0.18, -0.02, 0.0), blade, Quat::IDENTITY);
         }
