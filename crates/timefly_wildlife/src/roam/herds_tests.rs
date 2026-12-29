@@ -5,7 +5,8 @@ use crate::cenozoic::{self, Species};
 use crate::limbs::{Limb, limbs};
 use crate::modern::{self, Animal};
 use crate::{
-    BROWSER, HORNED, PLATED, browser, early, grazers, herds, kangaroo, on_foot, theropods,
+    BROWSER, HORNED, PLATED, browser, early, grazers, herds, kangaroo, on_foot, ornithischians,
+    theropods,
 };
 use bevy_math::{DVec2, DVec3, Vec3, Vec3Swizzles};
 
@@ -15,6 +16,7 @@ pub(super) fn legs_of(kind: usize) -> Vec<Limb> {
         BROWSER => browser(),
         HORNED => grazers::horned(),
         PLATED => grazers::plated(),
+        k if ornithischians::ALL.contains(&k) => ornithischians::model(k),
         k if theropods::ALL.contains(&k) => theropods::model(k),
         k if k >= on_foot::BASE => {
             let mut models = on_foot::models().into_iter();

@@ -197,7 +197,8 @@ mod tests {
     use super::super::herds_tests::legs_of;
     use super::*;
     use crate::{
-        BROWSER, HORNED, PLATED, animal_scale, cenozoic, early, modern, on_foot, theropods,
+        BROWSER, HORNED, PLATED, animal_scale, cenozoic, early, modern, on_foot, ornithischians,
+        theropods,
     };
 
     fn build(kind: usize) -> Build {
@@ -222,6 +223,7 @@ mod tests {
             .into_iter()
             .chain(early)
             .chain(theropods::ALL)
+            .chain(ornithischians::ALL)
             .chain(later())
             .collect()
     }

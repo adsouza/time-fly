@@ -30,6 +30,7 @@ pub mod limbs;
 pub mod llama;
 pub mod modern;
 pub mod on_foot;
+pub mod ornithischians;
 pub mod pond_turtle;
 pub mod raccoons;
 pub mod roam;
@@ -581,6 +582,10 @@ pub fn named_models() -> Vec<(String, Model)> {
         let name = timefly_core::fauna::ancient::Ancient::ALL[kind];
         all.push((format!("dino_{name:?}"), theropods::model(kind)));
     }
+    for kind in ornithischians::ALL {
+        let name = timefly_core::fauna::ancient::Ancient::ALL[kind];
+        all.push((format!("dino_{name:?}"), ornithischians::model(kind)));
+    }
     for (i, m) in early::models().into_iter().enumerate() {
         all.push((format!("early_{i}"), m));
     }
@@ -667,6 +672,8 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
         cenozoic::footprint(cenozoic::ALL[kind - cenozoic::BASE])
     } else if theropods::ALL.contains(&kind) {
         theropods::footprint(kind)
+    } else if ornithischians::ALL.contains(&kind) {
+        ornithischians::footprint(kind)
     } else {
         early::footprint(kind)
     }
@@ -775,10 +782,21 @@ pub fn muzzle(kind: usize) -> f32 {
         {
             1.32
         }
+        k if ornithischians::ALL.contains(&k) => footprint(k).1 + 0.08,
         k if k >= early::LYSTRO => footprint(k).1 + 0.75,
         HORNED => 3.34,
         PLATED => 3.04,
         _ => MUZZLE,
+    }
+}
+
+/// How tall (m) the plants are that a low browser of the dinosaur stops feeds at, and `None` for
+/// any other animal.
+pub fn low_browse(kind: usize) -> Option<std::ops::Range<f32>> {
+    match kind {
+        HORNED | PLATED => Some(0.2..1.65),
+        k if ornithischians::ALL.contains(&k) => Some(ornithischians::browse(k)),
+        _ => None,
     }
 }
 
@@ -787,6 +805,10 @@ pub fn stance_bounds(kind: usize) -> (f32, f32, f32, f64) {
     let scale = animal_scale(kind);
     match kind {
         k if theropods::ALL.contains(&k) => (-1.2, 1.2, 0.6, 0.18 * f64::from(scale)),
+        k if ornithischians::ALL.contains(&k) => {
+            let (_, _, half, tolerance) = footprint(k);
+            (-1.1, 1.1, half.min(0.8), tolerance)
+        }
         k if k >= early::LYSTRO => footprint(k),
         BROWSER => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
         HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
@@ -811,13 +833,14 @@ pub fn feeding_site<'a>(
     let mut best_gap = 1.6;
     let scale = animal_scale(kind);
     let muzzle = muzzle(kind);
-    let turns = if matches!(kind, BROWSER | HORNED | PLATED) {
+    let low = low_browse(kind);
+    let turns = if kind == BROWSER || low.is_some() {
         12
     } else {
         1
     };
     'sites: for p in candidates {
-        if matches!(kind, HORNED | PLATED) && p.height_m > 1.65 {
+        if low.as_ref().is_some_and(|b| p.height_m > b.end) {
             continue;
         }
         if kind == BROWSER && p.height_m < 1.08 * scale {
@@ -857,10 +880,9 @@ pub fn feeding_site<'a>(
                         .into_iter()
                         .any(|z| (ground(point(x, z)) - at.y).abs() > tolerance)
                 })
-                || (matches!(kind, HORNED | PLATED)
+                || (low.is_some()
                     && ((ground(p.local_m) - at.y).abs() > 0.16
-                        || ground(point(if kind == PLATED { -4.8 } else { -3.7 }, 0.))
-                            > at.y + 0.64))
+                        || ground(point(clearance_ends(kind).0 as f32, 0.)) > at.y + 0.64))
                 || (kind == BROWSER
                     && ((ground(p.local_m) - at.y).abs() > 0.18
                         || ground(point(-6., 0.)) > at.y + 0.85 * f64::from(scale)))
@@ -888,7 +910,7 @@ mod tests {
         };
         for (age, kind) in [
             (66., Some(HORNED)),
-            (100., None),
+            (100., Some(ornithischians::IGUANODONT)),
             (150., Some(PLATED)),
             (200., None),
         ] {
