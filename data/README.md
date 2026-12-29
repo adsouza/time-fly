@@ -99,6 +99,7 @@ bundle check without `--remote-osm`.
 | Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../tools/bakers/bake_canals.py), [Panama bake](../tools/bakers/bake_panama.py), [Amsterdam bake](../tools/bakers/bake_amsterdam.py), [Venice rii bake](../tools/bakers/bake_venice_rii.py), [Rideau bake](../tools/bakers/bake_rideau.py), [boat towns bake](../tools/bakers/bake_boat_towns.py) |
 | New York's ferries | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (routes, stops, piers) and USDA NAIP aerial photographs (landings, public domain); see [Harbor ferries](#harbor-ferries) | ODbL 1.0, separate database ([`culture/ferries.json`](culture/ferries.json)) | [Ferry bake](../tools/bakers/bake_ferries.py) |
 | New York's double-ended ferries | Lines read off maps of 1855 and the 1890s (public domain) and lists of ferries; slips fitted to the game's own shore; see [Double-ended ferries](#double-ended-ferries) | The project's own ([`culture/double_enders.json`](culture/double_enders.json)) | [Double-ender bake](../tools/bakers/bake_double_enders.py) |
+| Ferries of the world's other harbors | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (today's terminals, by way of Overture Maps), operators' pages and articles cited in the table; landings fitted to the game's own shore; see [World ferries](#world-ferries) | ODbL 1.0, separate databases ([`ports/ferry_harbours.json`](ports/ferry_harbours.json), [`culture/world_ferries.json`](culture/world_ferries.json)) | [World ferry bake](../tools/bakers/bake_world_ferries.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
@@ -2230,6 +2231,33 @@ the Staten Island Ferry alone since. `python3 tools/bakers/bake_double_enders.py
 - **Boats** are one for each date and company in `culture/maritime.json`. Lines that ran for a short
   time, the night boats, the railroads' own colors and the smaller boats of the Staten Island Ferry are left out.
 - **Boats an hour** are guesses from the size of each line, 2 to 8.
+
+### World ferries
+
+[`ports/ferry_harbours.json`](ports/ferry_harbours.json) is a hand table of the ferries of 39 more
+harbors and straits, from Baltimore and San Francisco Bay to Helsinki and Tallinn, Buenos Aires,
+Toronto, Istanbul and Hong Kong: the feet that lines land at, how often boats sail, and the stops
+of the game that each line runs at. `python3 tools/bakers/bake_world_ferries.py WATER` fits it to the
+drawn shore and writes [`culture/world_ferries.json`](culture/world_ferries.json); with names of
+harbors it does only those.
+
+- **Landings** lie as near as there is room to where the table puts them, at most 420 m off, or 1 km
+  at San Francisco, whose waterfront is full of piers. Small boats lie at a floating stage with a
+  gangway, double-enders in slips, and ships of over 90 m at a bridge.
+- **Courses** go the shortest way that keeps off the shore, and come back by the same way: boats
+  keep to the right of it. The bake sails each as the game does, and goes farther off wherever a boat
+  would touch the ground.
+- **Water.** `TIMEFLY_WATER=WATER cargo test -p timefly_worldgen --test real_bake_region
+  write_the_ferry_harbours_water -- --ignored` writes the shore that the game draws. After a change to
+  the table or to a harbor's shores, run it (`TIMEFLY_HARBOURS` names the harbors to do), the bake
+  and then `rewrite_the_ferry_times`. `the_worlds_ferries_sail_on_drawn_water` checks five harbors, or all with
+  `TIMEFLY_HARBOURS=all`.
+- **Boats** are types of `culture/maritime.json`, a few of them shared by many operators in one
+  livery. Car ferries sail with closed or empty decks.
+- **How often** boats sail is rounded from today's timetables, and a guess for earlier dates.
+- **Left out:** lines longer than a region holds (Buenos Aires to Montevideo), harbors whose water
+  the game doesn't draw where it is (Bangkok, Brisbane, New Orleans, Barreiro across from
+  Lisbon), islands it doesn't draw (Georges Island in Boston, Cheung Chau) and passengers.
 
 ## Railway tracks
 

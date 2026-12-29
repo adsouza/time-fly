@@ -1,6 +1,7 @@
-//! Ferries that shuttle about a harbour (New York's): their landings, and how each route's boats
-//! sail. `data/culture/ferries.json` holds today's small passenger boats;
-//! `data/culture/double_enders.json` the Staten Island Ferry and the steam ferries of older dates.
+//! Ferries that shuttle about a harbour or across a strait: their landings, and how each route's
+//! boats sail. `data/culture/ferries.json` holds New York's small passenger boats of today,
+//! `data/culture/double_enders.json` its Staten Island Ferry and the steam ferries of older dates,
+//! and `data/culture/world_ferries.json` the ferries of the world's other harbours.
 //!
 //! - **A route** is a round ([`Round`]): out by its landings and back again, one boat every
 //!   headway, each boat's place a function of the clock.
@@ -13,8 +14,8 @@
 //! - **Large boats** gather way, turn and slow down more gently than small ones ([`Handling`]).
 //! - **Apart.** Each route's `start_s` and `layover_s` are chosen so that no two boats ever meet.
 //!
-//! `tools/bakers/bake_ferries.py` and `bake_double_enders.py` write the tables; those times come from the test
-//! `rewrite_the_ferry_times`.
+//! `tools/bakers/bake_ferries.py`, `bake_double_enders.py` and `bake_world_ferries.py` write the
+//! tables; those times come from the test `rewrite_the_ferry_times`.
 
 use bevy_math::DVec2;
 
@@ -159,7 +160,8 @@ pub struct Route {
     /// Whether its boats sail either end first.
     #[serde(default)]
     pub double_ended: bool,
-    pub per_hour: u32,
+    /// The time from one of its boats to the next.
+    pub headway_s: u32,
     /// How far on its boats are at the clock's zero (s).
     pub start_s: u32,
     /// How much longer (s) than at a stop on the way a boat waits at the far end.
@@ -196,9 +198,13 @@ pub fn shipped_ferries() -> &'static Ferries {
     DATA.get_or_init(|| {
         let parsed = |text| serde_json::from_str::<Ferries>(text).expect("a shipped ferry table");
         let mut all = parsed(crate::packed::packed_text!("culture/ferries.json"));
-        let older = parsed(crate::packed::packed_text!("culture/double_enders.json"));
-        all.landings.extend(older.landings);
-        all.routes.extend(older.routes);
+        for more in [
+            parsed(crate::packed::packed_text!("culture/double_enders.json")),
+            parsed(crate::packed::packed_text!("culture/world_ferries.json")),
+        ] {
+            all.landings.extend(more.landings);
+            all.routes.extend(more.routes);
+        }
         all
     })
 }
@@ -217,7 +223,7 @@ impl Ferries {
 impl Route {
     /// The time (s) from one of its boats to the next.
     pub fn headway_s(&self) -> f64 {
-        3600.0 / f64::from(self.per_hour)
+        f64::from(self.headway_s)
     }
 
     /// The index into [`shipped_vessels`] of the boat that sails it at `age`; `None` if none does.
@@ -226,7 +232,7 @@ impl Route {
             .era
             .is_none_or(|(first, last)| (last.0..=first.0).contains(&age.0));
         let sails = |v: &Vessel| {
-            matches!(&v.water, Water::Ferries { network } if *network == self.network)
+            matches!(&v.water, Water::Ferries { networks } if networks.contains(&self.network))
                 && v.in_era(age)
         };
         shipped_vessels().iter().position(sails).filter(|_| runs)
@@ -283,9 +289,17 @@ pub fn house_grounds(spec: &RegionSpec) -> Vec<[DVec2; 3]> {
 /// Each boat waits this long (s) at a landing, at least.
 const WAIT_S: f64 = 50.0;
 /// It backs off its berth by this share of its length before it turns, clear of the piles beside
-/// its slip, in this time (s).
+/// its slip, or a long ship by this far (m) and a tenth of its length: at this pace (m/s) on the
+/// whole, but in no less than so long (s).
 const BACK_OFF: f64 = 1.3;
+const BACK_OFF_M: f64 = 60.0;
+const BACK_OFF_MPS: f64 = 1.3;
 const BACK_OFF_S: f64 = 26.0;
+
+/// How far (m) a boat backs off its berth before it turns.
+fn back_off_m(hull: &Hull) -> f64 {
+    (hull.length_m * BACK_OFF).min(BACK_OFF_M + 0.1 * hull.length_m)
+}
 
 /// How a boat goes about its way.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -305,6 +319,8 @@ struct Handling {
     lane_from_m: [f64; 2],
     /// Its course is rounded over at most this far (m) each way.
     round_m: f64,
+    /// The spacing (m) of its course's points.
+    step_m: f64,
 }
 
 impl Handling {
@@ -324,20 +340,21 @@ impl Handling {
             lane_m: (hull.beam_m / 2.0 + 4.0).max(9.0),
             lane_from_m: [lane_begins_m, lane_begins_m + 190.0],
             round_m: (2.2 * length_m).max(70.0),
+            step_m: STEP_M * (length_m / 100.0).max(1.0),
         }
     }
 }
 
-/// The spacing (m) of a course's points.
+/// The spacing (m) of the points of a course, for a boat of up to 100 m.
 const STEP_M: f64 = 2.0;
 /// A course is rounded over at most this share of the way left to its ends, so that it leaves and
 /// arrives straight.
 const ROUND_SHARE: f64 = 0.45;
 
-/// The points of a course every [`STEP_M`] or so, both ends kept.
-fn stepped(points: &[DVec2]) -> Vec<DVec2> {
+/// The points of a course every `step_m` or so, both ends kept.
+fn stepped(points: &[DVec2], step_m: f64) -> Vec<DVec2> {
     let length: f64 = points.windows(2).map(|w| w[0].distance(w[1])).sum();
-    let steps = (length / STEP_M).ceil().max(2.0);
+    let steps = (length / step_m).ceil().max(2.0);
     let each = length / steps;
     let (mut out, mut left) = (vec![points[0]], each);
     for w in points.windows(2) {
@@ -353,8 +370,8 @@ fn stepped(points: &[DVec2]) -> Vec<DVec2> {
     out
 }
 
-/// `points` with their bends rounded over up to `round_m` each way.
-fn rounded(mut points: Vec<DVec2>, round_m: f64) -> Vec<DVec2> {
+/// `points` with their bends rounded over up to `most` of them each way.
+fn rounded(mut points: Vec<DVec2>, most: f64) -> Vec<DVec2> {
     let last = points.len() - 1;
     for _ in 0..3 {
         let mut sums = vec![DVec2::ZERO];
@@ -369,7 +386,7 @@ fn rounded(mut points: Vec<DVec2>, round_m: f64) -> Vec<DVec2> {
         points = (0..=last)
             .map(|k| {
                 let left = k.min(last - k) as f64;
-                let reach = (left * ROUND_SHARE).min(round_m / STEP_M / 1.7);
+                let reach = (left * ROUND_SHARE).min(most / 1.7);
                 let k = k as f64;
                 (before(k + 1.0 + reach) - before(k - reach)) / (2.0 * reach + 1.0)
             })
@@ -394,17 +411,22 @@ fn course(from: DVec2, then: &[DVec2], to: &Pose, goes: &Handling) -> Vec<DVec2>
     let mut points = vec![from];
     points.extend(then);
     points.extend([to.at_m - to.heading * goes.run_in_m, to.at_m]);
-    let middle = rounded(stepped(&points), goes.round_m);
+    let step_m = goes.step_m;
+    let middle = rounded(stepped(&points, step_m), goes.round_m / step_m);
     let last = middle.len() - 1;
     let [begins, whole] = goes.lane_from_m;
+    // A short way never gets all the way over; it turns back gently halfway.
+    let halfway = (last / 2) as f64 * step_m;
+    let lane_m = goes.lane_m * ease((halfway - begins) / (whole - begins));
+    let whole = whole.min(halfway).max(begins + step_m);
     let in_lane = (0..=last)
         .map(|k| {
-            let left_m = k.min(last - k) as f64 * STEP_M;
+            let left_m = k.min(last - k) as f64 * step_m;
             let right = along(&middle, k).perp();
-            middle[k] + right * goes.lane_m * ease((left_m - begins) / (whole - begins))
+            middle[k] + right * lane_m * ease((left_m - begins) / (whole - begins))
         })
         .collect::<Vec<_>>();
-    stepped(&in_lane)
+    stepped(&in_lane, step_m)
 }
 
 /// The time (s) at each point of `course`, from rest to rest at up to `speed_mps`.
@@ -418,7 +440,7 @@ fn timed(course: &[DVec2], speed_mps: f64, goes: &Handling) -> Vec<f64> {
         // Over a few points each way: the course is a broken line.
         let (a, b) = (k.saturating_sub(2), (k + 2).min(last));
         let bend = along(course, a).angle_to(along(course, b)).abs();
-        let far = course[a].distance(course[b]).max(STEP_M);
+        let far = course[a].distance(course[b]).max(goes.step_m);
         speeds[k] = speed_mps
             .min(goes.turn_rad_s * far / bend.max(1e-9))
             .min(goes.nearing[0] + goes.nearing[1] * left_m)
@@ -466,13 +488,14 @@ fn crossing(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) -
 /// A boat's way from one berth to the next, each second from casting off: it backs off and turns.
 fn passage(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) -> Vec<Pose> {
     let goes = Handling::of(hull);
-    let back_m = hull.length_m * BACK_OFF;
+    let back_m = back_off_m(hull);
+    let back_s = (back_m / BACK_OFF_MPS).max(BACK_OFF_S).round();
     let off = from.at_m - from.heading * back_m;
     let course = course(off, then, &to, &goes);
     let swing = from.heading.angle_to(along(&course, 0));
     let turn_s = (1.5 * swing.abs() / goes.turn_rad_s).max(1.0).ceil();
-    let backing = (0..BACK_OFF_S as usize).map(|s| Pose {
-        at_m: from.at_m - from.heading * back_m * ease(s as f64 / BACK_OFF_S),
+    let backing = (0..back_s as usize).map(|s| Pose {
+        at_m: from.at_m - from.heading * back_m * ease(s as f64 / back_s),
         heading: from.heading,
     });
     let turning = (0..turn_s as usize).map(|s| Pose {

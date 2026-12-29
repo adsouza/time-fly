@@ -79,7 +79,9 @@ def test_the_file_is_what_the_tables_say():
         for date, (_, _, _, lines) in bake.DATES.items()
         for network, per_hour, *feet in lines
     ]
-    assert [(r["id"], r["network"], r["per_hour"]) for r in table["routes"]] == wanted
+    assert [
+        (r["id"], r["network"], 3600 // r["headway_s"]) for r in table["routes"]
+    ] == wanted
     for route in table["routes"]:
         # Out by its landings and back.
         calls = [c["landing"] for c in route["calls"]]

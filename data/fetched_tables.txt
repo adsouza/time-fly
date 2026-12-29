@@ -28,6 +28,7 @@ culture/regions.json
 culture/maritime.json
 culture/double_enders.json
 culture/ferries.json
+culture/world_ferries.json
 culture/chronology.json
 landmarks/sites/historic-precincts.json
 landmarks/landmarks.json

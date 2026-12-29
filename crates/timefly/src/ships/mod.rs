@@ -46,6 +46,7 @@ pub mod kits;
 pub mod landing;
 mod longship;
 pub mod meshes;
+mod passenger;
 mod rowboat;
 mod slip;
 pub mod submarine;

@@ -1,0 +1,925 @@
+{
+  "about": "Ferry harbors of the world: where each line lands (a foot: name, latitude, longitude), how often it sails and at which of the game's stops. tools/bakers/bake_world_ferries.py fits the landings to the drawn shore and writes data/culture/world_ferries.json.",
+  "harbours": [
+    {
+      "id": "baltimore",
+      "name": "Baltimore",
+      "box": [39.255, -76.622, 39.295, -76.56],
+      "cell_m": 4,
+      "feet": {
+        "harborplace": ["Harborplace", 39.2858, -76.6115],
+        "pier_5": ["Pier 5", 39.2839, -76.6051],
+        "federal_hill": ["Federal Hill", 39.2818, -76.607],
+        "harbor_east": ["Harbor East", 39.283, -76.6034],
+        "maritime_park": ["Maritime Park", 39.279, -76.5959],
+        "fells_point": ["Fells Point", 39.2817, -76.5927],
+        "locust_point": ["Locust Point", 39.2759, -76.5897],
+        "canton": ["Canton Waterfront Park", 39.2768, -76.5741],
+        "broadway": ["Broadway, Fells Point", 39.2812, -76.593],
+        "haubert": ["Haubert Street, Locust Point", 39.274, -76.5905]
+      },
+      "lines": [
+        {"network": "harbor-connector", "every_min": 15, "stops": [2026], "feet": ["maritime_park", "locust_point"]},
+        {"network": "harbor-connector", "every_min": 45, "stops": [2026], "feet": ["canton", "locust_point", "maritime_park"]},
+        {"network": "harbor-connector", "every_min": 15, "stops": [2026], "feet": ["federal_hill", "pier_5"]},
+        {"network": "baltimore-water-taxi", "every_min": 30, "stops": [2026], "feet": ["harborplace", "harbor_east", "fells_point"]},
+        {"network": "baltimore-water-taxi", "every_min": 30, "stops": [1991], "feet": ["harborplace", "fells_point"]},
+        {"network": "locust-point-ferry", "every_min": 15, "stops": [1857, 1900], "feet": ["broadway", "haubert"]}
+      ],
+      "sources": [
+        "Baltimore City Department of Transportation, Harbor Connector. https://www.baltimorecity.gov/transportation/harbor-connector",
+        "https://en.wikipedia.org/wiki/Baltimore_Water_Taxi",
+        "WYPR, The time Mayor Howard Jackson shut down the ferry Howard Jackson (the Locust Point ferry's 114 years to 1938). https://www.wypr.org/post/time-mayor-howard-jackson-shut-down-ferry-howard-jackson"
+      ]
+    },
+    {
+      "id": "san-francisco-bay",
+      "name": "San Francisco Bay",
+      "box": [37.64, -122.53, 38.12, -122.235],
+      "cell_m": 12,
+      "reach_m": 1000,
+      "feet": {
+        "ferry_building_north": ["San Francisco Ferry Building, north", 37.7972, -122.3945],
+        "ferry_building": ["San Francisco Ferry Building", 37.7955, -122.393],
+        "ferry_building_south": ["San Francisco Ferry Building, south", 37.794, -122.3915],
+        "pier_1": ["Pier 1", 37.7985, -122.3965],
+        "pier_33": ["Pier 33", 37.8077, -122.4045],
+        "alcatraz": ["Alcatraz", 37.8267, -122.4208],
+        "angel_island": ["Angel Island", 37.8687, -122.4353],
+        "tiburon": ["Tiburon", 37.8725, -122.4555],
+        "sausalito": ["Sausalito", 37.8561, -122.4776],
+        "larkspur": ["Larkspur Landing", 37.9447, -122.5084],
+        "vallejo": ["Vallejo", 38.0999, -122.2631],
+        "oakland": ["Oakland, Jack London Square", 37.7945, -122.2802],
+        "main_street": ["Alameda, Main Street", 37.7911, -122.2945],
+        "harbor_bay": ["Harbor Bay", 37.7363, -122.2574],
+        "south_sf": ["South San Francisco", 37.6637, -122.3772],
+        "treasure_island": ["Treasure Island", 37.8162, -122.3732],
+        "oakland_mole": ["Oakland Mole", 37.806, -122.33],
+        "alameda_mole": ["Alameda Mole", 37.79, -122.33],
+        "oakland_point": ["Oakland Point", 37.806, -122.33],
+        "jackson": ["Jackson Street Wharf", 37.7975, -122.397],
+        "point_richmond": ["Castro Point, Richmond", 37.933, -122.413],
+        "san_quentin": ["Point San Quentin", 37.9425, -122.48]
+      },
+      "lines": [
+        {"network": "sf-bay-ferry", "every_min": 60, "stops": [2026], "feet": ["ferry_building", "main_street", "oakland"]},
+        {"network": "sf-bay-ferry", "every_min": 60, "stops": [2026], "feet": ["ferry_building_south", "harbor_bay"]},
+        {"network": "sf-bay-ferry", "every_min": 60, "stops": [2026], "feet": ["ferry_building", "vallejo"]},
+        {"network": "sf-bay-ferry", "every_min": 60, "stops": [2026], "feet": ["south_sf", "main_street"]},
+        {"network": "sf-bay-ferry", "every_min": 120, "stops": [1991], "feet": ["ferry_building_north", "vallejo"]},
+        {"network": "golden-gate-fast", "every_min": 60, "stops": [2026], "feet": ["ferry_building_south", "larkspur"]},
+        {"network": "golden-gate", "every_min": 60, "stops": [2026], "feet": ["ferry_building_south", "sausalito"]},
+        {"network": "golden-gate", "every_min": 60, "stops": [2026], "feet": ["ferry_building_south", "tiburon"]},
+        {"network": "golden-gate", "every_min": 60, "stops": [1974, 1991], "feet": ["ferry_building", "sausalito"]},
+        {"network": "golden-gate", "every_min": 60, "stops": [1974, 1991], "feet": ["ferry_building", "tiburon"]},
+        {"network": "golden-gate", "every_min": 60, "stops": [1991], "feet": ["ferry_building_south", "larkspur"]},
+        {"network": "alcatraz", "every_min": 30, "stops": [1974, 1991, 2026], "feet": ["pier_33", "alcatraz"]},
+        {"network": "angel-island", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["tiburon", "angel_island"]},
+        {"network": "treasure-island", "every_min": 30, "stops": [2026], "feet": ["pier_1", "treasure_island"]},
+        {"network": "sf-side-wheel", "every_min": 60, "stops": [1857], "feet": ["jackson", "oakland_point"]},
+        {"network": "southern-pacific", "every_min": 20, "stops": [1900], "feet": ["ferry_building", "oakland_mole"]},
+        {"network": "southern-pacific", "every_min": 30, "stops": [1900], "feet": ["ferry_building_south", "alameda_mole"]},
+        {"network": "sf-steam", "every_min": 60, "stops": [1900], "feet": ["ferry_building_north", "sausalito"]},
+        {"network": "sf-steam", "every_min": 60, "stops": [1900], "feet": ["ferry_building_north", "tiburon"]},
+        {"network": "oakland-pier", "every_min": 30, "stops": [1950], "feet": ["ferry_building", "oakland_mole"]},
+        {"network": "richmond-san-rafael", "every_min": 20, "stops": [1950], "feet": ["point_richmond", "san_quentin"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Ferries_of_San_Francisco_Bay",
+        "https://en.wikipedia.org/wiki/San_Francisco_Bay_Ferry",
+        "https://en.wikipedia.org/wiki/Golden_Gate_Ferry",
+        "Golden Gate Bridge, Highway and Transportation District, Ferry vessels. https://www.goldengate.org/ferry/history-research/fleet/"
+      ]
+    },
+    {
+      "id": "gulf-of-finland",
+      "name": "Helsinki and Tallinn",
+      "box": [59.43, 24.62, 60.18, 25.06],
+      "cell_m": 16,
+      "feet": {
+        "west_harbour": ["Helsinki, West Harbour", 60.1496, 24.9143],
+        "tallinn_d": ["Tallinn, D-terminal", 59.4435, 24.7669],
+        "tallinn_a": ["Tallinn, A-terminal", 59.4448, 24.7618]
+      },
+      "lines": [
+        {"network": "tallinn-shuttle", "every_min": 120, "stops": [2026], "feet": ["west_harbour", "tallinn_d"]},
+        {"network": "tallinn-shuttle", "every_min": 240, "stops": [1991], "feet": ["west_harbour", "tallinn_a"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "Ferrygogo, Helsinki to Tallinn ferries (operators, terminals, sailings). https://ferrygogo.co.uk/finland/helsinki-tallinn-ferries/",
+        "https://en.wikipedia.org/wiki/MyStar"
+      ]
+    },
+    {
+      "id": "helsinki",
+      "name": "Helsinki",
+      "box": [60.135, 24.93, 60.175, 25.01],
+      "cell_m": 5,
+      "feet": {
+        "market_square": ["Market Square", 60.1669, 24.9556],
+        "suomenlinna": ["Suomenlinna", 60.1493, 24.9839]
+      },
+      "lines": [
+        {"network": "suomenlinna", "every_min": 20, "stops": [1974, 1991, 2026], "feet": ["market_square", "suomenlinna"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "Suomenlinna Traffic, history and vessels. https://suomenlinnanliikenne.fi/en/history-and-vessels/"
+      ]
+    },
+    {
+      "id": "rio-de-la-plata",
+      "name": "Buenos Aires and Colonia",
+      "box": [-34.645, -58.4, -34.42, -57.81],
+      "cell_m": 14,
+      "feet": {
+        "darsena_norte": ["Buenos Aires, Dársena Norte", -34.5973, -58.3676],
+        "colonia": ["Colonia del Sacramento", -34.474, -57.8442]
+      },
+      "lines": [
+        {"network": "buquebus", "every_min": 120, "stops": [2026], "feet": ["darsena_norte", "colonia"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/China_Zorrilla_(ship)",
+        "https://en.wikipedia.org/wiki/Buquebus"
+      ]
+    },
+    {
+      "id": "puget-sound",
+      "name": "Seattle",
+      "box": [47.49, -122.66, 47.83, -122.32],
+      "cell_m": 14,
+      "feet": {
+        "colman_dock": ["Seattle, Colman Dock", 47.6025, -122.3395],
+        "bainbridge": ["Bainbridge Island", 47.6224, -122.5095],
+        "bremerton": ["Bremerton", 47.5618, -122.6248],
+        "edmonds": ["Edmonds", 47.813, -122.3848],
+        "kingston": ["Kingston", 47.7947, -122.495],
+        "fauntleroy": ["Fauntleroy", 47.5232, -122.396],
+        "vashon": ["Vashon Island", 47.511, -122.4638],
+        "southworth": ["Southworth", 47.513, -122.4957],
+        "pier_50": ["Seattle, Pier 50", 47.6012, -122.3389],
+        "seacrest": ["West Seattle", 47.5894, -122.3796]
+      },
+      "lines": [
+        {"network": "washington-state", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["colman_dock", "bainbridge"]},
+        {"network": "washington-state", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["colman_dock", "bremerton"]},
+        {"network": "washington-state", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["edmonds", "kingston"]},
+        {"network": "washington-state", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["fauntleroy", "vashon", "southworth"]},
+        {"network": "king-county-water-taxi", "every_min": 30, "stops": [2026], "feet": ["pier_50", "seacrest"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Washington_State_Ferries",
+        "https://en.wikipedia.org/wiki/King_County_Water_Taxi"
+      ]
+    },
+    {
+      "id": "vancouver",
+      "name": "Vancouver",
+      "box": [49.28, -123.13, 49.32, -123.06],
+      "cell_m": 6,
+      "feet": {
+        "waterfront": ["Waterfront", 49.2869, -123.1094],
+        "lonsdale": ["Lonsdale Quay", 49.3095, -123.0839]
+      },
+      "lines": [
+        {"network": "seabus", "every_min": 15, "stops": [1991, 2026], "feet": ["waterfront", "lonsdale"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/SeaBus"
+      ]
+    },
+    {
+      "id": "toronto",
+      "name": "Toronto",
+      "box": [43.612, -79.41, 43.652, -79.335],
+      "cell_m": 5,
+      "feet": {
+        "jack_layton": ["Jack Layton Ferry Terminal", 43.6402, -79.3752],
+        "centre_island": ["Centre Island", 43.6224, -79.3782],
+        "hanlans_point": ["Hanlan's Point", 43.6279, -79.3891],
+        "wards_island": ["Ward's Island", 43.6314, -79.3578],
+        "harbourfront": ["Harbourfront", 43.6387, -79.3812],
+        "yonge_slip": ["Yonge Street Slip", 43.6412, -79.3745],
+        "wards_taxi": ["Ward's Island, water taxis", 43.6312, -79.3572],
+        "hanlans_taxi": ["Hanlan's Point, water taxis", 43.6283, -79.3892],
+        "bay_street": ["Bay Street Docks", 43.642, -79.377],
+        "yonge_wharf": ["Yonge Street Wharf", 43.646, -79.378]
+      },
+      "lines": [
+        {"network": "toronto-island", "every_min": 30, "stops": [1974, 1991, 2026], "feet": ["jack_layton", "centre_island"]},
+        {"network": "toronto-island", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["jack_layton", "hanlans_point"]},
+        {"network": "toronto-island", "every_min": 60, "stops": [1974, 1991, 2026], "feet": ["jack_layton", "wards_island"]},
+        {"network": "toronto-water-taxi", "every_min": 30, "stops": [2026], "feet": ["harbourfront", "hanlans_taxi"]},
+        {"network": "toronto-water-taxi", "every_min": 30, "stops": [2026], "feet": ["yonge_slip", "wards_taxi"]},
+        {"network": "toronto-island", "every_min": 30, "stops": [1950], "feet": ["bay_street", "centre_island"]},
+        {"network": "toronto-island", "every_min": 30, "stops": [1950], "feet": ["bay_street", "hanlans_point"]},
+        {"network": "toronto-island", "every_min": 60, "stops": [1950], "feet": ["bay_street", "wards_island"]},
+        {"network": "toronto-ferry-company", "every_min": 20, "stops": [1900], "feet": ["yonge_wharf", "hanlans_point"]},
+        {"network": "toronto-ferry-company", "every_min": 30, "stops": [1900], "feet": ["yonge_wharf", "centre_island"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Toronto_Island_ferries",
+        "https://en.wikipedia.org/wiki/Toronto_Ferry_Company",
+        "Toronto Marine Historical Society, Ship of the Month No. 29: Mayflower and Primrose. https://www.maritimehistoryofthegreatlakes.ca/documents/scanner/05/06/default.asp?ID=c004"
+      ]
+    },
+    {
+      "id": "boston",
+      "name": "Boston",
+      "box": [42.24, -71.06, 42.38, -70.88],
+      "cell_m": 10,
+      "feet": {
+        "long_wharf": ["Long Wharf", 42.36, -71.049],
+        "charlestown": ["Charlestown Navy Yard", 42.3728, -71.0525],
+        "rowes_wharf": ["Rowes Wharf", 42.3556, -71.0497],
+        "hingham": ["Hingham", 42.2542, -70.9198],
+        "hull": ["Pemberton Point, Hull", 42.303, -70.92],
+        "logan": ["Logan Airport", 42.3601, -71.0275],
+        "east_boston": ["Lewis Mall, East Boston", 42.3656, -71.0421],
+        "north_ferry": ["Battery Street, Boston", 42.367, -71.0505],
+        "north_ferry_east": ["Border Street, East Boston", 42.37, -71.0415],
+        "south_ferry": ["Eastern Avenue, Boston", 42.364, -71.049],
+        "south_ferry_east": ["Lewis Street, East Boston", 42.365, -71.0405]
+      },
+      "lines": [
+        {"network": "mbta", "every_min": 30, "stops": [2026], "feet": ["long_wharf", "charlestown"]},
+        {"network": "mbta", "every_min": 60, "stops": [2026], "feet": ["rowes_wharf", "hingham"]},
+        {"network": "mbta", "every_min": 60, "stops": [2026], "feet": ["long_wharf", "logan", "hull"]},
+        {"network": "mbta", "every_min": 30, "stops": [2026], "feet": ["long_wharf", "east_boston"]},
+        {"network": "mbta", "every_min": 60, "stops": [1991], "feet": ["rowes_wharf", "hingham"]},
+        {"network": "mbta", "every_min": 30, "stops": [1991], "feet": ["long_wharf", "charlestown"]},
+        {"network": "east-boston-early", "every_min": 10, "stops": [1857], "feet": ["north_ferry", "north_ferry_east"]},
+        {"network": "east-boston-early", "every_min": 10, "stops": [1857], "feet": ["south_ferry", "south_ferry_east"]},
+        {"network": "east-boston", "every_min": 10, "stops": [1900], "feet": ["north_ferry", "north_ferry_east"]},
+        {"network": "east-boston", "every_min": 10, "stops": [1900], "feet": ["south_ferry", "south_ferry_east"]},
+        {"network": "east-boston", "every_min": 15, "stops": [1950], "feet": ["north_ferry", "north_ferry_east"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/MBTA_boat",
+        "https://en.wikipedia.org/wiki/North_Ferry_(Boston)"
+      ]
+    },
+    {
+      "id": "philadelphia",
+      "name": "Philadelphia",
+      "box": [39.925, -75.145, 39.965, -75.115],
+      "cell_m": 5,
+      "feet": {
+        "market": ["Market Street, Philadelphia", 39.9497, -75.1405],
+        "federal": ["Federal Street, Camden", 39.945, -75.13],
+        "south": ["South Street, Philadelphia", 39.9415, -75.141],
+        "kaighns": ["Kaighns Point, Camden", 39.931, -75.129],
+        "penns_landing": ["Penn's Landing", 39.9462, -75.1398],
+        "camden": ["Camden Waterfront", 39.944, -75.1315]
+      },
+      "lines": [
+        {"network": "delaware-early", "every_min": 10, "stops": [1857], "feet": ["market", "federal"]},
+        {"network": "delaware-early", "every_min": 20, "stops": [1857], "feet": ["south", "kaighns"]},
+        {"network": "delaware-steam", "every_min": 10, "stops": [1900, 1950], "feet": ["market", "federal"]},
+        {"network": "delaware-steam", "every_min": 20, "stops": [1900], "feet": ["south", "kaighns"]},
+        {"network": "riverlink", "every_min": 60, "stops": [2026], "feet": ["penns_landing", "camden"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/RiverLink_Ferry",
+        "https://en.wikipedia.org/wiki/Camden,_New_Jersey"
+      ]
+    },
+    {
+      "id": "halifax",
+      "name": "Halifax",
+      "box": [44.63, -63.59, 44.68, -63.54],
+      "cell_m": 5,
+      "feet": {
+        "halifax": ["Halifax", 44.6498, -63.5716],
+        "dartmouth": ["Dartmouth, Alderney Landing", 44.6641, -63.5693],
+        "woodside": ["Woodside", 44.649, -63.5494]
+      },
+      "lines": [
+        {"network": "halifax-modern", "every_min": 15, "stops": [1974, 1991, 2026], "feet": ["halifax", "dartmouth"]},
+        {"network": "halifax-modern", "every_min": 30, "stops": [1991, 2026], "feet": ["halifax", "woodside"]},
+        {"network": "halifax-early", "every_min": 30, "stops": [1857], "feet": ["halifax", "dartmouth"]},
+        {"network": "halifax", "every_min": 20, "stops": [1900, 1950], "feet": ["halifax", "dartmouth"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Halifax–Dartmouth_Ferry_Service"
+      ]
+    },
+    {
+      "id": "guanabara",
+      "name": "Rio de Janeiro and Niterói",
+      "box": [-22.95, -43.2, -22.74, -43.08],
+      "cell_m": 10,
+      "feet": {
+        "praca_xv": ["Praça XV, Rio de Janeiro", -22.9026, -43.172],
+        "niteroi": ["Praça Arariboia, Niterói", -22.8936, -43.1244],
+        "charitas": ["Charitas", -22.9318, -43.0995],
+        "paqueta": ["Paquetá", -22.7621, -43.1068],
+        "cocota": ["Cocotá", -22.8042, -43.1782]
+      },
+      "lines": [
+        {"network": "guanabara", "every_min": 15, "stops": [1974, 1991, 2026], "feet": ["praca_xv", "niteroi"]},
+        {"network": "guanabara-steam", "every_min": 20, "stops": [1900, 1950], "feet": ["praca_xv", "niteroi"]},
+        {"network": "guanabara", "every_min": 120, "stops": [1974, 1991, 2026], "feet": ["praca_xv", "paqueta"]},
+        {"network": "guanabara-fast", "every_min": 30, "stops": [2026], "feet": ["praca_xv", "charitas"]},
+        {"network": "guanabara-fast", "every_min": 60, "stops": [2026], "feet": ["praca_xv", "cocota"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Rio–Niterói_ferry",
+        "https://en.wikipedia.org/wiki/CCR_Barcas"
+      ]
+    },
+    {
+      "id": "stockholm",
+      "name": "Stockholm",
+      "box": [59.3, 18.06, 59.355, 18.2],
+      "cell_m": 6,
+      "feet": {
+        "slussen": ["Slussen", 59.3232, 18.0762],
+        "allmanna_grand": ["Djurgården, Allmänna gränd", 59.3241, 18.0943],
+        "nybroplan": ["Nybroplan", 59.3318, 18.0766],
+        "nacka": ["Nacka strand", 59.3181, 18.158],
+        "fjaderholmarna": ["Fjäderholmarna", 59.3275, 18.1795]
+      },
+      "lines": [
+        {"network": "djurgarden", "every_min": 15, "stops": [1950, 1974, 1991, 2026], "feet": ["slussen", "allmanna_grand"]},
+        {"network": "stockholm-commuter", "every_min": 60, "stops": [2026], "feet": ["nybroplan", "nacka", "fjaderholmarna"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Djurgården_ferry",
+        "https://en.wikipedia.org/wiki/Waxholmsbolaget"
+      ]
+    },
+    {
+      "id": "oresund",
+      "name": "Helsingør and Helsingborg",
+      "box": [56.02, 12.6, 56.055, 12.705],
+      "cell_m": 8,
+      "feet": {
+        "helsingor": ["Helsingør", 56.0327, 12.6161],
+        "helsingborg": ["Helsingborg", 56.0435, 12.6912]
+      },
+      "lines": [
+        {"network": "oresund", "every_min": 20, "stops": [1950, 1974, 1991, 2026], "feet": ["helsingor", "helsingborg"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/HH_Ferry_route"
+      ]
+    },
+    {
+      "id": "mersey",
+      "name": "Liverpool",
+      "box": [53.385, -3.03, 53.42, -2.985],
+      "cell_m": 5,
+      "feet": {
+        "pier_head": ["Liverpool Pier Head", 53.4046, -2.9982],
+        "seacombe": ["Seacombe", 53.41, -3.0154],
+        "woodside": ["Woodside", 53.3956, -3.0088]
+      },
+      "lines": [
+        {"network": "mersey", "every_min": 60, "stops": [1991, 2026], "feet": ["pier_head", "seacombe", "woodside"]},
+        {"network": "mersey", "every_min": 20, "stops": [1900, 1950, 1974], "feet": ["pier_head", "seacombe"]},
+        {"network": "mersey", "every_min": 20, "stops": [1900, 1950, 1974], "feet": ["pier_head", "woodside"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Mersey_Ferry"
+      ]
+    },
+    {
+      "id": "thames",
+      "name": "London",
+      "box": [51.475, -0.135, 51.512, 0.08],
+      "cell_m": 5,
+      "feet": {
+        "westminster": ["Westminster Pier", 51.5017, -0.1231],
+        "bankside": ["Bankside Pier", 51.5088, -0.0968],
+        "tower": ["Tower Pier", 51.5073, -0.0789],
+        "canary_wharf": ["Canary Wharf Pier", 51.5052, -0.0288],
+        "greenwich": ["Greenwich Pier", 51.4841, -0.0094],
+        "north_greenwich": ["North Greenwich Pier", 51.5022, 0.0093],
+        "woolwich_arsenal": ["Woolwich Arsenal Pier", 51.4959, 0.0711],
+        "woolwich_north": ["Woolwich Ferry, north", 51.4978, 0.0612],
+        "woolwich_south": ["Woolwich Ferry, south", 51.4952, 0.0616]
+      },
+      "lines": [
+        {"network": "thames-clippers", "every_min": 30, "stops": [2026], "feet": ["westminster", "bankside", "tower", "canary_wharf", "greenwich", "north_greenwich", "woolwich_arsenal"]},
+        {"network": "woolwich-steam", "every_min": 20, "stops": [1900, 1950], "feet": ["woolwich_north", "woolwich_south"]},
+        {"network": "woolwich", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["woolwich_north", "woolwich_south"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Thames_Clippers",
+        "https://en.wikipedia.org/wiki/Woolwich_Ferry"
+      ]
+    },
+    {
+      "id": "solent",
+      "name": "Portsmouth and the Isle of Wight",
+      "box": [50.72, -1.43, 50.91, -1.09],
+      "cell_m": 10,
+      "feet": {
+        "portsmouth_harbour": ["Portsmouth Harbour", 50.7962, -1.1092],
+        "ryde": ["Ryde Pier", 50.7335, -1.1596],
+        "gosport": ["Gosport", 50.795, -1.1161],
+        "gunwharf": ["Portsmouth, Gunwharf", 50.7929, -1.1062],
+        "fishbourne": ["Fishbourne", 50.7343, -1.2134],
+        "town_quay": ["Southampton, Town Quay", 50.8944, -1.4055],
+        "cowes": ["West Cowes", 50.7627, -1.2969],
+        "east_cowes": ["East Cowes", 50.7591, -1.2906]
+      },
+      "lines": [
+        {"network": "wightlink-fastcat", "every_min": 30, "stops": [2026], "feet": ["portsmouth_harbour", "ryde"]},
+        {"network": "gosport", "every_min": 10, "stops": [1950, 1974, 1991, 2026], "feet": ["portsmouth_harbour", "gosport"]},
+        {"network": "wightlink", "every_min": 60, "stops": [1991, 2026], "feet": ["gunwharf", "fishbourne"]},
+        {"network": "red-funnel", "every_min": 60, "stops": [1991, 2026], "feet": ["town_quay", "east_cowes"]},
+        {"network": "red-jet", "every_min": 30, "stops": [2026], "feet": ["town_quay", "cowes"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Wightlink",
+        "https://en.wikipedia.org/wiki/Red_Funnel",
+        "https://en.wikipedia.org/wiki/Gosport_Ferry"
+      ]
+    },
+    {
+      "id": "strait-of-dover",
+      "name": "Dover and Calais",
+      "box": [50.955, 1.3, 51.14, 1.9],
+      "cell_m": 14,
+      "feet": {
+        "dover": ["Dover", 51.1262, 1.3365],
+        "calais": ["Calais", 50.978, 1.862]
+      },
+      "lines": [
+        {"network": "dover-calais", "every_min": 60, "stops": [1991, 2026], "feet": ["dover", "calais"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/P%26O_Ferries",
+        "https://en.wikipedia.org/wiki/Dover–Calais_ferry_route"
+      ]
+    },
+    {
+      "id": "tagus",
+      "name": "Lisbon",
+      "box": [38.64, -9.22, 38.715, -9.06],
+      "cell_m": 8,
+      "feet": {
+        "cais_do_sodre": ["Cais do Sodré", 38.7044, -9.1455],
+        "cacilhas": ["Cacilhas", 38.6883, -9.148],
+        "belem": ["Belém", 38.6946, -9.1984],
+        "trafaria": ["Porto Brandão", 38.678, -9.2067]
+      },
+      "lines": [
+        {"network": "cacilheiros", "every_min": 10, "stops": [1950, 1974, 1991, 2026], "feet": ["cais_do_sodre", "cacilhas"]},
+        {"network": "cacilheiros", "every_min": 60, "stops": [1950, 1974, 1991, 2026], "feet": ["belem", "trafaria"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Transtejo_%26_Soflusa",
+        "https://en.wikipedia.org/wiki/Cacilheiro"
+      ]
+    },
+    {
+      "id": "bay-of-naples",
+      "name": "Naples and Capri",
+      "box": [40.54, 14.2, 40.85, 14.4],
+      "cell_m": 12,
+      "feet": {
+        "beverello": ["Naples, Molo Beverello", 40.8375, 14.255],
+        "capri": ["Capri, Marina Grande", 40.557, 14.24],
+        "sorrento": ["Sorrento", 40.6295, 14.375]
+      },
+      "lines": [
+        {"network": "naples-jet", "every_min": 60, "stops": [1991, 2026], "feet": ["beverello", "capri"]},
+        {"network": "naples-jet", "every_min": 60, "stops": [1991, 2026], "feet": ["beverello", "sorrento"]},
+        {"network": "naples-jet", "every_min": 60, "stops": [1991, 2026], "feet": ["sorrento", "capri"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Capri",
+        "https://en.wikipedia.org/wiki/Port_of_Naples"
+      ]
+    },
+    {
+      "id": "saronic-gulf",
+      "name": "Piraeus and Aegina",
+      "box": [37.73, 23.41, 37.97, 23.66],
+      "cell_m": 12,
+      "feet": {
+        "piraeus": ["Piraeus", 37.9445, 23.636],
+        "aegina": ["Aegina", 37.7455, 23.4262],
+        "perama": ["Perama", 37.964, 23.5562],
+        "salamina": ["Paloukia, Salamina", 37.9655, 23.53]
+      },
+      "lines": [
+        {"network": "aegina", "every_min": 60, "stops": [1991, 2026], "feet": ["piraeus", "aegina"]},
+        {"network": "salamina", "every_min": 15, "stops": [1991, 2026], "feet": ["perama", "salamina"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Aegina",
+        "https://en.wikipedia.org/wiki/Salamis_Island"
+      ]
+    },
+    {
+      "id": "strait-of-gibraltar",
+      "name": "Tarifa and Tangier",
+      "box": [35.775, -5.83, 36.02, -5.57],
+      "cell_m": 12,
+      "feet": {
+        "tarifa": ["Tarifa", 36.0103, -5.6027],
+        "tangier": ["Tangier", 35.79, -5.8038]
+      },
+      "lines": [
+        {"network": "tarifa-tangier", "every_min": 120, "stops": [2026], "feet": ["tarifa", "tangier"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/FRS_Iberia"
+      ]
+    },
+    {
+      "id": "strait-of-messina",
+      "name": "Messina",
+      "box": [38.18, 15.54, 38.23, 15.65],
+      "cell_m": 8,
+      "feet": {
+        "messina": ["Messina", 38.1882, 15.5635],
+        "villa": ["Villa San Giovanni", 38.2166, 15.6335]
+      },
+      "lines": [
+        {"network": "messina", "every_min": 20, "stops": [1950, 1974, 1991, 2026], "feet": ["messina", "villa"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Strait_of_Messina"
+      ]
+    },
+    {
+      "id": "bosphorus",
+      "name": "Istanbul",
+      "box": [40.865, 28.96, 41.12, 29.14],
+      "cell_m": 10,
+      "feet": {
+        "eminonu": ["Eminönü", 41.0177, 28.9748],
+        "karakoy": ["Karaköy", 41.0212, 28.9768],
+        "kadikoy": ["Kadıköy", 40.9931, 29.023],
+        "uskudar": ["Üsküdar", 41.0278, 29.0148],
+        "besiktas": ["Beşiktaş", 41.0402, 29.006],
+        "kabatas": ["Kabataş", 41.0332, 28.9935],
+        "bebek": ["Bebek", 41.0763, 29.0445],
+        "kanlica": ["Kanlıca", 41.1003, 29.0652],
+        "heybeliada": ["Heybeliada", 40.8769, 29.1018],
+        "buyukada": ["Büyükada", 40.8749, 29.1278],
+        "sirkeci": ["Sirkeci", 41.0168, 28.9776],
+        "harem": ["Harem", 41.0108, 29.0099]
+      },
+      "lines": [
+        {"network": "sehir-hatlari", "every_min": 30, "stops": [1950, 1974, 1991, 2026], "feet": ["karakoy", "kadikoy"]},
+        {"network": "sehir-hatlari", "every_min": 30, "stops": [1950, 1974, 1991, 2026], "feet": ["eminonu", "uskudar"]},
+        {"network": "sehir-hatlari", "every_min": 60, "stops": [1950, 1974, 1991, 2026], "feet": ["besiktas", "kadikoy"]},
+        {"network": "sehir-hatlari", "every_min": 60, "stops": [1950, 1974, 1991, 2026], "feet": ["eminonu", "bebek", "kanlica"]},
+        {"network": "sehir-hatlari", "every_min": 60, "stops": [1950, 1974, 1991, 2026], "feet": ["kabatas", "heybeliada", "buyukada"]},
+        {"network": "sirkeci-harem", "every_min": 20, "stops": [1974, 1991, 2026], "feet": ["sirkeci", "harem"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Şehir_Hatları",
+        "https://en.wikipedia.org/wiki/Ferries_in_Istanbul"
+      ]
+    },
+    {
+      "id": "ij",
+      "name": "Amsterdam",
+      "box": [52.373, 4.88, 52.405, 4.945],
+      "cell_m": 4,
+      "feet": {
+        "centraal": ["Centraal Station", 52.3807, 4.8995],
+        "buiksloterweg": ["Buiksloterweg", 52.3822, 4.9032],
+        "centraal_east": ["Centraal Station, east", 52.379, 4.9055],
+        "ijplein": ["IJplein", 52.3817, 4.9085],
+        "ndsm": ["NDSM", 52.4011, 4.8912]
+      },
+      "lines": [
+        {"network": "gvb-ij", "every_min": 10, "stops": [1974, 1991], "feet": ["centraal", "buiksloterweg"]},
+        {"network": "gvb-ij", "every_min": 20, "stops": [1991, 2026], "feet": ["centraal_east", "ijplein"]},
+        {"network": "gvb-ij", "every_min": 30, "stops": [2026], "feet": ["centraal", "ndsm"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/GVB_(Amsterdam)"
+      ]
+    },
+    {
+      "id": "copenhagen",
+      "name": "Copenhagen",
+      "box": [55.655, 12.565, 55.695, 12.615],
+      "cell_m": 4,
+      "feet": {
+        "refshaleoen": ["Refshaleøen", 55.6909, 12.6071],
+        "opera": ["Operaen", 55.6815, 12.5991],
+        "nyhavn": ["Nyhavn", 55.6791, 12.5943],
+        "knippelsbro": ["Knippelsbro", 55.6742, 12.587]
+      },
+      "lines": [
+        {"network": "havnebus", "every_min": 30, "stops": [2026], "feet": ["refshaleoen", "opera", "nyhavn", "knippelsbro"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Copenhagen_Harbour_Buses"
+      ]
+    },
+    {
+      "id": "victoria-harbour",
+      "name": "Hong Kong",
+      "box": [22.2, 114.02, 22.325, 114.235],
+      "cell_m": 9,
+      "feet": {
+        "central": ["Central", 22.2872, 114.161],
+        "ice_house": ["Central, Ice House Street", 22.2838, 114.159],
+        "tsim_sha_tsui": ["Tsim Sha Tsui", 22.2935, 114.1685],
+        "wan_chai": ["Wan Chai", 22.2834, 114.1755],
+        "outlying": ["Central, outlying islands", 22.288, 114.1575],
+        "yung_shue_wan": ["Yung Shue Wan", 22.2263, 114.1086],
+        "north_point": ["North Point", 22.2944, 114.2007],
+        "hung_hom": ["Hung Hom", 22.3003, 114.1893]
+      },
+      "lines": [
+        {"network": "star-ferry", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["central", "tsim_sha_tsui"]},
+        {"network": "star-ferry", "every_min": 10, "stops": [1900, 1950], "feet": ["ice_house", "tsim_sha_tsui"]},
+        {"network": "star-ferry", "every_min": 20, "stops": [1974, 1991, 2026], "feet": ["wan_chai", "tsim_sha_tsui"]},
+        {"network": "outlying-islands", "every_min": 30, "stops": [2026], "feet": ["outlying", "yung_shue_wan"]},
+        {"network": "sun-ferry", "every_min": 20, "stops": [1950, 1974, 1991, 2026], "feet": ["north_point", "hung_hom"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Star_Ferry",
+        "https://en.wikipedia.org/wiki/Sun_Ferry"
+      ]
+    },
+    {
+      "id": "huangpu",
+      "name": "Shanghai",
+      "box": [31.2, 121.47, 31.265, 121.55],
+      "cell_m": 5,
+      "feet": {
+        "jinling": ["Jinling East Road", 31.2347, 121.489],
+        "dongchang": ["Dongchang Road", 31.2319, 121.4986],
+        "gongping": ["Gongping Road", 31.251, 121.5031],
+        "taitong": ["Taitong Warehouse", 31.2463, 121.5012],
+        "qinhuangdao": ["Qinhuangdao Road", 31.2512, 121.5121],
+        "qichang": ["Qichang Warehouse", 31.2467, 121.515]
+      },
+      "lines": [
+        {"network": "shanghai-ferry", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["jinling", "dongchang"]},
+        {"network": "shanghai-ferry", "every_min": 20, "stops": [1974, 1991, 2026], "feet": ["gongping", "taitong"]},
+        {"network": "shanghai-ferry", "every_min": 20, "stops": [1974, 1991, 2026], "feet": ["qinhuangdao", "qichang"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Shanghai_Ferry"
+      ]
+    },
+    {
+      "id": "kagoshima",
+      "name": "Kagoshima and Sakurajima",
+      "box": [31.575, 130.555, 31.61, 130.61],
+      "cell_m": 6,
+      "feet": {
+        "kagoshima": ["Kagoshima", 31.5965, 130.5628],
+        "sakurajima": ["Sakurajima", 31.5922, 130.5998]
+      },
+      "lines": [
+        {"network": "sakurajima", "every_min": 15, "stops": [1950, 1974, 1991, 2026], "feet": ["kagoshima", "sakurajima"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Sakurajima_Ferry"
+      ]
+    },
+    {
+      "id": "miyajima",
+      "name": "Miyajima",
+      "box": [34.295, 132.295, 34.32, 132.33],
+      "cell_m": 4,
+      "feet": {
+        "miyajimaguchi": ["Miyajimaguchi", 34.3108, 132.305],
+        "miyajima": ["Miyajima", 34.3021, 132.3223]
+      },
+      "lines": [
+        {"network": "miyajima", "every_min": 15, "stops": [1950, 1974, 1991, 2026], "feet": ["miyajimaguchi", "miyajima"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/JR_Miyajima_Ferry"
+      ]
+    },
+    {
+      "id": "singapore-strait",
+      "name": "Singapore and Batam",
+      "box": [1.11, 103.8, 1.28, 104.07],
+      "cell_m": 12,
+      "feet": {
+        "harbourfront": ["HarbourFront", 1.2628, 103.8198],
+        "sekupang": ["Sekupang, Batam", 1.1252, 103.9252],
+        "batam_centre": ["Batam Centre", 1.1312, 104.0553]
+      },
+      "lines": [
+        {"network": "batam-fast", "every_min": 60, "stops": [1991, 2026], "feet": ["harbourfront", "sekupang"]},
+        {"network": "batam-fast", "every_min": 60, "stops": [1991, 2026], "feet": ["harbourfront", "batam_centre"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/HarbourFront_Centre",
+        "https://en.wikipedia.org/wiki/Batam"
+      ]
+    },
+    {
+      "id": "penang",
+      "name": "Penang",
+      "box": [5.385, 100.335, 5.425, 100.375],
+      "cell_m": 5,
+      "feet": {
+        "george_town": ["George Town", 5.4136, 100.3434],
+        "butterworth": ["Butterworth", 5.3947, 100.3642]
+      },
+      "lines": [
+        {"network": "penang", "every_min": 20, "stops": [1950, 1974, 1991, 2026], "feet": ["george_town", "butterworth"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Penang_ferry_service"
+      ]
+    },
+    {
+      "id": "bombay-harbour",
+      "name": "Mumbai",
+      "box": [18.79, 72.815, 18.985, 72.955],
+      "cell_m": 10,
+      "feet": {
+        "gateway": ["Gateway of India", 18.9218, 72.8347],
+        "elephanta": ["Elephanta Island", 18.967, 72.9265],
+        "mandwa": ["Mandwa", 18.7985, 72.8814],
+        "ferry_wharf": ["Ferry Wharf", 18.9568, 72.8495],
+        "mora": ["Mora, Uran", 18.9105, 72.9275]
+      },
+      "lines": [
+        {"network": "mumbai-launches", "every_min": 40, "stops": [1950, 1974, 1991, 2026], "feet": ["gateway", "elephanta"]},
+        {"network": "mumbai-launches", "every_min": 60, "stops": [1950, 1974, 1991, 2026], "feet": ["gateway", "mandwa"]},
+        {"network": "mumbai-launches", "every_min": 60, "stops": [1950, 1974, 1991, 2026], "feet": ["ferry_wharf", "mora"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Ferry_Wharf,_Mumbai",
+        "https://en.wikipedia.org/wiki/Elephanta_Caves"
+      ]
+    },
+    {
+      "id": "kochi",
+      "name": "Kochi",
+      "box": [9.945, 76.235, 9.995, 76.29],
+      "cell_m": 5,
+      "feet": {
+        "ernakulam": ["Ernakulam", 9.9725, 76.2785],
+        "fort_kochi": ["Fort Kochi", 9.969, 76.2445],
+        "vypin": ["Vypin", 9.974, 76.2447],
+        "willingdon": ["Willingdon Island", 9.9641, 76.2631],
+        "mattancherry": ["Mattancherry", 9.958, 76.2606]
+      },
+      "lines": [
+        {"network": "kochi-boats", "every_min": 20, "stops": [1950, 1974, 1991, 2026], "feet": ["ernakulam", "fort_kochi"]},
+        {"network": "kochi-boats", "every_min": 30, "stops": [1950, 1974, 1991, 2026], "feet": ["ernakulam", "willingdon", "mattancherry"]},
+        {"network": "kochi-boats", "every_min": 15, "stops": [1950, 1974, 1991, 2026], "feet": ["fort_kochi", "vypin"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Kerala_State_Water_Transport_Department",
+        "https://en.wikipedia.org/wiki/Kochi_Water_Metro"
+      ]
+    },
+    {
+      "id": "dubai-creek",
+      "name": "Dubai",
+      "box": [25.255, 55.285, 25.275, 55.315],
+      "cell_m": 3,
+      "feet": {
+        "bur_dubai": ["Bur Dubai", 25.2647, 55.2932],
+        "deira": ["Deira Old Souk", 25.2671, 55.298],
+        "dubai_souk": ["Dubai Old Souk", 25.265, 55.2953],
+        "sabkha": ["Al Sabkha", 25.2672, 55.3033]
+      },
+      "lines": [
+        {"network": "abras", "every_min": 5, "stops": [1950, 1974, 1991, 2026], "feet": ["bur_dubai", "deira"]},
+        {"network": "abras", "every_min": 5, "stops": [1950, 1974, 1991, 2026], "feet": ["dubai_souk", "sabkha"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Abra_(boat)"
+      ]
+    },
+    {
+      "id": "dar-es-salaam",
+      "name": "Dar es Salaam",
+      "box": [-6.835, 39.28, -6.805, 39.315],
+      "cell_m": 4,
+      "feet": {
+        "magogoni": ["Magogoni", -6.8199, 39.2971],
+        "kigamboni": ["Kigamboni", -6.8216, 39.3014]
+      },
+      "lines": [
+        {"network": "kigamboni", "every_min": 15, "stops": [1974, 1991, 2026], "feet": ["magogoni", "kigamboni"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/MV_Kigamboni"
+      ]
+    },
+    {
+      "id": "table-bay",
+      "name": "Cape Town and Robben Island",
+      "box": [-33.915, 18.36, -33.79, 18.44],
+      "cell_m": 8,
+      "feet": {
+        "waterfront": ["Nelson Mandela Gateway", -33.9065, 18.4225],
+        "robben_island": ["Murray's Harbour, Robben Island", -33.7982, 18.3774]
+      },
+      "lines": [
+        {"network": "robben-island", "every_min": 120, "stops": [2026], "feet": ["waterfront", "robben_island"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Robben_Island"
+      ]
+    },
+    {
+      "id": "port-jackson",
+      "name": "Sydney",
+      "box": [-33.875, 151.15, -33.79, 151.29],
+      "cell_m": 8,
+      "feet": {
+        "circular_quay": ["Circular Quay", -33.8605, 151.211],
+        "manly": ["Manly", -33.8004, 151.2837],
+        "taronga": ["Taronga Zoo", -33.8464, 151.2396],
+        "mosman": ["South Mosman", -33.8432, 151.2326],
+        "cremorne": ["Cremorne Point", -33.848, 151.231],
+        "watsons_bay": ["Watsons Bay", -33.8435, 151.281],
+        "milsons": ["Milsons Point", -33.8496, 151.2109],
+        "balmain_east": ["Balmain East", -33.8568, 151.1962],
+        "cockatoo": ["Cockatoo Island", -33.8455, 151.1734],
+        "barangaroo": ["Barangaroo", -33.8645, 151.2004]
+      },
+      "lines": [
+        {"network": "manly", "every_min": 30, "stops": [1900, 1950, 1991, 2026], "feet": ["circular_quay", "manly"]},
+        {"network": "sydney-inner", "every_min": 30, "stops": [1900, 1950, 1974, 1991, 2026], "feet": ["circular_quay", "taronga"]},
+        {"network": "sydney-inner", "every_min": 30, "stops": [1900, 1950, 1974, 1991, 2026], "feet": ["circular_quay", "cremorne", "mosman"]},
+        {"network": "sydney-inner", "every_min": 30, "stops": [1991, 2026], "feet": ["barangaroo", "balmain_east", "cockatoo"]},
+        {"network": "sydney-fast", "every_min": 60, "stops": [2026], "feet": ["circular_quay", "watsons_bay"]},
+        {"network": "sydney-inner", "every_min": 15, "stops": [1900], "feet": ["circular_quay", "milsons"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Sydney_Ferries",
+        "https://en.wikipedia.org/wiki/Manly_ferry_services"
+      ]
+    },
+    {
+      "id": "waitemata",
+      "name": "Auckland",
+      "box": [-36.85, 174.73, -36.77, 175.0],
+      "cell_m": 10,
+      "feet": {
+        "downtown": ["Downtown", -36.8425, 174.767],
+        "devonport": ["Devonport", -36.8332, 174.7955],
+        "birkenhead": ["Birkenhead", -36.823, 174.7339],
+        "matiatia": ["Matiatia, Waiheke", -36.7805, 174.9917]
+      },
+      "lines": [
+        {"network": "devonport", "every_min": 15, "stops": [1974, 1991, 2026], "feet": ["downtown", "devonport"]},
+        {"network": "devonport-steam", "every_min": 20, "stops": [1900, 1950], "feet": ["downtown", "devonport"]},
+        {"network": "fullers", "every_min": 60, "stops": [2026], "feet": ["downtown", "birkenhead"]},
+        {"network": "fullers", "every_min": 30, "stops": [2026], "feet": ["downtown", "matiatia"]},
+        {"network": "fullers", "every_min": 60, "stops": [1991], "feet": ["downtown", "matiatia"]}
+      ],
+      "sources": [
+        "OpenStreetMap contributors (today's terminals and lines). https://www.openstreetmap.org/copyright",
+        "https://en.wikipedia.org/wiki/Fullers360",
+        "https://en.wikipedia.org/wiki/Devonport_Ferry"
+      ]
+    }
+  ]
+}

@@ -22,14 +22,16 @@ pub(super) const WHITE: [u8; 3] = [240, 242, 243];
 /// The Staten Island Ferry's paints, each with a finish of its own.
 pub(super) const MUNICIPAL_ORANGE: [u8; 3] = [240, 122, 28];
 pub(super) const MAROON: [u8; 3] = [112, 34, 36];
-const GLASS: [u8; 3] = [30, 40, 48];
-const DECK: [u8; 3] = [132, 140, 146];
+/// Cream paint, with one too.
+pub(super) const CREAM: [u8; 3] = [226, 214, 182];
+pub(super) const GLASS: [u8; 3] = [30, 40, 48];
+pub(super) const DECK: [u8; 3] = [132, 140, 146];
 const RUBBER: [u8; 3] = [28, 29, 31];
-const STEEL: [u8; 3] = [176, 182, 186];
+pub(super) const STEEL: [u8; 3] = [176, 182, 186];
 const NAVY: [u8; 3] = [22, 52, 104];
 const SKY: [u8; 3] = [72, 156, 208];
 const SEAT: [u8; 3] = [44, 84, 138];
-const ORANGE: [u8; 3] = [232, 104, 36];
+pub(super) const ORANGE: [u8; 3] = [232, 104, 36];
 const ANTIFOULING: [u8; 3] = [36, 48, 72];
 
 /// The ferry of `type_id`; `None` for another type.
@@ -55,9 +57,9 @@ pub(super) fn plan(aft: f32, fore: f32, half: f32) -> Plan {
 
 /// A house whose walls lean between its plans at `foot` and at `top` (m).
 #[derive(Clone, Copy)]
-struct House {
-    foot: (f32, Plan),
-    top: (f32, Plan),
+pub(super) struct House {
+    pub foot: (f32, Plan),
+    pub top: (f32, Plan),
 }
 
 impl House {
@@ -75,7 +77,7 @@ impl House {
     }
 
     /// Its walls between two shares of the way up, and its roof if they reach it.
-    fn walls(&self, b: &mut Builder, [low, high]: [f32; 2], out: f32) {
+    pub(super) fn walls(&self, b: &mut Builder, [low, high]: [f32; 2], out: f32) {
         let ring = [(true, -1.0), (true, 1.0), (false, 1.0), (false, -1.0)];
         for (k, from) in ring.iter().enumerate() {
             let to = ring[(k + 1) % 4];
@@ -96,7 +98,13 @@ impl House {
 
     /// The house in `paint` with a band of windows between two shares of the way up, parted by
     /// posts about `pane` metres apart.
-    fn build(&self, gloss: &mut Layers, paint: [u8; 3], [sill, head]: [f32; 2], pane: f32) {
+    pub(super) fn build(
+        &self,
+        gloss: &mut Layers,
+        paint: [u8; 3],
+        [sill, head]: [f32; 2],
+        pane: f32,
+    ) {
         self.walls(gloss.of(paint), [0.0, 1.0], 0.0);
         self.walls(gloss.of(GLASS), [sill, head], 0.03);
         let posts = gloss.of(paint);
@@ -109,7 +117,15 @@ impl House {
                     let aft = self.corner(up, false, side, 0.03);
                     aft.lerp(self.corner(up, true, side, 0.03), s)
                 };
-                posts.prism(at(sill), at(head), 0.05);
+                if pane < 2.0 {
+                    posts.prism(at(sill), at(head), 0.05);
+                    continue;
+                }
+                // Between a ship's wide windows, a strip of its wall.
+                let (broad, out) = (Vec3::X * pane * 0.09, Vec3::Z * side * 0.03);
+                posts.sheet(1, 1, |s, t| {
+                    at(head).lerp(at(sill), t) + broad * (2.0 * s - 1.0) * side + out
+                });
             }
         }
     }
@@ -121,7 +137,8 @@ pub(super) fn rail(b: &mut Builder, points: &[Vec3], high: f32) {
         for y in [high, high * 0.5] {
             b.prism(w[0] + Vec3::Y * y, w[1] + Vec3::Y * y, 0.022);
         }
-        let n = (w[0].distance(w[1]) / 2.0).ceil() as usize;
+        // A long ship's posts stand farther apart, so that they stay few.
+        let n = ((w[0].distance(w[1]) / 2.0).ceil() as usize).min(40);
         for k in 0..n {
             let foot = w[0].lerp(w[1], k as f32 / n as f32);
             b.prism(foot, foot + Vec3::Y * high, 0.025);
@@ -130,7 +147,7 @@ pub(super) fn rail(b: &mut Builder, points: &[Vec3], high: f32) {
 }
 
 /// Rows of benches from `aft` to `fore`, in two blocks either side of an aisle.
-fn benches(b: &mut Builder, aft: f32, fore: f32, half: f32, deck: f32) {
+pub(super) fn benches(b: &mut Builder, aft: f32, fore: f32, half: f32, deck: f32) {
     const APART_M: f32 = 1.25;
     let rows = ((fore - aft) / APART_M) as usize;
     let wide = half - 0.75;
@@ -162,7 +179,7 @@ pub(super) fn slab(b: &mut Builder, p: Plan, y: f32, thick: f32) {
 }
 
 /// A mast with its lights' yard and a radar, its foot at `at`; returns its top's height.
-fn mast(metal: &mut Layers, gloss: &mut Layers, at: Vec3, high: f32) -> f32 {
+pub(super) fn mast(metal: &mut Layers, gloss: &mut Layers, at: Vec3, high: f32) -> f32 {
     let b = metal.of(STEEL);
     for side in [-1.0, 1.0] {
         b.prism(at + Vec3::Z * side * 0.45, at + Vec3::Y * high * 0.7, 0.045);
@@ -470,6 +487,7 @@ pub(super) fn finished(
     let white = gloss.split_off(WHITE);
     let orange = gloss.split_off(MUNICIPAL_ORANGE);
     let maroon = gloss.split_off(MAROON);
+    let cream = gloss.split_off(CREAM);
     let parts = [
         (Finish::Gloss, gloss),
         (Finish::Matte, matte),
@@ -477,6 +495,7 @@ pub(super) fn finished(
         (Finish::White, white),
         (Finish::Orange, orange),
         (Finish::Maroon, maroon),
+        (Finish::Cream, cream),
     ];
     let parts = parts.into_iter();
     Craft {
