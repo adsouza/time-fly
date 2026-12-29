@@ -118,6 +118,7 @@ impl Crowns {
             PlantKind::Larch => (0.2, 0.5, 0.34),
             // A giant's broad, flat crown above the rest, on a bare trunk.
             PlantKind::ButtressTree => (0.45, 0.82, 0.58),
+            PlantKind::DatePalm => (0.36, 0.88, 0.64),
             PlantKind::Palm | PlantKind::TreeFern | PlantKind::GiantHorsetail => (0.36, 0.88, 0.64),
             // A cherry's crown and a jacaranda's spread low and wide.
             PlantKind::CherryTree | PlantKind::Jacaranda => (0.52, 0.66, 0.3),

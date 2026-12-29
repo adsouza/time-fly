@@ -33,16 +33,19 @@ pub enum FruitTree {
     PricklyPear,
     /// A climbing cactus, trained over posts.
     DragonFruit,
+    /// The date palm.
+    Date,
 }
 
 impl FruitTree {
-    pub const ALL: [FruitTree; 6] = [
+    pub const ALL: [FruitTree; 7] = [
         FruitTree::Citrus,
         FruitTree::Pomegranate,
         FruitTree::Persimmon,
         FruitTree::Cacao,
         FruitTree::PricklyPear,
         FruitTree::DragonFruit,
+        FruitTree::Date,
     ];
 
     /// Its crown's colour from high above (linear), fruit and all.
@@ -53,6 +56,7 @@ impl FruitTree {
             FruitTree::Persimmon => [0.3, 0.12, 0.022],
             FruitTree::Cacao => [0.035, 0.075, 0.018],
             FruitTree::PricklyPear | FruitTree::DragonFruit => [0.085, 0.13, 0.045],
+            FruitTree::Date => [0.1, 0.105, 0.04],
         }
     }
 }
@@ -242,7 +246,9 @@ mod tests {
             crate::ranges::check_all("scattered", &s.areas).unwrap();
             assert!(!s.areas.is_empty(), "{:?}", s.tree);
             // The cherries and jacarandas have the rest (`vegetation::cherries`).
-            assert!((0.0..=0.5).contains(&s.share), "{:?}", s.tree);
+            // The date palms leave none.
+            let most = if s.tree == FruitTree::Date { 1.0 } else { 0.5 };
+            assert!((0.0..=most).contains(&s.share), "{:?}", s.tree);
         }
         let used = |tree| {
             FRUIT.orchards.iter().any(|o| o.trees.contains(&tree))
@@ -296,6 +302,8 @@ mod tests {
             (Cacao, (15.0, -92.3), -2500, -1500),
             (Cacao, (6.7, -1.6), 1857, 1929),
             (DragonFruit, (11.0, 108.0), 1929, 1991),
+            (Date, (30.5, 47.8), -5000, -2500),
+            (Date, (33.6, -116.2), 1857, 1929),
         ];
         for (tree, (lat, lon), before, since) in known {
             assert!(
