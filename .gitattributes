@@ -14,3 +14,5 @@ data/hydrology/* -text
 *.bin binary
 *.zlib binary
 crates/timefly/tests/assets/** -text
+crates/timefly_homes/src/broadcast/*.idx binary
+crates/timefly_homes/src/broadcast/*.a8 binary

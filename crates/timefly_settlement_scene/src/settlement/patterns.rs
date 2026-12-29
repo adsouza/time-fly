@@ -8,7 +8,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use timefly_homes::broadcast::{HIGH, Programme, WIDE};
+use timefly_homes::broadcast::Programme;
 use timefly_homes::patch::Surface;
 use timefly_homes::texture::{Texture, Textures};
 
@@ -80,10 +80,11 @@ pub(super) fn broadcast(
 
 /// The picture a programme starts with.
 fn first_picture(programme: Programme) -> Image {
+    let [width, height] = programme.size();
     let mut image = Image::new(
         Extent3d {
-            width: WIDE,
-            height: HIGH,
+            width,
+            height,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
