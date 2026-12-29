@@ -406,6 +406,28 @@
       ]
     },
     {
+      "animals": ["Perentie"],
+      "continents": ["Australia"],
+      "biomes": ["HotDesert", "ColdDesert", "Steppe", "MonsoonSavanna"],
+      "areas": [
+        {"lat": [-29, -20], "lon": [113.5, 121], "note": "the Pilbara, the Gascoyne and the Murchison"},
+        {"lat": [-26.5, -18.5], "lon": [121, 129], "note": "the Great Sandy and Gibson deserts"},
+        {"lat": [-28, -19.5], "lon": [129, 137], "note": "the Centre, from the Tanami to the Musgrave Ranges"},
+        {"lat": [-30, -21], "lon": [137, 142.5], "note": "the Simpson Desert, the Channel Country and western Queensland"}
+      ]
+    },
+    {
+      "animals": ["Tegu"],
+      "continents": ["Americas"],
+      "biomes": ["MonsoonSavanna", "Steppe", "TemperateBroadleaf", "TropicalRainforest"],
+      "elevation_m": [0, 1250],
+      "areas": [
+        {"lat": [-36, -27], "lon": [-66, -49], "note": "northern and central Argentina, Uruguay and Rio Grande do Sul"},
+        {"lat": [-27, -17], "lon": [-64, -40.5], "note": "the Chaco, eastern Paraguay and south-eastern Brazil"},
+        {"lat": [-17, -10], "lon": [-47, -37.5], "note": "Bahia and Minas Gerais"}
+      ]
+    },
+    {
       "animals": ["Tapir"],
       "continents": ["Americas"],
       "biomes": ["TropicalRainforest"],
@@ -629,6 +651,11 @@
       "animals": ["Columbian", "Mastodon", "GroundSloth", "Smilodon"],
       "continents": ["Americas"],
       "areas": [{"lat": [-90, 57], "lon": [-180, 180], "since": 1000000, "until": 12800, "note": "last dates about 13,800 to 11,400 years ago"}]
+    },
+    {
+      "animals": ["Diprotodon", "Kangaroo", "MarsupialLion", "Megalania"],
+      "continents": ["Australia"],
+      "areas": [{"lat": [-38.5, -15], "lon": [135, 154], "since": 500000, "until": 50000, "note": "the east and the Lake Eyre basin"}]
     },
     {
       "animals": ["Diprotodon", "Kangaroo", "MarsupialLion"],

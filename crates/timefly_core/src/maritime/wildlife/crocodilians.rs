@@ -78,7 +78,11 @@ enum Site {
     Pool,
 }
 
-fn sample(grid: &RegionGrid, p: DVec2) -> Option<(Site, f64)> {
+/// How high (m) over the sea the crocodilians live.
+const LOWLAND_M: f32 = 120.;
+
+/// The bank or the pool at `p`, and how high it is, if that is no more than `top_m`.
+fn sample(grid: &RegionGrid, p: DVec2, top_m: f32) -> Option<(Site, f64)> {
     if blended_byte(grid, p.x, p.y, |f, i| f.surface()[i][2]) > 0.01 {
         return None;
     }
@@ -88,7 +92,7 @@ fn sample(grid: &RegionGrid, p: DVec2) -> Option<(Site, f64)> {
         _ if (0.25..=1.8).contains(&water.thickness_m) => (Site::Pool, water.level_m),
         _ => return None,
     };
-    (0. ..=120.).contains(&h).then_some((site, h.into()))
+    (0. ..=top_m).contains(&h).then_some((site, h.into()))
 }
 
 /// Whether the shore at `p` faces no open sea: along most ways out from it there is land within
@@ -109,13 +113,16 @@ fn sheltered(grid: &RegionGrid, p: DVec2) -> bool {
         <= OPEN_MOST
 }
 
+/// Whether an animal of `habitat` that lives up to `top_m` high can rest at `p`: on a bank by the
+/// water, or in the shallows by a bank.
 pub(super) fn suitable(
     grid: &RegionGrid,
     p: DVec2,
-    habitat: Habitat,
+    (habitat, top_m): (Habitat, f32),
     ocean: &impl Fn(crate::geo::RenderDir) -> bool,
 ) -> bool {
-    let Some((site, h)) = sample(grid, p) else {
+    let sample = |q| sample(grid, q, top_m);
+    let Some((site, h)) = sample(p) else {
         return false;
     };
     let basis = grid.spec.frame().basis();
@@ -128,11 +135,11 @@ pub(super) fn suitable(
     // and a basking bank must be close to the level of the adjacent water.
     let dirs = [DVec2::X, DVec2::Y, -DVec2::X, -DVec2::Y];
     dirs.iter()
-        .all(|d| sample(grid, p + 1.6 * *d).is_some_and(|(s, y)| s == site && (h - y).abs() < 0.05))
+        .all(|d| sample(p + 1.6 * *d).is_some_and(|(s, y)| s == site && (h - y).abs() < 0.05))
         && dirs.iter().any(|d| {
             [5., 12., 24.].into_iter().any(|r| {
                 let q = p + *d * r;
-                sample(grid, q).is_some_and(|(s, y)| {
+                sample(q).is_some_and(|(s, y)| {
                     s != site
                         && (h - y).abs() <= 1.
                         && match habitat {
@@ -189,9 +196,11 @@ pub(super) fn scan(
             } else {
                 Habitat::Inland
             };
-            let animal = if croc.is_some_and(|habitat| suitable(grid, centre, habitat, ocean)) {
+            let animal = if croc
+                .is_some_and(|habitat| suitable(grid, centre, (habitat, LOWLAND_M), ocean))
+            {
                 Animal::Crocodile
-            } else if gator && suitable(grid, centre, water, ocean) {
+            } else if gator && suitable(grid, centre, (water, LOWLAND_M), ocean) {
                 Animal::Alligator
             } else {
                 continue;
@@ -226,7 +235,7 @@ pub(super) fn walk(
 }
 
 pub(super) fn place(grid: &RegionGrid, pose: &mut Pose) {
-    if let Some((site, h)) = sample(grid, pose.position) {
+    if let Some((site, h)) = sample(grid, pose.position, LOWLAND_M) {
         pose.surface = h;
         if site == Site::Bank {
             pose.height = BODY.belly_m;

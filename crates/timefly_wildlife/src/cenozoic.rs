@@ -15,6 +15,7 @@ pub fn footprint(s: Species) -> (f32, f32, f32, f64) {
         GroundSloth => (-2.3, 1.55, 0.9, 0.14),
         Gastornis | TerrorBird | Kangaroo => (-1.85, 1.4, 0.55, 0.09),
         Smilodon | CaveLion | MarsupialLion => (-2.1, 1.62, 0.84, 0.09),
+        Megalania => lizards::footprint(lizards::Lizard::Megalania),
         s if s.family() => (-2.55, 4.8, 1.3, 0.16),
         _ => (-2.3, 2.85, 1.25, 0.13),
     }
@@ -1016,6 +1017,7 @@ pub fn model(s: Species) -> Model {
     let model = match s {
         MammothBones | HornedBones | BirdBones | CatBones => remains(s),
         Kangaroo => kangaroo::model(),
+        Megalania => lizards::model(lizards::Lizard::Megalania),
         Gastornis | TerrorBird | GroundSloth => upright(s),
         Smilodon | CaveLion | CaveBear | MarsupialLion => sleeper(s),
         s if s.family() => elephant(s),
@@ -1035,6 +1037,7 @@ fn skin(s: Species) -> coat::Skin {
         // The warm-climate elephants and the brontothere were thick-skinned and near hairless;
         // the glyptodont's skin shows only between its shell's plates.
         EarlyMammoth | StraightTusk | Columbian | Deinotherium | Megacerops | Glyptodont => Hide,
+        Megalania => FineScales,
         Daeodon | Moropus | GiantDeer | Rhino | CaveLion | Diprotodon | Kangaroo | Smilodon
         | Aurochs | Buffalo | MarsupialLion => Fur,
     }
@@ -1088,6 +1091,26 @@ mod tests {
         );
         assert_eq!(choose(35e6, Africa, 20., 10., Steppe, 100), None);
         assert_eq!(choose(21_000., Eurasia, 60., 80., IceCap, 100), None);
+    }
+    #[test]
+    fn megalania_hunts_in_the_east_of_ice_age_australia() {
+        let there = |age, lat, lon| {
+            (0..9_000)
+                .any(|s| choose(age, Australia, lat, lon, MonsoonSavanna, s) == Some(Megalania))
+        };
+        for (place, lat, lon) in [
+            ("Darling Downs", -27.6, 151.5),
+            ("Bluff Downs", -19.7, 145.5),
+            ("Cuddie Springs", -30.4, 147.3),
+            ("Lake Eyre", -28.4, 137.4),
+            ("Naracoorte", -37., 140.8),
+        ] {
+            assert!(there(50_000., lat, lon), "{place}");
+            assert!(!there(21_000., lat, lon), "{place}");
+        }
+        for (place, lat, lon) in [("Perth", -31.9, 116.), ("Tasmania", -42., 146.6)] {
+            assert!(!there(50_000., lat, lon), "{place}");
+        }
     }
     #[test]
     fn each_model_is_reachable_and_has_finite_geometry() {

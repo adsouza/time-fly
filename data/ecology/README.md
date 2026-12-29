@@ -476,14 +476,54 @@ roughly, and the usual 21,000-year window is a simulation choice. It spends abou
 life underground, so it is one of the sparse animals, met a third as often as the others. From
 the air a dot marks it.
 
-## Water monitors
+## Perentie
 
-Bangkok's water monitors (*Varanus salvator*) are in
+Australia's largest lizard, over 2 m long, lives in the arid country from the coast of Western
+Australia to western Queensland ([Wikipedia](https://en.wikipedia.org/wiki/Perentie), [Australian
+Faunal Directory](https://biodiversity.org.au/afd/taxa/Perentie)). The four boxes follow the
+bioregions listed there. It is one of the sparse animals, so a dot marks it from the air. Its
+rows of ringed spots, netted neck and spotted legs follow the [species
+profile](https://www.nespthreatenedspecies.edu.au/media/gd5klgtk/azm_species-profile_perentie_v1.pdf)
+of the Arid Zone Monitoring project.
+
+## Black and white tegu
+
+*Salvator merianae* lives in open woods, savanna and grassland from Bahia to central Argentina, up
+to about 1,250 m ([Wikipedia](https://en.wikipedia.org/wiki/Argentine_black_and_white_tegu), [range
+study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6033913/)). The boxes are a rough outline of that.
+Males reach 1.2 to 1.4 m. The nine or ten crossbands of pale spots are from the [Honolulu
+Zoo](https://www.honoluluzoo.org/services/argentine-black-and-white-tegu/). The Amazon's gold tegus
+and the red tegu are other species and not in the game, and neither are the ones that people have
+let loose in Florida. A tegu sleeps through the winter in its burrow; the game shows it all year.
+
+## Megalania
+
+The giant monitor of Ice Age Australia is known from the east of the continent and the Lake Eyre
+basin, in open forest and woodland ([Australian
+Museum](https://australian.museum/learn/australia-over-time/extinct-animals/megalania-prisca/)). The
+latest bone that may be its own is some [50,000 years
+old](https://en.wikipedia.org/wiki/Megalania). Its length is disputed, from 4.5 m to more than
+5.5 m; it is drawn 4.8 m long, with the low crest on its snout that its skull had. Nobody knows its
+colour: it takes a plain brown, as many big monitors do. A hunter, it is met a third as often as
+the plant eaters it lived among.
+
+## Monitors by the water
+
+The Asian water monitor (*Varanus salvator*) and the Nile monitor (*Varanus niloticus*) are in
 `crates/timefly_core/src/maritime/wildlife/monitors.rs`, as they walk in and out of the water
-with the crocodiles. They live on low banks within a box round greater Bangkok, and thickest
-round the lakes of Lumphini Park, which has
-[about 400](https://en.wikipedia.org/wiki/Lumphini_Park): the game puts one on about every 34 m of
-shore, some 180. They grow to [about 2 m](https://www.thestar.com.my/lifestyle/living/2026/03/31/monitor-lizards-the-giants-of-bangkok039s-urban-jungle).
-The species ranges from Sri Lanka to Sulawesi; only Bangkok's are in the game. The 21,000-year
-window is a simulation choice, and the low banks they need keep them off the ground the sea
-covered.
+with the crocodiles. They live on low banks and grow to [about
+2 m](https://www.thestar.com.my/lifestyle/living/2026/03/31/monitor-lizards-the-giants-of-bangkok039s-urban-jungle).
+
+- **Water monitors** range from Sri Lanka and Bengal through Southeast Asia to Sulawesi, Wetar and
+  the Philippines, up to [1,800 m](https://en.wikipedia.org/wiki/Asian_water_monitor). The
+  Philippine ones have been species of their own [since
+  2007](https://en.wikipedia.org/wiki/Yellow-headed_water_monitor) and are drawn the same. They
+  are twice as thick on the ground in a box round greater Bangkok, and thickest round the lakes of
+  Lumphini Park, which has [about 400](https://en.wikipedia.org/wiki/Lumphini_Park): the game puts
+  one on about every 34 m of shore, some 180.
+- **Nile monitors** live by rivers and lakes south of the Sahara and along the Nile through Egypt,
+  up to [1,600 m](https://animaldiversity.org/accounts/Varanus_niloticus/), but not in the Horn, the
+  Kalahari or the western Cape.
+
+The boxes are rough outlines, how many there are is a guess, and the 21,000-year window is a
+simulation choice. The low banks they need keep them off the ground the sea covered.

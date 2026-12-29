@@ -43,6 +43,8 @@ pub enum Animal {
     IcelandicHorse,
     GilaMonster,
     SunBear,
+    Perentie,
+    Tegu,
 }
 pub const ALL: &[Animal] = &[
     Dragon,
@@ -80,6 +82,8 @@ pub const ALL: &[Animal] = &[
     IcelandicHorse,
     GilaMonster,
     SunBear,
+    Perentie,
+    Tegu,
 ];
 
 /// A living animal on land at `age`, or `None`; `seed` rolls the encounter, the pick among the
@@ -145,6 +149,7 @@ impl Animal {
                 | Rhino
                 | IcelandicHorse
                 | GilaMonster
+                | Perentie
         )
     }
 
@@ -261,6 +266,55 @@ mod tests {
             ("Mexico City", 19.4, -99.1),
         ] {
             assert!(!there(0., lat, lon, HotDesert, 500.), "{place}");
+        }
+    }
+
+    #[test]
+    fn perenties_and_tegus_keep_to_their_own_continents() {
+        let there = |animal, age: f64, continent, (lat, lon), biome, height: f64| {
+            (0..9_000).any(|seed| {
+                choose(YearsBp(age), continent, lat, lon, biome, height, seed) == Some(animal)
+            })
+        };
+        for (place, at, biome) in [
+            ("Exmouth", (-22.2, 114.), HotDesert),
+            ("Newman", (-23.4, 119.7), HotDesert),
+            ("Alice Springs", (-23.7, 133.9), ColdDesert),
+            ("Uluru", (-25.3, 131.), HotDesert),
+            ("Birdsville", (-25.9, 139.4), HotDesert),
+            ("Longreach's west", (-23., 142.), Steppe),
+        ] {
+            for age in [0., 21_000.] {
+                assert!(there(Perentie, age, Australia, at, biome, 300.), "{place}");
+            }
+            assert!(!there(Perentie, 21_001., Australia, at, biome, 300.));
+        }
+        for (place, at) in [
+            ("Perth", (-31.9, 116.)),
+            ("Adelaide", (-34.9, 138.6)),
+            ("Darwin", (-12.5, 131.)),
+            ("Brisbane", (-27.5, 153.)),
+        ] {
+            assert!(!there(Perentie, 0., Australia, at, Steppe, 50.), "{place}");
+        }
+        for (place, at, biome) in [
+            ("Buenos Aires", (-34.8, -58.5), TemperateBroadleaf),
+            ("Montevideo's hills", (-34., -55.5), Steppe),
+            ("Córdoba", (-31.4, -63.), Steppe),
+            ("Asunción", (-25.3, -57.), MonsoonSavanna),
+            ("São Paulo's west", (-22.5, -49.), MonsoonSavanna),
+            ("the Chapada Diamantina", (-12.6, -41.4), MonsoonSavanna),
+        ] {
+            assert!(there(Tegu, 0., Americas, at, biome, 400.), "{place}");
+            assert!(!there(Tegu, 0., Americas, at, biome, 1_300.), "{place}");
+        }
+        for (place, at) in [
+            ("Manaus", (-3.1, -60.)),
+            ("Miami", (25.8, -80.4)),
+            ("Patagonia", (-43., -68.)),
+            ("La Paz", (-16.5, -68.)),
+        ] {
+            assert!(!there(Tegu, 0., Americas, at, Steppe, 50.), "{place}");
         }
     }
 

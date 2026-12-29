@@ -38,6 +38,11 @@ pub(super) struct Step {
     pub rock: f64,
     /// How far a leg's top slides to let it reach, over the hips' height.
     pub give: f32,
+    /// How far the body turns from side to side with its steps (radians), each shoulder going
+    /// ahead with its foot.
+    pub sway: f64,
+    /// The longest stride it takes, over the hips' height.
+    pub longest: f64,
     /// How it hops, for a kind whose legs all go together.
     pub hop: Option<Hop>,
 }
@@ -140,6 +145,8 @@ impl Step {
         fling: 0.,
         rock: 0.02,
         give: 0.,
+        sway: 0.,
+        longest: 1.5,
         hop: None,
     };
     /// A kangaroo's: both feet at once, off its toes, its back level and its tail pumping. With
@@ -166,6 +173,7 @@ impl Step {
     pub const FOUR_LEGS: Step = Step {
         duty: 0.72,
         heel: 0.22,
+        longest: 1.1,
         ..Step::TWO_LEGS
     };
     /// A long, swinging stride that rolls over the hoof.
@@ -257,6 +265,24 @@ impl Step {
         fling: 0.1,
         rock: 0.09,
         ..Step::KNUCKLES
+    };
+    /// A big lizard's, its legs out to the sides: the body winds from side to side, a fore foot
+    /// swings out and round with the hind foot across from it, and the head stays level and still.
+    pub const LIZARD: Step = Step {
+        duty: 0.68,
+        sink: 0.02,
+        lift: 0.2,
+        heel: 0.45,
+        span: 1.4,
+        roll: 0.15,
+        fold: 0.4,
+        lag: 0.44,
+        fling: 0.2,
+        rock: 0.03,
+        give: 0.1,
+        sway: 0.13,
+        longest: 2.6,
+        ..Step::FOUR_LEGS
     };
     /// A big running bird's: its long shank swings over flat toes.
     pub const BIRD: Step = Step {
@@ -677,7 +703,8 @@ impl Gait {
             Some(_) => -carried.up * tall - carried.leap,
         };
         let rock = self.moving * step.rock * beat.sin();
-        let turn = Quat::from_rotation_y(-heading as f32)
+        let sway = self.sway(&step);
+        let turn = Quat::from_rotation_y((sway - heading) as f32)
             * Quat::from_rotation_z(pitch as f32)
             * Quat::from_rotation_x((rock - roll) as f32);
         let mut stand = DVec3::new(at.x, middle - down, at.y);
@@ -703,7 +730,7 @@ impl Gait {
             let ball = DVec3::new(on.x, height, on.y) - stand;
             let footing = Footing {
                 ball: back * ball.as_vec3() / build.scale,
-                turn: wrapped(heading - foot.points) as f32,
+                turn: wrapped(heading - foot.points - sway) as f32,
                 // A foot lies on the ground however far the body leans.
                 tip: (self.moving * tip + carried.tread - carried.lean) as f32,
                 curl: (self.moving * curl - carried.lean) as f32,
@@ -715,11 +742,12 @@ impl Gait {
             at: stand,
             turn,
             legs,
-            tail: self.tail as f32,
+            // The tail winds the other way, and the head holds still.
+            tail: (self.tail - 1.8 * sway) as f32,
             tail_up: carried.tail_up as f32,
             arms: carried.arms as f32,
             level: carried.level as f32,
-            gaze: 0.,
+            gaze: -sway as f32,
             gape: 0.,
             holds: 0.,
             eaten: [0; SITES],
@@ -728,6 +756,13 @@ impl Gait {
             going: self.moving as f32,
             neck: build.neck,
         }
+    }
+
+    /// How far (radians about +y) its body is turned from the way it goes: the most as a fore foot
+    /// comes down, that shoulder ahead.
+    fn sway(&self, step: &Step) -> f64 {
+        let down = step.lag + 1. - step.duty;
+        -self.moving * step.sway * (TAU * (self.steps - down)).cos()
     }
 
     /// How it carries its body over its legs.
