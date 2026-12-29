@@ -237,8 +237,8 @@ The game does not reproduce seasonal migration or every island population.
 - ***Torvosaurus*** stands at 150 million years in the north, for the finds in
   [Colorado, Portugal and Germany](https://wikiwand.com/en/Torvosaurus); Asia, which the game
   doesn't tell from Europe then, is a simplification. It is some 10 m long, bigger than the allosaurs
-  it lived among, with a longer and narrower snout and short strong arms. That it hunted alone is a
-  guess from how few of them are found.
+  it lived among, with a longer and narrower snout and short strong arms. There is one for every
+  three allosaur hunts. That it hunted alone is a guess from how few of them are found.
 - ***Spinosaurus*** fishes at 100 million years by the rivers and lakes of Africa north of the
   equator of that time, for the finds in
   [Egypt, Morocco and Niger](https://en.wikipedia.org/wiki/Spinosaurus). It is 14 m long, its sail

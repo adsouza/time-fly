@@ -94,8 +94,9 @@ fn marked(creature: Creature, seed: u32) -> bool {
         Creature::Ancient(Ancient::Bones)
         | Creature::Fossil(MammothBones | HornedBones | BirdBones | CatBones) => false,
         // A hunt is worth the flight: half of them show.
-        // So is a herd, which stands only where it is marked.
-        Creature::Ancient(a) if a.hunts() || a.roams_in_herds() => seed_unit(seed, 8) < 0.5,
+        Creature::Ancient(a) if a.hunts() => seed_unit(seed, 8) < 0.5,
+        // A herd stands only where it is marked, and is many animals.
+        Creature::Ancient(a) if a.roams_in_herds() => seed_unit(seed, 8) < 0.25,
         Creature::Fossil(_) | Creature::Ancient(_) => seed_unit(seed, 8) < 0.125,
     }
 }

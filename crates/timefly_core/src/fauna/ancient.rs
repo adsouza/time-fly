@@ -190,8 +190,9 @@ fn mid_cretaceous(age: YearsBp) -> bool {
 /// Jurassic. A hunter comes with its hunt ([`hunt`]). The last ankylosaurs with clubs lived in
 /// Laramidia and Asia; in the middle of the Cretaceous nodosaurs lived in the north and
 /// iguanodonts nearly everywhere. *Iguanodon* itself fell between two stops, some 125 million
-/// years ago. *Torvosaurus* is known from North America and Europe, *Edmontosaurus* from
-/// Laramidia. A spinosaur is met only by the water ([`spinosaurs_fish`]).
+/// years ago. *Torvosaurus* is known from North America and Europe, where allosaurs far outnumber
+/// it, and *Edmontosaurus* from Laramidia. A spinosaur is met only by the water
+/// ([`spinosaurs_fish`]).
 pub fn dinosaur(seed: u32, age: YearsBp, realm: Realm) -> Option<Ancient> {
     match seed % 10 {
         0 | 1 if age.0 < 195e6 => Some(Ancient::Browser),
@@ -203,7 +204,9 @@ pub fn dinosaur(seed: u32, age: YearsBp, realm: Realm) -> Option<Ancient> {
         6 => Some(hunt(age, realm).hunter),
         7 if horned_age(age) && realm != Realm::South => Some(Ancient::Ankylosaur),
         7 if mid_cretaceous(age) && realm != Realm::South => Some(Ancient::Nodosaur),
-        7 if plated_age(age) && realm != Realm::South => Some(Ancient::Torvosaur),
+        7 if plated_age(age) && realm != Realm::South && (seed / 10).is_multiple_of(3) => {
+            Some(Ancient::Torvosaur)
+        }
         8 | 9 if horned_age(age) && realm == Realm::NorthAmerica => Some(Ancient::Edmontosaur),
         _ => None,
     }
