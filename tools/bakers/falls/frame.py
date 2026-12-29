@@ -34,6 +34,7 @@ SITES = {
 class Patch:
     def __init__(s, k, over=None):
         s.k = k
+        s.cliff = 15.0  # a step (m) in the river that is a brink
         la, lo, yaw, hu, hv, st = over or SITES[k]
         s.lat, s.lon, s.yaw, s.hu, s.hv, s.st = la, lo, math.radians(yaw), hu, hv, st
         s.crs = CRS.from_proj4(f"+proj=tmerc +lat_0={la} +lon_0={lo} +k=1 +ellps=WGS84 +units=m")

@@ -1,4 +1,4 @@
-"""All seven surveys into one file."""
+"""Every survey into one file."""
 
 import json, struct, sys, time
 from streams import *
@@ -20,13 +20,13 @@ FLOW = dict(
 
 
 @traced
-def undercut(h, w):
+def undercut(h, w, cliff):
     """The nodes under a brink. Levels are blended between nodes, so without these the river above would run
     on down the cliff's face, beside the falling sheet."""
     level = w.lvl.copy()
     under = np.zeros_like(w.wet)
     while True:
-        above = nd.maximum_filter(np.nan_to_num(level, nan=-1e9), 3) > h + 15
+        above = nd.maximum_filter(np.nan_to_num(level, nan=-1e9), 3) > h + cliff
         more = above & ~(level <= h - 3)
         if not more.any():
             return under
@@ -36,12 +36,12 @@ def undercut(h, w):
 
 @traced
 def nodes(p, h, w, base):
-    under = undercut(h, w)
+    under = undercut(h, w, p.cliff)
     shown = ~np.isnan(w.lvl) & ~under
     L = spread(np.where(shown, w.lvl, 0), shown) if shown.any() else np.full_like(h, base)
     # A node under a brink keeps the level of the water below, which the drawn surface beside it needs. Its
     # speed of 0 tells the game that it is dry (`NodeWater::blended_m`).
-    lip = shown & (nd.minimum_filter(h, 3) < w.lvl - 15)
+    lip = shown & (nd.minimum_filter(h, 3) < w.lvl - p.cliff)
     below = shown & w.wet & ~nd.binary_dilation(lip, iterations=4)
     if under.any() and below.any():
         L = np.where(under, spread(np.where(below, w.lvl, 0), below), L)
@@ -174,7 +174,7 @@ def line(H, C):
 
 
 @traced
-def entry(id, name, to_age, phases, shoulder, src, lat, lon):
+def entry(id, name, to_age, phases, shoulder, src, lat, lon, flow=None):
     """phases: [(to_age, [(p,h,w,curtains)...])], youngest first; each keeps what it changes of the one before."""
     ps = phases[0][1]
     bases = [
@@ -187,7 +187,7 @@ def entry(id, name, to_age, phases, shoulder, src, lat, lon):
         lat=lat,
         lon=lon,
         to_age_years=to_age,
-        flow_m3s=FLOW[id],
+        flow_m3s=flow or FLOW[id],
         sources=src,
         patches=[],
         phases=[],
@@ -396,6 +396,29 @@ if __name__ == "__main__":
         64.3271,
         -20.1210,
     )
+    import concurrent.futures, more
+
+    ground = dict(
+        glo30=glo,
+        usgs10="ground: USGS 3D Elevation Program, 1/3 arc-second (public domain); ",
+        arcticdem="ground: ArcticDEM, Polar Geospatial Center (CC BY 4.0), 2 m; ",
+    )
+    with concurrent.futures.ProcessPoolExecutor(4) as pool_:
+        for row, (p, h, w, cs, _) in zip(more.ROWS, pool_.map(more.build, more.ROWS)):
+            lip = max(row["leaps"], key=lambda leap: leap["drop"])
+            E.append(
+                entry(
+                    row["id"],
+                    row["name"],
+                    row["to_age_years"],
+                    [(row["to_age_years"], [(p, h, w, cs)])],
+                    row.get("shoulder", 180.0),
+                    ground[row["ground"]] + osm,
+                    lip["lat"],
+                    lip["lon"],
+                    flow=float(row["flow_m3s"]),
+                )
+            )
     at = 0
     T = []
     for f in FRAMES:

@@ -34,6 +34,7 @@ error before (the residual) and after (its rounding).
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -209,7 +210,23 @@ BOXES = [
     ("yosemite", "Yosemite Valley", 37.60, -119.82, 37.90, -119.40, None),
     # The canyon of the Hvítá below Gullfoss.
     ("hvita", "Hvítárgljúfur", 64.24, -20.32, 64.39, -19.96, None),
+    # The mountains behind Nachi Falls, a landmark with its own cliff.
+    ("nachi", "Nachi Falls", 33.58, 135.77, 33.78, 136.01, None),
 ]
+
+
+def _falls_boxes():
+    """The country round each falls of the falls baker's table, about 11 km each way."""
+    table = Path(__file__).resolve().parent / "falls" / "falls.json"
+    for row in json.loads(table.read_text(encoding="utf-8")):
+        brink = max(row["leaps"], key=lambda leap: leap["drop"])
+        lat, lon = round(brink["lat"], 2), round(brink["lon"], 2)
+        wide = round(0.1 / math.cos(math.radians(lat)), 2)
+        edges = lat - 0.1, lon - wide, lat + 0.1, lon + wide
+        yield (row["id"], row["name"], *(round(e, 2) for e in edges), None)
+
+
+BOXES += _falls_boxes()
 
 
 @traced
