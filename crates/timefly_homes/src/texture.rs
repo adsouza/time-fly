@@ -20,7 +20,7 @@ pub type Textures = Vec<(Surface, Option<Texture>)>;
 /// The texture of `surface`; `None` for the plain one, and for what is on television, which moves.
 pub fn texture(surface: Surface) -> Option<Texture> {
     let shade: fn(f32, f32) -> f32 = match surface {
-        Surface::Plain | Surface::News | Surface::Pong => return None,
+        Surface::Plain | Surface::OnAir(_) => return None,
         Surface::Plaster => plaster,
         Surface::Boards => boards,
         Surface::Wood => wood,

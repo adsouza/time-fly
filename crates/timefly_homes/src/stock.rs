@@ -244,14 +244,14 @@ impl Maker<'_> {
     /// What is on television, from the corner `lo` to `hi` at `z`, facing +z; `false`, and
     /// nothing, in years without a programme.
     pub(crate) fn shows(&mut self, lo: [f32; 2], hi: [f32; 2], z: f32) -> bool {
-        let Some(programme) = Programme::of(self.style.year) else {
+        let Some(programme) = Programme::of(self.style.year, &mut self.dice) else {
             return false;
         };
         // A tube's light is bluish.
         let at = [[0, 0], [1, 0], [1, 1], [0, 1]];
         let ends = [lo, hi];
         self.out.patches.push(Patch {
-            surface: programme.surface(),
+            surface: S::OnAir(programme),
             colour: [1.35, 1.5, 1.65],
             glows: true,
             at: at.map(|[i, j]: [usize; 2]| v(ends[i][0], ends[j][1], z)),
@@ -507,17 +507,23 @@ fn television(m: &mut Maker) {
     let z = if flat { 0.16 } else { 0.02 };
     let front = z + deep;
     let plays = m.shows([-0.27, 0.565], [0.27, 0.97], front + 0.008);
-    let case = if plays {
-        shade(m.style.wood, 0.55)
+    // Black plastic took the place of wood.
+    let wooden = plays && !after(m, 1985.0);
+    let (of, case) = if wooden {
+        (S::Wood, shade(m.style.wood, 0.55))
     } else {
-        black
+        (S::Plain, black)
     };
-    let of = if plays { S::Wood } else { S::Plain };
     m.mid(of, case, w, [0.5, h], [z, deep]);
     m.mid(S::Plain, black, 0.4, [0.45, 0.06], [0.1, 0.2]);
     if plays {
         // A bright rim round the picture.
-        m.mid(S::Plain, tint(0xb4b1a8), 0.6, [0.54, 0.455], [front, 0.005]);
+        let rim = tint(if wooden { 0xb4b1a8 } else { 0x3a3c42 });
+        m.mid(S::Plain, rim, 0.6, [0.54, 0.455], [front, 0.005]);
+    }
+    if plays && !wooden {
+        games_console(m);
+    } else if plays {
         // The game's box: a knob for each player.
         m.block(
             S::Plain,
@@ -548,6 +554,27 @@ fn television(m: &mut Maker) {
     }
     m.light([0.0, 0.8, 0.9], [0.55, 0.7, 1.0], 0.2);
     m.solid(1.3, [0.0, 0.5 + h], [0.0, 0.45]);
+}
+
+/// A console of about 1990 beside the set, with the game in it and a pad for each player.
+fn games_console(m: &mut Maker) {
+    let (light, dark) = (tint(0xc9c7c2), tint(0x35363c));
+    m.block(S::Plain, light, [0.36, 0.45, 0.1], [0.62, 0.5, 0.3]);
+    m.block(S::Plain, dark, [0.36, 0.5, 0.1], [0.62, 0.506, 0.2]);
+    let game = m.cloth(0);
+    m.block(S::Plain, game, [0.43, 0.506, 0.14], [0.55, 0.55, 0.165]);
+    for (x, z) in [(-0.6, 0.27), (0.42, 0.33)] {
+        m.block(S::Plain, dark, [x, 0.45, z], [x + 0.13, 0.468, z + 0.06]);
+        for (k, c) in [0xc8403a, 0xe0b83a].into_iter().enumerate() {
+            let at = x + 0.085 + 0.02 * k as f32;
+            m.block(
+                S::Plain,
+                tint(c),
+                [at, 0.468, z + 0.025],
+                [at + 0.012, 0.472, z + 0.037],
+            );
+        }
+    }
 }
 
 /// A set of about 1950: its picture over the cloth of its loudspeaker, and rabbit ears on top.
