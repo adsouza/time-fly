@@ -298,11 +298,12 @@ impl Works {
                         half: g.half,
                     })
                 }))
-                .chain(docks::for_region(spec).into_iter().flat_map(|dock| {
-                    [dock.ground(), dock.basin()].map(|(centre, half)| {
+                .chain(docks::quaysides(spec).into_iter().flat_map(|quay| {
+                    let taken = quay.ground.into_iter().chain([quay.basin]);
+                    taken.map(move |(centre, half)| {
                         Work::Open(crate::landmarks::Area {
                             centre,
-                            axis: dock.along(),
+                            axis: quay.along,
                             half,
                         })
                     })

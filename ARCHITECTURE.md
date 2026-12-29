@@ -950,6 +950,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   so nothing has to be simulated for the docks out of sight. The region's ground is levelled under
   the yard and dredged before the quay (`works::grade`). Models: `timefly_settlement::docks`; the
   trucks and their companies are the highways'.
+- **Cruise ports** (`ships/cruise_pier.rs`): ships of the made-up line Ocean Circus at piers of
+  their own, from the year each [port](data/ports/README.md) is known to have had them.
+  `timefly_core::transport::cruise_berths` says which ship lies at a berth at a date, and where its
+  pier and causeway go; `works::grade` dredges the water there. The piers stand with the ferries'
+  landings (`ships/boating.rs`) and their ships are moored ones. `ships/cruise.rs` has the five
+  designs, at sea as well. Every cargo ship has the name of another made-up company, Tijara Tides,
+  on its sides (`timefly_geom::lettering`).
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the

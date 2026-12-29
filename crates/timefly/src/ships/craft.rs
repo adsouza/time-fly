@@ -24,7 +24,8 @@ pub enum Finish {
     Metal,
     /// White paint and canvas, which stay light in the shade.
     White,
-    /// The Staten Island Ferry's paints, which keep their colour in the shade.
+    /// The Staten Island Ferry's paints, and the second the red of a circus tent, which keep their
+    /// colour in the shade.
     Orange,
     Maroon,
     /// The ferry houses' cream paint.
