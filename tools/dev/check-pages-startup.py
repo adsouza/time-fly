@@ -135,6 +135,8 @@ async def check_graphics_progress(browser, url):
     bar = page.get_by_role("progressbar")
     await page.evaluate("timeFlyStartup.globeStatus('Loading files', 3, 8)")
     assert await bar.evaluate("bar => bar.position") == 3 / 8
+    await page.evaluate("timeFlyStartup.advance('next stage', 'Next stage')")
+    assert await bar.evaluate("bar => bar.position") == -1
 
     await page.evaluate("timeFlyStartup.globeStatus('Preparing graphics...', 0, 0)")
     await expect(bar).to_have_accessible_name("Preparing graphics...")

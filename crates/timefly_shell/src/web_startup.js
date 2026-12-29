@@ -452,18 +452,69 @@ export function failStartup() {
     globalThis.timeFlyStartup?.fail();
 }
 
-// All first attempts share the connection. Allow time for the whole table set,
-// including response bodies. A retry gets a fresh controller and deadline.
-export async function fetchTable(url, reload, timeoutMs = 120_000) {
+// When a piece of any table last came.
+let tableBytesAt = -Infinity;
+
+// How long to wait before each further try at a table.
+const TABLE_WAITS_MS = [2_000, 5_000, 10_000, 20_000];
+
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// A phone can cut a page's connections while its screen is dark or another app is in front, so a
+// further try also waits until the page is seen again.
+async function untilRetry(waitMs) {
+    await pause(waitMs);
+    while (globalThis.document?.hidden) await pause(500);
+}
+
+// Fetches a table, telling `onBytes` how much of it has come so far. Each table has its own further
+// tries, for a lost connection takes all that are on their way.
+export async function fetchTable(url, reload, onBytes = () => {}, options = {}) {
+    const { quietMs = 60_000, waitsMs = TABLE_WAITS_MS } = options;
+    const startedAt = performance.now();
+    for (let tries = 1; ; tries++) {
+        try {
+            return await tryTable(url, reload || tries > 1, onBytes, quietMs);
+        } catch (error) {
+            if (tries > waitsMs.length) {
+                const seconds = Math.round((performance.now() - startedAt) / 1000);
+                throw new Error(`${error.message}, ${tries} tries in ${seconds} s`);
+            }
+            console.warn(`${url}: ${error.message}; trying again`);
+            await untilRetry(waitsMs[tries - 1]);
+        }
+    }
+}
+
+// All tables share the connection, which may be slow or serve them one after another, so a table is
+// given up only when none has had a byte for `quietMs`.
+async function tryTable(url, reload, onBytes, quietMs) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const startedAt = performance.now();
+    let timer;
+    const watch = () => {
+        const left = Math.max(startedAt, tableBytesAt) + quietMs - performance.now();
+        if (left > 0) timer = setTimeout(watch, left);
+        else controller.abort(new Error(`nothing came for ${quietMs / 1000} s`));
+    };
+    watch();
+    onBytes(0);
     try {
         const response = await fetch(url, {
             signal: controller.signal,
             cache: reload ? "reload" : "default",
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return await response.arrayBuffer();
+        let bytes = 0;
+        const counted = new TransformStream({
+            transform(piece, out) {
+                tableBytesAt = performance.now();
+                bytes += piece.byteLength;
+                onBytes(bytes);
+                out.enqueue(piece);
+            },
+        });
+        return await new Response(response.body.pipeThrough(counted)).arrayBuffer();
     } finally {
         clearTimeout(timer);
     }
