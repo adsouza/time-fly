@@ -102,7 +102,8 @@
 //! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
 //! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
 //!
-//! `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
+//! `--crane=D[,AZ]` does it for the container dock nearest the region's centre, `AZ` from
+//! straight out over the water. `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
 //! those with livery number `K`, if given).
 //!
 //! `--farm=D[,AZ[,WHAT]]` does the same for the `tractor`, the `combine` or the field of `bales`
@@ -117,8 +118,9 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `tub` before a bathtub, and `window` in the air
-//! outside of an open window. Hover low (an `AGL_M` of 12 or so) over a town.
+//! room. `mirror` holds it before a looking glass, `tub` before a bathtub, `window` in the air
+//! outside of an open window, `saloon` in a saloon looking out at the street, and `half-doors`
+//! pushing in through a saloon's doors. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -376,11 +378,11 @@ use timefly::scene::PlantTier;
 use timefly::scene::RegionCamera;
 use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
-use timefly::settlement::SettlementTiles;
 use timefly::settlement::buses::Buses;
 use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{HomeRooms, Role};
 use timefly::settlement::trucks::Trucks;
+use timefly::settlement::{SettlementTiles, docks::Docks};
 use timefly::sky::RegionSky;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
@@ -404,6 +406,7 @@ use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::region::tidal_rivers;
 use timefly_core::terrain::{blended_surface_m, blended_water};
+use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
@@ -2715,6 +2718,9 @@ enum Craft {
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
     Truck(Option<u32>, Option<usize>),
+    /// The middle crane of the working berth nearest the region's centre, its azimuth from
+    /// straight out over the water.
+    Crane,
     /// The machine or the bales on a field, once chosen by where they are.
     Farm(Option<DVec3>, OnField),
 }
@@ -2767,7 +2773,10 @@ impl AloftFollow {
     /// The argument that asks for one, if `arg` is that.
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
-        if !["airship", "warplane", "balloon", "bus", "truck", "farm"].contains(&kind) {
+        let kinds = [
+            "airship", "warplane", "balloon", "bus", "truck", "crane", "farm",
+        ];
+        if !kinds.contains(&kind) {
             return None;
         }
         let raw: Vec<&str> = value.split(',').collect();
@@ -2780,6 +2789,7 @@ impl AloftFollow {
             "airship" => (Craft::Airship(id), 3, 60.0),
             "warplane" => (Craft::Warplane(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
+            "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
                 let livery = id.map(|k| k.parse::<usize>().map_err(|_| ()));
                 let Ok(livery) = livery.transpose() else {
@@ -2806,7 +2816,8 @@ impl AloftFollow {
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
-                     --bus=<metres>[,<degrees>], --truck=<metres>[,<degrees>[,<livery>]] or \
+                     --bus=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
+                     --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]]"
             )),
         })
@@ -2821,7 +2832,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks, farms): (&Buses, &Trucks, &FarmWork),
+        (buses, trucks, docks, farms): (&Buses, &Trucks, &Docks, &FarmWork),
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -2863,6 +2874,14 @@ impl AloftFollow {
                 let (at, yaw) = on_road(chosen, poses)?;
                 (at, yaw + std::f64::consts::PI + azimuth)
             }
+            Craft::Crane => {
+                let busy = docks.berths().filter(|b| !b.empty);
+                let far = |b: &&Berth| b.origin.length();
+                let berth = busy.min_by(|a, b| far(a).total_cmp(&far(b)))?;
+                let out = (-berth.out.y).atan2(berth.out.x);
+                let at = DVec3::new(berth.origin.x, 14.0, berth.origin.y);
+                (at, out + azimuth)
+            }
             Craft::Farm(chosen, what) => {
                 let from = chosen.unwrap_or(DVec3::ZERO).xz();
                 let far = |s: &Sight| s.at.xz().distance(from);
@@ -2882,23 +2901,20 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks, farms): (Res<Buses>, Res<Trucks>, Res<FarmWork>),
+    (buses, trucks, docks, farms): (Res<Buses>, Res<Trucks>, Res<Docks>, Res<FarmWork>),
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let vehicles = (&*buses, &*trucks, &*farms);
-    let Some((at, out)) = follow.pose(&scene.grid, vehicles, time.elapsed_secs_f64()) else {
+    let sights = (&*buses, &*trucks, &*docks, &*farms);
+    let Some((at, out)) = follow.pose(&scene.grid, sights, time.elapsed_secs_f64()) else {
         return;
     };
-    let rise = if matches!(
-        follow.craft,
-        Craft::Bus(_) | Craft::Truck(..) | Craft::Farm(..)
-    ) {
-        0.25
-    } else {
-        -0.1
+    let rise = match follow.craft {
+        Craft::Bus(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
+        Craft::Crane => 0.35,
+        _ => -0.1,
     };
     fly.pos_m = at + (out + DVec3::Y * rise) * follow.distance_m;
     // The fly's yaw: about +y from north (−z), positive turning west.
@@ -2996,6 +3012,8 @@ enum HomeSight {
     Tub,
     /// An open window, from outside.
     Window,
+    /// A saloon's half doors, from between them.
+    HalfDoors,
 }
 
 /// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass, its
@@ -3003,6 +3021,8 @@ enum HomeSight {
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct HomeView {
     what: HomeSight,
+    /// Whether it is outside this frame, on its way in and out through half doors.
+    out: bool,
     /// Which of them, by nearness to the region's centre.
     nth: usize,
     /// The fly's place and yaw once it is in.
@@ -3014,6 +3034,9 @@ struct HomeView {
 impl HomeView {
     /// How long (s) the homes nearby are given to open before one is chosen.
     const OPENING_SECS: f32 = 6.0;
+    /// How high (m) the fly comes in over the floor, and from how far outside.
+    const ENTERS_UP_M: f64 = 1.15;
+    const ENTERS_FROM_M: f64 = 2.0;
     /// How far (m) before a glass the fly is held.
     const BEFORE_GLASS_M: f64 = 0.45;
 
@@ -3025,6 +3048,7 @@ impl HomeView {
     fn poses(&self, home: &HomeRooms) -> Vec<(DVec3, DVec3)> {
         let role = match self.what {
             HomeSight::Room(role) => role,
+            HomeSight::HalfDoors => Role::Saloon,
             HomeSight::Tub => return home.tubs.clone(),
             HomeSight::Window => return home.windows.clone(),
             HomeSight::Mirror => {
@@ -3039,6 +3063,16 @@ impl HomeView {
             }
         };
         let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
+        if self.what == HomeSight::HalfDoors {
+            return rooms
+                .map(|(_, r)| {
+                    // Just past the hinges, so that it holds the doors open before it.
+                    let into = (r.ends[0] - r.ends[1]).normalize_or_zero();
+                    let at = r.ends[1] + into * 0.2 + DVec3::Y * Self::ENTERS_UP_M;
+                    (at, r.ends[0])
+                })
+                .collect();
+        }
         rooms
             .map(|(_, r)| {
                 let [a, b] = r.ends;
@@ -3070,10 +3104,13 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "bath" => HomeSight::Room(Role::Bath),
         "hall" => HomeSight::Room(Role::Hall),
         "one" => HomeSight::Room(Role::One),
+        "saloon" => HomeSight::Room(Role::Saloon),
+        "half-doors" => HomeSight::HalfDoors,
         _ => return Err(bad()),
     };
     Ok(Some(HomeView {
         what,
+        out: false,
         nth: nth.parse().map_err(|_| bad())?,
         pose: None,
         posed_at: None,
@@ -3111,7 +3148,18 @@ fn stay_at_home(
         info!(of = poses.len(), local = ?at, "region tour home");
     }
     if let Some((at, yaw)) = view.pose {
-        fly.pos_m = at;
+        // In and out through the doors at first, then held in them.
+        let settling = view
+            .posed_at
+            .is_some_and(|t| now - t < BOAT_SETTLE_SECS / 2.0);
+        view.out = view.what == HomeSight::HalfDoors && settling && !view.out;
+        let from = DVec3::new(f64::from(yaw).sin(), 0.0, f64::from(yaw).cos());
+        fly.pos_m = at
+            + if view.out {
+                from * HomeView::ENTERS_FROM_M
+            } else {
+                DVec3::ZERO
+            };
         fly.yaw = yaw;
     }
 }
@@ -5053,6 +5101,8 @@ mod tests {
         let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
         let bath = home("--home=bath");
         assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
+        let doors = home("--home=half-doors,1");
+        assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
         let glass = home("--home=mirror,2");
         assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {

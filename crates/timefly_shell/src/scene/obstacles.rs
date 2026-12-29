@@ -250,12 +250,27 @@ pub struct SubwayObstacles {
     pub street: Vec<Obstacle>,
     /// Everything, for a fly that has gone down.
     pub inside: Vec<Obstacle>,
+    /// The walls of the cars that stand by it, and of the one it is in, for the same.
+    pub cars: Vec<Obstacle>,
+    /// It is in a car whose doors are shut: nothing outside that can touch it, though the car
+    /// may go through other stations' rooms on its way.
+    pub shut_in: bool,
 }
 
 impl SubwayObstacles {
     /// Those for a fly that is `below` the street, or over it.
     pub fn of(this: Option<&Self>, below: bool) -> &[Obstacle] {
         this.map_or(&[], |s| if below { &s.inside } else { &s.street })
+    }
+
+    /// Whether the fly is shut in a car ([`Self::shut_in`]).
+    pub fn is_shut_in(this: Option<&Self>) -> bool {
+        this.is_some_and(|s| s.shut_in)
+    }
+
+    /// The cars for a fly that is `below` the street, or in one.
+    pub fn cars(this: Option<&Self>, below: bool) -> &[Obstacle] {
+        this.filter(|_| below).map_or(&[], |s| &s.cars)
     }
 }
 

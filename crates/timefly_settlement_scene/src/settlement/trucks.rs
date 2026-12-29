@@ -13,9 +13,9 @@ use timefly_core::discoveries::Find;
 use timefly_core::geo::render_to_geo;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::transport::trucks::drive::{Fleet, Pose, REACH_M, Truck, World};
-use timefly_core::transport::trucks::liveries::{self, LIVERIES};
-use timefly_core::transport::trucks::{Manners, Network, Stretch, Tractor};
-use timefly_settlement::trucks::{BLACK, PAINTS, container, manners, solid, tractor, trailer};
+use timefly_core::transport::trucks::liveries;
+use timefly_core::transport::trucks::{Manners, Network, Stretch};
+use timefly_settlement::trucks::{manners, solid};
 
 use super::tiles::SettlementTiles;
 use crate::application::flight::FlyEye;
@@ -27,6 +27,9 @@ use crate::spotting::Spottable;
 use crate::terrain::TerrainScene;
 
 mod lettering;
+pub(super) mod look;
+
+use look::{Look, Looks, Painted};
 
 /// The highways of the tiles that reach within this distance (m) of the fly are joined, and
 /// looked through for new ones this often (s).
@@ -38,7 +41,7 @@ const MOST: usize = if cfg!(target_arch = "wasm32") { 20 } else { 48 };
 const HEARD: usize = 3;
 /// Trucks fade out over the last of the way (m), and their small parts nearer by.
 const FADE_M: f32 = 300.0;
-const SMALL_PARTS_M: f32 = 700.0;
+pub(super) const SMALL_PARTS_M: f32 = 700.0;
 /// Within this distance (m) a truck counts as seen wherever the camera looks, and beyond it if
 /// it is less than so far (as a cosine) from the middle of the view.
 const BESIDE_M: f64 = 60.0;
@@ -51,7 +54,6 @@ type Roads = ((i64, i64), Arc<Vec<Stretch>>);
 #[derive(Resource, Default)]
 pub struct Trucks {
     land: Option<Land>,
-    look: Option<Look>,
 }
 
 /// The trucks of the region shown.
@@ -72,89 +74,6 @@ struct Drawn {
     tractor: Entity,
     trailer: Entity,
     origin: DVec3,
-}
-
-/// A mesh with its material, and whether it is one of the small parts.
-type Painted = (Handle<Mesh>, Handle<StandardMaterial>, bool);
-
-/// What the trucks of one kind are drawn with.
-struct KindLook {
-    paint: Handle<Mesh>,
-    tractor: Vec<Painted>,
-    trailer: Vec<Painted>,
-}
-
-/// What every truck is drawn with.
-struct Look {
-    kinds: [KindLook; 2],
-    paints: Vec<Handle<StandardMaterial>>,
-    containers: Vec<Handle<Mesh>>,
-    lettered: Handle<StandardMaterial>,
-}
-
-const KINDS: [Tractor; 2] = [Tractor::Conventional, Tractor::CabOver];
-
-impl Look {
-    fn new(
-        meshes: &mut Assets<Mesh>,
-        materials: &mut Assets<StandardMaterial>,
-        images: &mut Assets<Image>,
-    ) -> Look {
-        let mut colours: HashMap<[u8; 3], Handle<StandardMaterial>> = HashMap::new();
-        let mut material = |colour: [u8; 3], materials: &mut Assets<StandardMaterial>| {
-            let held = colours.entry(colour).or_insert_with(|| {
-                materials.add(StandardMaterial {
-                    // Paint, glass and chrome shine a little, tires don't.
-                    perceptual_roughness: if colour == BLACK { 0.95 } else { 0.45 },
-                    alpha_mode: crate::scene::FADES,
-                    ..crate::landmarks::material(colour)
-                })
-            });
-            held.clone()
-        };
-        let kinds = KINDS.map(|kind| {
-            let mut paint = Handle::default();
-            let mut parts = |parts: Vec<timefly_settlement::trucks::Part>| {
-                let mut painted = Vec::new();
-                for (k, (colour, mesh)) in parts.into_iter().enumerate() {
-                    let mesh = meshes.add(mesh);
-                    match colour {
-                        Some(colour) => {
-                            painted.push((mesh, material(colour, materials), k > 2));
-                        }
-                        None => paint = mesh,
-                    }
-                }
-                painted
-            };
-            let (tractor, trailer) = (parts(tractor(kind)), parts(trailer(kind)));
-            KindLook {
-                paint,
-                tractor,
-                trailer,
-            }
-        });
-        let paints = PAINTS.map(|colour| material(colour, materials)).to_vec();
-        let texture = images.add(lettering::texture());
-        let lettered = materials.add(StandardMaterial {
-            base_color_texture: Some(texture.clone()),
-            emissive_texture: Some(texture),
-            alpha_mode: crate::scene::FADES,
-            ..crate::landmarks::material([255; 3])
-        });
-        Look {
-            kinds,
-            paints,
-            containers: (0..LIVERIES.len())
-                .map(|k| meshes.add(container(k)))
-                .collect(),
-            lettered,
-        }
-    }
-
-    fn kind(&self, kind: Tractor) -> &KindLook {
-        &self.kinds[usize::from(kind == Tractor::CabOver)]
-    }
 }
 
 impl Trucks {
@@ -226,7 +145,7 @@ pub(super) fn drive(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
-    mut trucks: ResMut<Trucks>,
+    (mut trucks, mut looks): (ResMut<Trucks>, ResMut<Looks>),
 ) {
     let today =
         |scene: &Res<TerrainScene>| scene.grid.spec.snapshot.year() == CalendarYear::PRESENT;
@@ -240,8 +159,7 @@ pub(super) fn drive(
     if trucks.land.as_ref().is_some_and(|l| !l.grid.ptr_eq(&grid)) {
         trucks.clear(&mut commands);
     }
-    let Trucks { land, look } = &mut *trucks;
-    let land = land.get_or_insert_with(|| {
+    let land = trucks.land.get_or_insert_with(|| {
         let at = scene.grid.spec.frame();
         let at = render_to_geo(at.local_to_dir(fly.pos_m.x, fly.pos_m.z));
         Land {
@@ -254,13 +172,13 @@ pub(super) fn drive(
             wait: 0.0,
         }
     });
-    let looks = camera.iter().next().map(|c| c.forward().as_dvec3());
+    let ahead = camera.iter().next().map(|c| c.forward().as_dvec3());
     land.look(time.delta_secs_f64(), fly.pos_m, &tiles);
-    land.step(time.delta_secs_f64(), fly.pos_m, looks);
+    land.step(time.delta_secs_f64(), fly.pos_m, ahead);
     if land.fleet.trucks.is_empty() && land.drawn.is_empty() {
         return;
     }
-    let look = look.get_or_insert_with(|| Look::new(&mut meshes, &mut materials, &mut images));
+    let look = looks.get(&mut meshes, &mut materials, &mut images);
     land.draw(&mut commands, look, fly.pos_m);
 }
 
@@ -336,7 +254,7 @@ impl Land {
 }
 
 /// Drawn out to `range` metres.
-fn drawn_to(range: f32) -> VisibilityRange {
+pub(super) fn drawn_to(range: f32) -> VisibilityRange {
     VisibilityRange {
         start_margin: 0.0..0.0,
         end_margin: range - FADE_M.min(range * 0.2)..range,
