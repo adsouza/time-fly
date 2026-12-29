@@ -42,8 +42,8 @@ use timefly_core::work::Checkpoint;
 use super::harbour::Moored;
 use super::{
     BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, cruise_pier, double_ender,
-    dropped, inside, kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake,
-    wake_placement, wake_size,
+    dropped, fit_slides, inside, kit_heights, landing, over_water, range_to, spawn_hull,
+    spawn_wake, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -526,6 +526,8 @@ pub fn stream_boating(
     }
     for moored in docked {
         let root = spawn_hull(&mut commands, &assets, moored.vessel, true);
+        let age = grid.spec.snapshot;
+        fit_slides(&mut commands, &assets, (root, moored.vessel), age);
         commands.entity(root).insert((cruise_pier::Docked, moored));
         boating.entities.push(root);
     }

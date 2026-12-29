@@ -969,7 +969,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   `timefly_core::transport::cruise_berths` says which ship lies at a berth at a date, and where its
   pier and causeway go; `works::grade` dredges the water there. The piers stand with the ferries'
   landings (`ships/boating.rs`) and their ships are moored ones. `ships/cruise.rs` has the five
-  designs, at sea as well. Every cargo ship has the name of another made-up company, Tijara Tides,
+  designs, at sea as well, and `ships/water_slides.rs` the slides on top of the two largest at the
+  Present. Every cargo ship has the name of another made-up company, Tijara Tides,
   on its sides (`timefly_geom::lettering`).
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
