@@ -133,6 +133,10 @@ async def check_graphics_progress(browser, url):
     ):
         await page.goto(url)
     bar = page.get_by_role("progressbar")
+    # Each stage of the page's own clears the bar. This is its last, as the engine never starts.
+    await expect(page.locator("#startup-status")).to_have_text(
+        re.compile(r"^(Downloading|Starting) the game engine"), timeout=60_000
+    )
     await page.evaluate("timeFlyStartup.globeStatus('Loading files', 3, 8)")
     assert await bar.evaluate("bar => bar.position") == 3 / 8
     await page.evaluate("timeFlyStartup.advance('next stage', 'Next stage')")
