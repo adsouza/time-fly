@@ -26,6 +26,17 @@ pub enum Surface {
     Coils,
     /// Clothes, and straw.
     Weave,
+    /// Clothes with a logo on them, laid on by hand.
+    Logo(Logo),
+}
+
+/// What is printed on a shirt (`timefly_texgen::logos`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Logo {
+    TimeFly,
+    /// The game that the cargo ships' line is from.
+    TijaraTides,
+    MegawattMogul,
 }
 
 impl Surface {
@@ -39,6 +50,9 @@ impl Surface {
             Surface::Curls => 3.0,
             Surface::Coils => 4.0,
             Surface::Weave => 5.0,
+            Surface::Logo(Logo::TimeFly) => 6.0,
+            Surface::Logo(Logo::TijaraTides) => 7.0,
+            Surface::Logo(Logo::MegawattMogul) => 8.0,
         }
     }
 

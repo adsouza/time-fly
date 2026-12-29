@@ -55,10 +55,12 @@ pub enum Surface {
     OnAir(Programme),
     /// The sign of a maker of computers ([`crate::pear`]).
     Pear,
+    /// A laptop's keys and pad ([`crate::broadcast::keys`]).
+    Keys,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 39] = [
+    pub const ALL: [Surface; 41] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -97,7 +99,9 @@ impl Surface {
         Surface::OnAir(Programme::TimeFly),
         Surface::OnAir(Programme::Files),
         Surface::OnAir(Programme::Table),
+        Surface::OnAir(Programme::Laptop),
         Surface::Pear,
+        Surface::Keys,
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -108,7 +112,7 @@ impl Surface {
             Surface::Boards => 1.2,
             Surface::Wood => 0.8,
             Surface::Matting | Surface::Brick => 0.9,
-            Surface::Tiles | Surface::OnAir(_) | Surface::Pear => 1.0,
+            Surface::Tiles | Surface::OnAir(_) | Surface::Pear | Surface::Keys => 1.0,
             Surface::Stripes | Surface::Flowers => 0.6,
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,

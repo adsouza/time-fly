@@ -166,7 +166,9 @@
 //! looking out at the street, `stall` in a shop open to the street, `half-doors` pushing in
 //! through a saloon's doors, and `sign` in the street before a saloon's sign. `shop` holds it on
 //! the pavement before a shop, and a trade (`baker`, `tavern`, `grocer`, ...) before one of that
-//! trade's. Hover low (an `AGL_M` of 12 or so) over a town.
+//! trade's. What someone at home can be doing (`play`, `watch`, `cook`, `roast`, `eat`, `read`,
+//! `write`, `type`, `music`, `mend`, `sleep`, `rest`) holds it by the nearest who is at that.
+//! Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -427,7 +429,7 @@ use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::buses::Buses;
 use timefly::settlement::farm_work::{FarmWork, Sight};
-use timefly::settlement::homes::{Fitting, HomeRooms, Role};
+use timefly::settlement::homes::{Doing as AtHome, Fitting, HomeRooms, Role};
 use timefly::settlement::power::PowerDrawn;
 use timefly::settlement::shops::{ShopWindow, Trade};
 use timefly::settlement::solar::{Sight as SunFarm, SolarDrawn};
@@ -3522,6 +3524,8 @@ enum HomeSight {
     Room(Role),
     Mirror,
     Fitting(Fitting),
+    /// Someone at this.
+    Person(AtHome),
     /// An open window, from outside.
     Window,
     /// A shop's window from the street, of any trade or of one.
@@ -3575,6 +3579,10 @@ impl HomeView {
             HomeSight::Room(role) => role,
             HomeSight::Fitting(what) => {
                 let those = home.fittings.iter().filter(|(f, ..)| *f == what);
+                return those.map(|(_, at, to)| (*at, *to)).collect();
+            }
+            HomeSight::Person(what) => {
+                let those = home.people.iter().filter(|(d, ..)| *d == what);
                 return those.map(|(_, at, to)| (*at, *to)).collect();
             }
             HomeSight::HalfDoors | HomeSight::Sign => Role::Saloon,
@@ -3661,6 +3669,10 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "sign" => HomeSight::Sign,
         // From within a shop open to the street.
         "stall" => HomeSight::Stall,
+        _ if AtHome::ALL.iter().any(|d| d.name() == room) => {
+            let what = AtHome::ALL.into_iter().find(|d| d.name() == room);
+            HomeSight::Person(what.ok_or_else(bad)?)
+        }
         _ => {
             let named = |t: &Trade| format!("{t:?}").eq_ignore_ascii_case(room);
             let trade = Trade::ALL.into_iter().find(named).ok_or_else(bad)?;
@@ -5711,6 +5723,8 @@ mod tests {
         assert_eq!(home("--home=shop,3").what, HomeSight::Shop(None));
         let baker = home("--home=baker");
         assert_eq!(baker.what, HomeSight::Shop(Some(Trade::Baker)));
+        let cook = home("--home=cook,1");
+        assert_eq!((cook.what, cook.nth), (HomeSight::Person(AtHome::Cook), 1));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {
             assert!(spec(bad).is_err(), "{bad}");
         }

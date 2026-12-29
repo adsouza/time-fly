@@ -1,13 +1,14 @@
 //! Playground swings that move, and the children on them. A [`Swing`] hangs from its beam at its
-//! own pace: [`Swing::pose`] turns the seat, its chains and the child on it about the beam, and
-//! [`Swing::knees`] bends the child's legs, out on the way forward and tucked on the way back. An
+//! own pace: [`Swing::pose`] turns the seat, its chains and the child on it about the beam. On the way
+//! forward the child leans back on straight arms, its legs out; on the way back it sits up between
+//! the chains, its elbows bent and its legs tucked ([`Swing::knees`], [`Swing::lean`]). An
 //! [`Art`] is one design of seat and child ([`Swing::design`]); there are few, so all the swings
 //! in sight share them.
 //!
 //! A swing's own frame: the beam at the origin along `x`, the seat below it, the child facing
 //! `+z`.
 
-use crate::people::figure::{self, Clothes};
+use crate::people::figure::{self, BONES, Bone, Clothes, Elbow};
 use crate::people::shape::{Torso, ball};
 use crate::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Surface};
 use crate::{Builder, taper};
@@ -17,10 +18,12 @@ use std::f32::consts::FRAC_PI_2;
 
 type Colour = [u8; 3];
 
+/// Where a seven-year-old's hips are over the seat (m), facing `x`.
+const HIPS_M: Vec3 = Vec3::new(-0.04, 0.07, 0.0);
 /// Half the way (m) between a seat's two chains.
 pub const CHAIN_X_M: f32 = 0.22;
 /// How high (m) over the seat a child holds the chains.
-const GRIP_M: f32 = 0.5;
+const GRIP_M: f32 = 0.6;
 /// How tall a seven-year-old is of a grown-up, and how large their head of a grown-up's.
 const CHILD: f32 = 0.78;
 const CHILD_HEAD: f32 = 0.8;
@@ -80,12 +83,45 @@ const EACH: usize = 3;
 
 /// A swing's meshes, in the paint of [`crate::people`].
 pub struct Art {
-    /// The chains, the seat and the child but for its lower legs.
+    /// The chains, the seat and the child's lap.
     pub hung: Mesh,
-    /// The child's head, in the swing's frame.
-    pub head: Option<Head>,
-    /// The lower legs about the knees, and where the knees are in the swing's frame.
-    pub shins: Option<(Mesh, Vec3)>,
+    pub rider: Option<Rider>,
+}
+
+/// What moves of a child on a swing. Places are in the swing's frame.
+#[derive(Clone)]
+pub struct Rider<M = Mesh> {
+    /// The trunk, about the hips, and where they are.
+    pub trunk: M,
+    pub hips: Vec3,
+    /// The head, and its neck over the hips when the child sits upright.
+    pub head: Head,
+    /// Both lower legs about the knees, and where those are.
+    pub shins: M,
+    pub knee: Vec3,
+    /// Half an arm each, like [`figure::bone`]'s.
+    pub bones: [M; 2],
+    /// Each arm's shoulder, from the hips of a child that faces `x`, and the hand's hold on its
+    /// chain.
+    pub arms: [[Vec3; 2]; 2],
+    /// How large the arms are, of the usual.
+    pub size: f32,
+}
+
+impl<M> Rider<M> {
+    /// The same child with its meshes put through `each`.
+    pub fn map<N>(self, mut each: impl FnMut(M) -> N) -> Rider<N> {
+        Rider {
+            trunk: each(self.trunk),
+            hips: self.hips,
+            head: self.head,
+            shins: each(self.shins),
+            knee: self.knee,
+            bones: self.bones.map(&mut each),
+            arms: self.arms,
+            size: self.size,
+        }
+    }
 }
 
 impl Swing {
@@ -151,13 +187,42 @@ impl Swing {
 
     /// The turn of the lower legs about the knees at `t` (s), from hanging along the chains.
     pub fn knees(&self, t: f32) -> Quat {
-        let forward = 0.5 + 0.5 * (self.phase(t) + 0.35).cos();
-        let forward = forward * forward * (3.0 - 2.0 * forward);
+        let forward = self.effort(t);
         let [tucked, out] = match self.seat {
             Seat::Bucket => [-0.1, 0.45],
             _ => [-0.75, 1.15],
         };
         Quat::from_rotation_x(-(tucked + (out - tucked) * forward))
+    }
+
+    /// How hard the child works the swing forward: 0 all the way back to 1.
+    fn effort(&self, t: f32) -> f32 {
+        let forward = 0.5 + 0.5 * (self.phase(t) + 0.35).cos();
+        forward * forward * (3.0 - 2.0 * forward)
+    }
+
+    /// How the child's back is turned about its hips.
+    pub fn lean(&self, t: f32) -> Quat {
+        let [up, back] = match self.seat {
+            Seat::Bucket => [-0.04, 0.1],
+            _ => [-0.1, 0.78],
+        };
+        Quat::from_rotation_x(-(up + (back - up) * self.effort(t)))
+    }
+
+    /// How its head is turned on its neck: it keeps its eyes ahead rather than on the sky.
+    pub fn nod(&self, t: f32) -> Quat {
+        Quat::IDENTITY.slerp(self.lean(t).inverse(), 0.6)
+    }
+
+    /// Where a bone of the arm of `rider` on `side` is.
+    pub fn arm<M>(&self, t: f32, rider: &Rider<M>, side: usize, bone: Bone) -> (Isometry3d, f32) {
+        // It is modelled facing `x`, like everyone.
+        let about = Quat::from_rotation_y(-FRAC_PI_2);
+        let body = Isometry3d::new(rider.hips, self.lean(t) * about);
+        let [shoulder, hand] = rider.arms[side];
+        let out = [-1.0, 1.0][side];
+        Elbow::on(body, shoulder, out, hand, rider.size).place(bone)
     }
 }
 
@@ -289,8 +354,7 @@ impl Design {
         let Some(k) = self.child else {
             return Art {
                 hung: p.mesh(),
-                head: None,
-                shins: None,
+                rider: None,
             };
         };
         let children = self.wardrobe.children();
@@ -299,7 +363,7 @@ impl Design {
         let look = Look::child(seed, self.wardrobe.folk());
         let look = if child.long { look.long_haired() } else { look };
         let size = if self.seat == Seat::Bucket { 0.78 } else { 1.0 };
-        let neck = child.sit(&mut p, &look, seat, size);
+        child.lap(&mut p, &look, seat, size);
         let mut legs = Layers::default();
         child.shins(&mut legs, &look, size);
         let knee = seat + Vec3::new(0.0, KNEE_M.x, KNEE_M.y * size);
@@ -307,15 +371,40 @@ impl Design {
             Wardrobe::Old => Headgear::new(Hat::Cap, colour),
             Wardrobe::New => Headgear::new(Hat::Peak, colour),
         });
-        Art {
-            hung: p.mesh(),
-            head: Some(Head {
+        let clothes = child.clothes();
+        let mut body = Layers::default();
+        let up = Vec3::new(-0.01, 0.51 * CHILD, 0.0) * size;
+        let torso = Torso::new(Vec3::ZERO, up, CHILD * size, look.build);
+        figure::trunk(&mut body, &torso, &clothes);
+        let mut trunk = Layers::default();
+        trunk.append_with(&body, faced);
+        let bones = BONES.map(|which| {
+            let mut half = Layers::default();
+            figure::bone(&mut half, which, CHILD * size, (&clothes, look.skin()));
+            half.mesh()
+        });
+        let arms = [-1.0, 1.0].map(|side| {
+            let hold = Vec3::new(0.012, GRIP_M * size, side * CHAIN_X_M);
+            [torso.shoulder(side), seat + faced(hold)]
+        });
+        let rider = Rider {
+            trunk: trunk.mesh(),
+            hips: seat + faced(HIPS_M * size),
+            head: Head {
                 yaw: -FRAC_PI_2,
                 size: CHILD_HEAD * size.max(0.88),
                 mind: Mind::new(seed, Gaze::default()),
-                ..Head::new(look, cap.unwrap_or(Headgear::BARE), neck, seed)
-            }),
-            shins: Some((legs.mesh(), knee)),
+                ..Head::new(look, cap.unwrap_or(Headgear::BARE), faced(up), seed)
+            },
+            shins: legs.mesh(),
+            knee,
+            bones,
+            arms,
+            size: CHILD * size,
+        };
+        Art {
+            hung: p.mesh(),
+            rider: Some(rider),
         }
     }
 }
@@ -334,19 +423,12 @@ impl Child {
         }
     }
 
-    /// The child, `size` times a seven-year-old, on the seat at `seat`, but for its lower legs and
-    /// its head. Returns where that goes.
-    fn sit(&self, p: &mut Layers, look: &Look, seat: Vec3, size: f32) -> Vec3 {
-        let (clothes, skin) = (self.clothes(), look.skin());
+    /// The thighs of the child, `size` times a seven-year-old, on the seat at `seat`, and its
+    /// skirt.
+    fn lap(&self, p: &mut Layers, look: &Look, seat: Vec3, size: f32) {
+        let skin = look.skin();
         let mut body = Layers::default();
-        let hips = Vec3::new(-0.04, 0.07, 0.0) * size;
-        let neck = hips + Vec3::new(-0.01, 0.51 * CHILD, 0.0) * size;
-        let torso = Torso::new(hips, neck, CHILD * size, look.build);
-        figure::trunk(&mut body, &torso, &clothes);
         for s in [-1.0, 1.0] {
-            let hand = Vec3::new(0.012, GRIP_M * size, s * CHAIN_X_M);
-            let dress = (&clothes, skin);
-            figure::reach(&mut body, (&torso, s), hand, CHILD * size, dress);
             let hip = Vec3::new(-0.03, 0.08, 0.07 * s) * size;
             let knee = Vec3::new(KNEE_M.y * size, KNEE_M.x, 0.085 * s * size);
             let cloth = body.of(self.legs);
@@ -369,7 +451,6 @@ impl Child {
             body.of(self.top).append_with(&cloth, flat);
         }
         p.append_with(&body, |v| seat + faced(v));
-        seat + faced(neck)
     }
 
     /// What is over the shin, to add to.
@@ -432,21 +513,33 @@ mod tests {
         {
             let one = swing(seat, seed);
             let art = one.design().art();
-            let mut hung = points(&art.hung);
-            if let Some(head) = art.head {
-                let turn = Quat::from_rotation_y(head.yaw);
-                let head_at = |v: Vec3| head.neck + turn * v * head.size;
-                hung.extend(points(&head.far_mesh()).into_iter().map(head_at));
-            }
-            let shins = art.shins.map(|(m, knee)| (points(&m), knee));
+            let hung = points(&art.hung);
+            let rider = art.rider.map(|r| {
+                let face = points(&r.head.far_mesh());
+                (face, r.map(|m| points(&m)))
+            });
             for k in 0..240 {
                 let t = k as f32 * 0.25;
                 let (at, turn) = one.pose(t);
-                let bent = shins.iter().flat_map(|(p, knee)| {
-                    let turn = one.knees(t);
-                    p.iter().map(move |v| *knee + turn * *v)
-                });
-                for v in hung.iter().copied().chain(bent) {
+                let mut all = hung.clone();
+                if let Some((face, r)) = &rider {
+                    let (lean, nod, knees) = (one.lean(t), one.nod(t), one.knees(t));
+                    let neck = r.hips + lean * r.head.neck;
+                    let turn = Quat::from_rotation_y(r.head.yaw);
+                    all.extend(
+                        face.iter()
+                            .map(|v| neck + lean * nod * (turn * *v * r.head.size)),
+                    );
+                    all.extend(r.trunk.iter().map(|v| r.hips + lean * *v));
+                    all.extend(r.shins.iter().map(|v| r.knee + knees * *v));
+                    for side in [0, 1] {
+                        for (bone, half) in BONES.into_iter().zip(&r.bones) {
+                            let (at, _) = one.arm(t, r, side, bone);
+                            all.extend(half.iter().map(|v| at * *v));
+                        }
+                    }
+                }
+                for v in all {
                     let v = at + turn * v;
                     assert!(v.y > 0.03, "{seat:?} {seed}: {v} at {t} s");
                     assert!(v.x.abs() < 0.4, "{seat:?} {seed}: {v} at {t} s");
@@ -496,5 +589,40 @@ mod tests {
             }
         }
         assert!(out > 20 && tucked > 20, "{out} {tucked}");
+    }
+
+    /// The arms are all but straight as a child leans back and well bent as it sits up, and never
+    /// let go of the chains or stretch.
+    #[test]
+    fn the_arms_bend_at_the_elbow_and_hold_on() {
+        for (seat, seed) in [Seat::Plank, Seat::Belt, Seat::Bucket]
+            .into_iter()
+            .flat_map(|seat| (0..12).map(move |seed| (seat, seed)))
+        {
+            let one = swing(seat, seed);
+            let Some(rider) = one.design().art().rider else {
+                continue;
+            };
+            let long = 0.5 * figure::ARM_M * rider.size;
+            for side in [0, 1] {
+                let (mut least, mut most) = (1.0_f32, 0.0_f32);
+                for k in 0..200 {
+                    let t = k as f32 * 0.05;
+                    let [upper, fore] = BONES.map(|b| one.arm(t, &rider, side, b));
+                    assert!(upper.1.max(fore.1) < 1.01, "{seat:?} {seed}");
+                    let end = |at: Isometry3d| at * (Vec3::X * long);
+                    assert!(end(upper.0).distance(fore.0.translation.into()) < 1e-3);
+                    let hand = end(fore.0);
+                    assert!((hand.x.abs() - CHAIN_X_M).abs() < 0.01 && hand.z.abs() < 0.02);
+                    let reach = hand.distance(upper.0.translation.into()) / (2.0 * long);
+                    (least, most) = (least.min(reach), most.max(reach));
+                }
+                if seat == Seat::Bucket {
+                    assert!(most - least > 0.03, "{seed}: {least} to {most}");
+                } else {
+                    assert!(least < 0.65 && most > 0.88, "{seed}: {least} to {most}");
+                }
+            }
+        }
     }
 }

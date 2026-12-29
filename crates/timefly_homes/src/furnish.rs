@@ -10,6 +10,7 @@ mod viewing;
 use crate::facade::pcg;
 use crate::layout::Role;
 use crate::patch::{Lamp, Patch, Solid, Stand};
+use crate::people::Perch;
 use crate::plan::{Gap, Home, Room, Stair};
 use crate::stock::{Glass, Model, Piece, Plumbing, Spot, make, plumbing};
 use crate::style::{Dice, Style, Tradition as T};
@@ -32,6 +33,8 @@ pub struct Furniture {
     pub mirrors: Vec<Mirror>,
     /// Where each bathtub, toilet, towel rack and television stands, and its room.
     pub fittings: Vec<(usize, Piece, Stand)>,
+    /// Where people can be at each piece, which is that many in [`Furniture::pieces`].
+    pub(crate) perches: Vec<(usize, Stand, Perch)>,
 }
 
 /// A rectangle on the floor turned any way.
@@ -1178,6 +1181,11 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
+        let perches = model
+            .perches
+            .iter()
+            .map(|p| (self.out.pieces.len() - 1, stand, *p));
+        self.out.perches.extend(perches.collect::<Vec<_>>());
         if matches!(piece, Bathtub | Toilet | TowelRack | Television) {
             self.out.fittings.push((self.index, piece, stand));
         }

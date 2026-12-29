@@ -3,7 +3,7 @@ use std::f32::consts::{PI, TAU};
 
 use bevy_math::prelude::*;
 
-use super::look::{HAIR, Look, Nose};
+use super::look::{HAIR, Look, Nose, SHUT};
 use super::paint::{Layers, Rgb, Surface, mix};
 use super::shape::{ball, cord};
 use super::skull::Skull;
@@ -67,21 +67,41 @@ pub fn eye_at(skull: &Skull, side: f32) -> Vec3 {
     skull.face(EYES_M, side * APART_M, -0.012)
 }
 
+/// The line of the lashes of a shut eye at `at`: down at its middle.
+fn lashes(l: &mut Layers, at: Vec3) {
+    let on = |k: i32| {
+        let z = k as f32 * 0.3;
+        let way = Vec3::new(1.0, -0.42 + 0.5 * z * z, z).normalize();
+        (at + way * (EYE_M + 0.002), 0.0026)
+    };
+    let line: Vec<(Vec3, f32)> = (-2..=2).map(on).collect();
+    cord(l.on(Surface::Strands, HAIR), &line, 5);
+}
+
 fn eye(l: &mut Layers, skull: &Skull, side: f32, look: &Look) {
     let at = eye_at(skull, side);
     let grid = l.grid([7, 12]);
-    ball(l.on(Surface::Plain, WHITE), at, Vec3::splat(EYE_M), grid);
-    // Its pupil, a little toward the other's, as eyes are that look at something.
-    let ahead = Vec3::new(1.0, 0.0, -side * 0.1).normalize();
-    let pupil = l.on(Surface::Plain, PUPIL);
-    ball(
-        pupil,
-        at + ahead * (EYE_M - 0.0015),
-        Vec3::new(0.004, 0.0125, 0.0125),
-        [3, 8],
-    );
+    let shut = look.lids == SHUT;
+    if shut {
+        lashes(l, at);
+    } else {
+        ball(l.on(Surface::Plain, WHITE), at, Vec3::splat(EYE_M), grid);
+        // Its pupil, a little toward the other's, as eyes are that look at something.
+        let ahead = Vec3::new(1.0, 0.0, -side * 0.1).normalize();
+        let pupil = l.on(Surface::Plain, PUPIL);
+        ball(
+            pupil,
+            at + ahead * (EYE_M - 0.0015),
+            Vec3::new(0.004, 0.0125, 0.0125),
+            [3, 8],
+        );
+    }
     // The lid: a cap over the ball, tipped back.
-    let down = 0.85 + 0.2 * f32::from(look.lids);
+    let down = if shut {
+        PI
+    } else {
+        0.85 + 0.2 * f32::from(look.lids)
+    };
     let axis = Vec3::new(-0.42, 0.9, 0.0).normalize();
     let across = axis.cross(Vec3::Z);
     let [rings, sides] = l.grid([4, 12]);
@@ -93,7 +113,7 @@ fn eye(l: &mut Layers, skull: &Skull, side: f32, look: &Look) {
     });
     let heavy = 0.0042 + 0.0022 * f32::from(look.brows);
     let brow = |z: f32, y: f32, r: f32| (skull.face(EYES_M + y, side * z, 0.004), r);
-    let arch = 0.004 * f32::from(look.lids);
+    let arch = 0.004 * f32::from(look.lids % SHUT);
     cord(
         l.on(Surface::Strands, HAIR),
         &[

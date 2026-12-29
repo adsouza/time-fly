@@ -278,7 +278,7 @@ pub(crate) fn seed_of(id: &str) -> u32 {
 // Dense city sites may share a precinct with a stadium, or succeed it
 // decades later. Test the actual rectangles in the stadium's local frame
 // once the bounding circles have narrowed the search to close neighbours.
-fn shares_site(e: &Entry, n: &Entry) -> bool {
+pub(super) fn shares_site(e: &Entry, n: &Entry) -> bool {
     use bevy_math::DVec2;
     if let (Some(last), Some(first)) = (e.stages.last(), n.stages.first())
         && last.state == State::Destroyed

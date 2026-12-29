@@ -3046,6 +3046,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The roof garden closed in October 2025 until about 2030, while a new wing goes up under it. It is drawn at the Present as it was that summer. The sculpture on it is made up.
 * The pictures are the game's own parodies of paintings that the museum owns. Where they hang is a guess.
 
+### Armories of the United States (`armories.json`)
+
+* One model stands for all 77 (Squadron A has two rows: whole until 1966, and then its front alone). Its windows, gate, battlements and buttresses are the same everywhere, so no front copies the real one stone for stone.
+* Each armory's towers were checked against a photo or a written description, named in its sources (owner report 2026-12-29: "I don't think the actual armories had those towers"). Their widths and heights are estimates, from the photo or the number of storeys.
+* Five have no towers in the table. Photos of Baltimore's Fifth Regiment Armory show none. No source found describes those of the Central Armory in Cleveland, or the armories of Bellingham, Somerville and Tacoma, though they may have had some.
+* A source names towers but not their shape or place, so those are guesses: Detroit; Portland (Maine); the 9th and 12th Regiments; which end of the front the 71st Regiment's 72 m tower stood at; the low round towers of Kingsbridge, Whitehall and Hornell; and the square ones of East Greenwich.
+* Left out because the model can't draw them: the balconies, the oriels, Rochester's stepped tower, the belfry that the Seventh Regiment's middle tower carried until 1909, and the triple arches of Gloversville, Oneonta and Whitehall.
+* The masonry is from general knowledge of the building where no source names it, and so are the years of the smaller New York armories, which the National Park Service's study dates only by group.
+* Those that are gone from New York (the armories of the 8th, 9th, 12th, 22nd and 71st Regiments and Squadron A's drill hall), the Central Armory in Cleveland, the Light Guard Armory in Detroit and the First Regiment's in Chicago are schematic: their sizes come from the blocks they filled. Chicago's stands until 1967 as a stand-in year.
+* Holyoke lost its drill shed in 2016 and Springfield in 2011. Both stand without it at every stop.
+
 ### Ireland (ranks 2170 to 2174)
 
 * Bunratty: sources give two dates for the present castle. The National Inventory of Architectural Heritage and Tourism Ireland say about 1425; other accounts say about 1450 or 1460 to 1467. It stands from 1425 here. The hall's roof fell "late in the 19th century"; the game says 1890. A Viscount Gort bought the castle in 1954 or 1956. It is restored from 1956.

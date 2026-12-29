@@ -1,0 +1,106 @@
+//! Those who are at home ([`timefly_homes::people`]): their legs keep still, and their trunk, their
+//! head, their arms and what they hold move on them.
+
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
+use bevy::prelude::*;
+use timefly_geom::people::figure::{BONES, Bone};
+use timefly_homes::people::{Person, Shape};
+use timefly_shell::people::{PersonMaterial, head_on, lit};
+
+/// How far off (m) they are drawn: nobody sees farther into a room.
+const DRAWN_M: f32 = 45.0;
+
+/// Someone at home, on the entity of what keeps still of them.
+#[derive(Component)]
+pub(super) struct AtHome {
+    person: Person,
+    parts: Vec<(Entity, Part)>,
+}
+
+/// What moves of them.
+#[derive(Clone, Copy, Debug)]
+enum Part {
+    Trunk,
+    /// Half an arm on a side.
+    Arm(usize, Bone),
+    Held,
+}
+
+impl Part {
+    /// Where it is on `one`, `t` seconds in.
+    fn place(self, one: &Person, t: f32) -> Transform {
+        match self {
+            Part::Trunk => Transform::from_isometry(one.trunk_at(t)),
+            Part::Held => Transform::from_isometry(one.held_at(t)),
+            Part::Arm(side, bone) => {
+                let (at, long) = one.arm(t, side, bone);
+                Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0))
+            }
+        }
+    }
+}
+
+/// Draws `one` in the home under `root`.
+pub(super) fn seat(
+    commands: &mut Commands,
+    (meshes, paints): (&mut Assets<Mesh>, &mut Assets<PersonMaterial>),
+    root: Entity,
+    (person, shape): &(Person, Shape),
+    layers: RenderLayers,
+) {
+    let look = (
+        MeshMaterial3d(paints.add(lit(person.light))),
+        layers,
+        NotShadowCaster,
+        VisibilityRange::abrupt(0.0, DRAWN_M),
+    );
+    let still = Mesh3d(meshes.add(shape.still.clone()));
+    let at = Transform::from_isometry(person.at);
+    let still = commands
+        .spawn((
+            still,
+            at,
+            look.clone(),
+            Visibility::Inherited,
+            ChildOf(root),
+        ))
+        .id();
+    let mut moving = vec![(Part::Trunk, meshes.add(shape.trunk.clone()))];
+    for (bone, mesh) in BONES.into_iter().zip(&shape.bones) {
+        let mesh = meshes.add(mesh.clone());
+        moving.extend([0, 1].map(|side| (Part::Arm(side, bone), mesh.clone())));
+    }
+    moving.extend((shape.held.iter()).map(|m| (Part::Held, meshes.add(m.clone()))));
+    let mut parts = Vec::new();
+    for (part, mesh) in moving {
+        let place = part.place(person, 0.0);
+        let entity = commands
+            .spawn((Mesh3d(mesh), place, look.clone(), ChildOf(still)))
+            .id();
+        if let Part::Trunk = part {
+            commands.spawn((head_on(entity, person.head), look.clone()));
+        }
+        parts.push((entity, part));
+    }
+    commands.entity(still).insert(AtHome {
+        person: person.clone(),
+        parts,
+    });
+}
+
+/// Moves those who are seen.
+pub(super) fn live(
+    time: Res<Time<Virtual>>,
+    people: Query<(&AtHome, &ViewVisibility)>,
+    mut parts: Query<&mut Transform, Without<AtHome>>,
+) {
+    let t = time.elapsed_secs();
+    for (one, _) in people.iter().filter(|(_, seen)| seen.get()) {
+        for (entity, part) in &one.parts {
+            if let Ok(mut place) = parts.get_mut(*entity) {
+                *place = part.place(&one.person, t);
+            }
+        }
+    }
+}

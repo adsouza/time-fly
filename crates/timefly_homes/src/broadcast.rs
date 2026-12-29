@@ -8,6 +8,8 @@ mod bricks;
 mod canvas;
 mod desk;
 mod invaders;
+pub(crate) mod keys;
+mod laptop;
 mod maze;
 mod runner;
 mod screen;
@@ -45,10 +47,12 @@ pub enum Programme {
     /// The files, or a table of figures, of a computer in a shop about 1991.
     Files,
     Table,
+    /// This game and a table by turns, on a laptop of today.
+    Laptop,
 }
 
 impl Programme {
-    pub const ALL: [Programme; 10] = [
+    pub const ALL: [Programme; 11] = [
         Programme::News,
         Programme::Pong,
         Programme::Maze,
@@ -59,6 +63,7 @@ impl Programme {
         Programme::TimeFly,
         Programme::Files,
         Programme::Table,
+        Programme::Laptop,
     ];
     /// The games in colour, which the sets of about 1991 have one each of.
     pub const GAMES: [Programme; 5] = [
@@ -83,6 +88,7 @@ impl Programme {
     pub fn size(self) -> [u32; 2] {
         match self {
             Programme::TimeFly => time_fly::SIZE,
+            Programme::Laptop => laptop::SIZE,
             Programme::Files | Programme::Table => desk::SIZE,
             _ => [WIDE, HIGH],
         }
@@ -126,6 +132,7 @@ impl Programme {
             Programme::Bricks => self.on_tube(t, game(bricks::picture(t))),
             Programme::Runner => self.on_tube(t, game(runner::picture(t))),
             Programme::TimeFly => time_fly::picture(t),
+            Programme::Laptop => laptop::picture(t),
             Programme::Files => desk::picture(false, t),
             Programme::Table => desk::picture(true, t),
         }

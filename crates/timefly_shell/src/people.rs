@@ -11,6 +11,7 @@ use bevy::render::render_resource::TextureFormat;
 use bevy::transform::TransformSystems;
 use timefly_geom::people::{Gaze, Head, Headgear, Look};
 pub use timefly_materials::people::{PEOPLE_SHADER, PersonExtension, PersonMaterial};
+use timefly_texgen::logos::logo_layers;
 use timefly_texgen::people::people_layers;
 use timefly_texgen::{linear_mip, mip_chain};
 
@@ -35,6 +36,12 @@ pub fn daylit() -> MeshMaterial3d<PersonMaterial> {
 /// What they are drawn in underground, as bright as the lamps leave them.
 pub fn lamplit() -> MeshMaterial3d<PersonMaterial> {
     MeshMaterial3d(LAMPLIT)
+}
+
+/// What they are drawn in by lamps and windows whose light is of this colour, 1 as bright as
+/// underground.
+pub fn lit(light: [f32; 3]) -> PersonMaterial {
+    material(light)
 }
 
 /// Someone's head on their `body`, to spawn with its paint and layers.
@@ -139,21 +146,22 @@ fn paint(app: &mut App) {
     }
     if let Some(mut materials) = world.get_resource_mut::<Assets<PersonMaterial>>() {
         for (handle, lamps) in [(DAYLIT, 0.0), (LAMPLIT, 1.0)] {
-            let _ = materials.insert(handle.id(), material(lamps));
+            let _ = materials.insert(handle.id(), material([lamps; 3]));
         }
     }
 }
 
-/// The array of [`people_layers`] with their mips.
+/// The array of [`people_layers`] and then [`logo_layers`], with their mips.
 pub fn people_texture_array() -> Image {
-    let layers: Vec<_> = people_layers()
-        .iter()
+    let (surfaces, logos) = (people_layers(), logo_layers());
+    let layers: Vec<_> = (surfaces.iter().chain(&logos))
         .map(|layer| mip_chain(layer, linear_mip))
         .collect();
     texture_array(&layers, TextureFormat::Rgba8Unorm)
 }
 
-fn material(lamps: f32) -> PersonMaterial {
+/// Where no lamp shines the sun does.
+fn material([r, g, b]: [f32; 3]) -> PersonMaterial {
     let floor = shade_floor_emissive(Color::WHITE).red;
     PersonMaterial {
         base: StandardMaterial {
@@ -163,7 +171,7 @@ fn material(lamps: f32) -> PersonMaterial {
             ..default()
         },
         extension: PersonExtension {
-            light: Vec4::new(floor, lamps, 0.0, 0.0),
+            light: Vec4::new(floor, r, g, b),
             surfaces: PEOPLE_TEXTURES,
         },
     }

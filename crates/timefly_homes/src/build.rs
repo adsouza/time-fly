@@ -9,9 +9,10 @@ use crate::cut::cut;
 use crate::facade::Rect;
 use crate::furnish::{Furniture, Mirror, furnish};
 use crate::layout::Role;
-use crate::light::light;
+use crate::light::{self, light};
 use crate::patch::{Patch, Solid, Surface, Tint};
-use crate::plan::{Home, House, PARTITION_M, Site, Way, house};
+use crate::people::{Person, Shape, household};
+use crate::plan::{Home, House, PARTITION_M, Room, Site, Way, house};
 use crate::rooms::{outside, room};
 use crate::saloon::Leaf;
 use crate::shell::Plan;
@@ -62,6 +63,10 @@ pub struct Inside {
     pub fittings: Vec<(Piece, [Vec3; 2])>,
     /// A place in each furnished room that shows most of what is in it, and what to look at.
     pub views: Vec<(Role, [Vec3; 2])>,
+    /// Those who are in.
+    pub people: Vec<(Person, Shape)>,
+    /// A place in the room to see each of them from, and what to look at.
+    pub sights: Vec<[Vec3; 2]>,
 }
 
 /// Whether homes at `place` keep a room for each use, and whether they have a bathroom: a
@@ -125,6 +130,23 @@ fn view(home: &Home, n: usize, furniture: &Furniture) -> Option<[Vec3; 2]> {
     let views = corners.into_iter().map(stand).filter(clear);
     let (_, view) = views.max_by(|a, b| a.0.total_cmp(&b.0))?;
     (all > 0.0).then_some(view)
+}
+
+/// Where in `room` a fly sees `one` best from, and what it looks at.
+fn sight(room: &Room, one: &Person) -> [Vec3; 2] {
+    let (from, to) = one.views();
+    let bounds = room.bounds().grown(-0.3);
+    let within = |eye: &Vec3| {
+        let flat = eye.xz().clamp(bounds.lo, bounds.hi);
+        let high = eye.y.min(room.over(flat) - 0.25);
+        Vec3::new(flat.x, high.max(room.y[0] + 0.3), flat.y)
+    };
+    let moved = |eye: &Vec3| eye.distance(within(eye));
+    let best = from.iter().copied().reduce(|a, b| {
+        let better = moved(&b) + 0.1 < moved(&a);
+        if better { b } else { a }
+    });
+    [within(&best.unwrap_or(to)), to]
 }
 
 /// The colour attribute's and the surfaces' patches as a mesh.
@@ -222,9 +244,18 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
     let mut inner = Vec::new();
     let (mut rooms, mut mirrors, mut ways) = (Vec::new(), Vec::new(), Vec::new());
     let (mut fittings, mut views) = (Vec::new(), Vec::new());
+    let (mut people, mut sights) = (Vec::new(), Vec::new());
     for home in &house.homes {
         let style = style(place, home.seed);
-        let furniture = furnish(home, &style);
+        let mut furniture = furnish(home, &style);
+        for (n, mut one, shape) in household(home, &mut furniture, &style, hour.night) {
+            let chest = one.at * (one.hips + one.head.neck * 0.8);
+            let light = light::round(home, &furniture, (n, chest), hour.night);
+            one.light = light.map(|c| c * hour.gain);
+            inner.push(one.solid);
+            sights.push(sight(&home.rooms[n], &one));
+            people.push((one, shape));
+        }
         let patches = patches(home, &furniture, &style);
         let lit = light(home, &furniture, &patches, hour.night, hour.gain);
         all.extend(patches.into_iter().map(|p| p.1).zip(lit));
@@ -279,6 +310,8 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         leaves: Vec::new(),
         fittings,
         views,
+        people,
+        sights,
     })
 }
 

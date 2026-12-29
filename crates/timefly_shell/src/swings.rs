@@ -3,11 +3,13 @@
 //! child on it. Few designs of seat and child exist, so the swings share their meshes.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
+use timefly_geom::people::figure::{BONES, Bone};
 use timefly_geom::people::{Head, Mind};
-use timefly_geom::swings::{Design, Swing};
+use timefly_geom::swings::{Design, Rider, Swing};
 
 use crate::people::{daylit, head_on};
 use crate::scene::TERRAIN_LAYER;
@@ -19,20 +21,51 @@ const DRAWN_M: f32 = 250.0;
 #[derive(Component, Default)]
 pub struct Swings(pub Vec<Swing>);
 
-/// A seat with its chains and the child on it.
+/// A seat with its chains and the lap of the child on it.
 #[derive(Component)]
 struct Hung(Swing);
 
-/// The child's lower legs, which bend at the knees.
-#[derive(Component)]
-struct Shins(Swing);
+type Child = Rider<Handle<Mesh>>;
 
-/// One design's meshes: the seat with its child, whose head goes on it, and the lower legs with
-/// where the knees are.
+/// What moves of the child on a `seat`.
+#[derive(Component)]
+struct Rides {
+    seat: Entity,
+    child: Arc<Child>,
+    part: Part,
+}
+
+#[derive(Clone, Copy)]
+enum Part {
+    Trunk,
+    /// The neck, on the trunk: the head is its child.
+    Neck,
+    Shins,
+    /// Half an arm on a side.
+    Arm(usize, Bone),
+}
+
+impl Rides {
+    /// Where it is on what it hangs from, `t` seconds in.
+    fn place(&self, one: &Swing, t: f32) -> Transform {
+        let child = &self.child;
+        let (at, turn) = match self.part {
+            Part::Trunk => (child.hips, one.lean(t)),
+            Part::Neck => (child.head.neck, one.nod(t)),
+            Part::Shins => (child.knee, one.knees(t)),
+            Part::Arm(side, bone) => {
+                let (at, long) = one.arm(t, child, side, bone);
+                return Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0));
+            }
+        };
+        Transform::from_translation(at).with_rotation(turn)
+    }
+}
+
+/// One design's meshes: the seat, and the child on it.
 struct Drawn {
     hung: Handle<Mesh>,
-    head: Option<Head>,
-    shins: Option<(Handle<Mesh>, Vec3)>,
+    child: Option<Arc<Child>>,
 }
 
 pub struct SwingsPlugin;
@@ -58,12 +91,9 @@ fn hang(
         for one in &swings.0 {
             let drawn = drawn.entry(one.design()).or_insert_with_key(|d| {
                 let art = d.art();
-                let shins = art.shins.map(|(mesh, knee)| (meshes.add(mesh), knee));
-                Drawn {
-                    hung: meshes.add(art.hung),
-                    head: art.head,
-                    shins,
-                }
+                let child = art.rider.map(|r| Arc::new(r.map(|mesh| meshes.add(mesh))));
+                let hung = meshes.add(art.hung);
+                Drawn { hung, child }
             });
             let look = (
                 daylit(),
@@ -80,28 +110,46 @@ fn hang(
                     ChildOf(parent),
                 ))
                 .id();
-            if let Some(head) = drawn.head {
-                let mind = Mind::new(one.seed, head.mind.rest);
-                commands.spawn((head_on(seat, Head { mind, ..head }), look.clone()));
+            let Some(child) = &drawn.child else {
+                continue;
+            };
+            let mut add = |on: Entity, part: Part| {
+                let child = child.clone();
+                let rides = Rides { seat, child, part };
+                let place = rides.place(one, 0.0);
+                commands
+                    .spawn((rides, place, Visibility::Inherited, ChildOf(on)))
+                    .id()
+            };
+            let trunk = add(seat, Part::Trunk);
+            let neck = add(trunk, Part::Neck);
+            let mut drawn = vec![
+                (trunk, &child.trunk),
+                (add(seat, Part::Shins), &child.shins),
+            ];
+            for side in [0, 1] {
+                for (bone, mesh) in BONES.into_iter().zip(&child.bones) {
+                    drawn.push((add(seat, Part::Arm(side, bone)), mesh));
+                }
             }
-            if let Some((mesh, knee)) = &drawn.shins {
-                commands.spawn((
-                    Shins(*one),
-                    Mesh3d(mesh.clone()),
-                    look,
-                    Transform::from_translation(*knee),
-                    ChildOf(seat),
-                ));
+            for (part, mesh) in drawn {
+                let shape = (Mesh3d(mesh.clone()), look.clone());
+                commands.entity(part).insert(shape);
             }
+            let head = Head {
+                neck: Vec3::ZERO,
+                mind: Mind::new(one.seed, child.head.mind.rest),
+                ..child.head
+            };
+            commands.spawn((head_on(neck, head), look));
         }
     }
 }
 
-/// Swings the seats in view and works the children's legs.
 fn swing(
     time: Res<Time<Virtual>>,
-    mut seats: Query<(&Hung, &ViewVisibility, &mut Transform), Without<Shins>>,
-    mut legs: Query<(&Shins, &ViewVisibility, &mut Transform), Without<Hung>>,
+    mut seats: Query<(&Hung, &ViewVisibility, &mut Transform), Without<Rides>>,
+    mut children: Query<(&Rides, &mut Transform), Without<Hung>>,
 ) {
     let t = time.elapsed_secs();
     for (Hung(one), seen, mut transform) in &mut seats {
@@ -109,9 +157,10 @@ fn swing(
             transform.rotation = one.pose(t).1;
         }
     }
-    for (Shins(one), seen, mut transform) in &mut legs {
-        if seen.get() {
-            transform.rotation = one.knees(t);
+    for (rides, mut transform) in &mut children {
+        match seats.get(rides.seat) {
+            Ok((Hung(one), seen, _)) if seen.get() => *transform = rides.place(one, t),
+            _ => {}
         }
     }
 }
@@ -152,10 +201,11 @@ mod tests {
         let count = |app: &mut App| {
             let world = app.world_mut();
             let seats = world.query::<&Hung>().iter(world).count();
-            (seats, world.query::<&Shins>().iter(world).count())
+            (seats, world.query::<&Rides>().iter(world).count())
         };
-        assert_eq!(count(&mut app), (40, children));
-        assert!(app.world().resource::<Assets<Mesh>>().len() < 2 * 25);
+        // A trunk, a neck, the shins and two halves of two arms.
+        assert_eq!(count(&mut app), (40, 7 * children));
+        assert!(app.world().resource::<Assets<Mesh>>().len() < 5 * 25);
         let world = app.world_mut();
         assert_eq!(world.query::<&Face>().iter(world).count(), children);
         app.world_mut().entity_mut(park).despawn();

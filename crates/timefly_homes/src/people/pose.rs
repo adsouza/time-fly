@@ -1,0 +1,741 @@
+//! How someone at home holds themselves, and how they move at what they are doing.
+
+use std::f32::consts::TAU;
+
+use bevy_math::{Isometry3d, Quat, Vec2, Vec3};
+use bevy_mesh::Mesh;
+use timefly_geom::people::figure::{BONES, Bone, Elbow, Pose, bone, leg, trunk};
+use timefly_geom::people::shape::{ball, cord, lathe};
+use timefly_geom::people::{Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, mix, roll};
+use timefly_geom::{Builder, taper};
+
+use super::dress::Dress;
+use super::{Doing, To};
+use crate::patch::{Solid, Tint};
+
+/// How large a child is of a grown-up, and its head.
+pub(super) const CHILD: f32 = 0.74;
+const CHILD_HEAD: f32 = 0.84;
+/// How high the ankles are over the soles (m).
+const SOLE_M: f32 = 0.08;
+/// From the hips to the foot of the neck (m), and how high the hips are over a seat.
+const TRUNK_M: f32 = 0.51;
+const LAP_M: f32 = 0.075;
+/// The hips of someone standing (m).
+const TALL_M: f32 = 0.89;
+/// A mouth from the foot of the neck.
+const MOUTH: Vec3 = Vec3::new(0.12, 0.09, 0.0);
+
+/// A thing in someone's hands, which moves with them.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Prop {
+    /// The pad of a game, between both.
+    Pad,
+    Spoon,
+    Chopsticks,
+    /// To stir a pot.
+    Ladle,
+    /// With meat on its end.
+    Skewer,
+    Book,
+    Pen,
+}
+
+/// What someone is drawn as, in parts that move, but for the head.
+#[derive(Clone, Debug)]
+pub struct Shape {
+    /// What keeps still: their legs, and what they have before them.
+    pub still: Mesh,
+    /// Their trunk, about the hips.
+    pub trunk: Mesh,
+    /// Half an arm each, as [`BONES`] has them.
+    pub bones: [Mesh; 2],
+    /// What they hold.
+    pub held: Option<Mesh>,
+}
+
+/// Someone in a home, in the building's axes: where they are, and how they move.
+#[derive(Clone, Debug)]
+pub struct Person {
+    pub doing: Doing,
+    pub seed: u64,
+    /// Where they are, and how they are turned from their own axes.
+    pub at: Isometry3d,
+    pub hips: Vec3,
+    /// Their head, from the hips.
+    pub head: Head,
+    pub held: Option<Prop>,
+    /// What the fly can't pass of them.
+    pub solid: Solid,
+    /// The light where they are.
+    pub light: Tint,
+    /// From the hips.
+    shoulders: [Vec3; 2],
+    size: f32,
+    /// Where their hands are when they rest.
+    rest: [Vec3; 2],
+    /// Where what they are at is: the pot, the bowl, the keys.
+    work: Vec3,
+}
+
+/// Who someone is, and what they have on.
+pub(super) struct Who {
+    pub seed: u64,
+    pub look: Look,
+    pub dress: Dress,
+}
+
+/// What there is about someone, for [`Person::new`].
+pub(super) struct Scene {
+    pub at: Isometry3d,
+    pub to: To,
+    pub doing: Doing,
+    /// What they look at, in their own axes.
+    pub sees: Option<Vec3>,
+    pub chopsticks: bool,
+    pub pot: Rgb,
+}
+
+/// How someone is folded up: where their hips and neck are, and their legs, over the floor.
+struct Fold {
+    hips: Vec3,
+    neck: Vec3,
+    ankles: [Vec3; 2],
+    /// The way each knee bends.
+    knees: [Vec3; 2],
+}
+
+fn both(x: f32, y: f32, z: f32) -> [Vec3; 2] {
+    [Vec3::new(x, y, -z), Vec3::new(x, y, z)]
+}
+
+fn fold(to: To, size: f32, tall: f32) -> Fold {
+    let up = TRUNK_M * tall * size;
+    match to {
+        To::Sit(seat) | To::Table { seat, .. } | To::Desk { seat, .. } | To::Piano { seat, .. } => {
+            let hips = Vec3::Y * (seat + LAP_M);
+            // The thighs level, so that they lie on the seat and not in it.
+            let foot = (hips.y - 0.44 * size).max(SOLE_M * size);
+            Fold {
+                hips,
+                neck: hips + Vec3::new(0.02, up, 0.0),
+                ankles: both(0.45 * size, foot, 0.12 * size),
+                knees: [Vec3::new(1.0, 1.0, 0.0); 2],
+            }
+        }
+        To::Ground { seat, .. } => crossed(seat, size, up),
+        To::Fire(_) => crossed(0.0, size, up),
+        To::Stove(_) => {
+            let hips = Vec3::Y * TALL_M * size;
+            let [left, right] = both(0.02, SOLE_M * size, 0.12 * size);
+            Fold {
+                hips,
+                neck: hips + Vec3::new(0.03, up, 0.0),
+                ankles: [left, right - Vec3::X * 0.05],
+                knees: [Vec3::X; 2],
+            }
+        }
+        // On their back: x is up and y the way to the pillow, from under the hips.
+        To::Bed { .. } => {
+            let hips = Vec3::X * 0.09 * size;
+            Fold {
+                hips,
+                neck: hips + Vec3::new(0.1, up, 0.0),
+                ankles: both(0.09, -0.8 * size, 0.09 * size),
+                knees: [Vec3::X; 2],
+            }
+        }
+    }
+}
+
+fn crossed(seat: f32, size: f32, up: f32) -> Fold {
+    let hips = Vec3::Y * (seat + 0.1 * size);
+    let [left, right] = both(0.31 * size, seat + 0.07 * size, 0.1 * size);
+    Fold {
+        hips,
+        neck: hips + Vec3::new(0.04, up, 0.0),
+        // Each foot is on the other's side.
+        ankles: [right, left + Vec3::X * 0.09 * size],
+        knees: [-1.0, 1.0].map(|side| Vec3::new(0.35, 0.12, side)),
+    }
+}
+
+/// From 0 up to 1 and back in a `share` of each `every` seconds; 0 for the rest of them.
+fn now_and_then(t: f32, every: f32, share: f32) -> f32 {
+    let at = (t / every).rem_euclid(1.0) / share;
+    if at >= 1.0 {
+        return 0.0;
+    }
+    let up = (1.0 - (2.0 * at - 1.0).abs()) * 2.4;
+    let up = up.min(1.0);
+    up * up * (3.0 - 2.0 * up)
+}
+
+impl Person {
+    pub(super) fn new(who: &Who, scene: &Scene) -> (Person, Shape) {
+        let Who { seed, look, dress } = who;
+        let child = look.build == Build::Child;
+        let size = if child { CHILD } else { 1.0 };
+        let Scene { to, doing, .. } = *scene;
+        let fold = fold(to, size, look.tall());
+        let pose = Pose {
+            hips: fold.hips,
+            neck: fold.neck,
+            hands: [Vec3::ZERO; 2],
+            ankles: fold.ankles,
+            knees: fold.knees[1],
+            size,
+        };
+        let torso = pose.torso(look.build);
+        let clothes = &dress.clothes;
+        let dressed = (clothes, look.skin());
+        let mut still = Layers::default();
+        // Under a cover nobody sees their legs.
+        if !doing.in_bed() {
+            for (k, side) in [-1.0, 1.0].into_iter().enumerate() {
+                let hip = fold.hips + Vec3::Z * side * 0.088 * size;
+                leg(
+                    &mut still,
+                    hip,
+                    fold.ankles[k],
+                    fold.knees[k],
+                    size,
+                    dressed,
+                );
+            }
+            if let Some(cloth) = dress.skirt {
+                skirt(&mut still, cloth, to, &fold, size);
+            }
+        }
+        let mut upper = Layers::default();
+        trunk(&mut upper, &torso, clothes);
+        let (rest, work) = hands(doing, to, &fold, size);
+        lay(&mut still, scene, &fold, work, size, clothes.shirt);
+        let mut about = Layers::default();
+        about.append_with(&upper, |p| p - fold.hips);
+        let bones = BONES.map(|which| {
+            let mut half = Layers::default();
+            bone(&mut half, which, size, dressed);
+            half.mesh()
+        });
+        let neck = fold.neck - fold.hips;
+        let sees = scene.sees.map_or(looks(doing), |at| {
+            let way = at - fold.neck - Vec3::Y * 0.2 * size;
+            Gaze {
+                right: way.z.atan2(way.x),
+                up: way.y.atan2(Vec2::new(way.x, way.z).length()),
+            }
+        });
+        let mind = Mind::new(*seed, sees);
+        let head = Head {
+            size: if child { CHILD_HEAD } else { 1.0 },
+            mind: Mind {
+                // The one thing that nobody minds in their sleep.
+                notices_m: if doing == Doing::Sleep {
+                    0.0
+                } else {
+                    mind.notices_m
+                },
+                ..mind
+            },
+            ..Head::new(*look, dress.worn, neck, *seed)
+        };
+        let held = prop(scene);
+        let shape = Shape {
+            still: still.mesh(),
+            trunk: about.mesh(),
+            bones,
+            held: held.map(|p| drawn(p, work, rest)),
+        };
+        let person = Person {
+            doing,
+            seed: *seed,
+            at: scene.at,
+            hips: fold.hips,
+            head,
+            held,
+            solid: solid(scene.at, to, &fold, size),
+            light: [1.0; 3],
+            shoulders: [-1.0, 1.0].map(|side| torso.shoulder(side) - fold.hips),
+            size,
+            rest,
+            work,
+        };
+        (person, shape)
+    }
+
+    /// The seconds of someone's own clock: no two move together.
+    fn own(&self, t: f32) -> f32 {
+        t + 100.0 * roll(self.seed, 81)
+    }
+
+    /// Where the trunk is, with the head on it.
+    pub fn trunk_at(&self, t: f32) -> Isometry3d {
+        let t = self.own(t);
+        let breath = (TAU * t / 4.2).sin();
+        // Forward is less than nothing.
+        let lean = match self.doing {
+            Doing::Play => -0.12 - 0.1 * now_and_then(t, 9.0, 0.35) + 0.012 * breath,
+            Doing::Music => -0.05 + 0.05 * (TAU * t / 3.1).sin(),
+            Doing::Eat => -0.05 - 0.07 * now_and_then(t, 5.0, 0.5),
+            Doing::Cook | Doing::Write | Doing::Type | Doing::Mend => -0.07 + 0.008 * breath,
+            Doing::Sleep | Doing::Rest => 0.012 * breath,
+            _ => 0.012 * breath,
+        };
+        Isometry3d::new(self.hips, Quat::from_rotation_z(lean))
+    }
+
+    /// Where their hands are.
+    pub fn hands(&self, t: f32) -> [Vec3; 2] {
+        let t = self.own(t);
+        let [mut left, mut right] = self.rest;
+        let wave = |every: f32| (TAU * t / every).sin();
+        match self.doing {
+            Doing::Play => {
+                let bounce = Vec3::Y * 0.012 * wave(0.7) * now_and_then(t, 4.0, 0.7);
+                let (s, c) = self.steer(t).sin_cos();
+                let half = (right.z - left.z) / 2.0;
+                let mid = left.midpoint(right) + bounce;
+                let off = Vec3::new(0.0, -s, c) * half;
+                (left, right) = (mid - off, mid + off);
+            }
+            Doing::Cook => {
+                let (s, c) = (TAU * t / 1.9).sin_cos();
+                right += Vec3::new(c, 0.0, s) * 0.045;
+            }
+            Doing::Roast => right += Vec3::new(0.0, 0.02 * wave(3.0), 0.02 * wave(4.3)),
+            Doing::Eat => right = right.lerp(self.at_mouth(), self.bite(t)),
+            Doing::Read => {
+                let turns = now_and_then(t, 8.0, 0.16);
+                right += Vec3::new(-0.02, 0.06, -0.2) * turns * self.size;
+                let drift = Vec3::Y * 0.006 * wave(5.0);
+                (left, right) = (left + drift, right + drift);
+            }
+            Doing::Write => {
+                // Along a line and back to the next.
+                let line = (t / 6.0).rem_euclid(1.0);
+                let along = if line < 0.86 {
+                    line / 0.86
+                } else {
+                    (1.0 - line) / 0.14
+                };
+                let stroke = Vec3::new(0.006 * wave(0.31), 0.0, 0.004 * wave(0.23));
+                right += Vec3::Z * 0.15 * (along - 0.5) + stroke;
+            }
+            Doing::Type => {
+                let taps = |w: f32| 0.014 * (wave(w).max(0.0)) * (1.0 - now_and_then(t, 7.0, 0.3));
+                left.y += taps(0.29);
+                right.y += taps(0.23);
+            }
+            Doing::Music => {
+                left += Vec3::new(0.0, 0.03 * wave(0.62).max(0.0), 0.08 * wave(4.9));
+                right += Vec3::new(0.0, 0.03 * wave(0.37).max(0.0), 0.12 * wave(3.7));
+            }
+            Doing::Mend => {
+                // The needle goes through, and is drawn out to the side.
+                let pull = now_and_then(t, 2.6, 0.8);
+                right += Vec3::new(0.03, 0.16, 0.2) * pull * self.size;
+            }
+            Doing::Watch => {
+                let to = self.at_mouth() + Vec3::new(0.0, -0.05, -0.03);
+                right = right.lerp(to, now_and_then(t, 19.0, 0.18));
+            }
+            Doing::Sleep | Doing::Rest => {
+                let breath = Vec3::X * 0.008 * wave(4.2);
+                (left, right) = (left + breath, right + breath);
+            }
+        }
+        [left, right]
+    }
+
+    /// How far (radians) the pad of a game is tipped.
+    fn steer(&self, t: f32) -> f32 {
+        0.42 * (TAU * t / 2.3).sin() * (TAU * t / 5.9).sin()
+    }
+
+    /// How near the mouth (0 to 1) what is eaten is.
+    fn bite(&self, t: f32) -> f32 {
+        now_and_then(t, 5.0, 0.5)
+    }
+
+    /// The right hand with a spoon in the mouth.
+    fn at_mouth(&self) -> Vec3 {
+        self.hips + self.head.neck + (MOUTH + Vec3::new(0.09, -0.01, 0.08)) * self.head.size
+    }
+
+    /// Where half an arm goes, and how many times its length it is drawn: the left's is `side` 0.
+    pub fn arm(&self, t: f32, side: usize, which: Bone) -> (Isometry3d, f32) {
+        let hand = self.hands(t)[side];
+        let out = [-1.0, 1.0][side];
+        let arm = Elbow::on(self.trunk_at(t), self.shoulders[side], out, hand, self.size);
+        let way = if self.doing.in_bed() {
+            // Not through the mattress.
+            Vec3::new(0.3, 0.0, out)
+        } else {
+            arm.way
+        };
+        Elbow { way, ..arm }.place(which)
+    }
+
+    /// Where what they hold is.
+    pub fn held_at(&self, t: f32) -> Isometry3d {
+        let [left, right] = self.hands(t);
+        let own = self.own(t);
+        let Some(prop) = self.held else {
+            return Isometry3d::IDENTITY;
+        };
+        match prop {
+            Prop::Pad => Isometry3d::new(
+                left.midpoint(right),
+                Quat::from_rotation_x(-self.steer(own)),
+            ),
+            // The left hand holds it while the right one turns a page.
+            Prop::Book => {
+                let [rest, _] = self.rest;
+                Isometry3d::from_translation(left - rest)
+            }
+            Prop::Spoon | Prop::Chopsticks => {
+                let (down, back) = (Quat::from_rotation_z(-0.75), Quat::from_rotation_y(2.3));
+                Isometry3d::new(right, down.slerp(back, self.bite(own)))
+            }
+            Prop::Skewer => Isometry3d::new(right, self.toward_work() * turning(own)),
+            Prop::Ladle | Prop::Pen => Isometry3d::from_translation(right),
+        }
+    }
+
+    /// The turn from straight ahead to what they are at, from the right hand at rest.
+    fn toward_work(&self) -> Quat {
+        let to = (self.work - self.rest[1]).normalize_or(Vec3::X);
+        Quat::from_rotation_arc(Vec3::X, to)
+    }
+
+    /// The shoulders, the neck and the crown, in the building's axes.
+    pub fn crown(&self) -> Vec3 {
+        let up = Vec3::Y * timefly_geom::people::HEAD_M * self.head.size;
+        self.at * (self.hips + self.head.neck + up)
+    }
+
+    /// Places for a fly to see them from, the best first, and what to look at, in the building's
+    /// axes.
+    pub(crate) fn views(&self) -> ([Vec3; 4], Vec3) {
+        let chest = self.hips + self.head.neck * 0.75;
+        let ways = if self.doing.in_bed() {
+            [(-0.55, 0.9), (-0.55, -0.9), (-1.2, 0.3), (-1.2, -0.3)].map(|(y, z)| [0.95, y, z])
+        } else {
+            [(0.95, 0.95), (0.95, -0.95), (1.4, 0.2), (0.0, 1.35)].map(|(x, z)| [x, 0.3, z])
+        };
+        (
+            ways.map(|w| self.at * (chest + Vec3::from(w))),
+            self.at * chest,
+        )
+    }
+}
+
+fn turning(t: f32) -> Quat {
+    Quat::from_rotation_x(0.7 * t)
+}
+
+/// The way they look when nothing is before them, from the head's straight ahead.
+fn looks(doing: Doing) -> Gaze {
+    let up = match doing {
+        Doing::Cook | Doing::Eat | Doing::Music => -0.4,
+        Doing::Read | Doing::Write | Doing::Mend => -0.5,
+        Doing::Type => -0.2,
+        Doing::Roast => -0.3,
+        _ => 0.0,
+    };
+    Gaze { right: 0.0, up }
+}
+
+/// Where someone's hands rest, the left's and the right's, and where what they are at is.
+fn hands(doing: Doing, to: To, fold: &Fold, size: f32) -> ([Vec3; 2], Vec3) {
+    let lap = |x: f32, y: f32, z: f32| {
+        both(x * size, y * size, z * size).map(|p| p + Vec3::Y * fold.hips.y)
+    };
+    match (doing, to) {
+        (Doing::Play, _) => (lap(0.35, 0.29, 0.078), Vec3::ZERO),
+        (Doing::Read, _) => (lap(0.36, 0.3, 0.12), Vec3::ZERO),
+        (Doing::Mend, _) => {
+            let [left, right] = lap(0.32, 0.2, 0.06);
+            ([left, right], Vec3::ZERO)
+        }
+        (Doing::Cook, To::Stove(pot)) => {
+            let right = pot + Vec3::new(-0.13, 0.2, 0.05);
+            let left = Vec3::new(pot.x - 0.26, pot.y - 0.1, pot.z - 0.3);
+            ([left, right], pot)
+        }
+        (Doing::Roast, To::Fire(fire)) => {
+            let [left, right] = lap(0.3, 0.05, 0.3);
+            let right = Vec3::new(right.x + 0.04, right.y + 0.18, 0.14);
+            ([left, right], Vec3::new(fire.x, fire.y, 0.0))
+        }
+        (
+            Doing::Eat,
+            To::Table { table, .. }
+            | To::Ground {
+                table: Some(table), ..
+            },
+        ) => {
+            let bowl = Vec3::new(table.edge + 0.12, table.top, 0.0);
+            let right = bowl + Vec3::new(-0.05, 0.15, 0.09);
+            let left = bowl + Vec3::new(-0.06, 0.03, -0.17);
+            ([left, right], bowl)
+        }
+        (Doing::Write, To::Desk { table, .. }) => {
+            let page = Vec3::new(table.edge + 0.15, table.top, 0.0);
+            let left = page + Vec3::new(-0.05, 0.03, -0.19);
+            ([left, page + Vec3::new(-0.03, 0.055, 0.03)], page)
+        }
+        (Doing::Type, To::Desk { table, keys, .. }) => {
+            let ahead = keys.unwrap_or(table.edge + 0.15);
+            let at = Vec3::new(ahead, table.top, 0.0);
+            (both(ahead - 0.06, table.top + 0.05, 0.09), at)
+        }
+        (Doing::Music, To::Piano { keys, .. }) => (
+            both(keys.x - 0.05, keys.y + 0.045, 0.2),
+            Vec3::new(keys.x, keys.y, 0.0),
+        ),
+        (_, To::Bed { .. }) => {
+            // Over the cover.
+            let [left, right] = both(fold.hips.x + 0.2 * size, 0.03 * size, 0.1 * size);
+            (
+                [left, right + Vec3::new(0.015, 0.09 * size, -0.04)],
+                Vec3::ZERO,
+            )
+        }
+        (_, To::Ground { .. } | To::Fire(_)) => (lap(0.26, 0.1, 0.28), Vec3::ZERO),
+        _ => (lap(0.33, 0.12, 0.12), Vec3::ZERO),
+    }
+}
+
+/// What falls over their legs.
+fn skirt(l: &mut Layers, cloth: Rgb, to: To, fold: &Fold, size: f32) {
+    let b = l.of(cloth);
+    let hips = fold.hips;
+    match to {
+        To::Ground { .. } | To::Fire(_) => {
+            let lap = hips + Vec3::new(0.15, -0.015, 0.0) * size;
+            ball(b, lap, Vec3::new(0.3, 0.085, 0.42) * size, [6, 14]);
+        }
+        To::Stove(_) => {
+            let hem = Vec3::new(0.0, 0.2 * size, 0.0);
+            taper(
+                b,
+                hips + Vec3::Y * 0.05 * size,
+                hem,
+                0.17 * size,
+                0.25 * size,
+            );
+        }
+        _ => {
+            // Round both thighs, and down over both shins.
+            let knee = hips + Vec3::new(0.43, 0.0, 0.0) * size;
+            let hem = Vec3::new(0.46 * size, fold.ankles[0].y + 0.08 * size, 0.0);
+            let mut round = |from: Vec3, to: Vec3, [r, tip]: [f32; 2], flat: Vec3| {
+                let mut part = Builder::default();
+                taper(&mut part, Vec3::ZERO, to - from, r * size, tip * size);
+                b.append_with(&part, |p| from + p * flat);
+            };
+            round(hips, knee, [0.21, 0.215], Vec3::new(1.0, 0.56, 1.0));
+            round(
+                knee + Vec3::Y * 0.1 * size,
+                hem,
+                [0.215, 0.235],
+                Vec3::new(0.56, 1.0, 1.0),
+            );
+        }
+    }
+}
+
+const PAPER: Rgb = [238, 232, 216];
+
+/// What lies before them and keeps still: a bowl, a page, what they mend.
+fn lay(l: &mut Layers, scene: &Scene, fold: &Fold, work: Vec3, size: f32, cloth: Rgb) {
+    match scene.doing {
+        Doing::Eat => {
+            let bowl = [
+                [0.0, 0.045],
+                [0.07, 0.05],
+                [0.082, 0.056],
+                [0.085, 0.05],
+                [0.05, 0.012],
+                [0.035, 0.0],
+            ];
+            lathe(l.on(Surface::Plain, scene.pot), work, &bowl, 1.0, 14);
+            let food = work + Vec3::Y * 0.046;
+            let stew = l.on(Surface::Weave, [196, 120, 58]);
+            ball(stew, food, Vec3::new(0.066, 0.014, 0.066), [4, 10]);
+        }
+        Doing::Write => {
+            let sheet = Vec3::new(0.2, 0.004, 0.17);
+            let at = work + Vec3::Y * 0.003;
+            l.on(Surface::Plain, PAPER)
+                .cuboid(at, sheet, Quat::IDENTITY);
+        }
+        Doing::Mend => {
+            // Cloth of another colour than what they have on.
+            let hue = mix([cloth[2], cloth[0], cloth[1]], PAPER, 0.35);
+            let lap = Vec3::Y * fold.hips.y;
+            let over = l.of(hue);
+            over.sheet(6, 10, |u, v| {
+                let (x, z) = (0.16 + 0.3 * v, 0.44 * (u - 0.5));
+                // Up to the hands in the middle, down over the thighs at its sides.
+                let peak = (-((x - 0.32) / 0.09).powi(2) - (z / 0.09).powi(2)).exp();
+                let fall = 0.09 - 1.1 * (z.abs() - 0.14).max(0.0);
+                lap + Vec3::new(x, fall + 0.1 * peak + 0.008 * (40.0 * z).sin(), -z) * size
+            });
+        }
+        _ => {}
+    }
+}
+
+fn prop(scene: &Scene) -> Option<Prop> {
+    Some(match scene.doing {
+        Doing::Play => Prop::Pad,
+        Doing::Cook => Prop::Ladle,
+        Doing::Roast => Prop::Skewer,
+        Doing::Eat if scene.chopsticks => Prop::Chopsticks,
+        Doing::Eat => Prop::Spoon,
+        Doing::Read => Prop::Book,
+        Doing::Write => Prop::Pen,
+        _ => return None,
+    })
+}
+
+const WOOD: Rgb = [146, 102, 62];
+const STEEL: Rgb = [176, 180, 184];
+
+/// What is held, about the hand that holds it, or the middle between both.
+fn drawn(prop: Prop, work: Vec3, rest: [Vec3; 2]) -> Mesh {
+    let mut l = Layers::default();
+    match prop {
+        Prop::Pad => {
+            let body = l.on(Surface::Plain, [44, 46, 52]);
+            body.cuboid(Vec3::ZERO, Vec3::new(0.075, 0.026, 0.13), Quat::IDENTITY);
+            for z in [-0.06, 0.06] {
+                ball(
+                    body,
+                    Vec3::new(-0.02, -0.006, z),
+                    Vec3::new(0.05, 0.02, 0.028),
+                    [4, 8],
+                );
+            }
+            for (z, x, colour) in [
+                (0.045, 0.012, [206, 62, 54]),
+                (0.03, -0.004, [72, 150, 206]),
+                (-0.04, 0.004, [196, 198, 202]),
+            ] {
+                let at = Vec3::new(x, 0.014, z);
+                ball(l.on(Surface::Plain, colour), at, Vec3::splat(0.009), [4, 6]);
+            }
+        }
+        Prop::Spoon => {
+            let b = l.on(Surface::Plain, STEEL);
+            cord(b, &[(Vec3::X * -0.05, 0.004), (Vec3::X * 0.1, 0.004)], 5);
+            ball(b, Vec3::X * 0.12, Vec3::new(0.024, 0.006, 0.016), [4, 8]);
+        }
+        Prop::Chopsticks => {
+            for z in [-0.006, 0.006] {
+                let (from, to) = (
+                    Vec3::new(-0.07, 0.0, 1.5 * z),
+                    Vec3::new(0.14, 0.0, z * 0.5),
+                );
+                cord(
+                    l.on(Surface::Plain, [120, 44, 34]),
+                    &[(from, 0.004), (to, 0.0028)],
+                    5,
+                );
+            }
+        }
+        Prop::Ladle => {
+            // From over the hand down into the pot.
+            let into = work - rest[1] + Vec3::Y * -0.07;
+            let top = into.normalize_or(Vec3::NEG_Y) * -0.09;
+            cord(
+                l.on(Surface::Weave, WOOD),
+                &[(top, 0.009), (into, 0.008)],
+                6,
+            );
+            ball(
+                l.on(Surface::Weave, WOOD),
+                into,
+                Vec3::new(0.028, 0.02, 0.028),
+                [4, 8],
+            );
+        }
+        Prop::Skewer => {
+            let long = (work - rest[1]).length();
+            let ends = [(Vec3::X * -0.12, 0.008), (Vec3::X * long, 0.005)];
+            cord(l.on(Surface::Weave, WOOD), &ends, 5);
+            for k in 0..3 {
+                let at = Vec3::X * (long - 0.03 - 0.055 * k as f32);
+                let r = 0.027 - 0.002 * k as f32;
+                ball(
+                    l.on(Surface::Skin, [142, 78, 44]),
+                    at,
+                    Vec3::splat(r),
+                    [5, 8],
+                );
+            }
+        }
+        Prop::Book => book(&mut l, rest),
+        Prop::Pen => {
+            let (nib, top) = (Vec3::new(0.03, -0.05, -0.015), Vec3::new(-0.05, 0.1, 0.03));
+            cord(
+                l.on(Surface::Plain, [36, 32, 34]),
+                &[(nib, 0.002), (top, 0.0045)],
+                5,
+            );
+        }
+    }
+    l.mesh()
+}
+
+/// An open book between the hands, in their axes: its pages face the reader.
+fn book(l: &mut Layers, rest: [Vec3; 2]) {
+    let mid = rest[0].midpoint(rest[1]) + Vec3::new(0.025, 0.05, 0.0);
+    // Its upper edge away from them.
+    let tilt = Quat::from_rotation_z(-0.62);
+    for side in [-1.0_f32, 1.0] {
+        let turn = tilt * Quat::from_rotation_y(0.22 * side);
+        let half = |x: f32| mid + turn * Vec3::new(x, 0.0, 0.0) + tilt * Vec3::Z * side * 0.066;
+        let page = Vec3::new(0.012, 0.19, 0.13);
+        l.on(Surface::Plain, PAPER).cuboid(half(-0.008), page, turn);
+        let cover = Vec3::new(0.006, 0.205, 0.14);
+        l.of([126, 40, 38]).cuboid(half(0.002), cover, turn);
+    }
+}
+
+/// The box round someone that the fly can't pass.
+fn solid(at: Isometry3d, to: To, fold: &Fold, size: f32) -> Solid {
+    let crown = fold.neck.y + 0.31 * size;
+    let (middle, half) = match to {
+        To::Bed { .. } => (
+            Vec3::new(0.15, 0.0, 0.0) * size,
+            Vec3::new(0.15, 0.86, 0.24) * size,
+        ),
+        To::Stove(_) => (
+            Vec3::new(0.02, crown / 2.0, 0.0),
+            Vec3::new(0.16, crown / 2.0, 0.21),
+        ),
+        _ => {
+            let foot = fold.hips.y - 0.1;
+            (
+                Vec3::new(0.08, (foot + crown) / 2.0, 0.0),
+                Vec3::new(0.19 * size, (crown - foot) / 2.0, 0.2 * size),
+            )
+        }
+    };
+    // Lying, their length is along the bed; else what is ahead of them is.
+    let lying = matches!(to, To::Bed { .. });
+    let along = at.rotation * if lying { Vec3::Y } else { Vec3::X };
+    Solid {
+        centre: at * middle,
+        half: if lying {
+            Vec3::new(half.y, half.x, half.z)
+        } else {
+            half
+        },
+        along: Vec2::new(along.x, along.z).normalize_or(Vec2::X),
+    }
+}

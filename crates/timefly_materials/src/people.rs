@@ -16,7 +16,8 @@ pub type PersonMaterial = ExtendedMaterial<StandardMaterial, PersonExtension>;
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
 pub struct PersonExtension {
-    /// x: the shade floor; y: 1 where lamps light them and no sun does.
+    /// x: the shade floor; the rest: the colour of the light where lamps light them and no sun
+    /// does, else 0.
     #[uniform(100)]
     pub light: Vec4,
     /// A layer for each surface, as `timefly_texgen::people` packs them.
