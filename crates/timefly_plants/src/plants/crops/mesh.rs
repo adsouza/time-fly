@@ -1,4 +1,4 @@
-//! Six shared meshes. Crossed ribbons give thin stems a silhouette from any
+//! Eight shared meshes. Crossed ribbons give thin stems a silhouette from any
 //! direction, with no textures or individual stalk transforms.
 use super::{
     Crop::{self, *},
@@ -76,12 +76,53 @@ fn cob(b: &mut Builder, base: Vec3, tip: Vec3) {
     }
 }
 
+// A sunflower's head at `c`, looking along `face`: a disc `r` across its half, domed a little,
+// `petals` round it, and the green bracts behind that hold them.
+fn head(
+    [disc, petals, bracts]: [&mut Builder; 3],
+    c: Vec3,
+    face: Vec3,
+    r: f32,
+    (count, reach): (usize, f32),
+) {
+    let u = face.cross(Vec3::Y).normalize();
+    let v = u.cross(face);
+    let round = |k: f32, of: usize, r: f32| {
+        let a = k * std::f32::consts::TAU / of as f32;
+        c + (u * a.cos() + v * a.sin()) * r
+    };
+    const SIDES: usize = 10;
+    for k in 0..SIDES {
+        let [a, b] = [k, k + 1].map(|k| round(k as f32, SIDES, r));
+        disc.add(&[c + face * (0.3 * r), a, b], &[[0, 1, 2]]);
+        let [a, b] = [k, k + 1].map(|k| round(k as f32, SIDES, 1.15 * r) - face * 0.004);
+        bracts.add(&[c - face * (0.6 * r), b, a], &[[0, 1, 2]]);
+    }
+    for k in 0..count {
+        let k = k as f32;
+        // Every other petal shorter and further back.
+        let long = if k as i32 % 2 == 0 { 1. } else { 0.86 };
+        let back = face * (0.012 * (1. - long) / 0.14);
+        let [left, right] = [-0.62, 0.62].map(|d| round(k + d, count, r + 0.45 * reach) - back);
+        petals.add(
+            &[
+                round(k, count, 0.88 * r) - back,
+                left,
+                right,
+                round(k, count, r + reach * long) - face * 0.02 - back,
+            ],
+            &[[0, 1, 2], [1, 3, 2]],
+        );
+    }
+}
+
 pub(super) fn row(crop: Crop, ripe: bool) -> Mesh {
-    let [mut stalk, mut leaf, mut grain] = std::array::from_fn(|_| Builder::default());
+    let [mut stalk, mut leaf, mut grain, mut petal] = std::array::from_fn(|_| Builder::default());
     let (count, height, width) = match crop {
         Corn => (9, 1.92, 0.021),
         Wheat => (32, 0.89, 0.007),
         Rice => (22, 0.84, 0.008),
+        Sunflower => (10, 1.7, 0.016),
     };
     for i in 0..count {
         let t = i as f32;
@@ -166,6 +207,41 @@ pub(super) fn row(crop: Crop, ripe: bool) -> Mesh {
                     );
                 }
             }
+            Sunflower => {
+                // Broad leaves up the stem, the lower ones larger.
+                for j in 0..7 {
+                    let a = t * 2.4 + j as f32 * 2.4;
+                    let size = 1. - 0.07 * j as f32;
+                    blade(
+                        &mut leaf,
+                        root.lerp(top, 0.2 + j as f32 * 0.105),
+                        Vec3::new(a.cos(), 0., a.sin()),
+                        0.36 * size,
+                        0.09,
+                        0.125 * size,
+                    );
+                }
+                // Grown heads hang a little and look one way across the row; buds look up.
+                let sideways = 0.25 * (t * 5.3).sin();
+                if ripe {
+                    let face = Vec3::new(sideways, -0.28 + 0.12 * (t * 1.9).cos(), -1.).normalize();
+                    let r = 0.09 + 0.012 * (t * 4.1).sin();
+                    head(
+                        [&mut grain, &mut petal, &mut leaf],
+                        top + face * 0.05,
+                        face,
+                        r,
+                        (16, 0.1),
+                    );
+                } else {
+                    ear(
+                        &mut grain,
+                        top,
+                        top + Vec3::new(sideways * 0.2, 0.1, -0.03),
+                        0.05,
+                    );
+                }
+            }
             Rice => {
                 for j in 0..5 {
                     let a = t + j as f32 * 2.4;
@@ -189,14 +265,19 @@ pub(super) fn row(crop: Crop, ripe: bool) -> Mesh {
         }
     }
     let colours = match (crop, ripe) {
+        (Sunflower, false) => [[96, 143, 52], [82, 142, 48], [126, 160, 62]],
         (_, false) => [[87, 147, 44], [109, 171, 52], [151, 190, 65]],
         (Corn, true) => [[112, 141, 47], [67, 131, 39], [255, 193, 46]],
         (Wheat, true) => [[198, 144, 54], [210, 171, 72], [255, 210, 105]],
         (Rice, true) => [[115, 151, 42], [78, 143, 43], [231, 190, 87]],
+        // The disc last.
+        (Sunflower, true) => [[108, 146, 58], [70, 124, 42], [84, 48, 20]],
     };
-    let mut parts = [stalk, leaf, grain]
+    const PETALS: [u8; 3] = [255, 216, 24];
+    let mut parts = [stalk, leaf, grain, petal]
         .into_iter()
-        .zip(colours)
+        .zip(colours.into_iter().chain([PETALS]))
+        .filter(|(b, _)| b.faces().next().is_some())
         .map(|(b, [r, g, blue])| {
             let mut m = b.mesh();
             let c = Color::srgb_u8(r, g, blue).to_linear();

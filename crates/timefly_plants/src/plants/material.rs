@@ -8,8 +8,8 @@
 //!   the card ([`plant_vertex_colour`]).
 //! - **The tag** ([`plant_tag`]): `biome << 27 | era << 24 | seed & 0xFF_FFFF`. The shader
 //!   colours each part from the terrain palette at `(biome × 3 + kind, era)`: canopy for leaves,
-//!   fronds and grass, rock for rock; bark and mushroom caps have fixed colours
-//!   ([`PLANT_BARK_LINEAR`], [`PLANT_CAP_LINEAR`]). The seed jitters hue and value, and picks
+//!   fronds and grass, rock for rock; bark and *Prototaxites* have fixed colours
+//!   ([`PLANT_BARK_LINEAR`], [`PLANT_CAP_LINEAR`]), and mushrooms carry their own. The seed jitters hue and value, and picks
 //!   the sway's period, phase and axis.
 //! - **Sway** ([`sway_offset`]): `weight² × amplitude × sin(TAU × t / period + phase)` along a
 //!   horizontal axis, in the mesh's own units (shares of the plant's height), with periods
@@ -102,7 +102,7 @@ pub const PLANT_SHADE_FLOOR: f32 = crate::scene::BOULDER_SHADE_FLOOR;
 /// Bark's colour (linear): one dark grey-brown in every biome and era. A `plants.wesl`
 /// constant.
 pub const PLANT_BARK_LINEAR: [f32; 3] = [0.11, 0.08, 0.055];
-/// A mushroom cap's colour (linear): a warm cream. A `plants.wesl` constant.
+/// *Prototaxites*' colour (linear): a warm cream. A `plants.wesl` constant.
 pub const PLANT_CAP_LINEAR: [f32; 3] = [0.62, 0.5, 0.36];
 /// A larch's soft summer needles (linear, [`crate::scene::LARCH_NEEDLES_LINEAR`]). A
 /// `plants.wesl` constant.
@@ -130,10 +130,12 @@ pub enum PlantPart {
     Moss = 6,
     /// Row crops carry linear RGB in UV and colour alpha.
     Crop = 7,
+    /// Mushrooms: solid, carrying linear RGB as the crops do.
+    Fungus = 8,
 }
 
 impl PlantPart {
-    pub const ALL: [PlantPart; 8] = [
+    pub const ALL: [PlantPart; 9] = [
         PlantPart::Bark,
         PlantPart::Leaf,
         PlantPart::Grass,
@@ -142,6 +144,7 @@ impl PlantPart {
         PlantPart::Frond,
         PlantPart::Moss,
         PlantPart::Crop,
+        PlantPart::Fungus,
     ];
 
     /// Leaves, fronds and grass: alpha-masked, and dithered out near the camera.
@@ -638,6 +641,7 @@ mod tests {
         assert!(PlantPart::Leaf.is_foliage() && PlantPart::Frond.is_foliage());
         assert!(PlantPart::Grass.is_foliage() && !PlantPart::Bark.is_foliage());
         assert!(!PlantPart::Cap.is_foliage() && !PlantPart::Rock.is_foliage());
+        assert!(!PlantPart::Fungus.is_foliage());
         assert!(PLANTS_WESL.contains(&format!("const PLANT_SAMPLES: u32 = {PLANT_SAMPLES}u;")));
         assert_eq!(PLANT_SAMPLES, crate::boulders::COLLAR_SAMPLES);
     }
@@ -736,6 +740,8 @@ mod tests {
             );
             assert!(PLANTS_WESL.contains(&line), "{line}");
         }
+        // A mushroom's colour is its vertices' own.
+        assert!(PLANTS_WESL.contains("base = vec3<f32>(in.uv, in.round);"));
         // A leaf whose alpha codes the larch's needles takes their colour, near and far.
         const { assert!(LEAF_LARCH < 0.5 && LEAF_CANOPY > 0.5) };
         assert!(PLANTS_WESL.contains("let larch = in.part == PART_LEAF && in.round < 0.5;"));

@@ -3,10 +3,12 @@
 use bevy_math::{Vec2, Vec3};
 use timefly_core::transport::elevated::Station;
 
-use super::super::letters::{self, Board};
+use super::super::clocks::{self, PlatformClocks};
+use super::super::letters;
 use super::super::paint::{ALL, dim};
+use super::super::posters::facing;
 use super::works::{Works, corners, strips};
-use super::{Level, Platform, TOP_M, left, up};
+use super::{Level, Platform, Raised, TOP_M, left, up};
 
 const THICK_M: f32 = 0.28;
 /// The least height (m) of a canopy over its platform, and how much its ridge is higher.
@@ -23,15 +25,7 @@ const COVERED: f32 = 0.58;
 
 /// The level number `index` of the station, with another over it if `roofed`.
 pub(super) fn level(works: &mut Works, level: &Level, station: &Station, roofed: bool) {
-    let length = level.axis.length();
-    let covered = if roofed {
-        [0.0, length]
-    } else {
-        [
-            length * (1.0 - COVERED) / 2.0,
-            length * (1.0 + COVERED) / 2.0,
-        ]
-    };
+    let covered = covered(level, roofed);
     for platform in &level.platforms {
         let build = Build {
             level,
@@ -51,6 +45,56 @@ pub(super) fn level(works: &mut Works, level: &Level, station: &Station, roofed:
         }
         build.names(works, station);
     }
+}
+
+/// How far along the level its platforms have a roof.
+fn covered(level: &Level, roofed: bool) -> [f32; 2] {
+    let length = level.axis.length();
+    if roofed {
+        [0.0, length]
+    } else {
+        [
+            length * (1.0 - COVERED) / 2.0,
+            length * (1.0 + COVERED) / 2.0,
+        ]
+    }
+}
+
+/// The countdown clocks under the roofs, between the signs with the station's name.
+pub(super) fn clocks(raised: &Raised) -> Vec<PlatformClocks> {
+    const DOWN_M: f32 = 0.42;
+    /// Clear of the post there.
+    const PAST_M: f32 = 1.0;
+    let mut all = Vec::new();
+    for (h, level) in raised.levels.iter().enumerate() {
+        let roofed = h + 1 < raised.levels.len();
+        let axis = &level.axis;
+        let [from, to] = covered(level, roofed);
+        let stops = axis.stops(from, to, 3.0 * BAY_M);
+        for (p, platform) in level.platforms.iter().enumerate() {
+            let build = Build {
+                level,
+                platform,
+                top: level.rails + TOP_M,
+                covered: [from, to],
+                roofed,
+            };
+            let mut clocks = PlatformClocks::new([h, p]);
+            let t = platform.middle();
+            for s in stops[1..stops.len() - 1].iter().step_by(2) {
+                let s = s + PAST_M;
+                if !build.in_well(s, t, clocks::HALF.x + 0.1) {
+                    let along = up(axis.dir(s), 0.0);
+                    let from = build.top + CANOPY_M;
+                    clocks.hang(build.at(s, t, CANOPY_M - DOWN_M), along, from);
+                }
+            }
+            if !clocks.is_empty() {
+                all.push(clocks);
+            }
+        }
+    }
+    all
 }
 
 struct Build<'a> {
@@ -313,7 +357,16 @@ impl Build<'_> {
         );
         let axis = &self.level.axis;
         let [from, to] = self.covered;
-        for &[a, b] in axis.stops(from, to, 3.0 * BAY_M).array_windows() {
+        let stops = axis.stops(from, to, 3.0 * BAY_M);
+        if let Some((edge, out)) = self.platform.back() {
+            // Posters on the screen, halfway between the names.
+            for &s in &stops[1..stops.len() - 1] {
+                let centre = self.at(s, edge - out * 0.17, 1.55);
+                let towards = up(left(axis.dir(s)), 0.0) * -out;
+                works.poster(&facing(centre, up(axis.dir(s), 0.0), towards));
+            }
+        }
+        for &[a, b] in stops.array_windows() {
             let s = (a + b) / 2.0;
             let along = up(axis.dir(s), 0.0);
             let across = up(left(axis.dir(s)), 0.0);
@@ -322,30 +375,21 @@ impl Build<'_> {
                 Some((edge, out)) => {
                     let out = -out;
                     let centre = self.at(s, edge + out * 0.17, 1.72);
-                    let facing = across * out;
-                    works.board(board(centre, along, facing), half, &name);
+                    let towards = across * out;
+                    works.board(facing(centre, along, towards), half, &name);
                 }
                 // Under the canopy, to either side.
                 None if !self.in_well(s, self.platform.middle(), 0.6) => {
                     let y = if self.roofed { 2.7 } else { CANOPY_M - 0.35 };
                     let centre = self.at(s, self.platform.middle(), y);
                     for side in [1.0, -1.0] {
-                        let facing = across * side;
-                        works.board(board(centre + facing * 0.04, along, facing), half, &name);
+                        let towards = across * side;
+                        let centre = centre + towards * 0.04;
+                        works.board(facing(centre, along, towards), half, &name);
                     }
                 }
                 None => {}
             }
         }
     }
-}
-
-/// A board that faces `out`, its lines running left to right for whoever reads it.
-pub(super) fn board(centre: Vec3, along: Vec3, out: Vec3) -> Board {
-    let along = if out.cross(along).y > 0.0 {
-        along
-    } else {
-        -along
-    };
-    Board { centre, along, out }
 }

@@ -242,6 +242,15 @@ impl GroundFeature {
             GroundShape::Cone { .. } | GroundShape::Dike { .. } => r + 400.,
         }
     }
+    /// How far (m) to each side the light reads the ground's slope near this feature: closer beside
+    /// a narrow bank, a canal's, or the level street 8 m off it is shaded as the bank.
+    /// Mirrored by `normal_step` in terrain_cdlod.wesl.
+    pub(crate) fn light_step_m(&self) -> f32 {
+        match self.shape {
+            GroundShape::Bed { shoulder_m, .. } => (0.4 * shoulder_m).clamp(1., 8.),
+            _ => 8.,
+        }
+    }
     pub(crate) fn near(&self, x: f64, z: f64, margin: f64) -> bool {
         self.half_span_m > 0.
             && (x - f64::from(self.centre[0]))

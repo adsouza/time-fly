@@ -103,6 +103,15 @@ pub struct Hop {
     pub to_stand: bool,
 }
 
+/// A run's stand at a station ([`Run::stands_at`]).
+#[derive(Clone, Copy, Debug)]
+pub struct Stand {
+    pub from_s: f64,
+    pub call: Call,
+    pub before: Option<usize>,
+    pub next: Option<usize>,
+}
+
 /// A trip's trains in a year.
 #[derive(Clone, Debug)]
 pub struct Run {
@@ -324,6 +333,37 @@ impl Run {
             Does::Stand { nose_m, call } => Some((nose_m, call)),
             Does::Run { .. } => None,
         })
+    }
+
+    /// The stands of its trains at the station `index`: when each begins (s after a train sets out)
+    /// and its call, with the stations its trains come from and go on to.
+    pub fn stands_at(&self, index: usize) -> Vec<Stand> {
+        let stands: Vec<(f64, Call)> = self
+            .spells
+            .iter()
+            .filter_map(|s| match s.does {
+                Does::Stand { call, .. } => Some((s.from_s, call)),
+                Does::Run { .. } => None,
+            })
+            .collect();
+        let station = |i: Option<usize>| stands.get(i?)?.1.station;
+        let here = stands.iter().enumerate();
+        here.filter(|(_, (_, call))| call.station == Some(index))
+            .map(|(i, &(from_s, call))| Stand {
+                from_s,
+                call,
+                before: station(i.checked_sub(1)),
+                next: station(Some(i + 1)),
+            })
+            .collect()
+    }
+
+    /// The trains that come to a stand that begins `from_s` after they set out, as
+    /// [`Service::coming`](crate::transport::subway::trains::Service::coming) has them.
+    pub fn coming(&self, from_s: f64, clock_s: f64) -> impl Iterator<Item = (u64, f64)> + use<> {
+        let since = clock_s + self.first_s - from_s;
+        let first = ((since - CLOSE_S) / EVERY_S).ceil().max(0.0) as u64;
+        (first..).map(move |number| (number, number as f64 * EVERY_S - since))
     }
 
     /// Which train comes to its first stand at `clock_s`, if the lines' clock is put on by so much

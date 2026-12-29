@@ -454,6 +454,14 @@ mod tests {
         assert_eq!(marked_at(&slots, 12., 5., 1.), 0.);
     }
 
+    /// The marks round the region's centre: one town's canals, without those of another in reach
+    /// (Bruges' from Amsterdam, Wuzhen's and Nanxun's from Suzhou), which the window never holds
+    /// with them.
+    fn round_the_town(mut marks: Vec<Mark>) -> Vec<Mark> {
+        marks.retain(|m| m.distance(DVec2::ZERO) < 12_000.0);
+        marks
+    }
+
     #[test]
     fn amsterdams_canals_fit_the_section() {
         use timefly_core::deep_time::YearsBp;
@@ -466,7 +474,10 @@ mod tests {
             YearsBp::of_year(2026),
             7,
         );
-        let marks = water_marks(&for_region(crate::region::canals::courses(), &spec));
+        let marks = round_the_town(water_marks(&for_region(
+            crate::region::canals::courses(),
+            &spec,
+        )));
         assert!(marks.len() > 200, "{}", marks.len());
         let slots = mark_slots(&marks);
         assert_eq!(slots[0].cells[0] as usize, marks.len());
@@ -575,7 +586,10 @@ mod tests {
             YearsBp::of_year(1229),
             7,
         );
-        let marks = water_marks(&for_region(crate::region::canals::courses(), &spec));
+        let marks = round_the_town(water_marks(&for_region(
+            crate::region::canals::courses(),
+            &spec,
+        )));
         let slots = mark_slots(&marks);
         assert!(marks.len() > 200, "{}", marks.len());
         assert_eq!(slots[0].cells[0] as usize, marks.len());

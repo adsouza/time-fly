@@ -56,7 +56,9 @@ The main components are listed below.
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
    `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
-   the zebras (`zebras`) that a survey stands together (`Party::group`).
+   the zebras (`zebras`) that a survey stands together (`Party::group`). Pythons and boas wind over
+   the ground (`Slither`), each part of the body passing where the head went; `snakes` gives the
+   body's joints and the skin that bends with them.
    Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
@@ -968,7 +970,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
   are marked and range past their tile, but not into a village.
-  Zebras roam within the tile they stand in; one that drinks stays at the water. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  Zebras roam within the tile they stand in; one that drinks stays at the water. Pythons and boas
+  slither about their tile, coil up and set off again; theirs are the only skinned meshes
+  (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning

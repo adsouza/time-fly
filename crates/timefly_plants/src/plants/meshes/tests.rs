@@ -10,6 +10,13 @@ use crate::plants::material::{
 };
 use crate::scene::PlantLod;
 
+const FUNGI: [PlantKind; 4] = [
+    PlantKind::Mushroom,
+    PlantKind::FlyAgaric,
+    PlantKind::WoodlandMushroom,
+    PlantKind::TropicalMushroom,
+];
+
 /// One part of a variant as plain vertex data.
 struct Part {
     positions: Vec<Vec3>,
@@ -89,7 +96,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        14 * 3 + 6 * 2 + 6,
+        15 * 3 + 6 * 2 + 9,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -125,7 +132,11 @@ fn every_kind_has_three_variants_within_budget() {
                 continue;
             }
             assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?} {lod:?}");
-            let budget = triangle_budget(kind.class(), lod).unwrap();
+            let budget = if FUNGI.contains(&kind) {
+                FUNGUS_TRIANGLES
+            } else {
+                triangle_budget(kind.class(), lod).unwrap()
+            };
             let mut shapes = BTreeSet::new();
             for (i, v) in variants.iter().enumerate() {
                 let t = triangles(v);
@@ -198,6 +209,9 @@ fn parts_are_coded() {
                         );
                         assert!((0.0..=1.0).contains(&uv[0]), "{kind:?} {lod:?} {i}: {uv:?}");
                         assert!((0.0..=1.6).contains(&uv[1]), "{kind:?} {lod:?} {i}: {uv:?}");
+                    } else if part == PlantPart::Fungus {
+                        // Its own colour, in the UV and the alpha.
+                        assert!([uv[0], uv[1], c[3]].iter().all(|u| (0.0..=1.0).contains(u)));
                     } else {
                         let tone = if part == PlantPart::Leaf && kind == PlantKind::Larch {
                             LEAF_LARCH
@@ -315,14 +329,17 @@ fn kinds_are_built_from_their_parts() {
         }
         let want: &[PlantPart] = match kind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Ginkgo
-            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch => &[Bark, Leaf],
+            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch | ButtressTree => {
+                &[Bark, Leaf]
+            }
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
             Bulrush => &[Grass, Bark],
             GrassTuft | EarlyStalk => &[Grass],
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
-            Mushroom | Prototaxites => &[Cap],
+            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom => &[Fungus],
+            Prototaxites => &[Cap],
             MicrobialMat => &[Rock],
             Boulder => unreachable!(),
         };
@@ -339,6 +356,7 @@ fn kinds_are_built_from_their_parts() {
                 | GiantClubmoss
                 | Mangrove
                 | Larch
+                | ButtressTree
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");
@@ -378,6 +396,49 @@ fn cacti_are_ribbed_columns() {
             .iter()
             .fold((f32::MAX, 0.0f32), |(lo, hi), r| (lo.min(*r), hi.max(*r)));
         assert!(hi > 1.08 * lo, "cactus {i}: ribs {lo}..{hi}");
+    }
+}
+
+/// A fly agaric's cap is red under white warts that stand proud of it, seen from above: a fair
+/// share of the cap, and never the whole of it.
+#[test]
+fn fly_agarics_have_red_caps_with_white_warts() {
+    for (i, v) in plant_meshes(PlantKind::FlyAgaric, PlantLod::Full)
+        .iter()
+        .enumerate()
+    {
+        let p = Part::of(v.opaque.as_ref().unwrap());
+        // The colour highest over a point of the ground, `None` off the mushroom.
+        let from_above = |x: f32, z: f32| {
+            p.indices
+                .chunks(3)
+                .filter_map(|t| {
+                    let [a, b, c] = [t[0], t[1], t[2]].map(|k| p.positions[k]);
+                    let side = |a: Vec3, b: Vec3| (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
+                    let (u, v, w) = (side(b, c), side(c, a), side(a, b));
+                    let area = u + v + w;
+                    let inside = area.abs() > 1e-9 && [u, v, w].iter().all(|s| s * area >= 0.0);
+                    inside.then(|| {
+                        let y = (u * a.y + v * b.y + w * c.y) / area;
+                        (y, [p.uvs[t[0]][0], p.uvs[t[0]][1]])
+                    })
+                })
+                .max_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(_, colour)| colour)
+        };
+        let (mut red, mut white) = (0, 0);
+        for ix in -40..=40 {
+            for iz in -40..=40 {
+                match from_above(ix as f32 * 0.02, iz as f32 * 0.02) {
+                    Some([r, g]) if r > 10.0 * g => red += 1,
+                    Some([r, g]) if r > 0.8 && g > 0.8 => white += 1,
+                    Some(other) => panic!("variant {i}: {other:?} from above"),
+                    None => {}
+                }
+            }
+        }
+        let share = white as f32 / (red + white) as f32;
+        assert!((0.12..0.5).contains(&share), "variant {i}: {share} white");
     }
 }
 

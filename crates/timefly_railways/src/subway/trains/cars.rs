@@ -6,6 +6,7 @@ use timefly_core::transport::subway::trains::{FLOOR_M, Stock};
 
 use super::super::letters::{self, Board};
 use super::super::paint::{ALL, Colour, Faces, Paint, STANDING, dim, rgb};
+use super::super::posters;
 use super::riders;
 use super::shape::{DOOR_M, EAVE_M, FOOT_M, Finish, SKIN_M, Shape};
 use super::{Car, Era, Fleet, Signs};
@@ -171,6 +172,8 @@ impl Works {
         }
         self.room(&mut inside);
         self.seats(&mut inside);
+        let mut ads = Paint::default();
+        self.cards(&mut ads, variant);
         let mut riders = Paint::default();
         riders::seat(&mut riders, &self.shape, self.cab, variant, self.era);
         let doors = self.shape.doors;
@@ -184,6 +187,7 @@ impl Works {
         Car {
             body: body.mesh(),
             inside: inside.mesh(),
+            ads: ads.mesh(),
             riders: riders.mesh(),
             shut: leaves(&[1.0, -1.0]),
             fore: leaves(&[1.0]),
@@ -792,7 +796,6 @@ impl Works {
             );
         }
         self.lamps(inside, half);
-        self.cards(inside, w);
     }
 
     fn lamps(&self, inside: &mut Paint, half: f32) {
@@ -840,12 +843,10 @@ impl Works {
     }
 
     /// The advertisements over the windows.
-    fn cards(&self, inside: &mut Paint, w: f32) {
-        const CARDS: [u32; 9] = [
-            0xe8d9b0, 0xb8402f, 0x2f6f9e, 0xf1efe6, 0xd9a42c, 0x3f7f56, 0xe6e2d8, 0x7a3f7c,
-            0xd7663b,
-        ];
+    fn cards(&self, ads: &mut Paint, variant: usize) {
         let s = &self.shape;
+        let w = s.side_m - SKIN_M;
+        let mut n = variant * 11;
         let (low, high) = (s.window_m[1] + 0.05, 2.05);
         let y = (low + high) / 2.0;
         for side in [1.0, -1.0] {
@@ -861,19 +862,10 @@ impl Works {
                 let count = ((b - a) / 0.66) as usize;
                 for i in 0..count {
                     let x = a + (i as f32 + 0.5) * (b - a) / count as f32;
-                    let n = i * 5 + k * 3 + usize::from(side > 0.0) * 4;
-                    let ground = rgb(CARDS[n % CARDS.len()]);
-                    let ink = rgb(CARDS[(n + 4) % CARDS.len()]);
                     let at = Vec2::new(-x * side, y);
                     let half = Vec2::new(0.29, (high - low) / 2.0);
-                    board.panel(inside, at, half, 0.008, dim(ground, 0.95));
-                    let line = Vec2::new(0.16, 0.022);
-                    for dy in [0.05, -0.03] {
-                        let at = at + Vec2::new(0.05, dy);
-                        board.panel(inside, at, line, 0.013, dim(ink, 0.8));
-                    }
-                    let picture = at - Vec2::X * 0.2;
-                    board.panel(inside, picture, Vec2::new(0.06, 0.09), 0.013, ink);
+                    posters::print(ads, &board, (at, half), 0.008, n, INSIDE);
+                    n += 1;
                 }
             }
         }

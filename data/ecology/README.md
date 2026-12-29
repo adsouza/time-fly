@@ -10,7 +10,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos, ducks |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
-| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
+| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice and sunflowers in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
@@ -87,6 +87,16 @@ A spot is in a range when any of its boxes holds it.
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
   wheat; the `colonial_` lists count only where and once settlers farm, by the first area of
   `data/culture/contact.json` that holds the place), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
+- `crops.json`, sunflowers: a share of the fields that would else grow maize or wheat, outside the paddies:
+  a fifth in `sunflower_belt`, 8 in 100 in `sunflower` and, in the Americas until settlers come, 10 in 100
+  in `native_sunflower`. The shares and the boxes' edges are the project's own estimates. What the dates lean on: seeds of the
+  first grown ones from the [Hayes site in Tennessee, about 4,840 years old](https://pmc.ncbi.nlm.nih.gov/articles/PMC1567861/);
+  oil [pressed for sale at Alekseevka near Voronezh about 1829](https://zonnebloemen.com/en/history/);
+  [Argentina's great expansion from 1930](https://www.ocl-journal.org/10.1051/ocl/2017043);
+  [Spain's between 1960 and the 1980s](https://country-studies.com/spain/crops.html);
+  [France's from the late 1970s, most of it in the south-west](https://www.isasunflower.org/fileadmin/documents/aaProceedings/18thISAArgentina-vol1/Markets/Current_uses_and_markets_of_the_French_Sunflower_production__1_.pdf);
+  and [Manitoba's first crushing plant by 1946 and the boom in the United States in the 1970s](https://sunflowernsa.com/all-about/history/).
+  The other dates are rough.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

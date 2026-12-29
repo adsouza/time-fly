@@ -20,9 +20,10 @@ use crate::landmarks::{ParkTreeInstance, ParkTrees};
 use crate::plants::tiles::{PlacedTile, PlantTiles};
 use crate::scatter::ScatterInstance;
 use crate::scene::obstacles::{
-    BOULDER_COLLIDER_SHARE, BoxObstacles, MAX_OBSTACLES, MovingObstacles, NearObstacles,
-    NearTreeTops, OBSTACLE_REACH_M, OBSTACLE_REBUILD_M, ObstacleSystems, SubwayObstacles,
-    SurveyObstacles, TreeTop, Underground, mobile, plant_obstacle, tree_top, with_moving,
+    BOULDER_COLLIDER_SHARE, BUTTRESS_REACH_M, BoxObstacles, MAX_OBSTACLES, MovingObstacles,
+    NearObstacles, NearTreeTops, OBSTACLE_REACH_M, OBSTACLE_REBUILD_M, ObstacleSystems,
+    SubwayObstacles, SurveyObstacles, TreeTop, Underground, buttress_obstacles, mobile,
+    plant_obstacle, tree_top, with_moving,
 };
 use crate::voxel::RockObstacles;
 
@@ -122,6 +123,9 @@ pub fn near_obstacles<'a, 'b>(
                 && let Some(o) = plant_obstacle(p)
             {
                 found.push((d, o));
+                if d <= BUTTRESS_REACH_M {
+                    found.extend(buttress_obstacles(p).map(|o| (d, o)));
+                }
             }
         }
     }
@@ -343,7 +347,9 @@ mod tests {
     use timefly_core::region::biome::{BiomeClass, VegetationEra};
 
     use super::*;
+    use crate::plants::meshes::plant_meshes;
     use crate::plants::tiles::TileKey;
+    use crate::scene::PlantLod;
     use crate::scene::obstacles::CROWN_REACH_SHARE;
     use timefly_core::vegetation::kinds::PlantKind;
     use timefly_core::vegetation::place::Plant;
@@ -413,7 +419,14 @@ mod tests {
             }
         }
         // The ground class never collides, whatever its size.
-        for kind in [GrassTuft, Moss, Mushroom, EarlyStalk, MicrobialMat] {
+        for kind in [
+            GrassTuft,
+            Moss,
+            Mushroom,
+            FlyAgaric,
+            EarlyStalk,
+            MicrobialMat,
+        ] {
             assert_eq!(kind.class(), SizeClass::Ground);
             assert!(plant_obstacle(&plant(kind, 0.0, 0.0, 2.0)).is_none());
         }
@@ -466,6 +479,75 @@ mod tests {
         let tops = near_tree_tops([].into_iter(), |_| 0.0, &near, fly);
         assert_eq!(tops.len(), 2);
         assert_eq!(tops[0].top_m, 32.0);
+    }
+
+    /// The planks round a rainforest giant's foot stop the fly where they are drawn, whichever
+    /// way the tree is turned, and leave the bays between them open.
+    #[test]
+    fn a_giants_buttresses_stop_the_fly_where_they_are_drawn() {
+        use timefly_core::vegetation::buttress::buttresses;
+        use timefly_core::vegetation::kinds::plant_variant;
+        const FLY_M: f64 = 0.1;
+        for seed in [0u32, 1 << 12, 2 << 12] {
+            let tree = Plant {
+                yaw: 1.1,
+                seed,
+                ..plant(PlantKind::ButtressTree, 4.0, -7.0, 40.0)
+            };
+            let variant = plant_variant(seed);
+            let planks: Vec<Obstacle> = buttress_obstacles(&tree).collect();
+            assert_eq!(planks.len(), 3 * buttresses(variant).len());
+            let stopped = |p: DVec3| planks.iter().any(|o| o.holds(p, FLY_M));
+            let turn = Quat::from_rotation_y(tree.yaw);
+            let world = |p: Vec3| tree.local_m + (turn * p * tree.height_m).as_dvec3();
+            // The drawn mesh's top edges, low on the tree and off its trunk.
+            let mesh = plant_meshes(PlantKind::ButtressTree, PlantLod::Full)[variant]
+                .opaque
+                .clone()
+                .unwrap();
+            let edges: Vec<Vec3> = mesh
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap()
+                .iter()
+                .map(|&p| Vec3::from(p))
+                .filter(|p| p.xz().length() > 0.045 && (0.005..0.2).contains(&p.y))
+                .collect();
+            // Two sides and the top's two edges at each of two stations or more a plank.
+            assert!(edges.len() >= 8 * buttresses(variant).len());
+            for p in edges {
+                let inside = world(p - Vec3::Y * (0.3 * p.y));
+                assert!(stopped(inside), "variant {variant}: a plank at {p} is open");
+            }
+            // Halfway round from each plank to the next, a little off the trunk.
+            let ways: Vec<f32> = buttresses(variant).iter().map(|b| b.heading).collect();
+            for (i, a) in ways.iter().enumerate() {
+                let next = ways
+                    .get(i + 1)
+                    .copied()
+                    .unwrap_or(ways[0] + std::f32::consts::TAU);
+                let mid = 0.5 * (a + next);
+                let bay = Vec3::new(mid.cos() * 0.07, 0.06, mid.sin() * 0.07);
+                assert!(!stopped(world(bay)), "variant {variant}: bay {i} is shut");
+            }
+        }
+        let oak = plant(PlantKind::BroadleafTree, 0.0, 0.0, 40.0);
+        assert_eq!(buttress_obstacles(&oak).count(), 0);
+    }
+
+    /// Only the planks near the fly are listed; a far giant is its trunk alone.
+    #[test]
+    fn only_near_giants_list_their_buttresses() {
+        let giants = vec![
+            plant(PlantKind::ButtressTree, 10.0, 0.0, 40.0),
+            plant(PlantKind::ButtressTree, 40.0, 0.0, 40.0),
+        ];
+        let tiles = [tile(SizeClass::Tree, giants.clone(), true)];
+        let near = near_obstacles(tiles.iter(), |_| 1e4, &[], [], DVec3::ZERO);
+        let planks: Vec<Obstacle> = buttress_obstacles(&giants[0]).collect();
+        assert_eq!(near.len(), planks.len() + 2);
+        assert!(planks.iter().all(|o| near.contains(o)));
+        assert_eq!(near.last().copied(), plant_obstacle(&giants[1]));
     }
 
     #[test]

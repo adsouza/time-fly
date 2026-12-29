@@ -234,13 +234,14 @@ impl Practice {
                 _ => Work::None,
             };
         }
-        if growth < RIPE {
+        // Sunflowers show in bloom, weeks before they are cut.
+        if growth < RIPE || crop == Crop::Sunflower {
             return Work::None;
         }
         let left = match crop {
             Crop::Wheat => pick(self.straw, key, SEED_LEFT),
             Crop::Corn => self.shocks.then_some(Left::Shock),
-            Crop::Rice => None,
+            Crop::Rice | Crop::Sunflower => None,
         };
         let combine = match crop {
             Crop::Rice => self.paddy.then_some(Combine::Paddy),
@@ -390,6 +391,11 @@ mod tests {
                 for j in 0..200 {
                     let growth = unit_hash([i, j], SEED_GROWTH);
                     let work = iowa.on_crop([i, j], Crop::Wheat, holding);
+                    let sunflowers = iowa.on_crop([i, j], Crop::Sunflower, holding);
+                    assert!(
+                        matches!(sunflowers, Work::None | Work::Tillage(_)),
+                        "sunflowers in bloom are not cut"
+                    );
                     if growth < TILLED {
                         tilled += 1.;
                         tractors += f32::from(matches!(work, Work::Tillage(_)));

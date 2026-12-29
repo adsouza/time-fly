@@ -1,6 +1,7 @@
 //! Silhouettes for open woodlands, mangroves on their stilt roots, larches' open cones and
-//! climbers on wet forest trees.
+//! climbers on wet forest trees, and the rainforest's giants on their buttress roots.
 use super::*;
+use timefly_core::vegetation::buttress::{TRUNK_RADIUS, buttresses};
 
 pub(in crate::plants::meshes) fn woodland(
     kind: PlantKind,
@@ -321,5 +322,81 @@ pub(in crate::plants::meshes) fn larch(v: usize, lod: PlantLod) -> PlantVariantM
         Vec3::Y,
         needle_sway(top),
     );
+    b.finish()
+}
+
+/// A rainforest giant's layout: a tall, nearly straight bare trunk under a broad, flattish crown
+/// of several boughs.
+pub(super) fn buttress_layout(v: usize) -> Broadleaf {
+    let mut rng = Rng::new(PlantKind::ButtressTree, v);
+    // The fork, the crown's middle, half width and half height, and its boughs.
+    let (trunk_h, centre_y, radius, height, count) = [
+        (0.6, 0.8, 0.36, 0.19, 7),
+        (0.64, 0.82, 0.4, 0.17, 7),
+        (0.58, 0.79, 0.32, 0.2, 6),
+    ][v];
+    let turn = rng.range(0., TAU);
+    let mut lobes = Vec::with_capacity(count + 1);
+    let mut forks = Vec::with_capacity(count + 1);
+    for k in 0..count {
+        let a = turn + TAU * (k as f32 + rng.range(-0.25, 0.25)) / count as f32;
+        let out = heading(a) * (radius * rng.range(0.55, 0.72));
+        lobes.push(Lobe {
+            centre: out + Vec3::Y * (centre_y + height * rng.range(-0.3, 0.3)),
+            radius: radius * rng.range(0.34, 0.44),
+        });
+        forks.push(Vec3::Y * (trunk_h * rng.range(0.9, 1.)));
+    }
+    lobes.push(Lobe {
+        centre: Vec3::Y * (centre_y + height * 0.35),
+        radius: radius * 0.45,
+    });
+    let trunk_top = Vec3::Y * trunk_h;
+    forks.push(trunk_top);
+    Broadleaf {
+        trunk_top,
+        bow: rng.range(0.005, 0.02),
+        bow_dir: heading(rng.range(0., TAU)),
+        base_r: TRUNK_RADIUS,
+        lobes,
+        forks,
+    }
+}
+
+/// A rainforest giant (kapok, tualang, strangler fig): plank-like buttress roots
+/// ([`buttresses`]) sweeping up into a tall bare trunk, and a broad crown held above its
+/// neighbours'. From far off its foot is only a wider trunk.
+pub(in crate::plants::meshes) fn buttress_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    let l = buttress_layout(v);
+    let (crown, extent) = envelope(&l.lobes);
+    if lod == PlantLod::Low {
+        let mut b = PlantBuilder::new(Normals::OutOfAxis);
+        let foot = l.base_r * 2.2;
+        low::trunk(&mut b, l.trunk_top, foot, l.base_r * 0.6, bark_sway(0.4));
+        low::dome_crown(&mut b, crown, extent, |y| 0.1 + 0.45 * y);
+        return b.finish();
+    }
+    let mut b = PlantBuilder::detailed(lod);
+    let mut rng = Rng::new(PlantKind::ButtressTree, v + 16);
+    b.tube(
+        PlantPart::Bark,
+        &Tube::along(
+            trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4),
+            trunk_radii(l.base_r, l.base_r * 0.7, 0.15, 4),
+            8,
+            bark_sway(0.4),
+        ),
+        |_, _| 1.,
+    );
+    for (lobe, fork) in l.lobes.iter().zip(&l.forks) {
+        branch(&mut b, *fork, lobe.centre, 0.02, (0.014, 0.006), 0.4);
+        let envelope = (crown, extent);
+        leaf_clump(&mut b, &mut rng, *lobe, 12, envelope, 0.78, (0.1, 0.4));
+    }
+    // Sized by the finished tree's height, as the colliders are.
+    let scale = b.top();
+    for plank in buttresses(v) {
+        b.buttress(plank, scale, 5, bark_sway(0.4));
+    }
     b.finish()
 }

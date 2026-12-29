@@ -16,6 +16,7 @@ pub(super) fn eligible(p: &Plant) -> bool {
             p.kind,
             BroadleafTree
                 | VineTree
+                | ButtressTree
                 | ConiferTree
                 | Larch
                 | Acacia

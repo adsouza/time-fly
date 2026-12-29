@@ -7,6 +7,7 @@
 //!   overlapping regions grow the same plants (ruling R2).
 //! - [`params`]: the constants.
 //! - [`continent`]: the continent a point's crust belongs to (Task 3, for the ecology field).
+//! - [`buttress`]: the plank roots round the rainforest's giants, for their meshes and colliders.
 //! - [`mangroves`]: where mangrove forests stand today (the ecology field's mangrove level).
 //! - [`forests`]: where forests stood at 1991 and Present and the kind of their trees (the forest
 //!   field).
@@ -18,6 +19,7 @@
 //! Task 8 builds their meshes; the shell streams tiles around the fly (`timefly::plants`).
 
 pub mod bed_life;
+pub mod buttress;
 pub mod continent;
 pub mod cultivated;
 pub mod forests;
