@@ -35,7 +35,7 @@ pub const ATTRIBUTE_SOLID: MeshVertexAttribute =
     MeshVertexAttribute::new("TimeflySolidGround", 0x7f1e_0a02, VertexFormat::Unorm8x4);
 
 /// The most boxes of flower fields a region is painted with.
-pub const FLOWER_FIELDS: usize = 4;
+pub const FLOWER_FIELDS: usize = 6;
 /// How many stretches of land in bloom the look has room for (`BLOOMS` in `terrain.wesl`).
 pub const BLOOMS: usize = 4;
 

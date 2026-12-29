@@ -189,6 +189,27 @@ fn rose([leaf, petal]: [&mut Builder; 2], root: Vec3, top: Vec3, t: f32, ripe: b
     }
 }
 
+/// A rapeseed plant: leaves clasping the stem, and once grown its branches, each ending in a
+/// spike of small yellow flowers.
+fn rapeseed([leaf, petal]: [&mut Builder; 2], root: Vec3, top: Vec3, t: f32, ripe: bool) {
+    let out = |a: f32| Vec3::new(a.cos(), 0., a.sin());
+    for j in 0..5 {
+        let at = root.lerp(top, 0.08 + j as f32 * 0.12);
+        blade(leaf, at, out(t * 1.9 + j as f32 * 2.4), 0.24, 0.07, 0.06);
+    }
+    if !ripe {
+        ear(leaf, top, top + Vec3::Y * 0.07, 0.03);
+        return;
+    }
+    ear(petal, top - Vec3::Y * 0.06, top + Vec3::Y * 0.09, 0.055);
+    for j in 0..5 {
+        let from = root.lerp(top, 0.5 + 0.07 * j as f32);
+        let tip = from + out(t * 1.9 + j as f32 * 2.4) * 0.17 + Vec3::Y * 0.36;
+        stem(leaf, from, tip, 0.005);
+        ear(petal, tip - Vec3::Y * 0.05, tip + Vec3::Y * 0.08, 0.05);
+    }
+}
+
 /// The colours of a crop's stalk, leaves, grain and petals.
 fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
     let [stalk, leaf, grain] = match (crop, ripe) {
@@ -201,10 +222,12 @@ fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
         (Sunflower, true) => [[108, 146, 58], [70, 124, 42], [84, 48, 20]],
         (Tulip, true) => [[118, 156, 84], [104, 150, 92], [0; 3]],
         (Rose, true) => [[104, 92, 50], [76, 122, 48], [0; 3]],
+        (Rapeseed, true) => [[122, 158, 76], [104, 146, 78], [0; 3]],
     };
     let petals = match crop {
         Tulip => TULIP_PETALS[colour],
         Rose => [236, 128, 168],
+        Rapeseed => [252, 232, 16],
         _ => [255, 216, 24],
     };
     [stalk, leaf, grain, petals]
@@ -220,6 +243,7 @@ pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
         Sunflower => (10, 1.7, 0.016),
         Tulip => (24, 0.42, 0.007),
         Rose => (13, 1.25, 0.01),
+        Rapeseed => (18, 1.2, 0.009),
     };
     for i in 0..count {
         let t = i as f32;
@@ -307,6 +331,7 @@ pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
             Sunflower => sunflower([&mut leaf, &mut grain, &mut petal], root, top, t, ripe),
             Tulip => tulip([&mut leaf, &mut petal], root, top, t, ripe),
             Rose => rose([&mut leaf, &mut petal], root, top, t, ripe),
+            Rapeseed => rapeseed([&mut leaf, &mut petal], root, top, t, ripe),
             Rice => {
                 for j in 0..5 {
                     let a = t + j as f32 * 2.4;

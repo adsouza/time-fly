@@ -22,22 +22,25 @@ pub enum Crop {
     Tulip,
     /// Damask roses, grown for their oil.
     Rose,
+    /// Rapeseed, and India's mustard, in yellow flower.
+    Rapeseed,
 }
 
 impl Crop {
     /// Every crop, in discriminant order.
-    pub const ALL: [Crop; 6] = [
+    pub const ALL: [Crop; 7] = [
         Crop::Wheat,
         Crop::Corn,
         Crop::Rice,
         Crop::Sunflower,
         Crop::Tulip,
         Crop::Rose,
+        Crop::Rapeseed,
     ];
 
     /// Whether its grown fields are shown in flower.
     pub fn blooms(self) -> bool {
-        matches!(self, Crop::Sunflower | Crop::Tulip | Crop::Rose)
+        !matches!(self, Crop::Wheat | Crop::Corn | Crop::Rice)
     }
 }
 
@@ -62,11 +65,13 @@ pub struct CropTable {
     pub tulip: Vec<Area>,
     pub tulip_heart: Vec<Area>,
     pub rose: Vec<Area>,
+    pub rapeseed: Vec<Area>,
+    pub rapeseed_belt: Vec<Area>,
 }
 
 impl CropTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 15] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 17] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -83,6 +88,8 @@ impl CropTable {
             ("tulip", &self.tulip),
             ("tulip_heart", &self.tulip_heart),
             ("rose", &self.rose),
+            ("rapeseed", &self.rapeseed),
+            ("rapeseed_belt", &self.rapeseed_belt),
         ]
     }
 }
@@ -108,6 +115,10 @@ const SUNFLOWER_SHARES: [f32; 3] = [0.2, 0.08, 0.1];
 const TULIP_SHARES: [f32; 2] = [0.6, 0.25];
 /// The share of the fields under roses in the valleys that grow them for their oil.
 const ROSE_SHARE: f32 = 0.25;
+/// Where in the rolls the rapeseed fields begin, clear of the sunflowers', and the share of the
+/// fields under them where they are a main crop and where they are one among many.
+const RAPESEED_FROM: f32 = 0.35;
+const RAPESEED_SHARES: [f32; 2] = [0.28, 0.12];
 
 /// How wide (m) a bulb field's bands of one colour are.
 pub const TULIP_BAND_M: f64 = 16.0;
@@ -153,13 +164,17 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
     let t = &*CROPS;
     let [belt, among, gardens] = SUNFLOWER_SHARES;
     let [heart, some] = TULIP_SHARES;
+    let [main, minor] = RAPESEED_SHARES;
     let sun = |share| [SUNFLOWER_FROM, SUNFLOWER_FROM + share];
+    let rape = |share| [RAPESEED_FROM, RAPESEED_FROM + share];
     [
         (Tulip, [0.0, heart], &t.tulip_heart, false),
         (Tulip, [0.0, some], &t.tulip, false),
         (Rose, [0.0, ROSE_SHARE], &t.rose, false),
         (Sunflower, sun(belt), &t.sunflower_belt, false),
         (Sunflower, sun(among), &t.sunflower, false),
+        (Rapeseed, rape(main), &t.rapeseed_belt, false),
+        (Rapeseed, rape(minor), &t.rapeseed, false),
         (Sunflower, sun(gardens), &t.native_sunflower, true),
     ]
     .into_iter()
@@ -360,6 +375,28 @@ mod tests {
     }
 
     #[test]
+    fn rapeseed_turns_the_fields_yellow_where_it_was_grown() {
+        let share = |year, lat, lon| {
+            let rolls = (0..1_000).map(|k| (k as f32 + 0.5) / 1_000.);
+            let grown =
+                rolls.filter(|&r| choose(YearsBp::of_year(year), lat, lon, r) == Some(Rapeseed));
+            grown.count() as f32 / 1_000.
+        };
+        let close = |a: f32, b: f32| (a - b).abs() < 0.01;
+        // Saskatchewan and Picardy since their booms, Lincolnshire once Britain joined in.
+        assert_eq!(share(1929, 52.5, -106.), 0.);
+        assert!(close(share(1991, 52.5, -106.), 0.28));
+        assert!(close(share(1991, 49.5, 2.5), 0.12) && close(share(1991, 53., -0.3), 0.12));
+        assert_eq!(share(1929, 53., -0.3), 0.);
+        // Flanders pressed it for its lamps until mineral oil came.
+        assert!(close(share(1776, 51., 3.5), 0.12));
+        assert_eq!(share(1929, 51., 3.5), 0.);
+        // Rajasthan's mustard, long since.
+        assert!(close(share(1526, 27.5, 75.5), 0.28) && close(share(2020, 27.5, 75.5), 0.28));
+        assert_eq!(share(2020, 40., -3.7), 0.);
+    }
+
+    #[test]
     fn the_painted_flower_fields_are_the_planted_ones() {
         let year = YearsBp::of_year;
         for (age, lat, lon) in [
@@ -368,6 +405,9 @@ mod tests {
             (year(1929), 42.6, 25.4),
             (YearsBp(500.), 35.5, -87.),
             (YearsBp(0.), 48.4, -122.4),
+            (YearsBp(0.), 52.5, -106.),
+            (year(1991), 49.5, 2.5),
+            (year(1776), 28., 75.),
         ] {
             let frame = RegionFrame {
                 center: geo_to_render(latlon_to_geo(lat, lon)),
@@ -411,6 +451,8 @@ mod tests {
             &t.tulip,
             &t.tulip_heart,
             &t.rose,
+            &t.rapeseed,
+            &t.rapeseed_belt,
         ];
         let apart = |a: [f64; 2], b: [f64; 2]| a[1] <= b[0] || b[1] <= a[0];
         for f in flowers.into_iter().flatten() {

@@ -105,7 +105,7 @@ struct TerrainLook {
     // Where the region's fields may be in flower, two to each part: its box (local m: west,
     // north, east, south); then the rolls of the fields under the flower (x to y) and which
     // flower (z: FLOWER_*). Zeros past the last.
-    flowers: array<vec4<f32>, 8>,
+    flowers: array<vec4<f32>, 12>,
     // The land in bloom, two to each part: its box, as above; then the flowers' colour, and how
     // much of what they cover they hide. Zeros past the last.
     blooms: array<vec4<f32>, 8>,
