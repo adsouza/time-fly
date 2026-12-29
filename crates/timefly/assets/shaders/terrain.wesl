@@ -2313,6 +2313,19 @@ fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, b
     return false;
 }
 
+const BLOOMS: u32 = 4u;
+
+// The land in bloom at xz (`vegetation::blooms`): its colour, and how much of the canopy it hides.
+fn bloom_over(xz: vec2<f32>) -> vec4<f32> {
+    for (var i = 0u; i < BLOOMS; i += 1u) {
+        let box = look.blooms[2u * i];
+        let bloom = look.blooms[2u * i + 1u];
+        if bloom.w <= 0.0 { break; }
+        if all(xz >= box.xy) && all(xz < box.zw) { return bloom; }
+    }
+    return vec4<f32>(0.0);
+}
+
 // Whether the region's part `i` with flower fields holds xz.
 fn in_flower_box(i: u32, xz: vec2<f32>) -> bool {
     let box = look.flowers[2u * i];
@@ -3179,6 +3192,8 @@ fn paint(
     // The canopy the clearing took away.
     let canopy_cleared = 0.9 * smoothstep(-0.25, 0.25, cover_free - patches) - canopy;
     var c = mix(surf.ground, surf.canopy, canopy);
+    let bloom = bloom_over(xz);
+    c = mix(c, bloom.rgb, bloom.a * canopy);
     // Tree-scale breakup inside the canopy: crowns lit and shaded.
     c = c * (1.0 + canopy * 0.12 * (n60 + 0.8 * n9));
 

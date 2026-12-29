@@ -96,6 +96,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
     let build: fn(usize, PlantLod) -> PlantVariantMeshes = match kind {
         BroadleafTree => trees::broadleaf,
         VineTree => trees::vine_tree,
+        CherryTree => trees::cherry,
         Mangrove => trees::regional::mangrove,
         Larch => trees::regional::larch,
         ButtressTree => trees::regional::buttress_tree,

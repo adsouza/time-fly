@@ -12,6 +12,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips and roses in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, Venus flytraps, and the flowers of meadows, scrub and house walls |
+| `groves.json` | `crates/timefly_core/src/vegetation/cherries.rs` | Groves of flowering cherries people planted, from Mount Yoshino to Washington's Tidal Basin |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
 | `farm_machines.json` | `crates/timefly_core/src/settlement/farm_work/mod.rs` | Tractors and combine harvesters on the fields, and the bales, stooks and haycocks a harvest leaves |
@@ -116,6 +117,17 @@ A spot is in a range when any of its boxes holds it.
   bougainvillea is [native to South America from Brazil and Peru to Argentina, and was spread from Europe's nurseries and Kew in the 19th
   century](https://en.wikipedia.org/wiki/Bougainvillea), after [Commerson found it at Rio in the 1760s](https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/AB/Bougainvillea).
   Frost keeps it off houses higher than 500 m above the sea, or 2,200 m within 28° of the equator.
+- `plants.json`, `wild_cherry` and `garden_cherry`, and `groves.json`: the game has no seasons, so every cherry is in
+  blossom. Wild ones are 9 in 100 of the broadleaved trees: *Prunus jamasakura* grows in the
+  [low mountains and secondary forests from the Kanto to Kyushu, and is said to be native to Korea](https://en.wikipedia.org/wiki/Prunus_jamasakura).
+  In Japan's towns three yard and cemetery trees in ten are cherries from 1890, as Somei-yoshino
+  [spread over the country after 1868 and in the 20th century](https://ndl.go.jp/kaleido/e/entry/9/2.html). Those shares are the
+  project's own estimates. The groves: [Mount Yoshino's, planted since the Heian period and more than 30,000 trees
+  today](https://en.wikipedia.org/wiki/Mount_Yoshino); [Ueno's by Tokugawa Iemitsu, the Sumida's under Ietsuna, and Asukayama's and
+  Gotenyama's under Yoshimune](https://ndl.go.jp/kaleido/e/entry/9/1.html), with years picked within those shoguns' lives;
+  [Washington's, 3,020 trees in 1912, planted round the Tidal Basin and in East Potomac Park by
+  1920](https://www.nps.gov/subjects/cherryblossom/history-of-the-cherry-trees.htm). The streets' cherries are in
+  `crates/timefly_core/src/settlement/city/street_trees.rs`.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

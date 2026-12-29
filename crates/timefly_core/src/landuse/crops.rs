@@ -184,32 +184,39 @@ pub struct PaintedFields {
     pub crop: Crop,
 }
 
-/// The flower fields of the region round `frame`'s centre at `age`, the nearest first, for the
-/// ground's paint. A box runs along the meridians and parallels through its own middle and the
-/// centre, so near its edges it is out by a field or so from what [`choose`] says.
-pub fn painted(frame: &RegionFrame, age: YearsBp) -> Vec<PaintedFields> {
+/// The part of `area` within [`PAINTED_M`] of `frame`'s centre in its local metres, `[west, north,
+/// east, south]`, and how far off it is (m); `None` where there is none. It runs along the
+/// meridians and parallels through its own middle and the centre.
+pub(crate) fn box_near(frame: &RegionFrame, area: &Area) -> Option<([f64; 4], f64)> {
     let (lat, lon) = geo_to_latlon(render_to_geo(frame.center));
     let reach = (PAINTED_M / EARTH_RADIUS_M).to_degrees();
     let clip = |[lo, hi]: [f64; 2], at: f64, reach: f64| {
         let [lo, hi] = [lo.max(at - reach), hi.min(at + reach)];
         (lo < hi).then_some([lo, hi])
     };
+    let [s, n] = clip(area.lat, lat, reach)?;
+    let [w, e] = clip(area.lon, lon, reach / lat.to_radians().cos().max(0.2))?;
+    let local = |lat, lon| frame.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
+    // The box's own middle, held to the part that is near.
+    let (along, up) = ((w + e) / 2.0, (s + n) / 2.0);
+    let [west, north, east, south] = [
+        local(up, w)?.0,
+        local(n, along)?.1,
+        local(up, e)?.0,
+        local(s, along)?.1,
+    ];
+    let away = f64::hypot(0f64.clamp(west, east), 0f64.clamp(north, south));
+    Some(([west, north, east, south], away))
+}
+
+/// The flower fields of the region round `frame`'s centre at `age`, the nearest first, for the
+/// ground's paint. Near the edges of a box ([`box_near`]) it is out by a field or so from what
+/// [`choose`] says.
+pub fn painted(frame: &RegionFrame, age: YearsBp) -> Vec<PaintedFields> {
+    let (lat, lon) = geo_to_latlon(render_to_geo(frame.center));
     let mut out: Vec<(f64, PaintedFields)> = flower_fields(age, native_fields(age, lat, lon))
         .filter_map(|f| {
-            let [s, n] = clip(f.area.lat, lat, reach)?;
-            let wide = reach / lat.to_radians().cos().max(0.2);
-            let [w, e] = clip(f.area.lon, lon, wide)?;
-            let local = |lat, lon| frame.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
-            // The box's own middle, held to the part that is near.
-            let (along, up) = ((w + e) / 2.0, (s + n) / 2.0);
-            let local_m = [
-                local(up, w)?.0,
-                local(n, along)?.1,
-                local(up, e)?.0,
-                local(s, along)?.1,
-            ];
-            let [west, north, east, south] = local_m;
-            let away = f64::hypot(0f64.clamp(west, east), 0f64.clamp(north, south));
+            let (local_m, away) = box_near(frame, f.area)?;
             let (rolls, crop) = (f.rolls, f.crop);
             let fields = PaintedFields {
                 local_m,

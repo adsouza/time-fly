@@ -23,7 +23,9 @@
 //!   Public Library). **Philadelphia** and then other American cities after the Revolution.
 //!
 //! **Which kinds** ([`StreetTrees::kind`]): broadleaved trees nearly everywhere (planes, limes,
-//! elms); ginkgos too in East Asia since about 1900; palms on the coasts and in the deserts of the
+//! elms); ginkgos too in East Asia since about 1900, and flowering cherries in Japan, where they
+//! also line the canals, and South Korea (cherries have been Japan's second street tree since at
+//! least 1987, after the ginkgo: NILIM Technical Note 1050); palms on the coasts and in the deserts of the
 //! warm lands; eucalypts in Australia. The shares are Claude's own.
 //!
 //! **How they are kept** ([`Guard`]): in timber before iron was cheap, in low iron railings after.
@@ -47,6 +49,10 @@ const COMMON: [(f64, [f64; 2]); 4] = [
 ];
 /// The year from which East Asia's streets have ginkgos among their trees.
 const GINKGOS_FROM_CE: f64 = 1900.0;
+/// The year from which Japan's streets and canals have flowering cherries among their trees, and
+/// South Korea's streets.
+const CHERRIES_FROM_CE: f64 = 1890.0;
+const KOREAN_CHERRIES_FROM_CE: f64 = 1960.0;
 /// The year from which a street tree's railing is iron.
 const IRON_FROM_CE: f64 = COMMON_FROM_CE;
 
@@ -136,6 +142,8 @@ pub enum StreetTreeKind {
     Ginkgo,
     Palm,
     Eucalyptus,
+    /// In blossom.
+    Cherry,
 }
 
 /// How a place plants its streets.
@@ -143,8 +151,9 @@ pub enum StreetTreeKind {
 pub struct StreetTrees {
     /// The share (0..1) of its wide streets, and of its side streets, that have trees.
     pub share: [f64; 2],
-    /// Whether they line its canals too.
+    /// Whether they line its canals too, and with what where that isn't one of the streets' kinds.
     pub quays: bool,
+    quay_kind: Option<StreetTreeKind>,
     /// The kinds, each with its share of the streets.
     kinds: &'static [(StreetTreeKind, f64)],
 }
@@ -160,6 +169,11 @@ impl StreetTrees {
             }
         }
         self.kinds[0].0
+    }
+
+    /// The kind along a canal's quay, by its `dice` in 0..1.
+    pub fn quay_kind(&self, dice: f64) -> StreetTreeKind {
+        self.quay_kind.unwrap_or_else(|| self.kind(dice))
     }
 }
 
@@ -191,9 +205,11 @@ pub fn street_trees(geo: GeoDir, year: YearCe, biome: BiomeClass) -> Option<Stre
             share = std::array::from_fn(|i| share[i].max(e.share[i]));
         }
     }
+    let cherries = country == "Japan" && year >= CHERRIES_FROM_CE;
     (share[0] > 0.0).then(|| StreetTrees {
         share,
-        quays: matches!(country, "Netherlands" | "Belgium"),
+        quays: cherries || matches!(country, "Netherlands" | "Belgium"),
+        quay_kind: cherries.then_some(StreetTreeKind::Cherry),
         kinds: kinds(country, year, biome),
     })
 }
@@ -213,7 +229,7 @@ fn common(year: YearCe) -> [f64; 2] {
 }
 
 fn kinds(country: &str, year: YearCe, biome: BiomeClass) -> &'static [(StreetTreeKind, f64)] {
-    use StreetTreeKind::{Broadleaf, Eucalyptus, Ginkgo, Palm};
+    use StreetTreeKind::{Broadleaf, Cherry, Eucalyptus, Ginkgo, Palm};
     let asia = matches!(
         country,
         "Japan" | "China" | "Republic of Korea" | "Dem. People's Republic of Korea"
@@ -227,6 +243,12 @@ fn kinds(country: &str, year: YearCe, biome: BiomeClass) -> &'static [(StreetTre
     );
     match country {
         "Australia" => &[(Broadleaf, 0.65), (Eucalyptus, 0.35)],
+        "Japan" if !warm && year >= GINKGOS_FROM_CE => {
+            &[(Broadleaf, 0.45), (Ginkgo, 0.3), (Cherry, 0.25)]
+        }
+        "Republic of Korea" if !warm && year >= KOREAN_CHERRIES_FROM_CE => {
+            &[(Broadleaf, 0.45), (Ginkgo, 0.3), (Cherry, 0.25)]
+        }
         _ if asia && !warm && year >= GINKGOS_FROM_CE => &[(Broadleaf, 0.65), (Ginkgo, 0.35)],
         // Avenues of palms came with the resorts and boulevards of the later 1800s.
         _ if year < COMMON_FROM_CE => &[(Broadleaf, 1.0)],
@@ -287,12 +309,14 @@ mod tests {
 
     #[test]
     fn each_place_has_its_own_kinds() {
-        use StreetTreeKind::{Broadleaf, Eucalyptus, Ginkgo, Palm};
+        use StreetTreeKind::{Broadleaf, Cherry, Eucalyptus, Ginkgo, Palm};
         let has = |t: &StreetTrees, kind| (0..100).any(|k| t.kind(f64::from(k) / 100.0) == kind);
         let london = at(51.51, -0.13, 2026.0, TemperateBroadleaf).unwrap();
         assert!([Ginkgo, Palm, Eucalyptus].iter().all(|&k| !has(&london, k)));
         for (lat, lon, biome, kind) in [
             (35.68, 139.76, TemperateBroadleaf, Ginkgo),
+            (35.68, 139.76, TemperateBroadleaf, Cherry),
+            (37.55, 126.99, TemperateBroadleaf, Cherry),
             (-37.81, 144.96, TemperateBroadleaf, Eucalyptus),
             (30.04, 31.24, HotDesert, Palm),
             (41.39, 2.17, Mediterranean, Palm),
@@ -301,7 +325,12 @@ mod tests {
             assert!(has(&trees, kind) && has(&trees, Broadleaf), "{kind:?}");
         }
         let tokyo = at(35.68, 139.76, 1880.0, TemperateBroadleaf).unwrap();
-        assert!(!has(&tokyo, Ginkgo));
+        assert!(!has(&tokyo, Ginkgo) && !has(&tokyo, Cherry) && !tokyo.quays);
+        // Its canals are lined with cherries; Amsterdam's are not.
+        let tokyo = at(35.68, 139.76, 1929.0, TemperateBroadleaf).unwrap();
+        assert!(tokyo.quays && tokyo.quay_kind(0.0) == Cherry);
+        let amsterdam = at(52.37, 4.90, 1929.0, TemperateBroadleaf).unwrap();
+        assert_eq!(amsterdam.quay_kind(0.0), Broadleaf);
     }
 
     #[test]
