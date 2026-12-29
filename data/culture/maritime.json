@@ -681,7 +681,7 @@
       "era": ["1990 CE", "present"],
       "hull": {"length_m": 285, "beam_m": 36, "draft_m": 8},
       "speed_mps": 10,
-      "look": "White hotel decks with window bands, orange boats and a pool.",
+      "look": "White hotel decks with window bands, orange boats and a pool; today, water slides out over the sea as well.",
       "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
       "citations": ["Princess Cruises, destinations and itineraries. https://www.princess.com/"]
     },
@@ -1642,7 +1642,7 @@
       "era": ["2009 CE", "present"],
       "hull": { "length_m": 361.8, "beam_m": 47.4, "draft_m": 9.3 },
       "speed_mps": 11,
-      "look": "Two blocks of balconies with a park and a slide between them, and two striped funnels side by side.",
+      "look": "Two blocks of balconies with a park and a slide between them, two striped funnels side by side and water slides across the stern.",
       "calls": [
         "speed: 11 m/s, about its 22 knots",
         "Sails for Ocean Circus, a made-up line."
