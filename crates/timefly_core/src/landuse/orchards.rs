@@ -27,13 +27,16 @@ pub enum FruitTree {
     Pomegranate,
     /// Bare in the autumn, its fruit still on it.
     Persimmon,
+    /// Whose pods grow from its trunk.
+    Cacao,
 }
 
 impl FruitTree {
-    pub const ALL: [FruitTree; 3] = [
+    pub const ALL: [FruitTree; 4] = [
         FruitTree::Citrus,
         FruitTree::Pomegranate,
         FruitTree::Persimmon,
+        FruitTree::Cacao,
     ];
 
     /// Its crown's colour from high above (linear), fruit and all.
@@ -42,6 +45,7 @@ impl FruitTree {
             FruitTree::Citrus => [0.075, 0.105, 0.016],
             FruitTree::Pomegranate => [0.11, 0.115, 0.03],
             FruitTree::Persimmon => [0.3, 0.12, 0.022],
+            FruitTree::Cacao => [0.035, 0.075, 0.018],
         }
     }
 }
@@ -282,6 +286,8 @@ mod tests {
         let known = [
             (Pomegranate, (35.0, 52.0), -8000, -2500),
             (Persimmon, (34.5, 136.0), 500, 1000),
+            (Cacao, (15.0, -92.3), -2500, -1500),
+            (Cacao, (6.7, -1.6), 1857, 1929),
         ];
         for (tree, (lat, lon), before, since) in known {
             assert!(

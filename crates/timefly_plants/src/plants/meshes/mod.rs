@@ -100,7 +100,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         BroadleafTree => trees::broadleaf,
         VineTree => trees::vine_tree,
         CherryTree | Jacaranda => trees::in_flower(kind),
-        Citrus | Pomegranate | Persimmon => return trees::fruit::builds(kind, lod),
+        Citrus | Pomegranate | Persimmon | Cacao => return trees::fruit::builds(kind, lod),
         Mangrove | Larch | ButtressTree => trees::regional::builder(kind),
         Acacia | Baobab | Eucalyptus => {
             return (0..PLANT_VARIANTS)

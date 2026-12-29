@@ -178,6 +178,9 @@ A spot is in a range when any of its boxes holds it.
     Cyprus since the Late](https://en.wikipedia.org/wiki/Pomegranate); China had it in the Han and New Spain in the late 16th century.
   - `Persimmon`: tended in [China for more than 2,000 years, in Japan from the 7th century and in Korea from the
     14th](https://en.wikipedia.org/wiki/Diospyros_kaki). Shown in late autumn, when the fruit hangs on almost bare boughs.
+  - `Cacao`: the [oldest traces are from south-eastern Ecuador about 3300 BC, and in Mesoamerica from 1900
+    BC](https://en.wikipedia.org/wiki/History_of_chocolate); São Tomé planted it from 1824, Ghana was the largest grower by 1911 and
+    Côte d'Ivoire by 1977. It grows wild along the upper Amazon.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept
