@@ -65,5 +65,10 @@
     {"lat": [-38, -10], "lon": [113, 154], "since_ce": 1880, "note": "Australia"},
     {"lat": [-25, 23], "lon": [155, 180], "since_ce": 1900, "note": "the western Pacific"},
     {"lat": [-25, 23], "lon": [-180, -120], "since_ce": 1880, "note": "Hawaii and Polynesia"}
-  ]
+  ],
+  "wild_cherry": [
+    {"lat": [30, 41.6], "lon": [129.4, 142.2], "note": "Kyushu, Shikoku and Honshu"},
+    {"lat": [33, 38.5], "lon": [126, 129.6], "note": "southern Korea and Jeju"}
+  ],
+  "garden_cherry": [{"lat": [30, 45.6], "lon": [129.4, 145.9], "since_ce": 1890, "note": "Japan's towns, as Somei-yoshino spread"}]
 }

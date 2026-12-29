@@ -36,6 +36,8 @@ pub const ATTRIBUTE_SOLID: MeshVertexAttribute =
 
 /// The most boxes of flower fields a region is painted with.
 pub const FLOWER_FIELDS: usize = 4;
+/// How many stretches of land in bloom the look has room for (`BLOOMS` in `terrain.wesl`).
+pub const BLOOMS: usize = 4;
 
 /// How many mine mouths `TerrainLook` carries.
 pub const MOUTHS: usize = 2;
@@ -151,6 +153,10 @@ pub struct TerrainLook {
     /// box (local m: west, north, east, south); then the rolls of the fields under the flower
     /// (from, to) and which flower (`timefly_core::landuse::crops::Crop`). Zeros past the last.
     pub flowers: [Vec4; 2 * FLOWER_FIELDS],
+    /// The [`BLOOMS`] stretches of land in bloom (`timefly_core::vegetation::blooms`), two to each:
+    /// the box (local m: west, north, east, south); then its colour (linear) and strength. Zeros
+    /// past the last.
+    pub blooms: [Vec4; 2 * BLOOMS],
 }
 
 /// The drawn ground's material.
