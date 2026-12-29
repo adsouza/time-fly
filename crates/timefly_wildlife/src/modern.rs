@@ -36,6 +36,7 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         Python | Boa => (-0.65, 0.65, 0.65, 0.04),
         Dodo => (-0.52, 0.68, 0.29, 0.06),
         GilaMonster => (-0.27, 0.24, 0.1, 0.03),
+        SunBear => (-0.62, 1., 0.3, 0.07),
         Llama => (-0.79, 0.98, 0.34, 0.082),
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
@@ -85,7 +86,7 @@ pub fn skin(s: Animal) -> coat::Skin {
         // The plates of their shells; the scales on their legs and heads are `fauna::turtle`'s.
         Tortoise | Turtle => Smooth,
         Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | GiantAnteater | SnowLeopard => Shag,
-        Giraffe | Zebra | Moose | Tiger | Lion | Leopard | IcelandicHorse | Roo => Fur,
+        Giraffe | Zebra | Moose | Tiger | Lion | Leopard | IcelandicHorse | Roo | SunBear => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | LandIguana | MarineIguana | Python | Boa => Scales,
         GilaMonster => Beads,
@@ -368,6 +369,20 @@ fn skull(s: Animal, q: f32) -> [f32; 3] {
     }
 }
 
+/// How far ahead of and below the middle of a head of size `q` the muzzle of `s` is, over `q`, and
+/// its half-sizes: a cat's short and broad with the eyes to the front, a bear's long and narrow,
+/// a sun bear's between the two, a grazer's long face sloping down to the nose.
+fn muzzle(s: Animal, q: f32) -> (f32, f32, [f32; 3]) {
+    let (ahead, drop, half) = match s {
+        Giraffe | Moose | Rhino => (1.41, 0.34, [0.78, 0.56, 0.66]),
+        Lion | Tiger | Leopard | SnowLeopard => (0.6, 0.34, [0.46, 0.42, 0.58]),
+        SunBear => (0.98, 0.26, [0.62, 0.46, 0.56]),
+        Grizzly | Polar => (1.22, 0.3, [0.72, 0.48, 0.5]),
+        _ => (1.09, 0.34, [0.78, 0.56, 0.66]),
+    };
+    (ahead, drop, half.map(|v| v * q))
+}
+
 /// How far ahead of the middle of its head, and to either side, `s` has its eyes, over the size of
 /// the head.
 fn eye(s: Animal) -> [f32; 2] {
@@ -607,7 +622,7 @@ fn stance(s: Animal) -> Stance {
     match s {
         // A polar bear has no tree out on the ice and snow: it lies down like the cats.
         Lion | Tiger | Leopard | SnowLeopard | Polar => Stance::Lying,
-        Grizzly => Stance::Rearing { clawing: false },
+        Grizzly | SunBear => Stance::Rearing { clawing: false },
         _ => Stance::Standing,
     }
 }
@@ -639,7 +654,7 @@ fn stand(s: Animal, stance: Stance, [l, h, r, w, leg]: [f32; 5]) -> Option<Stand
             [0.62 * l, h + 0.1 * r],
             [-0.62 * l, h + 0.12 * r],
         ),
-        Grizzly | Polar => (
+        Grizzly | Polar | SunBear => (
             Make::Soles,
             [0.6 * l, h + 0.1 * r],
             [-0.58 * l, h + 0.05 * r],
@@ -683,6 +698,33 @@ fn whiskers(pale: &mut Builder, s: Animal, nose: [f32; 3], [x, y, q]: [f32; 3]) 
             );
         }
     }
+}
+
+/// A sun bear's golden crescent, open to the throat, on the chest of a body `l` long to either
+/// side, `r` deep and `w` broad about `h`, with its head of size `q` at `x`, `y`.
+fn chest_mark(mark: &mut Builder, [l, h, r, w]: [f32; 4], [x, y, q]: [f32; 3]) {
+    let skin = |ahead: f32, round: f32| {
+        let (s, c) = round.sin_cos();
+        let slim = (1. - (ahead / l).powi(2)).max(0.).sqrt();
+        let body = V::new(ahead, h - r * slim * c, w * slim * s);
+        // The neck, as [`quadruped_in`] draws it.
+        let t = (ahead - 0.576 * l) / (x - 0.576 * l);
+        if t < 0. {
+            return body;
+        }
+        let thick = 0.83 * r + t * (0.82 * q - 0.83 * r);
+        let neck = V::new(ahead, h + t * (y - h) - thick * c, thick * s);
+        let out = |p: V| V::new(0., p.y - h, p.z).length();
+        if out(neck) > out(body) { neck } else { body }
+    };
+    let crescent: Vec<_> = (-6..=6)
+        .map(|i| {
+            let t = i as f32 / 6.;
+            let thin = 1. - 0.65 * t.abs();
+            (skin((0.5 + 0.3 * t * t) * l, 0.85 * t), 0.13 * r * thin)
+        })
+        .collect();
+    tube(mark, &crescent, 1.);
 }
 
 /// The tail of an elephant `l` long to either side and `r` deep about `h` (m), tufted.
@@ -811,6 +853,17 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [103, 70, 44],
             [166, 123, 81],
         ),
+        SunBear => (
+            0.55,
+            0.47,
+            0.235,
+            0.215,
+            0.66,
+            0.565,
+            0.175,
+            [46, 40, 37],
+            [208, 160, 98],
+        ),
         Lion => (
             0.91,
             0.704,
@@ -906,30 +959,24 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         Giraffe => Style::Giraffe,
         Elephant => Style::Elephant,
         Rhino => Style::Giant,
-        Grizzly | Polar => Style::Bear,
+        Grizzly | Polar | SunBear => Style::Bear,
         Lion | Leopard | SnowLeopard | Tiger | Dragon => Style::Hunter,
         _ => Style::Grazer,
     };
     let pivot = V::new(x - q * 0.36, y, 0.);
-    let bear = matches!(s, Grizzly | Polar);
-    // Heads by family: a cat's round skull over a short, broad muzzle with its eyes to the
-    // front; a bear's long, narrow muzzle; a grazer's long face sloping down to the nose.
+    let bear = matches!(s, Grizzly | Polar | SunBear);
     blob(&mut body, [x, y, 0.], skull(s, q));
-    let (snout, drop, muzzle) = if neck || s == Rhino {
-        (1.41, 0.34, [q * 0.78, q * 0.56, q * 0.66])
-    } else if cat {
-        (0.6, 0.34, [q * 0.46, q * 0.42, q * 0.58])
-    } else if bear {
-        (1.22, 0.3, [q * 0.72, q * 0.48, q * 0.5])
-    } else {
-        (1.09, 0.34, [q * 0.78, q * 0.56, q * 0.66])
-    };
+    let (snout, drop, muzzle) = muzzle(s, q);
     let nose = [x + snout * q, y - q * drop, 0.];
     let mut pale = Builder::default();
     if s != Elephant {
-        // A grizzly's muzzle is paler than its coat.
+        // A grizzly's muzzle is paler than its coat, and a sun bear's up to its eyes.
         blob(
-            if s == Grizzly { &mut trim } else { &mut body },
+            if matches!(s, Grizzly | SunBear) {
+                &mut trim
+            } else {
+                &mut body
+            },
             nose,
             muzzle,
         );
@@ -942,6 +989,10 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [nose[0] + muzzle[0] * 0.86, nose[1] + 0.033, 0.],
             [q * 0.164, q * 0.16, muzzle[2] * 0.44],
         );
+    }
+    if s == SunBear {
+        let brow = [x + 0.6 * q, y + 0.08 * q, 0.];
+        blob(&mut trim, brow, [q * 0.5, q * 0.42, q * 0.68]);
     }
     if cat {
         whiskers(&mut pale, s, nose, [x, y, q]);
@@ -1084,7 +1135,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             &mut face,
             V::new(nose[0] - q * 0.41, y - q * 0.7, 0.),
             q,
-            coat,
+            if s == SunBear { mark } else { coat },
             1.02,
         );
     }
@@ -1093,6 +1144,9 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let mut trim = mane_hair;
     if s == Grizzly {
         blob(&mut trim, [0.46, 1.214, 0.], [0.462, 0.371, 0.421]);
+    }
+    if s == SunBear {
+        chest_mark(&mut trim, [l, h, r, w], [x, y, q]);
     }
     if s == Elephant {
         let mut trunk = Builder::default();
@@ -1252,7 +1306,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     // and shaggy), the grizzly's muzzle, the polar bear's and tapir's ears.
     let trim_skin = match s {
         Lion => Some(Skin::Shag),
-        Grizzly | Polar | Tapir => Some(skin(s)),
+        Grizzly | Polar | SunBear | Tapir => Some(skin(s)),
         _ => None,
     };
     if let Some(trim_skin) = trim_skin {
@@ -1341,6 +1395,7 @@ fn bear_shape(s: Animal) -> Option<[f32; 5]> {
     let [l, h, r, w] = match s {
         Polar => [1.12, 0.934, 0.55, 0.504],
         Grizzly => [0.99, 0.907, 0.575, 0.516],
+        SunBear => [0.55, 0.47, 0.235, 0.215],
         _ => return None,
     };
     Some([l, h, r, w, w * 0.365])
@@ -1416,21 +1471,28 @@ fn rear(
         })
         .collect();
     let (mut legs, mut claws) = (Builder::default(), Builder::default());
+    let k = l / 0.99;
     for d in [-1., 1.] {
         let z = d * 0.55 * w;
-        let knee = V::new(hip.x + 0.14, 0.45 * h, z);
+        let knee = V::new(hip.x + 0.14 * k, 0.45 * h, z);
         let ankle = V::new(hip.x - 0.02, leg * 0.5, z);
         oval(
             &mut legs,
-            V::new(hip.x - 0.04, h - 0.12, d * 0.5 * w),
-            V::new(0.3, 0.42, 0.24) * (l / 0.99),
+            V::new(hip.x - 0.04 * k, h - 0.12 * k, d * 0.5 * w),
+            V::new(0.3, 0.42, 0.24) * k,
         );
-        taper(&mut legs, V::new(hip.x, h - 0.1, z), knee, leg * 1.5, leg);
+        taper(
+            &mut legs,
+            V::new(hip.x, h - 0.1 * k, z),
+            knee,
+            leg * 1.5,
+            leg,
+        );
         taper(&mut legs, knee, ankle, leg, leg * 0.8);
         // The broad sole flat on the ground.
         oval(
             &mut legs,
-            V::new(hip.x + 0.1, leg * 0.42, z),
+            V::new(hip.x + 0.1 * k, leg * 0.42, z),
             V::new(leg * 1.6, leg * 0.42, leg * 0.95),
         );
     }

@@ -2,7 +2,8 @@
 //!
 //! Beyond [`FACES_M`] the terrain's paint shows the rows. Nearer, their faces are drawn by squares
 //! of [`FACES_SIDE_M`], and close by also what they stand on, by squares of [`FRAMES_SIDE_M`],
-//! a few squares a frame. The towers are drawn for kilometres.
+//! a few squares a frame. The towers are drawn for kilometres, and the sheep that graze between
+//! the panels ([`timefly_settlement::solar_flock`]) as far as a farm's.
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Weak};
@@ -13,10 +14,14 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::settlement::farms::{Livestock, herded};
+use timefly_core::settlement::sites::biome_at;
 use timefly_core::settlement::solar::{Kind, towers_near};
 use timefly_core::terrain::{blended_water, drawn_ground_m};
 use timefly_settlement::solar::{self as models, Fields, Mirror, Posed, Square, Stand, Tower};
+use timefly_settlement::solar_flock::{self, Doing};
 
+use super::livestock::{ANIMAL_RANGE_M, LivestockAssets, graze};
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds};
 use crate::scene::{PlantView, REGION_SUN_DIRECTION, TERRAIN_LAYER};
@@ -29,6 +34,8 @@ const FACES_SIDE_M: f64 = 256.0;
 /// The same for what they stand on.
 const FRAMES_M: f64 = 330.0;
 const FRAMES_SIDE_M: f64 = 128.0;
+/// How far (m) a flock's square may be from the fly for its sheep to be in sight.
+const FLOCK_M: f64 = ANIMAL_RANGE_M.end as f64 + solar_flock::SIDE_M;
 /// They fade over this last share of the way, and are kept a little past it.
 const FADE: f32 = 0.12;
 const KEPT: f64 = 1.08;
@@ -45,16 +52,18 @@ const SOLID_M: f32 = 40.0;
 enum Tier {
     Faces,
     Frames,
+    Flock,
 }
 
 impl Tier {
-    const ALL: [Tier; 2] = [Tier::Faces, Tier::Frames];
+    const ALL: [Tier; 3] = [Tier::Faces, Tier::Frames, Tier::Flock];
 
     /// Its squares' side, and how far it is drawn (m).
     fn sizes(self) -> (f64, f64) {
         match self {
             Tier::Faces => (FACES_SIDE_M, FACES_M),
             Tier::Frames => (FRAMES_SIDE_M, FRAMES_M),
+            Tier::Flock => (solar_flock::SIDE_M, FLOCK_M),
         }
     }
 
@@ -74,6 +83,8 @@ type Id = (Tier, [i64; 2]);
 pub struct Sight {
     /// None for a tower.
     pub kind: Option<Kind>,
+    /// What it does, if it is a sheep there.
+    pub sheep: Option<Doing>,
     pub at: DVec3,
     /// The way that it faces, along the ground.
     pub facing: Vec2,
@@ -114,7 +125,10 @@ impl SolarDrawn {
 /// One region's.
 struct Land {
     grid: Weak<RegionGrid>,
-    lat: f64,
+    /// Its middle's latitude and longitude.
+    place: (f64, f64),
+    /// Whether sheep are kept there.
+    sheep: bool,
     /// The towers, with their feet's heights (m).
     spots: Vec<(Tower, f32)>,
     towers: Vec<(Entity, Sight)>,
@@ -201,6 +215,7 @@ pub(super) fn draw(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     (mut meshes, mut materials, mut images): Stores,
+    livestock: Option<Res<LivestockAssets>>,
     mut solar: ResMut<SolarDrawn>,
 ) {
     let Some(view) = view else {
@@ -227,12 +242,23 @@ pub(super) fn draw(
     {
         land.look_through(&mut commands, &view);
     }
+    if livestock.is_none() {
+        // The sheep wait for what they are drawn with, and the rows do not wait for them.
+        let rows = |(tier, _): &Id| *tier != Tier::Flock;
+        land.waiting.make_contiguous().sort_by_key(|id| !rows(id));
+        if !land.waiting.front().is_some_and(rows) {
+            return;
+        }
+    }
     for _ in 0..BUILT {
         let Some(id) = land.waiting.pop_front() else {
             break;
         };
         let look = look.get_or_insert_with(|| Look::new(&mut materials, &mut images));
-        let built = land.build(&mut commands, &mut meshes, look, &view, id);
+        let built = match (id.0, &livestock) {
+            (Tier::Flock, Some(animals)) => land.stock(&mut commands, animals, &view, id),
+            _ => land.build(&mut commands, &mut meshes, look, &view, id),
+        };
         land.squares.insert(id, built);
     }
 }
@@ -268,7 +294,8 @@ impl Land {
         });
         Land {
             grid: Arc::downgrade(&view.grid),
-            lat,
+            place: (lat, lon),
+            sheep: herded(lat, lon, spec.snapshot).contains(&Livestock::Sheep),
             spots: spots.collect(),
             towers: Vec::new(),
             looked: None,
@@ -300,6 +327,7 @@ impl Land {
             stand_solid(commands, root, model.solid);
             let sight = Sight {
                 kind: None,
+                sheep: None,
                 at,
                 facing: Vec2::Y,
             };
@@ -342,6 +370,44 @@ impl Land {
         self.waiting = wanted.into();
     }
 
+    /// The flock on a square, if there is one.
+    fn stock(
+        &self,
+        commands: &mut Commands,
+        animals: &LivestockAssets,
+        view: &PlantView,
+        (tier, at): Id,
+    ) -> Vec<(Entity, Sight)> {
+        let square = tier.square(at);
+        let m = square.middle;
+        let grassy = biome_at(&view.grid, view.grid.spec.snapshot, m.x, m.y, 0);
+        if !self.sheep || !grassy.is_some_and(solar_flock::grassy) {
+            return Vec::new();
+        }
+        let fields = Fields::new(view.grid.surveyed_land(), square);
+        let sheep = solar_flock::flock(&fields, at, self.place, REGION_SUN_DIRECTION);
+        let sheep = sheep.iter().filter_map(|s| {
+            let (ground, afloat) = ground_m(view, s.at);
+            (!afloat).then(|| {
+                let local_m = DVec3::new(s.at.x, ground.into(), s.at.y);
+                let anchor = ScatterAnchor { local_m };
+                let root = commands
+                    .spawn((anchor, Transform::default(), Visibility::Inherited))
+                    .id();
+                graze(commands, animals, root, s);
+                let sight = Sight {
+                    kind: Some(s.rows.kind),
+                    sheep: Some(s.doing),
+                    at: local_m,
+                    // Along the rows, whichever way it is turned.
+                    facing: Vec2::from_angle(f32::from(s.rows.axis_deg).to_radians()),
+                };
+                (root, sight)
+            })
+        });
+        sheep.collect()
+    }
+
     fn build(
         &self,
         commands: &mut Commands,
@@ -361,7 +427,7 @@ impl Land {
             built: Vec::new(),
         };
         for (rows, runs) in models::runs(&fields, square) {
-            let stand = Stand::new(rows, square.middle, self.lat, REGION_SUN_DIRECTION);
+            let stand = Stand::new(rows, square.middle, self.place.0, REGION_SUN_DIRECTION);
             let pieces = models::pieces(&stand, &runs, base, |p| ground_m(view, p));
             let turn = Quat::from_rotation_y(stand.yaw());
             // The sunward side of the longest row's middle.
@@ -381,6 +447,7 @@ impl Land {
                     let mesh = meshes.add(models::faces_mesh(&stand, &pieces));
                     site.stand(drawn(mesh, paint.clone(), reach), turn, sight, None);
                 }
+                Tier::Flock => {}
                 Tier::Frames => {
                     let solid = models::solid(&stand, &runs, &pieces);
                     // Rows afloat are solid too, though they stand on nothing that shows.
@@ -411,7 +478,7 @@ impl Land {
             let sight = (Kind::Mirrors, first.at.with_y(0.), first.facing);
             let (mesh, paint, solid) = match tier {
                 Tier::Faces => (models::mirrors_mesh(&posed), &look.glass, None),
-                Tier::Frames => {
+                _ => {
                     let solid = models::mirrors_solid(&posed).collect();
                     (models::posts_mesh(&posed), &look.steel, Some(solid))
                 }
@@ -475,6 +542,7 @@ impl Site<'_, '_, '_> {
         }
         let sight = Sight {
             kind: Some(kind),
+            sheep: None,
             at: self.origin + at.as_dvec3(),
             facing: Vec2::new(faces.x, faces.z).normalize_or(Vec2::Y),
         };

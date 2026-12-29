@@ -40,3 +40,5 @@ by `python3 packaging/fetch_tables.py`.
 | `solar_osm.bin`: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through [Overture Maps](https://overturemaps.org) `base/infrastructure` 2026-12-16.0 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and so is the table |
 | `solar_sam.bin`: TransitionZero, [Solar Asset Mapper](https://zenodo.org/records/20843067) (TZ-SAM), outlines made simpler and kinds added | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial), and so is the table |
 | `solar_plants.json`: read off [Landsat 5](https://www.usgs.gov/landsat-missions) (USGS, public domain) and Copernicus Sentinel-2 pictures | the repository's own |
+
+The sheep that graze between some farms' panels are made up: which farms let a flock in is not mapped.

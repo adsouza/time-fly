@@ -603,6 +603,10 @@ pub fn named_models() -> Vec<(String, Model)> {
         "modern_clawing_Grizzly".into(),
         modern::clawing_bear(modern::Animal::Grizzly),
     ));
+    all.push((
+        "modern_clawing_SunBear".into(),
+        modern::clawing_bear(modern::Animal::SunBear),
+    ));
     all.push(("modern_draped_Leopard".into(), modern::draped_leopard()));
     for coat in 1..horses::COATS.len() {
         all.push((format!("modern_IcelandicHorse_{coat}"), horses::model(coat)));

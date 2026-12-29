@@ -240,18 +240,19 @@ fn posed_animals_take_their_tree_or_leave_the_tile_as_their_kind_does() {
     });
     let oak = tree_with(PlantKind::BroadleafTree, &[18.], |_, bare| bare >= 2.4);
     let kind = |a: Animal| modern::BASE + a as usize;
-    let pose = |forest: &[Plant], a: Animal| {
+    let up = |a, p: &Plant| on_foot::up(kind(a), p.seed) != kind(a);
+    let pose_of = |forest: &[Plant], a: Animal, walks: bool| {
         let mut s = survey(&v, &[]);
         s.habitat.forest = forest;
         let mut plan = Plan {
             s: &s,
             out: Vec::new(),
         };
-        let done = posed(
-            &mut plan,
-            kind(a),
-            &forest.first().copied().unwrap_or(acacia),
-        );
+        let first = (0..)
+            .map(|seed| Plant { seed, ..acacia })
+            .find(|p| up(a, p) == walks)
+            .unwrap();
+        let done = posed(&mut plan, kind(a), &first);
         let models: Vec<usize> = plan
             .out
             .iter()
@@ -261,11 +262,20 @@ fn posed_animals_take_their_tree_or_leave_the_tile_as_their_kind_does() {
             .collect();
         (done, models)
     };
+    let pose = |forest: &[Plant], a| pose_of(forest, a, false);
     assert_eq!(
         pose(&[acacia], Animal::Leopard),
         (true, vec![boughs::DRAPED])
     );
     assert_eq!(pose(&[oak], Animal::Grizzly), (true, vec![bears::CLAWING]));
+    assert_eq!(
+        pose(&[oak], Animal::SunBear),
+        (true, vec![bears::SUN_CLAWING])
+    );
+    // One that is up for a walk leaves the trunk alone.
+    for bear in [Animal::Grizzly, Animal::SunBear] {
+        assert_eq!(pose_of(&[oak], bear, true), (false, vec![]));
+    }
     assert_eq!(pose(&[], Animal::Giraffe), (true, vec![]));
     assert_eq!(pose(&[], Animal::Moose), (false, vec![]));
     assert_eq!(pose(&[], Animal::Zebra), (false, vec![]));

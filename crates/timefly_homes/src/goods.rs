@@ -656,26 +656,31 @@ pub(crate) fn slab(m: &mut Maker, w: f32, ware: Ware) {
 
 /// A low stand behind the window with what the shop is proudest of.
 pub(crate) fn display(m: &mut Maker, w: f32, ware: Ware) {
+    display_beside(m, w, ware, 0.0);
+}
+
+/// A [`display`] with `free` metres in its middle left for something else to stand on, at
+/// [`DISPLAY_M`].
+pub(crate) fn display_beside(m: &mut Maker, w: f32, ware: Ware, free: f32) {
     let wood = m.style.wood;
     m.mid(S::Wood, wood, w, [0.0, 0.6], [0.0, 0.5]);
     m.mid(S::Cloth, tint(0xe8e2d4), w, [0.6, 0.012], [0.0, 0.5]);
-    m.mid(S::Wood, wood, w, [0.6, 0.16], [0.0, 0.2]);
-    fill(
-        m,
-        ware,
-        [-w / 2.0 + 0.05, w / 2.0 - 0.05],
-        0.612,
-        [0.24, 0.48],
-    );
-    fill(
-        m,
-        ware,
-        [-w / 2.0 + 0.05, w / 2.0 - 0.05],
-        0.76,
-        [0.02, 0.19],
-    );
+    let sides: &[[f32; 2]] = if free > 0.0 {
+        &[[-w / 2.0, -free / 2.0], [free / 2.0, w / 2.0]]
+    } else {
+        &[[-w / 2.0, w / 2.0]]
+    };
+    for &[from, to] in sides.iter().filter(|s| s[1] - s[0] > 0.1) {
+        m.block(S::Wood, wood, [from, 0.6, 0.0], [to, 0.76, 0.2]);
+        let along = [from + 0.05, to - 0.05];
+        fill(m, ware, along, DISPLAY_M, [0.24, 0.48]);
+        fill(m, ware, along, 0.76, [0.02, 0.19]);
+    }
     m.solid(w, [0.0, 0.8], [0.0, 0.5]);
 }
+
+/// How high the front of a [`display`] is.
+pub(crate) const DISPLAY_M: f32 = 0.612;
 
 /// A stepped stand of `ware`, `w` wide.
 pub(crate) fn stand_of(m: &mut Maker, w: f32, ware: Ware) {

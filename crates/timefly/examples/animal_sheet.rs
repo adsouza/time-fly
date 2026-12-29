@@ -108,9 +108,6 @@ fn main() -> Result<(), String> {
             .collect();
         (name, parts)
     });
-    let farm = livestock_sheet()
-        .into_iter()
-        .map(|(name, mesh)| (name, vec![(mesh, Paint::Hide)]));
     let wires = Plumage::ALL.map(|plumage| {
         let bird = wire_birds::model(plumage);
         let parts = [bird.body, bird.head].map(|mesh| (mesh, Paint::Hide));
@@ -191,6 +188,13 @@ fn main() -> Result<(), String> {
     let mut target = Image::new_target_texture(width, height, TextureFormat::Rgba8UnormSrgb, None);
     target.asset_usage = RenderAssetUsages::RENDER_WORLD;
     let target = world.resource_mut::<Assets<Image>>().add(target);
+    let farm = livestock_sheet(&mut world.resource_mut::<Assets<Image>>())
+        .into_iter()
+        .map(|(name, parts)| {
+            let paint = |look: Option<_>| look.map_or(Paint::Hide, |l| Paint::Skin(Box::new(l)));
+            let parts = parts.into_iter().map(|(mesh, look)| (mesh, paint(look)));
+            (name, parts.collect())
+        });
     let sea = sea_animal_sheet_models(&mut world.resource_mut::<Assets<Image>>())
         .into_iter()
         .map(|(name, parts)| {

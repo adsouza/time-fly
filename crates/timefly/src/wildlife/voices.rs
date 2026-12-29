@@ -26,6 +26,7 @@ pub(super) fn of_kind(kind: usize) -> Option<Voice> {
         herds::LIONESS => v(Growl, 1.05),
         k if k == desert::BASE || k == desert::BASE + 1 => v(Grunt, 0.75),
         bears::CLAWING => Voice::of(BearGrowl),
+        bears::SUN_CLAWING => return living(Animal::SunBear),
         boughs::DRAPED => v(Growl, 1.1).at(-4.),
         // A horse in another coat, or nothing that calls.
         _ => {
@@ -166,7 +167,7 @@ fn living(animal: Animal) -> Option<Voice> {
         IcelandicHorse => Voice::of(Snort),
         Tapir => v(Snort, 0.9).at(-3.),
         Moose => v(Deer, 0.75),
-        Roo => v(Grunt, 1.3).at(-6.),
+        Roo | SunBear => v(Grunt, 1.3).at(-6.),
         Grizzly => Voice::of(BearGrowl),
         Polar => v(BearGrowl, 0.9),
         Gorilla => v(Ape, 0.85),

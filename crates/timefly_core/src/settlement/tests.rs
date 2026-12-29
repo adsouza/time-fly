@@ -685,6 +685,32 @@ fn boulders_keep_off_solar_farms() {
     assert_eq!(stones(&g), 0);
 }
 
+/// Between a solar farm's rows the wild grass is kept short.
+#[test]
+fn grass_is_short_on_solar_farms() {
+    use crate::region::land_cover::Survey;
+    use crate::settlement::solar::{Kind, Rows};
+    let mut g = grid_at(centre(), BiomeClass::Steppe, 0, rolling);
+    let tile = SiteTile {
+        min_m: [-60.0; 2],
+        size_m: class_tile_m(SizeClass::Ground),
+    };
+    let tallest = |g: &RegionGrid| {
+        let field = PlantField::new(g, LodSettings::region());
+        let plants = place_tile(&field, SizeClass::Ground, tile);
+        assert!(!plants.is_empty());
+        plants.iter().map(|p| p.height_m).fold(0.0f32, f32::max)
+    };
+    assert!(tallest(&g) > 0.5);
+    let code = 6 | Rows::at(Kind::Fixed, 0, 40.).code();
+    let far = 9_000.0;
+    g.inner.set_surveyed_land(Survey::from_rows(vec![
+        [-far, -far, far, -far],
+        [0., far, code as f32, -2.],
+    ]));
+    assert!(tallest(&g) <= 0.2);
+}
+
 /// Field boulders keep off a town's built-up ground and off a village's footprints and paths;
 /// those outside are unchanged.
 #[test]

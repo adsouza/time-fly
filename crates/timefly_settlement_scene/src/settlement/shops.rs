@@ -254,15 +254,9 @@ fn fill_shops(
 
 /// The shops within reach of `eye` that have rooms, the nearest first, with how far they are.
 fn near(tiles: &SettlementTiles, eye: DVec3) -> Vec<(f32, Front)> {
-    let reach = f64::from(REACH_M);
-    let tiles = tiles
-        .shown
-        .iter()
-        .filter(|(key, _)| key.distance_m(eye.xz()) < reach);
-    let streets = tiles.flat_map(|(_, t)| t.layout.survey.chunks.values());
     let away = |f: Front| ((f.foot().distance(eye)) as f32, f);
-    let mut near: Vec<(f32, Front)> = streets
-        .flat_map(|c| &c.street)
+    let mut near: Vec<(f32, Front)> = tiles
+        .street_near(eye.xz(), REACH_M.into())
         .filter_map(Front::of)
         .map(away)
         .filter(|(d, _)| *d < REACH_M)

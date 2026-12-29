@@ -1,4 +1,5 @@
-//! Grizzlies reared up against a tree, clawing at its bark. A grizzly with no tree near enough
+//! Grizzlies and sun bears reared up against a tree, clawing at its bark, as a sun bear does after
+//! bees' nests and grubs. One with no tree near enough
 //! rears on its own and sniffs the air ([`modern::Stance::Rearing`]). Polar bears, out on the
 //! ice and snow with no trees, lie down.
 use super::*;
@@ -10,11 +11,14 @@ use timefly_core::vegetation::{
 
 /// The clawing grizzly's model, after the camels.
 pub const CLAWING: usize = desert::BASE + 2;
+/// The clawing sun bear's.
+pub const SUN_CLAWING: usize = CLAWING + 1;
 
 /// The clawing model for `s`, if it is a bear.
 pub fn clawing_model(s: Animal) -> Option<usize> {
     match s {
         Animal::Grizzly => Some(CLAWING),
+        Animal::SunBear => Some(SUN_CLAWING),
         _ => None,
     }
 }

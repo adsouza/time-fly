@@ -312,6 +312,7 @@ fn setup(
     parts.push(build(desert::camel(true), None));
     assert_eq!(parts.len(), bears::CLAWING);
     parts.push(build(modern::clawing_bear(modern::Animal::Grizzly), None));
+    parts.push(build(modern::clawing_bear(modern::Animal::SunBear), None));
     assert_eq!(parts.len(), boughs::DRAPED);
     parts.push(build(modern::draped_leopard(), None));
     // The horse's other coats, on the same meshes.
@@ -637,6 +638,7 @@ fn find_of(kind: usize) -> Find {
     match on_foot::resting(kind) {
         herds::LIONESS => living(Lion),
         bears::CLAWING => living(Grizzly),
+        bears::SUN_CLAWING => living(SunBear),
         boughs::DRAPED => living(Leopard),
         bamboo::GROVE => Find::phenomenon(Phenomenon::BambooGrove),
         k if k == drinking::BASE => living(Elephant),

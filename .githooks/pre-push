@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Refuses a push whose changed crates have had no test times recorded, so that slow tests are found
+# before they take CI's time. It takes under a second and builds nothing; the timing itself is
+# done beforehand, where the tests are built, by `tools/dev/test-times.py --record`.
+#
+# Enable once per checkout, with the pre-commit hook:
+#   git config core.hooksPath .githooks
+# Skip for one push with `git push --no-verify`.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+exec python3 tools/dev/test-times.py --hook

@@ -9,7 +9,8 @@ use bevy_math::{Vec2, vec2};
 use timefly_texgen::{hash3, smooth, unit};
 
 use super::canvas::{Rgb, rgb};
-use super::{cover, oval, slab};
+use super::screen::{Screen, mixed};
+use super::{cover, oval};
 
 /// The picture's size (texels), as wide as today's screens.
 pub const SIZE: [u32; 2] = [320, 180];
@@ -76,60 +77,28 @@ impl Picture {
     }
 }
 
-fn mixed(a: Rgb, b: Rgb, t: f32) -> Rgb {
-    [0, 1, 2].map(|k| a[k] + (b[k] - a[k]) * t)
-}
-
-/// A picture that is being drawn.
-#[derive(Clone)]
-struct Screen(Vec<Rgb>);
-
-impl Screen {
-    fn new(ground: u32) -> Self {
-        Self(vec![rgb(ground); (SIZE[0] * SIZE[1]) as usize])
-    }
-
-    /// Paints `c` over the box from `lo` to `hi`, as much of it as `share` says for each texel's
-    /// middle.
-    fn paint(&mut self, lo: Vec2, hi: Vec2, c: Rgb, share: impl Fn(Vec2) -> f32) {
-        let [wide, high] = SIZE;
-        for y in lo.y.max(0.0) as u32..(hi.y.ceil().max(0.0) as u32).min(high) {
-            for x in lo.x.max(0.0) as u32..(hi.x.ceil().max(0.0) as u32).min(wide) {
-                let on = &mut self.0[(y * wide + x) as usize];
-                *on = mixed(*on, c, share(vec2(x as f32 + 0.5, y as f32 + 0.5)));
-            }
-        }
-    }
-
-    fn block(&mut self, [x, y]: [f32; 2], [w, h]: [f32; 2], c: u32) {
-        let (lo, size) = (vec2(x, y), vec2(w, h));
-        let edge = |p| cover(slab(p, lo + size / 2.0, size / 2.0));
-        self.paint(lo, lo + size, rgb(c), edge);
-    }
-
-    /// The `n`th line of words, its middle at `x` and its top at `y`.
-    fn words(&mut self, n: usize, [x, y]: [f32; 2]) {
-        let [wide, high] = LINE;
-        let lo = vec2(x - wide as f32 / 2.0, y);
-        let line = &WORDS[n * wide * high..][..wide * high];
-        self.paint(lo, lo + vec2(wide as f32, high as f32), [1.0; 3], |p| {
-            let q = p - lo;
-            f32::from(line[q.y as usize * wide + q.x as usize]) / 255.0
-        });
-    }
+/// Writes the `n`th line of words, its middle at `x` and its top at `y`.
+fn words(screen: &mut Screen, n: usize, [x, y]: [f32; 2]) {
+    let [wide, high] = LINE;
+    let lo = vec2(x - wide as f32 / 2.0, y);
+    let line = &WORDS[n * wide * high..][..wide * high];
+    screen.paint(lo, lo + vec2(wide as f32, high as f32), [1.0; 3], |p| {
+        let q = p - lo;
+        f32::from(line[q.y as usize * wide + q.x as usize]) / 255.0
+    });
 }
 
 /// The page while the game loads, `t` seconds in.
 fn loading(t: f32) -> Screen {
     static PAGE: OnceLock<Screen> = OnceLock::new();
     let page = PAGE.get_or_init(|| {
-        let mut page = Screen::new(GROUND);
+        let mut page = Screen::new(SIZE, GROUND);
         let preview = Picture::unpacked(PREVIEW);
         let [wide, high] = preview.size;
         let (left, top) = ((SIZE[0] as usize - wide) / 2, 12);
         for y in 0..high {
             let from = (top + y) * SIZE[0] as usize + left;
-            page.0[from..from + wide].copy_from_slice(&preview.texels[y * wide..][..wide]);
+            page.texels[from..from + wide].copy_from_slice(&preview.texels[y * wide..][..wide]);
         }
         let [at, size] = BAR;
         page.block(at, size, 0x30485a);
@@ -137,7 +106,7 @@ fn loading(t: f32) -> Screen {
     });
     let mut screen = page.clone();
     let line = STAGES[..PRESENT].iter().rposition(|s| s.0 <= t);
-    screen.words(line.unwrap_or(0), [160.0, 142.0]);
+    words(&mut screen, line.unwrap_or(0), [160.0, 142.0]);
     let [at, size] = BAR;
     screen.block(at, [size[0] * filled(t), size[1]], LIGHT);
     screen
@@ -166,21 +135,21 @@ struct Spot {
 
 /// The sky with its stars, and the globe's texels before it.
 fn space() -> (Screen, Vec<Spot>) {
-    let mut sky = Screen::new(0x05070d);
+    let mut sky = Screen::new(SIZE, 0x05070d);
     for k in 0..150 {
         let at = |i: u32, size: u32| (hash3(k, i, 11) % size) as usize;
         let bright = 0.25 + 0.6 * unit(hash3(k, 2, 11)).powi(3);
-        sky.0[at(1, SIZE[1]) * SIZE[0] as usize + at(0, SIZE[0])] = [bright; 3];
+        sky.texels[at(1, SIZE[1]) * SIZE[0] as usize + at(0, SIZE[0])] = [bright; 3];
     }
     let mut spots = Vec::new();
-    for texel in 0..sky.0.len() {
+    for texel in 0..sky.texels.len() {
         let [x, y] = [texel % SIZE[0] as usize, texel / SIZE[0] as usize];
         let off = (vec2(x as f32 + 0.5, y as f32 + 0.5) - MIDDLE) / RADIUS;
         let far = off.length();
         let share = cover((far - 1.0) * RADIUS);
         // The air glows a little past the edge.
         let glow = 0.4 * (1.0 - (far - 1.0) / 0.09).clamp(0.0, 1.0).powi(2);
-        sky.0[texel] = mixed(sky.0[texel], rgb(0x6fa8e0), glow);
+        sky.texels[texel] = mixed(sky.texels[texel], rgb(0x6fa8e0), glow);
         if share == 0.0 {
             continue;
         }
@@ -242,7 +211,7 @@ fn globe(t: f32) -> Screen {
     for spot in spots {
         let land = earth.at(spot.map.x + faces, spot.map.y);
         let lit = mixed(land.map(|c| c * spot.light), rgb(0x9cc8f0), spot.haze);
-        let on = &mut screen.0[spot.texel];
+        let on = &mut screen.texels[spot.texel];
         *on = mixed(*on, lit, spot.share);
     }
     // The slider of time, at its end.
@@ -256,7 +225,7 @@ fn globe(t: f32) -> Screen {
     screen.paint(knob - 6.0, knob + 6.0, rgb(LIGHT), |p| {
         cover(p.distance(knob) - 4.5)
     });
-    screen.words(PRESENT, [to - 4.0, SLIDER_Y + 5.0]);
+    words(&mut screen, PRESENT, [to - 4.0, SLIDER_Y + 5.0]);
     let bob = vec2((t * 0.9).sin() * 5.0, (t * 1.7).sin() * 3.0);
     fly(&mut screen, MIDDLE + vec2(0.0, 28.0) + bob, t);
     screen
@@ -277,7 +246,7 @@ pub fn picture(t: f32) -> Vec<u8> {
         let [r, g, b] = c.map(|c| ((c * shown).clamp(0.0, 1.0) * 255.0) as u8);
         [r, g, b, 255]
     };
-    screen.0.into_iter().flat_map(texel).collect()
+    screen.texels.into_iter().flat_map(texel).collect()
 }
 
 #[cfg(test)]
