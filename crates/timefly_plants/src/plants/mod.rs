@@ -21,6 +21,7 @@
 
 mod beach;
 mod canopy;
+mod close_fruit;
 mod coconuts;
 mod crops;
 pub mod crowds;
@@ -58,6 +59,7 @@ impl Plugin for PlantPlugin {
         flytraps::install(app);
         mangroves::install(app);
         fruit::install(app);
+        close_fruit::install(app);
         crops::install(app);
         beach::install(app);
         sandcastles::install(app);

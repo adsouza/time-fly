@@ -39,9 +39,16 @@ struct Bird {
 }
 
 #[derive(Resource)]
-struct Looks {
+pub(super) struct Looks {
     of: HashMap<Plumage, Bird>,
     paint: Handle<StandardMaterial>,
+}
+
+impl Looks {
+    /// Where `bird`'s head turns on its neck.
+    pub(super) fn neck(&self, bird: &Perched) -> Vec3 {
+        self.of[&Plumage::of(bird.bird, bird.own)].neck
+    }
 }
 
 fn setup(
@@ -67,7 +74,7 @@ fn setup(
 
 /// A bird's body or its head.
 #[derive(Component, Clone, Copy)]
-struct WireBirdPart;
+pub(super) struct WireBirdPart;
 
 /// The birds near the camera.
 struct Flocks(Crowd<Perched>);
@@ -78,7 +85,7 @@ impl Default for Flocks {
     }
 }
 
-fn spawn(commands: &mut Commands, looks: &Looks, bird: &Perched) -> Drawn {
+pub(super) fn spawn(commands: &mut Commands, looks: &Looks, bird: &Perched) -> Drawn {
     let kind = &looks.of[&Plumage::of(bird.bird, bird.own)];
     let sight = Spottable::new(Find::wire_bird(bird.bird), kind.length_m);
     let (paint, at) = (&looks.paint, bird.at.as_dvec3());
@@ -95,7 +102,7 @@ fn manner(bird: WireBird) -> (Style, f32) {
 }
 
 /// Where a bird's body and head are at `clock` (s), and whether it has just noticed the fly.
-fn pose(
+pub(super) fn pose(
     bird: &Perched,
     neck: Vec3,
     (root, fly): (Vec3, Vec3),

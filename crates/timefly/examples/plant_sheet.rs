@@ -170,6 +170,7 @@ fn main() -> Result<(), String> {
                     .map(|m| {
                         (
                             PlantVariantMeshes {
+                                close: None,
                                 opaque: Some(boulder_as_plant(m)),
                                 foliage: None,
                             },

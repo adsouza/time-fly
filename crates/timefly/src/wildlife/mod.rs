@@ -17,6 +17,7 @@ pub(crate) mod great_herds;
 mod llama;
 pub(crate) mod marks;
 mod monitor;
+pub mod nests;
 mod raccoons;
 pub(crate) mod roamers;
 pub(crate) mod roaming;
@@ -78,6 +79,7 @@ impl Plugin for WildlifePlugin {
 
 pub(super) fn install(app: &mut App) {
     birds::install(app);
+    nests::install(app);
     desert::install(app);
     wire_birds::install(app);
     raccoons::install(app);

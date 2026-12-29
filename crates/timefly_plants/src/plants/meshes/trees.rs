@@ -1243,6 +1243,10 @@ pub fn climb(kind: PlantKind, variant: usize) -> Option<Climb> {
     })
 }
 
+/// How far up a tree of any kind the leaves over its trunk end, of its height: only a conifer's
+/// bare tip stands higher.
+pub const LEAVES_END: f32 = 0.92;
+
 /// Centre and sway weight of a trunk ring below the leafy crown, in mesh units.
 pub fn perch_ring(kind: PlantKind, variant: usize) -> Option<(Vec3, f32)> {
     let (ring, sway) = match kind {

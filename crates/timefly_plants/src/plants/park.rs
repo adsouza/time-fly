@@ -99,19 +99,15 @@ fn park_instances(park_trees: &ParkTrees) -> Vec<ScatterInstance> {
     park_trees
         .instances
         .iter()
-        .map(|t| {
-            let yaw = ((t.seed.wrapping_mul(0x9E37_79B9) >> 8) as f32 / 16_777_216.0)
-                * std::f32::consts::TAU;
-            ScatterInstance {
-                translation: t.offset_m,
-                scale: t.height_m,
-                yaw,
-                tag: plant_tag(
-                    BiomeClass::TemperateBroadleaf,
-                    VegetationEra::Modern,
-                    t.seed,
-                ),
-            }
+        .map(|t| ScatterInstance {
+            translation: t.offset_m,
+            scale: t.height_m,
+            yaw: t.yaw(),
+            tag: plant_tag(
+                BiomeClass::TemperateBroadleaf,
+                VegetationEra::Modern,
+                t.seed,
+            ),
         })
         .collect()
 }

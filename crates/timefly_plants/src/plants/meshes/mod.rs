@@ -41,6 +41,7 @@ mod flowers;
 mod fungi;
 mod ground;
 mod low;
+mod round;
 pub(super) mod trees;
 use crate::scene::PlantLod;
 pub use cacti::PRICKLY_PEAR_TRIANGLES;
@@ -48,7 +49,7 @@ pub use flowers::{FLOWER_TRIANGLES, ROSE_TRIANGLES};
 pub use fungi::FUNGUS_TRIANGLES;
 pub use trees::fruit::FRUIT_TREE_TRIANGLES;
 pub(super) use trees::fruit::leaves as fruit_leaves;
-pub use trees::{Climb, Limb, browse_leaves, climb, perch_ring};
+pub use trees::{Climb, LEAVES_END, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
 
 use bevy::prelude::*;
@@ -66,6 +67,8 @@ pub const PLANT_VARIANTS: usize = timefly_core::vegetation::kinds::PLANT_VARIANT
 pub struct PlantVariantMeshes {
     pub opaque: Option<Mesh>,
     pub foliage: Option<Mesh>,
+    /// A full mesh's fruit made round ([`round`]), to be drawn over it from close by.
+    pub close: Option<Mesh>,
 }
 
 /// The LODs a kind has: trees three, shrubs two, ground kinds one (they are drawn only near the

@@ -1,10 +1,12 @@
 """What the falls are baked from, into the working folder: the ground (USGS 3DEP 1/3 arc-second, Copernicus
 GLO-30, ArcticDEM) and OpenStreetMap's water and land (Overture 2026-12-16)."""
 
-import json, os, sys, urllib.request
+import concurrent.futures as cf, json, math, os, sys, urllib.request
+from pathlib import Path
 
 import numpy as np, rasterio
 import pyarrow.compute as pc, pyarrow.dataset as ds, pyarrow.fs as fs
+from rasterio.merge import merge
 from rasterio.warp import transform_bounds
 from rasterio.windows import from_bounds
 from shapely import from_wkb
@@ -63,6 +65,24 @@ BOX = {
 }
 
 
+# The falls built by more.py: what they need follows from each one's row. Files go by the id's first word.
+MORE = {}
+for r in json.loads(Path(__file__).with_name("falls.json").read_text(encoding="utf-8")):
+    at = r["leaps"][0]
+    MORE[r["id"].split("-")[0]] = (r["ground"], at["lat"], at["lon"])
+for k, (source, la, lo) in MORE.items():
+    BOX[k] = (lo - 0.06, la - 0.04, lo + 0.06, la + 0.04)
+    corners = [(la + a, lo + b) for a in (-0.16, 0.16) for b in (-0.2, 0.2)]
+    TILES += [(math.floor(a), math.floor(b)) for a, b in corners]
+    wide = 0.05 / math.cos(math.radians(la))
+    around = (lo - wide, la - 0.03, lo + wide, la + 0.03)
+    if source == "arcticdem":
+        GROUND[k] = (None, *around)
+    elif source == "usgs10":
+        GROUND[k] = (usgs(f"n{math.ceil(la)}w{-math.floor(lo):03d}"), *around)
+TILES = sorted(set(TILES))
+
+
 @traced
 def arctic(b):
     """The ArcticDEM tile holding a box of EPSG:3413: 100 km tiles from -4,000 km, each split in 2 x 2."""
@@ -72,8 +92,28 @@ def arctic(b):
 
 
 @traced
+def arctic_ground(n):
+    """A falls' box over the two to four ArcticDEM tiles it can touch, some of which were never flown."""
+    _, *box = GROUND[n]
+    w, s, e, u = transform_bounds("EPSG:4326", "EPSG:3413", *box)
+    found = []
+    for url in {arctic((x, y)) for x in (w, e) for y in (s, u)}:
+        try:
+            found.append(rasterio.open("/vsicurl/" + url))
+        except rasterio.errors.RasterioIOError as error:
+            print(n, "no tile", url, error, flush=True)
+    a, t = merge(found, bounds=(w, s, e, u), nodata=-9999)
+    how = dict(driver="GTiff", height=a.shape[1], width=a.shape[2], count=1, dtype="float32")
+    with rasterio.open(D + f"dem/{n}.tif", "w", crs=3413, transform=t, compress="deflate", **how) as o:
+        o.write(a[0], 1)
+    print(n, a.shape, a.max(), flush=True)
+
+
+@traced
 def ground(n):
     url, *box = GROUND[n]
+    if url is None and n in MORE:
+        return arctic_ground(n)
     if url is None:
         url = arctic(transform_bounds("EPSG:4326", "EPSG:3413", *box))
     with rasterio.open("/vsicurl/" + url) as d:
@@ -87,6 +127,12 @@ def ground(n):
         with rasterio.open(D + f"dem/{n}.tif", "w", **how) as o:
             o.write(a, 1)
     print(n, a.shape, np.nanmax(a), flush=True)
+
+
+@traced
+def tile(at):
+    url = glo(*at)
+    urllib.request.urlretrieve(url, D + "tiles/" + url.rsplit("/", 1)[1])
 
 
 @traced
@@ -128,11 +174,8 @@ def overture(t):
 if __name__ == "__main__":
     for f in ("dem", "tiles", "osm", "work", "png"):
         os.makedirs(D + f, exist_ok=True)
-    for name in sys.argv[1:] or GROUND:
-        ground(name)
-    if len(sys.argv) < 2:
-        for at in TILES:
-            url = glo(*at)
-            urllib.request.urlretrieve(url, D + "tiles/" + url.rsplit("/", 1)[1])
-        overture("water")
-        overture("land")
+    with cf.ThreadPoolExecutor(8) as pool:
+        list(pool.map(ground, sys.argv[1:] or GROUND))
+        if len(sys.argv) < 2:
+            list(pool.map(tile, TILES))
+            list(pool.map(overture, ("water", "land")))

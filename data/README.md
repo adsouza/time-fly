@@ -104,8 +104,8 @@ bundle check without `--remote-osm`.
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad, Gjirokastër, Xochimilco, Takachiho and great waterfall terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, Xochimilco and Takachiho, read 2026-12-28, and the country round the seven great waterfalls, read 2026-12-29; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
-| Seven great waterfalls (Niagara, Victoria, Iguazu, Angel, Kaieteur, Yosemite and Gullfoss) | Ground: USGS 3D Elevation Program 1/3 arc-second (Niagara, Yosemite), [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (Victoria, Iguazu, Angel, Kaieteur and the broad rivers above the first three; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), [ArcticDEM v4.1](https://www.pgc.umn.edu/data/arcticdem/) 2 m (Gullfoss; Polar Geospatial Center). Rivers, islands and the edges: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Overture Maps 2026-12-16.0; see [Great waterfalls](#great-waterfalls) | USGS: public domain; Copernicus DEM licence; ArcticDEM CC BY 4.0; ODbL 1.0, separate database ([`terrain/falls.bin`](terrain/falls.bin)) | [Waterfall bake](../tools/bakers/falls/export.py), compiled in |
+| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad, Gjirokastër, Xochimilco, Takachiho and great waterfall terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, Xochimilco and Takachiho, read 2026-12-28, and the country round 38 great waterfalls, read 2026-12-29; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
+| 37 great waterfalls (Niagara, Victoria, Iguazu, Angel, Kaieteur, Yosemite, Gullfoss and the 30 of [falls.json](../tools/bakers/falls/falls.json)) | Ground: USGS 3D Elevation Program 1/3 arc-second (Niagara, Yosemite, Yellowstone, Shoshone, Multnomah), [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (the broad rivers above Niagara, Victoria and Iguazu, and every falls not named here; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), [ArcticDEM v4.1](https://www.pgc.umn.edu/data/arcticdem/) 2 m (Gullfoss, Dettifoss, Goðafoss, Skógafoss, Seljalandsfoss, Vøringsfossen and Virginia Falls; Polar Geospatial Center). Rivers, islands and the edges: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Overture Maps 2026-12-16.0; see [Great waterfalls](#great-waterfalls) | USGS: public domain; Copernicus DEM licence; ArcticDEM CC BY 4.0; ODbL 1.0, separate database ([`terrain/falls.bin`](terrain/falls.bin)) | [Waterfall bake](../tools/bakers/falls/export.py), compiled in |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City sizes from 1950 (which cities the globe names first) | Natural Earth 1:10m populated places 5.1.2, whose series from 1950 are the United Nations' World Urbanization Prospects; see [City sizes from 1950](#city-sizes-from-1950-natural-earth) | Public domain | [World city bake](../tools/bakers/bake_world_cities.py) |
@@ -1501,15 +1501,19 @@ The worldwide import adds dated channels, surveyed bank and reservoir outlines, 
 
 ## Great waterfalls
 
-`terrain/falls.bin` (1.1 MB) holds the ground, the rivers' levels and flow, and the sheets of falling
-water at Niagara, Victoria, Iguazu, Angel, Kaieteur, Yosemite and Gullfoss, on grids of 5 to 14 m
-(40 m for the broad rivers above Niagara, Victoria and Iguazu). `timefly_core::falls` reads it. Each
-falls carries its own source line.
+`terrain/falls.bin` (2.6 MB) holds the ground, the rivers' levels and flow, and the sheets of falling
+water at 37 falls, on grids of 4 to 14 m (40 m for the broad rivers above Niagara, Victoria and
+Iguazu). `timefly_core::falls` reads it. Each falls carries its own source line.
+
+Niagara, Victoria, Iguazu, Angel, Kaieteur, Yosemite and Gullfoss each have a script of their own. The
+other 30 are the rows of `tools/bakers/falls/falls.json`, built by `more.py`: where each leap is, its
+published drop and mean flow, the river's width and the survey to read. To add one, add a row, then
+bake its box of fine relief and, where the game's river passes it by, its reach (`followed.py`).
 
     pip install numpy scipy scikit-image rasterio pyproj shapely pyarrow zstandard matplotlib
     export FALLS_WORK=/tmp/falls
-    python3 tools/bakers/falls/download.py     # the ground and the map, about 400 MB
-    python3 tools/bakers/falls/export.py       # one minute; writes $FALLS_WORK/work/falls.bin
+    python3 tools/bakers/falls/download.py     # the ground and the map, about 3 GB
+    python3 tools/bakers/falls/export.py       # 80 seconds; writes $FALLS_WORK/work/falls.bin
 
 What is measured and what is fitted:
 
@@ -1520,8 +1524,12 @@ What is measured and what is fitted:
 - Niagara's edge stood further down the gorge at older stops: about 1 km a thousand years ago, by the
   Whirlpool 5,000 years ago and at the Niagara Glen 12,000 years ago. The ages are from
   [Tinkler et al. 1994](https://doi.org/10.1006/qres.1994.1050); the places are read off the map, to a
-  few hundred metres. The other six are drawn as they are now, back to the age each one's
-  `to_age_years` gives.
+  few hundred metres. The others are drawn as they are now, back to the age each one's
+  `to_age_years` gives: the end of the ice where ice covered them, and else the last ice age's height.
+  Hukou has in truth worn its way upstream over that time.
+- Falls that a dam or a power station leaves nearly dry for part of the year (Jog, Shoshone,
+  Vøringsfossen) are drawn flowing at every stop.
+- Tequendama is left out: the 30 m survey does not show its cliff where the falls are mapped.
 
 The country round each falls is a box of `fine_relief.bin`.
 

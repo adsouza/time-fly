@@ -124,6 +124,8 @@ impl Buffers {
 pub(super) struct PlantBuilder {
     opaque: Buffers,
     foliage: Buffers,
+    /// What replaces a part of the opaque mesh close to the eye ([`PlantBuilder::close_up`]).
+    close: Buffers,
     normals: Normals,
     /// The middle LOD's thinning ([`PlantBuilder::detailed`]), `None` at full detail.
     thin: Option<Thin>,
@@ -177,6 +179,7 @@ impl PlantBuilder {
         PlantBuilder {
             opaque: Buffers::default(),
             foliage: Buffers::default(),
+            close: Buffers::default(),
             normals,
             thin: None,
             cards: 0,
@@ -340,7 +343,16 @@ impl PlantBuilder {
         PlantVariantMeshes {
             opaque: self.opaque.mesh(scale),
             foliage: self.foliage.mesh(scale),
+            close: self.close.mesh(scale),
         }
+    }
+
+    /// Builds what `draw` does into the close-up mesh, which is drawn over the full one near
+    /// the eye and has the same scale.
+    pub fn close_up(&mut self, draw: impl FnOnce(&mut PlantBuilder)) {
+        std::mem::swap(&mut self.opaque, &mut self.close);
+        draw(self);
+        std::mem::swap(&mut self.opaque, &mut self.close);
     }
 
     /// A generalised cylinder along `t.spine`: a ring of `t.sides` vertices at each spine

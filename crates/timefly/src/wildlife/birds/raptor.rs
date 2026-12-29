@@ -8,10 +8,13 @@ const GOLD: [u8; 3] = [242, 166, 36];
 const DARK: [u8; 3] = [31, 24, 22];
 const CREAM: [u8; 3] = [245, 237, 212];
 
-pub(super) fn eligible(p: &Plant) -> bool {
+/// One tree in this many has a perch for one.
+pub(in crate::wildlife) const ONE_IN: u32 = 83;
+
+pub(in crate::wildlife) fn eligible(p: &Plant) -> bool {
     use PlantKind::*;
     p.height_m >= 10.
-        && p.seed.is_multiple_of(83)
+        && p.seed.is_multiple_of(ONE_IN)
         && matches!(
             p.kind,
             BroadleafTree

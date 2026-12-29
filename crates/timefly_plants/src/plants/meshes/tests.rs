@@ -586,3 +586,51 @@ fn railway_clearance_includes_all_tree_meshes_and_wind() {
         }
     }
 }
+
+/// How high the topmost of `part`'s faces over `at` is.
+fn over(part: &Part, at: bevy::math::Vec2) -> Option<f32> {
+    let faces = part.indices.chunks(3).filter_map(|t| {
+        let [a, b, c] = [t[0], t[1], t[2]].map(|i| part.positions[i]);
+        let [ab, ac, ap] = [b.xz() - a.xz(), c.xz() - a.xz(), at - a.xz()];
+        let whole = ab.perp_dot(ac);
+        let [u, v] = [ap.perp_dot(ac) / whole, ab.perp_dot(ap) / whole];
+        (u >= 0.0 && v >= 0.0 && u + v <= 1.0).then_some(a.y + u * (b.y - a.y) + v * (c.y - a.y))
+    });
+    faces.reduce(f32::max)
+}
+
+#[test]
+fn the_leaves_over_a_trunk_end_where_the_nests_lie() {
+    use PlantKind::*;
+    for kind in [
+        BroadleafTree,
+        VineTree,
+        ButtressTree,
+        ConiferTree,
+        Larch,
+        Acacia,
+        Baobab,
+        Eucalyptus,
+        Mangrove,
+    ] {
+        for (variant, meshes) in plant_meshes(kind, PlantLod::Full).iter().enumerate() {
+            let wood = Part::of(meshes.opaque.as_ref().unwrap());
+            let leaves = Part::of(meshes.foliage.as_ref().unwrap());
+            let top = wood.positions.iter().copied();
+            let top = top.max_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
+            let round = (0..16).filter_map(|k| {
+                let turn = std::f32::consts::TAU * k as f32 / 16.0;
+                over(
+                    &leaves,
+                    top.xz() + 0.02 * bevy::math::Vec2::from_angle(turn),
+                )
+            });
+            let ends: Vec<f32> = round.collect();
+            let mean = ends.iter().sum::<f32>() / ends.len() as f32;
+            assert!(
+                (mean - LEAVES_END).abs() < 0.07,
+                "{kind:?} {variant}: {mean}"
+            );
+        }
+    }
+}
