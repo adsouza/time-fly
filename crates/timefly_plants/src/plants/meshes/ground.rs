@@ -1,4 +1,4 @@
-//! The ground class's builders (one LOD each, at most 60 triangles): grass tufts, bulrushes, mushrooms,
+//! The ground class's builders (one LOD each, at most 60 triangles): grass tufts, bulrushes,
 //! moss cushions, early stalked plants and microbial mats.
 
 use std::f32::consts::TAU;
@@ -85,93 +85,6 @@ pub(super) fn bulrush(v: usize) -> PlantVariantMeshes {
             ),
             |_, _| 1.0,
         );
-    }
-    b.finish()
-}
-
-/// A mushroom's shape: `height` tall, its cap `cap` across and `depth` deep, its stem `stem`
-/// across in `stem_rings` segments, `sides` round.
-struct Toadstool {
-    height: f32,
-    cap: f32,
-    depth: f32,
-    stem: f32,
-    sides: usize,
-    stem_rings: usize,
-}
-
-/// A mushroom at `at`: a stem, and a domed cap with an underside.
-fn mushroom_at(b: &mut PlantBuilder, at: Vec3, m: Toadstool) {
-    let Toadstool {
-        height,
-        cap,
-        depth,
-        stem,
-        sides,
-        stem_rings,
-    } = m;
-    let sway = |p: Vec3| 0.25 * p.y.clamp(0.0, 1.0);
-    let rim = at + Vec3::Y * (height - depth);
-    let stem_spine: Vec<Vec3> = (0..=stem_rings)
-        .map(|i| at + Vec3::Y * ((height - depth) * i as f32 / stem_rings as f32))
-        .collect();
-    let stem_radius: Vec<f32> = (0..=stem_rings)
-        .map(|i| stem * if i == 0 { 1.2 } else { 1.0 })
-        .collect();
-    b.tube(
-        PlantPart::Cap,
-        &Tube::along(stem_spine, stem_radius, sides.clamp(4, 6), sway),
-        |_, _| 1.0,
-    );
-    // The cap: up from the rim to its crown...
-    let spine = vec![rim, rim + Vec3::Y * (depth * 0.6), at + Vec3::Y * height];
-    b.tube(
-        PlantPart::Cap,
-        &Tube::along(spine, vec![cap, cap * 0.78, 0.0], sides, sway),
-        |_, _| 1.0,
-    );
-    // ...and its gills, from the rim in under it.
-    let under = vec![rim, rim - Vec3::Y * (depth * 0.15)];
-    b.tube(
-        PlantPart::Cap,
-        &Tube::along(under, vec![cap, 0.0], sides, sway),
-        |_, _| 1.0,
-    );
-}
-
-/// A [`Toadstool`] from its numbers, in field order.
-fn toadstool(
-    height: f32,
-    cap: f32,
-    depth: f32,
-    stem: f32,
-    sides: usize,
-    stem_rings: usize,
-) -> Toadstool {
-    Toadstool {
-        height,
-        cap,
-        depth,
-        stem,
-        sides,
-        stem_rings,
-    }
-}
-
-pub(super) fn mushroom(v: usize) -> PlantVariantMeshes {
-    let mut rng = Rng::new(PlantKind::Mushroom, v);
-    let mut b = PlantBuilder::new(Normals::AsGiven);
-    match v {
-        // One with a domed cap.
-        0 => mushroom_at(&mut b, Vec3::ZERO, toadstool(1.0, 0.42, 0.38, 0.08, 7, 2)),
-        // Two, one smaller, leaning together.
-        1 => {
-            mushroom_at(&mut b, Vec3::ZERO, toadstool(1.0, 0.36, 0.32, 0.07, 5, 1));
-            let d = heading(rng.range(0.0, TAU));
-            mushroom_at(&mut b, d * 0.38, toadstool(0.62, 0.26, 0.22, 0.055, 5, 1));
-        }
-        // A parasol: a tall thin stem and a wide flat cap.
-        _ => mushroom_at(&mut b, Vec3::ZERO, toadstool(1.0, 0.55, 0.16, 0.05, 7, 2)),
     }
     b.finish()
 }

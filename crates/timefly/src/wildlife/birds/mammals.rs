@@ -19,7 +19,9 @@ fn host(species: PerchedAnimal, kind: PlantKind) -> bool {
     match species {
         Koala => kind == Eucalyptus,
         RingTailedLemur => matches!(kind, BroadleafTree | Acacia | Baobab),
-        CommonMarmoset | ThreeToedSloth => matches!(kind, BroadleafTree | VineTree),
+        CommonMarmoset | ThreeToedSloth => {
+            matches!(kind, BroadleafTree | VineTree | ButtressTree)
+        }
         _ => false,
     }
 }

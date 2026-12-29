@@ -104,6 +104,19 @@ pub fn conifers_native(lat_deg: f64, lon_deg: f64, height_m: f64) -> bool {
     }
 }
 
+/// Whether fly agarics (*Amanita muscaria*) grow wild at a present-day latitude and longitude
+/// (degrees): under the birches, pines and spruces of the north, in the Americas down to
+/// Colombia's Andes, elsewhere to the subtropics. In the south they came with planted pines in
+/// the last two centuries, to plantations and parks the vegetation doesn't tell from wild woods.
+pub fn fly_agaric_native(lat_deg: f64, lon_deg: f64) -> bool {
+    let south = if continent_of_present(lat_deg, lon_deg) == Continent::Americas {
+        4.0
+    } else {
+        20.0
+    };
+    lat_deg >= south
+}
+
 /// The longitude (°E) east of which the Australian box holds islands of the Pacific: New
 /// Zealand, New Caledonia, Vanuatu and Fiji, whose floras never had Australia's eucalypts.
 pub const PACIFIC_ISLANDS_FROM_LON: f64 = 160.0;
@@ -254,5 +267,15 @@ mod tests {
             assert_eq!(at(lat, lon), Continent::Unknown, "{place}");
         }
         assert_eq!(at(48.9, 2.35), Continent::Eurasia);
+    }
+
+    #[test]
+    fn fly_agarics_are_the_norths() {
+        for (lat, lon) in [(61.0, 25.0), (45.0, -72.0), (5.5, -73.5), (36.0, 138.0)] {
+            assert!(fly_agaric_native(lat, lon), "{lat} {lon}");
+        }
+        for (lat, lon) in [(-41.0, -72.0), (-37.0, 146.0), (-42.0, 172.0), (0.0, 37.0)] {
+            assert!(!fly_agaric_native(lat, lon), "{lat} {lon}");
+        }
     }
 }

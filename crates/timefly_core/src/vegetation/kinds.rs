@@ -3,6 +3,7 @@
 
 use crate::deep_time::YearsBp;
 use crate::region::biome::VegetationEra;
+use crate::vegetation::buttress;
 use crate::vegetation::continent::Continent;
 use crate::vegetation::params;
 
@@ -48,6 +49,18 @@ pub enum PlantKind {
     /// needles on a tall straight trunk; only where the forest map's kinds hold it
     /// ([`forests`](super::forests)).
     Larch,
+    /// The rainforest's giants on their buttress roots (kapok, tualang, fig): a tall bare trunk
+    /// under a broad flat crown, plank-like fins round its foot ([`buttress`](super::buttress)).
+    ButtressTree,
+    /// *Amanita muscaria*, the red cap with white warts, under the north's birches and conifers
+    /// ([`fly_agaric_native`](super::continent::fly_agaric_native)).
+    FlyAgaric,
+    /// Chanterelles, shaggy ink caps and puffballs, a variant each: woods and glades of the cool
+    /// and temperate belts.
+    WoodlandMushroom,
+    /// Veiled stinkhorns, pink cup fungi and wine-red pinwheels, a variant each: the rainforests
+    /// of every tropical continent.
+    TropicalMushroom,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -79,6 +92,8 @@ pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
         Mangrove => (0.032, [0.42, 0.38, 0.46][v]),
         // A straight trunk up through its open crown.
         Larch => (0.024, 0.9),
+        // The trunk alone: its planks have colliders of their own.
+        ButtressTree => (buttress::TRUNK_RADIUS * 1.15, [0.6, 0.64, 0.58][v]),
         BroadleafTree | VineTree => (0.04, [0.42, 0.38, 0.42][v]),
         ConiferTree => (0.026, 0.9),
         Palm => [(0.03, 0.6), (0.034, 0.84), (0.05, 0.6)][v],
@@ -92,6 +107,17 @@ pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
         Cactus => [(0.075, 0.9), (0.33, 0.75), (0.12, 1.0)][v],
         _ => return None,
     })
+}
+
+/// How far (as a share of its height) a tree of `kind`'s mesh `variant` spreads at the ground,
+/// for what must stand clear of its foot: a baobab's flared barrel, a giant's buttress roots
+/// (as far as they show above the ground), and a little over the bark for the rest.
+pub fn foot_share(kind: PlantKind, variant: usize) -> f32 {
+    match kind {
+        PlantKind::Baobab => trunk_shares(kind, variant).map_or(0.06, |(r, _)| r * 1.27),
+        PlantKind::ButtressTree => 0.75 * buttress::spread(variant),
+        _ => 0.06,
+    }
 }
 
 /// The four size classes: each has its own lattice, tile size, ranges and caps (plan Global
@@ -127,7 +153,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 27] = [
+    pub const ALL: [PlantKind; 31] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -155,11 +181,24 @@ impl PlantKind {
         PlantKind::Bulrush,
         PlantKind::Mangrove,
         PlantKind::Larch,
+        PlantKind::ButtressTree,
+        PlantKind::FlyAgaric,
+        PlantKind::WoodlandMushroom,
+        PlantKind::TropicalMushroom,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
     pub fn from_u8(code: u8) -> Option<PlantKind> {
         PlantKind::ALL.get(usize::from(code)).copied()
+    }
+
+    /// Whether it is a mushroom of any kind (the Palaeozoic's tree-sized *Prototaxites* aside).
+    pub fn is_fungus(self) -> bool {
+        use PlantKind::*;
+        matches!(
+            self,
+            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom
+        )
     }
 
     /// The kind's size class.
@@ -168,9 +207,10 @@ impl PlantKind {
         match self {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
-            | Larch => SizeClass::Tree,
+            | Larch | ButtressTree => SizeClass::Tree,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent => SizeClass::Shrub,
-            GrassTuft | Bulrush | Mushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
+            GrassTuft | Bulrush | Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom
+            | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
         }
     }
@@ -226,11 +266,13 @@ pub fn kind_allowed(
         ConiferTree => matches!(era, E::ConiferAge | E::FloweringPlants | E::Modern),
         Acacia | Baobab => era == E::Modern && continent == Continent::Africa,
         Eucalyptus => era == E::Modern && continent == Continent::Australia,
-        VineTree => era == E::Modern,
+        VineTree | ButtressTree => era == E::Modern,
         BroadleafTree | Shrub => matches!(era, E::FloweringPlants | E::Modern),
         Palm => matches!(era, E::FloweringPlants | E::Modern) && ma < params::PALM_MAX_MA,
         Mushroom => matches!(era, E::FloweringPlants | E::Modern),
         GrassTuft | Bulrush => era == E::Modern,
+        // Living species: earlier forests' floors keep to the plain kind.
+        FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
         Cactus => era == E::Modern && continent == Continent::Americas,
@@ -271,9 +313,20 @@ mod tests {
             Prototaxites,
             Mangrove,
             Larch,
+            ButtressTree,
         ];
         let shrub = [Cycad, SeedFern, Fern, Shrub, Cactus, Succulent];
-        let ground = [GrassTuft, Bulrush, Mushroom, Moss, EarlyStalk, MicrobialMat];
+        let ground = [
+            GrassTuft,
+            Bulrush,
+            Mushroom,
+            FlyAgaric,
+            WoodlandMushroom,
+            TropicalMushroom,
+            Moss,
+            EarlyStalk,
+            MicrobialMat,
+        ];
         for k in PlantKind::ALL {
             let want = if tree.contains(&k) {
                 SizeClass::Tree
@@ -336,6 +389,20 @@ mod tests {
             )
         };
         assert!(flowering(50.0) && !flowering(100.0));
+    }
+
+    /// What stands clear of a tree clears a giant's planks and a baobab's barrel, wider than the
+    /// trunks themselves.
+    #[test]
+    fn broad_footed_trees_keep_things_further_off() {
+        use PlantKind::*;
+        for v in 0..PLANT_VARIANTS {
+            assert_eq!(foot_share(BroadleafTree, v), 0.06);
+            for k in [Baobab, ButtressTree] {
+                assert!(foot_share(k, v) > trunk_shares(k, v).unwrap().0, "{k:?}");
+                assert!(foot_share(k, v) > 0.06, "{k:?}");
+            }
+        }
     }
 
     #[test]

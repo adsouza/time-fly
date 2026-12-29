@@ -93,19 +93,12 @@ pub fn trunks(
     centre: bevy::math::DVec2,
     half: f64,
 ) -> Vec<(bevy::math::DVec2, f64)> {
-    use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
+    use timefly_core::vegetation::kinds::{foot_share, plant_variant};
     forest
         .iter()
         .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
         .map(|t| {
-            let radius = if t.kind == PlantKind::Baobab {
-                crate::scene::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
-                    .unwrap()
-                    .0
-                    * 1.27
-            } else {
-                0.06
-            };
+            let radius = foot_share(t.kind, plant_variant(t.seed));
             (t.local_m.xz(), f64::from(t.height_m * radius))
         })
         .collect()

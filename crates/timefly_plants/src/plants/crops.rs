@@ -43,7 +43,7 @@ pub(super) struct CropRow(pub Crop);
 use Crop::*;
 
 #[derive(Resource)]
-struct Models([[Handle<Mesh>; 2]; 3]);
+struct Models([[Handle<Mesh>; 2]; 4]);
 #[derive(Component)]
 struct Checked;
 
@@ -58,7 +58,8 @@ pub(super) fn install(app: &mut App) {
 }
 fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
     commands.insert_resource(Models(
-        [Wheat, Corn, Rice].map(|crop| [false, true].map(|ripe| meshes.add(mesh::row(crop, ripe)))),
+        [Wheat, Corn, Rice, Sunflower]
+            .map(|crop| [false, true].map(|ripe| meshes.add(mesh::row(crop, ripe)))),
     ));
 }
 
@@ -290,6 +291,18 @@ fn row_slope(a: f32, y: f32, b: f32) -> Option<f32> {
     (slope.abs() <= 0.23 && ((a + b) * 0.5 - y).abs() <= 0.045).then_some(slope)
 }
 
+/// The way a row of `crop` along `axis` (its heading `angle`) is laid: either end first, but
+/// sunflowers so that their open heads, which look out across the row, look east as grown ones do.
+fn heading_of(crop: Crop, axis: DVec2, angle: f32) -> (DVec2, f32) {
+    // The heads look along the row's own -z, which is this way over the ground.
+    let heads = -axis.perp();
+    if crop == Sunflower && heads.x < 0. {
+        (-axis, angle + std::f32::consts::PI)
+    } else {
+        (axis, angle)
+    }
+}
+
 /// What a ground tile's crop rows are planted from.
 struct TileCrops<'a> {
     view: &'a PlantView,
@@ -386,6 +399,7 @@ impl<'a> Planter<'a> {
         if ripe && self.cut(p, key, crop, source) {
             return;
         }
+        let (axis, angle) = heading_of(crop, axis, angle);
         let r = axis * (LENGTH as f64 * 0.5);
         let Some(y) = self.foot(p, source) else {
             return;
@@ -642,9 +656,32 @@ mod tests {
     }
 
     #[test]
+    fn sunflowers_look_east() {
+        for k in 0..16 {
+            let angle = k as f32 * 0.4 + 0.1;
+            let axis = Vec2::from_angle(angle).as_dvec2();
+            let (laid, turn) = heading_of(Sunflower, axis, angle);
+            assert!(laid.abs_diff_eq(axis, 1e-9) || laid.abs_diff_eq(-axis, 1e-9));
+            let heads = Quat::from_rotation_y(-turn) * Vec3::NEG_Z;
+            assert!(heads.x > 0., "{angle}: {heads}");
+            assert_eq!(heading_of(Wheat, axis, angle), (axis, angle));
+        }
+        // An open field has yellow petals round brown discs, all on the eastern side.
+        let mesh = mesh::row(Sunflower, true);
+        let Some(bevy::mesh::VertexAttributeValues::Float32x2(uv)) =
+            mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!()
+        };
+        let yellow = uv.iter().filter(|c| c[0] > 0.9 && c[1] > 0.3).count();
+        let brown = uv.iter().filter(|c| c[0] < 0.15 && c[1] < 0.05).count();
+        assert!(yellow > 100 && brown > 100, "{yellow} {brown}");
+    }
+
+    #[test]
     fn shared_breeze_keeps_roots_fixed_and_ripe_corn_has_golden_cobs() {
         use bevy::mesh::VertexAttributeValues::Float32x4;
-        for crop in [Wheat, Corn, Rice] {
+        for crop in [Wheat, Corn, Rice, Sunflower] {
             let mut heights = Vec::new();
             for ripe in [false, true] {
                 let mesh = mesh::row(crop, ripe);
