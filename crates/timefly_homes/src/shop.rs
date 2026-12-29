@@ -606,6 +606,10 @@ fn counter_shop(shop: &Shop, room: &mut Filled) {
         Trade::Butcher | Trade::Fishmonger => {
             let ware = front[0];
             room.stand(at, near - 0.2, |m| goods::slab(m, shown, ware));
+            if shop.trade == Trade::Butcher {
+                // With room for the butcher between it and the counter.
+                room.stand(w / 2.0 - 0.65, 2.2, crafts::chopping_block);
+            }
         }
         Trade::Grocer => room.stand(at, near - 0.85, |m| goods::greens(m, shown)),
         _ => {

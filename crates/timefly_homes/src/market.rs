@@ -611,7 +611,7 @@ fn set_out(trade: Trade, room: &mut Filled, ceiling: f32) {
             room.put([0.0, FLOOR_Y + sunk, -d], Vec2::Y, |m| {
                 goods::meat_rail(m, long);
             });
-            room.stand(w * 0.12, 0.75, chopping_block);
+            room.stand(w * 0.12, 0.75, crafts::chopping_block);
         }
         T::Smith => {
             beside(room, 1.45);
@@ -729,32 +729,6 @@ fn goods_table(m: &mut Maker, wares: &[Ware]) {
     let ware = m.dice.pick(wares);
     goods::fill(m, ware, [-0.7, 0.7], high + 0.006, [0.2, 0.5]);
     m.solid(w, [0.0, high + 0.2], [0.0, deep]);
-}
-
-/// A round of a trunk to chop on, with a cleaver in it.
-fn chopping_block(m: &mut Maker) {
-    let wood = tint(0xa07a4e);
-    let trunk = [[0.27, 0.0], [0.26, 0.74], [0.0, 0.74]];
-    m.turned(S::Wood, wood, [0.0, 0.0, 0.3], 12, &trunk);
-    m.block(
-        S::Plain,
-        tint(0x8d9499),
-        [-0.08, 0.73, 0.297],
-        [0.08, 0.84, 0.303],
-    );
-    m.block(
-        S::Wood,
-        shade(wood, 0.6),
-        [0.08, 0.79, 0.285],
-        [0.22, 0.825, 0.315],
-    );
-    let to = To::Strike {
-        at: Vec3::new(0.46, 0.75, 0.0),
-        anvil: false,
-    };
-    m.perch([0.0, -0.16], to);
-    goods::fill(m, Ware::Meat, [-0.24, -0.06], 0.74, [0.36, 0.5]);
-    m.solid(0.54, [0.0, 0.8], [0.03, 0.57]);
 }
 
 #[cfg(test)]

@@ -257,6 +257,19 @@ pub(crate) fn anvil(m: &mut Maker) {
     m.perch([0.02, -0.44], to);
 }
 
+/// A round of a trunk to chop meat on.
+pub(crate) fn chopping_block(m: &mut Maker) {
+    let wood = tint(0xa07a4e);
+    let trunk = [[0.27, 0.0], [0.26, 0.74], [0.0, 0.74]];
+    m.turned(S::Wood, wood, [0.0, 0.0, 0.3], 12, &trunk);
+    let to = To::Strike {
+        at: Vec3::new(0.46, 0.75, 0.0),
+        anvil: false,
+    };
+    m.perch([0.0, -0.16], to);
+    m.solid(0.54, [0.0, 0.8], [0.03, 0.57]);
+}
+
 /// A potter's wheel with a jar half thrown, and the bench beside it.
 pub(crate) fn potters_wheel(m: &mut Maker) {
     let (wood, clay) = (m.style.wood, tint(0x9a7258));

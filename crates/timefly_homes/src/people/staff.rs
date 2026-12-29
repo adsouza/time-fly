@@ -261,8 +261,8 @@ impl Shop<'_> {
             | T::Coppersmith
             | T::Chandler
             | T::Printer => Some(HIDE),
+            T::Butcher => Some(WHITE),
             T::Baker
-            | T::Butcher
             | T::Fishmonger
             | T::Grocer
             | T::Cafe

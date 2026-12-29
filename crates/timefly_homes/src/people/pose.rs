@@ -850,6 +850,27 @@ fn lay(l: &mut Layers, scene: &Scene, fold: &Fold, work: Vec3, size: f32, cloth:
             };
             cape(l, fold, back, size);
         }
+        Doing::Chop => {
+            // A joint of meat on the bone, and what is cut from it.
+            let red = l.on(Surface::Plain, [178, 58, 62]);
+            ball(
+                red,
+                work + Vec3::new(-0.01, 0.022, -0.07),
+                Vec3::new(0.075, 0.034, 0.1),
+                [5, 10],
+            );
+            ball(
+                red,
+                work + Vec3::new(0.02, 0.008, 0.075),
+                Vec3::new(0.05, 0.014, 0.035),
+                [4, 8],
+            );
+            let bone = [
+                (work + Vec3::new(-0.02, 0.025, -0.14), 0.013),
+                (work + Vec3::new(-0.05, 0.03, -0.22), 0.016),
+            ];
+            cord(l.on(Surface::Plain, [236, 226, 204]), &bone, 6);
+        }
         Doing::Hammer => {
             // A bar with a hot end, held by tongs.
             let left = work + Vec3::new(-0.2, 0.05, -0.2);

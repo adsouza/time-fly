@@ -148,7 +148,7 @@ pub(super) fn work(
         };
         let (cue, level_db) = match noise {
             Noise::Anvil => (Cue::Anvil, -4.0),
-            Noise::Cleaver => (Cue::Cleaver, -6.0),
+            Noise::Cleaver => (Cue::Cleaver, -3.0),
             Noise::Snip => (Cue::Scissors, -8.0),
         };
         let voice = Voice::of(cue).at(level_db + one.hushed_db);
