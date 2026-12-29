@@ -4009,6 +4009,14 @@
       "edits": "cut 0.00-2.40 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "vehicles/tuk_tuk.ogg",
+      "title": "Tuk-tuk",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_tuk_tuk.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_tuk_tuk.py: one cylinder's strokes down a short exhaust pipe, a fan's whirr and thin steel's rattle, mono 44.1 kHz, levelled; goes round without a seam"
+    },
+    {
       "file": "wind/wind_pump.ogg",
       "title": "Windmill mechanism recorded by a contact-microphone, New Mexico, USA",
       "author": "felix.blume",

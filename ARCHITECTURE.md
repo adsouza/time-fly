@@ -938,9 +938,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
   of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
   changes. New York's cabs and ambulances share the fleet. Where no table holds a town's streets
-  they are put together from the tiles' (`transport::buses::laid`): for carts, and for the cars that
-  drive themselves about American cities at the Present (`transport::buses::cars`), whose lidars
-  `buses::spin` turns on the streets and the highways alike.
+  they are put together from the tiles' (`transport::buses::laid`): for carts, for tuk-tuks and
+  other three-wheelers (`transport::buses::trikes`), and for the cars that drive themselves about
+  American cities at the Present (`transport::buses::cars`), whose lidars `buses::spin` turns on
+  the streets and the highways alike.
 - **Trucks** (`settlement/trucks.rs` in the settlement scene) carry shipping containers along the
   highways about the fly at the Present. As a settlement tile paints its highways
   (`timefly_settlement::roads::freeway`) it keeps them as stretches, leaving out

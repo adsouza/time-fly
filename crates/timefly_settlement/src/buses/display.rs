@@ -50,7 +50,7 @@ pub fn routes(kind: Kind) -> &'static [(&'static str, &'static str)] {
         Kind::Fdny => &[("FDNY", "AMBULANCE")],
         Kind::Knifeboard | Kind::GardenSeat => &HORSE_LINES,
         // They say nothing.
-        Kind::Car(_) | Kind::Cart(_) => &[],
+        Kind::Car(_) | Kind::Trike(..) | Kind::Cart(_) => &[],
         _ => &LAST_CENTURY,
     }
 }
@@ -189,7 +189,7 @@ fn signs_of(kind: Kind) -> Signs {
         ]
     };
     match kind {
-        Kind::Car(_) | Kind::Cart(_) => Signs {
+        Kind::Car(_) | Kind::Trike(..) | Kind::Cart(_) => Signs {
             boards: Vec::new(),
             board: None,
             ink: Paint::Fixed(GOLD),

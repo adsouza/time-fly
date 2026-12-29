@@ -1,6 +1,6 @@
 //! What drives a place's streets in a year where no table says ([`Town`] has the towns that have
-//! one): the cars that drive themselves today ([`cars`]), or the carts of the land that its
-//! nearest town lies in ([`carts`]).
+//! one): the cars that drive themselves today ([`cars`]), or the three-wheelers ([`trikes`]) or
+//! carts ([`carts`]) of the land that its nearest town lies in.
 //!
 //! [`Town`]: timefly_core::transport::buses::Town
 use timefly_core::deep_time::CalendarYear;
@@ -10,8 +10,9 @@ use timefly_core::settlement::city::street_detail::country_style;
 use timefly_core::transport::buses::cars::{self, MOST_ROBOTAXIS};
 use timefly_core::transport::buses::carts::{self, Garb};
 use timefly_core::transport::buses::kinds::Mix;
+use timefly_core::transport::buses::trikes;
 
-/// The cars or carts of a place in a year.
+/// The cars, three-wheelers or carts of a place in a year.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Local {
     pub mix: Mix,
@@ -37,20 +38,25 @@ pub fn local_at(geo: GeoDir, year: CalendarYear) -> Option<Local> {
             keeps_left: false,
         });
     }
-    carts_at(geo, year)
+    hired_or_drawn_at(geo, year)
 }
 
-fn carts_at(geo: GeoDir, year: CalendarYear) -> Option<Local> {
+/// The three-wheelers about `geo`, or else its carts.
+fn hired_or_drawn_at(geo: GeoDir, year: CalendarYear) -> Option<Local> {
     // The search for the nearest town is long.
     if year < carts::FIRST {
         return None;
     }
     let (city, country) = nearest_city(geo, year.into())?;
     let (lat, lon) = geo_to_latlon(geo);
-    let mix = carts::carts_near((city, country), [lat, lon], year);
+    let (near, at) = ((city, country), [lat, lon]);
+    let (mix, most) = match trikes::trikes_near(near, at, year) {
+        [] => (carts::carts_near(near, at, year), carts::most(year)),
+        mix => (mix, trikes::most(year)),
+    };
     (!mix.is_empty()).then(|| Local {
         mix,
-        most: carts::most(year),
+        most,
         keeps_left: country_style(city, country, year.into()).left_hand(),
     })
 }
@@ -63,7 +69,7 @@ mod tests {
 
     #[test]
     fn carts_keep_to_their_lands_side() {
-        let about = |lat, lon, year| carts_at(latlon_to_geo(lat, lon), CalendarYear(year));
+        let about = |lat, lon, year| hired_or_drawn_at(latlon_to_geo(lat, lon), CalendarYear(year));
         let left = |lat, lon| about(lat, lon, 1900).unwrap().keeps_left;
         assert!(left(53.48, -2.24));
         assert!(!left(48.86, 2.35));
