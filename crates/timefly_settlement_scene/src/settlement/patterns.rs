@@ -67,7 +67,7 @@ pub(super) fn broadcast(
         if *shown == Some(next) || !sets.iter().any(in_view) {
             continue;
         }
-        let Some(Some(handle)) = patterns.0.get(&programme.surface()) else {
+        let Some(Some(handle)) = patterns.0.get(&Surface::OnAir(programme)) else {
             continue;
         };
         // The texture is written over where it is, so what is painted with it needs no change.
@@ -138,7 +138,7 @@ mod tests {
                 100,
             )))
             .add_systems(Update, broadcast);
-        let pong = Surface::Pong;
+        let pong = Surface::OnAir(Programme::Pong);
         let handle = app
             .world_mut()
             .resource_scope(|world, mut p: Mut<Patterns>| {

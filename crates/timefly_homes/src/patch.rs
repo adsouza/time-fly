@@ -3,10 +3,11 @@
 
 use bevy_math::{Vec2, Vec3};
 
+use crate::broadcast::Programme;
+
 /// What a patch is made of: a texture of its own that the patch's colour tints, in greys but for
 /// the patterned tiles ([`crate::tilework`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-#[repr(u8)]
 pub enum Surface {
     /// Nothing to see but the colour.
     Plain,
@@ -50,13 +51,12 @@ pub enum Surface {
     Mosaic,
     Seventies,
     Terrazzo,
-    /// What is on television ([`crate::broadcast`]): the news, and a game of Pong.
-    News,
-    Pong,
+    /// What is on television ([`crate::broadcast`]).
+    OnAir(Programme),
 }
 
 impl Surface {
-    pub const ALL: [Surface; 30] = [
+    pub const ALL: [Surface; 35] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -85,8 +85,13 @@ impl Surface {
         Surface::Mosaic,
         Surface::Seventies,
         Surface::Terrazzo,
-        Surface::News,
-        Surface::Pong,
+        Surface::OnAir(Programme::News),
+        Surface::OnAir(Programme::Pong),
+        Surface::OnAir(Programme::Maze),
+        Surface::OnAir(Programme::Blocks),
+        Surface::OnAir(Programme::Invaders),
+        Surface::OnAir(Programme::Bricks),
+        Surface::OnAir(Programme::Runner),
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -97,7 +102,7 @@ impl Surface {
             Surface::Boards => 1.2,
             Surface::Wood => 0.8,
             Surface::Matting | Surface::Brick => 0.9,
-            Surface::Tiles | Surface::News | Surface::Pong => 1.0,
+            Surface::Tiles | Surface::OnAir(_) => 1.0,
             Surface::Stripes | Surface::Flowers => 0.6,
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,
