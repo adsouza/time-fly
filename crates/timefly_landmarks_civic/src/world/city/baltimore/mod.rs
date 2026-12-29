@@ -13,6 +13,7 @@ mod peabody;
 mod pratt;
 mod roundhouse;
 mod science;
+mod st_michael;
 #[cfg(test)]
 mod tests;
 mod towers;
@@ -46,6 +47,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "pratt-library-annex" => pratt::annex(s),
         "science-center" => science::center(s)?,
         "dinosaur-halls" => science::dinosaur_halls(s),
+        "st-michael-ukrainian" => st_michael::draw(s),
         "maritime-park" => maritime::park(s)?,
         _ => return None,
     }

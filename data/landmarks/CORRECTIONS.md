@@ -2844,6 +2844,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The first building, the Peabody Conservatory's today, is closed to the fly.
 * A skylight stands over the glass ceiling from 1878, as it does today.
 
+### St. Michael the Archangel Ukrainian Catholic Church, Baltimore (rank 2056)
+
+* No height is published. All of them are read off photographs, against the doors and the outline seen from the air.
+* The church opened in May 1991. Its icon screen was blessed in 1995 and its paintings were finished in 1997, but both are there from 1991 on.
+* The four pillars, the round bays and the dome inside follow one photograph of the parish's. The rooms in the corners aren't modelled, and which saint is painted where is a guess.
+* The parish center beside it is only a plain surveyed house.
+
 ### Thonis-Heracleion (rank 2060)
 
 * Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).
