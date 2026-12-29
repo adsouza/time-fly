@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 
 use bevy_math::{DVec2, DVec3};
 
+use super::carts::{HITCHED_M, ROW_M};
 use super::kinds::{Build, Kind};
 use super::lights::{Light, Lights};
 use super::{Network, Run};
@@ -288,19 +289,34 @@ impl Bus {
         }
     }
 
-    /// Where its horses stand, if it has any: the road under its front axle, which turns with
-    /// them, and the way from there to their noses, which go before it along its track.
+    /// Where the animals that draw it stand, if any do, those next to it: the road under its
+    /// front axle, which turns with them, and the way from there to their noses, which go before
+    /// it along its track. A cart with two wheels turns about the middle of its animals.
     pub fn team(&self) -> Option<Pose> {
-        self.kind.has_horses().then(|| {
-            let length_m = self.build.front_m;
-            let at = self.track.point(self.front_m - length_m);
-            let nose = self.track.point(self.front_m);
-            Pose {
-                at,
-                ahead: (nose - at).normalize_or(DVec3::X),
-                length_m,
-            }
+        let team = self.kind.team()?;
+        let leaders_m = ROW_M * f64::from(team.rows - 1);
+        let axle_m = self.front_m - self.build.front_m;
+        Some(self.along_track([axle_m, self.front_m - leaders_m]))
+    }
+
+    /// Where each further row of them stands, from the one next to those: they walk as far before
+    /// it as the first before the front axle.
+    pub fn leaders(&self) -> impl Iterator<Item = Pose> {
+        let rows = self.kind.team().map_or(0, |t| t.rows);
+        (1..rows).map(move |k| {
+            let nose_m = self.front_m - ROW_M * f64::from(rows - 1 - k);
+            self.along_track([nose_m - HITCHED_M, nose_m])
         })
+    }
+
+    /// What reaches along its track from the first of these marks (m) to the second.
+    fn along_track(&self, [from, to]: [f64; 2]) -> Pose {
+        let [at, nose] = [from, to].map(|m| self.track.point(m));
+        Pose {
+            at,
+            ahead: (nose - at).normalize_or(DVec3::X),
+            length_m: to - from,
+        }
     }
 
     /// How far (m) it has come.
@@ -326,7 +342,13 @@ impl Bus {
     fn step<R: Roads>(&mut self, dt: f64, world: &World<R>, traffic: &mut Traffic) {
         self.lay(world);
         let ahead = self.gap_m(&traffic.others);
-        self.held_up = if ahead < 1.0 { self.held_up + dt } else { 0.0 };
+        // Behind a slow cart it waits for ever: only standing counts, until it is past.
+        let stands = self.speed < 0.05 || self.held_up > PATIENCE_S;
+        self.held_up = if ahead < 1.0 && stands {
+            self.held_up + dt
+        } else {
+            0.0
+        };
         let gap = if self.held_up > PATIENCE_S {
             f64::MAX
         } else {
