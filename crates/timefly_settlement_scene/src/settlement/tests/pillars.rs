@@ -62,8 +62,37 @@ fn on(face: &[Vec3; 4], p: Vec2) -> bool {
     turns.iter().all(|&t| t > 0.0) || turns.iter().all(|&t| t < 0.0)
 }
 
+/// The street faces by the squares their bounds touch: a corner needs only its own square's.
+struct Squares<'a>(HashMap<IVec2, Vec<&'a [Vec3; 4]>>);
+
+impl<'a> Squares<'a> {
+    fn new(faces: &'a [[Vec3; 4]]) -> Self {
+        let mut squares: HashMap<_, Vec<_>> = HashMap::new();
+        for face in faces {
+            let [a, b, c, d] = face.map(|c| c.xz());
+            let low = Self::square(a.min(b).min(c).min(d));
+            let high = Self::square(a.max(b).max(c).max(d));
+            for x in low.x..=high.x {
+                for z in low.y..=high.y {
+                    squares.entry(IVec2::new(x, z)).or_default().push(face);
+                }
+            }
+        }
+        Self(squares)
+    }
+
+    fn square(p: Vec2) -> IVec2 {
+        (p / 16.0).floor().as_ivec2()
+    }
+
+    fn any_on(&self, p: Vec2) -> bool {
+        let near = self.0.get(&Self::square(p));
+        near.is_some_and(|faces| faces.iter().any(|f| on(f, p)))
+    }
+}
+
 /// How many columns' corners stand in the ground, and how many of those in a street.
-fn feet(laid: &Laid, roads: &[&[[Vec3; 4]]]) -> [usize; 2] {
+fn feet(laid: &Laid, streets: &Squares, roads: &[&[[Vec3; 4]]]) -> [usize; 2] {
     let mut feet = [0; 2];
     for mesh in laid.groups.iter().filter_map(|g| g.mesh(roads)) {
         let points = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
@@ -71,7 +100,7 @@ fn feet(laid: &Laid, roads: &[&[[Vec3; 4]]]) -> [usize; 2] {
             if p[1] < GROUND_M - 1.0 {
                 let p = Vec2::new(p[0], p[2]);
                 feet[0] += 1;
-                feet[1] += usize::from(laid.faces.iter().any(|f| on(f, p)));
+                feet[1] += usize::from(streets.any_on(p));
             }
         }
     }
@@ -85,8 +114,9 @@ fn no_pillar_of_an_elevated_line_stands_in_a_street() {
     // Queens Plaza, with its many lanes, and Broadway in Brooklyn.
     for (year, lat, lon) in [(2026, 40.7555, -73.9450), (2026, 40.7120, -73.9650)] {
         let laid = lay(year, lat, lon);
-        let [under_the_deck, in_the_way] = feet(&laid, &[]);
-        let [stand, block] = feet(&laid, &[&laid.faces]);
+        let streets = Squares::new(&laid.faces);
+        let [under_the_deck, in_the_way] = feet(&laid, &streets, &[]);
+        let [stand, block] = feet(&laid, &streets, &[&laid.faces]);
         println!("{lat} {lon}: {in_the_way} of {under_the_deck}, now {block} of {stand}");
         assert!(in_the_way > 0);
         assert_eq!(block, 0);

@@ -12,7 +12,9 @@ dump=$(mktemp -d "${TMPDIR:-/tmp}/timefly-wgsl.XXXXXX")
 trap 'rm -rf "$dump"' EXIT
 
 cd "$root"
-TIMEFLY_WGSL_DUMP_DIR="$dump" cargo test --locked --profile "$profile" -p timefly \
+# --workspace, as CI's test step: with `-p timefly` Cargo picks other features for our crates and
+# compiled them all again, about 4 minutes (2026-12-28).
+TIMEFLY_WGSL_DUMP_DIR="$dump" cargo test --locked --profile "$profile" --workspace \
     --test shader_compile -- --ignored --exact dump_composed_wgsl --nocapture
 
 if [[ ! -d tools/shader-check/node_modules/webgpu ]]; then
