@@ -12,10 +12,13 @@
 //! - **Caching:** plain HTTP caching. A table's URL carries its hash ([`table_url`]), so it stays
 //!   the same until the table changes: a returning player revalidates it (304) and downloads only
 //!   the tables that changed.
-//! - **Failures:** a table that can't be fetched is retried; one from another deploy (the page
+//! - **Failures:** `fetchTable` (`web_startup.js`) tries a table that can't be fetched again, with
+//!   waits between, and says why it gave up; one from another deploy (the page
 //!   updated while loading) is fetched again past every cache. Either way, after the
 //!   last try the game stops with a message ([`TablesError::message`]).
+//! - **Progress:** the loading screen counts what has arrived ([`arrivals`]).
 
+pub mod arrivals;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod native;
 
@@ -36,7 +39,7 @@ pub fn table_url(table: &Table, past_caches: Option<u64>) -> String {
     format!("{TABLES_URL}{}?v={hash}{again}", table.path)
 }
 
-/// Tries per table before the game gives up.
+/// Tries per table before the game gives up: at a stale one on the web, at any on desktop.
 pub const TABLE_TRIES: u32 = 3;
 
 /// Why the tables could not be loaded.
@@ -64,8 +67,8 @@ impl TablesError {
             Self::Incomplete(_) | Self::Interrupted | Self::Stopped => {
                 "Time Fly could not finish loading its data. Reload the page.".to_owned()
             }
-            Self::Fetch { path, .. } => format!(
-                "Time Fly couldn't download {path}. Check your connection \
+            Self::Fetch { path, detail } => format!(
+                "Time Fly couldn't download {path} ({detail}). Check your connection \
                                    and reload the page."
             ),
             Self::Stale { .. } => "Time Fly was updated while this page loaded. Reload the \
@@ -102,8 +105,8 @@ pub enum TableTry {
 }
 
 /// Loads every table through `fetch` (a table and whether to bypass the caches, to its bytes or
-/// an error), publishing the verified set together. Tries each table up to
-/// [`TABLE_TRIES`] times; a stale table is fetched again past the caches.
+/// an error), publishing the verified set together. A stale table is fetched again past the
+/// caches, up to [`TABLE_TRIES`] times in all; `fetch` has done its own tries at a failed one.
 #[tracing::instrument(level = "info", skip_all, err)]
 pub async fn load_tables<F, Fut>(mut fetch: F) -> Result<&'static InstalledTables, TablesError>
 where
@@ -138,7 +141,7 @@ where
                     Err(error) => return Err(TablesError::Incomplete(error)),
                 },
                 TableTry::Failed(detail) => {
-                    last = Some(TablesError::Fetch {
+                    return Err(TablesError::Fetch {
                         path: table.path.to_owned(),
                         detail,
                     });
@@ -153,34 +156,72 @@ where
 }
 
 /// Fetches one table with the browser's `fetch`. The request goes out when this is called,
-/// not when the future is first polled.
+/// not when the future is first polled. `arrivals` hears of each piece of it.
 #[cfg(target_arch = "wasm32")]
-pub fn fetch_table(
+fn fetch_table(
     table: &'static Table,
     bypass_cache: bool,
-) -> impl std::future::Future<Output = TableTry> {
+    arrivals: &std::rc::Rc<arrivals::Arrivals>,
+) -> impl std::future::Future<Output = TableTry> + use<> {
+    let arrivals = arrivals.clone();
+    let on_bytes = wasm_bindgen::closure::Closure::<dyn Fn(f64)>::new(move |bytes: f64| {
+        if let Some(shown) = arrivals.arrived(table, bytes as u64, js_sys::Date::now()) {
+            show(&shown);
+        }
+    });
     let request = wasm_bindgen_futures::JsFuture::from(crate::web_startup::fetch_table(
         &table_url(table, bypass_cache.then(|| js_sys::Date::now() as u64)),
         bypass_cache,
+        // The page's to drop: after a table that can't be had, the others still arrive.
+        &on_bytes.into_js_value(),
     ));
     async move {
         match request.await {
             Ok(buffer) => TableTry::Bytes(js_sys::Uint8Array::new(&buffer).to_vec()),
-            Err(e) => TableTry::Failed(format!("{e:?}")),
+            Err(e) => TableTry::Failed(match wasm_bindgen::JsCast::dyn_ref::<js_sys::Error>(&e) {
+                Some(error) => error.message().into(),
+                None => format!("{e:?}"),
+            }),
         }
     }
 }
 
-/// Starts loading every table now, so the downloads overlap the rest of startup; the returned
-/// future gives the outcome.
 #[cfg(target_arch = "wasm32")]
-pub fn start_loading()
--> impl std::future::Future<Output = Result<&'static InstalledTables, TablesError>> {
-    let (sender, receiver) = futures_channel::oneshot::channel();
+fn show(shown: &arrivals::Shown) {
+    crate::web_startup::update_globe_startup(
+        &shown.message,
+        shown.done as usize,
+        shown.total as usize,
+    );
+}
+
+/// The tables on their way ([`start_loading`]).
+#[cfg(target_arch = "wasm32")]
+pub struct TablesLoading {
+    arrivals: std::rc::Rc<arrivals::Arrivals>,
+    outcome: futures_channel::oneshot::Receiver<Result<&'static InstalledTables, TablesError>>,
+}
+
+/// Starts loading every table now, so the downloads overlap the rest of startup.
+#[cfg(target_arch = "wasm32")]
+pub fn start_loading() -> TablesLoading {
+    let arrivals = std::rc::Rc::<arrivals::Arrivals>::default();
+    let (sender, outcome) = futures_channel::oneshot::channel();
+    let counted = arrivals.clone();
     wasm_bindgen_futures::spawn_local(async move {
-        let _ = sender.send(load_tables(fetch_table).await);
+        let tables = load_tables(|table, bypass| fetch_table(table, bypass, &counted)).await;
+        let _ = sender.send(tables);
     });
-    async move { receiver.await.map_err(|_| TablesError::Interrupted)? }
+    TablesLoading { arrivals, outcome }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl TablesLoading {
+    /// Waits for the outcome, with the loading screen counting what arrives.
+    pub async fn finish(self) -> Result<&'static InstalledTables, TablesError> {
+        show(&self.arrivals.begin_showing());
+        self.outcome.await.map_err(|_| TablesError::Interrupted)?
+    }
 }
 
 /// The game can't start without its tables: logs why and shows the player
@@ -287,7 +328,8 @@ mod tests {
                 detail: "HTTP 404".to_owned()
             }
         );
-        assert_eq!(*tries.borrow(), TABLE_TRIES as usize);
+        assert_eq!(*tries.borrow(), 1);
+        assert!(error.message().contains("(HTTP 404)"));
         assert!(error.message().contains("reload the page"));
         assert_eq!(error.detail(), "aviation/fields.json: HTTP 404");
     }

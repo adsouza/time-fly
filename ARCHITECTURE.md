@@ -1414,7 +1414,8 @@ The same code builds for both targets. The main differences are:
   `tables::TablesError` that names the table.
   Tests and examples that call core APIs without a game session have fixtures through the
   dev-only `test-tables` feature. The core does no filesystem or network I/O.
-  The browser fetches `assets/tables/` at startup. On desktop, Cargo runs prefer the source
+  The browser fetches `assets/tables/` at startup, and its loading screen counts what has
+  arrived (`tables::arrivals`; a new folder of tables needs a name there). On desktop, Cargo runs prefer the source
   checkout's `data/` and full packages supply `assets/tables/` beside the executable.
   For missing files, `tables::native` checks the digest cache, then Pages, then the repository
   that keeps the table: Time Fly Data at its pinned commit, or this one at the last Git revision
