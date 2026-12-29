@@ -191372,6 +191372,51 @@
       ]
     },
     {
+      "id": "baltimore-st-michael-ukrainian",
+      "rank": 2056,
+      "group": "baltimore-st-michael-ukrainian",
+      "name": "St. Michael the Archangel Ukrainian Catholic Church",
+      "category": "religious sites",
+      "anchor": [
+        39.285735,
+        -76.582615
+      ],
+      "yaw_deg": 267.3,
+      "footprint": {
+        "rect": [
+          30,
+          45
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1991,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-st-michael-ukrainian"
+          },
+          "caption": "five gold domes in the Cossack Baroque manner, after Saint Sophia's in Kyiv",
+          "top_m": 37.6,
+          "sources": [
+            "http://www.stmichaelukrainiancatholicbaltimore.org/parish-history.html (the parish's own history, read from a stored copy: the church finished in May 1991, its first Divine Liturgy on 19 May; the iconostasis blessed on 25 June 1995; the painting inside finished on 2 November 1997)",
+            "https://explore.baltimoreheritage.org/items/show/790 (Cossack Baroque, after Saint Sophia's in Kyiv; five domes in copper and gold leaf; stucco walls; the bell from the old church on South Wolfe Street)",
+            "https://en.wikipedia.org/wiki/St._Michael_the_Archangel_Ukrainian_Catholic_Church (Zenon Mazurkevich, architect)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the plan of the domes and roofs",
+            "Photographs of 2016 and 2018 on Wikimedia Commons, and the parish's own of the inside",
+            "Builder's estimates: every height; the plan of the inside and the places of its paintings"
+          ]
+        }
+      ]
+    },
+    {
       "id": "naica-mine",
       "outside_city": true,
       "rank": 2070,
