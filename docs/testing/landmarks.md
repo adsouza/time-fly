@@ -189,15 +189,17 @@ The mines with no way in have a spade and no arrow: Falun's pit from 1288, Bingh
 
 ### Armories
 
-The castle-like armories of the older US cities stand on their real blocks, without a name or a star. Each has a battlemented front with a great arched gate, its own towers and a big drill hall behind.
+The castle-like armories of the older US cities stand on their real blocks, without a name or a star. Each has a front with a great arched gate, most with battlements, and a big drill hall behind. The towers follow photos of the real building.
 
 | Place | Coordinates | What you should see |
 |---|---|---|
-| Seventh Regiment, New York | 40.76724, -73.96551 | From 1900 a red brick castle on Park Avenue with a square tower at each end |
+| Seventh Regiment, New York | 40.76724, -73.96551 | From 1900 a red brick castle on Park Avenue with three square towers, hardly higher than its walls |
 | 23rd Regiment, Brooklyn | 40.67843, -73.95378 | From 1900 one tall round tower at the left end of the front, and a gable over the gate |
-| Kingsbridge, the Bronx | 40.86832, -73.8982 | From 1929 a very long front with two round towers by the gate, and a huge vaulted hall |
+| Kingsbridge, the Bronx | 40.86832, -73.8982 | From 1929 a very long front, two round towers with pointed roofs by the gate, and a huge vaulted hall |
 | Squadron A, New York | 40.78614, -73.95467 | At 1900 to 1950 a castle with a vaulted hall. From 1974 only the front stands |
-| Cranston Street, Providence | 41.81261, -71.4305 | From 1929 a yellow brick castle with towers at both ends |
+| Cranston Street, Providence | 41.81261, -71.4305 | From 1929 a yellow brick castle with a block at each end of its hall. One square tower stands over the gate in the middle of each block, with a small round turret on each corner |
+| Main Street, Rochester | 43.161873, -77.588099 | From 1929 one tall square tower over the gate, and low square blocks beside it |
+| Poughkeepsie | 41.701964, -73.929181 | From 1900 no battlements: round towers with pointed green copper roofs |
 
 ### Medieval monasteries
 

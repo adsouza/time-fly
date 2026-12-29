@@ -171,10 +171,25 @@ them all. They never caption, and each takes the place of the mapped building on
 | `roof` | The drill hall's roof: `vault`, `gable` or `flat` |
 | `head_m`, `floors` | How deep the head house on the street is, in metres, and its floors |
 | `hall` | How much of the width the drill hall takes (1 when left out). 0 where it has been pulled down |
-| `gate`, `gable` | Where the gate stands, from -1 at the left end of the front as seen from the street to 1 at the right (0 when left out), and whether a gable rises over it |
-| `towers` | Each `[plan, along, back, half, height]`: `round`, `square` or `octagon`; along the front as for `gate`; from 0 at the front to 1 at the back; half its width and its height in metres |
+| `gate` | Where the gate stands, from -1 at the left end of the front as seen from the street to 1 at the right (0 when left out). It opens through the foot of a square tower that stands there |
+| `gable` | What rises over the gate in place of battlements: `pointed`, `broad` (plain, a third of the front wide) or `stepped` |
+| `hip` | `true` where the head house has a hipped roof with eaves, in place of battlements |
+| `twin` | `true` where a second, equal head house closes the far end of the drill hall |
+| `towers` | Its towers and turrets, as below. Leave it out where there are none, or no source describes them |
 | `kind` | `surveyed` (outline from OpenStreetMap) or `schematic` (gone, its size from the block it filled) |
 | `sources` | At least one, for its year and what it looks like |
+
+| Tower field | Meaning |
+|---|---|
+| `plan` | `round`, `square` or `octagon` |
+| `at` | `[along, back]`: along the front as for `gate`, and from 0 at the front to 1 at the back |
+| `half_m`, `height_m` | Half its width, and the top of its walls |
+| `from_m` | The height that a round or eight-sided turret is corbelled out of the wall at. 0 or left out, it stands on the ground |
+| `cap` | `battlements` (when left out), or a steep roof: `cone` in slate, `copper` in green copper |
+| `turrets` | `true` where a slender round turret climbs each corner of a square tower |
+
+Check each tower against a photo or a written description before you add it. A tower that no source
+shows stays out.
 
 A surveyed footprint is the least rectangle round the OpenStreetMap outline (© OpenStreetMap
 contributors, ODbL). What is estimated is in [CORRECTIONS.md](CORRECTIONS.md). An armory that never

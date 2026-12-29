@@ -11,7 +11,9 @@
 //! One on the ground of a named landmark is left to the landmark.
 
 use super::params::Params;
-use super::params::armory::{Armory, ArmoryMasonry, ArmoryTower, DrillHallRoof};
+use super::params::armory::{
+    Armory, ArmoryMasonry, ArmoryTower, DrillHallRoof, GateGable, TowerPlan,
+};
 use super::stadiums::shares_site;
 use super::table::{self, Entry, Footprint, GENERIC_RANK, Ground, GroundKind, Kind, Stage, State};
 use crate::deep_time::CalendarYear;
@@ -52,12 +54,20 @@ pub struct Row {
     pub hall: f32,
     /// The floors of the head house.
     pub floors: u8,
-    /// Whether a gable rises over the gate.
+    /// What rises over the gate, if anything but battlements does.
     #[serde(default)]
-    pub gable: bool,
+    pub gable: Option<GateGable>,
+    /// Whether the head house lies under a hipped roof, without battlements.
+    #[serde(default)]
+    pub hip: bool,
+    /// Whether a second, equal head house closes the drill hall's far end.
+    #[serde(default)]
+    pub twin: bool,
     /// Where the gate stands along the front, from -1 at the left end to 1 at the right.
     #[serde(default)]
     pub gate: f32,
+    /// Its towers; none, where it has none or where no source describes them.
+    #[serde(default)]
     pub towers: Vec<ArmoryTower>,
     pub kind: Kind,
     pub sources: Vec<String>,
@@ -83,12 +93,16 @@ fn fault(r: &Row) -> Option<&'static str> {
     let [depth, wide] = r.size_m;
     let share = |v: f32| (-1.0..=1.0).contains(&v);
     let tower = |t: &ArmoryTower| {
-        let &ArmoryTower(_, along, back, half, high) = t;
-        share(along)
-            && (0.0..=1.0).contains(&back)
-            && (1.2..=9.0).contains(&half)
-            && (6.0..=75.0).contains(&high)
+        let square = t.plan == TowerPlan::Square;
+        share(t.at[0])
+            && (0.0..=1.0).contains(&t.at[1])
+            && (0.8..=9.0).contains(&t.half_m)
+            && (6.0..=75.0).contains(&t.height_m)
+            // Only a round turret hangs from a wall, and only a square tower has corners.
+            && if square { t.from_m == 0.0 } else { !t.turrets }
+            && (t.from_m == 0.0 || (3.0..t.height_m - 3.0).contains(&t.from_m))
     };
+    let heads = if r.twin { 2.0 } else { 1.0 };
     let id_ok = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-';
     let checks = [
         (
@@ -108,7 +122,7 @@ fn fault(r: &Row) -> Option<&'static str> {
             "size_m out of range",
         ),
         (
-            (6.0..=depth).contains(&f64::from(r.head_m)) && (0.0..=1.0).contains(&r.hall),
+            (6.0..=depth / heads).contains(&f64::from(r.head_m)) && (0.0..=1.0).contains(&r.hall),
             "the head house and the hall must fit the footprint",
         ),
         ((1..=6).contains(&r.floors), "floors out of range"),
@@ -153,6 +167,8 @@ pub fn entry(r: &Row) -> Entry {
             hall: r.hall,
             floors: r.floors,
             gable: r.gable,
+            hip: r.hip,
+            twin: r.twin,
             gate: r.gate,
             towers: r.towers.clone(),
         }),

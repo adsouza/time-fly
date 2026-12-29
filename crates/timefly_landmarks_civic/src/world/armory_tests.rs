@@ -26,7 +26,7 @@ fn blocked(m: &Model, p: Vec3) -> bool {
 fn every_armory_stays_on_its_own_ground_and_reaches_its_towers_tops() {
     for (id, p) in shipped() {
         let [depth, wide] = p.size_m;
-        let tallest = p.towers.iter().map(|t| t.4).fold(0., f32::max);
+        let tallest = p.towers.iter().map(|t| t.height_m).fold(0., f32::max);
         for lod in LODS {
             let m = crate::world::armory(&p, lod);
             let mut high = 0_f32;
@@ -65,7 +65,7 @@ fn walls_roofs_and_towers_are_solid() {
         assert!(blocked(&m, Vec3::new(plan.head[0], 3., 0.)), "{id}");
         for t in &p.towers {
             let at = plan.place(t);
-            assert!(blocked(&m, point(at, t.4 - 1.5)), "{id} {t:?}");
+            assert!(blocked(&m, point(at, t.height_m - 1.5)), "{id} {t:?}");
         }
         // Some have lost their hall, or have a head house over the whole ground.
         let hall = plan.head[0] - 0.5 * plan.head[2] - 5.;
@@ -84,11 +84,57 @@ fn a_tower_stands_at_the_end_the_table_names() {
         .into_iter()
         .find(|(id, _)| id == "nyc-twenty-third-regiment")
         .unwrap();
-    let tall = p.towers.iter().find(|t| t.4 > 35.).unwrap();
-    assert_eq!(tall.1, -1.);
+    let tall = p.towers.iter().find(|t| t.height_m > 35.).unwrap();
+    assert_eq!(tall.at[0], -1.);
     let at = Plan::of(&p).place(tall);
     assert!(
-        at.x > 0.4 * p.size_m[0] && at.y > 0.4 * p.size_m[1] - tall.3,
+        at.x > 0.4 * p.size_m[0] && at.y > 0.4 * p.size_m[1] - tall.half_m,
         "{at}"
     );
+}
+
+fn tower<'a>(id: &str, rows: &'a [(String, Armory)], i: usize) -> &'a ArmoryTower {
+    &rows.iter().find(|r| r.0 == id).unwrap().1.towers[i]
+}
+
+/// The gate opens through the foot of a square tower that stands over it, and beside any other.
+#[test]
+fn a_gate_opens_through_the_tower_over_it() {
+    let rows = shipped();
+    let gated = |id: &str| {
+        let p = &rows.iter().find(|r| r.0 == id).unwrap().1;
+        Plan::of(p).gate_tower().copied()
+    };
+    for id in ["providence", "rochester", "newburgh"] {
+        assert_eq!(gated(id).as_ref(), Some(tower(id, &rows, 0)), "{id}");
+    }
+    assert_eq!(gated("frederick"), None);
+    assert_eq!(gated("somerville"), None);
+}
+
+/// A turret corbelled out of a wall leaves the street under it free.
+#[test]
+fn a_hanging_turret_starts_at_its_own_height() {
+    let rows = shipped();
+    let (_, p) = rows.iter().find(|r| r.0 == "paterson").unwrap();
+    let t = tower("paterson", &rows, 0);
+    assert!(t.from_m > 5.);
+    let m = crate::world::armory(p, Lod::Full);
+    let out = Plan::of(p).place(t) + Vec2::new(0.7, 0.7) * 0.9 * t.half_m;
+    assert!(blocked(&m, point(out, t.height_m - 3.)));
+    assert!(!blocked(&m, point(out, 2.)));
+}
+
+/// Providence has the same head house at both ends of its drill hall.
+#[test]
+fn a_twin_head_house_closes_the_far_end() {
+    let rows = shipped();
+    let (_, p) = rows.iter().find(|r| r.0 == "providence").unwrap();
+    assert!(p.twin);
+    let m = crate::world::armory(p, Lod::Full);
+    let t = tower("providence", &rows, 0);
+    let at = Plan::of(p).place(t);
+    for end in [at, -at] {
+        assert!(blocked(&m, point(end, t.height_m - 1.)), "{end}");
+    }
 }

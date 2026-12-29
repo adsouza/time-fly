@@ -10,13 +10,15 @@
 //! end of the front as seen from the street is at `+z`.
 use super::*;
 use timefly_core::landmarks::params::armory::{
-    Armory, ArmoryMasonry, ArmoryTower, DrillHallRoof, TowerPlan,
+    Armory, ArmoryMasonry, ArmoryTower, DrillHallRoof, GateGable, TowerCap, TowerPlan,
 };
 
 const PANE: Colour = [44, 52, 58];
 const SHADE: Colour = [36, 32, 30];
 const IRON: Colour = [58, 58, 60];
 const ROOFING: Colour = [92, 92, 92];
+const SLATE: Colour = [78, 80, 86];
+const COPPER: Colour = [112, 150, 132];
 const STAFF: Colour = [206, 206, 200];
 const FLAG: [Colour; 3] = [[178, 34, 52], [240, 240, 236], [48, 54, 104]];
 
@@ -25,9 +27,18 @@ const FLOOR: f32 = 4.4;
 const PARAPET: f32 = 2.4;
 /// How far a corbelled wall top stands out (m).
 const CORBEL: f32 = 0.4;
+/// The wall over a head house's windows under a hipped roof (m).
+const EAVES: f32 = 0.5;
 /// The teeth of a battlement: their height, width and thickness (m).
 const TEETH: [f32; 3] = [1.1, 1.2, 0.5];
 const STAFF_M: f32 = 7.;
+/// How far out a square tower's corner turrets stand, as a share of half its width.
+const CORNER: f32 = 0.92;
+
+/// The radius of a square tower's corner turrets (m).
+fn turret_m(t: &ArmoryTower) -> f32 {
+    (0.17 * t.half_m).clamp(0.55, 1.1)
+}
 
 type Skin = (Colour, Finish);
 
@@ -77,7 +88,7 @@ struct Plan<'a> {
     f: Fabric,
     /// The head house: its middle and its size.
     head: [f32; 4],
-    /// The top of the head house's rough stone foot, and of its parapet.
+    /// The top of the head house's rough stone foot, and of its walls.
     foot: f32,
     top: f32,
     /// The width of the bay round the gate.
@@ -89,8 +100,8 @@ impl<'a> Plan<'a> {
         let [depth, wide] = p.size_m;
         // The walls stand back from the edges, so that the towers stand out from them.
         let lip = (0.05 * wide).clamp(0.9, 2.2);
-        let head_m = p.head_m.min(depth) - lip;
-        let top = 1.2 + FLOOR * f32::from(p.floors) + PARAPET;
+        let head_m = p.head_m.min(depth - 0.5) - lip;
+        let top = 1.2 + FLOOR * f32::from(p.floors) + if p.hip { EAVES } else { PARAPET };
         Self {
             p,
             f: fabric(p.masonry),
@@ -102,7 +113,10 @@ impl<'a> Plan<'a> {
             ],
             foot: 0.3 * top,
             top,
-            bay: (0.2 * wide).clamp(6.5, 13.),
+            bay: match p.gable {
+                Some(GateGable::Stepped | GateGable::Broad) => (0.36 * wide).clamp(8., 20.),
+                _ => (0.2 * wide).clamp(6.5, 13.),
+            },
         }
     }
 
@@ -121,14 +135,31 @@ impl<'a> Plan<'a> {
     }
 
     /// Where a tower's middle stands: its outer sides touch the footprint's edge.
-    fn place(&self, &ArmoryTower(_, along, back, half, _): &ArmoryTower) -> Vec2 {
+    fn place(&self, t: &ArmoryTower) -> Vec2 {
         let [depth, wide] = self.p.size_m;
-        // The corbelled top stands out over the tower's foot.
-        let r = half + CORBEL + 0.05;
+        // The corbelled top and the corner turrets stand out over the tower's foot.
+        let corner = if t.turrets {
+            CORNER * t.half_m + 1.3 * turret_m(t)
+        } else {
+            0.
+        };
+        let r = corner.max(t.half_m + CORBEL) + 0.05;
         Vec2::new(
-            (0.5 * depth - r) + (2. * r - depth) * back,
-            -along * (0.5 * wide - r),
+            (0.5 * depth - r) + (2. * r - depth) * t.at[1],
+            -t.at[0] * (0.5 * wide - r),
         )
+    }
+
+    /// The square tower that the gate opens through, if one stands over it.
+    fn gate_tower(&self) -> Option<&ArmoryTower> {
+        let z = self.across(self.p.gate);
+        let over = |t: &&ArmoryTower| (self.place(t).y - z).abs() < 0.5 * t.half_m;
+        let mut square = self
+            .p
+            .towers
+            .iter()
+            .filter(|t| t.plan == TowerPlan::Square && t.at[1] < 0.3);
+        square.find(over)
     }
 
     fn block(&self, s: &mut Site, skin: &Skin, at: [f32; 4], lo: f32, hi: f32) {
@@ -190,13 +221,14 @@ impl<'a> Plan<'a> {
         Self::lay(s, self.f.trim, |s, c| {
             s.course(c, foot, [self.foot - 0.1, self.foot + 0.35], 0.12);
         });
-        s.course(
-            ROOFING,
-            [x, z, l - 1.2, w - 1.2],
-            [self.top - 0.1, self.top + 0.06],
-            0.,
-        );
-        self.crown(s, self.head, self.top);
+        if self.p.hip {
+            let rise = (0.42 * l.min(w)).min(8.);
+            hip(s, SLATE, self.head, self.top, rise);
+        } else {
+            let deck = [x, z, l - 1.2, w - 1.2];
+            s.course(ROOFING, deck, [self.top - 0.1, self.top + 0.06], 0.);
+            self.crown(s, self.head, self.top);
+        }
         for (i, (wall, len)) in Wall::sides(self.head, s.lod).into_iter().enumerate() {
             // The back wall rises from the drill hall's roof.
             if i != 3 {
@@ -209,7 +241,7 @@ impl<'a> Plan<'a> {
     fn hidden(&self, wall: Wall, u: f32, len: f32) -> bool {
         let q = wall.point(u, 0., 0.).xz();
         let gate = Vec2::new(self.front(), self.across(self.p.gate));
-        let behind = |t: &ArmoryTower| self.place(t).distance(q) < 1.15 * t.3 + 1.;
+        let behind = |t: &ArmoryTower| self.place(t).distance(q) < 1.15 * t.half_m + 1.;
         0.5 * len - u.abs() < 1.
             || (wall.out.x > 0.5 && q.distance(gate) < 0.5 * self.bay + 1.)
             || self.p.towers.iter().any(behind)
@@ -258,31 +290,64 @@ impl<'a> Plan<'a> {
         }
     }
 
-    /// The gate: a great arch in a bay that stands forward, under its own battlements or a gable.
+    /// The gate: a great arch, in the foot of a tower or in a bay of its own.
     fn gate(&self, s: &mut Site) {
         let deep = 0.75;
-        let z = self.across(self.p.gate);
+        let Some(t) = self.gate_tower() else {
+            let z = self.across(self.p.gate);
+            let top = self.gate_bay(s, z, deep);
+            let wall = Wall::new([self.front() + deep, z], [1., 0.], s.lod);
+            let w = (0.62 * self.bay).min(8.1);
+            self.gate_arch(s, wall, w, self.top.min(top) - PARAPET);
+            return;
+        };
+        let p = self.place(t);
+        let wall = Wall::new([p.x + t.half_m, p.y], [1., 0.], s.lod);
+        let crown = t.height_m - PARAPET;
+        self.gate_arch(s, wall, (1.2 * t.half_m).min(8.), self.top.min(crown));
+        let stages = ((crown - self.top) / 7.).max(0.) as usize;
+        for i in 0..stages {
+            let hi = crown - 0.9 - 7. * i as f32;
+            self.three_windows(s, wall, [hi - 3.2, hi], 0.45 * t.half_m);
+        }
+    }
+
+    /// The bay round the gate, which stands `deep` forward under its own battlements or a gable;
+    /// returns its top.
+    fn gate_bay(&self, s: &mut Site, z: f32, deep: f32) -> f32 {
         let rect = [self.front() + 0.5 * deep - 0.5, z, deep + 1., self.bay];
-        let top = self.top + if self.p.gable { 0. } else { 1.3 };
+        let top = self.top + if self.p.gable.is_some() { 0. } else { 1.3 };
         self.block(s, &self.f.wall, rect, 0., top);
         let foot = [rect[0] + 0.08, z, rect[2] + 0.16, self.bay + 0.3];
         self.block(s, &self.f.foot, foot, 0., self.foot);
-        self.crown(s, rect, top);
-        let wall = Wall::new([self.front() + deep, z], [1., 0.], s.lod);
-        let w = 0.62 * self.bay;
+        if self.p.gable.is_none() || !self.p.hip {
+            self.crown(s, rect, top);
+        }
+        match self.p.gable {
+            Some(GateGable::Pointed) => self.gate_gable(s, z, top, true),
+            Some(GateGable::Broad) => {
+                self.gate_gable(s, z, top, false);
+                let wall = Wall::new([self.front() + deep, z], [1., 0.], s.lod);
+                self.three_windows(s, wall, [top + 0.4, top + 0.3 * self.bay], 1.6);
+            }
+            Some(GateGable::Stepped) => self.stepped_gable(s, z, top),
+            None => {}
+        }
+        top
+    }
+
+    /// The gate's arch on `wall`, `w` wide, and the windows over it up to `hi`.
+    fn gate_arch(&self, s: &mut Site, wall: Wall, w: f32, hi: f32) {
         let high = (0.6 * self.top).min(0.5 * w + 4.2);
         let arch = Opening::new(0., w, 0.02, high, Head::Round);
         // The arch is drawn at every distance: it is what the front is known by.
-        let ring = (0.17 * w).clamp(0.7, 1.4);
+        let ring = (0.17 * w).clamp(0.5, 1.4);
         Self::lay(s, self.f.trim, |s, c| {
             wall.frame(s.m.part(c), arch, ring, 0.42);
         });
-        wall.pane(s.m.part(SHADE), arch, 0.24);
+        wall.pane(s.m.part(SHADE), arch, 0.3);
         self.portcullis(s, wall, w, high);
-        self.over_gate(s, wall, high + ring);
-        if self.p.gable {
-            self.gate_gable(s, z, top);
-        }
+        self.three_windows(s, wall, [high + ring + 1., hi - 0.9], (0.3 * w).min(1.9));
     }
 
     /// The iron grille in the head of the gate's arch, half let down.
@@ -308,21 +373,34 @@ impl<'a> Plan<'a> {
         }
     }
 
-    /// Three tall windows together over the gate.
-    fn over_gate(&self, s: &mut Site, wall: Wall, from: f32) {
-        let [lo, hi] = [from + 1., self.top - PARAPET - 0.9];
+    /// Three tall windows together, `gap` apart, with their heads at `hi`.
+    fn three_windows(&self, s: &mut Site, wall: Wall, [lo, hi]: [f32; 2], gap: f32) {
         if hi - lo < 1.4 {
             return;
         }
         let lo = lo.max(hi - 3.2);
-        for u in [-1.9, 0., 1.9] {
-            let window = Opening::new(u, 1.2, lo, hi, Head::Round);
+        for u in [-gap, 0., gap] {
+            let window = Opening::new(u, 0.63 * gap, lo, hi, Head::Round);
             Self::lay(s, self.f.trim, |s, c| s.window([PANE, c], wall, window));
         }
     }
 
-    /// A steep gable over the gate, between two stone finials.
-    fn gate_gable(&self, s: &mut Site, z: f32, y: f32) {
+    /// A gable in steps over the gate, each coped in stone.
+    fn stepped_gable(&self, s: &mut Site, z: f32, y: f32) {
+        let (n, rise) = (4, 0.5 * self.bay);
+        let x = self.front() + 0.1;
+        for i in 0..n {
+            let wide = self.bay * (1. - i as f32 / (n as f32 + 0.6));
+            let [lo, hi] = [i, i + 1].map(|k| y + rise * k as f32 / n as f32);
+            self.block(s, &self.f.wall, [x, z, 1.2, wide], lo - 0.1, hi);
+            if s.near() {
+                self.block(s, &self.f.trim, [x, z, 1.5, wide + 0.3], hi, hi + 0.25);
+            }
+        }
+    }
+
+    /// A steep gable over the gate, which may stand between two stone finials.
+    fn gate_gable(&self, s: &mut Site, z: f32, y: f32, finials: bool) {
         let rise = 0.62 * self.bay;
         let x = self.front() - 0.4;
         let half = 0.5 * self.bay;
@@ -339,8 +417,9 @@ impl<'a> Plan<'a> {
                 &gable(half + 0.4, y + 0.3, rise + 0.5),
                 1.2,
             );
-            for side in [-1., 1.] {
-                let p = [x + 0.7, z + side * half];
+            let sides: &[f32] = if finials { &[-1., 1.] } else { &[] };
+            for side in sides {
+                let p = [x + 0.35, z + side * half];
                 s.roundel(
                     c,
                     p,
@@ -359,8 +438,13 @@ impl<'a> Plan<'a> {
         if self.p.hall <= 0. {
             return;
         }
-        let back = -0.5 * self.p.size_m[0] + 0.3;
-        let deep = self.head[0] - 0.5 * self.head[2] - back;
+        let rear = self.head[0] - 0.5 * self.head[2];
+        let back = if self.p.twin {
+            -rear
+        } else {
+            0.3 - 0.5 * self.p.size_m[0]
+        };
+        let deep = rear - back;
         let wide = self.p.hall * self.head[3];
         if deep < 6. {
             return;
@@ -480,76 +564,94 @@ impl<'a> Plan<'a> {
 
     /// One tower: a rough battered foot, its shaft with slits, and a corbelled crown.
     fn tower(&self, s: &mut Site, t: &ArmoryTower) {
-        let &ArmoryTower(plan, along, back, half, high) = t;
         let p = self.place(t);
-        if plan == TowerPlan::Square {
+        if t.plan == TowerPlan::Square {
             return self.square_tower(s, t, p);
         }
-        let n = match plan {
+        let n = match t.plan {
             TowerPlan::Octagon => 8,
             _ => s.steps(26, 16, 10),
         };
+        let [half, high] = [t.half_m, t.height_m];
+        let [slim, out] = [0.94 * half, half + CORBEL.min(0.25 * half)];
         let crown = high - PARAPET;
-        Self::lay(s, self.f.wall, |s, c| {
-            let slim = 0.94 * half;
-            let out = half + CORBEL;
-            s.post(
-                c,
-                p,
-                &[
-                    (0.98 * half, 0.),
-                    (slim, crown - 0.4),
-                    (out, crown + 0.6),
-                    (out, high),
-                ],
-                n,
-            );
-            let lod = s.lod;
-            let teeth = (PI * out / TEETH[1]).round().max(5.) as usize;
-            if s.near() {
-                let part = s.m.part(c);
-                for i in 0..teeth {
-                    let wall = Wall::round(p, out, TAU * i as f32 / teeth as f32, lod);
-                    let m = 0.5 * TEETH[1];
-                    wall.bar(part, [-m, m], [high, high + TEETH[0]], [-TEETH[2], 0.02]);
-                }
-            }
-        });
-        let foot = self.foot.min(0.4 * high);
-        Self::lay(s, self.f.foot, |s, c| {
-            s.post(c, p, &[(1.06 * half, 0.), (1.02 * half, foot)], n);
-        });
-        Self::lay(s, self.f.trim, |s, c| {
-            if s.near() {
-                let r = 1.05 * half;
-                for y in [foot, 0.5 * (foot + crown)] {
-                    s.post(c, p, &[(r, y), (r, y + 0.4)], n);
-                }
-            }
-        });
-        if s.full() {
-            let lod = s.lod;
-            let slots = (TAU * half / 1.3).round() as usize;
-            let part = s.m.part(SHADE);
-            for i in 0..slots {
-                let wall = Wall::round(p, 0.95 * half, TAU * i as f32 / slots as f32, lod);
-                let slot = Opening::new(0., 0.5, crown - 1.9, crown - 0.5, Head::Round);
-                wall.pane(part, slot, 0.08);
-            }
-        }
-        for a in outward(along, back) {
+        // A turret swells out of the wall, and a tower stands on its foot.
+        let mut shaft = if t.from_m > 0. {
+            vec![(0.12 * half, t.from_m - 1.2 * half), (slim, t.from_m)]
+        } else {
+            vec![(0.98 * half, 0.)]
+        };
+        shaft.extend([(slim, crown - 0.4), (out, crown + 0.6), (out, high)]);
+        Self::lay(s, self.f.wall, |s, c| s.post(c, p, &shaft, n));
+        let foot = if t.from_m > 0. {
+            t.from_m
+        } else {
+            self.tower_foot(s, p, t, n)
+        };
+        self.round_crown(s, p, t, out, n);
+        for a in outward(t.at) {
             // An octagon's flat sides lie between its corners.
-            let (a, r) = match plan {
+            let (a, r) = match t.plan {
                 TowerPlan::Octagon => (a + PI / 8., half * (PI / 8.).cos()),
                 _ => (a, half),
             };
-            self.slits(s, Wall::round(p, r, a, s.lod), foot, crown);
+            self.slits(s, Wall::round(p, r, a, s.lod), t, [foot, crown]);
         }
     }
 
+    /// The rough foot of a round tower and the bands round it; returns the foot's top.
+    fn tower_foot(&self, s: &mut Site, p: Vec2, t: &ArmoryTower, n: usize) -> f32 {
+        let half = t.half_m;
+        let foot = self.foot.min(0.4 * t.height_m);
+        Self::lay(s, self.f.foot, |s, c| {
+            s.post(c, p, &[(1.06 * half, 0.), (1.02 * half, foot)], n);
+        });
+        if s.near() {
+            let r = 1.05 * half;
+            Self::lay(s, self.f.trim, |s, c| {
+                for y in [foot, 0.5 * (foot + t.height_m - PARAPET)] {
+                    s.post(c, p, &[(r, y), (r, y + 0.4)], n);
+                }
+            });
+        }
+        foot
+    }
+
+    /// The top of a round tower, whose crown is `out` wide: slots under it, and teeth or a steep
+    /// roof on it.
+    fn round_crown(&self, s: &mut Site, p: Vec2, t: &ArmoryTower, out: f32, n: usize) {
+        let (high, lod) = (t.height_m, s.lod);
+        if s.full() {
+            let slots = (TAU * t.half_m / 1.3).round() as usize;
+            let part = s.m.part(SHADE);
+            let y = high - PARAPET;
+            for i in 0..slots {
+                let wall = Wall::round(p, 0.95 * t.half_m, TAU * i as f32 / slots as f32, lod);
+                let slot = Opening::new(0., 0.5, y - 1.9, y - 0.5, Head::Round);
+                wall.pane(part, slot, 0.08);
+            }
+        }
+        if let Some(c) = cone(t.cap) {
+            s.post(c, p, &[(out + 0.2, high), (0., high + 2.1 * out)], n);
+            return;
+        }
+        if !s.near() {
+            return;
+        }
+        let teeth = (PI * out / TEETH[1]).round().max(5.) as usize;
+        let m = 0.25 * TAU * out / teeth as f32;
+        let thick = TEETH[2].min(0.4 * out);
+        Self::lay(s, self.f.wall, |s, c| {
+            let part = s.m.part(c);
+            for i in 0..teeth {
+                let wall = Wall::round(p, out, TAU * i as f32 / teeth as f32, lod);
+                wall.bar(part, [-m, m], [high, high + TEETH[0]], [-thick, 0.02]);
+            }
+        });
+    }
+
     fn square_tower(&self, s: &mut Site, t: &ArmoryTower, p: Vec2) {
-        let &ArmoryTower(_, along, back, half, high) = t;
-        let side = 2. * half;
+        let [side, high] = [2. * t.half_m, t.height_m];
         let rect = [p.x, p.y, side, side];
         let foot = self.foot.min(0.4 * high);
         self.block(s, &self.f.wall, rect, 0., high);
@@ -560,27 +662,59 @@ impl<'a> Plan<'a> {
                 s.course(c, rect, [y, y + 0.4], 0.32);
             }
         });
-        s.course(ROOFING, rect, [high - 0.1, high + 0.06], -0.3);
-        self.crown(s, rect, high);
-        for a in outward(along, back) {
-            self.slits(s, Wall::round(p, half, a, s.lod), foot, high - PARAPET);
+        match cone(t.cap).filter(|_| !t.turrets) {
+            Some(c) => hip(s, c, rect, high, 1.3 * t.half_m),
+            None => {
+                s.course(ROOFING, rect, [high - 0.1, high + 0.06], -0.3);
+                self.crown(s, rect, high);
+            }
+        }
+        if t.turrets {
+            self.corner_turrets(s, t, p);
+        }
+        let gate = self.gate_tower() == Some(t);
+        for a in outward(t.at).into_iter().filter(|&a| !gate || a != 0.) {
+            let wall = Wall::round(p, t.half_m, a, s.lod);
+            self.slits(s, wall, t, [foot, high - PARAPET]);
         }
     }
 
-    /// A column of slits up one side of a tower.
-    fn slits(&self, s: &mut Site, wall: Wall, foot: f32, crown: f32) {
+    /// The slender round turrets up a square tower's corners.
+    fn corner_turrets(&self, s: &mut Site, t: &ArmoryTower, p: Vec2) {
+        let [r, high] = [turret_m(t), t.height_m + 1.8];
+        let n = s.steps(12, 8, 5);
+        let from = 0.4 * t.height_m;
+        for (x, z) in [(1., 1.), (1., -1.), (-1., 1.), (-1., -1.)] {
+            let at = p + CORNER * t.half_m * Vec2::new(x, z);
+            let crown = 1.2 * r;
+            let shaft = [
+                (0.1 * r, from - 1.5 * r),
+                (r, from),
+                (r, high - 1.),
+                (crown, high - 0.6),
+                (crown, high),
+            ];
+            Self::lay(s, self.f.wall, |s, c| s.post(c, at, &shaft, n));
+            if let Some(c) = cone(t.cap) {
+                let roof = [
+                    (1.3 * r, high),
+                    (0.9 * r, high + 1.1 * r),
+                    (0., high + 2.6 * r),
+                ];
+                s.post(c, at, &roof, n);
+            }
+        }
+    }
+
+    /// A column of slits up one side of a tower, from its foot to its crown.
+    fn slits(&self, s: &mut Site, wall: Wall, t: &ArmoryTower, [foot, crown]: [f32; 2]) {
         if !s.near() {
             return;
         }
-        self.slit(
-            s,
-            Wall {
-                at: wall.at + wall.out * 0.25,
-                ..wall
-            },
-            0.,
-            0.45 * foot,
-        );
+        if t.from_m == 0. {
+            let at = wall.at + wall.out * 0.25;
+            self.slit(s, Wall { at, ..wall }, 0., 0.45 * foot);
+        }
         let n = ((crown - 2.4 - foot) / 4.6).max(0.) as usize;
         for i in 0..n {
             let y = foot + 1.4 + 4.6 * i as f32;
@@ -593,10 +727,17 @@ impl<'a> Plan<'a> {
         if !s.near() {
             return;
         }
-        let tallest = self.p.towers.iter().max_by(|a, b| a.4.total_cmp(&b.4));
+        let tallest = self
+            .p
+            .towers
+            .iter()
+            .max_by(|a, b| a.height_m.total_cmp(&b.height_m));
         let (p, y) = tallest.map_or(
-            (Vec2::new(self.head[0], self.across(self.p.gate)), self.top),
-            |t| (self.place(t), t.4),
+            (
+                Vec2::new(self.front() - 1., self.across(self.p.gate)),
+                self.top,
+            ),
+            |t| (self.place(t), tip(t)),
         );
         let top = y + STAFF_M;
         s.beam(STAFF, point(p, y - 0.1), point(p, top), 0.09);
@@ -629,9 +770,36 @@ impl<'a> Plan<'a> {
     }
 }
 
+/// A roof with four slopes over `[x, z, l, w]`, standing out half a metre from the walls.
+fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+    let [l, w] = [l + 1., w + 1.];
+    let cap = [(l - w).max(0.1), (w - l).max(0.1)];
+    s.block(c, [x, z, l, w], eaves, eaves + 0.14);
+    s.taper(c, [x, z, l, w], eaves + 0.14, eaves + rise, cap);
+}
+
+/// What a tower's steep roof is laid in, if it has one.
+fn cone(cap: TowerCap) -> Option<Colour> {
+    match cap {
+        TowerCap::Battlements => None,
+        TowerCap::Cone => Some(SLATE),
+        TowerCap::Copper => Some(COPPER),
+    }
+}
+
+/// The height a flagstaff stands on over a tower (m).
+fn tip(t: &ArmoryTower) -> f32 {
+    let rise = match t.plan {
+        _ if t.cap == TowerCap::Battlements || t.turrets => 0.,
+        TowerPlan::Square => 1.3 * t.half_m,
+        _ => 2. * t.half_m,
+    };
+    t.height_m + rise
+}
+
 /// The bearings (from `+x` toward `+z`) that a tower's slits look along: the street, and past the
 /// ends of the front.
-fn outward(along: f32, back: f32) -> Vec<f32> {
+fn outward([along, back]: [f32; 2]) -> Vec<f32> {
     let mut to = Vec::new();
     if back < 0.5 {
         to.push(0.);
@@ -696,10 +864,16 @@ fn roof_colliders(s: &mut Site, roof: &[Vec2], long: f32) {
 pub(super) fn draw(s: &mut Site, p: &Armory) {
     let plan = Plan::of(p);
     plan.drill_hall(s);
-    plan.head_house(s);
-    plan.gate(s);
-    for t in &p.towers {
-        plan.tower(s, t);
+    let front = |s: &mut Site| {
+        plan.head_house(s);
+        plan.gate(s);
+        for t in &p.towers {
+            plan.tower(s, t);
+        }
+    };
+    front(s);
+    if p.twin {
+        s.placed(Vec2::ZERO, PI, front);
     }
     plan.flag(s);
 }
