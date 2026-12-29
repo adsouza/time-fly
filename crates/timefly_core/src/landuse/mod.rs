@@ -22,6 +22,7 @@
 pub mod arrival;
 pub mod crops;
 pub mod frontier;
+pub mod orchards;
 pub mod parcels;
 pub mod recorded;
 

@@ -1,0 +1,186 @@
+//! Fruit trees as plants: those of the orchards' rows ([`crate::landuse::orchards`]), and the ones
+//! that stand singly in towns' yards or among the wild trees.
+//!
+//! Every one is shown in fruit: the game has no seasons.
+
+use super::kinds::{PlantKind, SizeClass};
+use super::mix::MixEntry;
+use super::place::{PLANT_EMBED, Plant, PlantField, ploughed, town_factor};
+use crate::deep_time::YearsBp;
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use crate::landuse::crops::SEED_CROP;
+use crate::landuse::orchards::{self, FRUIT, FruitTree, Scattered, Spot};
+use crate::landuse::parcels::unit_hash;
+use crate::ranges::any;
+use crate::region::biome::{BiomeClass, VegetationEra, vegetation_era};
+use crate::region::noise::hash3;
+use crate::spatial::{pick_texel, seed_unit};
+use crate::terrain::drawn_ground_m;
+
+const SEED_SPOT: u32 = 0x0f41_7a11;
+const STREAM_HEIGHT: u32 = 41;
+const STREAM_YAW: u32 = 42;
+
+/// The plant a fruit tree is.
+pub fn kind(tree: FruitTree) -> PlantKind {
+    match tree {
+        FruitTree::Citrus => PlantKind::Citrus,
+    }
+}
+
+/// The heights (m) it is grown or stands to.
+pub fn height_m(tree: FruitTree) -> [f32; 2] {
+    match tree {
+        FruitTree::Citrus => [3.6, 5.2],
+    }
+}
+
+/// A fruit tree's trunk, as [`super::kinds::trunk_shares`] gives it, for its mesh `v`.
+pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
+    Some(match k {
+        PlantKind::Citrus => (0.045, [0.17, 0.19, 0.15][v]),
+        _ => return None,
+    })
+}
+
+/// Whether `tree` stands in the place of a plant of the mix of this kind.
+fn stands_for(tree: FruitTree, k: PlantKind) -> bool {
+    let _ = tree;
+    k == PlantKind::BroadleafTree
+}
+
+/// Whether `kind` is one of these, whose height is its own and not the woods' round it.
+pub fn grown_for_fruit(k: PlantKind) -> bool {
+    FruitTree::ALL.into_iter().any(|t| kind(t) == k)
+}
+
+/// The plant of the mix's `entry` at `dir`, or the fruit tree that stands there instead, `roll`
+/// (0 to 1) deciding. `town`: it stands in a town's yard or cemetery.
+pub fn scattered(entry: MixEntry, age: YearsBp, dir: RenderDir, town: bool, roll: f32) -> MixEntry {
+    let mut from = 0.0;
+    let mut place = None;
+    let here = |s: &&Scattered| s.in_towns == town && stands_for(s.tree, entry.kind);
+    for s in FRUIT.scattered.iter().filter(here) {
+        let (lat, lon) = *place.get_or_insert_with(|| geo_to_latlon(render_to_geo(dir)));
+        if !any(&s.areas, age, lat, lon) {
+            continue;
+        }
+        if (from..from + s.share).contains(&roll) {
+            return MixEntry {
+                kind: kind(s.tree),
+                height_m: height_m(s.tree),
+                ..entry
+            };
+        }
+        from += s.share;
+    }
+    entry
+}
+
+/// The tree at a `spot` of the parcels' rows, where its parcel is an orchard and the ground there
+/// is farmed.
+pub(super) fn in_orchard(field: &PlantField, spot: &Spot) -> Option<Plant> {
+    let grid = field.grid;
+    let roll = unit_hash(spot.key, SEED_CROP);
+    let (x, z) = (spot.at.x, spot.at.y);
+    let dir = field.basis.local_to_dir(x, z);
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let orchard = orchards::at(field.age, lat, lon).filter(|o| roll < o.share)?;
+    let built = |s: &crate::settlement::SettlementField| {
+        s.reserved(x, z) || s.cultivated(x, z) || s.in_crown_reach(x, z)
+    };
+    if field.settlements.is_some_and(built)
+        || grid.surveyed_land().at(x, z).is_some()
+        || town_factor(grid, x, z) < 1.0
+        || !ploughed(grid, x, z)
+    {
+        return None;
+    }
+    let tree = orchard.tree(spot.key);
+    let salt = SEED_SPOT ^ hash3([spot.key[0], spot.key[1], 0], SEED_SPOT);
+    let seed = hash3([spot.ij[0], spot.ij[1], 1], salt);
+    let (texels, i) = pick_texel(grid, x, z, seed);
+    let [lo, hi] = height_m(tree);
+    let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
+    let seat = drawn_ground_m(grid, &field.settings, x, z, 0);
+    Some(Plant {
+        kind: kind(tree),
+        local_m: bevy_math::DVec3::new(x, f64::from(seat) - f64::from(PLANT_EMBED * height_m), z),
+        height_m,
+        yaw: (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32,
+        seed,
+        biome: BiomeClass::from_u8(texels.surface()[i][0])?,
+        era: vegetation_era(field.age),
+    })
+}
+
+/// The places in the rows of the parcels of a tile of trees, where `field`'s region plants
+/// orchards at all.
+pub(super) fn rows(
+    field: &PlantField,
+    class: SizeClass,
+    min_m: [f64; 2],
+    size_m: f64,
+) -> Box<dyn Iterator<Item = Spot> + Send + Sync> {
+    if !field.orchards
+        || class != SizeClass::Tree
+        || vegetation_era(field.age) != VegetationEra::Modern
+    {
+        return Box::new(std::iter::empty());
+    }
+    Box::new(orchards::spots(min_m.into(), size_m))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+
+    /// The share of the plants of the mix's kind `of` that are `found` instead.
+    fn share(of: PlantKind, found: PlantKind, year: i32, at: (f64, f64), town: bool) -> f32 {
+        let entry = MixEntry {
+            kind: of,
+            share: 1.0,
+            height_m: [10.0, 25.0],
+        };
+        let dir = geo_to_render(latlon_to_geo(at.0, at.1));
+        let there = (0..200).filter(|&k| {
+            let roll = (k as f32 + 0.5) / 200.0;
+            scattered(entry, YearsBp::of_year(year), dir, town, roll).kind == found
+        });
+        there.count() as f32 / 200.0
+    }
+
+    /// The scattered trees of one place leave the cherries and jacarandas their end of the roll.
+    #[test]
+    fn a_place_has_other_trees_besides_those_with_fruit() {
+        for town in [false, true] {
+            for lat in (-50..=60).step_by(2) {
+                for lon in (-178..180).step_by(3) {
+                    let (lat, lon) = (f64::from(lat), f64::from(lon));
+                    let age = YearsBp::of_year(1991);
+                    let here = FRUIT.scattered.iter().filter(|s| {
+                        s.in_towns == town
+                            && stands_for(s.tree, PlantKind::BroadleafTree)
+                            && any(&s.areas, age, lat, lon)
+                    });
+                    let shares: f32 = here.map(|s| s.share).sum();
+                    assert!(shares <= 0.6, "{shares} at {lat}, {lon}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn citrus_stands_in_the_yards_of_the_mediterranean() {
+        let share = |year, lat, lon, town| {
+            let tree = PlantKind::BroadleafTree;
+            share(tree, PlantKind::Citrus, year, (lat, lon), town)
+        };
+        // Seville since the caliphs, in its yards and not on its hills.
+        assert_eq!(share(500, 37.39, -5.99, true), 0.0);
+        assert!((share(1526, 37.39, -5.99, true) - 0.25).abs() < 0.01);
+        assert_eq!(share(1526, 37.39, -5.99, false), 0.0);
+        assert_eq!(share(1991, 51.5, 0.0, true), 0.0);
+    }
+}

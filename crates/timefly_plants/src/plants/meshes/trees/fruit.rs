@@ -1,0 +1,221 @@
+//! Fruit trees, each hung with its fruit ([`timefly_core::vegetation::fruit_trees`]): a broadleaf's
+//! trunk and leafy crown in the tree's own proportions, and small solid fruit painted in their own
+//! colours. They are larger than life, to be told apart from the wing. The low mesh keeps the
+//! crown alone.
+
+use super::*;
+use crate::plants::material::LEAF_GROVE;
+
+/// The most triangles of a fruit tree seen from close by: more than another tree's, so that its
+/// fruit is round.
+pub const FRUIT_TREE_TRIANGLES: usize = 940;
+
+/// Where a tree carries its fruit.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum On {
+    /// On the outside of its leaves.
+    Leaves,
+}
+
+/// A fruit's outline.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum Shape {
+    Round,
+}
+
+/// A tree's fruit, in shares of its height.
+#[derive(Copy, Clone, Debug)]
+struct Fruit {
+    shape: Shape,
+    /// How many hang on it, and half their width.
+    count: usize,
+    half: f32,
+    /// Half their length over half their width.
+    long: f32,
+    /// Their colour (linear), and that of the ones that the sun has caught.
+    colours: [[f32; 3]; 2],
+}
+
+impl Fruit {
+    const fn round(count: usize, half: f32, long: f32, colours: [[f32; 3]; 2]) -> Fruit {
+        Fruit {
+            shape: Shape::Round,
+            count,
+            half,
+            long,
+            colours,
+        }
+    }
+}
+
+/// How a fruit tree is built.
+struct Bearing {
+    crowns: [Crown; 3],
+    /// Its leaves' tone (`LEAF_*` in the plants' material).
+    leaves: f32,
+    /// The leaf cards on each of its limbs, and their size.
+    cards: (usize, f32),
+    on: On,
+    /// A kind of fruit to each variant.
+    fruit: [Fruit; 3],
+}
+
+/// What most of them have.
+const PLAIN: Bearing = Bearing {
+    crowns: BROADLEAF_CROWNS,
+    leaves: LEAF_CANOPY,
+    cards: (BROADLEAF_CARDS, BROADLEAF_CARD),
+    on: On::Leaves,
+    fruit: [ORANGE; 3],
+};
+
+const ORANGE: Fruit = Fruit::round(26, 0.029, 1.0, [[0.95, 0.2, 0.004], [0.98, 0.27, 0.008]]);
+const LEMON: Fruit = Fruit::round(26, 0.023, 1.4, [[0.95, 0.7, 0.03], [0.98, 0.8, 0.07]]);
+
+/// Two orange trees and a lemon: round, almost to the ground.
+const CITRUS: Bearing = Bearing {
+    crowns: [
+        (0.13, 0.46, 0.44, 0.5, 0.0, 6),
+        (0.15, 0.47, 0.41, 0.51, 0.0, 6),
+        (0.12, 0.46, 0.46, 0.48, 0.04, 6),
+    ],
+    leaves: LEAF_GROVE,
+    fruit: [ORANGE, ORANGE, LEMON],
+    ..PLAIN
+};
+
+/// How `kind` is built, if it is a tree in fruit.
+fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
+    Some(match kind {
+        PlantKind::Citrus => &CITRUS,
+        _ => return None,
+    })
+}
+
+pub(super) fn crowns(kind: PlantKind) -> Option<[Crown; 3]> {
+    bearing(kind).map(|b| b.crowns)
+}
+
+/// The tone of a fruit tree's leaves.
+pub(in crate::plants) fn leaves(kind: PlantKind) -> Option<f32> {
+    bearing(kind).map(|b| b.leaves)
+}
+
+/// The leaf cards on a limb of any broadleaf, and their size.
+pub(super) fn cards(kind: PlantKind) -> (usize, f32) {
+    bearing(kind).map_or((BROADLEAF_CARDS, BROADLEAF_CARD), |b| b.cards)
+}
+
+/// Every variant of a fruit tree at `lod`.
+pub(in super::super) fn builds(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
+    (0..super::super::PLANT_VARIANTS)
+        .map(|v| broadleaf_canopy(kind, v, lod))
+        .collect()
+}
+
+/// A fruit's sway: that of the leaves about it.
+fn sway(p: Vec3) -> f32 {
+    0.1 + BROADLEAF_SWAY * p.y.clamp(0.0, 1.0)
+}
+
+/// One fruit hanging down from `at`, `plain` where it is seen from further off.
+fn hang_one(b: &mut PlantBuilder, at: Vec3, fruit: &Fruit, colour: [f32; 3], plain: bool) {
+    // Each ring's way down the fruit and its share of the half width; then the sides.
+    let (rings, sides): (&[(f32, f32)], usize) = match (fruit.shape, plain) {
+        (_, true) => (&[(0.0, 0.0), (0.5, 1.12), (1.0, 0.0)], 4),
+        (Shape::Round, _) => (&[(0.0, 0.0), (0.24, 0.87), (0.76, 0.87), (1.0, 0.0)], 5),
+    };
+    let length = 2.0 * fruit.half * fruit.long;
+    b.paint(colour);
+    b.tube(
+        PlantPart::Painted,
+        &Tube::along(
+            rings
+                .iter()
+                .map(|r| at - Vec3::Y * (length * r.0))
+                .collect(),
+            rings.iter().map(|r| fruit.half * r.1).collect(),
+            sides,
+            sway,
+        ),
+        |_, _| 1.0,
+    );
+}
+
+/// Places on the outside of the leaves, where a fruit shows: each on the face of a leaf card, as
+/// [`broadleaf_canopy`] scatters them, `thinned` keeping to those of the middle LOD. Each with the
+/// way it faces.
+fn on_leaves(
+    l: &Broadleaf,
+    v: usize,
+    (cards, size): (usize, f32),
+    thinned: bool,
+) -> Vec<(Vec3, Vec3)> {
+    let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
+    let mut all = Vec::new();
+    for (k, lobe) in l.lobes.iter().enumerate() {
+        for c in 0..cards {
+            let (centre, facing, half, _) = leaf_sample(&mut rng, *lobe, size);
+            let out = (centre - lobe.centre).normalize_or(Vec3::Y);
+            let face = if facing.dot(out) < 0.0 {
+                -facing
+            } else {
+                facing
+            };
+            if thinned && !(k * cards + c).is_multiple_of(4) {
+                continue;
+            }
+            let side = face.cross(Vec3::Y).normalize_or(Vec3::X);
+            for off in [-0.3, 0.3] {
+                let at = centre + face * (0.12 * half) + side * (off * half);
+                let hidden = |o: &Lobe| o.centre.distance(at + face * 0.05) < 0.8 * o.radius;
+                if at.y > 0.12 && !l.lobes.iter().any(hidden) {
+                    all.push((at, face));
+                }
+            }
+        }
+    }
+    all
+}
+
+/// Where the `n`th fruit hangs, and which way it faces.
+fn socket(
+    l: &Broadleaf,
+    bearing: &Bearing,
+    fruit: &Fruit,
+    (n, leaves): (usize, &[(Vec3, Vec3)]),
+    rng: &mut Rng,
+) -> (Vec3, Vec3) {
+    match bearing.on {
+        On::Leaves => leaves[n * leaves.len() / fruit.count],
+    }
+}
+
+/// Hangs `kind`'s fruit on the tree laid out as `l`: in the middle LOD every second one, larger
+/// and plainer.
+pub(super) fn hang(
+    b: &mut PlantBuilder,
+    l: &Broadleaf,
+    (kind, v): (PlantKind, usize),
+    lod: PlantLod,
+) {
+    let Some(bearing) = bearing(kind) else {
+        return;
+    };
+    let mid = lod == PlantLod::Mid;
+    let mut rng = Rng::new(kind, v + 32);
+    let leaves = on_leaves(l, v, bearing.cards, mid);
+    let whole = &bearing.fruit[v];
+    let fruit = Fruit {
+        half: whole.half * if mid { 1.35 } else { 1.0 },
+        ..*whole
+    };
+    for n in 0..fruit.count {
+        let (at, _) = socket(l, bearing, &fruit, (n, &leaves), &mut rng);
+        let colour = fruit.colours[usize::from(rng.unit() < 0.4)];
+        if mid && n % 2 == 1 {
+            continue;
+        }
+        hang_one(b, at, &fruit, colour, mid);
+    }
+}

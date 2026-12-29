@@ -3,6 +3,7 @@
 //! regional mixes (how often each crop wins). Wheat stands in for the other small grains
 //! (barley, millet, sorghum).
 
+use super::orchards::{FRUIT, packed};
 use super::parcels::unit_hash;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
@@ -28,10 +29,12 @@ pub enum Crop {
     Lavender,
     /// Wheat run over with corn poppies.
     Poppy,
+    /// Fruit trees in grass ([`super::orchards`]), and no rows sown.
+    Orchard,
 }
 
 impl Crop {
-    /// Every crop, in discriminant order.
+    /// Every crop sown in rows, in discriminant order.
     pub const ALL: [Crop; 9] = [
         Crop::Wheat,
         Crop::Corn,
@@ -164,12 +167,14 @@ pub fn tulip_colour(v: f64, key: [i32; 2]) -> usize {
 }
 
 /// The fields of `area` whose roll ([`SEED_CROP`]) falls in `rolls` are under `crop`, which
-/// flowers.
+/// flowers, or are orchards.
 #[derive(Clone, Copy, Debug)]
 pub struct FlowerFields {
     pub crop: Crop,
     pub rolls: [f32; 2],
     pub area: &'static Area,
+    /// An orchard's crowns' colour ([`packed`]).
+    pub crowns: f32,
 }
 
 impl FlowerFields {
@@ -178,8 +183,9 @@ impl FlowerFields {
     }
 }
 
-/// The flower fields of the world at `age`, where `native` peoples of the Americas or else
-/// settlers till the land. None are on land that [`choose`] gives to rice.
+/// The orchards of the world at `age`, and its flower fields where `native` peoples of the
+/// Americas or else settlers till the land. The first that a field falls in has it. Of the
+/// flowers, none are on land that [`choose`] gives to rice.
 pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerFields> {
     use Crop::*;
     let t = &*CROPS;
@@ -189,7 +195,13 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
     let weedy = POPPY_SHARES[usize::from(age.date() >= WEEDKILLERS_FROM)];
     let sun = |share| [SUNFLOWER_FROM, SUNFLOWER_FROM + share];
     let rape = |share| [RAPESEED_FROM, RAPESEED_FROM + share];
-    [
+    let orchards = FRUIT.orchards.iter().map(|o| FlowerFields {
+        crop: Orchard,
+        rolls: [0.0, o.share],
+        area: &o.area,
+        crowns: packed(o.crown()),
+    });
+    let flowers = [
         (Tulip, [0.0, heart], &t.tulip_heart, false),
         (Tulip, [0.0, some], &t.tulip, false),
         (Rose, [0.0, ROSE_SHARE], &t.rose, false),
@@ -204,11 +216,14 @@ pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerF
     .into_iter()
     .filter(move |&(.., natives)| natives == native)
     .flat_map(|(crop, rolls, areas, _)| {
-        areas
-            .iter()
-            .map(move |area| FlowerFields { crop, rolls, area })
-    })
-    .filter(move |f| f.area.dated(age))
+        areas.iter().map(move |area| FlowerFields {
+            crop,
+            rolls,
+            area,
+            crowns: 0.0,
+        })
+    });
+    orchards.chain(flowers).filter(move |f| f.area.dated(age))
 }
 
 /// How far (m) from a region's centre its fields are painted in flower.
@@ -221,6 +236,8 @@ pub struct PaintedFields {
     pub local_m: [f64; 4],
     pub rolls: [f32; 2],
     pub crop: Crop,
+    /// An orchard's crowns' colour ([`packed`]).
+    pub crowns: f32,
 }
 
 /// The part of `area` within [`PAINTED_M`] of `frame`'s centre in its local metres, `[west, north,
@@ -248,25 +265,28 @@ pub(crate) fn box_near(frame: &RegionFrame, area: &Area) -> Option<([f64; 4], f6
     Some(([west, north, east, south], away))
 }
 
-/// The flower fields of the region round `frame`'s centre at `age`, the nearest first, for the
-/// ground's paint. Near the edges of a box ([`box_near`]) it is out by a field or so from what
-/// [`choose`] says.
-pub fn painted(frame: &RegionFrame, age: YearsBp) -> Vec<PaintedFields> {
+/// The orchards and flower fields of the region round `frame`'s centre at `age`, for the ground's
+/// paint: the nearest `most`, and of two that meet the one first that [`choose`] puts first. Near
+/// the edges of a box ([`box_near`]) it is out by a field or so from what [`choose`] says.
+pub fn painted(frame: &RegionFrame, age: YearsBp, most: usize) -> Vec<PaintedFields> {
     let (lat, lon) = geo_to_latlon(render_to_geo(frame.center));
-    let mut out: Vec<(f64, PaintedFields)> = flower_fields(age, native_fields(age, lat, lon))
-        .filter_map(|f| {
+    let all = flower_fields(age, native_fields(age, lat, lon)).enumerate();
+    let mut out: Vec<(f64, usize, PaintedFields)> = all
+        .filter_map(|(first, f)| {
             let (local_m, away) = box_near(frame, f.area)?;
-            let (rolls, crop) = (f.rolls, f.crop);
             let fields = PaintedFields {
                 local_m,
-                rolls,
-                crop,
+                rolls: f.rolls,
+                crop: f.crop,
+                crowns: f.crowns,
             };
-            Some((away, fields))
+            Some((away, first, fields))
         })
         .collect();
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
-    out.into_iter().map(|(_, fields)| fields).collect()
+    out.truncate(most);
+    out.sort_by_key(|&(_, first, _)| first);
+    out.into_iter().map(|(.., fields)| fields).collect()
 }
 
 /// The key of a surveyed field of this `tint`, for its crop: the ground's paint knows no more of
@@ -285,6 +305,16 @@ pub fn native_fields(age: YearsBp, lat: f64, lon: f64) -> bool {
 /// regional mix; `None` where nobody farmed yet. Stylised regional mixes on land already
 /// cultivated at that age.
 pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
+    pick(age, lat, lon, roll, true)
+}
+
+/// [`choose`] for a field sown in rows whatever the region plants: one round a village, or a
+/// surveyed one. Orchards stand on the regional parcels only.
+pub fn choose_sown(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
+    pick(age, lat, lon, roll, false)
+}
+
+fn pick(age: YearsBp, lat: f64, lon: f64, roll: f32, orchards: bool) -> Option<Crop> {
     use Crop::*;
     let t = &*CROPS;
     let at = |areas: &[Area]| any(areas, age, lat, lon);
@@ -294,7 +324,7 @@ pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
     // European wheat joins maize, and maize spreads past its old fields, only where and once
     // settlers farm.
     let native = native_fields(age, lat, lon);
-    let mut flowers = flower_fields(age, native);
+    let mut flowers = flower_fields(age, native).filter(|f| orchards || f.crop != Orchard);
     if let Some(field) = flowers.find(|f| f.grow(lat, lon, roll)) {
         return Some(field.crop);
     }
@@ -457,7 +487,7 @@ mod tests {
             let frame = RegionFrame {
                 center: geo_to_render(latlon_to_geo(lat, lon)),
             };
-            let painted = painted(&frame, age);
+            let painted = painted(&frame, age, 8);
             assert!(!painted.is_empty(), "({lat}, {lon})");
             for (i, j) in (0..81).map(|k| (k % 9 - 4, k / 9 - 4)) {
                 let (x, z) = (f64::from(i) * 7_310., f64::from(j) * 7_310.);

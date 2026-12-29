@@ -5,6 +5,7 @@ use crate::deep_time::YearsBp;
 use crate::region::biome::VegetationEra;
 use crate::vegetation::buttress;
 use crate::vegetation::continent::Continent;
+use crate::vegetation::fruit_trees;
 use crate::vegetation::params;
 
 /// A kind of plant (or boulder) Task 8 builds a mesh for. `as u8` is stable: the plant tag and
@@ -84,6 +85,9 @@ pub enum PlantKind {
     Heather,
     /// A jacaranda in flower: an open, spreading crown of violet blue.
     Jacaranda,
+    /// An orange or a lemon tree in fruit: a low round crown of dark leaves
+    /// ([`fruit_trees`](super::fruit_trees), as those after it).
+    Citrus,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -130,7 +134,7 @@ pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
         Cycad => [(0.09, 0.26), (0.07, 0.48), (0.08, 0.1)][v],
         // A saguaro's column, a barrel, an organ pipe's clump of columns.
         Cactus => [(0.075, 0.9), (0.33, 0.75), (0.12, 1.0)][v],
-        _ => return None,
+        _ => return fruit_trees::trunk(kind, v),
     })
 }
 
@@ -178,7 +182,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 40] = [
+    pub const ALL: [PlantKind; 41] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -219,6 +223,7 @@ impl PlantKind {
         PlantKind::GoldenPoppy,
         PlantKind::Heather,
         PlantKind::Jacaranda,
+        PlantKind::Citrus,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -258,7 +263,7 @@ impl PlantKind {
         match self {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
-            | Larch | ButtressTree | CherryTree | Jacaranda => SizeClass::Tree,
+            | Larch | ButtressTree | CherryTree | Jacaranda | Citrus => SizeClass::Tree,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
                 SizeClass::Shrub
             }
@@ -327,7 +332,7 @@ pub fn kind_allowed(
         // Of the mushrooms, living species: earlier forests' floors keep to the plain kind.
         GrassTuft | Bulrush | FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
         Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather
-        | Jacaranda => era == E::Modern,
+        | Jacaranda | Citrus => era == E::Modern,
         GoldenPoppy => era == E::Modern && continent == Continent::Americas,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
@@ -372,6 +377,7 @@ mod tests {
             ButtressTree,
             CherryTree,
             Jacaranda,
+            Citrus,
         ];
         let shrub = [
             Cycad,
