@@ -31,5 +31,17 @@
 {"name": "Brotherson Dock, south, Sydney", "at": [-33.9704, 151.2161], "within_m": 200, "from": 1982, "source": "https://en.wikipedia.org/wiki/Port_Botany_(seaport)"},
 {"name": "White Bay and Glebe Island, Sydney", "at": [-33.8638, 151.184], "within_m": 400, "from": 1969, "until": 2004, "source": "https://en.wikipedia.org/wiki/White_Bay_(New_South_Wales)"},
 {"name": "Fergusson Wharf, Auckland (the first container ship came in 1973)", "at": [-36.8425, 174.7835], "within_m": 300, "from": 1973, "source": "https://en.wikipedia.org/wiki/Ports_of_Auckland"},
-{"name": "Wellington (developed in the early 1970s)", "at": [-41.278, 174.79], "within_m": 400, "from": 1973, "source": "https://en.wikipedia.org/wiki/CentrePort_Wellington"}
+{"name": "Wellington (developed in the early 1970s)", "at": [-41.278, 174.79], "within_m": 400, "from": 1973, "source": "https://en.wikipedia.org/wiki/CentrePort_Wellington"},
+{"name": "Burchardkai, Hamburg", "at": [53.5312, 9.9173], "within_m": 300, "from": 1968, "source": "https://hhla.de/en/history/container-handling.html"},
+{"name": "Altenwerder, Hamburg", "at": [53.5034, 9.9379], "within_m": 300, "from": 2002, "source": "https://hhla.de/en/history/container-handling.html"},
+{"name": "First container terminal, Kaohsiung", "at": [22.608, 120.283], "within_m": 300, "from": 1970, "source": "https://www.thenewslens.com/article/134841"},
+{"name": "Second container terminal, Kaohsiung", "at": [22.5747, 120.3064], "within_m": 300, "from": 1975, "source": "https://www.thenewslens.com/article/134841"},
+{"name": "Jaseongdae, Busan (worked until the end of 2024)", "at": [35.1228, 129.0604], "within_m": 400, "from": 1978, "until": 2024, "source": "https://view.asiae.co.kr/en/article/2024103108364953396"},
+{"name": "Sinseondae, Busan", "at": [35.1014, 129.0943], "within_m": 300, "from": 1991, "source": "https://www.busan.go.kr/eng/north-port"},
+{"name": "Gamman, Busan", "at": [35.1036, 129.0826], "within_m": 300, "from": 1998, "source": "https://www.busan.go.kr/eng/north-port"},
+{"name": "Singamman, Busan", "at": [35.1061, 129.0702], "within_m": 200, "from": 2002, "source": "https://www.busan.go.kr/eng/north-port"},
+{"name": "Barbours Cut, Houston", "at": [29.6812, -94.9994], "within_m": 300, "from": 1977, "source": "https://en.wikipedia.org/wiki/Barbours_Cut_Terminal"},
+{"name": "Garden City, Savannah", "at": [32.127, -81.138], "within_m": 1800, "from": 1972, "source": "https://gaports.com/our-port/our-history/"},
+{"name": "Pier J, Long Beach (its first 21 hectares)", "at": [33.7437, -118.198], "within_m": 500, "from": 1972, "source": "https://en.wikipedia.org/wiki/Port_of_Long_Beach"},
+{"name": "Tecon Santos", "at": [-23.9629, -46.295], "within_m": 300, "from": 1981, "source": "https://portusonline.org/aspectos-historicos-do-porto-de-santos-e-sua-logistica-2/?pdf=10357"}
 ]

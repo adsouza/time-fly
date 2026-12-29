@@ -750,7 +750,8 @@ river cross that much of its water before it ends there (150 m in New Orleans, f
 and a box with `draws_lakes` draws its standing water from its shore alone: the region leaves
 out the hydrology's lakes, lake spread and reservoirs inside it. A box's `land_top_m` caps its
 land that the elevation grid reads as sea floor, which rises like a beach to 13 m elsewhere:
-Venice's islands stand 1.5 m over their lagoon. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
+Venice's islands stand 1.5 m over their lagoon. The boxes of Hamburg, Savannah, Cat Lai (Ho Chi Minh
+City) and Antwerp hold the rivers and docks up to their container ports, with a seed in each. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
 clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
 coast mask across the box's outer 1.5 km. Run from the repository root:
 
@@ -836,6 +837,9 @@ coastal cities' built-up cells (GHSL, 2020) stood in its water outside the harbo
 boxes hold every 0.1° square with at least 0.3 km² of such cells, or with 2 km² of built-up cells
 in the mask's water or within a kilometre of it, and reach on along an inlet that a box's edge
 would cut across.
+
+Nine more boxes hold container ports that lay outside them all or at the edge of one, such as Busan's
+new port, Tanger Med and Khalifa Port ([container docks](ports/README.md)).
 
 The boxes whose names start with `marina-` hold the seaside marinas that no other box holds well
 ([rules](../tools/bakers/pick_marina_shores.py)), each with the open sea its water joins: those

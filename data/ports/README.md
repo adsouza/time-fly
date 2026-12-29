@@ -5,7 +5,7 @@ available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 See [OpenStreetMap copyright and attribution](https://www.openstreetmap.org/copyright).
 It comes by way of the [Overture Maps Foundation](https://overturemaps.org), release 2026-12-16.0.
 
-It lists 425 quays of 241 container docks, where the game's cranes load containers from ships onto
+It lists 532 quays of 337 container docks, where the game's cranes load containers from ships onto
 trucks. Desktop and web builds embed it. A row holds
 
 - `at`: the latitude and longitude of the middle of the quay's edge,
@@ -16,15 +16,21 @@ trucks. Desktop and web builds embed it. A row holds
 - `name`: OpenStreetMap's names for the yards there.
 
 The quays lie on the shore that the game draws, which can be some tens of metres off the real one.
-281 docks lie where the game has no fine shore yet and are left out, among them Hamburg,
-Tanger Med and Yangshan. Others are missing because nobody has mapped their yards as such, among
-them Busan and Kaohsiung. The ships, their berths and the companies on the containers are made up.
+272 docks lie where the game has no fine shore yet and are left out, among them Gdynia and
+Melbourne's Swanson Dock. All of the 50 busiest container ports of 2024 have docks. The ships, their
+berths and the companies on the containers are made up.
+
+[terminals.json](terminals.json) marks 82 terminals by hand that OpenStreetMap has no container yard
+for, or that the yards there don't fit, among them Busan, Tianjin, Hamburg and Long Beach. Each has
+the two ends of its quay's `edge`, read off Copernicus Sentinel-2 pictures of 2025 and 2026, and
+where a pier is narrow the greatest `depth` of its yard in metres. They take the place of
+OpenStreetMap's yards there.
 
 [years.json](years.json) has the years, each with the page it comes from. It is edited by hand: the
 quays within `within_m` metres of `at` take a dock's years, and a later dock overrides an earlier
 one. Only docks with a source are in it, so many old ones are missing at 1974 and 1991.
 
-After a change to either the years or the drawn shores:
+After a change to the years, the marked terminals or the drawn shores:
 
 ```sh
 PYTHONPATH=tools/bake uv run --script tools/bakers/bake_port_quays.py /tmp/port-cache
@@ -35,7 +41,7 @@ PYTHONPATH=tools/bake uv run --script tools/bakers/bake_port_quays.py /tmp/port-
 # Cruise ports
 
 [cruise_berths.json](cruise_berths.json) is a separate database derived from © OpenStreetMap
-contributors, under the same licence and by the same way. It lists 156 berths at 98 of the world's
+contributors, under the same licence and by the same way. It lists 157 berths at 99 of the world's
 big cruise ports, where ships of Ocean Circus, a made-up company, lie at piers. A row holds
 
 - `at`: the latitude and longitude of the middle of the pier's edge,
@@ -51,8 +57,8 @@ big cruise ports, where ships of Ocean Circus, a made-up company, lie at piers. 
 how many berths to lay, the largest kind of ship, and the years with the pages they come from. A
 port without `from` shows at the Present only. So far 16 have it. The berths are fitted to the shores
 that the game draws and to OpenStreetMap's piers, so they can be some tens of metres off the real
-ones. Ten ports lie where the game has no fine shore yet and get no berth: Cozumel's Punta Langosta,
-Grand Turk, Falmouth, Castries, Roatán, Costa Maya, Bermuda, Civitavecchia, Hamburg and Flåm.
+ones. Nine ports lie where the game has no fine shore yet and get no berth: Cozumel's Punta Langosta,
+Grand Turk, Falmouth, Castries, Roatán, Costa Maya, Bermuda, Civitavecchia and Flåm.
 
 After a change to either the ports or the drawn shores:
 

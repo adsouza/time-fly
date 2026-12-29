@@ -109,6 +109,7 @@
 {"at": [28.470556, -16.241796], "out": 115.0, "ship": "modern", "prow": 1, "way": "astern", "reach": 70, "from": null, "until": null, "name": "Tenerife"},
 {"at": [50.891635, -1.398632], "out": 280.0, "ship": "giant", "prow": 1, "way": "ahead", "reach": 0, "from": null, "until": null, "name": "Southampton Ocean"},
 {"at": [50.905083, -1.430678], "out": 205.0, "ship": "modern", "prow": 1, "way": "ahead", "reach": 0, "from": null, "until": null, "name": "Southampton Mayflower"},
+{"at": [53.537432, 10.00682], "out": 190.0, "ship": "modern", "prow": -1, "way": "back", "reach": 5, "from": null, "until": null, "name": "Hamburg"},
 {"at": [52.378687, 4.914064], "out": 15.0, "ship": "modern", "prow": 1, "way": "back", "reach": 15, "from": null, "until": null, "name": "Amsterdam"},
 {"at": [55.721746, 12.617371], "out": 310.0, "ship": "modern", "prow": -1, "way": "back", "reach": 0, "from": null, "until": null, "name": "Copenhagen"},
 {"at": [55.713408, 12.620497], "out": 140.0, "ship": "modern", "prow": 1, "way": "ahead", "reach": 0, "from": null, "until": null, "name": "Copenhagen"},
