@@ -14,12 +14,14 @@ The docks are the container yards of OpenStreetMap, read from an Overture Maps r
 public bucket's land use, about 5 minutes; Overture keeps a release for about two months). Not
 every mapper says what a port's yard is for, so three things count: the tags, a name with the word
 container in it, and for the large ports whose yards have neither, `KNOWN` names and `PLACES`.
+Where OpenStreetMap has no yard at all, or only the outline of a whole port, `terminals.json` has
+the edges of the quays, marked by hand on satellite pictures; they take the place of any yard there.
 
 The drawn shore can lie tens of metres off the real quay, and the cranes need a straight edge with
 deep water before it. So yards that touch are joined, and along each long side of their outline
 `Site.quay` looks for the longest straight run of the drawn shore with the yard behind it and
-open water before it. A dock gets its four best that don't overlap. One without any, or outside
-the boxes of finer shores (Hamburg, Tanger Med, Yangshan), is left out.
+open water before it. A dock gets its four best that don't overlap, a marked one a quay or two
+along each edge. One without any, or outside the boxes of finer shores (Gdynia), is left out.
 
 `years.json` says when a dock opened and closed; see data/ports/README.md.
 
@@ -62,9 +64,6 @@ KNOWN = re.compile(
 )
 # Container docks inside a larger port's outline: what lies within a kilometre of them counts.
 PLACES = {
-    "Barbours Cut": (29.683, -95.0),
-    "Bayport": (29.612, -94.99),
-    "Long Beach": (33.756, -118.215),
     "Honmoku": (35.43, 139.685),
     "Miami": (25.768, -80.165),
     "Port Everglades": (26.075, -80.115),
@@ -75,8 +74,6 @@ PLACES = {
     "Durban": (-29.875, 31.02),
     "Swanson Dock": (-37.812, 144.92),
     "Tema": (5.63, 0.005),
-    "Santos": (-23.93, -46.31),
-    "Tianjin": (38.98, 117.79),
     "Napoleon Avenue": (29.915, -90.115),
     "Casablanca": (33.605, -7.6),
     "Marseille": (43.34, 5.335),
@@ -101,6 +98,8 @@ WANDER_M, SHORTEST_M, SHALLOWEST_M, DEEPEST_M = 30.0, 240.0, 120, 400
 # So much open water lies before it (m).
 CLEAR_M = 80.0
 MOST_PER_DOCK = 4
+# A marked edge looks to the side with more water, by these distances from it (m).
+BESIDE = np.arange(20, 201, 20)
 
 
 @traced
@@ -181,9 +180,18 @@ def yards(areas):
 
 
 @traced
-def docks(found):
-    """The yards that touch as one shape each (degrees), with their names."""
-    shapes, names = zip(*found, strict=True)
+def strip(terminal):
+    """The ground on both sides of a marked terminal's edge (degrees)."""
+    line = sh.LineString([(lon, lat) for lat, lon in terminal["edge"]])
+    scale = [M_PER_DEG * math.cos(math.radians(line.centroid.y)), M_PER_DEG]
+    ground = sh.transform(line, lambda q: q * scale)
+    ground = sh.buffer(ground, terminal.get("depth", DEEPEST_M), cap_style="flat")
+    return sh.transform(ground, lambda q: q / scale)
+
+
+@traced
+def together(shapes):
+    """Which shapes (degrees) touch or nearly do, as lists of their numbers."""
     wide = sh.buffer(np.array(shapes), JOIN_M / 2 / M_PER_DEG)
     root = list(range(len(shapes)))
 
@@ -197,7 +205,14 @@ def docks(found):
     groups = {}
     for i in range(len(shapes)):
         groups.setdefault(top(i), []).append(i)
-    for held in groups.values():
+    return list(groups.values())
+
+
+@traced
+def docks(found):
+    """The yards that touch as one shape each (degrees), with their names."""
+    shapes, names = zip(*found, strict=True)
+    for held in together(shapes):
         yield (
             sh.union_all([shapes[i] for i in held]),
             " / ".join(sorted({names[i] for i in held} - {""})),
@@ -252,8 +267,8 @@ class Site:
         self.shape = sh.make_valid(sh.transform(shape, lambda q: (q - self.middle) * self.scale))
         self.wide = sh.buffer(self.shape, 60)
         sh.prepare(self.wide)
-        # The quays laid so far.
-        self.kept = []
+        # The quays laid so far, and the most there may be.
+        self.kept, self.most = [], MOST_PER_DOCK
         self.shore = shore.grid(lon, lat)
 
     def wet(self, x, y):
@@ -264,7 +279,7 @@ class Site:
         return map_coordinates(land, at, order=1, mode="nearest") <= 0
 
     def sides(self):
-        """The long sides of its outline: the middle, the direction and the way out to sea."""
+        """The long sides of its outline: the middle, the way out to sea and the yard's ground."""
         outline = sh.simplify(sh.buffer(sh.buffer(self.shape, 40), -40), 15)
         for part in sh.get_parts(outline):
             if part.geom_type != "Polygon":
@@ -281,15 +296,16 @@ class Site:
                         self.wide.contains(sh.Point(middle + out * d)) for d in (100, -100)
                     )
                     if behind or not ahead:
-                        yield middle, out
+                        yield middle, out, self.wide
 
-    def quay(self, middle, out):
-        """The best straight quay about `middle` that looks `out`: its two ends and its depth."""
+    def quay(self, middle, out, yard):
+        """The best straight quay about `middle` that looks `out`, with `yard` behind it: its two
+        ends and its depth."""
         along = np.array([-out[1], out[0]])
         u, v = np.meshgrid(ALONG, OUT, indexing="ij")
         x, y = (middle[k] + u * along[k] + v * out[k] for k in (0, 1))
         wet = self.wet(x, y)
-        inside = sh.contains_xy(self.wide, x, y)
+        inside = sh.contains_xy(yard, x, y)
         # The shore: from where on the next steps out are all water.
         clear = np.lib.stride_tricks.sliding_window_view(wet, int(CLEAR_M / STEP_M) + 1, axis=1)
         first = int((-120 - OUT[0]) / STEP_M)
@@ -320,6 +336,7 @@ class Site:
             "b": b,
             "middle": middle,
             "out": out,
+            "yard": yard,
             "depth": depth,
             "ground": ground,
             # So many quays had their ground already.
@@ -333,19 +350,19 @@ class Site:
     def quays(self):
         """Its best quays. One that runs into a better one is laid anew on the ground left."""
         tries = []
-        for middle, out in self.sides():
+        for middle, out, yard in self.sides():
             for turn in np.radians([0, -1.5, 1.5, -3, 3]):
                 sin, cos = math.sin(turn), math.cos(turn)
                 turned = np.array([out[0] * cos - out[1] * sin, out[0] * sin + out[1] * cos])
-                if quay := self.quay(middle, turned):
+                if quay := self.quay(middle, turned, yard):
                     tries.append(quay)
-        while tries and len(self.kept) < MOST_PER_DOCK:
+        while tries and len(self.kept) < self.most:
             tries.sort(key=lambda q: q["score"])
             best = tries.pop()
             if not self.overlaps(best):
                 self.kept.append(best)
             elif best["given"] < len(self.kept):
-                again = self.quay(best["middle"], best["out"])
+                again = self.quay(best["middle"], best["out"], best["yard"])
                 tries += [again] if again else []
         return self.kept
 
@@ -361,6 +378,54 @@ class Site:
             "until": None,
             "name": name[:60],
         }
+
+
+class Marked(Site):
+    """Neighbouring terminals of which the edges are marked by hand."""
+
+    def __init__(self, terminals, shore):
+        strips = [strip(terminal) for terminal in terminals]
+        super().__init__(sh.union_all(strips), shore)
+        self.terminals = terminals
+        self.strips = [
+            sh.transform(ground, lambda q: (q - self.middle) * self.scale) for ground in strips
+        ]
+        self.most = 2 * len(terminals)
+
+    def sides(self):
+        """The marked edges, each with its own strip of ground."""
+        for terminal, ground in zip(self.terminals, self.strips, strict=True):
+            a, b = (np.array(terminal["edge"])[:, ::-1] - self.middle) * self.scale
+            east, north = (b - a) / np.hypot(*(b - a))
+            out = np.array([north, -east])
+            along = np.linspace(a, b, 9)[:, None]
+            right, left = (
+                self.wet(*np.moveaxis(along + side * BESIDE[:, None], -1, 0)).mean()
+                for side in (out, -out)
+            )
+            yield (a + b) / 2, out if right > left else -out, ground
+
+    def rows(self):
+        """Its quays as the table has them, and the terminals without any."""
+        rows, empty = [], []
+        quays = self.quays()
+        for terminal, ground in zip(self.terminals, self.strips, strict=True):
+            own = [self.row(q, terminal["name"]) for q in quays if q["yard"] is ground]
+            rows += own
+            empty += [] if own else [terminal["name"]]
+        return rows, empty
+
+
+@traced
+def by_hand(terminals, shore):
+    """The quays of the terminals marked by hand, one line for each."""
+    rows = []
+    for held in together([strip(terminal) for terminal in terminals]):
+        laid, empty = Marked([terminals[i] for i in held], shore).rows()
+        rows += laid
+        for name in empty:
+            print("no quay fits", name)
+    return rows
 
 
 @traced
@@ -391,8 +456,14 @@ def main():
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     shore = Drawn()
-    rows, count, outside = [], 0, 0
-    for shape, name in docks(list(yards(ports(args.cache, args.release)))):
+    terminals = json.loads((PORTS / "terminals.json").read_text())
+    rows, count, outside = by_hand(terminals, shore), 0, 0
+    print(len(rows), "quays of", len(terminals), "terminals marked by hand")
+    taken = sh.union_all([strip(terminal) for terminal in terminals])
+    found = [
+        yard for yard in yards(ports(args.cache, args.release)) if not taken.intersects(yard[0])
+    ]
+    for shape, name in docks(found):
         site = Site(shape, shore)
         if site.shape.area < SMALLEST_M2:
             continue
@@ -405,7 +476,14 @@ def main():
     missed = date(rows, json.loads((PORTS / "years.json").read_text()))
     lines = ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
     (PORTS / "quays.json").write_text(f"[\n{lines}\n]\n")
-    print(len(rows), "quays of", count, "docks;", outside, "docks have no finer shore")
+    print(
+        len(rows),
+        "quays in all;",
+        count,
+        "docks from OpenStreetMap;",
+        outside,
+        "docks have no finer shore",
+    )
     if missed:
         raise SystemExit("no quay at " + ", ".join(missed))
 

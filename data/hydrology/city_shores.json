@@ -3819,6 +3819,15 @@
     {"id": "marina-37.198s-175.866e", "name": "Marina", "entrances": true, "bbox": [175.818333, -37.235833, 175.913333, -37.16]},
     {"id": "marina-39.483s-176.892e", "name": "Marina", "entrances": true, "bbox": [176.843333, -39.520833, 176.94, -39.445]},
     {"id": "marina-17.773s-177.382e", "name": "Marina", "entrances": true, "bbox": [177.361667, -17.7925, 177.403333, -17.7525]},
-    {"id": "marina-17.749s-177.436e", "name": "Marina", "entrances": true, "bbox": [177.415833, -17.768333, 177.455833, -17.729167]}
+    {"id": "marina-17.749s-177.436e", "name": "Marina", "entrances": true, "bbox": [177.415833, -17.768333, 177.455833, -17.729167]},
+    {"id": "busan-new-port", "name": "Busan New Port", "bbox": [128.71, 35.0, 128.88, 35.13]},
+    {"id": "waigaoqiao", "name": "Waigaoqiao, Shanghai", "bbox": [121.5, 31.27, 121.76, 31.44]},
+    {"id": "tanger-med", "name": "Tanger Med", "bbox": [-5.6, 35.82, -5.42, 35.94]},
+    {"id": "laem-chabang", "name": "Laem Chabang", "bbox": [100.82, 13.0, 100.95, 13.14]},
+    {"id": "qinzhou-port", "name": "The port of Qinzhou", "bbox": [108.52, 21.58, 108.72, 21.8]},
+    {"id": "mundra", "name": "Mundra", "bbox": [69.62, 22.68, 69.8, 22.8]},
+    {"id": "yingkou-bayuquan", "name": "Bayuquan, Yingkou", "bbox": [121.98, 40.22, 122.18, 40.36]},
+    {"id": "khalifa-port", "name": "Khalifa Port, Abu Dhabi", "bbox": [54.58, 24.74, 54.76, 24.89]},
+    {"id": "colon", "name": "Colón", "bbox": [-79.97, 9.3, -79.8, 9.44]}
   ]
 }

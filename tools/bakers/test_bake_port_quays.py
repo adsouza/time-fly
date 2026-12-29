@@ -75,3 +75,28 @@ def test_the_yard_ends_where_the_ground_is_wet(wet_from, depth):
     wet = np.zeros((30, 60), bool)
     wet[:, wet_from:] = True
     assert ports.yard_depth(wet, np.full(wet.shape, True), 40) == depth
+
+
+def test_a_marked_terminal_has_its_quay_on_the_wet_side():
+    """Whichever end comes first, and no deeper than it says."""
+
+    def place(east, north):
+        return [LAT + north / ports.M_PER_DEG, LON + east / EAST_M]
+
+    west, east = place(-900, -10), place(-100, -10)
+    for edge in ([west, east], [east, west]):
+        [row] = ports.by_hand([{"name": "Pier", "edge": edge, "depth": 200}], Shore())
+        assert row["name"] == "Pier"
+        assert min(row["out"], 360 - row["out"]) <= 3
+        assert row["length"] >= 700
+        assert 160 <= row["depth"] <= 200
+
+
+def test_marked_terminals_lie_side_by_side():
+    edges = [
+        [[LAT, LON + a / EAST_M], [LAT, LON + b / EAST_M]] for a, b in ((-900, -500), (-500, -100))
+    ]
+    rows = ports.by_hand(
+        [{"name": name, "edge": e} for name, e in zip("AB", edges, strict=True)], Shore()
+    )
+    assert sorted(row["name"] for row in rows) == ["A", "B"]
