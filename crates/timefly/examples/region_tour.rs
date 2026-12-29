@@ -4016,7 +4016,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -5233,6 +5233,21 @@ mod tests {
     }
 
     #[test]
+    fn a_home_is_entered_by_its_room() {
+        let spec = |flag: &str| parse_batch(&format!("out 800x600 48,2,0 a shaded {flag}"), &[]);
+        let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
+        let bath = home("--home=bath");
+        assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
+        let doors = home("--home=half-doors,1");
+        assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
+        let glass = home("--home=mirror,2");
+        assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
+        for bad in ["--home=", "--home=attic", "--home=bed,x"] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn a_flock_is_looked_for_by_its_bird() {
         let spec =
             |flag: &str| parse_batch(&format!("out 800x600 40.7,-74,0 a shaded {flag}"), &[]);
@@ -5260,21 +5275,6 @@ mod tests {
             assert!(spec(bad).is_err(), "{bad}");
         }
         for bad in ["--flock=", "--flock=0", "--flock=3,x", "--flock=3,90,Dodo"] {
-            assert!(spec(bad).is_err(), "{bad}");
-        }
-    }
-
-    #[test]
-    fn a_home_is_entered_by_its_room() {
-        let spec = |flag: &str| parse_batch(&format!("out 800x600 48,2,0 a shaded {flag}"), &[]);
-        let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
-        let bath = home("--home=bath");
-        assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
-        let doors = home("--home=half-doors,1");
-        assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
-        let glass = home("--home=mirror,2");
-        assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
-        for bad in ["--home=", "--home=attic", "--home=bed,x"] {
             assert!(spec(bad).is_err(), "{bad}");
         }
     }
