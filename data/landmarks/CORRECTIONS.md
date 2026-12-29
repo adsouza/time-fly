@@ -2982,3 +2982,12 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The round room over the hall is closed to the fly, so the heliometer it was planned for isn't shown.
 * The engine's fifteen columns, its five rows and its size are as published. It works out logarithms from 1000 to 1049, correct to seven figures, one every twelve seconds. The real ones took half a minute ([120 lines an hour](https://www.cambridge.org/core/books/babbages-calculating-engines/institution-of-civil-engineers-a-volume-of-logarithms-calculated-and-stereomoulded/5DA133138D565F7E7D653506295EFDF9)).
 * The house beside the observatory isn't modelled.
+
+### Science Museum, London (rank 2151)
+
+* The outline is OpenStreetMap's. The two older stages keep the ground of the whole museum, with low brick galleries where the later blocks came; those galleries' shape is a guess.
+* Every height is an estimate. The floors are 6.3 m apart, after the Survey of London's account of galleries 20 feet high.
+* The East Hall is drawn as one well with three floors of galleries round it. The rooms north and south of it are solid.
+* Mathematics: The Winton Gallery is on the second floor, but where on it is a guess. It is drawn behind the East Hall, in the Centre Block, with one way in and not two, and somewhat smaller than the real one.
+* The difference engine is Bryan Donkin's of 1859, painted green. It shares its model with the one at Albany, so it is 1.70 m long and not 1.88 m. The real one stands still in a showcase; here it stands open on a plinth and works, and prints the same logarithms.
+* The Gugnunc's nose points to the way in. The benches, the showcases and what they hold, and all the engines and models in the East Hall, stand for the real ones and don't copy them.

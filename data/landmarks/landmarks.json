@@ -195388,6 +195388,86 @@
           ]
         }
       ]
+    },
+    {
+      "id": "london-science-museum",
+      "rank": 2151,
+      "group": "london-science-museum",
+      "name": "Science Museum",
+      "category": "museums & galleries",
+      "anchor": [
+        51.4973585,
+        -0.1762445
+      ],
+      "yaw_deg": 83.1,
+      "footprint": {
+        "rect": [
+          292,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-science-museum",
+            "phase": "east"
+          },
+          "caption": "steam engines indoors, and three floors to watch them from",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Science_Museum,_London (opened by King George V on 20 March 1928; the Wellcome Wing of 2000)",
+            "https://www.british-history.ac.uk/node/40145 (Survey of London, volume 38: the East Block by Sir Richard Allison, its Portland stone front, its central hall and galleries; the Centre Block)",
+            "https://commons.wikimedia.org/wiki/Category:Science_Museum,_London (photographs: the front, the East Hall)",
+            "https://www.openstreetmap.org/way/27765411 (contributors, ODbL 1.0; the outline and bearing)",
+            "Builder's estimates: every height; which engines stand where; the brick galleries behind"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-science-museum",
+            "phase": "centre"
+          },
+          "caption": "a second block behind the first",
+          "top_m": 28.4,
+          "sources": [
+            "https://www.british-history.ac.uk/node/40145 (Survey of London, volume 38: the East Block by Sir Richard Allison, its Portland stone front, its central hall and galleries; the Centre Block)",
+            "https://www.openstreetmap.org/way/27765411 (contributors, ODbL 1.0; the outline and bearing)",
+            "Builder's estimates: the heights; the brick galleries behind"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-science-museum",
+            "phase": "now"
+          },
+          "caption": "a green engine upstairs once worked out how long people live",
+          "top_m": 28.4,
+          "sources": [
+            "https://collection.sciencemuseumgroup.org.uk/objects/co62255 (the difference engine that Bryan Donkin and Company built in 1859 after Georg Scheutz's; on display in Mathematics: The Winton Gallery; used for the English Life Table of 1864)",
+            "https://www.sciencemuseum.org.uk/see-and-do/mathematics-winton-gallery (the gallery, opened in December 2016)",
+            "https://commons.wikimedia.org/wiki/File:London_-_Science_Museum_2.jpg (a photograph of the gallery: the Gugnunc, the lit fabric, the columns and panels)",
+            "https://en.wikipedia.org/wiki/Handley_Page_Gugnunc (12.2 m across, 7.9 m long)",
+            "https://en.wikipedia.org/wiki/Science_Museum,_London (opened by King George V on 20 March 1928; the Wellcome Wing of 2000)",
+            "https://www.openstreetmap.org/way/27765411 (contributors, ODbL 1.0; the outline and bearing)",
+            "Builder's estimates: every height; where the gallery lies on its floor, its size and the way to it; where the engine stands in it; the other exhibits"
+          ]
+        }
+      ]
     }
   ]
 }
