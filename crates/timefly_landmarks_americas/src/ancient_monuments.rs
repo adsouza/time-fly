@@ -22,7 +22,7 @@ struct Outline {
 }
 fn mapped(m: &mut Model, seat: &Seat, site: &str, h: f32, lod: Lod) -> Option<()> {
     let data = match site {
-        "serpent" => include_str!("../../timefly/assets/landmarks/serpent-outline.json"),
+        "serpent" => timefly_core::packed::text("landmarks/sites/serpent-outline.json"),
         "zimbabwe" => include_str!("../../timefly/assets/landmarks/zimbabwe-outline.json"),
         _ => return None,
     };

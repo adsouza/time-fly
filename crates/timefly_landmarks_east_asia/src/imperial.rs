@@ -27,10 +27,9 @@ use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::PalaceHalls;
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "forbidden-city",
-    include_str!("../../../data/landmarks/sites/forbidden-city.json"),
-)];
+const SITES: &[(&str, timefly_core::packed::Text)] = &[("forbidden-city", || {
+    timefly_core::packed::text("landmarks/sites/forbidden-city.json")
+})];
 
 /// The palace's vermilion walls, its yellow glazed tiles (and the green of the princes' halls),
 /// the courtyards' grey brick paving, the white marble terraces, and the gardens' lawn and trees.
@@ -138,7 +137,7 @@ struct Hall {
 impl Site {
     fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        serde_json::from_str(text).ok()
+        serde_json::from_str(text()).ok()
     }
 }
 

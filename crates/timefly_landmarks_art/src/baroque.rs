@@ -32,10 +32,9 @@ use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::{FormalGarden, Trees};
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "versailles",
-    include_str!("../../../data/landmarks/sites/versailles.json"),
-)];
+const SITES: &[(&str, timefly_core::packed::Text)] = &[("versailles", || {
+    timefly_core::packed::text("landmarks/sites/versailles.json")
+})];
 
 /// Versailles' pale limestone, Louis XIII's brick, the slate of the mansards, the lead of the
 /// flat roofs behind their balustrades, and the Grand Trianon's pink marble.
@@ -254,7 +253,7 @@ struct Site {
 impl Site {
     fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        serde_json::from_str(text).ok()
+        serde_json::from_str(text()).ok()
     }
 }
 

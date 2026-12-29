@@ -33,8 +33,8 @@ static SITES: LazyLock<HashMap<String, Vec<Layer>>> = LazyLock::new(|| {
 
 /// Height in metres above the Batad site datum, sampled from Copernicus GLO-30.
 static BATAD_GROUND: LazyLock<GroundGrid> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
-        "../../../data/landmarks/sites/batad-ground.json"
+    serde_json::from_str(timefly_core::packed::text(
+        "landmarks/sites/batad-ground.json",
     ))
     .expect("valid Batad ground grid")
 });

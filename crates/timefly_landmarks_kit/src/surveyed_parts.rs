@@ -10,23 +10,19 @@ use serde::Deserialize;
 use timefly_core::deep_time::CalendarYear;
 
 /// The surveyed sites, by name.
-pub const SITES: &[(&str, &str)] = &[
-    (
-        "hagia-sophia",
-        include_str!("../../../data/landmarks/sites/hagia-sophia.json"),
-    ),
-    (
-        "luetzerath",
-        include_str!("../../../data/landmarks/sites/luetzerath.json"),
-    ),
-    (
-        "westminster",
-        include_str!("../../../data/landmarks/sites/westminster.json"),
-    ),
-    (
-        "st-pauls",
-        include_str!("../../../data/landmarks/sites/st-pauls.json"),
-    ),
+pub const SITES: &[(&str, timefly_core::packed::Text)] = &[
+    ("hagia-sophia", || {
+        include_str!("../../../data/landmarks/sites/hagia-sophia.json")
+    }),
+    ("luetzerath", || {
+        include_str!("../../../data/landmarks/sites/luetzerath.json")
+    }),
+    ("westminster", || {
+        timefly_core::packed::text("landmarks/sites/westminster.json")
+    }),
+    ("st-pauls", || {
+        timefly_core::packed::text("landmarks/sites/st-pauls.json")
+    }),
 ];
 
 /// The domes' lead, the minarets' stone, the red brick, and the finials' gilt.
@@ -199,7 +195,7 @@ impl Site {
 
     pub fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        let s: Site = serde_json::from_str(text).ok()?;
+        let s: Site = serde_json::from_str(text()).ok()?;
         let ok = !s.walls.is_empty()
             && s.walls.windows(2).all(|w| w[1].from > w[0].from)
             && s.parts.iter().all(|p| {
