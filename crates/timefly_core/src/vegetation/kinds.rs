@@ -104,6 +104,9 @@ pub enum PlantKind {
     Jackfruit,
     /// A durian: a tall tree, spiky fruit hanging from its boughs.
     Durian,
+    Apple,
+    Pear,
+    Peach,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -198,7 +201,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 49] = [
+    pub const ALL: [PlantKind; 52] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -248,6 +251,9 @@ impl PlantKind {
         PlantKind::DatePalm,
         PlantKind::Jackfruit,
         PlantKind::Durian,
+        PlantKind::Apple,
+        PlantKind::Pear,
+        PlantKind::Peach,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -288,7 +294,9 @@ impl PlantKind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
             | Larch | ButtressTree | CherryTree | Jacaranda | Pomegranate | Persimmon | Cacao
-            | DragonFruit | DatePalm | Jackfruit | Durian | Citrus => SizeClass::Tree,
+            | DragonFruit | DatePalm | Jackfruit | Durian | Apple | Pear | Peach | Citrus => {
+                SizeClass::Tree
+            }
             PricklyPear => SizeClass::Shrub,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent | WildRose | Bougainvillea => {
                 SizeClass::Shrub
@@ -359,7 +367,7 @@ pub fn kind_allowed(
         GrassTuft | Bulrush | FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
         Daisy | WildTulip | WildRose | Bougainvillea | CherryTree | CornPoppy | Heather
         | Jacaranda | Pomegranate | Persimmon | Cacao | PricklyPear | DragonFruit | DatePalm
-        | Jackfruit | Durian | Citrus => era == E::Modern,
+        | Jackfruit | Durian | Apple | Pear | Peach | Citrus => era == E::Modern,
         GoldenPoppy => era == E::Modern && continent == Continent::Americas,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
@@ -412,6 +420,9 @@ mod tests {
             DatePalm,
             Jackfruit,
             Durian,
+            Apple,
+            Pear,
+            Peach,
         ];
         let shrub = [
             Cycad,
