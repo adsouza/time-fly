@@ -64,14 +64,11 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.curtain(METAL, [0., 0., 91., 37.], 41., 246.);
             s.curtain(METAL, [0., 0., 67., 46.], 41., 240.);
         }
-        "metropolitan-museum-of-art" => {
-            s.masonry(SAND, [0., 0., 214., 79.], 0., 23.);
-            s.masonry(PALE, [85., 37., 44., 27.], 0., 26.);
-            s.masonry(PALE, [-85., 37., 44., 27.], 0., 26.);
-            s.portico(PALE, [0., 43., 61., 13.], 0., 30.);
-            s.rotunda(METAL, [19., 24., 23., 24.], 21., 37.);
-            s.rotunda(METAL, [-19., 24., 23., 24.], 21., 37.);
-        }
+        "metropolitan-museum-of-art"
+        | "temple-of-dendur"
+        | "met-arms-and-armor"
+        | "astor-court"
+        | "met-roof-garden" => super::metropolitan::build(s, name),
         "new-york-city-hall" => {
             s.masonry(WHITE, [0., 0., 78., 19.], 0., 19.);
             s.masonry(WHITE, [31., 6., 16., 32.], 0., 22.);

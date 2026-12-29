@@ -54,6 +54,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("newyorkcity-roosevelt-memorial", 1),
     // The Rose Center's cube, since 2000.
     ("newyorkcity-hayden-planetarium", 1),
+    ("newyorkcity-metropolitan-museum-of-art", 2),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
     // A chapel under a chapel, its doors in the porch.
