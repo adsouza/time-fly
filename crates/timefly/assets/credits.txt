@@ -784,3 +784,8 @@ TransitionZero, Solar Asset Mapper, https://doi.org/10.5281/zenodo.20843067,
 CC BY-NC 4.0 (non-commercial), with the outlines made simpler. The table made
 from it is shared under the same licence:
 https://creativecommons.org/licenses/by-nc/4.0/
+
+Power lines: (c) OpenStreetMap contributors, Overture Maps Foundation,
+ODbL 1.0. https://www.openstreetmap.org/copyright
+The packs made from them are shared under the ODbL 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/

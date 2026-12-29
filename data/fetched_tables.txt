@@ -68,3 +68,4 @@ industry/solar_sam.bin
 industry/wind.bin
 golf/index.json
 landuse/ohm/polygons.bin
+power/index.json

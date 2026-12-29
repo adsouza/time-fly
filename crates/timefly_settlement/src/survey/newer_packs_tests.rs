@@ -36,6 +36,7 @@ fn decode(layer: Layer, frame: &Frame) -> Result<(), String> {
     let read = match layer {
         Layer::ModernStreetDetails => frame.street_detail().map(|_| ()),
         Layer::Golf => frame.golf_courses().map(|_| ()),
+        Layer::Power => frame.power_runs().map(|_| ()),
         Layer::ModernBuildings => frame.modern_rows().map(|_| ()),
         _ if layer.is_road() => frame.road_rows().map(|_| ()),
         _ => frame.rows().map(|_| ()),

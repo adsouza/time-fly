@@ -114,6 +114,8 @@ mkdir -p "$lib/assets/modern-streets"
 cp "$assets"/modern-streets/*.sds "$lib/assets/modern-streets/"
 mkdir -p "$lib/assets/modern-golf"
 cp "$assets"/modern-golf/*.glf "$lib/assets/modern-golf/"
+mkdir -p "$lib/assets/modern-power"
+cp "$assets"/modern-power/*.pwl "$lib/assets/modern-power/"
 mkdir -p "$lib/assets/modern-buildings"
 cp "$assets"/modern-buildings/*.ohb "$root/data/buildings/modern/audit.json" "$lib/assets/modern-buildings/"
 for layer in roads buildings; do
