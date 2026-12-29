@@ -1442,6 +1442,10 @@ round its lake alone: the lake's outline and islands, the paths and the trees ar
 `hyde_park_trees.bin`. A lake with `depth_m` is dug as real water (`banks` of `quay` give it a stone edge in place of rocks), so
 that the rowing boats of [`maritime.json`](../culture/maritime.json) float on it.
 
+**The boat lake in Patterson Park, Baltimore (rank 2058)** is there for its ducks (owner's request, 2026-12-29). It is
+made as those two are, with its trees in `patterson_park_boat_lake_trees.bin`. Ducks come by themselves to any park's
+water that is dug (`timefly_core::fauna::ducks`). No boats float on it: plants had made that impossible by 1897.
+
 ### The missing wonders
 
 **The Colossus, the Mausoleum and the Hanging Gardens (ranks 2103 to 2105)** complete the seven wonders of the

@@ -24,7 +24,7 @@ use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Banks, Outline, Park};
 use timefly_core::landmarks::park_trees::TreeMap;
 use timefly_core::landmarks::pools::{
-    BANK_TO_M, CROWN as BANK_CROWN, CROWN_M as BANK_M, Rock, bank_m, dug, rocks,
+    BANK_TO_M, CROWN as BANK_CROWN, CROWN_M as BANK_M, QUAY_M, Rock, bank_m, dug, rocks,
 };
 
 use super::models::{Finish, Lod, Model, jitter};
@@ -55,7 +55,7 @@ const TRUNK: [u8; 3] = [72, 58, 46];
 pub const WATER_Y: f32 = super::models::GROUND_TOP_M + 0.10;
 const SINK_M: f32 = 2.0;
 /// A reservoir's rim: its height (m) over the water and its width.
-const RIM_M: [f32; 2] = [0.5, 2.5];
+const RIM_M: [f32; 2] = [QUAY_M[0] as f32, QUAY_M[1] as f32];
 /// The sides of an oval.
 const OVAL_SIDES: usize = 24;
 /// A crown's radius (m) and the share it varies by, its trunk's height (m), and how far (m) a

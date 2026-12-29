@@ -119,8 +119,8 @@ fn park_ponds(grid: &RegionGrid) -> HashMap<&'static str, Ponds> {
     parks.map(|p| (p.entry.id.as_str(), ponds(p))).collect()
 }
 
-/// How high (m) the earth bank at `p` is that a park draws round one of its `banked` waters;
-/// `None` where there is only the ground.
+/// How high (m) the bank of earth or stone at `p` is that a park draws round one of its `banked`
+/// waters; `None` where there is only the ground.
 fn bank_m(ponds: &HashMap<&'static str, Ponds>, banked: &[Pool], p: DVec2) -> Option<f64> {
     banked.iter().find_map(|pool| {
         let (over_lawn_m, _) = pool.ground_and_water(p, 0.0);
@@ -153,7 +153,7 @@ fn seek(
             grid: Some(grid),
             ponds: park_ponds(&view.grid),
             banked: (pools::for_region(&view.grid.spec).into_iter())
-                .filter(Pool::has_earth_banks)
+                .filter(|pool| pool.has_earth_banks() || pool.has_quay())
                 .collect(),
             ..default()
         };
@@ -201,6 +201,7 @@ fn seek(
             level_m: pond.map_or(column.level_m, |pond| pond.level_m(p)),
             depth_m: column.depth_m(),
             park: pond.is_some(),
+            quay: pool.is_some_and(Pool::has_quay),
         })
     };
     let land = Shores {
@@ -650,6 +651,7 @@ mod tests {
             level_m: 16.6,
             depth_m: 1.5,
             park: true,
+            quay: false,
         };
         let bed = timefly_core::flight::dive::Column {
             bed_m: 14.4,

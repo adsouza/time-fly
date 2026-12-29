@@ -31,6 +31,8 @@ pub const SURFACE_M: f64 = 0.35;
 pub const CROWN_M: f64 = 0.1;
 pub const CROWN: [f64; 2] = [0.7, 1.8];
 pub const BANK_TO_M: f64 = 3.8;
+/// A quay's stone edge: how high (m) over the water its flat top is, and how wide.
+pub const QUAY_M: [f64; 2] = [0.5, 2.5];
 
 /// How high (m) over the water an earth bank is `out_m` from the shore, on the mainland or, where
 /// it stays level behind the crown, on an island; the bed, where that is negative.
@@ -173,8 +175,13 @@ impl Pool {
         self.banks == Banks::Earth
     }
 
+    /// Whether a stone edge lies round it.
+    pub fn has_quay(&self) -> bool {
+        self.banks == Banks::Quay
+    }
+
     /// The ground at `p`, on a pad that lies at `pad_m`, and the water on it: its bed, its banks of
-    /// earth or the lawn round them (both heights, m).
+    /// earth or stone or the lawn round them (both heights, m).
     pub fn ground_and_water(&self, p: DVec2, pad_m: f64) -> (f64, Option<f64>) {
         let level_m = pad_m + SURFACE_M;
         let Some(inside_m) = self.inside_m(p, BANK_TO_M) else {
@@ -185,7 +192,13 @@ impl Pool {
         if inside_m > 0.0 {
             return (level_m - self.depth_at(inside_m), Some(level_m));
         }
-        (level_m + bank_m(-inside_m, self.on_island(p)), None)
+        let island = self.on_island(p);
+        if self.has_quay() && !island {
+            let [top_m, wide_m] = QUAY_M;
+            let on_it = -inside_m <= wide_m;
+            return (if on_it { level_m + top_m } else { pad_m }, None);
+        }
+        (level_m + bank_m(-inside_m, island), None)
     }
 
     /// Points about every `every_m` along its shores, and the ways from them onto the land.

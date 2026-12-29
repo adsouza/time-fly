@@ -11,6 +11,7 @@ pub enum TreeMap {
     ElRetiro,
     HydePark,
     LumphiniPark,
+    PattersonPark,
 }
 
 impl TreeMap {
@@ -23,6 +24,9 @@ impl TreeMap {
             Self::HydePark => include_bytes!("../../../../data/landmarks/hyde_park_trees.bin"),
             Self::LumphiniPark => {
                 include_bytes!("../../../../data/landmarks/lumphini_park_trees.bin")
+            }
+            Self::PattersonPark => {
+                include_bytes!("../../../../data/landmarks/patterson_park_boat_lake_trees.bin")
             }
         }
     }
@@ -57,6 +61,7 @@ mod tests {
             ("el-retiro", TreeMap::ElRetiro, 600),
             ("hyde-park", TreeMap::HydePark, 2_600),
             ("lumphini-park", TreeMap::LumphiniPark, 3_600),
+            ("patterson-park-boat-lake", TreeMap::PattersonPark, 200),
         ] {
             let trees: Vec<[f32; 2]> = map.trees().collect();
             assert_eq!(trees.len(), count, "{id}");
@@ -82,15 +87,20 @@ mod tests {
     }
 
     #[test]
-    fn lumphinis_island_is_wooded() {
-        let entry = shipped().entries.iter().find(|e| e.id == "lumphini-park");
-        let Params::Park(park) = &entry.unwrap().stages[0].params else {
-            panic!("Lumphini is a park");
-        };
-        let mut islands = park.water_outlines.iter().flat_map(|o| &o.islands);
-        let island = islands.next().unwrap();
-        let on_it = TreeMap::LumphiniPark.trees().filter(|&t| within(island, t));
-        assert!(on_it.count() > 60);
+    fn the_islands_are_wooded() {
+        for (id, map, least) in [
+            ("lumphini-park", TreeMap::LumphiniPark, 60),
+            ("patterson-park-boat-lake", TreeMap::PattersonPark, 3),
+        ] {
+            let entry = shipped().entries.iter().find(|e| e.id == id);
+            let Params::Park(park) = &entry.unwrap().stages[0].params else {
+                panic!("{id} is a park");
+            };
+            let mut islands = park.water_outlines.iter().flat_map(|o| &o.islands);
+            let island = islands.next().unwrap();
+            let on_it = map.trees().filter(|&t| within(island, t)).count();
+            assert!(on_it > least, "{on_it} on {id}'s");
+        }
     }
 
     #[test]
