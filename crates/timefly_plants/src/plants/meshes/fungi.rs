@@ -15,8 +15,8 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use bevy::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
-use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, heading};
+use super::{PlantLod, PlantVariantMeshes};
 use crate::plants::material::PlantPart;
 
 /// The most triangles of a mushroom of any kind: more than a grass tuft's, since they stand few
@@ -45,6 +45,16 @@ const CUP: [f32; 3] = [0.78, 0.13, 0.12];
 const CUP_OUTSIDE: [f32; 3] = [0.74, 0.34, 0.27];
 const PINWHEEL: [f32; 3] = [0.4, 0.03, 0.075];
 const WIRE: [f32; 3] = [0.06, 0.028, 0.018];
+
+/// What builds a mushroom kind's variants.
+pub(super) fn builder(kind: PlantKind) -> fn(usize, PlantLod) -> PlantVariantMeshes {
+    match kind {
+        PlantKind::FlyAgaric => |v, _| fly_agaric(v),
+        PlantKind::WoodlandMushroom => |v, _| woodland_mushroom(v),
+        PlantKind::TropicalMushroom => |v, _| tropical_mushroom(v),
+        _ => |v, _| mushroom(v),
+    }
+}
 
 /// A mushroom sways a little, all of it together.
 fn sway(p: Vec3) -> f32 {
@@ -119,7 +129,7 @@ impl Cap {
     }
 }
 
-pub(super) fn mushroom(v: usize) -> PlantVariantMeshes {
+fn mushroom(v: usize) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::Mushroom, v);
     let mut b = PlantBuilder::new(Normals::AsGiven);
     match v {
@@ -172,7 +182,7 @@ pub(super) fn mushroom(v: usize) -> PlantVariantMeshes {
     b.finish()
 }
 
-pub(super) fn fly_agaric(v: usize) -> PlantVariantMeshes {
+fn fly_agaric(v: usize) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::FlyAgaric, v);
     let mut b = PlantBuilder::new(Normals::AsGiven);
     let at = Vec3::ZERO;
@@ -216,7 +226,7 @@ pub(super) fn fly_agaric(v: usize) -> PlantVariantMeshes {
     b.finish()
 }
 
-pub(super) fn woodland_mushroom(v: usize) -> PlantVariantMeshes {
+fn woodland_mushroom(v: usize) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::WoodlandMushroom, v);
     let mut b = PlantBuilder::new(Normals::AsGiven);
     match v {
@@ -272,7 +282,7 @@ pub(super) fn woodland_mushroom(v: usize) -> PlantVariantMeshes {
     b.finish()
 }
 
-pub(super) fn tropical_mushroom(v: usize) -> PlantVariantMeshes {
+fn tropical_mushroom(v: usize) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::TropicalMushroom, v);
     let mut b = PlantBuilder::new(Normals::AsGiven);
     let turn = rng.range(0.0, TAU);

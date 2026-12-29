@@ -837,13 +837,11 @@ impl<'a> Stand<'a> {
         )
     }
 
-    /// Picks the kept cell's kind and, unless water or the swash takes it, its plant.
-    fn place(&self, ground: &Ground, d: &mut Decision) {
-        let (grid, class, x, z, seed) =
-            (self.field.grid, self.class, self.x, self.z, self.cell.seed);
-        // The kind, by its share (an oasis's own trees where they differ, ruling R9-2; on a
-        // gallery strip, by its share, the riverside wood's, in the riparian green).
-        let tree = class == SizeClass::Tree && !self.mangrove;
+    /// The cell's kind, by its share (an oasis's own trees where they differ, ruling R9-2; on a
+    /// gallery strip, by its share, the riverside wood's, in the riparian green), and whether it
+    /// is the riverside wood's. `tree`: a tree of the dry land, not a mangrove.
+    fn pick(&self, ground: &Ground, tree: bool) -> (MixEntry, bool) {
+        let seed = self.cell.seed;
         let (entries, riverside) = if tree {
             tree_entries(
                 self.era,
@@ -859,18 +857,23 @@ impl<'a> Stand<'a> {
         };
         let native =
             !self.iceland && tree_conifers_native(tree, self.era, self.cell.dir, ground.height);
-        let mut entry = pick_entry(
-            entries,
-            seed_unit(seed, STREAM_KIND) as f32,
-            self.mapped,
-            native,
-        );
+        let share = seed_unit(seed, STREAM_KIND) as f32;
+        let mut entry = pick_entry(entries, share, self.mapped, native);
         if entry.kind == PlantKind::FlyAgaric {
             let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(self.cell.dir));
             if !fly_agaric_native(lat, lon) {
                 entry.kind = PlantKind::Mushroom;
             }
         }
+        (entry, riverside)
+    }
+
+    /// Picks the kept cell's kind and, unless water or the swash takes it, its plant.
+    fn place(&self, ground: &Ground, d: &mut Decision) {
+        let (grid, class, x, z, seed) =
+            (self.field.grid, self.class, self.x, self.z, self.cell.seed);
+        let tree = class == SizeClass::Tree && !self.mangrove;
+        let (entry, riverside) = self.pick(ground, tree);
         let entry = &entry;
         d.kind = Some(entry.kind);
         // Water. Mangroves stand in the shallows on their stilt roots.
