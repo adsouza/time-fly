@@ -225,7 +225,8 @@ fn main() -> Result<(), String> {
         let (lo, hi) = bounds(&meshes);
         let extent = hi - lo;
         let scale = (0.9 * CELL / extent.x.max(extent.z)).min(1.1 / extent.y.max(1e-3));
-        let mid = Vec3::new((lo.x + hi.x) / 2., 0., (lo.z + hi.z) / 2.);
+        // Land animals have the ground at 0, sea animals their middles: those are put on it whole.
+        let mid = Vec3::new((lo.x + hi.x) / 2., lo.y.min(0.), (lo.z + hi.z) / 2.);
         let origin = Vec3::new(
             (i % columns) as f32 * CELL + CELL / 2.,
             -((i / columns) as f32) * ROW,

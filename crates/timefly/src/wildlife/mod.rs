@@ -16,6 +16,7 @@ pub mod ducks;
 pub(crate) mod great_herds;
 mod llama;
 pub(crate) mod marks;
+mod monitor;
 mod raccoons;
 pub(crate) mod roamers;
 pub(crate) mod roaming;

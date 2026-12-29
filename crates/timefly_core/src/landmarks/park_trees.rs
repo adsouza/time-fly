@@ -10,6 +10,7 @@ pub enum TreeMap {
     CentralPark,
     ElRetiro,
     HydePark,
+    LumphiniPark,
 }
 
 impl TreeMap {
@@ -20,6 +21,9 @@ impl TreeMap {
             }
             Self::ElRetiro => include_bytes!("../../../../data/landmarks/el_retiro_trees.bin"),
             Self::HydePark => include_bytes!("../../../../data/landmarks/hyde_park_trees.bin"),
+            Self::LumphiniPark => {
+                include_bytes!("../../../../data/landmarks/lumphini_park_trees.bin")
+            }
         }
     }
 
@@ -38,19 +42,21 @@ mod tests {
     use crate::landmarks::params::Params;
     use crate::landmarks::table::shipped;
 
+    fn within(ring: &[[f32; 2]], [x, z]: [f32; 2]) -> bool {
+        (0..ring.len()).fold(false, |inside, i| {
+            let ([ax, az], [bx, bz]) = (ring[i], ring[(i + 1) % ring.len()]);
+            let crosses = (az > z) != (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
+            inside != crosses
+        })
+    }
+
     #[test]
     fn trees_stand_in_their_park_and_off_its_waters_and_meadows() {
-        let within = |ring: &[[f32; 2]], [x, z]: [f32; 2]| {
-            (0..ring.len()).fold(false, |inside, i| {
-                let ([ax, az], [bx, bz]) = (ring[i], ring[(i + 1) % ring.len()]);
-                let crosses = (az > z) != (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
-                inside != crosses
-            })
-        };
         for (id, map, count) in [
             ("central-park", TreeMap::CentralPark, 18_000),
             ("el-retiro", TreeMap::ElRetiro, 600),
             ("hyde-park", TreeMap::HydePark, 2_600),
+            ("lumphini-park", TreeMap::LumphiniPark, 3_600),
         ] {
             let trees: Vec<[f32; 2]> = map.trees().collect();
             assert_eq!(trees.len(), count, "{id}");
@@ -63,11 +69,28 @@ mod tests {
                 for &t in &trees {
                     assert!(t[0].abs() < park.half_m[0] && t[1].abs() < park.half_m[1]);
                     for o in park.water_outlines.iter().chain(&park.lawn_outlines) {
-                        assert!(!within(&o.ring, t), "{t:?} is in {id}'s {:?}", o.name);
+                        let dry = o.islands.iter().any(|island| within(island, t));
+                        assert!(
+                            dry || !within(&o.ring, t),
+                            "{t:?} is in {id}'s {:?}",
+                            o.name
+                        );
                     }
                 }
             }
         }
+    }
+
+    #[test]
+    fn lumphinis_island_is_wooded() {
+        let entry = shipped().entries.iter().find(|e| e.id == "lumphini-park");
+        let Params::Park(park) = &entry.unwrap().stages[0].params else {
+            panic!("Lumphini is a park");
+        };
+        let mut islands = park.water_outlines.iter().flat_map(|o| &o.islands);
+        let island = islands.next().unwrap();
+        let on_it = TreeMap::LumphiniPark.trees().filter(|&t| within(island, t));
+        assert!(on_it.count() > 60);
     }
 
     #[test]

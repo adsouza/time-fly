@@ -22,6 +22,7 @@ use timefly_core::fauna::ducks::{Land as Shores, Party, Pose, TILE_M, Wet, gives
 use timefly_core::fauna::ranges::Spot;
 use timefly_core::flight::dive::Water;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::landmarks::pools::{self, Pool, SURFACE_M};
 use timefly_core::landmarks::{for_region_in, table};
 use timefly_core::maritime::shipped_vessels;
 use timefly_core::region::grid::RegionGrid;
@@ -70,6 +71,8 @@ pub struct Ducks {
     grid: Option<Weak<RegionGrid>>,
     /// The ponds of each park, by the park's id.
     ponds: HashMap<&'static str, Ponds>,
+    /// Those with banks of earth, which stand over the lawn.
+    banked: Vec<Pool>,
     tiles: HashMap<IVec2, Option<Party>>,
     /// Whether every tile within [`SOUGHT_M`] of the camera has been looked at.
     sought: bool,
@@ -116,6 +119,16 @@ fn park_ponds(grid: &RegionGrid) -> HashMap<&'static str, Ponds> {
     parks.map(|p| (p.entry.id.as_str(), ponds(p))).collect()
 }
 
+/// How high (m) the earth bank at `p` is that a park draws round one of its `banked` waters;
+/// `None` where there is only the ground.
+fn bank_m(ponds: &HashMap<&'static str, Ponds>, banked: &[Pool], p: DVec2) -> Option<f64> {
+    banked.iter().find_map(|pool| {
+        let (over_lawn_m, _) = pool.ground_and_water(p, 0.0);
+        let pond = ponds.get(pool.landmark())?;
+        (over_lawn_m != 0.0).then(|| pond.level_m(p) - SURFACE_M + over_lawn_m)
+    })
+}
+
 /// Looks for the parties of the tiles near the camera not yet looked at, nearest first, and
 /// forgets the tiles left behind.
 fn seek(
@@ -139,6 +152,9 @@ fn seek(
         *ducks = Ducks {
             grid: Some(grid),
             ponds: park_ponds(&view.grid),
+            banked: (pools::for_region(&view.grid.spec).into_iter())
+                .filter(Pool::has_earth_banks)
+                .collect(),
             ..default()
         };
     }
@@ -156,6 +172,7 @@ fn seek(
     };
     let Ducks {
         ponds,
+        banked,
         tiles,
         sought,
         ..
@@ -189,7 +206,10 @@ fn seek(
     let land = Shores {
         spot: &spot,
         water: &water,
-        ground_m: &|p| f64::from(drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0)),
+        ground_m: &|p| {
+            let ground_m = || f64::from(drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0));
+            bank_m(ponds, banked, p).unwrap_or_else(ground_m)
+        },
     };
     let todo = unseen_tiles(tiles, eye, REACH.keep_m, TILE_M);
     let next_m = todo
@@ -594,6 +614,33 @@ mod tests {
         };
         let (still, hurried) = (strokes(0.0), strokes(0.6));
         assert!(still > 0.5 && hurried > 3.0 * still, "{still} {hurried}");
+    }
+
+    #[test]
+    fn on_a_bank_of_earth_it_rests_on_top() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::latlon_to_geo;
+        let bangkok = timefly_core::geo::geo_to_render(latlon_to_geo(13.7309, 100.5414));
+        let spec = timefly_core::region::grid::RegionSpec::new(bangkok, YearsBp(0.0), 0);
+        let banked = pools::for_region(&spec);
+        let lake = banked.iter().find(|p| p.has_earth_banks()).unwrap();
+        let ponds = Ponds {
+            middle: DVec2::ZERO,
+            level_m: 2.0,
+        };
+        let ponds = HashMap::from([(lake.landmark(), ponds)]);
+        let mut crowns = 0;
+        for (at, onto) in lake.shore(5.0) {
+            // But where another shore is as near.
+            let out = at + onto;
+            if lake.inside_m(out, 8.0).is_some_and(|m| m < -0.95) {
+                let bank_m = bank_m(&ponds, &banked, out).unwrap();
+                assert!((bank_m - 2.1).abs() < 0.05, "{bank_m}");
+                crowns += 1;
+            }
+        }
+        assert!(crowns > 20, "{crowns}");
+        assert_eq!(bank_m(&ponds, &banked, DVec2::splat(9_000.0)), None);
     }
 
     #[test]

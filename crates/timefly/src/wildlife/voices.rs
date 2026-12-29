@@ -141,9 +141,9 @@ fn living(animal: Animal) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
     Some(match animal {
-        Dragon => v(Hiss, 0.9),
+        Dragon | Boa => v(Hiss, 0.9),
+        GilaMonster => v(Hiss, 1.3).at(-7.),
         Python => Voice::of(Hiss),
-        Boa => v(Hiss, 0.9),
         Tortoise => v(Hiss, 0.8).at(-6.),
         LandIguana | MarineIguana => v(Hiss, 1.2).at(-6.),
         Panda => v(Bleat, 0.85),
