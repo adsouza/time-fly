@@ -1,6 +1,6 @@
 //! Renders every land animal model at rest with its coat material, then every farm animal in
 //! each coat and pose with the stockyards' material, the birds of the telephone wires, the
-//! ducks, the dumpsters' raccoons, the cities' squirrels and every sea animal with its own, headless to a PNG (the 2026-12-07 model
+//! ducks, the dumpsters' raccoons, the cities' squirrels, the stick nests and every sea animal with its own, headless to a PNG (the 2026-12-07 model
 //! review's check on the painted coats, smooth shading and livestock).
 //!
 //! `cargo run -p timefly --example animal_sheet -- <out.png> [width height]`
@@ -40,6 +40,7 @@ use timefly::settlement::livestock_sheet;
 use timefly::terrain::view::REGION_SKY;
 use timefly::{CoatMaterial, animal_sheet_models, register_coat_material, sea_animal_sheet_models};
 use timefly_wildlife::ducks::{self, Plumage as DuckPlumage};
+use timefly_wildlife::nests::Nest;
 use timefly_wildlife::raccoons::{self, Stance};
 use timefly_wildlife::squirrels::{self, Coat};
 use timefly_wildlife::wire_birds::{self, Plumage};
@@ -158,6 +159,10 @@ fn main() -> Result<(), String> {
                 (name, parts.map(|mesh| (mesh, Paint::Hide)).into())
             })
     });
+    let nests = Nest::ALL.map(|nest| {
+        let parts = vec![(nest.model(true), Paint::Hide)];
+        (format!("Nest{nest:?}"), parts)
+    });
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -208,6 +213,7 @@ fn main() -> Result<(), String> {
         .chain(ducks)
         .chain(raccoons)
         .chain(squirrels)
+        .chain(nests)
         .chain(sea)
         .filter(|(name, _)| {
             only.as_deref()

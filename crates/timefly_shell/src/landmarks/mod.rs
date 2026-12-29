@@ -409,6 +409,14 @@ pub struct ParkTreeInstance {
     pub seed: u32,
 }
 
+impl ParkTreeInstance {
+    /// How it is turned about its trunk (rad).
+    pub fn yaw(&self) -> f32 {
+        let of_turn = (self.seed.wrapping_mul(0x9E37_79B9) >> 8) as f32 / 16_777_216.0;
+        of_turn * std::f32::consts::TAU
+    }
+}
+
 /// Real broadleaf tree placements for a `Lod::Full` park landmark, consumed by
 /// `crate::plants::park`.
 #[derive(Component, Debug)]

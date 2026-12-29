@@ -4,7 +4,7 @@ mod crown;
 mod mammals;
 mod owl;
 mod parrot;
-mod raptor;
+pub(super) mod raptor;
 
 use super::attention::{Response, Style};
 use crate::plants::PlantTiles;
@@ -150,13 +150,17 @@ impl Perch {
         matches!(self.seat, Seat::Songbird { nest: true })
     }
 
+    /// The eagle or hawk that perches here, where its feet are (region-local, m), and how far (m)
+    /// the wind moves it.
+    pub(super) fn raptor(&self) -> Option<(PerchedAnimal, DVec3, f32)> {
+        let bird = self.species();
+        matches!(bird, PerchedAnimal::Raptor | PerchedAnimal::BaldEagle)
+            .then_some((bird, self.root, self.sway))
+    }
+
     #[cfg(test)]
     pub(crate) fn raptor_fork(&self) -> Option<DVec3> {
-        matches!(
-            self.species(),
-            PerchedAnimal::Raptor | PerchedAnimal::BaldEagle
-        )
-        .then_some(self.root)
+        self.raptor().map(|(_, root, _)| root)
     }
 
     #[cfg(test)]

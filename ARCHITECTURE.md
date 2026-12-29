@@ -1127,6 +1127,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   country's cities have, and since when. Each tile of trees by streets laid in detail keeps its
   pairs of broad trees with a gap of open air that a squirrel leaps (`meshes::climb` gives their
   wood); `timefly_wildlife::squirrels::route` is the way round through both.
+- **Stick nests** (the shell's `wildlife::nests`): one in six of the tall trees where an eagle or a
+  hawk perches holds its nest (the bald eagle's only within 2 km of water), and the tallest trees by
+  streets laid in detail and in the landmark parks hold crows' nests, at least 110 m apart. Each lies
+  where the leaves over the trunk end (`meshes::LEAVES_END`), and is gone before distance thins its
+  tree out. The models and the sources are in `timefly_wildlife::nests`.
 - **Ducks** (the shell's `wildlife::ducks`): the core's `fauna::ducks` says which kinds live at a
   place and year, and gives each tile of 36 m at most one party on still or slow water: its home,
   its round as a function of the clock, who dabbles, who dozes, the ducklings behind their mother,

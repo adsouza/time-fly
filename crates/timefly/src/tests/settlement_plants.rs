@@ -1300,6 +1300,18 @@ fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
         .min_by(|a, b| a.0.length_squared().total_cmp(&b.0.length_squared()))
         .expect("a treetop raptor");
     assert!((fork.y - top - 0.32).abs() < 0.001);
+    // Its nest is under its feet, high in the same tree.
+    let nest = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .flat_map(|t| t.plants.iter())
+        .filter_map(|p| Some((p, perch(p)?)))
+        .filter(|(_, perch)| perch.raptor_fork() == Some(fork))
+        .find_map(|(p, perch)| crate::wildlife::nests::raptors_nest(p, &perch, &today))
+        .expect("a hawk's nest");
+    assert!(nest.at.xz().distance(fork.xz()) < 0.5 && nest.at.y < fork.y);
+    assert!(nest.at.y > fork.y - 3.0, "{} {}", nest.at, fork);
     let tree = app
         .world()
         .resource::<PlantTiles>()
