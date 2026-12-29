@@ -1,5 +1,6 @@
 //! Where and when the drawn cultivated and special plants grow: coconut palms, pineapples,
-//! bananas, pumpkins and the
+//! bananas, pumpkins,
+//! watermelons and the
 //! Venus flytrap (and the flowers of [`super::flowers`]). The places and dates are in
 //! `data/ecology/plants.json` (lat/lon boxes with dates, [`crate::ranges`]); the code keeps the
 //! biome and height limits and how the overlaps are shared.
@@ -16,6 +17,7 @@ pub enum Fruit {
     Pineapple,
     Banana,
     Pumpkin,
+    Watermelon,
 }
 
 /// `data/ecology/plants.json`: the places and dates of each plant.
@@ -28,6 +30,7 @@ pub struct PlantTable {
     pub pineapple: Vec<Area>,
     pub venus_flytrap: Vec<Area>,
     pub banana: Vec<Area>,
+    pub watermelon: Vec<Area>,
     pub daisy: Vec<Area>,
     pub wild_tulip: Vec<Area>,
     pub wild_rose: Vec<Area>,
@@ -47,12 +50,13 @@ pub struct PlantTable {
 
 impl PlantTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 19] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 20] {
         [
             ("coconut", &self.coconut),
             ("pineapple", &self.pineapple),
             ("venus_flytrap", &self.venus_flytrap),
             ("banana", &self.banana),
+            ("watermelon", &self.watermelon),
             ("daisy", &self.daisy),
             ("wild_tulip", &self.wild_tulip),
             ("wild_rose", &self.wild_rose),
@@ -144,6 +148,35 @@ pub fn pumpkin_range(age: YearsBp, lat: f64, lon: f64, biome: BiomeClass) -> boo
         || age <= YearsBp::of_year(1600) && (-45. ..=55.).contains(&lat)
 }
 
+/// Whether watermelons grow on cultivated plots at `lat`, `lon` in `biome` at `age`: the table's
+/// boxes, where the summers are warm.
+pub fn watermelon_range(age: YearsBp, lat: f64, lon: f64, biome: BiomeClass) -> bool {
+    use BiomeClass::*;
+    matches!(
+        biome,
+        HotDesert | Steppe | Mediterranean | MonsoonSavanna | TemperateBroadleaf
+    ) && age.is_recent()
+        && any(&PLANTS.watermelon, age, lat, lon)
+}
+
+/// The fruit that lies on a cultivated plot, `seed` breaking a tie where both grow.
+pub fn ground_fruit(
+    age: YearsBp,
+    lat: f64,
+    lon: f64,
+    biome: BiomeClass,
+    seed: u32,
+) -> Option<Fruit> {
+    let pumpkin = pumpkin_range(age, lat, lon, biome);
+    let melon = watermelon_range(age, lat, lon, biome);
+    match (pumpkin, melon) {
+        (true, true) if seed & 1 != 0 => Some(Fruit::Watermelon),
+        (true, _) => Some(Fruit::Pumpkin),
+        (_, true) => Some(Fruit::Watermelon),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::Fruit::*;
@@ -185,6 +218,20 @@ mod tests {
         assert!(!at(1000., 46., 3., TemperateBroadleaf));
         assert!(at(0., 46., 3., TemperateBroadleaf));
         assert!(!at(0., 46., 3., IceCap));
+    }
+
+    #[test]
+    fn watermelons_spread_from_the_nile() {
+        let at = |year, lat, lon, biome| watermelon_range(YearsBp::of_year(year), lat, lon, biome);
+        assert!(at(-2000, 26.0, 32.0, HotDesert));
+        assert!(!at(-2500, 38.0, 23.0, Mediterranean));
+        assert!(at(200, 38.0, 23.0, Mediterranean));
+        assert!(!at(1000, 32.0, -84.0, TemperateBroadleaf));
+        assert!(at(1776, 32.0, -84.0, TemperateBroadleaf));
+        assert!(!at(1991, 57.0, -4.0, TemperateBroadleaf));
+        // Where pumpkins grow too, a field has either.
+        let georgia = |seed| ground_fruit(YearsBp(0.0), 32.0, -84.0, TemperateBroadleaf, seed);
+        assert_eq!([georgia(0), georgia(1)], [Some(Pumpkin), Some(Watermelon)]);
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Close-up fruit plants in clearings and fields. A ground tile owns at
 //! most one, using the seed and footing of a short ground-cover plant.
 mod pumpkin;
+mod watermelon;
 use super::PlantTiles;
 use crate::landmarks::PaddySurface;
 use crate::render_origin::RenderOriginSystems;
@@ -20,14 +21,14 @@ use timefly_core::{
     spatial::seed_unit,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
-        cultivated::{Fruit, pumpkin_range, tree_fruit},
+        cultivated::{Fruit, ground_fruit, tree_fruit},
         kinds::SizeClass,
         place::{Plant, class_tile_m, cropland},
     },
 };
 use timefly_landmarks::geometry::{Builder, coloured_mesh, oval, taper};
 
-/// A drawn fruit plant and the fruit it shows ([`tree_fruit`] and [`pumpkin_range`] decide it).
+/// A drawn fruit plant and the fruit it shows ([`tree_fruit`] and [`ground_fruit`] decide it).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct FruitPlant(pub Fruit);
 use Fruit::*;
@@ -37,6 +38,7 @@ struct Models {
     pineapple: Handle<Mesh>,
     banana: Handle<Mesh>,
     pumpkin: Handle<Mesh>,
+    watermelon: Handle<Mesh>,
     material: Handle<StandardMaterial>,
 }
 #[derive(Component)]
@@ -58,6 +60,7 @@ fn setup(
         pineapple: meshes.add(pineapple()),
         banana: meshes.add(banana()),
         pumpkin: meshes.add(pumpkin::mesh()),
+        watermelon: meshes.add(watermelon::mesh()),
         material: materials.add(StandardMaterial {
             double_sided: true,
             cull_mode: None,
@@ -216,13 +219,14 @@ fn site(view: &PlantView, p: &Plant, farmed: &Farmed) -> Option<(Fruit, DVec3)> 
     let (x, z) = (p.local_m.x, p.local_m.z);
     let g = &view.grid;
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(x, z)));
-    let kind = if pumpkin_range(g.spec.snapshot, lat, lon, p.biome)
-        && cropland(g, x, z)
-        && !farmed
-            .settlements
-            .is_some_and(|s| s.mapped_block_excludes_farming(g, DVec2::new(x, z)))
-    {
-        Pumpkin
+    let ground = ground_fruit(g.spec.snapshot, lat, lon, p.biome, p.seed).filter(|_| {
+        cropland(g, x, z)
+            && !farmed
+                .settlements
+                .is_some_and(|s| s.mapped_block_excludes_farming(g, DVec2::new(x, z)))
+    });
+    let kind = if let Some(fruit) = ground {
+        fruit
     } else {
         // A pineapple or banana among a field's rows of grain reads as a stray: they grow on
         // open ground and in gardens off the fields.
@@ -237,14 +241,11 @@ fn site(view: &PlantView, p: &Plant, farmed: &Farmed) -> Option<(Fruit, DVec3)> 
     if w.ribbon_m >= 0. && (w.level_m >= y || swash_crest_m(g, x, z) > 0.) {
         return None;
     }
-    let (radius, tolerance) = if kind == Pumpkin {
-        (1., 0.046)
-    } else {
-        (0.5, 0.085)
-    };
+    let on_ground = matches!(kind, Pumpkin | Watermelon);
+    let (radius, tolerance) = if on_ground { (1., 0.046) } else { (0.5, 0.085) };
     for (dx, dz) in [(radius, 0.), (-radius, 0.), (0., radius), (0., -radius)] {
         if (drawn_ground_m(g, &view.settings, x + dx, z + dz, 0) - y).abs() > tolerance
-            || kind == Pumpkin && swash_crest_m(g, x + dx, z + dz) > 0.
+            || on_ground && swash_crest_m(g, x + dx, z + dz) > 0.
         {
             return None;
         }
@@ -287,6 +288,7 @@ fn attach(
                         | BiomeClass::Mediterranean
                         | BiomeClass::TemperateBroadleaf
                         | BiomeClass::Steppe
+                        | BiomeClass::HotDesert
                 ) && !p.kind.is_fungus()
                     && p.height_m <= 0.47
                     && (p.local_m.xz() - centre).abs().max_element() < 5.
@@ -360,6 +362,7 @@ fn attach(
             Pineapple => &art.pineapple,
             Banana => &art.banana,
             Pumpkin => &art.pumpkin,
+            Watermelon => &art.watermelon,
         };
         commands.spawn((
             ChildOf(tile.entity),
