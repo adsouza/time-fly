@@ -16,6 +16,7 @@ use timefly_core::flight::underground::Room;
 use crate::geometry::Builder;
 
 use crate::beckon::WayIn;
+use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
@@ -217,6 +218,9 @@ pub struct Model {
     pub jets: Vec<Jet>,
     /// The seats of its swings, which move ([`timefly_geom::swings`]), drawn apart from the parts.
     pub swings: Vec<Swing>,
+    /// Its calculating engines at work ([`crate::difference_engine`]), whose moving parts are
+    /// drawn apart from the parts.
+    pub engines: Vec<Engine>,
     /// Its rooms under the ground, where the fly is held over their floors and not the hill
     /// ([`timefly_core::flight::underground`]), in model space.
     pub rooms: Vec<Room>,
@@ -311,6 +315,7 @@ impl Model {
         self.paintings.extend(other.paintings);
         self.jets.extend(other.jets);
         self.swings.extend(other.swings);
+        self.engines.extend(other.engines);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
     }
@@ -368,6 +373,8 @@ impl Model {
                 yaw: one.yaw - yaw,
                 ..one
             }));
+        self.engines
+            .extend(other.engines.into_iter().map(|e| e.placed(place, yaw)));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {
             ends: r.ends.map(|e| place(e.as_vec3()).as_dvec3()),
             ..r
