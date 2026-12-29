@@ -176,6 +176,9 @@ jobs:
       - name: Every ignored test is run somewhere, or says why not
         run: python3 tools/dev/check-ignored-tests.py
 
+      - name: Tests of the test timer and its pre-push hook
+        run: python3 tools/dev/test-test-times.py
+
       - name: Tests of the page's own scripts
         run: node --test tools/dev/test-*.mjs
 

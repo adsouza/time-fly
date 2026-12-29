@@ -1465,6 +1465,9 @@ CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check,
 check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
 (`git config core.hooksPath .githooks`) runs the water shader's tests when a `.wesl` file is
 staged and, on a Mac, every GPU test when a shader or the ground it draws changes.
+The pre-push hook there refuses a branch that changes a crate whose unit tests nobody has timed.
+`tools/dev/test-times.py --record` times them and fails on slow ones: a test over 10 seconds, or
+over 20 seconds of new tests in one branch. The hook itself builds nothing.
 
 ## Where to start
 
