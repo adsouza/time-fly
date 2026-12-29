@@ -63,6 +63,7 @@ pub struct Shape {
 
 const NUMBERED: &[f32] = &[-4.9, 0.0, 4.9];
 const LETTERED: &[f32] = &[-6.75, -2.25, 2.25, 6.75];
+const BEIJING: &[f32] = &[-7.0, -2.33, 2.33, 7.0];
 
 impl Shape {
     pub fn of(stock: Stock) -> Self {
@@ -97,6 +98,13 @@ impl Shape {
             side_m: 1.49,
             doors: LETTERED,
             pane_m: 1.0,
+            ..numbered
+        };
+        let beijing = Self {
+            half_m: 9.45,
+            doors: BEIJING,
+            door_half_m: 0.65,
+            pane_m: 1.3,
             ..numbered
         };
         match stock {
@@ -224,7 +232,37 @@ impl Shape {
                 flag: true,
                 ..lettered
             },
+            Stock::Changchun => Self {
+                side: rgb(0xe9e7dd),
+                door: rgb(0xdedcd1),
+                front: rgb(0xe9e7dd),
+                roof: rgb(0x8b8d8a),
+                ink: rgb(0x33363a),
+                number: 303,
+                wall: rgb(0xd5dccb),
+                floor: rgb(0x6a5a48),
+                seats: [rgb(0x7a4a2e), rgb(0x70432a)],
+                ..beijing
+            },
+            Stock::BeijingB => Self {
+                side: rgb(0xc3c7ca),
+                door: rgb(0xccd0d2),
+                front: rgb(0xd9dcde),
+                mask: Some(rgb(0x121416)),
+                roof: rgb(0x93979a),
+                ink: rgb(0x20252b),
+                number: 10_021,
+                wall: rgb(0xebecea),
+                floor: rgb(0x55595e),
+                seats: [rgb(0x6d9fc6), rgb(0x6595bb)],
+                window_m: [0.82, 1.72],
+                ..beijing
+            },
         }
+    }
+
+    pub fn is_beijing(&self) -> bool {
+        matches!(self.stock, Stock::Changchun | Stock::BeijingB)
     }
 
     /// The stretches of a side between its doors, each with whether a door is at either end.

@@ -47,6 +47,7 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
     let shape = Shape::of(stock);
     let colours = match stock {
         Stock::LowV | Stock::Standard => return None,
+        Stock::Changchun | Stock::BeijingB => return Some(stripes(&shape, route)),
         Stock::R9 => [rgb(BLACK), rgb(0xf3efe0)],
         _ if era.black_signs() => letters::route(route).map(rgb),
         _ => [rgb(BLACK), rgb(0xf3efe0)],
@@ -101,6 +102,64 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
         front: front.mesh(),
         side: side.mesh(),
     })
+}
+
+/// What marks a train of Beijing's line `route`: a stripe of its colour round every car, and today
+/// its number and its name.
+fn stripes(shape: &Shape, route: &str) -> Signs {
+    let colours = letters::route(route).map(rgb);
+    let [low, high] = [0.34, 0.52];
+    let (at, half) = ((low + high) / 2.0, (high - low) / 2.0);
+    let (mut front, mut side) = (Paint::default(), Paint::default());
+    let board = shape.front_board();
+    let across = Vec2::new(shape.side_m * 0.985, half);
+    board.panel(&mut front, Vec2::Y * 0.62, across, 0.016, colours[0]);
+    let modern = shape.stock.chimes();
+    if modern {
+        let ahead = Board {
+            centre: board.centre + board.out * 0.05,
+            ..board
+        };
+        ahead.disc(&mut front, Vec2::Y * 1.97, 0.15, route, colours);
+    }
+    for right in [false, true] {
+        let board = shape.side_board(right);
+        let spans = shape.spans();
+        for (i, &([a, b], _)) in spans.iter().enumerate() {
+            let x = (a + b) / 2.0;
+            let long = (b - a) / 2.0;
+            let mut stripe = |y: f32, half: f32| {
+                let half = Vec2::new(long, half);
+                board.panel(
+                    &mut side,
+                    Vec2::new(x, y),
+                    half,
+                    0.006,
+                    dim(colours[0], 0.9),
+                );
+            };
+            stripe(at, half);
+            if modern {
+                stripe(2.06, 0.05);
+            }
+            if modern && (i == 1 || i + 2 == spans.len()) {
+                let sign = Vec2::new(0.52, 0.1);
+                let at = Vec2::new(x, 1.88);
+                board.panel(&mut side, at, sign, 0.012, rgb(BLACK));
+                let ahead = Board {
+                    centre: board.centre + board.out * 0.012,
+                    ..board
+                };
+                ahead.disc(&mut side, at - Vec2::X * 0.36, 0.082, route, colours);
+                let ink = dim(rgb(0xffa51f), 1.3);
+                ahead.write(&mut side, "号线", at + Vec2::X * 0.1, 0.1, 0.006, ink);
+            }
+        }
+    }
+    Signs {
+        front: front.mesh(),
+        side: side.mesh(),
+    }
 }
 
 /// A round lamp on a board.

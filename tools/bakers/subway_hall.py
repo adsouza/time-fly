@@ -1,7 +1,8 @@
-"""The platform halls of New York's underground stations, from the platforms mapped in OpenStreetMap.
+"""The platform halls of underground stations, from the platforms mapped in OpenStreetMap.
 
 A hall is an axis that may bend, with its platforms, tracks and walls at offsets to its left. Plans
-are in metres east and north of :data:`ORIGIN`. bake_subway.py bakes the stations from them.
+are in metres east and north of a :class:`Frame`'s origin. bake_subway.py bakes New York's stations
+from them and bake_beijing_subway.py Beijing's.
 """
 
 import math
@@ -17,9 +18,35 @@ if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 from timefly_bake.log import traced  # noqa: E402
 
-ORIGIN = 40.74, -73.95  # latitude, longitude
-EAST_M = 111_319.5 * math.cos(math.radians(ORIGIN[0]))
 NORTH_M = 111_050.0
+
+
+class Frame:
+    """Metres east and north of a city's origin."""
+
+    def __init__(self, lat, lon):
+        self.lat, self.lon = lat, lon
+        self.east_m = 111_319.5 * math.cos(math.radians(lat))
+
+    def metres(self, shape):
+        """A shape in longitude and latitude, in metres."""
+        return shapely.transform(
+            shape,
+            lambda c: np.c_[(c[:, 0] - self.lon) * self.east_m, (c[:, 1] - self.lat) * NORTH_M],
+        )
+
+    def place(self, lat, lon):
+        """A latitude and longitude, in metres."""
+        return np.array([(lon - self.lon) * self.east_m, (lat - self.lat) * NORTH_M])
+
+    def degrees(self, p):
+        """The latitude and longitude of a point in metres."""
+        return p[1] / NORTH_M + self.lat, p[0] / self.east_m + self.lon
+
+
+NEW_YORK = Frame(40.74, -73.95)
+ORIGIN = NEW_YORK.lat, NEW_YORK.lon
+EAST_M = NEW_YORK.east_m
 
 # A platform's least width (m), room for a stair and to pass beside it, and a track's.
 PLATFORM_M = 3.7
@@ -30,10 +57,8 @@ BEND_DEG = 9
 
 @traced
 def metres(shape):
-    """A shape in longitude and latitude, in metres."""
-    return shapely.transform(
-        shape, lambda c: np.c_[(c[:, 0] - ORIGIN[1]) * EAST_M, (c[:, 1] - ORIGIN[0]) * NORTH_M]
-    )
+    """A shape in New York's longitude and latitude, in metres."""
+    return NEW_YORK.metres(shape)
 
 
 def _unit(v):

@@ -26,7 +26,7 @@ import shapely
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
-from subway_hall import EAST_M, NORTH_M, ORIGIN, Hall, metres
+from subway_hall import NEW_YORK, Hall, metres
 from subway_joined import join
 from subway_plan import ROAD_M, Ground, Streets, plan
 
@@ -68,7 +68,7 @@ STACKED = {"A32": "D20", "A12": "D13"}
 
 
 @traced
-def fetch_overture(kind, path):
+def fetch_overture(kind, path, box=BOX):
     """The rows of one Overture type in the city."""
     import pyarrow as pa
     import pyarrow.compute as pc
@@ -76,7 +76,7 @@ def fetch_overture(kind, path):
     import pyarrow.parquet as pq
 
     theme, columns = OVERTURE[kind]
-    west, south, east, north = BOX
+    west, south, east, north = box
     source = fs.S3FileSystem(anonymous=True, region="us-west-2")
     bucket = HOST.split("//")[1].split(".")[0]
 
@@ -148,7 +148,7 @@ def _bearing(shape):
 
 
 def _position(row, lat, lon):
-    return np.array([(float(row[lon]) - ORIGIN[1]) * EAST_M, (float(row[lat]) - ORIGIN[0]) * NORTH_M])
+    return NEW_YORK.place(float(row[lat]), float(row[lon]))
 
 
 @traced
@@ -335,7 +335,7 @@ def read_stations(cache):
 
 
 @traced
-def read_streets(cache, stations):
+def read_streets(cache, stations, frame=NEW_YORK):
     """The buildings, roads and mapped stairs that tell where a stair can stand."""
     import pyarrow.parquet as pq
 
@@ -343,9 +343,9 @@ def read_streets(cache, stations):
     under = table["is_underground"].fill_null(False).to_numpy(zero_copy_only=False)
     buildings = shapely.from_wkb(np.array(table["geometry"].to_pylist(), dtype=object)[~under])
     points = np.array([e["p"] for s in stations for e in s["entrances"]])
-    points = points / [EAST_M, NORTH_M] + [ORIGIN[1], ORIGIN[0]]
+    lat, lon = frame.degrees(points.T)
     near = shapely.STRtree(buildings).query(
-        shapely.points(points), predicate="dwithin", distance=60 / EAST_M
+        shapely.points(lon, lat), predicate="dwithin", distance=60 / frame.east_m
     )[1]
     roads, steps = [], []
     for row in pq.read_table(
@@ -356,10 +356,11 @@ def read_streets(cache, stations):
         if row["class"] == "steps":
             levels = [rule["value"] for rule in row["level_rules"] or []]
             if "is_tunnel" in flags or min(levels, default=0) < 0:
-                steps.append(metres(shape))
+                steps.append(frame.metres(shape))
         elif row["class"] in ROAD_M and not flags & {"is_tunnel", "is_bridge"}:
             roads.append((shape, row["class"]))
-    return Streets([metres(g) for g in buildings[np.unique(near)]], roads, steps)
+    houses = [frame.metres(g) for g in buildings[np.unique(near)]]
+    return Streets(houses, roads, steps, frame)
 
 
 def _numbers(p, digits=2):
@@ -367,7 +368,7 @@ def _numbers(p, digits=2):
 
 
 @traced
-def table(stations):
+def table(stations, frame=NEW_YORK):
     """The rows the game reads: `timefly_core::transport::subway::Station`."""
     rows = []
     for s in sorted(stations, key=lambda s: s["stop"]):
@@ -388,7 +389,7 @@ def table(stations):
                 "division": s["division"],
                 "routes": s["routes"],
                 "opened": s["opened"],
-                "at": _numbers([anchor[1] / NORTH_M + ORIGIN[0], anchor[0] / EAST_M + ORIGIN[1]], 7),
+                "at": _numbers(frame.degrees(anchor), 7),
                 "floor": round(datum - s["floor"], 2),
                 "direct": s["direct"],
                 "halls": [
