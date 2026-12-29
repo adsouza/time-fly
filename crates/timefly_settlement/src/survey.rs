@@ -660,6 +660,10 @@ pub struct Survey {
     // cemetery, `Surface::Graves`). Not a vegetation reservation ([`Self::reservations`]):
     // in `generated_only`, Green-Wood stood treeless (round 3 renders, 2026-12-18).
     pub planted_only: Arc<SurveyGround>,
+    /// The turbines and windmills that stand in the tile ([`crate::wind`]).
+    pub wind: Vec<crate::wind::Placed>,
+    /// The windmills' ground, until the mapped buildings are placed: one there is the mill.
+    pub mills: Arc<SurveyGround>,
     // The mapped footways, tracks and steps alone (also reserved above), which a mapped
     // playground's play area keeps off (Governors Island bug shot, 2026-12-18: a footpath ran
     // corner to corner through one, under its play tower).
@@ -1107,7 +1111,9 @@ impl Inputs {
             .source
             .works
             .island_ground_m((outline.min + outline.max) * 0.5);
-        if self.crowded_out(batch, row, form, &outline, island_m.is_some()) {
+        if self.crowded_out(batch, row, form, &outline, island_m.is_some())
+            || stands_a_mill(batch, row, site, &outline, survey)
+        {
             return;
         }
         let quay_m = (!site.point && island_m.is_none())
@@ -1266,6 +1272,28 @@ impl Inputs {
     }
 }
 
+/// Whether `outline` is a windmill's, which stands there already or else is stood there now.
+fn stands_a_mill(
+    batch: &Batch,
+    row: &Row,
+    site: &Site,
+    outline: &Outline,
+    survey: &mut Survey,
+) -> bool {
+    let ends = [outline.min, outline.max];
+    if crate::wind::is_a_mills(survey, outline.min, outline.max) {
+        return true;
+    }
+    let whole = row.min_height == 0. && outline.part == 0;
+    let seed = (row.id ^ (row.id >> 32)) as u32;
+    site.form == WINDMILL
+        && site.inactive == 0
+        && whole
+        && crate::wind::stand_surveyed(batch.source, site.owns, survey, ends, seed)
+}
+
+/// The form of a windmill.
+const WINDMILL: u8 = 11;
 /// The form of a marina's outline among the docks of the world's other harbours
 /// (`tools/bakers/bake_marina_docks.py`): nothing is drawn of it.
 const MARINA: u8 = 19;
@@ -2051,7 +2079,7 @@ impl Solid {
         match self.form {
             16 => d.wheel(meshes.entry([93, 71, 51]).or_default(), obstacles),
             9 => d.shaft_frame(meshes.entry([95, 78, 60]).or_default(), obstacles),
-            11 => d.sails(meshes.entry([105, 83, 60]).or_default(), obstacles),
+            WINDMILL => d.sails(meshes.entry([105, 83, 60]).or_default(), obstacles),
             _ => {}
         }
         d.walls(meshes, facades, obstacles);

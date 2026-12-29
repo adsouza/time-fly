@@ -1050,6 +1050,21 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
         && !keeps_fields_off(&blended_water(grid, x, z))
 }
 
+/// Whether region-local `(x, z)` is open country: fields, pasture, or land that grows no forest.
+pub fn open_country(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let wooded = |f: &Field, i: usize| {
+        let biome = BiomeClass::from_u8(f.surface()[i][0]);
+        if biome.is_none_or(super::forests::forest_biome) {
+            255
+        } else {
+            0
+        }
+    };
+    !grid.volcanic_at(x, z).excluded()
+        && land_share(grid, x, z, LANDUSE_BUILT) < TOWN_PLANT_BUILT.0
+        && (farmland_share(grid, x, z) > 0.25 || blended_byte(grid, x, z, wooded) < 0.5)
+}
+
 /// The slope from which the paint lays no field: the midpoint of the terrain shader's fade (0.075
 /// to 0.16).
 const STEEPEST_FIELD: f32 = 0.1175;

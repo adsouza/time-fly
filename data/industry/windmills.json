@@ -1,0 +1,179 @@
+{
+  "about": "Where villages had windmills to grind their grain or pump their water, and of which kinds, before the surviving ones are all there is to see. The first row with an area that holds the place and date decides. `chance` is how likely a village is to have one: a hamlet has less of a chance and a town several mills. Each takes one of the row's kinds by its own hash: repeat a kind to make it commoner. A surviving mill of no known kind takes the kind of the row nearest its own date (wind.bin). See data/industry/wind_README.md for the sources.",
+  "rows": [
+    {"region": "Khorasan and Sistan", "chance": 0.45, "kinds": ["Panemone"], "areas": [
+      {"lat": [30, 35.6], "lon": [58.8, 63.2], "since_ce": 850, "until_ce": 1960, "note": "Upright vanes behind mud walls, first written of in the 9th century; Nashtifan's still turned in the 2000s"}
+    ]},
+    {"region": "The Netherlands before the smock mill", "chance": 0.45, "kinds": ["Post"], "areas": [
+      {"lat": [50.7, 53.6], "lon": [3.3, 7.2], "since_ce": 1200, "until_ce": 1579}
+    ]},
+    {"region": "The Netherlands", "chance": 0.9, "kinds": ["Smock", "Smock", "Tower", "Post"], "areas": [
+      {"lat": [50.7, 53.6], "lon": [3.3, 7.2], "since_ce": 1580, "until_ce": 1899}
+    ]},
+    {"region": "The Netherlands", "chance": 0.4, "kinds": ["Smock", "Tower"], "areas": [
+      {"lat": [50.7, 53.6], "lon": [3.3, 7.2], "since_ce": 1900, "until_ce": 1935}
+    ]},
+    {"region": "Flanders, Brabant and Artois", "chance": 0.6, "kinds": ["Post"], "areas": [
+      {"lat": [49.7, 51.5], "lon": [1.5, 5.9], "since_ce": 1180, "until_ce": 1749}
+    ]},
+    {"region": "Flanders, Brabant and Artois", "chance": 0.75, "kinds": ["Post", "Post", "Tower"], "areas": [
+      {"lat": [49.7, 51.5], "lon": [1.5, 5.9], "since_ce": 1750, "until_ce": 1899}
+    ]},
+    {"region": "Flanders, Brabant and Artois", "chance": 0.25, "kinds": ["Post", "Tower"], "areas": [
+      {"lat": [49.7, 51.5], "lon": [1.5, 5.9], "since_ce": 1900, "until_ce": 1935}
+    ]},
+    {"region": "Eastern England", "chance": 0.4, "kinds": ["Post"], "areas": [
+      {"lat": [50.7, 54.6], "lon": [-1.5, 1.8], "since_ce": 1185, "until_ce": 1719}
+    ]},
+    {"region": "Eastern England", "chance": 0.55, "kinds": ["Post", "Post", "Smock", "Tower"], "areas": [
+      {"lat": [50.7, 54.6], "lon": [-1.5, 1.8], "since_ce": 1720, "until_ce": 1899}
+    ]},
+    {"region": "Eastern England", "chance": 0.12, "kinds": ["Tower", "Post", "Smock"], "areas": [
+      {"lat": [50.7, 54.6], "lon": [-1.5, 1.8], "since_ce": 1900, "until_ce": 1935}
+    ]},
+    {"region": "Western Britain", "chance": 0.08, "kinds": ["Post", "Stone"], "areas": [
+      {"lat": [50, 54.6], "lon": [-5.4, -1.5], "since_ce": 1300, "until_ce": 1719},
+      {"lat": [54.6, 58.8], "lon": [-6, -1], "since_ce": 1500, "until_ce": 1719}
+    ]},
+    {"region": "Western Britain", "chance": 0.12, "kinds": ["Tower"], "areas": [
+      {"lat": [50, 54.6], "lon": [-5.4, -1.5], "since_ce": 1720, "until_ce": 1899},
+      {"lat": [54.6, 58.8], "lon": [-6, -1], "since_ce": 1720, "until_ce": 1899}
+    ]},
+    {"region": "Ireland", "chance": 0.12, "kinds": ["Stone"], "areas": [
+      {"lat": [51.4, 55.4], "lon": [-8.5, -5.4], "since_ce": 1650, "until_ce": 1899}
+    ]},
+    {"region": "Denmark, Scania and Schleswig", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [54.3, 57.9], "lon": [8, 14.4], "since_ce": 1260, "until_ce": 1789}
+    ]},
+    {"region": "Denmark, Scania and Schleswig", "chance": 0.6, "kinds": ["Post", "Smock", "Smock"], "areas": [
+      {"lat": [54.3, 57.9], "lon": [8, 14.4], "since_ce": 1790, "until_ce": 1919}
+    ]},
+    {"region": "Denmark, Scania and Schleswig", "chance": 0.35, "kinds": ["Smock"], "areas": [
+      {"lat": [54.3, 57.9], "lon": [8, 14.4], "since_ce": 1920, "until_ce": 1935}
+    ]},
+    {"region": "Oeland and Gotland", "chance": 0.9, "kinds": ["Post"], "areas": [
+      {"lat": [56.1, 57.4], "lon": [16.3, 17.3], "since_ce": 1550, "until_ce": 1935, "note": "Oeland had some 2,000, a mill to nearly every farm"},
+      {"lat": [56.8, 58.1], "lon": [18, 19.4], "since_ce": 1600, "until_ce": 1935}
+    ]},
+    {"region": "Southern Sweden", "chance": 0.18, "kinds": ["Post"], "areas": [
+      {"lat": [55.3, 60.5], "lon": [11, 19], "since_ce": 1330, "until_ce": 1919}
+    ]},
+    {"region": "South-western Finland and Aaland", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [59.7, 63.6], "lon": [19.3, 27.8], "since_ce": 1450, "until_ce": 1929}
+    ]},
+    {"region": "The Baltic countries", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [53.9, 59.8], "lon": [20.8, 28.3], "since_ce": 1330, "until_ce": 1799}
+    ]},
+    {"region": "The Baltic countries", "chance": 0.45, "kinds": ["Post", "Smock", "Tower"], "areas": [
+      {"lat": [53.9, 59.8], "lon": [20.8, 28.3], "since_ce": 1800, "until_ce": 1935}
+    ]},
+    {"region": "The North German plain", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [51.2, 54.6], "lon": [6.5, 15], "since_ce": 1230, "until_ce": 1789},
+      {"lat": [50.6, 51.2], "lon": [11, 15], "since_ce": 1300, "until_ce": 1789}
+    ]},
+    {"region": "The North German plain", "chance": 0.6, "kinds": ["Post", "Post", "Smock"], "areas": [
+      {"lat": [51.2, 54.6], "lon": [6.5, 15], "since_ce": 1790, "until_ce": 1909},
+      {"lat": [50.6, 51.2], "lon": [11, 15], "since_ce": 1790, "until_ce": 1909}
+    ]},
+    {"region": "The North German plain", "chance": 0.3, "kinds": ["Post", "Smock"], "areas": [
+      {"lat": [51.2, 54.6], "lon": [6.5, 15], "since_ce": 1910, "until_ce": 1935},
+      {"lat": [50.6, 51.2], "lon": [11, 15], "since_ce": 1910, "until_ce": 1935}
+    ]},
+    {"region": "Poland and Silesia", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [50.3, 54.9], "lon": [15, 24], "since_ce": 1300, "until_ce": 1789}
+    ]},
+    {"region": "Poland and Silesia", "chance": 0.55, "kinds": ["Post", "Post", "Post", "Smock"], "areas": [
+      {"lat": [50.3, 54.9], "lon": [15, 24], "since_ce": 1790, "until_ce": 1935}
+    ]},
+    {"region": "Moravia", "chance": 0.2, "kinds": ["Post"], "areas": [
+      {"lat": [48.8, 50.3], "lon": [16, 19], "since_ce": 1700, "until_ce": 1909}
+    ]},
+    {"region": "The Hungarian plain", "chance": 0.3, "kinds": ["Tower", "Smock"], "areas": [
+      {"lat": [45.8, 47.9], "lon": [18.6, 22], "since_ce": 1790, "until_ce": 1919}
+    ]},
+    {"region": "Dobruja", "chance": 0.45, "kinds": ["Post"], "areas": [
+      {"lat": [43.2, 45.4], "lon": [27.4, 29.8], "since_ce": 1600, "until_ce": 1935}
+    ]},
+    {"region": "Ukraine and Bessarabia", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [45.4, 52.4], "lon": [24, 40], "since_ce": 1650, "until_ce": 1789}
+    ]},
+    {"region": "Ukraine and Bessarabia", "chance": 0.6, "kinds": ["Post", "Post", "Smock"], "areas": [
+      {"lat": [45.4, 52.4], "lon": [24, 40], "since_ce": 1790, "until_ce": 1935}
+    ]},
+    {"region": "Russia", "chance": 0.25, "kinds": ["Post"], "areas": [
+      {"lat": [52.4, 62.5], "lon": [28.3, 56], "since_ce": 1500, "until_ce": 1799}
+    ]},
+    {"region": "Russia", "chance": 0.45, "kinds": ["Post", "Post", "Smock"], "areas": [
+      {"lat": [50, 62.5], "lon": [28.3, 56], "since_ce": 1800, "until_ce": 1935}
+    ]},
+    {"region": "Northern France", "chance": 0.35, "kinds": ["Post"], "areas": [
+      {"lat": [47, 49.7], "lon": [-1.6, 5], "since_ce": 1180, "until_ce": 1599}
+    ]},
+    {"region": "Northern France", "chance": 0.4, "kinds": ["Post", "Post", "Stone"], "areas": [
+      {"lat": [47, 49.7], "lon": [-1.6, 5], "since_ce": 1600, "until_ce": 1899}
+    ]},
+    {"region": "Brittany, Anjou and the Atlantic coast", "chance": 0.4, "kinds": ["Stone"], "areas": [
+      {"lat": [45.2, 48.9], "lon": [-5, 0.6], "since_ce": 1400, "until_ce": 1899}
+    ]},
+    {"region": "Provence and Languedoc", "chance": 0.25, "kinds": ["Stone"], "areas": [
+      {"lat": [42.4, 45.2], "lon": [-1.5, 7], "since_ce": 1300, "until_ce": 1899}
+    ]},
+    {"region": "France at the end of its mills", "chance": 0.05, "kinds": ["Stone"], "areas": [
+      {"lat": [42.4, 49.7], "lon": [-5, 5], "since_ce": 1900, "until_ce": 1935}
+    ]},
+    {"region": "The Balearic Islands", "chance": 0.6, "kinds": ["Stone"], "areas": [
+      {"lat": [38.6, 40.2], "lon": [1.1, 4.4], "since_ce": 1300, "until_ce": 1935}
+    ]},
+    {"region": "La Mancha", "chance": 0.5, "kinds": ["Stone"], "areas": [
+      {"lat": [38.4, 40], "lon": [-4.6, -1.4], "since_ce": 1550, "until_ce": 1935, "note": "Those that Don Quixote fought (1605) were still new"}
+    ]},
+    {"region": "Andalusia and Murcia", "chance": 0.2, "kinds": ["Cloth"], "areas": [
+      {"lat": [36, 38.4], "lon": [-7.4, -0.6], "since_ce": 1450, "until_ce": 1935}
+    ]},
+    {"region": "Portugal", "chance": 0.4, "kinds": ["Cloth"], "areas": [
+      {"lat": [36.9, 41.9], "lon": [-9.6, -7.6], "since_ce": 1300, "until_ce": 1955}
+    ]},
+    {"region": "The Canary Islands", "chance": 0.3, "kinds": ["Stone"], "areas": [
+      {"lat": [27.5, 29.5], "lon": [-18.3, -13.3], "since_ce": 1500, "until_ce": 1955}
+    ]},
+    {"region": "The Azores and Madeira", "chance": 0.3, "kinds": ["Cloth"], "areas": [
+      {"lat": [36.8, 39.9], "lon": [-31.4, -24.9], "since_ce": 1600, "until_ce": 1955},
+      {"lat": [32.5, 33.2], "lon": [-17.4, -16.2], "since_ce": 1600, "until_ce": 1955}
+    ]},
+    {"region": "Sicily, Apulia and Malta", "chance": 0.15, "kinds": ["Cloth"], "areas": [
+      {"lat": [36.6, 38.3], "lon": [12.2, 15.8], "since_ce": 1450, "until_ce": 1919},
+      {"lat": [39.7, 41.9], "lon": [15.4, 18.6], "since_ce": 1450, "until_ce": 1919},
+      {"lat": [35.7, 36.2], "lon": [14.1, 14.6], "since_ce": 1600, "until_ce": 1935}
+    ]},
+    {"region": "The Aegean, Crete and Cyprus", "chance": 0.5, "kinds": ["Cloth"], "areas": [
+      {"lat": [34.7, 40.6], "lon": [22.6, 29], "since_ce": 1300, "until_ce": 1955},
+      {"lat": [34.5, 35.8], "lon": [32.2, 34.7], "since_ce": 1300, "until_ce": 1935}
+    ]},
+    {"region": "Alexandria", "chance": 0.4, "kinds": ["Cloth"], "areas": [
+      {"lat": [30.9, 31.6], "lon": [29.6, 30.6], "since_ce": 1800, "until_ce": 1919}
+    ]},
+    {"region": "Long Island, Rhode Island and Cape Cod", "chance": 0.3, "kinds": ["Smock"], "areas": [
+      {"lat": [40.5, 42.2], "lon": [-73.9, -69.8], "since_ce": 1660, "until_ce": 1889}
+    ]},
+    {"region": "The St Lawrence", "chance": 0.25, "kinds": ["Stone"], "areas": [
+      {"lat": [45, 47.6], "lon": [-74.6, -69.4], "since_ce": 1650, "until_ce": 1889}
+    ]},
+    {"region": "The Cape", "chance": 0.08, "kinds": ["Stone"], "areas": [
+      {"lat": [-34.6, -33.4], "lon": [18.2, 19.6], "since_ce": 1717, "until_ce": 1879}
+    ]},
+    {"region": "The farms of the Midwest and the plains", "chance": 1, "kinds": ["WoodPump", "FarmPump"], "areas": [
+      {"lat": [27, 49], "lon": [-105, -83], "since_ce": 1870, "until_ce": 1915}
+    ]},
+    {"region": "The farms of the Midwest and the plains", "chance": 1, "kinds": ["FarmPump"], "areas": [
+      {"lat": [27, 49], "lon": [-105, -83], "since_ce": 1916, "until_ce": 1955},
+      {"lat": [49, 53.5], "lon": [-114, -96.8], "since_ce": 1890, "until_ce": 1955}
+    ]},
+    {"region": "The Pampas", "chance": 1, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-40, -29.5], "lon": [-65.5, -53.2], "since_ce": 1885, "until_ce": 1965}
+    ]},
+    {"region": "Farms of South Africa and Australia", "chance": 0.7, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-34.6, -25.5], "lon": [18, 29.5], "since_ce": 1890, "until_ce": 1965},
+      {"lat": [-38.5, -19], "lon": [115, 151.5], "since_ce": 1885, "until_ce": 1965}
+    ]}
+  ]
+}

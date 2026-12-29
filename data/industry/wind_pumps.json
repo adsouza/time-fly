@@ -1,0 +1,73 @@
+{
+  "about": "Where pumps driven by the wind stood out in the country, away from the villages: the steel ones over a rancher's borehole, and the mills that kept the polders dry. The first row with an area that holds the place and date decides. One stands about every `every_m` metres each way, where the ground is open, level and dry, and no higher than `below_m` if the row has that. Each takes one of the row's kinds by its own hash: repeat a kind to make it commoner. The pumps beside farmhouses are in windmills.json. See data/industry/wind_README.md for the sources.",
+  "rows": [
+    {"region": "Holland, Friesland and Groningen before the smock mill", "every_m": 1700, "below_m": 1.5, "kinds": ["Post"], "areas": [
+      {"lat": [51.6, 53.5], "lon": [4, 7.2], "since_ce": 1420, "until_ce": 1579}
+    ]},
+    {"region": "Holland, Friesland and Groningen", "every_m": 1050, "below_m": 1.5, "kinds": ["Smock"], "areas": [
+      {"lat": [51.6, 53.5], "lon": [4, 7.2], "since_ce": 1580, "until_ce": 1869, "note": "Most of the country's 9,000 mills of 1850 drained land"}
+    ]},
+    {"region": "Holland, Friesland and Groningen in the time of steam", "every_m": 1700, "below_m": 1.5, "kinds": ["Smock"], "areas": [
+      {"lat": [51.6, 53.5], "lon": [4, 7.2], "since_ce": 1870, "until_ce": 1935}
+    ]},
+    {"region": "The marshes of East Frisia, Dithmarschen and the Elbe", "every_m": 1800, "below_m": 2, "kinds": ["Smock"], "areas": [
+      {"lat": [53.2, 54.9], "lon": [7.2, 9.7], "since_ce": 1650, "until_ce": 1935}
+    ]},
+    {"region": "The Norfolk Broads", "every_m": 1400, "below_m": 3, "kinds": ["Tower"], "areas": [
+      {"lat": [52.45, 52.8], "lon": [1.35, 1.75], "since_ce": 1750, "until_ce": 1945}
+    ]},
+    {"region": "The Fens", "every_m": 1500, "below_m": 5, "kinds": ["Smock"], "areas": [
+      {"lat": [52.3, 53.2], "lon": [-0.4, 0.6], "since_ce": 1600, "until_ce": 1859}
+    ]},
+    {"region": "The Lasithi plateau of Crete", "every_m": 90, "kinds": ["SailPump"], "areas": [
+      {"lat": [35.165, 35.203], "lon": [25.43, 25.51], "since_ce": 1915, "until_ce": 1980, "note": "Some 10,000 on a plain of about 11 by 6 km"}
+    ]},
+    {"region": "The Lasithi plateau of Crete", "every_m": 420, "kinds": ["SailPump"], "areas": [
+      {"lat": [35.165, 35.203], "lon": [25.43, 25.51], "since_ce": 1981}
+    ]},
+    {"region": "The plain behind Cartagena", "every_m": 1600, "kinds": ["Cloth"], "areas": [
+      {"lat": [37.55, 37.9], "lon": [-1.15, -0.76], "since_ce": 1800, "until_ce": 1955}
+    ]},
+    {"region": "The Great Plains", "every_m": 2200, "kinds": ["WoodPump", "FarmPump"], "areas": [
+      {"lat": [28, 49], "lon": [-104.8, -95.5], "since_ce": 1875, "until_ce": 1915}
+    ]},
+    {"region": "The Great Plains", "every_m": 2200, "kinds": ["FarmPump"], "areas": [
+      {"lat": [28, 49], "lon": [-104.8, -95.5], "since_ce": 1916, "until_ce": 1955, "note": "Some 600,000 in the United States about 1930, many of them beside farmhouses"}
+    ]},
+    {"region": "The ranch country of the West", "every_m": 3400, "kinds": ["FarmPump"], "areas": [
+      {"lat": [27, 45], "lon": [-104.8, -98], "since_ce": 1956, "note": "Some 60,000 still pump"},
+      {"lat": [30.5, 37], "lon": [-112, -104.8], "since_ce": 1890}
+    ]},
+    {"region": "The Canadian prairies", "every_m": 3000, "kinds": ["FarmPump"], "areas": [
+      {"lat": [49, 53.5], "lon": [-114, -96.8], "since_ce": 1890, "until_ce": 1955}
+    ]},
+    {"region": "California's Central Valley", "every_m": 1600, "kinds": ["WoodPump", "FarmPump"], "areas": [
+      {"lat": [35, 39.7], "lon": [-122.3, -118.8], "since_ce": 1870, "until_ce": 1935}
+    ]},
+    {"region": "Northern Mexico", "every_m": 5000, "kinds": ["FarmPump"], "areas": [
+      {"lat": [22, 31.5], "lon": [-109, -98.5], "since_ce": 1905}
+    ]},
+    {"region": "The Pampas", "every_m": 2400, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-40, -29.5], "lon": [-65.5, -57], "since_ce": 1885}
+    ]},
+    {"region": "Uruguay and Patagonia", "every_m": 5000, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-35, -30], "lon": [-57, -53.2], "since_ce": 1890},
+      {"lat": [-47, -40], "lon": [-71, -63], "since_ce": 1900}
+    ]},
+    {"region": "The Karoo, the Free State and the Highveld", "every_m": 3000, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-34.3, -25.5], "lon": [18.2, 29.5], "since_ce": 1890}
+    ]},
+    {"region": "Namibia and the Kalahari", "every_m": 5500, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-28.8, -18.8], "lon": [15, 23], "since_ce": 1905}
+    ]},
+    {"region": "Eastern Australia", "every_m": 4500, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-38, -19], "lon": [138, 151.5], "since_ce": 1885}
+    ]},
+    {"region": "The Australian outback", "every_m": 8000, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-34, -17], "lon": [115, 138], "since_ce": 1900}
+    ]},
+    {"region": "Canterbury", "every_m": 3000, "kinds": ["FarmPump"], "areas": [
+      {"lat": [-45, -42.9], "lon": [170.9, 173], "since_ce": 1885, "until_ce": 1955}
+    ]}
+  ]
+}

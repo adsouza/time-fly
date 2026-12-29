@@ -62,6 +62,7 @@ crates/timefly/assets/tables/
 /data/culture/sites/ohm-sources.jsonl.gz
 /data/hydrology/ohm/excluded.jsonl.gz
 /data/hydrology/ohm/sources.jsonl.gz
+/data/industry/wind.bin
 /data/industry/modern/sources.jsonl.gz
 /data/industry/ohm/sources.jsonl.gz
 /data/landmarks/ohm/sources.jsonl.gz

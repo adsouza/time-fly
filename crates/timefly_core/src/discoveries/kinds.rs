@@ -22,6 +22,7 @@ use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
+use crate::settlement::wind::Mill;
 use crate::transport::buses::cars::Car as Auto;
 use crate::transport::buses::carts::Cart;
 use crate::transport::buses::kinds::Kind as Bus;
@@ -42,6 +43,7 @@ pub enum Section {
     Phenomena,
     Volcanoes,
     Shipwrecks,
+    Windmills,
     Landmarks(LandmarkType),
 }
 
@@ -84,7 +86,7 @@ impl Chapter {
             Chapter::Phenomena => vec![Section::Phenomena],
             Chapter::Landmarks => {
                 let types = LandmarkType::ALL.map(Section::Landmarks);
-                let more = [Section::Shipwrecks, Section::Volcanoes];
+                let more = [Section::Windmills, Section::Shipwrecks, Section::Volcanoes];
                 types.into_iter().chain(more).collect()
             }
         }
@@ -103,6 +105,7 @@ impl Section {
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
             Section::Shipwrecks => "Shipwrecks",
+            Section::Windmills => "Windmills and wind turbines",
             Section::Landmarks(kind) => kind.name(),
         }
     }
@@ -256,6 +259,14 @@ impl Find {
         Find::known(COMBINE_HARVESTER.0)
     }
 
+    pub fn wind_turbine() -> Find {
+        Find::known(WIND_TURBINE.0)
+    }
+
+    pub fn windmill(mill: Mill) -> Find {
+        Find::known(windmill(mill).0)
+    }
+
     pub fn aircraft(model: Model) -> Find {
         Find::known(&variant_id("plane", model))
     }
@@ -388,6 +399,22 @@ const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
 const CONTAINER_CRANE: (&str, &str) = ("truck/container-crane", "Container crane");
 const TRACTOR: (&str, &str) = ("farm/tractor", "Tractor");
 const COMBINE_HARVESTER: (&str, &str) = ("farm/combine-harvester", "Combine harvester");
+
+const WIND_TURBINE: (&str, &str) = ("wind/turbine", "Wind turbine");
+
+fn windmill(mill: Mill) -> (&'static str, &'static str) {
+    match mill {
+        Mill::Post => ("wind/post-mill", "Post mill"),
+        Mill::Smock => ("wind/smock-mill", "Smock mill"),
+        Mill::Tower => ("wind/tower-mill", "Tower mill"),
+        Mill::Stone => ("wind/stone-mill", "Whitewashed stone windmill"),
+        Mill::Cloth => ("wind/cloth-sailed-mill", "Cloth-sailed windmill"),
+        Mill::Panemone => ("wind/persian-mill", "Persian windmill"),
+        Mill::FarmPump => ("wind/farm-pump", "Farm wind pump"),
+        Mill::WoodPump => ("wind/wooden-pump", "Wooden wind pump"),
+        Mill::SailPump => ("wind/sail-pump", "Cloth-sailed wind pump"),
+    }
+}
 
 /// Today's keeps the plain id that finds from before the older ones were saved under.
 fn bus(kind: Bus) -> (&'static str, &'static str) {
@@ -931,6 +958,9 @@ impl Catalogue {
             COMBINE_HARVESTER,
         ]) {
             self.add(id.into(), name, Section::Trains);
+        }
+        for (id, name) in Mill::ALL.map(windmill).into_iter().chain([WIND_TURBINE]) {
+            self.add(id.into(), name, Section::Windmills);
         }
         for class in Tank::all() {
             self.add(

@@ -76,7 +76,8 @@ part of the world, by `tools/music/compose_clouds.py`. `loading.mid` is the web 
 are `tools/music/compose_minibus.py`'s: written for the game too, and recorded as a bus's speakers
 would play them. `vehicles/siren_*.ogg`, the sirens of New York's ambulances, are not recordings
 either: `tools/sounds/synth_siren.py` makes them, and `tools/sounds/synth_ox_cart.py` the creak of
-the ox carts, `vehicles/ox_cart.ogg`. The libraries have no sitar, koto, oud, erhu or gamelan, so
+the ox carts, `vehicles/ox_cart.ogg`. YAMNet took each of the three recordings of a wind turbine tried for
+vehicles, so `tools/sounds/synth_wind_turbine.py` makes `wind/wind_turbine.ogg`. The libraries have no sitar, koto, oud, erhu or gamelan, so
 their nearest relatives play. The `beast_*` files are not recordings: `tools/music/beasts.py` makes
 them. So does `tools/music/machines.py` the electric and electronic ones (guitar, bass, organ,
 electric piano, clavinet, synthesisers, the log drum and the drum machine in `drum_kit_*`).
