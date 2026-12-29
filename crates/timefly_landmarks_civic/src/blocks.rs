@@ -32,6 +32,8 @@ const ROOF: [u8; 3] = [96, 96, 92];
 /// Level ground behind a sea wall (`"material": "seawall"`): the wall's stone and the grass
 /// on top, for an island too narrow for the terrain to draw ([`timefly_core::landmarks::narrow_land`]).
 const LAWN: [u8; 3] = [104, 122, 72];
+/// A mole's paving, trodden and sanded.
+const PAVING: [u8; 3] = [178, 166, 140];
 /// A natural island's beach.
 const SAND: [u8; 3] = [186, 166, 124];
 /// How far (m) a narrow island's sides reach below the entry's ground.
@@ -180,9 +182,14 @@ pub fn narrow_island(params: &NarrowIsland) -> Option<Model> {
     let mut m = Model::default();
     let turf = top - ROOF_SLAB_M;
     match params.edge {
-        IslandEdge::Wall => {
+        IslandEdge::Wall | IslandEdge::Mole => {
+            let cover = if params.edge == IslandEdge::Mole {
+                PAVING
+            } else {
+                LAWN
+            };
             prism(m.part(STONE), &shore, -ISLAND_FOOT_M, turf, false);
-            prism(m.part(LAWN), &shore, turf, top, false);
+            prism(m.part(cover), &shore, turf, top, false);
         }
         IslandEdge::Beach => {
             let middle = shore.iter().sum::<Vec2>() / shore.len() as f32;

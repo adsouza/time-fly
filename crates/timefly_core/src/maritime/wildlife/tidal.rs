@@ -66,6 +66,7 @@ pub(super) fn scan(
             animal,
             centre,
             seed: cell.seed,
+            raised_m: 0.,
         });
     }
 }

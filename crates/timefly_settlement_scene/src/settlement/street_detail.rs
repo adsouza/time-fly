@@ -25,9 +25,10 @@ use crate::scene::TERRAIN_LAYER;
 use crate::terrain::TerrainScene;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_core::transport::buses::lights::Lights;
+use timefly_settlement::paving::Laid;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
-    ALCOVE_DARK, BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model,
+    ALCOVE_DARK, BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, laid, model,
     shopfront_signs_meshes, signals,
 };
 use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
@@ -353,18 +354,25 @@ fn build(
         if slice.is_empty() {
             continue;
         }
+        // The old streets' pavements lie in their patterns, the rest plain.
+        let mut patterns = laid(slice, centre, stairs.holes());
         for (colour, mut builder) in model(slice, centre) {
-            if depth_bias > 0.0 {
+            let strips = patterns.remove(&colour);
+            if depth_bias > 0.0 && strips.is_none() {
                 builder.pierce(stairs.holes());
             }
-            if builder.is_empty() {
+            if strips.as_ref().map_or(builder.is_empty(), Laid::is_empty) {
                 continue;
             }
             // Of what lies on the ground, the cycle tracks are asphalt.
             let paved = depth_bias > 0.0 && CYCLE_PAVING.contains(&colour);
-            let paint = shared
-                .entry(colour)
-                .or_insert_with(|| Paint::new(colour, paved, depth_bias, materials, tar));
+            let paint = shared.entry(colour).or_insert_with(|| {
+                if strips.is_some() {
+                    Paint::ground(colour, depth_bias, materials, tar)
+                } else {
+                    Paint::new(colour, paved, depth_bias, materials, tar)
+                }
+            });
             let mut part = commands.spawn((
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -377,7 +385,10 @@ fn build(
                 VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
-            paint.dress(&mut part, lower(builder.mesh()), meshes);
+            match strips {
+                Some(strips) => paint.lay(&mut part, lower(strips.mesh()), meshes),
+                None => paint.dress(&mut part, lower(builder.mesh()), meshes),
+            }
         }
     }
     if !shops.is_empty() || !racks.is_empty() {

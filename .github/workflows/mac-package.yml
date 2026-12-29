@@ -79,6 +79,8 @@ jobs:
           # Players of the owner's packages are asked whether the game may count how it is played.
           TIMEFLY_COUNT_USAGE: ${{ github.repository == 'adsouza/time-fly' && github.ref == 'refs/heads/main' && '1' || '' }}
         run: |
+          # The commit by which the installed game finds newer map data (updates/data.rs).
+          export TIMEFLY_PACKAGE_COMMIT="$GITHUB_SHA"
           TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) packaging/macos/cross.sh "$PROFILE"
           out="target/aarch64-apple-darwin/$PROFILE"
           ls -l "$out/timefly"

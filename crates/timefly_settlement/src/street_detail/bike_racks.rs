@@ -905,6 +905,8 @@ mod tests {
             walked: true,
             cycle: [Cycle::None; 2],
             surface: None,
+            paving: crate::paving::CONCRETE,
+            guessed: [false; 2],
         };
         let street = |b: DVec2| Street {
             a: DVec2::ZERO,

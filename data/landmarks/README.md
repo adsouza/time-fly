@@ -105,7 +105,7 @@ outline) stands from 1998, when the airport closed: until then the airport grade
 (`aviation`, at the 1991 stop), and the terrain drew what is left of it as two oval islets.
 
 A small island that carries buildings uses `narrow_island`: its shore, the height of its level ground
-and a sea wall or a beach. The core reads the same shore, so surveyed buildings on it stand at that
+and a sea wall, a beach or a mole (`"edge": "mole"`: a stone face with paving on top, not lawn). The core reads the same shore, so surveyed buildings on it stand at that
 height (`Works::island_ground_m`), and ships keep off it. Ellis Island has a stage for each time it
 was enlarged, from 3.3 acres to 27.5. Keep the ground at least 2.5 m up: the sea is drawn 1 m or more
 nearer the eye than it is, and at 1.2 m it covered part of the lawn. Such an island also needs a piece in
@@ -716,7 +716,8 @@ and Parthian city across both banks of the Euphrates:
 - **Landmarks** (`landmarks.json`, ranks 1054–1058,
   [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
   (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of
-  Nebuchadnezzar II (1057), and Greek Theatre of Babylon (1058).
+  Nebuchadnezzar II (1057), and Greek Theatre of Babylon (1058). The Hanging Gardens (2105) are in
+  [The missing wonders](#the-missing-wonders).
 
 ## Historic Nineveh
 
@@ -1419,6 +1420,11 @@ plant whose roof it stood on until 2004, and the two pairs of railroad gantries 
 the real logo. The models are in
 [`world/city/gantry_plaza/`](../../crates/timefly_landmarks_civic/src/world/city/gantry_plaza/mod.rs).
 
+**Lumphini Park in Bangkok (rank 2110)** is there for its water monitors (owner's request, 2026-12-28). It is a `park`
+like Central Park, whose lakes have banks of earth (`"banks": "earth"` on a water outline) and an island (`islands`).
+The monitors walk on the same bank that is drawn (`timefly_core::landmarks::pools::bank_m`). Its trees are in
+`lumphini_park_trees.bin`, baked by `tools/bakers/bake_park_trees.py` from OpenStreetMap's.
+
 **The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
 mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
 [`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands
@@ -1431,5 +1437,22 @@ Serpentine in Hyde Park (owner's request, 2026-12-28). Each is a `park` model, a
 round its lake alone: the lake's outline and islands, the paths and the trees are © OpenStreetMap contributors
 ([ODbL](https://www.openstreetmap.org/copyright)), through Overture Maps release 2026-12-16.0, and
 [`bake_park_trees.py`](../../tools/bakers/bake_park_trees.py) places the trees in `el_retiro_trees.bin` and
-`hyde_park_trees.bin`. A lake with `depth_m` is dug as real water (`quay` gives it a stone edge in place of rocks), so
+`hyde_park_trees.bin`. A lake with `depth_m` is dug as real water (`banks` of `quay` give it a stone edge in place of rocks), so
 that the rowing boats of [`maritime.json`](../culture/maritime.json) float on it.
+
+### The missing wonders
+
+**The Colossus, the Mausoleum and the Hanging Gardens (ranks 2103 to 2105)** complete the seven wonders of the
+ancient world (owner's request, 2026-12-28). The other four are the Great Pyramid, the Temple of Artemis at Ephesus,
+the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
+
+- The Mausoleum at Halicarnassus is in
+  [`anatolia/halicarnassus.rs`](../../crates/timefly_landmarks_west_asia/src/world/anatolia/halicarnassus.rs). Its
+  horses, lions and rulers are each carved once and set down where they are wanted.
+- The Colossus of Rhodes is in
+  [`greek/rhodes.rs`](../../crates/timefly_landmarks_frangistan/src/world/greek/rhodes.rs). The fallen pieces are cut
+  from the same carving as the standing figure. The terrain is too coarse for the mole under it, so the mole is a
+  strip of narrow land (`mandraki-mole` in [`narrow_land.json`](narrow_land.json)).
+- The Hanging Gardens of Babylon are in
+  [`mesopotamia/hanging_gardens.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/hanging_gardens.rs).
+  They were two small terraces on the Southern Palace before.

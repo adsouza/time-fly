@@ -758,6 +758,8 @@ pub struct SettlementSource {
     pub kits: &'static KitTable,
     pub documented: &'static [DocumentedSite],
     pub city_footprints: Arc<Vec<footprint::CityFootprint>>,
+    /// What its cities' pavements and stone streets are laid with.
+    pub paving: Arc<timefly_core::settlement::city::paving::Paving>,
     mapped_skyline: Arc<RwLock<SkylineFootprints>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
@@ -843,6 +845,12 @@ impl SettlementSource {
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             city_footprints: footprint::region_footprints(&grid),
+            paving: Arc::new(timefly_core::settlement::city::paving::Paving::near(
+                timefly_core::settlement::recorded::shipped_cities(),
+                centre,
+                reach_m,
+                grid.spec.snapshot.date(),
+            )),
             mapped_skyline: Default::default(),
             grid,
             settings,
@@ -2788,11 +2796,14 @@ impl TileJob {
                 .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
             if let [Some(a), Some(b), Some(c), Some(e)] = corners {
                 paved.push(([a, b, c, e], block.sidewalk_m));
+                let dir = render_to_geo(basis.local_to_dir(x, z));
+                let paint = crate::paving::walk_paint(source.paving.walk(dir, None));
                 crate::street_detail::block_sidewalks(
                     &mut pieces,
                     &ground,
                     [a, b, c, e],
                     block.sidewalk_m,
+                    paint,
                 );
                 crate::street_detail::furnish_block(
                     &mut pieces,
