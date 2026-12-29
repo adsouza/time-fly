@@ -7,6 +7,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
+use crate::broadcast::Programme;
 use crate::patch::{Lamp, Patch, Surface as S, Tint, block, flat, mix, shade, skin, tint, turned};
 use crate::style::{Dice, Style};
 
@@ -240,6 +241,26 @@ impl Maker<'_> {
         }
     }
 
+    /// What is on television, from the corner `lo` to `hi` at `z`, facing +z; `false`, and
+    /// nothing, in years without a programme.
+    pub(crate) fn shows(&mut self, lo: [f32; 2], hi: [f32; 2], z: f32) -> bool {
+        let Some(programme) = Programme::of(self.style.year) else {
+            return false;
+        };
+        // A tube's light is bluish.
+        let at = [[0, 0], [1, 0], [1, 1], [0, 1]];
+        let ends = [lo, hi];
+        self.out.patches.push(Patch {
+            surface: programme.surface(),
+            colour: [1.35, 1.5, 1.65],
+            glows: true,
+            at: at.map(|[i, j]: [usize; 2]| v(ends[i][0], ends[j][1], z)),
+            normal: [Vec3::Z; 4],
+            uv: at.map(|[i, j]| Vec2::new(i as f32, 1.0 - j as f32)),
+        });
+        true
+    }
+
     pub(crate) fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
         self.out.lamp = Some(Lamp {
             at: at.into(),
@@ -467,6 +488,106 @@ impl Maker<'_> {
 
 fn after(m: &Maker, from: f64) -> bool {
     m.style.year.0 >= from
+}
+
+/// A television on its cabinet, switched on: in 1950 a small round-cornered picture in a wooden
+/// chest of its own, later a box with a game's knobs beside it, and since 2008 a flat screen.
+fn television(m: &mut Maker) {
+    if !after(m, 1960.0) {
+        return console(m);
+    }
+    let flat = after(m, 2008.0);
+    m.cabinet(m.style.wood, 1.3, [0.05, 0.45], 0.42, 3, 1);
+    let black = tint(0x141517);
+    let (w, h, deep) = if flat {
+        (1.1, 0.62, 0.04)
+    } else {
+        (0.66, 0.52, 0.4)
+    };
+    let z = if flat { 0.16 } else { 0.02 };
+    let front = z + deep;
+    let plays = m.shows([-0.27, 0.565], [0.27, 0.97], front + 0.008);
+    let case = if plays {
+        shade(m.style.wood, 0.55)
+    } else {
+        black
+    };
+    let of = if plays { S::Wood } else { S::Plain };
+    m.mid(of, case, w, [0.5, h], [z, deep]);
+    m.mid(S::Plain, black, 0.4, [0.45, 0.06], [0.1, 0.2]);
+    if plays {
+        // A bright rim round the picture.
+        m.mid(S::Plain, tint(0xb4b1a8), 0.6, [0.54, 0.455], [front, 0.005]);
+        // The game's box: a knob for each player.
+        m.block(
+            S::Plain,
+            tint(0xe6dfcd),
+            [0.4, 0.45, 0.16],
+            [0.62, 0.5, 0.32],
+        );
+        for x in [0.45, 0.57] {
+            m.turned(
+                S::Plain,
+                black,
+                [x, 0.5, 0.24],
+                8,
+                &[[0.02, 0.0], [0.018, 0.025], [0.0, 0.025]],
+            );
+        }
+    } else {
+        let picture = mix([0.25, 0.5, 0.9], [0.8, 0.5, 0.25], m.dice.roll());
+        let from = m.out.patches.len();
+        let wide = if flat { w - 0.04 } else { w - 0.18 };
+        for (c, high, z) in [
+            (picture, h * 0.88, [front, 0.004]),
+            (shade(picture, 0.45), h * 0.3, [front + 0.004, 0.002]),
+        ] {
+            m.mid(S::Plain, c, wide, [0.5 + h * 0.06, high], z);
+        }
+        m.glow(from);
+    }
+    m.light([0.0, 0.8, 0.9], [0.55, 0.7, 1.0], 0.2);
+    m.solid(1.3, [0.0, 0.5 + h], [0.0, 0.45]);
+}
+
+/// A set of about 1950: its picture over the cloth of its loudspeaker, and rabbit ears on top.
+fn console(m: &mut Maker) {
+    let wood = m.style.wood;
+    let (w, deep) = (0.64, 0.5);
+    m.legs(wood, w - 0.04, 0.02, deep - 0.04, 0.08, 0.05);
+    m.mid(S::Wood, wood, w, [0.08, 0.9], [0.0, deep]);
+    m.mid(
+        S::Wood,
+        shade(wood, 1.15),
+        w + 0.03,
+        [0.98, 0.025],
+        [0.0, deep + 0.015],
+    );
+    m.mid(S::Cloth, tint(0xb79a64), 0.5, [0.14, 0.28], [deep, 0.006]);
+    m.mid(S::Plain, tint(0x17130f), 0.54, [0.53, 0.42], [deep, 0.006]);
+    m.shows([-0.25, 0.555], [0.25, 0.93], deep + 0.01);
+    let brass = m.style.metal;
+    for x in [-0.12, -0.04, 0.04, 0.12] {
+        m.block(
+            S::Plain,
+            brass,
+            [x - 0.014, 0.463, deep],
+            [x + 0.014, 0.491, deep + 0.025],
+        );
+    }
+    m.mid(S::Plain, tint(0x201a16), 0.1, [1.005, 0.03], [0.2, 0.08]);
+    for side in [-1.0, 1.0] {
+        let (foot, tip) = (v(0.0, 1.03, 0.24), v(side * 0.26, 1.4, 0.2));
+        let half = v(0.004, 0.0, 0.0);
+        for quad in [
+            [foot - half, foot + half, tip + half, tip - half],
+            [foot + half, foot - half, tip - half, tip + half],
+        ] {
+            m.out.patches.push(flat(S::Plain, brass, quad, Vec2::ZERO));
+        }
+    }
+    m.light([0.0, 0.8, 0.95], [0.75, 0.85, 1.0], 0.15);
+    m.solid(w, [0.0, 1.01], [0.0, deep]);
 }
 
 /// Whether bathrooms there and then are fitted out in china and chrome rather than iron and
@@ -1712,39 +1833,7 @@ fn works(piece: Piece, m: &mut Maker) {
             m.glow(from);
             m.solid(0.6, [0.0, 1.0], [0.0, 0.42]);
         }
-        Piece::Television => {
-            let flat = after(m, 2008.0);
-            m.cabinet(wood, 1.3, [0.05, 0.45], 0.42, 3, 1);
-            let black = tint(0x141517);
-            let picture = mix([0.25, 0.5, 0.9], [0.8, 0.5, 0.25], m.dice.roll());
-            let (w, h, deep) = if flat {
-                (1.1, 0.62, 0.04)
-            } else {
-                (0.66, 0.52, 0.4)
-            };
-            let z = if flat { 0.16 } else { 0.02 };
-            m.mid(S::Plain, black, w, [0.5, h], [z, deep]);
-            m.mid(S::Plain, black, 0.4, [0.45, 0.06], [0.1, 0.2]);
-            let from = m.out.patches.len();
-            let wide = if flat { w - 0.04 } else { w - 0.18 };
-            m.mid(
-                S::Plain,
-                picture,
-                wide,
-                [0.5 + h * 0.06, h * 0.88],
-                [z + deep, 0.004],
-            );
-            m.mid(
-                S::Plain,
-                shade(picture, 0.45),
-                wide,
-                [0.5 + h * 0.06, h * 0.3],
-                [z + deep + 0.004, 0.002],
-            );
-            m.glow(from);
-            m.light([0.0, 0.8, 0.9], [0.55, 0.7, 1.0], 0.2);
-            m.solid(1.3, [0.0, 0.5 + h], [0.0, 0.45]);
-        }
+        Piece::Television => television(m),
         Piece::Plant => {
             m.pot([0.0, 0.0, 0.26], 0.17, 0.32, pot);
             for k in 0..9 {

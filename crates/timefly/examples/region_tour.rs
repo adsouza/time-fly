@@ -148,8 +148,8 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `tub`, `toilet` and `towel` before a bathtub,
-//! a toilet or a towel rack, `window` in the air outside of an open window, `saloon` in a saloon
+//! room. `mirror` holds it before a looking glass, `tub`, `toilet`, `towel` and `tv` before a
+//! bathtub, a toilet, a towel rack or a television, `window` in the air outside of an open window, `saloon` in a saloon
 //! looking out at the street, `stall` in a shop open to the street, `half-doors` pushing in
 //! through a saloon's doors, and `sign` in the street before a saloon's sign. `shop` holds it on
 //! the pavement before a shop, and a trade (`baker`, `tavern`, `grocer`, ...) before one of that
@@ -3490,6 +3490,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "tub" => HomeSight::Fitting(Fitting::Bathtub),
         "toilet" => HomeSight::Fitting(Fitting::Toilet),
         "towel" => HomeSight::Fitting(Fitting::TowelRack),
+        "tv" => HomeSight::Fitting(Fitting::Television),
         "window" => HomeSight::Window,
         "living" => HomeSight::Room(Role::Living),
         "kitchen" => HomeSight::Room(Role::Kitchen),

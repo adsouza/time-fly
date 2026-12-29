@@ -657,6 +657,75 @@ fn most_new_houses_have_room_for_a_bathtub_and_towels() {
     }
 }
 
+/// A television is never in a corner, and most have a seat before them that faces them.
+#[test]
+fn televisions_stand_along_a_wall_and_face_a_seat() {
+    use crate::furnish::furnish;
+    use crate::stock::Piece;
+    use crate::style::style;
+    let new = ["gabled_house", "porch_house", "low_rise", "tower"];
+    let parts = [
+        WorldPart::NorthAmerica,
+        WorldPart::JapanKorea,
+        WorldPart::MiddleEast,
+    ];
+    let cases = cases();
+    for year in [1974.0, 1991.0, 2026.0] {
+        let (mut all, mut sets, mut watched) = (0, 0, 0);
+        for (case, part) in
+            (cases.iter().filter(|c| new.contains(&c.0))).flat_map(|c| parts.map(|part| (c, part)))
+        {
+            let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+            let year = YearCe(year);
+            let place = Place {
+                part,
+                year,
+                ..case.3
+            };
+            for seed in (0..8).map(pcg) {
+                let site = Site {
+                    shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+                    mesh: &form_meshes()[index],
+                    scale: Vec3::from(case.1),
+                    seed,
+                    facade: case.2,
+                    rise_m: 0.1,
+                    modern: true,
+                    bath: true,
+                    clear: &|_| true,
+                };
+                for home in house(&site).unwrap().homes {
+                    all += 1;
+                    let furniture = furnish(&home, &style(&place, home.seed));
+                    let tvs = furniture.fittings.iter();
+                    for (n, _, tv) in tvs.filter(|f| f.1 == Piece::Television) {
+                        sets += 1;
+                        let foot = Vec2::new(tv.at.x, tv.at.z);
+                        let outline = home.rooms[*n].outline();
+                        let nearest = outline.iter().map(|c| c.distance(foot));
+                        let nearest = nearest.fold(f32::INFINITY, f32::min);
+                        assert!(nearest > 0.65 + 0.49, "{}: {nearest}", case.0);
+                        let seat = furniture.pieces.iter().any(|(room, piece, patches)| {
+                            let mid = patches.iter().map(|p| p.at[0]).sum::<Vec3>()
+                                / patches.len().max(1) as f32;
+                            let off = Vec2::new(mid.x, mid.z) - foot;
+                            let ahead = off.dot(tv.front);
+                            matches!(piece, Piece::Sofa | Piece::Divan | Piece::Armchair)
+                                && room == n
+                                && ahead > 1.0
+                                && off.perp_dot(tv.front).abs() < 1.0
+                        });
+                        watched += usize::from(seat);
+                    }
+                }
+            }
+        }
+        println!("{year}: {sets} sets in {all} homes, {watched} with a seat before them");
+        assert!(sets * 10 >= all * 7, "{year}: {sets} of {all}");
+        assert!(watched * 10 >= sets * 8, "{year}: {watched} of {sets}");
+    }
+}
+
 /// The homes in a mapped building of outline `ring`, drawn as the survey draws it.
 fn mapped(ring: &[[f32; 2]], case: &Case, seed: u32) -> Option<Inside> {
     let height = case.1[1];

@@ -58,7 +58,7 @@ pub struct Inside {
     pub ways: Vec<Way>,
     /// The half doors that swing in a saloon's doorway.
     pub leaves: Vec<Leaf>,
-    /// A place in the room before each bathtub, toilet and towel rack, and what to look at.
+    /// A place in the room before each bathtub, toilet, towel rack and television, and what to look at.
     pub fittings: Vec<(Piece, [Vec3; 2])>,
     /// A place in each furnished room that shows most of what is in it, and what to look at.
     pub views: Vec<(Role, [Vec3; 2])>,
@@ -250,6 +250,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
             let (far, up, to) = match piece {
                 Piece::Bathtub => (2.2, 1.5, Vec3::new(0.0, 1.0, 0.35)),
                 Piece::Toilet => (1.6, 1.3, Vec3::new(0.0, 0.6, 0.2)),
+                Piece::Television => (1.2, 1.05, Vec3::new(0.0, 0.75, 0.3)),
                 _ => (1.5, 1.4, Vec3::new(0.0, 0.2, 0.0)),
             };
             let room = &home.rooms[*n];
