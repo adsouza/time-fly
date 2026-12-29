@@ -1,5 +1,5 @@
 {
-  "about": "Where and when farm fields grow wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
+  "about": "Where and when farm fields grow wheat, maize, rice, sunflowers, tulips, roses, rapeseed, lavender and poppies, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
   "farming": [
     {
       "lat": [-65, 65],
@@ -74,6 +74,11 @@
     {"lat": [43.95, 44.35], "lon": [5.2, 5.9], "since_ce": 1905, "note": "the Sault and Albion plateaus and the Lure"},
     {"lat": [44.35, 44.65], "lon": [5, 5.6], "since_ce": 1920, "note": "the Baronnies, in the Drome"},
     {"lat": [43.7, 43.95], "lon": [5.85, 6.25], "since_ce": 1950, "note": "the Valensole plateau"}
+  ],
+  "poppy": [
+    {"lat": [36, 57], "lon": [-10, 26], "note": "wheat run over with corn poppies: Europe"},
+    {"lat": [30, 47], "lon": [26, 48], "note": "the Black Sea's shores, Anatolia and the Near East"},
+    {"lat": [30, 36], "lon": [-10, 11.5], "note": "the Maghreb"}
   ],
   "rapeseed_belt": [
     {"lat": [49, 56.5], "lon": [-120, -96.5], "since_ce": 1960, "note": "Canada's prairies"},

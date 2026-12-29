@@ -117,6 +117,60 @@ fn head(
     }
 }
 
+/// A maize plant: arching leaves, an ear in its husk, open once grown, and the tassel at the top.
+fn corn(
+    [leaf, grain]: [&mut Builder; 2],
+    root: Vec3,
+    top: Vec3,
+    (t, dir): (f32, Vec3),
+    ripe: bool,
+) {
+    for j in 0..8 {
+        let a = t * 2.4 + j as f32 * 3.4;
+        blade(
+            leaf,
+            root.lerp(top, 0.12 + j as f32 * 0.1),
+            Vec3::new(a.cos(), 0., a.sin()),
+            0.53,
+            0.31,
+            0.079,
+        );
+    }
+    let base = root.lerp(top, 0.51);
+    let end = base + dir * 0.13 + Vec3::Y * 0.3;
+    ear(
+        leaf,
+        base,
+        base.lerp(end, if ripe { 0.7 } else { 1. }),
+        0.079,
+    );
+    if ripe {
+        cob(
+            grain,
+            base.lerp(end, 0.36),
+            end + dir * 0.026 + Vec3::Y * 0.054,
+        );
+        for sign in [-1., 1.] {
+            blade(
+                leaf,
+                base,
+                dir.cross(Vec3::Y) * sign + dir * 0.5,
+                0.125,
+                0.21,
+                0.041,
+            );
+        }
+    }
+    for j in -2..=2 {
+        stem(
+            grain,
+            top,
+            top + dir * (j as f32 * 0.059) + Vec3::Y * (0.24 - 0.04 * (j as f32).abs()),
+            0.008,
+        );
+    }
+}
+
 /// A sunflower: broad leaves up the stem, the lower ones larger, and its head or its bud.
 fn sunflower([leaf, grain, petal]: [&mut Builder; 3], root: Vec3, top: Vec3, t: f32, ripe: bool) {
     for j in 0..7 {
@@ -210,6 +264,22 @@ fn rapeseed([leaf, petal]: [&mut Builder; 2], root: Vec3, top: Vec3, t: f32, rip
     }
 }
 
+/// A poppy among the wheat: the open cup of its flower over a dark heart, at `top`.
+fn poppy([dark, petal]: [&mut Builder; 2], top: Vec3, dir: Vec3) {
+    let face = (Vec3::Y + dir * 0.35).normalize();
+    let u = face.cross(Vec3::X).normalize();
+    let v = u.cross(face);
+    let rim = |k: usize| {
+        let a = k as f32 * std::f32::consts::TAU / 6.;
+        let r = [0.062, 0.05][k % 2];
+        top + (u * a.cos() + v * a.sin()) * r + face * 0.035
+    };
+    for k in 0..6 {
+        petal.add(&[top, rim(k), rim(k + 1)], &[[0, 1, 2]]);
+    }
+    ear(dark, top, top + face * 0.03, 0.012);
+}
+
 /// The spikes on a clump of lavender.
 const SPIKES: usize = 17;
 
@@ -247,7 +317,7 @@ fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
         (Lavender, _) => [[128, 142, 112], [130, 146, 116], [0; 3]],
         (_, false) => [[87, 147, 44], [109, 171, 52], [151, 190, 65]],
         (Corn, true) => [[112, 141, 47], [67, 131, 39], [255, 193, 46]],
-        (Wheat, true) => [[198, 144, 54], [210, 171, 72], [255, 210, 105]],
+        (Wheat | Poppy, true) => [[198, 144, 54], [210, 171, 72], [255, 210, 105]],
         (Rice, true) => [[115, 151, 42], [78, 143, 43], [231, 190, 87]],
         // The disc last.
         (Sunflower, true) => [[108, 146, 58], [70, 124, 42], [84, 48, 20]],
@@ -260,6 +330,7 @@ fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
         Rose => [236, 128, 168],
         Rapeseed => [252, 232, 16],
         Lavender => [134, 104, 206],
+        Poppy => [222, 34, 20],
         _ => [255, 216, 24],
     };
     [stalk, leaf, grain, petals]
@@ -270,7 +341,7 @@ pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
     let [mut stalk, mut leaf, mut grain, mut petal] = std::array::from_fn(|_| Builder::default());
     let (count, height, width) = match crop {
         Corn => (9, 1.92, 0.021),
-        Wheat => (32, 0.89, 0.007),
+        Wheat | Poppy => (32, 0.89, 0.007),
         Rice => (22, 0.84, 0.008),
         Sunflower => (10, 1.7, 0.016),
         Tulip => (24, 0.42, 0.007),
@@ -290,53 +361,9 @@ pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
         let top = root + Vec3::Y * h + dir * 0.065;
         stem(&mut stalk, root, top, width);
         match crop {
-            Corn => {
-                for j in 0..8 {
-                    let a = t * 2.4 + j as f32 * 3.4;
-                    blade(
-                        &mut leaf,
-                        root.lerp(top, 0.12 + j as f32 * 0.1),
-                        Vec3::new(a.cos(), 0., a.sin()),
-                        0.53,
-                        0.31,
-                        0.079,
-                    );
-                }
-                let base = root.lerp(top, 0.51);
-                let end = base + dir * 0.13 + Vec3::Y * 0.3;
-                ear(
-                    &mut leaf,
-                    base,
-                    base.lerp(end, if ripe { 0.7 } else { 1. }),
-                    0.079,
-                );
-                if ripe {
-                    cob(
-                        &mut grain,
-                        base.lerp(end, 0.36),
-                        end + dir * 0.026 + Vec3::Y * 0.054,
-                    );
-                    for sign in [-1., 1.] {
-                        blade(
-                            &mut leaf,
-                            base,
-                            dir.cross(Vec3::Y) * sign + dir * 0.5,
-                            0.125,
-                            0.21,
-                            0.041,
-                        );
-                    }
-                }
-                for j in -2..=2 {
-                    stem(
-                        &mut grain,
-                        top,
-                        top + dir * (j as f32 * 0.059) + Vec3::Y * (0.24 - 0.04 * (j as f32).abs()),
-                        0.008,
-                    );
-                }
-            }
-            Wheat => {
+            Corn => corn([&mut leaf, &mut grain], root, top, (t, dir), ripe),
+            Poppy if ripe && i % 4 == 1 => poppy([&mut leaf, &mut petal], top, dir),
+            Wheat | Poppy => {
                 for j in 0..3 {
                     blade(
                         &mut leaf,

@@ -4,6 +4,8 @@
 //! - [`daisy`]: a drift of oxeye daisies on wiry stems, at most [`FLOWER_TRIANGLES`] triangles.
 //! - [`wild_tulip`]: three short tulips between broad grey-green leaves; red, yellow, or white
 //!   with a yellow heart by the variant.
+//! - [`corn_poppy`]: scarlet bowls with a black heart on hairy stems.
+//! - [`golden_poppy`]: a clump of orange cups over feathery blue-green leaves.
 //! - [`wild_rose`]: the plain shrub set with pink flowers.
 //! - [`bougainvillea`]: the plain shrub, most of its leaf cards in the bracts' magenta
 //!   ([`LEAF_BRACT`]).
@@ -32,6 +34,13 @@ const WHITE_BACK: [f32; 3] = [0.6, 0.63, 0.5];
 const YOLK: [f32; 3] = [0.86, 0.5, 0.02];
 const TULIPS: [[f32; 3]; 3] = [[0.68, 0.025, 0.02], [0.86, 0.6, 0.03], [0.84, 0.82, 0.72]];
 const TULIP_HEARTS: [[f32; 3]; 3] = [[0.05, 0.02, 0.03], [0.7, 0.42, 0.02], [0.86, 0.56, 0.03]];
+const SCARLET: [f32; 3] = [0.78, 0.03, 0.012];
+const SCARLET_BACK: [f32; 3] = [0.6, 0.05, 0.03];
+const POPPY_HEART: [f32; 3] = [0.012, 0.012, 0.01];
+const ORANGE: [f32; 3] = [0.92, 0.27, 0.008];
+const ORANGE_BACK: [f32; 3] = [0.88, 0.36, 0.02];
+const ORANGE_HEART: [f32; 3] = [0.7, 0.13, 0.004];
+const FEATHERY: [f32; 3] = [0.12, 0.21, 0.12];
 const PINK: [f32; 3] = [0.84, 0.2, 0.34];
 const PINK_BACK: [f32; 3] = [0.72, 0.3, 0.38];
 
@@ -40,6 +49,8 @@ pub(super) fn builder(kind: PlantKind) -> fn(usize, PlantLod) -> PlantVariantMes
     match kind {
         PlantKind::Daisy => |v, _| daisy(v),
         PlantKind::WildTulip => |v, _| wild_tulip(v),
+        PlantKind::CornPoppy => |v, _| corn_poppy(v),
+        PlantKind::GoldenPoppy => |v, _| golden_poppy(v),
         PlantKind::WildRose => wild_rose,
         _ => bougainvillea,
     }
@@ -69,6 +80,65 @@ fn daisy(v: usize) -> PlantVariantMeshes {
         let up = Vec3::Y + lean * 1.4 + Vec3::Z * 0.25;
         let petals = (10, rng.range(0.13, 0.17), 0.012);
         b.bloom((top, up), petals, [WHITE, YOLK, WHITE_BACK], sway(top));
+    }
+    b.finish()
+}
+
+fn corn_poppy(v: usize) -> PlantVariantMeshes {
+    let mut rng = Rng::new(PlantKind::CornPoppy, v);
+    let mut b = PlantBuilder::new(super::build::Normals::AsGiven);
+    let turn = rng.range(0.0, TAU);
+    let (count, spread) = [(6, 0.9), (5, 0.65), (6, 1.15)][v];
+    for k in 0..count {
+        let out = ((k as f32 + 0.3) / count as f32).sqrt() * spread;
+        let root = heading(turn + k as f32 * 2.4) * (out * rng.range(0.8, 1.1));
+        let height = if k == 0 { 1.0 } else { rng.range(0.6, 0.92) };
+        let lean = heading(rng.range(0.0, TAU)) * rng.range(0.04, 0.16);
+        let top = root + lean + Vec3::Y * (height - 0.06);
+        b.paint(STEM);
+        b.strap(root, top, 0.013, sway);
+        for side in 0..3 {
+            let out = heading(turn + k as f32 + side as f32 * TAU / 3.0);
+            b.strap(root, root + out * 0.22 + Vec3::Y * 0.2, 0.03, sway);
+        }
+        let up = Vec3::Y + lean * 2.0;
+        // Four broad petals, cupped.
+        let petals = (4, rng.range(0.15, 0.19), 0.06);
+        b.bloom(
+            (top, up),
+            petals,
+            [SCARLET, POPPY_HEART, SCARLET_BACK],
+            sway(top),
+        );
+    }
+    b.finish()
+}
+
+fn golden_poppy(v: usize) -> PlantVariantMeshes {
+    let mut rng = Rng::new(PlantKind::GoldenPoppy, v);
+    let mut b = PlantBuilder::new(super::build::Normals::AsGiven);
+    let turn = rng.range(0.0, TAU);
+    let (count, spread) = [(8, 1.2), (7, 0.9), (8, 1.5)][v];
+    for k in 0..count {
+        let out = ((k as f32 + 0.3) / count as f32).sqrt() * spread;
+        let root = heading(turn + k as f32 * 2.4) * (out * rng.range(0.85, 1.1));
+        let height = if k == 0 { 1.0 } else { rng.range(0.62, 0.95) };
+        let lean = heading(rng.range(0.0, TAU)) * rng.range(0.04, 0.2);
+        let top = root + lean + Vec3::Y * (height - 0.12);
+        b.paint(FEATHERY);
+        b.strap(root, top, 0.016, sway);
+        for side in 0..2 {
+            let out = heading(turn + k as f32 * 1.7 + side as f32 * 2.6);
+            b.strap(root, root + out * 0.34 + Vec3::Y * 0.36, 0.05, sway);
+        }
+        let petals = (4, rng.range(0.22, 0.28), 0.12);
+        let up = Vec3::Y + lean;
+        b.bloom(
+            (top, up),
+            petals,
+            [ORANGE, ORANGE_HEART, ORANGE_BACK],
+            sway(top),
+        );
     }
     b.finish()
 }

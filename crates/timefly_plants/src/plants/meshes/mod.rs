@@ -121,7 +121,9 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         Bulrush => |v, _| ground::bulrush(v),
         GrassTuft => |v, _| ground::grass_tuft(v),
         Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom => fungi::builder(kind),
-        Daisy | WildTulip | WildRose | Bougainvillea => flowers::builder(kind),
+        Daisy | WildTulip | CornPoppy | GoldenPoppy | WildRose | Bougainvillea => {
+            flowers::builder(kind)
+        }
         Moss => |v, _| ground::moss(v),
         EarlyStalk => |v, _| ground::early_stalk(v),
         MicrobialMat => |v, _| ground::microbial_mat(v),

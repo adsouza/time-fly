@@ -90,6 +90,7 @@ use crate::terrain::{
     LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
     drawn_ground_m, river_taps_near, taps,
 };
+use crate::vegetation::blooms::in_bloom;
 use crate::vegetation::cherries::{self, Grove};
 use crate::vegetation::continent::{Continent, conifers_native, flora, fly_agaric_native};
 use crate::vegetation::flowers::in_flower;
@@ -904,7 +905,9 @@ impl<'a> Stand<'a> {
         let entry = if self.class == SizeClass::Tree {
             self.or_cherry(entry, flower)
         } else {
-            in_flower(entry, self.field.age, self.biome, self.cell.dir, flower)
+            let (age, dir) = (self.field.age, self.cell.dir);
+            in_bloom(entry, age, dir, ground.height, flower)
+                .unwrap_or_else(|| in_flower(entry, age, self.biome, dir, flower))
         };
         (entry, riverside)
     }

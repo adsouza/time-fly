@@ -259,7 +259,7 @@ pub fn terrain_look(
         sky_zenith: zenith.extend(crate::scene::WATER_F0),
         sky_horizon: zenith.extend(0.0),
         flowers: [Vec4::ZERO; 2 * FLOWER_FIELDS],
-        blooms: [Vec4::ZERO; 2 * BLOOMS],
+        blooms: [Vec4::ZERO; 3 * BLOOMS],
         plants: {
             let (range, band) =
                 crate::scene::canopy_floor_range(crate::scene::PlantTier::current());
@@ -1694,18 +1694,21 @@ mod tests {
         assert_eq!(code("FLOWER_TULIP"), f32::from(Crop::Tulip as u8));
         assert_eq!(code("FLOWER_ROSE"), f32::from(Crop::Rose as u8));
         assert_eq!(code("FLOWER_RAPESEED"), f32::from(Crop::Rapeseed as u8));
+        use timefly_core::vegetation::flowers::SEED_DRIFT;
+        assert_eq!(code("FLOWER_POPPY"), f32::from(Crop::Poppy as u8));
         assert_eq!(code("FLOWER_LAVENDER"), f32::from(Crop::Lavender as u8));
         assert_eq!(code("LAVENDER_ROW_M"), LAVENDER_ROW_M as f32);
         assert_eq!(code("TULIP_BAND_M"), TULIP_BAND_M as f32);
         for line in [
             format!("const FLOWER_FIELDS: u32 = {FLOWER_FIELDS}u;"),
             format!("const BLOOMS: u32 = {BLOOMS}u;"),
+            format!("const SEED_DRIFT: u32 = {SEED_DRIFT:#x}u;"),
             format!("const TULIP_COLOURS: u32 = {TULIP_COLOURS}u;"),
             format!("const SEED_CROP: u32 = {SEED_CROP:#x}u;"),
         ] {
             assert!(TERRAIN_WESL.contains(&line), "{line}");
         }
-        for (name, slots) in [("flowers", 2 * FLOWER_FIELDS), ("blooms", 2 * BLOOMS)] {
+        for (name, slots) in [("flowers", 2 * FLOWER_FIELDS), ("blooms", 3 * BLOOMS)] {
             let slots = format!("{name}: array<vec4<f32>, {slots}>");
             assert!(TERRAIN_CDLOD_WESL.contains(&slots), "{slots}");
         }
