@@ -16,6 +16,8 @@ pub mod trucks;
 
 // No line, but where the trucks' containers come ashore.
 pub mod docks;
+// Nor here, but where the cruise ships lie.
+pub mod cruise_berths;
 
 use crate::{
     deep_time::CalendarYear,

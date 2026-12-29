@@ -1619,6 +1619,69 @@
       "citations": [
         "Ministry of Land, Infrastructure, Transport and Tourism, Takachiho Gorge (cliffs 80 m high on average; boats for hire). https://www.mlit.go.jp/tagengo-db/en/H30-01356.html"
       ]
+    },
+    {
+      "id": "classic-cruise-ship",
+      "name": "Cruise liner",
+      "era": ["1970 CE", "2010 CE"],
+      "hull": { "length_m": 194, "beam_m": 24, "draft_m": 6.7 },
+      "speed_mps": 9,
+      "look": "A slim white ship with open boats on its upper deck and a lounge round its one tall funnel, dressed as a big top.",
+      "calls": [
+        "size: Song of Norway as lengthened in 1978",
+        "speed: 9 m/s, below its 20 knots, to arrive each morning",
+        "Sails for Ocean Circus, a made-up line."
+      ],
+      "citations": [
+        "Wikipedia, MV Ocean Pearl (as Song of Norway, seven- and fourteen-day cruises out of Miami from 1970). https://en.wikipedia.org/wiki/MV_Ocean_Pearl"
+      ]
+    },
+    {
+      "id": "giant-cruise-ship",
+      "name": "Giant cruise ship",
+      "era": ["2009 CE", "present"],
+      "hull": { "length_m": 361.8, "beam_m": 47.4, "draft_m": 9.3 },
+      "speed_mps": 11,
+      "look": "Two blocks of balconies with a park and a slide between them, and two striped funnels side by side.",
+      "calls": [
+        "speed: 11 m/s, about its 22 knots",
+        "Sails for Ocean Circus, a made-up line."
+      ],
+      "citations": [
+        "Wikipedia, Oasis class. https://en.wikipedia.org/wiki/Oasis_class"
+      ]
+    },
+    {
+      "id": "expedition-ship",
+      "name": "Expedition cruise ship",
+      "era": ["1990 CE", "present"],
+      "hull": { "length_m": 142, "beam_m": 18, "draft_m": 4.8 },
+      "speed_mps": 7,
+      "look": "A small red ship with rubber boats and a crane aft, for ice and narrow fjords.",
+      "calls": [
+        "size: length of Le Boreal; beam and draft are calls",
+        "speed: 7 m/s, about fourteen knots",
+        "Sails for Ocean Circus, a made-up line."
+      ],
+      "citations": [
+        "Wikipedia, Le Boreal. https://www.wikiwand.com/en/articles/Le_Boreal",
+        "Oceanwide Expeditions, Polar progress: a history of Arctic and Antarctic cruise travel. https://oceanwide-expeditions.com/blog/polar-progress-history-of-arctic-antarctic-cruise-travel"
+      ]
+    },
+    {
+      "id": "sailing-cruise-ship",
+      "name": "Sailing cruise ship",
+      "era": ["1986 CE", "present"],
+      "hull": { "length_m": 134, "beam_m": 15.8, "draft_m": 4.1 },
+      "speed_mps": 5,
+      "look": "A low white hull with two decks of cabins under four masts of white sails.",
+      "calls": [
+        "speed: 5 m/s, about ten knots, under sail",
+        "Sails for Ocean Circus, a made-up line."
+      ],
+      "citations": [
+        "Wikipedia, Wind Star (ship). https://en.wikipedia.org/wiki/Wind_Star_(ship)"
+      ]
     }
   ],
   "places": [
@@ -9866,6 +9929,710 @@
       "traffic_per_100km": 120.0,
       "citations": [
         "Wikipedia, Xochimilco (trajineras poled along what is left of the lake's canals). https://en.wikipedia.org/wiki/Xochimilco"
+      ]
+    },
+    {
+      "id": "cruise-bahamas-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to Nassau",
+        "points": [[25.75, -80.0], [25.95, -79.35], [26.05, -78.6], [25.6, -77.8], [25.15, -77.4]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "2005 CE"],
+      "traffic_per_100km": 1.2,
+      "citations": [
+        "Wikipedia, MV Ocean Pearl (as Song of Norway, seven- and fourteen-day cruises out of Miami from 1970). https://en.wikipedia.org/wiki/MV_Ocean_Pearl",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-bahamas",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Port Canaveral to Nassau",
+        "points": [[28.4, -80.4], [27.5, -79.7], [26.3, -79.2], [26.05, -78.6], [25.6, -77.8], [25.15, -77.4]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 1.6,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-bahamas-giant",
+      "type": "giant-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to Nassau",
+        "points": [[25.75, -80.0], [25.95, -79.35], [26.05, -78.6], [25.6, -77.8], [25.15, -77.4]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2009 CE", "present"],
+      "traffic_per_100km": 1.2,
+      "citations": [
+        "Wikipedia, Oasis class. https://en.wikipedia.org/wiki/Oasis_class",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-east-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to San Juan, St Thomas and Sint Maarten",
+        "points": [[25.75, -80.0], [25.95, -79.35], [26.05, -78.6], [25.75, -77.6], [25.75, -76.6], [24.8, -74.4], [22.6, -71.0], [19.9, -67.4], [18.65, -66.15], [18.7, -65.4], [18.55, -65.1], [18.25, -65.1], [18.2, -64.9], [17.9, -64.2], [17.9, -63.2], [17.98, -63.07]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "2005 CE"],
+      "traffic_per_100km": 0.8,
+      "citations": [
+        "Wikipedia, MV Ocean Pearl (as Song of Norway, seven- and fourteen-day cruises out of Miami from 1970). https://en.wikipedia.org/wiki/MV_Ocean_Pearl",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-east",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to San Juan, St Thomas and Sint Maarten",
+        "points": [[25.75, -80.0], [25.95, -79.35], [26.05, -78.6], [25.75, -77.6], [25.75, -76.6], [24.8, -74.4], [22.6, -71.0], [19.9, -67.4], [18.65, -66.15], [18.7, -65.4], [18.55, -65.1], [18.25, -65.1], [18.2, -64.9], [17.9, -64.2], [17.9, -63.2], [17.98, -63.07]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.8,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-east-giant",
+      "type": "giant-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to San Juan, St Thomas and Sint Maarten",
+        "points": [[25.75, -80.0], [25.95, -79.35], [26.05, -78.6], [25.75, -77.6], [25.75, -76.6], [24.8, -74.4], [22.6, -71.0], [19.9, -67.4], [18.65, -66.15], [18.7, -65.4], [18.55, -65.1], [18.25, -65.1], [18.2, -64.9], [17.9, -64.2], [17.9, -63.2], [17.98, -63.07]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2009 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, Oasis class. https://en.wikipedia.org/wiki/Oasis_class",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-south",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "San Juan to Barbados, Grenada, Curaçao and Aruba",
+        "points": [[18.65, -66.15], [18.7, -65.4], [18.55, -65.1], [18.25, -65.1], [17.9, -64.2], [17.2, -62.9], [17.1, -62.0], [16.0, -62.0], [14.6, -61.25], [14.0, -61.15], [13.4, -60.3], [13.1, -59.8], [12.4, -60.8], [11.9, -61.9], [12.2, -66.0], [12.0, -68.9], [12.5, -70.2]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-west-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to Cozumel, Grand Cayman and Ocho Rios",
+        "points": [[25.75, -80.0], [24.2, -80.4], [23.7, -82.5], [22.0, -85.3], [20.5, -86.8], [19.2, -83.0], [19.3, -81.5], [18.7, -79.0], [18.65, -77.6], [18.5, -77.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "2005 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Wikipedia, MV Ocean Pearl (as Song of Norway, seven- and fourteen-day cruises out of Miami from 1970). https://en.wikipedia.org/wiki/MV_Ocean_Pearl",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-west-giant",
+      "type": "giant-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Miami to Cozumel, Grand Cayman and Ocho Rios",
+        "points": [[25.75, -80.0], [24.2, -80.4], [23.7, -82.5], [22.0, -85.3], [20.5, -86.8], [19.2, -83.0], [19.3, -81.5], [18.7, -79.0], [18.65, -77.6], [18.5, -77.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2009 CE", "present"],
+      "traffic_per_100km": 0.6,
+      "citations": [
+        "Wikipedia, Oasis class. https://en.wikipedia.org/wiki/Oasis_class",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-caribbean-gulf",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Galveston to Cozumel, Mahahual and Roatán",
+        "points": [[29.2, -94.6], [27.0, -92.0], [22.3, -86.4], [20.5, -86.8], [18.7, -87.5], [16.45, -86.6]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2000 CE", "present"],
+      "traffic_per_100km": 0.8,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-bermuda",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "New York to Bermuda",
+        "points": [[40.45, -73.85], [39.5, -72.8], [33.0, -65.6], [32.45, -64.9]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-bermuda-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "New York to Bermuda",
+        "points": [[40.45, -73.85], [39.5, -72.8], [33.0, -65.6], [32.45, -64.9]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "2000 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-new-england",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "New York to Boston, Halifax and the St Lawrence",
+        "points": [[40.45, -73.85], [40.7, -72.0], [41.2, -69.8], [42.2, -69.9], [42.35, -70.85], [43.5, -70.0], [44.1, -68.0], [43.2, -66.4], [43.1, -65.5], [44.45, -63.45], [45.1, -60.7], [46.0, -59.4], [47.3, -59.8], [48.8, -63.0], [49.4, -65.5], [48.7, -68.5]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-inside-passage-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Seattle to Ketchikan, Juneau and Skagway",
+        "points": [[47.6, -122.43], [47.9, -122.5], [48.15, -122.95], [48.25, -123.5], [48.5, -124.9], [50.4, -128.6], [52.0, -129.5], [54.4, -131.4], [55.2, -131.9], [55.9, -132.4], [56.2, -134.2], [57.2, -134.6], [58.1, -134.9], [58.5, -135.1], [59.2, -135.3]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "1995 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events"
+      ]
+    },
+    {
+      "id": "cruise-inside-passage",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Seattle to Ketchikan, Juneau and Skagway",
+        "points": [[47.6, -122.43], [47.9, -122.5], [48.15, -122.95], [48.25, -123.5], [48.5, -124.9], [50.4, -128.6], [52.0, -129.5], [54.4, -131.4], [55.2, -131.9], [55.9, -132.4], [56.2, -134.2], [57.2, -134.6], [58.1, -134.9], [58.5, -135.1], [59.2, -135.3]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 1.4,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-mexican-riviera-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Los Angeles to Cabo San Lucas, Mazatlán and Puerto Vallarta",
+        "points": [[33.65, -118.25], [32.5, -117.4], [27.5, -115.3], [24.5, -112.4], [22.75, -110.0], [23.1, -106.6], [20.8, -105.8], [20.63, -105.4]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "1995 CE"],
+      "traffic_per_100km": 0.6,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events"
+      ]
+    },
+    {
+      "id": "cruise-mexican-riviera",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Los Angeles to Cabo San Lucas, Mazatlán and Puerto Vallarta",
+        "points": [[33.65, -118.25], [32.5, -117.4], [27.5, -115.3], [24.5, -112.4], [22.75, -110.0], [23.1, -106.6], [20.8, -105.8], [20.63, -105.4]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.8,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-hawaii",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Honolulu round the Hawaiian islands",
+        "points": [[21.25, -157.87], [21.1, -157.5], [20.8, -156.75], [20.3, -156.2], [20.35, -155.7], [19.8, -154.9], [19.4, -154.6], [18.8, -155.4], [18.8, -155.8], [19.2, -156.1], [19.6, -156.15], [20.6, -157.3], [21.1, -158.3], [21.9, -159.3]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2000 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-adriatic",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Venice to Dubrovnik, Kotor and Corfu",
+        "points": [[45.3, 12.6], [44.5, 13.2], [43.0, 15.5], [42.55, 18.0], [42.3, 18.4], [40.5, 18.9], [39.95, 19.2], [39.75, 19.8]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.9,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-aegean-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Piraeus to Mykonos, Kuşadası, Rhodes and Santorini",
+        "points": [[37.88, 23.55], [37.6, 24.1], [37.65, 24.75], [37.45, 25.2], [37.6, 26.0], [37.85, 26.9], [37.85, 27.15], [37.4, 26.75], [36.7, 27.0], [36.5, 28.1], [36.1, 26.9], [36.4, 25.3], [36.7, 24.8], [37.3, 24.5], [37.88, 23.55]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "2010 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-aegean",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Piraeus to Mykonos, Kuşadası, Rhodes and Santorini",
+        "points": [[37.88, 23.55], [37.6, 24.1], [37.65, 24.75], [37.45, 25.2], [37.6, 26.0], [37.85, 26.9], [37.85, 27.15], [37.4, 26.75], [36.7, 27.0], [36.5, 28.1], [36.1, 26.9], [36.4, 25.3], [36.7, 24.8], [37.3, 24.5], [37.88, 23.55]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.9,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-aegean-sail",
+      "type": "sailing-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Piraeus to Mykonos, Kuşadası, Rhodes and Santorini",
+        "points": [[37.88, 23.55], [37.6, 24.1], [37.65, 24.75], [37.45, 25.2], [37.6, 26.0], [37.85, 26.9], [37.85, 27.15], [37.4, 26.75], [36.7, 27.0], [36.5, 28.1], [36.1, 26.9], [36.4, 25.3], [36.7, 24.8], [37.3, 24.5], [37.88, 23.55]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1987 CE", "present"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Wikipedia, Wind Star (ship). https://en.wikipedia.org/wiki/Wind_Star_(ship)"
+      ]
+    },
+    {
+      "id": "cruise-tyrrhenian",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Civitavecchia to Naples, Messina and Malta",
+        "points": [[42.05, 11.65], [41.0, 13.0], [40.7, 14.1], [39.0, 15.0], [38.5, 15.5], [37.8, 15.6], [36.6, 15.4], [35.95, 14.6]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.9,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-med-west-classic",
+      "type": "classic-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Barcelona to Palma, Marseille, Genoa and Livorno",
+        "points": [[41.3, 2.3], [39.7, 2.1], [39.4, 2.6], [39.1, 3.2], [39.8, 3.9], [43.15, 5.2], [42.9, 6.4], [43.55, 7.5], [44.3, 8.9], [43.5, 10.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1970 CE", "2005 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-med-west",
+      "type": "giant-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Barcelona to Palma, Marseille, Genoa and Livorno",
+        "points": [[41.3, 2.3], [39.7, 2.1], [39.4, 2.6], [39.1, 3.2], [39.8, 3.9], [43.15, 5.2], [42.9, 6.4], [43.55, 7.5], [44.3, 8.9], [43.5, 10.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2010 CE", "present"],
+      "traffic_per_100km": 0.6,
+      "citations": [
+        "Wikipedia, Oasis class. https://en.wikipedia.org/wiki/Oasis_class",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-canaries",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Cádiz to Madeira, Tenerife and Las Palmas",
+        "points": [[36.45, -6.4], [33.7, -8.0], [32.55, -16.8], [28.6, -16.1], [28.4, -16.15], [28.15, -15.3]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.6,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-baltic",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Kiel to Rostock, Copenhagen, Tallinn and Helsinki",
+        "points": [[54.5, 10.3], [54.6, 11.0], [54.3, 12.0], [54.6, 12.6], [55.3, 12.9], [55.75, 12.75], [55.3, 12.9], [55.0, 14.5], [56.4, 18.9], [57.6, 19.5], [59.0, 20.0], [59.6, 22.5], [59.6, 24.7], [60.05, 24.95]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-north-cape",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Ålesund to the North Cape",
+        "points": [[62.6, 5.8], [64.5, 9.5], [67.5, 12.5], [70.0, 17.5], [71.3, 25.5]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-svalbard",
+      "type": "expedition-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Tromsø to Svalbard",
+        "points": [[69.95, 18.6], [72.0, 17.0], [76.0, 14.5], [78.1, 13.3], [79.0, 10.3], [79.8, 11.0]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Oceanwide Expeditions, Polar progress: a history of Arctic and Antarctic cruise travel. https://oceanwide-expeditions.com/blog/polar-progress-history-of-arctic-antarctic-cruise-travel"
+      ]
+    },
+    {
+      "id": "cruise-iceland",
+      "type": "expedition-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Reykjavík round Iceland",
+        "points": [[64.2, -22.1], [64.4, -23.8], [65.6, -24.8], [66.5, -22.8], [66.3, -18.4], [66.7, -15.5], [65.2, -13.2], [64.0, -14.6], [63.3, -18.5], [63.7, -23.1], [64.2, -22.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Oceanwide Expeditions, Polar progress: a history of Arctic and Antarctic cruise travel. https://oceanwide-expeditions.com/blog/polar-progress-history-of-arctic-antarctic-cruise-travel"
+      ]
+    },
+    {
+      "id": "cruise-brazil",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Rio de Janeiro to Santos and Buenos Aires",
+        "points": [[-22.95, -43.15], [-23.4, -43.8], [-24.1, -45.2], [-24.15, -46.3], [-26.0, -47.9], [-28.6, -48.3], [-30.0, -49.5], [-34.8, -53.2], [-35.2, -55.0], [-35.05, -56.5], [-34.55, -58.25]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-patagonia",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Buenos Aires to Tierra del Fuego",
+        "points": [[-35.2, -55.0], [-38.6, -57.0], [-41.5, -62.0], [-42.85, -63.2], [-47.5, -64.8], [-51.6, -68.0], [-52.8, -67.7], [-54.4, -65.0], [-54.75, -64.0], [-55.3, -66.0]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-antarctic-peninsula",
+      "type": "expedition-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Tierra del Fuego to the Antarctic Peninsula",
+        "points": [[-55.2, -66.5], [-57.0, -65.8], [-62.2, -60.9], [-63.0, -61.5], [-64.3, -62.9]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.8,
+      "citations": [
+        "Oceanwide Expeditions, Polar progress: a history of Arctic and Antarctic cruise travel. https://oceanwide-expeditions.com/blog/polar-progress-history-of-arctic-antarctic-cruise-travel",
+        "Wikipedia, Le Boreal. https://www.wikiwand.com/en/articles/Le_Boreal"
+      ]
+    },
+    {
+      "id": "cruise-malacca",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Singapore to Penang and Phuket",
+        "points": [[1.2, 103.85], [1.25, 103.4], [2.15, 102.0], [3.0, 101.0], [5.3, 100.1], [6.5, 99.2], [7.8, 98.2]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-east-asia",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Shanghai to Jeju and Fukuoka",
+        "points": [[31.2, 122.1], [31.3, 123.5], [33.4, 126.1], [33.6, 126.5], [34.0, 129.2], [33.75, 130.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2006 CE", "present"],
+      "traffic_per_100km": 0.6,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-ryukyu",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Keelung to Naha",
+        "points": [[25.25, 121.8], [25.6, 124.0], [26.2, 127.5]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1997 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-hong-kong-keelung",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Hong Kong to Keelung",
+        "points": [[22.15, 114.25], [22.0, 115.0], [22.5, 117.0], [24.6, 120.5], [25.2, 121.0], [25.45, 121.6], [25.25, 121.85]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1997 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-japan",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Yokohama to Kobe",
+        "points": [[35.3, 139.75], [34.6, 139.6], [34.4, 138.6], [33.35, 135.8], [33.9, 134.9], [34.5, 135.2]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Princess Cruises, The History of Princess Cruises: a timeline of key events. https://www.princess.com/en-us/news/backgrounders-and-fact-sheets/the-history-of-princess-cruises-a-timeline-of-key-events",
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-tasman",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Sydney to Hobart, Fiordland and Auckland",
+        "points": [[-33.85, 151.35], [-43.3, 147.6], [-45.0, 166.5], [-46.2, 165.9], [-47.5, 167.2], [-47.3, 168.9], [-46.2, 171.2], [-43.6, 173.6], [-41.6, 174.7], [-41.9, 175.4], [-40.5, 177.3], [-38.0, 179.0], [-37.4, 178.6], [-36.4, 175.9], [-36.35, 174.95], [-36.8, 174.85]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-coral-sea",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Sydney to Nouméa and Vila",
+        "points": [[-33.85, 151.35], [-33.0, 152.6], [-29.5, 154.3], [-22.6, 166.1], [-22.9, 167.2], [-20.5, 168.7], [-17.85, 168.1]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-gulf-of-oman",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dubai to Muscat",
+        "points": [[25.35, 55.1], [25.9, 55.7], [26.45, 56.5], [25.3, 56.7], [23.75, 58.6]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["2006 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wikipedia, List of busiest cruise ports by passengers. https://en.wikipedia.org/wiki/List_of_busiest_cruise_ports_by_passengers"
+      ]
+    },
+    {
+      "id": "cruise-tahiti-sail",
+      "type": "sailing-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Tahiti to Huahine and Bora Bora",
+        "points": [[-17.45, -149.6], [-17.4, -149.9], [-16.8, -151.1], [-16.6, -151.6], [-16.55, -151.85]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1987 CE", "present"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Seatrade Cruise News, Windstar marks 40 years in French Polynesia with expanded sailings. https://www.seatrade-cruise.com/ports-destinations/windstar-marks-40-years-in-french-polynesia-with-expanded-sailings"
+      ]
+    },
+    {
+      "id": "cruise-grenadines-sail",
+      "type": "sailing-cruise-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Barbados to the Grenadines and Grenada",
+        "points": [[13.1, -59.8], [13.6, -61.2], [13.1, -61.35], [12.6, -61.5], [12.05, -61.85]],
+        "note": "Approximate corridor between port approaches. Traffic is an estimate."
+      },
+      "era": ["1986 CE", "present"],
+      "traffic_per_100km": 0.7,
+      "citations": [
+        "Wikipedia, Wind Star (ship). https://en.wikipedia.org/wiki/Wind_Star_(ship)"
       ]
     }
   ]

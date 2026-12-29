@@ -97,7 +97,9 @@ SETTLEMENT_MEMOS = {
 # The insides of homes: rooms, furniture and the holes their open windows leave in a building's
 # mesh. The settlement scene's `homes` module spawns them; the crate never touches the ECS.
 HOMES = ROOT / "timefly_homes"
-HOMES_DEPS = ("timefly_core", "timefly_settlement", "timefly_texgen", "bevy_math", "bevy_mesh", "bevy_asset")
+HOMES_DEPS = (
+    "timefly_core", "timefly_settlement", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
+)
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
 TEXGEN_DEPS = ()

@@ -33,6 +33,8 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod cruise;
+mod cruise_pier;
 mod double_ender;
 mod ferry;
 mod gondola;
@@ -1185,7 +1187,7 @@ impl ShipStroke {
 // Only working steam funnels emit. The last stacks on the four- and
 // three-funnel designs represent ventilation and service spaces.
 fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
-    if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true, .. }) {
+    if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true }) {
         return vec![];
     }
     let (stacks, remainder) = kit.funnels.as_chunks::<2>();

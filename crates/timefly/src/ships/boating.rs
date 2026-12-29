@@ -11,7 +11,8 @@
 //! - **Pools** ([`Pool`]) belong to a landmark: their boats come with it and float at its own level.
 //! - **Berths** are [`harbour::Moored`] boats without their rowers. Those under a mapped landing
 //!   stage are cast off when its settlement tile shows ([`clear_stages`]).
-//! - **Landings** ([`landing`]) stand wherever a ferry shown calls.
+//! - **Landings** ([`landing`]) stand wherever a ferry shown calls, and the piers of the cruise
+//!   ports ([`cruise_pier`]) with their ships.
 
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
@@ -40,9 +41,9 @@ use timefly_core::work::Checkpoint;
 
 use super::harbour::Moored;
 use super::{
-    BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, double_ender, dropped,
-    inside, kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake, wake_placement,
-    wake_size,
+    BoatPose, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, cruise_pier, double_ender,
+    dropped, inside, kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake,
+    wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -71,13 +72,13 @@ pub struct Shown {
     pub pond: Option<&'static Pond>,
 }
 
-/// A landing where the region's ferries call.
-struct Stage {
-    model: landing::Model,
-    level_m: f32,
+/// A landing where the region's ferries call, or a cruise ship's pier.
+pub struct Stage {
+    pub model: landing::Model,
+    pub level_m: f32,
 }
 
-type Built = (Vec<Shown>, Vec<Stage>);
+type Built = (Vec<Shown>, Vec<Stage>, Vec<Moored>);
 type Work = std::pin::Pin<Box<dyn Future<Output = Built> + Send>>;
 
 /// The boating places' boats of the shown region.
@@ -436,8 +437,10 @@ pub fn stream_boating(
         Mutex::new(Box::pin(async move {
             let mut slice = Slice::new(SharedBudget::new(TRACE_BUDGET));
             let mut shown = traffic_in(grid.spec, &mut slice).await;
-            let (ferries, stages) = ferries_in(&grid, &mut slice).await;
+            let (ferries, mut stages) = ferries_in(&grid, &mut slice).await;
             shown.extend(ferries);
+            let (piers, docked) = cruise_pier::piers(&grid, &mut slice).await;
+            stages.extend(piers);
             slice.record();
             if !shown.is_empty() {
                 info!(
@@ -446,11 +449,12 @@ pub fn stream_boating(
                     "boating places' rounds worked out"
                 );
             }
-            (shown, stages)
+            (shown, stages, docked)
         }))
     });
     let mut cx = Context::from_waker(Waker::noop());
-    let Poll::Ready((mut shown, mut stages)) = work.get_mut().unwrap().as_mut().poll(&mut cx)
+    let Poll::Ready((mut shown, mut stages, docked)) =
+        work.get_mut().unwrap().as_mut().poll(&mut cx)
     else {
         return;
     };
@@ -519,6 +523,11 @@ pub fn stream_boating(
             rounds = one.traffic.rounds.len(),
             "boats of a boating place"
         );
+    }
+    for moored in docked {
+        let root = spawn_hull(&mut commands, &assets, moored.vessel, true);
+        commands.entity(root).insert((cruise_pier::Docked, moored));
+        boating.entities.push(root);
     }
     for (k, stage) in stages.iter_mut().enumerate() {
         let root = (FerryLanding(k), Transform::default(), Visibility::Hidden);
@@ -591,13 +600,14 @@ pub fn clear_stages(
 /// How far (m) a moored boat's side stays from the middle of a ferry's way.
 const FERRY_WAY_M: f64 = 12.0;
 
+type OfHarbour = (Without<Berthed>, Without<cruise_pier::Docked>);
 type NewInHarbour = Or<(Added<Moored>, Added<FerryLanding>)>;
 
 /// Casts off the harbour's moored boats that lie in a ferry's way.
 pub fn clear_ferry_ways(
     mut commands: Commands,
     boating: Res<Boating>,
-    boats: Query<(Entity, &Moored), Without<Berthed>>,
+    boats: Query<(Entity, &Moored), OfHarbour>,
     added: Query<(), NewInHarbour>,
 ) {
     if boating.stages.is_empty() || added.is_empty() {
@@ -702,7 +712,7 @@ pub fn pose_landings(
 }
 
 /// No part of a landing lies farther than this (m) from its middle, and what is near it.
-const STAGE_REACH_M: f64 = 400.0;
+const STAGE_REACH_M: f64 = cruise_pier::REACH_M;
 
 impl Stage {
     /// Its middle on the water.

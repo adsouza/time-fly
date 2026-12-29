@@ -4,10 +4,14 @@
 //! follow each type's `look` and citations in `data/culture/maritime.json`; sizes and colours
 //! the evidence doesn't give are calls.
 //!
+//! Cargo ships sail for Tijara Tides, a made-up line (Tony, 2026-12-29), and say so down their
+//! sides; cruise ships ([`super::cruise`]) for another.
+//!
 //! A type sails only once it has a kit ([`kit`]); the rest wait for theirs.
 
 use timefly_texgen::wood::Wood;
 
+use super::cruise::{self, Design};
 use super::timber::Timber;
 
 /// How a hull ends.
@@ -37,6 +41,8 @@ pub struct HullForm {
     /// The half-beam's falloff toward the ends (larger is fuller), and its least share there.
     pub fineness: f32,
     pub end_share: f32,
+    /// The falloff and the least share toward the stern, where that isn't the prow's: a flat stern.
+    pub stern: Option<[f32; 2]>,
     /// The share of the half-length the bottom runs flat before curving up.
     pub flat_to: f32,
     /// The bottom's half-width as a share of the sheer's.
@@ -167,6 +173,18 @@ pub struct SteeringOar {
     pub length_share: f32,
 }
 
+/// A name in capitals down both sides of a hull.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct HullName {
+    pub word: &'static str,
+    /// Its middle along the hull, as a share of the half-length.
+    pub at: f32,
+    /// How high its foot is over the water, and its letters (m).
+    pub foot_m: f32,
+    pub height_m: f32,
+    pub colour: usize,
+}
+
 /// A colour (sRGB) and its roughness.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Paint {
@@ -208,6 +226,7 @@ pub struct VesselKit {
     pub oars: Option<Oars>,
     pub shields: Option<Shields>,
     pub dragon: Option<Dragon>,
+    pub name: Option<HullName>,
     /// How a wooden hull is built up, and of what width of plank.
     pub strakes: Timber,
 }
@@ -223,7 +242,7 @@ impl VesselKit {
     }
 }
 
-const fn paint(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
+pub(super) const fn paint(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
     Paint {
         srgb: [r, g, b],
         roughness,
@@ -275,8 +294,20 @@ const DARK_WOOD: Paint = wood(0.36, 0.26, 0.17, 0.85);
 /// Undyed cotton or linen.
 const COTTON: Paint = paint(0.86, 0.82, 0.71, 0.9);
 
+/// The line that all cargo ships sail for, from `foot_m` over the water in letters `height_m`
+/// high.
+const fn tijara_tides(foot_m: f32, height_m: f32, colour: usize) -> Option<HullName> {
+    Some(HullName {
+        word: "TIJARA TIDES",
+        at: 0.0,
+        foot_m,
+        height_m,
+        colour,
+    })
+}
+
 /// A form with the Harappan boat's lines, to vary per type.
-const BASE_FORM: HullForm = HullForm {
+pub(super) const BASE_FORM: HullForm = HullForm {
     ends: Ends::Pointed,
     deck_m: 0.6,
     deck_drop_m: 0.0,
@@ -285,13 +316,14 @@ const BASE_FORM: HullForm = HullForm {
     rise_power: 3.0,
     fineness: 4.0,
     end_share: 0.06,
+    stern: None,
     flat_to: 0.6,
     chine: 0.8,
     posts_m: None,
 };
 
 /// A kit with only a hull, in `paint`.
-fn bare(form: HullForm, hull: Paint) -> VesselKit {
+pub(super) fn bare(form: HullForm, hull: Paint) -> VesselKit {
     VesselKit {
         form,
         detail: DeckDetail::Plain,
@@ -310,6 +342,7 @@ fn bare(form: HullForm, hull: Paint) -> VesselKit {
         oars: None,
         shields: None,
         dragon: None,
+        name: None,
         strakes: carvel(0.24),
     }
 }
@@ -317,13 +350,14 @@ fn bare(form: HullForm, hull: Paint) -> VesselKit {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum DeckDetail {
     Plain,
-    Passenger { cruise: bool, steam: bool },
+    Passenger { steam: bool },
+    Cruise(Design),
     Pipes,
     Containers,
 }
 
 // Passenger kits share a palette layout so the mesh can batch windows and boats.
-fn passenger(stacks: &[f32], tiers: usize, radius: f32, cruise: bool) -> VesselKit {
+fn passenger(stacks: &[f32], tiers: usize, radius: f32) -> VesselKit {
     let steam = stacks.len() > 1;
     let white = paint(0.94, 0.93, 0.88, 0.55);
     let black = paint(0.055, 0.075, 0.10, 0.65);
@@ -344,9 +378,9 @@ fn passenger(stacks: &[f32], tiers: usize, radius: f32, cruise: bool) -> VesselK
         },
         black,
     );
-    k.detail = DeckDetail::Passenger { cruise, steam };
+    k.detail = DeckDetail::Passenger { steam };
     k.colours = vec![
-        if cruise { white } else { black },
+        black,
         white,
         stack,
         black,
@@ -355,7 +389,6 @@ fn passenger(stacks: &[f32], tiers: usize, radius: f32, cruise: bool) -> VesselK
             ..paint(1., 0.78, 0.38, 0.45)
         },
         paint(0.94, 0.33, 0.07, 0.6),
-        paint(0.09, 0.37, 0.48, 0.4),
     ];
     k.spar_colour = 3;
     let length = if steam { 0.65 } else { 0.79 };
@@ -367,9 +400,7 @@ fn passenger(stacks: &[f32], tiers: usize, radius: f32, cruise: bool) -> VesselK
         } else {
             -0.06 + 0.016 * tier as f32
         };
-        for (base_m, height_m, colour) in
-            [(y, 2.35, 1), (y + 2.35, 1.05, if cruise { 6 } else { 3 })]
-        {
+        for (base_m, height_m, colour) in [(y, 2.35, 1), (y + 2.35, 1.05, 3)] {
             k.cabins.push(Cabin {
                 at,
                 length_share: span,
@@ -389,16 +420,6 @@ fn passenger(stacks: &[f32], tiers: usize, radius: f32, cruise: bool) -> VesselK
         base_m: roof,
         colour: 1,
     });
-    if cruise {
-        k.cabins.push(Cabin {
-            at: 0.16,
-            length_share: 0.13,
-            beam_share: 0.38,
-            height_m: 0.35,
-            base_m: roof,
-            colour: 6,
-        });
-    }
     for &at in stacks {
         let height = if steam { 17. } else { 11. };
         for (base_m, height_m, colour) in [(roof, height, 2), (roof + height, 3., 3)] {
@@ -469,6 +490,7 @@ fn freighter(tanker: bool) -> VesselKit {
         base_m: 0.,
         colour: 3,
     });
+    k.name = tijara_tides(1.6, 5.2, 1);
     if tanker {
         k.detail = DeckDetail::Pipes;
     } else {
@@ -598,11 +620,10 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
         "sailing-yacht" => sloop(true),
         "wooden-dinghy" => wooden_sloop(false),
         "gaff-yacht" => wooden_sloop(true),
-        "mail-liner" => passenger(&[-0.16, 0.16], 2, 2.3, false),
-        "express-liner" => passenger(&[-0.36, -0.12, 0.12, 0.36], 3, 3.7, false),
-        "deco-liner" => passenger(&[-0.32, 0., 0.32], 5, 5.5, false),
-        "atlantic-liner" => passenger(&[-0.36], 8, 6., false),
-        "cruise-ship" => passenger(&[-0.4], 10, 5., true),
+        "mail-liner" => passenger(&[-0.16, 0.16], 2, 2.3),
+        "express-liner" => passenger(&[-0.36, -0.12, 0.12, 0.36], 3, 3.7),
+        "deco-liner" => passenger(&[-0.32, 0., 0.32], 5, 5.5),
+        "atlantic-liner" => passenger(&[-0.36], 8, 6.),
         "oil-tanker" => freighter(true),
         "bulk-carrier" => freighter(false),
         // The Mohenjo-daro tablet and the Lothal models: flat-bottomed, high prow and stern, a
@@ -1737,6 +1758,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.8, 0.45, 0.12, 0.7),
             ],
             detail: DeckDetail::Containers,
+            name: tijara_tides(2.4, 7.8, 1),
             cabins: vec![
                 Cabin {
                     at: -0.78,
@@ -1794,6 +1816,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.92, 0.92, 0.9, 0.7),
                 paint(0.2, 0.4, 0.3, 0.7),
             ],
+            name: tijara_tides(0.3, 1.05, 1),
             cabins: [-0.45f32, -0.15, 0.15, 0.45]
                 .into_iter()
                 .map(|at| Cabin {
@@ -1970,6 +1993,6 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             },
             paint(0.72, 0.64, 0.4, 0.95),
         ),
-        _ => return None,
+        _ => return cruise::of_type(type_id).map(cruise::kit),
     })
 }
