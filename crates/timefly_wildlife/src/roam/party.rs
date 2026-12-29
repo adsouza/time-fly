@@ -1,11 +1,11 @@
 //! What sets out from the animal a survey places: a grazer or a hunter that walks about on its
-//! own, a hunt round the prey of that hunter's time, or hunters at a kill; or a herd, of horses or
-//! of the animals a survey stood together; or a snake.
+//! own, a hunt round the prey of that hunter's time, or hunters at a kill; or a herd, of horses,
+//! duckbills or the animals a survey stood together; or a snake, or a spinosaur by its water.
 
 use super::gait::{Figure, Ground};
 use super::{
-    Build, Carcass, Cast, Dice, Feast, Herd, Hunt, Mover, Placed, Range, Slither, Wander,
-    horse_herd, paces, room_for,
+    Build, Carcass, Cast, Dice, Feast, Herd, Hunt, Mover, Placed, Range, Slither, Soundings, Wade,
+    Wander, muster, paces, room_for,
 };
 use crate::carcass::Kill;
 use crate::cenozoic::{self, Species};
@@ -15,7 +15,7 @@ use crate::modern::{self, Animal};
 use crate::{BROWSER, animal_scale, low_browse, on_foot, snakes, zebras};
 use bevy_math::{DVec2, DVec3, Quat, Vec3Swizzles};
 use timefly_core::deep_time::YearsBp;
-use timefly_core::fauna::ancient::{Ancient, Realm, hunt};
+use timefly_core::fauna::ancient::{self, Ancient, Realm, quarry};
 use timefly_core::region::biome::BiomeClass;
 use timefly_core::vegetation::place::Plant;
 
@@ -84,6 +84,7 @@ enum Act {
     Herd(Box<Herd>),
     Slither(Box<Slither>),
     Feast(Box<Feast>),
+    Wade(Box<Wade>),
 }
 
 /// Animals on the move together, or one alone.
@@ -126,7 +127,7 @@ impl Party {
     pub fn at_kill(stage: &Stage, stood: &[Stood], seed: u32) -> Option<Self> {
         let mut dice = Dice::new(seed ^ 0x2f8a_61c3);
         let first = stood.first().filter(|_| dice.chance(FEEDS))?;
-        let (kill, size) = kill(first.kind, stage)?;
+        let (kill, size) = kill(first.kind, stage, seed)?;
         let builds: Vec<_> = (stood.iter())
             .map(|s| Build::new(s.kind, (stage.limbs)(s.kind), s.scale))
             .collect::<Option<_>>()?;
@@ -134,11 +135,12 @@ impl Party {
         Some(Self(Act::Feast(Box::new(laid))))
     }
 
-    /// The herd of horses round the one of `start`, on `range`, with legs like `limbs`; `None`
-    /// where there is no room for it.
+    /// The herd of horses or duckbills round the one of `start`, on `range`, with legs like
+    /// `limbs`; `None` where there is no room for it, or for a kind that isn't met so.
     pub fn herd(range: Range, limbs: &[Limb], start: Start) -> Option<Self> {
         let heading = f64::from(-start.yaw);
-        let herd = horse_herd::gather(limbs, range, start.at, heading, start.seed)?;
+        let of = muster::Muster::of(start.kind)?;
+        let herd = muster::gather(of, limbs, range, start.at, heading, start.seed)?;
         Some(Self(Act::Herd(Box::new(herd))))
     }
 
@@ -186,6 +188,14 @@ impl Party {
         Some(Self(Act::Slither(Box::new(it))))
     }
 
+    /// The spinosaur of `start` with legs like `limbs`, on `range` and in its `water`.
+    pub fn wade(range: Range, water: Soundings, limbs: Vec<Limb>, start: Start) -> Option<Self> {
+        let build = Build::new(start.kind, limbs, animal_scale(start.kind))?;
+        let heading = f64::from(-start.yaw);
+        let it = Wade::new(build, range, water, start.at, heading, start.seed);
+        Some(Self(Act::Wade(Box::new(it))))
+    }
+
     pub fn is_hunt(&self) -> bool {
         matches!(self.0, Act::Hunt(_))
     }
@@ -208,6 +218,7 @@ impl Party {
         };
         match &self.0 {
             Act::Alone(w) => vec![beast(w.build())],
+            Act::Wade(w) => vec![beast(w.build())],
             Act::Hunt(h) => {
                 let cast = h.cast();
                 let hunters = std::iter::repeat_n(beast(&cast.hunter), h.hunters().count());
@@ -237,6 +248,7 @@ impl Party {
     pub fn movers(&self) -> Vec<&Mover> {
         match &self.0 {
             Act::Alone(w) => vec![w.mover()],
+            Act::Wade(w) => vec![w.mover()],
             Act::Hunt(h) => std::iter::once(h.prey()).chain(h.hunters()).collect(),
             Act::Herd(h) => h.movers().collect(),
             Act::Slither(_) => Vec::new(),
@@ -248,6 +260,7 @@ impl Party {
     pub fn figures(&self, ground: &Ground) -> Vec<Figure> {
         match &self.0 {
             Act::Alone(w) => vec![w.figure(ground)],
+            Act::Wade(w) => vec![w.figure(ground)],
             Act::Hunt(h) => h.figures(ground),
             Act::Herd(h) => h.figures(ground),
             Act::Feast(f) => f.figures(ground),
@@ -272,6 +285,7 @@ impl Party {
         for _ in 0..steps as usize {
             match &mut self.0 {
                 Act::Alone(w) => w.advance(dt / steps),
+                Act::Wade(w) => w.advance(dt / steps),
                 Act::Hunt(h) => calls.extend(h.advance(dt / steps).into_iter().map(|i| i + 1)),
                 Act::Herd(h) => h.advance(dt / steps),
                 Act::Slither(s) => s.advance(dt / steps),
@@ -285,6 +299,7 @@ impl Party {
     pub fn range(&self) -> &Range {
         match &self.0 {
             Act::Alone(w) => w.range(),
+            Act::Wade(w) => w.range(),
             Act::Hunt(h) => h.range(),
             Act::Herd(h) => h.range(),
             Act::Slither(s) => s.range(),
@@ -295,6 +310,7 @@ impl Party {
     pub fn range_mut(&mut self) -> &mut Range {
         match &mut self.0 {
             Act::Alone(w) => w.range_mut(),
+            Act::Wade(w) => w.range_mut(),
             Act::Hunt(h) => h.range_mut(),
             Act::Herd(h) => h.range_mut(),
             Act::Slither(s) => s.range_mut(),
@@ -308,12 +324,17 @@ fn hunts(kind: usize) -> bool {
     Ancient::ALL.get(kind).is_some_and(|a| a.hunts())
 }
 
+/// Whom the hunter of `kind` is after where and when `stage` is, this time.
+fn prey_of(kind: usize, stage: &Stage, seed: u32) -> ancient::Hunt {
+    quarry(Ancient::ALL[kind], stage.age, stage.realm, seed)
+}
+
 /// What the hunter of `kind` eats where and when `stage` is, and its size over its model's;
 /// `None` for one that isn't seen at a kill.
-fn kill(kind: usize, stage: &Stage) -> Option<(Kill, f32)> {
+fn kill(kind: usize, stage: &Stage, seed: u32) -> Option<(Kill, f32)> {
     const RECENT_YEARS: f64 = 200_000.;
     if hunts(kind) {
-        let who = hunt(stage.age, stage.realm);
+        let who = prey_of(kind, stage, seed);
         let size = who.prey_size * animal_scale(who.prey as usize);
         return Some((Kill::of(who.prey)?, size));
     }
@@ -361,11 +382,11 @@ fn lions(realm: Realm, plains: bool) -> (Kill, f32) {
 }
 
 /// How many of the hunters of `kind` feed together, the fewest and the most.
-fn table(kind: usize, stage: &Stage) -> [u32; 2] {
+fn table(kind: usize, stage: &Stage, seed: u32) -> [u32; 2] {
     let own = on_foot::resting(kind);
     let is = |s: Species| own == cenozoic::BASE + s as usize;
     if hunts(kind) {
-        hunt(stage.age, stage.realm).pack
+        prey_of(kind, stage, seed).pack
     } else if is(Species::Smilodon) || is(Species::CaveLion) {
         [1, 3]
     } else {
@@ -375,8 +396,8 @@ fn table(kind: usize, stage: &Stage) -> [u32; 2] {
 
 /// The hunter of `build` at a kill, with its pack if it has one.
 fn feast(stage: &Stage, build: &Build, start: &Start, dice: &mut Dice) -> Option<Feast> {
-    let (kill, size) = kill(start.kind, stage)?;
-    let [few, most] = table(start.kind, stage);
+    let (kill, size) = kill(start.kind, stage, start.seed)?;
+    let [few, most] = table(start.kind, stage, start.seed);
     let count = few + (start.seed / 89) % (most - few + 1);
     let builds = vec![build.clone(); count as usize];
     lay(stage, kill, size, start.at, &builds, start.seed, dice)
@@ -411,7 +432,7 @@ fn lay(
 
 /// Who takes part in the hunt of `hunter`.
 fn cast(stage: &Stage, hunter: &Build, seed: u32) -> Option<Cast> {
-    let who = hunt(stage.age, stage.realm);
+    let who = prey_of(hunter.kind, stage, seed);
     let prey = who.prey as usize;
     // No two are of quite the same size.
     let size = who.prey_size * (0.94 + 0.12 * (seed % 97) as f32 / 96.);
@@ -480,9 +501,10 @@ mod tests {
             BROWSER => crate::browser(),
             HORNED => grazers::horned(),
             PLATED => grazers::plated(),
-            k if ornithischians::ALL.contains(&k) => ornithischians::model(k),
-            k if theropods::ALL.contains(&k) => theropods::model(k),
-            _ => return Vec::new(),
+            k => match crate::dinosaur(k) {
+                Some(model) => model,
+                None => return Vec::new(),
+            },
         };
         limbs(model.iter().map(|(_, m)| *m))
     }
@@ -520,24 +542,26 @@ mod tests {
 
     #[test]
     fn a_marked_hunter_hunts_or_eats_the_prey_of_its_time() {
-        let mut feasts = 0;
+        let (mut feasts, mut after) = (0, [0; 2]);
         for seed in 0..40 {
             let p = party(theropods::TYRANNOSAUR, true, &[], seed * 131).unwrap();
             assert!(p.is_hunt() != p.is_feast());
             feasts += usize::from(p.is_feast());
             let beasts = p.beasts();
             let prey = if p.is_feast() {
-                Kill::Horned.kind()
+                [Kill::Horned.kind(), Kill::Duckbill.kind()]
             } else {
-                HORNED
+                [HORNED, ornithischians::EDMONTOSAUR]
             };
-            assert_eq!(beasts[0].kind, prey);
+            let which = prey.iter().position(|k| *k == beasts[0].kind);
+            after[which.expect("prey of its time")] += 1;
             assert!((2..=3).contains(&beasts.len()), "{beasts:?}");
             assert!((beasts[1..].iter()).all(|b| b.kind == theropods::TYRANNOSAUR));
             assert_eq!(p.movers().len() + usize::from(p.is_feast()), beasts.len());
             assert_eq!(p.figures(&|_| 0.).len(), beasts.len());
         }
         assert!((8..24).contains(&feasts), "{feasts}");
+        assert!(after.iter().all(|n| *n > 8), "{after:?}");
         let lone = (0..100)
             .map(|s| party(theropods::TYRANNOSAUR, false, &[], s * 131).unwrap())
             .filter(|p| !p.is_hunt() && !p.is_feast())
@@ -592,7 +616,7 @@ mod tests {
                 plants: &plants,
                 limbs: &legs,
             };
-            kill(kind, &stage).map(|(kill, _)| kill)
+            kill(kind, &stage, 0).map(|(kill, _)| kill)
         };
         use BiomeClass::{Mediterranean, MonsoonSavanna as Savanna, Tundra};
         use Realm::{Asia, NorthAmerica, South};

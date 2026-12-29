@@ -154,7 +154,8 @@ fn survey(plan: &mut Plan) {
         return;
     };
     // Herds that roam wider than a tile stand only where they are marked.
-    if horses::is_horse(kind) || kind >= modern::BASE && posed(plan, kind, first) {
+    let roams_wide = horses::is_horse(kind) || super::roam::home_m(kind).is_some();
+    if roams_wide || kind >= modern::BASE && posed(plan, kind, first) {
         return;
     }
     let scale = animal_scale(kind);

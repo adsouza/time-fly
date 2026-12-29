@@ -1,6 +1,6 @@
 //! The armoured dinosaurs and the thumb-spiked browsers of the Cretaceous stops, in metres and
-//! facing +X: a tail-clubbed ankylosaur, its spiny clubless relative the nodosaur, and an
-//! iguanodont.
+//! facing +X: a tail-clubbed ankylosaur, its spiny clubless relative the nodosaur, an iguanodont,
+//! and its later relative *Edmontosaurus*, a duckbill.
 
 use super::*;
 use limbs::{Girth, Leg, Limb};
@@ -10,13 +10,15 @@ use timefly_core::fauna::ancient::Ancient;
 pub const ANKYLOSAUR: usize = Ancient::Ankylosaur as usize;
 pub const NODOSAUR: usize = Ancient::Nodosaur as usize;
 pub const IGUANODONT: usize = Ancient::Iguanodont as usize;
-pub const ALL: [usize; 3] = [ANKYLOSAUR, NODOSAUR, IGUANODONT];
+pub const EDMONTOSAUR: usize = Ancient::Edmontosaur as usize;
+pub const ALL: [usize; 4] = [ANKYLOSAUR, NODOSAUR, IGUANODONT, EDMONTOSAUR];
 
 /// `kind`'s model, its legs, head and tail in pieces of their own.
 pub fn model(kind: usize) -> Model {
     let bare = match kind {
         ANKYLOSAUR => armoured(&CLUBBED),
         NODOSAUR => armoured(&SPINY),
+        EDMONTOSAUR => edmontosaur(),
         _ => iguanodont(),
     };
     skinned_all(bare, coat::Skin::Scales)
@@ -27,6 +29,7 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
     match kind {
         ANKYLOSAUR => (-4.12, 3.13, 1.32, 0.12),
         NODOSAUR => (-3.31, 2.43, 1.12, 0.1),
+        EDMONTOSAUR => (-5.21, 4.31, 0.86, 0.16),
         _ => (-3.91, 3.37, 0.7, 0.13),
     }
 }
@@ -35,6 +38,7 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
 pub fn browse(kind: usize) -> Range<f32> {
     match kind {
         IGUANODONT => 0.5..2.6,
+        EDMONTOSAUR => 0.4..3.2,
         _ => 0.2..1.2,
     }
 }
@@ -45,6 +49,7 @@ pub fn pace(kind: usize) -> Option<(f64, f64)> {
         ANKYLOSAUR => (0.8, 0.45),
         NODOSAUR => (0.75, 0.55),
         IGUANODONT => (1.15, 0.6),
+        EDMONTOSAUR => (1.15, 0.5),
         _ => return None,
     })
 }
@@ -515,19 +520,21 @@ const ARM: Prop = Prop {
     muscle: Vec3::new(0.28, 0.36, 0.19),
 };
 
-/// A hind leg on three blunt toes.
-fn haunch(side: f32, body: &mut Builder) -> Leg {
-    let (mut leg, limb) = HAUNCH.on(side, body);
-    let pad = limb.ball + Vec3::Y * 0.11;
-    taper(&mut leg.foot, limb.ankle, pad, 0.155, 0.15);
-    oval(&mut leg.foot, pad, HAUNCH.foot);
+/// A hind leg like `prop` on three blunt toes.
+fn haunch(prop: &Prop, side: f32, body: &mut Builder) -> Leg {
+    let (mut leg, limb) = prop.on(side, body);
+    // Everything about the foot by its breadth, over the iguanodont's.
+    let k = prop.foot.z / HAUNCH.foot.z;
+    let pad = limb.ball + Vec3::Y * 0.11 * k;
+    taper(&mut leg.foot, limb.ankle, pad, prop.girth.ankle, 0.15 * k);
+    oval(&mut leg.foot, pad, prop.foot);
     for (long, out) in [(0.25, -0.15), (0.33, 0.), (0.25, 0.15)] {
-        let toe = pad + Vec3::new(long, -0.035, out);
-        taper(&mut leg.foot, pad, toe, 0.095, 0.075);
+        let toe = pad + Vec3::new(long, -0.035, out) * k;
+        taper(&mut leg.foot, pad, toe, 0.095 * k, 0.075 * k);
         oval(
             &mut leg.claws,
-            toe + Vec3::new(0.05, -0.012, 0.),
-            Vec3::new(0.1, 0.06, 0.066),
+            toe + Vec3::new(0.05, -0.012, 0.) * k,
+            Vec3::new(0.1, 0.06, 0.066) * k,
         );
     }
     leg
@@ -572,7 +579,7 @@ fn iguanodont() -> Model {
     profile(&mut belly, &under, 0.);
     let legs: Vec<Leg> = [-1., 1.]
         .into_iter()
-        .flat_map(|side| [haunch(side, &mut trunk), arm(side, &mut trunk)])
+        .flat_map(|side| [haunch(&HAUNCH, side, &mut trunk), arm(side, &mut trunk)])
         .collect();
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, side * z);
@@ -635,6 +642,202 @@ fn iguanodont() -> Model {
     model
 }
 
+/// The rings of *Edmontosaurus*, from the tip of its deep tail to its broad bill.
+const DUCKBILL: [[f32; 4]; 19] = [
+    [-5.2, 1.98, 0.02, 0.02],
+    [-4.2, 2.03, 0.2, 0.08],
+    [-3.2, 2.1, 0.34, 0.14],
+    [-2.2, 2.17, 0.46, 0.24],
+    [-1.4, 2.19, 0.59, 0.39],
+    [-0.6, 2.11, 0.77, 0.6],
+    [0.2, 2., 0.83, 0.66],
+    [0.9, 1.92, 0.72, 0.56],
+    [1.45, 1.94, 0.53, 0.39],
+    [1.85, 2.08, 0.37, 0.26],
+    [2.2, 2.29, 0.29, 0.2],
+    [2.5, 2.5, 0.255, 0.18],
+    [2.78, 2.6, 0.3, 0.2],
+    [3.08, 2.57, 0.32, 0.2],
+    [3.4, 2.46, 0.25, 0.155],
+    [3.7, 2.35, 0.18, 0.13],
+    [3.95, 2.27, 0.135, 0.165],
+    [4.14, 2.21, 0.1, 0.21],
+    [4.2, 2.19, 0.07, 0.17],
+];
+/// The rings its tail and its head turn about.
+const DUCKBILL_TURNS: [usize; 2] = [4, 11];
+const SHANK: Prop = Prop {
+    joints: [
+        Vec3::new(-0.5, 2., 0.36),
+        Vec3::new(0.08, 1.31, 0.51),
+        Vec3::new(-0.68, 0.66, 0.45),
+        Vec3::new(-0.38, 0., 0.45),
+    ],
+    girth: Girth {
+        hip: 0.5,
+        knee: 0.315,
+        ankle: 0.185,
+    },
+    foot: Vec3::new(0.235, 0.145, 0.21),
+    muscle: Vec3::new(0.62, 0.66, 0.31),
+};
+/// Its foreleg is slender, and its fingers go in one hoofed mitten.
+const MITTEN: Prop = Prop {
+    joints: [
+        Vec3::new(1.12, 1.72, 0.4),
+        Vec3::new(0.82, 1.16, 0.5),
+        Vec3::new(1.16, 0.52, 0.41),
+        Vec3::new(1.21, 0., 0.41),
+    ],
+    girth: Girth {
+        hip: 0.225,
+        knee: 0.145,
+        ankle: 0.09,
+    },
+    foot: Vec3::new(0.125, 0.1, 0.105),
+    muscle: Vec3::new(0.34, 0.44, 0.22),
+};
+
+/// The fleshy crest down its neck and back, and the row of spikes it goes over into past the hips
+/// (Sereno et al. 2025), on the trunk or on the tail behind `root`.
+fn crest(root: f32, trunk: &mut Builder, tail: &mut Builder) {
+    let ridge = |x: f32| {
+        let [_, y, h, _] = ring_at(&DUCKBILL, x);
+        Vec3::new(x, y + h - 0.03, 0.)
+    };
+    const LEAVES: usize = 24;
+    let (front, back) = (2.35, -0.75);
+    let along = |i: usize| front + (back - front) * i as f32 / LEAVES as f32;
+    for i in 0..LEAVES {
+        let [a, b] = [along(i), along(i + 1)];
+        let high = |x: f32| {
+            let t = (front - x) / (front - back);
+            0.05 + 0.2 * (std::f32::consts::PI * t.clamp(0.04, 0.96)).sin().powf(0.6)
+        };
+        let [low_a, low_b] = [ridge(a), ridge(b)];
+        let top = |x: f32, low: Vec3| low + Vec3::Y * high(x);
+        let side = Vec3::Z * 0.045;
+        trunk.add(
+            &[
+                low_a + side,
+                low_b + side,
+                low_b - side,
+                low_a - side,
+                top(a, low_a),
+                top(b, low_b),
+            ],
+            &[
+                [0, 4, 1],
+                [1, 4, 5],
+                [3, 2, 4],
+                [2, 5, 4],
+                [0, 3, 4],
+                [1, 5, 2],
+            ],
+        );
+    }
+    let mut x = back - 0.12;
+    while x > -4.7 {
+        let on = if x < root { &mut *tail } else { &mut *trunk };
+        let high = 0.19 - 0.022 * (back - x);
+        let foot = ridge(x);
+        taper(on, foot, foot + Vec3::new(-0.09, high, 0.), 0.062, 0.006);
+        x -= 0.24;
+    }
+}
+
+fn edmontosaur() -> Model {
+    let [mut trunk, mut head, mut tail, mut belly] = std::array::from_fn(|_| Builder::default());
+    let [mut bands, mut tail_bands, mut dark, mut eyes] =
+        std::array::from_fn(|_| Builder::default());
+    let [mut comb, mut spikes, mut bill, mut jaw] = std::array::from_fn(|_| Builder::default());
+    let turns = DUCKBILL_TURNS;
+    let [root, neck] = split_body([&mut tail, &mut trunk, &mut head], &DUCKBILL, turns);
+    bars(&mut tail_bands, &DUCKBILL[1..=turns[0]]);
+    bars(&mut bands, &DUCKBILL[turns[0]..9]);
+    let under: Vec<_> = DUCKBILL[turns[0]..=turns[1]]
+        .iter()
+        .map(|&[x, y, h, w]| [x, y - 0.16 * h, 0.87 * h, 0.9 * w])
+        .collect();
+    profile(&mut belly, &under, 0.);
+    crest(root.x, &mut comb, &mut spikes);
+    let mut legs = Vec::new();
+    for side in [-1., 1.] {
+        legs.push(haunch(&SHANK, side, &mut trunk));
+        let (mut fore, limb) = MITTEN.on(side, &mut trunk);
+        let pad = limb.ball + Vec3::Y * 0.1;
+        taper(&mut fore.foot, limb.ankle, pad, 0.088, 0.092);
+        oval(&mut fore.foot, pad, MITTEN.foot);
+        oval(
+            &mut fore.claws,
+            pad + Vec3::new(0.07, -0.045, 0.),
+            Vec3::new(0.085, 0.055, 0.088),
+        );
+        legs.push(fore);
+        let at = |x, y, z: f32| Vec3::new(x, y, side * z);
+        // The brow over the eye, the long hollow of the nostril and the corner of the mouth.
+        oval(&mut head, at(3., 2.75, 0.135), Vec3::new(0.16, 0.06, 0.055));
+        oval(
+            &mut eyes,
+            at(3., 2.67, 0.178),
+            Vec3::new(0.06, 0.052, 0.032),
+        );
+        oval(
+            &mut dark,
+            at(3.014, 2.67, 0.2),
+            Vec3::new(0.026, 0.036, 0.018),
+        );
+        oval(
+            &mut dark,
+            at(3.72, 2.4, 0.118),
+            Vec3::new(0.17, 0.045, 0.022),
+        );
+    }
+    profile(
+        &mut bill,
+        &[
+            [3.92, 2.285, 0.14, 0.165],
+            [4.1, 2.225, 0.112, 0.222],
+            [4.24, 2.17, 0.08, 0.215],
+            [4.3, 2.14, 0.045, 0.14],
+        ],
+        0.,
+    );
+    let hinge = Vec3::new(2.95, 2.33, 0.);
+    profile(
+        &mut jaw,
+        &[
+            [2.95, 2.34, 0.09, 0.15],
+            [3.2, 2.25, 0.135, 0.165],
+            [3.6, 2.16, 0.105, 0.125],
+            [3.95, 2.1, 0.07, 0.15],
+            [4.2, 2.06, 0.045, 0.17],
+        ],
+        0.,
+    );
+    let look = Motion::Head(neck, Style::Grazer);
+    let (hide, black, pale) = ([116, 98, 70], [70, 58, 48], [188, 166, 126]);
+    let crest = [138, 84, 58];
+    let mut model = vec![
+        (painted(trunk, hide), Motion::Still),
+        (painted(belly, pale), Motion::Still),
+        (painted(bands, black), Motion::Still),
+        (painted(comb, crest), Motion::Still),
+        (painted(head, hide), look),
+        (painted(dark, [32, 28, 26]), look),
+        (painted(eyes, [206, 150, 66]), look),
+        (painted(bill, [70, 62, 54]), look),
+        (painted(jaw, pale), Motion::Chew(hinge)),
+        (painted(tail, hide), Motion::Sway(root)),
+        (painted(tail_bands, black), Motion::Sway(root)),
+        (painted(spikes, crest), Motion::Sway(root)),
+    ];
+    for leg in legs {
+        leg.onto(&mut model, hide, [62, 54, 46]);
+    }
+    model
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -687,7 +890,9 @@ mod tests {
                 .fold(0., f32::max)
         };
         assert!(tip(ANKYLOSAUR) > 0.3);
-        assert!(tip(NODOSAUR) < 0.15 && tip(IGUANODONT) < 0.15);
+        for kind in [NODOSAUR, IGUANODONT, EDMONTOSAUR] {
+            assert!(tip(kind) < 0.15);
+        }
     }
 
     #[test]

@@ -3,9 +3,10 @@
 //! shell's `wildlife::sightings` keeps the cells round the camera.
 
 use crate::*;
+use timefly_core::fauna::ancient::Ancient;
 use timefly_core::fauna::colonies::colony_ground;
 use timefly_core::fauna::modern::Animal;
-use timefly_core::fauna::sightings::{CELL_M, Sight, land_at, sought};
+use timefly_core::fauna::sightings::{CELL_M, Sight, land_at, sought, spinosaur_at};
 use timefly_core::fauna::survey_shores;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::shore_walk::{SEA_TURTLE, drawn_spot};
@@ -22,6 +23,8 @@ pub struct Sighting {
 
 /// Points tried per side of a cell for the animal's ground.
 pub const PROBES: u32 = 5;
+/// Points tried per side of a cell for a spinosaur's bank: banks are narrow.
+const BANKS: u32 = 14;
 /// Spots tried in a cell for a herd's pasture, after the first.
 const PASTURES: u32 = 10;
 /// Shore turtles nest this close above the water (m); bears and walruses haul out higher.
@@ -40,6 +43,9 @@ pub fn scan(v: &Land<'_>, cell: IVec2) -> Option<Sighting> {
         v.grid.spec.frame().local_to_dir(mid.x, mid.y),
     ));
     let yaw = (roll % 628) as f32 * 0.01;
+    if spinosaur_at(v.grid, mid.x, mid.y, roll) {
+        return bank(v, corner, roll);
+    }
     let Some(sight) = sought(v.grid.spec.snapshot, lat, lon, roll) else {
         // Sample one shrub tile well inside the cell, leaving space around its centre
         // to avoid trunks when the forest streams in. Keep the shore and dune rolls intact.
@@ -99,8 +105,48 @@ pub fn island(h: &herds::Habitat) -> Option<Sighting> {
     })
 }
 
+/// A spinosaur on a bank in the cell at `corner`, facing water it can wade in, if there is one.
+fn bank(v: &Land<'_>, corner: DVec2, roll: u32) -> Option<Sighting> {
+    /// How far (m) from the water it stands, and the ways it looks for that in.
+    const NEAR_M: f64 = 14.;
+    const WAYS: u32 = 8;
+    let step = CELL_M / f64::from(BANKS);
+    (0..BANKS * BANKS).find_map(|k| {
+        let jitter = DVec2::new(seed_unit(roll, 20 + 2 * k), seed_unit(roll, 21 + 2 * k));
+        let p = corner + (DVec2::new(f64::from(k % BANKS), f64::from(k / BANKS)) + jitter) * step;
+        let dry = |q: DVec2| drawn_spot(v.grid, v.settings, q).depth_m() == 0.;
+        if near_drawn_water(v.grid, p.x, p.y) {
+            return None;
+        }
+        (0..WAYS).find_map(|i| {
+            let way = DVec2::from_angle(f64::from(i) * std::f64::consts::TAU / f64::from(WAYS));
+            let q = p + way * NEAR_M;
+            let water = blended_water(v.grid, q.x, q.y);
+            if water.thickness_m <= 0. || !dry(p) {
+                return None;
+            }
+            // Its feet stay dry, and the water shelves.
+            let edge = (1..=7)
+                .map(|m| p + way * 2. * f64::from(m))
+                .find(|q| !dry(*q))?;
+            let depth = |m: f64| drawn_spot(v.grid, v.settings, edge + way * m).depth_m();
+            let shelves = [2., 5.].iter().any(|m| (0.3..=1.2).contains(&depth(*m)));
+            let ground = drawn_spot(v.grid, v.settings, p).ground_m;
+            shelves.then(|| Sighting {
+                sight: Sight::Land(Creature::Ancient(Ancient::Spinosaur)),
+                at: DVec3::new(p.x, ground, p.y),
+                yaw: (-way.y).atan2(way.x) as f32,
+            })
+        })
+    })
+}
+
 fn roams_in_herds(creature: Creature) -> bool {
-    matches!(creature, Creature::Living(a) if a.roams_in_herds())
+    match creature {
+        Creature::Living(a) => a.roams_in_herds(),
+        Creature::Ancient(a) => a.roams_in_herds(),
+        Creature::Fossil(_) => false,
+    }
 }
 
 /// Whether a herd has room to graze about `p`: most of the ground round it dry and gentle.

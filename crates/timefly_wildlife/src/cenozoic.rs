@@ -5,7 +5,7 @@ use Species::*;
 use legs::{Make, Stand};
 
 pub use timefly_core::fauna::cenozoic::{ALL, Species};
-pub const BASE: usize = ornithischians::IGUANODONT + 1;
+pub const BASE: usize = spinosaur::SPINOSAUR + 1;
 
 /// Tail, nose, half-width and acceptable difference in ground height.
 pub fn footprint(s: Species) -> (f32, f32, f32, f64) {

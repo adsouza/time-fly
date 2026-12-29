@@ -454,8 +454,9 @@ impl Herd {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{HOME_M, STEP_S, horse_herd};
+    use super::super::{STEP_S, home_m, muster};
     use super::*;
+    use crate::horses::HORSE;
     use crate::{limbs::limbs, zebras};
 
     fn slope(p: DVec2) -> f64 {
@@ -463,8 +464,14 @@ mod tests {
     }
 
     fn herd(rocks: &[(DVec2, f64)], seed: u32) -> Herd {
-        let range = Range::new(DVec2::ZERO, HOME_M, rocks.to_vec(), slope, |_| false);
-        horse_herd::tests::herd(range, seed).unwrap()
+        let range = Range::new(
+            DVec2::ZERO,
+            home_m(HORSE).unwrap(),
+            rocks.to_vec(),
+            slope,
+            |_| false,
+        );
+        muster::tests::herd(range, seed).unwrap()
     }
 
     /// Eleven zebras and a foal as a survey stands them, in one 64 m tile.

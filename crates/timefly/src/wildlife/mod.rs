@@ -50,7 +50,7 @@ use timefly_wildlife::limbs::Swing;
 use timefly_wildlife::*;
 use timefly_wildlife::{
     bamboo, boughs, carcass, cenozoic, drinking, early, grazers, herds, horses, modern, on_foot,
-    ornithischians, survey, theropods, zebras,
+    ornithischians, spinosaur, survey, theropods, zebras,
 };
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
@@ -267,8 +267,8 @@ fn setup(
     assert_eq!(parts.len(), PLATED + 1);
     assert_eq!(parts.len(), early::LYSTRO);
     parts.extend(early::models().map(|m| build(m, None)));
-    parts.extend(theropods::ALL.map(|kind| build(theropods::model(kind), None)));
-    parts.extend(ornithischians::ALL.map(|kind| build(ornithischians::model(kind), None)));
+    let dinosaurs = (theropods::TYRANNOSAUR..cenozoic::BASE).filter_map(dinosaur);
+    parts.extend(dinosaurs.map(|m| build(m, None)));
     assert_eq!(parts.len(), cenozoic::BASE);
     parts.extend(
         cenozoic::ALL
@@ -446,9 +446,9 @@ fn populate(
         };
         // A herd that is met here roams past the tile.
         let mut rect = tile.key.rect();
-        if sightings.herd_in(centre, half) {
-            rect.min_m = rect.min_m.map(|m| m - roam::HOME_M);
-            rect.size_m += 2. * roam::HOME_M;
+        if let Some(home_m) = sightings.herd_in(centre, half) {
+            rect.min_m = rect.min_m.map(|m| m - home_m);
+            rect.size_m += 2. * home_m;
         }
         // Like the plants, wait while a settlement tile that reaches this one
         // is not placed: an answer of "none" now would let an animal stand in

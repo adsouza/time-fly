@@ -31,6 +31,8 @@ pub struct Wander {
     doing: Doing,
     barred_s: f64,
     look: f64,
+    /// How long it stays at one place (s), the least and the most.
+    rest_s: [f64; 2],
     dice: Dice,
 }
 
@@ -56,8 +58,14 @@ impl Wander {
             doing: Doing::Rest { left_s },
             barred_s: 0.,
             look: 0.,
+            rest_s: REST_S,
             dice,
         }
+    }
+
+    /// The same, staying at each place for as long as `rest_s` (the least and the most).
+    pub(super) fn resting(self, rest_s: [f64; 2]) -> Self {
+        Self { rest_s, ..self }
     }
 
     pub fn build(&self) -> &Build {
@@ -74,6 +82,10 @@ impl Wander {
 
     pub fn mover(&self) -> &Mover {
         &self.mover
+    }
+
+    pub(super) fn mover_mut(&mut self) -> &mut Mover {
+        &mut self.mover
     }
 
     pub fn figure(&self, ground: &Ground) -> Figure {
@@ -124,7 +136,7 @@ impl Wander {
     }
 
     fn rest(&mut self) {
-        let left_s = self.dice.between(REST_S[0], REST_S[1]);
+        let left_s = self.dice.between(self.rest_s[0], self.rest_s[1]);
         self.doing = Doing::Rest { left_s };
         self.barred_s = 0.;
     }

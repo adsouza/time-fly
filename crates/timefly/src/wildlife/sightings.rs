@@ -13,6 +13,7 @@ use timefly_core::fauna::modern::Animal;
 use timefly_core::fauna::sightings::{CELL_M, REACH_M, Sight};
 use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::RegionGrid;
+use timefly_wildlife::roam::home_m;
 pub(crate) use timefly_wildlife::sightings::*;
 
 /// The cells looked at so far in the current region, each with its rare animal, if any.
@@ -27,10 +28,14 @@ impl Sightings {
         self.cells.values().flatten()
     }
 
-    /// Whether a herd that roams past the tile of `half` its side about `centre` is met there.
-    pub(super) fn herd_in(&self, centre: DVec2, half: f64) -> bool {
-        self.all()
-            .any(|s| is_herd(s.sight) && (s.at.xz() - centre).abs().max_element() <= half)
+    /// How far (m) a herd that is met in the tile of `half` its side about `centre` roams from
+    /// there, if there is one.
+    pub(super) fn herd_in(&self, centre: DVec2, half: f64) -> Option<f64> {
+        let near = |s: &&Sighting| (s.at.xz() - centre).abs().max_element() <= half;
+        self.all().filter(near).find_map(|s| match s.sight {
+            Sight::Land(creature) if is_herd(s.sight) => home_m(model_index(creature)),
+            _ => None,
+        })
     }
 
     /// The rare animal the survey puts in this shrub tile. Scorpions stay with the dune patch.
@@ -83,7 +88,11 @@ impl Sightings {
 
 /// Whether what is met there roams about as a herd ([`roaming`]).
 pub(super) fn is_herd(sight: Sight) -> bool {
-    matches!(sight, Sight::Land(Creature::Living(a)) if a.roams_in_herds())
+    match sight {
+        Sight::Land(Creature::Living(a)) => a.roams_in_herds(),
+        Sight::Land(Creature::Ancient(a)) => a.roams_in_herds(),
+        _ => false,
+    }
 }
 
 /// Use the mesh's coat, dimensions and actual visibility range, including the sauropod's scale.
@@ -114,6 +123,13 @@ pub(super) fn model_look(kind: usize, extent: Vec3, colour: Color) -> marks::Loo
 /// nesting turtles and scorpions get one dot. Scorpions only draw within eight metres.
 pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
     let (dots, floor_m, color, half_len_m, half_width_m) = match sight {
+        Sight::Land(creature @ Creature::Ancient(_)) if is_herd(sight) => {
+            return marks::Look {
+                dots: 7,
+                floor_m: 9.,
+                ..models.land_marks[model_index(creature)]
+            };
+        }
         Sight::Land(_) if is_herd(sight) => {
             return marks::Look {
                 dots: 9,

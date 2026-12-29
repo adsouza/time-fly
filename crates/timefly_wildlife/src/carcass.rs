@@ -34,13 +34,15 @@ pub enum Kill {
     Plated,
     /// A sauropod.
     Browser,
+    /// An *Edmontosaurus*.
+    Duckbill,
 }
 
 impl Kill {
-    pub const ALL: [Kill; 9] = {
+    pub const ALL: [Kill; 10] = {
         use Kill::*;
         [
-            Zebra, Hind, Seal, Bison, Llama, Kangaroo, Horned, Plated, Browser,
+            Zebra, Hind, Seal, Bison, Llama, Kangaroo, Horned, Plated, Browser, Duckbill,
         ]
     };
 
@@ -55,6 +57,7 @@ impl Kill {
             Ancient::Horned => Some(Self::Horned),
             Ancient::Plated => Some(Self::Plated),
             Ancient::Browser => Some(Self::Browser),
+            Ancient::Edmontosaur => Some(Self::Duckbill),
             _ => None,
         }
     }
@@ -70,6 +73,7 @@ impl Kill {
             Self::Horned => grazers::horned(),
             Self::Plated => grazers::plated(),
             Self::Browser => browser(),
+            Self::Duckbill => ornithischians::model(ornithischians::EDMONTOSAUR),
         }
     }
 
@@ -86,7 +90,8 @@ impl Kill {
     /// Where it is fed at: four places along its back, from its rump on, two between its legs and
     /// one at its rump.
     pub fn sites(self) -> &'static Sites {
-        static ALL: [OnceLock<Sites>; Kill::ALL.len()] = [const { OnceLock::new() }; 9];
+        static ALL: [OnceLock<Sites>; Kill::ALL.len()] =
+            [const { OnceLock::new() }; Kill::ALL.len()];
         ALL[self as usize].get_or_init(|| {
             let Trunk {
                 back,
@@ -125,6 +130,7 @@ impl Kill {
             Self::Horned => [-1.4, 1.3, 1.45, 0.85, 0.75],
             Self::Plated => [-1.5, 1.1, 1.5, 0.85, 0.65],
             Self::Browser => [-1.2, 1.2, 1.75, 0.75, 0.6],
+            Self::Duckbill => [-1.4, 1.3, 2.02, 0.8, 0.62],
         };
         Trunk {
             back,
@@ -155,7 +161,7 @@ pub fn kill(kind: usize) -> Option<Kill> {
 }
 
 /// Their models, in the order of [`Kill::ALL`].
-pub fn models() -> [Model; 9] {
+pub fn models() -> [Model; Kill::ALL.len()] {
     Kill::ALL.map(Kill::model)
 }
 
