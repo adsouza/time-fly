@@ -191516,6 +191516,75 @@
       ]
     },
     {
+      "id": "patterson-park-boat-lake",
+      "rank": 2058,
+      "group": "patterson-park-boat-lake",
+      "name": "Patterson Park Boat Lake",
+      "category": "park",
+      "anchor": [39.28796, -76.58089],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [244, 148]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "park",
+          "params": {
+            "half_m": [122, 74],
+            "seed": 1864,
+            "trees": "patterson_park",
+            "water_outlines": [
+              {
+                "name": "Boat Lake",
+                "ring": [
+                  [-64.0, 17.6], [-60.3, 17.6], [-53.6, 14.3], [-42.9, 14.7], [-37.7, 13.7],
+                  [-35.8, 9.4], [-31.1, 7.3], [-26.4, -0.1], [-22.1, -11.0], [-20.3, -19.5],
+                  [-13.2, -24.5], [-3.6, -27.1], [7.3, -27.5], [21.1, -25.2], [28.4, -25.1],
+                  [33.5, -26.2], [41.5, -30.2], [43.7, -30.2], [50.8, -24.9], [56.3, -26.4],
+                  [58.9, -26.2], [62.8, -22.7], [74.4, -16.4], [86.5, -15.7], [91.3, -14.1],
+                  [93.8, -12.1], [94.9, -8.2], [93.8, -2.0], [94.0, 6.9], [91.9, 8.9],
+                  [84.7, 10.6], [82.9, 13.5], [82.0, 24.9], [72.8, 34.3], [71.7, 41.2],
+                  [69.0, 43.1], [57.2, 46.8], [53.8, 47.0], [47.7, 45.3], [34.6, 39.0],
+                  [30.9, 38.4], [26.9, 39.4], [15.8, 44.9], [8.3, 46.5], [-12.8, 47.2],
+                  [-16.6, 46.0], [-25.2, 41.0], [-29.7, 40.3], [-54.5, 46.1], [-70.2, 45.6],
+                  [-77.2, 44.4], [-81.8, 42.5], [-88.6, 37.7], [-93.0, 33.0], [-94.5, 28.8],
+                  [-94.4, 24.3], [-92.6, 20.2], [-89.5, 17.4], [-83.5, 15.5], [-68.9, 15.6]
+                ],
+                "islands": [
+                  [
+                    [15.4, 8.9], [17.3, 2.9], [20.0, 1.5], [27.3, 1.4], [32.3, 3.1],
+                    [43.0, 0.6], [46.7, 1.6], [48.9, 3.8], [47.1, 8.2], [42.1, 14.1],
+                    [37.7, 16.7], [28.9, 19.6], [18.5, 15.5], [16.1, 12.9]
+                  ]
+                ],
+                "banks": "quay",
+                "depth_m": 1.2
+              }
+            ]
+          },
+          "caption": "dug 1864",
+          "sources": [
+            "https://www.baltimorecity.gov/patterson-park-boat-lake (the brick wall round it, the island, the ducks, the renovation of 2003)",
+            "https://pattersonpark.com/park-landmarks (made in 1864, enlarged to its present size by 1875, with a retaining wall and an island; overgrown by 1897; drained and deepened in 1984, dredged and planted again in 2003)",
+            "https://bcrp.baltimorecity.gov/sites/default/files/Patterson%20Park%20Master%20Plan.pdf (two and a half acres, believed to be four feet deep at most)",
+            "https://birdersguidemddc.org/site/patterson-park/ (black ducks, shovelers and ring-necked ducks in winter)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, the shores of the lake and the island, simplified to 0.6 m",
+            "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the paths and the trees mapped one by one; the rest placed by tools/bakers/bake_park_trees.py",
+            "Builder's estimates (to cite): today's shores from the start, without the narrow arm in the northwest, a plain stone edge for the brick wall, and the ground round the lake drawn level on one pad"
+          ]
+        }
+      ]
+    },
+    {
       "id": "naica-mine",
       "outside_city": true,
       "rank": 2070,

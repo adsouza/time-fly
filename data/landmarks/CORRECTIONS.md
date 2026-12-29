@@ -2862,6 +2862,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The lease ended in 1884, but the atlases of 1896 and 1906 still print the company's name on the yard and draw its dock open. That the yard was quiet by then is a guess.
 * When the dock was filled wasn't found. 1925 stands for a year between 1907 and 1929; if it was later, the game shows it filled too soon in 1929.
 
+### Patterson Park Boat Lake, Baltimore (rank 2058)
+
+* The lake was made in 1864 and had its present size by 1875. Today's shores (OpenStreetMap) are drawn from 1864 on.
+* It is 1.2 m deep, the four feet that the park's master plan believed it to be at most. How deep the dredging of 2003 left it was not found.
+* A plain stone edge stands for the old brick wall. The narrow arm in the northwest, the reeds, the boardwalk and the boat landing of 1884 aren't modelled, and neither are the plants that choked the lake from 1897 on.
+* Most trees are placed by guess: OpenStreetMap maps 29 of the 200.
+* The ducks are mallards, black ducks and wood ducks. The shovelers and ring-necked ducks that come in winter aren't modelled.
+
 ### Thonis-Heracleion (rank 2060)
 
 * Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).

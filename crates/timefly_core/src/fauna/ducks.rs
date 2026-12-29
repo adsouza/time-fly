@@ -86,6 +86,8 @@ pub struct Wet {
     pub depth_m: f64,
     /// Whether it is a park's pond, where people feed them.
     pub park: bool,
+    /// Whether a flat edge of stone lies round it ([`crate::landmarks::pools::QUAY_M`]).
+    pub quay: bool,
 }
 
 /// One party at most keeps in each tile of this side (m).
@@ -244,9 +246,15 @@ impl Land<'_> {
 
     /// Places on the bank for `count` ducks to rest, side by side: flat dry ground just over the
     /// water.
-    fn bank(&self, home: DVec2, level_m: f64, seed: u32, count: usize) -> Vec<Rest> {
-        /// Behind the rocks along a pond's edge.
-        const IN_M: f64 = 2.5;
+    fn bank(&self, home: DVec2, wet: Wet, seed: u32, count: usize) -> Vec<Rest> {
+        let level_m = wet.level_m;
+        // How far (m) from the shore, how much that varies, and the least they keep from any water:
+        // on top of a stone edge, or behind the rocks along a pond's.
+        let [in_m, varies_m, clear_m] = if wet.quay {
+            [1.0, 0.5, 0.55]
+        } else {
+            [2.5, 0.7, 1.9]
+        };
         let first = (unit(seed, 20) * 8.0) as usize;
         for way in round(8).cycle().skip(first).take(8) {
             let Some(shore) = self.shore(home, way, 24.0) else {
@@ -255,7 +263,7 @@ impl Land<'_> {
             let rests = (0..count).map(|k| {
                 let own = seed ^ (k as u32 + 1).wrapping_mul(0xc2b2_ae3d);
                 let along = 0.95 * (k as f64 - 0.5 * (count as f64 - 1.0));
-                let inland = shore + IN_M + 0.7 * unit(own, 1);
+                let inland = shore + in_m + varies_m * unit(own, 1);
                 let p = home + way * inland + way.perp() * along;
                 let up = |p: DVec2| {
                     let y = (self.ground_m)(p);
@@ -264,7 +272,7 @@ impl Land<'_> {
                     (over && (self.water)(p).is_none()).then_some(y)
                 };
                 let y = up(p)?;
-                if round(8).any(|w| (self.water)(p + 1.9 * w).is_some()) {
+                if round(8).any(|w| (self.water)(p + clear_m * w).is_some()) {
                     return None;
                 }
                 let flat = round(4).all(|w| up(p + 0.4 * w).is_some_and(|o| (o - y).abs() < 0.1));
@@ -350,7 +358,7 @@ fn settle(home: DVec2, wet: Wet, seed: u32, land: &Land) -> Option<Party> {
     let canal = wet.water == Water::Canal;
     if !family && !canal && unit(seed, 4) < 0.45 {
         let some = (count as usize).div_ceil(3);
-        let rests = land.bank(home, wet.level_m, seed, some);
+        let rests = land.bank(home, wet, seed, some);
         // The outermost go ashore.
         for (member, rest) in members.iter_mut().rev().zip(rests) {
             member.rests = Some(rest);
@@ -459,6 +467,8 @@ pub fn gives_way(at: DVec2, hull: [DVec2; 2], clear_m: f64) -> DVec2 {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::*;
     use crate::deep_time::{CalendarYear, YearsBp};
     use crate::geo::{geo_to_render, latlon_to_geo};
@@ -492,6 +502,7 @@ mod tests {
                 level_m: 3.0,
                 depth_m: 1.0,
                 park,
+                quay: false,
             })
         };
         let land = Land {
@@ -580,13 +591,13 @@ mod tests {
         assert!(lake.iter().all(|p| p.home.length() > 300.0 - SHORE_M - 1.0));
     }
 
-    /// Wherever the fly dives, and so however the tiles fall on them.
-    #[test]
-    fn each_of_central_parks_ponds_has_ducks() {
-        let mut empty: std::collections::BTreeMap<String, u32> = Default::default();
+    /// The parties on each park water near a place, in each of 20 dives, however the tiles fall on
+    /// it.
+    fn on_park_waters([lat, lon]: [f64; 2]) -> BTreeMap<&'static str, Vec<Vec<Party>>> {
+        let mut found: BTreeMap<&str, Vec<Vec<Party>>> = Default::default();
         for dive in 0..20 {
             let off = 0.0011 * f64::from(dive);
-            let centre = geo_to_render(latlon_to_geo(40.775 + off, -73.97 + off));
+            let centre = geo_to_render(latlon_to_geo(lat + off, lon + off));
             let spec = RegionSpec::new(centre, YearsBp(0.0), 0);
             for pool in pools::for_region(&spec) {
                 let water = |p: DVec2| {
@@ -596,21 +607,51 @@ mod tests {
                         level_m: 3.0,
                         depth_m: pool.depth_at(inside_m),
                         park: true,
+                        quay: pool.has_quay(),
                     })
                 };
                 let land = Land {
-                    spot: &|_| spot(PARK[0], PARK[1], YearsBp(0.0)),
+                    spot: &|_| spot(lat, lon, YearsBp(0.0)),
                     water: &water,
-                    ground_m: &|_| 2.8,
+                    ground_m: &|p| pool.ground_and_water(p, 3.0 - pools::SURFACE_M).0,
                 };
                 let [lo, hi] = pool.bounds().map(|p| (p / TILE_M).floor().as_ivec2());
-                let mut tiles = (lo.x..=hi.x).flat_map(|x| (lo.y..=hi.y).map(move |y| (x, y)));
-                let any = tiles.any(|(x, y)| party(IVec2::new(x, y), &land).is_some());
-                *empty.entry(pool.water().to_owned()).or_default() += u32::from(!any);
+                let tiles = (lo.x..=hi.x).flat_map(|x| (lo.y..=hi.y).map(move |y| (x, y)));
+                let parties = tiles.filter_map(|(x, y)| party(IVec2::new(x, y), &land));
+                found
+                    .entry(pool.water())
+                    .or_default()
+                    .push(parties.collect());
             }
         }
-        assert_eq!(empty.len(), 7);
-        assert!(empty.values().all(|dives| *dives == 0), "{empty:?}");
+        found
+    }
+
+    #[test]
+    fn each_of_central_parks_ponds_has_ducks() {
+        let found = on_park_waters([40.775, -73.97]);
+        assert_eq!(found.len(), 7);
+        for (pond, dives) in found {
+            assert!(dives.iter().all(|parties| !parties.is_empty()), "{pond}");
+        }
+    }
+
+    /// Tony, 2026-12-29: "Add ducks to the Patterson Park boat lake."
+    #[test]
+    fn patterson_parks_boat_lake_has_ducks() {
+        let found = on_park_waters([39.288, -76.581]);
+        assert_eq!(found.keys().collect::<Vec<_>>(), [&"Boat Lake"]);
+        let dives = &found["Boat Lake"];
+        assert!(dives.iter().all(|parties| !parties.is_empty()));
+        // Those ashore sit on top of its stone edge, or on the island, and not inside the stone.
+        let members = dives.iter().flatten().flat_map(|party| &party.members);
+        let rests: Vec<Rest> = members.filter_map(|m| m.rests).collect();
+        assert!(rests.len() > 20, "{}", rests.len());
+        for rest in rests {
+            let over_m = rest.at.y - 3.0;
+            let on = [pools::QUAY_M[0], pools::CROWN_M];
+            assert!(on.iter().any(|m| (over_m - m).abs() < 1e-9), "{over_m}");
+        }
     }
 
     #[test]

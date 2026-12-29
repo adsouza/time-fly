@@ -36,12 +36,15 @@ COURTS = ROOT / "data/buildings/modern/courts.bin"
 
 @dataclass(frozen=True)
 class Park:
-    """A park: its bounds (west, south, east, north), its trees, and whether rows line its walls."""
+    """A park: its bounds (west, south, east, north), its trees, whether rows line its walls, how
+    far (m) the trees keep off the water, and whether its islands are woods."""
 
     bbox: tuple[float, float, float, float]
     trees: int
     seed: int
     walled: bool = False
+    shore_m: float = 8.0
+    wooded_islands: bool = False
 
 
 PARKS = {
@@ -51,6 +54,10 @@ PARKS = {
     # About 80 to the hectare off the water and the paths, for a park of well-grown shade trees.
     "el-retiro": Park((-3.6890, 40.4135, -3.6785, 40.4215), 600, 1867),
     "hyde-park": Park((-0.1850, 51.4995, -0.1520, 51.5145), 2_600, 1847),
+    # Its small island is thick with trees, which reach out over the water.
+    "patterson-park-boat-lake": Park(
+        (-76.5850, 39.2855, -76.5735, 39.2925), 200, 1864, shore_m=2.5, wooded_islands=True
+    ),
 }
 
 # The least distance (m) between two trees in a wood and on open ground, and the woods' trees per
@@ -59,7 +66,7 @@ WOOD_GAP_M, OPEN_GAP_M = 4.5, 7.0
 WOOD_PER_HA = 190
 # The rows along the walls: how far (m) in and how far apart.
 WALL_M, WALL_GAP_M = 7.0, 10.0
-WATER_CLEAR_M, MEADOW_CLEAR_M = 8.0, 1.0
+MEADOW_CLEAR_M = 1.0
 # Half the width (m) a path keeps free of trunks, by its class.
 PATHS = {
     "footway": 3.0,
@@ -184,7 +191,13 @@ def bake(cache: Path, name: str) -> None:
                 yield row["class"], shape if shape.is_valid else shape.buffer(0)
 
     land = list(features("land"))
-    woods = shapely.union_all([s for c, s in land if c == "wood"]).intersection(park)
+    islands = [
+        shapely.Polygon(island)
+        for o in params.get("water_outlines", [])
+        for island in o.get("islands", [])
+        if PARKS[name].wooded_islands
+    ]
+    woods = shapely.union_all([*(s for c, s in land if c == "wood"), *islands]).intersection(park)
     mapped = [(s.x, s.y) for c, s in land if c == "tree" and s.geom_type == "Point"]
 
     def outlines(key, margin):
@@ -200,7 +213,8 @@ def bake(cache: Path, name: str) -> None:
     bare += [s.buffer(BARE[c]) for c, s in features("land_use") if c in BARE and s.area > 0]
     bare += [s.buffer(BARE["building"]) for _, s in features("building")]
     bare += [shapely.transform(s, local).buffer(BARE["court"]) for s in courts(PARKS[name])]
-    clear = outlines("water_outlines", WATER_CLEAR_M) + outlines("lawn_outlines", MEADOW_CLEAR_M)
+    clear = outlines("water_outlines", PARKS[name].shore_m)
+    clear += outlines("lawn_outlines", MEADOW_CLEAR_M)
     taken = shapely.union_all([*clear, *paths, *bare])
     shapely.prepare([woods, taken, park])
 
