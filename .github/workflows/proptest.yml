@@ -102,7 +102,8 @@ jobs:
       # offline, and a bench that needs the machine to itself.
       - name: First launch, then offline
         run: |
-          cargo test --locked --profile ci-test -p timefly_shell --lib -- --ignored --exact \
+          # The packages of the step above, so Cargo picks the same features and Bevy isn't built again.
+          cargo test --locked --profile ci-test -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_bench --lib -- --ignored --exact \
             tables::native::tests::cold_start_then_offline \
             tables::native::tests::the_data_repository_has_every_table_it_keeps \
             downloads::tests::pages_then_offline \

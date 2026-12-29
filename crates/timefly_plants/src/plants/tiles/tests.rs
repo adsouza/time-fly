@@ -997,24 +997,44 @@ fn the_canopy_floor_ends_where_the_shrubs_do() {
     assert!(!TERRAIN_WESL.contains("CANOPY_FLOOR_FOOTPRINT_M"));
 }
 
-/// Each drawn plant's fade and whether it is held, for the trees and shrubs of the shown tiles
-/// within 95% of their class's end: held means in the set of every pool of its kind that can
-/// draw it (its variant has that pool's part) and whose LOD range covers its 3D distance.
-fn drawn_state(app: &mut App) -> HashMap<u32, (f32, bool)> {
+/// A list of instances' tags.
+type TagSet = Arc<HashSet<u32>>;
+
+/// The tags of lists of instances, each list hashed once: from frame to frame few lists change.
+#[derive(Default)]
+struct Tags(HashMap<*const ScatterInstance, (Arc<[ScatterInstance]>, TagSet)>);
+
+impl Tags {
+    /// Holds on to the list, so no later one can stand at its address.
+    fn of(&mut self, list: &Arc<[ScatterInstance]>) -> TagSet {
+        let hash = || Arc::new(list.iter().map(|i| i.tag).collect());
+        let entry = self.0.entry(list.as_ptr());
+        entry.or_insert_with(|| (list.clone(), hash())).1.clone()
+    }
+
+    /// Lets go of the lists that nothing else holds any more.
+    fn prune(&mut self) {
+        self.0.retain(|_, (list, _)| Arc::strong_count(list) > 1);
+    }
+}
+
+/// Each drawn plant's seed and fade and whether it is held, for the trees and shrubs of the
+/// shown tiles within 95% of their class's end: held means in the set of every pool of its kind
+/// that can draw it (its variant has that pool's part) and whose LOD range covers its 3D
+/// distance. A plant faded out needn't be, so it isn't looked up and counts as not held.
+fn each_drawn(app: &mut App, tags: &mut Tags, mut see: impl FnMut(u32, f32, bool)) {
     use crate::plants::thinning::plant_fade;
     let camera = app.world().resource::<PlantView>().camera_local_m;
     let tier = app.world().resource::<PlantSettings>().tier;
     let world = app.world_mut();
-    let mut sets: HashMap<Entity, HashSet<u32>> = HashMap::new();
-    {
-        let mut q = world.query::<(Entity, &ScatterSet)>();
-        for (e, s) in q.iter(world) {
-            sets.insert(e, s.instances.iter().map(|i| i.tag).collect());
-        }
-    }
+    tags.prune();
+    let mut q = world.query::<(Entity, &ScatterSet)>();
+    let sets: HashMap<Entity, _> = q
+        .iter(world)
+        .map(|(e, s)| (e, tags.of(&s.instances)))
+        .collect();
     let assets = world.resource::<PlantAssets>();
     let materials = world.resource::<Assets<PlantMaterial>>();
-    let mut out = HashMap::new();
     for t in world.resource::<PlantTiles>().placed().filter(|t| t.shown) {
         let class = t.key.class;
         // Ground plants have one LOD and no thinning; boulders fade by their own rule
@@ -1029,17 +1049,10 @@ fn drawn_state(app: &mut App) -> HashMap<u32, (f32, bool)> {
             .look
             .thin;
         let end = crate::plants::thinning::class_end_m(tier, class);
-        let parts: Vec<(PoolKey, [f32; 2], HashSet<u32>, Entity)> = t
+        let parts: Vec<_> = t
             .pools
             .iter()
-            .map(|p| {
-                (
-                    p.key,
-                    p.lod_m,
-                    p.instances.iter().map(|i| i.tag).collect(),
-                    p.entity,
-                )
-            })
+            .map(|p| (p.key, p.lod_m, tags.of(&p.instances), sets.get(&p.entity)))
             .collect();
         for p in t.plants.iter() {
             let to = p.local_m - camera;
@@ -1049,33 +1062,41 @@ fn drawn_state(app: &mut App) -> HashMap<u32, (f32, bool)> {
             }
             let d3 = to.length() as f32;
             let tag = plant_tag(p.biome, p.era, p.seed);
-            let held = parts
-                .iter()
-                .filter(|(k, [lo, hi], all, _)| {
-                    k.kind == p.kind && all.contains(&tag) && d3 > *lo && d3 < *hi
-                })
-                .all(|(_, _, _, e)| sets.get(e).is_some_and(|s| s.contains(&tag)));
-            out.insert(p.seed, (plant_fade(p.seed, d, thin), held));
+            let fade = plant_fade(p.seed, d, thin);
+            let held = fade > 0.0
+                && parts
+                    .iter()
+                    .filter(|(k, [lo, hi], all, _)| {
+                        k.kind == p.kind && d3 > *lo && d3 < *hi && all.contains(&tag)
+                    })
+                    .all(|(_, _, _, set)| set.is_some_and(|s| s.contains(&tag)));
+            see(p.seed, fade, held);
         }
     }
+}
+
+/// [`each_drawn`], by the plants' seeds.
+fn drawn_state(app: &mut App, tags: &mut Tags) -> HashMap<u32, (f32, bool)> {
+    let mut out = HashMap::new();
+    each_drawn(app, tags, |seed, fade, held| {
+        out.insert(seed, (fade, held));
+    });
     out
 }
 
 /// Every plant pool's set, as its instances' tags.
-fn plant_sets(app: &mut App) -> HashMap<Entity, HashSet<u32>> {
+fn plant_sets(app: &mut App, tags: &mut Tags) -> HashMap<Entity, TagSet> {
+    tags.prune();
     let world = app.world_mut();
     let mut q = world.query::<(Entity, &ScatterSet, &ScatterPool<PlantMaterial>)>();
     q.iter(world)
-        .map(|(e, s, _)| (e, s.instances.iter().map(|i| i.tag).collect()))
+        .map(|(e, s, _)| (e, tags.of(&s.instances)))
         .collect()
 }
 
 /// The instances that entered or left a plant pool's set between two frames' [`plant_sets`].
-fn membership_changes(
-    before: &HashMap<Entity, HashSet<u32>>,
-    after: &HashMap<Entity, HashSet<u32>>,
-) -> usize {
-    let empty = HashSet::new();
+fn membership_changes(before: &HashMap<Entity, TagSet>, after: &HashMap<Entity, TagSet>) -> usize {
+    let empty = Arc::default();
     after
         .keys()
         .chain(before.keys())
@@ -1086,6 +1107,9 @@ fn membership_changes(
                 before.get(e).unwrap_or(&empty),
                 after.get(e).unwrap_or(&empty),
             );
+            if Arc::ptr_eq(a, b) {
+                return 0;
+            }
             a.symmetric_difference(b).count()
         })
         .sum()
@@ -1110,12 +1134,13 @@ fn instances_fade_continuously_as_the_camera_moves() {
     enter(&mut app, &grid);
     place_camera(&mut app, 0.0, 0.0, 30.0, DVec2::X);
     settle(&mut app, 2_000);
-    let mut before = drawn_state(&mut app);
+    let mut tags = Tags::default();
+    let mut before = drawn_state(&mut app, &mut tags);
     let (mut toggles, mut banded, mut checked) = (0, 0, 0);
     for step in 1..=60 {
         place_camera(&mut app, 0.1 * f64::from(step), 0.0, 30.0, DVec2::X);
         app.update();
-        let now = drawn_state(&mut app);
+        let now = drawn_state(&mut app, &mut tags);
         for (seed, &(fade, held)) in &now {
             checked += 1;
             assert!(
@@ -1146,13 +1171,13 @@ fn instances_fade_continuously_as_the_camera_moves() {
     let (mut regrown, mut bookkeeping) = (0, 0.0f64);
     // Task re-review: a set change touches the slots of the instances that changed, not every
     // slot after the first change.
-    let mut sets = plant_sets(&mut app);
+    let mut sets = plant_sets(&mut app, &mut tags);
     let (mut stride_visits, mut stride_changes, mut stride_ms) = (0usize, 0usize, 0.0f64);
     for stride in 1..=40 {
         let x = 6.0 + 5.0 * f64::from(stride);
         place_camera(&mut app, x, 0.0, 30.0, DVec2::X);
         app.update();
-        let now = plant_sets(&mut app);
+        let now = plant_sets(&mut app, &mut tags);
         let changes = membership_changes(&sets, &now);
         let (visited, _, ms) = pool_writes(&app);
         assert!(
@@ -1164,12 +1189,12 @@ fn instances_fade_continuously_as_the_camera_moves() {
         sets = now;
         let tiles = app.world().resource::<PlantTiles>();
         bookkeeping = bookkeeping.max(tiles.stream_ms() - tiles.place_ms());
-        for (seed, &(fade, held)) in &drawn_state(&mut app) {
+        each_drawn(&mut app, &mut tags, |seed, fade, held| {
             assert!(
                 fade <= 0.0 || held,
                 "at {x} m: seed {seed:#x} fades {fade} unheld"
             );
-        }
+        });
         regrown += app
             .world()
             .resource::<PlantTiles>()
@@ -1186,12 +1211,12 @@ fn instances_fade_continuously_as_the_camera_moves() {
     // the frames, and everything that shows stays held.
     let mut cruising = 0.0f64;
     let (mut cruise_visits, mut cruise_changes, mut cruise_ms) = (0usize, 0usize, 0.0f64);
-    let mut sets = plant_sets(&mut app);
+    let mut sets = plant_sets(&mut app, &mut tags);
     for frame in 1..=120 {
         let x = 206.0 + 0.4 * f64::from(frame);
         place_camera(&mut app, x, 0.0, 30.0, DVec2::X);
         app.update();
-        let now = plant_sets(&mut app);
+        let now = plant_sets(&mut app, &mut tags);
         let changes = membership_changes(&sets, &now);
         let (visited, _, ms) = pool_writes(&app);
         assert!(
@@ -1208,12 +1233,12 @@ fn instances_fade_continuously_as_the_camera_moves() {
         if frame > 10 {
             cruising = cruising.max(tiles.stream_ms() - tiles.place_ms());
         }
-        for (seed, &(fade, held)) in &drawn_state(&mut app) {
+        each_drawn(&mut app, &mut tags, |seed, fade, held| {
             assert!(
                 fade <= 0.0 || held,
                 "cruising {frame}: seed {seed:#x} fades {fade} unheld"
             );
-        }
+        });
     }
     println!("worst bookkeeping cruising at 0.4 m a frame: {cruising:.3} ms");
     println!(

@@ -346,10 +346,11 @@ jobs:
   #   world: the timefly lib's world_consistency tests, whose worlds settle against wall-clock
   #          limits; consistent_world_farmland alone took 122 s on a 4-vCPU machine (2026-12-11).
   #          On a runner of their own they no longer share its cores with the other 1,460 tests.
-  #          Then the railway coverage check, on the lib test binary this shard built.
-  #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
-  #          feature crates' (timefly_geom, timefly_materials, timefly_railways, timefly_wildlife,
-  #          timefly_settlement, timefly_homes, timefly_texgen, timefly_score), which were part of it until they moved out.
+  #   lib:   the rest of the timefly lib and the feature crates' (timefly_geom,
+  #          timefly_materials, timefly_railways, timefly_wildlife, timefly_settlement,
+  #          timefly_homes, timefly_texgen, timefly_score), which were part of it until they
+  #          moved out.
+  #          Then the railway coverage check and the survey checks, on the test binaries it built.
   #   landmarks: timefly_landmarks's, which build every landmark at every stage and took 264 s of
   #          `lib`'s 972 (2026-12-23). They need the same dependencies as `core`, so they read its
   #          caches and save none.
@@ -377,7 +378,6 @@ jobs:
             filter: "world_consistency::"
             group: lib
             save: true
-            railways: true
           - shard: lib
             packages: -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_bench -p timefly_geom -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_homes -p timefly_texgen -p timefly_score --lib
             filter: "--skip world_consistency::"
@@ -439,37 +439,44 @@ jobs:
       - name: Tests (${{ matrix.shard }})
         run: cargo test --locked --profile ci-test ${{ matrix.packages }} -- ${{ matrix.filter }}
 
-      # The railway coverage check runs here rather than in `real-data (game)`: its test is in
-      # the timefly_shell lib (which `timefly` links), and it reads only the railway tiles, not
-      # the bake. In the game job it compiled that binary from scratch (about 3 minutes,
-      # 2026-12-15) to run 16 s.
+      # The steps below run single ignored tests with the build step's whole package list, not
+      # `-p` with the test's own crate. Cargo picks the dependencies' features from the packages
+      # named, so a shorter list compiled Bevy and our crates again, for 4.5 to 7 minutes a
+      # step (2026-12-28).
+      #
+      # The railway coverage check runs in this shard because its test is in the timefly_shell
+      # lib's test binary, which only this shard builds. It reads only the railway tiles, not
+      # the bake.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        if: matrix.railways
+        if: matrix.shard == 'lib'
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
       - uses: ./.github/actions/railways
-        if: matrix.railways
+        if: matrix.shard == 'lib'
       - name: Check railway coverage across continents and eras
-        if: matrix.railways
+        if: matrix.shard == 'lib'
         run: |
           uv run --script tools/bakers/test_urban_rail.py
           export TIMEFLY_STAGED_RAILWAYS="$RUNNER_TEMP/staged-railways"
           uv run --script packaging/stage_railways.py crates/timefly/assets/railways "$TIMEFLY_STAGED_RAILWAYS"
-          cargo test --locked --profile ci-test -p timefly_shell --lib railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
+          set -o pipefail
+          cargo test --locked --profile ci-test ${{ matrix.packages }} -- --ignored --exact \
+            railways::tests::shipped_network_spans_six_continents_and_both_eras | tee "$RUNNER_TEMP/railway-result"
+          test "$(grep -c '^test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/railway-result")" -eq 1
 
       - name: Check survey downloads, offline replay and historical dates
         if: matrix.shard == 'lib' && needs.changes.outputs.surveys == 'true'
         run: |
           set -o pipefail
           run_survey_test() {
-            cargo test --locked --profile ci-test -p "$1" --lib -- --ignored --exact "$2" | tee "$RUNNER_TEMP/survey-result"
-            grep -Fq 'test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result"
+            cargo test --locked --profile ci-test ${{ matrix.packages }} -- --ignored --exact "$1" | tee "$RUNNER_TEMP/survey-result"
+            test "$(grep -c '^test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result")" -eq 1
           }
-          run_survey_test timefly_shell downloads::tests::buildings_then_offline
+          run_survey_test downloads::tests::buildings_then_offline
           python3 packaging/fetch_osm_history.py crates/timefly/assets
           python3 packaging/check_survey_bundles.py crates/timefly/assets
-          run_survey_test timefly_settlement survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
+          run_survey_test survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
 
       - name: Save incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
