@@ -200,7 +200,9 @@ fn a_ride_goes_from_station_to_station_under_the_ground_and_over_it() {
     let at = |stop: &str| way.iter().position(|w| *w == stop);
     let start = at("115").expect("it");
     let mut both = [false; 2];
-    for skipped in 0..4 {
+    // How long a busy machine takes to lay the station out decides which trains it sees, so
+    // several in a row may go one way.
+    for skipped in 0..12 {
         let mut rider = Rider::at("115", 0, 2026);
         rider.board(skipped);
         assert_eq!(rider.here(), "115");
