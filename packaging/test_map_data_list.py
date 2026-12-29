@@ -77,8 +77,23 @@ def test_only_other_data_is_written_with_what_there_is_to_try(tmp_path):
     assert (out / "changed-packs.txt").read_text().split() == ["0.rds", "0.rds", "1.rds", "railways/0.rds"]
     tables = {table: (package / "data" / table).read_text() for table in TABLES}
     assert tables == {TABLES[0]: "a package", TABLES[1]: "newer", TABLES[2]: "newer"}
+    # The package's build refuses a table that is not the one pinned beside it.
+    assert map_data_list.tables(package) == made["tables"]
 
     assert not map_data_list.write(package, newer, tmp_path / "again", "d" * 40, "29 December 2026", made)
+
+
+def test_a_changed_table_can_move_into_or_out_of_the_data_repository(tmp_path):
+    package, newer = checkout(tmp_path / "p", "a package"), checkout(tmp_path / "n", "newer")
+    for root in (package, newer):
+        (root / "data/golf").mkdir()
+        (root / "data/golf/index.json").write_text("newer")
+    pin = {"roads/modern/index.json": digest(b"newer")}
+    (newer / "data/tables/packs.json").write_text(json.dumps(pin))
+    assert map_data_list.write(package, newer, tmp_path / "out", "c" * 40, DAY)
+    assert json.loads((package / "data/tables/packs.json").read_text()) == pin
+    made = json.loads((tmp_path / "out/list.json").read_text())
+    assert map_data_list.tables(package) == made["tables"]
 
 
 def test_a_checkout_gives_itself_its_own_data():

@@ -6,7 +6,7 @@ PACKAGE and NEWER are checkouts of this repository with their tables fetched: at
 commit, and at a later one that the data is to come from, which must be on GitHub and stay there.
 Writes OUT/list.json, which the game reads as `downloads::map_data::List`, and
 OUT/changed-packs.txt, the names of the packs to try with the package's code. For that the changed
-tables are also copied into PACKAGE's data. Writes nothing if the data is the same as in LIST, the
+tables and their pins are also copied into PACKAGE's data. Writes nothing if the data is the same as in LIST, the
 last one published for this package, or without one the same as in the package.
 
 What the game's surveyed streets, railways, buildings, industry and golf courses are made of comes
@@ -117,6 +117,19 @@ def changed_packs(package, newer):
 
 
 @traced
+def give_tables(package, newer, paths):
+    """Put the tables `paths` of `newer` in `package`, with their pins, which its build checks."""
+    pinned = package / "data/tables/packs.json"
+    old, new = (json.loads((c / "data/tables/packs.json").read_bytes()) for c in (package, newer))
+    for path in paths:
+        shutil.copyfile(newer / "data" / path, package / "data" / path)
+        old.pop(path, None)
+        if path in new:
+            old[path] = new[path]
+    pinned.write_text(json.dumps(old, indent=1, sort_keys=True) + "\n")
+
+
+@traced
 def write(package, newer, out, commit, date, published=None):
     """Whether there was anything to write."""
     made, own = (build(package, checkout, commit, date) for checkout in (newer, package))
@@ -126,9 +139,8 @@ def write(package, newer, out, commit, date, published=None):
     (out / "list.json").write_text(json.dumps(made, indent=1) + "\n")
     names = sorted(changed_packs(package, newer))
     (out / "changed-packs.txt").write_text("".join(f"{name}\n" for name in names))
-    for path, pin in made["tables"].items():
-        if pin != own["tables"][path]:
-            shutil.copyfile(newer / "data" / path, package / "data" / path)
+    changed = [path for path, pin in made["tables"].items() if pin != own["tables"][path]]
+    give_tables(package, newer, changed)
     return True
 
 

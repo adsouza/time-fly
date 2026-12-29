@@ -25,6 +25,8 @@ on:
       - 'data/landmarks/ohm/**'
       - 'data/railways/**'
       - 'data/roads/**'
+      - '.github/workflows/map-data.yml'
+      - 'packaging/map_data_list.py'
   # The data can have changed since the commit that a new package was made from.
   workflow_run:
     workflows: [mac-package]
