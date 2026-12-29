@@ -10,7 +10,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos, ducks |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
-| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips and roses in farm fields |
+| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, Venus flytraps, and the flowers of meadows, scrub and house walls |
 | `groves.json` | `crates/timefly_core/src/vegetation/cherries.rs` | Groves of flowering cherries people planted, from Mount Yoshino to Washington's Tidal Basin |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
@@ -107,6 +107,15 @@ A spot is in a range when any of its boxes holds it.
   [the Damascus rose's way to Kazanlak in the 17th century](https://aramcoworld.com/articles/2022/the-long-wandering-of-the-damascus-rose)
   and [from Bulgaria to Isparta in the 1870s](https://www.dailysabah.com/feature/2017/07/12/centuries-old-tradition-of-rose-cultivation-continues-in-isparta). A grown bulb field stands in bands
   16 m wide, each of one of six colours.
+- `crops.json`, rapeseed: 28 in 100 of the fields in `rapeseed_belt` (in India it stands for mustard, its close
+  kin) and 12 in 100 in `rapeseed`. Those shares, the boxes' edges and China's dates are the project's own estimates; the
+  Yangtze's, grown in turn with rice, is left out because its fields are drawn as paddies. What the rest leans on:
+  [India's *sarson* in writings from as early as 2000 BCE, and Europe's lamp oil from Belgium's fields of the 17th century
+  until mineral oil replaced it in the 19th](https://core.ac.uk/download/60545714.pdf); [Rajasthan's 4.17 million hectares of rapeseed and mustard in
+  2021-22](https://epubs.icar.org.in/index.php/JOB/article/view/156795); [Canada's first crop in the Second World War, 143,000 ha in 1956 and
+  5 million in 2006, 99% of it on the prairies](https://www150.statcan.gc.ca/n1/pub/96-325-x/2007000/article/10778-eng.htm); [Britain's, which took off in the
+  1970s](https://discoveringbritain.org/activities/east-of-england/aerial-2/britain-from-the-air-rape-fields.html); and [1.4 to 1.6 million hectares each in France and Germany
+  in the 2010s](https://www.ocl-journal.org/10.1051/ocl/2013054).
 - `plants.json`, flowers: the wild ones take the place of some of the grass, moss and shrubs, only in today's kind
   of vegetation; `climbing_rose` and `garden_bougainvillea` say where and when people grew them up their houses, on
   about one house in six. How many there are is the project's own estimate. What the boxes lean on: oxeye daisies are

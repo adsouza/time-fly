@@ -1690,6 +1690,8 @@ mod tests {
         let code = |name| wesl_const_f32(TERRAIN_WESL, name);
         assert_eq!(code("FLOWER_SUNFLOWER"), f32::from(Crop::Sunflower as u8));
         assert_eq!(code("FLOWER_TULIP"), f32::from(Crop::Tulip as u8));
+        assert_eq!(code("FLOWER_ROSE"), f32::from(Crop::Rose as u8));
+        assert_eq!(code("FLOWER_RAPESEED"), f32::from(Crop::Rapeseed as u8));
         assert_eq!(code("TULIP_BAND_M"), TULIP_BAND_M as f32);
         for line in [
             format!("const FLOWER_FIELDS: u32 = {FLOWER_FIELDS}u;"),

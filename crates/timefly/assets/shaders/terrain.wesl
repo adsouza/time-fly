@@ -251,15 +251,18 @@ const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
 const RIPE_CROP: vec3<f32> = vec3<f32>(0.34, 0.28, 0.12);
 // Fields in flower, as they look from above: the blooms with some leaf showing between them. A
 // bulb field has a band of each colour (`tulip_colour` in `landuse/crops.rs`).
-const FLOWER_FIELDS: u32 = 4u;
+const FLOWER_FIELDS: u32 = 6u;
 const FLOWER_SUNFLOWER: f32 = 3.0;
 const FLOWER_TULIP: f32 = 4.0;
+const FLOWER_ROSE: f32 = 5.0;
+const FLOWER_RAPESEED: f32 = 6.0;
 const SEED_CROP: u32 = 0xa7cc91u;
 const SEED_TULIP: u32 = 0x7a11b5u;
 const TULIP_BAND_M: f32 = 16.0;
 const TULIP_COLOURS: u32 = 6u;
 const SUNFLOWERS: vec3<f32> = vec3<f32>(0.62, 0.42, 0.03);
 const ROSES: vec3<f32> = vec3<f32>(0.44, 0.17, 0.2);
+const RAPESEED: vec3<f32> = vec3<f32>(0.68, 0.6, 0.02);
 const TULIPS = array<vec3<f32>, 6>(
     vec3<f32>(0.52, 0.03, 0.03),
     vec3<f32>(0.68, 0.46, 0.04),
@@ -2332,6 +2335,14 @@ fn in_flower_box(i: u32, xz: vec2<f32>) -> bool {
     return all(xz >= box.xy) && all(xz < box.zw);
 }
 
+// The mean colour of a field of this flower (FLOWER_*).
+fn flower_mean(flower: f32) -> vec3<f32> {
+    if flower == FLOWER_SUNFLOWER { return SUNFLOWERS; }
+    if flower == FLOWER_TULIP { return TULIPS_MEAN; }
+    if flower == FLOWER_ROSE { return ROSES; }
+    return RAPESEED;
+}
+
 // The colour of the grown field of this `key` at xz, `across` its rows (m): RIPE_CROP, or its
 // flowers where the CPU plants some (`crops::choose`).
 fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> vec3<f32> {
@@ -2340,8 +2351,7 @@ fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> v
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if roll < field.x || roll >= field.y || !in_flower_box(i, xz) { continue; }
-        if field.z == FLOWER_SUNFLOWER { return SUNFLOWERS; }
-        if field.z != FLOWER_TULIP { return ROSES; }
+        if field.z != FLOWER_TULIP { return flower_mean(field.z); }
         let band = i32(floor((across + 0.4) / TULIP_BAND_M));
         let pick = unit_hash(vec2<i32>(band + key.x * 31, key.y), SEED_TULIP);
         let colour = TULIPS[min(u32(pick * f32(TULIP_COLOURS)), TULIP_COLOURS - 1u)];
@@ -2357,9 +2367,7 @@ fn mean_grown_colour(xz: vec2<f32>) -> vec3<f32> {
         let field = look.flowers[2u * i + 1u];
         if field.y <= 0.0 { break; }
         if !in_flower_box(i, xz) { continue; }
-        let tulips = select(ROSES, TULIPS_MEAN, field.z == FLOWER_TULIP);
-        let colour = select(tulips, SUNFLOWERS, field.z == FLOWER_SUNFLOWER);
-        mean = mix(mean, colour, field.y - field.x);
+        mean = mix(mean, flower_mean(field.z), field.y - field.x);
     }
     return mean;
 }
