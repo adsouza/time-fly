@@ -49,7 +49,7 @@ pub use flowers::{FLOWER_TRIANGLES, ROSE_TRIANGLES};
 pub use fungi::FUNGUS_TRIANGLES;
 pub use trees::fruit::FRUIT_TREE_TRIANGLES;
 pub(super) use trees::fruit::leaves as fruit_leaves;
-pub use trees::{Climb, Limb, browse_leaves, climb, perch_ring};
+pub use trees::{Climb, LEAVES_END, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
 
 use bevy::prelude::*;
