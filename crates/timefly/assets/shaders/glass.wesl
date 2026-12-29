@@ -9,12 +9,15 @@
 //
 // Close up, the floors' dark spandrels and the mullions between the panes are drawn over the
 // glass, fading to their average tone where they shrink under a pixel.
+//
+// Stained glass draws with the same material and no lines (`window_glow`): seen from within a
+// church it glows with the day behind it, and from without with the lamps, at night above all.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::mesh_functions::get_tag;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
-import bevy_pbr::render::mesh_view_bindings::{lights, fog};
+import bevy_pbr::render::mesh_view_bindings::{view, lights, fog};
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
@@ -23,12 +26,14 @@ struct GlassLook {
     tint: vec4<f32>,
     // x: the ambient light's brightness (cd/m²), which the zenith's colour is multiplied by;
     // y: how bright the mirrored ground is, as a share of the horizon's colour;
-    // z: how far the spandrels and mullions darken the glass; w: unused.
+    // z: how far the spandrels and mullions darken the glass; w: how far (stops) the camera's
+    // exposure falls in a whole night.
     sky: vec4<f32>,
     // x: the floors' height (m); y: the mullions' spacing (m); z: the spandrel's share of a
     // floor; w: the mullion's share of a bay.
     grid: vec4<f32>,
-    // rgb: how brightly the glass glows with the lamps behind it lit, on its own colour; w: unused.
+    // rgb: how brightly the glass glows with the lamps behind it lit, on its own colour; w: 0 for a
+    // curtain wall, or the side that stained glass is seen from.
     glow: vec4<f32>,
 }
 
@@ -36,6 +41,27 @@ struct GlassLook {
 
 // The fog mode that means no fog (bevy_pbr mesh_view_types `FOG_MODE_OFF`).
 const FOG_OFF: u32 = 0u;
+
+// `glow.w` of stained glass seen from inside its church, and from outside.
+const STAINED_INSIDE: f32 = 1.0;
+const STAINED_OUTSIDE: f32 = 2.0;
+// By day, how much of its glow the outside of stained glass has once the church's lamps are on;
+// at night, how much the inside keeps.
+const STAINED_LAMPS: f32 = 0.22;
+const STAINED_NIGHT: f32 = 0.3;
+
+// How strongly glass glows on its own colour, with the lamps behind it at `level`.
+fn window_glow(level: f32) -> f32 {
+    let night = clamp(-view.color_grading.exposure / max(look.sky.w, 1e-3), 0.0, 1.0);
+    if look.glow.w == STAINED_INSIDE {
+        return mix(1.0, STAINED_NIGHT, night);
+    }
+    if look.glow.w == STAINED_OUTSIDE {
+        // As bright on the screen in the dark as it was made.
+        return mix(STAINED_LAMPS * level, 0.6 * exp2(look.sky.w * night), night);
+    }
+    return level;
+}
 
 // The share of a repeat of `period` that a line of share `width` covers at `x`, box filtered
 // over the pixel's footprint `w`: the line where it is wider than a pixel, its average
@@ -74,13 +100,13 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
 
     // The windows of a building the fly may enter glow as its lamps come on (landmarks/lamps.rs):
     // the mesh's tag, 0 (out, as all other glass is) to 255.
-    @if(VERTEX_OUTPUT_INSTANCE_INDEX)
-    {
-        let level = f32(get_tag(in.instance_index)) / 255.0;
-        let glow = pbr_input.material.base_color.rgb * look.glow.rgb * level;
-        let emissive = pbr_input.material.emissive;
-        pbr_input.material.emissive = vec4<f32>(emissive.rgb + glow, emissive.a);
+    var level = 0.0;
+    @if(VERTEX_OUTPUT_INSTANCE_INDEX) {
+        level = f32(get_tag(in.instance_index)) / 255.0;
     }
+    let glow = pbr_input.material.base_color.rgb * look.glow.rgb * window_glow(level);
+    let emissive = pbr_input.material.emissive;
+    pbr_input.material.emissive = vec4<f32>(emissive.rgb + glow, emissive.a);
 
     let lit = apply_pbr_lighting(pbr_input);
 

@@ -220,11 +220,11 @@ pub type GlassMaterial = ExtendedMaterial<StandardMaterial, GlassExtension>;
 pub struct GlassLook {
     /// rgb: mirrored sky tint (linear); w: glass f0.
     pub tint: Vec4,
-    /// x: ambient; y: ground share; z: frame darken; w: unused.
+    /// x: ambient; y: ground share; z: frame darken; w: stops the exposure falls at night.
     pub sky: Vec4,
     /// x: floor height (m); y: mullion width (m); z: spandrel share; w: mullion share.
     pub grid: Vec4,
-    /// rgb: interior lamp glow; w: unused.
+    /// rgb: interior lamp glow; w: 0, or 1 for stained glass seen from inside, 2 from outside.
     pub glow: Vec4,
 }
 

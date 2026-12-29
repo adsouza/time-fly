@@ -37,6 +37,7 @@ pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
         Finish::Asphalt => Some((Surface::Asphalt, ROAD_REPEAT_M, 0.75, 0.0)),
         Finish::Matte
         | Finish::Glass
+        | Finish::Stained(_)
         | Finish::Falls
         | Finish::Pond
         | Finish::Flare

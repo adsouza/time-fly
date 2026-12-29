@@ -262,13 +262,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.dial(WHITE, [0., -37., 12., 12.], 0., 83.);
             s.portico(WHITE, [0., 42., 23., 9.], 0., 21.);
         }
-        "sainte-chapelle" => {
-            s.pitched(PALE, [0., 0., 16.2, 36.], 34.);
-            s.block(TILE, [0., 1., 3., 3.], 30., 40.);
-            s.taper(TILE, [0., 1., 3.6, 3.6], 40., 75., [0.1, 0.1]);
-            s.belfry(PALE, [7., 15., 3., 3.], 0., 37.);
-            s.belfry(PALE, [-7., 15., 3., 3.], 0., 37.);
-        }
+        "sainte-chapelle" => sainte_chapelle::sainte_chapelle(s),
         "saint-quentin-en-yvelines-velodrome" => {
             s.arena(WHITE, [0., 0., 126., 145.], 0., 25.);
             s.drum(GLASS, [0., 64., 79., 21.], 0., 16.);

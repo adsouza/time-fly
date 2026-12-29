@@ -230,6 +230,14 @@ const WINDOWS_LIT: f32 = 0.38;
 const WINDOW_GROUP: vec2<u32> = vec2<u32>(4u, 3u);
 const LAMP_WARM: vec3<f32> = vec3<f32>(1.0, 0.50, 0.15);
 const LAMP_WHITE: vec3<f32> = vec3<f32>(0.80, 0.72, 0.52);
+// A church's stained glass with the light behind it (linear), what it comes to from far off, and how
+// much of it shows from outside by day.
+const STAINED_BLUE: vec3<f32> = vec3<f32>(0.05, 0.13, 0.95);
+const STAINED_RUBY: vec3<f32> = vec3<f32>(0.95, 0.04, 0.05);
+const STAINED_GOLD: vec3<f32> = vec3<f32>(1.0, 0.52, 0.08);
+const STAINED_GREEN: vec3<f32> = vec3<f32>(0.06, 0.5, 0.16);
+const STAINED_MEAN: vec3<f32> = vec3<f32>(0.37, 0.135, 0.3);
+const STAINED_DULL: f32 = 0.09;
 const FACADE_HUES: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
     vec3<f32>(1.0, 1.0, 1.0),
     vec3<f32>(0.78, 0.74, 0.74),
@@ -606,10 +614,45 @@ fn timber_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, seed: u32,
     return vec4<f32>(colour, 0.5 * glass_share * detail);
 }
 
-// A church's wall `head` metres tall: tall round-headed lights between buttresses.
-fn church_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, wall: vec3<f32>) -> vec4<f32> {
+// The colour of a church window's stained glass at `p` (m) on its wall, a pixel `w` across: round
+// pictures up each light, a field of diamonds behind them, and lead between; from farther off,
+// what those come to.
+fn stained_panes(p: vec2<f32>, w: f32, seed: u32) -> vec3<f32> {
+    let cell = vec2<f32>(0.55, 0.62);
+    let at = p / cell;
+    let id = floor(at);
+    let q = (at - id - 0.5) * cell;
+    let own = pcg(seed ^ (bitcast<u32>(i32(id.y)) * 0x9e3779b1u) ^ (bitcast<u32>(i32(id.x)) * 0x165667b1u));
+    let r = length(q);
+    let field = select(STAINED_BLUE, STAINED_RUBY, (u32(i32(id.x) + 4096) & 1u) == 1u);
+    // Quarters of a picture, each its own colour.
+    let quarter = u32(q.x > 0.0) + 2u * u32(q.y > 0.0);
+    var hues = array<vec3<f32>, 4>(STAINED_GOLD, STAINED_BLUE, STAINED_RUBY, STAINED_GREEN);
+    let picture = hues[(quarter + (own & 3u)) & 3u];
+    let slant = abs(fract(vec2<f32>(q.x + q.y, q.x - q.y) / 0.155) - 0.5);
+    let lead = max(1.0 - smoothstep(0.012, 0.03, abs(r - 0.21)),
+        step(0.21, r) * (1.0 - smoothstep(0.05, 0.12, min(slant.x, slant.y))));
+    let near = mix(select(field, picture, r < 0.21), vec3<f32>(0.0), 0.85 * lead);
+    // From across the street, broad patches of red and of blue; from across the town, one colour.
+    let patch_id = vec2<u32>(vec2<i32>(floor(0.5 * at)));
+    let red = (pcg(seed ^ (patch_id.y * 0x9e3779b1u) ^ (patch_id.x * 0x165667b1u)) & 1u) == 1u;
+    let lean = 0.31 * (STAINED_RUBY - STAINED_BLUE);
+    let broad = STAINED_MEAN + select(-lean, lean, red) * (1.0 - smoothstep(0.6, 1.8, w));
+    return mix(near, broad, smoothstep(0.1, 0.45, w));
+}
+
+// The light of a church's window whose glass is `glass`, with its candles or lamps lit: as
+// `window_light` for the dusk and the dark.
+fn church_light(glass: vec3<f32>, night: f32) -> vec3<f32> {
+    return glass * smoothstep(0.15, 0.7, night) * exp2(NIGHT_STOPS * night);
+}
+
+// A church's wall `head` metres tall: tall round-headed lights of stained glass between
+// buttresses.
+fn church_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, seed: u32,
+               wall: vec3<f32>) -> Facade {
     if p.y > head {
-        return vec4<f32>(wall, 0.0);
+        return Facade(wall, 0.0, vec3<f32>(0.0));
     }
     let aa = max(max(w.x, w.y), 0.005);
     let bays = max(1.0, round(2.0 * half / 4.2));
@@ -624,7 +667,11 @@ fn church_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, wall: vec3<f32>
     let trim = clamp((inside + 0.22) / aa + 0.5, 0.0, 1.0);
     let mullion = filtered_band(x + 0.05, aa, 0.55, 0.0, 0.1);
     let glass = light * (1.0 - mullion);
-    return vec4<f32>(mix(wall * (1.0 + 0.2 * trim), GLASS * 0.7, glass), 0.6 * glass);
+    let stained = stained_panes(vec2<f32>(x, p.y), aa, seed ^ u32((p.x + half) / pitch));
+    // By day the glass is dull from outside, its colours a hint.
+    let dull = GLASS * 0.5 + stained * STAINED_DULL;
+    return Facade(mix(wall * (1.0 + 0.2 * trim), dull, glass), 0.6 * glass,
+        church_light(stained, night_here()) * glass);
 }
 
 // The small dark windows of an older town's walls from afar, at `p` (m) on a row of houses `front`
@@ -1313,6 +1360,11 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     var albedo = select(base * jitter * hue, opening_colour, painted);
     var glazing = 0.0;
     var lamps = vec3<f32>(0.0);
+    if code == OPENINGS_CHAPEL && o.x > 0.5 {
+        let stained = stained_panes(in.face_m, pixel, seed);
+        albedo = opening_colour + stained * STAINED_DULL;
+        lamps = church_light(stained, night_here());
+    }
     if modern {
         let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
         let finish = facade_colour(in.face_m, in.openings.y, in.openings.z,
@@ -1353,7 +1405,9 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         if code == TIMBER_WALL {
             finish = timber_wall(in.face_m, in.openings.y, head, width, seed, albedo);
         } else if code == CHURCH_WINDOW {
-            finish = church_wall(in.face_m, in.openings.y, head, width, albedo);
+            let church = church_wall(in.face_m, in.openings.y, head, width, seed, albedo);
+            finish = vec4<f32>(church.colour, church.glazing);
+            lamps = church.light;
         } else if code == DORMER {
             finish = vec4<f32>(mix(SASH_PAINT, GLASS, 0.6), 0.4);
         } else {
