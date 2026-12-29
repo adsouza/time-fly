@@ -1,11 +1,13 @@
-//! How the trucks drive: they keep to their lanes, slow for bends, keep their distance, and let
-//! each other in where a slip road joins. Pure motion over the region's frame; the scene draws
+//! How the trucks drive, and the cars that drive themselves among them: they keep to their lanes,
+//! slow for bends, keep their distance, and let each other in where a slip road joins. Pure motion over the region's frame; the scene draws
 //! the trucks where [`Truck::rig`] puts them.
 use bevy_math::DVec3;
 
 use super::highways::{Network, Run};
 use super::{Manners, Tractor};
+use crate::transport::buses::cars::Car;
 use crate::transport::buses::drive::Dice;
+use crate::transport::buses::kinds::{Kind, Mix};
 
 mod fleet;
 mod track;
@@ -15,6 +17,10 @@ use track::Track;
 
 /// How a truck speeds up, slows for what it sees coming, and brakes at the hardest (m/s²).
 const SPEED_UP: f64 = 0.5;
+/// A car speeds up like this, and cruises at these speeds (m/s) about the 65 mph that most cities'
+/// freeways allow.
+const CAR_SPEEDS_UP: f64 = 1.4;
+const CAR_CRUISE: [f64; 2] = [27.0, 29.5];
 const SLOW_DOWN: f64 = 1.3;
 const BRAKE: f64 = 3.0;
 /// The gap (m) a truck leaves to one it halts behind, and how far behind it stays (s) on the
@@ -62,6 +68,36 @@ impl Tractor {
     }
 }
 
+/// What drives a highway.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Vehicle {
+    Truck(Tractor),
+    /// It is all tractor: its trailer is where that is.
+    Car(Car),
+}
+
+impl Vehicle {
+    pub fn shape(self) -> Shape {
+        match self {
+            Vehicle::Truck(tractor) => tractor.shape(),
+            Vehicle::Car(car) => {
+                let build = Kind::Car(car).build();
+                Shape {
+                    overhang: build.front_m,
+                    wheelbase: build.wheelbase_m,
+                    pin: 0.0,
+                    trailer: build.wheelbase_m,
+                    length: build.length_m,
+                }
+            }
+        }
+    }
+
+    pub fn is_car(self) -> bool {
+        matches!(self, Vehicle::Car(_))
+    }
+}
+
 /// Where a part of a truck stands: a point on the road, and the unit vectors ahead and to the
 /// right along it.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -85,15 +121,18 @@ pub struct World<'a> {
     pub manners: Manners,
     /// The most trucks at once.
     pub most: usize,
+    /// The cars among them, and the most of those at once.
+    pub cars: Mix,
+    pub most_cars: usize,
     /// Whether the player could see something at a place appear or vanish.
     pub seen: &'a dyn Fn(DVec3) -> bool,
 }
 
-/// One truck on the road.
+/// One truck on the road, or one car.
 #[derive(Clone, Debug)]
 pub struct Truck {
     pub id: u32,
-    pub tractor: Tractor,
+    pub vehicle: Vehicle,
     track: Track,
     /// Where its front is (m along its track).
     front_m: f64,
@@ -123,24 +162,27 @@ fn following(gap: f64, speed: f64) -> f64 {
 }
 
 impl Truck {
-    /// A truck whose front is `at` metres along `run` in lane `lane`.
+    /// A truck or car whose front is `at` metres along `run` in lane `lane`.
     fn new(
-        id: u32,
+        (id, vehicle): (u32, Vehicle),
         (run, at, lane): (Run, f64, u8),
         world: &World,
         good: &[bool],
         mut dice: Dice,
     ) -> Option<Truck> {
-        let tractor = world.manners.tractor;
-        let length = tractor.shape().length;
+        let length = vehicle.shape().length;
+        let cruise = match vehicle {
+            Vehicle::Truck(_) => world.manners.cruise,
+            Vehicle::Car(_) => CAR_CRUISE,
+        };
         let start = (at - length - 25.0).max(0.0);
         let mut truck = Truck {
             id,
-            tractor,
+            vehicle,
             track: Track::new((run, start, lane), world),
             front_m: at - start,
             speed: 0.0,
-            cruise: dice.between(world.manners.cruise),
+            cruise: dice.between(cruise),
             dice,
         };
         truck.track.lay(truck.front_m, world, good, &mut truck.dice);
@@ -158,7 +200,7 @@ impl Truck {
 
     /// Where it is: every axle is on its line.
     pub fn rig(&self) -> Rig {
-        let shape = self.tractor.shape();
+        let shape = self.vehicle.shape();
         let front = self.front_m - shape.overhang;
         let pin = front - shape.pin;
         Rig {
@@ -173,7 +215,7 @@ impl Truck {
     }
 
     fn seen(&self) -> Seen {
-        let length = self.tractor.shape().length;
+        let length = self.vehicle.shape().length;
         let back = self.front_m - length;
         let (back, _) = self.track.point_and_way(back);
         Seen {
@@ -194,9 +236,14 @@ impl Truck {
             .min(self.track.limit(self.front_m))
             .min(end)
             .min(self.behind(others));
+        let speed_up = if self.vehicle.is_car() {
+            CAR_SPEEDS_UP
+        } else {
+            SPEED_UP
+        };
         self.speed = most.clamp(
             (self.speed - BRAKE * dt).max(0.0),
-            self.speed + SPEED_UP * dt,
+            self.speed + speed_up * dt,
         );
         self.front_m += self.speed * dt;
         self.front_m -= self.track.forget(self.front_m - 40.0);
@@ -205,7 +252,7 @@ impl Truck {
     /// The fastest it may go for the trucks before it: those in its lane, and those that will be
     /// where another road joins its own.
     fn behind(&self, others: &[Seen]) -> f64 {
-        let length = self.tractor.shape().length;
+        let length = self.vehicle.shape().length;
         let mine: Vec<_> = self.track.joins(self.front_m, length).collect();
         let front = self.track.point_and_way(self.front_m).0;
         let mut most = f64::MAX;

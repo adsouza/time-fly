@@ -103,8 +103,9 @@
 //! `data/military/tank_grounds.json` names it; the region's first, if none), `AZ` degrees round
 //! from astern (default 60) and `0.25 D` above it.
 //!
-//! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
-//! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
+//! `--bus=D[,AZ]` does the same for the bus, cab, cart or self-driving car on a street nearest the
+//! region's centre when they first come, `AZ` degrees round from astern (default 60) and
+//! `0.25 D` above the road. `--car=D[,AZ]` does it for the self-driving car on a highway.
 //!
 //! `--crane=D[,AZ]` does it for the container dock nearest the region's centre, `AZ` from
 //! straight out over the water. `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
@@ -112,6 +113,10 @@
 //!
 //! `--farm=D[,AZ[,WHAT]]` does the same for the `tractor`, the `combine` or the field of `bales`
 //! (`WHAT`; whichever, if none) nearest the region's centre, out to 900 m.
+//!
+//! `--wind=D[,AZ[,WHAT]]` does the same for the `turbine`, `lattice` or the windmill of the kind
+//! `WHAT` (as `Mill` names them, in lower case: `smock`, `farmpump`; whichever, if none) nearest the
+//! region's centre, `AZ` degrees round from where it faces (default 40).
 //!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
@@ -128,6 +133,9 @@
 //! `--dumpster=D[,AZ[,K]]` does the same for the `K`th nearest dumpster with raccoons in it (from
 //! 0, the default), `AZ` degrees round from its front (default 25), looking down into it.
 //!
+//! `--climber=D[,AZ[,K]]` does the same for the `K`th nearest rose or bougainvillea up a house's
+//! wall, `AZ` degrees round from the way out of the wall (default 25).
+//!
 //! `--duck=D[,AZ[,K[,T]]]` does the same for the `K`th nearest party of ducks (`K` may name a
 //! kind instead, `Mallard`, or `Ducklings` or `Bank` for the nearest with some), `AZ` degrees round
 //! from the way its first duck faces (default 60), and holds them as they are at `T` seconds
@@ -140,8 +148,8 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `tub`, `toilet` and `towel` before a bathtub,
-//! a toilet or a towel rack, `window` in the air outside of an open window, `saloon` in a saloon
+//! room. `mirror` holds it before a looking glass, `tub`, `toilet`, `towel` and `tv` before a
+//! bathtub, a toilet, a towel rack or a television, `window` in the air outside of an open window, `saloon` in a saloon
 //! looking out at the street, `stall` in a shop open to the street, `half-doors` pushing in
 //! through a saloon's doors, and `sign` in the street before a saloon's sign. `shop` holds it on
 //! the pavement before a shop, and a trade (`baker`, `tavern`, `grocer`, ...) before one of that
@@ -408,6 +416,7 @@ use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{Fitting, HomeRooms, Role};
 use timefly::settlement::shops::{ShopWindow, Trade};
 use timefly::settlement::trucks::Trucks;
+use timefly::settlement::wind::WindDrawn;
 use timefly::settlement::{SettlementTiles, docks::Docks};
 use timefly::sky::RegionSky;
 use timefly::terrain::{
@@ -437,6 +446,7 @@ use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
+use timefly_settlement::wind::Placed;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
 /// shadow cascades settle.
@@ -2721,10 +2731,20 @@ fn follow_boat(
     }
 }
 
+/// What the camera may be beside.
+type Subjects<'w> = (
+    Res<'w, Buses>,
+    Res<'w, Trucks>,
+    Res<'w, Docks>,
+    Res<'w, FarmWork>,
+    Res<'w, WindDrawn>,
+);
+
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
 /// metres from an aircraft that flies by the clock, a little below it and facing it. Or
-/// `--bus=D[,AZ]`, `--truck=D[,AZ[,K]]` or `--farm=D[,AZ[,WHAT]]`: from a bus, a truck or what is
-/// on a field, and above it.
+/// `--bus=D[,AZ]`, `--car=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or
+/// `--wind=D[,AZ[,WHAT]]`: from a bus, a car, a truck, what is on a field or what stands in the
+/// wind, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2750,11 +2770,15 @@ enum Craft {
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
     Truck(Option<u32>, Option<usize>),
+    /// The same for the car of this number on a highway.
+    Car(Option<u32>),
     /// The middle crane of the working berth nearest the region's centre, its azimuth from
     /// straight out over the water.
     Crane,
     /// The machine or the bales on a field, once chosen by where they are.
     Farm(Option<DVec3>, OnField),
+    /// The turbine or windmill, by where it stands once chosen, and the kind wanted.
+    Wind(Option<Vec3>, Option<String>),
 }
 
 /// What `--farm` looks for.
@@ -2806,7 +2830,8 @@ impl AloftFollow {
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
-            "airship", "warplane", "balloon", "bus", "tank", "truck", "crane", "farm",
+            "airship", "warplane", "balloon", "bus", "car", "tank", "truck", "crane", "farm",
+            "wind",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2822,6 +2847,7 @@ impl AloftFollow {
             "warplane" => (Craft::Warplane(id), 3, 60.0),
             "tank" => (Craft::Tank(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
+            "car" => (Craft::Car(None), 2, 60.0),
             "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
                 let livery = id.map(|k| k.parse::<usize>().map_err(|_| ()));
@@ -2836,6 +2862,7 @@ impl AloftFollow {
                 };
                 (Craft::Farm(None, what), 3, 60.0)
             }
+            "wind" => (Craft::Wind(None, id), 3, 40.0),
             _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
@@ -2850,9 +2877,10 @@ impl AloftFollow {
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
                      --tank=<metres>[,<degrees>[,<ground>]], --bus=<metres>[,<degrees>], \
-                     --crane=<metres>[,<degrees>], \
+                     --car=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
                      --truck=<metres>[,<degrees>[,<livery>]] or \
-                     --farm=<metres>[,<degrees>[,<what>]]"
+                     --farm=<metres>[,<degrees>[,<what>]] or \
+                     --wind=<metres>[,<degrees>[,<what>]]"
             )),
         })
     }
@@ -2866,7 +2894,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks, docks, farms): (&Buses, &Trucks, &Docks, &FarmWork),
+        (buses, trucks, docks, farms, wind): (&Buses, &Trucks, &Docks, &FarmWork, &WindDrawn),
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -2910,6 +2938,11 @@ impl AloftFollow {
                 let (at, yaw) = on_road(chosen, poses)?;
                 (at, yaw + std::f64::consts::PI + azimuth)
             }
+            Craft::Car(chosen) => {
+                let poses = trucks.cars().map(|(id, p)| (id, p.at, p.ahead));
+                let (at, yaw) = on_road(chosen, poses)?;
+                (at, yaw + std::f64::consts::PI + azimuth)
+            }
             Craft::Truck(chosen, livery) => {
                 let ours = |shown: usize| livery.is_none_or(|k| k == shown);
                 let poses = trucks.poses().filter(|(_, shown, _)| ours(*shown));
@@ -2925,6 +2958,26 @@ impl AloftFollow {
                 let out = (-berth.out.y).atan2(berth.out.x);
                 let at = DVec3::new(berth.origin.x, 14.0, berth.origin.y);
                 (at, out + azimuth)
+            }
+            Craft::Wind(chosen, what) => {
+                use timefly_core::settlement::wind::Engine;
+                let name = |engine: Engine| match engine {
+                    Engine::Mill(mill) => format!("{mill:?}").to_lowercase(),
+                    turbine => format!("{turbine:?}").to_lowercase(),
+                };
+                let from = chosen.unwrap_or(Vec3::ZERO);
+                let far = |p: &&Placed| p.at.xz().distance(from.xz());
+                let wanted = |p: &&Placed| what.as_ref().is_none_or(|w| *w == name(p.engine));
+                let near = wind.standing().filter(wanted);
+                let placed = near.min_by(|a, b| far(a).total_cmp(&far(b)))?;
+                *chosen = Some(placed.at);
+                let up = match placed.engine {
+                    Engine::Mill(mill) if mill.pumps() => 6.,
+                    Engine::Mill(_) => 9.,
+                    _ => 0.75 * placed.hub_m,
+                };
+                let at = placed.at.as_dvec3() + DVec3::Y * f64::from(up);
+                (at, f64::from(placed.yaw) + azimuth)
             }
             Craft::Farm(chosen, what) => {
                 let from = chosen.unwrap_or(DVec3::ZERO).xz();
@@ -2945,19 +2998,20 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks, docks, farms): (Res<Buses>, Res<Trucks>, Res<Docks>, Res<FarmWork>),
+    (buses, trucks, docks, farms, wind): Subjects,
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let sights = (&*buses, &*trucks, &*docks, &*farms);
+    let sights = (&*buses, &*trucks, &*docks, &*farms, &*wind);
     let Some((at, out)) = follow.pose(&scene.grid, sights, time.elapsed_secs_f64()) else {
         return;
     };
     let rise = match follow.craft {
-        Craft::Bus(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
+        Craft::Bus(_) | Craft::Car(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
+        Craft::Wind(..) => 0.06,
         _ => -0.1,
     };
     fly.pos_m = at + (out + DVec3::Y * rise) * follow.distance_m;
@@ -3095,12 +3149,14 @@ impl Flotilla {
     }
 }
 
-/// What `--flock`, `--dumpster`, `--duck` and `--squirrel` look for.
+/// What `--flock`, `--dumpster`, `--climber`, `--duck` and `--squirrel` look for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Quarry {
     Flock(Option<WireBird>),
     /// The nearest dumpster with raccoons but so many.
     Dumpster(usize),
+    /// The nearest climber on a wall but so many.
+    Climber(usize),
     /// A party of ducks, and the time (s) it is held at.
     Ducks(Flotilla, f64),
     /// The nearest leap but so many, and how long (s) past its middle.
@@ -3109,7 +3165,7 @@ enum Quarry {
 
 /// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
 /// the region's centre, `AZ` degrees round from where its first bird faces, facing it; and
-/// `--dumpster` and `--squirrel` likewise.
+/// `--dumpster`, `--climber` and `--squirrel` likewise.
 #[derive(Resource, Clone)]
 struct FlockFollow {
     distance_m: f64,
@@ -3132,7 +3188,13 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 4] = ["--flock=", "--dumpster=", "--duck=", "--squirrel="];
+    const FLAGS: [&str; 5] = [
+        "--flock=",
+        "--dumpster=",
+        "--climber=",
+        "--duck=",
+        "--squirrel=",
+    ];
     let ours = |a: &String| FLAGS.iter().any(|f| a.starts_with(f));
     let Some(i) = argv.iter().position(ours) else {
         return Ok(None);
@@ -3141,7 +3203,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
     let bad = || {
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
-             --dumpster=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
+             --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
              kind>[,<s>]]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
         )
     };
@@ -3166,6 +3228,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
             (3, 50.0, Some(Quarry::Flock(bird)))
         }
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
+        "--climber" => (3, 25.0, nth().map(Quarry::Climber)),
         "--duck" => {
             let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
             let held = which.zip(number(3, Some(0.0)));
@@ -3250,6 +3313,16 @@ fn follow_flock(
                     _ => None,
                 });
                 nearest_sight(dumpsters, k)
+            }
+            Quarry::Climber(k) => {
+                let climbers = chunks.flat_map(|c| &c.street).filter_map(|p| match p {
+                    Piece::Climber(c) => {
+                        let middle = c.at.as_dvec3() + DVec3::Y * (0.5 * f64::from(c.height));
+                        Some((middle, facing(c.facing), 0.1))
+                    }
+                    _ => None,
+                });
+                nearest_sight(climbers, k)
             }
             Quarry::Ducks(which, t) => {
                 commands.insert_resource(timefly::HoldDucks(t));
@@ -3417,6 +3490,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "tub" => HomeSight::Fitting(Fitting::Bathtub),
         "toilet" => HomeSight::Fitting(Fitting::Toilet),
         "towel" => HomeSight::Fitting(Fitting::TowelRack),
+        "tv" => HomeSight::Fitting(Fitting::Television),
         "window" => HomeSight::Window,
         "living" => HomeSight::Room(Role::Living),
         "kitchen" => HomeSight::Room(Role::Kitchen),
@@ -4187,7 +4261,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--climber=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -5394,6 +5468,8 @@ mod tests {
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         let bus = parse("--bus=25").unwrap();
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
+        let car = parse("--car=9,150").unwrap();
+        assert_eq!((car.azimuth_deg, car.craft), (150.0, Craft::Car(None)));
         let tank = parse("--tank=20,-60,kubinka").unwrap();
         assert_eq!(tank.craft, Craft::Tank(Some("kubinka".into())));
         let truck = parse("--truck=30,-70,2").unwrap();
@@ -5402,7 +5478,10 @@ mod tests {
         assert_eq!(farm.craft, Craft::Farm(None, OnField::Combine));
         let any = parse("--farm=12").unwrap();
         assert_eq!(any.craft, Craft::Farm(None, OnField::Any));
+        let mill = parse("--wind=40,20,smock").unwrap();
+        assert_eq!(mill.craft, Craft::Wind(None, Some("smock".into())));
         for bad in [
+            "--wind=30,40,smock,2",
             "--farm=30,40,cow",
             "--truck=30,40,red",
             "--bus=25,40,11",
@@ -5489,6 +5568,8 @@ mod tests {
         assert_eq!(flock("--flock=4,90,HouseCrow"), crows);
         let second = (3.0, 25.0, Quarry::Dumpster(1));
         assert_eq!(flock("--dumpster=3,25,1"), second);
+        let rose = (6.0, 25.0, Quarry::Climber(0));
+        assert_eq!(flock("--climber=6"), rose);
         let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));
         assert_eq!(flock("--squirrel=2,90,0,0.2"), landing);
         let hens = Quarry::Ducks(Flotilla::WithDucklings, 12.5);

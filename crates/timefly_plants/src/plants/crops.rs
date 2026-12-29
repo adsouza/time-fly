@@ -19,7 +19,7 @@ use bevy::{
 use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_latlon, render_to_geo},
-    landuse::crops::{Crop, SEED_CROP, choose},
+    landuse::crops::{Crop, SEED_CROP, TULIP_COLOURS, choose, surveyed_key, tulip_colour},
     landuse::parcels::{parcel_at, planted_row, row_angle, unit_hash},
     settlement::{
         FieldPatch,
@@ -42,8 +42,22 @@ const WIND: u32 = 0x65ac71;
 pub(super) struct CropRow(pub Crop);
 use Crop::*;
 
+/// The rows' meshes: each crop's young and grown, but for grown tulips, which come in every
+/// colour.
 #[derive(Resource)]
-struct Models([[Handle<Mesh>; 2]; 4]);
+struct Models {
+    crops: [[Handle<Mesh>; 2]; Crop::ALL.len()],
+    tulips: [Handle<Mesh>; TULIP_COLOURS],
+}
+
+impl Models {
+    fn of(&self, row: &Row) -> &Handle<Mesh> {
+        match row.crop {
+            Tulip if row.ripe => &self.tulips[row.colour],
+            crop => &self.crops[crop as usize][usize::from(row.ripe)],
+        }
+    }
+}
 #[derive(Component)]
 struct Checked;
 
@@ -57,13 +71,13 @@ pub(super) fn install(app: &mut App) {
     );
 }
 fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
-    commands.insert_resource(Models(
-        [Wheat, Corn, Rice, Sunflower]
-            .map(|crop| [false, true].map(|ripe| meshes.add(mesh::row(crop, ripe)))),
-    ));
+    commands.insert_resource(Models {
+        crops: Crop::ALL.map(|crop| [false, true].map(|ripe| meshes.add(mesh::row(crop, ripe, 0)))),
+        tulips: std::array::from_fn(|colour| meshes.add(mesh::row(Tulip, true, colour))),
+    });
 }
 
-fn rows(rect: TileRect, mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool)) {
+fn rows(rect: TileRect, mut visit: impl FnMut(DVec2, DVec2, f32, InField, bool)) {
     let min = DVec2::from_array(rect.min_m);
     let max = min + rect.size_m;
     let mut blocks = Vec::new();
@@ -75,10 +89,10 @@ fn rows(rect: TileRect, mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool)
         blocks.push(block);
         let angle = row_angle(block);
         let axis = Vec2::from_angle(angle).as_dvec2();
-        runs(rect, DVec2::ZERO, axis, |at, _, _| {
+        runs(rect, DVec2::ZERO, axis, |at, _, across| {
             let xz = at.as_vec2().to_array();
             if let Some((key, ripe)) = planted_row(xz, block, LENGTH * 0.5) {
-                visit(at, axis, angle, key, ripe);
+                visit(at, axis, angle, InField { key, across }, ripe);
             }
         });
     }
@@ -111,7 +125,7 @@ fn runs(rect: TileRect, origin: DVec2, axis: DVec2, mut visit: impl FnMut(DVec2,
 fn farm_rows(
     rect: TileRect,
     farm: &FieldPatch,
-    mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool),
+    mut visit: impl FnMut(DVec2, DVec2, f32, InField, bool),
 ) {
     // A field track has no rows.
     if farm.strip_m <= 0. {
@@ -139,7 +153,8 @@ fn farm_rows(
         let key = strip_key(v, farm.strip_m, origin.x);
         let kind = unit_hash(key, 0x51a7e9);
         if kind >= 0.33 {
-            visit(at, axis, angle as f32, key, kind >= 0.66);
+            let place = InField { key, across: v };
+            visit(at, axis, angle as f32, place, kind >= 0.66);
         }
     });
 }
@@ -233,7 +248,7 @@ fn attach(
                 ChildOf(tile.entity),
                 CropRow(row.crop),
                 ScatterAnchor { local_m: row.at },
-                Mesh3d(models.0[row.crop as usize][row.ripe as usize].clone()),
+                Mesh3d(models.of(&row).clone()),
                 MeshMaterial3d(
                     art.material(SizeClass::Ground, PlantSurface::Foliage)
                         .clone(),
@@ -322,12 +337,22 @@ struct TileCrops<'a> {
     now: f64,
 }
 
+/// Where a row lies in its field: its crop's key, and how far (m) it is across the rows from
+/// where they are counted, which tells its band of tulips.
+#[derive(Clone, Copy)]
+struct InField {
+    key: [i32; 2],
+    across: f64,
+}
+
 /// One crop row: its crop, ripeness, anchor on the ground, tilt and heading, and its stretch
 /// along a slope.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Row {
     crop: Crop,
     ripe: bool,
+    /// Of tulips: which ([`tulip_colour`]).
+    colour: usize,
     at: DVec3,
     rotation: Quat,
     stretch: f32,
@@ -386,7 +411,7 @@ impl<'a> Planter<'a> {
         out: &mut Vec<Row>,
         p: DVec2,
         (axis, angle): (DVec2, f32),
-        key: [i32; 2],
+        InField { key, across }: InField,
         ripe: bool,
         source: FieldSource,
     ) {
@@ -399,6 +424,7 @@ impl<'a> Planter<'a> {
         if ripe && self.cut(p, key, crop, source) {
             return;
         }
+        let colour = tulip_colour(across, key);
         let (axis, angle) = heading_of(crop, axis, angle);
         let r = axis * (LENGTH as f64 * 0.5);
         let Some(y) = self.foot(p, source) else {
@@ -414,6 +440,7 @@ impl<'a> Planter<'a> {
         out.push(Row {
             crop,
             ripe,
+            colour,
             at: DVec3::new(p.x, f64::from(y) - 0.035, p.y),
             rotation,
             stretch: slope.hypot(1.),
@@ -528,8 +555,8 @@ impl<'a> Planter<'a> {
         for &field in self.mapped_crops.iter().filter(|f| f.planted()) {
             let angle = f32::from(field.axis_deg).to_radians();
             let axis = Vec2::from_angle(angle).as_dvec2();
-            let key = [field.rank as i32, i32::from(field.tint)];
-            runs(self.t.rect, DVec2::ZERO, axis, |p, _, _| {
+            let key = surveyed_key(field.tint);
+            runs(self.t.rect, DVec2::ZERO, axis, |p, _, across| {
                 let side = axis.perp() * f64::from(SPACING) * 0.5;
                 let half = axis * f64::from(LENGTH) * 0.5;
                 if self.survey.fits_crop_row(field, p, half, side) {
@@ -537,7 +564,7 @@ impl<'a> Planter<'a> {
                         out,
                         p,
                         (axis, angle),
-                        key,
+                        InField { key, across },
                         field.ripe(),
                         FieldSource::Surveyed,
                     );
@@ -557,7 +584,8 @@ impl<'a> Planter<'a> {
             let key = [(u / 24.).floor() as i32, (v / 12.).floor() as i32];
             let ripe = unit_hash(key, WIND) > 0.55;
             let angle = axis.y.atan2(axis.x) as f32;
-            self.plant(out, p, (axis, angle), key, ripe, FieldSource::Terrace);
+            let place = InField { key, across: v };
+            self.plant(out, p, (axis, angle), place, ripe, FieldSource::Terrace);
         });
     }
 
@@ -611,11 +639,12 @@ mod tests {
                 size_m: 256.,
             },
             &farm,
-            |at, axis, _, key, ripe| {
+            |at, axis, _, InField { key, across }, ripe| {
                 let [u, v] = farm.area.to_local(at.x, at.y);
                 assert!(u.abs() + f64::from(LENGTH) / 2. < 80. && v.abs() < 65. && v.abs() > 1.5);
                 assert!(axis.dot(DVec2::from_angle(-farm.area.yaw)) > 0.999);
                 assert_eq!(key, [(v / 13.).floor() as i32, -2]);
+                assert!((across - v).abs() < 1e-6);
                 let kind = unit_hash(key, 0x51a7e9);
                 assert!(kind >= 0.33);
                 assert_eq!(ripe, kind >= 0.66);
@@ -667,7 +696,7 @@ mod tests {
             assert_eq!(heading_of(Wheat, axis, angle), (axis, angle));
         }
         // An open field has yellow petals round brown discs, all on the eastern side.
-        let mesh = mesh::row(Sunflower, true);
+        let mesh = mesh::row(Sunflower, true, 0);
         let Some(bevy::mesh::VertexAttributeValues::Float32x2(uv)) =
             mesh.attribute(Mesh::ATTRIBUTE_UV_0)
         else {
@@ -679,12 +708,52 @@ mod tests {
     }
 
     #[test]
+    fn a_tulip_field_has_a_band_of_each_colour() {
+        // The painted bands and the flowers are of one hue: the same channel is the strongest,
+        // and the paint is the darker.
+        let shader = include_str!("../../../timefly/assets/shaders/terrain.wesl");
+        let painted = shader
+            .split_once("const TULIPS = array<vec3<f32>, 6>(")
+            .unwrap()
+            .1;
+        let painted = painted.split_once(");").unwrap().0;
+        let painted: Vec<Vec3> = painted
+            .split("vec3<f32>(")
+            .skip(1)
+            .map(|c| {
+                let c = c.split_once(')').unwrap().0;
+                let [r, g, b] = [0, 1, 2].map(|i| c.split(", ").nth(i).unwrap().parse().unwrap());
+                Vec3::new(r, g, b)
+            })
+            .collect();
+        assert_eq!(painted.len(), TULIP_COLOURS);
+        for (colour, paint) in painted.iter().enumerate() {
+            let petals = mesh::tulip_petals(colour);
+            assert!(
+                petals.cmpge(*paint - 0.05).all(),
+                "{colour}: {petals} {paint}"
+            );
+            let hue = |c: Vec3| c / c.max_element();
+            assert!(
+                hue(petals).distance(hue(*paint)) < 0.25,
+                "{colour}: {petals} {paint}"
+            );
+        }
+        let mean = painted.iter().sum::<Vec3>() / painted.len() as f32;
+        let line = format!(
+            "const TULIPS_MEAN: vec3<f32> = vec3<f32>({:.3}, {:.3}, {:.2});",
+            mean.x, mean.y, mean.z
+        );
+        assert!(shader.contains(&line), "{line}");
+    }
+
+    #[test]
     fn shared_breeze_keeps_roots_fixed_and_ripe_corn_has_golden_cobs() {
         use bevy::mesh::VertexAttributeValues::Float32x4;
-        for crop in [Wheat, Corn, Rice, Sunflower] {
+        for crop in Crop::ALL {
             let mut heights = Vec::new();
             for ripe in [false, true] {
-                let mesh = mesh::row(crop, ripe);
+                let mesh = mesh::row(crop, ripe, 0);
                 let pos = mesh
                     .attribute(Mesh::ATTRIBUTE_POSITION)
                     .unwrap()

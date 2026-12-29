@@ -5,6 +5,8 @@
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
+mod viewing;
+
 use crate::facade::pcg;
 use crate::layout::Role;
 use crate::patch::{Lamp, Patch, Solid, Stand};
@@ -28,7 +30,7 @@ pub struct Furniture {
     /// Each lamp with its room.
     pub lamps: Vec<(usize, Lamp)>,
     pub mirrors: Vec<Mirror>,
-    /// Where each bathtub, toilet and towel rack stands, and its room.
+    /// Where each bathtub, toilet, towel rack and television stands, and its room.
     pub fittings: Vec<(usize, Piece, Stand)>,
 }
 
@@ -367,6 +369,14 @@ fn western(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
             );
         }
         T::MidCentury => {
+            // Few had a set by 1950, and hardly anyone outside North America and Britain.
+            let set = match style.part {
+                _ if style.year.0 < 1948.0 => 0.0,
+                WorldPart::NorthAmerica => 0.35,
+                WorldPart::NorthernEurope => 0.12,
+                _ => 0.0,
+            };
+            add(living, &[(Television, set)]);
             add(
                 living,
                 &[
@@ -982,9 +992,14 @@ impl Filling<'_> {
             && !self.taken.iter().any(|t| t.meets(spread))
     }
 
+    /// One of `piece`, of a size and look of its own.
+    fn made(&mut self, piece: Piece, style: &Style) -> Model {
+        make(piece, style, pcg((self.dice.roll() * 1e6) as u32))
+    }
+
     /// Puts `piece` where it fits, if anywhere.
     fn put(&mut self, piece: Piece, style: &Style) -> bool {
-        let model = make(piece, style, pcg((self.dice.roll() * 1e6) as u32));
+        let model = self.made(piece, style);
         if model.patches.is_empty() {
             return false;
         }
@@ -1163,7 +1178,7 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
-        if matches!(piece, Bathtub | Toilet | TowelRack) {
+        if matches!(piece, Bathtub | Toilet | TowelRack | Television) {
             self.out.fittings.push((self.index, piece, stand));
         }
         self.out
@@ -1251,11 +1266,12 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
         };
         let area = floor_m2(room);
         let mut fill = Filling::new(room, n, &home.stairs, seed, &mut out);
-        let mut covered = 0.0;
         let beds = room.role == Role::Bed;
-        let (chosen, spare) = choose(list, &mut fill.dice, room.role, area);
+        let (mut chosen, mut spare) = choose(list, &mut fill.dice, room.role, area);
+        let floor = |s: &Spread| 4.0 * s.half.x * s.half.y;
+        let mut placed = fill.place_television(style, &mut chosen, &mut spare);
+        let mut covered: f32 = fill.taken.iter().rev().take(placed).map(floor).sum();
         let first = chosen.len();
-        let mut placed = 0;
         // A room still bare gets some of the spare ones too.
         for (k, piece) in chosen.into_iter().chain(spare).enumerate() {
             let enough = k >= first && placed >= FEW && covered > BARE * area;
@@ -1288,7 +1304,7 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
             covered += fill.taken[before..]
                 .iter()
                 .filter(|_| standing(piece))
-                .map(|s| 4.0 * s.half.x * s.half.y)
+                .map(floor)
                 .sum::<f32>();
         }
     }

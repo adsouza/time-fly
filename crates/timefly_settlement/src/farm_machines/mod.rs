@@ -48,7 +48,7 @@ pub struct Model {
     pub length: f32,
 }
 
-type Colour = [u8; 3];
+pub(crate) type Colour = [u8; 3];
 
 /// A machine's paint, and its wheels'.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,10 +115,10 @@ impl Driver {
 
 /// A model's parts by colour, added as they come.
 #[derive(Default)]
-struct Parts(Vec<(Colour, Builder)>);
+pub(crate) struct Parts(Vec<(Colour, Builder)>);
 
 impl Parts {
-    fn of(&mut self, colour: Colour) -> &mut Builder {
+    pub(crate) fn of(&mut self, colour: Colour) -> &mut Builder {
         let k = match self.0.iter().position(|(c, _)| *c == colour) {
             Some(k) => k,
             None => {
@@ -129,27 +129,27 @@ impl Parts {
         &mut self.0[k].1
     }
 
-    fn block(&mut self, colour: Colour, centre: [f32; 3], size: [f32; 3]) {
+    pub(crate) fn block(&mut self, colour: Colour, centre: [f32; 3], size: [f32; 3]) {
         block(self.of(colour), centre, size);
     }
 
     /// The same on either side: `centre`'s z is the right one's.
-    fn pair(&mut self, colour: Colour, [x, y, z]: [f32; 3], size: [f32; 3]) {
+    pub(crate) fn pair(&mut self, colour: Colour, [x, y, z]: [f32; 3], size: [f32; 3]) {
         for z in [-z, z] {
             self.block(colour, [x, y, z], size);
         }
     }
 
-    fn bar(&mut self, colour: Colour, a: [f32; 3], b: [f32; 3], radius: f32) {
+    pub(crate) fn bar(&mut self, colour: Colour, a: [f32; 3], b: [f32; 3], radius: f32) {
         taper(self.of(colour), a.into(), b.into(), radius, radius);
     }
 
-    fn body(&mut self, colour: Colour, slices: &[crate::trucks::Slice], cut: f32) {
+    pub(crate) fn body(&mut self, colour: Colour, slices: &[crate::trucks::Slice], cut: f32) {
         loft(self.of(colour), slices, cut);
     }
 
     /// One mesh, smooth where it is round, its colours in the vertices.
-    fn mesh(&self) -> Mesh {
+    pub(crate) fn mesh(&self) -> Mesh {
         let mut layers = self.0.iter().filter(|(_, b)| !b.is_empty()).map(|(c, b)| {
             let value = vertex_colour(*c);
             let mesh = b.smooth_mesh();

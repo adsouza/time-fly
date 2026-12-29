@@ -6,7 +6,7 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{
-    LEAF_CANOPY, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
+    LEAF_BRACT, LEAF_CANOPY, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
 };
 use crate::scene::PlantLod;
 
@@ -96,7 +96,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        15 * 3 + 6 * 2 + 9,
+        15 * 3 + 8 * 2 + 11,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -132,10 +132,11 @@ fn every_kind_has_three_variants_within_budget() {
                 continue;
             }
             assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?} {lod:?}");
-            let budget = if FUNGI.contains(&kind) {
-                FUNGUS_TRIANGLES
-            } else {
-                triangle_budget(kind.class(), lod).unwrap()
+            let budget = match kind {
+                _ if FUNGI.contains(&kind) => FUNGUS_TRIANGLES,
+                PlantKind::Daisy | PlantKind::WildTulip => FLOWER_TRIANGLES,
+                PlantKind::WildRose if lod == PlantLod::Full => ROSE_TRIANGLES,
+                _ => triangle_budget(kind.class(), lod).unwrap(),
             };
             let mut shapes = BTreeSet::new();
             for (i, v) in variants.iter().enumerate() {
@@ -209,16 +210,18 @@ fn parts_are_coded() {
                         );
                         assert!((0.0..=1.0).contains(&uv[0]), "{kind:?} {lod:?} {i}: {uv:?}");
                         assert!((0.0..=1.6).contains(&uv[1]), "{kind:?} {lod:?} {i}: {uv:?}");
-                    } else if part == PlantPart::Fungus {
+                    } else if part == PlantPart::Painted {
                         // Its own colour, in the UV and the alpha.
                         assert!([uv[0], uv[1], c[3]].iter().all(|u| (0.0..=1.0).contains(u)));
                     } else {
-                        let tone = if part == PlantPart::Leaf && kind == PlantKind::Larch {
-                            LEAF_LARCH
-                        } else {
-                            LEAF_CANOPY
+                        let tones: &[f32] = match (part, kind) {
+                            (PlantPart::Leaf, PlantKind::Larch) => &[LEAF_LARCH],
+                            (PlantPart::Leaf, PlantKind::Bougainvillea) => {
+                                &[LEAF_BRACT, LEAF_CANOPY]
+                            }
+                            _ => &[LEAF_CANOPY],
                         };
-                        assert_eq!(c[3], tone, "{kind:?} {lod:?} {i}: {part:?}");
+                        assert!(tones.contains(&c[3]), "{kind:?} {lod:?} {i}: {part:?}");
                         assert!(
                             uv.iter().all(|u| (0.0..=1.0).contains(u)),
                             "{kind:?} {lod:?} {i}: uv {uv:?}"
@@ -338,7 +341,11 @@ fn kinds_are_built_from_their_parts() {
             GrassTuft | EarlyStalk => &[Grass],
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
-            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom => &[Fungus],
+            Bougainvillea => &[Bark, Leaf],
+            WildRose => &[Bark, Leaf, Painted],
+            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip => {
+                &[Painted]
+            }
             Prototaxites => &[Cap],
             MicrobialMat => &[Rock],
             Boulder => unreachable!(),
@@ -353,6 +360,8 @@ fn kinds_are_built_from_their_parts() {
                 | BroadleafTree
                 | Ginkgo
                 | Shrub
+                | WildRose
+                | Bougainvillea
                 | GiantClubmoss
                 | Mangrove
                 | Larch

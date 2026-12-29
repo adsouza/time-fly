@@ -10,8 +10,8 @@ crop turns up, rarity, and where on a tile it stands.
 | `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos, ducks |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
-| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice and sunflowers in farm fields |
-| `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
+| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips and roses in farm fields |
+| `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, Venus flytraps, and the flowers of meadows, scrub and house walls |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
 | `farm_machines.json` | `crates/timefly_core/src/settlement/farm_work/mod.rs` | Tractors and combine harvesters on the fields, and the bales, stooks and haycocks a harvest leaves |
@@ -97,6 +97,25 @@ A spot is in a range when any of its boxes holds it.
   [France's from the late 1970s, most of it in the south-west](https://www.isasunflower.org/fileadmin/documents/aaProceedings/18thISAArgentina-vol1/Markets/Current_uses_and_markets_of_the_French_Sunflower_production__1_.pdf);
   and [Manitoba's first crushing plant by 1946 and the boom in the United States in the 1970s](https://sunflowernsa.com/all-about/history/).
   The other dates are rough.
+- `crops.json`, tulips and roses: like the sunflowers, a share of the fields outside the paddies: six in ten in
+  `tulip_heart`, a quarter in `tulip` and in `rose`. Those shares, the boxes' edges and the dates not named here are
+  the project's own estimates. What they lean on: [the history of Dutch bulb growing](https://www.dbnl.org/tekst/_jaa030199401_01/_jaa030199401_01_0011.php)
+  (round Haarlem from the late 1500s, the Bollenstreek from about 1850, Limmen from the end of the 1800s, the Anna Paulownapolder
+  about 1915, West Friesland after the First World War, the IJsselmeer's polders by the 1950s);
+  [Statistics Netherlands on the 12,000 ha of 2015](https://www.cbs.nl/en-gb/news/2016/12/substantial-increase-flower-bulb-growing-since-1980);
+  [the Damascus rose's way to Kazanlak in the 17th century](https://aramcoworld.com/articles/2022/the-long-wandering-of-the-damascus-rose)
+  and [from Bulgaria to Isparta in the 1870s](https://www.dailysabah.com/feature/2017/07/12/centuries-old-tradition-of-rose-cultivation-continues-in-isparta). A grown bulb field stands in bands
+  16 m wide, each of one of six colours.
+- `plants.json`, flowers: the wild ones take the place of some of the grass, moss and shrubs, only in today's kind
+  of vegetation; `climbing_rose` and `garden_bougainvillea` say where and when people grew them up their houses, on
+  about one house in six. How many there are is the project's own estimate. What the boxes lean on: oxeye daisies are
+  [native to Europe and western Asia, came to North America in the late 1700s and were common there by 1800](https://inspection.canada.ca/en/plant-health/seeds/seed-testing-and-grading/seeds-identification/leucanthemum-vulgare),
+  and have [spread to Australia and New Zealand](https://en.wikipedia.org/wiki/Leucanthemum_vulgare); wild tulips come from
+  [Central Asia's mountains and reach the Middle East, southern Europe and North Africa](https://pmc.ncbi.nlm.nih.gov/articles/PMC11686166/);
+  roses are [shrubs of the cooler Northern Hemisphere, and the climber 'Gloire de Dijon' dates from 1853](https://www.treesandshrubsonline.org/articles/rosa/);
+  bougainvillea is [native to South America from Brazil and Peru to Argentina, and was spread from Europe's nurseries and Kew in the 19th
+  century](https://en.wikipedia.org/wiki/Bougainvillea), after [Commerson found it at Rio in the 1760s](https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/AB/Bougainvillea).
+  Frost keeps it off houses higher than 500 m above the sea, or 2,200 m within 28° of the equator.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept

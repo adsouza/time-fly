@@ -7,6 +7,7 @@ use timefly_core::deep_time::PRESENT_YEAR_CE;
 use timefly_core::discoveries::Find;
 use timefly_core::terrain::LodSettings;
 use timefly_core::transport::buses::Town;
+use timefly_core::transport::buses::cars::Car;
 use timefly_core::transport::buses::carts::Cart;
 use timefly_core::transport::buses::laid::Way;
 use timefly_settlement::ranking::Ranking;
@@ -181,7 +182,7 @@ fn app_on_ground(lat: f64, lon: f64, year: i32, ground_m: f32) -> (App, FrameBas
             ..default()
         })
         .init_resource::<Mobile>()
-        .add_systems(Update, (drive, mobile::collect).chain())
+        .add_systems(Update, (drive, spin, mobile::collect).chain())
         .add_systems(Update, street_detail::draw.after(drive));
     let basis = grid.spec.frame().basis();
     app.world_mut().insert_resource(crate::scene::PlantView {
@@ -333,8 +334,8 @@ fn an_ambulance_on_a_call_flashes_and_wails() {
             app.update();
             let buses = app.world().resource::<Buses>();
             let Some(local) = &buses.local else { continue };
-            assert!(local.fleet.buses.len() <= 2);
-            for bus in &local.fleet.buses {
+            let ambulances = |b: &&Bus| b.kind.is_ambulance();
+            for bus in local.fleet.buses.iter().filter(ambulances) {
                 assert_eq!(bus.kind, kind);
                 let drawn = &local.drawn[&bus.id];
                 let lit = |turn: bool| {
@@ -358,9 +359,69 @@ fn an_ambulance_on_a_call_flashes_and_wails() {
         }
         println!("{year}: {turns:?} {calls} {quiet}");
         assert!(turns[0] > 50 && turns[1] > 50, "{year}: {turns:?}");
-        let found = found(&mut app);
-        assert!(found.keys().all(|f| *f == Find::bus(kind)), "{found:?}");
     }
+}
+
+#[test]
+fn new_yorks_cabs_are_those_of_the_year() {
+    for (year, cars) in [
+        (1929, &[Car::ModelK][..]),
+        (1950, &[Car::CheckerA4]),
+        (1974, &[Car::Marathon]),
+        (1991, &[Car::Caprice]),
+        (present(), &[Car::Suv, Car::Minivan]),
+    ] {
+        let mut app = app_at(40.757, -73.985, year);
+        for _ in 0..400 {
+            app.update();
+        }
+        let found = found(&mut app);
+        let cabs = |c: &Car| found.get(&Find::bus(Kind::Car(*c))).copied();
+        let ours: usize = cars.iter().filter_map(cabs).sum();
+        assert!(ours > 10, "{year}: {found:?}");
+        let theirs: usize = Car::ALL.iter().filter_map(cabs).sum();
+        assert_eq!(ours, theirs, "{year}: {found:?}");
+        let mut sounds = app.world_mut().query::<&SoundLoop>();
+        let engine = |s: &SoundLoop| s.voice.cue == Cue::DieselTrain;
+        assert!(sounds.iter(app.world()).any(engine), "{year}");
+    }
+}
+
+#[test]
+fn cars_drive_themselves_about_phoenix_under_lidars_that_turn() {
+    const PHOENIX: (f64, f64) = (33.448, -112.074);
+    let mut app = blocks_app(PHOENIX, present(), false);
+    let mut turns = std::collections::HashSet::new();
+    for _ in 0..400 {
+        app.update();
+        let mut lidars = app.world_mut().query::<(&Spins, &Transform)>();
+        for (_, at) in lidars.iter(app.world()) {
+            assert!(at.translation.y > 1.5, "{at:?}");
+            assert!((at.up().y - 1.0).abs() < 1e-5, "{at:?}");
+            turns.insert((at.rotation.to_euler(EulerRot::YXZ).0 * 4.0) as i32);
+        }
+    }
+    assert!(turns.len() > 15, "{turns:?}");
+    let found = found(&mut app);
+    let robots = |c: &Car| found.get(&Find::bus(Kind::Car(*c))).copied();
+    let cars: usize = [Car::Robotaxi, Car::RobotaxiVan]
+        .iter()
+        .filter_map(robots)
+        .sum();
+    assert!(
+        cars > 6 && cars == found.values().sum::<usize>(),
+        "{found:?}"
+    );
+    assert_eq!(count::<Spins>(&mut app), cars);
+    let mut sounds = app.world_mut().query::<&SoundLoop>();
+    let hums = |s: &SoundLoop| s.voice.cue == Cue::ElectricTrain;
+    assert!(sounds.iter(app.world()).all(hums));
+    // They came long after 1991.
+    let mut app = blocks_app(PHOENIX, 1991, false);
+    for _ in 0..100 {
+        app.update();
+    }
+    assert_eq!(count::<Body>(&mut app), 0);
 }
 
 #[test]

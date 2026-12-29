@@ -12,6 +12,8 @@ const TERRAIN: &str = include_str!("../../assets/shaders/terrain.wesl");
 const PARCELS_ENTRY: &str = r#"
 fn parcel_meets_landmark(_c: vec2<f32>, _a: vec2<f32>, _h: vec2<f32>, _r: vec2<u32>) -> bool { return false; }
 fn parcel_meets_town(_c: vec2<f32>, _a: vec2<f32>, _h: vec2<f32>, _r: vec2<u32>) -> bool { return false; }
+fn grown_colour(_p: vec2<f32>, _k: vec2<i32>, _a: f32, _f: f32) -> vec3<f32> { return RIPE_CROP; }
+fn mean_grown_colour(_p: vec2<f32>) -> vec3<f32> { return RIPE_CROP; }
 
 @group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
 @group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;

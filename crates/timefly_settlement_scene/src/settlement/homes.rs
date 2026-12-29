@@ -35,6 +35,7 @@ use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::city::street_detail::{KERB_M, SIDEWALKS_FROM_CE};
 use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
+use timefly_homes::broadcast::Programme;
 use timefly_homes::build::{Hour, Inside, Space, habits, inside};
 use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
@@ -56,7 +57,7 @@ use super::darks::{OpenShops, ShopKey, darken};
 use super::finishes::Finish;
 use super::kits::{Facade, shipped_kits};
 use super::meshes::{MESHES, balconies};
-use super::patterns::Patterns;
+use super::patterns::{self, Patterns, TvPicture};
 use super::pools::SettlementAssets;
 use super::tiles::{SettlementTileSystems, SettlementTiles};
 use crate::application::flight::FlyEye;
@@ -96,6 +97,7 @@ impl Plugin for HomesPlugin {
             .init_resource::<BoxObstacles>()
             .init_resource::<Patterns>()
             .init_resource::<OpenShops>()
+            .add_systems(Update, patterns::broadcast)
             .add_systems(
                 PostUpdate,
                 (open_homes, darken, mirror::reflect, half_doors::swing)
@@ -944,13 +946,16 @@ fn spawn(
         .id();
     let indoors = RenderLayers::from_layers(&[TERRAIN_LAYER, HOME_LAYER]);
     for (surface, mesh) in &inside.meshes {
-        commands.spawn((
+        let mut part = commands.spawn((
             Mesh3d(assets.meshes.add(mesh.clone())),
             MeshMaterial3d(paints.surfaces[surface].clone()),
             indoors.clone(),
             NotShadowCaster,
             ChildOf(root),
         ));
+        if let Some(programme) = Programme::on(*surface) {
+            part.insert(TvPicture(programme));
+        }
     }
     if let (Some(mesh), Some(paint)) = (&inside.outside, &paints.outside) {
         commands.spawn((

@@ -1,4 +1,4 @@
-# Bus and ambulance streets
+# Bus, cab and ambulance streets
 
 [london.bin](london.bin), [karachi.bin](karachi.bin) and [new_york.bin](new_york.bin) are separate databases derived from
 © OpenStreetMap contributors, available under
@@ -6,7 +6,7 @@
 See [OpenStreetMap copyright and attribution](https://www.openstreetmap.org/copyright).
 Their tiles come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org).
 
-They hold the streets that the game's buses and ambulances drive on, with the bus stops and the
+They hold the streets that the game's buses, cabs and ambulances drive on, with the bus stops and the
 traffic lights along them. Desktop and web builds embed them.
 
 | | London | Karachi | New York |
@@ -34,14 +34,17 @@ them down.
 - A stop belongs to the side of the street it stands on. London and Karachi drive on the
   left, New York on the right.
 
-New York's streets are for its ambulances, which don't stop at the bus stops. Half of them are on a
-call: the lights turn green for those.
+New York's streets are for its cabs, from 1929 on, and its ambulances. Neither stop at the bus
+stops: a cab halts wherever someone waves it down. Half of the ambulances are on a call: the lights
+turn green for those.
 
 London's hansoms, cabs, drays and delivery vans of 1857, 1900 and 1929 drive the same streets among
 its buses. The horse and ox carts of every other town have no table: the game puts their streets
 together from those it draws in the year shown
 ([laid.rs](../../crates/timefly_core/src/transport/buses/laid.rs)). Which carts each land had, and
-when, is in [carts.rs](../../crates/timefly_core/src/transport/buses/carts.rs).
+when, is in [carts.rs](../../crates/timefly_core/src/transport/buses/carts.rs). The cars that drive
+themselves about American cities today have no table either: where they go, and which cars they are,
+is in [cars.rs](../../crates/timefly_core/src/transport/buses/cars.rs), with New York's cabs.
 
 The buses do not follow real routes. They turn where they like, and the numbers on their displays
 are only names. The lights change to suit them: no real timings are used.

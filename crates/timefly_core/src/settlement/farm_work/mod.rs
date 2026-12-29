@@ -234,14 +234,14 @@ impl Practice {
                 _ => Work::None,
             };
         }
-        // Sunflowers show in bloom, weeks before they are cut.
-        if growth < RIPE || crop == Crop::Sunflower {
+        // Flowers show in bloom, weeks before sunflowers are cut; the others are picked by hand.
+        if growth < RIPE || crop.blooms() {
             return Work::None;
         }
         let left = match crop {
             Crop::Wheat => pick(self.straw, key, SEED_LEFT),
             Crop::Corn => self.shocks.then_some(Left::Shock),
-            Crop::Rice | Crop::Sunflower => None,
+            Crop::Rice | Crop::Sunflower | Crop::Tulip | Crop::Rose => None,
         };
         let combine = match crop {
             Crop::Rice => self.paddy.then_some(Combine::Paddy),
