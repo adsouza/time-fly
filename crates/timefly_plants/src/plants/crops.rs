@@ -424,6 +424,10 @@ impl<'a> Planter<'a> {
         if ripe && self.cut(p, key, crop, source) {
             return;
         }
+        // Every second row, as `terrain.wesl` paints them.
+        if crop == Lavender && (across / f64::from(SPACING)).round() as i64 % 2 != 0 {
+            return;
+        }
         let colour = tulip_colour(across, key);
         let (axis, angle) = heading_of(crop, axis, angle);
         let r = axis * (LENGTH as f64 * 0.5);
