@@ -401,6 +401,17 @@ impl Service {
         Some(moment(stop + way, speed, 0.0, Stage::Leaving(gone)))
     }
 
+    /// The trains that stand here next: each one's number, and in how many seconds it comes to a
+    /// stand. One whose doors are still open counts, with less than none.
+    pub fn coming(&self, clock_s: f64) -> impl Iterator<Item = (u64, f64)> + use<> {
+        let since = clock_s + self.first_s - self.comes_s();
+        let every_s = self.every_s;
+        let first = ((since - CLOSE_S) / every_s).ceil().max(0.0) as u64;
+        let stops = self.platform.is_some();
+        let numbers = (first..).take_while(move |_| stops);
+        numbers.map(move |number| (number, number as f64 * every_s - since))
+    }
+
     /// What was heard once between the two times: `from_s` left out and `to_s` included.
     pub fn sounds(&self, from_s: f64, to_s: f64) -> impl Iterator<Item = Sound> {
         let stood = |clock: f64| match self.at(clock).map(|m| m.stage) {

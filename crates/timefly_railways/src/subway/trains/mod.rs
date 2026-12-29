@@ -38,6 +38,8 @@ pub struct Car {
     /// What the station's lamps light, and what its own do.
     pub body: Mesh,
     pub inside: Mesh,
+    /// The advertisements over the windows, which are on the year's sheet of them.
+    pub ads: Mesh,
     /// The people in it, who are lit the same.
     pub riders: Mesh,
     /// The doors of one side, all shut: the right side's.

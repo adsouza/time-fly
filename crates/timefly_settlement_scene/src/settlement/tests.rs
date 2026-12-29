@@ -27,6 +27,7 @@ use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::BoxObstacles;
 
+mod billboards;
 mod pillars;
 
 /// Mohenjo-daro, at the centre of the test region.
