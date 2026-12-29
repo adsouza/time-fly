@@ -338,7 +338,7 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
     let canyon = (age.0 <= FINE_RELIEF_MAX_YEARS)
         .then(|| fine_relief::shipped().canyon_at(dir))
         .flatten()
-        .filter(|id| !NOT_CANYONS.contains(id));
+        .filter(|id| !no_canyon(id));
     volcano::standing_on(dir, age)
         .map(|id| Find::known(&format!("volcano/{id}")))
         .chain(canyon.map(|id| Find::known(&format!("canyon/{id}"))))
@@ -368,9 +368,14 @@ const CANYONS: [(&str, &str); 15] = [
     ("canyonlands", "Canyonlands"),
 ];
 
+/// Whether a box of [`fine_relief`] is no canyon to count.
+fn no_canyon(id: &str) -> bool {
+    NOT_CANYONS.contains(&id) || falls::all().iter().any(|f| f.id == id)
+}
+
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
-/// town, no canyon to count, or that holds a great waterfall, which counts itself.
-const NOT_CANYONS: [&str; 44] = [
+/// town, or that hold a great waterfall, which counts itself. Most of those bear their falls' own id.
+const NOT_CANYONS: [&str; 41] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -408,13 +413,10 @@ const NOT_CANYONS: [&str; 44] = [
     "xochimilco",
     "santander",
     "eibar",
-    "niagara",
     "batoka",
-    "iguazu",
     "auyan-tepui",
-    "kaieteur",
-    "yosemite",
     "hvita",
+    "nachi",
 ];
 
 /// `family/variant`, the variant in lower case.

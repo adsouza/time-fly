@@ -13,11 +13,11 @@ fn falls(id: &str) -> &'static Falls {
 }
 
 #[test]
-fn the_seven_great_falls_are_there_with_their_cited_drops() {
+fn the_great_falls_are_there_with_their_cited_drops() {
     // The drop (m) of each at its highest: Niagara's Horseshoe 57, Victoria 108, Iguazu's Devil's
     // Throat 62 to 82, Angel's plunge 807, Kaieteur 226, Yosemite's Upper Fall 440, Gullfoss' lower
     // step 21. The shapes come from surveys that see a cliff to within a few metres.
-    for (id, low, high) in [
+    let ranges = [
         ("niagara", 48.0, 60.0),
         ("victoria", 90.0, 110.0),
         ("iguazu", 55.0, 82.0),
@@ -25,7 +25,43 @@ fn the_seven_great_falls_are_there_with_their_cited_drops() {
         ("kaieteur", 215.0, 230.0),
         ("yosemite", 400.0, 440.0),
         ("gullfoss", 16.0, 22.0),
-    ] {
+    ];
+    // The highest single leap of the others, as published (tools/bakers/falls/falls.json).
+    let cited = [
+        ("dettifoss", 44.0),
+        ("godafoss", 12.0),
+        ("skogafoss", 60.0),
+        ("seljalandsfoss", 60.0),
+        ("voringsfossen", 163.0),
+        ("rhine-falls", 23.0),
+        ("krimml", 140.0),
+        ("gavarnie", 281.0),
+        ("murchison-falls", 43.0),
+        ("blue-nile-falls", 42.0),
+        ("tugela", 411.0),
+        ("maletsunyane", 192.0),
+        ("kalandula", 105.0),
+        ("epupa", 37.0),
+        ("augrabies", 56.0),
+        ("jog-falls", 253.0),
+        ("detian", 30.0),
+        ("huangguoshu", 67.0),
+        ("hukou", 20.0),
+        ("kegon", 97.0),
+        ("khone-phapheng", 21.0),
+        ("sutherland-falls", 248.0),
+        ("wallaman", 268.0),
+        ("yellowstone-falls", 94.0),
+        ("shoshone", 65.0),
+        ("multnomah", 165.0),
+        ("virginia-falls", 96.0),
+        ("montmorency", 83.0),
+        ("gocta", 540.0),
+        ("caracol", 131.0),
+    ];
+    // A sheet's foot may stand in the scree or the pool, a few metres down.
+    let others = cited.map(|(id, drop)| (id, 0.93 * drop, 1.07 * drop + 3.0));
+    for (id, low, high) in ranges.into_iter().chain(others) {
         let curtains = falls(id).curtains(YearsBp(0.0));
         let drop = curtains
             .iter()
@@ -34,7 +70,7 @@ fn the_seven_great_falls_are_there_with_their_cited_drops() {
             .fold(0.0, f32::max);
         assert!((low..=high).contains(&drop), "{id} drops {drop} m");
     }
-    assert_eq!(all().len(), 7);
+    assert_eq!(all().len(), ranges.len() + cited.len());
 }
 
 /// The level of the water shown at a point of a patch, over its base.

@@ -220,12 +220,30 @@ const HILL_TOWNS: [&str; 8] = [
     "santander",
 ];
 
+/// Great waterfalls whose gorges are only as deep as their falls and rapids.
+const LOW_FALLS: [&str; 14] = [
+    "niagara",
+    "iguazu",
+    "hvita",
+    "dettifoss",
+    "rhine-falls",
+    "murchison-falls",
+    "kalandula",
+    "epupa",
+    "augrabies",
+    "detian",
+    "hukou",
+    "khone-phapheng",
+    "shoshone",
+    "montmorency",
+];
+
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 59);
+    assert_eq!(r.boxes.len(), 90);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -238,8 +256,7 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         let ridge = matches!(b.id.as_str(), "meintjieskop" | "queribus") && highest > 150;
         // Or a gentle slope that eight locks stand on, where a few metres count.
         let slope = b.id == "fonserannes" && highest > 30;
-        // These gorges are only as deep as their falls and rapids.
-        let gorge = matches!(b.id.as_str(), "niagara" | "iguazu" | "hvita") && deepest < -80;
+        let gorge = LOW_FALLS.contains(&b.id.as_str()) && deepest < -40;
         let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 80;
         assert!(
             deepest < least || ridge || slope || gorge || hills,
@@ -272,8 +289,15 @@ fn a_region_reads_only_the_boxes_near_it_and_decodes_none_it_does_not_read() {
     let relief = FineRelief::parse_lazy(bytes()).unwrap();
     let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
     let id = |i: &usize| relief.boxes[*i].id.as_str();
-    // The Alps (journey_bench's dive) reach no box; the Grand Canyon's region reaches its own.
-    assert!(relief.near(at(46.5, 10.0), 262_000.0).is_empty());
+    // The Alps (journey_bench's dive) reach their two waterfalls; the Grand Canyon's region its own box.
+    let mut alps: Vec<&str> = relief
+        .near(at(46.5, 10.0), 262_000.0)
+        .iter()
+        .map(id)
+        .collect();
+    alps.sort_unstable();
+    assert_eq!(alps, ["krimml", "rhine-falls"]);
+    assert!(relief.near(at(-30.0, -30.0), 262_000.0).is_empty());
     let gc: Vec<&str> = relief
         .near(at(36.1, -112.1), 262_000.0)
         .iter()
