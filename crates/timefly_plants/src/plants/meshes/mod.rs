@@ -9,7 +9,7 @@
 //! - **Split by material.** Bark, caps and rock go to the opaque mesh; leaves, fronds and grass
 //!   to the alpha-masked foliage mesh (leaf cards only there). Task 9 makes one pool per (kind,
 //!   LOD, material).
-//! - **Shapes** (`trees`, `understorey`, `ground`, `fungi`): trunks with leaf-card crowns for broadleaf,
+//! - **Shapes** (`trees`, `understorey`, `ground`, `fungi`, `flowers`): trunks with leaf-card crowns for broadleaf,
 //!   ginkgo and clubmoss trees, toothed drooping skirts for conifers, fronds for palms, ferns,
 //!   cycads and seed ferns, ribbed columns for cacti and spurges, a channelled rosette for
 //!   aloes, caps, funnels, cups and a lace veil for mushrooms, each in its own colours, crossed two-sided blades for grass, lumpy domes for
@@ -27,17 +27,20 @@
 //!   normal facing out of the plant's axis and up, so the cards shade like the volume they stand
 //!   for. As wide as the full mesh, with the same foliage; shrubs drop their stems.
 //! - **Budgets** ([`triangle_budget`]): trees 600 full, 290 middle and 24 low, shrubs 300 and 12, ground
-//!   kinds 60 (one LOD), mushrooms [`FUNGUS_TRIANGLES`].
+//!   kinds 60 (one LOD), mushrooms [`FUNGUS_TRIANGLES`], daisies and tulips
+//!   [`FLOWER_TRIANGLES`], a rose bush in flower [`ROSE_TRIANGLES`].
 //! - **Boulders** keep the scatter material and their centred origin: their meshes are
 //!   [`crate::boulders::boulder_meshes`] (Low) and [`crate::boulders::boulder_meshes_fine`]
 //!   (Full), and this module has none for them.
 
 mod build;
+mod flowers;
 mod fungi;
 mod ground;
 mod low;
 pub(super) mod trees;
 use crate::scene::PlantLod;
+pub use flowers::{FLOWER_TRIANGLES, ROSE_TRIANGLES};
 pub use fungi::FUNGUS_TRIANGLES;
 pub use trees::{Climb, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
@@ -117,6 +120,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         Bulrush => |v, _| ground::bulrush(v),
         GrassTuft => |v, _| ground::grass_tuft(v),
         Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom => fungi::builder(kind),
+        Daisy | WildTulip | WildRose | Bougainvillea => flowers::builder(kind),
         Moss => |v, _| ground::moss(v),
         EarlyStalk => |v, _| ground::early_stalk(v),
         MicrobialMat => |v, _| ground::microbial_mat(v),

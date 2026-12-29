@@ -3,8 +3,11 @@
 //! regional mixes (how often each crop wins). Wheat stands in for the other small grains
 //! (barley, millet, sorghum).
 
+use super::parcels::unit_hash;
 use crate::deep_time::YearsBp;
+use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::ranges::{Area, any};
+use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use serde::Deserialize;
 use std::sync::LazyLock;
 
@@ -15,6 +18,27 @@ pub enum Crop {
     Corn,
     Rice,
     Sunflower,
+    /// Bulb fields, a band of each colour ([`tulip_colour`]).
+    Tulip,
+    /// Damask roses, grown for their oil.
+    Rose,
+}
+
+impl Crop {
+    /// Every crop, in discriminant order.
+    pub const ALL: [Crop; 6] = [
+        Crop::Wheat,
+        Crop::Corn,
+        Crop::Rice,
+        Crop::Sunflower,
+        Crop::Tulip,
+        Crop::Rose,
+    ];
+
+    /// Whether its grown fields are shown in flower.
+    pub fn blooms(self) -> bool {
+        matches!(self, Crop::Sunflower | Crop::Tulip | Crop::Rose)
+    }
 }
 
 /// `data/ecology/crops.json`: the places and dates of each crop.
@@ -35,11 +59,14 @@ pub struct CropTable {
     pub native_sunflower: Vec<Area>,
     pub sunflower: Vec<Area>,
     pub sunflower_belt: Vec<Area>,
+    pub tulip: Vec<Area>,
+    pub tulip_heart: Vec<Area>,
+    pub rose: Vec<Area>,
 }
 
 impl CropTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 12] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 15] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -53,6 +80,9 @@ impl CropTable {
             ("native_sunflower", &self.native_sunflower),
             ("sunflower", &self.sunflower),
             ("sunflower_belt", &self.sunflower_belt),
+            ("tulip", &self.tulip),
+            ("tulip_heart", &self.tulip_heart),
+            ("rose", &self.rose),
         ]
     }
 }
@@ -73,24 +103,136 @@ const SUNFLOWER_FROM: f32 = 0.65;
 /// southern Russia, the lower Danube, Thrace), where they are one crop among many, and in the
 /// gardens of the peoples of North America before settlers came.
 const SUNFLOWER_SHARES: [f32; 3] = [0.2, 0.08, 0.1];
+/// The share of the fields under tulips in the strip behind the dunes from Leiden to Haarlem, and
+/// where they are one crop among many. A third of them are in flower.
+const TULIP_SHARES: [f32; 2] = [0.6, 0.25];
+/// The share of the fields under roses in the valleys that grow them for their oil.
+const ROSE_SHARE: f32 = 0.25;
+
+/// How wide (m) a bulb field's bands of one colour are.
+pub const TULIP_BAND_M: f64 = 16.0;
+/// The colours a band of tulips comes in: red, yellow, pink, white, purple and orange.
+pub const TULIP_COLOURS: usize = 6;
+const SEED_TULIP: u32 = 0x7a11b5;
 
 /// The contact table speaks from this year on: every American field before it is its own
 /// people's.
 const CONTACT_FROM: f64 = 1500.0;
 
-/// Whether `roll` falls among the sunflower fields at `lat`, `lon`, where `native` peoples or
-/// else the farmers of the modern oil crop till them.
-fn sunflowers(age: YearsBp, lat: f64, lon: f64, roll: f32, native: bool) -> bool {
+/// The colour (0 to [`TULIP_COLOURS`]) of the band of tulips `v` m across the rows of the field
+/// of this `key`: `tulip_colour` in `terrain.wesl`.
+pub fn tulip_colour(v: f64, key: [i32; 2]) -> usize {
+    // Half a row (0.4 m) on, so that no row lies on the line between two bands.
+    let band = ((v + 0.4) / TULIP_BAND_M).floor() as i32;
+    let roll = unit_hash(
+        [band.wrapping_add(key[0].wrapping_mul(31)), key[1]],
+        SEED_TULIP,
+    );
+    ((roll * TULIP_COLOURS as f32) as usize).min(TULIP_COLOURS - 1)
+}
+
+/// The fields of `area` whose roll ([`SEED_CROP`]) falls in `rolls` are under `crop`, which
+/// flowers.
+#[derive(Clone, Copy, Debug)]
+pub struct FlowerFields {
+    pub crop: Crop,
+    pub rolls: [f32; 2],
+    pub area: &'static Area,
+}
+
+impl FlowerFields {
+    fn grow(&self, lat: f64, lon: f64, roll: f32) -> bool {
+        (self.rolls[0]..self.rolls[1]).contains(&roll) && self.area.covers(lat, lon)
+    }
+}
+
+/// The flower fields of the world at `age`, where `native` peoples of the Americas or else
+/// settlers till the land. None are on land that [`choose`] gives to rice.
+pub fn flower_fields(age: YearsBp, native: bool) -> impl Iterator<Item = FlowerFields> {
+    use Crop::*;
     let t = &*CROPS;
-    let at = |areas: &[Area]| any(areas, age, lat, lon);
     let [belt, among, gardens] = SUNFLOWER_SHARES;
-    let share = match native {
-        true if at(&t.native_sunflower) => gardens,
-        false if at(&t.sunflower_belt) => belt,
-        false if at(&t.sunflower) => among,
-        _ => 0.0,
+    let [heart, some] = TULIP_SHARES;
+    let sun = |share| [SUNFLOWER_FROM, SUNFLOWER_FROM + share];
+    [
+        (Tulip, [0.0, heart], &t.tulip_heart, false),
+        (Tulip, [0.0, some], &t.tulip, false),
+        (Rose, [0.0, ROSE_SHARE], &t.rose, false),
+        (Sunflower, sun(belt), &t.sunflower_belt, false),
+        (Sunflower, sun(among), &t.sunflower, false),
+        (Sunflower, sun(gardens), &t.native_sunflower, true),
+    ]
+    .into_iter()
+    .filter(move |&(.., natives)| natives == native)
+    .flat_map(|(crop, rolls, areas, _)| {
+        areas
+            .iter()
+            .map(move |area| FlowerFields { crop, rolls, area })
+    })
+    .filter(move |f| f.area.dated(age))
+}
+
+/// How far (m) from a region's centre its fields are painted in flower.
+const PAINTED_M: f64 = 300_000.0;
+
+/// Part of a region whose fields of the given rolls are under a flower, in local metres: its box
+/// is `[west, north, east, south]`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PaintedFields {
+    pub local_m: [f64; 4],
+    pub rolls: [f32; 2],
+    pub crop: Crop,
+}
+
+/// The flower fields of the region round `frame`'s centre at `age`, the nearest first, for the
+/// ground's paint. A box runs along the meridians and parallels through its own middle and the
+/// centre, so near its edges it is out by a field or so from what [`choose`] says.
+pub fn painted(frame: &RegionFrame, age: YearsBp) -> Vec<PaintedFields> {
+    let (lat, lon) = geo_to_latlon(render_to_geo(frame.center));
+    let reach = (PAINTED_M / EARTH_RADIUS_M).to_degrees();
+    let clip = |[lo, hi]: [f64; 2], at: f64, reach: f64| {
+        let [lo, hi] = [lo.max(at - reach), hi.min(at + reach)];
+        (lo < hi).then_some([lo, hi])
     };
-    (SUNFLOWER_FROM..SUNFLOWER_FROM + share).contains(&roll)
+    let mut out: Vec<(f64, PaintedFields)> = flower_fields(age, native_fields(age, lat, lon))
+        .filter_map(|f| {
+            let [s, n] = clip(f.area.lat, lat, reach)?;
+            let wide = reach / lat.to_radians().cos().max(0.2);
+            let [w, e] = clip(f.area.lon, lon, wide)?;
+            let local = |lat, lon| frame.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
+            // The box's own middle, held to the part that is near.
+            let (along, up) = ((w + e) / 2.0, (s + n) / 2.0);
+            let local_m = [
+                local(up, w)?.0,
+                local(n, along)?.1,
+                local(up, e)?.0,
+                local(s, along)?.1,
+            ];
+            let [west, north, east, south] = local_m;
+            let away = f64::hypot(0f64.clamp(west, east), 0f64.clamp(north, south));
+            let (rolls, crop) = (f.rolls, f.crop);
+            let fields = PaintedFields {
+                local_m,
+                rolls,
+                crop,
+            };
+            Some((away, fields))
+        })
+        .collect();
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out.into_iter().map(|(_, fields)| fields).collect()
+}
+
+/// The key of a surveyed field of this `tint`, for its crop: the ground's paint knows no more of
+/// it (`mapped_field` in `terrain.wesl`).
+pub fn surveyed_key(tint: u8) -> [i32; 2] {
+    [i32::from(tint), 0]
+}
+
+/// Whether the fields at `lat`, `lon` in the Americas are still their own peoples' at `age`.
+pub fn native_fields(age: YearsBp, lat: f64, lon: f64) -> bool {
+    any(&CROPS.americas, age, lat, lon)
+        && (age.date() < CONTACT_FROM || !super::frontier::settled(lat, lon, age.date()))
 }
 
 /// The crop a field at `lat`, `lon` grows at `age`, with `roll` in `[0, 1)` picking within the
@@ -103,27 +245,24 @@ pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
     if !at(&t.farming) {
         return None;
     }
+    // European wheat joins maize, and maize spreads past its old fields, only where and once
+    // settlers farm.
+    let native = native_fields(age, lat, lon);
+    let mut flowers = flower_fields(age, native);
+    if let Some(field) = flowers.find(|f| f.grow(lat, lon, roll)) {
+        return Some(field.crop);
+    }
     if at(&t.americas) {
-        // European wheat joins maize, and maize spreads past its old fields, only where and
-        // once settlers farm.
-        let settled = super::frontier::settled(lat, lon, age.date());
-        let native = age.date() < CONTACT_FROM || !settled;
-        if sunflowers(age, lat, lon, roll, native) {
-            return Some(Sunflower);
-        }
-        if settled && at(&t.colonial_wheat) && roll >= 0.65 {
+        if !native && at(&t.colonial_wheat) && roll >= 0.65 {
             return Some(Wheat);
         }
-        return (at(&t.native_maize) || settled && at(&t.colonial_maize)).then_some(Corn);
+        return (at(&t.native_maize) || !native && at(&t.colonial_maize)).then_some(Corn);
     }
     if at(&t.no_farming_yet) {
         return None;
     }
     if at(&t.paddy) && (roll < 0.72 || lat.abs() < 24.) {
         return Some(Rice);
-    }
-    if sunflowers(age, lat, lon, roll, false) {
-        return Some(Sunflower);
     }
     if at(&t.old_world_maize) && roll < 0.3 {
         return Some(Corn);
@@ -182,6 +321,114 @@ mod tests {
         // Never in England's fields, nor a paddy.
         assert_eq!(share(YearsBp(0.), 52., -1.), 0.);
         assert_eq!(share(YearsBp(0.), 24., 101.), 0.);
+    }
+
+    #[test]
+    fn tulips_and_roses_keep_to_their_fields() {
+        let share = |crop, year, lat, lon| {
+            let rolls = 1_000;
+            let grown = (0..rolls)
+                .filter(|k| {
+                    let roll = (*k as f32 + 0.5) / rolls as f32;
+                    choose(YearsBp::of_year(year), lat, lon, roll) == Some(crop)
+                })
+                .count();
+            grown as f32 / rolls as f32
+        };
+        // Lisse, once the growers moved there; the Noordoostpolder, once it was dry.
+        assert_eq!(share(Tulip, 1776, 52.26, 4.55), 0.);
+        assert!((share(Tulip, 1929, 52.26, 4.55) - 0.6).abs() < 0.01);
+        assert_eq!(share(Tulip, 1929, 52.7, 5.75), 0.);
+        assert!((share(Tulip, 1991, 52.7, 5.75) - 0.25).abs() < 0.01);
+        // Kazanlak's valley, and Isparta after it.
+        assert_eq!(share(Rose, 1526, 42.6, 25.4), 0.);
+        assert!((share(Rose, 1776, 42.6, 25.4) - 0.25).abs() < 0.01);
+        assert_eq!(share(Rose, 1857, 37.8, 30.5), 0.);
+        assert!((share(Rose, 1929, 37.8, 30.5) - 0.25).abs() < 0.01);
+        // Not in Kent, nor in Utrecht.
+        for crop in [Tulip, Rose] {
+            assert_eq!(share(crop, 1991, 51.2, 0.7), 0.);
+            assert_eq!(share(crop, 1991, 52.09, 5.3), 0.);
+        }
+    }
+
+    #[test]
+    fn the_painted_flower_fields_are_the_planted_ones() {
+        let year = YearsBp::of_year;
+        for (age, lat, lon) in [
+            (YearsBp(0.), 52.3, 4.7),
+            (YearsBp(0.), 48.3, 33.2),
+            (year(1929), 42.6, 25.4),
+            (YearsBp(500.), 35.5, -87.),
+            (YearsBp(0.), 48.4, -122.4),
+        ] {
+            let frame = RegionFrame {
+                center: geo_to_render(latlon_to_geo(lat, lon)),
+            };
+            let painted = painted(&frame, age);
+            assert!(!painted.is_empty(), "({lat}, {lon})");
+            for (i, j) in (0..81).map(|k| (k % 9 - 4, k / 9 - 4)) {
+                let (x, z) = (f64::from(i) * 7_310., f64::from(j) * 7_310.);
+                // Off a box's edge, where the two may tell the box apart.
+                let edge = painted.iter().any(|f| {
+                    let [w, n, e, s] = f.local_m;
+                    [x - w, x - e, z - n, z - s]
+                        .iter()
+                        .any(|d| d.abs() < 1_200.)
+                });
+                if edge {
+                    continue;
+                }
+                let (lat, lon) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
+                for roll in (0..20).map(|k| k as f32 / 20. + 0.012) {
+                    let paint = painted.iter().find(|f| {
+                        let [w, n, e, s] = f.local_m;
+                        (w..e).contains(&x)
+                            && (n..s).contains(&z)
+                            && (f.rolls[0]..f.rolls[1]).contains(&roll)
+                    });
+                    let planted = choose(age, lat, lon, roll).filter(|c| c.blooms());
+                    assert_eq!(paint.map(|f| f.crop), planted, "({lat}, {lon}) {roll}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn flower_fields_lie_clear_of_the_paddies() {
+        let t = &*CROPS;
+        let flowers = [
+            &t.sunflower,
+            &t.sunflower_belt,
+            &t.native_sunflower,
+            &t.tulip,
+            &t.tulip_heart,
+            &t.rose,
+        ];
+        let apart = |a: [f64; 2], b: [f64; 2]| a[1] <= b[0] || b[1] <= a[0];
+        for f in flowers.into_iter().flatten() {
+            for other in t.paddy.iter().chain(&t.no_farming_yet) {
+                assert!(
+                    apart(f.lat, other.lat) || apart(f.lon, other.lon),
+                    "{f:?} meets {other:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_bulb_field_has_bands_of_every_colour() {
+        let mut seen = std::collections::HashSet::new();
+        for band in 0..60 {
+            let v = f64::from(band) * TULIP_BAND_M;
+            let colour = tulip_colour(v, [3, -8]);
+            // One colour from side to side.
+            for row in 1..20 {
+                assert_eq!(tulip_colour(v + 0.8 * f64::from(row), [3, -8]), colour);
+            }
+            seen.insert(colour);
+        }
+        assert_eq!(seen.len(), TULIP_COLOURS);
     }
 
     #[test]

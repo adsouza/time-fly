@@ -50,10 +50,13 @@ pub enum Surface {
     Mosaic,
     Seventies,
     Terrazzo,
+    /// What is on television ([`crate::broadcast`]): the news, and a game of Pong.
+    News,
+    Pong,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 28] = [
+    pub const ALL: [Surface; 30] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -82,6 +85,8 @@ impl Surface {
         Surface::Mosaic,
         Surface::Seventies,
         Surface::Terrazzo,
+        Surface::News,
+        Surface::Pong,
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -92,7 +97,7 @@ impl Surface {
             Surface::Boards => 1.2,
             Surface::Wood => 0.8,
             Surface::Matting | Surface::Brick => 0.9,
-            Surface::Tiles => 1.0,
+            Surface::Tiles | Surface::News | Surface::Pong => 1.0,
             Surface::Stripes | Surface::Flowers => 0.6,
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,

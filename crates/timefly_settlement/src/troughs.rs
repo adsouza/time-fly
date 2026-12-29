@@ -579,7 +579,7 @@ fn clearances(ways: &StreetFrontages, wall: &Wall, reach: f64) -> impl Iterator<
 }
 
 /// Whether troughs stood outside `b`: a house, a shop or an inn, on the ground.
-fn hosts(b: &PlacedBuilding) -> bool {
+pub(crate) fn hosts(b: &PlacedBuilding) -> bool {
     use Design::*;
     let form = b.building.form;
     let raised = b.platform_base_m.is_some() && b.platform != PlatformFace::Foundation;

@@ -1,8 +1,9 @@
 //! All the trucks about the eye: enough of them for the highways there, each minding the others.
 use bevy_math::{DVec2, DVec3};
 
-use super::{Seen, Truck, World};
+use super::{Seen, Truck, Vehicle, World};
 use crate::transport::buses::drive::Dice;
+use crate::transport::buses::kinds::Kind;
 use crate::transport::trucks::highways::{Network, Run};
 
 /// Trucks are drawn within this distance (m) of the eye. They come on a little beyond it, and
@@ -23,6 +24,11 @@ const RAMP_SHARE: f64 = 0.15;
 const APART_M: f64 = 75.0;
 /// How often a truck comes on in the slow lane.
 const SLOW_LANE: f64 = 0.7;
+/// Metres of one direction of highway to a car, how far apart (m) from the others one comes on,
+/// and how often in the slow lane.
+const CAR_ROAD_M: f64 = 700.0;
+const CAR_APART_M: f64 = 45.0;
+const CAR_SLOW_LANE: f64 = 0.35;
 /// How often (s) trucks may come on, how many then, and the places tried for each.
 const EVERY_S: f64 = 0.2;
 const AT_ONCE: usize = 2;
@@ -162,6 +168,25 @@ impl Fleet {
         }
     }
 
+    /// The trucks, or the cars among them.
+    pub fn of(&self, cars: bool) -> impl Iterator<Item = &Truck> + Clone {
+        self.trucks
+            .iter()
+            .filter(move |t| t.vehicle.is_car() == cars)
+    }
+
+    /// What comes on next.
+    fn vehicle(&mut self, world: &World, cars: bool) -> Option<Vehicle> {
+        if !cars {
+            return Some(Vehicle::Truck(world.manners.tractor));
+        }
+        let k = self.dice.pick(world.cars.iter().map(|m| m.1))?;
+        match world.cars[k].0 {
+            Kind::Car(car) => Some(Vehicle::Car(car)),
+            _ => None,
+        }
+    }
+
     /// Has the roads looked up again: the network is a new one.
     pub fn roads_changed(&mut self) {
         self.outlook = None;
@@ -199,7 +224,10 @@ impl Fleet {
         self.wait -= dt;
         if self.wait <= 0.0 {
             self.wait = EVERY_S;
-            self.come_on(eye, world, &outlook);
+            self.come_on(eye, world, &outlook, false);
+            if !world.cars.is_empty() {
+                self.come_on(eye, world, &outlook, true);
+            }
         }
         let mut left = dt.min(FRAME_S);
         while left > 0.0 {
@@ -213,13 +241,19 @@ impl Fleet {
         self.outlook = Some(outlook);
     }
 
-    /// Brings on trucks where there is room for them and nobody sees them come.
-    fn come_on(&mut self, eye: DVec3, world: &World, outlook: &Outlook) {
-        let wanted = ((outlook.road_m / ROAD_M) as usize).min(world.most);
+    /// Brings on trucks, or `cars`, where there is room for them and nobody sees them come.
+    fn come_on(&mut self, eye: DVec3, world: &World, outlook: &Outlook, cars: bool) {
+        let (road_m, most, apart_m, slow_lane) = if cars {
+            (CAR_ROAD_M, world.most_cars, CAR_APART_M, CAR_SLOW_LANE)
+        } else {
+            (ROAD_M, world.most, APART_M, SLOW_LANE)
+        };
+        let wanted = ((outlook.road_m / road_m) as usize).min(most);
+        let mut count = self.of(cars).count();
         let filling = self.filling > 0.0;
         let at_once = if filling { 4 * AT_ONCE } else { AT_ONCE };
         for _ in 0..at_once * TRIES {
-            if self.trucks.len() >= wanted {
+            if count >= wanted {
                 break;
             }
             let Some(k) = self.dice.pick(outlook.pieces.iter().map(|p| p.1)) else {
@@ -234,15 +268,20 @@ impl Fleet {
             if !filling && !coming && (world.seen)(at) {
                 continue;
             }
-            let close = |t: &Truck| t.rig().trailer.at.distance(at) < APART_M;
+            let close = |t: &Truck| t.rig().trailer.at.distance(at) < apart_m;
             if self.trucks.iter().any(close) {
                 continue;
             }
-            let lane = u8::from(self.dice.roll() > SLOW_LANE);
+            let lane = u8::from(self.dice.roll() > slow_lane);
+            let Some(vehicle) = self.vehicle(world, cars) else {
+                break;
+            };
             let dice = Dice(self.dice.0 ^ (u64::from(self.next_id) << 32));
             let place = (run, m, lane);
-            if let Some(truck) = Truck::new(self.next_id, place, world, &outlook.good, dice) {
+            let what = (self.next_id, vehicle);
+            if let Some(truck) = Truck::new(what, place, world, &outlook.good, dice) {
                 self.next_id += 1;
+                count += 1;
                 self.trucks.push(truck);
             }
         }

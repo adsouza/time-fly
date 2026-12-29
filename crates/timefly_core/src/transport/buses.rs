@@ -1,6 +1,5 @@
-//! The buses of London and Karachi and the ambulances of New York ([`Town`]): the streets they drive
-//! on, with the stops and
-//! traffic lights along them (`data/buses`, baked by `tools/bakers/bake_buses.py`), and how they
+//! The buses of London and Karachi and the cabs and ambulances of New York ([`Town`]): the streets
+//! they drive on, with the stops and traffic lights along them (`data/buses`, baked by `tools/bakers/bake_buses.py`), and how they
 //! drive ([`drive`]).
 //!
 //! The buses follow no real route: at each junction a bus picks one of the ways on. Every
@@ -13,6 +12,7 @@ use bevy_math::DVec2;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
 
+pub mod cars;
 pub mod carts;
 pub mod drive;
 pub mod kinds;

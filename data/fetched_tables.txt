@@ -63,5 +63,6 @@ industry/ohm/index.json
 industry/modern/index.json
 industry/modern/marinas.json
 industry/oilfields.json
+industry/wind.bin
 golf/index.json
 landuse/ohm/polygons.bin

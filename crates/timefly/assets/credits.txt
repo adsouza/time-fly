@@ -766,3 +766,12 @@ with positions and repeated entries corrected. The corrected table is shared
 under the same licence: https://creativecommons.org/licenses/by-nc-sa/4.0/
 Those standing today: (c) OpenStreetMap contributors, ODbL 1.0.
 https://www.openstreetmap.org/copyright
+
+Wind turbines and windmills: (c) OpenStreetMap contributors, Overture Maps
+Foundation, ODbL 1.0. https://www.openstreetmap.org/copyright
+GOWIRES global wind turbine table, https://doi.org/10.5281/zenodo.18768952,
+CC BY 4.0. European offshore wind turbines,
+https://doi.org/10.5281/zenodo.17311571, ODbL 1.0. US Wind Turbine Database,
+USGS, Berkeley Lab and the American Clean Power Association (public domain).
+Wikidata (CC0). The combined table is shared under the ODbL 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/

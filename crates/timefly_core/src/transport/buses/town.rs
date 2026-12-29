@@ -1,12 +1,13 @@
-//! The towns whose buses or ambulances drive: where their streets lie, and which each year had.
+//! The towns whose buses, cabs or ambulances drive: where their streets lie, and which each year had.
 use std::sync::LazyLock;
 
 use super::Network;
+use super::cars::Car;
 use super::carts::Cart;
 use super::kinds::{Kind, Mix};
 use crate::deep_time::CalendarYear;
 
-/// A town with buses or ambulances on its streets.
+/// A town with buses, cabs or ambulances on its streets.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Town {
     London,
@@ -57,11 +58,12 @@ impl Town {
     pub fn most(self) -> usize {
         match self {
             Town::London | Town::Karachi => 26,
-            Town::NewYork => 2,
+            Town::NewYork => 28,
         }
     }
 
-    /// The buses on its streets in `year`, and London's cabs, drays and vans among them.
+    /// The buses on its streets in `year`, London's cabs, drays and vans among them, and New
+    /// York's cabs and ambulances.
     pub fn buses(self, year: CalendarYear) -> Mix {
         let (last, now): (&[(i32, Mix)], Mix) = match self {
             // Double-deckers, from 1851 on: when seats along the roof became general. The cabs,
@@ -107,11 +109,38 @@ impl Town {
             ),
             // The W-11 has run since 1979. The minibuses before it were plain vans.
             Town::Karachi => (&[(1978, &[])], &[(Kind::Minibus, 1.0)]),
-            // The city's own ambulances went to the Fire Department in March 1996. The truck
-            // with a box on its back came in during the 1970s.
+            // Hansoms and drays drove until the First World War ([`super::carts`]), and a few
+            // vans behind horses until the Second. The Checkers of 1950 lasted until the
+            // Marathon came in 1960, and the last ones made (1982) until the Caprice had taken
+            // over. The city's own ambulances went to the Fire Department in March 1996. The
+            // truck with a box on its back came in during the 1970s.
             Town::NewYork => (
-                &[(1977, &[]), (1995, &[(Kind::NycEms, 1.0)])],
-                &[(Kind::Fdny, 1.0)],
+                &[
+                    (1914, &[]),
+                    (
+                        1940,
+                        &[
+                            (Kind::Car(Car::ModelK), 0.88),
+                            (Kind::Cart(Cart::DeliveryVan), 0.12),
+                        ],
+                    ),
+                    (1959, &[(Kind::Car(Car::CheckerA4), 1.0)]),
+                    (1977, &[(Kind::Car(Car::Marathon), 1.0)]),
+                    (
+                        1986,
+                        &[(Kind::Car(Car::Marathon), 0.92), (Kind::NycEms, 0.08)],
+                    ),
+                    (
+                        1995,
+                        &[(Kind::Car(Car::Caprice), 0.92), (Kind::NycEms, 0.08)],
+                    ),
+                    (2011, &[(Kind::Car(Car::Caprice), 0.92), (Kind::Fdny, 0.08)]),
+                ],
+                &[
+                    (Kind::Car(Car::Suv), 0.5),
+                    (Kind::Car(Car::Minivan), 0.42),
+                    (Kind::Fdny, 0.08),
+                ],
             ),
         };
         let then = last.iter().find(|(last, _)| year <= *last);
@@ -152,11 +181,38 @@ mod tests {
     }
 
     #[test]
-    fn new_yorks_ambulances_change_hands_in_1996() {
-        let most = |year| most(Town::NewYork, year);
-        assert_eq!(most(1974), None);
-        assert_eq!(most(1991), Some(Kind::NycEms));
-        assert_eq!(most(CalendarYear::PRESENT.0), Some(Kind::Fdny));
+    fn new_york_has_cabs_from_1929_and_its_ambulances_change_hands_in_1996() {
+        let cab = |year| match most(Town::NewYork, year) {
+            Some(Kind::Car(car)) => Some(car),
+            other => {
+                assert_eq!(other, None);
+                None
+            }
+        };
+        assert_eq!(cab(1900), None);
+        assert_eq!(cab(1929), Some(Car::ModelK));
+        assert_eq!(cab(1950), Some(Car::CheckerA4));
+        assert_eq!(cab(1974), Some(Car::Marathon));
+        assert_eq!(cab(1991), Some(Car::Caprice));
+        assert_eq!(cab(CalendarYear::PRESENT.0), Some(Car::Suv));
+        let has = |year, kind| {
+            let mix = Town::NewYork.buses(CalendarYear(year));
+            mix.iter().any(|(k, _)| *k == kind)
+        };
+        assert!(!has(1974, Kind::NycEms));
+        assert!(has(1991, Kind::NycEms) && !has(1991, Kind::Fdny));
+        assert!(has(CalendarYear::PRESENT.0, Kind::Fdny));
+    }
+
+    #[test]
+    fn every_mix_is_whole() {
+        for town in Town::ALL {
+            for year in 1800..=CalendarYear::PRESENT.0 {
+                let mix = town.buses(CalendarYear(year));
+                let whole: f64 = mix.iter().map(|m| m.1).sum();
+                assert!(mix.is_empty() || (whole - 1.0).abs() < 1e-9, "{mix:?}");
+            }
+        }
     }
 
     #[test]

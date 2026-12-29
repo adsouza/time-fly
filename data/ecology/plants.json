@@ -1,5 +1,5 @@
 {
-  "about": "Where and when coconut palms, bananas, pineapples and Venus flytraps grow, in present-day latitude and longitude. See data/ecology/README.md for the box format.",
+  "about": "Where and when coconut palms, bananas, pineapples, Venus flytraps and wild and garden flowers grow, in present-day latitude and longitude. See data/ecology/README.md for the box format.",
   "coconut": [
     {"lat": [-26, 26], "lon": [30, 180], "note": "the Indian Ocean and the Pacific"},
     {"lat": [-26, 26], "lon": [-180, -100], "note": "the eastern Pacific islands"},
@@ -30,5 +30,40 @@
     {"lat": [-23, 10], "lon": [-79, -35], "note": "tropical South America", "since_ce": 1520},
     {"lat": [7, 22], "lon": [-101, -60], "note": "Central America and the Caribbean", "since_ce": 1520},
     {"lat": [18, 23], "lon": [-161, -154], "note": "Hawaii", "since_ce": 1200}
+  ],
+  "daisy": [
+    {"lat": [36, 70], "lon": [-11, 60], "note": "oxeye daisies at home: Europe to the Urals and the Caucasus"},
+    {"lat": [36, 58], "lon": [-95, -52], "since_ce": 1800, "note": "eastern North America, where they were common by 1800"},
+    {"lat": [36, 58], "lon": [-130, -95], "since_ce": 1880, "note": "the American West"},
+    {"lat": [-43.8, -30], "lon": [143, 152.6], "since_ce": 1880, "note": "south-eastern Australia"},
+    {"lat": [-47.5, -34], "lon": [166, 179], "since_ce": 1880, "note": "New Zealand"}
+  ],
+  "wild_tulip": [
+    {"lat": [34, 53], "lon": [44, 95], "note": "Central Asia, their first home, with Iran and the Caspian steppe"},
+    {"lat": [30, 48], "lon": [20, 44], "note": "Anatolia, the Levant and the Black Sea's shores"},
+    {"lat": [33, 45], "lon": [-10, 20], "note": "Spain, Italy and the Maghreb"}
+  ],
+  "wild_rose": [{"lat": [24, 68], "lon": [-170, 180], "note": "the north's cooler lands, all the way round"}],
+  "climbing_rose": [
+    {"lat": [36, 60], "lon": [-11, 32], "since_ce": 1850, "note": "Europe"},
+    {"lat": [32, 50], "lon": [-125, -60], "since_ce": 1880, "note": "the United States and southern Canada"},
+    {"lat": [-47.5, -30], "lon": [138, 179], "since_ce": 1890, "note": "south-eastern Australia and New Zealand"}
+  ],
+  "bougainvillea": [
+    {"lat": [-25, -3], "lon": [-60, -35], "note": "Brazil"},
+    {"lat": [-33, -3], "lon": [-80, -53], "note": "Peru, Bolivia, Paraguay, northern Argentina and Uruguay"}
+  ],
+  "garden_bougainvillea": [
+    {"lat": [-33, 0], "lon": [-81, -34], "since_ce": 1800, "note": "its home: Brazil to Peru"},
+    {"lat": [28, 44], "lon": [-10, 36.5], "since_ce": 1880, "note": "the Mediterranean and the Canaries' latitude"},
+    {"lat": [27, 33.5], "lon": [-18.5, -10], "since_ce": 1880, "note": "Madeira and the Canary Islands"},
+    {"lat": [-26, 28], "lon": [-120, -34], "since_ce": 1880, "note": "the Caribbean, Mexico, Florida and tropical America"},
+    {"lat": [32, 38], "lon": [-123, -116], "since_ce": 1890, "note": "coastal California"},
+    {"lat": [-35, 28], "lon": [-19, 55], "since_ce": 1900, "note": "Africa"},
+    {"lat": [5, 30], "lon": [55, 98], "since_ce": 1880, "note": "India and its neighbours"},
+    {"lat": [-12, 27], "lon": [92, 155], "since_ce": 1890, "note": "Southeast Asia, South China and New Guinea"},
+    {"lat": [-38, -10], "lon": [113, 154], "since_ce": 1880, "note": "Australia"},
+    {"lat": [-25, 23], "lon": [155, 180], "since_ce": 1900, "note": "the western Pacific"},
+    {"lat": [-25, 23], "lon": [-180, -120], "since_ce": 1880, "note": "Hawaii and Polynesia"}
   ]
 }

@@ -90,6 +90,10 @@ pub enum Cue {
     BoatMotor,
     /// A sailing ship's creaking timbers and rigging (a loop).
     SailCreak,
+    /// A windmill's sails, shaft and stones; the wheel and rod of a pump; a turbine's blades.
+    Windmill,
+    WindPump,
+    WindTurbine,
     /// Oars pulling through water (a loop).
     Oars,
     /// A geyser's eruption: the roar and rush of water and steam.
@@ -121,7 +125,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 57] = [
+    pub const ALL: [Cue; 60] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -164,6 +168,9 @@ impl Cue {
         Cue::ShipEngine,
         Cue::BoatMotor,
         Cue::SailCreak,
+        Cue::Windmill,
+        Cue::WindPump,
+        Cue::WindTurbine,
         Cue::Oars,
         Cue::GeyserErupt,
         Cue::HotSpring,
@@ -270,6 +277,9 @@ impl Cue {
             BoatMotor => &["vehicles/boat_motor.ogg"],
             SailCreak => &["vehicles/sail_creak.ogg"],
             Oars => &["vehicles/oars.ogg"],
+            Windmill => &["wind/windmill.ogg"],
+            WindPump => &["wind/wind_pump.ogg"],
+            WindTurbine => &["wind/wind_turbine.ogg"],
             _ => self.subway_files(),
         }
     }
@@ -300,6 +310,8 @@ impl Cue {
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
+            Windmill | WindPump => 90.0,
+            WindTurbine => 350.0,
             Fumarole => 250.0,
             LavaLake => 500.0,
             GeyserErupt => 900.0,
@@ -336,6 +348,9 @@ impl Cue {
                 | ShipEngine
                 | BoatMotor
                 | SailCreak
+                | Windmill
+                | WindPump
+                | WindTurbine
                 | Oars
                 | HotSpring
                 | VolcanoRumble

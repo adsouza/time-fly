@@ -1,5 +1,5 @@
 //! Where and when the drawn cultivated and special plants grow: coconut palms, pineapples,
-//! bananas, pumpkins and the Venus flytrap. The places and dates are in
+//! bananas, pumpkins and the Venus flytrap (and the flowers of [`super::flowers`]). The places and dates are in
 //! `data/ecology/plants.json` (lat/lon boxes with dates, [`crate::ranges`]); the code keeps the
 //! biome and height limits and how the overlaps are shared.
 
@@ -27,16 +27,28 @@ pub struct PlantTable {
     pub pineapple: Vec<Area>,
     pub venus_flytrap: Vec<Area>,
     pub banana: Vec<Area>,
+    pub daisy: Vec<Area>,
+    pub wild_tulip: Vec<Area>,
+    pub wild_rose: Vec<Area>,
+    pub climbing_rose: Vec<Area>,
+    pub bougainvillea: Vec<Area>,
+    pub garden_bougainvillea: Vec<Area>,
 }
 
 impl PlantTable {
     /// Each list, named as in the file.
-    pub fn lists(&self) -> [(&'static str, &[Area]); 4] {
+    pub fn lists(&self) -> [(&'static str, &[Area]); 10] {
         [
             ("coconut", &self.coconut),
             ("pineapple", &self.pineapple),
             ("venus_flytrap", &self.venus_flytrap),
             ("banana", &self.banana),
+            ("daisy", &self.daisy),
+            ("wild_tulip", &self.wild_tulip),
+            ("wild_rose", &self.wild_rose),
+            ("climbing_rose", &self.climbing_rose),
+            ("bougainvillea", &self.bougainvillea),
+            ("garden_bougainvillea", &self.garden_bougainvillea),
         ]
     }
 }

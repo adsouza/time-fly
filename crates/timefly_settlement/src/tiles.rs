@@ -1098,6 +1098,7 @@ pub struct TileJob {
     billboards: Vec<crate::billboards::Billboard>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
+    wind_laid: bool,
     paddocks_laid: bool,
     moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
@@ -1748,6 +1749,7 @@ impl TileJob {
             billboards: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
+            wind_laid: false,
             paddocks_laid: false,
             moorings: Default::default(),
             modern_coverage: None,
@@ -1809,6 +1811,11 @@ impl TileJob {
 
     /// One step; `true` once the tile is placed ([`TileJob::finish`]).
     pub fn step(&mut self, source: &SettlementSource) -> bool {
+        // Before the mapped buildings, some of which are the windmills.
+        if !self.wind_laid {
+            self.wind_laid = true;
+            crate::wind::lay_mapped(source, self.key, &mut self.survey);
+        }
         if self.inputs.pending() {
             self.inputs
                 .step(source, self.key, &mut self.survey, &mut self.buildings);
@@ -1837,6 +1844,8 @@ impl TileJob {
         };
         if matches!(self.stage, Stage::Done) && !self.oilfields_laid {
             self.oilfields_laid = true;
+            crate::wind::lay_villages(source, &self.sites, &mut self.survey);
+            crate::wind::lay_pumps(source, self.key, &self.sites, &mut self.survey);
             self.oil_pads =
                 crate::oilfields::lay(source, self.key, &mut self.survey, source.oilfields());
         }
@@ -2718,7 +2727,7 @@ impl TileJob {
         let year = source.grid.spec.snapshot.date();
         if !self.survey.detail.street()
             || !ways::made_up(site, year)
-            || !ways::carts_in(source, self.key)
+            || !ways::driven_in(source, self.key)
         {
             return;
         }
@@ -3014,7 +3023,8 @@ impl TileJob {
 
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
     /// ([`crate::street_signs`]), the mailboxes and bins near the corners, those of blocks with a
-    /// `bare` side too, and the street trees between them all.
+    /// `bare` side too, the climbers up the walls of houses
+    /// ([`crate::climbers`]), and the street trees between them all.
     fn seat_signs(
         &mut self,
         source: &SettlementSource,
@@ -3051,6 +3061,7 @@ impl TileJob {
             source,
             &ground,
         );
+        crate::climbers::grow(&mut self.survey, &self.buildings, source, &ground);
         crate::street_trees::plant(
             &mut self.survey,
             (&self.buildings, &self.courts),
@@ -3695,6 +3706,11 @@ impl TileJob {
                     return;
                 }
                 let corners = f.corners().map(DVec2::from);
+                let lo = corners.into_iter().fold(DVec2::INFINITY, DVec2::min);
+                let hi = corners.into_iter().fold(DVec2::NEG_INFINITY, DVec2::max);
+                if crate::wind::is_a_mills(survey, lo, hi) {
+                    return;
+                }
                 if base == 0. {
                     // As with OHM, even across tile edges, reserve the measured outline
                     // and support short enclosed gaps. Elevated decks leave ground open.
@@ -3900,6 +3916,7 @@ impl TileJob {
         self.survey.shore = Default::default();
         self.survey.viaduct_levels = Default::default();
         self.survey.paths = Default::default();
+        self.survey.mills = Default::default();
         self.survey.planted_only = Default::default();
         self.survey.pier_decks = Default::default();
         self.survey.factory_zones.clear_boundary();

@@ -1372,6 +1372,10 @@ Where that survey names no local division, today's captions take the [district f
 
 The worldwide OHM industry survey adds dated mines, quarries, mills, factories and waterfronts to settlement tiles. The import guide includes the coverage audit, geometry and date rules, and source credits. [Industrial sites and ports](industry/ohm/README.md)
 
+## Wind turbines, windmills and wind pumps
+
+Turbines and surviving windmills stand where OpenStreetMap, GOWIRES, the US Wind Turbine Database and Wikidata place them. Two hand-kept tables add the mills that villages once had and the pumps that stood out in the country, by century and kind. [Wind turbines, windmills and wind pumps](industry/wind_README.md)
+
 ## Modern waterfront piers
 
 The 2026 view streams 10,987 decks and 797 buildings across 177 survey areas.
@@ -2183,7 +2187,7 @@ tracks, travel direction and regional rolling stock. Desktop and web builds embe
 
 The [bus street database](buses/README.md) supplies the streets London's double-deckers drive
 on, their stops and their traffic lights, and those of Karachi's minibuses and New York's
-ambulances. Desktop and web builds embed it.
+cabs and ambulances. Desktop and web builds embed it.
 
 ## Harbor ferries
 

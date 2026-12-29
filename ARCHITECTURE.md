@@ -550,6 +550,12 @@ tables and answers that depend only on the place and the age.
   (`settlement/farm_work.rs` in the settlement scene, models in
   `timefly_settlement::farm_machines`) agree without asking one another, but for how far a
   combine has got.
+- **Wind** (`timefly_core::settlement::wind`, `data/industry/wind*`): the turbines and surviving
+  windmills with a known place, for today and 1991 (`wind.bin`), the mills that villages had
+  (`villages`) and the pumps out in the country (`pumps`), the last two worked out from the year and
+  the place alone. `timefly_settlement::wind` stands them on a tile's ground and
+  `wind_models` builds them; `settlement/wind.rs` in the settlement scene draws those near enough
+  to see, whichever tile they came from, and turns them.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -931,13 +937,17 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   minds the others. The scene gives it the height of the drawn roads
   (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
   of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
-  changes.
+  changes. New York's cabs and ambulances share the fleet. Where no table holds a town's streets
+  they are put together from the tiles' (`transport::buses::laid`): for carts, and for the cars that
+  drive themselves about American cities at the Present (`transport::buses::cars`), whose lidars
+  `buses::spin` turns on the streets and the highways alike.
 - **Trucks** (`settlement/trucks.rs` in the settlement scene) carry shipping containers along the
   highways about the fly at the Present. As a settlement tile paints its highways
   (`timefly_settlement::roads::freeway`) it keeps them as stretches, leaving out
   [those that ban trucks](data/trucks/README.md). `timefly_core::transport::trucks` joins the
   stretches of all tiles near the fly into one network and drives the trucks over it: they keep
-  their lanes and distance, and come and go where the player can't see it. They stay off the
+  their lanes and distance, and come and go where the player can't see it. The cars that drive
+  themselves go among them, in the same fleet. They stay off the
   landmarks' own bridges, whose decks the settlement doesn't draw.
 - **Container docks** (`settlement/docks.rs` in the settlement scene): cranes lift containers off a
   ship and onto trucks, which take them to a yard crane and come back for more, from the year

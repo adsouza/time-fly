@@ -54,6 +54,7 @@ pub mod survey;
 pub mod textures;
 pub mod tiles;
 pub mod trucks;
+pub mod wind;
 
 #[cfg(test)]
 mod layout_tests;
@@ -132,6 +133,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::draw,
                     playgrounds::spray_water,
                     oilfields::draw,
+                    wind::draw,
                     courts::draw,
                     ads::billboards::draw,
                     marina::draw,
@@ -146,16 +148,23 @@ impl Plugin for SettlementPlugin {
             .init_resource::<trucks::look::Looks>()
             .init_resource::<docks::Docks>()
             .init_resource::<farm_work::FarmWork>()
+            .init_resource::<wind::WindDrawn>()
             .add_systems(
                 Update,
-                (buses::drive, trucks::drive, docks::work, farm_work::drive)
+                (
+                    buses::drive,
+                    buses::spin,
+                    trucks::drive,
+                    docks::work,
+                    farm_work::drive,
+                )
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )
             .add_systems(Update, ads::print_sheet)
             .add_systems(
                 PostUpdate,
-                (livestock::swish_tails, livestock::peck_heads)
+                (livestock::swish_tails, livestock::peck_heads, wind::turn)
                     .before(bevy::transform::TransformSystems::Propagate),
             );
         add_settlement_systems(app);

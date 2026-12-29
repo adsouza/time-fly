@@ -7,6 +7,7 @@
 //! meshes ([`rooms`], [`light`]) and what the fly meets there ([`solids`]). [`saloon`] is the one
 //! place of business among them.
 
+pub mod broadcast;
 pub mod build;
 mod crafts;
 pub mod cut;

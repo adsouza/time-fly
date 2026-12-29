@@ -108,6 +108,9 @@ pub struct SettlementField {
     gardens: Vec<OrientedRect>,
     garden_plantings: Vec<Planting>,
     garden_buckets: CellMap<(i64, i64), Vec<u32>>,
+    /// The windmills and turbines, each a middle and the radius (m) that trees keep off, by the
+    /// squares of [`GARDEN_BUCKET_M`] that they reach.
+    windy: CellMap<(i64, i64), Vec<Round>>,
 }
 
 /// How a town's ground is planted among its buildings, where it keeps more of its land's trees
@@ -123,6 +126,8 @@ pub enum Planting {
 
 /// The garden suburbs' bucket side (m): districts are 500 m or more across.
 const GARDEN_BUCKET_M: f64 = 512.0;
+/// A middle (region-local) and a radius (m).
+pub type Round = ([f64; 2], f64);
 
 /// How far (m) from a house's walls a garden suburb's yard tree stands, so its crown keeps off
 /// the roof.
@@ -224,6 +229,27 @@ impl SettlementField {
             }
         }
         self
+    }
+
+    /// With what the wind turns: each middle (region-local) and the radius (m) round it that is
+    /// kept clear of trees, whatever else grows there.
+    pub fn with_windy(mut self, rounds: impl IntoIterator<Item = Round>) -> Self {
+        let cell = |m: f64| (m / GARDEN_BUCKET_M).floor() as i64;
+        for (at @ [x, z], radius) in rounds {
+            for j in cell(z - radius)..=cell(z + radius) {
+                for i in cell(x - radius)..=cell(x + radius) {
+                    self.windy.entry((i, j)).or_default().push((at, radius));
+                }
+            }
+        }
+        self
+    }
+
+    /// Whether region-local `(x, z)` is where trees would take the wind from a mill or a turbine.
+    fn windy(&self, x: f64, z: f64) -> bool {
+        let cell = |m: f64| (m / GARDEN_BUCKET_M).floor() as i64;
+        let near = self.windy.get(&(cell(x), cell(z))).into_iter().flatten();
+        examined("windy", near).any(|([a, b], radius)| (x - a).hypot(z - b) < *radius)
     }
 
     pub fn with_land_cover(mut self, survey: &crate::region::land_cover::Survey) -> Self {
@@ -743,7 +769,7 @@ impl SettlementField {
     /// [`CROWN_CLEARANCE_M`] of its clearing, or in a landmark's precinct of open ground (trees
     /// keep off this; shrubs only off the footprints; a wild precinct keeps its trees).
     pub fn in_crown_reach(&self, x: f64, z: f64) -> bool {
-        if self.surveys.iter().any(|s| s.near(x, z, CROWN_CLEARANCE_M)) {
+        if self.surveys.iter().any(|s| s.near(x, z, CROWN_CLEARANCE_M)) || self.windy(x, z) {
             return true;
         }
         if self
@@ -896,6 +922,16 @@ mod tests {
     use crate::settlement::layout::{FORM_HOUSE, MATERIAL_REED};
 
     /// A layout's bounds are its houses' box and the margin round it, wherever it stands.
+    #[test]
+    fn trees_keep_off_a_mills_wind() {
+        let field = SettlementField::default().with_windy([([500., -20.], 90.)]);
+        for [x, z] in [[500., -20.], [580., -20.], [500., 60.], [530., -90.]] {
+            assert!(field.in_crown_reach(x, z), "{x} {z}");
+            assert!(!field.reserved(x, z) && !field.cleared(x, z), "{x} {z}");
+        }
+        assert!(!field.in_crown_reach(600., -20.) && !field.in_crown_reach(500., 75.));
+    }
+
     #[test]
     fn a_layouts_bounds_hold_its_houses_and_the_margin() {
         let house = |centre: [f64; 2]| Building {

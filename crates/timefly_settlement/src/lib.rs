@@ -17,6 +17,7 @@
 
 pub mod billboards;
 pub mod buses;
+pub mod climbers;
 pub mod courts;
 pub mod docks;
 pub mod farm_machines;
@@ -52,6 +53,8 @@ pub mod textures;
 pub mod tiles;
 pub mod troughs;
 pub mod trucks;
+pub mod wind;
+pub mod wind_models;
 
 /// What the layout modules took from Bevy's prelude: its maths and transforms, and `default()`.
 mod prelude {

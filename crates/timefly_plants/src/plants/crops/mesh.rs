@@ -1,4 +1,4 @@
-//! Eight shared meshes. Crossed ribbons give thin stems a silhouette from any
+//! Shared meshes: every crop young and grown, and grown tulips in each colour. Crossed ribbons give thin stems a silhouette from any
 //! direction, with no textures or individual stalk transforms.
 use super::{
     Crop::{self, *},
@@ -6,6 +6,7 @@ use super::{
 };
 use crate::plants::{PlantPart, material::plant_vertex_colour};
 use bevy::prelude::*;
+use timefly_core::landuse::crops::TULIP_COLOURS;
 use timefly_landmarks::geometry::Builder;
 
 fn stem(b: &mut Builder, a: Vec3, end: Vec3, w: f32) {
@@ -116,13 +117,109 @@ fn head(
     }
 }
 
-pub(super) fn row(crop: Crop, ripe: bool) -> Mesh {
+/// A sunflower: broad leaves up the stem, the lower ones larger, and its head or its bud.
+fn sunflower([leaf, grain, petal]: [&mut Builder; 3], root: Vec3, top: Vec3, t: f32, ripe: bool) {
+    for j in 0..7 {
+        let a = t * 2.4 + j as f32 * 2.4;
+        let size = 1. - 0.07 * j as f32;
+        let out = Vec3::new(a.cos(), 0., a.sin());
+        let at = root.lerp(top, 0.2 + j as f32 * 0.105);
+        blade(leaf, at, out, 0.36 * size, 0.09, 0.125 * size);
+    }
+    // Grown heads hang a little and look one way across the row; buds look up.
+    let sideways = 0.25 * (t * 5.3).sin();
+    if ripe {
+        let face = Vec3::new(sideways, -0.28 + 0.12 * (t * 1.9).cos(), -1.).normalize();
+        let r = 0.09 + 0.012 * (t * 4.1).sin();
+        head([grain, petal, leaf], top + face * 0.05, face, r, (16, 0.1));
+    } else {
+        let tip = top + Vec3::new(sideways * 0.2, 0.1, -0.03);
+        ear(grain, top, tip, 0.05);
+    }
+}
+
+/// The petals of a band of tulips, by its colour ([`tulip_colour`]): `TULIPS` in `terrain.wesl`,
+/// without the leaf that shows between them from above.
+const TULIP_PETALS: [[u8; 3]; TULIP_COLOURS] = [
+    [214, 28, 34],
+    [250, 204, 40],
+    [232, 116, 150],
+    [246, 244, 226],
+    [118, 50, 130],
+    [240, 112, 30],
+];
+
+/// The petals' colour (linear) in the bands of this `colour`.
+#[cfg(test)]
+pub(super) fn tulip_petals(colour: usize) -> Vec3 {
+    let [r, g, b] = TULIP_PETALS[colour];
+    Color::srgb_u8(r, g, b).to_linear().to_vec3()
+}
+
+/// A tulip: broad leaves clasping the stem, and once grown the closed cup of its flower.
+fn tulip([leaf, petal]: [&mut Builder; 2], root: Vec3, top: Vec3, t: f32, ripe: bool) {
+    for j in 0..3 {
+        let a = t * 2.4 + j as f32 * 2.2;
+        let out = Vec3::new(a.cos(), 0., a.sin());
+        blade(leaf, root.lerp(top, 0.04), out, 0.17, 0.2, 0.034);
+    }
+    if ripe {
+        ear(petal, top - Vec3::Y * 0.01, top + Vec3::Y * 0.1, 0.056);
+    } else {
+        ear(leaf, top, top + Vec3::Y * 0.05, 0.016);
+    }
+}
+
+/// One stem of a damask rose's bush: small leaves up it, and in flower three full blooms.
+fn rose([leaf, petal]: [&mut Builder; 2], root: Vec3, top: Vec3, t: f32, ripe: bool) {
+    for j in 0..7 {
+        let a = t * 1.7 + j as f32 * 2.4;
+        let out = Vec3::new(a.cos(), 0., a.sin());
+        let at = root.lerp(top, 0.22 + j as f32 * 0.115);
+        blade(leaf, at, out, 0.24, 0.1, 0.075);
+    }
+    if !ripe {
+        return;
+    }
+    for j in 0..3 {
+        let a = t * 2.9 + j as f32 * 2.1;
+        let out = Vec3::new(a.cos(), 0., a.sin()) * (0.05 + 0.06 * j as f32);
+        let at = root.lerp(top, 1. - 0.17 * j as f32) + out;
+        ear(petal, at, at + Vec3::Y * 0.065 + out * 0.2, 0.048);
+    }
+}
+
+/// The colours of a crop's stalk, leaves, grain and petals.
+fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
+    let [stalk, leaf, grain] = match (crop, ripe) {
+        (Sunflower, false) => [[96, 143, 52], [82, 142, 48], [126, 160, 62]],
+        (_, false) => [[87, 147, 44], [109, 171, 52], [151, 190, 65]],
+        (Corn, true) => [[112, 141, 47], [67, 131, 39], [255, 193, 46]],
+        (Wheat, true) => [[198, 144, 54], [210, 171, 72], [255, 210, 105]],
+        (Rice, true) => [[115, 151, 42], [78, 143, 43], [231, 190, 87]],
+        // The disc last.
+        (Sunflower, true) => [[108, 146, 58], [70, 124, 42], [84, 48, 20]],
+        (Tulip, true) => [[118, 156, 84], [104, 150, 92], [0; 3]],
+        (Rose, true) => [[104, 92, 50], [76, 122, 48], [0; 3]],
+    };
+    let petals = match crop {
+        Tulip => TULIP_PETALS[colour],
+        Rose => [236, 128, 168],
+        _ => [255, 216, 24],
+    };
+    [stalk, leaf, grain, petals]
+}
+
+/// A run of `crop`, young or grown (`ripe`); of tulips, in one `colour`.
+pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
     let [mut stalk, mut leaf, mut grain, mut petal] = std::array::from_fn(|_| Builder::default());
     let (count, height, width) = match crop {
         Corn => (9, 1.92, 0.021),
         Wheat => (32, 0.89, 0.007),
         Rice => (22, 0.84, 0.008),
         Sunflower => (10, 1.7, 0.016),
+        Tulip => (24, 0.42, 0.007),
+        Rose => (13, 1.25, 0.01),
     };
     for i in 0..count {
         let t = i as f32;
@@ -207,41 +304,9 @@ pub(super) fn row(crop: Crop, ripe: bool) -> Mesh {
                     );
                 }
             }
-            Sunflower => {
-                // Broad leaves up the stem, the lower ones larger.
-                for j in 0..7 {
-                    let a = t * 2.4 + j as f32 * 2.4;
-                    let size = 1. - 0.07 * j as f32;
-                    blade(
-                        &mut leaf,
-                        root.lerp(top, 0.2 + j as f32 * 0.105),
-                        Vec3::new(a.cos(), 0., a.sin()),
-                        0.36 * size,
-                        0.09,
-                        0.125 * size,
-                    );
-                }
-                // Grown heads hang a little and look one way across the row; buds look up.
-                let sideways = 0.25 * (t * 5.3).sin();
-                if ripe {
-                    let face = Vec3::new(sideways, -0.28 + 0.12 * (t * 1.9).cos(), -1.).normalize();
-                    let r = 0.09 + 0.012 * (t * 4.1).sin();
-                    head(
-                        [&mut grain, &mut petal, &mut leaf],
-                        top + face * 0.05,
-                        face,
-                        r,
-                        (16, 0.1),
-                    );
-                } else {
-                    ear(
-                        &mut grain,
-                        top,
-                        top + Vec3::new(sideways * 0.2, 0.1, -0.03),
-                        0.05,
-                    );
-                }
-            }
+            Sunflower => sunflower([&mut leaf, &mut grain, &mut petal], root, top, t, ripe),
+            Tulip => tulip([&mut leaf, &mut petal], root, top, t, ripe),
+            Rose => rose([&mut leaf, &mut petal], root, top, t, ripe),
             Rice => {
                 for j in 0..5 {
                     let a = t + j as f32 * 2.4;
@@ -264,19 +329,9 @@ pub(super) fn row(crop: Crop, ripe: bool) -> Mesh {
             }
         }
     }
-    let colours = match (crop, ripe) {
-        (Sunflower, false) => [[96, 143, 52], [82, 142, 48], [126, 160, 62]],
-        (_, false) => [[87, 147, 44], [109, 171, 52], [151, 190, 65]],
-        (Corn, true) => [[112, 141, 47], [67, 131, 39], [255, 193, 46]],
-        (Wheat, true) => [[198, 144, 54], [210, 171, 72], [255, 210, 105]],
-        (Rice, true) => [[115, 151, 42], [78, 143, 43], [231, 190, 87]],
-        // The disc last.
-        (Sunflower, true) => [[108, 146, 58], [70, 124, 42], [84, 48, 20]],
-    };
-    const PETALS: [u8; 3] = [255, 216, 24];
     let mut parts = [stalk, leaf, grain, petal]
         .into_iter()
-        .zip(colours.into_iter().chain([PETALS]))
+        .zip(crop_colours(crop, ripe, colour))
         .filter(|(b, _)| b.faces().next().is_some())
         .map(|(b, [r, g, blue])| {
             let mut m = b.mesh();
