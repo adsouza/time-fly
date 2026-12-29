@@ -18,7 +18,7 @@ const fn fossil(s: Species) -> usize {
 }
 
 /// The model each of them rests as, in the order of their own.
-pub const RESTING: [usize; 11] = [
+pub const RESTING: [usize; 12] = [
     living(Animal::Lion),
     herds::LIONESS,
     living(Animal::Tiger),
@@ -30,6 +30,7 @@ pub const RESTING: [usize; 11] = [
     fossil(Species::CaveLion),
     fossil(Species::MarsupialLion),
     fossil(Species::CaveBear),
+    living(Animal::SunBear),
 ];
 
 /// The model of the animal of `kind` on its feet, for one that rests.
@@ -52,7 +53,7 @@ pub fn up(kind: usize, seed: u32) -> usize {
 }
 
 /// Their models, in the order of [`RESTING`].
-pub fn models() -> [Model; 11] {
+pub fn models() -> [Model; 12] {
     use Animal::*;
     [
         modern::on_foot(Lion, true),
@@ -66,6 +67,7 @@ pub fn models() -> [Model; 11] {
         dyed(modern::on_foot(Lion, false), [191, 151, 91]),
         marsupial_lion(),
         dyed(modern::on_foot(Grizzly, false), [79, 57, 42]),
+        modern::on_foot(SunBear, false),
     ]
     .map(bitten::with_morsel)
 }

@@ -429,7 +429,7 @@ fn cart(cart: Cart) -> (&'static str, &'static str) {
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 34] = {
+const ANIMALS: [(Animal, &str, Section); 35] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -466,6 +466,7 @@ const ANIMALS: [(Animal, &str, Section); 34] = {
         (Emu, "Emu", Living),
         (IcelandicHorse, "Icelandic horse", Living),
         (GilaMonster, "Gila monster", Living),
+        (SunBear, "Sun bear", Living),
     ]
 };
 

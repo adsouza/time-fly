@@ -166,6 +166,19 @@
       ]
     },
     {
+      "animals": ["SunBear"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [0, 2100],
+      "areas": [
+        {"lat": [-4.2, 7], "lon": [108.8, 119.3], "note": "Borneo"},
+        {"lat": [-6, 5.8], "lon": [95.2, 106.1], "note": "Sumatra and the south of the Malay Peninsula"},
+        {"lat": [5.8, 10], "lon": [97.5, 102.6], "note": "the Isthmus of Kra"},
+        {"lat": [10, 20], "lon": [93.5, 108.2], "note": "Thailand, Cambodia, southern Laos and Vietnam, lower Myanmar"},
+        {"lat": [20, 27.8], "lon": [92, 104], "note": "north-eastern India, upper Myanmar, northern Laos and south-western Yunnan"}
+      ]
+    },
+    {
       "animals": ["Ostrich"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],

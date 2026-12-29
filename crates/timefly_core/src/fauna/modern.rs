@@ -42,6 +42,7 @@ pub enum Animal {
     Emu,
     IcelandicHorse,
     GilaMonster,
+    SunBear,
 }
 pub const ALL: &[Animal] = &[
     Dragon,
@@ -78,6 +79,7 @@ pub const ALL: &[Animal] = &[
     Emu,
     IcelandicHorse,
     GilaMonster,
+    SunBear,
 ];
 
 /// A living animal on land at `age`, or `None`; `seed` rolls the encounter, the pick among the
@@ -131,6 +133,7 @@ impl Animal {
                 | Leopard
                 | SnowLeopard
                 | Grizzly
+                | SunBear
                 | Polar
                 | Python
                 | Boa
@@ -258,6 +261,39 @@ mod tests {
             ("Mexico City", 19.4, -99.1),
         ] {
             assert!(!there(0., lat, lon, HotDesert, 500.), "{place}");
+        }
+    }
+
+    #[test]
+    fn sun_bears_live_in_the_lowland_forests_of_southeast_asia() {
+        let there = |age: f64, lat: f64, lon: f64, biome, height: f64| {
+            (0..9_000).any(|seed| {
+                choose(YearsBp(age), Eurasia, lat, lon, biome, height, seed) == Some(SunBear)
+            })
+        };
+        for (place, lat, lon) in [
+            ("Danum Valley, Borneo", 4.96, 117.7),
+            ("Kerinci, Sumatra", -1.7, 101.3),
+            ("Taman Negara", 4.5, 102.4),
+            ("Khao Yai", 14.4, 101.4),
+            ("the Cardamom Mountains", 12., 103.2),
+            ("Namdapha, India", 27.4, 96.4),
+        ] {
+            for age in [0., 21_000.] {
+                assert!(there(age, lat, lon, TropicalRainforest, 300.), "{place}");
+            }
+            assert!(!there(21_001., lat, lon, TropicalRainforest, 300.));
+            assert!(!there(0., lat, lon, TropicalRainforest, 2_200.));
+            assert!(!there(0., lat, lon, Alpine, 300.), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Java", -6.8, 107.),
+            ("Sulawesi", -1.5, 120.8),
+            ("Palawan", 9.8, 118.7),
+            ("Sri Lanka", 7.3, 80.6),
+            ("Hainan", 19., 109.6),
+        ] {
+            assert!(!there(0., lat, lon, TropicalRainforest, 300.), "{place}");
         }
     }
 

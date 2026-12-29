@@ -266,6 +266,10 @@ fn posed_animals_take_their_tree_or_leave_the_tile_as_their_kind_does() {
         (true, vec![boughs::DRAPED])
     );
     assert_eq!(pose(&[oak], Animal::Grizzly), (true, vec![bears::CLAWING]));
+    assert_eq!(
+        pose(&[oak], Animal::SunBear),
+        (true, vec![bears::SUN_CLAWING])
+    );
     assert_eq!(pose(&[], Animal::Giraffe), (true, vec![]));
     assert_eq!(pose(&[], Animal::Moose), (false, vec![]));
     assert_eq!(pose(&[], Animal::Zebra), (false, vec![]));
