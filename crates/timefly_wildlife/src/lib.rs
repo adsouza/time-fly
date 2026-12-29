@@ -36,6 +36,7 @@ pub mod raccoons;
 pub mod roam;
 pub mod sightings;
 pub mod snakes;
+pub mod spinosaur;
 pub mod squirrels;
 pub mod style;
 pub mod survey;
@@ -569,6 +570,17 @@ pub fn bones() -> Painted {
     painted(b, [218, 201, 159])
 }
 
+/// The model of `kind` among the dinosaurs on jointed legs that come after the other animals of the
+/// older stops, from the tyrannosaur to the last before [`cenozoic::BASE`]; `None` for any other.
+pub fn dinosaur(kind: usize) -> Option<Model> {
+    match kind {
+        spinosaur::SPINOSAUR => Some(spinosaur::model()),
+        k if theropods::ALL.contains(&k) => Some(theropods::model(k)),
+        k if ornithischians::ALL.contains(&k) => Some(ornithischians::model(k)),
+        _ => None,
+    }
+}
+
 /// Every land model by name (groves start `x_`), as `setup` draws them.
 pub fn named_models() -> Vec<(String, Model)> {
     let mut all: Vec<(String, Model)> = vec![
@@ -578,13 +590,9 @@ pub fn named_models() -> Vec<(String, Model)> {
         ("dino_horned".into(), grazers::horned()),
         ("dino_plated".into(), grazers::plated()),
     ];
-    for kind in theropods::ALL {
+    for kind in theropods::TYRANNOSAUR..cenozoic::BASE {
         let name = timefly_core::fauna::ancient::Ancient::ALL[kind];
-        all.push((format!("dino_{name:?}"), theropods::model(kind)));
-    }
-    for kind in ornithischians::ALL {
-        let name = timefly_core::fauna::ancient::Ancient::ALL[kind];
-        all.push((format!("dino_{name:?}"), ornithischians::model(kind)));
+        all.push((format!("dino_{name:?}"), dinosaur(kind).unwrap_or_default()));
     }
     for (i, m) in early::models().into_iter().enumerate() {
         all.push((format!("early_{i}"), m));
@@ -678,6 +686,8 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
         theropods::footprint(kind)
     } else if ornithischians::ALL.contains(&kind) {
         ornithischians::footprint(kind)
+    } else if kind == spinosaur::SPINOSAUR {
+        spinosaur::footprint()
     } else {
         early::footprint(kind)
     }
@@ -787,6 +797,8 @@ pub fn muzzle(kind: usize) -> f32 {
             1.32
         }
         k if ornithischians::ALL.contains(&k) => footprint(k).1 + 0.08,
+        // Its snout as it stoops to the water.
+        spinosaur::SPINOSAUR => 5.6,
         k if k >= early::LYSTRO => footprint(k).1 + 0.75,
         HORNED => 3.34,
         PLATED => 3.04,
@@ -809,6 +821,7 @@ pub fn stance_bounds(kind: usize) -> (f32, f32, f32, f64) {
     let scale = animal_scale(kind);
     match kind {
         k if theropods::ALL.contains(&k) => (-1.2, 1.2, 0.6, 0.18 * f64::from(scale)),
+        spinosaur::SPINOSAUR => (-1.2, 1.2, 0.6, 0.5),
         k if ornithischians::ALL.contains(&k) => {
             let (_, _, half, tolerance) = footprint(k);
             (-1.1, 1.1, half.min(0.8), tolerance)

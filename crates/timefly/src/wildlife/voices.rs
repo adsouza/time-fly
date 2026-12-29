@@ -54,6 +54,9 @@ fn ancient(kind: usize) -> Option<Voice> {
         ornithischians::ANKYLOSAUR => v(Bellow, 0.68),
         ornithischians::NODOSAUR => v(Bellow, 0.76),
         ornithischians::IGUANODONT => v(Bellow, 0.74),
+        ornithischians::EDMONTOSAUR => v(Bellow, 0.66),
+        theropods::TORVOSAUR => v(Bellow, 0.7),
+        spinosaur::SPINOSAUR => v(Bellow, 0.58),
         early::LYSTRO => v(Grunt, 0.8),
         early::PROTERO => v(Hiss, 0.8),
         early::PROCOLOPHONID => v(Hiss, 1.3).at(-6.),
@@ -203,6 +206,9 @@ mod tests {
             ornithischians::ANKYLOSAUR,
             ornithischians::NODOSAUR,
             ornithischians::IGUANODONT,
+            ornithischians::EDMONTOSAUR,
+            theropods::TORVOSAUR,
+            spinosaur::SPINOSAUR,
         ] {
             let voice = of_kind(kind).unwrap();
             assert_eq!(voice.cue, Cue::Bellow);

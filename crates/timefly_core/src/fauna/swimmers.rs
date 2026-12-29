@@ -1007,12 +1007,14 @@ mod tests {
     }
 
     fn all(here: &Habitat, colony: bool) -> Vec<Shoal> {
-        (0..900)
-            .flat_map(|k| {
-                let tile = IVec2::new(k % 30 - 15, k / 30 - 15);
-                shoals(tile, here, colony, column, meadow(*here))
-            })
-            .collect()
+        by_tile(here, colony).flatten().collect()
+    }
+
+    fn by_tile(here: &Habitat, colony: bool) -> impl Iterator<Item = Vec<Shoal>> + '_ {
+        (0..900).map(move |k| {
+            let tile = IVec2::new(k % 30 - 15, k / 30 - 15);
+            shoals(tile, here, colony, column, meadow(*here))
+        })
     }
 
     fn kinds(here: &Habitat, colony: bool) -> HashSet<Swimmer> {
@@ -1429,7 +1431,11 @@ mod tests {
     fn every_stop_has_something_swimming_in_its_sea() {
         for stop in StopCatalog::shipped().stops() {
             let sea = here(Water::Sea, stop.age.myr(), 10.0);
-            assert!(!kinds(&sea, false).is_empty(), "{:?}", stop.age);
+            assert!(
+                by_tile(&sea, false).any(|s| !s.is_empty()),
+                "{:?}",
+                stop.age
+            );
         }
     }
 

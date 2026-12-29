@@ -2,10 +2,12 @@
 //! there when the camera lands: what a cell of the sightings lattice holds ([`scan`]). The
 //! shell's `wildlife::sightings` keeps the cells round the camera.
 
+use crate::spinosaur::SPINOSAUR;
 use crate::*;
+use timefly_core::fauna::ancient::Ancient;
 use timefly_core::fauna::colonies::colony_ground;
 use timefly_core::fauna::modern::Animal;
-use timefly_core::fauna::sightings::{CELL_M, Sight, land_at, sought};
+use timefly_core::fauna::sightings::{CELL_M, Sight, land_at, sought, spinosaur_at};
 use timefly_core::fauna::survey_shores;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::shore_walk::{SEA_TURTLE, drawn_spot};
@@ -22,6 +24,8 @@ pub struct Sighting {
 
 /// Points tried per side of a cell for the animal's ground.
 pub const PROBES: u32 = 5;
+/// Points tried per side of a cell for a spinosaur's bank: banks are narrow.
+const BANKS: u32 = 14;
 /// Spots tried in a cell for a herd's pasture, after the first.
 const PASTURES: u32 = 10;
 /// Shore turtles nest this close above the water (m); bears and walruses haul out higher.
@@ -40,6 +44,11 @@ pub fn scan(v: &Land<'_>, cell: IVec2) -> Option<Sighting> {
         v.grid.spec.frame().local_to_dir(mid.x, mid.y),
     ));
     let yaw = (roll % 628) as f32 * 0.01;
+    if spinosaur_at(v.grid, mid.x, mid.y, roll)
+        && let Some(s) = bank(v, corner, roll)
+    {
+        return Some(s);
+    }
     let Some(sight) = sought(v.grid.spec.snapshot, lat, lon, roll) else {
         // Sample one shrub tile well inside the cell, leaving space around its centre
         // to avoid trunks when the forest streams in. Keep the shore and dune rolls intact.
@@ -99,8 +108,70 @@ pub fn island(h: &herds::Habitat) -> Option<Sighting> {
     })
 }
 
+/// A spinosaur on a bank in the cell at `corner`, if there is one.
+fn bank(v: &Land<'_>, corner: DVec2, roll: u32) -> Option<Sighting> {
+    let step = CELL_M / f64::from(BANKS);
+    (0..BANKS * BANKS).find_map(|k| {
+        let jitter = DVec2::new(seed_unit(roll, 20 + 2 * k), seed_unit(roll, 21 + 2 * k));
+        let p = corner + (DVec2::new(f64::from(k % BANKS), f64::from(k / BANKS)) + jitter) * step;
+        fishing(v, p)
+    })
+}
+
+/// The spinosaur marked at `spot` in the tile of `h`, now that the trunks and clearings there are
+/// known: as near its mark as the bank has room for it, if it has any.
+pub fn on_bank(h: &herds::Habitat, spot: DVec2) -> Option<Sighting> {
+    /// The spots looked at are this far apart (m), and as many each way from the middle.
+    const APART_M: f64 = 4.;
+    const EACH_WAY: i32 = 7;
+    let mut spots: Vec<_> = (-EACH_WAY..=EACH_WAY)
+        .flat_map(|i| (-EACH_WAY..=EACH_WAY).map(move |j| DVec2::new(i.into(), j.into())))
+        .map(|p| h.centre + APART_M * p)
+        .chain([spot])
+        .collect();
+    spots.sort_by(|a, b| (a.distance_squared(spot)).total_cmp(&b.distance_squared(spot)));
+    spots.into_iter().find_map(|p| {
+        let s = fishing(h.view, p).filter(|_| !(h.cleared)(p.x, p.y))?;
+        let axis = herds::heading(s.yaw, 0).xz();
+        (clearance(p, axis, SPINOSAUR, h.trees) >= 1.6).then_some(s)
+    })
+}
+
+/// A spinosaur on the bank at `p`, facing water it can wade in, if there is any.
+fn fishing(v: &Land<'_>, p: DVec2) -> Option<Sighting> {
+    /// How far (m) from the water it stands, at the least and the most, and the ways it looks for
+    /// that in.
+    const NEAR_M: [u32; 2] = [6, 14];
+    const WAYS: u32 = 8;
+    let depth = |q: DVec2| drawn_spot(v.grid, v.settings, q).depth_m();
+    // Most of the land is far from any water.
+    if !near_drawn_water(v.grid, p.x, p.y) || depth(p) > 0. {
+        return None;
+    }
+    (0..WAYS).find_map(|i| {
+        let way = DVec2::from_angle(f64::from(i) * std::f64::consts::TAU / f64::from(WAYS));
+        let edge = (2..=NEAR_M[1])
+            .step_by(2)
+            .find(|m| depth(p + way * f64::from(*m)) > 0.)
+            .filter(|m| *m >= NEAR_M[0])?;
+        // The water shelves, so that it can wade in.
+        let shelves = [2, 5]
+            .iter()
+            .any(|m| (0.3..=1.2).contains(&depth(p + way * f64::from(edge + m))));
+        shelves.then(|| Sighting {
+            sight: Sight::Land(Creature::Ancient(Ancient::Spinosaur)),
+            at: DVec3::new(p.x, drawn_spot(v.grid, v.settings, p).ground_m, p.y),
+            yaw: (-way.y).atan2(way.x) as f32,
+        })
+    })
+}
+
 fn roams_in_herds(creature: Creature) -> bool {
-    matches!(creature, Creature::Living(a) if a.roams_in_herds())
+    match creature {
+        Creature::Living(a) => a.roams_in_herds(),
+        Creature::Ancient(a) => a.roams_in_herds(),
+        Creature::Fossil(_) => false,
+    }
 }
 
 /// Whether a herd has room to graze about `p`: most of the ground round it dry and gentle.
@@ -125,6 +196,7 @@ fn pasture(v: &Land<'_>, p: DVec2) -> bool {
 pub fn place(v: &Land<'_>, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting> {
     let g = &v.grid;
     let (at, yaw) = match sight {
+        Sight::Land(Creature::Ancient(Ancient::Spinosaur)) => return fishing(v, p),
         Sight::Land(creature) => {
             let ground = |q: DVec2| f64::from(drawn_ground_m(g, v.settings, q.x, q.y, 0));
             let h = ground(p);
@@ -215,4 +287,59 @@ pub fn sea_heading(g: &RegionGrid, p: DVec2) -> Option<f32> {
         let w = blended_water(g, q.x, q.y);
         (w.level_m.abs() < 0.01 && w.thickness_m > 0.1).then(|| (-dir.y).atan2(dir.x) as f32)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    use timefly_core::region::biome::BiomeClass;
+    use timefly_core::region::grid::ECOLOGY_CONTINENT;
+    use timefly_core::vegetation::continent::Continent;
+
+    /// A spinosaur is marked on the bank of an African lake, facing the water, and is still there
+    /// when the fly comes near and its spot is looked at again; other animals keep off the bank.
+    #[test]
+    fn spinosaurs_are_marked_and_met_on_the_same_bank() {
+        let mut v = crate::test_support::bank(120., 0.1, false);
+        let g = Arc::get_mut(&mut v.grid).unwrap();
+        g.spec.center = geo_to_render(latlon_to_geo(14., 20.));
+        g.spec.snapshot = YearsBp(100e6);
+        for f in [&mut g.inner, &mut g.apron] {
+            for e in f.ecology_mut() {
+                e[ECOLOGY_CONTINENT] = Continent::Africa as u8;
+            }
+            for s in f.surface_mut() {
+                s[0] = BiomeClass::MonsoonSavanna as u8;
+            }
+        }
+        let v = v.land();
+        let fishers = Sight::Land(Creature::Ancient(Ancient::Spinosaur));
+        let found: Vec<_> = (-12..12)
+            .flat_map(|j| [IVec2::new(-1, j), IVec2::new(0, j)])
+            .filter_map(|cell| scan(&v, cell))
+            .collect();
+        let marked: Vec<_> = found.iter().filter(|s| s.sight == fishers).collect();
+        assert!(marked.len() > 4, "{found:?}");
+        for s in marked {
+            assert!((-16. ..0.).contains(&s.at.x), "{s:?}");
+            assert!(herds::heading(s.yaw, 0).x > 0.5, "{s:?}");
+            assert_eq!(place(&v, s.sight, s.at.xz(), 1.), Some(*s));
+            // With a trunk on its spot it stands a little farther along the bank.
+            let tile = |trees| herds::Habitat {
+                view: &v,
+                centre: s.at.xz(),
+                forest: &[],
+                trees,
+                cleared: &|_, _| false,
+            };
+            assert_eq!(on_bank(&tile(&[]), s.at.xz()), Some(*s));
+            let aside = on_bank(&tile(&[(s.at.xz(), 0.5)]), s.at.xz()).unwrap();
+            assert!((2. ..45.).contains(&aside.at.distance(s.at)), "{aside:?}");
+            let other = Sight::Land(Creature::Ancient(Ancient::Allosaur));
+            assert_eq!(place(&v, other, s.at.xz(), s.yaw), None);
+        }
+    }
 }

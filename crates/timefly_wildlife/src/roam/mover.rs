@@ -6,7 +6,7 @@ use super::{Range, paces, toward, way, wrapped};
 use crate::limbs::Limb;
 use crate::{
     BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, kangaroo, ornithischians,
-    theropods, zebras,
+    spinosaur, theropods, zebras,
 };
 use bevy_math::DVec2;
 
@@ -45,6 +45,8 @@ fn pace(kind: usize) -> Option<(f64, f64)> {
         theropods::ALLOSAUR => (1.35, 0.75),
         theropods::ABELISAUR => (1.35, 0.75),
         theropods::COELOPHYSOID => (1.6, 0.95),
+        theropods::TORVOSAUR => (1.15, 0.68),
+        spinosaur::SPINOSAUR => (0.8, 0.34),
         early::LYSTRO => (0.45, 0.6),
         early::PROTERO => (0.5, 0.55),
         early::PROCOLOPHONID => (0.16, 1.1),
@@ -159,6 +161,19 @@ fn stoop(kind: usize, step: Step) -> Option<Stoop> {
         // Their skulls are longer or shorter than the others'.
         (theropods::TYRANNOSAUR, _) => Some(reaching(Stoop::TWO_LEGS, 1.95, 1.18)),
         (theropods::ABELISAUR, _) => Some(reaching(Stoop::TWO_LEGS, 1.73, 1.22)),
+        (theropods::TORVOSAUR, _) => Some(Stoop {
+            pivot: DVec2::new(1.02, 1.2),
+            ..reaching(Stoop::TWO_LEGS, 2.35, 1.23)
+        }),
+        (spinosaur::SPINOSAUR, _) => Some(Stoop {
+            lean: 0.38,
+            dip: 0.36,
+            crouch: 0.1,
+            pivot: DVec2::new(2.2, 1.53),
+            mouth: DVec2::new(3.25, 1.25),
+            pitch: 0.6,
+            lifts: 0.3,
+        }),
         (_, Step::CAT) => Some(Stoop::CAT),
         _ if crate::on_foot::resting(kind) == POLAR => Some(reaching(Stoop::BEAR, 1.88, 0.75)),
         (_, Step::BEAR) if paces::eats_kills(kind) => Some(Stoop::BEAR),

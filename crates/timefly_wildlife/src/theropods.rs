@@ -10,7 +10,8 @@ pub const TYRANNOSAUR: usize = Ancient::Tyrannosaur as usize;
 pub const ALLOSAUR: usize = Ancient::Allosaur as usize;
 pub const ABELISAUR: usize = Ancient::Abelisaur as usize;
 pub const COELOPHYSOID: usize = Ancient::Coelophysoid as usize;
-pub const ALL: [usize; 4] = [TYRANNOSAUR, ALLOSAUR, ABELISAUR, COELOPHYSOID];
+pub const TORVOSAUR: usize = Ancient::Torvosaur as usize;
+pub const ALL: [usize; 5] = [TYRANNOSAUR, ALLOSAUR, ABELISAUR, COELOPHYSOID, TORVOSAUR];
 
 /// What sets one kind apart.
 struct Looks {
@@ -18,8 +19,9 @@ struct Looks {
     skull: Vec3,
     /// How stout the trunk and neck are.
     stout: f32,
-    /// How thick the legs are.
+    /// How thick the legs are, and how long.
     leg: f32,
+    long: f32,
     /// The arm's length, and its fingers.
     arm: f32,
     fingers: usize,
@@ -42,6 +44,7 @@ fn looks(kind: usize) -> Looks {
             skull: Vec3::new(1.12, 1.32, 1.42),
             stout: 1.14,
             leg: 1.12,
+            long: 1.,
             arm: 0.5,
             fingers: 2,
             brow: Brow::Ridges,
@@ -53,6 +56,7 @@ fn looks(kind: usize) -> Looks {
             skull: Vec3::new(0.78, 1.18, 1.2),
             stout: 1.,
             leg: 0.96,
+            long: 1.,
             arm: 0.36,
             fingers: 2,
             brow: Brow::Horns,
@@ -64,6 +68,7 @@ fn looks(kind: usize) -> Looks {
             skull: Vec3::new(1.02, 0.78, 0.84),
             stout: 0.76,
             leg: 0.76,
+            long: 1.,
             arm: 1.05,
             fingers: 3,
             brow: Brow::Crests,
@@ -71,10 +76,24 @@ fn looks(kind: usize) -> Looks {
             belly: [208, 196, 140],
             dark: [64, 66, 40],
         },
+        // Long and low in the skull and the leg, its forearms short and stout.
+        TORVOSAUR => Looks {
+            skull: Vec3::new(1.24, 1.02, 0.98),
+            stout: 1.12,
+            leg: 1.04,
+            long: 0.86,
+            arm: 0.8,
+            fingers: 3,
+            brow: Brow::Ridges,
+            hide: [92, 78, 70],
+            belly: [190, 158, 120],
+            dark: [42, 34, 36],
+        },
         _ => Looks {
             skull: Vec3::ONE,
             stout: 1.,
             leg: 1.,
+            long: 1.,
             arm: 1.,
             fingers: 3,
             brow: Brow::Ridges,
@@ -91,6 +110,8 @@ pub fn scale(kind: usize) -> f32 {
         TYRANNOSAUR => 1.4,
         ABELISAUR => 0.88,
         COELOPHYSOID => 0.62,
+        // *T. gurneyi* was some 10 m long.
+        TORVOSAUR => 1.22,
         _ => 1.05,
     }
 }
@@ -132,13 +153,25 @@ const LEG: Limb = Limb {
     ball: Vec3::new(0.1, 0., 0.37),
 };
 
+impl Looks {
+    /// How far its shorter legs let its body down (m).
+    fn low(&self) -> f32 {
+        LEG.hip.y * (1. - self.long)
+    }
+
+    /// Where its skull starts.
+    fn skull_at(&self) -> Vec3 {
+        SKULL_AT - Vec3::Y * self.low()
+    }
+}
+
 fn mirrored(p: Vec3, side: f32) -> Vec3 {
     p * Vec3::new(1., 1., side)
 }
 
 /// The leg on `side`: a heavy drumstick, a long upright foot and three clawed toes.
 fn leg(look: &Looks, side: f32) -> Leg {
-    let at = |p| mirrored(p, side);
+    let at = |p: Vec3| mirrored(p * Vec3::new(1., look.long, 1.), side);
     let g = look.leg;
     let limb = Limb {
         hip: at(LEG.hip),
@@ -174,7 +207,7 @@ fn leg(look: &Looks, side: f32) -> Leg {
 /// The arm on `side`, its hand's claws in `dark`.
 fn arm(look: &Looks, side: f32, skin: &mut Builder, dark: &mut Builder) {
     let k = look.arm;
-    let shoulder = mirrored(Vec3::new(1.2, 1.72, 0.31 * look.stout), side);
+    let shoulder = mirrored(Vec3::new(1.2, 1.72 - look.low(), 0.31 * look.stout), side);
     let along = |x, y, z: f32| shoulder + Vec3::new(x, y, z * side) * k;
     let (elbow, wrist) = (along(-0.12, -0.33, 0.09), along(0.2, -0.5, 0.04));
     oval(skin, shoulder, Vec3::new(0.16, 0.17, 0.12));
@@ -203,9 +236,9 @@ fn bare(kind: usize) -> Model {
     let stout = |[x, y, h, w]: [f32; 4]| {
         // The trunk and neck fill out; the tail keeps its line.
         let k = 1. + (look.stout - 1.) * ((x + 2.7) / 2.4).clamp(0., 1.);
-        [x, y, h * k, w * k]
+        [x, y - look.low(), h * k, w * k]
     };
-    let place = |p: Vec3| SKULL_AT + p * look.skull;
+    let place = |p: Vec3| look.skull_at() + p * look.skull;
     let mut rings = SPINE.map(stout).to_vec();
     rings.pop();
     rings.extend(SKULL.map(|[x, y, h, w]| {
@@ -224,7 +257,7 @@ fn bare(kind: usize) -> Model {
     let mut legs = Vec::new();
     for side in [-1., 1.] {
         let leg = leg(&look, side);
-        let hip = mirrored(LEG.hip, side);
+        let hip = mirrored(LEG.hip - Vec3::Y * look.low(), side);
         oval(
             &mut trunk,
             hip + Vec3::Y * 0.04,

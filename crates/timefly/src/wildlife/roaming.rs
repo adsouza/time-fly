@@ -1,17 +1,19 @@
 //! The animals on the move: each one that the survey places sets out from there as a [`Party`]
 //! ([`timefly_wildlife::roam`]) if its model can walk: a dinosaur alone or as a hunt, a cat, a
 //! bear, an ape or another big animal of later times alone, or with those the survey stands it
-//! together with ([`gather`]), some of them at a kill, and Iceland's horse with its herd; and so do
-//! the python and the boa. [`advance`] plays the parties near the fly forward and
-//! [`super::animate`] draws their animals as they then stand; [`bend`] lays a snake's body along
+//! together with ([`gather`]), some of them at a kill, and Iceland's horses and Laramidia's
+//! duckbills with their herds; and so do the python and the boa. A spinosaur fishes along its
+//! bank. [`advance`] plays the parties near the fly forward and [`super::animate`] draws their
+//! animals as they then stand; [`bend`] lays a snake's body along
 //! its joints.
 
 use super::*;
 use crate::audio::SoundAt;
+use timefly_core::shore_walk::drawn_spot;
 use timefly_core::vegetation::place::near_drawn_water;
 use timefly_wildlife::limbs;
 use timefly_wildlife::roam::{
-    Beast, Figure, HOME_M, Party, Range, Stage, Start, Stood, goes_in_herds,
+    Beast, DEEPEST_M, Figure, Party, Range, Soundings, Stage, Start, Stood, goes_in_herds, home_m,
 };
 use timefly_wildlife::snakes;
 
@@ -19,6 +21,8 @@ use timefly_wildlife::snakes;
 const NEAR_M: f64 = 300.0;
 /// The longest a party goes on for in one frame (s): after a hitch it takes up where it was.
 const LONGEST_S: f64 = 0.25;
+/// Half the side (m) of the ground one that fishes keeps to.
+const BANK_M: f64 = 44.;
 /// Every so many of a snake's joints there is a box to bump into.
 const BOX_EVERY: usize = 2;
 
@@ -133,6 +137,23 @@ impl Setting<'_> {
         )
     }
 
+    /// Where the one that fishes from the bank at `spot` may go, up to `half` a side off, and the
+    /// water there.
+    fn shore(&self, spot: DVec2, half: f64) -> (Range, Soundings) {
+        let at = |p: DVec2| {
+            let here = drawn_spot(&self.view.grid, &self.view.settings, p);
+            (here.ground_m, here.depth_m())
+        };
+        let range = Range::along_water(
+            spot,
+            half,
+            crate::plants::solids(self.tiles, spot, half),
+            |p| at(p).0,
+            |p| at(p).1 > DEEPEST_M || (self.cleared)(p.x, p.y),
+        );
+        (range, Soundings::new(spot, half, at))
+    }
+
     fn limbs(&self, kind: usize) -> Vec<limbs::Limb> {
         limbs::limbs(self.models.parts[kind].iter().map(|p| p.motion))
     }
@@ -160,9 +181,13 @@ fn height(view: &PlantView, p: DVec2) -> f64 {
 
 /// What sets out from `start`, if it doesn't stay where it is.
 fn party(setting: &Setting, start: Start) -> Option<Party> {
-    if start.kind == horses::HORSE {
+    if let Some(half) = home_m(start.kind) {
         let limbs = setting.limbs(start.kind);
-        return Party::herd(setting.home(start.at, HOME_M), &limbs, start);
+        return Party::herd(setting.home(start.at, half), &limbs, start);
+    }
+    if start.kind == spinosaur::SPINOSAUR {
+        let (range, water) = setting.shore(start.at, BANK_M);
+        return Party::wade(range, water, setting.limbs(start.kind), start);
     }
     if snakes::of(start.kind).is_some() {
         return Party::slither(setting.range(), start);

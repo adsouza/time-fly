@@ -625,6 +625,9 @@ fn ancient_name(ancient: Ancient) -> &'static str {
         Ankylosaur => "Ankylosaur",
         Nodosaur => "Nodosaur",
         Iguanodont => "Iguanodont",
+        Edmontosaur => "Edmontosaurus",
+        Torvosaur => "Torvosaurus",
+        Spinosaur => "Spinosaurus",
     }
 }
 

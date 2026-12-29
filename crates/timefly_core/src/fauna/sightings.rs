@@ -18,7 +18,7 @@ use crate::ranges::any;
 use crate::region::biome::BiomeClass;
 use crate::region::grid::RegionGrid;
 use crate::terrain::blended_height_m;
-use crate::vegetation::{lattice::seed_unit, place::survey_habitat};
+use crate::vegetation::{continent::Continent, lattice::seed_unit, place::survey_habitat};
 
 /// The lattice's cell (m): one rare animal at most in each.
 pub const CELL_M: f64 = 750.0;
@@ -74,6 +74,19 @@ pub fn land_at(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> Option<Creature>
     marked(creature, seed).then_some(creature)
 }
 
+/// Whether a cell about `x`, `z` looks for a spinosaur by its water, given its `roll`: half of
+/// those where they lived ([`super::ancient::spinosaurs_fish`]).
+pub fn spinosaur_at(grid: &RegionGrid, x: f64, z: f64, roll: u32) -> bool {
+    let age = grid.spec.snapshot;
+    let dir = grid.spec.frame().local_to_dir(x, z);
+    let (lat, _) = geo_to_latlon(render_to_geo(dir));
+    // The latitude and the time first: they are the cheapest to look up.
+    super::ancient::spinosaurs_fish(age, Continent::Africa, lat)
+        && seed_unit(roll, 3) < 0.5
+        && survey_habitat(grid, x, z, dir, roll)
+            .is_some_and(|(_, continent, _)| continent == Continent::Africa)
+}
+
 fn marked(creature: Creature, seed: u32) -> bool {
     use Species::*;
     match creature {
@@ -82,6 +95,8 @@ fn marked(creature: Creature, seed: u32) -> bool {
         | Creature::Fossil(MammothBones | HornedBones | BirdBones | CatBones) => false,
         // A hunt is worth the flight: half of them show.
         Creature::Ancient(a) if a.hunts() => seed_unit(seed, 8) < 0.5,
+        // A herd stands only where it is marked, and is many animals.
+        Creature::Ancient(a) if a.roams_in_herds() => seed_unit(seed, 8) < 0.15,
         Creature::Fossil(_) | Creature::Ancient(_) => seed_unit(seed, 8) < 0.125,
     }
 }
@@ -155,6 +170,8 @@ mod tests {
             Ancient::Tyrannosaur,
             Ancient::Ankylosaur,
             Ancient::Iguanodont,
+            Ancient::Edmontosaur,
+            Ancient::Torvosaur,
             Ancient::Bones,
         ] {
             let count = (0..2048)

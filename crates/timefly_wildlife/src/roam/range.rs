@@ -5,8 +5,9 @@ use bevy_math::DVec2;
 
 /// The side of the squares the ground is looked at in (m).
 const CELL_M: f64 = 2.0;
-/// The steepest ground it takes (m per m).
+/// The steepest ground it takes (m per m), and the steepest bank one that wades does.
 const STEEPEST: f64 = 0.24;
+const STEEPEST_BANK: f64 = 0.45;
 /// Trunks and rocks as thin as this (m) are brushed aside.
 const TWIG_M: f64 = 0.05;
 
@@ -31,6 +32,40 @@ impl Range {
         ground: impl Fn(DVec2) -> f64,
         barred: impl Fn(DVec2) -> bool,
     ) -> Self {
+        Self::up_to(
+            STEEPEST,
+            [centre, DVec2::splat(half)],
+            solids,
+            ground,
+            barred,
+        )
+    }
+
+    /// The same for one that goes up and down the banks of a river or a lake.
+    pub fn along_water(
+        centre: DVec2,
+        half: f64,
+        solids: Vec<(DVec2, f64)>,
+        ground: impl Fn(DVec2) -> f64,
+        barred: impl Fn(DVec2) -> bool,
+    ) -> Self {
+        Self::up_to(
+            STEEPEST_BANK,
+            [centre, DVec2::splat(half)],
+            solids,
+            ground,
+            barred,
+        )
+    }
+
+    fn up_to(
+        steepest: f64,
+        [centre, half]: [DVec2; 2],
+        solids: Vec<(DVec2, f64)>,
+        ground: impl Fn(DVec2) -> f64,
+        barred: impl Fn(DVec2) -> bool,
+    ) -> Self {
+        let half = half.x;
         let side = (2. * half / CELL_M).ceil() as usize;
         let corner = centre - DVec2::splat(half);
         let at = |i: usize, j: usize| corner + DVec2::new(i as f64, j as f64) * CELL_M;
@@ -47,7 +82,7 @@ impl Range {
                     .iter()
                     .map(|&(i, j)| height(i, j))
                     .fold((f64::MAX, f64::MIN), |(a, b), h| (a.min(h), b.max(h)));
-                high - low <= STEEPEST * CELL_M && !barred(at(i, j) + 0.5 * CELL_M)
+                high - low <= steepest * CELL_M && !barred(at(i, j) + 0.5 * CELL_M)
             })
             .collect();
         let mut range = Self {

@@ -270,6 +270,28 @@ The game does not reproduce seasonal migration or every island population.
   [*Muttaburrasaurus*](https://en.wikipedia.org/wiki/Muttaburrasaurus) in Australia, whose thumb
   spike is in doubt. One model for all of them is a simplification.
 
+## Edmontosaurus, Torvosaurus and Spinosaurus
+
+`fauna::ancient` places these too.
+
+- ***Edmontosaurus*** walks in herds at 66 million years in North America, one band for a marked
+  place, with young beside the grown. The fleshy crest on its neck and back, the row of spikes down
+  its tail and its hoofs follow the
+  [mummies described in 2025](https://news.uchicago.edu/story/uchicago-paleontologists-unveil-duck-billed-dinosaur-mummies).
+  The model is 9.5 m long; the biggest grew past 12 m. A tyrannosaur there is after one as often as
+  after a horned dinosaur. Asia's duckbills of that time were other kinds and are left out.
+- ***Torvosaurus*** stands at 150 million years in the north, for the finds in
+  [Colorado, Portugal and Germany](https://en.wikipedia.org/wiki/Torvosaurus); Asia, which the game
+  doesn't tell from Europe then, is a simplification. It is some 10 m long, bigger than the allosaurs
+  it lived among, with a longer and narrower snout and short strong arms. There is one for every
+  three allosaur hunts. That it hunted alone is a guess from how few of them are found.
+- ***Spinosaurus*** fishes at 100 million years by the rivers and lakes of Africa north of the
+  equator of that time, for the finds in
+  [Egypt, Morocco and Niger](https://en.wikipedia.org/wiki/Spinosaurus). It is 14 m long, its sail
+  1.7 m high and its tail deep like a paddle. How it lived is argued over: here it walks on two legs
+  and wades to fish like a heron, as [Sereno and others](https://pmc.ncbi.nlm.nih.gov/articles/PMC9711522)
+  have it, and does not dive or swim. Its colours are made up.
+
 ## Sun bears
 
 `SunBear` lives in the rainforests and seasonal forests of Southeast Asia, from north-eastern India

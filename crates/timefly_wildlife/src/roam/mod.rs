@@ -1,7 +1,8 @@
 //! Animals on the move. A dinosaur, a tiger or an ape that walks about on its own ([`Wander`]);
 //! the dinosaurs that go round prey that keeps turning to face them ([`Hunt`]); hunters that feed
 //! at a kill ([`Feast`]); a herd that grazes its way along and walks on together ([`Herd`]); and a
-//! python or a boa that winds its way over the ground ([`Slither`]). A [`Party`] is whichever of
+//! python or a boa that winds its way over the ground ([`Slither`]); and a spinosaur that fishes
+//! along its banks ([`Wade`]). A [`Party`] is whichever of
 //! them sets out from an animal the survey placed. Each kind has its own pace and kind of step
 //! (`paces`).
 //!
@@ -16,24 +17,26 @@ mod gait;
 mod herd;
 #[cfg(test)]
 mod herds_tests;
-mod horse_herd;
 mod hunt;
 mod mover;
+mod muster;
 mod paces;
 mod party;
 mod range;
 mod slither;
+mod wade;
 mod wander;
 
 pub use feast::{Carcass, Feast};
 pub use gait::{Figure, Ground, Neck};
 pub use herd::{Herd, Placed};
-pub use horse_herd::HOME_M;
 pub use hunt::{Cast, Hunt, room_for};
 pub use mover::{Build, Mover};
+pub use muster::home_m;
 pub use party::{Beast, Party, Stage, Start, Stood, goes_in_herds};
 pub use range::Range;
 pub use slither::Slither;
+pub use wade::{DEEPEST_M, Soundings, Wade};
 pub use wander::Wander;
 
 use crate::herds::mix;
