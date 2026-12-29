@@ -935,6 +935,22 @@ impl<'a> Stand<'a> {
         cherries::wild_or_town(entry, self.field.age, self.cell.dir, town, roll)
     }
 
+    /// How low and how high (m) the cell's plant of `entry` may be.
+    fn heights(&self, entry: &MixEntry) -> [f32; 2] {
+        let range = variant_height_m(entry, plant_variant(self.cell.seed));
+        let planted = entry.kind == PlantKind::CherryTree && range == cherries::PLANTED_M;
+        if self.class == SizeClass::Tree && !planted {
+            let forest = self.texel.forest()[self.i];
+            let iceland = self.iceland.then_some(self.field.age);
+            stand_heights(entry, range, forest, self.cell.dir, self.era, iceland)
+        } else if self.class == SizeClass::Ground && on_solar_farm(self.field.grid, self.x, self.z)
+        {
+            [0, 1].map(|k| range[k].min(MOWN_M[k]))
+        } else {
+            range
+        }
+    }
+
     /// Picks the kept cell's kind and, unless water or the swash takes it, its plant.
     fn place(&self, ground: &Ground, d: &mut Decision) {
         let (grid, class, x, z, seed) =
@@ -977,18 +993,7 @@ impl<'a> Stand<'a> {
             d.near_water = Some(true);
             (PlantKind::Bulrush, [1.2, 2.2])
         } else {
-            let range = variant_height_m(entry, plant_variant(seed));
-            let forest = self.texel.forest()[self.i];
-            let planted = entry.kind == PlantKind::CherryTree && range == cherries::PLANTED_M;
-            let range = if class == SizeClass::Tree && !planted {
-                let iceland = self.iceland.then_some(self.field.age);
-                stand_heights(entry, range, forest, self.cell.dir, self.era, iceland)
-            } else if class == SizeClass::Ground && on_solar_farm(grid, x, z) {
-                [0, 1].map(|k| range[k].min(MOWN_M[k]))
-            } else {
-                range
-            };
-            (entry.kind, range)
+            (entry.kind, self.heights(entry))
         };
         d.kind = Some(kind);
         let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
