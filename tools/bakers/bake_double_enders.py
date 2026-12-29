@@ -21,10 +21,8 @@ writes `data/culture/double_enders.json`, in the shape of `ferries.json` (`bake_
 """
 
 import argparse
-import heapq
 import json
 import math
-import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -32,10 +30,10 @@ from itertools import chain, pairwise
 from pathlib import Path
 
 import numpy as np
-import zstandard
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/bake"))
+from ferry_water import OUTLINES, Water, frames
 from timefly_bake.log import configure, traced
 
 OUT = ROOT / "data/culture/double_enders.json"
@@ -225,8 +223,6 @@ SOURCES = [
     "New York City Department of Transportation, Staten Island Ferry Facts (five boats, 15 minutes apart in the rush hours). https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml",
 ]
 
-# Water this deep (m) floats a boat's outline in its slip and on its way.
-AFLOAT_M = 0.5
 # The room (m) each side of a boat between the racks of its slip, and from slip to slip.
 RACK_ROOM_M = 1.6
 RACK_M = 2.4
@@ -234,17 +230,10 @@ RACK_M = 2.4
 # this much (degrees) from the street's line.
 ALONG_M = 220
 TURNED = 24
-# Water in the middle of the harbour.
-OFFSHORE = 40.690, -74.035
 # Open water (m) off the mouth of a slip.
 OFFING_M = 70.0
-# A course's cells, its room from the shore in cells beyond which more makes no odds.
-COURSE_CELL = 3
-ROOM_CELLS = 9
 # A course leaves and meets its slip's line this many boat's lengths off its bow.
 RUN_LENGTHS = 2.3
-# Mapped outlines that are no deck or building: joined marinas, breakwaters.
-OUTLINES = {19, 20, 21}
 
 
 def _xy(lat, lon):
@@ -263,23 +252,10 @@ def _way(degrees):
     return np.array([math.sin(a), math.cos(a)])
 
 
-def _frames(path):
-    """The rows of each frame of a survey pack (`bake_ohm_buildings._write_bundle`)."""
-    raw = path.read_bytes()
-    (n,) = struct.unpack_from("<I", raw)
-    at = 4 + 4 * n
-    for size in struct.unpack_from(f"<{n}I", raw, 4):
-        frame = zstandard.ZstdDecompressor().decompress(
-            raw[at : at + size], max_output_size=1 << 29
-        )
-        at += size
-        yield json.loads(frame)
-
-
 def _outlines_in(path):
     far = np.array([COLS, ROWS]) * CELL_M
     found = []
-    for rows in _frames(path):
+    for rows in frames(path):
         for r in rows:
             at = _xy(r[4] / 1e7, r[3] / 1e7)
             if r[9] in OUTLINES or (at < 0).any() or (at > far).any():
@@ -302,82 +278,13 @@ def outlines():
         return [row for rows in found for row in rows]
 
 
-def _filled(clear, ring):
-    """Marks the cells of `clear` in and right beside `ring` False."""
-    low = np.floor((ring.min(0) - CELL_M) / CELL_M).astype(int)
-    high = np.ceil((ring.max(0) + CELL_M) / CELL_M).astype(int)
-    low, high = np.maximum(low, 0), np.minimum(high, [COLS - 1, ROWS - 1])
-    if (high < low).any():
-        return
-    xs = (np.arange(low[0], high[0] + 1)) * CELL_M
-    ys = (np.arange(low[1], high[1] + 1)) * CELL_M
-    x, y = np.meshgrid(xs, ys)
-    inside, near = np.zeros(x.shape, bool), np.full(x.shape, np.inf)
-    for a, b in zip(ring, np.roll(ring, -1, 0)):
-        dx, dy = b - a
-        t = np.clip(
-            ((x - a[0]) * dx + (y - a[1]) * dy) / max(dx * dx + dy * dy, 1e-9), 0, 1
-        )
-        near = np.minimum(near, np.hypot(x - a[0] - t * dx, y - a[1] - t * dy))
-        crosses = (a[1] > y) != (b[1] > y)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            inside ^= crosses & (x < dx * (y - a[1]) / dy + a[0])
-    clear[low[1] : high[1] + 1, low[0] : high[0] + 1] &= ~(
-        inside | (near < CELL_M * 0.8)
-    )
-
-
-class Harbour:
+class Harbour(Water):
     """The drawn water of a date, and what stands in it."""
 
     def __init__(self, folder, date, mapped):
-        depth = np.fromfile(folder / f"{date}.bin", np.int8).reshape(ROWS, COLS) / 10.0
-        self.wet = depth > 0.0
-        self.clear = depth > AFLOAT_M
-        for first, last, ring in mapped:
-            if first <= date + 0.5 < last:
-                at = (ring / CELL_M).astype(int)
-                at = np.clip(at, 0, [COLS - 1, ROWS - 1])
-                if self.wet[at[:, 1], at[:, 0]].any():
-                    _filled(self.clear, ring)
-        n = COURSE_CELL
-        coarse = self.clear[: ROWS // n * n, : COLS // n * n]
-        open_ = coarse.reshape(ROWS // n, n, COLS // n, n).all((1, 3))
-        self.room = np.zeros(open_.shape, int)
-        for k in range(1, ROOM_CELLS + 1):
-            self.room[open_] = k
-            padded = np.pad(open_, 1)
-            open_ = padded[1:-1, 1:-1].copy()
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    open_ &= padded[
-                        1 + dy : padded.shape[0] - 1 + dy,
-                        1 + dx : padded.shape[1] - 1 + dx,
-                    ]
-
-        self.reached = self._reached()
-
-    def _reached(self):
-        """The coarse cells that a boat can sail to from the middle of the harbour."""
-        reached, edge = np.zeros(self.room.shape, bool), [self._cell(_xy(*OFFSHORE))]
-        reached[edge[0]] = True
-        while edge:
-            y, x = edge.pop()
-            for n in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                inside = 0 <= n[0] < reached.shape[0] and 0 <= n[1] < reached.shape[1]
-                if inside and not reached[n] and self.room[n]:
-                    reached[n] = True
-                    edge.append(n)
-        return reached
-
-    @staticmethod
-    def _cell(p):
-        return int(p[1] / CELL_M / COURSE_CELL), int(p[0] / CELL_M / COURSE_CELL)
-
-    def _all(self, grid, points):
-        at = np.round(points / CELL_M).astype(int)
-        at = np.clip(at, 0, [COLS - 1, ROWS - 1])
-        return grid[at[..., 1], at[..., 0]]
+        depth = np.fromfile(folder / f"{date}.bin", np.int8).reshape(ROWS, COLS)
+        rings = [ring for first, last, ring in mapped if first <= date + 0.5 < last]
+        super().__init__(depth, CELL_M, rings)
 
     def bow(self, at, out, length, beam):
         """How far (m) along `out` from `at` a boat's bow lies nearest the shore, its slip and its
@@ -386,12 +293,12 @@ class Harbour:
         across = np.linspace(-1, 1, 5) * (beam / 2 + RACK_ROOM_M + RACK_M)
         ahead = np.arange(-150.0, 260.0, 4.0)
         points = at + ahead[:, None, None] * out + across[:, None] * side
-        clear = self._all(self.clear, points).all(1)
-        wet = self._all(self.wet, points[:, 2])
+        clear = self.at(self.clear, points).all(1)
+        wet = self.at(self.wet, points[:, 2])
         need = int((length + OFFING_M) / 4)
         for k in range(1, len(ahead) - need):
             off = at + out * (ahead[k] + RUN_LENGTHS * length)
-            if clear[k : k + need].all() and self.reached[self._cell(off)]:
+            if clear[k : k + need].all() and self.reached[self.cell(off)]:
                 dry = k - 1
                 while dry > 0 and wet[dry] and clear[dry]:
                     dry -= 1
@@ -429,64 +336,6 @@ class Harbour:
             raise SystemExit(f"no room for {len(boats)} slips at {foot}")
         print(f"  {foot}: {len(boats)} slips, cost {best[0]:.0f}")
         return best[1]
-
-    def course(self, a, b):
-        """The way from `a` to `b` that keeps off the shore, as few points as will do."""
-        unit = CELL_M * COURSE_CELL
-        cell = self._cell
-        start, goal = cell(a), cell(b)
-        cost = lambda c: 1.0 + 0.35 * (ROOM_CELLS - self.room[c]) ** 1.5 / 3.0
-        best, came, queue = {start: 0.0}, {}, [(0.0, start)]
-        while queue:
-            _, c = heapq.heappop(queue)
-            if c == goal:
-                break
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    n = (c[0] + dy, c[1] + dx)
-                    if n == c or not (
-                        0 <= n[0] < self.room.shape[0]
-                        and 0 <= n[1] < self.room.shape[1]
-                    ):
-                        continue
-                    if self.room[n] == 0:
-                        continue
-                    far = best[c] + math.hypot(dx, dy) * cost(n)
-                    if far < best.get(n, math.inf):
-                        best[n], came[n] = far, c
-                        ahead = math.hypot(n[0] - goal[0], n[1] - goal[1])
-                        heapq.heappush(queue, (far + ahead, n))
-        if goal not in best:
-            raise SystemExit(f"no way from {_latlon(a)} to {_latlon(b)}")
-        cells = [goal]
-        while cells[-1] != start:
-            cells.append(came[cells[-1]])
-        cells = cells[::-1]
-        points = [
-            a,
-            *(np.array([(c[1] + 0.5), (c[0] + 0.5)]) * unit for c in cells[1:-1]),
-            b,
-        ]
-        spent = lambda p, q: sum(
-            cost(cell(p + (q - p) * t))
-            if self.room[cell(p + (q - p) * t)]
-            else math.inf
-            for t in np.linspace(0, 1, max(2, int(math.dist(p, q) / unit)))
-        )
-        steps = [0.0]
-        for p, q in pairwise(points):
-            steps.append(steps[-1] + math.dist(p, q) / unit * cost(cell(q)))
-        out, k = [a], 0
-        while k < len(points) - 1:
-            far = next(
-                j
-                for j in range(len(points) - 1, k, -1)
-                if j == k + 1
-                or spent(points[k], points[j]) <= 1.04 * (steps[j] - steps[k]) + 1.0
-            )
-            out.append(points[far])
-            k = far
-        return out
 
 
 def _house(rows, boats, look):
@@ -577,7 +426,10 @@ def _date_rows(folder, mapped, times, date):
                 middle = (slips[a, k][0] + slips[b, k][0]) / 2
                 out_legs.append([middle])
                 continue
-            out_legs.append(harbour.course(*ends))
+            leg = harbour.course(*ends)
+            if leg is None:
+                raise SystemExit(f"no way from {a} to {b}")
+            out_legs.append(leg)
         calls = []
         legs = out_legs + [leg[::-1] for leg in out_legs[::-1]]
         order = [*feet, *feet[-2:0:-1]]
@@ -600,7 +452,7 @@ def _date_rows(folder, mapped, times, date):
                     "present" if years[1] is None else f"{years[1]} CE",
                 ],
                 "double_ended": True,
-                "per_hour": per_hour,
+                "headway_s": 3600 // per_hour,
                 "start_s": start,
                 "layover_s": layover,
                 "calls": calls,

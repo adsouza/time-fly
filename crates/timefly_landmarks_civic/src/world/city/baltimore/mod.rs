@@ -8,11 +8,14 @@ mod constellation;
 mod domino;
 mod douglass;
 mod fort_mchenry;
+mod marine_railway;
 mod maritime;
 mod peabody;
 mod pratt;
 mod roundhouse;
 mod science;
+mod shipwrights;
+mod st_michael;
 #[cfg(test)]
 mod tests;
 mod towers;
@@ -46,11 +49,20 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "pratt-library-annex" => pratt::annex(s),
         "science-center" => science::center(s)?,
         "dinosaur-halls" => science::dinosaur_halls(s),
-        "maritime-park" => maritime::park(s)?,
+        "st-michael-ukrainian" => st_michael::draw(s),
+        "maritime-park" | "marine-railway" => shipyard(s, name)?,
         _ => return None,
     }
     s.m.batch_flat_parts();
     Some(())
+}
+
+/// The marine railways where wooden ships are hauled out: the park's of today and the old yard's.
+fn shipyard(s: &mut Site, name: &str) -> Option<()> {
+    match name {
+        "maritime-park" => maritime::park(s),
+        _ => marine_railway::yard(s),
+    }
 }
 
 impl Site<'_> {

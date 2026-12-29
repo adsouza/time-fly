@@ -1998,10 +1998,23 @@ fn new_yorks_older_ferries_sail_on_drawn_water() {
     ferry_ways::new_yorks_older_ferries_float();
 }
 
+/// Nor do the ferries of Baltimore, San Francisco, Helsinki, Buenos Aires and Toronto.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn the_worlds_ferries_sail_on_drawn_water() {
+    ferry_ways::the_worlds_ferries_float();
+}
+
 #[test]
 #[ignore = "by hand: writes the water that the double-enders' slips are fitted to"]
 fn write_new_yorks_water() {
     ferry_ways::write_new_yorks_water();
+}
+
+#[test]
+#[ignore = "by hand: writes the water that the world's ferry landings are fitted to"]
+fn write_the_ferry_harbours_water() {
+    ferry_ways::write_the_harbours_water();
 }
 
 /// Both a documented coastal town and the harbour district of a recorded city
@@ -2985,6 +2998,25 @@ fn with_real_region<R>(
         RegionSpec,
     ) -> R,
 ) -> R {
+    let mut f = Some(f);
+    let mut one = with_real_regions(&[[lat, lon]], age, |_, hydro, field, spec| {
+        f.take().expect("one region")(hydro, field, spec)
+    });
+    one.remove(0)
+}
+
+/// The same for the regions round several centres at one age, whose world is made once: calls `f`
+/// with each one's index.
+fn with_real_regions<R>(
+    centres: &[[f64; 2]],
+    age: f64,
+    mut f: impl FnMut(
+        usize,
+        &timefly_core::hydrology::EraHydrology,
+        &timefly_core::region::coarse::SnapshotField<'_>,
+        RegionSpec,
+    ) -> R,
+) -> Vec<R> {
     use timefly_core::hydrology::climate::ZonalClimate;
     use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
@@ -3014,35 +3046,48 @@ fn with_real_region<R>(
     let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
     while !prep.step(&source, &zonal, &table, 1 << 22) {}
     let h = prep.finish();
-    let centre = geo_to_render(latlon_to_geo(lat, lon));
-    let frame = RegionFrame { center: centre };
-    let mut needed = field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-    needed.extend(lake_fit_tiles(&field0, &h, &frame));
-    needed.sort_unstable();
-    needed.dedup();
     drop(field0);
-    let mut missing = Vec::new();
-    for (r, c) in needed {
-        match fs::read(tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"))) {
-            Ok(bytes) => tiles.insert(r, c, read_tfgrid(&bytes).unwrap()).unwrap(),
-            Err(_) => missing.push((r, c)),
+    let mut loaded = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for (k, [lat, lon]) in centres.iter().enumerate() {
+        let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let centre = geo_to_render(latlon_to_geo(*lat, *lon));
+        let frame = RegionFrame { center: centre };
+        let mut needed = field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        needed.extend(lake_fit_tiles(&field0, &h, &frame));
+        needed.sort_unstable();
+        needed.dedup();
+        drop(field0);
+        let mut missing = Vec::new();
+        for (r, c) in needed {
+            if !loaded.insert((r, c)) {
+                continue;
+            }
+            match fs::read(tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"))) {
+                Ok(bytes) => tiles.insert(r, c, read_tfgrid(&bytes).unwrap()).unwrap(),
+                Err(_) => missing.push((r, c)),
+            }
         }
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        println!(
+            "lattice n {} ({:.1} km), {} lakes; tiles missing {missing:?}",
+            h.lattice.n,
+            h.lattice.mean_spacing_m() / 1000.0,
+            h.lakes.len()
+        );
+        let spec = RegionSpec {
+            sea_level_anomaly_m: anomaly,
+            ..RegionSpec::new(centre, YearsBp::from_myr(age), 7)
+        };
+        out.push(f(k, &h, &field, spec));
     }
-    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
-        grids[i].as_ref().unwrap()
-    })
-    .unwrap();
-    println!(
-        "lattice n {} ({:.1} km), {} lakes; tiles missing {missing:?}",
-        h.lattice.n,
-        h.lattice.mean_spacing_m() / 1000.0,
-        h.lakes.len()
-    );
-    let spec = RegionSpec {
-        sea_level_anomaly_m: anomaly,
-        ..RegionSpec::new(centre, YearsBp::from_myr(age), 7)
-    };
-    f(&h, &field, spec)
+    out
 }
 
 /// Water-fit Task 3 on the real bake: the lakes a region at `LAKE_LAT`, `LAKE_LON` checks

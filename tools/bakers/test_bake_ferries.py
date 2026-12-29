@@ -59,7 +59,7 @@ def test_the_file_is_what_the_tables_say():
     assert [r["id"] for r in table["routes"]] == list(bake.ROUTES)
     for route in table["routes"]:
         network, name, _, per_hour, out = bake.ROUTES[route["id"]]
-        assert (route["network"], route["name"], route["per_hour"]) == (
+        assert (route["network"], route["name"], 3600 // route["headway_s"]) == (
             network,
             name,
             per_hour,

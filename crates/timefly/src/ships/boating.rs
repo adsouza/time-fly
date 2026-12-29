@@ -1257,8 +1257,16 @@ mod tests {
     #[test]
     fn new_yorks_ferries_come_with_their_landings() {
         let (shown, stages) = lines(&harbour(40.7447, -73.9585, 2026));
-        let routes = shipped_ferries().routes.iter();
-        let today = routes.filter(|r| r.vessel(YearsBp::of_year(2026)).is_some());
+        let table = shipped_ferries();
+        let here = latlon_to_geo(40.7447, -73.9585);
+        let today = table.routes.iter().filter(|r| {
+            let bow = table
+                .landing(&r.calls[0].landing)
+                .expect("a landing")
+                .berths[0]
+                .bow;
+            r.vessel(YearsBp::of_year(2026)).is_some() && bow.0.angle_between(here.0) < 0.022
+        });
         assert_eq!(shown.len(), today.count());
         for kind in ["harbour-catamaran", "commuter-ferry", "ollis-ferry"] {
             assert!(shown.iter().any(|s| type_of(s) == kind), "{kind}");
@@ -1317,7 +1325,7 @@ mod tests {
         assert!(world.get_entity(clear).is_ok());
         let mut boats = world.query::<&OnRound>();
         let sailing = boats.iter(world).filter(|boat| ferries[boat.shown]);
-        assert_eq!(sailing.count(), 34);
+        assert_eq!(sailing.count(), 35);
         let mut landings = world.query::<(&FerryLanding, &Transform, &Visibility)>();
         let landings: Vec<_> = landings.iter(world).collect();
         assert!(landings.len() >= 30);

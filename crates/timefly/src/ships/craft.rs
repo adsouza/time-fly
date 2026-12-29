@@ -14,7 +14,9 @@ use timefly_geom::{Builder, taper};
 use super::KitHeights;
 use super::below::painted;
 use super::crew::{Dress, Hand, Part, Post};
-use super::{double_ender, ferry, gondola, houseboat, rowboat, townboat, trajinera, vaporetto};
+use super::{
+    double_ender, ferry, gondola, houseboat, passenger, rowboat, townboat, trajinera, vaporetto,
+};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,7 +32,7 @@ pub enum Finish {
     /// colour in the shade.
     Orange,
     Maroon,
-    /// The ferry houses' cream paint.
+    /// Cream paint, a ferry house's or a boat's.
     Cream,
 }
 
@@ -80,6 +82,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         .or_else(|| houseboat::craft(type_id, hull))
         .or_else(|| ferry::craft(type_id, hull))
         .or_else(|| double_ender::craft(type_id, hull))
+        .or_else(|| passenger::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
@@ -99,6 +102,7 @@ pub fn is_motor(type_id: &str) -> bool {
         || townboat::kind(type_id).is_some_and(townboat::Kind::is_motor)
         || houseboat::kind(type_id) == Some(houseboat::Kind::Houseboat)
         || double_ender::is_double_ended(type_id)
+        || passenger::look(type_id).is_some()
 }
 
 /// A craft's parts by their finish, while it is put together.
@@ -668,6 +672,7 @@ fn oar_mesh(wood: [u8; 3]) -> Mesh {
 mod tests {
     use super::*;
     use crate::ships::meshes::triangle_count;
+    use timefly_core::deep_time::YearsBp;
     use timefly_core::maritime::shipped_table;
 
     fn crafts() -> impl Iterator<Item = (&'static str, Hull, Craft)> {
@@ -731,6 +736,22 @@ mod tests {
         for v in &shipped_table().vessels {
             let modelled = ["boating", "ferries"].contains(&v.water.kind());
             assert_eq!(is_craft(&v.type_id), modelled, "{}", v.id);
+        }
+    }
+
+    /// A line whose boats go back the way they came, either end first, has boats with two bows,
+    /// and no other line has.
+    #[test]
+    fn boats_that_turn_round_at_sea_have_one_bow() {
+        for route in &timefly_core::maritime::ferries::shipped_ferries().routes {
+            let (first, last) = route.era.unwrap_or((YearsBp(0.0), YearsBp(0.0)));
+            let vessel = [first, YearsBp((first.0 + last.0) / 2.0), last]
+                .into_iter()
+                .find_map(|age| route.vessel(age))
+                .unwrap_or_else(|| panic!("{}: no boat", route.id));
+            let v = &shipped_table().vessels[vessel];
+            let both = super::super::double_ender::is_double_ended(&v.type_id);
+            assert_eq!(both, route.double_ended, "{}: {}", route.id, v.id);
         }
     }
 

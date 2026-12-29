@@ -1,4 +1,4 @@
-//! New York's ferries on the drawn water of the real bake.
+//! Ferries on the drawn water of the real bake.
 
 use super::*;
 use bevy_math::DVec2;
@@ -57,19 +57,81 @@ fn drawn([lat, lon]: [f64; 2], year: i32, f: impl FnOnce(&RegionGrid)) {
     });
 }
 
+/// What sails and lies on the drawn water of a region, and where it touches the ground.
+#[derive(Default)]
+struct Afloat {
+    dry: Vec<String>,
+    routes: usize,
+    barges: usize,
+    slips: usize,
+}
+
 fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
-    let table = shipped_ferries();
-    let mut dry = Vec::new();
-    let mut called = Vec::new();
-    let (mut routes, mut barges, mut slips) = (0, 0, 0);
-    drawn(at, year, |grid| {
+    let mut found = Afloat::default();
+    // Philadelphia's lie in the same region.
+    let ours = |route: &str| !route.starts_with("philadelphia-");
+    drawn(at, year, |grid| found.add(grid, ours));
+    found.check();
+    assert_eq!([found.routes, found.barges, found.slips], count, "{year}");
+}
+
+/// The harbours whose ferries are checked where none are named, by the year they are checked at.
+const CHECKED: [(&str, i32); 5] = [
+    ("baltimore", 2026),
+    ("san-francisco-bay", 2026),
+    ("gulf-of-finland", 2026),
+    ("rio-de-la-plata", 2026),
+    ("toronto", 1900),
+];
+
+/// The ferries of the world's other harbours float too: of five of them, or with
+/// `TIMEFLY_HARBOURS` of those that it names (`all` for every one), at each of their stops.
+pub fn the_worlds_ferries_float() {
+    let mut harbours = harbours();
+    if std::env::var("TIMEFLY_HARBOURS").is_err() {
+        harbours.retain_mut(|h| {
+            h.stops.retain(|s| CHECKED.contains(&(h.id.as_str(), *s)));
+            !h.stops.is_empty()
+        });
+        assert_eq!(harbours.len(), CHECKED.len());
+    }
+    let all = std::sync::Mutex::new(Afloat::default());
+    each_stop(&harbours, |year, here| {
+        drawn_at(&here, year, |k, grid| {
+            let mut found = Afloat::default();
+            let id = format!("{}-", here[k].id);
+            found.add(grid, |route| route.starts_with(&id));
+            assert!(found.routes > 0, "{id}{year}");
+            all.lock().unwrap().dry.extend(found.dry);
+        });
+    });
+    all.into_inner().unwrap().check();
+}
+
+impl Afloat {
+    fn check(&self) {
+        let shown = self.dry.iter().step_by((self.dry.len() / 60).max(1));
+        let shown: Vec<_> = shown.cloned().collect();
+        assert!(shown.is_empty(), "{}", shown.join("\n"));
+    }
+
+    /// Adds the routes of a region whose ids are `wanted`, and their landings.
+    fn add(&mut self, grid: &RegionGrid, wanted: impl Fn(&str) -> bool) {
+        let Self {
+            dry,
+            routes,
+            barges,
+            slips,
+        } = self;
+        let table = shipped_ferries();
+        let mut called = Vec::new();
         let basis = grid.spec.frame().basis();
         let local = |at| {
             let (x, z) = basis.dir_to_local(geo_to_render(at))?;
             (x.abs().max(z.abs()) < REGION_SIZE_M / 2.0).then_some(DVec2::new(x, z))
         };
         let deep_m = |p: DVec2| blended_water(grid, p.x, p.y).thickness_m;
-        for route in &table.routes {
+        for route in table.routes.iter().filter(|r| wanted(&r.id)) {
             let Some(vessel) = route.vessel(grid.spec.snapshot) else {
                 continue;
             };
@@ -81,7 +143,7 @@ fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
                 println!("{}: not in this region", route.id);
                 continue;
             };
-            routes += 1;
+            *routes += 1;
             called.extend(route.calls.iter().map(|c| c.landing.as_str()));
             let mut least = (f32::INFINITY, DVec2::ZERO, 0.0);
             for s in 0..way.lap_s as usize {
@@ -120,7 +182,7 @@ fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
                 else {
                     continue;
                 };
-                slips += 1;
+                *slips += 1;
                 let end = bow + heading * slip.bridge_m;
                 if deep_m(end) > BRIDGE_END_M && landing.id != ENDS_AT_A_PIER {
                     let id = (&landing.id, &berth.id);
@@ -131,7 +193,7 @@ fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
                 let Some((at, along)) = aligned(&local, barge.at, barge.heading_deg) else {
                     continue;
                 };
-                barges += 1;
+                *barges += 1;
                 let [l, w] = barge.size_m.map(|m| m / 2.0);
                 let corners = [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)]
                     .map(|(a, b)| deep_m(at + along * a * l + along.perp() * b * w));
@@ -149,14 +211,119 @@ fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
                 }
             }
         }
+    }
+}
+
+/// A harbour of `data/ports/ferry_harbours.json`: the box its lines sail in (south, west, north,
+/// east), the spacing (m) of its water's grid and the stops that it has ferries at.
+struct Harbour {
+    id: String,
+    box_deg: [f64; 4],
+    cell_m: f64,
+    stops: Vec<i32>,
+}
+
+impl Harbour {
+    fn middle(&self) -> [f64; 2] {
+        let [south, west, north, east] = self.box_deg;
+        [(south + north) / 2.0, (west + east) / 2.0]
+    }
+}
+
+/// The harbours, or those that `TIMEFLY_HARBOURS` names.
+fn harbours() -> Vec<Harbour> {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/ports/ferry_harbours.json"
+    ));
+    let table: serde_json::Value = serde_json::from_str(&text.unwrap()).unwrap();
+    let only = std::env::var("TIMEFLY_HARBOURS").unwrap_or_default();
+    let all = table["harbours"].as_array().unwrap().iter().map(|h| {
+        let lines = h["lines"].as_array().unwrap();
+        let stops = lines.iter().flat_map(|l| l["stops"].as_array().unwrap());
+        let stops: std::collections::BTreeSet<i32> =
+            stops.map(|s| s.as_i64().unwrap() as i32).collect();
+        Harbour {
+            id: h["id"].as_str().unwrap().to_string(),
+            box_deg: serde_json::from_value(h["box"].clone()).unwrap(),
+            cell_m: h["cell_m"].as_f64().unwrap(),
+            stops: stops.into_iter().collect(),
+        }
     });
-    let shown = dry.iter().step_by((dry.len() / 60).max(1));
-    assert!(
-        dry.is_empty(),
-        "{}",
-        shown.cloned().collect::<Vec<_>>().join("\n")
-    );
-    assert_eq!([routes, barges, slips], count, "{year}");
+    all.filter(|h| ["", "all"].contains(&&*only) || only.split(',').any(|id| id == h.id))
+        .collect()
+}
+
+/// The harbours of `all` with ferries at each stop, a few stops at once.
+fn each_stop(all: &[Harbour], f: impl Fn(i32, Vec<&Harbour>) + Sync) {
+    let stops: std::collections::BTreeSet<i32> =
+        all.iter().flat_map(|h| h.stops.iter().copied()).collect();
+    let left = std::sync::Mutex::new(stops.into_iter());
+    std::thread::scope(|scope| {
+        for _ in 0..3 {
+            scope.spawn(|| {
+                loop {
+                    let Some(stop) = left.lock().unwrap().next_back() else {
+                        return;
+                    };
+                    f(
+                        stop,
+                        all.iter().filter(|h| h.stops.contains(&stop)).collect(),
+                    );
+                }
+            });
+        }
+    });
+}
+
+/// Runs `f` with each harbour's index on its region as `year` draws it.
+fn drawn_at(harbours: &[&Harbour], year: i32, mut f: impl FnMut(usize, &RegionGrid)) {
+    let centres: Vec<[f64; 2]> = harbours.iter().map(|h| h.middle()).collect();
+    let age_myr = YearsBp::of_year(year).0 / 1e6;
+    with_real_regions(&centres, age_myr, |k, hydro, field, spec| {
+        let mut grid = RegionPrep::new(spec, field, Some(hydro), None)
+            .finish()
+            .finish();
+        finalize_grid(&mut grid, Some(canals::shipped_courses()));
+        f(k, &grid);
+    });
+}
+
+const M_PER_DEG: f64 = 111_195.0;
+
+/// Writes into the folder `TIMEFLY_WATER` the drawn water that
+/// `tools/bakers/bake_world_ferries.py` fits its landings to: for each harbour and stop the depth
+/// (dm) at each cell of its grid, row by row north from its box's south-west corner.
+pub fn write_the_harbours_water() {
+    let folder = std::env::var("TIMEFLY_WATER").expect("a folder to write to");
+    let folder = std::path::Path::new(&folder);
+    each_stop(&harbours(), |year, here| {
+        drawn_at(&here, year, |k, grid| {
+            let Harbour {
+                id,
+                box_deg: [south, west, north, east],
+                cell_m,
+                ..
+            } = here[k];
+            let basis = grid.spec.frame().basis();
+            let per_lon = M_PER_DEG * ((south + north) / 2.0).to_radians().cos();
+            let rows = ((north - south) * M_PER_DEG / cell_m) as usize;
+            let cols = ((east - west) * per_lon / cell_m) as usize;
+            let depth_dm = |k: usize| {
+                let (row, col) = ((k / cols) as f64, (k % cols) as f64);
+                let at = latlon_to_geo(
+                    south + row * cell_m / M_PER_DEG,
+                    west + col * cell_m / per_lon,
+                );
+                let (x, z) = basis.dir_to_local(geo_to_render(at)).unwrap();
+                let deep_m = blended_water(grid, x, z).thickness_m;
+                (deep_m * 10.0).clamp(-100.0, 100.0) as i8 as u8
+            };
+            let all: Vec<u8> = (0..rows * cols).map(depth_dm).collect();
+            std::fs::write(folder.join(format!("{id}-{year}.bin")), all).unwrap();
+            println!("{id} {year}: {rows} by {cols}");
+        });
+    });
 }
 
 /// Writes the drawn water that `tools/bakers/bake_double_enders.py` fits its slips to into the
@@ -165,7 +332,6 @@ fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
 pub fn write_new_yorks_water() {
     const CORNER: [f64; 2] = [40.60, -74.10];
     const CELL_M: f64 = 8.0;
-    const M_PER_DEG: f64 = 111_195.0;
     let folder = std::env::var("TIMEFLY_WATER").expect("a folder to write to");
     let folder = std::path::Path::new(&folder);
     std::thread::scope(|scope| {

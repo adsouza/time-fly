@@ -20,6 +20,7 @@ use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
+use timefly_geom::caulkers::Caulker;
 use timefly_geom::swings::Swing;
 
 /// A level of detail (plan D5).
@@ -218,6 +219,8 @@ pub struct Model {
     pub jets: Vec<Jet>,
     /// The seats of its swings, which move ([`timefly_geom::swings`]), drawn apart from the parts.
     pub swings: Vec<Swing>,
+    /// The people at work on a ship in it ([`timefly_geom::caulkers`]), drawn apart from the parts.
+    pub crew: Vec<Caulker>,
     /// Its calculating engines at work ([`crate::difference_engine`]), whose moving parts are
     /// drawn apart from the parts.
     pub engines: Vec<Engine>,
@@ -315,6 +318,7 @@ impl Model {
         self.paintings.extend(other.paintings);
         self.jets.extend(other.jets);
         self.swings.extend(other.swings);
+        self.crew.extend(other.crew);
         self.engines.extend(other.engines);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
@@ -373,6 +377,11 @@ impl Model {
                 yaw: one.yaw - yaw,
                 ..one
             }));
+        self.crew.extend(other.crew.into_iter().map(|one| Caulker {
+            feet: place(one.feet),
+            yaw: one.yaw - yaw,
+            ..one
+        }));
         self.engines
             .extend(other.engines.into_iter().map(|e| e.placed(place, yaw)));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {
