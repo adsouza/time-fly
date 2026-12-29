@@ -1,6 +1,7 @@
 //! What is on television: the news of about 1950, read by two people in turn; a game of Pong, which
-//! people played on their sets from 1972 on; and the games in colour that came after it. Each is
-//! drawn a frame at a time from the time alone, so that every set that has it on shows the same.
+//! people played on their sets from 1972 on; the games in colour that came after it; and, today,
+//! Time Fly. Each is drawn a frame at a time from the time alone, so that every set that has it on
+//! shows the same.
 
 mod blocks;
 mod bricks;
@@ -8,6 +9,7 @@ mod canvas;
 mod invaders;
 mod maze;
 mod runner;
+mod time_fly;
 
 use std::sync::OnceLock;
 
@@ -19,9 +21,12 @@ use crate::patch::Surface;
 use crate::style::Dice;
 use canvas::{Canvas, GAME_HZ};
 
-/// A picture's size (texels).
-pub const WIDE: u32 = 128;
-pub const HIGH: u32 = 96;
+/// The size (texels) of a picture on a tube.
+const WIDE: u32 = 128;
+const HIGH: u32 = 96;
+
+/// From when on sets are flat and wide.
+pub const FLAT_FROM_CE: f64 = 2008.0;
 
 /// What a set shows.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -33,10 +38,12 @@ pub enum Programme {
     Invaders,
     Bricks,
     Runner,
+    /// This game, on a flat screen.
+    TimeFly,
 }
 
 impl Programme {
-    pub const ALL: [Programme; 7] = [
+    pub const ALL: [Programme; 8] = [
         Programme::News,
         Programme::Pong,
         Programme::Maze,
@@ -44,6 +51,7 @@ impl Programme {
         Programme::Invaders,
         Programme::Bricks,
         Programme::Runner,
+        Programme::TimeFly,
     ];
     /// The games in colour, which the sets of about 1991 have one each of.
     pub const GAMES: [Programme; 5] = [
@@ -54,13 +62,21 @@ impl Programme {
         Programme::Runner,
     ];
 
-    /// What a set of `year` shows, if it moves.
-    pub fn of(YearCe(year): YearCe, dice: &mut Dice) -> Option<Self> {
+    /// What a set of `year` shows.
+    pub fn of(YearCe(year): YearCe, dice: &mut Dice) -> Self {
         match year {
-            y if y < 1965.0 => Some(Programme::News),
-            y if y < 1985.0 => Some(Programme::Pong),
-            y if y < 2004.0 => Some(dice.pick(&Self::GAMES)),
-            _ => None,
+            y if y < 1965.0 => Programme::News,
+            y if y < 1985.0 => Programme::Pong,
+            y if y < FLAT_FROM_CE => dice.pick(&Self::GAMES),
+            _ => Programme::TimeFly,
+        }
+    }
+
+    /// How wide and high (texels) its picture is.
+    pub fn size(self) -> [u32; 2] {
+        match self {
+            Programme::TimeFly => time_fly::SIZE,
+            _ => [WIDE, HIGH],
         }
     }
 
@@ -100,6 +116,7 @@ impl Programme {
             Programme::Invaders => self.on_tube(t, game(invaders::picture(t))),
             Programme::Bricks => self.on_tube(t, game(bricks::picture(t))),
             Programme::Runner => self.on_tube(t, game(runner::picture(t))),
+            Programme::TimeFly => time_fly::picture(t),
         }
     }
 
@@ -570,20 +587,21 @@ mod tests {
     fn each_age_has_its_programme() {
         let mut dice = Dice::new(5);
         let mut on = |year: f64| Programme::of(YearCe(year), &mut dice);
-        assert_eq!(on(1950.0), Some(Programme::News));
-        assert_eq!(on(1974.0), Some(Programme::Pong));
-        assert_eq!(on(2026.0), None);
+        assert_eq!(on(1950.0), Programme::News);
+        assert_eq!(on(1974.0), Programme::Pong);
+        assert_eq!(on(2026.0), Programme::TimeFly);
         // Each set of 1991 has one of the games, and there are some with each.
         let games: Vec<_> = (0..100).map(|_| on(1991.0)).collect();
         for game in Programme::GAMES {
-            assert!(games.iter().filter(|g| **g == Some(game)).count() > 8);
+            assert!(games.iter().filter(|g| **g == game).count() > 8);
         }
         for p in Programme::ALL {
             assert_eq!(Programme::on(Surface::OnAir(p)), Some(p));
-            assert_eq!(p.picture(1.0).len(), (WIDE * HIGH * 4) as usize);
+            let [wide, high] = p.size();
+            assert_eq!(p.picture(1.0).len(), (wide * high * 4) as usize);
             // It moves, and its corners are dark.
             assert_ne!(p.picture(2.0), p.picture(2.5));
-            assert!(mean(&p.picture(3.0), [0, 0], [2, 2]) < 4.0);
+            assert!(p == Programme::TimeFly || mean(&p.picture(3.0), [0, 0], [2, 2]) < 4.0);
         }
         assert_eq!(Programme::on(Surface::Plain), None);
     }

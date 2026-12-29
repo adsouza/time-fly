@@ -7,7 +7,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
-use crate::broadcast::Programme;
+use crate::broadcast::{FLAT_FROM_CE, Programme};
 use crate::patch::{Lamp, Patch, Surface as S, Tint, block, flat, mix, shade, skin, tint, turned};
 use crate::style::{Dice, Style};
 
@@ -241,24 +241,25 @@ impl Maker<'_> {
         }
     }
 
-    /// What is on television, from the corner `lo` to `hi` at `z`, facing +z; `false`, and
-    /// nothing, in years without a programme.
-    pub(crate) fn shows(&mut self, lo: [f32; 2], hi: [f32; 2], z: f32) -> bool {
-        let Some(programme) = Programme::of(self.style.year, &mut self.dice) else {
-            return false;
-        };
+    /// What is on television, from the corner `lo` to `hi` at `z`, facing +z.
+    pub(crate) fn shows(&mut self, lo: [f32; 2], hi: [f32; 2], z: f32) {
+        let programme = Programme::of(self.style.year, &mut self.dice);
         // A tube's light is bluish.
+        let light = if programme == Programme::TimeFly {
+            [1.25; 3]
+        } else {
+            [1.35, 1.5, 1.65]
+        };
         let at = [[0, 0], [1, 0], [1, 1], [0, 1]];
         let ends = [lo, hi];
         self.out.patches.push(Patch {
             surface: S::OnAir(programme),
-            colour: [1.35, 1.5, 1.65],
+            colour: light,
             glows: true,
             at: at.map(|[i, j]: [usize; 2]| v(ends[i][0], ends[j][1], z)),
             normal: [Vec3::Z; 4],
             uv: at.map(|[i, j]| Vec2::new(i as f32, 1.0 - j as f32)),
         });
-        true
     }
 
     pub(crate) fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
@@ -496,64 +497,55 @@ fn television(m: &mut Maker) {
     if !after(m, 1960.0) {
         return console(m);
     }
-    let flat = after(m, 2008.0);
     m.cabinet(m.style.wood, 1.3, [0.05, 0.45], 0.42, 3, 1);
     let black = tint(0x141517);
-    let (w, h, deep) = if flat {
-        (1.1, 0.62, 0.04)
-    } else {
-        (0.66, 0.52, 0.4)
-    };
-    let z = if flat { 0.16 } else { 0.02 };
+    m.mid(S::Plain, black, 0.4, [0.45, 0.06], [0.1, 0.2]);
+    m.light([0.0, 0.8, 0.9], [0.55, 0.7, 1.0], 0.2);
+    if after(m, FLAT_FROM_CE) {
+        m.mid(S::Plain, black, 1.1, [0.5, 0.63], [0.16, 0.04]);
+        m.shows([-0.53, 0.522], [0.53, 1.118], 0.204);
+        m.solid(1.3, [0.0, 1.13], [0.0, 0.45]);
+        return;
+    }
+    let (z, deep) = (0.02, 0.4);
     let front = z + deep;
-    let plays = m.shows([-0.27, 0.565], [0.27, 0.97], front + 0.008);
+    m.shows([-0.27, 0.565], [0.27, 0.97], front + 0.008);
     // Black plastic took the place of wood.
-    let wooden = plays && !after(m, 1985.0);
+    let wooden = !after(m, 1985.0);
     let (of, case) = if wooden {
         (S::Wood, shade(m.style.wood, 0.55))
     } else {
         (S::Plain, black)
     };
-    m.mid(of, case, w, [0.5, h], [z, deep]);
-    m.mid(S::Plain, black, 0.4, [0.45, 0.06], [0.1, 0.2]);
-    if plays {
-        // A bright rim round the picture.
-        let rim = tint(if wooden { 0xb4b1a8 } else { 0x3a3c42 });
-        m.mid(S::Plain, rim, 0.6, [0.54, 0.455], [front, 0.005]);
-    }
-    if plays && !wooden {
-        games_console(m);
-    } else if plays {
-        // The game's box: a knob for each player.
-        m.block(
-            S::Plain,
-            tint(0xe6dfcd),
-            [0.4, 0.45, 0.16],
-            [0.62, 0.5, 0.32],
-        );
-        for x in [0.45, 0.57] {
-            m.turned(
-                S::Plain,
-                black,
-                [x, 0.5, 0.24],
-                8,
-                &[[0.02, 0.0], [0.018, 0.025], [0.0, 0.025]],
-            );
-        }
+    m.mid(of, case, 0.66, [0.5, 0.52], [z, deep]);
+    // A bright rim round the picture.
+    let rim = tint(if wooden { 0xb4b1a8 } else { 0x3a3c42 });
+    m.mid(S::Plain, rim, 0.6, [0.54, 0.455], [front, 0.005]);
+    if wooden {
+        knobs(m);
     } else {
-        let picture = mix([0.25, 0.5, 0.9], [0.8, 0.5, 0.25], m.dice.roll());
-        let from = m.out.patches.len();
-        let wide = if flat { w - 0.04 } else { w - 0.18 };
-        for (c, high, z) in [
-            (picture, h * 0.88, [front, 0.004]),
-            (shade(picture, 0.45), h * 0.3, [front + 0.004, 0.002]),
-        ] {
-            m.mid(S::Plain, c, wide, [0.5 + h * 0.06, high], z);
-        }
-        m.glow(from);
+        games_console(m);
     }
-    m.light([0.0, 0.8, 0.9], [0.55, 0.7, 1.0], 0.2);
-    m.solid(1.3, [0.0, 0.5 + h], [0.0, 0.45]);
+    m.solid(1.3, [0.0, 1.02], [0.0, 0.45]);
+}
+
+/// The box of a game of Pong beside the set: a knob for each player.
+fn knobs(m: &mut Maker) {
+    m.block(
+        S::Plain,
+        tint(0xe6dfcd),
+        [0.4, 0.45, 0.16],
+        [0.62, 0.5, 0.32],
+    );
+    for x in [0.45, 0.57] {
+        m.turned(
+            S::Plain,
+            tint(0x141517),
+            [x, 0.5, 0.24],
+            8,
+            &[[0.02, 0.0], [0.018, 0.025], [0.0, 0.025]],
+        );
+    }
 }
 
 /// A console of about 1990 beside the set, with the game in it and a pad for each player.
