@@ -6,6 +6,7 @@
 use super::*;
 use crate::plants::material::LEAF_GROVE;
 use crate::plants::material::LEAF_ORCHARD;
+use crate::plants::material::LEAF_PERSIMMON;
 
 /// The most triangles of a fruit tree seen from close by: more than another tree's, so that its
 /// fruit is round.
@@ -16,6 +17,8 @@ pub const FRUIT_TREE_TRIANGLES: usize = 940;
 enum On {
     /// On the outside of its leaves.
     Leaves,
+    /// At the ends of its bare twigs.
+    Twigs,
 }
 
 /// A fruit's outline.
@@ -105,11 +108,26 @@ const POMEGRANATES: Bearing = Bearing {
     ..PLAIN
 };
 
+const PERSIMMON: Fruit = Fruit::round(26, 0.031, 0.82, [[0.95, 0.15, 0.006], [0.97, 0.22, 0.01]]);
+const PERSIMMONS: Bearing = Bearing {
+    crowns: [
+        (0.3, 0.64, 0.38, 0.32, 0.0, 5),
+        (0.33, 0.65, 0.33, 0.34, 0.0, 5),
+        (0.28, 0.63, 0.42, 0.3, 0.05, 5),
+    ],
+    leaves: LEAF_PERSIMMON,
+    cards: (3, 0.45),
+    on: On::Twigs,
+    fruit: [PERSIMMON; 3],
+    ..PLAIN
+};
+
 /// How `kind` is built, if it is a tree in fruit.
 fn bearing(kind: PlantKind) -> Option<&'static Bearing> {
     Some(match kind {
         PlantKind::Citrus => &CITRUS,
         PlantKind::Pomegranate => &POMEGRANATES,
+        PlantKind::Persimmon => &PERSIMMONS,
         _ => return None,
     })
 }
@@ -223,7 +241,7 @@ fn socket(
     rng: &mut Rng,
 ) -> (Vec3, Vec3) {
     match bearing.on {
-        On::Leaves => leaves[n * leaves.len() / fruit.count],
+        On::Leaves | On::Twigs => leaves[n * leaves.len() / fruit.count],
     }
 }
 
@@ -240,7 +258,29 @@ pub(super) fn hang(
     };
     let mid = lod == PlantLod::Mid;
     let mut rng = Rng::new(kind, v + 32);
-    let leaves = on_leaves(l, v, bearing.cards, mid);
+    let leaves = if bearing.on == On::Twigs {
+        let tips = (0..bearing.fruit[v].count).map(|n| {
+            let lobe = l.lobes[n % l.lobes.len()];
+            let d = (rng.direction() + Vec3::Y * 0.2).normalize_or(Vec3::Y);
+            (
+                lobe.centre,
+                lobe.centre + d * (lobe.radius * rng.range(0.6, 1.0)),
+            )
+        });
+        let tips: Vec<_> = tips.collect();
+        for (from, to) in tips.iter().filter(|_| !mid) {
+            let twig = Tube::along(
+                vec![*from, *to],
+                vec![0.006, 0.002],
+                3,
+                bark_sway(BROADLEAF_SWAY),
+            );
+            b.tube(PlantPart::Bark, &twig, |_, _| 1.0);
+        }
+        tips.iter().map(|(from, to)| (*to, *to - *from)).collect()
+    } else {
+        on_leaves(l, v, bearing.cards, mid)
+    };
     let whole = &bearing.fruit[v];
     let fruit = Fruit {
         half: whole.half * if mid { 1.35 } else { 1.0 },

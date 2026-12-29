@@ -25,16 +25,23 @@ pub enum FruitTree {
     /// Oranges, mandarins and lemons.
     Citrus,
     Pomegranate,
+    /// Bare in the autumn, its fruit still on it.
+    Persimmon,
 }
 
 impl FruitTree {
-    pub const ALL: [FruitTree; 2] = [FruitTree::Citrus, FruitTree::Pomegranate];
+    pub const ALL: [FruitTree; 3] = [
+        FruitTree::Citrus,
+        FruitTree::Pomegranate,
+        FruitTree::Persimmon,
+    ];
 
     /// Its crown's colour from high above (linear), fruit and all.
     pub fn crown(self) -> [f32; 3] {
         match self {
             FruitTree::Citrus => [0.075, 0.105, 0.016],
             FruitTree::Pomegranate => [0.11, 0.115, 0.03],
+            FruitTree::Persimmon => [0.3, 0.12, 0.022],
         }
     }
 }
@@ -272,7 +279,10 @@ mod tests {
     fn each_fruit_grows_where_and_since_when_it_was_planted() {
         use FruitTree::*;
         // The fruit, a place that is known for it, and a stop before it came and one after.
-        let known = [(Pomegranate, (35.0, 52.0), -8000, -2500)];
+        let known = [
+            (Pomegranate, (35.0, 52.0), -8000, -2500),
+            (Persimmon, (34.5, 136.0), 500, 1000),
+        ];
         for (tree, (lat, lon), before, since) in known {
             assert!(
                 !fruits(before, lat, lon).contains(&tree),

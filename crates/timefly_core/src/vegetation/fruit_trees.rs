@@ -26,6 +26,7 @@ pub fn kind(tree: FruitTree) -> PlantKind {
     match tree {
         FruitTree::Citrus => PlantKind::Citrus,
         FruitTree::Pomegranate => PlantKind::Pomegranate,
+        FruitTree::Persimmon => PlantKind::Persimmon,
     }
 }
 
@@ -34,6 +35,7 @@ pub fn height_m(tree: FruitTree) -> [f32; 2] {
     match tree {
         FruitTree::Citrus => [3.6, 5.2],
         FruitTree::Pomegranate => [3.0, 4.6],
+        FruitTree::Persimmon => [4.5, 7.5],
     }
 }
 
@@ -42,6 +44,7 @@ pub(super) fn trunk(k: PlantKind, v: usize) -> Option<(f32, f32)> {
     Some(match k {
         PlantKind::Citrus => (0.045, [0.17, 0.19, 0.15][v]),
         PlantKind::Pomegranate => (0.045, [0.2, 0.22, 0.18][v]),
+        PlantKind::Persimmon => (0.042, [0.3, 0.33, 0.28][v]),
         _ => return None,
     })
 }

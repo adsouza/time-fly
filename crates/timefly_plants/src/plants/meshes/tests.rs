@@ -7,7 +7,7 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 use super::*;
 use crate::plants::material::{
     LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_GROVE, LEAF_JACARANDA, LEAF_LARCH, LEAF_ORCHARD,
-    PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
+    LEAF_PERSIMMON, PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
 };
 use crate::scene::PlantLod;
 
@@ -97,7 +97,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        19 * 3 + 8 * 2 + 14,
+        20 * 3 + 8 * 2 + 14,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -226,6 +226,7 @@ fn parts_are_coded() {
                             (PlantPart::Leaf, PlantKind::Jacaranda) => &[LEAF_JACARANDA],
                             (PlantPart::Leaf, PlantKind::Citrus) => &[LEAF_GROVE],
                             (PlantPart::Leaf, PlantKind::Pomegranate) => &[LEAF_ORCHARD],
+                            (PlantPart::Leaf, PlantKind::Persimmon) => &[LEAF_PERSIMMON],
                             (PlantPart::Leaf, PlantKind::Bougainvillea) => {
                                 &[LEAF_BRACT, LEAF_CANOPY]
                             }
@@ -351,7 +352,7 @@ fn kinds_are_built_from_their_parts() {
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
             Bougainvillea => &[Bark, Leaf],
-            WildRose | Citrus | Pomegranate => &[Bark, Leaf, Painted],
+            WildRose | Citrus | Pomegranate | Persimmon => &[Bark, Leaf, Painted],
             Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom | Daisy | WildTulip
             | CornPoppy | GoldenPoppy | Heather => &[Painted],
             Prototaxites => &[Cap],
@@ -378,6 +379,7 @@ fn kinds_are_built_from_their_parts() {
                 | Jacaranda
                 | Citrus
                 | Pomegranate
+                | Persimmon
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");
