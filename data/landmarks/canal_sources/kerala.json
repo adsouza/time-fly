@@ -1,0 +1,1504 @@
+{
+"canal": {
+  "id": "kerala-canals",
+  "name": "Canals of the Kerala Backwaters",
+  "reaches": [
+    {
+      "id": "kerala-canal-1",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-2",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-3",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-4",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-5",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 32.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 32 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-6",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-7",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-8",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 44.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 44 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-9",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-10",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-11",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-12",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-13",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-14",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-15",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-16",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 25.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 25 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-17",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-18",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-19",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-20",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-21",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-22",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-23",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-24",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-25",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-26",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-27",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-28",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-29",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-30",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-31",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-32",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-33",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-34",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-35",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-36",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-37",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-38",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-39",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-40",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-41",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-42",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-43",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-44",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-45",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-46",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-47",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-canal-48",
+      "name": "Canals of the Kerala Backwaters",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-ac-canal-1",
+      "name": "AC Canal",
+      "width_m": 17.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 17 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-alappuzha-to-kollam-1",
+      "name": "Alappuzha to Kollam",
+      "width_m": 83.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 83 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-chungam-kswt-dock-canal-1",
+      "name": "Chungam_KSWT Dock Canal",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-commercial-canal-1",
+      "name": "Commercial Canal",
+      "width_m": 19.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 19 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-manimala-river-1",
+      "name": "Manimala River",
+      "width_m": 120.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-manimalayar-1",
+      "name": "Manimalayar",
+      "width_m": 120.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-murinjupuzha-thodu-1",
+      "name": "Murinjupuzha Thodu",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-pamba-1",
+      "name": "Pamba",
+      "width_m": 93.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 93 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-pamba-2",
+      "name": "Pamba",
+      "width_m": 115.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 115 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-puthenthodu-1",
+      "name": "Puthenthodu",
+      "width_m": 120.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-thottathodu-1",
+      "name": "Thottathodu",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-vada-canal-1",
+      "name": "Vada Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-vada-canal-2",
+      "name": "Vada Canal",
+      "width_m": 20.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 20 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-vattakkayal-stream-1",
+      "name": "Vattakkayal stream",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-kottarathodu-1",
+      "name": "kottarathodu",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-small-canal-1",
+      "name": "small canal",
+      "width_m": 14.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 14 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerala-valiyapallom-thodu-1",
+      "name": "valiyapallom thodu",
+      "width_m": 120.0,
+      "depth_m": 2.5,
+      "level_m": 0.0,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1762,
+          "state": "water",
+          "caption": "a canal of the backwaters",
+          "sources": [
+            "Wikipedia, Kerala backwaters (lagoons, canals and rivers behind the coast, by which rice barges reached Alappuzha, a port from 1762; the year is a call). https://en.wikipedia.org/wiki/Kerala_backwaters",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 120 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["kerala-canal-1",[[9483498,76407855],[9483677,76406772],[9484296,76402504],[9485132,76402695],[9485671,76402693],[9485813,76402548],[9487443,76402599],[9488783,76402122],[9489395,76402196],[9489551,76402074],[9489697,76401808],[9489875,76401772],[9490621,76401974],[9491383,76402267],[9492843,76402624],[9494425,76402954],[9497624,76403678]]],
+["kerala-canal-2",[[9498717,76389518],[9496219,76389990],[9493778,76390333],[9492488,76390823],[9492567,76391253],[9490776,76391908],[9490106,76392600],[9489582,76392879],[9489352,76393385],[9489019,76393807],[9488449,76395230],[9487991,76395783],[9487117,76395766],[9486779,76395720],[9486160,76396796],[9485964,76396972],[9485656,76396959],[9485544,76397000]]],
+["kerala-canal-3",[[9479075,76351279],[9478625,76351349],[9476974,76351692],[9476326,76351861],[9475329,76352314],[9474966,76352411],[9473995,76352612],[9473381,76352778],[9473016,76352789],[9471400,76352633],[9470453,76352625],[9469794,76352698],[9469048,76352682],[9467245,76352786],[9466357,76352545],[9465841,76352588],[9465276,76352512],[9464907,76351351],[9464752,76350478]]],
+["kerala-canal-4",[[9479260,76394030],[9477498,76393615],[9476672,76393583],[9475963,76393722],[9475328,76393797],[9474620,76393797],[9473074,76393862],[9472291,76394001],[9471514,76393932],[9471048,76393814],[9470360,76393722],[9469979,76393787],[9469418,76393819],[9469122,76393792],[9468921,76393814],[9468741,76394001],[9468408,76394098],[9467931,76393985],[9467159,76393851],[9466471,76393685],[9464429,76392850]]],
+["kerala-canal-5",[[9502527,76382699],[9502262,76382578],[9501807,76382256],[9501744,76381913],[9501791,76381425],[9502619,76380062],[9502961,76379263],[9502992,76377686],[9503116,76375829],[9503114,76374748],[9502955,76373480],[9503108,76373534],[9503283,76373448],[9503276,76372650],[9503386,76370981],[9503396,76370396],[9503205,76370210],[9503233,76369938],[9503300,76369683],[9503487,76369401]]],
+["kerala-canal-6",[[9497624,76403678],[9498815,76395493],[9499232,76392781],[9498717,76389518]]],
+["kerala-canal-7",[[9473000,76407101],[9472619,76411071],[9472672,76411119],[9473249,76410996],[9473334,76411044],[9473355,76411157],[9473413,76412256],[9473397,76413640],[9473418,76414456],[9473286,76416709],[9472908,76420000]]],
+["kerala-canal-8",[[9517550,76374091],[9516965,76373786],[9516646,76373536],[9515958,76372859],[9515381,76372328],[9514972,76371619],[9514607,76371178],[9514294,76370983],[9513496,76370688],[9513029,76370468],[9512706,76370229],[9512151,76369710],[9511782,76369308],[9511385,76368989],[9511191,76368885],[9510727,76368787],[9508520,76369128],[9508207,76369296],[9507475,76370078]]],
+["kerala-canal-9",[[9506455,76383193],[9506262,76383415],[9506341,76385679],[9506181,76387592],[9504971,76387599],[9504717,76387685],[9504580,76388017],[9504421,76388259],[9504103,76388468],[9502384,76388801],[9500516,76389026],[9500135,76389208],[9499425,76389414],[9498717,76389518]]],
+["kerala-canal-10",[[9483551,76408635],[9483223,76410180],[9483075,76411221],[9482852,76413581],[9482694,76417497],[9482645,76420000]]],
+["kerala-canal-11",[[9471565,76398888],[9471699,76398885],[9472121,76398932],[9472333,76399075],[9472668,76399034],[9472758,76398971],[9473096,76398950],[9473296,76398971],[9474244,76399688],[9474666,76399891],[9475029,76400017],[9475734,76399960],[9476212,76399978],[9476225,76399934],[9476767,76399906],[9477644,76399802],[9478314,76399765],[9478736,76399773],[9479039,76399730],[9479503,76399478],[9479916,76399344],[9480130,76399367],[9481113,76399099]]],
+["kerala-canal-12",[[9463308,76394303],[9463812,76395278],[9463952,76395621],[9464717,76396118],[9465341,76396568],[9466288,76397150],[9466320,76397290],[9466820,76397574],[9467640,76398000],[9467992,76398054],[9468214,76398145],[9468922,76398636],[9469598,76398730],[9470047,76398655],[9470824,76398900],[9471501,76398889]]],
+["kerala-canal-13",[[9486107,76364765],[9485964,76365018],[9485860,76365578],[9485709,76368024],[9485949,76369022],[9485997,76369557],[9486043,76370513],[9486148,76371243],[9486495,76372960],[9486540,76374471]]],
+["kerala-canal-14",[[9478002,76358517],[9477130,76358329],[9476579,76358128],[9475587,76357820],[9475535,76357791],[9475556,76357384],[9475450,76357244],[9475143,76357201],[9474556,76357040],[9474270,76357008],[9473842,76357207],[9473791,76357181],[9473799,76356863],[9473791,76356815],[9473749,76356780],[9473347,76356724],[9473045,76356635],[9471360,76356542],[9470794,76356464],[9470511,76356453]]],
+["kerala-canal-15",[[9483199,76386345],[9483176,76386081],[9483104,76385842],[9483093,76385609],[9483358,76383860],[9483546,76382849],[9484522,76379386],[9484927,76378174],[9485000,76378040]]],
+["kerala-canal-16",[[9500985,76344634],[9501093,76346014],[9500311,76347835],[9500129,76348420],[9500054,76349188],[9499882,76350030],[9499854,76350714],[9500069,76352589],[9500048,76352948]]],
+["kerala-canal-17",[[9482000,76395410],[9482191,76394650],[9482965,76387123]]],
+["kerala-canal-18",[[9463174,76401455],[9462911,76402155],[9463061,76402198],[9462662,76404556],[9462505,76405844],[9462787,76405967],[9463800,76406260],[9464459,76406350],[9464501,76406372],[9464478,76407130],[9464626,76407812],[9464698,76407951]]],
+["kerala-canal-19",[[9484412,76357970],[9484488,76357910],[9484426,76357485],[9484414,76357180],[9484440,76357076],[9484711,76356592],[9484749,76356088],[9484873,76355678],[9484959,76355288],[9484957,76355131],[9485034,76354661],[9484983,76354591],[9484979,76354466],[9484999,76354423],[9485027,76354415],[9485402,76354430],[9485482,76353505],[9485572,76351770],[9485566,76351092]]],
+["kerala-canal-20",[[9478002,76358517],[9478175,76357888],[9478313,76357201],[9478461,76356858],[9478472,76356622],[9478344,76356257],[9478308,76355902],[9478380,76355311],[9478607,76354546],[9479010,76352948],[9479086,76352091],[9479075,76351279]]],
+["kerala-canal-21",[[9450000,76414179],[9450624,76414611],[9451042,76414862],[9452241,76415860],[9452476,76416146],[9452755,76416378],[9453122,76416573],[9453411,76416783],[9454445,76417808],[9454703,76418099],[9455118,76418428],[9455480,76418802]]],
+["kerala-canal-22",[[9488298,76350819],[9488221,76351182],[9487960,76351836],[9487661,76352689],[9487151,76353998],[9487017,76354215],[9487017,76354343],[9487090,76354491],[9487085,76354628],[9486665,76355717],[9486151,76356876],[9486017,76357050],[9486014,76357318]]],
+["kerala-canal-23",[[9493837,76349074],[9492636,76348692],[9491146,76348596],[9490754,76348612],[9490772,76348737],[9490741,76349039],[9490616,76349270],[9489783,76350608],[9489658,76350692],[9488802,76350793],[9488298,76350819]]],
+["kerala-canal-24",[[9485565,76350972],[9485275,76350993],[9484004,76350928],[9482564,76351018],[9482114,76350943],[9481686,76350794],[9481313,76350605],[9480974,76350501],[9480657,76350458],[9480366,76350528],[9479075,76351279]]],
+["kerala-canal-25",[[9484412,76357970],[9483618,76358077],[9482986,76358206],[9482511,76358364],[9480994,76358595],[9479794,76358836],[9479354,76358871],[9478841,76358745],[9478227,76358530],[9478002,76358517]]],
+["kerala-canal-26",[[9476255,76364795],[9476454,76363927],[9477223,76361278],[9477466,76360806],[9477807,76359896],[9477953,76359057],[9478002,76358517]]],
+["kerala-canal-27",[[9489220,76356657],[9489096,76357252],[9488607,76357127],[9488889,76355960],[9488899,76355823],[9489011,76355305],[9489086,76354519],[9488978,76354403],[9489049,76353890],[9488907,76353861],[9488206,76353620],[9487629,76353473]]],
+["kerala-canal-28",[[9487407,76379246],[9487305,76379429],[9486821,76381156],[9486702,76381322],[9486548,76381634],[9486458,76381966],[9486422,76382473],[9486276,76383125],[9486236,76383530],[9486202,76384002],[9486219,76384668]]],
+["kerala-canal-29",[[9459451,76397354],[9459966,76399110],[9460012,76399342],[9460244,76399850],[9460994,76401302],[9460982,76401611],[9460687,76402169],[9460701,76402420]]],
+["kerala-canal-30",[[9487752,76350775],[9487926,76349642],[9487956,76349079],[9487921,76348098],[9487890,76347781],[9487829,76347470],[9487804,76346972],[9487711,76346669],[9487692,76345611],[9487647,76345413]]],
+["kerala-canal-31",[[9489889,76351241],[9489616,76354448],[9489609,76354493],[9489522,76354497],[9489258,76356412]]],
+["kerala-canal-32",[[9487769,76379427],[9487496,76380284],[9487231,76381285],[9487175,76381601],[9487091,76381821],[9487107,76382108],[9486964,76383417],[9486891,76384509]]],
+["kerala-canal-33",[[9483373,76358372],[9483378,76358933],[9483231,76359234],[9483218,76359456],[9483348,76359834],[9483329,76359888],[9482976,76360030],[9482934,76360088],[9482834,76361506],[9482864,76361872],[9482937,76361934],[9482918,76362369],[9482934,76362788],[9482900,76363104]]],
+["kerala-canal-34",[[9482106,76394194],[9481897,76394094],[9479928,76393583],[9479909,76393551],[9479953,76393081],[9479941,76393014],[9479909,76392958],[9479780,76392836],[9479752,76392659],[9479819,76392386],[9479803,76392131],[9479865,76391855],[9479873,76391628],[9479903,76391455],[9479969,76391231],[9480057,76391130]]],
+["kerala-canal-35",[[9497624,76403678],[9497159,76407017],[9497108,76407584]]],
+["kerala-canal-36",[[9494084,76354091],[9494207,76353580],[9494397,76353570],[9494461,76353516],[9495404,76353336],[9495471,76353351],[9495492,76353402],[9495562,76353428],[9496846,76353670],[9497284,76353782]]],
+["kerala-canal-37",[[9482967,76354764],[9483123,76354740],[9483248,76358125]]],
+["kerala-canal-38",[[9496718,76357054],[9495684,76356740],[9495260,76356641],[9494496,76356479],[9493496,76356311]]],
+["kerala-canal-39",[[9497934,76352270],[9494837,76352024]]],
+["kerala-canal-40",[[9478529,76368260],[9478718,76368293],[9479002,76368303],[9479404,76368215],[9479570,76368218],[9479746,76368276],[9480216,76368346],[9481294,76368400],[9481487,76368231]]],
+["kerala-canal-41",[[9490315,76380079],[9490434,76382454],[9490344,76383056]]],
+["kerala-canal-42",[[9490344,76383056],[9489681,76383002],[9489639,76383033],[9489610,76383605],[9489557,76383620],[9489400,76383588],[9489213,76384139],[9489099,76384167],[9488344,76384149]]],
+["kerala-canal-43",[[9497890,76331217],[9498984,76331385],[9499038,76332559],[9499666,76332568]]],
+["kerala-canal-44",[[9462034,76349723],[9462570,76349791],[9462640,76349840],[9463066,76350018],[9463421,76350016],[9463662,76350052],[9463995,76350280],[9464369,76350442],[9464577,76350479],[9464752,76350478]]],
+["kerala-canal-45",[[9487617,76345330],[9487311,76344394],[9487149,76344198],[9486879,76343951],[9486620,76343819],[9486586,76343349],[9486408,76343338],[9486424,76343171]]],
+["kerala-canal-46",[[9479570,76352395],[9479425,76352887],[9479375,76353216],[9479270,76353557],[9479238,76353820],[9479100,76354256],[9479096,76354431],[9479008,76354620],[9479006,76354801],[9478804,76354808]]],
+["kerala-canal-47",[[9504926,76350658],[9504636,76351411],[9504681,76351749],[9504680,76353282]]],
+["kerala-canal-48",[[9450000,76354150],[9451210,76354187],[9452530,76354400]]],
+["kerala-ac-canal-1",[[9499892,76330874],[9511711,76330000]]],
+["kerala-alappuzha-to-kollam-1",[[9500048,76352948],[9499040,76360072],[9499529,76361946],[9499017,76365778],[9498940,76366150],[9498734,76366643],[9496872,76366489],[9493849,76365930],[9492366,76365720],[9489816,76365795],[9489177,76365642]]],
+["kerala-chungam-kswt-dock-canal-1",[[9493837,76349074],[9494759,76349252],[9495798,76349274],[9496794,76349224],[9497424,76349272],[9497905,76349470],[9498827,76349714],[9499270,76349890],[9499601,76350493],[9499854,76350714]]],
+["kerala-commercial-canal-1",[[9494899,76330000],[9494967,76330942],[9494955,76334499],[9495128,76336913],[9495373,76337812],[9495373,76339200],[9495244,76342324],[9495125,76343108],[9494154,76346185],[9493837,76349074],[9493592,76350381],[9493291,76351746],[9492959,76352770],[9492310,76354978],[9491880,76356616],[9491186,76358955],[9490580,76360602],[9489918,76362691],[9489626,76363758],[9489373,76364888],[9489177,76365642]]],
+["kerala-manimala-river-1",[[9450000,76411306],[9450933,76410418],[9452997,76409167],[9455518,76408544],[9457301,76408619],[9458740,76409478],[9460005,76410760],[9461338,76411082],[9462799,76410728],[9464862,76409204],[9466058,76407916],[9467995,76407305],[9473000,76407101],[9478218,76407219],[9481509,76407123],[9483498,76407855],[9486376,76409011],[9490440,76409515],[9492916,76410416],[9494017,76410953],[9494620,76410953],[9495858,76407916],[9496244,76407597],[9507932,76407418],[9512725,76402059],[9515688,76393449],[9516566,76390815],[9517306,76386593],[9517568,76384473],[9517862,76380584],[9519328,76379614],[9523433,76376438],[9526946,76375322],[9531878,76375353]]],
+["kerala-manimalayar-1",[[9531878,76375353],[9535000,76375369]]],
+["kerala-murinjupuzha-thodu-1",[[9495376,76338147],[9495829,76338171],[9496400,76338270],[9496739,76338273],[9497215,76338174],[9497954,76337745],[9498461,76337651],[9498644,76337594],[9498938,76337487],[9499239,76337321],[9499301,76336900],[9500430,76336622]]],
+["kerala-pamba-1",[[9453333,76409084],[9453156,76408652],[9452530,76407347],[9451371,76405676],[9451287,76405261],[9451411,76404355],[9451480,76403029],[9451440,76401456],[9451488,76400765],[9451772,76399923],[9452290,76399074],[9452996,76398395],[9453685,76397923],[9454872,76397582],[9457118,76397874],[9457615,76397826],[9459781,76395988],[9463406,76393061],[9466454,76389256],[9469309,76387369],[9471490,76387044],[9473319,76386898],[9474698,76387206],[9478468,76387646],[9480505,76387402],[9483199,76386345],[9485557,76385255],[9486536,76385011],[9487723,76384816],[9489551,76385092],[9492069,76384930],[9494154,76385076],[9496015,76385304],[9497731,76384946],[9501099,76383645],[9503088,76382328],[9504307,76382247],[9505959,76382637],[9509712,76383434],[9512086,76383499],[9515293,76383466],[9516400,76382653],[9517862,76380584]]],
+["kerala-pamba-2",[[9450000,76365309],[9452396,76364497],[9453708,76363724],[9454851,76363113],[9462312,76363242],[9464841,76362662],[9466354,76362362],[9467328,76362351],[9468450,76362662],[9470937,76364476],[9472228,76364905],[9474313,76364990],[9477085,76364712],[9478725,76364384],[9480805,76364325],[9483170,76364438],[9486107,76364765],[9487149,76365001],[9489177,76365642]]],
+["kerala-puthenthodu-1",[[9512008,76420000],[9512077,76418789],[9512764,76410592],[9513061,76406054],[9513389,76403082],[9512725,76402059]]],
+["kerala-thottathodu-1",[[9517917,76346072],[9517492,76347628],[9517264,76348643],[9516994,76349637],[9516890,76349900],[9516797,76350278],[9516621,76350760],[9515936,76352438],[9515533,76353362],[9515141,76354497],[9515004,76355013],[9514619,76355428]]],
+["kerala-vada-canal-1",[[9500093,76334073],[9500261,76335209],[9500544,76337588],[9500814,76341426],[9500910,76343645]]],
+["kerala-vada-canal-2",[[9499884,76330000],[9499912,76332628],[9500078,76333965]]],
+["kerala-vattakkayal-stream-1",[[9489420,76379986],[9488703,76381719],[9488621,76382633],[9488310,76384338],[9488311,76384905]]],
+["kerala-kottarathodu-1",[[9490458,76341864],[9490506,76342088],[9490780,76342724],[9490898,76342893],[9490950,76343019],[9490956,76343220],[9490900,76343534],[9490844,76344092],[9490826,76344894],[9490857,76345275],[9490934,76345452],[9491138,76345739],[9491238,76345978],[9491242,76346114],[9491206,76346230],[9490838,76346835],[9490760,76347557],[9490673,76348013],[9490651,76348239],[9490673,76348418],[9490754,76348612]]],
+["kerala-small-canal-1",[[9488031,76409702],[9487763,76409742],[9487260,76409747],[9487144,76409802],[9487012,76409824],[9486825,76409791],[9486579,76409698],[9486226,76409657],[9485775,76409494],[9485578,76409456]]],
+["kerala-valiyapallom-thodu-1",[[9527704,76420000],[9527261,76405464],[9526668,76383328],[9526946,76375322]]]
+]}
