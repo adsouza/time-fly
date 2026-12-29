@@ -10,7 +10,9 @@ use crate::falls;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
 use crate::fauna::ducks::Duck;
+use crate::fauna::hippos::Hippo;
 use crate::fauna::modern::{self, Animal};
+use crate::fauna::monkeys::Monkey;
 use crate::fauna::ranges::PerchedAnimal;
 use crate::fauna::swimmers::Swimmer;
 use crate::fauna::{Camel, Creature};
@@ -210,6 +212,14 @@ impl Find {
 
     pub fn duck(duck: Duck) -> Find {
         Find::known(&duck_kind(duck).0)
+    }
+
+    pub fn hippo(hippo: Hippo) -> Find {
+        Find::known(&hippo_kind(hippo).0)
+    }
+
+    pub fn monkey(monkey: Monkey) -> Find {
+        Find::known(&monkey_kind(monkey).0)
     }
 
     /// One in a dumpster.
@@ -758,6 +768,27 @@ fn duck_kind(duck: Duck) -> Named {
     (id.to_string(), name, Living)
 }
 
+fn hippo_kind(hippo: Hippo) -> Named {
+    let (id, name, section) = match hippo {
+        Hippo::Common => ("animal/hippo", "Hippo", Living),
+        Hippo::Malagasy => ("animal/fossil/malagasyhippo", "Malagasy hippo", Extinct),
+    };
+    (id.to_string(), name, section)
+}
+
+/// The monkeys that swing through the forests, and the gibbon.
+fn monkey_kind(monkey: Monkey) -> Named {
+    let (id, name) = match monkey {
+        Monkey::Spider => ("animal/spidermonkey", "Spider monkey"),
+        Monkey::BlackSpider => ("animal/blackspidermonkey", "Black spider monkey"),
+        Monkey::Guereza => ("animal/guereza", "Colobus monkey"),
+        Monkey::Douc => ("animal/douc", "Red-shanked douc"),
+        Monkey::HanumanLangur => ("animal/hanumanlangur", "Hanuman langur"),
+        Monkey::LarGibbon => ("animal/largibbon", "White-handed gibbon"),
+    };
+    (id.to_string(), name, Living)
+}
+
 const RACCOON: (&str, &str) = ("animal/raccoon", "Raccoon");
 
 const AT_SEA: [SeaAnimal; 12] = {
@@ -822,6 +853,7 @@ fn swimmer_kind(swimmer: Swimmer) -> Named {
         MantaRay => ("Manta ray", Living),
         Octopus => ("Octopus", Living),
         Manatee => ("Manatee", Living),
+        Platypus => ("Platypus", Living),
         Swordfish => ("Swordfish", Living),
         Hammerhead => ("Hammerhead shark", Living),
         CombJelly => ("Comb jelly", Living),
@@ -1011,6 +1043,8 @@ impl Catalogue {
             .chain(WireBird::ALL.map(wire_bird_kind))
             .chain(Squirrel::ALL.map(squirrel_kind))
             .chain(Duck::ALL.map(duck_kind))
+            .chain([Hippo::Common, Hippo::Malagasy].map(hippo_kind))
+            .chain(Monkey::ALL.map(monkey_kind))
             .chain([(RACCOON.0.to_string(), RACCOON.1, Living)])
             .chain(AT_SEA.map(sea_kind))
             .chain(Swimmer::ALL.map(swimmer_kind))

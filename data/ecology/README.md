@@ -458,6 +458,59 @@ million years ago, a round number.
 
 Central Park's ponds are as deep as `data/landmarks/landmarks.json` says, with its sources there.
 
+## Hippos
+
+`animals.json`, `hippos`. A pod keeps in a lake or a slow river 14 m wide or more, in water about a
+hippo's length deep, near a shore. How many there are, how they lie and how they dance are in
+`crates/timefly_core/src/fauna/hippos.rs`, and are the project's own.
+
+- **Size, pods and breath**: [Wikipedia](https://en.wikipedia.org/wiki/Hippo). They cannot swim or float: they
+  [walk and bound along the bottom](https://math.wcupa.edu/sciences-mathematics/biology/fFish/documents/2009JM%20Hippo.pdf)
+  (Coughlin and Fish 2009: about half a metre a second, off the bed for much of a stride). The dance is made of
+  those bounds, and of turns, rolls and bows that no hippo was ever filmed at.
+- **Clear water**: a pod's pool is as clear as a spring, so that the dance can be seen, whatever the river round it. Such
+  pools are real at [Mzima Springs](https://en.wikipedia.org/wiki/Mzima_Springs) in Kenya, where hippos were filmed under
+  water; most of their rivers are muddy.
+- **Where they are gone**: the last known in Egypt was killed in 1816, and by 1858 they were left on the Nubian Nile only
+  round [Meroe](https://biblio.naturalsciences.be/associated_publications/bjz/130-1/volume-130-1-pp-59-66.pdf). They lived in
+  the [southern Levant until the Iron Age](https://pmc.ncbi.nlm.nih.gov/articles/PMC2670510), in the lakes of the
+  [green Sahara](https://pmc.ncbi.nlm.nih.gov/articles/PMC2515196), and in
+  [Europe from Britain to Italy](https://eprints.whiterose.ac.uk/id/eprint/234512/) in the last warm spell. A few held out on the
+  Upper Rhine until about 31,000 years ago; the table leaves them out. The last of the
+  [Berg River](https://en.wikipedia.org/wiki/Berg_River) was shot in 1869, and the Cape's box ends there; today's
+  few reserves south of the [Lowveld](https://speciesstatus.sanbi.org/assessment/last-assessment/2064/) are left out too.
+- **Colombia** has had them since [some got loose in 1993](https://en.wikipedia.org/wiki/Hippo).
+- **[Malagasy hippos](https://en.wikipedia.org/wiki/Malagasy_hippopotamus)** were about 2 m long and died out about a
+  thousand years ago. Nobody knows their colour; they are drawn a pygmy hippo's brown.
+
+## Monkeys
+
+`animals.json`, `monkeys`: those that swing through the trees. A troop has a liana strung between three or more
+climbable trees, and goes along it hand over hand. The boxes for living kinds start a million years ago, a round
+number, and do not show where forests have since been cleared: the trees that the game draws do that.
+
+- **How they swing** follows [gibbons and doucs filmed side by side](https://people.ohio.edu/stevensn/documents/Wright%20et%20al%202008%20Comparisons%20of%20suspensory%20behaviors%20among%20gibbons%20and%20doucs.pdf)
+  (Wright and others 2008). It is a gibbon's and a spider monkey's usual way to go, and nearly half of a captive douc's.
+  Colobus monkeys and langurs mostly run and leap; that they swing here is the game's own doing.
+- **[Geoffroy's spider monkey](https://animaldiversity.org/accounts/Ateles_geoffroyi)**, Mexico to Panama, and the
+  [black spider monkeys](https://primate.wisc.edu/primate-info-net/pin-factsheets/) of the Amazon and the Guianas, four near
+  kinds in one. Both hold on with their tails.
+- **The mantled guereza**, the black and white colobus (up to 3,300 m), the **red-shanked douc** (up to 1,500 m) and
+  the **gray langurs**, all by [Primate Info Net's factsheets](https://primate.wisc.edu/primate-info-net/pin-factsheets/).
+- **The white-handed gibbon**, up to 1,200 m, is an ape. China's last gibbons of
+  [other kinds](https://pmc.ncbi.nlm.nih.gov/articles/PMC4632630), once as far north as the Yellow River, are not drawn.
+
+## Platypuses
+
+`animals.json`, `platypus`. The [Australian Platypus Conservancy](https://platypus.asn.au/distribution/) gives the range:
+the east from about Cooktown to Tasmania and King Island, the lower Murray and the Adelaide hills until before 1900, and the
+west of Kangaroo Island since some were let go there from 1928 on. The
+[Australian Museum](https://australian.museum/learn/animals/mammals/platypus/) gives its size, and how it rows with its
+forefeet, steers with the hind ones and shuts its eyes under water. Its dives of half a minute, the ten seconds between
+two and the depths are from [Bethge's study in Tasmania](https://fpa.tas.gov.au/__data/assets/pdf_file/0005/243563/Bethge2003.pdf).
+The living kind is known from [about 122,000 years ago](https://connectsci.au/az/article/45/3/AZ26018/278984/A-surprisingly-recent-record-of-the-toothed),
+and the box starts there.
+
 ## Giant anteater
 
 The [Smithsonian species account](https://nationalzoo.si.edu/animals/giant-anteater)

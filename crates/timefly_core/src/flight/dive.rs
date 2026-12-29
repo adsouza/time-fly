@@ -573,6 +573,28 @@ pub struct Murk {
     pub colour: [f32; 3],
 }
 
+/// How far (m) one sees in a pool as clear as a spring's...
+const SPRING_SIGHT_M: f64 = 22.0;
+/// ...and its colour (linear RGB).
+const SPRING_COLOUR: [f32; 3] = [0.05, 0.25, 0.23];
+
+impl Murk {
+    /// This water `share` (0 to 1) of the way to a spring's. Water that is clearer already stays
+    /// as it is.
+    pub fn cleared(self, share: f64) -> Murk {
+        if self.sight_m >= SPRING_SIGHT_M {
+            return self;
+        }
+        let share = share.clamp(0.0, 1.0);
+        let colour =
+            [0, 1, 2].map(|k| self.colour[k] + (SPRING_COLOUR[k] - self.colour[k]) * share as f32);
+        Murk {
+            sight_m: self.sight_m + (SPRING_SIGHT_M - self.sight_m) * share,
+            colour,
+        }
+    }
+}
+
 /// The murk of `water` where it is `depth_m` deep: a silty big river (about 5 m of sight), a
 /// clearer brook, a green lake, a sea that clears away from the shore (to 30 m).
 pub fn murk(water: Water, depth_m: f64) -> Murk {
@@ -622,6 +644,18 @@ mod tests {
     use super::*;
 
     const DT: f64 = 1.0 / 60.0;
+
+    #[test]
+    fn a_river_clears_to_a_spring_and_the_open_sea_stays_as_it_is() {
+        let river = murk(Water::River { half_width_m: 80.0 }, 6.0);
+        assert_eq!(river.cleared(0.0), river);
+        let half = river.cleared(0.5);
+        let clear = river.cleared(1.0);
+        assert!(river.sight_m < half.sight_m && half.sight_m < clear.sight_m);
+        assert_eq!(clear.sight_m, SPRING_SIGHT_M);
+        let sea = murk(Water::Sea, 60.0);
+        assert_eq!(sea.cleared(1.0), sea);
+    }
 
     fn pond(depth: f64) -> impl Fn(DVec2) -> Option<Column> {
         // A round pond of radius 20 m, its bed rising to the shore, its surface at 100 m.

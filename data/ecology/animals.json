@@ -773,6 +773,85 @@
       ]
     }
   ],
+  "hippos": [
+    {
+      "animals": ["Common"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
+        {"lat": [-19, 16.5], "lon": [-17.6, 38], "since": 1000000, "note": "Africa between the Sahara and the Zambezi"},
+        {"lat": [-19, 5], "lon": [38, 46], "since": 1000000, "note": "East Africa to the Juba and the Shebelle"},
+        {"lat": [-28.8, -19], "lon": [20.5, 36], "since": 1000000, "note": "The Okavango, the Limpopo and the Lowveld to St Lucia"},
+        {"lat": [-34.9, -28.8], "lon": [16.4, 31.5], "since": 1000000, "until_ce": 1869, "note": "The Orange and the Cape's rivers; the Berg River's last was shot in 1869"},
+        {"lat": [16.5, 22], "lon": [30, 37], "since": 1000000, "until_ce": 1858, "note": "The Nubian Nile; in 1858 they were left only at Meroe"},
+        {"lat": [22, 31.6], "lon": [29.5, 33.2], "since": 1000000, "until_ce": 1816, "note": "The Egyptian Nile and its delta; the last known was killed in 1816"},
+        {"lat": [31, 33.3], "lon": [34.2, 35.7], "since": 1000000, "until": 2610, "note": "The southern Levant's coastal rivers, until the Iron Age"},
+        {"lat": [16.5, 27], "lon": [-16, 30], "since": 11500, "until": 4500, "note": "The lakes of the green Sahara"},
+        {"lat": [36, 53.5], "lon": [-9.5, 18.5], "since": 130000, "until": 90000, "note": "Europe from Britain to Iberia and Italy in the warm spell before the last ice age"},
+        {"lat": [4.5, 9.5], "lon": [-75.3, -73.7], "since_ce": 1993, "note": "The middle Magdalena, since a drug lord's four got loose"}
+      ]
+    },
+    {
+      "animals": ["Malagasy"],
+      "areas": [
+        {"lat": [-25.7, -12], "lon": [43, 50.5], "since": 1000000, "until_ce": 1050, "note": "Madagascar"}
+      ]
+    }
+  ],
+  "monkeys": [
+    {
+      "animals": ["Spider"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
+      "elevation_m": [-50, 1800],
+      "areas": [
+        {"lat": [13, 23.5], "lon": [-105, -86.7], "since": 1000000, "note": "Mexico from Jalisco and Tamaulipas to Honduras"},
+        {"lat": [7.2, 16], "lon": [-92, -77.2], "since": 1000000, "note": "Central America to Panama"}
+      ]
+    },
+    {
+      "animals": ["BlackSpider"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [-50, 1000],
+      "areas": [
+        {"lat": [-16, 8.5], "lon": [-77.2, -50], "since": 1000000, "note": "The Amazon and the Guianas: four near kinds, all of them mostly black"}
+      ]
+    },
+    {
+      "animals": ["Guereza"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
+      "elevation_m": [-50, 3300],
+      "areas": [
+        {"lat": [0, 9], "lon": [8, 29], "since": 1000000, "note": "From Nigeria and Cameroon through the north of the Congo"},
+        {"lat": [-4.5, 14], "lon": [29, 40], "since": 1000000, "note": "Uganda, Kenya, Ethiopia and the north of Tanzania"}
+      ]
+    },
+    {
+      "animals": ["Douc"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
+      "elevation_m": [-50, 1500],
+      "areas": [
+        {"lat": [14, 19.8], "lon": [104.5, 109.4], "since": 1000000, "note": "Laos and the middle of Vietnam, east of the Mekong"}
+      ]
+    },
+    {
+      "animals": ["HanumanLangur"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
+      "elevation_m": [-50, 3500],
+      "areas": [
+        {"lat": [8, 30.5], "lon": [72, 89], "since": 1000000, "note": "India and Bangladesh"},
+        {"lat": [26.5, 34.8], "lon": [73.5, 92], "since": 1000000, "note": "The Himalaya from Kashmir to Bhutan"},
+        {"lat": [5.8, 9.9], "lon": [79.6, 82], "since": 1000000, "note": "Sri Lanka"}
+      ]
+    },
+    {
+      "animals": ["LarGibbon"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
+      "elevation_m": [-50, 1200],
+      "areas": [
+        {"lat": [1.2, 21], "lon": [97, 104.4], "since": 1000000, "note": "Thailand, eastern Myanmar and the Malay Peninsula"},
+        {"lat": [2.5, 5.7], "lon": [95, 98.8], "since": 1000000, "note": "The north of Sumatra"}
+      ]
+    }
+  ],
   "penguin": [
     {"lat": [-90, -65], "lon": [-180, 180], "since": 21000, "note": "The Antarctic coast: emperor and Adelie penguins"},
     {"lat": [-65, -60], "lon": [-64, -44], "since": 21000, "note": "The northern Antarctic Peninsula, South Shetland and South Orkney Islands: Adelie, chinstrap and gentoo colonies"},
@@ -897,6 +976,16 @@
     {"lat": [-10.5, 2], "lon": [-75.5, -49.5], "since": 5300000, "note": "The Amazon's lowlands"},
     {"lat": [-11, 0], "lon": [-49.5, -34.5], "since": 5300000, "note": "Brazil's north-east, to Alagoas"},
     {"lat": [-9.6, 16.8], "lon": [-17.6, 14], "since": 3800000, "note": "West Africa from the Senegal to the Cuanza, and the Niger up to Mali"}
+  ],
+  "platypus": [
+    {"lat": [-20.5, -15.4], "lon": [144.6, 149.5], "since": 122000, "note": "North Queensland, from about Cooktown"},
+    {"lat": [-28.5, -20.5], "lon": [147.5, 153.6], "since": 122000, "note": "Central and southern Queensland's coast and ranges"},
+    {"lat": [-35, -28.5], "lon": [148, 153.7], "since": 122000, "note": "New South Wales: the coast, the ranges and the rivers' upper western slopes"},
+    {"lat": [-39.3, -35], "lon": [141.5, 150.8], "since": 122000, "note": "Victoria, the Australian Alps and the upper Murray"},
+    {"lat": [-35.7, -33.9], "lon": [138.5, 141.5], "since": 122000, "until_ce": 1899, "note": "The lower Murray, the Torrens and the Onkaparinga, where the last were seen before 1900"},
+    {"lat": [-43.7, -40.5], "lon": [144.5, 148.5], "since": 122000, "note": "Tasmania"},
+    {"lat": [-40.2, -39.5], "lon": [143.8, 144.2], "since": 122000, "note": "King Island"},
+    {"lat": [-36.1, -35.6], "lon": [136.5, 137.2], "since_ce": 1928, "note": "The west of Kangaroo Island, where they were let go from 1928 on"}
   ],
   "firefly_squid": [
     {"lat": [32, 46], "lon": [127, 142], "note": "The Sea of Japan and the Korea Strait"},

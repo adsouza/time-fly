@@ -269,7 +269,8 @@ fn placed(kind: Swimmer, pose: &SwimPose, at: Vec3, size: f32) -> Transform {
         | Swimmer::ElectricEel
         | Swimmer::SeaStar
         | Swimmer::MantaRay
-        | Swimmer::Manatee => {}
+        | Swimmer::Manatee
+        | Swimmer::Platypus => {}
         // It breathes: its body fills and empties.
         Swimmer::Octopus => {
             let breath = 0.035 * (2.0 * beat).sin();

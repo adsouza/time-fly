@@ -14,9 +14,11 @@ pub(crate) mod colonies;
 mod desert;
 pub mod ducks;
 pub(crate) mod great_herds;
+pub mod hippos;
 mod llama;
 pub(crate) mod marks;
 mod monitor;
+pub mod monkeys;
 pub mod nests;
 mod raccoons;
 pub(crate) mod roamers;
@@ -84,7 +86,9 @@ pub(super) fn install(app: &mut App) {
     wire_birds::install(app);
     raccoons::install(app);
     ducks::install(app);
+    hippos::install(app);
     squirrels::install(app);
+    monkeys::install(app);
     app.init_resource::<colonies::Colonies>();
     app.init_resource::<great_herds::GreatHerds>();
     // The sound plugin reads these; register them here too for launches that make no sound.
