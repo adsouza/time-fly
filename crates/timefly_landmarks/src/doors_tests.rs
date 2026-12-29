@@ -46,6 +46,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("hassan-ii", 1),
     ("lotus-temple", 1),
     ("washingtondc-library-of-congress", 1),
+    ("baltimore-peabody-library", 1),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
     // A chapel under a chapel, its doors in the porch.
