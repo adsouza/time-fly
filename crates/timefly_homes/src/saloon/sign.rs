@@ -2,16 +2,16 @@
 //! saloons whimsical names?").
 
 use bevy_math::prelude::*;
+use timefly_core::settlement::frontier_town::SALOON_NAMES;
 use timefly_settlement::meshes::frontier::SALOON_SIGN;
 
 use super::{S, block, flat, tint, v, z_of};
-use crate::facade::pcg;
 use crate::patch::Patch;
 
 /// What they are called. The first row are names real saloons had, in Tombstone, Dodge City,
 /// Deadwood, Virginia City and elsewhere; the rest are made up.
 #[rustfmt::skip]
-const NAMES: [&str; 44] = [
+const NAMES: [&str; SALOON_NAMES as usize] = [
     "ORIENTAL", "CRYSTAL PALACE", "LONG BRANCH", "BUCKET OF BLOOD", "BELLA UNION", "ALHAMBRA",
     "OCCIDENTAL", "BONANZA", "BIRD CAGE", "ARCADE", "BUCKHORN", "LONE TREE",
     "THIRSTY MULE", "LAST DROP", "TWO-HEADED CALF", "LAUGHING COYOTE", "BASHFUL BUFFALO",
@@ -23,9 +23,10 @@ const NAMES: [&str; 44] = [
     "QUIET VULTURE", "EXTRA DRY GULCH",
 ];
 
-/// The name of the saloon of `seed`: the same on every visit.
+/// The name of the saloon of `seed`: the same on every visit, and no other in its town has it
+/// ([`timefly_core::settlement::frontier_town::saloon_look`]).
 fn name(seed: u32) -> &'static str {
-    NAMES[pcg(seed ^ 0x5a10_0a11) as usize % NAMES.len()]
+    NAMES[(seed % SALOON_NAMES) as usize]
 }
 
 /// A part of a letter, in the letter's own box (0 to 1 each way): from one height to another, its
