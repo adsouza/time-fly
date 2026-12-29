@@ -180,9 +180,9 @@ fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
 // then, in a non-empty bin, its 512 m sub-bin (both clamped, as the CPU bins them).
 // The records at xz: `[start, end)`, with the landmark pads last, from z on (`[start, z)` holds
 // the craters alone).
-// The five share vectors precede the tree. The CPU supplies them from Cover::shares.
+// The six share vectors precede the tree. The CPU supplies them from Cover::shares.
 fn surveyed_shares(kind: u32) -> vec4<f32> {
-    return ground_feature(u32(ground_feature(0u).z) - 6u + kind);
+    return ground_feature(u32(ground_feature(0u).z) - 7u + kind);
 }
 
 fn surveyed_land_at(p: vec2<f32>) -> u32 {

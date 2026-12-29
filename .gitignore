@@ -65,6 +65,8 @@ crates/timefly/assets/tables/
 /data/industry/wind.bin
 /data/industry/modern/sources.jsonl.gz
 /data/industry/ohm/sources.jsonl.gz
+/data/industry/solar_osm.bin
+/data/industry/solar_sam.bin
 /data/landmarks/ohm/sources.jsonl.gz
 /data/landuse/ohm/skipped.jsonl.gz
 /data/landuse/ohm/sources.jsonl.gz

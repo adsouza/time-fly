@@ -22,6 +22,7 @@ pub mod land_cover;
 pub mod level_ground;
 pub mod noise;
 pub mod shore;
+pub mod solar_rows;
 pub mod strata;
 pub mod tidal_rivers;
 pub(crate) mod tiled;

@@ -775,3 +775,12 @@ https://doi.org/10.5281/zenodo.17311571, ODbL 1.0. US Wind Turbine Database,
 USGS, Berkeley Lab and the American Clean Power Association (public domain).
 Wikidata (CC0). The combined table is shared under the ODbL 1.0:
 https://opendatacommons.org/licenses/odbl/1-0/
+
+Solar farms: (c) OpenStreetMap contributors, Overture Maps Foundation,
+ODbL 1.0. https://www.openstreetmap.org/copyright
+The table made from them is shared under the ODbL 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+TransitionZero, Solar Asset Mapper, https://doi.org/10.5281/zenodo.20843067,
+CC BY-NC 4.0 (non-commercial), with the outlines made simpler. The table made
+from it is shared under the same licence:
+https://creativecommons.org/licenses/by-nc/4.0/

@@ -1,6 +1,7 @@
 //! Dated OHM polygons inside the flight region. The bake triangulates polygon interiors,
 //! including holes. The CPU and terrain shader walk the same spatial tree and use the same
 //! priority at overlaps. No hit leaves the underlying land-use sample intact.
+use super::solar_rows::Rows;
 use bevy_math::{DVec2, Vec2, vec2};
 use std::sync::Arc;
 
@@ -12,15 +13,18 @@ pub enum Cover {
     Open,
     Managed,
     Urban,
+    /// A solar farm, with its [`Rows`].
+    Solar,
 }
 
 impl Cover {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Forest,
         Self::Crops,
         Self::Open,
         Self::Managed,
         Self::Urban,
+        Self::Solar,
     ];
 
     /// Cropland, pasture, built-up and clearing, in terrain texture channel order.
@@ -31,6 +35,7 @@ impl Cover {
             Self::Open => [0., 1., 0., 1.],
             Self::Managed => [0., 0.65, 0., 0.65],
             Self::Urban => [0., 0., 1., 1.],
+            Self::Solar => [0., 0., 0., 1.],
         }
     }
 }
@@ -179,6 +184,35 @@ impl Survey {
         fields
     }
 
+    /// The triangles of solar farms that come into the box from `min` to `max`, each with its
+    /// rows and its rank: a lower one lies over a higher.
+    pub fn solar_fields(&self, min: Vec2, max: Vec2) -> Vec<([Vec2; 3], Rows, f32)> {
+        let mut out = Vec::new();
+        let mut i = 0;
+        while i < self.0.len() {
+            let [ax, az, bx, bz] = self.0[i];
+            let [cx, cz, code, rank] = self.0[i + 1];
+            let corners = [vec2(ax, az), vec2(bx, bz), vec2(cx, cz)];
+            let (lo, hi) = if code == 0. {
+                (corners[0], corners[1])
+            } else {
+                let [a, b, c] = corners;
+                (a.min(b).min(c), a.max(b).max(c))
+            };
+            if lo.cmpgt(max).any() || hi.cmplt(min).any() {
+                i += if code == 0. { rank as usize } else { 2 };
+                continue;
+            }
+            if code as u32 & 7 == Cover::Solar as u32
+                && let Some(rows) = Rows::of_code(code as u32)
+            {
+                out.push((corners, rows, rank));
+            }
+            i += 2;
+        }
+        out
+    }
+
     pub fn at(&self, x: f64, z: f64) -> Option<Cover> {
         let kind = self.sample(x, z).0 & 7;
         match kind {
@@ -187,6 +221,7 @@ impl Survey {
             3 => Some(Cover::Open),
             4 => Some(Cover::Managed),
             5 => Some(Cover::Urban),
+            6 => Some(Cover::Solar),
             _ => None,
         }
     }
@@ -233,7 +268,8 @@ mod tests {
         for (i, cover) in Cover::ALL.iter().enumerate().skip(1) {
             let [crops, pasture, built, clearing] = shares[i];
             assert!(clearing > 0., "{cover:?}");
-            assert_eq!(crops + pasture + built, clearing, "{cover:?}");
+            let bare = if *cover == Cover::Solar { 1. } else { 0. };
+            assert_eq!(crops + pasture + built + bare, clearing, "{cover:?}");
         }
         assert_eq!(Cover::Managed.shares()[1], 0.65);
         assert_eq!(Cover::Urban.shares()[2], 1.);

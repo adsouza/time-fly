@@ -2373,6 +2373,49 @@ fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> 
     return out;
 }
 
+// A solar farm's ground (timefly_core::settlement::solar, whose Rows this reads from the surveyed
+// code): `rgb` its colour over `ground`, with its rows of panels or mirrors as they lie, a road
+// across them every SOLAR_BLOCK_M. Close by the rows stand over their own paint, which is then
+// the shade under them.
+// Cover::Solar.
+const SOLAR_COVER: u32 = 6u;
+const SOLAR_PITCH_M: array<f32, 8> = array<f32, 8>(5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 17.0);
+const SOLAR_WIDTH_M: vec3<f32> = vec3<f32>(3.9, 2.3, 5.8);
+const SOLAR_BLOCK_M: f32 = 186.0;
+const SOLAR_ROAD_M: f32 = 6.0;
+// The panels stand themselves to here (FACES_M in the settlement scene's solar.rs).
+const SOLAR_STAND_M: vec2<f32> = vec2<f32>(900.0, 1200.0);
+// Glass over dark blue silicon, and mirrors under the sky: bluer than they are, for the warm sun.
+const SOLAR_PANEL: vec3<f32> = vec3<f32>(0.018, 0.042, 0.11);
+const SOLAR_MIRROR: vec3<f32> = vec3<f32>(0.11, 0.2, 0.34);
+// A field of mirrors on posts covers this much of its ground.
+const SOLAR_FIELD_SHARE: f32 = 0.34;
+fn solar_ground(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32, near: f32) -> vec3<f32> {
+    let kind = (code >> 11u) & 3u;
+    let graded = ground * (1.0 + 0.07 * weighted_brush(xz, 21.0, 0x501au, footprint, 1.0));
+    if kind == 3u {
+        let mottle = 1.0 + 0.25 * weighted_brush(xz, 160.0, 0x501bu, footprint, 1.0);
+        return mix(graded, SOLAR_MIRROR, SOLAR_FIELD_SHARE * mottle);
+    }
+    var pitches = SOLAR_PITCH_M;
+    var widths = SOLAR_WIDTH_M;
+    let pitch = pitches[(code >> 13u) & 7u];
+    let angle = f32(((code >> 3u) & 255u) - 1u) * (PI / 180.0);
+    let axis = vec2<f32>(cos(angle), sin(angle));
+    let along = dot(xz, axis);
+    let across = dot(xz, vec2<f32>(-axis.y, axis.x));
+    let off = abs(fract(across / pitch) - 0.5) * pitch;
+    // Once a pixel holds a row and its gap, their mean.
+    // From afar the rows, which stand up, hide some of the ground between them.
+    let width = widths[kind] * mix(1.45, 1.0, near);
+    let row = mix(aa_line(off, width, min(footprint, pitch)), width / pitch,
+        smoothstep(0.35 * pitch, 0.9 * pitch, footprint));
+    let road = abs(fract((along - 0.5 * SOLAR_ROAD_M) / SOLAR_BLOCK_M + 0.5) - 0.5) * SOLAR_BLOCK_M;
+    let covered = row * (1.0 - aa_line(road, SOLAR_ROAD_M, footprint));
+    let glass = select(SOLAR_PANEL, SOLAR_MIRROR, kind == 2u);
+    return mix(graded, mix(glass, graded * 0.35, near), covered);
+}
+
 // The parcels at xz for the cropland and pasture shares, over `ground` (the pasture keeps some
 // of its hue). Rows and the parcels' edges fade as the pixel footprint (m) outgrows them; far
 // enough out, a parcel's colour fades toward the shares' mean, so the farmed land keeps its tone
@@ -3086,7 +3129,10 @@ fn paint(
         lu = vec4<f32>(0.0);
     }
     var farm: Fields;
-    if (surveyed_code >> 3u) != 0u {
+    if surveyed == SOLAR_COVER {
+        // Neither fields nor trees.
+        farm.colour = surf.ground;
+    } else if (surveyed_code >> 3u) != 0u {
         farm = mapped_field(xz, surveyed_code, surf.ground, footprint);
     } else {
         farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip,
@@ -3267,6 +3313,10 @@ fn paint(
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
         let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight);
         c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
+    }
+    if surveyed == SOLAR_COVER {
+        c = mix(c, solar_ground(xz, surveyed_code, c, footprint, 1.0 - smoothstep(SOLAR_STAND_M.x, SOLAR_STAND_M.y, camera_distance)),
+            (1.0 - bared) * (1.0 - settled));
     }
     // Built ground, its edges, a laid district and a campus are painted with these.
     var town_brush: TownBrushes;
