@@ -44,6 +44,7 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
+use timefly_landmarks::geometry::caulkers::Caulker;
 use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
 use timefly_landmarks::wheels::{Motion, Wheel};
@@ -51,6 +52,7 @@ use timefly_landmarks::wheels::{Motion, Wheel};
 use self::eyes::{Beckon, Beckons};
 use self::lamps::{Lights, Lit, animate_lights};
 use crate::application::flight::FlyEye;
+use crate::caulkers::Crew;
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
@@ -131,6 +133,8 @@ struct Shown {
     movers: Vec<moving::Mover>,
     /// The seats of its swings, if it is a playground.
     swings: Vec<Swing>,
+    /// The people at work on a ship in it, if it is a shipyard.
+    crew: Vec<Caulker>,
     /// The lamps that light its rooms, if the fly may enter it.
     lamps: Vec<doors::Lamp>,
     /// How daylight dies away in it, if it is a mine.
@@ -154,6 +158,7 @@ impl Shown {
                 .then(|| beckon::Beckoner::over_works(full, reach_m))
         });
         self.swings = full.swings.clone();
+        self.crew = full.crew.clone();
         self.lamps = full.lamps.clone();
         self.dusk = full.dusk;
         self.colliders = Arc::new(full.colliders.clone());
@@ -342,6 +347,7 @@ impl Scene {
                 rooms: Cavity::default(),
                 movers: Vec::new(),
                 swings: Vec::new(),
+                crew: Vec::new(),
                 beckoner: None,
                 lamps: Vec::new(),
                 dusk: None,
@@ -850,6 +856,9 @@ fn spawn_drawn_landmark(
     paintings::spawn(commands, e, i, caches.apart.0.get(&(i, lod)));
     if lod != Lod::Far && !shown.swings.is_empty() {
         commands.entity(e).insert(Swings(shown.swings.clone()));
+    }
+    if lod != Lod::Far && !shown.crew.is_empty() {
+        commands.entity(e).insert(Crew(shown.crew.clone()));
     }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
     if let Some(wheel) = Wheel::of(&p.stage.params) {

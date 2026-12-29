@@ -123,3 +123,63 @@ fn the_sugar_house_outlasts_its_wharf_and_boats_climb_beside_it() {
         assert_eq!(occupied(&m, -28., 1.5, -14.), year < 2006, "{year}");
     }
 }
+
+/// The dock is open from the harbor to the railway, a ship stands on her cradle while the yard is
+/// busy, and the wharves on both sides are solid.
+#[test]
+fn a_ship_is_hauled_out_over_the_dock_until_the_yard_falls_quiet() {
+    let id = "baltimore-marine-railway";
+    for year in [1857, 1870, 1900] {
+        let m = at(id, year);
+        for (x, z) in [(-20., -50.), (-7., 40.), (45., 40.)] {
+            assert!(occupied(&m, x, 1., z), "{year}: no wharf at {x} {z}");
+            assert!(!occupied(&m, x, 9., z), "{year}: {x} {z}");
+        }
+        for z in [10., 40., 80.] {
+            assert!(
+                !occupied(&m, 10., 1.5, z),
+                "{year}: the dock is shut at {z}"
+            );
+        }
+        assert_eq!(occupied(&m, 20.7, 6., -31.), year < 1884, "{year}");
+        assert_eq!(m.crew.len(), if year < 1884 { 16 } else { 0 }, "{year}");
+    }
+    assert!(top(id, 1857) > 25. && top(id, 1900) < 22.);
+}
+
+#[test]
+fn a_workboat_stands_on_the_parks_cradle() {
+    let id = "baltimore-maritime-park";
+    // Its place is measured from the middle of the entry.
+    let boat = |year| occupied(&at(id, year), -32.6, 5., -21.5);
+    assert!(boat(2026) && !boat(1950));
+    assert!(at(id, 2026).crew.len() > 4 && at(id, 1950).crew.is_empty());
+}
+
+/// Each stands on something, clear of the ship and of each other.
+#[test]
+fn the_caulkers_stand_on_their_planks_and_off_the_hull() {
+    for (id, year) in [
+        ("baltimore-marine-railway", 1857),
+        ("baltimore-maritime-park", 2026),
+    ] {
+        let m = at(id, year);
+        // The ship and her staging are turned.
+        let solid = |p: Vec3| {
+            m.colliders.iter().any(|b| {
+                let own = Quat::from_rotation_y(-b.yaw) * (p - b.centre);
+                own.abs().cmple(b.half).all()
+            })
+        };
+        for (k, one) in m.crew.iter().enumerate() {
+            let p = one.feet;
+            assert!(solid(p - Vec3::Y * 0.03), "{id}: in the air at {p}");
+            for y in [0.2, 0.9, 1.5] {
+                assert!(!solid(p + Vec3::Y * y), "{id}: stuck at {p}");
+            }
+            for other in &m.crew[..k] {
+                assert!(other.feet.distance(p) > 0.8, "{id}: {p}");
+            }
+        }
+    }
+}

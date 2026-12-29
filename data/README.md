@@ -1103,8 +1103,9 @@ Greenwich Street until it was filled out to West Street (about 1830), with the B
 from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) still river. New
 Amsterdam's strand stays dry before all of them: the fort and the houses on the Castello Plan
 (1660) stood seaward of today's street lines. The shore north of Batavia's castle, which had a
-wall and a gate on the sea, is drawn by hand (approximate) and is water before 1750. Run from the
-repository root:
+wall and a gate on the sea, is drawn by hand (approximate) and is water before 1750. So is the
+dock at the foot of Philpot Street in Baltimore, from the insurance map of 1880; the atlas of 1906
+still shows it open, and 1925 for its filling is a guess. Run from the repository root:
 
 ```sh
 uv run --script tools/bakers/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json

@@ -5,10 +5,10 @@
 //! Douglass caulked ships in Fells Point; Myers led the Black workers who bought a shipyard and
 //! marine railway of their own near here. `+x` runs east and `+z` south, about the middle of the
 //! wharf. Heights are over the water.
+use super::shipwrights::*;
 use super::*;
+use timefly_geom::caulkers::{Caulker, Era, Task};
 
-const PLANKS: Colour = [150, 134, 112];
-const TIMBER_WET: Colour = [98, 82, 64];
 const TARRED: Colour = [70, 62, 54];
 const COBBLES: Colour = [134, 126, 114];
 const OLD_BRICK: Colour = [158, 86, 64];
@@ -230,32 +230,40 @@ fn school(s: &mut Site) {
     }
 }
 
-/// Two rails on a timber cradle run down into the water, to haul boats out.
+/// The railway, as gentle as the shore, so that the rails lie on it.
+const RAILS: Railway = Railway {
+    x: -39.6,
+    head: -25.,
+    long: 59.,
+    top: WHARF + 0.5,
+    fall: 0.065,
+    gauge: 3.2,
+};
+/// A workboat of the Chesapeake, hauled out on the cradle, and where her middle lies.
+const WORKBOAT: Vessel = Vessel {
+    long: 15.5,
+    half_beam: 2.3,
+    depth: 2.4,
+    masts: &[(0.3, 15.)],
+};
+const BERTH: f32 = -12.5;
+
+/// Two rails run down into the water, with a wooden boat hauled out on their cradle for repair.
 fn marine_railway(s: &mut Site) {
-    // As gentle as the shore, so that the rails lie on it.
-    let slope = |z: f32| WHARF + 0.5 - (z + 25.) * 0.065;
-    let at = |x: f32, z: f32| Vec3::new(x, slope(z), z);
-    for x in [-41.2, -38.] {
-        s.beam(TIMBER_WET, at(x, -25.), at(x, 34.), 0.28);
-        s.rod(
-            DARK,
-            at(x, -25.) + Vec3::Y * 0.34,
-            at(x, 34.) + Vec3::Y * 0.34,
-            0.07,
-        );
-    }
-    let sleepers = s.steps(32, 16, 0);
-    for k in 0..sleepers {
-        let z = -24.4 + 58. * k as f32 / sleepers as f32;
-        let p = at(-39.6, z) - Vec3::Y * 0.36;
-        s.rod(TIMBER_WET, p - Vec3::X * 3.4, p + Vec3::X * 3.4, 0.16);
-    }
-    // The cradle waits at the head of the slip.
-    for z in [-20., -14.5] {
-        let foot = slope(z) + 0.4;
-        s.block(PLANKS, [-39.6, z, 5.2, 0.5], foot, foot + 0.5);
-        for x in [-42., -37.2] {
-            s.block(PLANKS, [x, z, 0.4, 0.4], foot, foot + 1.9);
-        }
-    }
+    RAILS.draw(s);
+    let keel = RAILS.cradle(s, [BERTH - 6.5, BERTH + 6.5], 4.6);
+    // Her bow points up the slip.
+    s.set_down([RAILS.x, BERTH], -PI / 2., |s| {
+        WORKBOAT.draw(s, keel);
+        WORKBOAT.stage(s, keel, 0.6);
+        s.m.crew.extend(WORKBOAT.caulkers(keel, Era::Today, 2));
+    });
+    // One rolls oakum for them on the wharf.
+    s.m.crew.push(Caulker {
+        feet: Vec3::new(-30.2, WHARF, -13.),
+        yaw: PI,
+        task: Task::Roll,
+        era: Era::Today,
+        seed: 11,
+    });
 }

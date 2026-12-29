@@ -191293,7 +191293,7 @@
             "phase": "museum"
           },
           "caption": "museum of Black shipbuilders, with a railway to haul boats",
-          "top_m": 17.7,
+          "top_m": 21.4,
           "sources": [
             "https://www.tclf.org/landscapes/frederick-douglass-isaac-myers-maritime-park (opened in 2006; three storeys of brick; the marine railway; the bust by Marc Andre Robinson; pale lines where old buildings stood)",
             "https://www.nbcnews.com/id/wbna13919680 (Douglass caulked ships here in the 1830s; the Chesapeake Marine Railway and Dry Dock Company, founded by Black workers in 1868)",
@@ -191301,7 +191301,7 @@
             "https://www.zigersnead.com/projects/details/living-classrooms-foundation-frederick-douglass-isaac-myers-maritime-park-and-museum (finished in 2006)",
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the wharf, the slip and the roofs",
-            "Builder's estimates: the heights and windows"
+            "Builder's estimates: the heights and windows, the boat on the cradle and the caulkers at work on her"
           ]
         }
       ]
@@ -191412,6 +191412,105 @@
             "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the plan of the domes and roofs",
             "Photographs of 2016 and 2018 on Wikimedia Commons, and the parish's own of the inside",
             "Builder's estimates: every height; the plan of the inside and the places of its paintings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-marine-railway",
+      "rank": 2057,
+      "group": "baltimore-marine-railway",
+      "name": "Philpot Street Marine Railway",
+      "category": "Engineering",
+      "anchor": [
+        39.280056,
+        -76.599753
+      ],
+      "yaw_deg": 103.5,
+      "footprint": {
+        "rect": [
+          105,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1853,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-marine-railway",
+            "phase": "muller"
+          },
+          "caption": "shipyard where Black caulkers make wooden hulls tight",
+          "top_m": 30,
+          "sources": [
+            "https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000529/html/am529--168.html (the business directory of 1853: James and Henry Muller, marine railway, foot of Philpot Street)",
+            "https://jimthehistorian.org/p/a-wedding-at-fells-point (William Applegarth bought the yard from a Muller and passed it to the founders of 1866)",
+            "https://baltimorehistories.substack.com/p/public-history-industrial-capitalism (caulking was almost wholly a Black trade in Baltimore before the Civil War; the Caulkers' Association of 1838)",
+            "https://mdhistory.msa.maryland.gov/msaref07/bc_ba_atlases_1876_1915/html/bc_ba_atlases_1876_1915-0614.html (Sanborn insurance map, 1880, volume 2, sheet 45: the yard, its railway, engine house and smithy, the dock and the lumber on Raymond's Wharf)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; today's streets, over which the map of 1880 was laid, through Overture Maps)",
+            "Builder's estimates: 1853 is the year of the directory, and the railway may be older; the plan of 1880 stands in for the yard of the 1850s; the horse capstan, the schooner, the sheds, the stores and every height"
+          ]
+        },
+        {
+          "from": 1866,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-marine-railway",
+            "phase": "company"
+          },
+          "caption": "bought by Black shipbuilders: the Chesapeake Marine Railway and Dry Dock Company",
+          "top_m": 30,
+          "sources": [
+            "https://msa.maryland.gov/msa/stagser/s1259/121/6050/html/cmrddc.html (the lease at the end of Philpot Street, assigned in 1866, chartered in 1868, ended in 1884)",
+            "https://shipcaulkers.org/2026/05/profile-samuel-dorrity-shaping-an-extraordinary-life/ (the deed of 1866; Samuel Dorrity, superintendent)",
+            "https://explore.baltimoreheritage.org/items/show/418 (Isaac Myers; the shipyard bought in 1866)",
+            "https://mdhistory.msa.maryland.gov/msaref07/bc_ba_atlases_1876_1915/html/bc_ba_atlases_1876_1915-0614.html (Sanborn insurance map, 1880, volume 2, sheet 45: the yard, its railway, engine house and smithy, the dock and the lumber on Raymond's Wharf)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; today's streets, over which the map of 1880 was laid, through Overture Maps)",
+            "Builder's estimates: the schooner, the sheds, the stores and every height; the engine house of the map of 1880 is drawn from 1866"
+          ]
+        },
+        {
+          "from": 1884,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-marine-railway",
+            "phase": "quiet"
+          },
+          "caption": "home of the Chesapeake Marine Railway and Dry Dock Company, owned by Black shipbuilders until 1884",
+          "top_m": 20,
+          "sources": [
+            "https://msa.maryland.gov/msa/stagser/s1259/121/6050/html/cmrddc.html (the lease ended in 1884)",
+            "https://mdhistory.msa.maryland.gov/msaref07/bc_ba_atlases_1876_1915/html/bc_ba_atlases_1876_1915-0178.html (Bromley's atlas, 1896: the yard and its dock, still under the company's name)",
+            "https://mdhistory.msa.maryland.gov/msaref07/bc_ba_atlases_1876_1915/html/bc_ba_atlases_1876_1915-0392.html (Bromley's atlas, 1906: the same)",
+            "https://mdhistory.msa.maryland.gov/msaref07/bc_ba_atlases_1876_1915/html/bc_ba_atlases_1876_1915-0614.html (Sanborn insurance map, 1880, volume 2, sheet 45: the yard, its railway, engine house and smithy, the dock and the lumber on Raymond's Wharf)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; today's streets, over which the map of 1880 was laid, through Overture Maps)",
+            "Builder's estimates: that the yard was quiet, its cradle empty; the sheds, the stores and every height"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-marine-railway",
+            "phase": "gone"
+          },
+          "caption": "filled in for the chrome works",
+          "sources": [
+            "https://explore.baltimoreheritage.org/items/show/786 (Harbor Point, the chrome works' ground)",
+            "https://mdhistory.msa.maryland.gov/msaref07/bc_ba_atlases_1876_1915/html/bc_ba_atlases_1876_1915-0392.html (still open in 1906)",
+            "Builder's estimate: 1925, for a year between 1907 and 1929"
           ]
         }
       ]
