@@ -3091,15 +3091,6 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The heights in Liberty Village are counted from floors in photographs, apart from the lofts' new floors, which are estimates.
 * The Central Prison itself isn't drawn. Its chapel stands alone from the start, with a stub of the prison's wall until 1920.
 
-<<<<<<< HEAD
-### Lombard Street's crooked block (rank 2190)
-
-* The bends are OpenStreetMap's, drawn in by a fifth so that the kerbs clear the stairs. The widths of the brick lane (5 m), the stairs and the beds are estimates.
-* No year was found for the hydrangeas. Peter Bercut, who planted them, had a plaque on the street by 1972. They are drawn from 1950, and plain shrubs before that.
-* The street was straight and cobbled in 1920. The year of the cobbles (1890) and the earth track before them (1850) are guesses.
-* The slope is today's, at every stop. The bends were laid in 1922 to ease it from 27 to 16 percent for cars.
-* The bends stand in for the mapped roadway, stairs and drives inside the block.
-=======
 ### The Distillery District (rank 2185)
 
 * The outlines are OpenStreetMap's. The heights are counted from the floors, and the stack's is an estimate.
@@ -3120,4 +3111,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The White Tower: the halls have about the sizes of Roland Harris's survey. The walls are 4.4 m thick everywhere, and the ways through them stand opposite each other. The real passages in the walls, the stairs in the turret and the basement aren't drawn.
 * The White Tower: the wide opening with a stair in the western hall is made up, to let the fly go up. The door is 2.6 m wide, where the real one is about 1.8 m.
 * The White Tower: what stands in the halls is a guess: a king's hall and chamber in 1350, a store of guns, powder, pikes and plate from 1540, and the Line of Kings from 1845. The real Line moved into the White Tower in 1882. The riders and their colours are made up. The chapel was a store for records until 1857 and is drawn as a chapel throughout.
->>>>>>> origin/main
+
+### Lombard Street's crooked block (rank 2190)
+
+* The bends are OpenStreetMap's, drawn in by a fifth so that the kerbs clear the stairs. The widths of the brick lane (5 m), the stairs and the beds are estimates.
+* No year was found for the hydrangeas. Peter Bercut, who planted them, had a plaque on the street by 1972. They are drawn from 1950, and plain shrubs before that.
+* The street was straight and cobbled in 1920. The year of the cobbles (1890) and the earth track before them (1850) are guesses.
+* The slope is today's, at every stop. The bends were laid in 1922 to ease it from 27 to 16 percent for cars.
+* The bends stand in for the mapped roadway, stairs and drives inside the block.
