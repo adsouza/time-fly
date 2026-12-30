@@ -198203,6 +198203,79 @@
           ]
         }
       ]
+    },
+    {
+      "id": "edmonton-fort",
+      "castle": true,
+      "rank": 2190,
+      "group": "edmonton-fort",
+      "name": "Fort Edmonton",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        53.53232,
+        -113.5062
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          74,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1830,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-fort"
+          },
+          "caption": "the fur company's log fort, above the reach of the floods",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Edmonton (the fifth fort, built 1830 on the terrace above the flood; three-storey house of John Rowand; dismantled October 1915)",
+            "https://edmontonhistoricalboard.com/structures/big-house-fort-edmonton (the Big House, 70 by 60 feet, three storeys, about 1843 to 1873)",
+            "https://dailyhive.com/edmonton/fort-edmonton-alberta-legislature-grounds-history (the north-east bastion marked on the south lawn of the Legislature)",
+            "Builder's estimates: the palisade's size, every height, and where the stores and quarters stood"
+          ]
+        },
+        {
+          "from": 1873,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-fort",
+            "phase": "late"
+          },
+          "caption": "the chief factor's great log house is gone",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Edmonton (the fifth fort, built 1830 on the terrace above the flood; three-storey house of John Rowand; dismantled October 1915)",
+            "https://edmontonhistoricalboard.com/structures/big-house-fort-edmonton (the Big House, 70 by 60 feet, three storeys, about 1843 to 1873)",
+            "https://dailyhive.com/edmonton/fort-edmonton-alberta-legislature-grounds-history (the north-east bastion marked on the south lawn of the Legislature)",
+            "Builder's estimates: the palisade's size, every height, and where the stores and quarters stood"
+          ]
+        },
+        {
+          "from": 1915,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-fort",
+            "phase": "late"
+          },
+          "caption": "taken down for the lawns of the new Legislature",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Edmonton (the fifth fort, built 1830 on the terrace above the flood; three-storey house of John Rowand; dismantled October 1915)"
+          ]
+        }
+      ]
     }
   ]
 }

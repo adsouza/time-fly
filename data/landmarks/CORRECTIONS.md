@@ -3111,3 +3111,7 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The White Tower: the halls have about the sizes of Roland Harris's survey. The walls are 4.4 m thick everywhere, and the ways through them stand opposite each other. The real passages in the walls, the stairs in the turret and the basement aren't drawn.
 * The White Tower: the wide opening with a stair in the western hall is made up, to let the fly go up. The door is 2.6 m wide, where the real one is about 1.8 m.
 * The White Tower: what stands in the halls is a guess: a king's hall and chamber in 1350, a store of guns, powder, pikes and plate from 1540, and the Line of Kings from 1845. The real Line moved into the White Tower in 1882. The riders and their colours are made up. The chapel was a store for records until 1857 and is drawn as a chapel throughout.
+
+### Edmonton (rank 2190)
+
+* Fort Edmonton: the fifth fort, of 1830. Its place comes from the north-east bastion marked on the Legislature's south lawn. The Big House's 70 by 60 feet and three storeys are recorded. The palisade's 64 by 90 m, every height, and where the stores and quarters stood are guesses. The camps of the Plains peoples stay round it until 1875.

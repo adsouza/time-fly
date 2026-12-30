@@ -303,6 +303,7 @@ mod classical;
 mod copenhagen;
 mod dallas;
 mod detroit;
+mod edmonton;
 mod features;
 mod galleries;
 mod gantry_plaza;
@@ -399,6 +400,7 @@ fn build_more(s: &mut Site, city: &str, name: &str) -> Option<()> {
         "istanbul" => istanbul::build(s, name),
         "albany" => albany::build(s, name),
         "baltimore" => baltimore::build(s, name),
+        "edmonton" => edmonton::build(s, name),
         _ => None,
     }
 }
