@@ -264,7 +264,11 @@ def test_the_arrival_table_validates_and_cites_every_age():
         (-17.6, -149.4, "east-polynesia"),
         (-18.1, 178.4, "remote-oceania"),
         (-18.9, 47.5, "madagascar"),
-        (71.2, -179.5, "eurasia"),
+        (71.2, -179.5, "arctic-eurasia"),
+        (71.1, 25.8, "arctic-eurasia"),
+        (71.3, -156.8, "arctic-alaska"),
+        (69.1, -105.1, "arctic-canada"),
+        (66.4, 112.3, "eurasia"),
         (64.5, -165.4, "americas"),
     ],
 )

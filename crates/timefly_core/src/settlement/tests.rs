@@ -3358,6 +3358,12 @@ fn arctic_tundra_with_zero_hyde_has_no_farming_village() {
         ..LandUseSample::default()
     };
     assert_eq!(sites::density_per_km2(&empty, true), 0.0);
+    let few = crate::landuse::far_north::DENSITY_PER_KM2;
+    let far_north = LandUseSample {
+        density_per_km2: Some(few),
+        ..empty
+    };
+    assert_eq!(sites::density_per_km2(&far_north, true), few);
     assert_eq!(lattice_tier(&empty, 12.0, true, false), Tier::Camp);
     assert_eq!(lattice_tier(&empty, 12.0, true, true), Tier::Camp);
 }

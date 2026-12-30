@@ -20,9 +20,9 @@
       "evidence": "Dmanisi, Georgia: the oldest hominins outside Africa (Homo erectus reached Java and Flores, and archaic hominins Luzon and Sulawesi, long before modern humans)",
       "source": "Lordkipanidze et al. 2013, Science 342, 326-331",
       "polygons": [
-        [[37.5, -20], [50, -12], [62, -4], [72, 10], [72, 60], [8, 60], [12.0, 52], [12.6, 43.4], [29.9, 32.6], [33.5, 32.3], [33.5, 12], [37.5, 11]],
-        [[80, 60], [80, 110], [-11, 110], [-11, 105], [4, 85], [4, 75], [8, 60]],
-        [[80, 110], [80, 150], [73, 180], [66, -169.5], [60, -178], [53, 168], [50, 160], [45.8, 143], [45.8, 140], [40, 134], [34.8, 129], [25.5, 122.5], [24, 122.6], [20, 123], [10, 127.5], [5, 127], [3, 129.5], [-12, 129.5], [-11, 110]]
+        [[37.5, -20], [50, -12], [62, -4], [66.5, 2.3], [66.5, 60], [8, 60], [12.0, 52], [12.6, 43.4], [29.9, 32.6], [33.5, 32.3], [33.5, 12], [37.5, 11]],
+        [[66.5, 60], [66.5, 110], [-11, 110], [-11, 105], [4, 85], [4, 75], [8, 60]],
+        [[66.5, 110], [66.5, -170.25], [66, -169.5], [60, -178], [53, 168], [50, 160], [45.8, 143], [45.8, 140], [40, 134], [34.8, 129], [25.5, 122.5], [24, 122.6], [20, 123], [10, 127.5], [5, 127], [3, 129.5], [-12, 129.5], [-11, 110]]
       ]
     },
     {
@@ -55,8 +55,43 @@
       "evidence": "the White Sands footprints, New Mexico, as the chronology's Paleo-Americans",
       "source": "Bennett et al. 2021, Science 373, 1528-1531",
       "polygons": [
-        [[73, 180], [84, -130], [84, -75], [78, -72], [70, -60], [60, -58], [47, -50], [30, -60], [15, -56], [12, -60], [12, -70], [8, -77.3], [5, -95], [20, -120], [35, -135], [50, -140], [49, -165], [50, 175], [50, 160], [53, 168], [60, -178], [66, -169.5]],
+        [[66.5, -170.25], [66.5, -59.3], [60, -58], [47, -50], [30, -60], [15, -56], [12, -60], [12, -70], [8, -77.3], [5, -95], [20, -120], [35, -135], [50, -140], [49, -165], [50, 175], [50, 160], [53, 168], [60, -178], [66, -169.5]],
         [[5, -95], [8, -77.3], [12, -70], [12, -60], [15, -56], [5, -30], [-10, -30], [-35, -50], [-56, -62], [-57, -70], [-50, -78], [-20, -76], [-5, -83]]
+      ]
+    },
+    {
+      "id": "arctic-eurasia",
+      "name": "Arctic Europe and Siberia",
+      "age_years": 50000,
+      "year_text": "about 50,000 years ago",
+      "evidence": "the oldest traces of people north of the polar circle: a hunted mammoth at Sopochnaya Karga (72 N) about 45,000 years ago, Mamontovaya Kurya in European Russia about 40,000, Yana (71 N) about 32,000; the ice-covered coast of Norway followed about 9500 BCE",
+      "source": "Pitulko and Pavlova 2023, Quaternary 6, 56; Pitulko et al. 2016, Science 351, 260-263; Pavlov, Svendsen and Indrelid 2001, Nature 413, 64-67",
+      "polygons": [
+        [[66.5, 2.3], [72, 10], [72, 60], [66.5, 60]],
+        [[78, 60], [78, 110], [66.5, 110], [66.5, 60]],
+        [[78, 110], [78, 150], [73, 180], [66.5, -170.25], [66.5, 110]]
+      ]
+    },
+    {
+      "id": "arctic-alaska",
+      "name": "Arctic Alaska and the Yukon",
+      "age_years": 13600,
+      "year_text": "about 11,600 BCE",
+      "evidence": "the hunters' lookout on the Mesa, in the Brooks Range, from about 13,600 years ago (BLM's range is 11,700 to 13,600)",
+      "source": "Kunz, Bever and Adkins 2003, The Mesa Site, BLM-Alaska Open File Report 86",
+      "polygons": [
+        [[66.5, -170.25], [73, 180], [84, -130], [66.5, -130]]
+      ]
+    },
+    {
+      "id": "arctic-canada",
+      "name": "Arctic Canada",
+      "age_years": 4525,
+      "year_text": "about 2500 BCE",
+      "evidence": "the first Paleo-Inuit, as the chronology's arctic Paleo-Inuit (Milne and Park start the Pre-Dorset about 3200 BCE)",
+      "source": "Milne and Park 2016, Pre-Dorset Culture, in The Oxford Handbook of the Prehistoric Arctic",
+      "polygons": [
+        [[66.5, -130], [84, -130], [84, -75], [78, -72], [70, -60], [66.5, -59.3]]
       ]
     },
     {
