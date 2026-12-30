@@ -9,15 +9,20 @@
 //! [`kit`] draws them, their gloves and bats, and the ball. Behind the plate stands a backstop of
 //! chain link ([`backstop`]).
 //!
+//! In the stadiums, which are landmarks, the shirts have logos on them ([`Diamond::stadium_game`]).
+//!
 //! **Frame**: home plate is the origin, on the ground; the mound and second base are along `x`, and
 //! first base is to the right, toward `z`. Everybody turns to their own right from `x`.
 
 use std::f32::consts::FRAC_1_SQRT_2;
 
 use bevy_math::{DVec2, Isometry3d, Vec2, Vec3};
+use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::civic::{BALL_FULL_SIZE, Ground, Marks};
 use timefly_geom::people::motion::{Posed, smooth, throw};
 use timefly_geom::people::roll;
+
+use crate::sitters::logos;
 
 pub mod backstop;
 pub mod kit;
@@ -95,6 +100,17 @@ impl Diamond {
         self.home + DVec2::new(x * c + z * s, z * c - x * s)
     }
 
+    /// The game that is played on it in a stadium in `year`, if there is one: as soon as shirts
+    /// have the logos of its teams on them.
+    pub fn stadium_game(&self, year: YearCe) -> Option<Game> {
+        let seed = self.seed();
+        let sides = Sides {
+            teams: kit::companies(seed),
+            children: false,
+        };
+        (!logos(year).is_empty()).then(|| Game::between(seed, self, sides))
+    }
+
     fn seed(&self) -> u64 {
         // As it was before and after it was carried from tile to tile.
         let at = (self.home * 4.0).round().as_i64vec2();
@@ -156,6 +172,12 @@ impl Pitch {
             None => pitches[0].release + period,
         }
     }
+}
+
+/// Who play a game: the team in the field and the one at bat, and whether they are children.
+struct Sides {
+    teams: [usize; 2],
+    children: bool,
 }
 
 /// What is heard of a game.
@@ -228,12 +250,18 @@ impl Game {
         self.period
     }
 
-    /// The game of `seed` on a `diamond`.
+    /// The practice game of `seed` on a `diamond`.
     pub fn new(seed: u64, diamond: &Diamond) -> Game {
+        let sides = Sides {
+            teams: kit::teams(seed),
+            children: diamond.scale < 1.0 && roll(seed, 1) < CHILDREN,
+        };
+        Game::between(seed, diamond, sides)
+    }
+
+    fn between(seed: u64, diamond: &Diamond, Sides { teams, children }: Sides) -> Game {
         let scale = diamond.scale;
-        let children = scale < 1.0 && roll(seed, 1) < CHILDREN;
         let size = if children { kit::CHILD } else { 1.0 };
-        let teams = kit::teams(seed);
         let who = |role, number| {
             Who::new(
                 role,

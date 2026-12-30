@@ -19,6 +19,7 @@
 
 pub use timefly_landmarks::*;
 
+pub mod ball_grounds;
 pub mod eyes;
 pub mod falls;
 pub mod fountain;
@@ -50,6 +51,7 @@ use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
 use timefly_landmarks::wheels::{Motion, Wheel};
 
+use self::ball_grounds::{BallGround, BallGrounds};
 use self::eyes::{Beckon, Beckons};
 use self::lamps::{Lights, Lit, animate_lights};
 use crate::application::flight::FlyEye;
@@ -139,6 +141,8 @@ struct Shown {
     crew: Vec<Caulker>,
     /// The people at its swimming pools.
     bathers: Vec<Bather>,
+    /// The ball fields in it.
+    ball_grounds: Vec<BallGround>,
     /// The lamps that light its rooms, if the fly may enter it.
     lamps: Vec<doors::Lamp>,
     /// How daylight dies away in it, if it is a mine.
@@ -164,6 +168,8 @@ impl Shown {
         self.swings = full.swings.clone();
         self.crew = full.crew.clone();
         self.bathers = full.bathers.clone();
+        let grounds = full.infields.iter();
+        self.ball_grounds = grounds.map(|f| BallGround::new(*f, &self.placed)).collect();
         self.lamps = full.lamps.clone();
         self.dusk = full.dusk;
         self.colliders = Arc::new(full.colliders.clone());
@@ -354,6 +360,7 @@ impl Scene {
                 swings: Vec::new(),
                 crew: Vec::new(),
                 bathers: Vec::new(),
+                ball_grounds: Vec::new(),
                 beckoner: None,
                 lamps: Vec::new(),
                 dusk: None,
@@ -889,6 +896,11 @@ fn spawn_drawn_landmark(
             .entity(e)
             .insert(Bathers::new(fashion, &shown.bathers));
     }
+    if lod != Lod::Far && !shown.ball_grounds.is_empty() {
+        commands
+            .entity(e)
+            .insert(BallGrounds(shown.ball_grounds.clone()));
+    }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
     if let Some(wheel) = Wheel::of(&p.stage.params) {
         let moving = caches
@@ -1302,6 +1314,33 @@ mod tests {
             .filter(|(_, t)| **t != Transform::default())
             .count();
         assert_eq!(turned, 3, "one panel stands still");
+    }
+
+    /// A stadium's ball field is where its model has it, near by and not from far away.
+    #[test]
+    fn a_stadiums_ball_field_is_open() {
+        let (mut app, stadium) = app_round("stadium-citi-field", 40.75704, -73.84578, 4.0);
+        app.init_resource::<FlyState>();
+        let DVec2 { x, y: z } = stadium.centre;
+        fly_to(&mut app, x + 200.0, 150.0, z);
+        let world = app.world_mut();
+        let mut open = world.query::<(&BallGrounds, &Transform)>();
+        let (grounds, at) = open.single(world).expect("one stadium");
+        let [ground] = grounds.0[..] else {
+            panic!("{:?}", grounds.0)
+        };
+        let place = at.mul_transform(ground.place());
+        // Home plate, and the way from there to centre field, in the region.
+        let home = ground.home - stadium.centre;
+        assert!((home.length() - 48.0).abs() < 5.0, "{home}");
+        let off = place.translation.xz().as_dvec2() - home;
+        assert!(off.length() < 0.05, "{off}");
+        let turned = place.rotation * Vec3::X;
+        let ahead = Quat::from_rotation_y(ground.yaw) * Vec3::X;
+        assert!(turned.distance(ahead) < 1e-3, "{turned} {ahead}");
+        fly_to(&mut app, x + 6_000.0, 150.0, z);
+        let world = app.world_mut();
+        assert!(world.query::<&BallGrounds>().single(world).is_err());
     }
 
     /// Grand Central stands shut and dark for a far fly; for one before its street doors, the

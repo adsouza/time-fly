@@ -1,4 +1,4 @@
-use super::shape::Torso;
+use super::shape::{Print, Torso};
 use super::*;
 use crate::Builder;
 use std::f32::consts::PI;
@@ -220,17 +220,23 @@ fn men_and_women_are_shaped_their_own_way() {
     assert!(bust[1] > 1.3 * waist[1] && bust[0] < 0.85 * chest[0]);
 }
 
-/// What is printed on a shirt lies on the chest, faces ahead and can be read from there.
+/// What is printed on a shirt lies on the chest or the back, faces out and can be read from there.
 #[test]
 fn logos_are_on_the_chest() {
-    for build in [Build::Man, Build::Woman, Build::Child] {
+    for (build, back) in [Build::Man, Build::Woman, Build::Child]
+        .into_iter()
+        .flat_map(|build| [(build, false), (build, true)])
+    {
+        // Which way it faces.
+        let out = if back { -1.0 } else { 1.0 };
         let size = if build == Build::Child { 0.6 } else { 1.0 };
         let torso = Torso::new(Vec3::ZERO, Vec3::new(-0.02, 0.51 * size, 0.0), size, build);
         let shirt = [0.14, 1.0];
         let mut plain = Layers::default();
         torso.draw(plain.of([200; 3]), shirt, 0.0);
         let mut print = Layers::default();
-        torso.print(&mut print, (Surface::Logo(Logo::TimeFly), [200; 3]), shirt);
+        let paint = (Surface::Logo(Logo::TimeFly), [200; 3]);
+        torso.print(&mut print, paint, shirt, Print { back, over: 0.0 });
         let read = |l: &Layers, a| {
             let mesh = l.mesh();
             mesh.attribute(a).unwrap().as_float3().unwrap().to_vec()
@@ -238,7 +244,7 @@ fn logos_are_on_the_chest() {
         let chest = plain.mesh();
         let at = read(&plain, Mesh::ATTRIBUTE_POSITION);
         let order: Vec<usize> = chest.indices().unwrap().iter().collect();
-        // How far ahead the shirt is at a height and a side.
+        // How far out the shirt is at a height and a side.
         let ahead = |y: f32, z: f32| {
             let hit = |t: &[usize]| {
                 let [a, b, c] = [0, 1, 2].map(|k| Vec3::from(at[t[k]]));
@@ -249,14 +255,14 @@ fn logos_are_on_the_chest() {
                 };
                 let inside = within(a, b) && within(b, c) && within(c, a);
                 let x = a.x - (n.y * (y - a.y) + n.z * (z - a.z)) / n.x;
-                (n.x.abs() > 1e-9 && inside).then_some(x)
+                (n.x.abs() > 1e-9 && inside).then_some(out * x)
             };
             order.chunks(3).filter_map(hit).fold(f32::MIN, f32::max)
         };
         let normals = read(&print, Mesh::ATTRIBUTE_NORMAL);
         for (p, n) in read(&print, Mesh::ATTRIBUTE_POSITION).iter().zip(normals) {
-            assert!(n[0] > 0.7, "{build:?} {n:?}");
-            let off = p[0] - ahead(p[1], p[2]);
+            assert!(out * n[0] > 0.7, "{build:?} {n:?}");
+            let off = out * p[0] - ahead(p[1], p[2]);
             assert!((0.001..0.006).contains(&off), "{build:?} {p:?} {off}");
         }
         let mesh = print.mesh();
@@ -265,9 +271,9 @@ fn logos_are_on_the_chest() {
         else {
             panic!("no texture");
         };
-        // The picture's left is on the wearer's right, and its top is up.
+        // On the chest the picture's left is on the wearer's right, and its top is up.
         for (p, [u, v]) in read(&print, Mesh::ATTRIBUTE_POSITION).iter().zip(uv) {
-            assert!((u - 0.5) * p[2] <= 1e-6, "{p:?} {u}");
+            assert!(out * (u - 0.5) * p[2] <= 1e-6, "{p:?} {u}");
             assert!((0.0..=1.0).contains(v));
         }
         assert!(uv.iter().any(|[_, v]| *v == 0.0) && uv.iter().any(|[_, v]| *v == 1.0));

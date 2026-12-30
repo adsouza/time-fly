@@ -4,11 +4,11 @@
 
 use bevy_math::Vec3;
 use bevy_mesh::Mesh;
-use timefly_geom::people::figure::{BONES, Bone, Clothes, bone, flat_shoe, leg_bone, trunk};
+use timefly_geom::people::figure::{BONES, Bone, Clothes, SHIRT, bone, flat_shoe, leg_bone, trunk};
 use timefly_geom::people::motion::{self, TRUNK_M};
-use timefly_geom::people::shape::{Torso, ball, cord};
+use timefly_geom::people::shape::{Print, Torso, ball, cord};
 use timefly_geom::people::{
-    Folk, Hat, Head, Headgear, Layers, Look, Rgb, Skins, Surface, mix, roll,
+    Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, Skins, Surface, mix, roll,
 };
 
 /// How large children are, of grown-ups, and their heads.
@@ -36,6 +36,23 @@ const TEAMS: [[Rgb; 4]; 8] = [
     [[244, 200, 60], WHITE, [40, 100, 60], [40, 100, 60]],
 ];
 const UMPIRES: usize = 3;
+/// The umpires' number among the teams, and that of the first of the two that play in stadiums.
+const UMPIRE: usize = TEAMS.len();
+const STADIUM: usize = UMPIRE + 1;
+/// The teams that play in stadiums, whose shirts have the logos of two games on them (Tony,
+/// 2026-12-30: "sporting the logos of Tijara Tides and Megawatt Mogul as opposing teams").
+const COMPANIES: [([Rgb; 4], Logo); 2] = [
+    (
+        [[42, 178, 166], WHITE, [18, 48, 78], [42, 178, 166]],
+        Logo::TijaraTides,
+    ),
+    (
+        [[248, 184, 52], GREY, [30, 36, 62], [248, 184, 52]],
+        Logo::MegawattMogul,
+    ),
+];
+/// How far (m) off the catcher's trunk the outermost of the pads on it is.
+const PADS_M: f32 = 0.028;
 const LEATHER: [Rgb; 4] = [[150, 88, 46], [176, 112, 58], [112, 64, 38], [66, 50, 44]];
 const WOOD: Rgb = [206, 164, 104];
 const BATS: [Rgb; 4] = [WOOD, WOOD, [54, 54, 60], [150, 154, 164]];
@@ -106,6 +123,12 @@ pub(super) fn teams(seed: u64) -> [usize; 2] {
     [field, (field + 1 + one(6, TEAMS.len() - 1)) % TEAMS.len()]
 }
 
+/// The two that play in the stadium of `seed`, likewise.
+pub(super) fn companies(seed: u64) -> [usize; 2] {
+    let field = usize::from(roll(seed, 5) < 0.5);
+    [STADIUM + field, STADIUM + 1 - field]
+}
+
 /// How the one of `seed` looks, of the peoples `skins`: these change nothing but their skin.
 fn look(seed: u64, child: bool, skin: Skins) -> Look {
     let folk = Folk {
@@ -146,7 +169,7 @@ impl Who {
 
     pub(super) fn umpire(seed: u64) -> Who {
         let number = (roll(seed, 7) * UMPIRES as f32) as usize % UMPIRES;
-        Who::new(Role::Umpire, TEAMS.len(), number, false)
+        Who::new(Role::Umpire, UMPIRE, number, false)
     }
 
     pub fn key(&self) -> Key {
@@ -177,15 +200,25 @@ impl Who {
         of[(roll(self.seed, salt) * of.len() as f32) as usize % of.len()]
     }
 
+    /// What is on their shirt, chest and back.
+    pub(super) fn logo(&self) -> Option<Logo> {
+        let company = self.team.checked_sub(STADIUM)?;
+        Some(COMPANIES[company].1)
+    }
+
     /// Their clothes, and what they wear on their head.
     fn dress(&self) -> (Clothes, Headgear) {
-        let [shirt, below, cap, peak] = match TEAMS.get(self.team) {
-            Some(team) => *team,
-            None => [[70, 90, 130], [92, 96, 104], BLACK, BLACK],
+        let [shirt, below, cap, peak] = match self.team {
+            UMPIRE => [[70, 90, 130], [92, 96, 104], BLACK, BLACK],
+            STADIUM.. => COMPANIES[self.team - STADIUM].0,
+            team => TEAMS[team],
         };
+        let logo = self.logo();
         let clothes = Clothes {
             sleeves: 0.42,
             belt: mix(cap, BLACK, 0.3),
+            logo,
+            back: logo,
             ..Clothes::new(shirt, below, BLACK)
         };
         let hat = match self.role {
@@ -212,7 +245,14 @@ impl Who {
                 .into_iter()
                 .enumerate()
             {
-                torso.draw(upper.of(pads), stretch, 0.022 + 0.003 * k as f32);
+                torso.draw(upper.of(pads), stretch, PADS_M - 0.003 * (2 - k) as f32);
+            }
+            if let Some(logo) = clothes.logo {
+                // Their shirt is under the pads.
+                for back in [false, true] {
+                    let on = Print { back, over: PADS_M };
+                    torso.print(&mut upper, (Surface::Logo(logo), pads), SHIRT, on);
+                }
             }
         }
         let arms = BONES.map(|which| {

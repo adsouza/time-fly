@@ -48,6 +48,8 @@ pub(super) fn draw(m: &mut Model, id: &str, roof: Roof, bays: &[Bay], ground: Gr
             };
             let top = top.unwrap_or(h + 3. + half.y * rise).max(h + 3.);
             closed(m, id, roof, bays, top, lod);
+            // Nobody sees who plays under it.
+            m.infields.clear();
             m.collide(Vec3::Y * top * 0.5, at(half * 2., top));
         }
         Open => {}

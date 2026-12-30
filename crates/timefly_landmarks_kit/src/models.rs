@@ -20,6 +20,7 @@ use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
+use crate::stadium::{BallField, Infield};
 use timefly_geom::bathers::Bather;
 use timefly_geom::caulkers::Caulker;
 use timefly_geom::swings::Swing;
@@ -226,6 +227,9 @@ pub struct Model {
     pub crew: Vec<Caulker>,
     /// The people at its swimming pools ([`timefly_geom::bathers`]), drawn apart from the parts.
     pub bathers: Vec<Bather>,
+    /// Its ball fields that can be seen ([`crate::stadium`]), on which teams play who are drawn
+    /// apart from the parts.
+    pub infields: Vec<Infield>,
     /// Its calculating engines at work ([`crate::difference_engine`]), whose moving parts are
     /// drawn apart from the parts.
     pub engines: Vec<Engine>,
@@ -325,6 +329,7 @@ impl Model {
         self.swings.extend(other.swings);
         self.crew.extend(other.crew);
         self.bathers.extend(other.bathers);
+        self.infields.extend(other.infields);
         self.engines.extend(other.engines);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
@@ -394,6 +399,15 @@ impl Model {
                 yaw: one.yaw - yaw,
                 ..one
             }));
+        self.infields
+            .extend(other.infields.into_iter().map(|one| Infield {
+                field: BallField {
+                    plate: flat(one.field.plate),
+                    out: Vec2::from_angle(yaw).rotate(one.field.out),
+                    ..one.field
+                },
+                ..one
+            }));
         self.engines
             .extend(other.engines.into_iter().map(|e| e.placed(place, yaw)));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {
@@ -431,6 +445,9 @@ impl Model {
         }
         for c in &mut self.colliders {
             c.centre.y += y;
+        }
+        for one in &mut self.infields {
+            one.y += y;
         }
     }
 
