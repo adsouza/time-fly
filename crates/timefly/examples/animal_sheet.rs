@@ -1,6 +1,6 @@
 //! Renders every land animal model at rest with its coat material, then every farm animal in
 //! each coat and pose with the stockyards' material, the birds of the telephone wires, the
-//! ducks, the dumpsters' raccoons, the cities' squirrels, the stick nests and every sea animal with its own, headless to a PNG (the 2026-12-07 model
+//! ducks, the hippos, the monkeys, the dumpsters' raccoons, the cities' squirrels, the stick nests and every sea animal with its own, headless to a PNG (the 2026-12-07 model
 //! review's check on the painted coats, smooth shading and livestock).
 //!
 //! `cargo run -p timefly --example animal_sheet -- <out.png> [width height]`
@@ -40,6 +40,8 @@ use timefly::settlement::livestock_sheet;
 use timefly::terrain::view::REGION_SKY;
 use timefly::{CoatMaterial, animal_sheet_models, register_coat_material, sea_animal_sheet_models};
 use timefly_wildlife::ducks::{self, Plumage as DuckPlumage};
+use timefly_wildlife::hippos;
+use timefly_wildlife::monkeys;
 use timefly_wildlife::nests::Nest;
 use timefly_wildlife::raccoons::{self, Stance};
 use timefly_wildlife::squirrels::{self, Coat};
@@ -159,6 +161,24 @@ fn main() -> Result<(), String> {
                 (name, parts.map(|mesh| (mesh, Paint::Hide)).into())
             })
     });
+    let hippos = hippos::Coat::ALL.map(|coat| {
+        let parts = hippos::parts(coat).into_iter().zip(hippos::standing());
+        let parts = parts.map(|(mesh, place)| (mesh.transformed_by(place), Paint::Hide));
+        let name = match coat {
+            hippos::Coat::Grown(kind) => format!("Hippo{kind:?}"),
+            hippos::Coat::Calf => "HippoCalf".to_string(),
+        };
+        (name, parts.collect())
+    });
+    let monkeys = monkeys::Coat::all().flat_map(|coat| {
+        ["", "Reaching", "Resting"].map(|how| {
+            let posed = monkeys::shown(coat, how);
+            let parts = monkeys::parts(coat).into_iter().zip(posed);
+            let parts = parts.map(|(mesh, place)| (mesh.transformed_by(place), Paint::Hide));
+            let dark = if coat.dark { "Dark" } else { "" };
+            (format!("Monkey{:?}{dark}{how}", coat.kind), parts.collect())
+        })
+    });
     let nests = Nest::ALL.map(|nest| {
         let parts = vec![(nest.model(true), Paint::Hide)];
         (format!("Nest{nest:?}"), parts)
@@ -213,6 +233,8 @@ fn main() -> Result<(), String> {
         .chain(ducks)
         .chain(raccoons)
         .chain(squirrels)
+        .chain(hippos)
+        .chain(monkeys)
         .chain(nests)
         .chain(sea)
         .filter(|(name, _)| {

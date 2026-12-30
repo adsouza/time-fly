@@ -90,6 +90,11 @@ fn everything_the_game_draws_has_a_kind() {
     Squirrel::ALL.into_iter().map(Find::squirrel).for_each(drop);
     Find::raccoon();
     Duck::ALL.into_iter().map(Find::duck).for_each(drop);
+    [Hippo::Common, Hippo::Malagasy]
+        .into_iter()
+        .map(Find::hippo)
+        .for_each(drop);
+    Monkey::ALL.into_iter().map(Find::monkey).for_each(drop);
     AT_SEA.into_iter().map(Find::at_sea).for_each(drop);
     Swimmer::ALL.into_iter().map(Find::swimmer).for_each(drop);
     Livestock::ALL

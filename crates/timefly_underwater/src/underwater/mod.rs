@@ -49,6 +49,7 @@ mod looked_into;
 mod manatee;
 mod manta;
 mod octopus;
+mod platypus;
 mod plunge;
 #[cfg(test)]
 pub(crate) mod scene_tests;
