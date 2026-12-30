@@ -103,7 +103,7 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
         "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
         "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
         "Ravi", "Ghaggar-Hakra", "Little Colorado", "Niagara above the falls",
-        "Brisbane River",
+        "Brisbane River", "St. Lawrence below Cornwall",
     ]
     west, south, trunk = extras[6:9]
     np.testing.assert_array_equal(west.points[-1], trunk.points[0])
