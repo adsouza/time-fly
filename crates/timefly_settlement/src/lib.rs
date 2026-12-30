@@ -6,7 +6,7 @@
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
 //! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]),
-//! its street trees ([`street_trees`]), the paving of its old streets ([`paving`]), its golf courses ([`golf`]), the people at tennis on its courts ([`tennis`]) and at baseball on its ball fields ([`baseball`]), its farm and street troughs
+//! its street trees ([`street_trees`]), the chimneys of its cold lands' houses ([`chimneys`]), the paving of its old streets ([`paving`]), its golf courses ([`golf`]), the people at tennis on its courts ([`tennis`]) and at baseball on its ball fields ([`baseball`]), its farm and street troughs
 //! ([`troughs`]), the machines and bales on its fields ([`farm_machines`]), its sheep's
 //! wool ([`fleece`]) and the flocks on its solar farms ([`solar_flock`]); the decks that join piers and waterside buildings to
 //! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
@@ -19,6 +19,7 @@
 pub mod baseball;
 pub mod billboards;
 pub mod buses;
+pub mod chimneys;
 pub mod climbers;
 pub mod courts;
 pub mod cyclists;
@@ -37,6 +38,7 @@ pub mod oilfields;
 pub mod paddocks;
 pub mod paving;
 pub mod playgrounds;
+pub mod pools;
 pub mod power;
 pub mod pylons;
 pub mod quays;

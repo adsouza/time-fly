@@ -7,10 +7,11 @@ use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 
 use crate::cut::cut;
 use crate::facade::Rect;
+use crate::flames::Flame;
 use crate::furnish::{Furniture, Mirror, furnish};
 use crate::layout::Role;
 use crate::light::{self, light};
-use crate::patch::{Patch, Solid, Surface, Tint};
+use crate::patch::{Lit, Patch, Solid, Surface, steady};
 use crate::people::{Person, Shape, household};
 use crate::plan::{Home, House, PARTITION_M, Room, Site, Way, house};
 use crate::rooms::{outside, room};
@@ -44,6 +45,8 @@ pub struct Inside {
     pub cut: Mesh,
     /// The rooms and all in them, a mesh to a surface, lit.
     pub meshes: Vec<(Surface, Mesh)>,
+    /// The flames of its fires.
+    pub flames: Vec<Flame>,
     /// The open windows' frames and shutters outside, in the sun's light, not lit here.
     pub outside: Option<Mesh>,
     pub mirrors: Vec<(Mirror, Space)>,
@@ -59,7 +62,8 @@ pub struct Inside {
     pub ways: Vec<Way>,
     /// The half doors that swing in a saloon's doorway.
     pub leaves: Vec<Leaf>,
-    /// A place in the room before each bathtub, toilet, towel rack and television, and what to look at.
+    /// A place in the room before each bathtub, toilet, towel rack, television and chimney's fire,
+    /// and what to look at.
     pub fittings: Vec<(Piece, [Vec3; 2])>,
     /// A place in each furnished room that shows most of what is in it, and what to look at.
     pub views: Vec<(Role, [Vec3; 2])>,
@@ -150,7 +154,7 @@ fn sight(room: &Room, one: &Person) -> [Vec3; 2] {
 }
 
 /// The colour attribute's and the surfaces' patches as a mesh.
-pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Tint; 4])>) -> Mesh {
+pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Lit; 4])>) -> Mesh {
     let (mut at, mut normal, mut uv, mut colour) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut indices: Vec<u32> = Vec::new();
     for (p, c) in patches {
@@ -158,7 +162,7 @@ pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Tint; 4])>) ->
         at.extend(p.at.map(|v| v.to_array()));
         normal.extend(p.normal.map(|v| v.to_array()));
         uv.extend(p.uv.map(|v| v.to_array()));
-        colour.extend(c.map(|[r, g, b]| [r, g, b, 1.0]));
+        colour.extend(c);
         for [a, b, c] in [[0, 1, 2], [0, 2, 3]] {
             let [x, y, z] = [a, b, c].map(|k: usize| p.at[k]);
             if (y - x).cross(z - x).length_squared() > 1e-12 {
@@ -178,7 +182,7 @@ pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Tint; 4])>) ->
 }
 
 /// The lit patches as a mesh to a surface.
-pub(crate) fn meshes(all: &[(Patch, [Tint; 4])]) -> Vec<(Surface, Mesh)> {
+pub(crate) fn meshes(all: &[(Patch, [Lit; 4])]) -> Vec<(Surface, Mesh)> {
     let own = |s: Surface| {
         let of = || all.iter().filter(move |p| p.0.surface == s);
         let any = of().next().is_some();
@@ -239,12 +243,12 @@ impl Rect {
 /// enter it.
 pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
     let house = house(site)?;
-    let mut all: Vec<(Patch, [Tint; 4])> = Vec::new();
+    let mut all: Vec<(Patch, [Lit; 4])> = Vec::new();
     let mut outer_patches: Vec<Patch> = Vec::new();
     let mut inner = Vec::new();
     let (mut rooms, mut mirrors, mut ways) = (Vec::new(), Vec::new(), Vec::new());
     let (mut fittings, mut views) = (Vec::new(), Vec::new());
-    let (mut people, mut sights) = (Vec::new(), Vec::new());
+    let (mut people, mut sights, mut flames) = (Vec::new(), Vec::new(), Vec::new());
     for home in &house.homes {
         let style = style(place, home.seed);
         let mut furniture = furnish(home, &style);
@@ -265,6 +269,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         }));
         inner.extend(solids::inner(home, &house.shell));
         inner.extend(furniture.solids);
+        flames.extend(furniture.flames);
         let own = spaces(home);
         mirrors.extend(furniture.mirrors.iter().map(|m| {
             let r = &home.rooms[m.room];
@@ -281,6 +286,9 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
             let (far, up, to) = match piece {
                 Piece::Bathtub => (2.2, 1.5, Vec3::new(0.0, 1.0, 0.35)),
                 Piece::Toilet => (1.6, 1.3, Vec3::new(0.0, 0.6, 0.2)),
+                Piece::Fireplace | Piece::WoodStove | Piece::GreatStove => {
+                    (2.4, 1.25, Vec3::new(0.0, 0.75, 0.3))
+                }
                 Piece::Television => (1.2, 1.05, Vec3::new(0.0, 0.75, 0.3)),
                 _ => (1.5, 1.4, Vec3::new(0.0, 0.2, 0.0)),
             };
@@ -294,10 +302,11 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         outer_patches.extend(outside(home, &style));
         ways.extend(home.ways.iter().copied());
     }
-    let own = |p: &Patch| [p.colour; 4];
+    let own = |p: &Patch| [steady(p.colour); 4];
     Some(Inside {
         cut: cut(site.mesh, site.scale, &house.holes, &lived_in(&house)),
         meshes: meshes(&all),
+        flames,
         outside: (!outer_patches.is_empty())
             .then(|| mesh(outer_patches.iter().map(|p| (p, own(p))))),
         mirrors,

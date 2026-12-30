@@ -31,7 +31,9 @@
 pub mod africa;
 pub mod architecture;
 mod atlas;
+pub mod bathing;
 pub mod caribbean;
+pub mod chimneys;
 pub mod china;
 pub mod city;
 pub mod city_names;

@@ -129,6 +129,7 @@ fn camp(world: &mut World, at: Vec3, (year, warmth): (f64, Warmth), seed: u32) {
         lat_lon: [50.0, 30.0],
         year: YearCe(year),
         warmth,
+        flue: None,
     };
     let fire = campfire(&place, seed, 4, &|_| 0.0);
     let glow = StandardMaterial {

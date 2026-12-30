@@ -62,6 +62,17 @@ pub struct Place<'a> {
     pub year: YearCe,
     /// How warm those who live off the land there must keep.
     pub warmth: Warmth,
+    /// What burns under its chimney, if it has one.
+    pub flue: Option<Flue>,
+}
+
+/// What a home of today has under its chimney.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Flue {
+    /// An open fireplace.
+    Hearth,
+    /// A wood stove, as in the Nordic lands and within the polar circles.
+    Stove,
 }
 
 /// How warm the people of a place must keep, by the coldest of its year.
@@ -188,6 +199,7 @@ pub struct Style {
     pub lat_lon: [f64; 2],
     pub year: YearCe,
     pub warmth: Warmth,
+    pub flue: Option<Flue>,
     /// Walls, and their lower part where that is panelled or painted apart.
     pub wall: (Surface, Tint),
     pub dado: Option<(Surface, Tint)>,
@@ -644,6 +656,7 @@ pub fn style(place: &Place, seed: u32) -> Style {
         part: place.part,
         lat_lon: place.lat_lon,
         warmth: place.warmth,
+        flue: place.flue,
         year: place.year,
         wall,
         dado,
@@ -674,6 +687,7 @@ mod tests {
             lat_lon: [0.0; 2],
             year: YearCe(date),
             warmth: Warmth::Mild,
+            flue: None,
         })
     }
 
@@ -752,6 +766,7 @@ mod tests {
             lat_lon: [48.0, 2.0],
             year: YearCe(2026.0),
             warmth: Warmth::Mild,
+            flue: None,
         };
         let walls: std::collections::BTreeSet<String> = (0..50)
             .map(|seed| format!("{:?}", style(&place, seed).wall))

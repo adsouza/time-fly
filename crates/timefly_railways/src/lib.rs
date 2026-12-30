@@ -171,6 +171,9 @@ pub fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {
             | "edmonton-high-level-bridge"
             | "crossing-old-yamuna"
             | "veresk-bridge"
+            | "crossing-montreal-victoria"
+            | "crossing-montreal-champlain"
+            | "crossing-montreal-saint-laurent"
     ) && p.stage.state != timefly_core::landmarks::State::Begun
 }
 
@@ -233,7 +236,7 @@ const fn straight(
     }
 }
 
-const STRAIGHT: [Straight; 8] = [
+const STRAIGHT: [Straight; 9] = [
     // The model supplies its height, as its approaches are graded.
     straight("williamsburg-bridge", 1113., 2.2, 0., 8.),
     straight("forth-bridge", 1250., 2.4, 51., 14.),
@@ -247,6 +250,8 @@ const STRAIGHT: [Straight; 8] = [
     straight("crossing-old-yamuna", 425., 2.2, 14., 25.),
     // One track over the arch.
     straight("veresk-bridge", 57.5, 0., 110., 6.),
+    // Two single-track bridges side by side.
+    straight("crossing-montreal-saint-laurent", 557., 3.8, 17., 9.),
 ];
 
 /// The railway tiles store long straight chords. Bring each station onto the
@@ -294,6 +299,21 @@ pub fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, 
         "edmonton-high-level-bridge" if x.abs() <= 388.5 => {
             let turning = ((x.abs() - 330.) / 40.).clamp(0., 1.);
             (z * turning, 47.5, 6.)
+        }
+        // Two tracks between the trusses, a road outside each.
+        "crossing-montreal-victoria" if x.abs() <= 1007.9 => (
+            2.3 * direction.signum(),
+            timefly_core::landmarks::victoria_rail(x as f32),
+            9.,
+        ),
+        // The trains of 2023 between the two roads.
+        "crossing-montreal-champlain" => {
+            let deck = timefly_core::landmarks::champlain_deck(x as f32)?;
+            (
+                f64::from(deck.z) + 2.2 * direction.signum(),
+                deck.y + 0.15,
+                14.,
+            )
         }
         "crossing-oresund" if (-3540. ..=4270.).contains(&x) => {
             let road = timefly_core::landmarks::oresund_road(x as f32);
@@ -1252,6 +1272,14 @@ mod tests {
             crossing_track("veresk-bridge", -50., 0.4, 1.),
             Some((0., 110.))
         );
+        // Montreal's trains climb with their bridges, and keep between the roads.
+        let [(z, y), (_, bank)] =
+            [0., -1000.].map(|x| crossing_track("crossing-montreal-victoria", x, 1., 1.).unwrap());
+        assert!((z, y) == (2.3, 19.4) && bank < 12.5);
+        let (z, y) = crossing_track("crossing-montreal-champlain", 594., -54., 1.).unwrap();
+        assert!((z + 54.3).abs() < 0.01 && (y - 42.15).abs() < 0.01);
+        assert!(crossing_track("crossing-montreal-champlain", 594., 5., 1.).is_none());
+        assert!(crossing_track("crossing-montreal-champlain", 1700., 0., 1.).is_none());
         // Edmonton's one track keeps to the middle of its deck, then turns off either end.
         assert_eq!(
             crossing_track("edmonton-high-level-bridge", 100., 2., 1.),

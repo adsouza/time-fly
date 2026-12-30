@@ -84,6 +84,9 @@ The main components are listed below.
    ECS; the settlement scene's `homes` module opens the homes near the fly, draws them and its
    looking glasses. Those round the fire of a foragers' camp are made here too, dressed for their
    climate and date; the scene's `campfires` module lights the fires near the fly.
+   Fires indoors are made without their flames (`flames`), which the scene moves
+   (`homes/fires.rs`). Their light on a room flickers with them (`firelight.wesl`): the alpha of
+   the room's vertices is how much of the light on them is steady (`light`).
 11. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
@@ -1091,6 +1094,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Distant blocks compete for one budget by apparent height, with mapped roofs
   eligible 25% farther away than equally tall generated roofs at the cap.
   The tiles hand the plants their reservation.
+- **Chimneys**: `timefly_core::settlement::chimneys` tells by country, year and climate which
+  houses of the cold lands have one, whether a wood stove or a fireplace is under it, and when it
+  smokes. `timefly_settlement::chimneys` stands a stack on the ridge of a house, of the
+  settlement's own or a mapped one, as a last step of a tile's placement; blocks of flats, tents
+  and lands that warmed a brazier have none. The scene draws it as a child of the house near the
+  fly, and the smoke of the nearest ones as one mesh of puffs (`settlement/chimney_smoke.rs`).
 - **Signs and awnings** (`timefly_settlement::street_signs`): the maps hold no street names, so
   every junction has made-up ones ("This Way" at "That Way"). `timefly_core`'s
   `settlement::city::street_signs` holds the words, for streets and for highways, in each

@@ -49,18 +49,33 @@ pub fn burns(place: &Place) -> bool {
     place.kit == "camps" && place.year < furs::CLOTH_FROM
 }
 
+/// The waves in which a tongue leaps up: how long (s) each takes, and how far it goes.
+pub(crate) const LEAPS: [[f32; 2]; 3] = [[0.61, 0.16], [0.23, 0.1], [1.7, 0.08]];
+
+/// Where in their turn the waves of the `k`th tongue's flicker are at first.
+pub(crate) fn phase(k: usize) -> f32 {
+    0.37 * k as f32
+}
+
 /// How many times its own size the `k`th tongue of the flames is `t` seconds in, about its foot.
 pub fn flicker(k: usize, t: f32) -> Vec3 {
-    let wave = |every: f32| (TAU * (t / every + 0.37 * k as f32)).sin();
-    let up = 1.0 + 0.16 * wave(0.61) + 0.1 * wave(0.23) + 0.08 * wave(1.7);
+    let wave = |every: f32| (TAU * (t / every + phase(k))).sin();
+    let up = 1.0
+        + LEAPS
+            .map(|[every, far]| far * wave(every))
+            .iter()
+            .sum::<f32>();
     let wide = 1.0 - 0.3 * (up - 1.0) + 0.05 * wave(0.41);
     Vec3::new(wide, up, wide)
 }
 
+/// How much of its middle tongue's leap a fire's light follows, outdoors and in.
+pub(crate) const FOLLOWS: f32 = 0.5;
+
 /// How many times its usual light a fire gives `t` seconds in: it brightens as its middle tongue
 /// leaps up, half as much.
 pub fn glow(t: f32) -> f32 {
-    1.0 + 0.5 * (flicker(0, t).y - 1.0)
+    1.0 + FOLLOWS * (flicker(0, t).y - 1.0)
 }
 
 /// The fire of the camp of `seed` with so many `shelters` at `place`. `ground` is how high (m) the
@@ -296,7 +311,7 @@ fn flames(across: f32, dice: &mut Dice) -> Vec<(Vec3, Mesh)> {
 }
 
 /// A tongue of flame, so broad and so high, its tip leaning so much of its height to a side.
-fn tongue([wide, high]: [f32; 2], lean: Vec2) -> Mesh {
+pub(crate) fn tongue([wide, high]: [f32; 2], lean: Vec2) -> Mesh {
     let profile = [
         [0.5 * wide, 0.0],
         [0.95 * wide, 0.14 * high],
@@ -331,7 +346,11 @@ fn tongue([wide, high]: [f32; 2], lean: Vec2) -> Mesh {
             p + Vec3::new(off.x, 0.0, off.y)
         });
     }
-    mesh(patches.iter().map(|p| (p, p.at.map(colour))))
+    mesh(
+        patches
+            .iter()
+            .map(|p| (p, p.at.map(|v| crate::patch::steady(colour(v))))),
+    )
 }
 
 /// How far (m) the fire lights the ground.
@@ -358,7 +377,8 @@ fn shine(ground: &dyn Fn(Vec2) -> f32) -> Mesh {
         let ends = 1.0 - (off / SHINE_M).min(1.0).powi(2);
         [ends * ends / (1.0 + (off / 1.2).powi(2)); 3]
     };
-    let colours: Vec<_> = patches.iter().map(|p| p.at.map(strong)).collect();
+    let lit = |p| crate::patch::steady(strong(p));
+    let colours: Vec<_> = patches.iter().map(|p| p.at.map(lit)).collect();
     for patch in &mut patches {
         patch.at = patch.at.map(|p| p + Vec3::Y * (ground(p.xz()) + OVER_M));
     }
@@ -382,6 +402,7 @@ pub(super) mod tests {
             lat_lon: [50.0, 30.0],
             year: YearCe(year),
             warmth,
+            flue: None,
         }
     }
 

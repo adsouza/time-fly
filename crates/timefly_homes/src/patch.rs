@@ -140,6 +140,15 @@ impl Surface {
 /// A colour in linear light.
 pub type Tint = [f32; 3];
 
+/// A colour in linear light, as the light on it leaves it, and how much of that light is steady:
+/// 1 but near an open fire.
+pub type Lit = [f32; 4];
+
+/// `colour` in a light that is steady.
+pub(crate) fn steady([r, g, b]: Tint) -> Lit {
+    [r, g, b, 1.0]
+}
+
 /// The tint of an sRGB `0xRRGGBB`.
 pub fn tint(hex: u32) -> Tint {
     [16, 8, 0].map(|s| {
@@ -209,6 +218,8 @@ pub struct Lamp {
     pub colour: Tint,
     /// How brightly it lights a wall a metre away, against daylight in a well-lit room as 1.
     pub power: f32,
+    /// Whether it is an open fire, whose light flickers with its flames ([`crate::flames::glow`]).
+    pub burns: bool,
 }
 
 /// Which way a thing stands: moved to `at`, its front (+z) turned towards `front`.

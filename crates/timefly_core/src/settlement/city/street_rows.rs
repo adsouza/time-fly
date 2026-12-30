@@ -22,8 +22,12 @@ use crate::settlement::sites::seed_unit_at;
 pub const GAPS_OPEN_FROM: CalendarYear = CalendarYear(1945);
 /// The least share of the ground in and round a lot its mapped buildings cover for the survey to
 /// know its gaps. A lone church among streets of houses nobody has mapped yet says nothing of them.
-pub const SURVEYED_SHARE: f64 = 0.12;
-/// How far (m) round a lot that share is taken.
+const SURVEYED_SHARE: f64 = 0.12;
+/// The least part of what the plan has built there that they cover. Midtown's records of 1950 are
+/// the few big blocks still standing today: a fifth of the ground where buildings cover half, and
+/// the lots between them lay empty (Tony's report, 2026-12-30). A mapped estate has all of its own.
+const SURVEYED_PART: f64 = 0.6;
+/// How far (m) round a lot those shares are taken.
 pub const SURVEYED_REACH_M: f64 = 40.0;
 
 /// A house's width along the street (m): a New York lot's 25 feet.
@@ -110,6 +114,12 @@ pub fn street_rows(
         rows.lay(&front, across, corners, &free);
     }
     rows.out
+}
+
+/// Whether the year's survey knows the gaps between its buildings round a lot, from the share of
+/// the ground there that its mapped buildings cover and the share built over in the plan.
+pub fn gaps_known(mapped: f64, planned: f64) -> bool {
+    mapped >= SURVEYED_SHARE.max(SURVEYED_PART * planned)
 }
 
 /// Where else near by `lot` might stand, if it is taller than rows of houses in its place would
@@ -323,6 +333,14 @@ mod tests {
         let front: f64 = rows.iter().map(|b| 2.0 * b.footprint.half[0]).sum();
         assert!(front > 165.0, "{front} m of houses");
         assert!(street_rows(&lot, [true, true], |_| false).is_empty());
+    }
+
+    #[test]
+    fn only_a_survey_of_most_buildings_knows_its_gaps() {
+        // Midtown in 1950, Stuyvesant Town, and a church where the plan knows of little else.
+        assert!(!gaps_known(0.2, 0.5));
+        assert!(gaps_known(0.25, 0.25));
+        assert!(!gaps_known(0.05, 0.05));
     }
 
     #[test]

@@ -28,6 +28,7 @@ fn place((part, lat_lon, year): (WorldPart, [f64; 2], f64)) -> Place<'static> {
         lat_lon,
         year: YearCe(year),
         warmth: crate::style::Warmth::Mild,
+        flue: None,
     }
 }
 

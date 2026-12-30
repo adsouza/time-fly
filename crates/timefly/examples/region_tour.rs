@@ -132,7 +132,8 @@
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
 //! at random, so no place can be named for one. The shaded shot waits as for a boat, and a
-//! `region tour camp` line logs where it is.
+//! `region tour camp` line logs where it is. `--village=D[,AZ]` does the same for the nearest
+//! hamlet, village or town.
 //!
 //! `--flock=D[,AZ[,BIRD]]`, anywhere among the arguments, keeps the fly `D` metres from the
 //! birds on the telephone wires nearest the region's centre (`BIRD`s only, if it is given, as
@@ -169,8 +170,8 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `tub`, `toilet`, `towel` and `tv` before a
-//! bathtub, a toilet, a towel rack or a television, `window` in the air outside of an open window, `saloon` in a saloon
+//! room. `mirror` holds it before a looking glass, `tub`, `toilet`, `towel`, `tv`, `stove`, `fireplace` and
+//! `great-stove` before a bathtub, a toilet, a towel rack, a television or a fire, `window` in the air outside of an open window, `saloon` in a saloon
 //! looking out at the street, `stall` in a shop open to the street, `half-doors` pushing in
 //! through a saloon's doors, and `sign` in the street before a saloon's sign. `shop` holds it on
 //! the pavement before a shop, and a trade (`baker`, `tavern`, `grocer`, ...) before one of that
@@ -3133,9 +3134,12 @@ fn follow_aloft(
 const CAMP_REACH_M: [f64; 4] = [10_000.0, 20_000.0, 40_000.0, 80_000.0];
 
 /// `--camp=D[,AZ]`: the fly held `D` metres from the camp nearest the region's centre, `AZ`
-/// degrees clockwise from north of it, facing it.
+/// degrees clockwise from north of it, facing it; `--village=D[,AZ]`: from the nearest settlement
+/// that isn't one.
 #[derive(Resource, Clone)]
 struct CampFollow {
+    /// Whether it looks for a camp, and not for a village.
+    camp: bool,
     distance_m: f64,
     azimuth_deg: f64,
     /// The shot's region: in a batch the last shot's stays up until this one's is ready.
@@ -3184,7 +3188,7 @@ fn follow_camp(
                     size_m: 2.0 * reach,
                 })
                 .into_iter()
-                .filter(|s| s.tier == Tier::Camp)
+                .filter(|s| (s.tier == Tier::Camp) == follow.camp)
                 .filter_map(|s| basis.dir_to_local(s.centre).map(|(x, z)| DVec2::new(x, z)))
                 .min_by(|a, b| a.length().total_cmp(&b.length()))
         });
@@ -3749,6 +3753,9 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "tub" => HomeSight::Fitting(Fitting::Bathtub),
         "toilet" => HomeSight::Fitting(Fitting::Toilet),
         "towel" => HomeSight::Fitting(Fitting::TowelRack),
+        "stove" => HomeSight::Fitting(Fitting::WoodStove),
+        "fireplace" => HomeSight::Fitting(Fitting::Fireplace),
+        "great-stove" => HomeSight::Fitting(Fitting::GreatStove),
         "tv" => HomeSight::Fitting(Fitting::Television),
         "window" => HomeSight::Window,
         "living" => HomeSight::Room(Role::Living),
@@ -4644,16 +4651,18 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         None => None,
     };
     let mut camp_follow = None;
-    if let Some(i) = argv.iter().position(|a| a.starts_with("--camp=")) {
+    let sought = |a: &String| a.starts_with("--camp=") || a.starts_with("--village=");
+    if let Some(i) = argv.iter().position(sought) {
         let flag = argv.remove(i);
-        let raw: Vec<Option<f64>> = flag["--camp=".len()..]
+        let camp = flag.starts_with("--camp=");
+        let raw: Vec<Option<f64>> = flag[flag.find('=').map_or(0, |k| k + 1)..]
             .split(',')
             .map(|v| v.parse().ok().filter(|v: &f64| v.is_finite()))
             .collect();
         camp_follow = match raw[..] {
-            [Some(d)] if d > 0.0 => Some((d, 180.0)),
-            [Some(d), Some(az)] if d > 0.0 => Some((d, az)),
-            _ => return Err(format!("bad {flag:?}: want --camp=<metres>[,<degrees>]")),
+            [Some(d)] if d > 0.0 => Some((camp, d, 180.0)),
+            [Some(d), Some(az)] if d > 0.0 => Some((camp, d, az)),
+            _ => return Err(format!("bad {flag:?}: want <metres>[,<degrees>]")),
         };
     }
     let flock_follow = take_flock_flag(&mut argv)?;
@@ -4831,7 +4840,8 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             "--require-water needs a high, shaded or timing flight with water enabled".into(),
         );
     }
-    let camp_follow = camp_follow.map(|(distance_m, azimuth_deg)| CampFollow {
+    let camp_follow = camp_follow.map(|(camp, distance_m, azimuth_deg)| CampFollow {
+        camp,
         distance_m,
         azimuth_deg,
         region: launch_request(&region),
@@ -5786,6 +5796,7 @@ mod tests {
         assert_eq!((near.distance_m, near.azimuth_deg), (80.0, 180.0));
         assert_eq!(near.region.snapshot, YearsBp(300_000.0));
         assert_eq!(camp("--camp=40,90").azimuth_deg, 90.0);
+        assert!(near.camp && !camp("--village=60").camp);
         for bad in ["--camp=", "--camp=0", "--camp=80,x", "--camp=80,90,1"] {
             assert!(spec(bad).is_err(), "{bad}");
         }

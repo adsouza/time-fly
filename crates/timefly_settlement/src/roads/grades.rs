@@ -26,7 +26,7 @@ const HALO: f64 = 51. / GRADE + 2.;
 /// How steeply (rise over run) the steps of a stepped footway climb to its bridges: treads of
 /// 30 cm and risers of 13, as Venice's.
 const STEPPED_GRADE: f64 = 0.45;
-const ROAD_LIFT: f64 = 6.4;
+pub const ROAD_LIFT: f64 = 6.4;
 const PATH_LIFT: f64 = 3.2;
 /// A stepped footbridge's lift (m) over a street of Venice: a boat's height over the water.
 const STEPPED_LIFT: f64 = 2.0;

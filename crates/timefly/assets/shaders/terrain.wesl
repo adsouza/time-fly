@@ -460,14 +460,20 @@ const COURT_LOOK_SHIFT: u32 = 22u;
 const COURT_ACROSS_SHIFT: u32 = 25u;
 const COURT_ALONG_SHIFT: u32 = 29u;
 const COURT_LINE_M: f32 = 0.07;
-const COURT_M = array<vec2<f32>, 6>(
+const COURT_M = array<vec2<f32>, 8>(
     vec2<f32>(23.77, 10.97),
     vec2<f32>(28.65, 15.24),
     vec2<f32>(12.8, 15.24),
     vec2<f32>(10.36, 6.1),
     vec2<f32>(20.72, 6.1),
     vec2<f32>(40.0, 20.0),
+    vec2<f32>(25.0, 12.5),
+    vec2<f32>(8.0, 5.0),
 );
+// A public pool from afar (`Layout::Pool`, `Layout::PaddlingPool`): the width of its deck (m), and
+// its water over its floor.
+const POOL_DECK_M: f32 = 2.5;
+const POOL_WATER: vec3<f32> = vec3<f32>(0.055, 0.40, 0.50);
 const COURT_IN = array<vec3<f32>, 8>(
     vec3<f32>(0.10, 0.25, 0.13),
     vec3<f32>(0.08, 0.17, 0.40),
@@ -2153,8 +2159,12 @@ fn ball_field(turf: vec3<f32>, corner: vec2<f32>, full_size: bool, footprint: f3
 // smaller than full size has everything smaller. `a` is the distance in from the end line or the
 // wall, `y` the distance off the court's long axis, `d` the distance to the nearest line's middle.
 fn court_ground(patches: f32, code: u32, uv: vec2<f32>, half_m: vec2<f32>, footprint: f32) -> vec3<f32> {
-    let game = min((code >> COURT_LAYOUT_SHIFT) & 7u, 5u);
+    let game = (code >> COURT_LAYOUT_SHIFT) & 7u;
     let look = (code >> COURT_LOOK_SHIFT) & 7u;
+    if game >= 6u {
+        let past = abs(uv) - half_m + POOL_DECK_M;
+        return mix(COURT_OUT[look], POOL_WATER, edge_cover(max(past.x, past.y), footprint));
+    }
     let cell = 2.0 * half_m / vec2<f32>(f32(code >> COURT_ALONG_SHIFT), f32((code >> COURT_ACROSS_SHIFT) & 15u));
     let full = COURT_M[game];
     let size = min(1.0, min(cell.x / full.x, cell.y / full.y));

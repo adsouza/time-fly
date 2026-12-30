@@ -1872,6 +1872,18 @@ pub fn form_meshes() -> Vec<Mesh> {
     shapes
 }
 
+/// A chimney stack ([`crate::chimneys`]), a unit wide, deep and high: masonry is its wall, and its
+/// clay pot its roof.
+pub fn chimney_mesh() -> Mesh {
+    let mut b = Builder::default();
+    for (middle, size, pot) in crate::chimneys::PARTS {
+        let (middle, half) = (Vec3::from(middle), Vec3::from(size) / 2.0);
+        let part = if pot { Part::Roof } else { Part::Wall };
+        b.cuboid(middle - half, middle + half, part, part, false);
+    }
+    b.mesh()
+}
+
 /// Polygon surveys batch many buildings into a single mesh. Give each wall
 /// its own coordinates in metres, including diagonal edges and inner rings.
 /// The negative height in COLOR.g distinguishes these from instanced forms.

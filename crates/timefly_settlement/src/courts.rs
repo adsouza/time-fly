@@ -11,7 +11,8 @@
 //!   courts on both sides, across its middle.
 //! - **Team handball**: two goals.
 //!
-//! Basketball and handball courts have a fence only where the map says so.
+//! Basketball and handball courts have a fence only where the map says so. A public pool is laid
+//! as a block of one court, and [`crate::pools`] models it.
 //!
 //! In a block's own frame its courts' length runs along x and the origin is at its middle, on the
 //! ground there. Each piece stands on the ground under it, sampled when the tile is placed
@@ -116,7 +117,15 @@ impl PlacedCourts {
         ground_at: impl Fn(f64, f64) -> f32,
         taken: impl Fn(f64, f64) -> bool,
     ) -> PlacedCourts {
-        let [cols, rows] = rect.half.map(|h| (2.0 * h / SAMPLE_M).ceil() as usize + 1);
+        // A pool's ground is its deck's: the pit under its water isn't what it stands on.
+        let pool = courts.layout.water_m().is_some();
+        let [cols, rows] = rect.half.map(|h| {
+            if pool {
+                2
+            } else {
+                (2.0 * h / SAMPLE_M).ceil() as usize + 1
+            }
+        });
         let across = |k: usize, n: usize, half: f64| (2.0 * k as f64 / (n - 1) as f64 - 1.0) * half;
         let ground = (0..rows * cols)
             .map(|k| {
@@ -298,6 +307,7 @@ pub fn model(p: &PlacedCourts) -> Vec<Part> {
                     );
                 }
             }
+            Layout::Pool | Layout::PaddlingPool => crate::pools::build(&mut parts, p),
             Layout::Handball | Layout::HandballPair => {}
         }
     }
@@ -448,8 +458,18 @@ fn fence(parts: &mut Parts, p: &PlacedCourts) {
     }
 }
 
-/// What the fly bumps into: a handball court's wall (region-local).
+/// What the fly bumps into: a handball court's wall, or a pool, down to its floor (region-local).
 pub fn obstacles(p: &PlacedCourts) -> Option<Obstacle> {
+    if p.courts.layout.water_m().is_some() {
+        const DEEP_M: f32 = 1.0;
+        let [x, z] = p.rect.centre;
+        let top = f64::from(p.ground_at(Vec2::ZERO));
+        return Some(Obstacle::OrientedBox {
+            centre_m: DVec3::new(x, top - f64::from(DEEP_M), z),
+            half_m: Vec3::new(p.rect.half[0] as f32, DEEP_M, p.rect.half[1] as f32),
+            yaw: p.rect.yaw as f32,
+        });
+    }
     let (foot, size) = p.wall()?;
     let [x, z] = at(&p.rect, [f64::from(foot.x), f64::from(foot.z)]);
     let middle = p.ground_at(Vec2::ZERO) + foot.y + 0.5 * size.y;

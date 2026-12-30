@@ -63,6 +63,9 @@ CARRIERS = [
     "edmonton-high-level-bridge",
     "crossing-old-yamuna",
     "veresk-bridge",
+    "crossing-montreal-victoria",
+    "crossing-montreal-champlain",
+    "crossing-montreal-saint-laurent",
 ]
 TERMINALS = [
     (1.129, 51.094, 4000),  # Channel Tunnel, Folkestone

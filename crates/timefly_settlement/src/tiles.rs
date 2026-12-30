@@ -41,9 +41,10 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::civic::{Ground, Marks};
+use timefly_core::settlement::city::courts::Courts;
 use timefly_core::settlement::city::playgrounds::Playground;
 use timefly_core::settlement::city::street_rows::{
-    GAPS_OPEN_FROM, SURVEYED_REACH_M, SURVEYED_SHARE, moved_lots, street_rows,
+    GAPS_OPEN_FROM, SURVEYED_REACH_M, gaps_known, moved_lots, street_rows,
 };
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
@@ -182,6 +183,8 @@ pub struct PlacedBuilding {
     /// non-zero only for `Band::CityHouse` so far-end fade stays synchronized with the block.
     #[serde(default)]
     pub block_offset: [f32; 3],
+    /// Its chimney, where the winters are cold ([`crate::chimneys`]).
+    pub chimney: Option<crate::chimneys::Chimney>,
 }
 
 /// What the platform under a building is, which decides its surface and how far it reaches past
@@ -681,6 +684,7 @@ impl PlacedBuilding {
             .chain(lintel)
             .chain(canopy)
             .chain(platform)
+            .chain(self.chimney_obstacle())
     }
 }
 
@@ -1372,6 +1376,7 @@ impl Placement {
             temperate: self.climate == Climate::Temperate,
             band,
             block_offset: [0.0; 3],
+            chimney: None,
         })
     }
 
@@ -1764,6 +1769,7 @@ fn seat_roof_attachments(
             temperate: host.temperate,
             band: Band::Mapped,
             block_offset: [0.0; 3],
+            chimney: None,
         });
     }
     if let Some(mut tank) = tank {
@@ -1785,6 +1791,7 @@ fn seat_roof_attachments(
             temperate: host.temperate,
             band: Band::CityHouse,
             block_offset: [0.0; 3],
+            chimney: None,
         });
     }
     out
@@ -2125,6 +2132,14 @@ impl TileJob {
         let end = (fit.next + LOTS_PER_STEP).min(fit.lots.len());
         let gaps_open = source.grid.spec.snapshot.year() >= GAPS_OPEN_FROM;
         let skyline = source.mapped_skyline.read().unwrap();
+        let site = self.sites.last().map(|(site, _)| site);
+        let survey_knows = |lot: &Building, placed: &timefly_core::settlement::OrientedRect| {
+            let mapped = self.survey.blocks.share_round(placed, SURVEYED_REACH_M);
+            let planned = site.map_or(0.0, |site| {
+                skyline::cover_round(site, &lot.footprint, SURVEYED_REACH_M)
+            });
+            gaps_known(mapped, planned)
+        };
         for i in fit.next..end {
             let lot = fit.lots[i];
             let Some(placed) = fit.carry.building(basis, &lot) else {
@@ -2145,13 +2160,7 @@ impl TileJob {
                 continue;
             }
             // The survey knows the gaps of a block it has mapped.
-            if gaps_open
-                && self
-                    .survey
-                    .blocks
-                    .share_round(&placed.footprint, SURVEYED_REACH_M)
-                    >= SURVEYED_SHARE
-            {
+            if gaps_open && survey_knows(&lot, &placed.footprint) {
                 continue;
             }
             // A block with a real house on it keeps its place, and its houses' size.
@@ -2735,6 +2744,7 @@ impl TileJob {
                     temperate: placed.temperate,
                     band: Band::CityHouse,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 });
             }
         }
@@ -2792,6 +2802,7 @@ impl TileJob {
                     temperate: placed.temperate,
                     band: Band::CityHouse,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 });
             }
         }
@@ -3104,6 +3115,17 @@ impl TileJob {
         }
     }
 
+    /// Raises the chimneys of the houses, now that all stand as they will.
+    fn raise_chimneys(&mut self, source: &SettlementSource) {
+        let rect = self.key.rect();
+        let middle = DVec2::from(rect.min_m) + rect.size_m / 2.0;
+        if let Some(raising) = crate::chimneys::Raising::at(source, middle) {
+            for b in &mut self.buildings {
+                b.chimney = raising.of_placed(b);
+            }
+        }
+    }
+
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
     /// ([`crate::street_signs`]), the mailboxes and bins near the corners, those of blocks with a
     /// `bare` side too, the climbers up the walls of houses
@@ -3116,6 +3138,7 @@ impl TileJob {
         bare: &[BlockEdge],
     ) {
         use crate::street_detail::{bike_racks, street_bins};
+        self.raise_chimneys(source);
         let ground = PaintedGround(source);
         bike_racks::clear(&mut self.survey, source.rails.as_deref(), &ground, &doors);
         for door in doors {
@@ -3757,7 +3780,12 @@ impl TileJob {
             return;
         };
         let blocks = &self.survey.blocks;
-        if blocks.overlaps_outline(core) {
+        let mut middle = *core;
+        if courts.layout.water_m().is_some() {
+            // Changing rooms are often mapped, or drawn, a little over the edge.
+            middle.half = middle.half.map(|h| h * MAPPED_PLAYGROUND_CORE);
+        }
+        if blocks.overlaps_outline(&middle) || !dug_out(source, g.rect, courts) {
             return;
         }
         let reach = |r: &OrientedRect| r.half[0].hypot(r.half[1]);
@@ -4043,6 +4071,17 @@ impl TileJob {
             oil_pads: self.oil_pads,
         }
     }
+}
+
+/// Whether the ground under a pool on `rect` is dug out for its water: by the shore, or beside a
+/// landmark, it may not be. True of courts.
+fn dug_out(source: &SettlementSource, rect: OrientedRect, courts: Courts) -> bool {
+    let Some(deep) = courts.layout.water_m() else {
+        return true;
+    };
+    let ground = |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
+    let floor = f64::from(ground(rect.centre)) + deep;
+    (rect.corners().into_iter()).all(|c| f64::from(ground(c)) > floor)
 }
 
 /// A city's buildings on its citadel mound stand on the mound's top.
@@ -4518,6 +4557,7 @@ mod mapped_neighbour_tests {
                 temperate: true,
                 band: Band::Any,
                 block_offset: [0.0; 3],
+                chimney: None,
             };
             let world = crate::meshes::building_transform(&b.building, b.ground_m);
             let blocked = |[x, y, z]: [f32; 3], radius| {
@@ -5357,6 +5397,8 @@ mod stream_tests {
         assert_eq!(p.park, plaza.rect);
     }
 
+    use timefly_core::region::{ground_feature::GroundFeature, level_ground::LevelGround};
+
     /// Mapped courts are painted and have their nets and fences, but for a block with a mapped
     /// building on it, which is painted alone.
     #[test]
@@ -5420,6 +5462,42 @@ mod stream_tests {
             job.diamonds,
             [crate::baseball::Diamond::new(&open).unwrap()]
         );
+    }
+
+    /// A pool stands where its ground is dug out, also with a building over its edge.
+    #[test]
+    fn a_pool_stands_where_it_is_dug_out() {
+        use timefly_core::settlement::city::courts::{Courts, Layout as Game, Look};
+        let pool = Ground {
+            rect: OrientedRect {
+                centre: [1_000., 1_000.],
+                half: [27.5, 13.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Concrete,
+            verge_m: 0.,
+            marks: Some(Marks::Courts(Courts {
+                layout: Game::Pool,
+                look: Look::Concrete,
+                count: [1, 1],
+                fenced: false,
+            })),
+        };
+        let pit =
+            |deep: f32| GroundFeature::level([1_000., 1_000.], [25.3, 10.8], -0.3, 30. - deep, 1.);
+        for (deep, side, stands) in [(1.8, 7., true), (0.5, 7., false), (1.8, 2., false)] {
+            let mut source = crate::test_support::flat_source_at(0., 0., 30.);
+            let grid = Arc::get_mut(&mut source.grid).unwrap();
+            grid.inner
+                .set_level_ground(LevelGround::new(vec![pit(deep)]));
+            assert!(source.mapped_grounds.set(vec![pool]).is_ok());
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+            let rooms = [[-9., side], [9., side], [9., 20.], [-9., 20.]]
+                .map(|p| DVec2::from(crate::playgrounds::at(&pool.rect, p)));
+            Arc::make_mut(&mut job.survey.blocks).insert_outline(&rooms);
+            job.seat_mapped_grounds(&source);
+            assert_eq!(job.courts.len() == 1, stands, "{deep} {side}");
+        }
     }
 
     #[test]
@@ -5615,6 +5693,7 @@ mod stream_tests {
                 temperate: true,
                 band: Band::Mapped,
                 block_offset: [0.0; 3],
+                chimney: None,
             });
         }
         job.stand_rooftop_water_towers(&source, &basis, 0);
@@ -5664,6 +5743,7 @@ mod stream_tests {
                     temperate: true,
                     band: Band::Mapped,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 });
             }
             job.stand_rooftop_water_towers(&source, &basis, 0);
@@ -5707,6 +5787,7 @@ mod stream_tests {
                 temperate: true,
                 band: Band::Mapped,
                 block_offset: [0.0; 3],
+                chimney: None,
             };
             let tank = Building {
                 footprint: timefly_core::settlement::layout::OrientedRect {
@@ -5771,6 +5852,7 @@ mod stream_tests {
                 temperate: false,
                 band: Band::CityHouse,
                 block_offset: [0.0; 3],
+                chimney: None,
             });
         }
         job.stand_rooftop_badgirs(&source, &basis, 0);
@@ -5935,15 +6017,29 @@ mod stream_tests {
             job.finish().buildings
         };
         let lots = laid(1900, &[]);
+        // Where the plan has most of the ground built over.
+        let plan = skyline::shipped().iter().find(|s| s.id == "manhattan");
+        let plan = plan.expect("Manhattan's plan");
+        let frame = timefly_core::region::frame::RegionFrame {
+            center: timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(
+                40.7484, -73.9857,
+            )),
+        }
+        .basis();
+        let planned = |f: &timefly_core::settlement::OrientedRect| {
+            let [u, v] = plan.uv(frame.local_to_dir(f.centre[0], f.centre[1]))?;
+            plan.cell(u, v).map(|c| c.cover)
+        };
         let lot = lots
             .iter()
-            .map(|b| &b.building)
-            .find(|b| {
+            .map(|b| b.building)
+            .filter(|b| {
                 b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
                     && b.footprint.half[0] > 40.0
             })
-            .expect("a whole lot in Midtown")
-            .footprint;
+            .map(|b| b.footprint)
+            .max_by(|a, b| planned(a).partial_cmp(&planned(b)).unwrap())
+            .expect("a whole lot in Midtown");
         // One real house in the middle of the lot's north side.
         let (s, c) = lot.yaw.sin_cos();
         let v = 10.0 - lot.half[1];
@@ -5978,16 +6074,28 @@ mod stream_tests {
         // 2026-12-28).
         let long = front(&on_lot(&laid(1950, &[real])));
         assert!(long > 3.0 * lot.half[0], "{long} m of houses in 1950");
-        // Among well mapped streets open ground is as often a housing estate's lawn.
-        let across = |side: f64| {
-            let v = side * (lot.half[1] + 25.0);
+        let beside = |across: [f64; 2], half: [f64; 2]| {
+            let [u, v] = across;
             timefly_core::settlement::OrientedRect {
-                centre: [lot.centre[0] + v * s, lot.centre[1] + v * c],
-                half: [lot.half[0], 14.0],
+                centre: [lot.centre[0] + u * c + v * s, lot.centre[1] - u * s + v * c],
+                half,
                 yaw: lot.yaw,
             }
         };
-        let mapped = [real, across(-1.0), across(1.0)];
+        let [hu, hv] = lot.half;
+        // Nor does the one big block still standing today of all those round it (Midtown's lots
+        // lay empty, Tony's report, 2026-12-30).
+        let big = beside([0.0, -hv - 25.0], [0.7 * hu, 14.0]);
+        let long = front(&on_lot(&laid(1950, &[real, big])));
+        assert!(
+            long > 3.0 * lot.half[0],
+            "{long} m of houses beside a big block"
+        );
+        // Among well mapped streets open ground is as often a housing estate's lawn.
+        let [west, east] =
+            [-1.0, 1.0].map(|side| beside([side * (hu + 22.0), 0.0], [16.0, hv + 38.0]));
+        let [north, south] = [-1.0, 1.0].map(|side| beside([0.0, side * (hv + 25.0)], [hu, 14.0]));
+        let mapped = [real, north, south, west, east];
         assert!(on_lot(&laid(1950, &mapped)).is_empty());
     }
 

@@ -218,6 +218,102 @@ def _fetch(directory, coords):
         return [[x, y, h] for (x, y), h in zip(coords, pool.map(digest, coords))]
 
 
+def _transportation(directory, x, y):
+    """The tile's layer of roads, or none."""
+    tile = vector_tile_pb2.tile.FromString(
+        (directory / f"{x}-{y}.pbf").read_bytes()
+    )
+    layer = next(
+        (layer for layer in tile.layers if layer.name == "transportation"), None
+    )
+    if layer is None:
+        return None
+    t = vector_tile_pb2.tile()
+    t.layers.add().CopyFrom(layer)
+    return mapbox_vector_tile.decode(
+        t.SerializeToString(), default_options={"y_coord_down": True}
+    )["transportation"]
+
+
+def _tile_lines(roads, x, y):
+    """Each line of the tile's roads the game can draw: its class, way, style and points."""
+    ext = roads["extent"]
+    clip = box(0, 0, ext, ext)
+    for f in roads["features"]:
+        if f["geometry"]["type"] not in ("LineString", "MultiLineString"):
+            continue
+        props = f["properties"]
+        kind = props.get("class", "")
+        if kind in (
+            "rail",
+            "transit",
+            "ferry",
+            "aerialway",
+            "pier",
+            "platform",
+        ) or props.get("indoor"):
+            continue
+        # The lanes between a parking lot's rows (Tony, 2026-12-22: "dispense with
+        # those in the game"), but for the short pieces that join two roads, below.
+        if props.get("service") == "parking_aisle":
+            continue
+        kind = (
+            props.get("subclass", kind) if kind in ("path", "minor") else kind
+        )
+        if kind not in {
+            "motorway",
+            "trunk",
+            "primary",
+            "secondary",
+            "tertiary",
+            "minor",
+            "residential",
+            "unclassified",
+            "living_street",
+            "service",
+            "path",
+            "track",
+            "footway",
+            "pedestrian",
+            "steps",
+            "cycleway",
+            "bridleway",
+            "busway",
+            "raceway",
+        }:
+            continue
+        tags = dict(props)
+        if props.get("brunnel") in ("bridge", "tunnel", "ford"):
+            tags[props["brunnel"]] = "yes"
+        if "surface" not in tags and kind not in (
+            "path",
+            "track",
+            "footway",
+            "steps",
+            "bridleway",
+        ):
+            tags["surface"] = "paved"
+        style = _road_style(kind, tags)
+        for line in _lines(shape(f["geometry"]).intersection(clip)):
+            pts = list(line.coords)
+            if all(u == ext for u, v in pts) or all(v == ext for u, v in pts):
+                continue
+            geo = [
+                [
+                    round(((x + u / ext) / 16384 * 360 - 180) * 1e7),
+                    _latitude(y + v / ext),
+                ]
+                for u, v in pts
+            ]
+            yield kind, f.get("id", 0), style, geo
+
+
+def _lines_of_tile(directory, x, y):
+    """Each line of a fetched tile's roads the game can draw: its class, way, style and points."""
+    roads = _transportation(directory, x, y)
+    return () if roads is None else _tile_lines(roads, x, y)
+
+
 @traced
 def _bake_group(directory, coords, output, pins, repin=False, *, between_only=False):
     """With `between_only`, only the ways between buildings and the aisles' links."""
@@ -235,92 +331,15 @@ def _bake_group(directory, coords, output, pins, repin=False, *, between_only=Fa
     with tempfile.TemporaryDirectory() as temp:
         writer = RoadWriter(Path(temp) / "chunks.sqlite")
         for x, y in coords:
-            tile = vector_tile_pb2.tile.FromString(
-                (directory / f"{x}-{y}.pbf").read_bytes()
-            )
-            layer = next(
-                (layer for layer in tile.layers if layer.name == "transportation"), None
-            )
-            if layer is None:
+            roads = _transportation(directory, x, y)
+            if roads is None:
                 continue
-            t = vector_tile_pb2.tile()
-            t.layers.add().CopyFrom(layer)
-            roads = mapbox_vector_tile.decode(
-                t.SerializeToString(), default_options={"y_coord_down": True}
-            )["transportation"]
-            ext = roads["extent"]
-            clip = box(0, 0, ext, ext)
-            for f in roads["features"]:
-                if f["geometry"]["type"] not in ("LineString", "MultiLineString"):
-                    continue
-                props = f["properties"]
-                kind = props.get("class", "")
-                if kind in (
-                    "rail",
-                    "transit",
-                    "ferry",
-                    "aerialway",
-                    "pier",
-                    "platform",
-                ) or props.get("indoor"):
-                    continue
-                # The lanes between a parking lot's rows (Tony, 2026-12-22: "dispense with
-                # those in the game"), but for the short pieces that join two roads, below.
-                if props.get("service") == "parking_aisle":
-                    continue
-                kind = (
-                    props.get("subclass", kind) if kind in ("path", "minor") else kind
-                )
-                if kind not in {
-                    "motorway",
-                    "trunk",
-                    "primary",
-                    "secondary",
-                    "tertiary",
-                    "minor",
-                    "residential",
-                    "unclassified",
-                    "living_street",
-                    "service",
-                    "path",
-                    "track",
-                    "footway",
-                    "pedestrian",
-                    "steps",
-                    "cycleway",
-                    "bridleway",
-                    "busway",
-                    "raceway",
-                }:
-                    continue
+            for kind, way, style, geo in _tile_lines(roads, x, y):
                 between = kind in WAYS_BETWEEN_BUILDINGS
                 if between and (x, y) in _streets_only() or between_only and not between:
                     continue
-                tags = dict(props)
-                if props.get("brunnel") in ("bridge", "tunnel", "ford"):
-                    tags[props["brunnel"]] = "yes"
-                if "surface" not in tags and kind not in (
-                    "path",
-                    "track",
-                    "footway",
-                    "steps",
-                    "bridleway",
-                ):
-                    tags["surface"] = "paved"
-                style = _road_style(kind, tags)
-                for line in _lines(shape(f["geometry"]).intersection(clip)):
-                    pts = list(line.coords)
-                    if all(u == ext for u, v in pts) or all(v == ext for u, v in pts):
-                        continue
-                    geo = [
-                        [
-                            round(((x + u / ext) / 16384 * 360 - 180) * 1e7),
-                            _latitude(y + v / ext),
-                        ]
-                        for u, v in pts
-                    ]
-                    writer.line(f.get("id", 0), [2026, 2027], style, geo)
-                    counts[kind] += 1
+                writer.line(way, [2026, 2027], style, geo)
+                counts[kind] += 1
             if (x, y) not in _streets_only():
                 for link in aisle_links.rows(roads, x, y):
                     writer.line(*link)

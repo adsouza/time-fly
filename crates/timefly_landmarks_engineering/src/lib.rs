@@ -34,4 +34,6 @@ pub mod oil_rigs;
 pub mod wheels;
 pub mod world;
 
-pub use timefly_core::landmarks::oresund_road;
+pub use timefly_core::landmarks::{
+    CHAMPLAIN_DECK, SAINT_LAURENT_HALF_M, SAINT_LAURENT_RAIL_M, oresund_road, victoria_rail,
+};
