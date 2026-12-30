@@ -33,6 +33,7 @@ fn footprint(half: u32, built: impl Fn(u32, u32) -> bool) -> CityFootprint {
     CityFootprint {
         street_style: Default::default(),
         garden_suburbs: true,
+        before_suburbs: Default::default(),
         name: "Test".into(),
         people: 50_000.0,
         people_per_ha: 200.0,

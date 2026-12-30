@@ -25,6 +25,7 @@ fn footprint_at(
     CityFootprint {
         street_style: Default::default(),
         garden_suburbs: true,
+        before_suburbs: Default::default(),
         name: "Test".into(),
         people: 500_000.0,
         people_per_ha: density_per_ha(style),
@@ -692,6 +693,7 @@ fn vijayanagar() -> Vec<(Site, Layout)> {
     let fp = CityFootprint {
         street_style: Default::default(),
         garden_suburbs: true,
+        before_suburbs: Default::default(),
         name: "Vijayanagar".into(),
         ..footprint_at([15.335, 76.462], Style::TempleTown, 50, |_, _| 200)
     };
