@@ -148,7 +148,7 @@ jobs:
           prefix: v0-rust-${{ matrix.cache_key }}-
 
   # Every stop's rivers and lakes, worked out here so that a phone needn't (timefly_worldgen's
-  # `ready`): about 4.4 MB a stop. Most changes leave them as they were, so each set is kept under a
+  # `ready`): about 1.4 MB a stop. Most changes leave them as they were, so each set is kept under a
   # key of all it is made from (packaging/rivers_key.py), and a build whose key has a set takes that
   # one. They are kept as artifacts, for they would push the builds' own caches out of the 10 GB
   # that GitHub allows those.

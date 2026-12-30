@@ -2823,7 +2823,7 @@ fn todays_pass(app: &mut App) -> EraHydrology {
 }
 
 /// Ships a pass of the present at `root`, told apart from the worked out one by a name no pass
-/// gives. The worked out one, the shipped one and the shipped file's path.
+/// gives. The worked out one, the shipped one as its file reads back and the file's path.
 fn ship_todays_pass(root: &Path) -> (EraHydrology, EraHydrology, PathBuf) {
     use timefly_worldgen::ready;
 
@@ -2833,9 +2833,12 @@ fn ship_todays_pass(root: &Path) -> (EraHydrology, EraHydrology, PathBuf) {
     let path = Path::new(&ready::folder()).join(ready::file_name(YearsBp(0.0)));
     fs::create_dir_all(root.join(&path).parent().unwrap()).unwrap();
     let level = ruzstd::encoding::CompressionLevel::Fastest;
-    let file = ruzstd::encoding::compress_to_vec(&shipped.to_bytes()[..], level);
+    let packed = shipped.pack();
+    let file = ruzstd::encoding::compress_to_vec(&packed[..], level);
     fs::write(root.join(&path), file).unwrap();
-    (worked_out, shipped, path)
+    let read = EraHydrology::unpack(&packed).unwrap();
+    assert!(shipped.reads_back_as(&read));
+    (worked_out, read, path)
 }
 
 /// The pass shipped beside the other data is the era's; without one the pass is worked out.

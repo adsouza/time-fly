@@ -1972,8 +1972,7 @@ mod tests {
 
         // A pass the site ships is opened there, for the page and the era's regions. The page
         // keeps its inputs without the file.
-        let mut shipped = expected;
-        shipped.unplaced_lake_levels.push("shipped".to_owned());
+        let shipped = crate::hydro::job::tests::as_shipped(expected);
         let ready = Some(crate::hydro::job::tests::shipped_file(&shipped));
         let pass = HydroInputs { ready, ..pass };
         let id = link.start_pass(&pass).unwrap();

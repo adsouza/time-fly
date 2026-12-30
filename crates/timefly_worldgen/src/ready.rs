@@ -2,7 +2,7 @@
 //! it, so a phone needn't spend its first descent on the pass (about 13 s of one desktop core).
 //!
 //! `cargo run --release -p timefly_worldgen --example ready_rivers` writes the files, one per stop, and
-//! the site's build compresses them (zstd, about 4.4 MB each). They lie in a folder named after
+//! the site's build compresses them (zstd, about 1.4 MB each). They lie in a folder named after
 //! [`generation_digest`](crate::generation_digest), so a build of the game never reads those of
 //! another site: where its own are missing, the pass runs as it always did. The site's build keeps
 //! the files, and puts an earlier build's in the folder while all that the pass reads is the same
@@ -20,7 +20,7 @@ use crate::pass::HydroInputs;
 
 /// Bytes opened between checkpoints: about 0.4 ms of a desktop core.
 const OPEN_STEP_BYTES: usize = 1 << 16;
-/// More than any era's bytes (8 MB): a broken file's size is not believed past it.
+/// More than any packed era's bytes (3 MB): a broken file's size is not believed past it.
 const ERA_MAX_BYTES: u64 = 1 << 25;
 /// The first bytes of a zstd file.
 const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
@@ -69,21 +69,20 @@ impl std::error::Error for ReadyError {
     }
 }
 
-/// The era in `file`, which must be the one `inputs` ask for: a shipped file, or an era's plain
-/// bytes as a browser saves one it worked out.
+/// The era in `file`, which must be the one `inputs` ask for: a shipped file, compressed and
+/// [packed](EraHydrology::pack), or an era's plain bytes as a browser saves one it worked out.
 pub async fn open(
     file: &[u8],
     inputs: &HydroInputs,
     checkpoint: &mut impl Checkpoint,
 ) -> Result<EraHydrology, ReadyError> {
-    let opened;
-    let bytes = if file.starts_with(&ZSTD_MAGIC) {
-        opened = decompress(file, checkpoint).await?;
-        &opened
+    let era = if file.starts_with(&ZSTD_MAGIC) {
+        let packed = decompress(file, checkpoint).await?;
+        EraHydrology::unpack_sliced(&packed, checkpoint).await
     } else {
-        file
+        EraHydrology::from_bytes(file)
     };
-    let era = EraHydrology::from_bytes(bytes).map_err(ReadyError::Era)?;
+    let era = era.map_err(ReadyError::Era)?;
     if era.age != inputs.age || era.lattice != inputs.lattice().0 {
         return Err(ReadyError::Other {
             age: era.age,

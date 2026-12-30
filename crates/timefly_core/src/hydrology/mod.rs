@@ -29,6 +29,7 @@ mod lattice;
 pub mod levels;
 pub mod made_land;
 pub mod open_sea;
+mod packed;
 pub mod params;
 mod pass;
 pub mod ridged;

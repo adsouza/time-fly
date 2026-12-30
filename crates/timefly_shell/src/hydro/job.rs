@@ -1382,7 +1382,14 @@ pub(crate) mod tests {
     /// `era` as the site ships it.
     pub(crate) fn shipped_file(era: &EraHydrology) -> Arc<[u8]> {
         let level = ruzstd::encoding::CompressionLevel::Fastest;
-        ruzstd::encoding::compress_to_vec(&era.to_bytes()[..], level).into()
+        ruzstd::encoding::compress_to_vec(&era.pack()[..], level).into()
+    }
+
+    /// `era` with a name that no pass gives, to tell a shipped one from the pass's own, and its
+    /// anchors as a file holds them.
+    pub(crate) fn as_shipped(mut era: EraHydrology) -> EraHydrology {
+        era.unplaced_lake_levels.push("shipped".to_owned());
+        EraHydrology::unpack(&era.pack()).unwrap()
     }
 
     /// Every run opens the pass shipped for its age, and works the pass out where the file is
@@ -1408,9 +1415,8 @@ pub(crate) mod tests {
         };
         let worked_out = run(&inputs);
         assert!(worked_out.units > 0);
-        // Told apart from the pass's own by a name no pass gives.
-        let mut shipped = worked_out.hydrology.clone();
-        shipped.unplaced_lake_levels.push("shipped".to_owned());
+        let shipped = as_shipped(worked_out.hydrology.clone());
+        assert!(!shipped.rivers.nodes().is_empty());
         inputs.ready = Some(shipped_file(&shipped));
         let opened = run(&inputs);
         assert_eq!(opened.hydrology, shipped);
@@ -1447,10 +1453,8 @@ pub(crate) mod tests {
         };
         let inputs = tiny_inputs(0.0, sizes);
         let age = inputs.age;
-        let mut era = run_parallel(&inputs, &AtomicBool::new(false))
-            .unwrap()
-            .hydrology;
-        era.unplaced_lake_levels.push("shipped".to_owned());
+        let worked_out = run_parallel(&inputs, &AtomicBool::new(false)).unwrap();
+        let era = as_shipped(worked_out.hydrology);
         let mut world = World::new();
         world.init_resource::<HydroCache>();
         world.init_resource::<LoadClock>();
