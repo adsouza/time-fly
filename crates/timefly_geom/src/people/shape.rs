@@ -128,6 +128,8 @@ pub struct Sleeve {
     pub fur: Option<Rgb>,
     /// How much (m) stouter than cloth it makes an arm.
     pub bulk: f32,
+    /// The pelt that hangs over its top.
+    pub pelt: Option<Rgb>,
 }
 
 /// An arm in its `sleeve`, with its hand.
@@ -144,6 +146,10 @@ pub fn arm_between(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb, [from
             limb.draw(b, [a, z], more);
         }
     };
+    if let Some(pelt) = sleeve.pelt {
+        let over = l.on(super::figure::FUR, pelt);
+        stretch(over, [0.0, 0.31], sleeve.bulk + 0.021);
+    }
     if sleeve.share <= 0.0 {
         stretch(l.on(Surface::Skin, skin), [0.0, 1.0], -0.004);
         return;
@@ -181,6 +187,8 @@ pub struct Torso {
     pub half: [[f32; 2]; 4],
     /// How far the chest stands out before it (m).
     pub bust: f32,
+    /// How large it is, of a grown-up's.
+    pub size: f32,
 }
 
 /// How many corners it has round it.
@@ -220,6 +228,7 @@ impl Torso {
             neck,
             half: half.map(|h| h.map(|m| m * size)),
             bust: bust * size,
+            size,
         }
     }
 
@@ -255,6 +264,16 @@ impl Torso {
                 0.0,
                 broad * square(s),
             )
+    }
+
+    /// A point about it a `share` of the way up, `turn` of the way round from the front to the
+    /// right: `more` (m) off it before and behind, and so `broad` (m) to either side.
+    pub(super) fn about(&self, share: f32, turn: f32, more: f32, broad: f32) -> Vec3 {
+        let [_, own] = self.half_at(share.min(1.0));
+        let (s, _) = (TAU * turn).sin_cos();
+        let wide = Vec3::Z * (broad - own - more) * s.signum() * s.abs().powf(0.72);
+        let over = (self.neck - self.hips) * (share - share.min(1.0));
+        self.ring(share.min(1.0), turn, more, 1.0) + wide + over
     }
 
     /// How many rows its stretch between two shares is drawn in.

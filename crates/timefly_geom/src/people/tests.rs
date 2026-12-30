@@ -179,6 +179,7 @@ fn a_limb_ends_in_a_hand_where_it_should() {
         share: 0.9,
         fur: None,
         bulk: 0.0,
+        pelt: None,
     };
     shape::arm(&mut l, &limb, sleeve, [90, 60, 40]);
     let near = |to: Vec3| {

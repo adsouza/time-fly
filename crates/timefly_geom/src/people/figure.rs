@@ -3,6 +3,7 @@ use bevy_math::prelude::*;
 
 use super::look::{Build, Look};
 use super::paint::{Layers, Logo, Rgb, Surface, mix};
+use super::pelt;
 use super::shape::{Limb, Sleeve, Torso, arm, arm_between, ball, hand as palm};
 
 /// What someone wears below the neck.
@@ -25,7 +26,7 @@ pub struct Clothes {
     pub top: Surface,
     /// The fur round its cuffs and its hem, and round the tops of the boots.
     pub fur: Option<Rgb>,
-    /// A pelt over the shoulders.
+    /// A pelt hung round the shoulders.
     pub mantle: Option<Rgb>,
     /// How much of a leg the boots cover.
     pub boots: f32,
@@ -62,6 +63,7 @@ impl Clothes {
             share: self.sleeves,
             fur: self.fur,
             bulk: self.bulk,
+            pelt: self.mantle,
         }
     }
 }
@@ -117,8 +119,9 @@ pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
         torso.draw(l.of(clothes.belt), [0.1, 0.16], bulk + 0.006);
     }
     if let Some(pelt) = clothes.mantle {
-        let pelt = l.on(FUR, pelt);
-        torso.draw(pelt, [0.56, 0.99], bulk + 0.022);
+        // Arms are as large, of the usual, as the trunk is.
+        let thick = ARM_THICK_M[0] * torso.size + bulk;
+        pelt::drape(l, torso, pelt, bulk, thick);
     }
     let Some(second) = clothes.stripes else {
         torso.draw(l.on(clothes.top, clothes.shirt), SHIRT, bulk);

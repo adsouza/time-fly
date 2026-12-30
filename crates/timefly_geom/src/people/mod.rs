@@ -17,6 +17,7 @@ mod hair;
 mod hats;
 mod look;
 mod paint;
+mod pelt;
 pub mod shape;
 mod skull;
 #[cfg(test)]
