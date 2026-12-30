@@ -198114,6 +198114,174 @@
           ]
         }
       ]
+    },
+    {
+      "id": "edmonton-legislature",
+      "rank": 2191,
+      "group": "edmonton-legislature",
+      "name": "Alberta Legislature Building",
+      "category": "government & civic",
+      "anchor": [
+        53.533561,
+        -113.506615
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          108,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-legislature"
+          },
+          "caption": "sandstone and a terracotta dome on the old fort's hill",
+          "top_m": 57.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alberta_Legislature_Building (Beaux-Arts, granite and sandstone, 57 m high; opened 3 September 1912, finished 1913)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edmonton-high-level-bridge",
+      "rank": 2192,
+      "group": "edmonton-high-level-bridge",
+      "name": "High Level Bridge",
+      "category": "bridges",
+      "anchor": [
+        53.529623,
+        -113.51136
+      ],
+      "yaw_deg": 19.11,
+      "footprint": {
+        "rect": [
+          780,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-high-level-bridge"
+          },
+          "caption": "trains on top, the road beneath them",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/High_Level_Bridge_(Edmonton) (777 m long; opened 1913)",
+            "https://www.edmonton.ca/documents/HighLevelBridgeFactSheet.pdf (rails 156 feet over the water; the road 20 feet below them; three spans of 288 feet on four concrete piers; spans of 96, 47 and 130 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the order of the spans on the slopes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edmonton-muttart-conservatory",
+      "rank": 2193,
+      "group": "edmonton-muttart-conservatory",
+      "name": "Muttart Conservatory",
+      "category": "museums & galleries",
+      "anchor": [
+        53.535617,
+        -113.478853
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          80,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-muttart-conservatory"
+          },
+          "caption": "three climates and a flower show, under four glass pyramids",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Muttart_Conservatory (Peter Hemingway, 1976; two pyramids of 660 m² and two of 410 m² round a service core)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, and which pyramid stands where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edmonton-west-edmonton-mall",
+      "rank": 2194,
+      "group": "edmonton-west-edmonton-mall",
+      "name": "West Edmonton Mall",
+      "category": "hotels, dining & retail",
+      "anchor": [
+        53.5225,
+        -113.623096
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          506,
+          792
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edmonton-west-edmonton-mall"
+          },
+          "caption": "a wave pool, a rink and a roller coaster among the shops",
+          "top_m": 53.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/West_Edmonton_Mall (phases of 1981, 1983, 1985 and 1999; the World Waterpark of 1985, 20,903 m²)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the parts of 1999 stand from 1985"
+          ]
+        }
+      ]
     }
   ]
 }

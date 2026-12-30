@@ -3098,6 +3098,10 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The windmill's place is only described: west of Trinity Street, half a block south of Mill Street. Its sails and cap are made up.
 * The lake's shore of 1832 to 1925 below the works is an estimate (`data/hydrology/lake_shores.json`). It had been drawn north of them, at Front Street.
 
-### Edmonton (rank 2190)
+### Edmonton (ranks 2190 to 2194)
 
 * Fort Edmonton: the fifth fort, of 1830. Its place comes from the north-east bastion marked on the Legislature's south lawn. The Big House's 70 by 60 feet and three storeys are recorded. The palisade's 64 by 90 m, every height, and where the stores and quarters stood are guesses. The camps of the Plains peoples stay round it until 1875.
+* High Level Bridge: its length, its decks and its three river spans are the city's figures. The order of the shorter spans on the two slopes is a guess fitted to its length. The road leaves the trusses about 62 m short of the rails' ends, on the lines OpenStreetMap maps; the girders and the bent that carry the rails past there are a guess.
+* Alberta Legislature: the outline is OpenStreetMap's. Only the dome's 57 m has a source; the walls are a guess.
+* Muttart Conservatory: the floor areas have a source. The heights, 24 and 18.5 m, are guesses, and so is which of the four pyramids stands where.
+* West Edmonton Mall: the outline is OpenStreetMap's, cut into rectangles. The heights are guesses. The parts of 1999 stand from 1985, so the 1991 stop shows them early.
