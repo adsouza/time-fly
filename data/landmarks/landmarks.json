@@ -200092,6 +200092,64 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-seneca-village",
+      "rank": 2242,
+      "group": "central-park-sights",
+      "name": "Seneca Village",
+      "category": "Vernacular architecture",
+      "anchor": [
+        40.783459,
+        -73.968562
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          370,
+          220
+        ],
+        "clear_m": [
+          352,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1825,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-seneca-village"
+          },
+          "caption": "free Black New Yorkers own the land, the houses and three churches",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seneca_Village (1825 to 1857; about 225 people, some 50 houses, three churches, a school)",
+            "https://www.centralparknyc.org/locations/seneca-village-site (Viele's map of 1856)",
+            "Builder's estimates: each house, from the plan of 1856 and descriptions"
+          ]
+        },
+        {
+          "from": 1858,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-seneca-village"
+          },
+          "caption": "taken by the city and pulled down for the park",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seneca_Village (the last people had to go in 1857)",
+            "Builder's estimates: each house, from the plan of 1856 and descriptions"
+          ]
+        }
+      ]
     }
   ]
 }

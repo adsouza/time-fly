@@ -22,7 +22,10 @@ mod stalls;
 mod statues;
 mod stonework;
 mod tavern;
+#[cfg(test)]
+mod tests;
 mod theater;
+mod village;
 mod zoo;
 
 use super::*;
@@ -55,6 +58,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "horse-carriages" => carriages::carriages(s),
         "loeb-boathouse" => about(s, [3.5, -1.5], boathouse::boathouse),
         "naumburg-bandshell" => mall::bandshell(s),
+        "seneca-village" => village::seneca_village(s),
         "shakespeare-garden" => gardens::shakespeare(s),
         "strawberry-fields" => imagine::imagine(s),
         "tavern-on-the-green" => tavern::sheepfold(s),

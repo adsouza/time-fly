@@ -3169,3 +3169,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Heckscher Playground: the fence, the building and Umpire Rock are surveyed. The stone hills are drawn from two photographs. Where they stand, and the year they came (1970), are guesses. So is everything in the playground of 1927.
 * Horse carriages: they stand still. How many wait and exactly where are guesses.
 * The Blockhouse: the walls are surveyed. Where the gun ports are is a guess, and so is the flag at the older stops.
+* Seneca Village: the number of houses, the churches and the lanes follow the plan of 1856 and the written record. Every house is made up. Its ground is level, because the hills come with the park.

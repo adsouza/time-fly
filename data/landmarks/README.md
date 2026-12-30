@@ -1600,6 +1600,8 @@ and which of them to leave out.
 - The Blockhouse of 1814
   ([`blockhouse.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/blockhouse.rs)). It has the castle
   icon.
+- Seneca Village ([`village.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/village.rs)), which is
+  gone from 1858, before the park is laid out.
 
 ### Ireland
 

@@ -100,6 +100,7 @@ pub(super) fn middle_shift_m(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy_math::Vec3;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::grid::{Field, RegionSpec};
 
@@ -195,5 +196,68 @@ mod tests {
         assert!((height(0.0, 414.0) - 20.0).abs() < 0.1);
         assert!(grid.inner.falls().patches().iter().all(|p| p.land));
         assert!(park(1850).inner.falls().is_empty());
+    }
+
+    /// Level ground round the park, graded for its sights and with its hills.
+    fn graded_park(year: i32) -> RegionGrid {
+        let entries = &landmarks::table::shipped().entries;
+        let entry = entries.iter().find(|e| e.id == park_ground::PARK).unwrap();
+        let [lat, lon] = entry.anchor;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(year),
+            1,
+        );
+        let flat = vec![20.0; 129 * 129];
+        let field = Field::dry(129, 40_000.0, flat, vec![[0; 4]; 129 * 129]);
+        let mut grid = RegionGrid {
+            spec,
+            inner: field.clone(),
+            apron: field,
+            boulders: Vec::new(),
+        };
+        timefly_core::works::grade(&mut grid, &|_, _| false);
+        futures_lite::future::block_on(lay(&mut grid, &mut ()));
+        grid
+    }
+
+    #[test]
+    fn central_park_s_sights_stand_among_its_hills() {
+        let grid = graded_park(2026);
+        let standing = landmarks::for_region_in(landmarks::table::shipped(), &grid.spec);
+        let find = |id: &str| standing.iter().find(|l| l.entry.id == id).unwrap();
+        let height = |p: DVec2| blended_height_m(&grid, p.x, p.y) - 20.0;
+        // The Mall, on the hill behind it, doesn't fill the way under Bethesda Terrace.
+        let terrace = find("central-park-bethesda-terrace");
+        for u in [-60.0, -40.0, -20.0, 0.0, 40.0] {
+            assert!((height(terrace.point(u, 0.0)) + 0.1).abs() < 0.05, "{u}");
+        }
+        // The Blockhouse has level ground, and its hill falls away close by.
+        let blockhouse = find("central-park-blockhouse");
+        let top = height(blockhouse.centre);
+        assert!((height(blockhouse.point(10.0, 10.0)) - top).abs() < 0.05);
+        let near = blockhouse.point(41.0, 0.0);
+        let hill = park_ground::over(find(park_ground::PARK), near);
+        assert!((height(near) - hill).abs() < 0.1 && top - hill > 5.0);
+    }
+
+    #[test]
+    fn no_rock_of_central_park_hangs_over_the_ground_of_a_sight() {
+        for year in [1900, 1929, 1974, 2026] {
+            let grid = graded_park(year);
+            let standing = landmarks::for_region_in(landmarks::table::shipped(), &grid.spec);
+            let park = standing.iter().find(|l| l.entry.id == park_ground::PARK);
+            let park = park.unwrap();
+            for at in park_ground::ROCKS.cells() {
+                let quad = park_ground::ROCKS.quad(at).unwrap();
+                let mid = quad.iter().sum::<Vec3>() / 4.0;
+                let here = [mid.x, mid.z];
+                let p = park.point(f64::from(mid.x), f64::from(mid.z));
+                let ground = blended_height_m(&grid, p.x, p.y) - 20.0;
+                let gap = park_ground::hill_m(here) - ground;
+                let sides = park_ground::sides_m(here);
+                assert!(gap < sides.max(0.6), "{year} {here:?}: {gap} over {sides}");
+            }
+        }
     }
 }
