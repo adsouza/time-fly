@@ -427,6 +427,26 @@
      "source": "Shore roads of the clearances of 1956-1960; the year is a guess"
     }
    ]
+  },
+  {
+   "id": "paris",
+   "box": [2.25, 48.81, 2.42, 48.905],
+   "opened": "paris.json",
+   "avenues": [
+    {
+     "year": 1906,
+     "names": ["Boulevard Raspail"],
+     "north_of": 48.8427,
+     "south_of": 48.8545,
+     "source": "Opened in pieces, most of them from 1904 to 1906: https://fr.wikipedia.org/wiki/Boulevard_Raspail"
+    },
+    {
+     "year": 1926,
+     "names": ["Boulevard Haussmann"],
+     "south_of": 48.8729,
+     "source": "From the Rue Taitbout to the Boulevard des Italiens, 1926: https://fr.wikipedia.org/wiki/Boulevard_Haussmann"
+    }
+   ]
   }
  ]
 }
