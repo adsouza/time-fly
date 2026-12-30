@@ -28,6 +28,7 @@ mod crossings;
 mod dujiangyan;
 mod fonserannes_locks;
 mod grand_central;
+mod high_level;
 mod long_bien;
 mod narrow_gauge;
 mod oil_rigs;
@@ -414,6 +415,10 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         }
         "long-bien-bridge" => {
             long_bien::long_bien(s, ends);
+            true
+        }
+        "edmonton-high-level-bridge" => {
+            high_level::bridge(s, ends);
             true
         }
         "arromanches-mulberry" => {

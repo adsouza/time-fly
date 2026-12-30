@@ -13,10 +13,20 @@
 //! in ([`FallsPatch::weight`]). The water is that of the last patch over a point: it stands over the
 //! folded ground as deep as it stands over the survey's, and where the patch is dry there is none,
 //! whatever the texels hold.
+//!
+//! **Hilly cities.** A patch of [`FallsPatch::land`] holds a city's hills
+//! ([`crate::city_ground`]) and no water. Each of its nodes has the share of the ground it takes in
+//! place of a water: all of it inland, none on the shore and the lakes, where the ground and the
+//! water stay the fields' own.
 
 use super::grid::NO_WATER_DROP_M;
 use super::grid_codec::{GridDecodeError, Reader, Writer};
 
+/// What a land patch's row holds in place of its base (`FALLS_LAND_BASE_M` in terrain_cdlod.wesl).
+const LAND_BASE_M: f32 = -1.0e6;
+/// How far (m) to each side the light reads the ground on a falls' patch (`terrain_cdlod.wesl`'s
+/// `falls_light_step`). A land patch's own step is its nodes'.
+const FALLS_LIGHT_STEP_M: f32 = 8.0;
 /// `UNDER_BRINK_M` in terrain_cdlod.wesl: how far (m) under a cliff's ground its nodes' water lies.
 const UNDER_BRINK_M: f32 = 3.0;
 /// A node's water in one number an f32 holds exactly: the level in decimetres over the patch's base
@@ -94,7 +104,10 @@ pub struct FallsPatch {
     pub base_m: f32,
     pub columns: u32,
     pub rows: u32,
-    /// Per node, row by row: its height (m) and its water ([`NodeWater::pack`]).
+    /// Whether it holds a city's hills, with no water.
+    pub land: bool,
+    /// Per node, row by row: its height (m) and its water ([`NodeWater::pack`]), or on a land patch
+    /// the share (0 to 1) of the ground it takes.
     pub nodes: Vec<[f32; 2]>,
 }
 
@@ -122,6 +135,14 @@ impl Taps {
 
     fn height_m(&self) -> f32 {
         let [a, b, c, d] = self.nodes.map(|n| n[0]);
+        let top = a + (b - a) * self.fu;
+        let bottom = c + (d - c) * self.fu;
+        top + (bottom - top) * self.fv
+    }
+
+    /// The share of the ground a land patch's nodes take.
+    fn share(&self) -> f32 {
+        let [a, b, c, d] = self.nodes.map(|n| n[1]);
         let top = a + (b - a) * self.fu;
         let bottom = c + (d - c) * self.fu;
         top + (bottom - top) * self.fv
@@ -220,18 +241,39 @@ impl FallsPatch {
         [u * cos - v * sin, u * sin + v * cos]
     }
 
+    /// The place in the region of the node at column `i` of row `j`.
+    pub fn node_at(&self, i: usize, j: usize) -> [f32; 2] {
+        let [hu, hv] = self.half();
+        let (u, v) = (i as f32 * self.step_m - hu, j as f32 * self.step_m - hv);
+        let [x, _, z] = self.local([u, 0.0, v]);
+        [x, z]
+    }
+
+    /// The highest node within `radius` of a point.
+    fn highest(&self, x: f64, z: f64, radius: f64) -> f32 {
+        let ([u, v], [hu, hv]) = (self.own(x as f32, z as f32), self.half());
+        // A square turned to the patch's axes lies in the circle round it.
+        let reach = radius as f32 * std::f32::consts::SQRT_2;
+        let nodes = |at: f32, half: f32, count: u32| {
+            let last = (count - 1) as f32;
+            let low = ((at - reach + half) / self.step_m).floor();
+            let high = ((at + reach + half) / self.step_m).ceil();
+            low.clamp(0.0, last) as usize..=high.clamp(0.0, last) as usize
+        };
+        let (across, down) = (nodes(u, hu, self.columns), nodes(v, hv, self.rows));
+        down.flat_map(|j| &self.nodes[j * self.columns as usize..][across.clone()])
+            .fold(f32::NEG_INFINITY, |a, n| a.max(n[0]))
+    }
+
     /// Every `stride`-th node round its edge: its place in the region and its height.
     pub fn edge_nodes(&self, stride: usize) -> impl Iterator<Item = ([f32; 2], f32)> {
         let (columns, rows) = (self.columns as usize, self.rows as usize);
         let sides = (0..columns)
             .flat_map(move |i| [(i, 0), (i, rows - 1)])
             .chain((0..rows).flat_map(move |j| [(0, j), (columns - 1, j)]));
-        let [hu, hv] = self.half();
-        sides.step_by(stride).map(move |(i, j)| {
-            let (u, v) = (i as f32 * self.step_m - hu, j as f32 * self.step_m - hv);
-            let [x, _, z] = self.local([u, 0.0, v]);
-            ([x, z], self.nodes[j * columns + i][0])
-        })
+        sides
+            .step_by(stride)
+            .map(move |(i, j)| (self.node_at(i, j), self.nodes[j * columns + i][0]))
     }
 
     fn is_sound(&self) -> bool {
@@ -263,9 +305,9 @@ impl FallsGround {
         &self.patches
     }
 
-    /// Whether a patch lies over a point, or within `margin` metres of it.
+    /// Whether a falls' patch lies over a point, or within `margin` metres of it.
     pub fn near(&self, x: f64, z: f64, margin: f64) -> bool {
-        self.patches.iter().any(|p| p.near(x, z, margin))
+        self.patches.iter().any(|p| !p.land && p.near(x, z, margin))
     }
 
     /// The ground at a point where the fields' is `ground` high.
@@ -275,16 +317,37 @@ impl FallsGround {
             if w <= 0.0 {
                 return ground;
             }
-            ground + (p.taps(x, z).height_m() - ground) * w
+            let taps = p.taps(x, z);
+            let w = if p.land { w * taps.share() } else { w };
+            ground + (taps.height_m() - ground) * w
         })
     }
 
-    /// The last patch over a point.
-    fn over(&self, x: f32, z: f32) -> Option<&FallsPatch> {
-        self.patches.iter().rev().find(|p| p.weight(x, z) > 0.0)
+    /// How far (m) to each side of a point the light reads the ground ([`crate::terrain::surface_normal`])
+    /// where the fields' own way is `coarse`: `None` off the patches. On a land patch it goes from
+    /// `coarse` to the nodes' step as the survey takes the ground over.
+    pub fn light_step_m(&self, x: f32, z: f32, coarse: f32) -> Option<f32> {
+        self.patches
+            .iter()
+            .filter_map(|p| {
+                let w = p.weight(x, z);
+                (w > 0.0).then(|| match p.land {
+                    true => coarse + (p.step_m - coarse) * w * p.taps(x, z).share(),
+                    false => FALLS_LIGHT_STEP_M,
+                })
+            })
+            .reduce(f32::min)
     }
 
-    /// The water at a point under a patch.
+    /// The last falls' patch over a point.
+    fn over(&self, x: f32, z: f32) -> Option<&FallsPatch> {
+        self.patches
+            .iter()
+            .rev()
+            .find(|p| !p.land && p.weight(x, z) > 0.0)
+    }
+
+    /// The water at a point under a falls' patch.
     pub fn water(&self, x: f32, z: f32) -> Option<FallsWater> {
         self.over(x, z).map(|p| p.water(&p.taps(x, z)))
     }
@@ -308,8 +371,8 @@ impl FallsGround {
         self.patches
             .iter()
             .filter(|p| p.near(x, z, radius))
-            .flat_map(|p| &p.nodes)
-            .fold(f32::NEG_INFINITY, |a, n| a.max(n[0]))
+            .map(|p| p.highest(x, z, radius))
+            .fold(f32::NEG_INFINITY, f32::max)
     }
 
     /// The bytes it holds, by capacity.
@@ -319,8 +382,8 @@ impl FallsGround {
 
     /// The patches as the shader reads them (`falls_*` in `terrain_cdlod.wesl`), for a buffer whose
     /// next row is `start`: `[patches, 0, 0, 0]`; three rows a patch, `[centre x, z, cos, sin of the
-    /// yaw]`, `[half u, half v, step, shoulder]` and `[columns, rows, first node row, base]`; then
-    /// each patch's nodes, two to a row.
+    /// yaw]`, `[half u, half v, step, shoulder]` and `[columns, rows, first node row, base]`
+    /// ([`LAND_BASE_M`] on a land patch); then each patch's nodes, two to a row.
     pub fn rows(&self, start: usize) -> Vec<[f32; 4]> {
         let mut rows = vec![[self.patches.len() as f32, 0.0, 0.0, 0.0]];
         let mut first = start + 1 + 3 * self.patches.len();
@@ -329,7 +392,8 @@ impl FallsGround {
             let [hu, hv] = p.half();
             rows.push([p.centre[0], p.centre[1], cos, sin]);
             rows.push([hu, hv, p.step_m, p.shoulder_m]);
-            rows.push([p.columns as f32, p.rows as f32, first as f32, p.base_m]);
+            let base = if p.land { LAND_BASE_M } else { p.base_m };
+            rows.push([p.columns as f32, p.rows as f32, first as f32, base]);
             first += p.nodes.len().div_ceil(2);
         }
         for p in &self.patches {
@@ -356,6 +420,7 @@ impl FallsGround {
             }
             w.u32(p.columns);
             w.u32(p.rows);
+            w.u8(u8::from(p.land));
             w.f32s(p.nodes.as_flattened());
         }
     }
@@ -372,6 +437,7 @@ impl FallsGround {
                 base_m: r.f32()?,
                 columns: r.u32()?,
                 rows: r.u32()?,
+                land: r.u8()? != 0,
                 nodes: r.f32s()?.as_chunks().0.to_vec(),
             };
             if !patch.is_sound() {
@@ -383,8 +449,9 @@ impl FallsGround {
     }
 }
 
-/// Two patches, the second lying partly over the first: a river 60 m over a gorge whose own river
-/// runs on, for byte round trips and the shader's checks.
+/// Three patches: a river 60 m over a gorge whose own river runs on, another partly over it, and
+/// north of both a city's hills with a lake among them, for byte round trips and the shader's
+/// checks.
 #[cfg(any(test, feature = "test-tables"))]
 pub fn test_falls(x: f32, z: f32) -> FallsGround {
     let patch = |centre: [f32; 2], yaw_rad: f32, columns: u32, rows: u32| {
@@ -431,13 +498,40 @@ pub fn test_falls(x: f32, z: f32) -> FallsGround {
             base_m: 150.0,
             columns,
             rows,
+            land: false,
             nodes,
         }
     };
     FallsGround::new(vec![
         patch([x, z], 0.4, 61, 40),
         patch([x + 220.0, z + 130.0], -1.1, 33, 51),
+        test_hills(x + 40.0, z - 700.0),
     ])
+}
+
+/// A land patch of hills 40 m high over ground at 150 m, with a lake's share of 0 in the middle.
+#[cfg(any(test, feature = "test-tables"))]
+fn test_hills(x: f32, z: f32) -> FallsPatch {
+    let (columns, rows, step_m) = (61, 47, 24.0);
+    let nodes = (0..rows)
+        .flat_map(|j| (0..columns).map(move |i| (i as f32, j as f32)))
+        .map(|(i, j)| {
+            let hills = 170.0 + 20.0 * (i * 0.6).sin() * (j * 0.45).cos();
+            let lake = ((i - 30.0).hypot(j - 23.0) * step_m / 90.0 - 1.0).clamp(0.0, 1.0);
+            [hills, lake]
+        })
+        .collect();
+    FallsPatch {
+        centre: [x, z],
+        yaw_rad: 0.15,
+        step_m,
+        shoulder_m: 200.0,
+        base_m: 150.0,
+        columns,
+        rows,
+        land: true,
+        nodes,
+    }
 }
 
 #[cfg(test)]
@@ -531,6 +625,35 @@ mod tests {
         // The nodes under it hold the level of the water below, for the surface drawn beside them.
         let under = NodeWater::unpack(nodes[foot][1]);
         assert!(under.speed_mps == 0 && under.level_m < 10.0);
+    }
+
+    #[test]
+    fn a_citys_hills_take_the_ground_by_their_share_and_hold_no_water() {
+        let p = test_hills(0.0, 0.0);
+        let hills = FallsGround::new(vec![p.clone()]);
+        // A node of full share, and the lake's in the middle.
+        let [x, z] = p.node_at(12, 23);
+        assert!((hills.fold(x, z, 30.0) - p.nodes[23 * 61 + 12][0]).abs() < 0.01);
+        assert_eq!(hills.fold(0.0, 0.0, 30.0), 30.0);
+        assert_eq!(hills.fold(2000.0, 0.0, 30.0), 30.0);
+        // To the falls' readers it isn't there.
+        assert!(hills.water(x, z).is_none() && !hills.near(f64::from(x), f64::from(z), 0.0));
+        assert_eq!(hills.relief_share(x, z), 1.0);
+        // The light reads the hills a node to each side, and the lake as the fields' own ground.
+        assert!((hills.light_step_m(x, z, 293.0).unwrap() - 24.0).abs() < 0.01);
+        assert_eq!(hills.light_step_m(0.0, 0.0, 293.0), Some(293.0));
+        assert_eq!(hills.light_step_m(2000.0, 0.0, 293.0), None);
+    }
+
+    #[test]
+    fn the_highest_node_is_told_from_those_near_a_point() {
+        let mut p = test_hills(300.0, -200.0);
+        p.nodes[10 * 61 + 50][0] = 900.0;
+        let hills = FallsGround::new(vec![p.clone()]);
+        let [x, z] = p.node_at(50, 10).map(f64::from);
+        assert_eq!(hills.highest(x - 90.0, z + 90.0, 100.0), 900.0);
+        assert!(hills.highest(x - 400.0, z + 300.0, 100.0) < 200.0);
+        assert_eq!(hills.highest(5000.0, 0.0, 100.0), f32::NEG_INFINITY);
     }
 
     #[test]

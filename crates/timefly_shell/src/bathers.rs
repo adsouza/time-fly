@@ -8,8 +8,8 @@ use std::sync::Arc;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
 use timefly_geom::bathers::{Bather, Design, Fashion, Posed, Shape, drops};
-use timefly_geom::people::Head;
 use timefly_geom::people::figure::BONES;
+use timefly_geom::people::{Head, Skins};
 
 use crate::audio::{Carried, Cue, SoundLoop, Voice};
 use crate::people::{daylit, head_on};
@@ -26,15 +26,15 @@ const NEW_A_FRAME: usize = 6;
 /// The people at the pools of this entity, in its own space.
 #[derive(Component)]
 pub struct Bathers {
-    /// What they wear.
-    fashion: Fashion,
+    /// What they wear, and how light and dark they are.
+    look: (Fashion, Skins),
     all: Vec<(Bather, Option<Entity>)>,
 }
 
 impl Bathers {
-    pub fn new(fashion: Fashion, all: &[Bather]) -> Self {
+    pub fn new(look: (Fashion, Skins), all: &[Bather]) -> Self {
         Bathers {
-            fashion,
+            look,
             all: all.iter().map(|one| (*one, None)).collect(),
         }
     }
@@ -141,7 +141,7 @@ fn come_and_go(
     for (pool, mut bathers, place) in &mut pools {
         let eye = place.affine().inverse().transform_point3(eye);
         // Only what changes is marked as changed.
-        let Bathers { fashion, all } = bathers.bypass_change_detection();
+        let Bathers { look, all } = bathers.bypass_change_detection();
         for (one, there) in all {
             let far = one.at.distance(eye);
             match *there {
@@ -156,7 +156,7 @@ fn come_and_go(
                         &mut meshes,
                         &mut kit,
                         pool,
-                        (*one, one.design(*fashion)),
+                        (*one, one.design(*look)),
                     ));
                 }
                 _ => {}
@@ -286,7 +286,7 @@ mod tests {
             one(30.0, Act::Bask, Kind::Basker),
         ];
         app.world_mut().spawn((
-            Bathers::new(Fashion::Fifties, &all),
+            Bathers::new((Fashion::Fifties, Skins::EVERYONE), &all),
             Transform::default(),
             Visibility::default(),
         ));

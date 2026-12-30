@@ -356,8 +356,9 @@ pub fn river_taps_near(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
 ///
 /// It holds where none of the four is a river texel and each has its own water lower than that
 /// (`level − h`): [`blended_water`] then mixes levels and heights with the same weights, so its
-/// thickness lies between theirs. [`DRY_ROUNDING_M`] covers the mixing's rounding. The band
-/// where the apron blends in and the ground features' reach are left to the full reading.
+/// thickness lies between theirs. [`DRY_ROUNDING_M`] covers the mixing's rounding. On a city's
+/// surveyed ground, which may lie lower than the texels', it must hold over that ground too. The
+/// band where the apron blends in and the ground features' reach are left to the full reading.
 pub fn plainly_dry(grid: &RegionGrid, x_m: f64, z_m: f64, below_m: f32) -> bool {
     let inner = &grid.inner;
     let bare = || {
@@ -365,13 +366,21 @@ pub fn plainly_dry(grid: &RegionGrid, x_m: f64, z_m: f64, below_m: f32) -> bool 
             && inner.level_ground().near(x_m, z_m).next().is_none()
             && !inner.falls().near(x_m, z_m, 1.0)
     };
+    let folded = |h: f32| inner.falls().fold(x_m as f32, z_m as f32, h);
+    let below_m = below_m + DRY_ROUNDING_M;
     if let Some(h) = shore_height_m(grid, x_m, z_m) {
-        return h > below_m + DRY_ROUNDING_M && bare();
+        return folded(h) > below_m && bare();
     }
     let (levels, heights) = (inner.water_level_m(), inner.elevation_m());
-    let dry =
-        |&i: &usize| levels[i] - heights[i] < -(below_m + DRY_ROUNDING_M) && !inner.is_river(i);
-    blend_weight(grid, x_m, z_m) <= 0.0 && taps(inner, x_m, z_m).0.iter().all(dry) && bare()
+    let dry = |&i: &usize| levels[i] - heights[i] < -below_m && !inner.is_river(i);
+    let at = taps(inner, x_m, z_m);
+    if blend_weight(grid, x_m, z_m) > 0.0 || !at.0.iter().all(dry) || !bare() {
+        return false;
+    }
+    let highest =
+        at.0.iter()
+            .fold(f32::NEG_INFINITY, |a, &i| a.max(levels[i]));
+    inner.falls().is_empty() || folded(mix_taps(at, |i| heights[i])) - highest > below_m
 }
 
 /// More than the mixing of [`plainly_dry`]'s four texels can round (m): an f32 height on Earth
@@ -622,15 +631,14 @@ pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64
             && c.near(x_m, z_m, 0.)
     };
     let features = grid.ground_features().iter().filter(shaped);
-    let falls = grid.inner.falls().near(x_m, z_m, 0.).then_some(8.);
-    let steps = features.map(|c| c.light_step_m()).chain(falls);
-    let e = if let Some(step) = steps.reduce(f32::min) {
-        f64::from(step)
-    } else if x_m.abs().max(z_m.abs()) < e1 {
+    let coarse = if x_m.abs().max(z_m.abs()) < e1 {
         grid.inner.spacing_m()
     } else {
         grid.apron.spacing_m()
     };
+    let falls = (grid.inner.falls()).light_step_m(x_m as f32, z_m as f32, coarse as f32);
+    let steps = features.map(|c| c.light_step_m()).chain(falls);
+    let e = steps.reduce(f32::min).map_or(coarse, f64::from);
     let west = lit_height_m(grid, x_m - e, z_m);
     let east = lit_height_m(grid, x_m + e, z_m);
     let north = lit_height_m(grid, x_m, z_m - e);

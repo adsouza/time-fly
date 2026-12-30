@@ -6,7 +6,7 @@ use crate::people::figure::BONES;
 use crate::people::shape::{Torso, ball};
 use crate::people::swimwear::{Cut, Swimsuit, bare_foot};
 use crate::people::{
-    Build, Folk, Glasses, Hat, Head, Headgear, Layers, Length, Look, Rgb, Surface, roll,
+    Build, Folk, Glasses, Hat, Head, Headgear, Layers, Length, Look, Rgb, Skins, Surface, roll,
 };
 
 /// From the hips up to the foot of the neck (m).
@@ -75,6 +75,8 @@ impl Kind {
 pub struct Design {
     pub kind: Kind,
     pub fashion: Fashion,
+    /// How light and dark the people about are.
+    pub skins: Skins,
     pub k: u8,
 }
 
@@ -158,11 +160,12 @@ const CAPS: [Rgb; 6] = [
 
 impl Design {
     /// The one that `seed` picks.
-    pub fn new(kind: Kind, fashion: Fashion, seed: u64) -> Self {
+    pub fn new(kind: Kind, (fashion, skins): (Fashion, Skins), seed: u64) -> Self {
         let k = roll(seed, 201) * f32::from(kind.count());
         Design {
             kind,
             fashion,
+            skins,
             k: k as u8,
         }
     }
@@ -186,7 +189,10 @@ impl Design {
 
     pub fn look(self) -> Look {
         let female = self.is_female();
-        let folk = Folk::everyone(self.fashion.year()).women(f32::from(u8::from(female)));
+        let folk = Folk {
+            skin: self.skins,
+            ..Folk::everyone(self.fashion.year()).women(f32::from(u8::from(female)))
+        };
         let look = match self.kind {
             Kind::Child => Look::child(self.seed(), folk),
             _ => Look::new(self.seed(), folk),

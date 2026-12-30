@@ -95,12 +95,12 @@ timefly_shell,landmarks::tests::mine::the_fly_goes_in_by_the_mouth_to_the_great_
 timefly_shell,landmarks::tests::mine::the_fly_goes_in_past_the_big_wheel_to_the_island_in_the_lake,13
 timefly_shell,landmarks::tests::mine::the_fly_goes_in_past_the_mosque_and_over_the_bridge_of_salt,12
 timefly_shell,landmarks::tests::mine::the_fly_goes_in_past_the_swords_to_the_great_crystals,13
-timefly_shell,landmarks::tests::mine::the_fly_goes_through_a_slot_of_ore_and_down_to_the_next,7
+timefly_shell,landmarks::tests::mine::the_fly_goes_through_a_slot_of_ore_and_down_to_the_next,8
 timefly_shell,landmarks::tests::mine::the_fly_goes_through_the_opal_mine_and_into_the_home,9
 timefly_shell,subway::ride::tests::a_ride_goes_from_station_to_station_under_the_ground_and_over_it,22
 timefly_shell,subway::ride::tests::a_ride_goes_to_coney_island_and_back,27
 timefly_shell,subway::ride::tests::a_shuttle_goes_back_and_forth,8
-timefly_shell,volcano::tests::each_burst_booms_at_any_frame_rate,14
+timefly_shell,volcano::tests::each_burst_booms_at_any_frame_rate,18
 timefly_ui,ui::key_strip::tests::hud_rows::a_position_on_two_lines_has_no_empty_room_beside_it,11
 timefly_ui,ui::key_strip::tests::hud_rows::held_sideways_the_middle_of_the_screen_is_clear,11
 timefly_ui,ui::key_strip::tests::hud_rows::held_sideways_the_position_goes_beside_the_compass_and_then_the_compass_goes,20

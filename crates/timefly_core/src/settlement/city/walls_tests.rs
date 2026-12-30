@@ -490,7 +490,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 84);
+    assert_eq!(walls.len(), 85);
     let ids: std::collections::HashSet<_> = walls.iter().map(|w| &w.id).collect();
     assert_eq!(ids.len(), walls.len(), "a wall listed twice");
     let all = Sections::parse(include_bytes!(
@@ -1657,4 +1657,23 @@ fn a_wall_over_the_water_is_pulled_back_to_its_bank() {
     );
     // Too short a ring is no wall.
     assert_eq!(pull_off_banks(&grid, &fp, &ring[..3]), ring[..3]);
+}
+
+/// Montreal's stone wall stood at the 1776 stop and had come down by 1820.
+#[test]
+fn montreal_keeps_its_stone_wall_until_the_nineteenth_century() {
+    let standing = |year: i32| {
+        traced_standing(YearCe::year(year), [45.5058, -73.5551], 500.0)
+            .map(|s| s.build)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(standing(1700), []);
+    // Eight runs, one between each gate and the next.
+    assert_eq!(standing(1776), [Build::Masonry; 8]);
+    assert_eq!(standing(1820), []);
+    let grid = flat_grid(45.5031, -73.5545, 1776);
+    let footprints = region_footprints(&grid);
+    let town = footprints.iter().find(|f| f.name == "Montreal").unwrap();
+    let city = city_of(town, YearCe::year(1776)).expect("recorded Montreal");
+    assert!(traced_standing_for(city, YearCe::year(1776)).is_some());
 }

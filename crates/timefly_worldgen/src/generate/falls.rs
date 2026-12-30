@@ -1,5 +1,6 @@
 //! Lays the surveyed ground of the great waterfalls ([`timefly_core::falls`]) into the regions that
 //! hold them: cliff, river above and river below, over whatever the fields have there.
+//! [`super::city_ground`] lays the hilly cities' ground the same way, before them.
 
 use timefly_core::deep_time::YearsBp;
 use timefly_core::falls::{self, Falls};
@@ -13,7 +14,7 @@ use timefly_core::works::MAX_GRADED_STEP_M;
 
 /// Up to this many years ago the fields' ground is today's, to the metre. Before that the sea's
 /// level and the ice's weight have moved it, and a patch moves with the ground round it...
-const SAME_GROUND_YEARS: f64 = 3_000.0;
+pub(super) const SAME_GROUND_YEARS: f64 = 3_000.0;
 /// ...where the two differ by more (m) than the fields' smoothing accounts for.
 const MOVED_M: f32 = 6.0;
 /// How many of a patch's edge nodes apart the two are compared.
@@ -25,6 +26,8 @@ pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint)
         return;
     }
     let basis = grid.spec.frame().basis();
+    // The falls' patches come first: `falls::standing` counts on it.
+    let cities = grid.inner.falls().patches().to_vec();
     let mut patches = Vec::new();
     for falls in falls::all() {
         if !within(grid, &basis, falls) {
@@ -40,6 +43,7 @@ pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint)
         }
         patches.extend(laid);
     }
+    patches.extend(cities);
     grid.inner.set_falls(FallsGround::new(patches));
 }
 
@@ -59,9 +63,17 @@ fn moved_m(grid: &RegionGrid, patches: &[FallsPatch], age: YearsBp) -> f32 {
     if age.0 <= SAME_GROUND_YEARS {
         return 0.0;
     }
-    let mut differences: Vec<f32> = patches
-        .iter()
-        .flat_map(|p| p.edge_nodes(EDGE_STRIDE))
+    let edges = patches.iter().flat_map(|p| p.edge_nodes(EDGE_STRIDE));
+    middle_shift_m(grid, edges)
+}
+
+/// How far (m) the blended ground stands over surveyed heights in the middle of `places`: 0 where
+/// that is no more than its smoothing.
+pub(super) fn middle_shift_m(
+    grid: &RegionGrid,
+    places: impl Iterator<Item = ([f32; 2], f32)>,
+) -> f32 {
+    let mut differences: Vec<f32> = places
         .map(|([x, z], h)| blended_height_m(grid, f64::from(x), f64::from(z)) - h)
         .collect();
     let middle = differences.len() / 2;

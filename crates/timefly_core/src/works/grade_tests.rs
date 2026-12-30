@@ -1,6 +1,7 @@
 use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::region::falls_ground::{FallsGround, FallsPatch};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
 use crate::region::ground_feature::GroundFeature;
 use crate::works::grade::{MAX_SHOULDER_M, SHOULDER_GRADE, raised_ground};
@@ -910,7 +911,7 @@ fn lalibela_church_floor_is_cut_below_the_original_surface() {
 }
 
 /// Sutro Tower's pad, whose height is the mean ground under it, lies on top of the hill that
-/// Twin Peaks' knobs restore, not at the bottom of a pit through it.
+/// a city's survey restores, not at the bottom of a pit through it.
 #[test]
 fn a_landmark_on_a_restored_hill_stands_on_top_of_it() {
     let mut g = grid(2026, 37.75523, -122.45284);
@@ -923,6 +924,23 @@ fn a_landmark_on_a_restored_hill_stands_on_top_of_it() {
         .find_map(Pad::of)
         .unwrap();
     assert_eq!(sutro.height_m, None);
+    // A round hill 160 m high, as steep as the real one.
+    let nodes = (0..81 * 81).map(|i| {
+        let from_top = f32::hypot((i % 81) as f32 - 40.0, (i / 81) as f32 - 40.0) * 24.0;
+        [coarse + (160.0 - 0.3 * from_top).max(0.0), 1.0]
+    });
+    let hill = FallsPatch {
+        centre: [sutro.centre.x as f32, sutro.centre.y as f32],
+        yaw_rad: 0.0,
+        step_m: 24.0,
+        shoulder_m: 100.0,
+        base_m: 0.0,
+        columns: 81,
+        rows: 81,
+        land: true,
+        nodes: nodes.collect(),
+    };
+    g.inner.set_falls(FallsGround::new(vec![hill]));
     grade(&mut g, &nowhere_wet);
     let ground = |p: DVec2| raised_ground(&g.inner, g.ground_features(), p).unwrap();
     let top = ground(sutro.centre);

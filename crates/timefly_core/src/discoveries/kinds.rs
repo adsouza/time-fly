@@ -385,7 +385,7 @@ fn no_canyon(id: &str) -> bool {
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
 /// town, or that hold a great waterfall, which counts itself. Most of those bear their falls' own id.
-const NOT_CANYONS: [&str; 41] = [
+const NOT_CANYONS: [&str; 42] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -427,6 +427,7 @@ const NOT_CANYONS: [&str; 41] = [
     "auyan-tepui",
     "hvita",
     "nachi",
+    "edmonton",
 ];
 
 /// `family/variant`, the variant in lower case.
