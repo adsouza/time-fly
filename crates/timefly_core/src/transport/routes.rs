@@ -1,13 +1,13 @@
-//! The stops of the subway routes of New York and Beijing in the order their trains come to them, and where a train
-//! that a fly rides goes on to ([`onward`]).
+//! The stops of the subway routes in the order their trains come to them, and where a train that a
+//! fly rides goes on to ([`onward`]).
 //!
 //! A station's own trains ([`super::subway::trains`]) come out of the dark and go into it again,
 //! and those of the elevated lines ([`super::elevated::trips`]) end where their tracks go under.
 //! Nobody can tell which train is which there, so a ride joins them: what leaves a station is what
 //! comes next into the one that its route goes on to.
 //!
-//! New York's order is today's, kept by hand in the MTA's stop numbers; Beijing's is in its table,
-//! where two lines go round. Which of these stations a route
+//! New York's order is today's, kept by hand in the MTA's stop numbers; the other cities' are in
+//! their tables, where two lines of Beijing's go round. Which of these stations a route
 //! stops at is the stations' own ([`Station::routes`](super::subway::Station::routes)). In an
 //! earlier year it is the same route over the stations that were open.
 
@@ -18,7 +18,7 @@ use bevy_math::DVec2;
 
 use super::elevated;
 use super::subway;
-use super::subway::beijing;
+use super::subway::cities;
 use super::subway::trains::Service;
 use crate::deep_time::CalendarYear;
 
@@ -98,7 +98,7 @@ static ALL: LazyLock<Vec<Way>> = LazyLock::new(|| {
         .enumerate()
         .map(|(i, s)| (s.stop.as_str(), i))
         .collect();
-    let beijings = beijing::lines().iter().map(|line| Way {
+    let others = cities::lines().iter().map(|line| Way {
         route: &line.route,
         stops: line
             .stops
@@ -107,7 +107,7 @@ static ALL: LazyLock<Vec<Way>> = LazyLock::new(|| {
             .collect(),
         round: line.round,
     });
-    ways.chain(beijings).collect()
+    ways.chain(others).collect()
 });
 
 /// The stations a word of [`WAYS`] stands for, in the order of their numbers.
@@ -141,10 +141,10 @@ impl Stop {
         routes.iter().map(String::as_str)
     }
 
-    /// Its name as the signs have it.
-    pub fn name(self) -> &'static str {
+    /// Its name as the signs have it in `year`.
+    pub fn name(self, year: CalendarYear) -> &'static str {
         match self {
-            Stop::Under(i) => subway::stations()[i].sign(),
+            Stop::Under(i) => subway::stations()[i].sign(year),
             Stop::Raised(i) => &elevated::stations()[i].name,
         }
     }
@@ -357,11 +357,12 @@ mod tests {
             for pair in way.stops.windows(2) {
                 let far = pair[0].place().distance(pair[1].place());
                 // The longest is the A's over the bay; the B's and the Q's leaves out the stations
-                // in the open cut of the Brighton line. Beijing's go past its stations in the open.
-                let most = if way.route.starts_with("BJ") {
-                    40_000.0
-                } else {
-                    12_000.0
+                // in the open cut of the Brighton line. The other cities' go past their stations in
+                // the open.
+                let most = match way.route.get(..2) {
+                    Some("BJ" | "SL") => 40_000.0,
+                    Some(_) => 25_000.0,
+                    None => 12_000.0,
                 };
                 assert!(
                     (150.0..most).contains(&far),
@@ -429,12 +430,12 @@ mod tests {
             .position(|s| s.zh.as_deref() == Some("动物园"));
         let zoo = Stop::Under(zoo.expect("the zoo"));
         let south = bound_for("BJ4", 0, NOW, zoo, DVec2::NEG_Y, None);
-        assert_eq!(south.map(Stop::name), Some("公益西桥"));
+        assert_eq!(south.map(|s| s.name(NOW)), Some("公益西桥"));
     }
 
     #[test]
     fn a_ride_goes_round_every_line() {
-        for year in [1929, 1950, 1974, 1991, 2026].map(CalendarYear) {
+        for year in [1900, 1929, 1950, 1974, 1991, 2026].map(CalendarYear) {
             for way in ALL.iter() {
                 let stops = way.stops.iter().filter(|s| s.is_open(year));
                 let stops: Vec<Stop> = stops.copied().collect();
@@ -459,7 +460,7 @@ mod tests {
     #[test]
     fn the_lines_join_above_the_ground_and_under_it() {
         use crate::transport::elevated::trips::runs;
-        for year in [1929, 1950, 1974, 1991, 2026].map(CalendarYear) {
+        for year in [1900, 1929, 1950, 1974, 1991, 2026].map(CalendarYear) {
             let runs = runs(year);
             let met = |to| runs.iter().any(|r| r.comes_to() == Some(to));
             for way in ALL.iter() {
@@ -500,7 +501,7 @@ mod tests {
     /// Every train that stops has somewhere to go.
     #[test]
     fn every_train_goes_on() {
-        for year in [1929, 1950, 1974, 1991, 2026].map(CalendarYear) {
+        for year in [1900, 1929, 1950, 1974, 1991, 2026].map(CalendarYear) {
             for (index, station) in subway::stations().iter().enumerate() {
                 if !station.is_open(year) {
                     continue;

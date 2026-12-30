@@ -29,8 +29,13 @@ struct Rider {
 impl Rider {
     /// In the hall `hall` of the underground station `stop`.
     fn at(stop: &str, hall: usize, year: i32) -> Self {
+        Self::in_region([40.70, -73.98], stop, hall, year)
+    }
+
+    /// The same in the region about `middle`.
+    fn in_region(middle: [f64; 2], stop: &str, hall: usize, year: i32) -> Self {
         let station = stations().iter().find(|s| s.stop == stop).expect("a stop");
-        let (year, middle) = (CalendarYear(year), [40.70, -73.98]);
+        let year = CalendarYear(year);
         let grid = region(middle[0], middle[1], year.0, |_, _| GROUND_M as f32);
         let basis = grid.spec.frame().basis();
         let mut app = scene_app(&grid);
@@ -41,11 +46,13 @@ impl Rider {
             .init_resource::<FlyState>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO))
             .add_systems(Update, sync);
-        let decks = Decks::new(&basis, year, |_| GROUND_M).expect("the lines");
-        app.world_mut().spawn(ElevatedLines {
-            decks: Arc::new(decks),
-            rails: Arc::default(),
-        });
+        // Only New York has them.
+        if let Some(decks) = Decks::new(&basis, year, |_| GROUND_M) {
+            app.world_mut().spawn(ElevatedLines {
+                decks: Arc::new(decks),
+                rails: Arc::default(),
+            });
+        }
         let site = station.site(&basis).expect("near");
         let hall = &station.halls[hall];
         let [low, high] = hall.platforms[0];
@@ -54,9 +61,12 @@ impl Rider {
             DVec3::new(p.x, GROUND_M - hall.depth + 1.0, p.y);
         let under = stations().iter().filter(|s| s.is_open(year));
         let under = under.flat_map(|s| {
-            let site = s.site(&basis).expect("near");
+            let Some(site) = s.site(&basis) else {
+                return Vec::new();
+            };
             let middles = s.halls.iter().map(|h| h.point(h.length_m() / 2.0, 0.0));
-            middles.map(move |middle| (s.stop.as_str(), site.at(middle)))
+            let named = middles.map(|middle| (s.stop.as_str(), site.at(middle)));
+            named.collect::<Vec<_>>()
         });
         let raised = elevated::near_by(&basis, year, DVec2::ZERO, 1e5);
         let raised = raised
@@ -294,4 +304,42 @@ fn a_long_tunnel_is_cut_short_smoothly() {
         ..cut
     };
     assert_eq!(short.at(300.0), 300.0);
+}
+
+/// The doors along a platform in Beijing are shut while no train stands there. They open with
+/// the train's, so that the fly gets aboard, and stay behind as it rides on.
+#[test]
+fn the_platforms_doors_open_with_the_trains() {
+    let mut rider = Rider::in_region([39.93, 116.41], "BJ5-10", 0, 2026);
+    // The heights (m) of the screens' parts within the fly's reach.
+    let gates = |rider: &Rider| {
+        let parts = rider.walls().iter().filter_map(|o| match *o {
+            Obstacle::OrientedBox { half_m, .. } => {
+                let high = half_m.y * 2.0;
+                [2.55f32, 0.45]
+                    .iter()
+                    .any(|h| (h - high).abs() < 1e-4)
+                    .then_some(high)
+            }
+            _ => None,
+        });
+        parts.collect::<Vec<_>>()
+    };
+    let is_shut = |parts: &[f32]| !parts.is_empty() && parts.iter().all(|h| *h > 2.0);
+    let mut shut = gates(&rider);
+    for _ in 0..1_000 {
+        if is_shut(&shut) {
+            break;
+        }
+        rider.step();
+        shut = gates(&rider);
+    }
+    assert!(is_shut(&shut), "{shut:?}");
+    rider.board(0);
+    let open = gates(&rider);
+    let lintels = open.iter().filter(|h| **h < 1.0).count();
+    assert!(lintels > 0 && open.len() > shut.len(), "{open:?}");
+    let next = rider.ride();
+    assert!(["BJ5-09", "BJ5-11"].contains(&next), "{next}");
+    assert!(gates(&rider).iter().any(|h| *h < 1.0));
 }

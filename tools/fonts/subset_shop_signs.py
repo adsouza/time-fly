@@ -5,9 +5,9 @@
 """Build Noto Sans Bold font subsets covering every commercial streetfront shop sign across all
 supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`), every
 street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`), every
-newspaper's headlines (`crates/timefly_core/src/settlement/city/newspapers/words/`), what Beijing's
-advertisements say (`crates/timefly_core/src/ads/zh.rs`) and the landmarks' names on New York's
-street kiosks (`data/landmarks/landmarks.json`).
+newspaper's headlines (`crates/timefly_core/src/settlement/city/newspapers/words/`), what the
+advertisements say in Chinese and Korean (`crates/timefly_core/src/ads/`) and the landmarks' names
+on New York's street kiosks (`data/landmarks/landmarks.json`).
 
 Re-running with the same pins writes byte-identical files (no timestamps; `recalcTimestamp` off):
 
@@ -32,7 +32,7 @@ from fetch_and_subset import rename_family
 
 ROOT = Path(__file__).resolve().parents[2]
 TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
-ADS = ROOT / "crates/timefly_core/src/ads/zh.rs"
+ADS = {face: ROOT / f"crates/timefly_core/src/ads/{of}.rs" for face, of in (("SC", "zh"), ("KR", "ko"))}
 VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
 PAPERS_DIR = ROOT / "crates/timefly_core/src/settlement/city/newspapers/words"
 LANDMARKS = ROOT / "data/landmarks/landmarks.json"
@@ -199,8 +199,8 @@ def main() -> None:
             raise ValueError(f"{name}: sha256 {actual} != pinned {digest}")
 
         spoken = "\n".join(voices[voice] for voice in VOICES[name])
-        if name == "SC":
-            spoken += ADS.read_text(encoding="utf-8")
+        if name in ADS:
+            spoken += ADS[name].read_text(encoding="utf-8")
         if name == "NotoSans":
             keep = with_decompositions(
                 collect_codepoints(stems, non_ascii_only=False)
