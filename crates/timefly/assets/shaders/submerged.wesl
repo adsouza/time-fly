@@ -28,7 +28,8 @@ struct SubmergedLook {
     // What shines of itself (`Glow`): the light its lights always give, how much its combs split
     // the daylight, the light of their flash, and how clear its body is. All 0 for what doesn't.
     glow: vec4<f32>,
-    // x: the least light a surface shows where it faces the eye, in the same measure.
+    // x: the least light a surface shows where it faces the eye, in the same measure; yz: how far
+    // the current has carried the water past the ground (m, x and z), for what sways in it.
     facing: vec4<f32>,
 }
 
@@ -51,7 +52,8 @@ struct SubmergedVertexOutput {
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: SubmergedLook;
 
 // Where the water has carried a soft thing at `p` (render space), -1 to 1 along x and z: a slow
-// swell that passes over the bed, and a quicker flutter of each leaf's own.
+// swell that passes over the bed, and a quicker flutter of each leaf's own. `p` runs with the
+// current, so a fast river whips them.
 fn sway(p: vec3<f32>, t: f32) -> vec2<f32> {
     let swell = sin(0.9 * t - 0.42 * p.x - 0.27 * p.z);
     let across = sin(0.63 * t + 0.31 * p.x - 0.36 * p.z + 1.7);
@@ -105,7 +107,8 @@ fn vertex(in: Vertex) -> SubmergedVertexOutput {
         world_from_local, vec4<f32>(position, 1.0),
     );
     if give > 0.0 && !bends {
-        let moved = give * sway(world.xyz, globals.time);
+        let at = world.xyz - vec3<f32>(look.facing.y, 0.0, look.facing.z);
+        let moved = give * sway(at, globals.time);
         world.x += moved.x;
         world.z += moved.y;
         // A leaf bows as it leans.
