@@ -2406,12 +2406,19 @@ past must stand for most of the track's years. The mouths are a zlib stream of
 way in, in 1/256 turns anticlockwise from east.
 [Their bake](../tools/bakers/bake_rail_mouths.py) reads about 8 GB of Overture's release.
 
-[The bake](../tools/bakers/rail_joins.py) also joins broken tracks, since a train follows only
-tracks that share an end. The zoom-10 lines are cut at every map tile, shift by up
-to 10 m and lack short pieces. A track that ends in the open gets a joint to one up to 90 m
-ahead that lines up with it, at a height within 1 m. Corners between two tracks on
-the ground become curves. The added track is a guess, not a survey. Tracks without trains stay as
-they were, and so do those by landmark models that fit their own rails to
+The main lines come from map tiles of zoom 12 (about 10 km wide at the equator). Each tile's
+tracks run about 120 m into the next tile and stop, up to 10 m beside that tile's own copies of
+them. [The bake](../tools/bakers/rail_seams.py) cuts them at the edge of their tile and brings the
+two sides together there, in order, so that parallel tracks never swap places. That closes
+244,043 seams.
+
+[It](../tools/bakers/rail_joins.py) also joins other broken tracks, since a train follows only
+tracks that share an end, and the source lacks short pieces. A track that ends in the open gets
+a joint to one up to 90 m ahead that lines up with it, at a height within 1 m. Corners between
+two tracks on the ground become curves. The added track is a guess, not a survey. Disused
+sidings, which come from the full survey, get a joint to the simplified line they left in the
+same way, but keep their corners. Other tracks without trains stay as they were, and so do
+those by landmark models that fit their own rails to
 these (`exact_sites`). Where the source has a longer gap, or a line
 really ends, trains stop, stand for a while and go back.
 

@@ -44,7 +44,7 @@ mod prelude {
 }
 
 pub const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
-/// Largest raw tile in the pinned bake is 4,058,936 bytes.
+/// Largest raw tile in the pinned bake is 3,932,492 bytes.
 pub const RADIUS: f64 = 6000.;
 pub const TRAM_RADIUS: f64 = 2200.;
 pub const RESERVE_RADIUS: f64 = 9000.;

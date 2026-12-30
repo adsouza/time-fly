@@ -126,9 +126,9 @@ class UrbanRail(unittest.TestCase):
 
     def test_grade_replaces_only_its_own_edge_and_preserves_service(self):
         tracks = [
-            ((0.0, 0.0), (0.001, 0.0), 1, "rail"),
-            ((0.001, 0.0), (0.01, 0.0), 4, "rail"),
-            ((0.01, 0.0), (0.02, 0.0), 3, "rail"),
+            ((0.0, 0.0), (0.001, 0.0), 1, "rail", 0),
+            ((0.001, 0.0), (0.01, 0.0), 4, "rail", 1),
+            ((0.01, 0.0), (0.02, 0.0), 3, "rail", 1),
         ]
         pieces = [
             (((100, 0), (400, 0), rail.GROUND, 0.0), 1),
@@ -143,12 +143,13 @@ class UrbanRail(unittest.TestCase):
             viaducts.write_grades(path / "grades.zlib", rail._profiles(pieces))
             rows = list(bake_railways.graded_tracks(None, path))
             self.assertEqual([r[3] for r in rows], [1, 4, 4, 4, 4, 4, 3])
+            self.assertEqual([r[4] for r in rows], [0, 1, 1, 1, 1, 1, 1])
             self.assertEqual(
                 [r[2] >> 12 for r in rows],
                 [0, 0, rail.EARTH, rail.CONCRETE, rail.EARTH, 0, 0],
             )
             self.assertTrue(all(a[1] == b[0] for a, b in zip(rows, rows[1:])))
-            tracks[1] = ((0.001, 0.0), (0.02, 0.0), 4, "rail")
+            tracks[1] = ((0.001, 0.0), (0.02, 0.0), 4, "rail", 1)
             with self.assertRaisesRegex(ValueError, "does not end"):
                 list(bake_railways.graded_tracks(None, path))
 

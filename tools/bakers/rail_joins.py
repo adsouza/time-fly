@@ -1,7 +1,7 @@
 """Join railway tracks where the source breaks them, so that trains can run on.
 
-The present-day tracks were drawn for a small-scale map (zoom 10). Their lines are cut at every
-map tile, short pieces are missing, tracks shift by up to 10 m and curves become corners. A
+The present-day tracks were drawn for a small-scale map (zoom 10). Short pieces are missing,
+tracks shift by up to 10 m and curves become corners (rail_seams.py closes the seams first). A
 train follows tracks that share an end, so it would reach the end of its line at each break.
 Tracks that end because they go into a tunnel are marked instead, and stay as they are.
 
@@ -29,6 +29,8 @@ SWITCH, CORNER = 0.82, 0.3
 # How far ahead a broken track looks for the next, and how much farther ahead than to
 # the side: a train changes track no more sharply than this.
 AHEAD_M, SLANT = 90.0, 2.5
+# No train hurries a siding's switch, but one this gentle looks like one.
+SIDING_SLANT = 6.0
 # A track that ends this close to another lies on it.
 SAME_M = 1.2
 # A joint leads onto at least this much track.
@@ -50,8 +52,10 @@ _PLAIN = ~MOUTH.sum()
 
 
 def _network(kind):
-    """The tracks a train can share: match timefly_railways::traffic::route::network."""
-    return np.where(np.isin(kind & 15, (1, 3, 4)), 1, kind & 15) | (kind & 48)
+    """The tracks a train can share: match timefly_railways::traffic::route::network. Zero where
+    no train runs."""
+    shared = np.where(np.isin(kind & 15, (1, 3, 4)), 1, kind & 15) | (kind & 48)
+    return np.where(kind & 15, shared, 0)
 
 
 def _leads(net, onto):
@@ -67,10 +71,12 @@ def _level(word, dated, last):
 
 
 class _Ends:
-    """Both ends of every edge that trains use, and the pairs that meet."""
+    """Both ends of every edge in a network, by default those that trains use, and the pairs that
+    meet."""
 
-    def __init__(self, edges):
-        used = np.flatnonzero(edges[:, CLASS] & 15)
+    def __init__(self, edges, net=None):
+        net = _network(edges[:, CLASS]) if net is None else net
+        used = np.flatnonzero(net)
         self.edge = np.repeat(used, 2)
         self.last = np.tile([False, True], len(used))
         e = edges[self.edge]
@@ -83,7 +89,7 @@ class _Ends:
         self.length = np.hypot(*d.T)
         self.out = d / self.length[:, None]
         self.length *= UNIT_M
-        self.net = _network(e[:, CLASS])
+        self.net = net[self.edge]
         self.dated = e[:, START] != 0
         self.years = np.where(self.dated[:, None], e[:, [START, WORD]], [0, 1])
         self.level = _level(e[:, WORD], self.dated, self.last)
@@ -175,10 +181,10 @@ def mark(edges, mouths):
     return edges
 
 
-def _targets(ends, dead, years, some, edges):
+def _targets(ends, dead, years, some, edges, slant):
     """For each dead end that has one, the place on another track to go on to:
     (index into `dead`, edge, how far along it, how far away)."""
-    rows = np.flatnonzero(edges[:, CLASS] & 15)
+    rows = ends.edge[::2]
     e = edges[rows]
     tree = shapely.STRtree(shapely.linestrings(e[:, :4].reshape(-1, 2, 2)))
     reach = AHEAD_M / UNIT_M
@@ -201,7 +207,7 @@ def _targets(ends, dead, years, some, edges):
     dated = e[t, START] != 0
     span = np.where(dated[:, None], e[t][:, [START, WORD]], [0, 1])
     good = (
-        _leads(ends.net[dead[k]], _network(e[t, CLASS]))
+        _leads(ends.net[dead[k]], ends.net[2 * t])
         & (dated == ends.dated[dead[k]])
         & (np.abs(run) >= SWITCH * length)
         & (span[:, 0] < years[k, 1])
@@ -216,8 +222,8 @@ def _targets(ends, dead, years, some, edges):
     beside = np.abs(level0) <= SAME_M
     with np.errstate(divide="ignore", invalid="ignore"):
         first = np.maximum(
-            np.where(1 - SLANT * slope > 0, SLANT * level0 / (1 - SLANT * slope), 1e9),
-            np.where(1 + SLANT * slope > 0, -SLANT * level0 / (1 + SLANT * slope), 1e9),
+            np.where(1 - slant * slope > 0, slant * level0 / (1 - slant * slope), 1e9),
+            np.where(1 + slant * slope > 0, -slant * level0 / (1 + slant * slope), 1e9),
         )
     lo, hi = ahead.min(1), ahead.max(1)
     first = np.maximum(np.where(beside, 0, first), lo)
@@ -230,7 +236,7 @@ def _targets(ends, dead, years, some, edges):
     gap = np.hypot(first, aside)
     along = np.sign(run)
     cos_there = np.where(
-        gap > 0.6,
+        gap > SAME_M,
         (first * run + aside * slip) * along / np.maximum(gap * length, 1e-9),
         np.abs(run) / length,
     )
@@ -247,7 +253,7 @@ def _targets(ends, dead, years, some, edges):
         & (first >= -0.5)
         & (gap <= AHEAD_M)
         & (cos_there >= 0.86)
-        & (gap * SWITCH <= np.maximum(first, 0) + 0.6)
+        & ((gap <= SAME_M) | (gap * SWITCH <= np.maximum(first, 0) + 0.6))
         & (np.abs(height - ends.level[dead[k]]) <= 2)
         & (onward + 100 * some[at_end] >= ONWARD_M)
     )
@@ -316,13 +322,21 @@ def _solid(edges):
 
 
 @traced
-def join(edges, sites=()):
-    """`edges` with a joint from each broken track to the next, where there is one."""
-    ends = _Ends(edges)
+def join(edges, sites=(), sidings=None):
+    """`edges` with a joint from each broken track to the next, where there is one. With
+    `sidings`, a mask of edges that no train uses, tie the loose ends of those alone, to each
+    other or to a railway."""
+    net, slant = None, SLANT
+    if sidings is not None:
+        railway = np.isin(edges[:, CLASS] & 15, range(1, 6))
+        net, slant = (sidings | railway).astype(int), SIDING_SLANT
+    ends = _Ends(edges, net)
     dead, years, some = ends.dead()
     clear = ~_near(ends.at[dead], sites)
+    if sidings is not None:
+        clear &= sidings[ends.edge[dead]]
     dead, years = dead[clear], years[clear]
-    k, target, u, gap = _targets(ends, dead, years, some, edges)
+    k, target, u, gap = _targets(ends, dead, years, some, edges, slant)
     ours, years = dead[k], years[k]
     e = edges[target]
     point = np.rint(e[:, [X, Y]] + (e[:, [U, V]] - e[:, [X, Y]]) * u[:, None]).astype(

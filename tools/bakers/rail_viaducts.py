@@ -105,7 +105,7 @@ def graded_edges(modern, data, bridges, ground, concrete):
     # short edges that don't touch the bridge itself. Query in batches.
     source = enumerate(tracks(modern, data))
     for batch in itertools.batched(source, 16384):
-        edges = np.rint(np.array([[a, b] for _, (a, b, _, _) in batch]) * 1e5)
+        edges = np.rint(np.array([[a, b] for _, (a, b, *_) in batch]) * 1e5)
         lines = shapely.linestrings(edges)
         candidates = defaultdict(list)
         for j, k in zip(*tree.query(lines, predicate="dwithin", distance=60)):
@@ -116,7 +116,7 @@ def graded_edges(modern, data, bridges, ground, concrete):
         for j in np.sort(
             tree.query_nearest(lines, max_distance=550, all_matches=False)[0]
         ):
-            i, (_, _, _, kind) = batch[j]
+            i, (*_, kind, _) = batch[j]
             if kind == "du":
                 continue
             a, b = edges[j].tolist()
