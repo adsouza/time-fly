@@ -529,7 +529,8 @@ pub(super) fn finished(
             top_m,
             top_x_m,
         },
-        exhaust: None,
+        exhaust: Vec::new(),
+        wheels: None,
     }
 }
 

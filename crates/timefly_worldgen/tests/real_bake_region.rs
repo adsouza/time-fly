@@ -2007,6 +2007,13 @@ fn the_worlds_ferries_sail_on_drawn_water() {
     ferry_ways::the_worlds_ferries_float();
 }
 
+/// The Natchez stays afloat from her wharf in New Orleans to Chalmette and back.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn the_natchez_sails_on_drawn_water() {
+    ferry_ways::the_natchez_floats();
+}
+
 #[test]
 #[ignore = "by hand: writes the water that the double-enders' slips are fitted to"]
 fn write_new_yorks_water() {
@@ -6707,7 +6714,11 @@ fn a_river_with_mapped_banks_is_drawn_once() {
     const JOIN_M: f64 = 120.0;
     let h = past_pass(0.0, true);
     let climate = baked_region_climate(0.0);
-    for id in ["berlin-spreebogen", "st-louis-mississippi"] {
+    for id in [
+        "berlin-spreebogen",
+        "st-louis-mississippi",
+        "new-orleans-mississippi",
+    ] {
         let gorge = gorges::shipped().iter().find(|g| g.id == id).unwrap();
         let mid = &gorge.points[gorge.points.len() / 2];
         let (mut grid, frame, _) =

@@ -165,7 +165,10 @@ fn meeting(line: &Line, later: f64, other: &Line) -> Option<(usize, DVec2)> {
 fn routes_call_at_landings_there_are() {
     let table = shipped_ferries();
     for route in &table.routes {
-        assert!(route.calls.len() >= 2 && 86_400 % route.headway_s == 0);
+        // A river cruise comes back to the quay it left.
+        let cruise = |c: &Call| table.berth(c).is_some_and(|b| b.aside_m.is_some());
+        let round_trip = route.calls.len() >= 2 || route.calls.iter().all(cruise);
+        assert!(round_trip && 86_400 % route.headway_s == 0);
         assert!(f64::from(route.start_s) < route.headway_s(), "{}", route.id);
         assert!(YEARS.iter().any(|y| vessel(route, *y).is_some()));
         for call in &route.calls {

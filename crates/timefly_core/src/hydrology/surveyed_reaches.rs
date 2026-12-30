@@ -15,7 +15,7 @@
 //! place of its stretch between those two points ([`splice`]): the pass burns it, anchors its
 //! nodes on it and the regions follow it. Within [`HOLD_M`] of a reach's centreline the
 //! region keeps a course line where it lies ([`holds`]): it does not move it onto the
-//! terrain's valley floor.
+//! terrain's valley floor, and gives it no meanders of its own ([`winding`]).
 //!
 //! **Dam canyons** (2026-12-23, the owner). The canyons cut at dams
 //! ([`super::gorges`]) are surveyed lines too, and the mapped courses missed them by half a
@@ -220,6 +220,22 @@ pub fn holds(d: DVec3) -> bool {
     all().any(|r| r.near_line(lat, lon, HOLD_M))
 }
 
+/// How far (m) past [`HOLD_M`] from a reach a river winds as freely as anywhere.
+const WINDS_M: f64 = 3_000.0;
+
+/// How freely a river winds of its own at render direction `d`, from 0 along a reach, whose bends
+/// are the survey's, to 1 away from every reach.
+pub fn winding(d: DVec3) -> f64 {
+    let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d)));
+    let reach_m = HOLD_M + WINDS_M;
+    let near = all().filter(|r| r.contains_with_margin(lat, lon, reach_m / METRES_PER_DEG * 2.0));
+    let off_m = near
+        .map(|r| locate(&r.points, (lat, lon)).2)
+        .fold(reach_m, f64::min);
+    let t = ((off_m - HOLD_M) / WINDS_M).max(0.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 /// Where `(lat, lon)` falls nearest on `points`: its segment, the fraction along it, and the
 /// distance (m), in a plane about the point (a reach is a few tens of kilometres across).
 pub fn locate(points: &[impl Copy + Into<[f64; 2]>], (lat, lon): (f64, f64)) -> (usize, f64, f64) {
@@ -338,6 +354,15 @@ mod tests {
         assert!(!held(48.85826, 2.29451));
         assert!(!held(48.835, 2.25));
         assert!(!held(51.5, -0.12));
+    }
+
+    #[test]
+    fn a_river_winds_of_its_own_only_away_from_the_reaches() {
+        let winds = |lat, lon| winding(geo_to_render(latlon_to_geo(lat, lon)).0);
+        // Under the Gateway Arch, 1.6 km past the end of its reach, and in Memphis.
+        assert_eq!(winds(38.6246, -90.1802), 0.0);
+        assert!((0.2..0.8).contains(&winds(38.6903, -90.1863)));
+        assert_eq!(winds(35.15, -90.07), 1.0);
     }
 
     #[test]
