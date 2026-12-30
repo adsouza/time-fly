@@ -200,6 +200,7 @@ mod tests {
                 sidewalk_m: [3.0; 2],
                 walked: true,
                 cycle: [Cycle::None; 2],
+                cycle_path: false,
                 surface: None,
                 crossing: None,
                 paving: crate::paving::CONCRETE,

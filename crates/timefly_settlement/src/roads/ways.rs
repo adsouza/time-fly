@@ -123,6 +123,21 @@ mod tests {
         assert_eq!(noted(39.9, 116.39, 1900), [], "Beijing is surveyed");
     }
 
+    /// People ride them too, by both kerbs, once they had bicycles.
+    #[test]
+    fn people_ride_the_made_up_streets() {
+        let rides = |year| {
+            let source = flat_source_in(9.9333, -84.0833, 1_100., CalendarYear(year));
+            let tile = place_settlement_tile(&source, SettlementTileKey { ix: 0, iz: 0 });
+            let painted = tile.survey.ways.iter().filter(|w| w.painted).count();
+            (tile.survey.rides.to_vec(), painted)
+        };
+        assert_eq!(rides(1857).0, []);
+        let (rides, ways) = rides(1929);
+        assert_eq!(rides.len(), 2 * ways);
+        assert!(rides.iter().all(|lane| lane.street));
+    }
+
     /// The streets round a small town's few built cells close into rings: along the sides of its
     /// districts alone they did not, and carts had nowhere to drive in Munich in 1655.
     #[test]

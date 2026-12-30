@@ -42,12 +42,13 @@ const LICENCES: [&str; 6] = [
 ];
 
 /// The buildings that hang pictures.
-const GALLERIES: [&str; 6] = [
+const GALLERIES: [&str; 7] = [
     "guggenheim-new-york",
     "london-tate-britain",
     "london-tate-modern",
     "newyorkcity-met-arms-and-armor",
     "newyorkcity-metropolitan-museum-of-art",
+    "newyorkcity-museum-of-modern-art",
     "rome-sistine-chapel",
 ];
 

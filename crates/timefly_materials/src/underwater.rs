@@ -27,14 +27,17 @@ pub const DROWNED_SHADER: Handle<Shader> = uuid_handle!("0b0d7c6a-52c9-4f7e-8f43
 pub enum UnderwaterPart {
     Surface,
     Specks,
+    /// The air a fast river drags down with it.
+    Bubbles,
 }
 
 /// `UnderParams` in `underwater.wesl`.
 #[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq, Reflect)]
 pub struct UnderParams {
-    /// x: 0 the surface, 1 the specks; y: specks' box (m); z: surface height (m); w: daylight share.
+    /// x: 0 the surface, 1 the specks, 2 the bubbles; y: their box (m); z: surface height (m); w:
+    /// daylight share.
     pub state: Vec4,
-    /// xyz: eye's place in the water (m); w: glow_from.
+    /// xyz: eye's place in the water (m), which the current carries past it; w: glow_from.
     pub eye: Vec4,
     /// rgb: water's colour in the distance; w: fog density (1/m).
     pub fog: Vec4,
@@ -43,6 +46,9 @@ pub struct UnderParams {
     pub horizon: Vec4,
     /// xyz: direction toward the sun; w: its glare.
     pub sun: Vec4,
+    /// xy: how the water flows, toward region +x and +z (m/s); z: how rough that makes it (0 to
+    /// 1); w: how far down (m) it carries bubbles.
+    pub flow: Vec4,
 }
 
 /// The surface from below or the specks: one uniform.
@@ -73,7 +79,7 @@ impl Material for UnderwaterMaterial {
     fn alpha_mode(&self) -> AlphaMode {
         match self.part {
             UnderwaterPart::Surface => AlphaMode::Opaque,
-            UnderwaterPart::Specks => AlphaMode::Blend,
+            UnderwaterPart::Specks | UnderwaterPart::Bubbles => AlphaMode::Blend,
         }
     }
     fn enable_prepass() -> bool {
@@ -145,7 +151,7 @@ pub struct SubmergedLook {
     pub flap: Vec4,
     /// What shines of itself; all 0 for what doesn't.
     pub glow: Vec4,
-    /// x: least light where it faces the eye.
+    /// x: least light where it faces the eye; yz: how far the current has carried the water (m).
     pub facing: Vec4,
 }
 

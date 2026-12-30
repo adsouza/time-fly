@@ -479,10 +479,11 @@ struct FallsPatch {
     nodes: vec4<f32>,
 }
 
-// A point's four nodes, `[height, water]` each (`NodeWater::pack`; on a city's hills the share of
+// A point's four nodes, their heights and their waters (`NodeWater::pack`; on a city's hills the share of
 // the ground they take), and its place among them.
 struct FallsTaps {
-    nodes: array<vec2<f32>, 4>,
+    heights: vec4<f32>,
+    waters: vec4<f32>,
     f: vec2<f32>,
 }
 
@@ -514,17 +515,15 @@ fn falls_taps(p: FallsPatch, own: vec2<f32>) -> FallsTaps {
     let low = clamp(floor(at), vec2<f32>(0.0), p.nodes.xy - 2.0);
     let columns = u32(p.nodes.x);
     let k = u32(low.y) * columns + u32(low.x);
-    return FallsTaps(
-        array<vec2<f32>, 4>(
-            falls_node(p, k), falls_node(p, k + 1u),
-            falls_node(p, k + columns), falls_node(p, k + columns + 1u),
-        ),
-        at - low,
-    );
+    let a = falls_node(p, k);
+    let b = falls_node(p, k + 1u);
+    let c = falls_node(p, k + columns);
+    let d = falls_node(p, k + columns + 1u);
+    return FallsTaps(vec4<f32>(a.x, b.x, c.x, d.x), vec4<f32>(a.y, b.y, c.y, d.y), at - low);
 }
 
 fn falls_height(taps: FallsTaps) -> f32 {
-    return four_taps(vec4<f32>(taps.nodes[0].x, taps.nodes[1].x, taps.nodes[2].x, taps.nodes[3].x), taps.f);
+    return four_taps(taps.heights, taps.f);
 }
 
 fn falls_is_land(p: FallsPatch) -> bool {
@@ -533,7 +532,7 @@ fn falls_is_land(p: FallsPatch) -> bool {
 
 // `Taps::share`.
 fn falls_share(taps: FallsTaps) -> f32 {
-    return four_taps(vec4<f32>(taps.nodes[0].y, taps.nodes[1].y, taps.nodes[2].y, taps.nodes[3].y), taps.f);
+    return four_taps(taps.waters, taps.f);
 }
 
 // `FallsGround::fold`: the ground at xz where the fields' is h high.
@@ -614,35 +613,30 @@ fn falls_water(xz: vec2<f32>) -> FallsWater {
         let own = falls_own(p, xz);
         if falls_is_land(p) || falls_weight(p, own) <= 0.0 { continue; }
         let taps = falls_taps(p, own);
-        let shares = array<f32, 4>(
+        // All four nodes at once. Do not walk them in a loop that indexes an array: Apple's shader
+        // compiler gave the wrong water for some of them, though only in the water's own material,
+        // so the river below Kegon Falls had holes in it (bug shots, 2026-12-30).
+        let shares = vec4<f32>(
             (1.0 - taps.f.x) * (1.0 - taps.f.y), taps.f.x * (1.0 - taps.f.y),
             (1.0 - taps.f.x) * taps.f.y, taps.f.x * taps.f.y,
         );
-        var share = 0.0;
-        var level = 0.0;
-        var running = 0.0;
-        var flow = vec2<f32>(0.0);
-        var nearest = 0.0;
-        var high = 0.0;
-        for (var i = 0u; i < 4u; i++) {
-            // `NodeWater::unpack`.
-            let code = u32(taps.nodes[i].y);
-            let node_level = f32(code & 0x3fffu) * 0.1;
-            nearest += shares[i] * node_level;
-            high = max(high, node_level);
-            if (code >> 23u) == 0u { continue; }
-            let way = f32((code >> 14u) & 63u) * 0.09817477;
-            // `NodeWater::blended_m`: a node with no speed stands under a brink.
-            let speed = f32((code >> 20u) & 7u);
-            let sunk = min(node_level, taps.nodes[i].x - p.nodes.w - UNDER_BRINK_M);
-            share += shares[i];
-            level += shares[i] * select(sunk, node_level, speed > 0.0);
-            running += select(0.0, shares[i], speed > 0.0);
-            flow += shares[i] * speed * vec2<f32>(cos(way), sin(way));
-        }
+        // `NodeWater::unpack`.
+        let codes = vec4<u32>(taps.waters);
+        let levels = vec4<f32>(codes & vec4<u32>(0x3fffu)) * 0.1;
+        let ways = vec4<f32>((codes >> vec4<u32>(14u)) & vec4<u32>(63u)) * 0.09817477;
+        let speeds = vec4<f32>((codes >> vec4<u32>(20u)) & vec4<u32>(7u));
+        let shown = select(vec4<f32>(0.0), shares, (codes >> vec4<u32>(23u)) != vec4<u32>(0u));
+        let moving = speeds > vec4<f32>(0.0);
+        // `NodeWater::blended_m`: a node with no speed stands under a brink.
+        let sunk = min(levels, taps.heights - p.nodes.w - UNDER_BRINK_M);
+        let share = dot(shown, vec4<f32>(1.0));
+        let level = dot(shown, select(sunk, levels, moving));
+        let running = dot(shown, select(vec4<f32>(0.0), vec4<f32>(1.0), moving));
+        let flow = vec2<f32>(dot(shown * speeds, cos(ways)), dot(shown * speeds, sin(ways)));
+        let high = max(max(levels.x, levels.y), max(levels.z, levels.w));
         let height = falls_height(taps);
         out.found = true;
-        out.nearest = p.nodes.w + nearest - height;
+        out.nearest = p.nodes.w + dot(shares, levels) - height;
         out.relief = clamp((height - p.nodes.w - high) / FALLS_RELIEF_RISE_M, 0.0, 1.0);
         out.thickness = -NO_WATER_DROP_M;
         if share > 0.0 {

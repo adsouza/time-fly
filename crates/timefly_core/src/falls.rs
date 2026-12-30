@@ -25,6 +25,9 @@ pub fn falls_bin() -> &'static [u8] {
     crate::packed::packed_bytes!("terrain/falls.bin")
 }
 
+/// See `sink_under_brinks`.
+const UNDER_LEVEL_M: f32 = 3.0;
+
 /// The points down a curtain's column.
 pub const PROFILE_POINTS: usize = 12;
 
@@ -249,6 +252,42 @@ impl<'a> Bytes<'a> {
     }
 }
 
+/// Marks the dry nodes of `p` that lie under a brink the baker left out: more than `UNDER_LEVEL_M`
+/// below the river at a node beside them, and on down the cliff. Else the water of the nodes above
+/// stands over them as deep as the cliff is high.
+fn sink_under_brinks(p: &mut FallsPatch) {
+    let (columns, rows) = (p.columns as usize, p.rows as usize);
+    let shown = |node: &[f32; 2]| Some(NodeWater::unpack(node[1])).filter(|w| w.shown);
+    let mut todo: Vec<usize> = (0..p.nodes.len())
+        .filter(|&k| shown(&p.nodes[k]).is_some())
+        .collect();
+    while let Some(k) = todo.pop() {
+        let Some(water) = shown(&p.nodes[k]) else {
+            continue;
+        };
+        let lowest = match water.speed_mps {
+            0 => water.blended_m(p.nodes[k][0] - p.base_m),
+            _ => water.level_m - UNDER_LEVEL_M,
+        };
+        let (i, j) = (k % columns, k / columns);
+        for j in j.saturating_sub(1)..=(j + 1).min(rows - 1) {
+            for i in i.saturating_sub(1)..=(i + 1).min(columns - 1) {
+                let node = &mut p.nodes[j * columns + i];
+                let water = NodeWater::unpack(node[1]);
+                if !water.shown && node[0] - p.base_m < lowest {
+                    let under = NodeWater {
+                        speed_mps: 0,
+                        shown: true,
+                        ..water
+                    };
+                    node[1] = under.pack();
+                    todo.push(j * columns + i);
+                }
+            }
+        }
+    }
+}
+
 /// Each value foretold by its left, upper and upper-left neighbours.
 pub(crate) fn undo_planar(columns: usize) -> impl Fn(&mut [u16]) {
     move |v| {
@@ -386,6 +425,9 @@ impl Falls {
                     }
                 }
             }
+        }
+        for p in &mut out {
+            sink_under_brinks(p);
         }
         Some(out)
     }

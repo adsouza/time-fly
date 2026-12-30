@@ -24,6 +24,12 @@ fn water_depth(y: f32) -> f32 {
     return max(fog.directional_light_color.r - y, 0.0);
 }
 
+// How far the current has carried the water past the ground (m, render x and z), and all that shows
+// in it: 0 in still water (`Current` in underwater/current.rs). The glow's green and blue say so.
+fn carried() -> vec2<f32> {
+    return select(vec2<f32>(0.0), fog.directional_light_color.gb, under_water());
+}
+
 // The way the region's sun shines on down through the water, over a metre of depth: refracted, so
 // steeper than in the air (`REGION_SUN_DIRECTION`, checked in underwater/tests.rs).
 const SUN_LEAN: vec2<f32> = vec2<f32>(-0.751, 0.543);
@@ -62,6 +68,6 @@ fn caustics(p: vec3<f32>, n: vec3<f32>) -> f32 {
     if strength < 0.01 {
         return 1.0;
     }
-    let net = light_nets(p.xz - SUN_LEAN * depth, globals.time);
+    let net = light_nets(p.xz - SUN_LEAN * depth - carried(), globals.time);
     return max(1.0 + 1.1 * strength * (net - 0.45), 0.0);
 }

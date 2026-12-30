@@ -6,12 +6,13 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::flight::dive::{Bar, Column, Dive, Murk, Swim, Water, bar_ahead, daylight, murk};
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
-use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::region::ground_feature::GroundFeature;
 use timefly_core::terrain::swash::swash_swing_m;
-use timefly_core::terrain::{LodSettings, WaterSample, blended_height_m, blended_water};
+use timefly_core::terrain::{
+    GORGE_RIBBON_M, LodSettings, WaterSample, blended_height_m, blended_water,
+};
 use timefly_core::vegetation::bed_life::lifeless;
 
 use super::flight::drawn_floor_m;
@@ -328,10 +329,19 @@ impl<'a> Waters<'a> {
         .filter(|c| c.depth_m() > 0.0)
     }
 
+    /// How the river at `p` flows, toward region +x and +z (m/s). Zero in still water, and in the
+    /// rivers whose flow was freed after the upload
+    /// ([`crate::terrain::brisk::BriskRivers`] keeps the brisk ones').
+    pub fn flow_mps(&self, p: DVec2) -> Vec2 {
+        self.sample(p)
+            .filter(in_river)
+            .map_or(Vec2::ZERO, |w| Vec2::new(w.flow[0], -w.flow[1]))
+    }
+
     /// The level of the river whose channel holds `p`; `None` elsewhere.
     pub fn river_level_m(&self, p: DVec2) -> Option<f64> {
         self.sample(p)
-            .filter(|w| w.ribbon_m < river_ribbon_max_m())
+            .filter(in_river)
             .map(|w| f64::from(w.level_m))
     }
 
@@ -347,7 +357,10 @@ impl<'a> Waters<'a> {
         match self.sample(p) {
             // A dug canal's own water, as the painted ones' that open into it.
             Some(_) if self.is_dug_canal(p) => Water::Canal,
-            Some(w) if w.ribbon_m < river_ribbon_max_m() => Water::River {
+            Some(w) if w.half_width_m == GORGE_RIBBON_M => Water::River {
+                half_width_m: GORGE_HALF_WIDTH_M,
+            },
+            Some(w) if in_river(&w) => Water::River {
                 half_width_m: f64::from(w.half_width_m),
             },
             Some(w) if w.level_m.abs() > SEA_LEVEL_SLACK_M => Water::Lake,
@@ -358,9 +371,13 @@ impl<'a> Waters<'a> {
     }
 }
 
-/// A ribbon at least this wide is standing water's "no river", as `maritime::drawn` reads it.
-fn river_ribbon_max_m() -> f32 {
-    (RIBBON_NONE_M / 2.0) as f32
+/// The running water of a gorge or a great waterfall has no width of its own ([`GORGE_RIBBON_M`]
+/// says only that it is a river): it is as clear as one with half this width (m).
+const GORGE_HALF_WIDTH_M: f64 = 12.0;
+
+/// Whether `w` is a river's water. A ribbon between a gorge's and "no river" is standing water's.
+fn in_river(w: &WaterSample) -> bool {
+    w.ribbon_m <= GORGE_RIBBON_M
 }
 
 #[cfg(test)]
@@ -378,5 +395,48 @@ mod tests {
         assert!(share(35.0) > share(45.0) && share(45.0) > 0.0);
         assert_eq!(share(51.0), 0.0);
         assert_eq!(ClearPools::default().share(DVec2::ZERO), 0.0);
+    }
+
+    /// The rivers at the great waterfalls have no width of their own, and the nymph took them for
+    /// still lakes (the owner's shot under Kegon Falls, 2026-12-30).
+    #[test]
+    fn the_water_at_a_waterfall_is_a_river_and_runs() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::RenderDir;
+        use timefly_core::region::falls_ground::test_falls;
+        use timefly_core::region::grid::{Field, RegionSpec};
+        use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
+
+        let field = |size_m| Field::dry(9, size_m, vec![100.0; 81], vec![[0; 4]; 81]);
+        let mut inner = field(REGION_SIZE_M);
+        inner.set_falls(test_falls(0.0, 0.0));
+        let grid = RegionGrid {
+            spec: RegionSpec {
+                inner_res: 9,
+                apron_res: 9,
+                ..RegionSpec::new(RenderDir(DVec3::Y), YearsBp(0.0), 1)
+            },
+            inner,
+            apron: field(APRON_SIZE_M),
+            boulders: Vec::new(),
+        };
+        let waters = Waters::new(&grid, None, DVec2::ZERO);
+        let spots = (-40..=40)
+            .flat_map(|i| (-40..=40).map(move |j| 5.0 * DVec2::new(f64::from(i), f64::from(j))));
+        let wet: Vec<_> = spots.filter(|&p| waters.is_open(p)).collect();
+        let rivers = wet.iter().filter(|&&p| waters.flow_mps(p) != Vec2::ZERO);
+        let mut seen = 0;
+        for &p in rivers {
+            let clear = Water::River {
+                half_width_m: GORGE_HALF_WIDTH_M,
+            };
+            assert_eq!(waters.kind(p), clear, "{p}");
+            assert!(waters.river_level_m(p).is_some(), "{p}");
+            // It runs the way the shader draws it: region +z is south.
+            let drawn = grid.inner.falls().water(p.x as f32, p.y as f32).unwrap();
+            assert_eq!(waters.flow_mps(p).to_array(), drawn.flow, "{p}");
+            seen += 1;
+        }
+        assert!(seen > 20, "{seen} of {}", wet.len());
     }
 }

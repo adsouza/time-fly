@@ -503,8 +503,10 @@ fn no_vertex(instance_index: u32) -> WaterVertexOutput {
 }
 
 // Water shallower than SHOAL_DEPTH_M is drawn a second time, blended over the bed: `SHOAL_*` and
-// `shoal_opacity` in water.rs.
+// `shoal_opacity` in water.rs. The solid water runs on SHOAL_OVERLAP_M (m) into it, unseen: the
+// shallows hide all of their bed there.
 const SHOAL_DEPTH_M: f32 = 0.5;
+const SHOAL_OVERLAP_M: f32 = 0.004;
 const SHOAL_CLEAREST: f32 = 0.1;
 const SHOAL_SILT: f32 = 0.7;
 const SHOAL_SILT_DEPTH_M: f32 = 0.15;
@@ -1085,8 +1087,13 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     if water <= 0.0 && !drop {
         discard;
     }
-    // The two materials share the water out between them by its depth.
-    if draws_shoals() != (water < SHOAL_DEPTH_M && !drop) {
+    // The two materials share the water out between them by its depth, and both draw a hair's
+    // breadth of it, so that no pixel falls between them where their sums round apart.
+    if drop || water >= SHOAL_DEPTH_M {
+        if draws_shoals() {
+            discard;
+        }
+    } else if !draws_shoals() && water < SHOAL_DEPTH_M - SHOAL_OVERLAP_M {
         discard;
     }
     @if(DISTANCE_FOG)

@@ -7065,3 +7065,76 @@ fn monitors_live_on_the_banks_of_africa_and_asia_on_the_real_bake() {
         assert!(seen.iter().all(|e| e.animal == kind), "{place}");
     }
 }
+
+/// The owner's Sea of Galilee shot (Tony, 2026-12-30, 32.79°N 35.55°E, Present): "lake edges are
+/// jagged". The bed fell at 2% from the shore and the hills beside it rose at 40% and more, so
+/// the drawn waterline hugged each dry texel in turn, 120 m off the shore in the middle and in
+/// scallops a texel long. In the texels a mapped shore crosses, no point more than a few metres
+/// from the shore is drawn on its wrong side in half of them, nor one over 50 m from it in nine
+/// of ten. Prints the distances. Lake Superior is drawn below its planned level and had lost its
+/// outline; Lake Ohrid's shore is a hand-surveyed box's.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn lakes_are_drawn_along_their_mapped_shores() {
+    use timefly_core::hydrology::lake_outlines;
+    use timefly_core::terrain::{TapTexel, water_from_taps};
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    // (name, the region's centre, the lake's level): the shot's own region for Galilee.
+    let lakes = [
+        ("Galilee", 33.616, 34.974, -216.0),
+        ("Dead Sea", 31.5, 35.5, -415.0),
+        ("Geneva", 46.4, 6.5, 370.0),
+        ("Superior", 47.3, -88.5, 183.4),
+        ("Ohrid", 41.0, 20.8, 689.0),
+    ];
+    for (name, lat, lon, level_m) in lakes {
+        let (grid, frame, _) = region_grid_with_water(lat, lon, 0.0, Some(&h), Some(&climate));
+        let f = &grid.inner;
+        let (n, texel_m) = (f.res() as usize, f.spacing_m());
+        // The distance to the lake's shore, positive on land.
+        let shore_m = |x: f64, z: f64| {
+            let (lat, lon) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
+            lake_outlines::near(lat, lon)
+                .find(|s| (s.level_m - level_m).abs() < 0.1)
+                .map(|s| s.distance_m)
+        };
+        let shores: Vec<Option<f64>> = (0..n * n)
+            .map(|i| {
+                let (x, z) = f.local_of((i / n) as u32, (i % n) as u32);
+                shore_m(x, z)
+            })
+            .collect();
+        // In each cell the shore crosses, how far from it a point drawn on its wrong side lies.
+        let mut astray = Vec::new();
+        for i in (0..n * (n - 1)).filter(|i| i % n + 1 < n) {
+            let cell = [i, i + 1, i + n, i + n + 1];
+            let corners: Vec<f64> = cell.iter().filter_map(|&k| shores[k]).collect();
+            let wet = corners.iter().filter(|&&d| d < 0.0).count();
+            if corners.len() < 4 || wet == 0 || wet == 4 || cell.iter().any(|&k| f.is_river(k)) {
+                continue;
+            }
+            let taps =
+                cell.map(|k| TapTexel::new(f.elevation_m()[k], f.water_level_m()[k], f.river()[k]));
+            let (x0, z0) = f.local_of((i / n) as u32, (i % n) as u32);
+            let mut worst = 0.0f64;
+            for (a, b) in (0..64).map(|k| (k / 8, k % 8)) {
+                let (u, v) = ((f64::from(a) + 0.5) / 8.0, (f64::from(b) + 0.5) / 8.0);
+                let drawn = water_from_taps(&taps, u as f32, v as f32, texel_m);
+                let d = shore_m(x0 + u * texel_m, z0 + v * texel_m).unwrap();
+                if (drawn.thickness_m > 0.0 && drawn.ribbon_m > 0.0) != (d < 0.0) {
+                    worst = worst.max(d.abs());
+                }
+            }
+            astray.push(worst);
+        }
+        astray.sort_by(f64::total_cmp);
+        let (half, most) = (astray[astray.len() / 2], astray[astray.len() * 9 / 10]);
+        println!(
+            "{name}: {} cells, half within {half:.0} m, nine in ten within {most:.0} m",
+            astray.len()
+        );
+        assert!(astray.len() > 200, "{name}: {} cells", astray.len());
+        assert!(half < 10.0 && most < 50.0, "{name}: {half} m, {most} m");
+    }
+}

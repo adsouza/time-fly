@@ -18,6 +18,7 @@ use std::sync::OnceLock;
 use super::coastmask::harbours::{Harbour, parse_boxes};
 use super::lakemap::shipped_lake_map;
 use crate::lookup::examined;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// The file's magic: "Time Fly lake outlines", version 1.
 const MAGIC: &[u8; 4] = b"TFO1";
@@ -96,6 +97,25 @@ impl Outlines {
     }
 }
 
+/// How far (m) either side of a point [`landward`] reads the distances: about half a cell of
+/// their grid.
+const LANDWARD_STEP_M: f64 = 230.0;
+
+/// The unit direction (east, north) away from lake `lake`'s water at a point: across its
+/// nearest shore, by the slope of the distances. `None` off the lake's box, or where the
+/// distances are level (over [`FAR_M`] from the shore, or midway between two shores).
+pub fn landward(lake: u16, lat: f64, lon: f64) -> Option<(f64, f64)> {
+    let b = shipped().boxes.get(usize::from(lake.checked_sub(1)?))?;
+    let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+    let north = (LANDWARD_STEP_M / EARTH_RADIUS_M).to_degrees();
+    let east = north / lat.to_radians().cos().max(0.01);
+    let at = |dlat: f64, dlon: f64| b.at(lat + dlat, lon + dlon).map(|(d, _)| d);
+    let e = at(0.0, east)? - at(0.0, -east)?;
+    let n = at(north, 0.0)? - at(-north, 0.0)?;
+    let steep = e.hypot(n);
+    (steep > 0.2 * LANDWARD_STEP_M).then(|| (e / steep, n / steep))
+}
+
 fn shipped() -> &'static Outlines {
     static SHIPPED: OnceLock<Outlines> = OnceLock::new();
     SHIPPED.get_or_init(|| {
@@ -135,6 +155,27 @@ mod tests {
         assert!((-500.0..-200.0).contains(&camera), "{camera}");
         assert!(lake(37.134, 100.38).unwrap() > FAR_M, "the plain ahead");
         assert_eq!(lake(36.0, 100.1), None, "far to the south");
+    }
+
+    #[test]
+    fn landward_points_away_from_the_lake() {
+        // The Sea of Galilee's west shore by Tiberias runs north to south: land is west.
+        let lake = near(32.79, 35.55).find(|s| s.level_m == -216.0).unwrap();
+        assert!(lake.distance_m.abs() < FAR_M, "{lake:?}");
+        let (e, n) = landward(lake.lake, 32.79, 35.55).unwrap();
+        assert!((e.hypot(n) - 1.0).abs() < 1e-9 && e < -0.5, "({e}, {n})");
+        let there = |m: f64| {
+            let d = (m / EARTH_RADIUS_M).to_degrees();
+            distance(
+                32.79 + n * d,
+                35.55 + e * d / 32.79f64.to_radians().cos(),
+                -216.0,
+            )
+            .unwrap()
+        };
+        assert!(there(200.0) > there(0.0) + 100.0 && there(-200.0) < there(0.0) - 100.0);
+        assert_eq!(landward(lake.lake, 0.0, 0.0), None, "off its box");
+        assert_eq!(landward(0, 32.79, 35.55), None, "no lake");
     }
 
     #[test]
