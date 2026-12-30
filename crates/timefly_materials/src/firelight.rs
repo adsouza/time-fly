@@ -35,6 +35,11 @@ impl MaterialExtension for FirelightExtension {
     fn fragment_shader() -> ShaderRef {
         FIRELIGHT_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// Registers the material, whose shader is `source`.
