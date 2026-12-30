@@ -473,8 +473,8 @@ impl Marked<'_, '_> {
                 Mark::on_land(p.at, alone(models.land_marks[kind]), p.yaw)
             }));
             for s in self.sightings.all() {
-                // A herd that has set out shows as it stands, each in its own coat.
-                let herd = sightings::is_herd(s.sight)
+                // A herd or a caravan that has set out shows as it stands, each in its own coat.
+                let herd = sightings::sets_out(s.sight)
                     .then(|| self.roaming.iter().find_map(|r| r.herd_at(s.at.xz())))
                     .flatten();
                 match herd {

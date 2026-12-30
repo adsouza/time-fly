@@ -1,6 +1,6 @@
 //! The jointed legs of the four-legged animals, living and of the Ice Ages, by how their kind is
 //! built: a cat's on its toes, a bear's on its soles, a deer's or an ox's on their hooves and an
-//! elephant's upright as pillars. [`crate::limbs`] moves them.
+//! elephant's upright as pillars, a camel's long over two-toed cushions. [`crate::limbs`] moves them.
 
 use crate::limbs::{Girth, Leg, Limb};
 use bevy_math::Vec3;
@@ -15,6 +15,8 @@ pub enum Make {
     Soles,
     /// Long shins over hooves: a deer, an ox, a giraffe.
     Hooves,
+    /// The same over two broad toes on a soft cushion: a camel.
+    Cushions,
     /// Straight under the body, on broad pads: an elephant, a rhinoceros.
     Pillars,
 }
@@ -92,6 +94,20 @@ const fn shape(make: Make, fore: bool) -> Shape {
             girth: [2.4, 1.08, 0.78],
             muscle: [0.02, 0.87, 0.17, 0.2, 2.2],
         },
+        (Cushions, true) => Shape {
+            knee: [0.02, 0.43],
+            ankle: [0., 0.11],
+            ball: 0.035,
+            girth: [1.95, 1.12, 0.84],
+            muscle: [0.01, 0.84, 0.16, 0.26, 1.75],
+        },
+        (Cushions, false) => Shape {
+            knee: [-0.09, 0.46],
+            ankle: [-0.03, 0.115],
+            ball: 0.02,
+            girth: [2.1, 1.15, 0.84],
+            muscle: [0.03, 0.85, 0.2, 0.26, 1.85],
+        },
         (Pillars, true) => Shape {
             knee: [0.022, 0.4],
             ankle: [-0.01, 0.13],
@@ -144,6 +160,7 @@ fn leg(stand: &Stand, side: f32, fore: bool) -> Leg {
         Make::Toes => paw(&mut leg, &limb, r),
         Make::Soles => sole(&mut leg, &limb, r),
         Make::Hooves => hoof(&mut leg, &limb, r),
+        Make::Cushions => cushion(&mut leg, &limb, r),
         Make::Pillars => pad(&mut leg, &limb, r),
     }
     leg
@@ -188,6 +205,18 @@ fn hoof(leg: &mut Leg, limb: &Limb, r: f32) {
             0.72 * r,
             0.55 * r,
         );
+    }
+}
+
+/// Two toes spread flat on one cushion, a nail at the end of each.
+fn cushion(leg: &mut Leg, limb: &Limb, r: f32) {
+    let top = limb.ball + Vec3::Y * 0.75 * r;
+    taper(&mut leg.foot, limb.ankle, top, 0.8 * r, 0.75 * r);
+    for side in [-0.62, 0.62] {
+        let toe = limb.ball + Vec3::new(0.35, 0.5, side) * r;
+        oval(&mut leg.toes, toe, Vec3::new(1.75, 0.55, 0.82) * r);
+        let nail = toe + Vec3::new(1.5, 0.08, 0.) * r;
+        oval(&mut leg.claws, nail, Vec3::new(0.4, 0.28, 0.4) * r);
     }
 }
 
