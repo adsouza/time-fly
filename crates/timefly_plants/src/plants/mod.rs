@@ -20,6 +20,7 @@
 //! for tests that set [`tiles::PlantView`] themselves.
 
 mod beach;
+mod beachgoers;
 mod canopy;
 mod close_fruit;
 mod coconuts;
@@ -63,6 +64,7 @@ impl Plugin for PlantPlugin {
         crops::install(app);
         beach::install(app);
         sandcastles::install(app);
+        beachgoers::install(app);
         park::install(app);
         tiles::add_plant_tile_systems(app);
         crowds::add_crowd_systems(app);
