@@ -21,6 +21,7 @@ use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
 mod ads;
 pub mod buses;
+pub mod campfires;
 mod courts;
 mod crowds;
 mod darks;
@@ -151,7 +152,11 @@ impl Plugin for SettlementPlugin {
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
-            .add_plugins((homes::HomesPlugin, shops::ShopsPlugin))
+            .add_plugins((
+                homes::HomesPlugin,
+                shops::ShopsPlugin,
+                campfires::CampfiresPlugin,
+            ))
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()

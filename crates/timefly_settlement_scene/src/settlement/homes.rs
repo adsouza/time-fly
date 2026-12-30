@@ -33,6 +33,7 @@ use timefly_core::flight::underground::Room;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::biome_at;
 use timefly_core::settlement::city::street_detail::{KERB_M, SIDEWALKS_FROM_CE};
 use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
@@ -47,7 +48,7 @@ use timefly_homes::plan::Site;
 use timefly_homes::saloon;
 use timefly_homes::shell::{balconied, shell};
 pub use timefly_homes::stock::Piece as Fitting;
-use timefly_homes::style::Place;
+use timefly_homes::style::{Place, Warmth};
 use timefly_homes::texture::{Textures, textures};
 use timefly_settlement::reach::SITE_REACH_M;
 use timefly_settlement::roads::paved_m;
@@ -711,6 +712,13 @@ impl Homes {
     }
 }
 
+/// How warm those who live at `at` must keep, `seed` picking a side where two climates meet.
+pub(super) fn warmth(grid: &RegionGrid, at: DVec3, seed: u32) -> Warmth {
+    let biome = biome_at(grid, grid.spec.snapshot, at.x, at.z, seed);
+    let (north, _) = geo_to_latlon(render_to_geo(grid.spec.center));
+    Warmth::of(biome, north, at.y as f32)
+}
+
 /// The entity a building of the settlement's own is drawn in full as, if it is.
 fn drawn_as(tiles: &SettlementTiles, (key, slot): Key) -> Option<Entity> {
     let Slot::Built(k) = slot else { return None };
@@ -845,6 +853,7 @@ impl Order {
             part: self.part,
             lat_lon: self.lat_lon,
             year: self.year,
+            warmth: warmth(&self.grid, stand.foot, b.seed),
         };
         // A finish of its own has no windows painted on (`settlement.wesl`).
         let plain = Design::from_form(b.building.form).and_then(|d| Finish::of(d, &family.id));

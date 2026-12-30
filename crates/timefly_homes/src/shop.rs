@@ -24,7 +24,7 @@ use crate::plan::{Gap, Home, Opening, Room, Run};
 use crate::rooms::ShopFinish;
 use crate::services;
 use crate::stock::{Maker, Model};
-use crate::style::{Dice, Place, Style, style};
+use crate::style::{Dice, Place, Style, Warmth, style};
 
 /// The first year with shops to look into through glass; those without any are
 /// [`crate::market`]'s.
@@ -982,6 +982,7 @@ pub(crate) fn fitted_out(shop: &Shop) -> Fitted {
         part: shop.part,
         lat_lon: shop.lat_lon,
         year: shop.year,
+        warmth: Warmth::Mild,
     };
     let style = style(&place, shop.seed);
     let mut dice = Dice::new(pcg(shop.seed ^ 0x5f0b_11d3));

@@ -213,7 +213,7 @@ impl OnTheRoad {
     /// `beat` is the turn of the lamps that shine.
     fn draw(&mut self, commands: &mut Commands, shop: &mut Paintshop, eye: DVec3, beat: bool) {
         let buses = &self.fleet.buses;
-        let drivers = (self.traffic.garb, self.traffic.year);
+        let locals = self.traffic.locals;
         self.drawn.retain(|id, drawn| {
             let keep = buses.iter().any(|b| b.id == *id);
             if !keep {
@@ -233,7 +233,7 @@ impl OnTheRoad {
             let drawn = self
                 .drawn
                 .entry(bus.id)
-                .or_insert_with(|| shop.spawn(commands, bus, pose.at, drivers));
+                .or_insert_with(|| shop.spawn(commands, bus, pose.at, &locals));
             let mut root = commands.entity(drawn.root);
             match voice(bus.kind, bus.speed()).filter(|_| rank < HEARD) {
                 Some(voice) => root.insert(SoundLoop {

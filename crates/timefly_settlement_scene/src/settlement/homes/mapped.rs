@@ -22,7 +22,7 @@ use timefly_homes::market;
 use timefly_homes::patch::Solid as Block;
 use timefly_homes::plan::Site;
 use timefly_homes::shell::Plan;
-use timefly_homes::style::Place;
+use timefly_homes::style::{Place, Warmth};
 
 /// The chunks of the survey as they are drawn.
 pub(super) type Chunks<'w, 's> = Query<
@@ -185,6 +185,7 @@ impl Order {
             part: self.part,
             lat_lon: self.lat_lon,
             year: self.year,
+            warmth: Warmth::Mild,
         }
     }
 

@@ -26,6 +26,7 @@ pub(super) fn at_home(
         layers,
         range: VisibilityRange::abrupt(0.0, DRAWN_M),
         hushed_db: 0.0,
+        shaded: false,
     }
 }
 
@@ -39,6 +40,8 @@ pub(in crate::settlement) struct Looks {
     pub range: VisibilityRange,
     /// How much (dB, at most 0) of the noise of their work the glass before them keeps in.
     pub hushed_db: f32,
+    /// Whether the sun reaches them, so that they throw a shadow.
+    pub shaded: bool,
 }
 
 /// Someone at home, on the entity of what keeps still of them.
@@ -90,12 +93,8 @@ pub(in crate::settlement) fn seat(
     (person, shape): &(Person, Shape),
     looks: Looks,
 ) {
-    let look = (
-        MeshMaterial3d(looks.paint),
-        looks.layers,
-        NotShadowCaster,
-        looks.range,
-    );
+    let look = (MeshMaterial3d(looks.paint), looks.layers, looks.range);
+    let mut drawn = Vec::new();
     let still = Mesh3d(meshes.add(shape.still.clone()));
     let at = Transform::from_isometry(person.at);
     let still = commands
@@ -128,8 +127,10 @@ pub(in crate::settlement) fn seat(
             .spawn((Mesh3d(mesh), place, look.clone(), ChildOf(still)))
             .id();
         if let Part::Trunk = part {
-            commands.spawn((head_on(entity, person.head), look.clone()));
+            let head = commands.spawn((head_on(entity, person.head), look.clone()));
+            drawn.push(head.id());
         }
+        drawn.push(entity);
         parts.push((entity, part));
     }
     if let Some(words) = &shape.words {
@@ -141,6 +142,13 @@ pub(in crate::settlement) fn seat(
             .insert(page)
             .id();
         parts.push((entity, Part::Held));
+        drawn.push(entity);
+    }
+    drawn.push(still);
+    if !looks.shaded {
+        for entity in drawn {
+            commands.entity(entity).insert(NotShadowCaster);
+        }
     }
     commands.entity(still).insert(AtHome {
         person: person.clone(),

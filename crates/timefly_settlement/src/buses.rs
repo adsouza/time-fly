@@ -29,7 +29,7 @@ mod trikes;
 mod wheels;
 
 pub use display::routes;
-pub use driver::{DRIVERS, driver};
+pub use driver::{DRIVERS, Locals, driver};
 pub use passengers::{Seat, passenger, seats, taken};
 
 const RED: [u8; 3] = [200, 24, 32];
