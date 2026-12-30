@@ -11,7 +11,7 @@ use super::company::{Berth, Company};
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, Sculler, linear};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear, Logo};
+use timefly_geom::people::{Folk, Hat, Headgear, Logo, Skins};
 
 /// How a type of rowing boat looks.
 #[derive(Clone, Copy, Debug)]
@@ -46,7 +46,7 @@ pub fn look(type_id: &str) -> Option<Look> {
         },
         worn: Headgear::BARE,
         folk: Folk {
-            skin,
+            skin: Skins::of(skin),
             ..Folk::everyone(2026)
         },
     };
@@ -65,7 +65,7 @@ pub fn look(type_id: &str) -> Option<Look> {
                 },
                 worn: Headgear::new(Hat::Boater, STRAW).banded(NAVY),
                 folk: Folk {
-                    skin: [0.0, 0.7],
+                    skin: Skins::of([0, 24]),
                     ..Folk::everyone(1900)
                 },
             },
@@ -76,7 +76,7 @@ pub fn look(type_id: &str) -> Option<Look> {
             gunwale: [46, 96, 66],
             thwarts: [190, 194, 194],
             planked: false,
-            dress: today([186, 62, 52], [0.0, 1.0]),
+            dress: today([186, 62, 52], [0, 100]),
         },
         "retiro-rowing-boat" => Look {
             hull: [36, 92, 158],
@@ -84,7 +84,7 @@ pub fn look(type_id: &str) -> Option<Look> {
             gunwale: WHITE,
             thwarts: [206, 208, 206],
             planked: false,
-            dress: today([226, 214, 178], [0.0, 0.7]),
+            dress: today([226, 214, 178], [0, 70]),
         },
         "serpentine-rowing-boat" => Look {
             hull: [38, 92, 66],
@@ -92,7 +92,7 @@ pub fn look(type_id: &str) -> Option<Look> {
             gunwale: WHITE,
             thwarts: OAK,
             planked: false,
-            dress: today([84, 124, 160], [0.0, 1.0]),
+            dress: today([84, 124, 160], [0, 100]),
         },
         "takachiho-rowing-boat" => Look {
             hull: [132, 184, 204],
@@ -100,7 +100,7 @@ pub fn look(type_id: &str) -> Option<Look> {
             gunwale: [44, 98, 140],
             thwarts: [206, 208, 206],
             planked: false,
-            dress: today([214, 150, 60], [0.0, 0.8]),
+            dress: today([214, 150, 60], [0, 80]),
         },
         _ => return None,
     })

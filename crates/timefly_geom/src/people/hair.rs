@@ -205,7 +205,7 @@ impl Cut {
 }
 
 pub fn draw(l: &mut Layers, look: &Look, hat: Hat) {
-    if look.length == Length::Bald || hat == Hat::Hood {
+    if look.length == Length::Bald || hat.covers_hair() {
         return;
     }
     let skull = Skull::new(look.face);

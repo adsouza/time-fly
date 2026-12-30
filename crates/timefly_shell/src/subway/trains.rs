@@ -15,6 +15,7 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::discoveries::Find;
+use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::transport::arrivals;
 use timefly_core::transport::stock::Car as Engine;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
@@ -27,6 +28,7 @@ use timefly_railways::subway::trains::{
 use timefly_railways::subway::{Era, Plan};
 
 use super::clocks::Clocks;
+use super::gates::PlatformDoors;
 use super::{TUNNEL_LAYER, finished, seen, tunnel_part};
 use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
 use crate::landmarks::eyes::{Beckon, BeckoningEye};
@@ -55,9 +57,11 @@ const ARROW_M: [f32; 2] = [26.0, 18.0];
 const ARROW_GOES_M: [f32; 2] = [1.5, 0.6];
 /// It comes and goes with the doors, between these shares of the way they slide: from where the
 /// fly can go in ([`Running::open_side`]).
-const ARROW_OPENS: [f32; 2] = [0.35, 0.75];
-/// How far (m) before the door it stands.
+const ARROW_OPENS: [f32; 2] = [OPEN_WIDE, 0.75];
+/// How far (m) before the door it stands, and before the platform's own where there are any.
 const ARROW_OUT_M: f32 = 0.1;
+/// Doors that have slid this share of their way are open to the fly.
+pub(super) const OPEN_WIDE: f32 = 0.35;
 
 /// 0 at `from`, 1 at `to` and beyond.
 fn ease([from, to]: [f32; 2], x: f32) -> f32 {
@@ -263,6 +267,8 @@ pub(super) struct Running {
     /// How far (m) its doors stand open, and which side's they are: 1 the right's, -1 the left's.
     open: f32,
     side: f32,
+    /// How far (m) before its doors the arrows stand.
+    arrow_out_m: f32,
 }
 
 /// What a train is made up of.
@@ -281,6 +287,8 @@ pub(super) struct Consist<'a> {
 struct Line {
     service: Service,
     way: Way,
+    /// The doors along its platform.
+    doors: Option<PlatformDoors>,
     running: Option<Running>,
     /// The train that the fly rides on from here, or comes on: it is not here now.
     lent: Option<u64>,
@@ -302,6 +310,7 @@ pub(super) struct Frame<'a, 'w, 's> {
     pub meshes: &'a mut Assets<Mesh>,
     pub cars: &'a CarPaints,
     pub plain: &'a Handle<StandardMaterial>,
+    pub glass: &'a Handle<StandardMaterial>,
     pub ads: &'a Handle<StandardMaterial>,
     pub news: &'a Handle<StandardMaterial>,
     pub yard: &'a mut Yard,
@@ -314,8 +323,10 @@ impl Trains {
     pub fn new(station: &Station, plan: &Plan, era: Era) -> Self {
         let lines = services(station, era.year).into_iter().map(|service| {
             let axis_m = station.halls[service.hall].length_m();
+            let way = Way::new(plan, &service, axis_m);
             Line {
-                way: Way::new(plan, &service, axis_m),
+                doors: PlatformDoors::new(station, plan, &way, &service, era),
+                way,
                 service,
                 running: None,
                 lent: None,
@@ -341,6 +352,9 @@ impl Trains {
             if self.clock_s.take().is_some() {
                 for line in &mut self.lines {
                     line.clear(frame.commands);
+                    if let Some(doors) = &mut line.doors {
+                        doors.clear(frame.commands);
+                    }
                 }
             }
             return;
@@ -349,6 +363,7 @@ impl Trains {
         let last_s = self.clock_s.replace(frame.clock_s);
         for line in &mut self.lines {
             line.run(frame, plan, station_root, last_s.unwrap_or(frame.clock_s));
+            line.slide_doors(frame, station_root);
         }
         let (index, lines) = (self.index, &self.lines);
         let next = |platform| {
@@ -372,6 +387,12 @@ impl Trains {
     pub fn trains(&self) -> impl Iterator<Item = (usize, &Running)> {
         let lines = self.lines.iter().enumerate();
         lines.filter_map(|(i, line)| Some((i, line.running.as_ref()?)))
+    }
+
+    /// What a fly at `fly` meets of the doors along the platforms.
+    pub fn platform_doors(&self, fly: DVec3) -> impl Iterator<Item = Obstacle> {
+        let doors = self.lines.iter().filter_map(|l| l.doors.as_ref());
+        doors.flat_map(move |d| d.walls(fly))
     }
 
     pub fn running(&self, line: usize) -> Option<&Running> {
@@ -454,6 +475,18 @@ impl Line {
         if let Some(running) = self.running.take() {
             running.take_away(commands);
         }
+    }
+
+    /// The platform's doors go with those of the train that stands there.
+    fn slide_doors(&mut self, frame: &mut Frame, station_root: Entity) {
+        let Some(doors) = &mut self.doors else {
+            return;
+        };
+        let open = self.running.as_mut().map_or(0.0, |running| {
+            running.arrow_out_m = ARROW_OUT_M + doors.deep_m();
+            running.open / slide_m(running.stock)
+        });
+        doors.slide(frame, station_root, open);
     }
 
     fn run(&mut self, frame: &mut Frame, plan: &Plan, station_root: Entity, last_s: f64) {
@@ -672,6 +705,7 @@ impl Running {
             still: false,
             open: 0.0,
             side,
+            arrow_out_m: ARROW_OUT_M,
         })
     }
 
@@ -681,7 +715,7 @@ impl Running {
 
     /// Whether any of its doors are open wide enough to go through, and on which side of it.
     pub fn open_side(&self) -> Option<f32> {
-        (self.open > 0.35 * slide_m(self.stock)).then_some(self.side)
+        (self.open > OPEN_WIDE * slide_m(self.stock)).then_some(self.side)
     }
 
     /// Which car, as built, is the `place`th from its front, or the other way round.
@@ -729,7 +763,7 @@ impl Running {
                 continue;
             }
             let own = own_side(side, pose.turned);
-            for (k, door) in self.cabin(i).doorways(own, ARROW_OUT_M).enumerate() {
+            for (k, door) in self.cabin(i).doorways(own, self.arrow_out_m).enumerate() {
                 let at = place.outside(door);
                 let away = at.distance(fly) as f32;
                 let shows = wide * ease(ARROW_M, away) * (1.0 - ease(ARROW_GOES_M, away));
@@ -831,7 +865,7 @@ impl Running {
                 }
             }
         }
-        let open_wide = 0.35 * slide_m(self.stock);
+        let open_wide = OPEN_WIDE * slide_m(self.stock);
         if (was > open_wide) != (open > open_wide) || turned_over {
             self.hollow(frame.commands);
         }

@@ -16,6 +16,7 @@
 
 pub mod cities;
 mod city_hall;
+pub mod gates;
 pub mod trains;
 
 use std::sync::LazyLock;
@@ -459,6 +460,19 @@ impl Opening {
             self.top + self.along * (far - BEFORE_M) / 2.0,
             self.along,
             DVec2::new((far + BEFORE_M) / 2.0, STAIR_HALF_M + RAILING_M),
+        ]
+    }
+
+    /// The ground that the houses the game makes up leave open about it, so that people and the
+    /// fly get to it: a stair stands by a street of today's map, and theirs may run elsewhere.
+    pub fn forecourt(&self) -> [DVec2; 3] {
+        const BEFORE_M: f64 = 9.0;
+        const ROUND_M: f64 = 2.5;
+        let far = OPEN_M + ROUND_M;
+        [
+            self.top + self.along * (far - BEFORE_M) / 2.0,
+            self.along,
+            DVec2::new((far + BEFORE_M) / 2.0, STAIR_HALF_M + ROUND_M),
         ]
     }
 

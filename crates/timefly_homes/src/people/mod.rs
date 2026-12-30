@@ -1,10 +1,13 @@
 //! The people in a home: who is in, and what they are at, by what stands there and when
-//! ([`household`]); those who work and buy in a shop ([`staff`]); what they wear ([`dress`]); and
-//! how they hold themselves and move at it ([`pose`]).
+//! ([`household`]); those who work and buy in a shop ([`staff`]); those round the fire of a camp
+//! ([`campfire`]); what they wear ([`dress`], [`furs`]); and how they hold themselves and move at it
+//! ([`pose`]).
 //!
 //! Someone's own axes are [`timefly_geom::people`]'s: x ahead, y up and z to their right.
 
+pub mod campfire;
 mod dress;
+mod furs;
 mod household;
 mod pose;
 mod staff;
@@ -145,10 +148,16 @@ pub enum Doing {
     Chop,
     /// A pot on the wheel.
     Throw,
+    /// Their palms at a fire.
+    Warm,
+    /// With whoever is by them.
+    Talk,
+    /// A tool from a stone.
+    Knap,
 }
 
 impl Doing {
-    pub const ALL: [Doing; 22] = [
+    pub const ALL: [Doing; 25] = [
         Doing::Play,
         Doing::Watch,
         Doing::Cook,
@@ -171,6 +180,9 @@ impl Doing {
         Doing::Hammer,
         Doing::Chop,
         Doing::Throw,
+        Doing::Warm,
+        Doing::Talk,
+        Doing::Knap,
     ];
 
     pub fn in_bed(self) -> bool {
@@ -202,6 +214,9 @@ impl Doing {
             Doing::Hammer => "hammer",
             Doing::Chop => "chop",
             Doing::Throw => "throw",
+            Doing::Warm => "warm",
+            Doing::Talk => "talk",
+            Doing::Knap => "knap",
         }
     }
 }

@@ -3097,3 +3097,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The works were built between 1859 and 1927. The game shows the stone distillery from 1861, all the brick works together from 1895 and the case goods warehouse from 1927.
 * The windmill's place is only described: west of Trinity Street, half a block south of Mill Street. Its sails and cap are made up.
 * The lake's shore of 1832 to 1925 below the works is an estimate (`data/hydrology/lake_shores.json`). It had been drawn north of them, at Front Street.
+
+### The two Tates and the White Tower, London (ranks 412, 2175 and 417)
+
+* Tate Modern: the old entry stood 45 m too far north, and had the extension of 2016 from the year 2000. The outline, the chimney and the extension follow OpenStreetMap. The walls' height, the windows and the extension's folds are estimates.
+* Tate Modern: only a few lines are written about the first station of 1891. How its sheds, coal and stacks lay is a guess, and so is every height. It stayed at work until 1959, while the western half of the new one ran from 1952. The stops show the old one in 1950 and the new one, whole, in 1974.
+* Tate Modern: the four sets of turbines, the panels and the cranes are plain machines of the right kind, not copies. They stay in the hall until the builders came in 1995.
+* Tate Modern: the hall's floor lies 4.4 m under the street, an estimate. The picture rooms fill one floor, where the real gallery has seven. The Tanks and the inside of the extension aren't drawn.
+* The dragonfly of wire in the Turbine Hall is the game's own. The hall's real commissions are the work of living artists, so none is drawn.
+* Tate Britain: the outline is OpenStreetMap's. The rotunda, the sculpture hall and the rooms on both sides follow the gallery's plan loosely, in eight large rooms for about thirty. The depth of the building of 1897 is a guess. The wings of 1910 and 1926, and the corner of 1979, come with the stages of 1937 and 1987.
+* Tate Britain: bombs broke the roofs and the walls in 1940 and 1941. The damage isn't drawn. The Clore Gallery can't be entered.
+* All pictures in both are the game's parodies, 40 of them the Guggenheim's. Each hangs only when its original was painted. Most of the originals aren't the Tate's. The later works are drawn afresh for the game, and only after artists who died over 70 years ago.
+* The White Tower: the halls have about the sizes of Roland Harris's survey. The walls are 4.4 m thick everywhere, and the ways through them stand opposite each other. The real passages in the walls, the stairs in the turret and the basement aren't drawn.
+* The White Tower: the wide opening with a stair in the western hall is made up, to let the fly go up. The door is 2.6 m wide, where the real one is about 1.8 m.
+* The White Tower: what stands in the halls is a guess: a king's hall and chamber in 1350, a store of guns, powder, pikes and plate from 1540, and the Line of Kings from 1845. The real Line moved into the White Tower in 1882. The riders and their colours are made up. The chapel was a store for records until 1857 and is drawn as a chapel throughout.

@@ -1049,6 +1049,12 @@ its own. The museum never held this show. A parody paints over a photograph of t
 is in the public domain, or is drawn from nothing; `paintings.json` says which. The foot of each
 picture file is its title plate, from `TITLE_FROM` of its height down.
 
+**The Tates' paintings (ranks 412 and 2175)** (owner's request, 2026-12-30) are the third exception.
+Tate Britain and Tate Modern hang 40 of the Guggenheim's parodies and 14 of their own (`tate-*`),
+each only from the year its original was painted. The models are in
+[`world/city/tates/`](../../crates/timefly_landmarks_civic/src/world/city/tates/mod.rs). The
+Turbine Hall's floor lies under the street, so Tate Modern's pad is cut 4.3 m deep with walls.
+
 ## University of Waterloo (rank 1179)
 
 The campus is five adjoining sites on one grid, 26.6° off north like its first buildings: the core

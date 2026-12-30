@@ -69598,30 +69598,115 @@
       "group": "london-tate-modern",
       "name": "Tate Modern",
       "category": "museums & galleries",
-      "anchor": [51.5078, -0.0994],
-      "yaw_deg": 87,
+      "anchor": [51.507399, -0.099395],
+      "yaw_deg": 94.7,
       "footprint": {
-        "rect": [155, 161]
+        "rect": [172, 128]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 1.5,
+        "cut_m": 4.3,
+        "walled": true
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
-          "from": 2000,
+          "from": 1893,
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "london-tate-modern"
+            "site": "london-tate-modern",
+            "phase": "sheds"
           },
-          "caption": "London, 2000",
+          "caption": "brick sheds make electric light for the City across the river",
           "sources": [
-            "https://en.wikipedia.org/wiki/Tate_Modern"
+            "https://en.wikipedia.org/wiki/Bankside_Power_Station (the first station of 1891, its new boiler house of the 1920s; Giles Gilbert Scott's station, its western half and chimney at work from 1952 and its eastern from 1963; the chimney 99 m; shut on 31 October 1981)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: how the first station's sheds and stacks lay, and their heights"
           ],
-          "top_m": 99.0
+          "top_m": 50.4
+        },
+        {
+          "from": 1928,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-modern",
+            "phase": "stacks"
+          },
+          "caption": "a bigger boiler house, more coal and more soot",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bankside_Power_Station (the first station of 1891, its new boiler house of the 1920s; Giles Gilbert Scott's station, its western half and chimney at work from 1952 and its eastern from 1963; the chimney 99 m; shut on 31 October 1981)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: how the boiler house and its stacks lay, and their heights"
+          ],
+          "top_m": 49.8
+        },
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-modern",
+            "phase": "power"
+          },
+          "caption": "one chimney, kept lower than the dome of St Paul’s",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bankside_Power_Station (the first station of 1891, its new boiler house of the 1920s; Giles Gilbert Scott's station, its western half and chimney at work from 1952 and its eastern from 1963; the chimney 99 m; shut on 31 October 1981)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: the four sets of turbines, their places and sizes, and the panels"
+          ],
+          "top_m": 103.4
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-modern",
+            "phase": "silent"
+          },
+          "caption": "the turbines have stopped, and nobody knows what to do with them",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bankside_Power_Station (the first station of 1891, its new boiler house of the 1920s; Giles Gilbert Scott's station, its western half and chimney at work from 1952 and its eastern from 1963; the chimney 99 m; shut on 31 October 1981)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)"
+          ],
+          "top_m": 103.4
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-modern",
+            "phase": "opened"
+          },
+          "caption": "pictures in the boiler house, and a hall big enough for anything",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tate_Modern (Herzog & de Meuron's gallery of May 2000; the Tanks of 2012; the Blavatnik Building, 64.5 m, of June 2016)",
+            "https://www.tate.org.uk/about-us/history-tate/history-tate-modern (the Turbine Hall 155 m long, 23 m wide and 35 m high)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)"
+          ],
+          "top_m": 103.4
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-modern",
+            "phase": "gallery"
+          },
+          "caption": "a dragonfly in the hall and a twisted tower of brick behind",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tate_Modern (Herzog & de Meuron's gallery of May 2000; the Tanks of 2012; the Blavatnik Building, 64.5 m, of June 2016)",
+            "https://www.tate.org.uk/about-us/history-tate/history-tate-modern (the Turbine Hall 155 m long, 23 m wide and 35 m high)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: the picture rooms, one floor for the real seven, and the wire dragonfly, which is the game's own"
+          ],
+          "top_m": 103.4
         }
       ]
     },
@@ -69801,6 +69886,8 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Tower_of_London (the rings of Henry III and Edward I, finished by 1285; the moat drained in 1843)",
             "https://en.wikipedia.org/wiki/White_Tower_(Tower_of_London) (36 by 32 m, 27 m high)",
+            "Roland B. Harris, The Structural History of the White Tower (2008): the sizes of the halls and of the chapel",
+            "Builder's estimates: the thickness of the walls, the ways through them, and all that stands in the halls",
             "OpenStreetMap contributors (ODbL), by way of Overture Maps: the outlines of the walls and towers"
           ],
           "top_m": 36.0
@@ -69817,6 +69904,8 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Tower_of_London (the rings of Henry III and Edward I, finished by 1285; the moat drained in 1843)",
             "https://en.wikipedia.org/wiki/White_Tower_(Tower_of_London) (36 by 32 m, 27 m high)",
+            "Roland B. Harris, The Structural History of the White Tower (2008): the sizes of the halls and of the chapel",
+            "Builder's estimates: the thickness of the walls, the ways through them, and all that stands in the halls",
             "OpenStreetMap contributors (ODbL), by way of Overture Maps: the outlines of the walls and towers"
           ],
           "top_m": 36.0
@@ -69833,6 +69922,8 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Tower_of_London (the rings of Henry III and Edward I, finished by 1285; the moat drained in 1843)",
             "https://en.wikipedia.org/wiki/White_Tower_(Tower_of_London) (36 by 32 m, 27 m high)",
+            "Roland B. Harris, The Structural History of the White Tower (2008): the sizes of the halls and of the chapel",
+            "Builder's estimates: the thickness of the walls, the ways through them, and all that stands in the halls",
             "OpenStreetMap contributors (ODbL), by way of Overture Maps: the outlines of the walls and towers"
           ],
           "top_m": 36.0
@@ -197275,6 +197366,77 @@
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
             "Builder's estimates: the heights but the round tower's, the shape of the rock's sides, and the roofs of the hall and the long house"
           ]
+        }
+      ]
+    },
+    {
+      "id": "london-tate-britain",
+      "rank": 2175,
+      "group": "london-tate-britain",
+      "name": "Tate Britain",
+      "category": "museums & galleries",
+      "anchor": [51.491293, -0.127593],
+      "yaw_deg": 27.1,
+      "footprint": {
+        "rect": [142, 140]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-britain",
+            "phase": "first"
+          },
+          "caption": "British pictures where a prison stood",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tate_Britain (Sidney R. J. Smith's gallery of 1897 on the site of Millbank Prison; the sculpture galleries that Lord Duveen gave, by John Russell Pope, 1937; James Stirling's Clore Gallery, 1987)",
+            "https://historicengland.org.uk/listing/the-list/list-entry/1222913 (the front of Portland stone: a Corinthian portico over steps, Britannia with a lion and a unicorn, pavilions with Venetian windows)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: every height, the sizes of the rooms and which picture hangs where"
+          ],
+          "top_m": 25
+        },
+        {
+          "from": 1937,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-britain",
+            "phase": "duveen"
+          },
+          "caption": "a long stone hall, only for sculpture",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tate_Britain (Sidney R. J. Smith's gallery of 1897 on the site of Millbank Prison; the sculpture galleries that Lord Duveen gave, by John Russell Pope, 1937; James Stirling's Clore Gallery, 1987)",
+            "https://historicengland.org.uk/listing/the-list/list-entry/1222913 (the front of Portland stone: a Corinthian portico over steps, Britannia with a lion and a unicorn, pavilions with Venetian windows)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: every height, the sizes of the rooms and which picture hangs where"
+          ],
+          "top_m": 25
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-britain",
+            "phase": "clore"
+          },
+          "caption": "Turner has a wing of his own, with a green door",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tate_Britain (Sidney R. J. Smith's gallery of 1897 on the site of Millbank Prison; the sculpture galleries that Lord Duveen gave, by John Russell Pope, 1937; James Stirling's Clore Gallery, 1987)",
+            "https://historicengland.org.uk/listing/the-list/list-entry/1222913 (the front of Portland stone: a Corinthian portico over steps, Britannia with a lion and a unicorn, pavilions with Venetian windows)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, through Overture Maps: the outline and bearing)",
+            "Builder's estimates: every height, the sizes of the rooms and which picture hangs where"
+          ],
+          "top_m": 25
         }
       ]
     },

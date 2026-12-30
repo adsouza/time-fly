@@ -16,6 +16,7 @@
 
 mod beckons;
 mod clocks;
+mod gates;
 mod raised;
 mod ride;
 mod trains;
@@ -112,6 +113,7 @@ struct Paints {
     tiled: Handle<StandardMaterial>,
     woven: Handle<StandardMaterial>,
     plain: Handle<StandardMaterial>,
+    glass: Handle<StandardMaterial>,
     ads: Handle<StandardMaterial>,
     /// The words of the newspapers that are read on the trains.
     news: Handle<StandardMaterial>,
@@ -241,6 +243,11 @@ fn sync(
                 net.ride.walls(&lines, at),
                 net.ride.is_shut_in(&lines),
             );
+            // Aboard a train on its way there is only the train.
+            if !cars.2 {
+                let trains = net.near.values().filter_map(|n| n.trains.as_ref());
+                cars.1.extend(trains.flat_map(|t| t.platform_doors(at)));
+            }
         }
     }
     if changed {
@@ -400,6 +407,7 @@ fn run_trains(
         meshes: &mut assets.meshes,
         cars: &paints.cars,
         plain: &paints.plain,
+        glass: &paints.glass,
         ads: &paints.ads,
         news: &paints.news,
         yard: &mut net.yard,
@@ -566,6 +574,11 @@ impl Paints {
             }),
             woven: materials.add(StandardMaterial {
                 base_color_texture: Some(images.add(tiles(herringbone_texture()))),
+                ..unlit.clone()
+            }),
+            glass: materials.add(StandardMaterial {
+                base_color: Color::WHITE.with_alpha(0.16),
+                alpha_mode: AlphaMode::Blend,
                 ..unlit.clone()
             }),
             news: materials.add(unlit.clone()),

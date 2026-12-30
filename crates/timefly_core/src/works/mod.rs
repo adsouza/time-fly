@@ -96,6 +96,9 @@ pub enum Work {
     /// (`transport::subway::Opening::ground`), or the ground under a ferry house
     /// (`maritime::ferries::house_grounds`).
     Stair(landmarks::Area),
+    /// The open ground about a subway stair (`transport::subway::Opening::forecourt`), which only
+    /// the houses that the game makes up keep off: the mapped ones stand where they do.
+    Forecourt(landmarks::Area),
 }
 
 /// How far (m) from a canal piece's course its work holds: its half-width and its bank.
@@ -176,6 +179,7 @@ impl Work {
             }
             Work::Support(a) => widened(a, SUPPORT_MARGIN_M + margin).contains(p),
             Work::Stair(a) => widened(a, margin).contains(p),
+            Work::Forecourt(_) => false,
         }
     }
 
@@ -209,7 +213,7 @@ impl Work {
                 );
                 (lo - r, hi + r)
             }
-            Work::Open(a) | Work::Stair(a) => {
+            Work::Open(a) | Work::Stair(a) | Work::Forecourt(a) => {
                 let r = DVec2::splat(a.half.length());
                 (a.centre - r, a.centre + r)
             }
@@ -354,6 +358,15 @@ impl Works {
         Works::of(self.0.into_works().into_iter().chain(stairs))
     }
 
+    /// These works and the open ground about the region's subway stairs.
+    pub fn with_forecourts(self, grounds: impl IntoIterator<Item = landmarks::Area>) -> Works {
+        let mut grounds = grounds.into_iter().map(Work::Forecourt).peekable();
+        if grounds.peek().is_none() {
+            return self;
+        }
+        Works::of(self.0.into_works().into_iter().chain(grounds))
+    }
+
     /// An index of `works`, in the order given.
     pub fn of(works: impl IntoIterator<Item = Work>) -> Works {
         let mut index = Index::default();
@@ -475,6 +488,17 @@ impl Works {
             })
     }
 
+    /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) stands on the open ground
+    /// about a subway stair.
+    pub fn overlaps_forecourt(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.near("overlaps_forecourt", centre, half.length())
+            .into_iter()
+            .any(|w| {
+                matches!(w, Work::Forecourt(a)
+                    if rects_overlap((centre, axis, half), (a.centre, a.axis, a.half)))
+            })
+    }
+
     fn overlaps_support(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
         self.near("overlaps_support", centre, half.length())
             .into_iter()
@@ -560,7 +584,8 @@ impl Works {
             | Work::Open(_)
             | Work::Canal(_)
             | Work::Support(_)
-            | Work::Stair(_) => false,
+            | Work::Stair(_)
+            | Work::Forecourt(_) => false,
         })
     }
 
@@ -604,9 +629,12 @@ impl Works {
         self.candidates("in_precinct", p, 0.).any(|w| match w {
             Work::Landmark(l) => l.precinct.is_some_and(|a| a.contains(p)),
             Work::Open(a) => a.contains(p),
-            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) | Work::Stair(_) => {
-                false
-            }
+            Work::Strip(_)
+            | Work::Wall(_)
+            | Work::Canal(_)
+            | Work::Support(_)
+            | Work::Stair(_)
+            | Work::Forecourt(_) => false,
         })
     }
 
@@ -617,9 +645,12 @@ impl Works {
         self.candidates("in_open_precinct", p, 0.).any(|w| match w {
             Work::Landmark(l) => l.treeless(p),
             Work::Open(a) => a.contains(p),
-            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) | Work::Stair(_) => {
-                false
-            }
+            Work::Strip(_)
+            | Work::Wall(_)
+            | Work::Canal(_)
+            | Work::Support(_)
+            | Work::Stair(_)
+            | Work::Forecourt(_) => false,
         })
     }
 
@@ -650,7 +681,8 @@ impl Works {
             | Work::Open(_)
             | Work::Canal(_)
             | Work::Support(_)
-            | Work::Stair(_) => None,
+            | Work::Stair(_)
+            | Work::Forecourt(_) => None,
         })
     }
 
@@ -663,7 +695,8 @@ impl Works {
             | Work::Wall(_)
             | Work::Canal(_)
             | Work::Support(_)
-            | Work::Stair(_) => None,
+            | Work::Stair(_)
+            | Work::Forecourt(_) => None,
         })
     }
 
@@ -676,7 +709,8 @@ impl Works {
             | Work::Open(_)
             | Work::Canal(_)
             | Work::Support(_)
-            | Work::Stair(_) => None,
+            | Work::Stair(_)
+            | Work::Forecourt(_) => None,
         })
     }
 }
@@ -757,6 +791,22 @@ mod tests {
         assert!(house(at(0., 5.4)) && !house(at(0., 5.6)));
         assert!(!works.overlaps_landmark(at(0., 0.), DVec2::X, DVec2::splat(4.)));
         assert!(Works::default().with_stairs([]).is_empty());
+    }
+
+    /// The ground about a stair is free of the houses that ask for it, and of nothing else.
+    #[test]
+    fn a_subway_stairs_forecourt_is_kept_from_made_up_houses_only() {
+        let court = landmarks::Area {
+            centre: DVec2::new(490., -1_000.),
+            axis: DVec2::X,
+            half: DVec2::new(6., 4.),
+        };
+        let works = Works::default().with_forecourts([court]);
+        let house = |z: f64| works.overlaps_forecourt(DVec2::new(490., z), DVec2::X, DVec2::ONE);
+        assert!(house(-1_004.9) && !house(-1_005.1));
+        assert!(!works.reserved(490., -1_000.));
+        assert!(!works.overlaps_stair(court.centre, DVec2::X, DVec2::ONE));
+        assert!(Works::default().with_forecourts([]).is_empty());
     }
 
     /// Karachi's Jinnah airport (bug shots, 2026-12-14): a trunk airport in 1991 and a hub

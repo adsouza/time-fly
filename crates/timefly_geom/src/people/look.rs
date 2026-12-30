@@ -136,11 +136,29 @@ pub enum Build {
 /// The [`Look::lids`] of someone asleep.
 pub const SHUT: u8 = 9;
 
+/// The peoples that someone may be of: the lightest and darkest skin of each, in percent of the way
+/// down the whole scale, and how many of all they are, by weight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Skins(pub [([u8; 2], u8); 3]);
+
+impl Skins {
+    pub const EVERYONE: Skins = Skins::of([0, 100]);
+
+    /// Those of one people.
+    pub const fn of(band: [u8; 2]) -> Self {
+        Skins([(band, 1), ([0, 100], 0), ([0, 100], 0)])
+    }
+
+    /// The people that whoever has this `roll` (0 to 1) is of.
+    fn band(&self, roll: f32) -> [u8; 2] {
+        pick(roll, &self.0.map(|(band, share)| (band, f32::from(share))))
+    }
+}
+
 /// Who someone is a pick from.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Folk {
-    /// The lightest and darkest skin among them, 0 to 1 of the whole scale.
-    pub skin: [f32; 2],
+    pub skin: Skins,
     pub year: i32,
     /// How many of them are women, 0 to 1.
     pub women: f32,
@@ -150,10 +168,16 @@ impl Folk {
     /// The people of a great city, or of anywhere with people from all over.
     pub fn everyone(year: i32) -> Self {
         Folk {
-            skin: [0.0, 1.0],
+            skin: Skins::EVERYONE,
             year,
             women: 0.5,
         }
+    }
+
+    /// Those of them who are of one people, as a family is, by a `roll` (0 to 1).
+    pub fn kin(self, roll: f32) -> Self {
+        let skin = Skins::of(self.skin.band(roll));
+        Folk { skin, ..self }
     }
 
     /// The same, with this share of women.
@@ -189,10 +213,11 @@ impl Look {
     pub fn new(seed: u64, folk: Folk) -> Look {
         let r = |salt| roll(seed, salt);
         let between = |salt, [a, b]: [f32; 2]| (a + (b - a) * r(salt)).round() as u8;
-        let most = f32::from(TONE_COUNT - 1);
+        let most = f32::from(TONE_COUNT - 1) / 100.0;
+        let band = folk.skin.band(r(17)).map(f32::from);
         let woman = r(16) < folk.women;
         Look {
-            tone: between(1, folk.skin.map(|s| s * most)),
+            tone: between(1, band.map(|s| s * most)),
             height: between(2, if woman { [90.0, 105.0] } else { [94.0, 110.0] }),
             build: if woman { Build::Woman } else { Build::Man },
             face: between(3, [90.0, 112.0]),
@@ -429,10 +454,19 @@ mod tests {
     #[test]
     fn a_folk_keeps_to_its_skins_and_children_have_no_beards() {
         let folk = Folk {
-            skin: [0.25, 0.5],
+            skin: Skins::of([25, 50]),
             ..Folk::everyone(1900)
         };
         assert!(crowd(folk).all(|l| (4..=8).contains(&l.tone)));
+        // Of a land that two peoples share, some are each's, and a family is one's.
+        let both = Folk {
+            skin: Skins([([0, 25], 3), ([75, 100], 1), ([0, 100], 0)]),
+            ..folk
+        };
+        let dark = crowd(both).filter(|l| l.tone >= 12).count();
+        assert!((800..1200).contains(&dark), "{dark}");
+        assert!(crowd(both).all(|l| l.tone <= 4 || l.tone >= 12));
+        assert!(crowd(both.kin(0.9)).all(|l| l.tone >= 12));
         let children = (0..500).map(|s| Look::child(s, folk));
         for child in children {
             assert!(child.beard == Beard::None && child.length > Length::Ring);

@@ -4,10 +4,12 @@ use bevy_math::{Quat, Vec2, Vec3};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::newspapers::{self, edition, opens_from_right};
 use timefly_core::settlement::city::street_signs::StreetVoice;
+use timefly_core::settlement::skins::peoples;
+use timefly_core::settlement::world_parts::WorldPart;
 use timefly_core::transport::subway::City;
 use timefly_geom::newspaper::{Newspaper, SHEET, Words};
 use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb};
+use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Skins};
 use timefly_geom::taper;
 
 use super::super::letters::Board;
@@ -169,12 +171,14 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
         _ => Reading::Book,
     };
     let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
+    let part = match city {
+        City::NewYork => WorldPart::NorthAmerica,
+        City::Beijing | City::Shanghai => WorldPart::China,
+        City::Seoul => WorldPart::JapanKorea,
+        City::Paris => WorldPart::NorthernEurope,
+    };
     let folk = Folk {
-        skin: if city.has_two_scripts() {
-            [0.0, 0.35]
-        } else {
-            [0.0, 1.0]
-        },
+        skin: Skins(peoples(part, city.middle(), era.year.into())),
         year,
         women: match dress.hat.0 {
             Cloche => 1.0,

@@ -58,6 +58,7 @@ pub mod params;
 pub mod power;
 pub mod recorded;
 pub mod sites;
+pub mod skins;
 pub mod solar;
 pub mod south_asia;
 pub mod southeast_asia;
@@ -92,8 +93,8 @@ pub use layout::{
 };
 pub use params::*;
 pub use sites::{
-    SiteScan, WaterFit, add_landing, climate_at, covered_documented, fit_to_water, layout_radius_m,
-    setting_at, sites_in,
+    SiteScan, WaterFit, add_landing, biome_at, climate_at, covered_documented, fit_to_water,
+    layout_radius_m, setting_at, sites_in,
 };
 pub use styles::{style_at, style_for_culture};
 

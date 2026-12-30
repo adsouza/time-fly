@@ -11,7 +11,7 @@ use super::company::Berth;
 use super::craft::{Craft, FLOOR_M, Lines, RowerAt, Yard};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear};
+use timefly_geom::people::{Folk, Hat, Headgear, Skins};
 
 /// The kinds of boat here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -236,7 +236,7 @@ fn awning(base: Lines) -> Craft {
         },
         worn: Headgear::new(Hat::Cone, STRAW),
         folk: Folk {
-            skin: [0.0, 0.4],
+            skin: Skins::of([0, 40]),
             ..Folk::everyone(1991)
         },
     };
@@ -293,7 +293,7 @@ fn sampan(base: Lines) -> Craft {
         },
         worn: Headgear::new(Hat::Cone, STRAW),
         folk: Folk {
-            skin: [0.15, 0.6],
+            skin: Skins::of([15, 60]),
             ..Folk::everyone(2026).women(0.8)
         },
     };

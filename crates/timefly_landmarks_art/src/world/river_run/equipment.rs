@@ -40,6 +40,7 @@ fn swings(s: &mut Site) {
             drop_m: BEAM_M - SEAT_M,
             seat: if k < 4 { Seat::Bucket } else { Seat::Belt },
             wardrobe: Wardrobe::New,
+            skins: Skins::EVERYONE,
             seed: 830 + k as u64,
         });
     }

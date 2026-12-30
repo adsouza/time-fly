@@ -92,7 +92,7 @@
         "courtyard_house": {"cold": "hide_tent", "temperate": "pit_house", "warm": "brush_hut"}
       },
       "streets": "Paths from each shelter to the hearth, in a ring, a crescent or a loose cluster.",
-      "not_yet_drawn": "Hearths, drying racks, windbreaks and the mammoth-bone walls of the Russian Plain.",
+      "not_yet_drawn": "Drying racks, windbreaks and the mammoth-bone walls of the Russian Plain.",
       "references": [
         "Binford, L. R. (2001). Constructing Frames of Reference: An Analytical Method for Archaeological Theory Building Using Hunter-Gatherer and Environmental Data Sets. University of California Press.",
         "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",

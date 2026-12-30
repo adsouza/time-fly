@@ -2647,9 +2647,21 @@ station is in the way of the stairs, a station is moved up to 160 m along its li
 shelters, the walls and the cars are our own, after the real ones' colours.
 
 **What is left out.** The stations in the open, 71 of them, which trains go past; the Yanfang line,
-Line S1 and the trams, which have none under the ground; passages between lines; escalators and
-elevators; and the doors along the platforms' edges that most lines have, which would keep the fly
-off the trains. Line 1 is drawn as it is today from the year each part of it opened.
+Line S1 and the trams, which have none under the ground; passages between lines; and escalators and
+elevators. Line 1 is drawn as it is today from the year each part of it opened.
+
+**The doors along the platforms' edges** came after 1991 in all of these cities, so they stand in the
+present alone. [`gates.rs`](../crates/timefly_core/src/transport/subway/gates.rs) says which lines
+have them; they slide with the train's, and those of the stations in the open are not drawn. In
+Beijing [lines 1 and 2 have waist-high ones](https://china.huanqiu.com/article/9CaKrnJWzna), and
+the lines built since [line 5](https://www.fx361.com/page/2014/0621/19682406.shtml) tall ones; in
+Shanghai the [middle of line 2](https://www.jingan.gov.cn/rmtzx/003008/003008005/20220105/fe8b2246-f598-48be-941f-526239ba5194.html)
+has low ones and the rest tall. All of Seoul's
+[lines 1 to 8](https://view.asiae.co.kr/en/article/2025011111450471703) have had them since 2009.
+In Paris [lines 1, 4 and 14](https://en.wikipedia.org/wiki/Platform_edge_door) do, and
+[twelve stations of line 13](https://en.wikipedia.org/wiki/Paris_M%C3%A9tro_Line_13). That those of
+lines 1, 4 and 13 are low and line 14's tall is from general knowledge, and so are the newest lines
+of Beijing, Shanghai and Seoul. How the doors look is our own.
 
 To make the table again, run `uv run --script tools/bakers/bake_city_subways.py beijing fetch
 CACHE`, then `beijing bake CACHE`. The lines are in
@@ -2678,9 +2690,8 @@ station lies is told from the map's levels alone. The cars are picked by line an
 best known kinds of each time.
 
 **What is left out.** The stations in the open, which trains go past; the RER, whose platforms are
-drawn nowhere; the stations closed since 1939; passages between lines; escalators and elevators;
-and the doors along the platforms' edges of the lines without drivers, which would keep the fly
-off the trains. Until 1976 the southern half of line 13 was line 14; it is numbered 13 throughout.
+drawn nowhere; the stations closed since 1939; passages between lines; and escalators and
+elevators. Until 1976 the southern half of line 13 was line 14; it is numbered 13 throughout.
 
 ## Shanghai Metro stations
 

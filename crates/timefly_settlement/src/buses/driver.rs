@@ -2,12 +2,15 @@
 //! or the bars in their hands, in the clothes of their land and time.
 use super::*;
 
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::deep_time::{CalendarYear, YearsBp};
+use timefly_core::geo::GeoDir;
+use timefly_core::settlement::skins::peoples_at;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::trikes::Trike;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Figure, Folk, Hat, Headgear, Look, Rgb};
+use timefly_geom::people::{Figure, Folk, Hat, Headgear, Look, Rgb, Skins};
 
+use super::lands::garb_at;
 use crate::sitters::{Dress, Sits, seated};
 
 /// How many people a garb's drivers are picked from: those in one garb share their meshes.
@@ -22,28 +25,20 @@ pub(super) fn dress(garb: Garb) -> Dress {
         clothes: Clothes::new(coat, legs, shoes),
         robe: false,
         worn: Headgear::new(hat, felt),
-        skin: [0.0, 1.0],
     };
     let robed = |coat, legs, shoes, hat, felt| Dress {
         robe: true,
         ..made(coat, legs, shoes, hat, felt)
     };
-    let of = |skin, dress| Dress { skin, ..dress };
     match garb {
-        Garb::Tunic => of(
-            [0.0, 0.45],
-            made(
-                [116, 84, 52],
-                [84, 80, 66],
-                LEATHER,
-                Hat::Hood,
-                [86, 98, 70],
-            ),
+        Garb::Tunic => made(
+            [116, 84, 52],
+            [84, 80, 66],
+            LEATHER,
+            Hat::Hood,
+            [86, 98, 70],
         ),
-        Garb::Tricorn => of(
-            [0.0, 0.6],
-            made([94, 66, 44], [186, 174, 146], LEATHER, Hat::Tricorn, DARK),
-        ),
+        Garb::Tricorn => made([94, 66, 44], [186, 174, 146], LEATHER, Hat::Tricorn, DARK),
         Garb::Topper => made(
             [58, 60, 74],
             [104, 98, 90],
@@ -54,63 +49,45 @@ pub(super) fn dress(garb: Garb) -> Dress {
         Garb::Cap => made([88, 82, 72], [62, 62, 66], LEATHER, Hat::Cap, [104, 94, 78]),
         Garb::Wrap => {
             let cloth = [226, 218, 198];
-            let mut dress = of([0.4, 0.9], made(cloth, cloth, SANDAL, Hat::Bare, DARK));
+            let mut dress = made(cloth, cloth, SANDAL, Hat::Bare, DARK);
             dress.clothes.sleeves = 0.12;
             dress.clothes.legs = 0.6;
             dress
         }
-        Garb::Kurta => of(
-            [0.3, 0.85],
-            robed(
-                [232, 226, 210],
-                [224, 218, 202],
-                SANDAL,
-                Hat::Turban,
-                [196, 74, 44],
-            ),
+        Garb::Kurta => robed(
+            [232, 226, 210],
+            [224, 218, 202],
+            SANDAL,
+            Hat::Turban,
+            [196, 74, 44],
         ),
-        Garb::Gown => of(
-            [0.0, 0.4],
-            robed([58, 82, 124], [52, 70, 104], DARK, Hat::Skullcap, DARK),
-        ),
+        Garb::Gown => robed([58, 82, 124], [52, 70, 104], DARK, Hat::Skullcap, DARK),
         Garb::Kasa => {
             let straw = [206, 178, 116];
-            let mut dress = of(
-                [0.0, 0.4],
-                made([44, 60, 98], [44, 52, 80], SANDAL, Hat::Cone, straw),
-            );
+            let mut dress = made([44, 60, 98], [44, 52, 80], SANDAL, Hat::Cone, straw);
             dress.clothes.legs = 0.62;
             dress
         }
-        Garb::Turban => of(
-            [0.1, 0.6],
-            robed(
-                [140, 54, 50],
-                [92, 80, 116],
-                LEATHER,
-                Hat::Turban,
-                [236, 230, 214],
-            ),
+        Garb::Turban => robed(
+            [140, 54, 50],
+            [92, 80, 116],
+            LEATHER,
+            Hat::Turban,
+            [236, 230, 214],
         ),
-        Garb::Fez => of(
-            [0.1, 0.8],
-            made(
-                [70, 66, 92],
-                [206, 196, 174],
-                LEATHER,
-                Hat::Fez,
-                [168, 34, 34],
-            ),
+        Garb::Fez => made(
+            [70, 66, 92],
+            [206, 196, 174],
+            LEATHER,
+            Hat::Fez,
+            [168, 34, 34],
         ),
-        Garb::Straw => of(
-            [0.15, 0.8],
-            made(
-                [236, 230, 214],
-                [226, 218, 200],
-                SANDAL,
-                Hat::Wide(14),
-                [220, 196, 138],
-            ),
+        Garb::Straw => made(
+            [236, 230, 214],
+            [226, 218, 200],
+            SANDAL,
+            Hat::Wide(14),
+            [220, 196, 138],
         ),
         Garb::Slouch => made(
             [112, 86, 58],
@@ -124,55 +101,62 @@ pub(super) fn dress(garb: Garb) -> Dress {
 
 /// The driver of a three-wheeler, and where their hips are.
 pub(super) fn rider(trike: Trike) -> Dress {
-    let made = |shirt, trousers, cap: Option<Rgb>, skin| Dress {
+    let made = |shirt, trousers, cap: Option<Rgb>| Dress {
         clothes: Clothes {
             sleeves: 0.42,
             ..Clothes::new(shirt, trousers, DARK)
         },
         robe: false,
         worn: cap.map_or(Headgear::BARE, |c| Headgear::new(Hat::Peak, c)),
-        skin,
     };
     match trike {
         // Khaki, as the rules of India's cities have it.
-        Trike::Auto => made([176, 152, 106], [120, 104, 76], None, [0.35, 0.85]),
-        Trike::TukTuk => made([62, 92, 150], [58, 60, 66], None, [0.1, 0.55]),
-        Trike::Remork => made(
-            [222, 220, 210],
-            [66, 70, 84],
-            Some([48, 62, 96]),
-            [0.2, 0.65],
-        ),
-        Trike::Tricycle => made(
-            [186, 54, 48],
-            [70, 86, 116],
-            Some([36, 38, 44]),
-            [0.15, 0.6],
-        ),
-        Trike::Mototaxi => made(
-            [92, 120, 96],
-            [60, 66, 82],
-            Some([168, 40, 38]),
-            [0.2, 0.65],
-        ),
+        Trike::Auto => made([176, 152, 106], [120, 104, 76], None),
+        Trike::TukTuk => made([62, 92, 150], [58, 60, 66], None),
+        Trike::Remork => made([222, 220, 210], [66, 70, 84], Some([48, 62, 96])),
+        Trike::Tricycle => made([186, 54, 48], [70, 86, 116], Some([36, 38, 44])),
+        Trike::Mototaxi => made([92, 120, 96], [60, 66, 82], Some([168, 40, 38])),
     }
 }
 
-/// The driver of `kind` in `year`, where they sit in its body's place: the one of number `who`
-/// (of [`DRIVERS`]) among those who wear `garb`. `None` for a bus with an engine.
-pub fn driver(kind: Kind, garb: Garb, year: CalendarYear, who: u32) -> Option<Figure> {
+/// Those who drive and ride about a place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Locals {
+    /// What the drivers of horses and oxen wear.
+    pub garb: Garb,
+    pub year: CalendarYear,
+    pub skins: Skins,
+}
+
+impl Locals {
+    /// Those about `geo` in `year`.
+    pub fn at(geo: GeoDir, year: CalendarYear) -> Self {
+        Locals {
+            garb: garb_at(geo, year),
+            year,
+            skins: Skins(peoples_at(geo, YearsBp::of_year(year.get()))),
+        }
+    }
+
+    pub(super) fn folk(&self) -> Folk {
+        Folk {
+            skin: self.skins,
+            ..Folk::everyone(self.year.get())
+        }
+    }
+}
+
+/// The driver of `kind`, where they sit in its body's place: the one of number `who` (of
+/// [`DRIVERS`]) among the `locals`. `None` for a bus with an engine.
+pub fn driver(kind: Kind, locals: &Locals, who: u32) -> Option<Figure> {
     let (seat, dress, floor) = match kind {
         Kind::Trike(trike, _) => (trikes::seat(trike), rider(trike), trikes::floor(trike)),
-        _ => (wheels::body(kind)?.seat.into(), dress(garb), None),
+        _ => (wheels::body(kind)?.seat.into(), dress(locals.garb), None),
     };
     // Their shoes are on the floor, if it is near.
     let drop = floor.map_or(-0.32, |floor| (floor + SOLE_M - seat.y).max(-0.32));
     let who = u64::from(who % DRIVERS);
-    let folk = Folk {
-        skin: dress.skin,
-        ..Folk::everyone(year.get()).women(0.15)
-    };
-    let look = Look::new(0x000d_214e ^ who, folk);
+    let look = Look::new(0x000d_214e ^ who, locals.folk().women(0.15));
     let sits = Sits {
         at: seat,
         drop,
@@ -191,11 +175,19 @@ mod tests {
     use super::*;
     use timefly_core::transport::buses::trikes::Hue;
 
+    const fn anyone(garb: Garb, year: i32) -> Locals {
+        Locals {
+            garb,
+            year: CalendarYear(year),
+            skins: Skins::EVERYONE,
+        }
+    }
+
     #[test]
     fn a_driver_sits_on_everything_that_animals_draw_and_every_three_wheeler() {
         for kind in Kind::every() {
             for who in 0..DRIVERS {
-                let driver = driver(kind, Garb::Cap, CalendarYear(1900), who);
+                let driver = driver(kind, &anyone(Garb::Cap, 1900), who);
                 let open = kind.is_drawn() || matches!(kind, Kind::Trike(..));
                 assert_eq!(driver.is_some(), open, "{kind:?}");
                 let Some(Figure { body, head }) = driver else {
@@ -231,9 +223,7 @@ mod tests {
         for trike in Trike::ALL {
             let kind = Kind::Trike(trike, Hue::Any);
             for who in 0..DRIVERS {
-                let head = driver(kind, Garb::Cap, CalendarYear(2026), who)
-                    .unwrap()
-                    .head;
+                let head = driver(kind, &anyone(Garb::Cap, 2026), who).unwrap().head;
                 let high = head.neck.y + HEAD_M;
                 assert!(high < trikes::size(trike)[0] - 0.03, "{trike:?} {high}");
             }
@@ -262,7 +252,7 @@ mod tests {
         };
         let looks: std::collections::HashSet<String> = garbs.into_iter().map(look).collect();
         assert_eq!(looks.len(), garbs.len());
-        let of_cabs = |who| driver(Kind::Cart(Cart::Cab), Garb::Topper, CalendarYear(1900), who);
+        let of_cabs = |who| driver(Kind::Cart(Cart::Cab), &anyone(Garb::Topper, 1900), who);
         let faces: std::collections::HashSet<Look> = (0..DRIVERS)
             .map(|who| of_cabs(who).unwrap().head.look)
             .collect();

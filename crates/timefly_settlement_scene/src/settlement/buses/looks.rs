@@ -4,17 +4,15 @@ use std::collections::HashMap;
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
-use timefly_core::deep_time::CalendarYear;
 use timefly_core::discoveries::Find;
-use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::drive::{Bus, Pose};
 use timefly_core::transport::buses::kinds::Kind;
 use timefly_geom::people::{Figure, Head};
 use timefly_settlement::buses::beasts::{self, Wheels};
 use timefly_settlement::buses::cars::spinner;
 use timefly_settlement::buses::{
-    DRIVERS, Paint, Parts, Seat, displays, driver, livery, model, passenger, routes, seats, solid,
-    taken,
+    DRIVERS, Locals, Paint, Parts, Seat, displays, driver, livery, model, passenger, routes, seats,
+    solid, taken,
 };
 
 use crate::people::{daylit, spawn_person};
@@ -96,7 +94,7 @@ pub(in crate::settlement) enum Finish {
 type Driver = Option<(Handle<Mesh>, Head)>;
 
 /// Where and when a passenger's ride runs, their seat on it and their number.
-type Rider = (Kind, Garb, CalendarYear, usize, u32);
+type Rider = (Kind, Locals, usize, u32);
 
 /// The seats of a kind, and the passengers on them.
 #[derive(Default)]
@@ -112,7 +110,7 @@ impl Rides {
         commands: &mut Commands,
         meshes: &mut Assets<Mesh>,
         (bus, kind, id): (Entity, Kind, u32),
-        (garb, year): (Garb, CalendarYear),
+        locals: &Locals,
     ) {
         let seats = self.seats.entry(kind).or_insert_with(|| seats(kind));
         for n in taken(kind, seats, id) {
@@ -120,9 +118,9 @@ impl Rides {
             // All who sit alike share their meshes.
             let alike = seats.iter().position(|s| s.sits_like(seat)).unwrap_or(n);
             let who = (id.wrapping_mul(7).wrapping_add(5 * n as u32)) % DRIVERS;
-            let key = (kind, garb, year, alike, who);
+            let key = (kind, *locals, alike, who);
             let (body, head) = self.people.entry(key).or_insert_with(|| {
-                let Figure { body, head } = passenger((kind, seat), (garb, year), who);
+                let Figure { body, head } = passenger((kind, seat), locals, who);
                 (meshes.add(body), head)
             });
             let place =
@@ -140,7 +138,7 @@ impl Rides {
 #[derive(Default)]
 pub(super) struct Looks {
     kinds: HashMap<Kind, Look>,
-    drivers: HashMap<(Kind, Garb, CalendarYear, u32), Driver>,
+    drivers: HashMap<(Kind, Locals, u32), Driver>,
     rides: Rides,
     paints: HashMap<([u8; 3], Finish), Handle<StandardMaterial>>,
 }
@@ -366,13 +364,13 @@ impl Brush<'_> {
 }
 
 impl Paintshop<'_> {
-    /// Makes the entities of a bus that came on at `at`, its driver in the `garb` of the `year`.
+    /// Makes the entities of a bus that came on at `at`, its driver one of the `locals`.
     pub fn spawn(
         &mut self,
         commands: &mut Commands,
         bus: &Bus,
         at: DVec3,
-        (garb, year): (Garb, CalendarYear),
+        locals: &Locals,
     ) -> Drawn {
         // At sea level, from which the solid boxes count their heights (`TrackOrigin`).
         let origin = at.with_y(0.);
@@ -387,8 +385,8 @@ impl Paintshop<'_> {
             .entry(kind)
             .or_insert_with(|| Look::new(kind, self.meshes));
         let who = id % DRIVERS;
-        let driver = drivers.entry((kind, garb, year, who)).or_insert_with(|| {
-            let Figure { body, head } = driver(kind, garb, year, who)?;
+        let driver = drivers.entry((kind, *locals, who)).or_insert_with(|| {
+            let Figure { body, head } = driver(kind, locals, who)?;
             Some((self.meshes.add(body), head))
         });
         let mut brush = Brush {
@@ -414,7 +412,7 @@ impl Paintshop<'_> {
             let layer = RenderLayers::layer(TERRAIN_LAYER);
             spawn_person(commands, bus, (body.clone(), *head), daylit(), layer);
         }
-        rides.board(commands, self.meshes, (bus, kind, id), (garb, year));
+        rides.board(commands, self.meshes, (bus, kind, id), locals);
         let mut lamps = Lamps {
             all: parts
                 .into_iter()

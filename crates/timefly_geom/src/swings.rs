@@ -10,7 +10,7 @@
 
 use crate::people::figure::{self, BONES, Bone, Clothes, Elbow};
 use crate::people::shape::{Torso, ball};
-use crate::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Surface};
+use crate::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Skins, Surface};
 use crate::{Builder, taper};
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
@@ -64,6 +64,8 @@ pub struct Swing {
     pub drop_m: f32,
     pub seat: Seat,
     pub wardrobe: Wardrobe,
+    /// How light and dark the children about are.
+    pub skins: Skins,
     /// Sets who is on it, how high they go and when.
     pub seed: u64,
 }
@@ -75,6 +77,7 @@ pub struct Design {
     /// The child's number, if one is on it: each of a wardrobe's outfits is worn by several.
     child: Option<usize>,
     wardrobe: Wardrobe,
+    skins: Skins,
     drop_cm: u32,
 }
 
@@ -147,6 +150,7 @@ impl Swing {
                 .taken()
                 .then(|| (self.chance(2) * children as f32) as usize),
             wardrobe: self.wardrobe,
+            skins: self.skins,
             drop_cm: (self.drop_m * 100.0).round() as u32,
         }
     }
@@ -360,7 +364,11 @@ impl Design {
         let children = self.wardrobe.children();
         let child = &children[k % children.len()];
         let seed = 0x0c41_1d00 + k as u64;
-        let look = Look::child(seed, self.wardrobe.folk());
+        let folk = Folk {
+            skin: self.skins,
+            ..self.wardrobe.folk()
+        };
+        let look = Look::child(seed, folk);
         let look = if child.long { look.long_haired() } else { look };
         let size = if self.seat == Seat::Bucket { 0.78 } else { 1.0 };
         child.lap(&mut p, &look, seat, size);
@@ -493,6 +501,7 @@ mod tests {
             drop_m: 2.0,
             seat,
             wardrobe: Wardrobe::New,
+            skins: Skins::EVERYONE,
             seed,
         }
     }

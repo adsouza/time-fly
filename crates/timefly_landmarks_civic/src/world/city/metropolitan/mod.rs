@@ -14,7 +14,6 @@ mod asia;
 mod egypt;
 mod front;
 mod great_hall;
-mod knights;
 mod medieval;
 mod roof;
 mod scholar;
@@ -27,6 +26,7 @@ use super::galleries::*;
 use super::*;
 use crate::interiors::{deco_box, solid_box, wall};
 use crate::world::facade::{Head, Opening, Wall, bays};
+use crate::world::knights;
 
 /// Indiana limestone in the sun, its shaded trim, and the lining of the halls.
 const LIMESTONE: Colour = [190, 182, 166];
@@ -110,26 +110,9 @@ fn park_side(s: &mut Site) {
     }
 }
 
-/// A picture in a gilt frame on `wall`, its middle `u` along it at `y`, `high` tall.
-fn hang(s: &mut Site, side: Wall, picture: (&'static str, f32), [u, y]: [f32; 2], high: f32) {
-    let (name, shape) = picture;
-    let wide = high * shape * 0.92;
-    let (hw, hh, rail) = (wide / 2., high / 2., 0.06 * high);
-    let b = s.m.part(GILT);
-    for (a, c, lo, hi) in [
-        (-hw - rail, hw + rail, hh, hh + rail),
-        (-hw - rail, hw + rail, -hh - rail, -hh),
-        (-hw - rail, -hw, -hh, hh),
-        (hw, hw + rail, -hh, hh),
-    ] {
-        side.rib(b, [u + a, u + c], [y + lo, y + hi], 0.14);
-    }
-    let corner = side.point(u - hw, y + hh, 0.02);
-    let right = side.point(u + hw, y + hh, 0.02) - corner;
-    if s.full() {
-        let sheet = crate::paintings::Painting::panel(name, corner, right, -Vec3::Y * high);
-        s.m.hang(sheet);
-    }
+/// A picture in a gilt frame on `side`, its middle `u` along it at `y`, `high` tall.
+fn hang(s: &mut Site, side: Wall, picture: Canvas, at: [f32; 2], high: f32) {
+    framed(s, GILT, side, picture, at, high);
 }
 
 /// A lamp of a warm `strength` at `at` in `room`.
@@ -196,40 +179,6 @@ impl Span {
             stop(at(k), at(k + 1), foot);
         }
     }
-}
-
-/// A person of stone or bronze on a round base, `high` tall, facing `yaw` (from `+x` toward `+z`).
-fn statue(s: &mut Site, c: Colour, at: Vec3, yaw: f32, high: f32) {
-    let st = Stand::new(at, yaw, high);
-    let n = s.steps(8, 5, 4);
-    let b = s.m.part(c);
-    for z in [-0.05, 0.05] {
-        let joints = [v(0., 0.5, z), v(0.02, 0.27, z), v(-0.02 + z * 0.6, 0., z)];
-        limb(b, &st, &joints, &[0.055, 0.042, 0.03], n);
-    }
-    let torso = [
-        (v(0., 0.46, 0.), 0.085, 0.06),
-        (v(0., 0.6, 0.), 0.07, 0.05),
-        (v(0.01, 0.74, 0.), 0.1, 0.062),
-        (v(0., 0.82, 0.), 0.085, 0.045),
-        (v(0., 0.86, 0.), 0.03, 0.03),
-    ];
-    tube(b, &st, &torso, n);
-    let head = [
-        (v(0.005, 0.85, 0.), 0.026, 0.028),
-        (v(0.012, 0.9, 0.), 0.04, 0.048),
-        (v(0.012, 0.95, 0.), 0.04, 0.05),
-        (v(0.004, 0.995, 0.), 0.015, 0.02),
-    ];
-    tube(b, &st, &head, n);
-    let arms = [
-        [v(0., 0.79, -0.1), v(-0.01, 0.62, -0.13), v(0.08, 0.5, -0.1)],
-        [v(0., 0.79, 0.1), v(0.06, 0.66, 0.15), v(0.13, 0.76, 0.09)],
-    ];
-    for joints in arms {
-        limb(b, &st, &joints, &[0.03, 0.024, 0.017], n);
-    }
-    s.m.collide(at + Vec3::Y * high / 2., v(0.35, 1., 0.35) * high);
 }
 
 /// A net of steel that holds the panes of a glass wall or roof. The panes are left out, for the

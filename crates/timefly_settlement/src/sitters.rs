@@ -13,8 +13,6 @@ pub struct Dress {
     /// Whether the coat falls over the knees.
     pub robe: bool,
     pub worn: Headgear,
-    /// The lightest and darkest skin of those who wear it, on [`Folk`]'s scale.
-    pub skin: [f32; 2],
 }
 
 /// The logos on the shirts of a year (Tony, 2026-12-29: Tijara Tides' in 1974 and 1991, Time Fly's
@@ -66,7 +64,6 @@ pub(crate) fn pick<T: Copy>(seed: u64, salt: u64, options: &[T]) -> T {
 /// skirt before 1950.
 pub fn casual(look: &Look, year: YearCe, seed: u64) -> Dress {
     let woman = look.build == Build::Woman;
-    let skin = [0.0, 1.0];
     if year >= YearCe(1950.0) {
         let logos = logos(year);
         let logo = (roll(seed, 41) < 0.4 && !logos.is_empty()).then(|| pick(seed, 42, logos));
@@ -79,7 +76,6 @@ pub fn casual(look: &Look, year: YearCe, seed: u64) -> Dress {
             },
             robe: false,
             worn: Headgear::BARE,
-            skin,
         };
     }
     let coat = pick(seed, 45, &COATS);
@@ -101,7 +97,6 @@ pub fn casual(look: &Look, year: YearCe, seed: u64) -> Dress {
             (false, 1915.0..) => Headgear::new(Hat::Fedora, pick(seed, 47, &COATS)),
             _ => Headgear::new(Hat::Boater, STRAW),
         },
-        skin,
     }
 }
 
