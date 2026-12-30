@@ -23,6 +23,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.gate(SAND, [29., 16., 16., 6.], 0., 17.);
             s.gate(SAND, [-29., 16., 16., 6.], 0., 17.);
         }
+        "lombard-street" => lombard::build(s),
         "painted-ladies" => {
             s.ladies();
         }

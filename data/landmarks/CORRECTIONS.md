@@ -3080,6 +3080,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The lagoon has today's shores from the start, low banks of earth, and a depth of 1.2 m, all guesses for 1915. Its small second island isn't drawn. Its water lies 0.25 m under the paving; the survey has it 1.2 m under. The small fountain in the south arm is drawn at the Present only.
 * The trees stand where the laser survey found their crowns, at every stop. The redwoods and cypresses along the hall were planted in 1968, and grow from 1974 to the Present. Their heights are the survey's for the Present and guesses before.
 
+### Lombard Street's crooked block (rank 2198)
+
+* The bends are OpenStreetMap's, drawn in by a fifth so that the kerbs clear the stairs. The widths of the brick lane (5 m), the stairs and the beds are estimates.
+* No year was found for the hydrangeas. Peter Bercut, who planted them, had a plaque on the street by 1972. They are drawn from 1950, and plain shrubs before that.
+* The street was straight and cobbled in 1920. The year of the cobbles (1890) and the earth track before them (1850) are guesses.
+* The slope is today's, at every stop. The bends were laid in 1922 to ease it from 27 to 16 percent for cars.
+* The bends stand in for the mapped roadway, stairs and drives inside the block.
+
 ### Toronto's neighborhoods (ranks 2180 to 2184)
 
 * Crescent Town's five towers have their published heights. The heights of its low blocks, the shops over the road and the walkway are counted from their floors. The square's planting and the pattern of its paving are made up.
