@@ -6,6 +6,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb, roll};
 
+use super::babies;
 use super::dress::{dress, folk};
 use super::furs;
 use super::pose::{CHILD, News, Person, Prop, Scene, Shape, Who};
@@ -84,7 +85,8 @@ pub(crate) fn household(
         if alike.clone().next().is_some() && !company {
             continue;
         }
-        let who = person(&mut dice, folk, style, chance.doing);
+        let mut who = person(&mut dice, folk, style, chance.doing);
+        babies::give(&mut who, style, folk, (chance.doing, chance.to));
         let mut scene = Scene {
             at: laid(furniture, &chance, who.look),
             to: chance.to,
@@ -98,6 +100,11 @@ pub(crate) fn household(
         // A newspaper takes more room than a book.
         if one.held == Some(Prop::Newspaper) && !fits(home, furniture, &chance, &one) {
             scene.news = None;
+            (one, shape) = Person::new(&who, &scene);
+        }
+        // And a baby more than none.
+        if one.baby.is_some() && !fits(home, furniture, &chance, &one) {
+            who.dress.clothes.baby = None;
             (one, shape) = Person::new(&who, &scene);
         }
         let near = |(_, other, _): &(Chance, Person, Shape)| {
@@ -410,13 +417,18 @@ fn volumes(chance: &Chance, one: &Person) -> Vec<[Vec3; 2]> {
             ],
         ],
     };
+    // A baby on their back or before them.
+    let baby = one.baby_reach().map(|[from, to]| {
+        let [low, high] = [0.12, 0.5].map(|up| one.hips.y + up);
+        [Vec3::new(from, low, -0.14), Vec3::new(to, high, 0.14)]
+    });
     // What they hold open before them.
     let news = (one.held == Some(Prop::Newspaper)).then(|| {
         let hands = one.hands(0.0);
         let [low, high] = [-0.24, 0.27].map(|y| Vec3::Y * y);
         [hands[0] + low, hands[1] + high + Vec3::X * 0.12]
     });
-    let own = own.into_iter().chain(news);
+    let own = own.into_iter().chain(news).chain(baby);
     let corners = |[a, b]: [Vec3; 2]| {
         (0..8).map(move |k| {
             let pick = |i: usize| if k >> i & 1 == 0 { a[i] } else { b[i] };

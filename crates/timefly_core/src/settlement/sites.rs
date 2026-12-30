@@ -12,7 +12,7 @@ use super::{
 use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
-use crate::landuse::{LandUseSample, far_north};
+use crate::landuse::{LandUseSample, scarce};
 use crate::region::biome::{BiomeClass, effective_biome, vegetation_era};
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::region::grid::RegionGrid;
@@ -214,13 +214,13 @@ pub fn farming(lu: &LandUseSample, age: YearsBp, first_farming: Option<YearsBp>)
 /// nothing (ruling R18). Where people farm, HYDE's density is floored at the farming stand-in
 /// (ruling R22): HYDE spreads a prehistoric region's people evenly over its land (about 3 per km²
 /// on the Indus plain in 2000 BCE), while farmers gathered in villages along the rivers. Land with
-/// no fields and next to nobody (the [`far_north`]) keeps what it has.
+/// no fields and next to nobody keeps what it has ([`scarce`]).
 pub fn density_per_km2(lu: &LandUseSample, farming: bool) -> f32 {
     let empty_land = lu.cropland == Some(0.0)
         && lu.pasture.unwrap_or(0.0) == 0.0
         && lu.built.unwrap_or(0.0) == 0.0;
     match (lu.density_per_km2, farming) {
-        (Some(d), true) if d <= far_north::DENSITY_PER_KM2 && empty_land => d,
+        (Some(d), true) if d <= scarce::PER_KM2 && empty_land => d,
         (Some(d), true) => d.max(FALLBACK_FARMING_DENSITY),
         (Some(d), false) => d,
         (None, true) => FALLBACK_FARMING_DENSITY,

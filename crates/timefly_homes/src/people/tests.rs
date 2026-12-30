@@ -8,7 +8,7 @@ use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
-use timefly_geom::people::{Build, SHUT};
+use timefly_geom::people::{Baby, Build, SHUT};
 
 use super::campfire::campfire;
 use super::{CUTS, Doing, Noise, Person, Prop, Shape};
@@ -550,4 +550,32 @@ fn some_read_newspapers_where_there_are_any() {
     }
     assert!(papers > 5 && books > 5, "{papers} papers, {books} books");
     assert!(front.len() > 2, "{front:?}");
+}
+
+/// A few of those who buy, rest and are at home have a baby on them or are with child: in the
+/// present before the chest, in the past on a woman's back, and nobody at their work.
+#[test]
+fn a_few_have_babies_but_nobody_at_work() {
+    let (mut grown, mut with) = (0, [0; 3]);
+    for (home, one, _) in everyone() {
+        let build = one.head.look.build;
+        grown += usize::from(build != Build::Child);
+        let present = home.year >= YearCe(2005.0);
+        let Some(baby) = one.baby else {
+            continue;
+        };
+        let doing = one.doing;
+        assert!(!WORK.contains(&doing) && !doing.in_bed(), "{doing:?}");
+        let (kind, fine) = match baby {
+            Baby::Expected => (0, build == Build::Woman),
+            Baby::Front(_) => (1, present && build != Build::Child),
+            Baby::Back(_) => (2, !present && build == Build::Woman),
+        };
+        assert!(fine, "{baby:?} {:?}", home.year);
+        with[kind] += 1;
+    }
+    let share = with.iter().sum::<usize>() as f32 / grown as f32;
+    println!("{with:?} of {grown}");
+    assert!((0.01..0.12).contains(&share), "{with:?} of {grown}");
+    assert!(with[0] > 0 && with[2] > 0, "{with:?}");
 }

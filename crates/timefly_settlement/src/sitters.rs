@@ -3,7 +3,7 @@ use crate::prelude::*;
 use timefly_core::deep_time::YearCe;
 use timefly_geom::people::figure::{self, Clothes, Pose};
 use timefly_geom::people::{
-    Build, Figure, Folk, HEAD_M, Hat, Head, Headgear, Logo, Look, Rgb, roll,
+    Baby, Build, Figure, Folk, HEAD_M, Hat, Head, Headgear, Logo, Look, Rgb, Room, roll,
 };
 use timefly_geom::taper;
 
@@ -144,6 +144,11 @@ pub fn seated(sits: Sits, look: Look, dress: &Dress, who: u64) -> Figure {
     }
 }
 
+/// The baby of a passenger, which few have.
+fn baby(look: &Look, folk: Folk, seed: u64) -> Option<Baby> {
+    Baby::of(look, folk, seed, Room::SEATED)
+}
+
 /// Someone of number `who` among `folk` who is carried: on a seat at the origin with their hands on
 /// their knees, their ankles `drop` over it and a roof `room` over it, in what `dress` says for their
 /// look and their seed.
@@ -166,6 +171,7 @@ pub fn carried(
         .map(|seed| (seed, Look::new(seed, folk)))
         .find(|(_, look)| high(look) < room - 0.02)
         .expect("someone fits");
+    // Beside a baby before them, if they have one.
     let sits = Sits {
         at: Vec3::ZERO,
         drop,
@@ -173,9 +179,50 @@ pub fn carried(
         hands: [0.27, 0.2, 0.12],
     };
     let mut dress = dress(&look, seed);
+    dress.clothes.baby = baby(&look, folk, seed);
     // Hats are off where there is no room for them.
     if room < 1.2 {
         dress.worn = Headgear::BARE;
     }
     seated(sits, look, &dress, seed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_geom::people::figure::Pose;
+
+    /// Of those who are carried a few have a baby with them, and in the past only one not born yet:
+    /// their seats' backs are where a sling would be.
+    #[test]
+    fn a_few_passengers_have_babies() {
+        for year in [1857, 1974, 2026] {
+            let folk = Folk::everyone(year);
+            let with: Vec<Baby> = (0..400)
+                .filter_map(|who| baby(&Look::new(who, folk), folk, who))
+                .collect();
+            assert!((4..60).contains(&with.len()), "{year} {}", with.len());
+            let seen = with.iter().any(|b| *b != Baby::Expected);
+            assert_eq!(seen, year == 2026, "{year}");
+        }
+    }
+
+    /// Their hands reach the baby before them.
+    #[test]
+    fn hands_reach_the_baby() {
+        let look = Look::new(1, Folk::everyone(2026));
+        let hands = Baby::front(&look, 1).held().unwrap();
+        let pose = Pose {
+            hips: Vec3::ZERO,
+            neck: Vec3::Y * 0.51,
+            hands,
+            ankles: [Vec3::ZERO; 2],
+            knees: Vec3::X,
+            size: 1.0,
+        };
+        let torso = pose.torso(look.build);
+        for (side, hand) in [-1.0, 1.0].into_iter().zip(hands) {
+            assert!(torso.shoulder(side).distance(hand) < figure::ARM_M);
+        }
+    }
 }

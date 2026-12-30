@@ -76,6 +76,7 @@ RUN=(
   "timefly_worldgen real_bake_region sibling_streams_do_not_run_side_by_side"
   "timefly_worldgen real_bake_region the_sea_of_galilee_drains_down_the_jordan"
   "timefly_worldgen real_bake_region qinghai_lake_ends_at_its_shore_and_holds_no_fields"
+  "timefly_worldgen real_bake_region lakes_are_drawn_along_their_mapped_shores"
   "timefly_worldgen real_bake_region rivers_meet_their_reservoir_and_estuary_as_one_water"
   "timefly_worldgen real_bake_region a_river_with_mapped_banks_is_drawn_once"
   "timefly_worldgen real_bake_region a_dams_river_runs_through_its_canyon_and_on"
@@ -148,6 +149,7 @@ MANUAL=(
 # time, so the longest one sets its floor.
 DEFAULT_COST=10
 COST=(
+  "lakes_are_drawn_along_their_mapped_shores 40"
   "shores_are_rock_shingle_or_sand_on_the_real_bake 83"
   "metro_chronology_places_districts_at_the_occupied_site_elsewhere 113"
   "metro_chronology_places_districts_at_the_occupied_site_in_the_levant 99"

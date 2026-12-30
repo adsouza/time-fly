@@ -3,8 +3,9 @@
 
 use bevy_math::{Vec3, Vec3Swizzles};
 use timefly_core::deep_time::YearCe;
-use timefly_geom::people::{Build, Folk, Glasses, Length, Look, Rgb};
+use timefly_geom::people::{Baby, Build, Folk, Glasses, Length, Look, Rgb};
 
+use super::babies;
 use super::dress::{Dress, dress, folk, shod};
 use super::household::{chopsticks, lettered, news, srgb, stands};
 use super::pose::{Person, Scene, Shape, Who};
@@ -164,6 +165,15 @@ impl Shop<'_> {
         !matches!(to, To::Sit(_)) || !hits(at + ahead * LEGS_M + Vec3::Y * 0.2, 0.1)
     }
 
+    /// Whether there is room for a baby on the back of whoever stands there.
+    fn free_behind(&self, stand: &Stand, perch: &Perch) -> bool {
+        let back = Vec3::new(perch.front.x, 0.0, perch.front.y) * -0.26;
+        let at = stand.place(perch.at + back);
+        let inside = |w: &crate::plan::Run| (at.xz() - w.a).dot(w.inward()) > 0.12;
+        self.room.walls.iter().all(inside)
+            && !(self.furniture.solids.iter()).any(|s| s.touches(at + Vec3::Y * 1.2, 0.12))
+    }
+
     /// What someone at such a place does.
     fn doing(&self, dice: &mut Dice, to: To) -> Doing {
         match to {
@@ -182,7 +192,10 @@ impl Shop<'_> {
     }
 
     fn one(&self, dice: &mut Dice, (_, stand, perch): &Place, doing: Doing) -> (Person, Shape) {
-        let who = self.person(dice, doing);
+        let mut who = self.person(dice, doing);
+        babies::give(&mut who, self.style, self.folk, (doing, perch.to));
+        let baby = &mut who.dress.clothes.baby;
+        *baby = baby.filter(|b| !matches!(b, Baby::Back(_)) || self.free_behind(stand, perch));
         let scene = Scene {
             at: stands(stand, perch),
             to: perch.to,

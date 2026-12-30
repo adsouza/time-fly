@@ -71,8 +71,8 @@ The main components are listed below.
    infill, factories, playgrounds, mapped roofs, golf courses and power lines. `tennis` works out the
    rallies on tennis courts and how the players move, as functions of time, and `baseball` the
    practice games on ball fields. `roads::grades::rides`
-   notes where people ride bicycles as the lanes and paths are drawn, the core's `transport::bikes`
-   moves them there, and `cyclists` has how they pedal. It has no ECS either; the shell's
+   notes where people ride bicycles as the lanes, paths and streets are drawn, the core's
+   `transport::bikes` moves them there, and `cyclists` has how they pedal and dress. It has no ECS either; the shell's
    `settlement` module streams the tiles, loads the survey packs as assets, and draws the
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
@@ -1108,6 +1108,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   packs (`Road::cycleway`); `roads::grades::cycleways` draws each as its nearest street's track
   where one runs close beside it, and elsewhere as a wider path for both directions, with a
   dashed line, bicycle symbols, and paint where it crosses a street.
+- **People on bicycles** ride the lanes and paths, and by the kerbs of the streets without any, in
+  every year from 1900 that people did (`bike_racks::ridden`, by how much a country cycles then).
+  They have the year's bicycles and clothes (`cyclists::dress`). The lanes have their riders first,
+  the streets the rest (`transport::bikes::Riders`). Riders and what drives there see one another as
+  `bikes::Vehicle`s: a bus or a cart moves out to pass (`buses::drive::bicycles`) or stays behind.
 - **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
   their streets in a year, how many of them, with what and behind which railing: a few recorded
   ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
