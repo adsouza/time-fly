@@ -733,7 +733,6 @@ impl Road {
             return;
         }
         let [lo, hi] = edge.bounds;
-<<<<<<< HEAD
         for ends in left.into_iter().flatten() {
             network.add(
                 ends,
@@ -741,19 +740,9 @@ impl Road {
                 edge.colour,
                 [lo, hi],
                 edge.clearance,
-                edge.street,
+                edge.detail,
             );
         }
-=======
-        network.add(
-            [a, b],
-            self,
-            edge.colour,
-            [lo, hi],
-            edge.clearance,
-            edge.detail,
-        );
->>>>>>> origin/main
         if self.path == STEPPED_PATH && self.crossing == 1 && over_a_broad_canal(source, [a, b]) {
             network.seed(a, BROAD_LIFT_M);
             network.seed(b, BROAD_LIFT_M);
