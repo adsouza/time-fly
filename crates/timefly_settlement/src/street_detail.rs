@@ -46,6 +46,7 @@ pub(crate) mod shop_props;
 mod shopfronts;
 pub mod signals;
 pub mod street_bins;
+mod transformers;
 mod trough_model;
 pub mod wire_birds;
 pub(crate) use generic::hash_at;
@@ -54,6 +55,7 @@ pub use shop_props::{on_counter_m, patio_spots};
 pub use shopfronts::{
     ALCOVE_DARK, ShopWall, dark_of, front_opening, place_shopfronts, shopfront_signs_meshes,
 };
+pub use transformers::{transformer_logos, transformers};
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

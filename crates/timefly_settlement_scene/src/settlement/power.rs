@@ -3,7 +3,8 @@
 //!
 //! A pylon is drawn as far as its height lets it be made out, with fewer and thicker bars from afar.
 //! Where there are more of them than [`MOST`] within that, all of them are drawn a shorter way.
-//! The wires of a span are one mesh of ribbons (`wire.wesl`).
+//! The wires of a span are one mesh of ribbons (`wire.wesl`). Every yard has Megawatt Mogul's logo
+//! ([`super::logo`]) over its gantry and on its transformer.
 
 use std::collections::{HashMap, HashSet};
 
@@ -103,6 +104,9 @@ struct Look {
     pylons: HashMap<(Pylon, Detail), Painted>,
     gantry: Painted,
     yard: Painted,
+    /// The logos on each of the two.
+    gantry_logos: Painted,
+    yard_logos: Painted,
     wires: Handle<WireMaterial>,
 }
 
@@ -110,6 +114,7 @@ type Stores<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<WireMaterial>>,
+    ResMut<'w, Assets<Image>>,
 );
 
 fn painted(
@@ -140,8 +145,11 @@ fn wire_material() -> WireMaterial {
 }
 
 impl Look {
-    fn new((meshes, materials, wires): &mut Stores) -> Look {
+    fn new((meshes, materials, wires, images): &mut Stores) -> Look {
+        let logo = super::logo::material(materials, images);
         Look {
+            gantry_logos: (meshes.add(models::gantry_logos()), logo.clone()),
+            yard_logos: (meshes.add(models::yard_logos()), logo),
             pylons: HashMap::new(),
             gantry: painted(models::gantry(), meshes, materials),
             yard: painted(models::yard(), meshes, materials),
@@ -149,7 +157,7 @@ impl Look {
         }
     }
 
-    fn pylon(&mut self, (meshes, materials, _): &mut Stores, of: (Pylon, Detail)) -> Painted {
+    fn pylon(&mut self, (meshes, materials, ..): &mut Stores, of: (Pylon, Detail)) -> Painted {
         let new = || painted(models::pylon(of.0, of.1), meshes, materials);
         self.pylons.entry(of).or_insert_with(new).clone()
     }
@@ -315,12 +323,16 @@ impl Building<'_, '_, '_, '_> {
             let kind = match placed.yard {
                 Some(yard) => {
                     let lies = turned(yard.yaw).with_scale(size);
-                    let gantry = self.look.gantry.clone();
-                    self.part(root, gantry, lies, Seen::Whole);
+                    let gantry = [&self.look.gantry, &self.look.gantry_logos].map(Painted::clone);
+                    for part in gantry {
+                        self.part(root, part, lies, Seen::Whole);
+                    }
                     if let Some(up) = yard.level {
-                        let ground = self.look.yard.clone();
+                        let yard = [&self.look.yard, &self.look.yard_logos].map(Painted::clone);
                         let lies = lies.with_translation(Vec3::Y * up);
-                        self.part(root, ground, lies, Seen::Whole);
+                        for part in yard {
+                            self.part(root, part, lies, Seen::Whole);
+                        }
                     }
                     None
                 }

@@ -14,7 +14,7 @@ use timefly_core::settlement::sites::{drawn_water, seed_unit_at};
 use timefly_core::terrain::drawn_ground_m;
 
 use crate::prelude::*;
-use crate::pylons::{GANTRY_SHARE, Hold, gantry_holds, holds, pad_box, solid};
+use crate::pylons::{GANTRY_BOARD, GANTRY_SHARE, Hold, gantry_holds, holds, pad_box, solid};
 use crate::reach::SITE_REACH_M;
 use crate::survey::Survey;
 use crate::tiles::{SettlementSource, SettlementTileKey};
@@ -143,7 +143,7 @@ impl Placed {
         DVec2::new(self.stood.at.x.into(), self.stood.at.z.into())
     }
 
-    /// Its colliders: the pylon's, or the gantry's posts and the transformer.
+    /// Its colliders: the pylon's, or the gantry's posts and board and the transformer.
     pub fn obstacles(&self) -> Vec<Obstacle> {
         let Stood {
             at, height, yaw, ..
@@ -155,6 +155,8 @@ impl Placed {
                 let post = Vec3::new(0.05, 0.43, 0.05);
                 let mut out = Vec::from([-0.62, 0.62].map(|z| (Vec3::new(0., 0.43, z), post)));
                 out.push((Vec3::Y * 0.83, Vec3::new(0.04, 0.04, 0.62)));
+                let [board, size] = GANTRY_BOARD;
+                out.push((board, size / 2.));
                 if let Some(up) = level {
                     let middle = Vec3::new(1.5, 0.17 + up / height, 0.);
                     out.push((middle, Vec3::new(0.2, 0.17, 0.3)));
