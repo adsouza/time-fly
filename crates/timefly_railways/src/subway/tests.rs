@@ -22,10 +22,12 @@ pub(super) static PLANS: LazyLock<Vec<(&'static Station, Plan)>> = LazyLock::new
         let center = geo_to_render(latlon_to_geo(lat, lon));
         RegionFrame { center }.basis()
     };
-    let (new_york, beijing) = (basis(40.7, -74.0), basis(39.9, 116.4));
-    let site = |s: &Station| match s.division {
-        Division::Beijing => s.site(&beijing),
-        _ => s.site(&new_york),
+    let [new_york, beijing, paris] =
+        [(40.7, -74.0), (39.9, 116.4), (48.86, 2.35)].map(|(lat, lon)| basis(lat, lon));
+    let site = |s: &Station| match s.division.city() {
+        City::NewYork => s.site(&new_york),
+        City::Beijing => s.site(&beijing),
+        City::Paris => s.site(&paris),
     };
     stations()
         .iter()
@@ -119,7 +121,7 @@ fn a_fly_gets_from_every_sidewalk_down_to_the_station() {
             // And over its railings from above, unless there is a roof.
             let above = at(3.0, 6.5);
             let (_, left) = walk(&cavity, &close, above, &[at(3.0, 0.3)]);
-            if (left > 0.5) != plan.sheltered {
+            if (left > 0.5) != run.roofed {
                 stuck.push(format!(
                     "{} {} from above {left:.1}",
                     station.name, station.stop

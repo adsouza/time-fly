@@ -3,6 +3,8 @@
 //! The lengths, widths, door counts and colours are the cars' own; the exact places of the doors
 //! and windows, the seats' colours and the shades are Claude's from photographs of each kind.
 
+use timefly_core::deep_time::CalendarYear;
+use timefly_core::transport::subway::City;
 use timefly_core::transport::subway::trains::Stock;
 
 use super::super::paint::{Colour, dim, rgb};
@@ -64,6 +66,10 @@ pub struct Shape {
 const NUMBERED: &[f32] = &[-4.9, 0.0, 4.9];
 const LETTERED: &[f32] = &[-6.75, -2.25, 2.25, 6.75];
 const BEIJING: &[f32] = &[-7.0, -2.33, 2.33, 7.0];
+const PARIS: &[f32] = &[-5.4, -1.8, 1.8, 5.4];
+/// The white of Paris's cars since 1992, and the green stripe it came with.
+const WHITE: u32 = 0xec_ef_ea;
+const JADE: u32 = 0x4f_b3_9b;
 
 impl Shape {
     pub fn of(stock: Stock) -> Self {
@@ -105,6 +111,16 @@ impl Shape {
             doors: BEIJING,
             door_half_m: 0.65,
             pane_m: 1.3,
+            ..numbered
+        };
+        // Narrower than any of the others.
+        let paris = Self {
+            half_m: 7.2,
+            side_m: 1.17,
+            doors: PARIS,
+            door_half_m: 0.62,
+            pane_m: 0.95,
+            words: "",
             ..numbered
         };
         match stock {
@@ -258,11 +274,132 @@ impl Shape {
                 window_m: [0.82, 1.72],
                 ..beijing
             },
+            Stock::Teak => Self {
+                half_m: 4.74,
+                doors: &[-2.75, 2.75],
+                door_half_m: 0.5,
+                pane_m: 0.7,
+                side: rgb(0x7a4a26),
+                door: rgb(0x83502a),
+                front: rgb(0x6e4222),
+                roof: rgb(0xc9c3b0),
+                ink: rgb(0xe3c978),
+                number: 27,
+                wall: rgb(0xb98d56),
+                floor: rgb(0x6b5138),
+                seats: [rgb(0x9b6b3a); 2],
+                bulbs: true,
+                ..paris
+            },
+            Stock::Sprague => Self {
+                half_m: 6.86,
+                doors: &[-5.1, -1.7, 1.7, 5.1],
+                door_half_m: 0.52,
+                pane_m: 0.8,
+                side: rgb(0x3f6b4c),
+                door: rgb(0x47755a),
+                front: rgb(0x3f6b4c),
+                roof: rgb(0x8f918c),
+                ink: rgb(0xe6d9a8),
+                number: 1057,
+                wall: rgb(0xe3dcc4),
+                floor: rgb(0x6d5a48),
+                seats: [rgb(0xa8763f); 2],
+                bulbs: true,
+                ..paris
+            },
+            Stock::Mf67 | Stock::Mp59 => Self {
+                side: rgb(0x2b549c),
+                // The ones on tyres were two blues.
+                band: (stock == Stock::Mp59).then(|| (0.86, 1.74, rgb(0x8fb3d2))),
+                door: rgb(0x3563ab),
+                front: rgb(0x2b549c),
+                roof: rgb(0x8d9396),
+                ink: rgb(0xf0f2ee),
+                number: if stock == Stock::Mf67 { 10_045 } else { 6012 },
+                wall: rgb(0xe2e4dc),
+                floor: rgb(0x5a5750),
+                seats: [rgb(0x3f6f9c), rgb(0x3f6f9c)],
+                ..paris
+            },
+            Stock::Mf77 => Self {
+                side: rgb(0xe4e8e6),
+                band: Some((-0.2, 0.42, rgb(0x2b62a0))),
+                door: rgb(0xe4e8e6),
+                front: rgb(0xe4e8e6),
+                mask: Some(rgb(0x1a2430)),
+                roof: rgb(0xb4babb),
+                ink: rgb(0x22466e),
+                number: 30_118,
+                wall: rgb(0xe8e6da),
+                floor: rgb(0x56524c),
+                seats: [rgb(0xb5683a), rgb(0xa85d33)],
+                ..paris
+            },
+            Stock::Mp14 => Self {
+                doors: &[-4.85, 0.0, 4.85],
+                door_half_m: 0.8,
+                pane_m: 1.2,
+                side: rgb(WHITE),
+                band: Some((0.0, 0.34, rgb(JADE))),
+                door: rgb(0xdfe4e1),
+                front: rgb(WHITE),
+                mask: Some(rgb(0x10161c)),
+                roof: rgb(0xc4cac9),
+                ink: rgb(0x20303c),
+                number: 1406,
+                wall: rgb(0xeeeeea),
+                floor: rgb(0x4a4e54),
+                seats: [rgb(0x3f7fa8), rgb(0x5aa58f)],
+                window_m: [0.82, 1.72],
+                ..paris
+            },
         }
     }
 
-    pub fn is_beijing(&self) -> bool {
-        matches!(self.stock, Stock::Changchun | Stock::BeijingB)
+    /// The city whose trains these are.
+    pub fn city(&self) -> City {
+        match self.stock {
+            Stock::Changchun | Stock::BeijingB => City::Beijing,
+            Stock::Teak
+            | Stock::Sprague
+            | Stock::Mf67
+            | Stock::Mp59
+            | Stock::Mf77
+            | Stock::Mp14 => City::Paris,
+            _ => City::NewYork,
+        }
+    }
+
+    /// The same car as it was painted in `year`: Paris's blue ones have been white since 1992.
+    pub fn painted_in(self, year: CalendarYear) -> Self {
+        match self.stock {
+            Stock::Mf67 | Stock::Mp59 | Stock::Mf77 if year >= 1992 => Self {
+                side: rgb(WHITE),
+                band: Some((0.02, 0.3, rgb(JADE))),
+                door: rgb(WHITE),
+                front: rgb(WHITE),
+                roof: rgb(0xb9bfbd),
+                ink: rgb(0x2c5a7a),
+                ..self
+            },
+            _ => self,
+        }
+    }
+
+    /// The same car for those who paid more: in Paris's older trains it was red, among green ones.
+    /// None was left when first class ended in 1991.
+    pub fn first_class(self) -> Self {
+        match self.stock {
+            Stock::Sprague => Self {
+                side: rgb(0x9c2f2b),
+                door: rgb(0xa83a33),
+                front: rgb(0x9c2f2b),
+                seats: [rgb(0x7a2430); 2],
+                ..self
+            },
+            _ => self,
+        }
     }
 
     /// The stretches of a side between its doors, each with whether a door is at either end.

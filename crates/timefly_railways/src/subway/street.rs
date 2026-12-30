@@ -6,15 +6,16 @@
 //! half coloured.
 //!
 //! Beijing's stairs go down under flat roofs with the station's name along the front
-//! ([`shelter`]), of concrete at first and of glass and metal in this century.
+//! ([`shelter`]), of concrete at first and of glass and metal in this century. Paris's are in
+//! [`paris`].
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
-use timefly_core::transport::subway::{Design, Division, STAIR_HALF_M, STAIR_WALL_M, Station};
+use timefly_core::transport::subway::{City, Design, STAIR_HALF_M, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Paint, STANDING, dim, rgb};
-use super::{Era, Plan, RAILING_M, Run, city_hall};
+use super::{Era, Plan, RAILING_M, Run, city_hall, paris};
 
 /// How high (m) a stair's top step lies over the drawn ground: level with the paving.
 pub(super) const SIDEWALK_M: f32 = 0.24;
@@ -57,15 +58,17 @@ pub fn street(plan: &Plan, station: &Station, era: Era, sun: Vec3) -> Street {
         let Some(exit) = run.street else {
             continue;
         };
-        if station.division == Division::Beijing {
-            shelter(&mut iron, &mut globes, run, station, era);
-            continue;
+        match plan.city {
+            City::Beijing => shelter(&mut iron, &mut globes, run, station, era),
+            City::Paris => paris::entrance((&mut iron, &mut globes), run, station, era, i),
+            City::NewYork => {
+                railing(&mut iron, run);
+                lamps(&mut iron, &mut globes, run, era, exit, i);
+                sign(&mut iron, run, station, era, exit);
+            }
         }
-        railing(&mut iron, run);
-        lamps(&mut iron, &mut globes, run, era, exit, i);
-        sign(&mut iron, run, station, era, exit);
     }
-    if plan.sheltered {
+    if plan.city != City::NewYork {
         iron.part_from_sun(sun, SHADE, &mut globes);
     }
     Street {
@@ -174,7 +177,7 @@ fn shelter(iron: &mut Paint, globes: &mut Paint, run: &Run, station: &Station, e
         0.01,
         line[0],
     );
-    let name = letters::shown(station.sign(), 12);
+    let name = letters::shown(station.sign(era.year), 12);
     let fit = |text: &str, most: f32| most.min(most * wide * 1.3 / letters::width(text, most));
     let under = letters::shown(&station.name, 24);
     let ahead = Board {

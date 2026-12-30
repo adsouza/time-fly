@@ -5,7 +5,7 @@
 use bevy_math::{DVec3, Vec3Swizzles};
 
 use super::street::{LAMPS_M, ROOF_M, ROOF_THICK_M};
-use super::{Plan, city_hall};
+use super::{City, Plan, Run, city_hall, paris};
 
 /// The sign comes up as the fly comes from the farther to the nearer of these distances (m).
 const COMES_M: [f64; 2] = [250.0, 180.0];
@@ -40,16 +40,15 @@ impl Entrance {
 impl Plan {
     /// Its stairs down from the street, in an order that does not change.
     pub fn entrances(&self) -> impl Iterator<Item = Entrance> + '_ {
-        let high = if self.sheltered {
-            ROOF_M + ROOF_THICK_M
-        } else if self.has_kiosks() {
-            city_hall::RIDGE_M
-        } else {
-            LAMPS_M
+        let high = |run: &Run| match self.city {
+            _ if run.roofed => ROOF_M + ROOF_THICK_M,
+            _ if self.has_kiosks() => city_hall::RIDGE_M,
+            City::Paris => paris::HIGH_M,
+            _ => LAMPS_M,
         };
         let street = self.runs.iter().filter(|r| r.street.is_some());
         street.map(move |run| {
-            let over = run.at(run.open / 2.0, 0.0, run.top.y + high + CLEAR_M);
+            let over = run.at(run.open / 2.0, 0.0, run.top.y + high(run) + CLEAR_M);
             Entrance {
                 top: self.world(run.top.xz(), run.top.y),
                 over: self.world(over.xz(), over.y),

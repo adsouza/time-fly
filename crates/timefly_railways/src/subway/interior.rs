@@ -9,14 +9,14 @@
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
 use timefly_core::ads;
-use timefly_core::transport::subway::{BED_M, Design, Division, STAIR_WALL_M, Station};
+use timefly_core::transport::subway::{BED_M, City, Design, Division, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
 use super::posters;
 use super::{
     BODY_HALF_M, BuiltHall, Era, Plan, Run, SIGNS_EVERY_M, TUNNEL_M, Use, Wall, city_hall, inside,
-    joined, spaced,
+    joined, spaced, vault,
 };
 
 /// The parts of a station's inside: its tiled faces, its plain ones and its lights, and vaults of
@@ -93,6 +93,17 @@ impl Look {
                 let c = pick(&[0x7a3f8f, 0x2f6fb3, 0x2f8a55, 0xd9a22b, 0xb8342f], 1);
                 (c, dim(c, 0.45))
             }
+            // Paris's posters and names have frames of glazed tile: honey-brown, and the second
+            // company's its brown, or green where lines meet.
+            Division::Paris => {
+                let second = station.routes.iter().any(|r| r.starts_with("PA12"));
+                let glaze = if second {
+                    pick(&[0x7a4a2c, 0x7a4a2c, 0x2f6b4a], 1)
+                } else {
+                    pick(&[0xb98a4c, 0xa8773e, 0xe6dfcb], 1)
+                };
+                (glaze, dim(glaze, 0.8))
+            }
             // Beijing's stations have their line's.
             Division::Beijing => {
                 let line = rgb(letters::route(&station.routes[0])[0]);
@@ -103,11 +114,14 @@ impl Look {
             _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
             Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
             Division::Beijing => [rgb(0xf4f3ec), rgb(0x17181a)],
+            Division::Paris => [rgb(0x17387f), rgb(0xf6f6f0)],
             _ => [dim(band, 0.8), rgb(0xf0ead6)],
         };
         // Slabs of marble, not white tiles, and its columns are clad in it.
         let (tile, steel) = match station.division {
             Division::Beijing => (rgb(0xd9d4c6), rgb(0xe4e0d4)),
+            // Milky white, and what frames the posters.
+            Division::Paris => (rgb(0xf6f4ec), band),
             _ => (rgb(0xf1efe6), steel),
         };
         Self {
@@ -211,6 +225,10 @@ fn near_line(p: Vec2, line: &[Vec2]) -> bool {
 }
 
 impl Works<'_> {
+    fn is_paris(&self) -> bool {
+        self.plan.city == City::Paris
+    }
+
     fn in_a_stair(&self, p: Vec2, low: f32, high: f32) -> bool {
         self.plan.in_a_stair(p, low, high)
     }
@@ -266,6 +284,11 @@ impl Works<'_> {
             (f + band_high - 0.05, f + band_high, [dim(edge, l); 2]),
             (f + band_high, wall.top, [tile(1.0), tile(0.86)]),
         ];
+        if self.is_paris() {
+            // White from the plinth to where the vault springs, and on.
+            bands.truncate(1);
+            bands.push((f + BASE_M, wall.top, [tile(0.92), tile(1.0)]));
+        }
         if self.on_bed(wall) {
             let dark = rgb(0x4f4b44);
             bands.insert(
@@ -293,12 +316,19 @@ impl Works<'_> {
         let along = wall.to - wall.from;
         let length = along.length();
         let platform = matches!(wall.kind, Use::Hall(_));
-        let name = letters::shown(self.station.sign(), 22);
+        // Paris's plates are as long as the name.
+        let most = if self.is_paris() { 40 } else { 22 };
+        let name = letters::shown(self.station.sign(self.era.year), most);
         // Beijing's in letters that all can read, under its own.
         let beijing = self.station.division == Division::Beijing;
         let under = beijing.then(|| letters::shown(&self.station.name, 22));
         let own_band = self.station.division == Division::Ind;
-        let height = if own_band { 0.2 } else { 0.24 };
+        let height = match () {
+            _ if own_band => 0.2,
+            // Four metres are the most a plate has.
+            _ if self.is_paris() => letters::fit(&name, 0.3, 4.0),
+            _ => 0.24,
+        };
         let second = under
             .as_ref()
             .map_or(0.0, |text| letters::width(text, height / 2.0));
@@ -404,8 +434,48 @@ impl Works<'_> {
         self.plain.face(&corners, facing);
     }
 
+    /// The tiled vault over a hall, with the walls at its ends and over the stairs' feet.
+    fn vault(&mut self, hall: &BuiltHall) {
+        let runs = &self.plan.runs;
+        let to = |r: &&Run| {
+            self.plan
+                .hall_under(r)
+                .is_some_and(|h| std::ptr::eq(h, hall))
+        };
+        let feet = runs.iter().filter(to).flat_map(|run| hall.over_foot(run));
+        let arch = hall.vault(runs).into_iter();
+        let walls: Vec<_> = hall.mouths().into_iter().chain(feet).collect();
+        let lit = |by: f32| dim(self.look.tile, Light::WALL * by);
+        let high = hall.height - vault::SPRING_M;
+        for (piece, upright) in arch
+            .map(|p| (p, false))
+            .chain(walls.into_iter().map(|p| (p, true)))
+        {
+            let corners: Vec<_> = piece
+                .corners
+                .iter()
+                .map(|&(p, round)| {
+                    // The lamps hang under it: it is a little darker toward the crown.
+                    let over = (p.y - hall.floor - vault::SPRING_M) / high;
+                    let light = lit(1.0 - 0.16 * over.clamp(0.0, 1.0));
+                    let along = piece.along.dot(p.xz());
+                    let uv = if upright {
+                        Vec2::new(round, -p.y)
+                    } else {
+                        Vec2::new(along, -round)
+                    };
+                    (p, light, uv / TILE_M)
+                })
+                .collect();
+            self.tiled.face(&corners, piece.towards);
+        }
+    }
+
     fn ceilings_and_floors(&mut self) {
         let plan = self.plan;
+        for hall in plan.halls.iter().filter(|h| h.vaulted) {
+            self.vault(hall);
+        }
         for (piece, y, kind) in plan.ceilings.iter().filter(|c| plan.is_plain(c.2)) {
             let c = match kind {
                 Use::Tunnel => dim(rgb(0x4a4843), Light::TUNNEL),
@@ -601,6 +671,9 @@ impl Works<'_> {
 
     fn columns(&mut self, hall: &BuiltHall) {
         const BEAM_M: f32 = 0.22;
+        if hall.vaulted {
+            return;
+        }
         // Beams across the hall, but where a stair comes down through them.
         let y = hall.floor + hall.height - BEAM_M / 2.0;
         let [left, right] = &hall.walls;
@@ -672,13 +745,19 @@ impl Works<'_> {
     }
 
     fn platform_lights(&mut self, hall: &BuiltHall) {
-        let y = hall.floor + hall.height - if self.era.tubes() { 0.24 } else { 0.22 };
-        for [left, right] in &hall.platforms {
+        let hung = if self.era.tubes() { 0.24 } else { 0.22 };
+        for (i, [left, right]) in hall.platforms.iter().enumerate() {
             let width = left[0].distance(right[0]);
-            let rows: &[f32] = if width > 7.0 { &[0.25, 0.75] } else { &[0.5] };
+            let rows: &[f32] = match (hall.vaulted, width > 7.0) {
+                // Over the edges, where the vault is high.
+                (true, false) if hall.platforms.len() > 1 => &[[0.85, 0.15][i.min(1)]],
+                (_, true) => &[0.25, 0.75],
+                _ => &[0.5],
+            };
             for &t in rows {
                 let line: Vec<Vec2> = left.iter().zip(right).map(|(a, b)| a.lerp(*b, t)).collect();
                 for (p, dir) in spaced(&line, 4.57 / 2.0) {
+                    let y = hall.ceiling(p) - hung;
                     if !self.in_a_stair(p, y - 0.5, y + 0.5) {
                         self.lamp(p, y, dir);
                     }
@@ -689,19 +768,26 @@ impl Works<'_> {
 
     /// The signs that hang over the platforms and tell the station and its trains.
     fn platform_signs(&mut self, hall: &BuiltHall) {
-        let name = letters::both(self.station, 20);
-        let y = hall.floor + hall.height - 0.85;
+        // The walls have the names in Paris; these lead out.
+        let name = if self.is_paris() {
+            "SORTIE".to_owned()
+        } else {
+            letters::both(self.station, 20, self.era.year)
+        };
         let black = self.era.black_signs();
         let routes = if hall.routes.is_empty() {
             &self.station.routes
         } else {
             &hall.routes
         };
+        let routes = letters::lines(routes);
         let discs = if black { routes.len().min(6) } else { 0 };
         let height = 0.15;
         let wide = letters::width(&name, height) + 0.3 + discs as f32 * 0.3;
         for [left, right] in &hall.platforms {
             for (p, dir) in spaced(&midway(left, right), SIGNS_EVERY_M) {
+                let top = hall.ceiling(p);
+                let y = top - if hall.vaulted { 0.6 } else { 0.85 };
                 if self.in_a_stair(p, y - 0.4, y + 0.4) {
                     continue;
                 }
@@ -712,7 +798,7 @@ impl Works<'_> {
                     out: across.cross(Vec3::Y),
                 };
                 let half = Vec2::new(wide / 2.0, 0.17);
-                let (ground, ink) = if black {
+                let (ground, ink) = if black && !hall.vaulted {
                     (rgb(0x111111), rgb(0xf6f6f2))
                 } else {
                     (rgb(0x16325c), rgb(0xf6f6f2))
@@ -728,7 +814,7 @@ impl Works<'_> {
                     let q = up(p, 0.0) + across * (e * half.x);
                     self.plain.bar(
                         q.with_y(y + 0.17),
-                        q.with_y(hall.floor + hall.height),
+                        q.with_y(top),
                         [0.012, 0.012],
                         5,
                         rgb(0x303030),
@@ -872,13 +958,19 @@ impl Works<'_> {
     /// The outside of a stair that stands in a hall.
     fn stairwell(&mut self, run: &Run) {
         let low = run.foot();
-        let top = low + run.arrival;
+        // Up to the ceiling, or past a vault.
+        let hall = self.plan.hall_under(run);
+        let top = low + hall.map_or(run.arrival, |h| h.height);
         let back = -(STAIR_WALL_M as f32);
         let half = BODY_HALF_M;
         let l = Light::WALL;
         let tile = [dim(self.look.tile, l * 0.9), dim(self.look.tile, l * 0.85)];
         let p = |u: f32, v: f32| run.at(u, v, 0.0).xz();
-        let band = [dim(self.look.band, l); 2];
+        let band = if self.is_paris() {
+            tile
+        } else {
+            [dim(self.look.band, l); 2]
+        };
         for (a, b, out) in [
             (p(back, half), p(run.length, half), run.along.perp()),
             (p(back, -half), p(run.length, -half), -run.along.perp()),

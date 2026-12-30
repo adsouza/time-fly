@@ -3,6 +3,7 @@
 
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::city::street_signs::StreetVoice;
+use timefly_core::transport::subway::City;
 use timefly_core::transport::subway::trains::{FLOOR_M, Stock};
 
 use super::super::letters::{self, Board};
@@ -20,11 +21,22 @@ const INSIDE: f32 = 0.98;
 
 /// The cars of a kind in a year.
 pub fn fleet(stock: Stock, era: Era) -> Fleet {
-    let shape = Shape::of(stock);
-    let car = |cab, variant| Works { shape, era, cab }.car(variant);
+    let shape = Shape::of(stock).painted_in(era.year);
+    // One of a train's middle cars is first class.
+    let car = |cab, variant| {
+        let shape = if variant == 1 {
+            shape.first_class()
+        } else {
+            shape
+        };
+        Works { shape, era, cab }.car(variant)
+    };
     let (mut head, mut tail) = (Paint::default(), Paint::default());
     let front = shape.front_board();
-    let two = !matches!(stock, Stock::LowV | Stock::Standard | Stock::R9);
+    let two = !matches!(
+        stock,
+        Stock::LowV | Stock::Standard | Stock::R9 | Stock::Teak | Stock::Sprague
+    );
     for z in [-0.8, 0.8f32] {
         let lamp = |paint: &mut Paint, x: f32, radius, colour| {
             disc(paint, &front, Vec2::new(x, 0.3), radius, 0.07, colour);
@@ -44,7 +56,7 @@ pub fn fleet(stock: Stock, era: Era) -> Fleet {
 
 /// Who prints the newspapers that people read on the trains of `stock`.
 pub fn press(stock: Stock) -> StreetVoice {
-    riders::press(Shape::of(stock).is_beijing())
+    riders::press(Shape::of(stock).city())
 }
 
 /// The signs of a train on `route`, on the cars that have any: the letters of the city's own
@@ -54,11 +66,12 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
     let colours = match stock {
         Stock::LowV | Stock::Standard => return None,
         Stock::Changchun | Stock::BeijingB => return Some(stripes(&shape, route)),
+        _ if shape.city() == City::Paris => return Some(numbers(&shape, route)),
         Stock::R9 => [rgb(BLACK), rgb(0xf3efe0)],
         _ if era.black_signs() => letters::route(route).map(rgb),
         _ => [rgb(BLACK), rgb(0xf3efe0)],
     };
-    let modern = stock.chimes();
+    let modern = stock.modern();
     let ink = if modern {
         dim(rgb(0xffa51f), 1.3)
     } else {
@@ -120,7 +133,7 @@ fn stripes(shape: &Shape, route: &str) -> Signs {
     let board = shape.front_board();
     let across = Vec2::new(shape.side_m * 0.985, half);
     board.panel(&mut front, Vec2::Y * 0.62, across, 0.016, colours[0]);
-    let modern = shape.stock.chimes();
+    let modern = shape.stock.modern();
     if modern {
         let ahead = Board {
             centre: board.centre + board.out * 0.05,
@@ -159,6 +172,45 @@ fn stripes(shape: &Shape, route: &str) -> Signs {
                 ahead.disc(&mut side, at - Vec2::X * 0.36, 0.082, route, colours);
                 let ink = dim(rgb(0xffa51f), 1.3);
                 ahead.write(&mut side, "号线", at + Vec2::X * 0.1, 0.1, 0.006, ink);
+            }
+        }
+    }
+    Signs {
+        front: front.mesh(),
+        side: side.mesh(),
+    }
+}
+
+/// The number of Paris's line `route` on the front of its trains: white on a dark plate at first,
+/// then in the line's colour, and today on the sides as well.
+fn numbers(shape: &Shape, route: &str) -> Signs {
+    let (mut front, mut side) = (Paint::default(), Paint::default());
+    let colours = letters::route(route).map(rgb);
+    let board = shape.front_board();
+    let ahead = Board {
+        centre: board.centre + board.out * 0.05,
+        ..board
+    };
+    let at = Vec2::new(0.0, 1.98);
+    if matches!(shape.stock, Stock::Teak | Stock::Sprague) {
+        board.panel(&mut front, at, Vec2::splat(0.17), 0.045, rgb(0x1d2c4c));
+        ahead.disc(&mut front, at, 0.15, route, [rgb(0x1d2c4c), rgb(0xf3efe0)]);
+    } else {
+        ahead.disc(&mut front, at, 0.15, route, colours);
+    }
+    if shape.stock.modern() {
+        let spans = shape.spans();
+        for right in [false, true] {
+            let board = shape.side_board(right);
+            for k in [1, spans.len() - 2] {
+                let [a, b] = spans[k].0;
+                let at = Vec2::new((a + b) / 2.0, 1.92);
+                board.panel(&mut side, at, Vec2::new(0.4, 0.1), 0.012, rgb(BLACK));
+                let ahead = Board {
+                    centre: board.centre + board.out * 0.012,
+                    ..board
+                };
+                ahead.disc(&mut side, at, 0.082, route, colours);
             }
         }
     }
@@ -510,7 +562,7 @@ impl Works {
         if front {
             self.face(body, &board);
         }
-        let modern = front && shape.stock.chimes();
+        let modern = front && shape.stock.modern();
         if !modern {
             board.panel(
                 body,
@@ -563,7 +615,7 @@ impl Works {
                 dim(colour, 0.88),
             );
         }
-        let masked = s.stock.chimes();
+        let masked = s.stock.modern();
         if let Some(mask) = s.mask.filter(|_| masked) {
             board.panel(
                 body,
@@ -805,7 +857,7 @@ impl Works {
                         at(q, 0.007, z * s.side_m),
                         at(p, 0.007, z * s.side_m),
                     ],
-                    rgb(if s.stock.chimes() { 0xd9b23a } else { 0x8a8a86 }),
+                    rgb(if s.stock.modern() { 0xd9b23a } else { 0x8a8a86 }),
                     Vec3::Y,
                 );
             }

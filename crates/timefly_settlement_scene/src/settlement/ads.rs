@@ -170,12 +170,12 @@ mod tests {
 
     #[test]
     fn every_ad_fits_and_can_be_written() {
-        let cities = [City::NewYork, City::Beijing];
+        let cities = [City::NewYork, City::Beijing, City::Paris];
         let mut renderers = cities.map(|city| SignRenderer::new(city.language()));
         let side = DOT * pictures::DOTS;
         let name = [CELL[0] - side - 3 * PAD, CELL[1] - STRIP - 2 * PAD];
         let line = [CELL[0] - 2 * PAD, STRIP - 12];
-        for (ad, k) in ADS.iter().flat_map(|ad| [(ad, 0), (ad, 1)]) {
+        for (ad, k) in ADS.iter().flat_map(|ad| [(ad, 0), (ad, 1), (ad, 2)]) {
             let (renderer, city) = (&mut renderers[k], cities[k]);
             let [firm, says] = ad.words(city);
             for (text, room, sizes) in [(firm, name, NAMES), (says, line, LINES)] {
@@ -247,7 +247,8 @@ mod tests {
         let [w, h] = SHEET;
         let years = [1929, 1950, 1991, 2026].map(|year| (year, City::NewYork));
         let beijings = [1991, 2026].map(|year| (year, City::Beijing));
-        for (year, city) in years.into_iter().chain(beijings) {
+        let paris = [1900, 1974, 2026].map(|year| (year, City::Paris));
+        for (year, city) in years.into_iter().chain(beijings).chain(paris) {
             let head = format!(
                 "P7\nWIDTH {w}\nHEIGHT {h}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n"
             );

@@ -62,6 +62,8 @@ pub(super) fn station() -> Station {
         name: "City Hall".to_owned(),
         stop: "city-hall-1904".to_owned(),
         zh: None,
+        was: None,
+        listed: false,
         division: Division::Irt,
         routes: Vec::new(),
         opened: 1904,

@@ -2,13 +2,13 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy==2.5.3", "pillow==13.0.0", "pyarrow==27.0.0", "rasterio==1.5.2", "shapely==2.2.0"]
 # ///
-"""Bakes data/railways/beijing_subway.json: Beijing's underground stations and its lines.
+"""Bakes the subways of the cities of city_subways.py: their underground stations and lines.
 
-`fetch CACHE` downloads the sources (about 2 minutes, 180 MB kept): the lines, their stations in
-order and the years they opened from Wikidata, the tracks, streets and buildings from an Overture
-Maps release (OSM's, for the most part), the ground from Copernicus GLO-30, and the signs' letters from Noto Sans SC. `bake CACHE` lays the
-stations out with New York's planner (subway_plan.py) in about three minutes.
-See data/README.md.
+`CITY fetch CACHE` downloads the sources (about 2 minutes, 180 MB kept): the lines, their stations
+in order and the years they opened from Wikidata, the tracks, streets and buildings from an Overture
+Maps release (OSM's, for the most part), the ground from Copernicus GLO-30, and for signs in Chinese
+their letters from Noto Sans SC. `CITY bake CACHE` lays the stations out with New York's planner
+(subway_plan.py) in about three minutes. See data/README.md.
 """
 
 import argparse
@@ -18,6 +18,7 @@ import math
 import sys
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -28,15 +29,13 @@ _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 from bake_subway import OVERTURE, fetch_overture, read_streets, table
-from subway_hall import Frame, Hall, _left, _unit
-from subway_plan import Ground, plan
+from city_subways import CITIES, LAST_YEAR
+from subway_hall import Hall, _left, _unit
+from subway_plan import SLOPE, Ground, plan
 
 from timefly_bake.log import configure, traced
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "data/railways/beijing_subway.json"
-BOX = 115.95, 39.62, 116.88, 40.30  # west, south, east, north
-FRAME = Frame(39.93, 116.40)
 PER_DEGREE = 3_600
 GROUND_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif"
 GROUND_TILE = "Copernicus_DSM_COG_10_N{:02d}_00_E{:03d}_00_DEM"
@@ -45,56 +44,8 @@ FONT_URL = (
     "https://raw.githubusercontent.com/notofonts/noto-cjk/"
     "f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf"
 )
-# What the signs and the riders' newspapers say besides the stations' names, and how many squares a
-# letter is each way.
-WORDS = "地铁出入口开往方向号线内外环分钟进站苍蝇日报嗡"
+# How many squares a letter is each way.
 LETTER = 24
-# The stations open by this year; a line's later ones are left out.
-LAST_YEAR = 2026
-# Stations in a line's plan where only other lines stop yet, by its route.
-NOT_YET = {"BJ8": {"大红门"}, "BJ18": {"西二旗", "大钟寺"}}
-
-
-class Line:
-    """A line: its route's id in the game, its sign, its items in Wikidata (its own first), its
-    two ends (its trains go round where they are one) and how long its platforms are (m)."""
-
-    def __init__(self, route, sign, items, ends, platform_m=120):
-        self.route, self.sign, self.platform_m = route, sign, platform_m
-        self.items = items.split()
-        self.first, self.last = ends.split()
-        self.loop = self.first == self.last
-
-
-LINES = [
-    Line("BJ1", "1", "Q748987", "苹果园 环球度假区"),
-    Line("BJ2", "2", "Q680973", "西直门 西直门"),
-    Line("BJ3", "3", "Q6553113", "东四十条 东坝北", 186),
-    Line("BJ4", "4", "Q304264", "安河桥北 公益西桥"),
-    Line("BJ5", "5", "Q647340", "天通苑北 宋家庄"),
-    Line("BJ6", "6", "Q6553138", "金安桥 潞城", 158),
-    Line("BJ7", "7", "Q6553149", "北京西 环球度假区", 158),
-    Line("BJ8", "8", "Q847771", "朱辛庄 瀛海"),
-    Line("BJ9", "9", "Q5929508", "国家图书馆 郭公庄"),
-    Line("BJ10", "10", "Q847886", "巴沟 巴沟"),
-    Line("BJ11", "11", "Q6553057", "模式口 新首钢"),
-    Line("BJ12", "12", "Q26262009", "四季青桥 东坝北", 186),
-    Line("BJ13", "13", "Q847744", "西直门 东直门"),
-    Line("BJ14", "14", "Q6553070", "张郭庄 善各庄", 140),
-    Line("BJ15", "15", "Q734917", "清华东路西口 俸伯"),
-    Line("BJ16", "16", "Q6553080", "北安河 宛平城", 186),
-    Line("BJ17", "17", "Q24834015", "未来科学城北 嘉会湖", 186),
-    Line("BJ18", "18", "Q135581001 Q847744", "马连洼 天通苑东"),
-    Line("BJ19", "19", "Q6553202", "牡丹园 新宫", 186),
-    Line("BJDX", "DX", "Q5242742", "公益西桥 天宫院"),
-    Line("BJCP", "CP", "Q5066697", "蓟门桥 昌平西山口"),
-    Line("BJFS", "FS", "Q5433860", "东管头南 阎村东"),
-    Line("BJYZ", "YZ", "Q5944471", "宋家庄 亦庄火车"),
-    Line("BJAE", "AE", "Q847767", "北新桥 3号航站楼"),
-    Line("BJDA", "DA", "Q19840478", "草桥 大兴机场", 186),
-]
-# Stations farther apart than this (m) are never in each other's way.
-APART_M = 700
 # How far (m) along its line a station moves whose way down is blocked, one after another.
 SHIFTS_M = 0, 60, -60, 110, -110, 160, -160
 # What two stairs that come down toward each other leave between them.
@@ -119,29 +70,32 @@ def ask(query):
 
 
 @traced
-def fetch_lines(path):
+def fetch_lines(path, city):
     """The stations of the lines, their places, names, neighbours and opening days."""
-    lines = " ".join(f"wd:{line.items[0]}" for line in LINES)
+    lines = " ".join(f"wd:{line.items[0]}" for line in city.lines)
     stations = ask(f"SELECT ?s ?c ?line WHERE {{ VALUES ?line {{{lines}}} ?s wdt:P81 ?line; wdt:P625 ?c }}")
     of = "VALUES ?s {" + " ".join(sorted({f"wd:{r['s']}" for r in stations})) + "}"
-    names = 'FILTER(LANG(?l) IN ("zh-hans","zh-cn","zh","en"))'
+    tongues = ",".join(f'"{k}"' for k in (*city.signs, city.latin) if k)
+    names = f"FILTER(LANG(?l) IN ({tongues}))"
     found = {
         "stations": stations,
         "names": ask(f"SELECT ?s ?l (LANG(?l) AS ?in) WHERE {{ {of} ?s rdfs:label ?l {names} }}"),
         "opened": ask(f"SELECT ?s ?day WHERE {{ {of} ?s wdt:P1619 ?day }}"),
         "beside": ask(f"SELECT ?s ?to ?line WHERE {{ {of} ?s p:P197 ?x . ?x ps:P197 ?to; pq:P81 ?line }}"),
+        # Those with an entrance that is a listed monument in France's register.
+        "listed": ask(f'SELECT ?s WHERE {{ {of} ?s wdt:P380 ?m FILTER(STRSTARTS(?m,"PA")) }}'),
         "colours": ask(f"SELECT ?line ?c WHERE {{ VALUES ?line {{{lines}}} ?line wdt:P465 ?c }}"),
     }
     path.write_text(json.dumps(found, ensure_ascii=False))
 
 
 @traced
-def fetch_ground(path):
+def fetch_ground(path, city):
     """The ground's height (m) over the city, an arc second apart."""
     import rasterio
     from rasterio.windows import from_bounds
 
-    west, south, east, north = BOX
+    west, south, east, north = city.box
     heights = np.full(
         (round((north - south) * PER_DEGREE), round((east - west) * PER_DEGREE)), np.nan, "f4"
     )
@@ -159,74 +113,84 @@ def fetch_ground(path):
 
 
 @traced
-def fetch(cache):
+def fetch(cache, city):
     cache.mkdir(parents=True, exist_ok=True)
-    fetch_lines(cache / "lines.json")
-    for kind in OVERTURE:
-        fetch_overture(kind, cache / f"{kind}.parquet", BOX)
-    fetch_ground(cache / "ground.npy")
-    urllib.request.urlretrieve(FONT_URL, cache / "font.otf")
+    jobs = [lambda: fetch_lines(cache / "lines.json", city), lambda: fetch_ground(cache / "ground.npy", city)]
+    jobs += [lambda k=k: fetch_overture(k, cache / f"{k}.parquet", city.box) for k in OVERTURE]
+    if city.words:
+        jobs.append(lambda: urllib.request.urlretrieve(FONT_URL, cache / "font.otf"))
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        for job in [pool.submit(job) for job in jobs]:
+            job.result()
 
 
 class Stop:
     """A station as Wikidata has it, whatever the lines that stop there."""
 
-    def __init__(self, names, place, opened):
-        self.zh = next(names[k] for k in ("zh-hans", "zh-cn", "zh") if k in names)
-        self.zh = self.zh.removesuffix("站")
-        self.name = names.get("en", self.zh).removesuffix(" station").removesuffix(" Station")
-        self.place, self.opened = place, opened
+    def __init__(self, names, place, opened, city):
+        self.sign = next((names[k] for k in city.signs if k in names), "").removesuffix("站")
+        self.name = names.get(city.latin, self.sign).removesuffix(" station").removesuffix(" Station")
+        self.sign, self.name = city.named.get(self.sign, (self.sign, self.name))
+        # The years it opened on one line after another.
+        self.place, self.opened = place, sorted(opened)
+
+    @property
+    def first(self):
+        return self.opened[0] if self.opened else 9999
 
 
 @traced
-def read_stops(found):
-    names, opened = collections.defaultdict(dict), {}
+def read_stops(found, city):
+    names, opened = collections.defaultdict(dict), collections.defaultdict(set)
     for row in found["names"]:
         names[row["s"]][row["in"]] = row["l"]
     for row in found["opened"]:
         if row["day"][:4].isdigit():
-            opened[row["s"]] = min(int(row["day"][:4]), opened.get(row["s"], 9999))
+            opened[row["s"]].add(int(row["day"][:4]))
     stops = {}
     for row in found["stations"]:
         lon, lat = map(float, row["c"][row["c"].index("(") + 1 : -1].split())
-        stops[row["s"]] = Stop(names[row["s"]], FRAME.place(lat, lon), opened.get(row["s"], 9999))
+        stops[row["s"]] = Stop(names[row["s"]], city.frame.place(lat, lon), opened[row["s"]], city)
     return stops
 
 
 @traced
-def way(line, stops, beside):
+def way(line, stops, beside, skip=()):
     """The line's open stations from one end to the other."""
-    skip = NOT_YET.get(line.route, ())
     near = collections.defaultdict(set)
     for row in beside:
         a, b = row["s"], row["to"]
         if row["line"] in line.items and a in stops and b in stops:
             near[a].add(b)
             near[b].add(a)
-    firsts = [s for s in sorted(near) if stops[s].zh == line.first]
+    firsts = [s for s in sorted(near) if stops[s].sign == line.ends[0]]
     # The longest way on from the first; the item's other branches end at depots.
     best, trail = [], [[s] for s in firsts]
     while trail:
         path = trail.pop()
         here = path[-1]
         trail += [[*path, s] for s in sorted(near[here]) if s not in path]
-        ends = path[0] in near[here] if line.loop else stops[here].zh == line.last
-        if ends and len(path) > max(2, len(best)):
+        ends = path[0] in near[here] if line.loop else stops[here].sign == line.ends[1]
+        on = not line.via or line.via in (stops[s].sign for s in path)
+        if ends and on and len(path) > max(2, len(best)):
             best = path
     if not best:
         raise ValueError(f"no way along {line.route}")
-    return [s for s in best if stops[s].opened <= LAST_YEAR and stops[s].zh not in skip]
+    return [s for s in best if stops[s].first <= LAST_YEAR and stops[s].sign not in skip]
 
 
 @traced
-def years(path, shared, stops):
-    """The year each station opened on this line: where another line stops too, not before the
-    nearest of the line's own (its station may have been the other's first)."""
+def years(path, shared, stops, known=()):
+    """The year each station opened on this line, by its name where that is `known`: where another
+    line stops too, the first of the station's years that is not before the nearest of the line's
+    own (it may have been the other's first)."""
     own = [i for i, s in enumerate(path) if s not in shared]
     out = []
     for i, s in enumerate(path):
-        near = min(own, key=lambda j: (abs(j - i), stops[path[j]].opened), default=i)
-        out.append(max(stops[s].opened, stops[path[near]].opened) if s in shared else stops[s].opened)
+        near = min(own, key=lambda j: (abs(j - i), stops[path[j]].first), default=i)
+        since = max(stops[s].first, stops[path[near]].first) if s in shared else stops[s].first
+        since = next((y for y in stops[s].opened if y >= since), since)
+        out.append(known[stops[s].sign] if stops[s].sign in known else since)
     return out
 
 
@@ -234,13 +198,13 @@ class Tracks:
     """The mapped subway tracks: which pair of them a station is on."""
 
     @traced
-    def __init__(self, cache):
+    def __init__(self, cache, city):
         import pyarrow.parquet as pq
 
         rows = pq.read_table(cache / "segment.parquet", filters=[("class", "=", "subway")])
         self.rows, self.lines = rows.to_pylist(), []
         for row in self.rows:
-            self.lines.append(FRAME.metres(shapely.from_wkb(row["geometry"])))
+            self.lines.append(city.frame.metres(shapely.from_wkb(row["geometry"])))
         self.tree = shapely.STRtree(self.lines)
         whole = shapely.get_parts(shapely.line_merge(shapely.union_all(self.lines)))
         self.whole = [t for t in whole if t.geom_type == "LineString" and t.length > 60]
@@ -294,11 +258,13 @@ def _direction(line, s):
 
 
 @traced
-def lay_hall(p, first, second, platform_m, level, on=0):
+def lay_hall(p, first, second, platform_m, level, on=0, sides_m=0):
     """A hall where the tracks pass `p`, or `on` metres on: a platform between them where they lie
-    apart, else one at either side."""
+    apart, else one at either side. `sides_m` is how wide those are where a city's halls have them
+    also where only one track is mapped."""
     middle = min(max(first.project(shapely.Point(p)) + on, 0), first.length)
-    for half in (platform_m / 2, 55, 45):
+    whole = platform_m / 2
+    for half in (whole, min(whole * 0.92, 55), min(whole * 0.85, 45)):
         steps = np.arange(-half, half + 0.1, 5.0)
         if middle - half < 0 or middle + half > first.length:
             # The mapped track ends: go on straight.
@@ -313,6 +279,9 @@ def lay_hall(p, first, second, platform_m, level, on=0):
             sides = [_left(_direction(line, line.project(shapely.Point(q)))) @ (o - q) for q, o in zip(at, other)]
             apart = float(np.median(sides))
         sign = 1 if apart >= 0 else -1
+        side = sides_m or 5.5
+        if sides_m and abs(apart) < 5.5:
+            apart = max(abs(apart), 3.0) * sign
         if abs(apart) < 2.8:
             # Only one track is mapped, or the two run into each other.
             offsets = [(1.75, 11.75)]
@@ -321,7 +290,7 @@ def lay_hall(p, first, second, platform_m, level, on=0):
             wide = min(max(abs(apart) - 3.5, 6.0), 14.0)
             offsets = [(abs(apart) / 2 - wide / 2, abs(apart) / 2 + wide / 2)]
         else:
-            offsets = [(-7.25, -1.75), (abs(apart) + 1.75, abs(apart) + 7.25)]
+            offsets = [(-1.75 - side, -1.75), (abs(apart) + 1.75, abs(apart) + 1.75 + side)]
         platforms = []
         for low, high in offsets:
             strip = line.offset_curve(sign * (low + high) / 2).buffer((high - low) / 2, cap_style="flat")
@@ -343,40 +312,47 @@ def _corners(hall):
 
 
 @traced
-def read_stations(cache):
+def read_stations(cache, city):
     """The underground stations of every line, and the lines with the stops of theirs."""
     found = json.loads((cache / "lines.json").read_text())
-    stops, tracks = read_stops(found), Tracks(cache)
+    stops, tracks = read_stops(found, city), Tracks(cache, city)
+    listed = {row["s"] for row in found.get("listed", ())}
     points = collections.defaultdict(list)
     import pyarrow.parquet as pq
 
     mapped = pq.read_table(cache / "infrastructure.parquet", filters=[("class", "=", "subway_station")])
     for row in mapped.to_pylist():
         name = (row.get("names") or {}).get("primary") or ""
-        p = FRAME.metres(shapely.from_wkb(row["geometry"])).centroid
+        p = city.frame.metres(shapely.from_wkb(row["geometry"])).centroid
         points[name.removesuffix("站")].append(np.array(p.coords[0]))
     colours = {row["line"]: row["c"] for row in found["colours"]}
-    stations, lines, log = [], [], collections.Counter()
-    ways = [way(line, stops, found["beside"]) for line in LINES]
-    calls = collections.Counter(s for path in ways for s in path)
+    stations, lines, log, trunk = [], [], collections.Counter(), {}
+    everywhere = city.skip.get("*", set())
+    ways = [way(ln, stops, found["beside"], everywhere | city.skip.get(ln.route, set())) for ln in city.lines]
+    calls = collections.Counter(s for ln, path in zip(city.lines, ways) if not ln.branch_of for s in path)
     shared = {s for s, n in calls.items() if n > 1}
-    for line, path in zip(LINES, ways):
-        opened = years(path, shared, stops)
+    for line, path in zip(city.lines, ways):
+        opened = years(path, shared, stops, city.opened.get(line.route, ()))
         own = []
         for i, key in enumerate(path):
             stop = stops[key]
+            if station := trunk.get((line.branch_of, key)):
+                station["routes"].append(line.route)
+                own.append(station["stop"])
+                continue
             n = len(path)
             ends = [path[k % n if line.loop else min(max(k, 0), n - 1)] for k in (i - 1, i + 1)]
             beside = [stops[k].place for k in {*ends} - {key}]
-            places = [q for q in points[stop.zh] if np.hypot(*(q - stop.place)) < 700]
+            places = [q for q in points[stop.sign] if np.hypot(*(q - stop.place)) < 700]
             fits = [(tracks.pair(q, beside), q) for q in [*places, stop.place]]
             fits = [f for f in fits if f[0]]
             if not fits:
                 log["with no track"] += 1
-                print("no track:", line.route, stop.zh)
+                print("no track:", line.route, stop.sign)
                 continue
             (_, first, second), p = min(fits, key=lambda f: f[0][0])
-            level = tracks.depth(p, first, line.platform_m / 2)
+            platform_m = line.platform_m or city.platform_m
+            level = tracks.depth(p, first, platform_m / 2)
             if level == 0:
                 log["in the open"] += 1
                 continue
@@ -384,32 +360,41 @@ def read_stations(cache):
             stations.append(
                 {
                     "name": stop.name,
-                    "zh": stop.zh,
+                    "sign": stop.sign,
                     "stop": f"{line.route}-{i + 1:02d}",
-                    "division": "Beijing",
+                    "division": city.division,
                     "routes": [line.route],
                     "opened": opened[i],
-                    "lie": (p, first, second, line.platform_m, min(level, -2)),
+                    "lie": (p, first, second, platform_m, min(level, -2)),
+                    "sides_m": city.sides_m,
+                    "listed": key in listed,
                 }
             )
+            trunk[line.route, key] = stations[-1]
             own.append(stations[-1]["stop"])
         colour = colours.get(line.items[0], "7C858C")
         lines.append({"route": line.route, "sign": line.sign, "colour": colour, "loop": line.loop, "stops": own})
         print(line.route, len(path), "stations,", len(own), "of them under the ground")
     print(dict(log))
+    # No train runs on what is nearly all in the open.
+    short = {line["route"] for line in lines if len(line["stops"]) < 3}
+    lines = [line for line in lines if line["route"] not in short]
+    for station in stations:
+        station["routes"] = [route for route in station["routes"] if route not in short]
+    stations = [station for station in stations if station["routes"]]
     # The older station was dug first, and the newer one under it.
     stations.sort(key=lambda s: s["opened"])
     return stations, lines
 
 
 @traced
-def letters(names, path):
+def letters(names, words, path):
     """The signs' letters as rows of squares from the top, each row in hexadecimal digits with the
     leftmost square highest."""
     from PIL import Image, ImageDraw, ImageFont
 
     font, drawn = ImageFont.truetype(path, LETTER), {}
-    for letter in sorted({c for c in "".join([*names, WORDS]) if ord(c) > 0x2E80}):
+    for letter in sorted({c for c in "".join([*names, words]) if ord(c) > 0x2E80}):
         tile = Image.new("L", (LETTER, LETTER))
         ImageDraw.Draw(tile).text((LETTER / 2, LETTER / 2), letter, font=font, fill=255, anchor="mm")
         inked = np.array(tile) > 145
@@ -418,7 +403,7 @@ def letters(names, path):
 
 
 @traced
-def groups(stations):
+def groups(stations, apart_m=700):
     """The stations that may be in each other's way, together: those within reach of one that is
     within reach of another, and so on."""
     middles = [shapely.Point(s["lie"][0]) for s in stations]
@@ -429,7 +414,7 @@ def groups(stations):
         while new:
             i = new.pop()
             group.add(i)
-            new |= {int(k) for k in tree.query(middles[i], predicate="dwithin", distance=APART_M)} - group
+            new |= {int(k) for k in tree.query(middles[i], predicate="dwithin", distance=apart_m)} - group
         left -= group
         found.append([stations[i] for i in sorted(group)])
     return sorted(found, key=len, reverse=True)
@@ -437,8 +422,18 @@ def groups(stations):
 
 def _placed(station, on=0):
     """The station with its hall `on` metres along the line, and where its ways in are looked for."""
-    hall = lay_hall(*station["lie"], on)
+    hall = lay_hall(*station["lie"], on, station["sides_m"])
     return {**station, "halls": [hall], "entrances": list(_corners(hall))}
+
+
+def _lacks(station):
+    """How much keeps people from its trains: 1000 with no way in, else its platforms with no
+    stair down to them."""
+    if not (station["stairs"] and station["flights"]):
+        return 1000
+    hall = station["halls"][0]
+    to = [hall.place(f["top"] + f["d"] * f["drop"] / SLOPE)[1] for f in station["flights"]]
+    return sum(not any(low < t < high for t in to) for low, high in hall.platforms)
 
 
 def _lay_out(group):
@@ -449,39 +444,64 @@ def _lay_out(group):
     for _ in range(3 * len(SHIFTS_M)):
         laid = [_placed(s, SHIFTS_M[tries[s["stop"]]]) for s in group]
         log = plan(laid, *_AROUND, landing=LANDING_M)
-        shut = [s["stop"] for s in laid if not (s["stairs"] and s["flights"])]
-        if best is None or len(shut) < best[0]:
-            best = len(shut), laid, log
-        on = [stop for stop in shut if tries[stop] + 1 < len(SHIFTS_M)]
+        lacks = {s["stop"]: _lacks(s) for s in laid}
+        if best is None or sum(lacks.values()) < best[0]:
+            best = sum(lacks.values()), laid, log
+        on = [stop for stop, lacking in lacks.items() if lacking and tries[stop] + 1 < len(SHIFTS_M)]
         if not on:
             break
         tries[on[0]] += 1
     return best[1:]
 
 
+def _bared(heights):
+    """The ground without what stands on it: the lowest within 60 m, evened out."""
+
+    def near(of, how):
+        wide = np.lib.stride_tricks.sliding_window_view(np.pad(of, 2, mode="edge"), (5, 5))
+        return how(wide, axis=(2, 3))
+
+    return near(near(heights, np.min), np.mean)
+
+
+def _also(station, city):
+    """What a station's row has besides what New York's have."""
+    also = {}
+    if station["sign"] != station["name"]:
+        also["zh"] = station["sign"]
+    if station["name"] in city.was:
+        also["was"] = city.was[station["name"]]
+    if station["listed"]:
+        also["listed"] = True
+    return also
+
+
 @traced
-def bake(cache, out):
-    stations, lines = read_stations(cache)
-    ground = Ground(np.load(cache / "ground.npy"), BOX[0], BOX[3], PER_DEGREE, FRAME)
+def bake(cache, out, city):
+    stations, lines = read_stations(cache, city)
+    west, _, _, north = city.box
+    heights = np.load(cache / "ground.npy")
+    ground = Ground(_bared(heights) if city.bare else heights, west, north, PER_DEGREE, city.frame)
     # For the streets, where they first lie.
     anywhere = [_placed(s, on) for s in stations for on in SHIFTS_M]
-    _AROUND[:] = ground, read_streets(cache, anywhere, FRAME)
+    _AROUND[:] = ground, read_streets(cache, anywhere, city.frame)
     log, laid = collections.Counter(), []
     with get_context("fork").Pool() as pool:
-        for group, count in pool.imap(_lay_out, groups(stations)):
+        for group, count in pool.imap(_lay_out, groups(stations, city.apart_m)):
             laid += group
             log += count
     order = {s["stop"]: i for i, s in enumerate(stations)}
     stations = sorted(laid, key=lambda s: order[s["stop"]])
-    zh = {s["stop"]: s["zh"] for s in stations}
-    rows = [{**row, "zh": zh[row["stop"]]} for row in table(stations, FRAME)]
+    also = {s["stop"]: _also(s, city) for s in stations}
+    rows = [{**row, **also[row["stop"]]} for row in table(stations, city.frame)]
     shut = [row["name"] for row in rows if not (row["stairs"] and row["flights"])]
     rows = [row for row in rows if row["stairs"] and row["flights"]]
     kept = {row["stop"] for row in rows}
     lines = [{**line, "stops": [s for s in line["stops"] if s in kept]} for line in lines]
     dumps = lambda row: json.dumps(row, separators=(",", ":"), ensure_ascii=False)  # noqa: E731
     parts = [f'"{k}":[\n' + ",\n".join(map(dumps, of)) + "\n]" for k, of in (("lines", lines), ("stations", rows))]
-    parts.append('"letters":' + dumps(letters(zh.values(), cache / "font.otf")))
+    if city.words:
+        parts.append('"letters":' + dumps(letters([s["sign"] for s in stations], city.words, cache / "font.otf")))
     out.write_text("{" + ",\n".join(parts) + "}\n")
     print(len(rows), "stations:", ", ".join(f"{n} {what}" for what, n in log.items()), "left out with no way in:", shut)
 
@@ -489,14 +509,16 @@ def bake(cache, out):
 @traced
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("city", choices=CITIES)
     parser.add_argument("step", choices=["fetch", "bake"])
     parser.add_argument("cache", type=Path)
-    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    city = CITIES[args.city]
     if args.step == "fetch":
-        fetch(args.cache)
+        fetch(args.cache, city)
     else:
-        bake(args.cache, args.out)
+        bake(args.cache, args.out or ROOT / "data/railways" / city.table, city)
 
 
 if __name__ == "__main__":
