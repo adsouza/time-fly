@@ -525,6 +525,12 @@ impl Builder {
 fn civic(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
+        // A solid wing: its balconies have meshes of their own (`balconies`).
+        SlabFlats => {
+            b.openings = Openings::Flats;
+            let half = Vec3::new(0.5, 0., 0.5);
+            b.cuboid(-half, half + Vec3::Y, Part::Wall, Part::Roof, false);
+        }
         StripMall => {
             // A long low row of shops (`civic`): glazed shopfronts under a canopy along the
             // front (+z), a sign band over it, a flat roof.
@@ -712,8 +718,7 @@ fn civic(design: Design, b: &mut Builder) {
             b.block([0., 0., 0.42], [0.30, 0.44, 0.10], Wall);
             b.openings = Openings::None;
         }
-        FireStation => station(b, true),
-        PoliceStation => station(b, false),
+        FireStation | PoliceStation => station(b, design == FireStation),
         WaterTower => {
             // Four steel legs and a central standpipe under an elevated cylindrical tank and
             // conical roof (`open_solids`).
@@ -809,10 +814,10 @@ pub fn mesh(design: Design) -> Mesh {
     match design {
         Brownstone | MarbleRowhouse => return super::brownstone(design, false),
         TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
-        | ParishChurch => return super::town_house(design, false),
+        | ParishChurch | BayHouse | BayPair => return super::town_house(design, false),
         StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
         | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
-        | WaterTower | RoofWaterTower | RoofBadgir => civic(design, &mut b),
+        | WaterTower | RoofWaterTower | RoofBadgir | SlabFlats => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

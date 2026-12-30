@@ -968,6 +968,10 @@ mod tests {
             assert!(d(43.617, -79.382, year) > 100.0, "Centre Island in {year}");
             assert!(d(43.6325, -79.353, year) > 100.0, "Ward's Island in {year}");
             assert!(d(43.63, -79.37, year) < -100.0, "the harbour in {year}");
+            assert!(
+                d(43.6499, -79.3607, year) > 60.0,
+                "the Distillery in {year}"
+            );
         }
         let changes = [
             ("the Eastern Gap", 43.6338, -79.3505, 1776.0, 1929.0, false),

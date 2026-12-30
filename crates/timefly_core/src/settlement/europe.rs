@@ -470,7 +470,16 @@ pub fn town_house(form: FormId) -> bool {
     use Design::*;
     matches!(
         Design::from_form(form),
-        Some(TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse)
+        Some(
+            TerraceHouse
+                | ParapetHouse
+                | GableHouse
+                | JettyHouse
+                | MansardHouse
+                | TileHouse
+                | BayHouse
+                | BayPair
+        )
     )
 }
 

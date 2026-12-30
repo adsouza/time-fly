@@ -7,7 +7,8 @@ use timefly_core::landmarks::table::shipped;
 
 fn of(id: &str) -> impl Iterator<Item = (&'static timefly_core::landmarks::table::Entry, usize)> {
     let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
-    (0..e.stages.len()).map(move |i| (e, i))
+    let stands = |i: &usize| e.stages[*i].top_m.is_some();
+    (0..e.stages.len()).filter(stands).map(move |i| (e, i))
 }
 
 fn model(id: &str, stage: usize, lod: Lod) -> Model {
@@ -18,7 +19,7 @@ fn model(id: &str, stage: usize, lod: Lod) -> Model {
     crate::world::build(&site.site, site.phase.as_deref(), None, lod).expect("a model")
 }
 
-const ALL: [&str; 7] = [
+const ALL: [&str; 10] = [
     "toronto-crescent-town",
     "toronto-crescent-place",
     "toronto-crescent-town-walkway",
@@ -26,6 +27,9 @@ const ALL: [&str; 7] = [
     "toronto-toy-factory",
     "toronto-inglis-works",
     "toronto-central-prison-chapel",
+    "toronto-distillery-district",
+    "toronto-stone-distillery",
+    "toronto-worts-windmill",
 ];
 
 #[test]
@@ -80,6 +84,9 @@ fn tall_parts_stand_on_cleared_ground() {
         for c in &model(&e.id, stage, Lod::Far).colliders {
             if c.centre.y - c.half.y > 1. || c.half.x.max(c.half.z) < 1. {
                 continue; // carried over the road, or a post under it
+            }
+            if c.centre.y + c.half.y < 1. {
+                continue; // a street's paving
             }
             let near = spots.iter().any(|&[x, z, r]| {
                 Vec2::new(x as f32, z as f32).distance(c.centre.xz()) < r as f32 + 1.

@@ -123,6 +123,9 @@ designs!(
     Saloon,
     Livery,
     HitchingRail,
+    BayHouse,
+    BayPair,
+    SlabFlats,
 );
 
 impl Design {
@@ -140,6 +143,10 @@ impl Design {
     /// ([`brownstone_share`]).
     pub fn is_rowhouse(self) -> bool {
         matches!(self, Self::Brownstone | Self::MarbleRowhouse)
+    }
+    /// Whether this design is a bay-and-gable house of Toronto, or a pair of them under one roof.
+    pub fn is_bay_and_gable(self) -> bool {
+        matches!(self, Self::BayHouse | Self::BayPair)
     }
     /// Whether this design is a standing civic or religious landmark (never thinned out or
     /// replaced by a street-block box).
@@ -819,61 +826,100 @@ fn modern_town_civic(site: &Site, age: YearsBp, out: &mut Layout) {
 /// End, Albany's Center Square and the Spruce Street houses in Philadelphia.
 /// Baltimore's rows ([`rowhouse_at`]) are of brick, dated by style after Baltimore
 /// magazine's history of the rowhome and Baltimore Heritage's anatomy of one.
+///
+/// Toronto's are bay-and-gable houses, from the 1870s to about 1895
+/// ([Wikipedia](https://en.wikipedia.org/wiki/Bay-and-gable)); the neighbourhoods and shares are
+/// estimates.
 pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
+    if in_old_toronto(lat, lon) {
+        return share_of(&TORONTO, lat, lon, year);
+    }
     if year < 1840. || !(39.2..43.).contains(&lat) || !(-76.7..-70.9).contains(&lon) {
         return 0.;
     }
+    share_of(&ROWHOUSES, lat, lon, year)
+}
+
+/// A neighbourhood of rowhouses: its centre (degrees), its radius (km), the first year of them
+/// and their peak share.
+type Rows = (f64, f64, f64, f64, f64);
+
+const ROWHOUSES: [Rows; 42] = [
+    // Brooklyn, from the Heights through the western and central belts.
+    (40.694, -73.996, 1.25, 1840., 0.90), // Brooklyn Heights
+    (40.683, -73.995, 1.55, 1850., 0.90), // Cobble Hill / Carroll Gardens
+    (40.688, -73.969, 1.70, 1850., 0.88), // Fort Greene / Clinton Hill
+    (40.674, -73.966, 1.15, 1870., 0.91), // Prospect Heights
+    (40.667, -73.981, 1.95, 1870., 0.96), // Park Slope
+    (40.684, -73.943, 2.45, 1870., 0.94), // Bedford-Stuyvesant
+    (40.674, -73.945, 1.90, 1880., 0.83), // Crown Heights
+    (40.713, -73.957, 1.70, 1860., 0.45), // Williamsburg
+    (40.728, -73.954, 1.10, 1870., 0.56), // Greenpoint
+    (40.697, -73.922, 1.85, 1880., 0.43), // Bushwick
+    (40.644, -74.008, 1.55, 1890., 0.57), // Sunset Park
+    // Western Queens. More brick and mixed housing beyond Hunters Point.
+    (40.747, -73.947, 1.05, 1870., 0.91),
+    (40.766, -73.927, 1.85, 1880., 0.48), // Astoria
+    (40.744, -73.920, 1.45, 1900., 0.37), // Sunnyside
+    (40.705, -73.907, 1.85, 1890., 0.66), // Ridgewood
+    (40.719, -73.906, 1.20, 1900., 0.32), // southwestern Maspeth
+    // Manhattan and the Hudson waterfront.
+    (40.733, -74.001, 1.25, 1840., 0.53),
+    (40.745, -74.001, 1.15, 1850., 0.50),
+    (40.783, -73.978, 1.65, 1880., 0.55),
+    (40.806, -73.947, 1.75, 1880., 0.78),
+    (40.825, -73.944, 1.15, 1890., 0.67),
+    (40.742, -74.030, 1.40, 1860., 0.69), // Hoboken
+    (40.722, -74.046, 1.25, 1850., 0.74), // Jersey City
+    // Boston, Albany, Troy and Philadelphia.
+    (42.342, -71.074, 1.35, 1850., 0.87), // South End
+    (42.352, -71.081, 1.35, 1860., 0.78), // Back Bay
+    (42.653, -73.764, 1.05, 1850., 0.68), // Center Square
+    (42.726, -73.690, 0.85, 1860., 0.46),
+    (39.948, -75.174, 1.10, 1860., 0.35), // Rittenhouse
+    // Baltimore. Fells Point and Federal Hill are older than the first era here.
+    (39.283, -76.593, 0.95, 1840., 0.75), // Fells Point
+    (39.279, -76.612, 0.85, 1840., 0.80), // Federal Hill
+    (39.298, -76.616, 0.80, 1850., 0.62), // Mount Vernon
+    (39.287, -76.642, 0.95, 1850., 0.82), // Union Square
+    (39.299, -76.639, 1.00, 1850., 0.80), // Franklin, Harlem and Lafayette Squares
+    (39.307, -76.626, 0.90, 1860., 0.80), // Bolton Hill
+    (39.281, -76.634, 0.80, 1860., 0.74), // Pigtown
+    (39.282, -76.576, 0.95, 1860., 0.86), // Canton
+    (39.271, -76.592, 0.75, 1860., 0.72), // Locust Point
+    (39.290, -76.583, 1.00, 1870., 0.88), // Butchers Hill and Patterson Park
+    (39.299, -76.591, 1.10, 1880., 0.84), // north of Patterson Park
+    (39.315, -76.633, 0.80, 1880., 0.68), // Reservoir Hill
+    (39.286, -76.566, 1.00, 1890., 0.86), // Highlandtown
+    (39.325, -76.616, 1.10, 1890., 0.55), // Charles Village
+];
+
+/// Old Toronto's streets of bay-and-gable houses.
+const TORONTO: [Rows; 13] = [
+    (43.6545, -79.3600, 0.55, 1865., 0.55), // Corktown
+    (43.6668, -79.3668, 0.75, 1870., 0.88), // Cabbagetown
+    (43.6610, -79.3740, 0.55, 1870., 0.40), // Garden District
+    (43.6548, -79.4010, 0.55, 1870., 0.78), // Kensington and Chinatown
+    (43.6562, -79.4110, 0.80, 1875., 0.82), // Palmerston and Little Italy
+    (43.6490, -79.4150, 0.90, 1875., 0.80), // Trinity Bellwoods
+    (43.6690, -79.4060, 0.95, 1875., 0.78), // The Annex
+    (43.6650, -79.4200, 0.80, 1885., 0.66), // Seaton Village and Christie Pits
+    (43.6510, -79.4270, 0.90, 1880., 0.70), // Little Portugal and Brockton
+    (43.6400, -79.4370, 0.90, 1880., 0.62), // Parkdale
+    (43.6680, -79.3500, 0.95, 1880., 0.74), // Riverdale
+    (43.6610, -79.3400, 0.95, 1885., 0.60), // Leslieville
+    (43.6735, -79.3905, 0.45, 1870., 0.60), // Yorkville
+];
+
+fn in_old_toronto(lat: f64, lon: f64) -> bool {
+    (43.62..43.69).contains(&lat) && (-79.46..-79.32).contains(&lon)
+}
+
+/// The largest share at `lat`, `lon` of the `neighbourhoods` built by `year`.
+fn share_of(neighbourhoods: &[Rows], lat: f64, lon: f64, year: YearCe) -> f64 {
     let east = 111.2 * lat.to_radians().cos();
     let mut share: f64 = 0.;
-    for (y, x, radius, start, peak) in [
-        // Brooklyn, from the Heights through the western and central belts.
-        (40.694, -73.996, 1.25, 1840., 0.90), // Brooklyn Heights
-        (40.683, -73.995, 1.55, 1850., 0.90), // Cobble Hill / Carroll Gardens
-        (40.688, -73.969, 1.70, 1850., 0.88), // Fort Greene / Clinton Hill
-        (40.674, -73.966, 1.15, 1870., 0.91), // Prospect Heights
-        (40.667, -73.981, 1.95, 1870., 0.96), // Park Slope
-        (40.684, -73.943, 2.45, 1870., 0.94), // Bedford-Stuyvesant
-        (40.674, -73.945, 1.90, 1880., 0.83), // Crown Heights
-        (40.713, -73.957, 1.70, 1860., 0.45), // Williamsburg
-        (40.728, -73.954, 1.10, 1870., 0.56), // Greenpoint
-        (40.697, -73.922, 1.85, 1880., 0.43), // Bushwick
-        (40.644, -74.008, 1.55, 1890., 0.57), // Sunset Park
-        // Western Queens. More brick and mixed housing beyond Hunters Point.
-        (40.747, -73.947, 1.05, 1870., 0.91),
-        (40.766, -73.927, 1.85, 1880., 0.48), // Astoria
-        (40.744, -73.920, 1.45, 1900., 0.37), // Sunnyside
-        (40.705, -73.907, 1.85, 1890., 0.66), // Ridgewood
-        (40.719, -73.906, 1.20, 1900., 0.32), // southwestern Maspeth
-        // Manhattan and the Hudson waterfront.
-        (40.733, -74.001, 1.25, 1840., 0.53),
-        (40.745, -74.001, 1.15, 1850., 0.50),
-        (40.783, -73.978, 1.65, 1880., 0.55),
-        (40.806, -73.947, 1.75, 1880., 0.78),
-        (40.825, -73.944, 1.15, 1890., 0.67),
-        (40.742, -74.030, 1.40, 1860., 0.69), // Hoboken
-        (40.722, -74.046, 1.25, 1850., 0.74), // Jersey City
-        // Boston, Albany, Troy and Philadelphia.
-        (42.342, -71.074, 1.35, 1850., 0.87), // South End
-        (42.352, -71.081, 1.35, 1860., 0.78), // Back Bay
-        (42.653, -73.764, 1.05, 1850., 0.68), // Center Square
-        (42.726, -73.690, 0.85, 1860., 0.46),
-        (39.948, -75.174, 1.10, 1860., 0.35), // Rittenhouse
-        // Baltimore. Fells Point and Federal Hill are older than the first era here.
-        (39.283, -76.593, 0.95, 1840., 0.75), // Fells Point
-        (39.279, -76.612, 0.85, 1840., 0.80), // Federal Hill
-        (39.298, -76.616, 0.80, 1850., 0.62), // Mount Vernon
-        (39.287, -76.642, 0.95, 1850., 0.82), // Union Square
-        (39.299, -76.639, 1.00, 1850., 0.80), // Franklin, Harlem and Lafayette Squares
-        (39.307, -76.626, 0.90, 1860., 0.80), // Bolton Hill
-        (39.281, -76.634, 0.80, 1860., 0.74), // Pigtown
-        (39.282, -76.576, 0.95, 1860., 0.86), // Canton
-        (39.271, -76.592, 0.75, 1860., 0.72), // Locust Point
-        (39.290, -76.583, 1.00, 1870., 0.88), // Butchers Hill and Patterson Park
-        (39.299, -76.591, 1.10, 1880., 0.84), // north of Patterson Park
-        (39.315, -76.633, 0.80, 1880., 0.68), // Reservoir Hill
-        (39.286, -76.566, 1.00, 1890., 0.86), // Highlandtown
-        (39.325, -76.616, 1.10, 1890., 0.55), // Charles Village
-    ] {
+    for &(y, x, radius, start, peak) in neighbourhoods {
         let distance = ((lat - y) * 111.2).hypot((lon - x) * east);
         if year >= start && distance < radius {
             // Let the mix taper over the outer third of each neighbourhood.
@@ -883,11 +929,14 @@ pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
     share
 }
 
-/// Which rowhouse the neighbourhoods of [`brownstone_share`] built at `lat`: Baltimore's
+/// Which rowhouse the neighbourhoods of [`brownstone_share`] built at `lat`, `lon`: Baltimore's
 /// stand at the pavement's edge in red brick, over a few steps of white marble. The cities
-/// north of it set theirs behind high stoops.
-pub fn rowhouse_at(lat: f64) -> Design {
-    if lat < 39.6 {
+/// north of it set theirs behind high stoops. Old Toronto built houses with a tall bay under a
+/// gable beside the door.
+pub fn rowhouse_at(lat: f64, lon: f64) -> Design {
+    if in_old_toronto(lat, lon) {
+        Design::BayHouse
+    } else if lat < 39.6 {
         Design::MarbleRowhouse
     } else {
         Design::Brownstone
