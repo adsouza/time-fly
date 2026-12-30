@@ -113,6 +113,30 @@ impl StreetFrontages {
         })
     }
 
+    /// The streets that run along `axis` past `p`, within `reach` m from their edge: how far that
+    /// is, and their half width.
+    pub fn alongside(&self, p: DVec2, axis: DVec2, reach: f64) -> impl Iterator<Item = (f64, f64)> {
+        self.beside(p, reach).filter_map(move |(a, b, half)| {
+            let d = b - a;
+            let along = (p - a).dot(d) / d.length_squared();
+            let gap = (a + d * along).distance(p) - half;
+            ((0.0..=1.0).contains(&along)
+                && d.normalize().perp_dot(axis).abs() < PARALLEL_SIN
+                && gap < reach)
+                .then_some((gap, half))
+        })
+    }
+
+    /// Whether `p`, on a way along `axis`, lies on the carriageway of a street that crosses it.
+    pub fn crosses(&self, p: DVec2, axis: DVec2) -> bool {
+        self.beside(p, 0.0).any(|(a, b, half)| {
+            let d = b - a;
+            let along = ((p - a).dot(d) / d.length_squared()).clamp(0.0, 1.0);
+            d.normalize().perp_dot(axis).abs() >= PARALLEL_SIN
+                && (a + d * along).distance_squared(p) < half * half
+        })
+    }
+
     /// A narrow, low measured house may take the rowhouse finish if a
     /// street identifies its front. Only permute axes and reverse direction,
     /// preserving all four measured lot corners and the reported height. The design is the

@@ -1,7 +1,8 @@
 //! What sets out from the animal a survey places: a grazer or a hunter that walks about on its
 //! own, a hunt round the prey of that hunter's time, or hunters at a kill; or a herd, of horses,
-//! duckbills or the animals a survey stood together; or a snake, or a spinosaur by its water.
+//! duckbills or the animals a survey stood together; or a caravan of camels; or a snake, or a spinosaur by its water.
 
+use super::caravan::Caravan;
 use super::gait::{Figure, Ground};
 use super::{
     Build, Carcass, Cast, Dice, Feast, Footfall, Herd, Hunt, Mover, Placed, Range, Slither,
@@ -12,7 +13,7 @@ use crate::cenozoic::{self, Species};
 use crate::herds;
 use crate::limbs::Limb;
 use crate::modern::{self, Animal};
-use crate::{BROWSER, animal_scale, low_browse, on_foot, snakes, zebras};
+use crate::{BROWSER, animal_scale, desert, low_browse, on_foot, snakes, zebras};
 use bevy_math::{DVec2, DVec3, Quat, Vec3Swizzles};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::ancient::{self, Ancient, Realm, quarry};
@@ -64,7 +65,8 @@ pub struct Stood {
 
 /// Whether the animals of `kind` that a survey stands together walk about as a herd.
 pub fn goes_in_herds(kind: usize) -> bool {
-    kind == zebras::ZEBRA || paces::pace(on_foot::walking(kind).unwrap_or(kind)).is_some()
+    let walks = |kind| kind == zebras::ZEBRA || paces::pace(kind).is_some();
+    walks(on_foot::walking(kind).unwrap_or(kind)) && !desert::is_camel(kind)
 }
 
 /// An animal this much smaller than the biggest of its herd is a young one, beside its dam.
@@ -82,6 +84,7 @@ enum Act {
     Alone(Box<Wander>),
     Hunt(Box<Hunt>),
     Herd(Box<Herd>),
+    Caravan(Box<Caravan>),
     Slither(Box<Slither>),
     Feast(Box<Feast>),
     Wade(Box<Wade>),
@@ -179,6 +182,28 @@ impl Party {
         Some(Self(Act::Herd(Box::new(herd))))
     }
 
+    /// The camels that `stood` strung out on `range`, on the march, each with the legs `limbs`
+    /// gives for its kind; `None` where there are none.
+    pub fn caravan(
+        range: Range,
+        limbs: &dyn Fn(usize) -> Vec<Limb>,
+        stood: &[Stood],
+        seed: u32,
+    ) -> Option<Self> {
+        let place = |s: &Stood| {
+            Some(Placed {
+                kind: s.kind,
+                build: Build::new(s.kind, limbs(s.kind), s.scale)?,
+                at: s.at,
+                heading: f64::from(-s.yaw),
+                dam: None,
+            })
+        };
+        let camels: Vec<_> = stood.iter().map(place).collect::<Option<_>>()?;
+        let caravan = (!camels.is_empty()).then(|| Caravan::new(range, camels, seed))?;
+        Some(Self(Act::Caravan(Box::new(caravan))))
+    }
+
     /// The snake of `start`, on `range`; `None` for any other animal.
     pub fn slither(range: Range, start: Start) -> Option<Self> {
         let snake = snakes::of(start.kind)?;
@@ -209,6 +234,10 @@ impl Party {
         matches!(self.0, Act::Herd(_))
     }
 
+    pub fn is_caravan(&self) -> bool {
+        matches!(self.0, Act::Caravan(_))
+    }
+
     /// Its animals: the prey, or the kill, first and then its hunters, the leader and then its herd, or the
     /// one.
     pub fn beasts(&self) -> Vec<Beast> {
@@ -225,6 +254,9 @@ impl Party {
                 std::iter::once(beast(&cast.prey)).chain(hunters).collect()
             }
             Act::Herd(h) => (h.animals())
+                .map(|(kind, scale)| Beast { kind, scale })
+                .collect(),
+            Act::Caravan(c) => (c.animals())
                 .map(|(kind, scale)| Beast { kind, scale })
                 .collect(),
             Act::Slither(s) => vec![Beast {
@@ -251,6 +283,7 @@ impl Party {
             Act::Wade(w) => vec![w.mover()],
             Act::Hunt(h) => std::iter::once(h.prey()).chain(h.hunters()).collect(),
             Act::Herd(h) => h.movers().collect(),
+            Act::Caravan(c) => c.movers().collect(),
             Act::Slither(_) => Vec::new(),
             Act::Feast(f) => f.feeders().map(|(_, m)| m).collect(),
         }
@@ -263,6 +296,7 @@ impl Party {
             Act::Wade(w) => vec![w.figure(ground)],
             Act::Hunt(h) => h.figures(ground),
             Act::Herd(h) => h.figures(ground),
+            Act::Caravan(c) => c.figures(ground),
             Act::Feast(f) => f.figures(ground),
             Act::Slither(s) => vec![s.figure(ground)],
         }
@@ -288,6 +322,7 @@ impl Party {
                 Act::Wade(w) => w.advance(dt / steps),
                 Act::Hunt(h) => calls.extend(h.advance(dt / steps).into_iter().map(|i| i + 1)),
                 Act::Herd(h) => h.advance(dt / steps),
+                Act::Caravan(c) => c.advance(dt / steps),
                 Act::Slither(s) => s.advance(dt / steps),
                 Act::Feast(f) => calls.extend(f.advance(dt / steps).into_iter().map(|i| i + 1)),
             }
@@ -305,6 +340,7 @@ impl Party {
             Act::Wade(w) => of(w.walkers()),
             Act::Hunt(h) => of(h.walkers()),
             Act::Herd(h) => of(h.walkers()),
+            Act::Caravan(c) => of(c.walkers()),
             Act::Feast(f) => of(f.walkers()),
             Act::Slither(_) => Vec::new(),
         }
@@ -317,6 +353,7 @@ impl Party {
             Act::Wade(w) => w.range(),
             Act::Hunt(h) => h.range(),
             Act::Herd(h) => h.range(),
+            Act::Caravan(c) => c.range(),
             Act::Slither(s) => s.range(),
             Act::Feast(f) => f.range(),
         }
@@ -328,6 +365,7 @@ impl Party {
             Act::Wade(w) => w.range_mut(),
             Act::Hunt(h) => h.range_mut(),
             Act::Herd(h) => h.range_mut(),
+            Act::Caravan(c) => c.range_mut(),
             Act::Slither(s) => s.range_mut(),
             Act::Feast(f) => f.range_mut(),
         }

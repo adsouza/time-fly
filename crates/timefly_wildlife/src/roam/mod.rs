@@ -12,6 +12,7 @@
 //! its tile ([`Range`]), and sets each foot down in one place until the next step ([`Gait`]).
 //! Everything is in region-local metres; the shell runs it and draws the [`Figure`]s.
 
+mod caravan;
 mod feast;
 mod gait;
 mod herd;
@@ -28,6 +29,7 @@ mod tread;
 mod wade;
 mod wander;
 
+pub use caravan::MARCH_M;
 pub use feast::{Carcass, Feast};
 pub use gait::{Figure, Ground, Neck};
 pub use herd::{Herd, Placed};

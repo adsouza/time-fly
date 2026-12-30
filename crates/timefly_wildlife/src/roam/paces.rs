@@ -4,7 +4,7 @@
 use super::gait::Step;
 use crate::cenozoic::{self, Species};
 use crate::modern::{self, Animal};
-use crate::{herds, on_foot, theropods};
+use crate::{desert, herds, on_foot, theropods};
 use std::ops::Range;
 
 /// How fast (m/s) `kind` walks, how fast it turns (radians/s) and how it steps; `None` for one
@@ -13,6 +13,9 @@ pub(super) fn pace(kind: usize) -> Option<(f64, f64, Step)> {
     let standing = on_foot::resting(kind);
     if standing != kind {
         return rested(standing);
+    }
+    if desert::is_camel(kind) {
+        return Some((1.25, 0.5, Step::CAMEL));
     }
     if let Some(animal) = kind.checked_sub(modern::BASE) {
         return living(*modern::ALL.get(animal)?);

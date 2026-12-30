@@ -17,7 +17,7 @@ mod voices;
 
 pub use looks::{
     HighwayPaint, HighwaySigns, Mount, StreetPaint, StreetSigns, has_canvas_canopies,
-    highway_signs, street_signs,
+    highway_signs, spoken, street_signs,
 };
 pub use voices::StreetVoice;
 

@@ -70,6 +70,8 @@ pub(super) struct SignRenderer {
     scale_cx: ScaleContext,
     families: Vec<FontFamilyName<'static>>,
     glyphs: HashMap<GlyphKey, Option<CachedGlyph>>,
+    /// How far apart lines written from the right are, in letters' heights.
+    leading: f32,
 }
 
 fn font_bytes_for(lang: SignLanguage) -> &'static [&'static [u8]] {
@@ -158,7 +160,14 @@ impl SignRenderer {
             scale_cx: ScaleContext::new(),
             families,
             glyphs: HashMap::new(),
+            leading: 1.1,
         }
+    }
+
+    /// The same with lines written from the right this far apart, so that the dots under one stay
+    /// clear of the next.
+    pub(super) fn leaded(self, leading: f32) -> Self {
+        Self { leading, ..self }
     }
 
     /// `text` at `font_size`, in one line or broken to `wrap_width`: inside a word too, where
@@ -180,7 +189,7 @@ impl SignRenderer {
         builder.push_default(StyleProperty::FontSize(font_size));
         if lang.is_rtl() {
             builder.push_default(StyleProperty::LineHeight(
-                parley::style::LineHeight::FontSizeRelative(1.1),
+                parley::style::LineHeight::FontSizeRelative(self.leading),
             ));
         }
         if let Some(locale) = locale_for(lang).and_then(|tag| tag.parse().ok()) {

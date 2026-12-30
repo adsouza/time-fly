@@ -23,11 +23,13 @@ use crate::street_signs::{HighwaySign, StreetSign, faces};
 use crate::street_trees::{self, StreetTree};
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
+use timefly_core::settlement::city::cycle_colours::LaneColour;
 use timefly_core::settlement::city::paving::Walk;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
+pub(crate) use timefly_core::settlement::city::street_detail::Mounting;
 use timefly_core::settlement::city::street_detail::{
-    CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
-    Sidewalk, Style, sidewalk_m,
+    CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Placed, Sides, Sidewalk,
+    Style, sidewalk_m,
 };
 use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_core::settlement::troughs::{Holds, Make, Size};
@@ -75,10 +77,10 @@ const ZEBRA_BAR_M: f64 = 0.5;
 const ZEBRA_GAP_M: f64 = 0.6;
 const LINE_M: f64 = 0.3;
 /// Paint's rise over the carriageway (m), enough to keep it off the road's strip.
-const PAINT_RISE: f32 = 0.04;
+pub(crate) const PAINT_RISE: f32 = 0.04;
 /// The rise (m) of paint that can lie over a coloured cycle lane: the lane's line and symbols, and
 /// crossings.
-const MARK_RISE: f32 = PAINT_RISE + 0.02;
+pub(crate) const MARK_RISE: f32 = PAINT_RISE + 0.02;
 /// How far (m) a cycle lane's bicycle symbols lie apart.
 const SYMBOL_EVERY_M: f64 = 40.0;
 
@@ -100,9 +102,20 @@ const KERB: [u8; 3] = [150, 148, 143];
 const TRACK: [u8; 3] = [92, 92, 90];
 const RED_TRACK: [u8; 3] = [146, 74, 62];
 const GREEN_TRACK: [u8; 3] = [64, 146, 84];
+const BLUE_TRACK: [u8; 3] = [52, 118, 168];
 /// The cycle tracks and lanes, asphalt whatever its colour.
-pub const CYCLE_PAVING: [[u8; 3]; 3] = [TRACK, RED_TRACK, GREEN_TRACK];
-const PAINT: [u8; 3] = [228, 226, 218];
+pub const CYCLE_PAVING: [[u8; 3]; 4] = [TRACK, RED_TRACK, GREEN_TRACK, BLUE_TRACK];
+
+/// The paint of cycle lanes of a `colour`.
+pub(crate) fn lane_paint(colour: LaneColour) -> [u8; 3] {
+    match colour {
+        LaneColour::Red => RED_TRACK,
+        LaneColour::Green => GREEN_TRACK,
+        LaneColour::Blue => BLUE_TRACK,
+    }
+}
+
+pub(crate) const PAINT: [u8; 3] = [228, 226, 218];
 const POLE: [u8; 3] = [72, 76, 78];
 const RED: [u8; 3] = [210, 40, 30];
 const SHELTER_FRAME: [u8; 3] = [70, 74, 78];
@@ -294,9 +307,10 @@ pub struct Kerbs {
     /// Whether people walk along it: on its own sidewalks or on ones mapped as paths beside it.
     pub walked: bool,
     pub cycle: [Cycle; 2],
-    /// The colour its cycle lanes and tracks are surfaced in, where they are (red in the
-    /// Netherlands and Belgium, green in North America).
+    /// The colour its cycle lanes and tracks are surfaced in, where they are ([`Style::lanes`]),
+    /// and the one that carries them across a side street, where there is one.
     pub surface: Option<[u8; 3]>,
+    pub crossing: Option<[u8; 3]>,
     /// The paint of its sidewalks ([`paving::walk_paint`]).
     pub paving: [u8; 3],
 }
@@ -321,13 +335,8 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
             .into_iter()
             .any(|left| side(left) > 0.0 || sides.sidewalk(left) == Sidewalk::Separate),
         cycle: [cycle(true), cycle(false)],
-        surface: if style.red_lanes() {
-            Some(RED_TRACK)
-        } else if style.green_lanes() {
-            Some(GREEN_TRACK)
-        } else {
-            None
-        },
+        surface: style.lanes().map(lane_paint),
+        crossing: style.lane_crossings().map(lane_paint),
         paving: SIDEWALK,
     }
 }
@@ -459,7 +468,7 @@ pub fn lay_strip(
                     ground,
                     (u, v),
                     nu,
-                    half - CYCLE_LANE_M * 0.5,
+                    (half - CYCLE_LANE_M * 0.5, MARK_RISE),
                     (symbol_from, symbol_to),
                 );
             }
@@ -469,7 +478,7 @@ pub fn lay_strip(
                     ground,
                     (u, v),
                     nu,
-                    half - 1.2,
+                    (half - 1.2, MARK_RISE),
                     (symbol_from, symbol_to),
                 );
             }
@@ -524,22 +533,27 @@ fn paint_quad(ground: &impl Ground, corners: [DVec2; 4], colour: [u8; 3]) -> Pie
 }
 
 /// [`paint_quad`] `rise` m over the carriageway.
-fn paint_at(ground: &impl Ground, corners: [DVec2; 4], colour: [u8; 3], rise: f32) -> Piece {
+pub(crate) fn paint_at(
+    ground: &impl Ground,
+    corners: [DVec2; 4],
+    colour: [u8; 3],
+    rise: f32,
+) -> Piece {
     Piece::Paint {
         corners: corners.map(|p| v3(p, ground.road(p) + rise)),
         colour,
     }
 }
 
-/// A cycle lane's bicycle symbols `off` m out from the centreline, every
-/// [`SYMBOL_EVERY_M`] along the street, those whose distance along it (from its start: the
+/// A cycle lane's bicycle symbols `off` m out from the centreline and `rise` m over the
+/// carriageway, every [`SYMBOL_EVERY_M`] along the street, those whose distance along it (from its start: the
 /// strip runs from `from` to `to`) falls in this strip.
-fn symbols(
+pub(crate) fn symbols(
     pieces: &mut Vec<Piece>,
     ground: &impl Ground,
     (u, v): (DVec2, DVec2),
     n: DVec2,
-    off: f64,
+    (off, rise): (f64, f32),
     (from, to): (f64, f64),
 ) {
     let Some(axis) = (v - u).try_normalize() else {
@@ -560,7 +574,7 @@ fn symbols(
                 ground,
                 [c - a - w, c + a - w, c + a + w, c - a + w],
                 PAINT,
-                MARK_RISE,
+                rise,
             ));
         }
         d += SYMBOL_EVERY_M;
@@ -1956,6 +1970,7 @@ mod tests {
             walked: true,
             cycle: [Cycle::Lane, Cycle::SharedLane],
             surface: Some(RED_TRACK),
+            crossing: None,
             paving: crate::paving::CONCRETE,
             guessed: [false; 2],
         };
@@ -1980,6 +1995,7 @@ mod tests {
             walked: true,
             cycle: [Cycle::Lane, Cycle::None],
             surface: None,
+            crossing: None,
             paving: crate::paving::CONCRETE,
             guessed: [false; 2],
         };
@@ -2007,6 +2023,7 @@ mod tests {
                 walked: true,
                 cycle: [Cycle::Track, Cycle::Track],
                 surface,
+                crossing: None,
                 paving: SIDEWALK,
                 guessed: [false; 2],
             };
