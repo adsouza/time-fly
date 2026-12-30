@@ -1493,6 +1493,13 @@ that the rowing boats of [`maritime.json`](../culture/maritime.json) float on it
 made as those two are, with its trees in `patterson_park_boat_lake_trees.bin`. Ducks come by themselves to any park's
 water that is dug (`timefly_core::fauna::ducks`). No boats float on it: plants had made that impossible by 1897.
 
+**The Palace of Fine Arts, San Francisco (rank 376)** is a rotunda, two colonnades, an exhibition hall and a lagoon
+(owner's request, 2026-12-29). The code is `timefly_landmarks_civic/src/world/city/palace_of_fine_arts`. `+x` looks east
+over the water and `+z` south. The outlines are OpenStreetMap's (ODbL, Overture Maps 2026-12-16.0). The heights and the
+places of the columns are from the USGS 3D Elevation Program's laser survey `CA_SanFrancisco_1_B23` (public domain), whose
+returns between 4 and 13 m over the paving show each shaft as a ring. The tops of its trees went into
+`sanfrancisco_palace_lagoon_trees.bin` through `bake_park_trees.py`. What is a guess is in CORRECTIONS.md.
+
 ### The missing wonders
 
 **The Colossus, the Mausoleum and the Hanging Gardens (ranks 2103 to 2105)** complete the seven wonders of the

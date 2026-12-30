@@ -26,9 +26,10 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "painted-ladies" => {
             s.ladies();
         }
-        "palace-of-fine-arts" => {
-            s.palace();
-        }
+        "palace-of-fine-arts"
+        | "palace-north-colonnade"
+        | "palace-south-colonnade"
+        | "palace-exhibition-hall" => palace_of_fine_arts::build(s, name),
         "salesforce-tower" => {
             s.salesforce();
         }

@@ -67934,30 +67934,445 @@
       "group": "sanfrancisco-palace-of-fine-arts",
       "name": "Palace of Fine Arts",
       "category": "conventions & exhibitions",
-      "anchor": [37.80278, -122.44833],
-      "yaw_deg": 89,
+      "anchor": [37.802906, -122.448273],
+      "yaw_deg": 90,
       "footprint": {
-        "rect": [107, 107]
+        "rect": [222, 280]
       },
       "ground": {
         "kind": "pad",
         "shoulder_m": 3
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
           "from": 1915,
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "sanfrancisco-palace-of-fine-arts"
+            "site": "sanfrancisco-palace-of-fine-arts",
+            "phase": "fair"
           },
-          "caption": "San Francisco (Bay Area), 1915",
+          "caption": "a Roman ruin in plaster, built for the fair of 1915",
+          "top_m": 49.4,
           "sources": [
-            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts"
-          ],
-          "top_m": 40.0
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (Bernard Maybeck; plaster on wood for the Panama-Pacific fair; the parts and their sizes)",
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts (kept when the rest of the fair was pulled down)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates (to cite): the plaster palace drawn with the measures of the concrete one; its colours; what is carved"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-of-fine-arts",
+            "phase": "ruin"
+          },
+          "caption": "plaster crumbling by the lagoon",
+          "top_m": 49.4,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (left to decay; the Army kept trucks in the hall in the Second World War)",
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts (a crumbling ruin by the 1950s)",
+            "Builder's estimates (to cite): the year it is first drawn worn; which ornaments had fallen; the stains"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-of-fine-arts",
+            "phase": "rebuilt"
+          },
+          "caption": "cast again in concrete",
+          "top_m": 49.4,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (torn down to its steel in 1964 and cast again in concrete; opened in 1967)",
+            "https://sah-archipedia.org/node/49230",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the inside of the dome and its pattern, the figures and the reliefs, the colours"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-of-fine-arts",
+            "phase": "now"
+          },
+          "caption": "rebuilt to outlast its fair",
+          "top_m": 49.4,
+          "sources": [
+            "https://roofingcontractor.com/articles/84956-project-profile-palace-of-fine-arts (the dome coated anew in 2004)",
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts (restored and made safe against earthquakes by 2009)",
+            "USDA NAIP aerial photographs of 2018 and 2024 (the pale dome)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the inside of the dome and its pattern, the figures and the reliefs, the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-palace-north-colonnade",
+      "rank": 376,
+      "group": "sanfrancisco-palace-of-fine-arts",
+      "part_of": "sanfrancisco-palace-of-fine-arts",
+      "name": "North Colonnade",
+      "category": "conventions & exhibitions",
+      "anchor": [37.802906, -122.448273],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [222, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-north-colonnade",
+            "phase": "fair"
+          },
+          "caption": "women weep over its corners",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (the colonnades and the weeping women, by Ulric Ellerhusen)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates (to cite): the plaster palace drawn with the measures of the concrete one; its colours; what is carved"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-north-colonnade",
+            "phase": "ruin"
+          },
+          "caption": "some of its weeping women have fallen",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (left to decay)",
+            "Builder's estimates (to cite): the year it is first drawn worn; which ornaments had fallen; the stains"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-north-colonnade",
+            "phase": "rebuilt"
+          },
+          "caption": "cast again without its last pylon",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (cast again in concrete by 1967; the end pylons had to wait)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the inside of the dome and its pattern, the figures and the reliefs, the colours"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-north-colonnade",
+            "phase": "whole"
+          },
+          "caption": "whole again, with its last pylon",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (the end pylons were cast in 1973 and 1974)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the inside of the dome and its pattern, the figures and the reliefs, the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-palace-south-colonnade",
+      "rank": 376,
+      "group": "sanfrancisco-palace-of-fine-arts",
+      "part_of": "sanfrancisco-palace-of-fine-arts",
+      "name": "South Colonnade",
+      "category": "conventions & exhibitions",
+      "anchor": [37.802906, -122.448273],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [222, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-south-colonnade",
+            "phase": "fair"
+          },
+          "caption": "women weep over its corners",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (the colonnades and the weeping women, by Ulric Ellerhusen)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates (to cite): the plaster palace drawn with the measures of the concrete one; its colours; what is carved"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-south-colonnade",
+            "phase": "ruin"
+          },
+          "caption": "some of its weeping women have fallen",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (left to decay)",
+            "Builder's estimates (to cite): the year it is first drawn worn; which ornaments had fallen; the stains"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-south-colonnade",
+            "phase": "rebuilt"
+          },
+          "caption": "cast again without its last pylon",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (cast again in concrete by 1967; the end pylons had to wait)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the inside of the dome and its pattern, the figures and the reliefs, the colours"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-south-colonnade",
+            "phase": "whole"
+          },
+          "caption": "whole again, with its last pylon",
+          "top_m": 22.1,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (the end pylons were cast in 1973 and 1974)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the inside of the dome and its pattern, the figures and the reliefs, the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-palace-exhibition-hall",
+      "rank": 376,
+      "group": "sanfrancisco-palace-of-fine-arts",
+      "part_of": "sanfrancisco-palace-of-fine-arts",
+      "name": "Exhibition Hall",
+      "category": "conventions & exhibitions",
+      "anchor": [37.802906, -122.448273],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [222, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-exhibition-hall",
+            "phase": "fair"
+          },
+          "caption": "a third of a kilometre of paintings",
+          "top_m": 18.4,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (the curved hall on a frame of steel, with a pergola on its lagoon side)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates (to cite): the doors, the pilasters and the pergola; its heights are today's"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-exhibition-hall",
+            "phase": "ruin"
+          },
+          "caption": "stripped of its pictures",
+          "top_m": 18.4,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (tennis courts, then trucks, inside)",
+            "Builder's estimates (to cite): the year it is first drawn worn; which ornaments had fallen; the stains"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-exhibition-hall",
+            "phase": "rebuilt"
+          },
+          "caption": "a museum of science from 1969",
+          "top_m": 17.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts (the Exploratorium, 1969 to 2013)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the doors and the panels. Nobody can go in"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-exhibition-hall",
+            "phase": "whole"
+          },
+          "caption": "redwoods growing tall against its wall",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts (the Exploratorium, 1969 to 2013)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the doors and the panels. Nobody can go in"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-exhibition-hall",
+            "phase": "now"
+          },
+          "caption": "a theater and halls behind the redwoods",
+          "top_m": 30.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts (the Exploratorium, 1969 to 2013)",
+            "USGS 3D Elevation Program, laser survey CA_SanFrancisco_1_B23 of 2023 (every height; where the columns and boxes stand)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines)",
+            "Builder's estimates: the doors and the panels. Nobody can go in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-palace-lagoon",
+      "rank": 376,
+      "group": "sanfrancisco-palace-of-fine-arts",
+      "part_of": "sanfrancisco-palace-of-fine-arts",
+      "name": "Palace Lagoon",
+      "category": "park",
+      "anchor": [37.802906, -122.448273],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [222, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "park",
+          "params": {
+            "half_m": [111, 140],
+            "seed": 1915,
+            "trees": "palace_lagoon",
+            "water_outlines": [
+              {
+                "name": "Palace Lagoon",
+                "ring": [
+                  [44.8, -136.9], [48.4, -136.6], [51.9, -135.2], [66.7, -125.2],
+                  [69.1, -122.8], [70.7, -119.8], [74.4, -109.7], [81.7, -100.6],
+                  [82.7, -98.0], [82.5, -95.3], [79.3, -86.4], [78.2, -81.4],
+                  [78.7, -76.7], [80.7, -72.5], [83.4, -68.7], [87.6, -64.7],
+                  [90.2, -60.6], [92.2, -55.7], [93.0, -50.4], [93.6, -37.4],
+                  [94.9, -25.1], [97.0, -14.0], [96.5, -11.5], [95.4, -9.7], [93.1, -8.6],
+                  [89.1, -8.2], [86.5, -6.5], [85.2, -3.8], [85.3, -0.4], [87.0, 5.2],
+                  [90.2, 11.1], [96.8, 21.1], [104.9, 27.9], [106.4, 31.2], [106.4, 34.9],
+                  [104.8, 37.7], [101.9, 39.7], [100.1, 42.2], [99.7, 45.5], [100.4, 49.6],
+                  [102.3, 52.9], [104.9, 55.4], [106.3, 58.5], [105.8, 61.4],
+                  [104.2, 64.2], [101.1, 66.6], [98.7, 69.9], [97.2, 79.1], [95.1, 81.7],
+                  [87.9, 85.2], [84.0, 89.4], [84.2, 91.4], [91.4, 97.5], [92.0, 99.4],
+                  [91.3, 101.3], [89.4, 102.7], [86.3, 103.1], [78.8, 101.5],
+                  [75.9, 102.1], [70.9, 105.3], [68.9, 105.4], [66.8, 104.4], [55.2, 97.6],
+                  [47.8, 90.5], [45.3, 89.2], [43.2, 84.8], [39.0, 67.1], [37.1, 63.3],
+                  [34.5, 60.3], [31.6, 58.6], [28.1, 57.7], [24.3, 58.0], [11.2, 62.5],
+                  [6.2, 62.6], [2.1, 61.2], [-2.0, 58.7], [-12.2, 50.5], [-16.3, 46.2],
+                  [-18.2, 43.5], [-18.9, 40.9], [-18.3, 38.5], [-16.9, 36.6],
+                  [-14.0, 34.6], [-11.0, 33.5], [-1.3, 32.9], [9.5, 34.9], [14.6, 34.2],
+                  [19.4, 31.8], [23.9, 28.8], [27.2, 24.9], [29.4, 19.4], [35.9, -4.2],
+                  [36.1, -8.1], [35.4, -11.3], [33.3, -15.0], [21.7, -31.2], [17.1, -36.3],
+                  [9.1, -42.5], [6.0, -43.8], [2.5, -44.1], [-4.3, -42.5], [-14.3, -36.0],
+                  [-18.1, -34.5], [-22.1, -34.5], [-26.4, -35.6], [-29.2, -37.7],
+                  [-31.0, -40.5], [-31.3, -43.4], [-30.7, -46.5], [-29.1, -50.3],
+                  [-24.2, -59.0], [-18.5, -66.7], [-15.2, -69.6], [-11.0, -71.0],
+                  [8.4, -72.7], [20.6, -80.1], [12.9, -92.7], [12.2, -104.9],
+                  [18.6, -109.2], [22.8, -96.6], [28.1, -98.1], [31.9, -101.1],
+                  [32.5, -111.8], [25.4, -129.2], [24.4, -132.8], [27.8, -136.7],
+                  [29.8, -135.1], [34.5, -134.6]
+                ],
+                "islands": [
+                  [
+                    [47.5, -92.1], [42.3, -112.1], [45.6, -125.3], [58.2, -122.7],
+                    [64.4, -107.9], [66.6, -92.9], [70.8, -83.0], [68.1, -74.9],
+                    [55.4, -73.6], [50.6, -83.4]
+                  ]
+                ],
+                "banks": "earth",
+                "depth_m": 1.2
+              }
+            ]
+          },
+          "caption": "dug where a pond already lay",
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/51817f34-fdb5-4b0f-b8cd-f7561356cc1e (Maybeck made the lagoon of a pond that was there)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 (the outlines): the shores of the lagoon and its larger island, simplified to 0.35 m",
+            "The trees: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0 for the trees mapped one by one and the paths; the rest placed by tools/bakers/bake_park_trees.py",
+            "Builder's estimates (to cite): today's shores and trees from the start, low banks of earth, and how deep it is"
+          ]
         }
       ]
     },
