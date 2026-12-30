@@ -14,6 +14,7 @@ mod rink;
 mod stalls;
 mod statues;
 mod stonework;
+mod theater;
 
 use super::*;
 use timefly_landmarks_kit::world::Site;
@@ -36,6 +37,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "bow-bridge" => bridges::bow(s),
         "carousel" => carousel::carousel(s),
         "cleopatras-needle" => obelisk::needle(s),
+        "delacorte-theater" => theater::delacorte(s),
         "gapstow-bridge" => bridges::gapstow(s),
         "naumburg-bandshell" => mall::bandshell(s),
         "strawberry-fields" => imagine::imagine(s),

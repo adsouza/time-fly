@@ -199353,6 +199353,70 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-delacorte-theater",
+      "rank": 2232,
+      "group": "central-park-sights",
+      "name": "Delacorte Theater",
+      "category": "performance & entertainment",
+      "anchor": [
+        40.780275,
+        -73.968817
+      ],
+      "yaw_deg": 346.9,
+      "footprint": {
+        "rect": [
+          66,
+          73
+        ],
+        "clear_m": [
+          62,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-delacorte-theater",
+            "phase": "first"
+          },
+          "caption": "free Shakespeare under the stars",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delacorte_Theater (18 June 1962; about 1,800 seats)",
+            "https://www.centralparknyc.org/locations/delacorte-theater (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the set on the stage"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-delacorte-theater",
+            "phase": "timber"
+          },
+          "caption": "behind new walls of redwood from old water tanks",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delacorte_Theater (the renovation finished in August 2025)",
+            "https://www.centralparknyc.org/locations/delacorte-theater (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the set on the stage"
+          ]
+        }
+      ]
     }
   ]
 }
