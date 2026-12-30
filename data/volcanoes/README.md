@@ -215,7 +215,7 @@ and 1991. Only the 2021–22 perimeter is survey-derived.
 
 ## Geysers
 
-The [geyser catalog and animation](../../crates/timefly/src/volcano/geyser.rs)
+The [geyser catalog and animation](../../crates/timefly_shell/src/volcano/geyser.rs)
 use a separate clock for each nearby vent. Fly within 2 km to start a cycle.
 The spray fades in over the outer 500 m. Leaving range resets the clock.
 Generated vegetation and loose boulders stay clear of each vent. The

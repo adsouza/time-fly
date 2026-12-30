@@ -28,6 +28,12 @@ pub const NECK: roam::Neck = roam::Neck {
     down: [0.5, -0.5],
 };
 
+/// The sand seas' mask, as `desert_at` in `terrain.wesl` weighs it: the seeds of its two noises,
+/// the second one's share, and the values the sand comes in between.
+const SAND_SEA_SEEDS: [u32; 2] = [213, 225];
+const SAND_SEA_DETAIL: f32 = 0.5;
+const SAND_SEA_EDGE: [f32; 2] = [0.10, 0.18];
+
 pub fn sand(g: &RegionGrid, p: DVec2) -> bool {
     let (x, z) = (p.x, p.y);
     if !desert_floor(g, x, z) {
@@ -40,7 +46,9 @@ pub fn sand(g: &RegionGrid, p: DVec2) -> bool {
         let c = q.floor();
         gradient_noise3(c.as_ivec3().to_array(), (q - c).to_array(), seed)
     };
-    if noise(SAND_SEA_SCALE_M, 213) + 0.5 * noise(SAND_SEA_SCALE_M / 3., 225) < 0.14 {
+    let mask = noise(SAND_SEA_SCALE_M, SAND_SEA_SEEDS[0])
+        + SAND_SEA_DETAIL * noise(SAND_SEA_SCALE_M / 3., SAND_SEA_SEEDS[1]);
+    if mask < (SAND_SEA_EDGE[0] + SAND_SEA_EDGE[1]) * 0.5 {
         return false;
     }
     let dx = blended_height_m(g, x + 1., z) - blended_height_m(g, x - 1., z);
@@ -300,6 +308,26 @@ pub fn scorpion_pose(v: &Land<'_>, p: DVec2, yaw: f32) -> Option<(DVec3, Quat, f
 mod tests {
     use super::*;
     use timefly_core::{deep_time::YearsBp, fauna::Camel};
+
+    /// Camels and scorpions keep to the sand the shader draws.
+    #[test]
+    fn the_shader_lays_the_same_sand_seas() {
+        let src = include_str!("../../timefly/assets/shaders/terrain.wesl");
+        let [first, second] = SAND_SEA_SEEDS;
+        let [from, full] = SAND_SEA_EDGE;
+        for line in [
+            format!("const SAND_SEA_DETAIL: f32 = {SAND_SEA_DETAIL:?};"),
+            format!("const SAND_SEA_EDGE: vec2<f32> = vec2<f32>({from:.2}, {full:.2});"),
+            format!(
+                "p, vec4<f32>(look.patterns.x, look.patterns.x / 3.0, 1.0, 1.0), vec4<u32>({first}u, {second}u, 0u, 0u),"
+            ),
+            "vec4<f32>(1.0, SAND_SEA_DETAIL, 0.0, 0.0),".to_owned(),
+            "let mask = seas.x + seas.y;".to_owned(),
+        ] {
+            assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
+        }
+    }
+
     #[test]
     fn camel_ranges_and_desert_meshes() {
         assert_eq!(camel_range(YearsBp(0.), 24., 14.), Some(Camel::Dromedary));
