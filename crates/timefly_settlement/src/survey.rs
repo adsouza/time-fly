@@ -1849,7 +1849,9 @@ impl<'a> Batch<'a> {
     /// The chimney of a mapped house of `seed`, where its land and year have them.
     fn chimney(&self, solid: &Solid, seed: u32) -> Option<crate::chimneys::Mapped> {
         let raising = self.raising.as_ref()?;
+        // An attic's roof is cut once its neighbours are known, too late to seat a stack on it.
         let house = solid.form == 0
+            && solid.attic.is_none()
             && !solid.point
             && solid.base == 0.
             && (2.6..=HOUSE_TOP_M).contains(&solid.top)
