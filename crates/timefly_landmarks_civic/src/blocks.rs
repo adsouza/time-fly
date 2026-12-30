@@ -44,19 +44,16 @@ const BEACH_SHARE: f32 = 0.2;
 /// How deep (m) the roof slab is drawn in its own colour.
 const ROOF_SLAB_M: f32 = 0.4;
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[
-    (
-        "rikers-island",
-        include_str!("../../../data/landmarks/sites/rikers-island.json"),
-    ),
-    (
-        "roosevelt-island",
-        include_str!("../../../data/landmarks/sites/roosevelt-island.json"),
-    ),
-    (
-        "kai-tak-runway",
-        include_str!("../../../data/landmarks/sites/kai-tak-runway.json"),
-    ),
+const SITES: &[(&str, timefly_core::packed::Text)] = &[
+    ("rikers-island", || {
+        timefly_core::packed::text("landmarks/sites/rikers-island.json")
+    }),
+    ("roosevelt-island", || {
+        include_str!("../../../data/landmarks/sites/roosevelt-island.json")
+    }),
+    ("kai-tak-runway", || {
+        include_str!("../../../data/landmarks/sites/kai-tak-runway.json")
+    }),
 ];
 
 /// Buildings smaller than this (m²) are left out of the far tier.
@@ -88,7 +85,7 @@ fn text<'a>(b: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
 /// The buildings of the site `name`.
 fn buildings(name: &str) -> Option<Vec<Building>> {
     let (_, json) = SITES.iter().find(|(n, _)| *n == name)?;
-    let site: Map<String, Value> = serde_json::from_str(json).ok()?;
+    let site: Map<String, Value> = serde_json::from_str(json()).ok()?;
     site.get("buildings")?
         .as_array()?
         .iter()

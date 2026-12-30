@@ -14,6 +14,7 @@ railway and tram connections that supplement the regional maps at individual cro
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
 | `outside_city` | Optional, defaults to false. Mark a standalone destination outside the city on the globe and during descent. Use the main structure of a complex and leave its subsidiary parts unmarked. Only stages with a visible footprint qualify. |
+| `castle` | Optional, defaults to false. A castle, a fort or a citadel, not a palace or a town wall, marked with a little castle in place of the star. One entry of a complex has it. Without `outside_city` the mark shows over the region only, never on the globe |
 | `rank`, `group` | Catalog rank (1 through `MAX_RANK`) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
@@ -43,7 +44,7 @@ Dated footprints, building parts and point landmarks stream into settlement tile
 ## Surveyed sites
 
 `sites/` holds a site's surveyed geometry when it is too large for a stage's `params`, named by
-the stage's `site` param and compiled into the shell's generator: `machu-picchu.json` (model
+the stage's `site` param and read by its generator, the larger ones as [fetched tables](../fetched_tables.txt): `machu-picchu.json` (model
 `terraces`) is Machu Picchu's ground grid (8 m, heights over the entry's `height_m`, a cover
 letter per cell), its terrace and free-standing walls (`[x, z, top, bottom]` points) and its
 houses (outline, floor, foot and gable box), in the entry's model frame, from OpenStreetMap
@@ -1021,6 +1022,11 @@ Loos-en-Gohelle) has a black spade too, but never an arrow. The spade hangs over
 works and is gone once the fly is among them. Unlike a star, a mine's spade shows on the globe
 even inside a city (without `outside_city`).
 
+A castle, a fort or a citadel (`castle`) is marked with a little castle in place of the star (owner's
+request, 2026-12-29). Outside a city it shows on the globe and over the region. Inside one it shows
+over the region only, because the city's own mark leads there from the globe. It fades out as the
+model comes into view, as a star does.
+
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
 
 **The Sistine Chapel (rank 1178)** stands north of St. Peter's Basilica from 1483
@@ -1486,6 +1492,13 @@ that the rowing boats of [`maritime.json`](../culture/maritime.json) float on it
 **The boat lake in Patterson Park, Baltimore (rank 2058)** is there for its ducks (owner's request, 2026-12-29). It is
 made as those two are, with its trees in `patterson_park_boat_lake_trees.bin`. Ducks come by themselves to any park's
 water that is dug (`timefly_core::fauna::ducks`). No boats float on it: plants had made that impossible by 1897.
+
+**The Palace of Fine Arts, San Francisco (rank 376)** is a rotunda, two colonnades, an exhibition hall and a lagoon
+(owner's request, 2026-12-29). The code is `timefly_landmarks_civic/src/world/city/palace_of_fine_arts`. `+x` looks east
+over the water and `+z` south. The outlines are OpenStreetMap's (ODbL, Overture Maps 2026-12-16.0). The heights and the
+places of the columns are from the USGS 3D Elevation Program's laser survey `CA_SanFrancisco_1_B23` (public domain), whose
+returns between 4 and 13 m over the paving show each shaft as a ring. The tops of its trees went into
+`sanfrancisco_palace_lagoon_trees.bin` through `bake_park_trees.py`. What is a guess is in CORRECTIONS.md.
 
 ### The missing wonders
 

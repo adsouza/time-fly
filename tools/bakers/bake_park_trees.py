@@ -37,7 +37,9 @@ COURTS = ROOT / "data/buildings/modern/courts.bin"
 @dataclass(frozen=True)
 class Park:
     """A park: its bounds (west, south, east, north), its trees, whether rows line its walls, how
-    far (m) the trees keep off the water, and whether its islands are woods."""
+    far (m) the trees keep off the water, whether its islands are woods, and whether every tree is
+    one found in a laser survey: `crowns.json` in its cache, a list of `[x, z, height]` in the
+    park's model space."""
 
     bbox: tuple[float, float, float, float]
     trees: int
@@ -45,6 +47,7 @@ class Park:
     walled: bool = False
     shore_m: float = 8.0
     wooded_islands: bool = False
+    surveyed: bool = False
 
 
 PARKS = {
@@ -57,6 +60,9 @@ PARKS = {
     # Its small island is thick with trees, which reach out over the water.
     "patterson-park-boat-lake": Park(
         (-76.5850, 39.2855, -76.5735, 39.2925), 200, 1864, shore_m=2.5, wooded_islands=True
+    ),
+    "sanfrancisco-palace-lagoon": Park(
+        (-122.4500, 37.8013, -122.4465, 37.8046), 79, 1915, surveyed=True
     ),
 }
 
@@ -233,6 +239,12 @@ def bake(cache: Path, name: str) -> None:
         trees.append((x, z))
         return True
 
+    if PARKS[name].surveyed:
+        for x, z, _ in json.loads((cache / "crowns.json").read_text()):
+            plant(x, z, 2.0)
+        save(name, trees, rng)
+        return
+
     # A mapped tree stands where it is, unless the game's paths are broader than the real ones.
     inside = park.buffer(-3.0)
     for x, z in mapped:
@@ -288,6 +300,13 @@ def bake(cache: Path, name: str) -> None:
         for p, q in zip(x[chosen], z[chosen], strict=True):
             if len(trees) < most:
                 plant(float(p), float(q), OPEN_GAP_M)
+
+    save(name, trees, rng)
+
+
+@traced
+def save(name: str, trees: list[tuple[float, float]], rng) -> None:
+    import numpy as np
 
     out = np.round(np.array(trees) * 2.0).astype("<i2")
     rng.shuffle(out)

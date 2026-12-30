@@ -333,6 +333,10 @@ pub struct Entry {
     /// Standalone destination outside a city, marked from the globe down to the site.
     #[serde(default)]
     pub outside_city: bool,
+    /// A castle, a fort or a citadel, marked with a little castle in place of the star: over its
+    /// region wherever it stands, and on the globe too if it is `outside_city`.
+    #[serde(default)]
+    pub castle: bool,
     pub rank: u32,
     /// The scene group it is built with (plan B12).
     pub group: String,
@@ -557,7 +561,7 @@ impl Entry {
         } else if !(1..=MAX_RANK).contains(&self.rank) {
             return Err("rank outside the catalog");
         }
-        if self.outside_city && (generic || self.part_of.is_some()) {
+        if (self.outside_city || self.castle) && (generic || self.part_of.is_some()) {
             return Err("only independent catalog landmarks can have a navigation marker");
         }
         let expected_tier = if detailed_rank(self.rank) { 1 } else { 2 };

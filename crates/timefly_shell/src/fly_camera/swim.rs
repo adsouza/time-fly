@@ -14,7 +14,7 @@ use timefly_core::flight::dive::{
 
 use super::chase::look_up_rig;
 use super::*;
-use crate::application::dive::{Barred, DiveState, WaterHere, Waters};
+use crate::application::dive::{Barred, ClearPools, DiveState, WaterHere, Waters};
 use crate::application::flight::look_step;
 use crate::application::placement::FlyPlacements;
 use crate::application::view::{BedObstacles, Canals, CloudDensity, IceFloes};
@@ -82,6 +82,7 @@ pub(super) struct DiveWorld<'w> {
     on_bed: Option<Res<'w, BedObstacles>>,
     floes: Option<Res<'w, IceFloes>>,
     canals: Option<Res<'w, Canals>>,
+    clear: Option<Res<'w, ClearPools>>,
     placements: Option<Res<'w, FlyPlacements>>,
     limits: ResMut<'w, ThrottleLimits>,
     cloud: Option<ResMut<'w, CloudDensity>>,
@@ -308,7 +309,9 @@ pub(super) fn step_dive(
         fly.set_if_neq(swum);
         // Outside the water only if it froze or drained round it: the last look holds.
         if let Some(w) = waters.column(at.xz()) {
-            next.water = Some(WaterHere::new(w, waters.kind(at.xz()), at.y));
+            let water = WaterHere::new(w, waters.kind(at.xz()), at.y);
+            let pools = world.clear.as_deref();
+            next.water = Some(pools.map_or(water, |pools| pools.clear(water, at.xz())));
         }
         // A throttle that dives on stops at the bed; one that climbs goes on, out of the water.
         world.limits.set_if_neq(ThrottleLimits {

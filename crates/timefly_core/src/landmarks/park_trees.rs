@@ -11,6 +11,7 @@ pub enum TreeMap {
     ElRetiro,
     HydePark,
     LumphiniPark,
+    PalaceLagoon,
     PattersonPark,
 }
 
@@ -18,12 +19,15 @@ impl TreeMap {
     fn table(self) -> &'static [u8] {
         match self {
             Self::CentralPark => {
-                include_bytes!("../../../../data/landmarks/central_park_trees.bin")
+                crate::packed::packed_bytes!("landmarks/central_park_trees.bin")
             }
             Self::ElRetiro => include_bytes!("../../../../data/landmarks/el_retiro_trees.bin"),
             Self::HydePark => include_bytes!("../../../../data/landmarks/hyde_park_trees.bin"),
             Self::LumphiniPark => {
                 include_bytes!("../../../../data/landmarks/lumphini_park_trees.bin")
+            }
+            Self::PalaceLagoon => {
+                include_bytes!("../../../../data/landmarks/sanfrancisco_palace_lagoon_trees.bin")
             }
             Self::PattersonPark => {
                 include_bytes!("../../../../data/landmarks/patterson_park_boat_lake_trees.bin")
@@ -62,6 +66,7 @@ mod tests {
             ("hyde-park", TreeMap::HydePark, 2_600),
             ("lumphini-park", TreeMap::LumphiniPark, 3_600),
             ("patterson-park-boat-lake", TreeMap::PattersonPark, 200),
+            ("sanfrancisco-palace-lagoon", TreeMap::PalaceLagoon, 79),
         ] {
             let trees: Vec<[f32; 2]> = map.trees().collect();
             assert_eq!(trees.len(), count, "{id}");
@@ -91,6 +96,7 @@ mod tests {
         for (id, map, least) in [
             ("lumphini-park", TreeMap::LumphiniPark, 60),
             ("patterson-park-boat-lake", TreeMap::PattersonPark, 3),
+            ("sanfrancisco-palace-lagoon", TreeMap::PalaceLagoon, 5),
         ] {
             let entry = shipped().entries.iter().find(|e| e.id == id);
             let Params::Park(park) = &entry.unwrap().stages[0].params else {

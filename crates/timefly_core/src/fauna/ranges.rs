@@ -1,7 +1,7 @@
 //! The animal range tables in `data/ecology/animals.json`. The code decides
 //! how often and where on a tile an animal turns up; the table says where on
 //! Earth and when it lived.
-use super::{cenozoic::Species, ducks::Duck, modern::Animal};
+use super::{cenozoic::Species, ducks::Duck, hippos::Hippo, modern::Animal, monkeys::Monkey};
 use crate::table_read::{Fault, ReadError};
 use crate::{
     deep_time::YearsBp,
@@ -106,6 +106,10 @@ pub struct Tables {
     pub cenozoic: Vec<Rule<Species>>,
     /// Every matching row adds its kinds.
     pub ducks: Vec<Rule<Duck>>,
+    /// Every matching row adds its kinds.
+    pub hippos: Vec<Rule<Hippo>>,
+    /// Every matching row adds its kinds.
+    pub monkeys: Vec<Rule<Monkey>>,
     pub penguin: Vec<Area>,
     /// Real breeding colonies, where a large group always gathers ([`super::colonies`]).
     pub penguin_colonies: Vec<super::colonies::Colony>,
@@ -121,6 +125,7 @@ pub struct Tables {
     pub dodo: Vec<Area>,
     pub electric_eel: Vec<Area>,
     pub manatee: Vec<Area>,
+    pub platypus: Vec<Area>,
     pub firefly_squid: Vec<Area>,
 }
 
@@ -164,6 +169,12 @@ pub fn load(json: &str) -> Result<Tables, ReadError> {
     for (i, r) in t.ducks.iter_mut().enumerate() {
         resolve(&format!("ducks[{i}]"), &mut r.areas, &mut r.regions)?;
     }
+    for (i, r) in t.hippos.iter_mut().enumerate() {
+        resolve(&format!("hippos[{i}]"), &mut r.areas, &mut r.regions)?;
+    }
+    for (i, r) in t.monkeys.iter_mut().enumerate() {
+        resolve(&format!("monkeys[{i}]"), &mut r.areas, &mut r.regions)?;
+    }
     Ok(t)
 }
 
@@ -193,6 +204,7 @@ mod tests {
             ("dodo", &t.dodo),
             ("electric_eel", &t.electric_eel),
             ("manatee", &t.manatee),
+            ("platypus", &t.platypus),
             ("firefly_squid", &t.firefly_squid),
         ];
         for (name, areas) in lists {
@@ -213,6 +225,14 @@ mod tests {
         for (i, r) in t.ducks.iter().enumerate() {
             assert!(!r.areas.is_empty() && !r.animals.is_empty(), "ducks[{i}]");
             ranges::check_all(&format!("ducks[{i}]"), &r.areas).unwrap();
+        }
+        for (i, r) in t.hippos.iter().enumerate() {
+            assert!(!r.areas.is_empty() && !r.animals.is_empty(), "hippos[{i}]");
+            ranges::check_all(&format!("hippos[{i}]"), &r.areas).unwrap();
+        }
+        for (i, r) in t.monkeys.iter().enumerate() {
+            assert!(!r.areas.is_empty() && !r.animals.is_empty(), "monkeys[{i}]");
+            ranges::check_all(&format!("monkeys[{i}]"), &r.areas).unwrap();
         }
     }
 

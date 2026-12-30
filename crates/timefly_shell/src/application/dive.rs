@@ -144,6 +144,40 @@ impl WaterHere {
     }
 }
 
+/// Pools of a river or a lake that are as clear as a spring, so that what lives there is seen from
+/// under the water.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct ClearPools(pub Vec<ClearPool>);
+
+/// One of them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ClearPool {
+    /// Its middle (region-local x and z, m).
+    pub at: DVec2,
+    /// It is clear this far out (m), and as murky as the water round it from twice as far.
+    pub radius_m: f64,
+}
+
+impl ClearPools {
+    /// How clear (0 to 1) the water at `p` is.
+    pub fn share(&self, p: DVec2) -> f64 {
+        let shares = self.0.iter().map(|pool| {
+            let out = pool.at.distance(p) / pool.radius_m.max(1.0) - 1.0;
+            let k = 1.0 - out.clamp(0.0, 1.0);
+            k * k * (3.0 - 2.0 * k)
+        });
+        shares.fold(0.0, f64::max)
+    }
+
+    /// `water`, the water at `p`, as clear as the pools make it.
+    pub fn clear(&self, water: WaterHere, p: DVec2) -> WaterHere {
+        WaterHere {
+            murk: water.murk.cleared(self.share(p)),
+            ..water
+        }
+    }
+}
+
 /// The water of a region the nymph can swim in, near the fly.
 pub struct Waters<'a> {
     grid: &'a RegionGrid,
@@ -327,4 +361,22 @@ impl<'a> Waters<'a> {
 /// A ribbon at least this wide is standing water's "no river", as `maritime::drawn` reads it.
 fn river_ribbon_max_m() -> f32 {
     (RIBBON_NONE_M / 2.0) as f32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pool_is_clear_within_its_radius_and_the_river_murky_from_twice_as_far() {
+        let pools = ClearPools(vec![ClearPool {
+            at: DVec2::new(10.0, 0.0),
+            radius_m: 20.0,
+        }]);
+        let share = |x: f64| pools.share(DVec2::new(x, 0.0));
+        assert_eq!([share(10.0), share(29.0)], [1.0, 1.0]);
+        assert!(share(35.0) > share(45.0) && share(45.0) > 0.0);
+        assert_eq!(share(51.0), 0.0);
+        assert_eq!(ClearPools::default().share(DVec2::ZERO), 0.0);
+    }
 }

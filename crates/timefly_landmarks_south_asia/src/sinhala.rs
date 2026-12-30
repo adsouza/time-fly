@@ -33,10 +33,9 @@ use crate::geometry::{Builder, oval};
 use timefly_core::landmarks::params::sites::RockCitadel;
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "sigiriya",
-    include_str!("../../../data/landmarks/sites/sigiriya.json"),
-)];
+const SITES: &[(&str, timefly_core::packed::Text)] = &[("sigiriya", || {
+    timefly_core::packed::text("landmarks/sites/sigiriya.json")
+})];
 
 /// The gneiss of the rock, the terraced gardens' lawns and their retaining walls, and what
 /// takes both when the site is abandoned.
@@ -175,7 +174,7 @@ struct Water {
 impl Site {
     fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        serde_json::from_str(text).ok()
+        serde_json::from_str(text()).ok()
     }
 }
 

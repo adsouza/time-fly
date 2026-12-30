@@ -68,6 +68,9 @@ pub enum Swimmer {
     /// A turtle of ponds and rivers, which suns itself on their rocks
     /// ([`super::basking`]).
     PondTurtle,
+    /// It rows along the bed of eastern Australia's rivers, its eyes shut, and floats up between
+    /// two dives to chew what it found.
+    Platypus,
 }
 
 /// Which water a kind lives in.
@@ -118,7 +121,7 @@ struct Ways {
 }
 
 impl Swimmer {
-    pub const ALL: [Swimmer; 27] = [
+    pub const ALL: [Swimmer; 28] = [
         Swimmer::Fry,
         Swimmer::Tetra,
         Swimmer::Perch,
@@ -146,6 +149,7 @@ impl Swimmer {
         Swimmer::CombJelly,
         Swimmer::FireflySquid,
         Swimmer::PondTurtle,
+        Swimmer::Platypus,
     ];
 
     /// The large and rare ones, few enough to be marked on the water from the air ([`roamers`]).
@@ -174,6 +178,7 @@ impl Swimmer {
             Swimmer::Trilobite => 0.09,
             Swimmer::SeaTurtle => 1.05,
             Swimmer::PondTurtle => 0.28,
+            Swimmer::Platypus => 0.5,
             Swimmer::Crab => 0.17,
             Swimmer::Penguin => 0.68,
             Swimmer::Seahorse => 0.16,
@@ -197,6 +202,7 @@ impl Swimmer {
             // Flat, but for the beat of its wings.
             Swimmer::MantaRay => 0.75,
             Swimmer::Manatee => 0.42,
+            Swimmer::Platypus => 0.04,
             // Slim, but for the fin on their backs.
             Swimmer::Swordfish | Swimmer::Hammerhead => 0.55,
             other => 0.5 * f64::from(other.long_m()),
@@ -302,6 +308,16 @@ impl Swimmer {
                 loop_m: 4.5,
                 speed_mps: 0.3,
                 ..fish([0.0, 66.0], Home::Wild, [1, 3], 0.34)
+            },
+            // Its ages and places are in `data/ecology/animals.json`. It dives 1.3 m on the mean, and
+            // to 8.8 m at the most.
+            Swimmer::Platypus => Ways {
+                level: Level::Breathes,
+                warmth_c: [-2.0, 28.0],
+                depth_m: [0.5, 9.0],
+                loop_m: 3.5,
+                speed_mps: 0.35,
+                ..fish([0.0, 1.0], Home::Wild, [1, 1], 0.2)
             },
             Swimmer::SeaTurtle => Ways {
                 level: Level::Breathes,
@@ -448,6 +464,9 @@ impl Swimmer {
                 }
                 Swimmer::Manatee => {
                     ranges::any(&RANGES.manatee, here.age, here.lat_deg, here.lon_deg)
+                }
+                Swimmer::Platypus => {
+                    ranges::any(&RANGES.platypus, here.age, here.lat_deg, here.lon_deg)
                 }
                 Swimmer::FireflySquid => {
                     let areas = &RANGES.firefly_squid;
@@ -696,7 +715,13 @@ fn settle(
     let [top_m, foot_m] = free.unwrap_or([0.0, f64::MAX]);
     // It keeps this far off the bed and the surface (m), a small one less.
     let clear_m = half_high + (1.5 * half_high).min(0.12);
-    let high_m = level - top_m.max(clear_m);
+    // A platypus floats with its back awash.
+    let clear_top_m = if kind == Swimmer::Platypus {
+        half_high
+    } else {
+        clear_m
+    };
+    let high_m = level - top_m.max(clear_top_m);
     let low_m = (bed + clear_m).max(level - foot_m);
     let deep_m = level - bed;
     if deep_m < least || (deep_m > most && free.is_none()) || high_m - low_m < 0.1 {
@@ -713,6 +738,16 @@ fn settle(
         high_m,
         holds: holds.map(|(holds, _)| holds),
     })
+}
+
+/// How long (s) a platypus takes from one dive to the next: down for 31 s and afloat for 10.
+const FORAGE_S: f64 = 41.0;
+
+/// How high a platypus is between the bed (0) and the surface (1), `dives` dives after the start:
+/// along the bed, up in 4 s, and afloat.
+fn forages(dives: f64) -> f64 {
+    let t = (((TAU * dives).cos() - 0.2) / 0.55).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
 }
 
 impl Shoal {
@@ -739,6 +774,9 @@ impl Shoal {
             Level::Middle | Level::Dark => 0.5 + 0.3 * slow,
             Level::Low => 0.12 + 0.10 * slow,
             Level::Bed | Level::Held | Level::Creeps => 0.0,
+            Level::Breathes if self.kind == Swimmer::Platypus => {
+                forages(t / FORAGE_S + unit(self.seed, 9))
+            }
             // Most of the time down, then up for a breath.
             Level::Breathes => {
                 // How often it comes up (s), how short its breath is, and how low it swims.
@@ -945,6 +983,7 @@ impl Swimmer {
             Swimmer::Ammonite => 2.2,
             Swimmer::SeaTurtle => 2.8,
             Swimmer::PondTurtle => 1.3,
+            Swimmer::Platypus => 0.75,
             Swimmer::Penguin => 0.55,
             Swimmer::Crab => 0.8,
             Swimmer::Trilobite => 1.0,
@@ -1182,6 +1221,77 @@ mod tests {
         }
         assert!(swarms(37.0, 137.3, 15.0).is_empty());
         assert!(swarms(37.0, -122.5, 30.0).is_empty());
+    }
+
+    #[test]
+    fn platypuses_live_in_eastern_australias_rivers_alone() {
+        let live = |water, year: f64, lat, lon_deg| {
+            let place = Habitat {
+                lon_deg,
+                age: YearsBp(year),
+                ..here(water, 0.0, lat)
+            };
+            Swimmer::Platypus.lives(&place, false)
+        };
+        let creek = Water::River { half_width_m: 6.0 };
+        // Eungella, the Yarra, Lake Lea, King Island.
+        for (lat, lon) in [
+            (-21.1, 148.5),
+            (-37.7, 145.2),
+            (-41.5, 146.0),
+            (-39.9, 144.0),
+        ] {
+            assert!(live(creek, 0.0, lat, lon) && live(Water::Lake, 1e5, lat, lon));
+            assert!(!live(Water::Canal, 0.0, lat, lon) && !live(Water::Sea, 0.0, lat, lon));
+            assert!(!live(creek, 3e5, lat, lon), "{lat} {lon}: too early");
+        }
+        // Perth, Alice Springs, Darwin, New Zealand, England.
+        for (lat, lon) in [
+            (-32.0, 116.0),
+            (-23.7, 133.9),
+            (-12.5, 131.0),
+            (-41.0, 175.0),
+            (51.5, 0.0),
+        ] {
+            assert!(!live(creek, 0.0, lat, lon), "{lat} {lon}");
+        }
+        // Gone from Adelaide, and brought to Kangaroo Island.
+        let in_year = |year, lat, lon| live(creek, YearsBp::of_year(year).0, lat, lon);
+        assert!(in_year(1857, -34.9, 138.7) && !in_year(1950, -34.9, 138.7));
+        assert!(!in_year(1900, -35.9, 136.8) && in_year(1950, -35.9, 136.8));
+    }
+
+    #[test]
+    fn a_platypus_works_along_the_bed_and_floats_between_two_dives() {
+        let place = Habitat {
+            lon_deg: 146.0,
+            ..here(Water::Lake, 0.0, -41.5)
+        };
+        let deep_m = 1.6;
+        let found = (0..400).find_map(|k| {
+            let tile = IVec2::new(k % 20, k / 20);
+            let all = shoals(tile, &place, false, |_| Some(flat(deep_m)), bare);
+            all.into_iter().find(|s| s.kind == Swimmer::Platypus)
+        });
+        let platypus = found.expect("a platypus");
+        let level_m = flat(deep_m).level_m;
+        let (mut afloat, mut low) = (0, 0);
+        let step_s = 0.05;
+        let turns = (3.0 * FORAGE_S / step_s) as u32;
+        let depth = |i: u32| {
+            let pose = platypus.pose(0, f64::from(i) * step_s, None, |_| Some(level_m - deep_m));
+            level_m - pose.at.y
+        };
+        for i in 0..turns {
+            let d = depth(i);
+            assert!((0.03..deep_m - 0.05).contains(&d), "{d}");
+            assert!((depth(i + 1) - d).abs() < 0.8 * step_s, "it bobs up");
+            afloat += u32::from(d < 0.08);
+            low += u32::from(d > 0.8 * deep_m);
+        }
+        let share = |n: u32| f64::from(n) / f64::from(turns);
+        assert!((0.2..0.35).contains(&share(afloat)), "{}", share(afloat));
+        assert!(share(low) > 0.5, "{}", share(low));
     }
 
     #[test]
