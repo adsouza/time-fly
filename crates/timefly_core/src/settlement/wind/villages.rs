@@ -1,6 +1,6 @@
 //! Which villages had windmills, and of which kinds: `data/industry/windmills.json`.
 use super::Mill;
-use crate::deep_time::{CalendarYear, YearsBp};
+use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::ranges::Area;
 use crate::settlement::sites::seed_unit_at;
 use crate::settlement::{Site, Tier};
@@ -102,8 +102,8 @@ impl Custom {
 pub fn kind_at(year: CalendarYear, lat: f64, lon: f64, seed: u32) -> Mill {
     let covering = |r: &'static Row| {
         let areas = r.areas.iter().filter(|a| a.covers(lat, lon));
-        let since = areas.map(|a| a.since_ce.unwrap_or(f64::NEG_INFINITY));
-        since.reduce(f64::max).map(|s| (s, r))
+        let since = areas.map(|a| a.since_ce.unwrap_or(YearCe::NEG_INFINITY));
+        since.reduce(YearCe::max).map(|s| (s, r))
     };
     let rows: Vec<_> = TABLE
         .rows
@@ -111,8 +111,8 @@ pub fn kind_at(year: CalendarYear, lat: f64, lon: f64, seed: u32) -> Mill {
         .filter(|r| !r.kinds.iter().any(|k| k.pumps()))
         .filter_map(covering)
         .collect();
-    let begun = rows.iter().filter(|(s, _)| *s <= f64::from(year.get()));
-    let last = |a: &&(f64, &Row), b: &&(f64, &Row)| a.0.total_cmp(&b.0);
+    let begun = rows.iter().filter(|(s, _)| *s <= YearCe::from(year));
+    let last = |a: &&(YearCe, &Row), b: &&(YearCe, &Row)| a.0.total_cmp(b.0);
     match begun.max_by(last).or(rows.iter().min_by(last)) {
         Some((_, row)) => row.kind(seed),
         // The rest of the world's were built by northern Europeans, or on the Mediterranean.

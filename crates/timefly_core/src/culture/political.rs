@@ -539,7 +539,7 @@ impl CaptionTile {
     /// record (some countries' records end a few years before the present).
     fn country_now(&self, spot: &Spot) -> Option<&str> {
         let now = super::colonies::NOW;
-        const LATEST: f64 = 1990.;
+        const LATEST: YearCe = YearCe(1990.);
         spot.areas
             .iter()
             .flat_map(|&k| &self.areas[k].owners)
@@ -552,7 +552,7 @@ impl CaptionTile {
 
     /// Whether a colonial survey record covered the point at some time
     /// between `from` and `year`.
-    fn colonial_record(&self, spot: &Spot, from: f64, year: YearCe) -> bool {
+    fn colonial_record(&self, spot: &Spot, from: YearCe, year: YearCe) -> bool {
         spot.areas
             .iter()
             .flat_map(|&k| &self.areas[k].owners)
@@ -561,7 +561,7 @@ impl CaptionTile {
                 !r.disputed
                     && r.start <= year
                     && r.end > from
-                    && r.name_at(r.start.max(YearCe(from)), "en")
+                    && r.name_at(r.start.max(from), "en")
                         .is_some_and(|(n, _)| super::colonies::colonial(n))
             })
     }

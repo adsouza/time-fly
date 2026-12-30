@@ -18,7 +18,7 @@ use crate::settlement::layout::{
 use crate::settlement::sites::seed_unit_at;
 
 /// First calendar year CE elevated wooden rooftop tanks and steel municipal water towers appear.
-pub const WATER_TOWERS_FROM_CE: f64 = 1880.0;
+pub const WATER_TOWERS_FROM_CE: YearCe = YearCe(1880.0);
 /// Minimum host height (m) for a rooftop water tank (roughly 5–6 storeys).
 pub const ROOF_MIN_HEIGHT_M: f32 = 17.0;
 /// Maximum host height (m) for a rooftop wooden water tank.

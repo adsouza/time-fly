@@ -19,11 +19,11 @@ use super::*;
 use crate::settlement::variety;
 
 /// The first year a city's districts lay a school.
-pub const SCHOOLS_FROM_CE: f64 = 1870.0;
+pub const SCHOOLS_FROM_CE: YearCe = YearCe(1870.0);
 /// The first year they are as many in every country as in those that schooled every child early.
-pub const EVERYWHERE_FROM_CE: f64 = 1950.0;
+pub const EVERYWHERE_FROM_CE: YearCe = YearCe(1950.0);
 /// The first year a new school is a plain modern slab.
-pub const MODERN_FROM_CE: f64 = 1955.0;
+pub const MODERN_FROM_CE: YearCe = YearCe(1955.0);
 /// The schools to a square kilometre of built ground, about what London's 400 board schools of
 /// 1870 to 1904 came to over its 303 km², and how many elsewhere before [`EVERYWHERE_FROM_CE`].
 pub const SCHOOLS_PER_KM2: f64 = 1.4;

@@ -42,35 +42,35 @@ use crate::region::biome::BiomeClass;
 use crate::settlement::city::shopfronts::nearest_city;
 
 /// The year (CE) from which cities everywhere plant trees along their streets.
-pub const COMMON_FROM_CE: f64 = 1850.0;
+pub const COMMON_FROM_CE: YearCe = YearCe(1850.0);
 /// The share of a city's wide streets, and of its side streets, with trees in the years from
 /// [`COMMON_FROM_CE`] on, and evenly between them.
-const COMMON: [(f64, [f64; 2]); 4] = [
+const COMMON: [(YearCe, [f64; 2]); 4] = [
     (COMMON_FROM_CE, [0.45, 0.10]),
-    (1900.0, [0.65, 0.30]),
-    (1950.0, [0.75, 0.40]),
-    (2000.0, [0.90, 0.60]),
+    (YearCe(1900.0), [0.65, 0.30]),
+    (YearCe(1950.0), [0.75, 0.40]),
+    (YearCe(2000.0), [0.90, 0.60]),
 ];
 /// The year from which East Asia's streets have ginkgos among their trees.
-const GINKGOS_FROM_CE: f64 = 1900.0;
+const GINKGOS_FROM_CE: YearCe = YearCe(1900.0);
 /// The year from which Japan's streets and canals have flowering cherries among their trees, and
 /// South Korea's streets.
-const CHERRIES_FROM_CE: f64 = 1890.0;
-const KOREAN_CHERRIES_FROM_CE: f64 = 1960.0;
+const CHERRIES_FROM_CE: YearCe = YearCe(1890.0);
+const KOREAN_CHERRIES_FROM_CE: YearCe = YearCe(1960.0);
 /// The cities known for their jacarandas, the year from which their streets have them, and the share
 /// of the street trees they are.
-const JACARANDAS: [(&str, f64, f64); 8] = [
-    ("Pretoria", 1906.0, 0.75),
-    ("Johannesburg", 1910.0, 0.3),
-    ("Buenos Aires", 1895.0, 0.25),
-    ("Mexico City", 1932.0, 0.35),
-    ("Brisbane", 1900.0, 0.3),
-    ("Sydney", 1900.0, 0.15),
-    ("Los Angeles", 1920.0, 0.25),
-    ("San Diego", 1900.0, 0.25),
+const JACARANDAS: [(&str, YearCe, f64); 8] = [
+    ("Pretoria", YearCe(1906.0), 0.75),
+    ("Johannesburg", YearCe(1910.0), 0.3),
+    ("Buenos Aires", YearCe(1895.0), 0.25),
+    ("Mexico City", YearCe(1932.0), 0.35),
+    ("Brisbane", YearCe(1900.0), 0.3),
+    ("Sydney", YearCe(1900.0), 0.15),
+    ("Los Angeles", YearCe(1920.0), 0.25),
+    ("San Diego", YearCe(1900.0), 0.25),
 ];
 /// The year from which a street tree's railing is iron.
-const IRON_FROM_CE: f64 = COMMON_FROM_CE;
+const IRON_FROM_CE: YearCe = COMMON_FROM_CE;
 
 /// Where an early planting stood.
 enum Place {
@@ -248,13 +248,13 @@ fn common(year: YearCe) -> [f64; 2] {
         return COMMON[COMMON.len() - 1].1;
     };
     let ((from, a), (to, b)) = (COMMON[k - 1], COMMON[k]);
-    let t = (year.0 - from) / (to - from);
+    let t = (year - from) / (to - from);
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
 }
 
 /// The share of `city`'s street trees that are jacarandas in `year`.
 fn jacarandas(city: &str, year: YearCe) -> f64 {
-    let here = |&&(name, from, _): &&(&str, f64, f64)| name == city && year >= from;
+    let here = |&&(name, from, _): &&(&str, YearCe, f64)| name == city && year >= from;
     JACARANDAS
         .iter()
         .find(here)

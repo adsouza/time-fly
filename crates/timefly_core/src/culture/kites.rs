@@ -1,16 +1,16 @@
 //! Geographic extent and dates of documented kite traditions.
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use std::sync::LazyLock;
 // See data/culture/kites.md for the historical evidence and geographic limits.
 // Index the edges once so a roof only tests crossings in its latitude band.
 #[derive(serde::Deserialize)]
 struct Tradition {
-    start_ce: i32,
+    start_ce: CalendarYear,
     rings: Vec<Vec<[f64; 2]>>,
 }
 
 struct Band {
-    start_ce: i32,
+    start_ce: CalendarYear,
     west: f64,
     east: f64,
     edges: Vec<[[f64; 2]; 2]>,
@@ -53,7 +53,7 @@ pub fn eligible(lat: f64, lon: f64, age: YearsBp) -> bool {
     let year = age.date();
     ATLAS.get(&(lat.floor() as i32)).is_some_and(|bands| {
         bands.iter().any(|band| {
-            year >= f64::from(band.start_ce)
+            year >= band.start_ce
                 && (band.west..=band.east).contains(&lon)
                 && band
                     .edges
@@ -74,11 +74,7 @@ pub fn might_overlap(lat: f64, lon: f64, lat_margin: f64, lon_margin: f64, age: 
     ATLAS
         .range((lat - lat_margin).floor() as i32..=(lat + lat_margin).floor() as i32)
         .flat_map(|(_, bands)| bands)
-        .any(|b| {
-            year >= f64::from(b.start_ce)
-                && lon >= b.west - lon_margin
-                && lon <= b.east + lon_margin
-        })
+        .any(|b| year >= b.start_ce && lon >= b.west - lon_margin && lon <= b.east + lon_margin)
 }
 
 #[cfg(test)]

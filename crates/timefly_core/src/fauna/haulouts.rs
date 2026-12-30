@@ -13,7 +13,7 @@ use bevy_math::{DVec2, DVec3, Vec3Swizzles};
 use serde::Deserialize;
 
 use super::colonies::{beach_ground, colony_ground, first_outward, nearest_ground, searchable};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::region::grid::RegionGrid;
 use crate::terrain::LodSettings;
 
@@ -73,10 +73,10 @@ pub struct Haulout {
     pub herd: Herd,
     /// The first calendar year of use, where the record shows the haulout is new.
     #[serde(default)]
-    pub since_ce: Option<f64>,
+    pub since_ce: Option<YearCe>,
     /// The last calendar year of use, where walruses no longer come.
     #[serde(default)]
-    pub until_ce: Option<f64>,
+    pub until_ce: Option<YearCe>,
     /// Free text for reviewers.
     #[serde(default)]
     pub note: Option<String>,

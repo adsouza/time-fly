@@ -2,6 +2,7 @@
 //! See tools/bakers/bake_geyser_basins.py for sampling and class definitions.
 
 use super::{REGION_SIZE_M, grid::RegionSpec};
+use crate::deep_time::CalendarYear;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use bevy_math::Vec2;
 
@@ -81,7 +82,7 @@ pub struct Site {
     pub apron: Apron,
     pub lat: f64,
     pub lon: f64,
-    pub from_ce: i32,
+    pub from_ce: CalendarYear,
     pub height_m: f32,
     pub period_s: f32,
     pub delay_s: f32,
@@ -93,7 +94,7 @@ pub struct Site {
 const fn vent(
     lat: f64,
     lon: f64,
-    from_ce: i32,
+    from_ce: CalendarYear,
     height_m: f32,
     period_s: f32,
     delay_s: f32,
@@ -120,7 +121,7 @@ pub const SITES: &[Site] = &[
         ..vent(
             44.46031,
             -110.8283,
-            1870,
+            CalendarYear(1870),
             46.,
             16.,
             0.5,
@@ -132,7 +133,7 @@ pub const SITES: &[Site] = &[
         ..vent(
             44.46344,
             -110.8367,
-            1870,
+            CalendarYear(1870),
             24.,
             19.,
             3.,
@@ -142,7 +143,7 @@ pub const SITES: &[Site] = &[
     vent(
         44.46665,
         -110.8369,
-        1871,
+        CalendarYear(1871),
         60.,
         22.,
         5.,
@@ -151,7 +152,7 @@ pub const SITES: &[Site] = &[
     vent(
         44.72368,
         -110.7032,
-        1878,
+        CalendarYear(1878),
         93.,
         32.,
         1.,
@@ -161,7 +162,7 @@ pub const SITES: &[Site] = &[
     vent(
         64.3127,
         -20.3008,
-        1963,
+        CalendarYear(1963),
         22.,
         12.,
         1.,
@@ -170,7 +171,7 @@ pub const SITES: &[Site] = &[
     vent(
         64.3137,
         -20.2995,
-        1294,
+        CalendarYear(1294),
         52.,
         36.,
         4.,
@@ -181,7 +182,7 @@ pub const SITES: &[Site] = &[
         ..vent(
             -38.16353,
             176.25397,
-            1900,
+            CalendarYear(1900),
             30.,
             15.,
             1.,
@@ -192,7 +193,7 @@ pub const SITES: &[Site] = &[
     vent(
         -22.33122,
         -68.01172,
-        2014,
+        CalendarYear(2014),
         4.,
         10.,
         0.5,
@@ -201,7 +202,7 @@ pub const SITES: &[Site] = &[
     vent(
         -22.32817,
         -68.00631,
-        2014,
+        CalendarYear(2014),
         2.,
         13.,
         3.,
@@ -210,7 +211,7 @@ pub const SITES: &[Site] = &[
     vent(
         -22.33211,
         -68.01303,
-        2014,
+        CalendarYear(2014),
         4.,
         13.,
         4.,
@@ -222,7 +223,7 @@ pub const SITES: &[Site] = &[
         ..vent(
             54.43915,
             160.14283,
-            1941,
+            CalendarYear(1941),
             32.,
             20.,
             1.,
@@ -234,7 +235,7 @@ pub const SITES: &[Site] = &[
 pub fn sites(spec: RegionSpec) -> impl Iterator<Item = (&'static Site, f64, f64)> {
     let frame = spec.frame();
     SITES.iter().filter_map(move |site| {
-        if spec.snapshot.date() < f64::from(site.from_ce) {
+        if spec.snapshot.date() < site.from_ce {
             return None;
         }
         let (x, z) = frame.dir_to_local(geo_to_render(latlon_to_geo(site.lat, site.lon)))?;

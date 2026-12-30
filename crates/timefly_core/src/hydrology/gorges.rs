@@ -66,8 +66,7 @@ pub struct Water {
 impl Water {
     /// Whether it stands in `year`.
     pub fn stands_at(&self, year: YearCe) -> bool {
-        self.from.is_none_or(|f| year >= f64::from(f))
-            && self.until.is_none_or(|u| year < f64::from(u))
+        self.from.is_none_or(|f| year >= f) && self.until.is_none_or(|u| year < u)
     }
 
     /// The water's level (m) at a point of floor `floor_m`.

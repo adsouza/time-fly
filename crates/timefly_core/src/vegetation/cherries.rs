@@ -22,7 +22,7 @@ use serde::Deserialize;
 use super::cultivated::PLANTS;
 use super::kinds::PlantKind;
 use super::mix::MixEntry;
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::ranges::{Area, any};
 use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
@@ -32,7 +32,7 @@ pub const WILD_SHARE: f32 = 0.09;
 /// The share of the trees in the yards and cemeteries of Japan's towns that are cherries, from
 /// the years Somei-yoshino spread over the country.
 const TOWN_SHARE: f32 = 0.3;
-const TOWNS_FROM_CE: f64 = 1890.0;
+const TOWNS_FROM_CE: YearCe = YearCe(1890.0);
 /// The share of the broadleaved trees that are jacarandas where they grow wild, and in the yards of
 /// the towns that plant them; and those trees' heights (m).
 const JACARANDA_SHARES: [f32; 2] = [0.06, 0.4];
@@ -120,8 +120,7 @@ pub fn wild_or_town(
             ..entry
         };
     }
-    let planted =
-        town && age.date().0 >= TOWNS_FROM_CE && any(&PLANTS.garden_cherry, age, lat, lon);
+    let planted = town && age.date() >= TOWNS_FROM_CE && any(&PLANTS.garden_cherry, age, lat, lon);
     let share = if planted { TOWN_SHARE } else { WILD_SHARE };
     if roll >= share || !planted && !any(&PLANTS.wild_cherry, age, lat, lon) {
         return entry;

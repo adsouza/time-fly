@@ -1,5 +1,6 @@
 //! Settlement constants (M5 plan D7; the tiers' numbers are calls, tuned in Tasks 10 and 17).
 
+use crate::deep_time::YearCe;
 /// The settlement lattice's salt seed ([`hash3`](crate::region::noise::hash3)), apart from the
 /// plants' (`VEGETATION_SEED`).
 pub const SETTLEMENT_SEED: u32 = 0x5E77_1E00;
@@ -105,7 +106,7 @@ pub const ROOM_REACH_M: f64 = 2.0 * (super::farms::TRACK_LENGTH_M[1] + MAX_LATTI
 /// Farms lay field tracks before this year (CE); from it on a farm is reached by the roads,
 /// which the game does not draw (the owner's Sydney 1991 view: tracks from every suburban
 /// hamlet crossing each other).
-pub const TRACKS_UNTIL_CE: f64 = 1900.0;
+pub const TRACKS_UNTIL_CE: YearCe = YearCe(1900.0);
 
 /// Lattice sites keep this far (m) apart beyond their layouts' radii
 /// ([`layout_radius_m`](crate::settlement::sites::layout_radius_m)).

@@ -62,11 +62,11 @@ pub const BEFORE: &str = "indus";
 /// Mahajanapadas, the Mauryas, the Guptas, the Cholas, the Sultanates and the Mughals. Thatch
 /// over mud on the Ganga plain is as old as its first farmers, and fired roof tiles are common
 /// at its early historic towns from the third century BCE (Allchin 1995; Erdosy 1988).
-pub const VILLAGES_FROM: f64 = 3_300.0;
+pub const VILLAGES_FROM: YearsBp = YearsBp(3_300.0);
 /// From 1858 (game years before present): Crown rule, the railways and the PWD.
-pub const RAJ_FROM: f64 = 168.0;
+pub const RAJ_FROM: YearsBp = YearsBp(168.0);
 /// From 1960 the shares after independence ([`Shares::LATER`]).
-pub const LATER_FROM: f64 = 66.0;
+pub const LATER_FROM: YearsBp = YearsBp(66.0);
 
 /// The share of a site's houses built each way (the rest kutcha, mud under a flat roof).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -161,7 +161,7 @@ impl Shares {
     /// The shares for a site of `tier` under the Raj or after, at `age`.
     pub fn at(tier: Tier, age: YearsBp) -> Shares {
         let town = tier >= Tier::MarketTown;
-        match (age.0 <= LATER_FROM, town) {
+        match (age <= LATER_FROM, town) {
             (false, false) => Shares::RAJ_VILLAGE,
             (false, true) => Shares::RAJ_TOWN,
             (true, false) => Shares::LATER_VILLAGE,
@@ -237,14 +237,14 @@ const SILVER: f64 = std::f64::consts::SQRT_2 - 1.0;
 pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
     if row != BEFORE {
         row
-    } else if age.0 <= RAJ_FROM {
+    } else if age <= RAJ_FROM {
         let (lat, lon) = geo_to_latlon(geo);
         if Zone::at(lat, lon).wet() {
             WET_FAMILY
         } else {
             FAMILY
         }
-    } else if age.0 <= VILLAGES_FROM {
+    } else if age <= VILLAGES_FROM {
         VILLAGE_FAMILY
     } else {
         row

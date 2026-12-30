@@ -20,7 +20,7 @@ use super::layout::{Building, Layout, MATERIAL_MONUMENT, OrientedRect};
 use super::recorded::{RecordedCity, shipped_cities};
 use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin};
-use crate::deep_time::{CalendarYear, YearCe, YearsBp};
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::landmarks::monasteries::{House, friaries};
 use crate::landmarks::rects_overlap;
@@ -43,13 +43,13 @@ const TOWN_REACH_M: f64 = 3_000.0;
 const MOST: usize = 3;
 /// From this year the towns are drawn from modern surveys, and a friary still open is one of the
 /// buildings there.
-const SURVEYED_FROM: i32 = 1900;
+const SURVEYED_FROM: CalendarYear = CalendarYear(1900);
 /// A friary stands this share of the way from the middle of a town or city to its edge.
 const EDGE_SHARE: f64 = 0.65;
 /// The people per hectare that give a medieval city's radius for its friaries' spots, and the
 /// year its people are counted at.
 const CITY_PER_HA: f64 = 150.0;
-const CITY_YEAR: i32 = 1400;
+const CITY_YEAR: CalendarYear = CalendarYear(1400);
 /// A friary takes the place of this many buildings at most.
 const MOST_CLEARED: usize = 14;
 /// A narrower path than this (m) is a house's own, and goes with the house.
@@ -95,17 +95,17 @@ impl Town {
 /// 1536; Ticino: 1848. Hungary's great plain: 1541, when the Ottomans took Buda. Spain: 1835 (Mendizábal).
 /// Portugal: 1834. Italy: 1866. The Habsburg lands closed about a third of theirs in the 1780s, but
 /// the table doesn't say which, so they stay.
-const CLOSED: &[(&str, &[&str], i32)] = &[
-    ("united kingdom", &["SCOTLAND"], 1560),
-    ("united kingdom", &["NORTHERN IRELAND"], 1603),
-    ("united kingdom", &[], 1538),
-    ("ireland", &["WESTERN IRELAND"], 1603),
-    ("ireland", &[], 1540),
-    ("netherlands", &["Limburg"], 1796),
-    ("netherlands", &["Noord-Brabant"], 1648),
-    ("netherlands", &[], 1580),
-    ("belgium", &[], 1796),
-    ("france", &[], 1790),
+const CLOSED: &[(&str, &[&str], CalendarYear)] = &[
+    ("united kingdom", &["SCOTLAND"], CalendarYear(1560)),
+    ("united kingdom", &["NORTHERN IRELAND"], CalendarYear(1603)),
+    ("united kingdom", &[], CalendarYear(1538)),
+    ("ireland", &["WESTERN IRELAND"], CalendarYear(1603)),
+    ("ireland", &[], CalendarYear(1540)),
+    ("netherlands", &["Limburg"], CalendarYear(1796)),
+    ("netherlands", &["Noord-Brabant"], CalendarYear(1648)),
+    ("netherlands", &[], CalendarYear(1580)),
+    ("belgium", &[], CalendarYear(1796)),
+    ("france", &[], CalendarYear(1790)),
     (
         "germany",
         &[
@@ -121,23 +121,35 @@ const CLOSED: &[(&str, &[&str], i32)] = &[
             "Karlsruhe",
             "Mittelfranken",
         ],
-        1535,
+        CalendarYear(1535),
     ),
-    ("germany", &[], 1803),
-    ("switzerland", &["Ticino"], 1848),
-    ("switzerland", &[], 1530),
-    ("poland", &["WESTERN POLAND"], 1535),
-    ("poland", &["Dolnoslaskie", "Slaskie", "Opolskie"], 1810),
-    ("poland", &["Wielkopolskie", "Pomorskie", "Mazurskie"], 1835),
+    ("germany", &[], CalendarYear(1803)),
+    ("switzerland", &["Ticino"], CalendarYear(1848)),
+    ("switzerland", &[], CalendarYear(1530)),
+    ("poland", &["WESTERN POLAND"], CalendarYear(1535)),
+    (
+        "poland",
+        &["Dolnoslaskie", "Slaskie", "Opolskie"],
+        CalendarYear(1810),
+    ),
+    (
+        "poland",
+        &["Wielkopolskie", "Pomorskie", "Mazurskie"],
+        CalendarYear(1835),
+    ),
     (
         "poland",
         &["EASTERN POLAND", "Lodzkie", "Swietokrzyskie"],
-        1864,
+        CalendarYear(1864),
     ),
-    ("hungary", &["Alföl", "Közép-Magyarország"], 1541),
-    ("spain", &[], 1835),
-    ("portugal", &[], 1834),
-    ("italy", &[], 1866),
+    (
+        "hungary",
+        &["Alföl", "Közép-Magyarország"],
+        CalendarYear(1541),
+    ),
+    ("spain", &[], CalendarYear(1835)),
+    ("portugal", &[], CalendarYear(1834)),
+    ("italy", &[], CalendarYear(1866)),
 ];
 
 /// The year a friary closed.
@@ -151,7 +163,6 @@ fn closed(h: &House) -> CalendarYear {
                 && (parts.is_empty() || parts.iter().any(|&p| regions.contains(p)))
         })
         .map_or(SURVEYED_FROM, |&(_, _, year)| year);
-    let ruled = CalendarYear::from_chronology(ruled).expect("a year CE");
     h.until.map_or(ruled, |y| y.min(ruled))
 }
 
@@ -236,7 +247,7 @@ pub(super) fn settle(sites: &mut Vec<DocumentedSite>) {
             ohm_id: None,
             friary_town: Some(k as u16),
             names: Vec::new(),
-            phases: vec![(from, YearsBp(YearsBp::of_year(SURVEYED_FROM).0.next_up()))],
+            phases: vec![(from, YearsBp(SURVEYED_FROM.age().0.next_up()))],
             culture: String::new(),
         });
     }
@@ -287,7 +298,7 @@ fn spots(site: &Site, age: YearsBp, out: &Layout) -> Vec<[f64; 2]> {
                     let (x, z) = frame
                         .dir_to_local(geo_to_render(city.centre))
                         .expect("a city a few kilometres off");
-                    let people = city.people_in(YearCe::year(CITY_YEAR)).unwrap_or(10_000.0);
+                    let people = city.people_in(CITY_YEAR.into()).unwrap_or(10_000.0);
                     let radius = (people / CITY_PER_HA * 1e4 / std::f64::consts::PI).sqrt();
                     let turn = city.lat_deg * 7.0 + city.lon_deg * 13.0;
                     // Each keeps its spot however many others are open.

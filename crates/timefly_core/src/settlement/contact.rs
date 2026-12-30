@@ -7,7 +7,7 @@
 
 use std::sync::OnceLock;
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::GeoDir;
 
 use super::Style;
@@ -17,7 +17,7 @@ use super::styles::{STYLE_CELL_DEG, style_cell};
 pub const COLONIAL_FAMILIES: [&str; 2] = ["european-timber", "mediterranean-stone"];
 
 /// Default start year for an area that only overrides the postcontact band.
-pub const FROM_YEAR: f64 = 1500.0;
+pub const FROM_YEAR: CalendarYear = CalendarYear(1500);
 
 /// One area of the table.
 #[derive(Clone, Debug, PartialEq)]
@@ -27,9 +27,9 @@ pub struct ContactArea {
     /// `[south, west, north, east]` in degrees.
     pub boxes: Vec<[f64; 4]>,
     /// The first year (CE) its settlements are the settlers'.
-    pub native_until: i32,
+    pub native_until: CalendarYear,
     /// First year this settlement tradition is represented.
-    pub native_from: i32,
+    pub native_from: CalendarYear,
     /// The kit family its people build with until then (`None`: the coverage row's).
     pub family: Option<String>,
     /// Its layout style until then (`None`: its culture's).
@@ -46,7 +46,7 @@ impl ContactArea {
     /// Whether its own people still build it at `age`.
     pub fn native_at(&self, age: YearsBp) -> bool {
         let year = age.date();
-        year >= f64::from(self.native_from) && year < f64::from(self.native_until)
+        year >= self.native_from && year < self.native_until
     }
 }
 
@@ -105,7 +105,7 @@ pub fn contact_from_json(text: &str) -> Result<Vec<ContactArea>, ContactError> {
         }
         let native_until = a["native_until"]
             .as_i64()
-            .filter(|&y| y > FROM_YEAR as i64 && y < 2026)
+            .filter(|&y| y > i64::from(FROM_YEAR.get()) && y < 2026)
             .ok_or_else(|| refuse("native_until"))? as i32;
         let native_from = match a.get("native_from") {
             Some(v) => v
@@ -113,7 +113,7 @@ pub fn contact_from_json(text: &str) -> Result<Vec<ContactArea>, ContactError> {
                 .and_then(|n| i32::try_from(n).ok())
                 .filter(|&n| (1..native_until).contains(&n))
                 .ok_or_else(|| refuse("native_from"))?,
-            None => FROM_YEAR as i32,
+            None => FROM_YEAR.get(),
         };
         let style = match a["style"].as_str() {
             Some(s) => Some(style_named(s).ok_or_else(|| refuse("style"))?),
@@ -125,8 +125,8 @@ pub fn contact_from_json(text: &str) -> Result<Vec<ContactArea>, ContactError> {
         out.push(ContactArea {
             name: a["name"].as_str().unwrap_or(&id).to_string(),
             boxes,
-            native_until,
-            native_from,
+            native_until: CalendarYear(native_until),
+            native_from: CalendarYear(native_from),
             family: a["family"].as_str().map(str::to_string),
             style,
             id,
@@ -159,7 +159,7 @@ pub fn native_area(geo: GeoDir, age: YearsBp) -> Option<&'static ContactArea> {
     );
     shipped()
         .iter()
-        .find(|a| f64::from(a.native_from) <= year && a.holds(lat, lon))
+        .find(|a| year >= a.native_from && a.holds(lat, lon))
         .filter(|a| a.native_at(age))
 }
 

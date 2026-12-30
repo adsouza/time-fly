@@ -197,8 +197,8 @@ pub enum Pattern {
 pub struct Column {
     pub class: Tank,
     /// The first and last calendar years in which they drive there; no last one if they still do.
-    from: i32,
-    until: Option<i32>,
+    from: CalendarYear,
+    until: Option<CalendarYear>,
     /// How many drive together.
     pub count: usize,
     pub speed_ms: f64,

@@ -44,9 +44,9 @@ pub const ETHIOPIAN_FAMILY: &str = "ethiopian-highland";
 pub const FOREST_FAMILY: &str = "african-forest";
 
 /// From 1900 (game years before present): square houses and corrugated iron.
-pub const COLONIAL_FROM: f64 = 126.0;
+pub const COLONIAL_FROM: YearsBp = YearsBp(126.0);
 /// From 1960: a few houses of concrete block.
-pub const CONCRETE_FROM: f64 = 66.0;
+pub const CONCRETE_FROM: YearsBp = YearsBp(66.0);
 
 /// How a homestead's houses were built. Bounded art directions, not borders.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -124,7 +124,7 @@ impl Shares {
     pub fn at(zone: Zone, tier: Tier, age: YearsBp) -> Shares {
         let town = tier >= Tier::MarketTown;
         let better = if town { 0.15 } else { 0.06 };
-        if age.0 > COLONIAL_FROM {
+        if age > COLONIAL_FROM {
             return Shares {
                 better,
                 square: 0.0,
@@ -133,7 +133,7 @@ impl Shares {
             };
         }
         // How far the century since 1900 has gone, 0 to 1.
-        let t = ((COLONIAL_FROM - age.0) / COLONIAL_FROM).clamp(0.0, 1.0);
+        let t = ((COLONIAL_FROM.0 - age.0) / COLONIAL_FROM.0).clamp(0.0, 1.0);
         let (square, iron) = match (zone, town) {
             // The forest's houses were rectangular already: iron comes onto them.
             (Zone::Forest, false) => (0.0, 0.15 + 0.5 * t),
@@ -143,7 +143,7 @@ impl Shares {
             (Zone::Round, false) => (0.1 + 0.2 * t, 0.05 + 0.3 * t),
             (Zone::Round, true) => (0.15 + 0.1 * t, 0.3 + 0.35 * t),
         };
-        let concrete = if age.0 <= CONCRETE_FROM {
+        let concrete = if age <= CONCRETE_FROM {
             if town { 0.08 } else { 0.03 }
         } else {
             0.0
@@ -403,7 +403,7 @@ const TOWN_COMPOUND_MEAN: f64 = 3.5;
 /// Lagos in 1929).
 pub fn lays_compounds(style: Style, geo: GeoDir, age: YearsBp) -> bool {
     let (lat, lon) = geo_to_latlon(geo);
-    matches!(style, Style::Homesteads | Style::Ring) && in_africa(lat, lon) && age.0 > COLONIAL_FROM
+    matches!(style, Style::Homesteads | Style::Ring) && in_africa(lat, lon) && age > COLONIAL_FROM
 }
 
 /// A recorded city's district laid as homesteads (owner, 2026-12-21: Great Zimbabwe in 1350

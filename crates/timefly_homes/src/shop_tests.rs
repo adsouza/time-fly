@@ -98,7 +98,7 @@ fn jokes_fit_the_shops_that_make_them() {
         told.push(joke);
         let trade = Trade::of(entry.prop).unwrap();
         for seed in 0..5 {
-            let year = entry.from_ce.max(1840.0);
+            let year = entry.from_ce.0.max(1840.0);
             let plain = some(trade, year, seed);
             let joked = Shop {
                 joke: Some(joke),

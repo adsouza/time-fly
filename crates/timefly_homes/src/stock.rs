@@ -5,6 +5,7 @@
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy_math::{Quat, Vec2, Vec3};
+use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::broadcast::{FLAT_FROM_CE, Programme, keys};
@@ -571,14 +572,14 @@ impl Maker<'_> {
     }
 }
 
-fn after(m: &Maker, from: f64) -> bool {
-    m.style.year.0 >= from
+fn after(m: &Maker, from: YearCe) -> bool {
+    m.style.year >= from
 }
 
 /// A television on its cabinet, switched on: in 1950 a small round-cornered picture in a wooden
 /// chest of its own, later a box with a game's knobs beside it, and since 2008 a flat screen.
 fn television(m: &mut Maker) {
-    if !after(m, 1960.0) {
+    if !after(m, YearCe(1960.0)) {
         return console(m);
     }
     m.cabinet(m.style.wood, 1.3, [0.05, 0.45], 0.42, 3, 1);
@@ -595,7 +596,7 @@ fn television(m: &mut Maker) {
     let front = z + deep;
     m.shows([-0.27, 0.565], [0.27, 0.97], front + 0.008);
     // Black plastic took the place of wood.
-    let wooden = !after(m, 1985.0);
+    let wooden = !after(m, YearCe(1985.0));
     let (of, case) = if wooden {
         (S::Wood, shade(m.style.wood, 0.55))
     } else {
@@ -696,7 +697,7 @@ fn console(m: &mut Maker) {
 /// Whether bathrooms there and then are fitted out in china and chrome rather than iron and
 /// brass on boards.
 fn fitted(m: &Maker) -> bool {
-    after(m, 1955.0)
+    after(m, YearCe(1955.0))
 }
 
 /// The piece, made in `style`, `seed` picking its size and details.
@@ -1657,7 +1658,7 @@ fn tables(piece: Piece, m: &mut Maker) {
             };
             m.faces([-0.15, 0.82], Vec2::NEG_Y, to);
             let grey = tint(0xcfcabb);
-            if after(m, 2005.0) {
+            if after(m, YearCe(2005.0)) {
                 m.block(
                     S::Plain,
                     tint(0x8f9296),
@@ -1674,7 +1675,7 @@ fn tables(piece: Piece, m: &mut Maker) {
                 m.keys(top, 0.7605, [0.0, keys::DECK]);
                 let (lo, hi) = ([-0.3, 0.785], [0.02, 0.965]);
                 m.screen(Programme::Laptop, [1.25; 3], [lo, hi], 0.1955);
-            } else if after(m, 1984.0) {
+            } else if after(m, YearCe(1984.0)) {
                 m.block(S::Plain, grey, [-0.36, 0.75, 0.1], [0.04, 1.12, 0.48]);
                 m.block(S::Plain, grey, [-0.38, 0.745, 0.5], [0.06, 0.775, 0.62]);
                 m.keys([[-0.375, 0.055], [0.503, 0.617]], 0.7755, keys::KEYS);
@@ -1875,7 +1876,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
         }
         Piece::KitchenUnits => {
             let w = m.dice.between(1.4, 2.6);
-            let front = if after(m, 1960.0) {
+            let front = if after(m, YearCe(1960.0)) {
                 m.dice
                     .pick(&[0xf1efe9, 0x7f9a94, 0xb98f5e, 0x39424a, 0xd8d2c2])
             } else {
@@ -1884,7 +1885,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.cabinet(tint(front), w, [0.08, 0.86], 0.58, 4, 1);
             m.mid(S::Plain, tint(0x4b4a48), w, [0.86, 0.04], [0.0, 0.62]);
             // The hob, the sink and its tap.
-            if after(m, 1975.0) {
+            if after(m, YearCe(1975.0)) {
                 m.block(
                     S::Plain,
                     tint(0x151517),
@@ -1939,7 +1940,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.block(S::Plain, metal, [0.36, 0.9, 0.05], [0.39, 1.16, 0.08]);
             m.block(S::Plain, metal, [0.36, 1.13, 0.05], [0.39, 1.16, 0.26]);
             // Under a window there are no cupboards over it.
-            if after(m, 1935.0) && m.dice.chance(0.85) {
+            if after(m, YearCe(1935.0)) && m.dice.chance(0.85) {
                 let (tiles, c) = m.style.tiling.wall;
                 m.mid(tiles, c, w, [0.9, 0.5], [0.0, 0.012]);
                 m.cabinet(tint(front), w, [1.4, 2.0], 0.32, 4, 1);
@@ -1952,7 +1953,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
             );
         }
         Piece::Fridge => {
-            let old = !after(m, 1975.0);
+            let old = !after(m, YearCe(1975.0));
             let (h, c) = if old {
                 (1.45, 0xeae5d6)
             } else {
@@ -2457,11 +2458,11 @@ fn toilets(piece: Piece, m: &mut Maker) {
                     );
                 }
             }
-            if after(m, 1930.0) && m.dice.chance(0.6) {
+            if after(m, YearCe(1930.0)) && m.dice.chance(0.6) {
                 m.mid(S::Plain, china, 0.42, [1.5, 0.3], [0.0, 0.16]);
                 m.mid(S::Plain, chrome, 0.035, [0.2, 1.3], [0.02, 0.035]);
             }
-            let jug = if after(m, 1960.0) {
+            let jug = if after(m, YearCe(1960.0)) {
                 tint(m.dice.pick(&[0xc94a3a, 0x3a77b5, 0x4d9a5a]))
             } else {
                 metal
@@ -2470,7 +2471,7 @@ fn toilets(piece: Piece, m: &mut Maker) {
             m.pot([0.34, 0.16, 0.14], 0.075, 0.18, jug);
             // Paper, where people don't wash with water instead.
             let paper = matches!(m.style.part, WorldPart::China | WorldPart::JapanKorea);
-            if paper && after(m, 1950.0) {
+            if paper && after(m, YearCe(1950.0)) {
                 paper_holder(m, -0.34, 0.8);
             }
             m.solid(0.9, [0.0, 0.18], [0.02, 1.02]);
@@ -2780,7 +2781,7 @@ fn towel(m: &mut Maker, bar: Bar, x: [f32; 2], [front, back]: [f32; 2], thick: f
 /// The colour of a home's towels.
 fn towel_colour(m: &mut Maker) -> Tint {
     // White, with little else before the dyes and the fashions after the war.
-    if !after(m, 1950.0) {
+    if !after(m, YearCe(1950.0)) {
         return tint(m.dice.pick(&[0xf0ede4, 0xf0ede4, 0xe6dcc6, 0xc9d3d6]));
     }
     tint(m.dice.pick(&[
@@ -3038,7 +3039,7 @@ fn baths(piece: Piece, m: &mut Maker) {
         }
         Piece::SoakingTub => {
             // Japan's deep tub, with its stool and pail for washing first.
-            let modern = after(m, 1965.0);
+            let modern = after(m, YearCe(1965.0));
             let (s, c) = if modern {
                 (S::Plain, tint(0xa9c4cc))
             } else {
@@ -3092,7 +3093,7 @@ fn baths(piece: Piece, m: &mut Maker) {
         Piece::BucketAndTap => {
             m.block(S::Plain, chrome, [-0.015, 0.0, 0.0], [0.015, 0.72, 0.03]);
             m.block(S::Plain, chrome, [-0.015, 0.69, 0.0], [0.015, 0.72, 0.14]);
-            let c = if after(m, 1970.0) {
+            let c = if after(m, YearCe(1970.0)) {
                 tint(m.dice.pick(&[0xc23f3a, 0x2f6fae, 0x3f8f5c, 0xd9a63a]))
             } else {
                 metal
@@ -3202,7 +3203,6 @@ fn new_plumbing(style: &Style, seed: u32) -> Plumbing {
 mod tests {
     use super::*;
     use crate::style::{Place, Warmth, style};
-    use timefly_core::deep_time::YearCe;
 
     /// The tub `seed` makes in a North American home of `year`, and what is tiled there.
     fn tub(year: f64, seed: u32) -> (Model, S) {

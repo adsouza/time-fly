@@ -34,7 +34,7 @@ use std::sync::Arc;
 
 pub use arrival::{Arrival, ArrivalError, Landmass};
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::formats::{DType, Grid, GridKind};
 use crate::geo::{GeoDir, geo_to_latlon};
 
@@ -51,7 +51,7 @@ pub const CHANNEL_PASTURE: u8 = 2;
 pub const CHANNEL_BUILT: u8 = 3;
 /// Before this year (CE) the built-up share between two steps is the smaller of them (module
 /// notes); the recorded cities' footprints are laid until the same year.
-pub const BUILT_HELD_UNTIL_CE: f64 = 1960.0;
+pub const BUILT_HELD_UNTIL_CE: YearCe = YearCe(1960.0);
 
 /// Land use at one place and age. `None` means unknown, never zero.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]

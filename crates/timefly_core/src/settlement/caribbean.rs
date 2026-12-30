@@ -40,9 +40,9 @@ pub const FOREST_FAMILY: &str = "lowland-longhouse";
 pub const ISLAND_FAMILY: &str = "tropical-lowlands";
 
 /// From 1880 (game years before present): corrugated iron on the islands' roofs.
-pub const IRON_FROM: f64 = 146.0;
+pub const IRON_FROM: YearsBp = YearsBp(146.0);
 /// From 1960: houses of concrete block under flat roofs.
-pub const CONCRETE_FROM: f64 = 66.0;
+pub const CONCRETE_FROM: YearsBp = YearsBp(66.0);
 
 /// Whether (`lat`, `lon`) in degrees lies in the Caribbean and Brazil this module covers.
 fn in_area(lat: f64, lon: f64) -> bool {
@@ -136,8 +136,8 @@ pub struct Shares {
 impl Shares {
     /// The shares at `age` for a town if `town`, else a village.
     pub fn at(town: bool, age: YearsBp) -> Self {
-        let t = ((IRON_FROM - age.0) / IRON_FROM).clamp(0.0, 1.0);
-        let c = ((CONCRETE_FROM - age.0) / CONCRETE_FROM).clamp(0.0, 1.0);
+        let t = ((IRON_FROM.0 - age.0) / IRON_FROM.0).clamp(0.0, 1.0);
+        let c = ((CONCRETE_FROM.0 - age.0) / CONCRETE_FROM.0).clamp(0.0, 1.0);
         if town {
             Self {
                 thatch: 0.0,

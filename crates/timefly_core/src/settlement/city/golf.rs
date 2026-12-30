@@ -21,7 +21,7 @@ use crate::table_read::Fault;
 pub const FRAME_MAGIC: &[u8; 3] = b"GC1";
 /// Fairways show a mower's stripes from about when gangs of mowers were first drawn over them;
 /// sheep, rabbits and scythes kept the older links short.
-pub const STRIPED_FROM_CE: f64 = 1900.0;
+pub const STRIPED_FROM_CE: YearCe = YearCe(1900.0);
 const COURSE_BYTES: usize = 16;
 const STROKE_BYTES: usize = 11;
 /// The bake's metres to a degree, which its strokes' offsets are measured with.

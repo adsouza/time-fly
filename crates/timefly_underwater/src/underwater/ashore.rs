@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 use std::f32::consts::TAU;
 use std::sync::{Arc, Weak};
+use timefly_core::deep_time::YearsBp;
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
@@ -43,7 +44,7 @@ const CELLS_PER_FRAME: usize = 6;
 const STROLL_M: f64 = 1.5;
 const STROLLERS: f64 = 0.5;
 /// There were crabs from this long ago on (years).
-const CRABS_FROM: f64 = 150e6;
+const CRABS_FROM: YearsBp = YearsBp(150e6);
 
 pub(super) fn add_systems(app: &mut App) {
     app.add_systems(
@@ -146,7 +147,7 @@ pub(super) fn scuttle(
     mut beach: Local<Beach>,
 ) {
     let near = view.as_deref().filter(|v| {
-        v.camera_local_m.y.abs() < CRAB_CEILING_M && v.grid.spec.snapshot.0 <= CRABS_FROM
+        v.camera_local_m.y.abs() < CRAB_CEILING_M && v.grid.spec.snapshot <= CRABS_FROM
     });
     let same = near.is_some_and(|v| beach.grid.ptr_eq(&Arc::downgrade(&v.grid)));
     let here = near.map(|v| v.camera_local_m.xz());

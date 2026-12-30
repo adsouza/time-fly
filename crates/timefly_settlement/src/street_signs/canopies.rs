@@ -17,7 +17,7 @@ use crate::street_detail::{Ground, Piece, turn, yaw};
 /// The least height (m) of a building with one: some seven floors.
 const TALL_M: f32 = 22.0;
 /// The first year with them: steel frames and lifts made buildings tall enough.
-pub const CANOPIES_FROM_CE: f64 = 1890.0;
+pub const CANOPIES_FROM_CE: YearCe = YearCe(1890.0);
 /// The narrowest wall (m) with a door under one.
 const WALL_M: f64 = 7.0;
 /// The least room (m) between the wall and the carriageway, and how much of it stays free.

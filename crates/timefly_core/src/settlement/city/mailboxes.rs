@@ -22,7 +22,7 @@ use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
 use crate::settlement::city::shopfronts::sign_place;
 
 /// The year (CE) from which streets have mailboxes anywhere.
-pub const MAILBOXES_FROM_CE: f64 = 1850.0;
+pub const MAILBOXES_FROM_CE: YearCe = YearCe(1850.0);
 
 /// A mailbox's design.
 #[derive(
@@ -416,9 +416,9 @@ const SECONDS: &[Second] = {
 };
 
 /// The year Denmark's mail stopped, and its mailboxes were taken away.
-const DANISH_MAIL_ENDS_CE: f64 = 2026.0;
+const DANISH_MAIL_ENDS_CE: YearCe = YearCe(2026.0);
 /// The year from which letters, and with them mailboxes, grew fewer.
-const FEWER_FROM_CE: f64 = 2005.0;
+const FEWER_FROM_CE: YearCe = YearCe(2005.0);
 
 /// Whether `geo` is in Hong Kong.
 fn in_hong_kong(geo: GeoDir) -> bool {

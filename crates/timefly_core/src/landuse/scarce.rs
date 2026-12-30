@@ -27,7 +27,7 @@ pub const FAR_NORTH_PER_KM2: f32 = 0.01;
 /// million of the estimates (US Census Bureau, Historical Estimates of World Population).
 pub const PER_KM2: f32 = 0.02;
 /// From this year HYDE stands alone, so today's wilderness is empty.
-pub const UNTIL_CE: f64 = 1900.0;
+pub const UNTIL_CE: YearCe = YearCe(1900.0);
 
 /// Gives a place at latitude `lat` in `date` at least its few people, if `sample` says that
 /// people had reached it.

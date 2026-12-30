@@ -80,9 +80,9 @@ struct Herd {
     #[serde(default)]
     until: Option<f64>,
     #[serde(default)]
-    since_ce: Option<f64>,
+    since_ce: Option<YearCe>,
     #[serde(default)]
-    until_ce: Option<f64>,
+    until_ce: Option<YearCe>,
     /// Kept only once settlers farm the place (`landuse::frontier::settled`).
     #[serde(default)]
     settlers: bool,

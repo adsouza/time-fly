@@ -15,10 +15,14 @@ use crate::geo::{GeoDir, geo_to_latlon};
 use crate::settlement::city::shopfronts::nearest_city;
 
 /// The year (CE) from which dumpsters stand behind buildings.
-pub const DUMPSTERS_FROM_CE: f64 = 1950.0;
+pub const DUMPSTERS_FROM_CE: YearCe = YearCe(1950.0);
 /// The share (0 to 1) of a town's squares that have one, in the years from
 /// [`DUMPSTERS_FROM_CE`] on, and evenly between them.
-const SHARE: [(f64, f64); 3] = [(DUMPSTERS_FROM_CE, 0.3), (1975.0, 0.7), (1990.0, 0.85)];
+const SHARE: [(YearCe, f64); 3] = [
+    (DUMPSTERS_FROM_CE, 0.3),
+    (YearCe(1975.0), 0.7),
+    (YearCe(1990.0), 0.85),
+];
 
 /// Where raccoons don't live (south, north, west and east, degrees): Hawaii, the far north,
 /// Newfoundland, and the deserts of the south-west.
@@ -80,7 +84,7 @@ pub fn dumpsters(geo: GeoDir, year: YearCe) -> Option<f64> {
     }
     let between = SHARE.windows(2).find(|pair| year < pair[1].0);
     Some(match between {
-        Some(&[(from, a), (to, b)]) => a + (b - a) * (year.0 - from) / (to - from),
+        Some(&[(from, a), (to, b)]) => a + (b - a) * (year - from) / (to - from),
         _ => SHARE[SHARE.len() - 1].1,
     })
 }

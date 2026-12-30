@@ -34,7 +34,7 @@ const SHOULDER_M: f64 = 25.0;
 /// An abbey gives way to a named landmark whose footprint comes within this (m) of its own.
 const LANDMARK_CLEARANCE_M: f64 = 150.0;
 /// The authors write this year for a house still active when they compiled the tables.
-const STILL_ACTIVE: i32 = 2011;
+const STILL_ACTIVE: CalendarYear = CalendarYear(2011);
 /// The abbeys' coordinates are cut off, not rounded, to a hundredth of a degree, so the houses lie
 /// half that farther from the equator and the Greenwich meridian on average.
 const CUT_OFF_DEG: f64 = 0.005;

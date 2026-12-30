@@ -7,7 +7,7 @@ use crate::settlement::layout::{Building, MATERIAL_MUD_BRICK, OrientedRect};
 use crate::settlement::sites::seed_unit_at;
 
 /// First calendar year CE rooftop windcatchers appear across Iranian desert towns.
-pub const BADGIRS_FROM_CE: f64 = 1000.0;
+pub const BADGIRS_FROM_CE: YearCe = YearCe(1000.0);
 /// Minimum host height (m) for a rooftop badgir (single-storey courtyard house).
 pub const ROOF_MIN_HEIGHT_M: f32 = 3.0;
 /// Maximum host height (m) for a rooftop badgir (traditional low-rise mud-brick fabric).

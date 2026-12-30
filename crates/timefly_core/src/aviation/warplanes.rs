@@ -117,8 +117,8 @@ pub struct Sortie {
     pub name: String,
     pub class: Warplane,
     /// The first and last calendar years for which it is documented there.
-    from: i32,
-    until: i32,
+    from: CalendarYear,
+    until: CalendarYear,
     /// How many fly together.
     pub count: usize,
     /// The skin's paint, the trim's and the nose's.

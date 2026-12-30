@@ -108,7 +108,7 @@ pub fn sprinkler(basis: &FrameBasis, p: &Playground, year: YearCe) -> Option<Spr
         return None;
     }
     let unit = |stream: u32, k: u64| seed_unit_at(p.seed ^ SEED, stream, k);
-    let at = if year >= f64::from(CalendarYear::PRESENT) {
+    let at = if year >= CalendarYear::PRESENT {
         mapped(basis, p)?
     } else if unit(STREAM_HAS, 0) < EARLIER_SHARE {
         [0, 1].map(|k| (2.0 * unit(STREAM_SPOT, k as u64) - 1.0) * p.park.half[k])

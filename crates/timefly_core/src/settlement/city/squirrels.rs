@@ -66,21 +66,21 @@ pub struct Squirrels {
 
 /// The year (CE) from which cities of the United States and Canada had squirrels, and the few
 /// that had them before.
-const AMERICAN_CITIES_FROM_CE: f64 = 1875.0;
-const EARLY: [(&str, f64); 3] = [
-    ("Philadelphia", 1847.0),
-    ("Boston", 1855.0),
-    ("New Haven", 1855.0),
+const AMERICAN_CITIES_FROM_CE: YearCe = YearCe(1875.0);
+const EARLY: [(&str, YearCe); 3] = [
+    ("Philadelphia", YearCe(1847.0)),
+    ("Boston", YearCe(1855.0)),
+    ("New Haven", YearCe(1855.0)),
 ];
 /// The year from which Europe's city parks had red squirrels.
-const RED_FROM_CE: f64 = 1900.0;
+const RED_FROM_CE: YearCe = YearCe(1900.0);
 /// The year from which Britain's cities had grey ones.
-const BRITAIN_FROM_CE: f64 = 1930.0;
-const ALWAYS: f64 = f64::NEG_INFINITY;
+const BRITAIN_FROM_CE: YearCe = YearCe(1930.0);
+const ALWAYS: YearCe = YearCe(f64::NEG_INFINITY);
 
 /// The squirrel of each country (named as `data/culture/cities/cities.json` names it), from a
 /// year on.
-const COUNTRIES: &[(Squirrel, f64, &[&str])] = &[
+const COUNTRIES: &[(Squirrel, YearCe, &[&str])] = &[
     (
         Squirrel::Grey,
         AMERICAN_CITIES_FROM_CE,
@@ -91,7 +91,7 @@ const COUNTRIES: &[(Squirrel, f64, &[&str])] = &[
         BRITAIN_FROM_CE,
         &["Britain", "United Kingdom", "Wales"],
     ),
-    (Squirrel::Grey, 1970.0, &["Ireland"]),
+    (Squirrel::Grey, YearCe(1970.0), &["Ireland"]),
     (
         Squirrel::Red,
         RED_FROM_CE,
@@ -161,10 +161,14 @@ struct Part {
     /// South, north, west and east (degrees).
     within: [f64; 4],
     /// Which, and from what year (CE).
-    squirrel: Option<(Squirrel, f64)>,
+    squirrel: Option<(Squirrel, YearCe)>,
 }
 
-const fn part(country: &'static str, within: [f64; 4], squirrel: Option<(Squirrel, f64)>) -> Part {
+const fn part(
+    country: &'static str,
+    within: [f64; 4],
+    squirrel: Option<(Squirrel, YearCe)>,
+) -> Part {
     Part {
         country,
         within,
@@ -181,10 +185,22 @@ const PARTS: &[Part] = {
         part(USA, [18.0, 23.0, -161.0, -154.0], None),
         part(USA, [54.0, 72.0, -180.0, -129.0], None),
         // Seattle and Portland.
-        part(USA, [44.0, 49.1, -125.0, -121.0], Some((Grey, 1925.0))),
+        part(
+            USA,
+            [44.0, 49.1, -125.0, -121.0],
+            Some((Grey, YearCe(1925.0))),
+        ),
         // California's coast and valleys: the south, then the north.
-        part(USA, [32.0, 35.5, -121.0, -116.5], Some((Fox, 1904.0))),
-        part(USA, [35.5, 42.0, -125.0, -119.0], Some((Grey, 1900.0))),
+        part(
+            USA,
+            [32.0, 35.5, -121.0, -116.5],
+            Some((Fox, YearCe(1904.0))),
+        ),
+        part(
+            USA,
+            [35.5, 42.0, -125.0, -119.0],
+            Some((Grey, YearCe(1900.0))),
+        ),
         // The dry West.
         part(USA, [25.0, 49.1, -125.0, -106.0], None),
         // The Great Plains and most of Texas.
@@ -194,17 +210,29 @@ const PARTS: &[Part] = {
             Some((Fox, AMERICAN_CITIES_FROM_CE)),
         ),
         // Vancouver and Calgary, and none in the rest of the north and west, or in Newfoundland.
-        part("Canada", [48.0, 50.0, -125.0, -121.0], Some((Grey, 1914.0))),
-        part("Canada", [50.5, 51.5, -115.0, -113.0], Some((Grey, 1935.0))),
+        part(
+            "Canada",
+            [48.0, 50.0, -125.0, -121.0],
+            Some((Grey, YearCe(1914.0))),
+        ),
+        part(
+            "Canada",
+            [50.5, 51.5, -115.0, -113.0],
+            Some((Grey, YearCe(1935.0))),
+        ),
         part("Canada", [48.0, 84.0, -142.0, -101.0], None),
         part("Canada", [46.0, 61.0, -60.0, -52.0], None),
         // Turin and Genoa.
-        part("Italy", [44.0, 45.6, 7.0, 9.1], Some((Grey, 1970.0))),
+        part(
+            "Italy",
+            [44.0, 45.6, 7.0, 9.1],
+            Some((Grey, YearCe(1970.0))),
+        ),
         // Cape Town.
         part(
             "South Africa",
             [-34.6, -33.5, 18.2, 19.3],
-            Some((Grey, 1900.0)),
+            Some((Grey, YearCe(1900.0))),
         ),
         // Hokkaido, and China's north-east.
         part("Japan", [41.3, 45.6, 139.0, 146.0], Some((Red, ALWAYS))),
@@ -216,13 +244,13 @@ const PARTS: &[Part] = {
 
 /// Where many greys are black: south, north, west and east (degrees), from what year (CE), and how
 /// many of them.
-const BLACK: &[([f64; 4], f64, f64)] = &[
+const BLACK: &[([f64; 4], YearCe, f64)] = &[
     // Southern Ontario and Michigan, and Vancouver, whose came from there.
     ([41.7, 46.5, -86.5, -74.5], ALWAYS, 0.45),
     ([48.0, 50.0, -125.0, -121.0], ALWAYS, 0.5),
     ([50.5, 51.5, -115.0, -113.0], ALWAYS, 0.6),
     // Washington's, let go at the National Zoo.
-    ([38.6, 39.3, -77.5, -76.6], 1906.0, 0.2),
+    ([38.6, 39.3, -77.5, -76.6], YearCe(1906.0), 0.2),
     ([40.4, 41.1, -74.4, -73.5], ALWAYS, 0.08),
 ];
 

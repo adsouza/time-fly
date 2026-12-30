@@ -55,7 +55,7 @@ pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<GroundFeature> {
     };
     let band = f64::from(GORGE_RELIEF_M / GORGE_WALL_SLOPE);
     let mut out = Vec::new();
-    for g in gorges.iter().filter(|g| year >= f64::from(g.from)) {
+    for g in gorges.iter().filter(|g| year >= g.from) {
         let at: Vec<Option<DVec2>> = g.points.iter().map(local).collect();
         for (i, w) in g.points.windows(2).enumerate() {
             let (Some(a), Some(b)) = (at[i], at[i + 1]) else {

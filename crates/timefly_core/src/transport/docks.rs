@@ -37,7 +37,7 @@ pub const BAY_M: f32 = 14.0;
 /// The yard is laid out no deeper than this (m).
 const YARD_M: f64 = 330.0;
 /// From this year on the biggest ships come.
-const BIG_SHIPS_FROM: i32 = 1988;
+const BIG_SHIPS_FROM: CalendarYear = CalendarYear(1988);
 /// One berth in so many lies empty.
 const EMPTY_ONE_IN: u32 = 5;
 const M_PER_DEG: f64 = 111_195.0;
@@ -151,7 +151,7 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Dock> {
                 out: (ahead - middle).normalize(),
                 length_m: q.length,
                 depth_m: q.depth.min(YARD_M),
-                big: year.get() >= BIG_SHIPS_FROM,
+                big: year >= BIG_SHIPS_FROM,
             })
         })
         .collect()

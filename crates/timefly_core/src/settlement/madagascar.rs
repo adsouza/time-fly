@@ -55,11 +55,11 @@ pub const WEST_FAMILY: &str = "malagasy-west";
 
 /// From 1869 (game years before present), when Ranavalona II's government had lifted the bans
 /// on building in brick and the highlands began to rebuild in it.
-pub const BRICK_FROM: f64 = 157.0;
+pub const BRICK_FROM: YearsBp = YearsBp(157.0);
 /// From 1896, the French conquest: the first corrugated iron, on the towns' houses.
-pub const IRON_FROM: f64 = 130.0;
+pub const IRON_FROM: YearsBp = YearsBp(130.0);
 /// From 1950: corrugated iron in the villages and concrete in the towns.
-pub const LATER_FROM: f64 = 76.0;
+pub const LATER_FROM: YearsBp = YearsBp(76.0);
 
 /// The bearing the highlands' houses keep: their long axis (the layout's x, the gable's ridge)
 /// north–south, the door (the mesh's +z side) to the west. A yaw of −π/2 turns +x to +z (south)
@@ -135,7 +135,7 @@ impl Shares {
     /// The shares for a site of `tier` in `zone` at `age`.
     pub fn at(zone: Zone, tier: Tier, age: YearsBp) -> Shares {
         let town = tier >= Tier::MarketTown;
-        let later = age.0 <= LATER_FROM;
+        let later = age <= LATER_FROM;
         let s = |better, iron, concrete, hut| Shares {
             better,
             iron,
@@ -143,7 +143,7 @@ impl Shares {
             hut,
         };
         let shares = match zone {
-            Zone::Highlands if age.0 > BRICK_FROM => {
+            Zone::Highlands if age > BRICK_FROM => {
                 if town {
                     s(0.3, 0.0, 0.0, 0.05)
                 } else {
@@ -168,7 +168,7 @@ impl Shares {
             }
         };
         // Before the iron came, its houses were the better ones.
-        if age.0 > IRON_FROM {
+        if age > IRON_FROM {
             Shares {
                 better: shares.better + shares.iron,
                 iron: 0.0,
@@ -189,7 +189,7 @@ pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str 
     }
     let (lat, lon) = geo_to_latlon(geo);
     match Zone::at(lat, lon) {
-        Zone::Highlands if age.0 <= BRICK_FROM => BRICK_FAMILY,
+        Zone::Highlands if age <= BRICK_FROM => BRICK_FAMILY,
         Zone::Highlands => HIGHLAND_FAMILY,
         Zone::East => EAST_FAMILY,
         Zone::West | Zone::South => WEST_FAMILY,
