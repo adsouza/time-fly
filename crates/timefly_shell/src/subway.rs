@@ -211,12 +211,8 @@ fn sync(
         };
         changed |= build(net, &mut commands, &mut assets, era, eye);
         if assets.ads.wanted().is_none() && (!net.near.is_empty() || net.elevated.any()) {
-            let beijing = stations::in_beijing(&scene.grid.spec.frame().basis());
-            let city = if beijing {
-                City::Beijing
-            } else {
-                City::NewYork
-            };
+            let near = City::near(&scene.grid.spec.frame().basis());
+            let city = near.unwrap_or(City::NewYork);
             assets.ads.ask(era.year, city);
         }
         // Where the tracks are being laid again, both are there for a moment.

@@ -6,6 +6,7 @@ use timefly_core::settlement::city::newspapers::{self, edition, opens_from_right
 use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_core::settlement::skins::peoples;
 use timefly_core::settlement::world_parts::WorldPart;
+use timefly_core::transport::subway::City;
 use timefly_geom::newspaper::{Newspaper, SHEET, Words};
 use timefly_geom::people::figure::{self, Clothes, Pose};
 use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Skins};
@@ -138,6 +139,7 @@ pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Reader
                 0 => &[],
                 1 if count >= 6.0 => &[1, 5],
                 3 if count >= 4.0 => &[0, 3],
+                _ if count < 3.0 => &[0],
                 _ => &[2],
             };
             for &i in taken.iter().filter(|i| (**i as f32) < count) {
@@ -146,7 +148,7 @@ pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Reader
                     at: Vec3::new(x, 0.0, wall * side),
                     side,
                 };
-                reader(&mut all, &place, n, era, shape.is_beijing());
+                reader(&mut all, &place, n, era, shape.city());
                 n += 1;
             }
         }
@@ -154,7 +156,7 @@ pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Reader
     all
 }
 
-fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
+fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
     let year = era.year.get();
     let wardrobe = match year {
         ..=1965 => &HATTED,
@@ -169,13 +171,14 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
         _ => Reading::Book,
     };
     let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
-    let (part, at) = if beijing {
-        (WorldPart::China, [39.9, 116.4])
-    } else {
-        (WorldPart::NorthAmerica, [40.7, -74.0])
+    let part = match city {
+        City::NewYork => WorldPart::NorthAmerica,
+        City::Beijing | City::Shanghai => WorldPart::China,
+        City::Seoul => WorldPart::JapanKorea,
+        City::Paris => WorldPart::NorthernEurope,
     };
     let folk = Folk {
-        skin: Skins(peoples(part, at, era.year.into())),
+        skin: Skins(peoples(part, city.middle(), era.year.into())),
         year,
         women: match dress.hat.0 {
             Cloche => 1.0,
@@ -236,7 +239,7 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
     match reading {
         Reading::Book => book(&mut all.papers, place, n),
         paper => {
-            let voice = press(beijing);
+            let voice = press(city);
             let tabloid = paper == Reading::Tabloid;
             let paper = edition(voice, YearCe::from(era.year), tabloid, seed);
             let held = Newspaper {
@@ -284,11 +287,12 @@ fn leaves(place: &Place, spine: [f32; 2], half: Vec2, fold: f32, lean: f32) -> [
 }
 
 /// Who prints what they read.
-pub(super) fn press(beijing: bool) -> StreetVoice {
-    if beijing {
-        StreetVoice::ChineseSimplified
-    } else {
-        StreetVoice::AmericanEnglish
+pub(super) fn press(city: City) -> StreetVoice {
+    match city {
+        City::NewYork => StreetVoice::AmericanEnglish,
+        City::Beijing | City::Shanghai => StreetVoice::ChineseSimplified,
+        City::Paris => StreetVoice::EuropeanFrench,
+        City::Seoul => StreetVoice::Korean,
     }
 }
 

@@ -1,9 +1,10 @@
-//! Letters five squares wide and seven high, as a mosaic's setter or a stencil makes them, and
-//! Beijing's Chinese ones in finer squares.
+//! Letters five squares wide and seven high, as a mosaic's setter or a stencil makes them, with
+//! the marks over and under French ones, and Chinese and Korean ones in finer squares.
 
 use bevy_math::{Vec2, Vec3};
-use timefly_core::transport::subway::beijing::{self, LETTER};
-use timefly_core::transport::subway::{Division, Station};
+use timefly_core::deep_time::CalendarYear;
+use timefly_core::transport::subway::Station;
+use timefly_core::transport::subway::cities::{self, LETTER};
 
 use super::paint::{Colour, Paint};
 
@@ -14,7 +15,7 @@ const HANZI: f32 = 9.0;
 
 /// Each letter's seven rows from the top, five bits each, the leftmost highest.
 #[rustfmt::skip]
-const LETTERS: [(char, [u8; 7]); 43] = [
+const LETTERS: [(char, [u8; 7]); 45] = [
     ('A', [14, 17, 17, 31, 17, 17, 17]),
     ('B', [30, 17, 17, 30, 17, 17, 30]),
     ('C', [14, 17, 16, 16, 16, 17, 14]),
@@ -58,18 +59,44 @@ const LETTERS: [(char, [u8; 7]); 43] = [
     ('(', [2, 4, 8, 8, 8, 4, 2]),
     (')', [8, 4, 2, 2, 2, 4, 8]),
     ('&', [8, 20, 20, 8, 21, 18, 13]),
+    ('!', [4, 4, 4, 4, 4, 0, 4]),
+    ('·', [0, 0, 0, 4, 0, 0, 0]),
+];
+
+/// The letters with a mark: the bare letter, the mark's rows as [`LETTERS`]'s, and how many
+/// squares under the letter's top the first of them is.
+#[rustfmt::skip]
+const MARKED: [(char, char, [u8; 2], f32); 14] = [
+    ('É', 'E', [2, 4], -2.4),
+    ('È', 'E', [8, 4], -2.4),
+    ('Ê', 'E', [4, 10], -2.4),
+    ('Ë', 'E', [10, 0], -1.6),
+    ('À', 'A', [8, 4], -2.4),
+    ('Â', 'A', [4, 10], -2.4),
+    ('Î', 'I', [4, 10], -2.4),
+    ('Ï', 'I', [10, 0], -1.6),
+    ('Ô', 'O', [4, 10], -2.4),
+    ('Ù', 'U', [8, 4], -2.4),
+    ('Û', 'U', [4, 10], -2.4),
+    ('Ü', 'U', [10, 0], -1.6),
+    ('Ÿ', 'Y', [10, 0], -1.6),
+    ('Ç', 'C', [4, 12], 7.0),
 ];
 
 /// A letter's rows; an unknown one is blank.
 fn rows(c: char) -> [u8; 7] {
-    let c = c.to_ascii_uppercase();
+    let c = marked(c).map_or(c.to_ascii_uppercase(), |m| m.1);
     let known = LETTERS.iter().find(|(letter, _)| *letter == c);
     known.map_or([0; 7], |(_, rows)| *rows)
 }
 
+fn marked(c: char) -> Option<&'static (char, char, [u8; 2], f32)> {
+    MARKED.iter().find(|m| m.0 == c)
+}
+
 /// How many squares it is from one letter to the next.
 fn advance(c: char) -> f32 {
-    beijing::letter(c).map_or(WIDE + 1.0, |_| HANZI)
+    cities::letter(c).map_or(WIDE + 1.0, |_| HANZI)
 }
 
 /// How wide (m) `text` is in letters `height` high.
@@ -94,6 +121,18 @@ fn blocks(rows: &[u32; LETTER]) -> Vec<[usize; 4]> {
         }
     }
     found
+}
+
+/// The runs of squares in a row of a letter, each from and to.
+fn strokes(bits: u8) -> impl Iterator<Item = [u8; 2]> {
+    let lit = move |x: u8| x < 5 && bits & (16 >> x) != 0;
+    let starts = (0..5).filter(move |&x| lit(x) && (x == 0 || !lit(x - 1)));
+    starts.map(move |from| [from, (from..=5).find(|&x| !lit(x)).unwrap_or(5)])
+}
+
+/// How high `text` can be, up to `most`, to be no wider than `wide`.
+pub(super) fn fit(text: &str, most: f32, wide: f32) -> f32 {
+    most.min(wide / width(text, 1.0))
 }
 
 /// A sign's face: the middle of it, the way its lines run and the way it faces, which are at a
@@ -140,7 +179,7 @@ impl Board {
             })
             .collect();
         paint.face(&rim, self.out);
-        let sign = beijing::line(name).map_or(name, |line| &line.sign);
+        let sign = cities::line(name).map_or(name, |line| &line.sign);
         let height = if sign.len() > 1 { 0.85 } else { 1.15 };
         self.write(paint, sign, at, radius * height, 0.018, ink[1]);
     }
@@ -158,7 +197,7 @@ impl Board {
         let unit = height / HIGH;
         let mut left = at.x - width(text, height) / 2.0;
         for c in text.chars() {
-            if let Some(rows) = beijing::letter(c) {
+            if let Some(rows) = cities::letter(c) {
                 let fine = HANZI * unit / LETTER as f32;
                 let top = at.y + HANZI * unit / 2.0;
                 for [x0, x1, y0, y1] in blocks(rows) {
@@ -169,22 +208,19 @@ impl Board {
                 left += HANZI * unit;
                 continue;
             }
-            for (row, bits) in rows(c).into_iter().enumerate() {
-                let top = at.y + height / 2.0 - row as f32 * unit;
-                let lit = |x: u8| x < 5 && bits & (16 >> x) != 0;
-                let mut x = 0;
-                while x < 5 {
-                    let from = x;
-                    while lit(x) {
-                        x += 1;
-                    }
-                    if x > from {
-                        let middle =
-                            Vec2::new(left + f32::from(from + x) / 2.0 * unit, top - unit / 2.0);
-                        let half = Vec2::new(f32::from(x - from), 1.0) * unit / 2.0;
-                        self.panel(paint, middle, half, out, colour);
-                    }
-                    x += 1;
+            let mark = marked(c).map(|m| (m.2.into_iter(), m.3));
+            let marks = mark.into_iter().flat_map(|(rows, from)| {
+                rows.enumerate()
+                    .map(move |(i, bits)| (from + i as f32, bits))
+            });
+            let own = rows(c).into_iter().enumerate();
+            for (row, bits) in own.map(|(i, bits)| (i as f32, bits)).chain(marks) {
+                let top = at.y + height / 2.0 - row * unit;
+                for [from, to] in strokes(bits) {
+                    let middle =
+                        Vec2::new(left + f32::from(from + to) / 2.0 * unit, top - unit / 2.0);
+                    let half = Vec2::new(f32::from(to - from), 1.0) * unit / 2.0;
+                    self.panel(paint, middle, half, out, colour);
                 }
             }
             left += (WIDE + 1.0) * unit;
@@ -198,20 +234,32 @@ pub(super) fn shown(name: &str, most: usize) -> String {
     if full.chars().count() <= most {
         return full;
     }
-    // "42 St-Port Authority Bus Terminal": the street first, then what stands there.
-    full.split(['-', '('])
-        .next()
-        .unwrap_or(&full)
-        .trim()
-        .chars()
-        .take(most)
-        .collect()
+    // "42 St-Port Authority Bus Terminal": the street first, then what stands there. In "Gare
+    // Saint-Denis - Université" only the dash between the names parts them.
+    let first = full.split(" - ").next().unwrap_or(&full);
+    let first = if first.chars().count() > most {
+        first.split(['-', '(']).next().unwrap_or(first)
+    } else {
+        first
+    };
+    first.trim().chars().take(most).collect()
 }
 
-/// A station's name as its signs have it: Beijing's in both its languages where there is room.
-pub(super) fn both(station: &Station, most: usize) -> String {
-    let name = shown(station.sign(), most);
-    if station.division != Division::Beijing {
+/// The lines of `routes`, each once: a line's branches are one on the signs.
+pub(super) fn lines(routes: &[String]) -> Vec<&String> {
+    let sign = |r: &String| cities::line(r).map(|l| (&l.route[..2], &l.sign));
+    let new = |(i, r): &(usize, &String)| {
+        let own = sign(r);
+        own.is_none() || routes[..*i].iter().all(|other| sign(other) != own)
+    };
+    let all = routes.iter().enumerate();
+    all.filter(new).map(|(_, r)| r).collect()
+}
+
+/// A station's name as its signs have it, in both their scripts where there is room.
+pub(super) fn both(station: &Station, most: usize, year: CalendarYear) -> String {
+    let name = shown(station.sign(year), most);
+    if !station.division.city().has_two_scripts() {
         return name;
     }
     let both = format!("{name} {}", station.name.to_uppercase());
@@ -224,7 +272,7 @@ pub(super) fn both(station: &Station, most: usize) -> String {
 
 /// A route's colours on the signs: its disc and its letter.
 pub(super) fn route(name: &str) -> [u32; 2] {
-    if let Some(line) = beijing::line(name) {
+    if let Some(line) = cities::line(name) {
         let [r, g, b] = [16, 8, 0].map(|shift| line.colour >> shift & 0xff);
         let pale = 3 * r + 6 * g + b > 1_650;
         return [line.colour, if pale { 0x10_10_10 } else { 0xff_ff_ff }];
@@ -251,22 +299,24 @@ mod tests {
     fn every_letter_of_every_name_has_a_shape() {
         for s in timefly_core::transport::subway::stations() {
             let signs = s.routes.iter();
-            let signs = signs.map(|r| beijing::line(r).map_or(r, |l| &l.sign));
-            for c in both(s, 24)
+            let signs = signs.map(|r| cities::line(r).map_or(r, |l| &l.sign));
+            let named = |year| shown(s.name_in(CalendarYear(year)), 40);
+            for c in both(s, 24, CalendarYear::PRESENT)
                 .chars()
-                .chain(shown(&s.name, 24).chars())
+                .chain(named(1900).chars())
+                .chain(named(2026).chars())
                 .chain(signs.flat_map(|r| r.chars()))
             {
-                let known = beijing::letter(c).is_some() || rows(c) != [0; 7];
+                let known = cities::letter(c).is_some() || rows(c) != [0; 7];
                 assert!(c == ' ' || known, "{c:?} in {}", s.name);
             }
-            assert!(both(s, 24).chars().count() <= 24);
+            assert!(both(s, 24, CalendarYear::PRESENT).chars().count() <= 24);
         }
     }
 
     #[test]
     fn a_chinese_letter_is_cut_into_few_blocks() {
-        let rows = beijing::letter('门').expect("a gate");
+        let rows = cities::letter('门').expect("a gate");
         let blocks = blocks(rows);
         assert!(blocks.len() < 40, "{}", blocks.len());
         let mut again = [0u32; LETTER];
@@ -278,6 +328,24 @@ mod tests {
             }
         }
         assert_eq!(&again, rows);
+    }
+
+    #[test]
+    fn marks_stand_on_their_letters() {
+        assert_eq!(strokes(0b10110).collect::<Vec<_>>(), [[0, 1], [2, 4]]);
+        assert_eq!(strokes(0b11111).collect::<Vec<_>>(), [[0, 5]]);
+        assert_eq!(rows('É'), rows('E'));
+        assert_eq!(width("É", 0.7), width("E", 0.7));
+        assert_eq!(shown("Église d'Auteuil", 20), "ÉGLISE D'AUTEUIL");
+        assert_eq!(shown("Saint-Denis - Université", 13), "SAINT-DENIS");
+    }
+
+    #[test]
+    fn a_lines_branches_are_one_on_the_signs() {
+        let routes = ["PA7", "PA7I", "PA7B"].map(str::to_owned);
+        assert_eq!(lines(&routes), ["PA7", "PA7B"]);
+        let routes = ["A", "C"].map(str::to_owned);
+        assert_eq!(lines(&routes), ["A", "C"]);
     }
 
     #[test]

@@ -63,7 +63,7 @@ pub fn under(
             let to = bound_for(route, number, year, Stop::Under(index), ahead, None)?;
             Some(Arrival {
                 route,
-                to: to.name(),
+                to: to.name(year),
                 in_s,
             })
         })
@@ -100,7 +100,7 @@ pub fn raised(
                 if let Some(to) = bound_for(route, number, year, here, ahead, None) {
                     all.push(Arrival {
                         route,
-                        to: to.name(),
+                        to: to.name(year),
                         in_s,
                     });
                 }

@@ -1,4 +1,4 @@
-//! The trains at New York's underground stations: which cars run on a line in a year ([`Stock`]),
+//! The trains at the underground stations: which cars run on a line in a year ([`Stock`]),
 //! which tracks they call at and which they run through ([`services`]), and where each is at any
 //! moment ([`Service::at`]).
 //!
@@ -9,7 +9,7 @@
 
 use bevy_math::DVec2;
 
-use super::{BED_M, Design, Division, Hall, Station, beijing};
+use super::{BED_M, Design, Division, Hall, Station, cities};
 use crate::deep_time::CalendarYear;
 
 /// How far (m) the rails' tops lie over the track bed, and the cars' floors over those: level
@@ -59,10 +59,34 @@ pub enum Stock {
     Changchun,
     /// Its cars of today, of bare metal with their line's colour.
     BeijingB,
+    /// Shanghai's long cars of today, with five doors.
+    ShanghaiA,
+    /// The narrow ones of its lines 5, 6 and 8.
+    ShanghaiC,
+    /// The first trains under Seoul, of 1974: red, with a white band.
+    SeoulFirst,
+    /// The cars of its later lines up to the 2000s: cream over their line's colour.
+    SeoulOld,
+    /// Those of today, of bare metal.
+    SeoulNew,
+    /// The short ones of its light lines.
+    SeoulLight,
+    /// Paris's first short cars, of varnished teak.
+    Teak,
+    /// Its steel cars of 1908 to 1983 ("Sprague-Thomson").
+    Sprague,
+    /// The steel-wheeled cars of 1967 on (MF 67).
+    Mf67,
+    /// The cars on rubber tyres of 1956 to 1974 (MP 55, MP 59 and MP 73).
+    Mp59,
+    /// The cars of 1978 on whose sides bulge (MF 77).
+    Mf77,
+    /// Those of this century (MF 01, MP 05 and MP 14).
+    Mp14,
 }
 
 impl Stock {
-    pub const ALL: [Stock; 11] = [
+    pub const ALL: [Stock; 23] = [
         Stock::LowV,
         Stock::Standard,
         Stock::R9,
@@ -74,6 +98,18 @@ impl Stock {
         Stock::R211,
         Stock::Changchun,
         Stock::BeijingB,
+        Stock::ShanghaiA,
+        Stock::ShanghaiC,
+        Stock::SeoulFirst,
+        Stock::SeoulOld,
+        Stock::SeoulNew,
+        Stock::SeoulLight,
+        Stock::Teak,
+        Stock::Sprague,
+        Stock::Mf67,
+        Stock::Mp59,
+        Stock::Mf77,
+        Stock::Mp14,
     ];
 
     /// The cars of a line of `division` in `year`.
@@ -82,6 +118,12 @@ impl Stock {
             // The last of the old ones went in the 2010s.
             (Division::Beijing, ..=2007) => Stock::Changchun,
             (Division::Beijing, _) => Stock::BeijingB,
+            (Division::Shanghai, _) => Stock::ShanghaiA,
+            (Division::Seoul, ..=1979) => Stock::SeoulFirst,
+            (Division::Seoul, ..=2005) => Stock::SeoulOld,
+            (Division::Seoul, _) => Stock::SeoulNew,
+            (Division::Paris, ..=1919) => Stock::Teak,
+            (Division::Paris, _) => Stock::Sprague,
             (Division::Irt, ..=1959) => Stock::LowV,
             (Division::Irt, ..=1983) => Stock::R36,
             (Division::Irt, ..=2001) => Stock::Redbird,
@@ -94,14 +136,40 @@ impl Stock {
         }
     }
 
+    /// The cars of `route` in `year`, where most of its city's are others.
+    fn on(self, route: &str, year: CalendarYear) -> Self {
+        match (self, route) {
+            (Stock::ShanghaiA, "SH5" | "SH6" | "SH8") => return Stock::ShanghaiC,
+            (Stock::SeoulOld, "SL1") if year <= 1998 => return Stock::SeoulFirst,
+            (Stock::SeoulNew, "SLUI" | "SLSL" | "SLGG" | "SLI2") => return Stock::SeoulLight,
+            (Stock::Sprague, _) => {}
+            _ => return self,
+        }
+        match (route.get(2..).unwrap_or_default(), year.get()) {
+            (_, ..=1956) => Stock::Sprague,
+            ("1" | "4" | "6" | "11", ..=2005) => Stock::Mp59,
+            ("3" | "3B" | "7" | "7I" | "7B", ..=1977) => Stock::Mf67,
+            (_, ..=1977) => Stock::Sprague,
+            ("7" | "7I" | "8" | "13" | "13C", _) => Stock::Mf77,
+            ("3" | "3B" | "10" | "10M" | "12", _) | (_, ..=2005) => Stock::Mf67,
+            _ => Stock::Mp14,
+        }
+    }
+
     /// A car's length with the gap to the next, and half its width (m). The first company's
     /// tunnels were narrower, and its successors' trains still are.
     pub fn length_m(self) -> f64 {
         match self {
             Stock::LowV | Stock::R36 | Stock::Redbird | Stock::R142 => 15.6,
             Stock::Standard => 20.4,
-            Stock::Changchun | Stock::BeijingB => 19.5,
+            Stock::Changchun | Stock::BeijingB | Stock::ShanghaiC => 19.5,
+            Stock::ShanghaiA => 23.5,
+            Stock::SeoulFirst | Stock::SeoulOld | Stock::SeoulNew => 20.0,
+            Stock::SeoulLight => 14.0,
             Stock::R9 | Stock::R32 | Stock::R160 | Stock::R211 => 18.4,
+            Stock::Teak => 9.9,
+            Stock::Sprague => 14.2,
+            Stock::Mf67 | Stock::Mp59 | Stock::Mf77 | Stock::Mp14 => 14.9,
         }
     }
 
@@ -109,6 +177,13 @@ impl Stock {
         match self {
             Stock::LowV | Stock::R36 | Stock::Redbird | Stock::R142 => 1.4,
             Stock::Changchun | Stock::BeijingB => 1.4,
+            Stock::ShanghaiC | Stock::SeoulLight => 1.32,
+            Stock::Teak
+            | Stock::Sprague
+            | Stock::Mf67
+            | Stock::Mp59
+            | Stock::Mf77
+            | Stock::Mp14 => 1.22,
             _ => 1.53,
         }
     }
@@ -117,13 +192,40 @@ impl Stock {
     pub fn chimes(self) -> bool {
         matches!(
             self,
-            Stock::R142 | Stock::R160 | Stock::R211 | Stock::BeijingB
+            Stock::R142
+                | Stock::R160
+                | Stock::R211
+                | Stock::BeijingB
+                | Stock::ShanghaiA
+                | Stock::ShanghaiC
+                | Stock::SeoulNew
+                | Stock::SeoulLight
+                | Stock::Mf67
+                | Stock::Mp59
+                | Stock::Mf77
+                | Stock::Mp14
+        )
+    }
+
+    /// Whether it has the lit signs and the dark front of this century's.
+    pub fn modern(self) -> bool {
+        matches!(
+            self,
+            Stock::R142
+                | Stock::R160
+                | Stock::R211
+                | Stock::BeijingB
+                | Stock::ShanghaiA
+                | Stock::ShanghaiC
+                | Stock::SeoulNew
+                | Stock::SeoulLight
+                | Stock::Mp14
         )
     }
 
     /// Whether its motors sing as it starts and stops, as those fed by inverters do.
     pub fn sings(self) -> bool {
-        self.chimes()
+        self.modern()
     }
 }
 
@@ -211,7 +313,7 @@ fn routes(station: &Station, hall: &Hall, track: usize, stops: bool) -> Vec<&'st
     };
     let known = |r: &String| {
         let new_york = ALL_ROUTES.into_iter().find(|k| k == r);
-        new_york.or_else(|| beijing::line(r).map(|l| l.route.as_str()))
+        new_york.or_else(|| cities::line(r).map(|l| l.route.as_str()))
     };
     let all: Vec<_> = stopping.iter().filter_map(known).collect();
     let mut own = all.clone();
@@ -272,7 +374,8 @@ pub fn services(station: &Station, year: CalendarYear) -> Vec<Service> {
             let mut routes = routes(station, hall, track, platform.is_some());
             // The newest cars are the A's and the C's.
             let newest = |r: &&str| ["A", "C"].contains(r);
-            let stock = match usual {
+            let first = routes.first().copied().unwrap_or_default();
+            let stock = match usual.on(first, year) {
                 Stock::R211 if !routes.iter().any(newest) => Stock::R160,
                 usual => usual,
             };
@@ -485,7 +588,7 @@ mod tests {
 
     #[test]
     fn every_track_has_its_trains() {
-        for year in [1929, 1950, 1974, 1991, 2026] {
+        for year in [1900, 1929, 1950, 1974, 1991, 2026] {
             for (station, v) in all(year) {
                 let hall = &station.halls[v.hall];
                 assert_eq!(v.hall_m, hall.length_m());
@@ -627,5 +730,15 @@ mod tests {
         assert_eq!(of(Division::Bmt, 1991), Stock::R32);
         assert_eq!(of(Division::Bmt, 2026), Stock::R160);
         assert_eq!(of(Division::Ind, 2026), Stock::R211);
+        let paris = |route: &str, year: i32| {
+            let on = |s: &&Station| s.routes.iter().any(|r| r == route);
+            let station = stations().iter().find(on).expect(route);
+            services(station, CalendarYear(year))[0].stock
+        };
+        assert_eq!(paris("PA1", 1900), Stock::Teak);
+        assert_eq!(paris("PA9", 1974), Stock::Sprague);
+        assert_eq!(paris("PA4", 1974), Stock::Mp59);
+        assert_eq!(paris("PA7", 1991), Stock::Mf77);
+        assert_eq!(paris("PA14", 2026), Stock::Mp14);
     }
 }

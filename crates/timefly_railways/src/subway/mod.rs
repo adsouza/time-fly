@@ -16,10 +16,13 @@ mod interior;
 mod joined;
 mod letters;
 mod paint;
+mod paris;
 mod posters;
 pub mod raised;
+mod seoul;
 mod street;
 pub mod trains;
+mod vault;
 
 use bevy_math::{DVec2, DVec3, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::CalendarYear;
@@ -27,7 +30,7 @@ use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::flight::underground::Room;
 use timefly_core::transport::arrivals::has_clocks;
 use timefly_core::transport::subway::{
-    BED_M, Chamber, Design, Division, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M,
+    BED_M, Chamber, City, Design, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M,
     STAIR_WALL_M, Site, Station,
 };
 use timefly_geom::Hole;
@@ -103,6 +106,8 @@ struct Run {
     street: Option<bool>,
     /// Between two rooms' walls, under a vault that follows it down, not through a floor.
     vaulted: bool,
+    /// It has a roof over the street.
+    roofed: bool,
 }
 
 impl Run {
@@ -167,8 +172,7 @@ pub struct Plan {
     pub origin: DVec3,
     /// How it is built, and in which year it stands.
     design: Design,
-    /// Its street stairs have roofs over them, as Beijing's do.
-    sheltered: bool,
+    city: City,
     era: Era,
     /// The rooms beside the halls: the middle of each, its first side's direction and half its
     /// sides. And the piers in them.
@@ -196,6 +200,8 @@ struct BuiltHall {
     on_platform: [bool; 2],
     /// What carries its roof is not the usual rows of columns.
     own_columns: bool,
+    /// Its ceiling is a vault from wall to wall ([`vault`]), `height` high in the middle.
+    vaulted: bool,
     /// The routes that stop at it, where they are not all of the station's.
     routes: Vec<String>,
 }
@@ -270,7 +276,7 @@ impl Plan {
         let mut plan = Self {
             origin: DVec3::new(site.anchor.x, datum, site.anchor.y),
             design: station.design,
-            sheltered: station.division == Division::Beijing,
+            city: station.division.city(),
             era,
             chambers: joined::placed(&station.chambers, place),
             piers: Vec::new(),
@@ -316,7 +322,8 @@ impl Plan {
         for room in &station.chambers {
             plan.add_chamber(room, arrival, &place);
         }
-        for s in station.stairs.iter().filter(|s| s.is_open(era.year)) {
+        let open = station.stairs.iter().filter(|s| s.is_open(era.year));
+        for (index, s) in open.enumerate() {
             let at = place(s.at);
             let along = turn(s.dir).normalize();
             let top = ground(site.at(s.at)) - datum + f64::from(SIDEWALK_M);
@@ -340,6 +347,12 @@ impl Plan {
                 arrival: height,
                 street: Some(s.exit),
                 vaulted: false,
+                roofed: match plan.city {
+                    City::NewYork => false,
+                    City::Beijing | City::Shanghai => true,
+                    City::Seoul => seoul::has_canopy(era.year, index),
+                    City::Paris => index == 0 && paris::has_kiosk(station, era.year),
+                },
             };
             let end = s.run.max(length) + LANDING_M;
             let half = PASSAGE_HALF_M as f32;
@@ -370,7 +383,7 @@ impl Plan {
             let at = place(f.at);
             let foot = -station.halls[f.hall].depth as f32;
             let drop = f.drop as f32;
-            plan.runs.push(Run {
+            let mut run = Run {
                 top: Vec3::new(at.x, foot + drop, at.y),
                 along: turn(f.dir).normalize(),
                 length: drop / SLOPE as f32,
@@ -380,7 +393,12 @@ impl Plan {
                 arrival: station.height_m(f.hall) as f32,
                 street: None,
                 vaulted: station.design == Design::CityHall,
-            });
+                roofed: false,
+            };
+            if let Some(hall) = plan.hall_under(&run) {
+                run.arrival = hall.arrival(&run);
+            }
+            plan.runs.push(run);
         }
         if matches!(plan.design, Design::GrandCentral | Design::TimesSquare) {
             plan.piers = joined::piers(&plan, &plan.chambers);
@@ -481,12 +499,14 @@ impl Plan {
             own_columns: match self.design {
                 Design::CityHall => true,
                 Design::GrandCentral => index == 0,
-                _ => false,
+                _ => self.city == City::Paris,
             },
+            vaulted: self.city == City::Paris,
             routes: hall.routes.clone(),
         });
         let bore = match self.design {
             Design::CityHall => city_hall::BORE_M,
+            _ if self.city == City::Paris => vault::BORE_M,
             _ => height,
         };
         // The tracks between two platforms, or beside the outer one, run on together.
@@ -591,6 +611,11 @@ impl Plan {
 
     fn lay_ceilings(&mut self) {
         for space in &self.spaces {
+            if let Use::Hall(i) = space.kind
+                && self.halls[i].vaulted
+            {
+                continue;
+            }
             let top = space.floor + space.height;
             let mut pieces = vec![space.corners.to_vec()];
             // A lower room's ceiling, seen from a higher one, would lie across the stair.
@@ -661,9 +686,8 @@ impl Plan {
             for (p, [left, right]) in hall.platforms.iter().enumerate() {
                 let mid: Vec<Vec2> = left.iter().zip(right).map(|(a, b)| (a + b) / 2.0).collect();
                 let signs: Vec<Vec2> = spaced(&mid, SIGNS_EVERY_M).map(|s| s.0).collect();
-                let top = hall.floor + hall.height;
-                let y = top - DOWN_M;
                 let free = |(at, _): &(Vec2, Vec2)| {
+                    let y = hall.ceiling(*at) - DOWN_M;
                     signs.iter().all(|s| s.distance(*at) > CLEAR_M)
                         && !self.in_a_stair(*at, y - 0.5, y + 0.5)
                 };
@@ -676,6 +700,8 @@ impl Plan {
                         .iter()
                         .min_by(|a, b| a.0.distance(best).total_cmp(&b.0.distance(best)));
                     if let Some(&(at, dir)) = near.filter(|n| n.0.distance(best) < 12.0) {
+                        let top = hall.ceiling(at);
+                        let y = top - DOWN_M;
                         clocks.hang(Vec3::new(at.x, y, at.y), Vec3::new(dir.x, 0.0, dir.y), top);
                     }
                 }
@@ -757,10 +783,21 @@ impl Plan {
         rooms
     }
 
+    /// How high the wall over the foot of a stair goes that comes out under a vault.
+    fn over_foot(&self, run: &Run) -> Option<f32> {
+        let hall = self.hall_under(run)?;
+        Some(hall.floor + hall.height)
+    }
+
+    /// The vaulted hall that a stair inside comes down to.
+    fn hall_under(&self, run: &Run) -> Option<&BuiltHall> {
+        let to = |h: &&BuiltHall| h.vaulted && (h.floor - run.foot()).abs() < 0.1;
+        self.halls.iter().find(to).filter(|_| run.street.is_none())
+    }
+
     /// The stairs with roofs over them.
     fn shelters(&self) -> impl Iterator<Item = &Run> {
-        let roofed = |run: &&Run| self.sheltered && run.street.is_some();
-        self.runs.iter().filter(roofed)
+        self.runs.iter().filter(|r| r.roofed)
     }
 
     /// Everything the fly bumps into, in region metres.
@@ -842,6 +879,10 @@ impl Plan {
                     run.top.y - 0.1,
                 );
             }
+            if let Some(high) = self.over_foot(run) {
+                let end = run.length - wall / 2.0;
+                slab(at(end, -half), at(end, half), wall, run.soffit(end), high);
+            }
             // Its far end over the street, and the back of it under its top step.
             let far = run.open + wall / 2.0;
             slab(
@@ -857,22 +898,8 @@ impl Plan {
         for (a, b, thick, [low, high]) in self.shelters().flat_map(street::shelter_boxes) {
             slab(a, b, thick, low, high);
         }
-        let mut slabs: Vec<([Vec3; 3], f32)> = Vec::new();
+        let mut slabs = self.flats();
         let lift = |p: Vec2, y: f32| (self.world(p, y)).as_vec3();
-        for (piece, top, _) in &self.ceilings {
-            for i in 2..piece.len() {
-                let face = [piece[0], piece[i - 1], piece[i]];
-                slabs.push((face.map(|p| lift(p, top + WALL_M)), WALL_M));
-            }
-        }
-        for hall in &self.halls {
-            for piece in self.platform_tops(hall).into_iter().flatten() {
-                for i in 2..piece.len() {
-                    let face = [piece[0], piece[i - 1], piece[i]];
-                    slabs.push((face.map(|p| lift(p, hall.floor)), BED_M as f32));
-                }
-            }
-        }
         if self.design == Design::CityHall {
             slabs.extend(city_hall::shells(self).map(|(face, thick)| {
                 let up = Vec3::Y * thick;
@@ -913,6 +940,35 @@ impl Plan {
             bottom: SlabBottom::Depth(depth),
         }));
         out
+    }
+
+    /// The ceilings, the vaults and the platforms' tops as triangles, each with how thick it is
+    /// from there down.
+    fn flats(&self) -> Vec<([Vec3; 3], f32)> {
+        let mut found = Vec::new();
+        let mut fan = |corners: &[Vec3], thick: f32| {
+            let c: Vec<Vec3> = corners
+                .iter()
+                .map(|p| self.world(p.xz(), p.y).as_vec3())
+                .collect();
+            found.extend((2..c.len()).map(|i| ([c[0], c[i - 1], c[i]], thick)));
+        };
+        let level = |piece: &[Vec2], y: f32| -> Vec<Vec3> {
+            piece.iter().map(|p| Vec3::new(p.x, y, p.y)).collect()
+        };
+        for (piece, top, _) in &self.ceilings {
+            fan(&level(piece, top + WALL_M), WALL_M);
+        }
+        for hall in &self.halls {
+            for piece in self.platform_tops(hall).into_iter().flatten() {
+                fan(&level(&piece, hall.floor), BED_M as f32);
+            }
+            for piece in hall.vault(&self.runs) {
+                let raised = piece.corners.iter().map(|(p, _)| *p + Vec3::Y * WALL_M);
+                fan(&raised.collect::<Vec<_>>(), WALL_M);
+            }
+        }
+        found
     }
 
     /// Of [`Self::obstacles`], what stands up out of the street: the stairs' railings and walls.

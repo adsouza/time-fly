@@ -2,7 +2,7 @@
 
 A hall is an axis that may bend, with its platforms, tracks and walls at offsets to its left. Plans
 are in metres east and north of a :class:`Frame`'s origin. bake_subway.py bakes New York's stations
-from them and bake_beijing_subway.py Beijing's.
+from them and bake_city_subways.py the other cities'.
 """
 
 import math

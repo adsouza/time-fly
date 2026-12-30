@@ -5,7 +5,7 @@
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::transport::arrivals::{Arrival, TOLD};
-use timefly_core::transport::subway::beijing;
+use timefly_core::transport::subway::{City, cities};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Paint, rgb};
@@ -108,25 +108,54 @@ impl PlatformClocks {
                     let disc = Vec2::new(0.1 - HALF.x + 0.02, y);
                     face.disc(&mut paint, disc, 0.076, row.route, ink);
                     let left = disc.x + 0.12;
-                    let to = letters::shown(row.to, MOST);
-                    let at = |from: f32, text: &str| {
-                        Vec2::new(from + letters::width(text, LETTERS_M) / 2.0, y)
+                    let (to, height) = bound(row);
+                    let at = |from: f32, text: &str, height: f32| {
+                        Vec2::new(from + letters::width(text, height) / 2.0, y)
                     };
-                    face.write(&mut paint, &to, at(left, &to), LETTERS_M, 0.006, white);
-                    let when = match (row.minutes, beijing::line(row.route)) {
-                        (0, None) => "NOW".to_owned(),
-                        (m, None) => format!("{m} MIN"),
-                        // "Coming in", as Beijing's have it.
-                        (0, Some(_)) => "进站".to_owned(),
-                        (m, Some(_)) => format!("{m}分钟"),
-                    };
+                    let middle = at(left, &to, height);
+                    face.write(&mut paint, &to, middle, height, 0.006, white);
+                    let when = when(row);
                     let right = HALF.x - 0.07 - letters::width(&when, LETTERS_M);
-                    face.write(&mut paint, &when, at(right, &when), LETTERS_M, 0.006, amber);
+                    face.write(
+                        &mut paint,
+                        &when,
+                        at(right, &when, LETTERS_M),
+                        LETTERS_M,
+                        0.006,
+                        amber,
+                    );
                 }
             }
         }
         paint.mesh()
     }
+}
+
+/// When a train comes, as its city's clocks have it.
+fn when(row: &Row) -> String {
+    match (cities::city_of(row.route), row.minutes) {
+        (City::NewYork, 0) => "NOW".to_owned(),
+        (City::NewYork, m) => format!("{m} MIN"),
+        // "Coming in".
+        (City::Beijing | City::Shanghai, 0) => "进站".to_owned(),
+        (City::Beijing | City::Shanghai, m) => format!("{m}分钟"),
+        // "Arriving".
+        (City::Seoul, 0) => "도착".to_owned(),
+        (City::Seoul, m) => format!("{m}분"),
+        (City::Paris, m) => format!("{m:02} MN"),
+    }
+}
+
+/// The end of a train's line as short as a clock needs it, and how high its letters are there.
+fn bound(row: &Row) -> (String, f32) {
+    const ROOM_M: f32 = 1.3;
+    if cities::city_of(row.route) != City::Paris {
+        return (letters::shown(row.to, MOST), LETTERS_M);
+    }
+    let name = letters::shown(row.to, 24);
+    let short = name.replace("MAIRIE D", "M. D").replace("PORTE D", "P. D");
+    let height = letters::fit(&short, LETTERS_M, ROOM_M);
+    (short, height)
 }
 
 #[cfg(test)]
@@ -157,6 +186,21 @@ mod tests {
             let room = 2.0 * HALF.x - 0.24 - 0.07 - letters::width("10 MIN", LETTERS_M);
             assert!(letters::width(&shown, LETTERS_M) < room, "{shown}");
         }
+    }
+
+    #[test]
+    fn a_clock_speaks_its_citys_language() {
+        let told = |route, to, minutes| {
+            let row = Row { route, to, minutes };
+            (bound(&row).0, when(&row))
+        };
+        assert_eq!(told("A", "Far Rockaway-Mott Av", 0).1, "NOW");
+        assert_eq!(told("BJ2", "西直门", 3).1, "3分钟");
+        let (to, when) = told("PA12", "Mairie d'Aubervilliers", 3);
+        assert_eq!(
+            (to.as_str(), when.as_str()),
+            ("M. D'AUBERVILLIERS", "03 MN")
+        );
     }
 
     #[test]

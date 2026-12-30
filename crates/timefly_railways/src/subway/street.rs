@@ -5,16 +5,17 @@
 //! down is always open, and a red one that it is not, or that it is a way out only; many are only
 //! half coloured.
 //!
-//! Beijing's stairs go down under flat roofs with the station's name along the front
-//! ([`shelter`]), of concrete at first and of glass and metal in this century.
+//! Beijing's and Shanghai's stairs go down under flat roofs with the station's name along the front
+//! ([`shelter`]), of concrete at first and of glass and metal in this century. Paris's are in
+//! [`paris`].
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
-use timefly_core::transport::subway::{Design, Division, STAIR_HALF_M, STAIR_WALL_M, Station};
+use timefly_core::transport::subway::{City, Design, STAIR_HALF_M, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
-use super::paint::{ALL, Paint, STANDING, dim, rgb};
-use super::{Era, Plan, RAILING_M, Run, city_hall};
+use super::paint::{ALL, Colour, Paint, STANDING, dim, rgb};
+use super::{Era, Plan, RAILING_M, Run, city_hall, paris, seoul};
 
 /// How high (m) a stair's top step lies over the drawn ground: level with the paving.
 pub(super) const SIDEWALK_M: f32 = 0.24;
@@ -26,8 +27,8 @@ const GLOBE_M: f32 = 0.24;
 /// How high (m) over the top step the lamps reach.
 pub(super) const LAMPS_M: f32 = LAMP_M + GLOBE_M;
 const BALUSTER_EVERY_M: f32 = 0.16;
-/// A shelter's roof over a stair in Beijing: its height over the top step and its thickness, half
-/// its width, and how far it reaches out before that step and past the opening (m).
+/// A shelter's roof over a stair in Beijing, Shanghai or Seoul: its height over the top step and its
+/// thickness, half its width, and how far it reaches out before that step and past the opening (m).
 pub(super) const ROOF_M: f32 = 2.75;
 pub(super) const ROOF_THICK_M: f32 = 0.42;
 pub(super) const ROOF_HALF_M: f32 = STAIR_HALF_M as f32 + 0.45;
@@ -57,15 +58,21 @@ pub fn street(plan: &Plan, station: &Station, era: Era, sun: Vec3) -> Street {
         let Some(exit) = run.street else {
             continue;
         };
-        if station.division == Division::Beijing {
-            shelter(&mut iron, &mut globes, run, station, era);
-            continue;
+        match plan.city {
+            City::Beijing | City::Shanghai => {
+                let style = Shelter::of(plan.city, era);
+                shelter((&mut iron, &mut globes), run, station, era, &style);
+            }
+            City::Seoul => seoul::entrance((&mut iron, &mut globes), run, station, era),
+            City::Paris => paris::entrance((&mut iron, &mut globes), run, station, era, i),
+            City::NewYork => {
+                railing(&mut iron, run);
+                lamps(&mut iron, &mut globes, run, era, exit, i);
+                sign(&mut iron, run, station, era, exit);
+            }
         }
-        railing(&mut iron, run);
-        lamps(&mut iron, &mut globes, run, era, exit, i);
-        sign(&mut iron, run, station, era, exit);
     }
-    if plan.sheltered {
+    if plan.city != City::NewYork {
         iron.part_from_sun(sun, SHADE, &mut globes);
     }
     Street {
@@ -89,15 +96,66 @@ pub(super) fn shelter_boxes(run: &Run) -> impl Iterator<Item = (Vec2, Vec2, f32,
     std::iter::once(roof).chain(posts.into_iter().flatten())
 }
 
-/// A stair's walls, posts and roof in Beijing, with the station's name over the way in.
-fn shelter(iron: &mut Paint, globes: &mut Paint, run: &Run, station: &Station, era: Era) {
-    let modern = era.year >= 2000;
-    let [frame, wall, roof] = if modern {
-        [0x8f9599, 0xa9c0c8, 0xd4d7d8]
-    } else {
-        [0xb9b2a0, 0xcfc8b6, 0xddd8c8]
+/// How a city's shelters look.
+pub(super) struct Shelter {
+    /// Panes in a slender frame, not walls of concrete.
+    pub modern: bool,
+    /// The frame's colour, the walls' and the roof's.
+    pub parts: [Colour; 3],
+    /// The board with the station's name and its letters.
+    pub board: [Colour; 2],
+    /// What the sides say, and its colour.
+    pub word: &'static str,
+    pub word_ink: Colour,
+    /// A round badge before the name, its letter and its colours; else the line's number.
+    pub badge: Option<(&'static str, [Colour; 2])>,
+}
+
+impl Shelter {
+    /// Beijing's and Shanghai's.
+    fn of(city: City, era: Era) -> Self {
+        let [blue, white, red] = [0x1d3f7c, 0xf6f6f2, 0xc8202c].map(rgb);
+        if city == City::Shanghai {
+            return Self {
+                modern: true,
+                parts: [0x9aa0a4, 0xb4c8cc, 0xe4e6e6].map(rgb),
+                board: [white, rgb(0x1c1e20)],
+                word: "上海地铁",
+                word_ink: red,
+                badge: Some(("M", [red, white])),
+            };
+        }
+        let old = Self {
+            modern: false,
+            parts: [0xb9b2a0, 0xcfc8b6, 0xddd8c8].map(rgb),
+            board: [rgb(0xddd8c8), rgb(0xa8281f)],
+            word: "地铁",
+            word_ink: rgb(0xa8281f),
+            badge: None,
+        };
+        if era.year < 2000 {
+            return old;
+        }
+        Self {
+            modern: true,
+            parts: [0x8f9599, 0xa9c0c8, 0xd4d7d8].map(rgb),
+            board: [blue, white],
+            word_ink: blue,
+            ..old
+        }
     }
-    .map(rgb);
+}
+
+/// A stair's walls, posts and roof, with the station's name over the way in.
+pub(super) fn shelter(
+    (iron, globes): (&mut Paint, &mut Paint),
+    run: &Run,
+    station: &Station,
+    era: Era,
+    style: &Shelter,
+) {
+    let modern = style.modern;
+    let [frame, wall, roof] = style.parts;
     let line = letters::route(&station.routes[0]).map(rgb);
     let y = run.top.y;
     let along = up(run.along);
@@ -159,11 +217,7 @@ fn shelter(iron: &mut Paint, globes: &mut Paint, run: &Run, station: &Station, e
         along: up(run.along.perp()),
         out: -along,
     };
-    let (ground, ink) = if modern {
-        (rgb(0x1d3f7c), rgb(0xf6f6f2))
-    } else {
-        (roof, rgb(0xa8281f))
-    };
+    let [ground, ink] = style.board;
     let wide = ROOF_HALF_M;
     let tall = ROOF_THICK_M / 2.0;
     front.panel(iron, Vec2::ZERO, Vec2::new(wide, tall), 0.006, ground);
@@ -174,15 +228,15 @@ fn shelter(iron: &mut Paint, globes: &mut Paint, run: &Run, station: &Station, e
         0.01,
         line[0],
     );
-    let name = letters::shown(station.sign(), 12);
+    let name = letters::shown(station.sign(era.year), 12);
     let fit = |text: &str, most: f32| most.min(most * wide * 1.3 / letters::width(text, most));
     let under = letters::shown(&station.name, 24);
     let ahead = Board {
         centre: front.centre + front.out * 0.01,
         ..front
     };
-    let route = &station.routes[0];
-    ahead.disc(iron, Vec2::new(0.24 - wide, 0.02), 0.13, route, line);
+    let (badge, colours) = style.badge.unwrap_or((&station.routes[0], line));
+    ahead.disc(iron, Vec2::new(0.24 - wide, 0.02), 0.13, badge, colours);
     ahead.write(
         iron,
         &name,
@@ -213,14 +267,7 @@ fn shelter(iron: &mut Paint, globes: &mut Paint, run: &Run, station: &Station, e
             0.01,
             line[0],
         );
-        board.write(
-            iron,
-            "地铁",
-            Vec2::ZERO,
-            0.17,
-            0.01,
-            if modern { ground } else { ink },
-        );
+        board.write(iron, style.word, Vec2::ZERO, 0.17, 0.01, style.word_ink);
     }
 }
 
