@@ -112,8 +112,9 @@ fn building(
         height_m,
     );
     // A mausoleum in a cemetery or a pavilion in a park, not a block of flats (Tony's
-    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render; a school with classroom windows; churches, mosques,
-    // temples, synagogues, fire/police stations and water towers in their own kits.
+    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render; a school with
+    // classroom windows; churches, mosques, temples, synagogues, fire/police stations and water
+    // towers in their own kits.
     if let Some(kind) = used {
         let (shape, form) = (b.footprint, b.form);
         building_uses::restyle(&mut b, kind, lat, lon);

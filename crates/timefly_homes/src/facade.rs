@@ -479,16 +479,18 @@ mod tests {
             "let radius = bay * select(0.245, 0.30, door);",
             // `facade_colour`
             "let h = select(height, height * 0.75, house);",
-            "round(span / select(3.25, 1.55, tower))",
-            "let floors = max(1.0, round(h / select(3.1, 3.6, tower)));",
-            "let wide = !house && h > 8.0 && (style & 4u) != 0u;",
-            "let margin = select(select(0.215, 0.105, wide || sliding), 0.04, tower);",
+            // (`classes` are a school's walls, which no home has.)
+            "let room = select(select(vec2<f32>(3.25, 3.1), vec2<f32>(1.55, 3.6), tower), CLASSROOM_M, classes);",
+            "let floors = max(1.0, round(h / room.y));",
+            "let wide = !house && !classes && h > 8.0 && (style & 4u) != 0u;",
+            "let margin = select(select(select(0.215, 0.105, wide || sliding), 0.04, tower), 0.09, classes);",
             "let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);",
-            "let head = select(0.82, 0.94, tower);",
-            "let bays = select(max(1.0, round(span / select(3.25, 1.55, tower))), 7.0, balcony != 0u);",
+            "let head = select(select(0.82, 0.94, tower), 0.88, classes);",
+            "let bays = select(max(1.0, round(span / room.x)), 7.0, balcony != 0u);",
             "let sliding = balcony != 0u && floor_id > 0u && (bay == 1u || bay == 5u);",
             "let up = filtered_band(uv.y, pixel.y, 1.0, select(sill, 0.055, sliding), head);",
-            "let modern = balcony != 0u || house",
+            "let classes = code == CLASSROOMS && u32(in.part.x) == 0u && abs(face.y) < 0.5;",
+            "let modern = classes || balcony != 0u || house",
             "out.openings.y = scale.x * 0.5;",
             "if front && floor_id == 0u && bay == u32(bays * 0.5) {",
             "return (word >> 22u) ^ word;",
@@ -501,6 +503,22 @@ mod tests {
         assert!(shader.contains(&format!("const TWO_STOREYS_M: f32 = {TWO_STOREYS_M:?};")));
         assert!(shader.contains(&format!("const LOW_ROWHOUSE_M: f32 = {LOW_ROWHOUSE_M:?};")));
         assert!(shader.contains(&format!("const FACADE_TOWER_M: f32 = {TOWER_M:?};")));
+    }
+
+    /// Its twin leaves out a school's classroom windows, as no school opens as a home.
+    #[test]
+    fn no_school_is_a_home() {
+        use timefly_settlement::meshes::MESHES;
+        for name in [
+            "School",
+            "BoardSchool",
+            "WoodenSchool",
+            "SchoolFront",
+            "SchoolWing",
+        ] {
+            let mesh = MESHES.iter().position(|m| *m == name).expect(name) as u16;
+            assert_eq!(crate::shell::shell(mesh, Vec3::splat(20.0)), None, "{name}");
+        }
     }
 
     /// A marble front's storeys are the high-stoop one's squeezed; one of two storeys has nothing
