@@ -20,6 +20,7 @@ use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
+use timefly_geom::bathers::Bather;
 use timefly_geom::caulkers::Caulker;
 use timefly_geom::swings::Swing;
 
@@ -178,6 +179,8 @@ pub enum Finish {
     /// A lake's surface: small ripples that drift over it and mirror the sky at a low view. Its
     /// colour is the deep water's.
     Pond,
+    /// A swimming pool's: the same over what is under it, which shows through.
+    Pool,
     /// The skin of Las Vegas's Sphere: a ball that is one screen of lights, showing one picture
     /// after another. Its colour is the dark between the lights.
     Screen,
@@ -221,6 +224,8 @@ pub struct Model {
     pub swings: Vec<Swing>,
     /// The people at work on a ship in it ([`timefly_geom::caulkers`]), drawn apart from the parts.
     pub crew: Vec<Caulker>,
+    /// The people at its swimming pools ([`timefly_geom::bathers`]), drawn apart from the parts.
+    pub bathers: Vec<Bather>,
     /// Its calculating engines at work ([`crate::difference_engine`]), whose moving parts are
     /// drawn apart from the parts.
     pub engines: Vec<Engine>,
@@ -319,6 +324,7 @@ impl Model {
         self.jets.extend(other.jets);
         self.swings.extend(other.swings);
         self.crew.extend(other.crew);
+        self.bathers.extend(other.bathers);
         self.engines.extend(other.engines);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
@@ -382,6 +388,12 @@ impl Model {
             yaw: one.yaw - yaw,
             ..one
         }));
+        self.bathers
+            .extend(other.bathers.into_iter().map(|one| Bather {
+                at: place(one.at),
+                yaw: one.yaw - yaw,
+                ..one
+            }));
         self.engines
             .extend(other.engines.into_iter().map(|e| e.placed(place, yaw)));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {

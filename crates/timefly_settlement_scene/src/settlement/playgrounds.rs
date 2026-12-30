@@ -39,7 +39,11 @@ use bevy::prelude::*;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
+use timefly_core::geo::render_to_geo;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::play_statues::Animal;
+use timefly_core::settlement::skins::peoples_at;
+use timefly_geom::people::Skins;
 pub use timefly_settlement::playgrounds::*;
 
 /// The playgrounds built near the camera: each one's entity, by its tile's entity and its index
@@ -62,7 +66,7 @@ pub(super) fn draw(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut drawn: Local<Drawn>,
 ) {
-    let Some(view) = view else {
+    let (Some(view), Some(source)) = (view, tiles.source()) else {
         return;
     };
     let camera = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
@@ -85,6 +89,7 @@ pub(super) fn draw(
             (&mut meshes, &mut materials),
             &mut drawn,
             (id.0, anchor, p),
+            skins_at(p, &source.grid),
         );
         drawn.built.insert(id, parent);
     }
@@ -118,6 +123,13 @@ fn sort_tile<'a>(
     }
 }
 
+/// How light and dark the children about `p` are, at the date of its region.
+fn skins_at(p: &PlacedPlayground, grid: &RegionGrid) -> Skins {
+    let [x, z] = p.play.park.centre;
+    let geo = render_to_geo(grid.spec.frame().local_to_dir(x, z));
+    Skins(peoples_at(geo, grid.spec.snapshot))
+}
+
 /// Builds playground `p` of the tile at `anchor` under the tile's entity: one mesh per colour,
 /// its materials shared by colour, and its animals.
 fn build(
@@ -125,11 +137,12 @@ fn build(
     (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
     shared: &mut Drawn,
     (tile, anchor, p): (Entity, DVec2, &PlacedPlayground),
+    skins: Skins,
 ) -> Entity {
     let parent = commands
         .spawn((p.transform(anchor), Visibility::Inherited, ChildOf(tile)))
         .id();
-    let seats = seats(p);
+    let seats = seats(p, skins);
     if !seats.is_empty() {
         commands.entity(parent).insert(crate::swings::Swings(seats));
     }

@@ -334,6 +334,12 @@ const BLUE_MOTORWAYS: &[&str] = &[
     "Kazakhstan",
 ];
 
+/// The language the people at `geo` read in `year`, as their region speaks it; none where
+/// [`sign_place`] finds no one who writes it.
+pub fn spoken(geo: GeoDir, year: YearCe) -> Option<StreetVoice> {
+    Some(voice(&sign_place(geo, year)?, year))
+}
+
 /// The street signs of the place at `geo` in `year`; none where [`sign_place`] finds no one to
 /// write them.
 pub fn street_signs(geo: GeoDir, year: YearCe) -> Option<StreetSigns> {

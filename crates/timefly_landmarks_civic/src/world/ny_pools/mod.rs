@@ -1,11 +1,12 @@
 //! New York's eleven outdoor pools of 1936, opened one after another through that summer with
 //! money and labour from the Works Progress Administration: the basins, the bathhouses, the
-//! stands, and what became of each.
+//! stands, what became of each, and the people who swim there.
 //!
 //! Each plan is measured in metres from the middle of its main pool, `+x` along the pool and `+z`
 //! to the right of it, on orthophotos of 2011 to 2024 (USDA NAIP) laid over the heights of the
 //! 2013-14 lidar survey (USGS 3DEP). `landmarks.json` holds each one's bearing.
 mod basins;
+mod crowd;
 mod halls;
 mod plans;
 #[cfg(test)]
@@ -38,6 +39,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     let phase = s.phase?;
     let mut own = Site::new(s.lod, s.phase, false);
     (pool.draw)(&mut own, phase)?;
+    crowd::settle(&mut own);
     s.m.extend_placed(own.0.m, -pool.middle(), 0.);
     s.m.batch_flat_parts();
     Some(())

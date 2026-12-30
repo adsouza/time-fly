@@ -16,8 +16,11 @@ pub fn footprint(s: Species) -> (f32, f32, f32, f64) {
         Gastornis | TerrorBird | Kangaroo => (-1.85, 1.4, 0.55, 0.09),
         Smilodon | CaveLion | MarsupialLion => (-2.1, 1.62, 0.84, 0.09),
         Megalania => lizards::footprint(lizards::Lizard::Megalania),
+        Gomphotherium => giants::footprint(s).expect("a giant"),
         s if s.family() => (-2.55, 4.8, 1.3, 0.16),
-        _ => (-2.3, 2.85, 1.25, 0.13),
+        _ => giants::footprint(s)
+            .or_else(|| great_birds::footprint(s))
+            .unwrap_or((-2.3, 2.85, 1.25, 0.13)),
     }
 }
 
@@ -47,6 +50,13 @@ fn tusks(b: &mut Builder, s: Species, root: Vec3) {
                 p(-0.61, -0.97, 0.38),
             ],
             StraightTusk => vec![p(0., 0., 0.34), p(1.2, -0.58, 0.58), p(2.58, -0.85, 0.83)],
+            // The stegodon's run side by side, so close that its trunk hung over one of them.
+            Stegodon => vec![
+                p(0., 0., 0.33),
+                p(0.95, -0.62, 0.35),
+                p(1.95, -0.86, 0.33),
+                p(2.85, -0.68, 0.29),
+            ],
             Mastodon => vec![
                 p(0., 0., 0.32),
                 p(0.73, -0.38, 0.5),
@@ -204,6 +214,7 @@ fn elephant(s: Species) -> Model {
         SteppeMammoth => [145, 113, 88],
         Columbian => [153, 130, 109],
         Deinotherium => [107, 120, 112],
+        Stegodon => [116, 104, 94],
         _ => [128, 122, 115],
     };
     let look = Motion::Head(Vec3::new(1.27, h + 0.42, 0.), Style::Elephant);
@@ -1020,8 +1031,11 @@ pub fn model(s: Species) -> Model {
         Megalania => lizards::model(lizards::Lizard::Megalania),
         Gastornis | TerrorBird | GroundSloth => upright(s),
         Smilodon | CaveLion | CaveBear | MarsupialLion => sleeper(s),
-        s if s.family() => elephant(s),
-        _ => beast(s),
+        s => match giants::model(s).or_else(|| great_birds::model(s)) {
+            Some(model) => model,
+            None if s.family() => elephant(s),
+            None => beast(s),
+        },
     };
     skinned(model, skin(s))
 }
@@ -1036,10 +1050,14 @@ fn skin(s: Species) -> coat::Skin {
         SteppeMammoth | Woolly | Mastodon | CaveBear | GroundSloth | Bison => Shag,
         // The warm-climate elephants and the brontothere were thick-skinned and near hairless;
         // the glyptodont's skin shows only between its shell's plates.
-        EarlyMammoth | StraightTusk | Columbian | Deinotherium | Megacerops | Glyptodont => Hide,
+        EarlyMammoth | StraightTusk | Columbian | Deinotherium | Stegodon | Megacerops
+        | Glyptodont => Hide,
         Megalania => FineScales,
         Daeodon | Moropus | GiantDeer | Rhino | CaveLion | Diprotodon | Kangaroo | Smilodon
         | Aurochs | Buffalo | MarsupialLion => Fur,
+        _ => giants::skin(s)
+            .or_else(|| great_birds::skin(s))
+            .expect("every animal has a skin"),
     }
 }
 
@@ -1089,7 +1107,15 @@ mod tests {
             choose(35e6, Americas, 44., -103., Steppe, 100),
             Some(Megacerops)
         );
-        assert_eq!(choose(35e6, Africa, 20., 10., Steppe, 100), None);
+        assert_eq!(
+            choose(35e6, Africa, 20., 10., Steppe, 100),
+            Some(Arsinoitherium)
+        );
+        // Nothing is known of Madagascar's or New Zealand's land animals of the time, and
+        // Antarctica had none once its ice had come.
+        assert_eq!(choose(35e6, Africa, -24., 42., Steppe, 100), None);
+        assert_eq!(choose(35e6, Australia, -51., 172., Steppe, 100), None);
+        assert_eq!(choose(20e6, Antarctica, -75., 60., Tundra, 100), None);
         assert_eq!(choose(21_000., Eurasia, 60., 80., IceCap, 100), None);
     }
     #[test]
@@ -1122,8 +1148,16 @@ mod tests {
                 (Eurasia, 49., 12.),
                 (Africa, -15., 24.),
                 (Australia, -28., 144.),
+                (Antarctica, -68., -60.),
+                (Eurasia, 45., 105.),
+                (Eurasia, 12., 105.),
+                (Eurasia, 50., 60.),
+                (Eurasia, 34., 88.),
+                (Eurasia, 72., 100.),
+                (Australia, -45., 170.),
+                (Africa, -20., 46.),
             ] {
-                for biome in [Steppe, TemperateBroadleaf] {
+                for biome in [Steppe, TemperateBroadleaf, Tundra] {
                     for seed in 0..160 {
                         if let Some(s) = choose(age, c, lat, lon, biome, seed) {
                             seen[s as usize] = true;
@@ -1147,5 +1181,82 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// Whether `s` can turn up at a place.
+    fn lives(s: Species, age: f64, c: Continent, lat: f64, lon: f64, b: BiomeClass) -> bool {
+        (0..2_000).any(|seed| choose(age, c, lat, lon, b, seed) == Some(s))
+    }
+
+    #[test]
+    fn every_land_with_fossils_has_its_giant_from_fifty_million_years_ago_on() {
+        for (s, age, c, lat, lon) in [
+            (Uintatherium, 50e6, Americas, 45., -95.),
+            (Coryphodon, 50e6, Americas, 75., -70.),
+            (Coryphodon, 50e6, Eurasia, 45., 105.),
+            (Numidotherium, 50e6, Africa, 20., 5.),
+            (Numidotherium, 50e6, Eurasia, 12., 40.),
+            (Carodnia, 50e6, Americas, -25., -40.),
+            (Notiolofos, 35e6, Antarctica, -65., -60.),
+            (GiantRhino, 35e6, Eurasia, 43., 108.),
+            (Embolotherium, 35e6, Eurasia, 43., 108.),
+            (Palaeotherium, 35e6, Eurasia, 44., 2.),
+            (Arsinoitherium, 35e6, Eurasia, 15., 45.),
+            (Astrapothere, 20e6, Americas, -45., -65.),
+            (Gomphotherium, 20e6, Eurasia, 45., 10.),
+            (Gomphotherium, 10e6, Americas, 40., -100.),
+            (Deinotherium, 20e6, Africa, 0., 33.),
+            (Dromornis, 10e6, Australia, -30., 134.),
+            (Moa, 5e6, Australia, -44., 171.),
+            (ElephantBird, 20e6, Africa, -20., 45.),
+        ] {
+            assert!(lives(s, age, c, lat, lon, TemperateBroadleaf), "{s:?}");
+        }
+    }
+
+    #[test]
+    fn the_older_deserts_are_seldom_crossed_and_the_ice_ages_never() {
+        let met = |age, lat, lon, b| {
+            let seeds = 0..9_000;
+            (seeds.filter(|&s| choose(age, Africa, lat, lon, b, s).is_some())).count()
+        };
+        let (desert, steppe) = (met(20e6, 20., 10., HotDesert), met(20e6, 20., 10., Steppe));
+        assert!(desert > 0 && desert * 2 < steppe, "{desert} of {steppe}");
+        assert_eq!(met(300_000., 20., 10., HotDesert), 0);
+    }
+
+    #[test]
+    fn the_ice_ages_cold_lands_have_their_cattle_and_rhinoceros() {
+        for age in [1e6, 300_000., 50_000., 2_000., 0.] {
+            assert!(lives(Yak, age, Eurasia, 34., 88., Tundra), "{age}");
+            assert!(lives(Muskox, age, Americas, 73., -110., Tundra), "{age}");
+        }
+        // Not down on the plains of the Ganges, nor in Siberia today.
+        assert!(!lives(Yak, 0., Eurasia, 28.5, 78., Steppe));
+        assert!(!lives(Muskox, 0., Eurasia, 73., 100., Tundra));
+        for age in [1e6, 300_000., 50_000.] {
+            assert!(
+                lives(Elasmotherium, age, Eurasia, 50., 60., Steppe),
+                "{age}"
+            );
+        }
+        assert!(!lives(Elasmotherium, 21_000., Eurasia, 50., 60., Steppe));
+        assert!(lives(
+            StraightTusk,
+            300_000.,
+            Africa,
+            0.,
+            35.,
+            MonsoonSavanna
+        ));
+        assert!(lives(Stegodon, 1e6, Eurasia, 14., 102., MonsoonSavanna));
+    }
+
+    #[test]
+    fn the_great_birds_of_the_islands_outlast_the_ice_age_and_not_the_people() {
+        assert!(lives(Moa, 1_000., Australia, -44., 171., Steppe));
+        assert!(!lives(Moa, 500., Australia, -44., 171., Steppe));
+        assert!(lives(ElephantBird, 2_000., Africa, -24., 45., Steppe));
+        assert!(!lives(ElephantBird, 500., Africa, -24., 45., Steppe));
     }
 }

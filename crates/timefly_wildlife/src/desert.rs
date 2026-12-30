@@ -13,6 +13,21 @@ use timefly_core::{
 pub const BASE: usize = herds::LIONESS + 1;
 use timefly_core::fauna::{Camel, camel_range};
 
+/// Whether `kind` is a camel's model.
+pub fn is_camel(kind: usize) -> bool {
+    kind == BASE + Camel::Dromedary as usize || kind == BASE + Camel::Bactrian as usize
+}
+
+/// A camel's tail, nose and half-width (m), and how uneven the ground may be under it.
+pub const CAMEL: (f32, f32, f32, f64) = (-1.24, 2.22, 0.5, 0.085);
+/// Where its neck leaves its chest and its head its neck. It turns both to look, and pumps the neck
+/// as it walks, the head held level.
+pub const NECK: roam::Neck = roam::Neck {
+    root: Vec3::new(0.82, 1.45, 0.),
+    poll: Vec3::new(1.63, 2.32, 0.),
+    down: [0.5, -0.5],
+};
+
 pub fn sand(g: &RegionGrid, p: DVec2) -> bool {
     let (x, z) = (p.x, p.y);
     if !desert_floor(g, x, z) {
@@ -31,6 +46,11 @@ pub fn sand(g: &RegionGrid, p: DVec2) -> bool {
     let dx = blended_height_m(g, x + 1., z) - blended_height_m(g, x - 1., z);
     let dz = blended_height_m(g, x, z + 1.) - blended_height_m(g, x, z - 1.);
     dx.hypot(dz) < DUNE_SLOPE[0] + DUNE_SLOPE[1]
+}
+
+/// Whether the tile of `seed` about `c` may have a [`caravan`].
+pub fn may_have_caravan(g: &RegionGrid, c: DVec2, seed: u32) -> bool {
+    herds::mix(seed).is_multiple_of(13) && g.spec.snapshot.is_recent() && sand(g, c)
 }
 
 pub fn caravan(h: &herds::Habitat<'_>, seed: u32) -> Vec<(usize, DVec3, f32, f32)> {
@@ -106,7 +126,7 @@ pub fn camel(two: bool) -> Model {
     skinned(camel_bare(two), skin)
 }
 fn camel_bare(two: bool) -> Model {
-    let (mut coat, mut dark, mut face, mut features, mut jaw) = (
+    let (mut coat, mut neck, mut face, mut features, mut jaw) = (
         Builder::default(),
         Builder::default(),
         Builder::default(),
@@ -129,18 +149,21 @@ fn camel_bare(two: bool) -> Model {
             v(r * 0.61, 0.303, 0.262),
         );
     }
-    cenozoic::curve(
-        &mut coat,
-        &[
-            v(0.65, 1.55, 0.),
-            v(1.072, 1.36, 0.),
-            v(1.367, 1.535, 0.),
-            v(1.48, 2.117, 0.),
-            v(1.63, 2.32, 0.),
-        ],
-        0.32,
-        0.164,
-    );
+    // The chest and the rump that the legs hang from.
+    oval(&mut coat, v(0.6, 1.43, 0.), v(0.62, 0.42, 0.365));
+    oval(&mut coat, v(-0.68, 1.47, 0.), v(0.42, 0.4, 0.365));
+    // Down from the chest and up again to the head.
+    let throat = [
+        (v(0.74, 1.46, 0.), 0.31),
+        (v(0.88, 1.42, 0.), 0.335),
+        (v(1.08, 1.41, 0.), 0.3),
+        (v(1.28, 1.46, 0.), 0.245),
+        (v(1.41, 1.65, 0.), 0.215),
+        (v(1.48, 1.89, 0.), 0.19),
+        (v(1.55, 2.13, 0.), 0.172),
+        (v(1.66, 2.33, 0.), 0.16),
+    ];
+    tube(&mut neck, &throat, 0.92);
     // The tail and its tuft, swishing at the flies.
     let mut tail = Builder::default();
     let root = v(-0.91, 1.63, 0.);
@@ -151,24 +174,11 @@ fn camel_bare(two: bool) -> Model {
         0.029,
     );
     oval(&mut tail, v(-1.21, 0.7, 0.), v(0.064, 0.142, 0.067));
-    let pivot = v(1.63, 2.32, 0.);
     oval(&mut face, v(1.739, 2.371, 0.), v(0.284, 0.214, 0.197));
     oval(&mut face, v(1.984, 2.325, 0.), v(0.228, 0.121, 0.156));
     oval(&mut jaw, v(1.958, 2.21, 0.), v(0.217, 0.078, 0.141));
     for d in [-1., 1.] {
         let p = |x, y, z: f32| v(x, y, z * d);
-        for side in [-1., 1.] {
-            let hip = p(0.74 * side, 1.44, 0.251);
-            let knee = p(0.832 * side, 0.696, 0.321);
-            let foot = p(0.808 * side + 0.061, 0.078, 0.329);
-            oval(&mut coat, hip, v(0.26, 0.397, 0.19));
-            taper(&mut coat, hip, knee, 0.178, 0.081);
-            oval(&mut coat, knee, v(0.101, 0.125, 0.093));
-            taper(&mut coat, knee, foot, 0.073, 0.055);
-            for z in [-0.048, 0.048] {
-                oval(&mut dark, foot + v(0.055, 0., z), v(0.155, 0.081, 0.059));
-            }
-        }
         oval(&mut features, p(1.82, 2.434, 0.176), Vec3::splat(0.042));
         oval(
             &mut features,
@@ -183,15 +193,27 @@ fn camel_bare(two: bool) -> Model {
             0.022,
         );
     }
-    let look = Motion::Head(pivot, Style::Grazer);
-    vec![
-        (painted(coat, colour), Motion::Breathe),
-        (painted(dark, [90, 57, 33]), Motion::Still),
+    let look = Motion::Head(NECK.root, Style::Grazer);
+    let mut model = vec![
+        (painted(coat, colour), Motion::Heave(1.5)),
+        (painted(neck, colour), Motion::Neck),
         (painted(face, colour), look),
         (painted(features, [44, 31, 25]), look),
         (painted(jaw, colour), Motion::Chew(v(1.77, 2.22, 0.))),
         (painted(tail, [90, 57, 33]), Motion::Swish(root, false)),
-    ]
+    ];
+    let stand = legs::Stand {
+        make: legs::Make::Cushions,
+        shoulder: [0.7, 1.44],
+        hip: [-0.76, 1.46],
+        wide: 0.24,
+        astride: 0.24,
+        thick: 0.08,
+    };
+    for leg in legs::four(&stand) {
+        leg.feathered(&mut model, colour, colour, [90, 57, 33]);
+    }
+    model
 }
 
 pub const TAIL: Vec3 = Vec3::new(-0.058, 0.029, 0.);

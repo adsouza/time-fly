@@ -7,9 +7,11 @@
 use crate::prelude::*;
 use bevy_mesh::Mesh;
 use std::f32::consts::TAU;
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::deep_time::{CalendarYear, YearsBp};
+use timefly_core::geo::latlon_to_geo;
+use timefly_core::settlement::skins::peoples_at;
 use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Figure, Folk, HEAD_M, Hat, Head, Headgear, Look};
+use timefly_geom::people::{Figure, Folk, HEAD_M, Hat, Head, Headgear, Look, Skins};
 use timefly_geom::{Builder, taper, vertex_colour};
 
 pub mod bales;
@@ -89,25 +91,12 @@ impl Driver {
             [104, 124, 92],
             [150, 140, 124],
         ];
-        let within = |south: f64, north: f64, west: f64, east: f64| {
-            (south..north).contains(&lat) && (west..east).contains(&lon)
-        };
-        let africa = within(-35., 16., -18., 52.);
-        let south_asia = within(5., 32., 66., 92.);
-        let skin = if africa {
-            [0.6, 1.0]
-        } else if south_asia {
-            [0.4, 0.85]
-        } else if within(-56., 32.5, -118., -34.) || within(12., 42., -18., 66.) {
-            [0.2, 0.65]
-        } else if within(-11., 54., 92., 146.) {
-            [0.0, 0.4]
-        } else {
-            [0.0, 0.8]
-        };
         let seed = u64::from(roll.to_bits());
         let folk = Folk {
-            skin,
+            skin: Skins(peoples_at(
+                latlon_to_geo(lat, lon),
+                YearsBp::of_year(year.get()),
+            )),
             ..Folk::everyone(year.get()).women(0.3)
         };
         // Those out in the sun wear straw with a wide brim.

@@ -4,17 +4,19 @@ use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use bevy_math::{Vec3, Vec3Swizzles};
-use bevy_mesh::Mesh;
+use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Build, SHUT};
 
-use super::{CUTS, Doing, Noise, Person, Shape};
+use super::campfire::campfire;
+use super::{CUTS, Doing, Noise, Person, Prop, Shape};
 use crate::build::Hour;
 use crate::build_tests::{cases, made};
 use crate::market::tests::opened;
 use crate::shop::{FLOOR_Y, Shop, Trade, shop_room};
+use crate::style::Place;
 
 /// What is done only by those who work in a shop.
 const WORK: [Doing; 6] = [
@@ -102,6 +104,20 @@ fn shops() -> &'static [(Trade, Home)] {
     })
 }
 
+/// The camps of foragers, with who is round their fires.
+fn camps() -> &'static [Home] {
+    static CAMPS: OnceLock<Vec<Home>> = OnceLock::new();
+    CAMPS.get_or_init(|| {
+        let of = |(place, seed, shelters): (Place, u32, usize)| Home {
+            year: place.year,
+            people: campfire(&place, seed, shelters, &|_| 0.0).people,
+            floors: vec![0.0],
+            tops: Vec::new(),
+        };
+        super::campfire::tests::camps().map(of).collect()
+    })
+}
+
 /// The faces of `meshes` that face up near someone.
 fn near<'a>(meshes: impl Iterator<Item = &'a Mesh>, people: &[(Person, Shape)]) -> Vec<[Vec3; 4]> {
     let close = |c: &[Vec3; 4]| {
@@ -115,6 +131,7 @@ fn near<'a>(meshes: impl Iterator<Item = &'a Mesh>, people: &[(Person, Shape)]) 
 fn everyone() -> impl Iterator<Item = (&'static Home, &'static Person, &'static Shape)> {
     (homes().iter())
         .chain(shops().iter().map(|s| &s.1))
+        .chain(camps())
         .flat_map(|h| h.people.iter().map(move |(p, s)| (h, p, s)))
 }
 
@@ -142,7 +159,7 @@ fn tops(mesh: &Mesh) -> Vec<[Vec3; 4]> {
 }
 
 #[test]
-fn some_homes_have_people_in_and_together_they_do_everything_there_is_to_do() {
+fn some_homes_have_people_in_and_with_the_camps_they_do_everything_there_is_to_do() {
     let lived_in = homes().iter().filter(|h| !h.people.is_empty()).count();
     let share = lived_in as f32 / homes().len() as f32;
     assert!((0.35..0.95).contains(&share), "{share}");
@@ -489,4 +506,48 @@ fn butchers_dice_joints_and_take_the_next_from_the_pile() {
         }
     }
     assert!(butchers > 0);
+}
+
+/// Newspapers are read by grown-ups, once their region has them, and books still are.
+#[test]
+fn some_read_newspapers_where_there_are_any() {
+    let (mut papers, mut books, mut front) = (0, 0, BTreeSet::new());
+    for (home, one, shape) in everyone().filter(|p| p.1.doing == Doing::Read) {
+        let Some(words) = &shape.words else {
+            assert_eq!(one.held, Some(Prop::Book));
+            books += 1;
+            continue;
+        };
+        papers += 1;
+        assert_eq!(one.held, Some(Prop::Newspaper));
+        assert!(home.year >= YearCe(1750.0), "{:?}", home.year);
+        assert_ne!(one.head.look.build, Build::Child);
+        // Its name, its headline and the one inside, each on two triangles.
+        let at = points(&words.mesh);
+        assert_eq!(at.len(), 12);
+        let normals = words.mesh.attribute(Mesh::ATTRIBUTE_NORMAL).unwrap();
+        let ahead = (normals.as_float3().unwrap().iter())
+            .filter(|n| n[0] > 0.5)
+            .count();
+        assert_eq!(ahead, 8, "two are for others to read");
+        let Some(VertexAttributeValues::Float32x2(uv)) = words.mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("no place on the sheet");
+        };
+        front.insert(uv.iter().map(|uv| (uv[0] * 8.0) as u32).sum::<u32>());
+        // Both hands are on it, whatever they do.
+        for t in moments() {
+            let held = one.held_at(t);
+            let spread = at.iter().map(|p| held * *p);
+            let [lo, hi] = spread.fold([Vec3::INFINITY, Vec3::NEG_INFINITY], |[lo, hi], p| {
+                [lo.min(p), hi.max(p)]
+            });
+            for hand in one.hands(t) {
+                assert!(hand.y > lo.y - 0.3 && hand.y < hi.y, "{hand} {lo} {hi}");
+                assert!(hand.z.abs() < 0.36, "{hand}");
+            }
+        }
+    }
+    assert!(papers > 5 && books > 5, "{papers} papers, {books} books");
+    assert!(front.len() > 2, "{front:?}");
 }

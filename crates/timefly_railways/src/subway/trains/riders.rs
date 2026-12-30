@@ -1,8 +1,14 @@
 //! The people who sit in the cars, reading newspapers and books, in the clothes of the year.
 
 use bevy_math::{Quat, Vec2, Vec3};
+use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::city::newspapers::{self, edition, opens_from_right};
+use timefly_core::settlement::city::street_signs::StreetVoice;
+use timefly_core::settlement::skins::peoples;
+use timefly_core::settlement::world_parts::WorldPart;
+use timefly_geom::newspaper::{Newspaper, SHEET, Words};
 use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb};
+use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Skins};
 use timefly_geom::taper;
 
 use super::super::letters::Board;
@@ -111,8 +117,9 @@ impl Place {
 /// The people in a car.
 #[derive(Default)]
 pub(super) struct Readers {
-    /// What they read.
+    /// What they read, and the words on it ([`newspapers::SHEET`]).
     pub papers: Paint,
+    pub words: Paint,
     pub bodies: Layers,
     pub heads: Vec<Head>,
 }
@@ -162,8 +169,13 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
         _ => Reading::Book,
     };
     let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
+    let (part, at) = if beijing {
+        (WorldPart::China, [39.9, 116.4])
+    } else {
+        (WorldPart::NorthAmerica, [40.7, -74.0])
+    };
     let folk = Folk {
-        skin: if beijing { [0.0, 0.35] } else { [0.0, 1.0] },
+        skin: Skins(peoples(part, at, era.year.into())),
         year,
         women: match dress.hat.0 {
             Cloche => 1.0,
@@ -223,7 +235,20 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
     });
     match reading {
         Reading::Book => book(&mut all.papers, place, n),
-        paper => newspaper(&mut all.papers, place, paper, n, beijing),
+        paper => {
+            let voice = press(beijing);
+            let tabloid = paper == Reading::Tabloid;
+            let paper = edition(voice, YearCe::from(era.year), tabloid, seed);
+            let held = Newspaper {
+                tabloid,
+                spine: Vec3::new(0.5, 0.93, 0.0),
+                fold: 0.42,
+                lean: 0.22,
+                from_right: opens_from_right(voice),
+                pick: n,
+            };
+            newspaper(all, place, &held, paper);
+        }
     }
 }
 
@@ -258,63 +283,39 @@ fn leaves(place: &Place, spine: [f32; 2], half: Vec2, fold: f32, lean: f32) -> [
     })
 }
 
-fn newspaper(paint: &mut Paint, place: &Place, kind: Reading, n: usize, beijing: bool) {
-    let half = if kind == Reading::Broadsheet {
-        Vec2::new(0.18, 0.27)
+/// Who prints what they read.
+pub(super) fn press(beijing: bool) -> StreetVoice {
+    if beijing {
+        StreetVoice::ChineseSimplified
     } else {
-        Vec2::new(0.135, 0.185)
+        StreetVoice::AmericanEnglish
+    }
+}
+
+fn newspaper(all: &mut Readers, place: &Place, held: &Newspaper, paper: newspapers::Edition) {
+    let turned = |v: Vec3| Vec3::new(v.z, v.y, v.x);
+    let at = |v: Vec3| {
+        let v = turned(v);
+        place.at(v.x, v.y, v.z)
     };
-    let sheet = rgb(0xe6e1d2);
-    let grey = rgb(0x8f8b82);
-    let black = rgb(0x26241f);
-    let pages = leaves(place, [0.93, 0.5], half, 0.42, 0.22);
-    for (i, page) in pages.iter().enumerate() {
-        for (j, board) in page.iter().enumerate() {
-            let light = if j == 0 { 0.96 } else { 0.86 };
-            board.panel(paint, Vec2::ZERO, half, 0.002, dim(sheet, light));
-            let panel = |paint: &mut Paint, x: f32, y: f32, w: f32, h: f32, colour| {
-                let at = Vec2::new(x, y) * half;
-                board.panel(paint, at, Vec2::new(w, h) * half, 0.005, colour);
-            };
-            // Which outer page is the front one: the reader's right hand's, seen from before
-            // them on the left.
-            let front = j == 0 && i == 0;
-            if front {
-                let (name, height) = match (kind == Reading::Tabloid, beijing) {
-                    (true, false) => ("BUZZ", 0.065),
-                    (false, false) => ("THE DAILY FLY", 0.028),
-                    (true, true) => ("嗡嗡", 0.08),
-                    (false, true) => ("苍蝇日报", 0.05),
-                };
-                board.write(
-                    paint,
-                    name,
-                    Vec2::new(0.0, 0.84 * half.y),
-                    height,
-                    0.006,
-                    black,
-                );
-            }
-            let top = if front { 0.58 } else { 0.84 };
-            panel(paint, -0.1, top, 0.76, 0.045, black);
-            panel(paint, -0.25, top - 0.14, 0.6, 0.035, black);
-            let photo = if (n + i + j).is_multiple_of(2) {
-                -0.42
-            } else {
-                0.42
-            };
-            panel(paint, photo, 0.12, 0.42, 0.24, dim(grey, 0.8));
-            panel(paint, photo + 0.06, 0.06, 0.16, 0.16, dim(grey, 0.45));
-            for k in 0..8 {
-                let y = -0.24 - 0.085 * k as f32;
-                for x in [-0.58, 0.0, 0.58] {
-                    panel(paint, x, y, 0.23, 0.02, grey);
-                }
-            }
-            for k in 0..4 {
-                panel(paint, -photo, 0.3 - 0.1 * k as f32, 0.4, 0.022, grey);
-            }
-        }
+    let srgb = |[r, g, b]: Rgb| rgb(u32::from_be_bytes([0, r, g, b]));
+    let (plain, words) = held.draw();
+    for piece in plain {
+        let colour = dim(srgb(piece.colour), piece.light);
+        let out = place.turned(turned(piece.out));
+        all.papers.quad(piece.corners.map(at), colour, out);
+    }
+    for (which, piece) in words {
+        let cell = match which {
+            Words::Name => paper.name,
+            Words::Front => paper.front,
+            Words::Inside => paper.inside,
+        };
+        // The sheet is white, so that it takes the paper's colour.
+        let colour = dim(srgb(SHEET), piece.light);
+        let uv = newspapers::corners(cell);
+        let corners = [0, 1, 2, 3].map(|k| (at(piece.corners[k]), colour, uv[k].into()));
+        all.words.face(&corners, place.turned(turned(piece.out)));
     }
 }
 

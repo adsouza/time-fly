@@ -427,7 +427,11 @@ fn nothing_of_a_building_stands_before_its_open_windows() {
         let design = Design::ALL
             .iter()
             .find(|d| usize::from(regional_index(**d)) == mesh);
-        for (half, height_m) in [([4.0, 4.5], 4.5), ([5.5, 9.5], 7.0), ([5.5, 9.5], 18.0)] {
+        let mut sizes = vec![([4.0, 4.5], 4.5), ([5.5, 9.5], 7.0), ([5.5, 9.5], 18.0)];
+        if design == Some(&Design::SlabFlats) {
+            sizes = vec![([9.0, 24.0], 37.2), ([39.0, 10.0], 62.0)];
+        }
+        for (half, height_m) in sizes {
             for seed in 0..4 {
                 let b = PlacedBuilding {
                     building: Outline {

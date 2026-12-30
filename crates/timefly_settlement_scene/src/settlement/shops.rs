@@ -397,10 +397,11 @@ impl Shops {
         for one in &room.people {
             let mut paint = lit(one.0.light);
             paint.extension.glass = glass;
-            let paint = assets.people.add(paint);
-            paints.push(paint.clone());
+            let [paint, words] = [paint.clone(), paint].map(|p| assets.people.add(p));
+            paints.extend([paint.clone(), words.clone()]);
             let looks = Looks {
                 paint,
+                words,
                 layers: RenderLayers::layer(TERRAIN_LAYER),
                 range: VisibilityRange {
                     start_margin: 0.0..0.0,
@@ -408,6 +409,7 @@ impl Shops {
                     use_aabb: false,
                 },
                 hushed_db: BEHIND_GLASS_DB,
+                shaded: false,
             };
             seat(commands, &mut assets.meshes, root, one, looks);
         }

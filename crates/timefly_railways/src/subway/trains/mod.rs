@@ -20,7 +20,7 @@ use timefly_core::transport::subway::trains::{FLOOR_M, Moment, Service, Stock};
 use timefly_geom::people::Head;
 
 pub use cabin::{Block, Cabin};
-pub use cars::{fleet, signs};
+pub use cars::{fleet, press, signs};
 pub use open::{Joined, OpenWay, TrackEnd};
 pub use tunnel::{TUBE_M, Tunnel, tunnel};
 
@@ -43,6 +43,8 @@ pub struct Car {
     pub ads: Mesh,
     /// What the people in it read, which is lit the same.
     pub papers: Mesh,
+    /// The names and headlines of their newspapers, on the sheet of who prints them ([`press`]).
+    pub words: Mesh,
     /// Those people's bodies ([`timefly_geom::people`]), and their heads.
     pub riders: Mesh,
     pub heads: Vec<Head>,

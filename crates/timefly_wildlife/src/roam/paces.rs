@@ -4,7 +4,7 @@
 use super::gait::Step;
 use crate::cenozoic::{self, Species};
 use crate::modern::{self, Animal};
-use crate::{herds, on_foot, theropods};
+use crate::{desert, herds, on_foot, theropods};
 use std::ops::Range;
 
 /// How fast (m/s) `kind` walks, how fast it turns (radians/s) and how it steps; `None` for one
@@ -13,6 +13,9 @@ pub(super) fn pace(kind: usize) -> Option<(f64, f64, Step)> {
     let standing = on_foot::resting(kind);
     if standing != kind {
         return rested(standing);
+    }
+    if desert::is_camel(kind) {
+        return Some((1.25, 0.5, Step::CAMEL));
     }
     if let Some(animal) = kind.checked_sub(modern::BASE) {
         return living(*modern::ALL.get(animal)?);
@@ -110,7 +113,16 @@ fn fossil(species: Species) -> Option<(f64, f64, Step)> {
     use Species::*;
     Some(match species {
         Deinotherium | EarlyMammoth | SteppeMammoth | StraightTusk | Woolly | Mastodon
-        | Columbian => (1.1, 0.3, Step::PILLARS),
+        | Columbian | Gomphotherium | Stegodon => (1.1, 0.3, Step::PILLARS),
+        GiantRhino => (1.25, 0.3, Step::PILLARS),
+        Uintatherium | Arsinoitherium | Astrapothere | Embolotherium | Elasmotherium => {
+            (0.9, 0.42, Step::PILLARS)
+        }
+        Coryphodon | Numidotherium => (0.65, 0.55, Step::PILLARS),
+        Carodnia => (0.75, 0.55, Step::BEAR),
+        Notiolofos | Palaeotherium => (1., 0.65, Step::HOOVED),
+        Yak => (0.9, 0.5, Step::HOOVED),
+        Muskox => (0.8, 0.55, Step::HOOVED),
         Megacerops | Rhino => (0.95, 0.45, Step::PILLARS),
         // Not fast: it ran at some 3 m/s at most (Clemente et al. 2009).
         Megalania => (0.8, 0.45, Step::LIZARD),
@@ -120,6 +132,8 @@ fn fossil(species: Species) -> Option<(f64, f64, Step)> {
         GiantDeer => (1.15, 0.5, Step::HOOVED),
         Gastornis => (0.85, 0.75, Step::BIRD),
         TerrorBird => (1.3, 0.95, Step::BIRD),
+        Moa => (0.9, 0.7, Step::BIRD),
+        Dromornis | ElephantBird => (0.9, 0.6, Step::BIRD),
         // The giant ones could hop as well (Jones et al. 2026), if not so fast.
         Kangaroo => (2.6, 1.2, Step::HOP),
         GroundSloth | CaveLion | Smilodon | CaveBear | MarsupialLion | MammothBones

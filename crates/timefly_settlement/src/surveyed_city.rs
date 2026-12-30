@@ -9,7 +9,7 @@ use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
 
 use bevy_math::DVec2;
-use timefly_core::settlement::architecture::brownstone_share;
+use timefly_core::settlement::architecture::{brownstone_share, rowhouse_at};
 use timefly_core::settlement::city::fabric::{District, Surface, garden_suburbs};
 use timefly_core::settlement::{OrientedRect, Site, SiteOrigin, Style};
 
@@ -94,8 +94,9 @@ fn cell(p: DVec2) -> (i32, i32) {
 
 /// `site` as the present-day survey shows it: a compact district of a garden-suburb city whose
 /// surveyed roofs stand well apart is laid as the suburbs round it are, on lawns; any other site
-/// is unchanged. `centre` is its place in the region, `lat` and `lon` its place on Earth, `year`
-/// the calendar year.
+/// is unchanged, and so are the neighbourhoods of rowhouses, whose blocks are paved. Toronto's
+/// bay-and-gable houses have gardens. `centre` is its place in the region, `lat` and `lon` its
+/// place on Earth, `year` the calendar year.
 pub fn as_surveyed(
     site: Site,
     roofs: &SurveyedRoofs,
@@ -114,7 +115,7 @@ pub fn as_surveyed(
         || !roofs
             .share(centre)
             .is_some_and(|share| share < CORE_ROOF_SHARE)
-        || brownstone_share(lat, lon, year) > 0.0
+        || (brownstone_share(lat, lon, year) > 0.0 && !rowhouse_at(lat, lon).is_bay_and_gable())
     {
         return site;
     }

@@ -57,7 +57,8 @@ The main components are listed below.
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
    `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
    the animals a survey stands together (`Party::group`), such as zebras (`zebras`), elephants and
-   mammoths; one on its own, a tiger or a moose say, wanders. Each kind has its pace and way of
+   mammoths; one on its own, a tiger or a moose say, wanders. Camels march in single file
+   (`Caravan`): the foremost lays a track that the others follow. Each kind has its pace and way of
    stepping (`paces`): cats, bears, hoofed animals, elephants, big birds, and the apes on their
    knuckles or fists; `kangaroo`s hop. `legs` builds their legs, and `on_foot` the cats and bears
    that also rest. Pythons and boas wind over the ground (`Slither`), each part of the body passing
@@ -78,7 +79,8 @@ The main components are listed below.
    and stairs behind them from a stock of layouts, and furnishes and lights them for their place
    and year. It gives back meshes, the boxes the fly meets and the rooms it may be in. It has no
    ECS; the settlement scene's `homes` module opens the homes near the fly, draws them and its
-   looking glasses.
+   looking glasses. Those round the fire of a foragers' camp are made here too, dressed for their
+   climate and date; the scene's `campfires` module lights the fires near the fly.
 11. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
@@ -138,7 +140,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/ages/`, `data/clouds/`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: assembly, `warmup`, `ships`, `voxel`, `wildlife`, `hydro_check`, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly_shell/` | Core Bevy runtime shell shared by `timefly` and the plugin crates (terrain, region, globe, navigation, cameras, input, audio, diagnostics, landmarks, railways, water, sky). |
-| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, and the homes the fly can enter. |
+| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, the homes the fly can enter and the campfires of foragers. |
 | `crates/timefly_ui/` | In-game UI plugin suite (HUD, slider, key strip, minimap, captions, tally, credits, bug shots, share links). |
 | `crates/timefly_plants/` | Region vegetation plugin (procedural plant meshes, thinning, crowds, tiles, obstacles). |
 | `crates/timefly_underwater/` | Underwater (nymph mode) plugin (bed, growth, shipwrecks, canals, submerged animals, fog). |
@@ -298,7 +300,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `caulkers`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `people`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `waterfalls`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `bathers`, `boulders`, `caulkers`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `people`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `waterfalls`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -1012,7 +1014,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
   are marked and range past their tile, but not into a village.
   The animals of later times roam within the tile they stand in, together if they stand in a group,
-  but for those in a paddock, at the water or at rest. Pythons and boas
+  but for those in a paddock, at the water or at rest. A caravan marches out over the dunes round
+  its tile. Pythons and boas
   slither about their tile, coil up and set off again; theirs are the only skinned meshes
   (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
@@ -1094,6 +1097,14 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Bike lanes and paths**: `timefly_core`'s `settlement::city::cycle_colours` tells how each
+  country, and a few cities that differ from it, colours its cycle lanes, their crossings and its
+  paths apart from the streets. The colours travel in the street `Style`. Lanes and tracks tagged
+  on a street are drawn with its kerbs, and carried past side streets in the crossings' colour.
+  Today's paved cycleways that the map draws as ways of their own come as paths in the street
+  packs (`Road::cycleway`); `roads::grades::cycleways` draws each as its nearest street's track
+  where one runs close beside it, and elsewhere as a wider path for both directions, with a
+  dashed line, bicycle symbols, and paint where it crosses a street.
 - **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
   their streets in a year, how many of them, with what and behind which railing: a few recorded
   ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the

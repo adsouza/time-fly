@@ -1,5 +1,5 @@
 //! Those who ride in the three-wheelers, the open carriages and on the roofs of the horse buses.
-use super::driver::{dress, rider};
+use super::driver::{Locals, dress};
 use super::horses::{GARDEN_DECK_M, GARDEN_ROWS, garden_row, knifeboard_seats};
 use super::*;
 use crate::sitters::{Dress, GOWNS, carried, casual, pick};
@@ -7,7 +7,7 @@ use crate::sitters::{Dress, GOWNS, carried, casual, pick};
 use std::f32::consts::{FRAC_PI_2, PI};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::buses::carts::Garb;
-use timefly_geom::people::{Build, Figure, Folk, Headgear, Look, roll};
+use timefly_geom::people::{Build, Figure, Headgear, Look, roll};
 
 /// Somewhere to sit, in the axes of what it is on.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -117,28 +117,12 @@ fn guise(kind: Kind, garb: Garb, year: CalendarYear, look: &Look, seed: u64) -> 
     out
 }
 
-/// The skin of those who ride `kind`, on [`Folk`]'s scale.
-fn skin(kind: Kind, garb: Garb) -> [f32; 2] {
-    match kind {
-        Kind::Trike(trike, _) => rider(trike).skin,
-        _ => dress(garb).skin,
-    }
-}
-
-/// The passenger of number `who` (of [`DRIVERS`]) on a `seat` of `kind` where its drivers wear
-/// `garb`, about the top of the seat and facing ahead.
-pub fn passenger(
-    (kind, seat): (Kind, &Seat),
-    (garb, year): (Garb, CalendarYear),
-    who: u32,
-) -> Figure {
-    let folk = Folk {
-        skin: skin(kind, garb),
-        ..Folk::everyone(year.get()).women(0.5)
-    };
+/// The passenger of number `who` (of [`DRIVERS`]) among the `locals` on a `seat` of `kind`, about
+/// the top of the seat and facing ahead.
+pub fn passenger((kind, seat): (Kind, &Seat), locals: &Locals, who: u32) -> Figure {
     let who = 0x9a55_e9e4 ^ u64::from(who % DRIVERS);
-    carried((seat.drop, seat.room), folk, who, |look, seed| {
-        guise(kind, garb, year, look, seed)
+    carried((seat.drop, seat.room), locals.folk(), who, |look, seed| {
+        guise(kind, locals.garb, locals.year, look, seed)
     })
 }
 
@@ -149,7 +133,7 @@ mod tests {
 
     use super::*;
     use timefly_core::transport::buses::trikes::Hue;
-    use timefly_geom::people::HEAD_M;
+    use timefly_geom::people::{HEAD_M, Skins};
 
     fn rode() -> impl Iterator<Item = Kind> {
         Kind::every().filter(|k| !seats(*k).is_empty())
@@ -186,8 +170,12 @@ mod tests {
             for (n, seat) in seats(kind).iter().enumerate() {
                 // A third of them to a seat, each time others.
                 for who in (n as u32 % 3..DRIVERS).step_by(3) {
-                    let ride = (Garb::Topper, CalendarYear(1900));
-                    let Figure { body, head } = passenger((kind, seat), ride, who);
+                    let ride = Locals {
+                        garb: Garb::Topper,
+                        year: CalendarYear(1900),
+                        skins: Skins::EVERYONE,
+                    };
+                    let Figure { body, head } = passenger((kind, seat), &ride, who);
                     assert!(head.neck.y + HEAD_M < seat.room, "{kind:?} {who}");
                     let turn = Quat::from_rotation_y(seat.yaw);
                     for p in points(&body) {
@@ -213,9 +201,13 @@ mod tests {
     #[test]
     fn passengers_differ_and_women_among_them_wear_long_skirts_on_horse_buses() {
         let seat = seats(Kind::GardenSeat)[0];
-        let ride = (Garb::Cap, CalendarYear(1900));
+        let ride = Locals {
+            garb: Garb::Cap,
+            year: CalendarYear(1900),
+            skins: Skins::EVERYONE,
+        };
         let looks: Vec<Look> = (0..DRIVERS)
-            .map(|who| passenger((Kind::GardenSeat, &seat), ride, who).head.look)
+            .map(|who| passenger((Kind::GardenSeat, &seat), &ride, who).head.look)
             .collect();
         let women = looks.iter().filter(|l| l.build == Build::Woman).count();
         assert!((6..19).contains(&women), "{women}");

@@ -4,9 +4,10 @@
 # ///
 """Build Noto Sans Bold font subsets covering every commercial streetfront shop sign across all
 supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`), every
-street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`), what
-Beijing's advertisements say (`crates/timefly_core/src/ads/zh.rs`) and the landmarks' names on New
-York's street kiosks (`data/landmarks/landmarks.json`).
+street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`), every
+newspaper's headlines (`crates/timefly_core/src/settlement/city/newspapers/words/`), what Beijing's
+advertisements say (`crates/timefly_core/src/ads/zh.rs`) and the landmarks' names on New York's
+street kiosks (`data/landmarks/landmarks.json`).
 
 Re-running with the same pins writes byte-identical files (no timestamps; `recalcTimestamp` off):
 
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
 ADS = ROOT / "crates/timefly_core/src/ads/zh.rs"
 VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
+PAPERS_DIR = ROOT / "crates/timefly_core/src/settlement/city/newspapers/words"
 LANDMARKS = ROOT / "data/landmarks/landmarks.json"
 DEST = ROOT / "crates/timefly/fonts"
 
@@ -122,7 +124,7 @@ VOICES = {
     "JP": ("JAPANESE",),
     "KR": ("KOREAN",),
 }
-VOICE_RE = re.compile(r"const (\w+): Voice = Voice \{(.*?)\n\};", re.S)
+VOICE_RE = re.compile(r"const (\w+): (?:Voice|Press) = (?:Voice|Press) \{(.*?)\n\};", re.S)
 
 LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw", "la")
 
@@ -137,9 +139,9 @@ def collect_codepoints(stems: tuple[str, ...], non_ascii_only: bool) -> set[int]
     return codepoints("\n".join(texts), non_ascii_only)
 
 
-def read_voices() -> dict[str, str]:
-    """The source of each street sign voice's words, by its constant's name."""
-    texts = [p.read_text(encoding="utf-8") for p in sorted(VOICES_DIR.glob("*.rs"))]
+def read_voices(folder: Path) -> dict[str, str]:
+    """The source of the words of each voice in `folder`, by its constant's name."""
+    texts = [p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.rs"))]
     # A message's line break is written `\n`, which no font has to draw.
     return dict(VOICE_RE.findall("\n".join(texts).replace("\\n", " ")))
 
@@ -169,7 +171,10 @@ def main() -> None:
     atkinson_cmap = set(
         TTFont(DEST / "AtkinsonHyperlegibleNext-Bold.subset.ttf").getBestCmap()
     )
-    voices = read_voices()
+    signs, papers = read_voices(VOICES_DIR), read_voices(PAPERS_DIR)
+    if signs.keys() != papers.keys():
+        raise ValueError(f"signs or papers only: {sorted(signs.keys() ^ papers.keys())}")
+    voices = {name: signs[name] + papers[name] for name in signs}
     named = {voice for face in VOICES.values() for voice in face}
     if unknown := named - voices.keys():
         raise ValueError(f"no such voices: {sorted(unknown)}")

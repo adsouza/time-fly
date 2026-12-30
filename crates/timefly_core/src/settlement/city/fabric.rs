@@ -890,8 +890,11 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             };
             let year = age.date();
             let (lat, lon) = geo_to_latlon(render_to_geo(centre));
-            let has_brownstones =
-                crate::settlement::architecture::brownstone_share(lat, lon, year) > 0.0;
+            // Toronto's bay-and-gable houses have gardens, as its suburbs do.
+            let has_brownstones = {
+                use crate::settlement::architecture::{brownstone_share, rowhouse_at};
+                brownstone_share(lat, lon, year) > 0.0 && !rowhouse_at(lat, lon).is_bay_and_gable()
+            };
             let override_style = historic_district_override(fp.style, year, lat, lon);
             let (style, main, lanes) = if let Some((ov_style, _)) = override_style {
                 let (main, lanes) = surfaces(ov_style, year);
@@ -1515,9 +1518,10 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         d,
         site,
         share,
-        rowhouse: crate::settlement::architecture::rowhouse_at(
-            geo_to_latlon(render_to_geo(site.centre)).0,
-        ),
+        rowhouse: {
+            let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
+            crate::settlement::architecture::rowhouse_at(lat, lon)
+        },
         turn,
         sin_cos: turn.sin_cos(),
         lo,
@@ -1734,6 +1738,7 @@ impl GridLay<'_> {
                 b.size,
                 match self.rowhouse {
                     Design::MarbleRowhouse => [5., 14.],
+                    Design::BayHouse => [5.6, 15.],
                     _ => [6.3, 16.],
                 },
             ),
@@ -1902,6 +1907,8 @@ impl GridLay<'_> {
             height_m: match self.rowhouse {
                 // Two storeys or three to a street.
                 Design::MarbleRowhouse => 7.6 + 3.6 * self.unit(STREAM_HEIGHT, b.k) as f32,
+                // Two storeys and an attic in the gable.
+                Design::BayHouse => 9.4 + 1.6 * self.unit(STREAM_HEIGHT, b.k) as f32,
                 _ => 11.5 + 1.5 * self.unit(STREAM_HEIGHT, b.k) as f32,
             },
             form: self.rowhouse.form(),
@@ -2666,7 +2673,7 @@ fn masses(
         span.3 += 1;
         span.4 += u32::from(b.material == MATERIAL_MUD_BRICK);
         // Rowhouses are chosen by block, before the houses are laid.
-        if Design::from_form(b.form).is_some_and(Design::is_rowhouse) {
+        if Design::from_form(b.form).is_some_and(|d| d.is_rowhouse() || d.is_bay_and_gable()) {
             span.5 = Some(b.form);
         }
     }

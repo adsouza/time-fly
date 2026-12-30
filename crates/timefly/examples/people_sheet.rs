@@ -4,8 +4,11 @@
 //! `cargo run -p timefly --example people_sheet -- <out.png> [width height]`
 //!
 //! `PEOPLE_SHEET` picks what: `crowd` (the default), `faces` (heads alone, larger), `hats`,
-//! `children`, or `lamps` (a crowd as the subway's lamps light it). `PEOPLE_SHEET_COLUMNS` and
-//! `PEOPLE_SHEET_ROWS` set how many, `PEOPLE_SHEET_SEED` who comes first, `PEOPLE_SHEET_YEAR` when,
+//! `children`, `lamps` (a crowd as the subway's lamps light it), `camps` (the company round a
+//! foragers' fire, from the coldest climate to the hottest, 100,000 and 21,000 years ago),
+//! `places` (a row of faces for each of a few places and dates), or `bathers` (each thing done at a
+//! pool in a column, each age's swimsuits in a row, at `PEOPLE_SHEET_T` seconds).
+//! `PEOPLE_SHEET_COLUMNS` and `PEOPLE_SHEET_ROWS` set how many, `PEOPLE_SHEET_SEED` who comes first, `PEOPLE_SHEET_YEAR` when,
 //! and `PEOPLE_SHEET_YAW` (degrees) turns them.
 
 mod capture_lock;
@@ -29,8 +32,15 @@ use timefly::scene::{
     REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
 use timefly::terrain::view::REGION_SKY;
-use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, roll};
+use timefly_core::deep_time::{YearCe, YearsBp};
+use timefly_core::geo::latlon_to_geo;
+use timefly_core::settlement::skins::peoples_at;
+use timefly_core::settlement::world_parts::WorldPart;
+use timefly_geom::bathers::{Act, Bather, Fashion, Kind};
+use timefly_geom::people::figure::{self, BONES, Clothes, Pose};
+use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, Skins, roll};
+use timefly_homes::people::campfire::campfire;
+use timefly_homes::style::{Place, Warmth};
 
 const SETTLE_FRAMES: u32 = 30;
 const CLOTHES: [Rgb; 8] = [
@@ -43,8 +53,10 @@ const CLOTHES: [Rgb; 8] = [
     [58, 62, 74],
     [212, 122, 62],
 ];
-const HATS: [Hat; 14] = [
+const HATS: [Hat; 16] = [
     Hat::Hood,
+    Hat::Parka,
+    Hat::Pelt,
     Hat::Tricorn,
     Hat::Topper,
     Hat::Cap,
@@ -60,9 +72,98 @@ const HATS: [Hat; 14] = [
     Hat::Peak,
 ];
 
+/// What is done at a pool, and by whom.
+const POOL: [(Act, Kind); 10] = [
+    (
+        Act::Laps {
+            long: 2.0,
+            start: 0.0,
+        },
+        Kind::Swimmer,
+    ),
+    (Act::Round { radius: 0.3 }, Kind::Adult),
+    (Act::Tread, Kind::Adult),
+    (Act::Stand { deep: 0.8 }, Kind::Adult),
+    (Act::Splash { deep: 0.8 }, Kind::Child),
+    (Act::Splash { deep: 0.4 }, Kind::Child),
+    (Act::Float, Kind::Adult),
+    (Act::Sit { high: 0.33 }, Kind::Adult),
+    (Act::Bask, Kind::Basker),
+    (Act::Watch, Kind::Guard),
+];
+
 fn asked<T: std::str::FromStr>(name: &str, or: T) -> T {
     let said = std::env::var(name).ok();
     said.and_then(|s| s.parse().ok()).unwrap_or(or)
+}
+
+/// The years of the camps' rows.
+const CAMPED: [f64; 2] = [-98_000.0, -19_000.0];
+
+/// The latitude, longitude and year of the places' rows.
+const PLACES: [(f64, f64, i32); 10] = [
+    (48.9, 2.3, -19_000), // Paris
+    (48.9, 2.3, 1526),
+    (12.6, -8.0, 1526),  // Bamako
+    (35.0, 135.8, 1857), // Kyoto
+    (19.4, -99.1, 1400), // Mexico City
+    (41.9, 12.5, 100),   // Rome
+    (25.6, 85.1, -250),  // Patna
+    (32.8, -79.9, 1857), // Charleston
+    (51.5, -0.1, 1929),  // London
+    (51.5, -0.1, 1974),
+];
+
+/// Those round the fire of a camp of `seed`, whose middle is `at`.
+fn camp(world: &mut World, at: Vec3, (year, warmth): (f64, Warmth), seed: u32) {
+    let place = Place {
+        kit: "camps",
+        form: "hide_tent",
+        part: WorldPart::FirstPeople,
+        lat_lon: [50.0, 30.0],
+        year: YearCe(year),
+        warmth,
+    };
+    let fire = campfire(&place, seed, 4, &|_| 0.0);
+    let glow = StandardMaterial {
+        unlit: true,
+        ..default()
+    };
+    let glow = MeshMaterial3d(world.resource_mut::<Assets<StandardMaterial>>().add(glow));
+    let mut add = |mesh: &Mesh| Mesh3d(world.resource_mut::<Assets<Mesh>>().add(mesh.clone()));
+    let mut lit = vec![(add(&fire.hearth), Transform::from_translation(at))];
+    let flames: Vec<_> = (fire.flames.iter())
+        .map(|(foot, mesh)| (add(mesh), Transform::from_translation(at + *foot)))
+        .collect();
+    let mut heads = Vec::new();
+    for (one, shape) in &fire.people {
+        let t = 2.0;
+        let place = |own: Isometry3d| {
+            let there = Isometry3d::from_translation(at) * one.at * own;
+            Transform::from_isometry(there)
+        };
+        lit.push((add(&shape.still), place(Isometry3d::IDENTITY)));
+        lit.push((add(&shape.trunk), place(one.trunk_at(t))));
+        for (bone, mesh) in BONES.into_iter().zip(&shape.bones) {
+            for side in 0..2 {
+                let (own, long) = one.arm(t, side, bone);
+                let stretch = Vec3::new(long, 1.0, 1.0);
+                lit.push((add(mesh), place(own).with_scale(stretch)));
+            }
+        }
+        lit.extend(shape.held.iter().map(|m| (add(m), place(one.held_at(t)))));
+        heads.push((place(one.trunk_at(t)), Face::new(one.head)));
+    }
+    for (mesh, place) in lit {
+        world.spawn((mesh, place, daylit()));
+    }
+    for (mesh, place) in flames {
+        world.spawn((mesh, place, glow.clone()));
+    }
+    for (place, face) in heads {
+        let mut body = world.spawn((place, Visibility::default()));
+        body.with_child((face, face.place(), daylit()));
+    }
 }
 
 /// Someone standing with their hands at their sides, and where their neck is.
@@ -103,13 +204,29 @@ struct Sheet {
 impl Sheet {
     fn asked() -> Self {
         let what = asked("PEOPLE_SHEET", "crowd".to_string());
-        let faces = what == "faces" || what == "hats";
-        let (columns, rows) = if faces { (7, 4) } else { (12, 3) };
+        if what == "camps" {
+            return Sheet {
+                columns: Warmth::ALL.len(),
+                rows: CAMPED.len(),
+                cell: Vec2::new(4.0, 2.9),
+                what,
+            };
+        }
+        let faces = ["faces", "hats", "places"].contains(&what.as_str());
+        let bathers = what == "bathers";
+        let (columns, rows) = match what.as_str() {
+            "places" => (12, PLACES.len()),
+            _ if faces => (7, 4),
+            _ if bathers => (POOL.len(), 4),
+            _ => (12, 3),
+        };
         Sheet {
             columns: asked("PEOPLE_SHEET_COLUMNS", columns),
             rows: asked("PEOPLE_SHEET_ROWS", rows),
             cell: if faces {
                 Vec2::new(0.62, 0.66)
+            } else if bathers {
+                Vec2::new(2.1, 2.1)
             } else {
                 Vec2::new(0.78, 2.1)
             },
@@ -117,13 +234,84 @@ impl Sheet {
         }
     }
 
+    /// Puts people at a pool in their places.
+    fn bathe(&self, world: &mut World) {
+        let first: u64 = asked("PEOPLE_SHEET_SEED", 0);
+        let yaw: f32 = asked("PEOPLE_SHEET_YAW", 24.0);
+        let t: f32 = asked("PEOPLE_SHEET_T", 0.0);
+        for k in 0..self.columns * self.rows {
+            let (column, row) = (k % self.columns, k / self.columns);
+            let (act, kind) = POOL[column % POOL.len()];
+            let one = Bather {
+                at: Vec3::ZERO,
+                yaw: 0.0,
+                act,
+                kind,
+                seed: first + k as u64,
+            };
+            let who = one.design(Fashion::of([1950, 1974, 1991, 2026][row % 4]));
+            let (shape, pose) = (who.shape(), one.pose(who, t));
+            let at = self.cell * Vec2::new(column as f32, -(row as f32));
+            let place = Transform::from_translation(at.extend(0.0) + Vec3::Y)
+                .with_rotation(Quat::from_rotation_y((-90.0 + yaw).to_radians()));
+            let root = world.spawn((place, Visibility::default())).id();
+            let mut add = |mesh: &Mesh, (at, long): (Isometry3d, f32)| {
+                let mesh = world.resource_mut::<Assets<Mesh>>().add(mesh.clone());
+                let place = Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0));
+                let part = (Mesh3d(mesh), daylit(), place, ChildOf(root));
+                world.spawn(part).id()
+            };
+            let trunk = add(&shape.trunk, (pose.trunk, 1.0));
+            for side in [0, 1] {
+                for half in [0, 1] {
+                    add(&shape.arms[half], pose.arms[side][half]);
+                    add(&shape.legs[half], pose.legs[side][half]);
+                }
+                add(&shape.foot, (pose.feet[side], 1.0));
+            }
+            let neck = Transform::from_translation(shape.head.neck).with_rotation(pose.neck);
+            let neck = (neck, Visibility::Inherited, ChildOf(trunk));
+            let neck = world.spawn(neck).id();
+            let face = Face::new(Head {
+                neck: Vec3::ZERO,
+                ..shape.head
+            });
+            world.spawn((face, face.place(), daylit(), ChildOf(neck)));
+        }
+    }
+
     /// Puts everyone in their places.
     fn fill(&self, world: &mut World) {
+        if self.what == "bathers" {
+            return self.bathe(world);
+        }
         let first: u64 = asked("PEOPLE_SHEET_SEED", 0);
+        if self.what == "camps" {
+            for k in 0..self.columns * self.rows {
+                let at = Vec2::new((k % self.columns) as f32, -((k / self.columns) as f32));
+                let year = CAMPED[k / self.columns];
+                let warmth = Warmth::ALL[k % self.columns];
+                camp(
+                    world,
+                    (at * self.cell).extend(0.0),
+                    (year, warmth),
+                    first as u32,
+                );
+            }
+            return;
+        }
         let folk = Folk::everyone(asked("PEOPLE_SHEET_YEAR", 2026));
         let yaw: f32 = asked("PEOPLE_SHEET_YAW", 24.0);
         for k in 0..self.columns * self.rows {
             let seed = first + k as u64;
+            let folk = match PLACES.get(k / self.columns) {
+                Some(&(lat, lon, year)) if self.what == "places" => Folk {
+                    skin: Skins(peoples_at(latlon_to_geo(lat, lon), YearsBp::of_year(year))),
+                    year,
+                    ..folk
+                },
+                _ => folk,
+            };
             let child = self.what == "children";
             let look = if child {
                 Look::child(seed, folk)
@@ -168,7 +356,11 @@ impl Sheet {
     fn frame(&self) -> (Vec3, Vec2) {
         let size = self.cell * Vec2::new(self.columns as f32, self.rows as f32);
         let whole = self.cell.y > 1.0;
-        let top = if whole { 1.98 } else { 0.49 };
+        let top = match self.what.as_str() {
+            "camps" => 1.9,
+            _ if whole => 1.98,
+            _ => 0.49,
+        };
         let middle = Vec3::new((size.x - self.cell.x) / 2.0, top - size.y / 2.0, 0.0);
         (middle, size)
     }
@@ -188,8 +380,11 @@ fn light(world: &mut World) {
     world.spawn((sun, place));
 }
 
-fn camera(world: &mut World, target: Handle<Image>, (middle, size): (Vec3, Vec2)) {
-    let eye = middle + Vec3::new(0.0, 0.12, 1.0).normalize() * 30.0;
+fn camera(world: &mut World, target: Handle<Image>, sheet: &Sheet) {
+    let (middle, size) = sheet.frame();
+    // Over the heads of those on this side of a fire.
+    let up = if sheet.what == "camps" { 0.55 } else { 0.12 };
+    let eye = middle + Vec3::new(0.0, up, 1.0).normalize() * 30.0;
     world.spawn((
         Camera3d::default(),
         Camera {
@@ -280,7 +475,7 @@ fn main() -> Result<(), String> {
     let sheet = Sheet::asked();
     sheet.fill(world);
     light(world);
-    camera(world, target.clone(), sheet.frame());
+    camera(world, target.clone(), &sheet);
 
     for _ in 0..SETTLE_FRAMES {
         step(&mut app);

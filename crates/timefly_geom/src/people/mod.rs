@@ -17,16 +17,18 @@ mod hair;
 mod hats;
 mod look;
 mod paint;
+mod pelt;
 pub mod shape;
 mod skull;
+pub mod swimwear;
 #[cfg(test)]
 mod tests;
 
 pub use gaze::{Gaze, Mind};
 pub use hats::{Hat, Headgear};
 pub use look::{
-    Beard, Build, Curl, FRAMES, Folk, Front, Glasses, HAIR, Length, Look, Nose, SHUT, TONE_COUNT,
-    roll,
+    Beard, Build, Curl, FRAMES, Folk, Front, Glasses, HAIR, Length, Look, Nose, SHUT, Skins,
+    TONE_COUNT, roll,
 };
 pub use paint::{Layers, Logo, Rgb, Surface, mix};
 

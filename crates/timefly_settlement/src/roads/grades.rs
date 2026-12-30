@@ -8,6 +8,7 @@ use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
 use timefly_core::{region::grid::RegionGrid, terrain::LodSettings};
 mod approaches;
+pub mod cycleways;
 mod gaps;
 mod mouths;
 use bevy_math::I64Vec2;
@@ -94,6 +95,15 @@ impl Node {
     }
 }
 
+/// What one of today's ways has besides its carriageway.
+#[derive(Clone, Copy)]
+pub enum Detail {
+    /// A street's kerbs, and its one-way direction ([`crate::street_detail`]).
+    Street(street_detail::Kerbs, Option<bool>),
+    /// A cycleway apart from the streets.
+    Cycleway(cycleways::Cycleway),
+}
+
 #[derive(Clone)]
 struct Edge {
     a: DVec2,
@@ -108,6 +118,7 @@ struct Edge {
     /// A present-day street's kerbs (none on a path, bridge, tunnel or earlier road).
     kerbs: Option<street_detail::Kerbs>,
     one_way: Option<bool>,
+    cycleway: Option<cycleways::Cycleway>,
 }
 
 fn node(p: DVec2) -> I64Vec2 {
@@ -173,7 +184,7 @@ impl Network {
         colour: [u8; 3],
         [lo, hi]: [DVec2; 2],
         clearance: Clearance,
-        street: Option<(street_detail::Kerbs, Option<bool>)>,
+        detail: Option<Detail>,
     ) {
         if clip(a, b, lo - HALO, hi + HALO).is_none() {
             return;
@@ -206,7 +217,11 @@ impl Network {
                 [lift.max(clearance.at(0.)), lift.max(clearance.at(1.))],
             );
         }
-        let (kerbs, one_way) = street.map_or((None, None), |(k, w)| (Some(k), w));
+        let (kerbs, one_way, cycleway) = match detail {
+            Some(Detail::Street(kerbs, one_way)) => (Some(kerbs), one_way, None),
+            Some(Detail::Cycleway(way)) => (None, None, Some(way)),
+            None => (None, None, None),
+        };
         if kerbs.is_some() {
             let half = road.width * 0.5;
             for (p, q, start) in [(a, b, true), (b, a, false)] {
@@ -230,6 +245,7 @@ impl Network {
             clearance,
             kerbs,
             one_way,
+            cycleway,
         });
     }
 
@@ -732,13 +748,20 @@ impl Edge {
             return;
         }
         let [start, end] = [self.a, self.b].map(|p| nodes.get(&node(p)));
+        let cycleway = self
+            .cycleway
+            .map(|way| (way, way.look(&survey.streets, self.a, self.b)));
+        let (width, colour) = cycleway.map_or((self.width, self.colour), |(_, look)| {
+            (look.width, look.colour)
+        });
         let mut drawn = Drawn {
             edge: self,
+            colour,
             source,
             axis: (self.b - self.a).normalize(),
             length,
             lifts: [start, end].map(|n| n.map_or(0., |n| n.lift)),
-            half: self.width * 0.5,
+            half: width * 0.5,
             normals: [DVec2::ZERO; 2],
             in_valley: false,
             near_shore: false,
@@ -798,14 +821,20 @@ impl Edge {
             }
             drawn.kerbs(survey, (a, b), &kerbs, ends, mouths);
         }
+        if survey.detail.street()
+            && let (Some((way, look)), false, 0) = (cycleway, raised, self.crossing)
+        {
+            drawn.cycleway(survey, (a, b), &way, &look);
+        }
     }
 }
 
-/// An edge being drawn: its direction and length, the lifts of the nodes at its ends, its
+/// An edge being drawn: its paint, its direction and length, the lifts of the nodes at its ends, its
 /// half width, the normals its sections turn between, and whether it runs through a terraced
 /// valley or near the shore.
 struct Drawn<'a> {
     edge: &'a Edge,
+    colour: [u8; 3],
     source: &'a SettlementSource,
     axis: DVec2,
     length: f64,
@@ -856,7 +885,9 @@ impl Drawn<'_> {
             street_detail::mitre(self.axis, self.edge.a, bend(0), true),
             street_detail::mitre(self.axis, self.edge.b, bend(1), false),
         ];
-        let (ta, tb) = (self.along(a).max(from), self.along(b).min(to));
+        let span = (self.along(a), self.along(b));
+        self.lane_crossings(survey, span, kerbs, &ends, (from, to));
+        let (ta, tb) = (span.0.max(from), span.1.min(to));
         if tb - ta < 0.5 {
             return;
         }
@@ -886,6 +917,56 @@ impl Drawn<'_> {
                         &side,
                         (t0, t1),
                     );
+                }
+            }
+        }
+        for piece in pieces {
+            survey.lay_street_piece(piece);
+        }
+    }
+
+    /// Carries the cycle lanes over the junctions at the street's `ends` in their crossing colour,
+    /// past each side street, as far as `kept`, where the kerbs start and end. The street on the
+    /// junction's far side paints the other half. `span` is the stretch being drawn.
+    fn lane_crossings(
+        &self,
+        survey: &mut Survey,
+        span: (f64, f64),
+        kerbs: &street_detail::Kerbs,
+        ends: &[Vec<street_detail::Arm>; 2],
+        kept: (f64, f64),
+    ) {
+        use timefly_core::settlement::city::street_detail::{CYCLE_LANE_M, CYCLE_TRACK_M, Cycle};
+        let Some(colour) = kerbs.crossing else {
+            return;
+        };
+        let right = self.axis.perp();
+        let junctions = [
+            (&ends[0], -self.axis, (0., kept.0)),
+            (&ends[1], self.axis, (kept.1, self.length)),
+        ];
+        let mut pieces = Vec::new();
+        let ground = StreetGround::new(self, &survey.shore);
+        for (arms, onward, (from, to)) in junctions {
+            let (from, to) = (from.max(span.0), to.min(span.1));
+            if to - from < 0.1 || !arms.iter().any(|arm| arm.dir.dot(onward) > 0.9) {
+                continue;
+            }
+            for (k, sign) in [(0, -1.), (1, 1.)] {
+                let (near, far) = match kerbs.cycle[k] {
+                    Cycle::Lane => (self.half - CYCLE_LANE_M, self.half),
+                    Cycle::Track => (self.half, self.half + CYCLE_TRACK_M),
+                    _ => continue,
+                };
+                if arms.iter().any(|arm| arm.dir.dot(right * sign) > 0.4) {
+                    let at = |t: f64, off: f64| self.edge.a + self.axis * t + right * (off * sign);
+                    let band = [at(from, near), at(to, near), at(to, far), at(from, far)];
+                    pieces.push(street_detail::paint_at(
+                        &ground,
+                        band,
+                        colour,
+                        street_detail::PAINT_RISE,
+                    ));
                 }
             }
         }
@@ -1183,14 +1264,14 @@ impl Drawn<'_> {
         if raised {
             let parapets = !self.edge.path && max_rise >= 1.5;
             chunk.freeways.push(
-                freeway::Span::ordinary(corners, self.edge.colour, column)
+                freeway::Span::ordinary(corners, self.colour, column)
                     .with_lifts([u, v].map(|p| self.rise(p)))
                     .with_parapets(parapets),
             );
         } else {
             chunk.roads.push(Strip {
                 corners,
-                colour: self.edge.colour,
+                colour: self.colour,
             });
         }
     }
@@ -1303,7 +1384,7 @@ pub fn sidewalks_to_walls(source: &SettlementSource, survey: &mut Survey) {
     let steps_on_walk = |(x, z): (i32, i32)| {
         let mid = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * crate::survey::CHUNK_M;
         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(mid.x, mid.y)));
-        rowhouse_at(lat) == Design::MarbleRowhouse
+        rowhouse_at(lat, lon) == Design::MarbleRowhouse
             && brownstone_share(lat, lon, spec.snapshot.date()) > 0.
     };
     if !survey.chunks.keys().any(|&cell| steps_on_walk(cell)) {
@@ -1357,6 +1438,7 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             clearance: Clearance::default(),
             kerbs: None,
             one_way: None,
+            cycleway: None,
         };
         let mut survey = Survey::default();
         let network = (&CellMap::default(), &mouths::Mouths::default());
@@ -1393,6 +1475,7 @@ fn level_ways_end_on_the_ground_not_on_a_deck() {
                 clearance: Clearance::default(),
                 kerbs: None,
                 one_way: None,
+                cycleway: None,
             };
             let mut survey = Survey::default();
             let network = (&CellMap::default(), &mouths::Mouths::default());

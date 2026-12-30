@@ -86,6 +86,8 @@ pub enum Cue {
     TennisHit,
     /// A tennis ball on the court.
     TennisBounce,
+    /// A busy swimming pool: splashes, and children's cries (a loop).
+    PoolCrowd,
     /// A film song out of a minibus's loud speakers (a loop).
     FilmSong,
     /// An ambulance's siren (a loop).
@@ -139,7 +141,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 67] = [
+    pub const ALL: [Cue; 68] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -180,6 +182,7 @@ impl Cue {
         Cue::Scissors,
         Cue::TennisHit,
         Cue::TennisBounce,
+        Cue::PoolCrowd,
         Cue::FilmSong,
         Cue::Siren,
         Cue::CableCar,
@@ -265,6 +268,7 @@ impl Cue {
             PenguinColony => &["animals/penguin_colony.ogg"],
             GeyserErupt => &["earth/geyser_1.ogg", "earth/geyser_2.ogg"],
             HotSpring => &["earth/hot_spring.ogg"],
+            PoolCrowd => &["people/pool_crowd.ogg"],
             VolcanoRumble => &["earth/volcano_rumble.ogg"],
             VolcanoBlast => &["earth/volcano_blast_1.ogg", "earth/volcano_blast_2.ogg"],
             LavaLake => &["earth/lava_lake.ogg"],
@@ -346,6 +350,7 @@ impl Cue {
             Cleaver | TennisBounce => 45.0,
             Songbird | Pigeon | Duck | Raccoon | Squirrel | Hiss | Bleat | LlamaHum | Grunt => 60.0,
             Parrot | Snort | Owl | Deer | Moo => 120.0,
+            PoolCrowd => 160.0,
             Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
@@ -405,6 +410,7 @@ impl Cue {
                 | WindTurbine
                 | Oars
                 | HotSpring
+                | PoolCrowd
                 | VolcanoRumble
                 | LavaLake
                 | Fumarole

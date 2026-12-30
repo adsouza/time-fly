@@ -1995,6 +1995,22 @@ table knows. Baltimore magazine's history of the city's rowhomes gives the order
 neighbourhoods were built. Densities and radii are again approximations. On these streets the
 sidewalk runs on to the houses' walls, as it does there, unless the houses stand back behind yards.
 
+### Toronto's houses and slab apartments
+
+Old Toronto's streets are of [bay-and-gable](https://en.wikipedia.org/wiki/Bay-and-gable) houses: brick,
+narrow and deep, with a bay of two storeys under a steep gable beside the door, built singly or in
+pairs from the 1870s. The same `brownstone_share` holds the thirteen neighbourhoods that have them.
+Their radii, dates and shares are estimates, as is the height of most of the houses, which the survey
+lacks.
+
+The long apartment blocks of the 1960s and 1970s, among some
+[thousand towers](https://towerrenewal.com/torontos-towers-make-city-a-unique/) of that boom, are told from other tall buildings by their
+proportions and by where they stand
+([`slab_flats`](../crates/timefly_core/src/settlement/city/slab_flats.rs)), since the survey names no
+wall material. They are drawn in brick or concrete with rows of balconies. Downtown, and in the
+newer centres of North York, Scarborough, Mississauga and Humber Bay, tall buildings stay glass. A
+condominium of the same shape elsewhere is drawn as a slab too.
+
 ## Nanjing in 1950
 
 [traced_extents.json](culture/cities/traced_extents.json) holds the ground Nanjing covered about

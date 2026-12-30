@@ -12,8 +12,13 @@ pub struct Habitat<'a> {
     pub cleared: &'a dyn Fn(f64, f64) -> bool,
 }
 fn group(kind: usize) -> Option<(usize, usize, f64)> {
-    if kind == cenozoic::BASE + cenozoic::Species::Bison as usize {
-        return Some((6, 15, 5.6));
+    if (cenozoic::BASE..modern::BASE).contains(&kind) {
+        return match cenozoic::ALL[kind - cenozoic::BASE] {
+            cenozoic::Species::Bison => Some((6, 15, 5.6)),
+            cenozoic::Species::Yak => Some((4, 10, 5.4)),
+            cenozoic::Species::Muskox => Some((5, 12, 4.2)),
+            _ => None,
+        };
     }
     Some(match *modern::ALL.get(kind.checked_sub(modern::BASE)?)? {
         Llama => (3, 7, 2.8),
@@ -290,8 +295,14 @@ mod tests {
         ]
         .map(|s| modern::BASE + s as usize)
         .into_iter()
-        .chain([cenozoic::BASE + cenozoic::Species::Bison as usize])
-        {
+        .chain(
+            [
+                cenozoic::Species::Bison,
+                cenozoic::Species::Yak,
+                cenozoic::Species::Muskox,
+            ]
+            .map(|s| cenozoic::BASE + s as usize),
+        ) {
             let (lo, hi, gap) = group(kind).unwrap();
             for seed in 0..16 {
                 let herd = h.members(kind, at, 0., seed);

@@ -9,6 +9,7 @@ use timefly_homes::people::{CUTS, Noise, Person, Shape};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
 use timefly_shell::render_origin::RenderOrigin;
+use timefly_shell::scene::NewsPage;
 
 /// How far off (m) they are drawn: nobody sees farther into a room.
 const DRAWN_M: f32 = 45.0;
@@ -21,9 +22,11 @@ pub(super) fn at_home(
 ) -> Looks {
     Looks {
         paint: paints.add(lit(person.light)),
+        words: paints.add(lit(person.light)),
         layers,
         range: VisibilityRange::abrupt(0.0, DRAWN_M),
         hushed_db: 0.0,
+        shaded: false,
     }
 }
 
@@ -31,10 +34,14 @@ pub(super) fn at_home(
 #[derive(Clone)]
 pub(in crate::settlement) struct Looks {
     pub paint: Handle<PersonMaterial>,
+    /// The same, for the words of what they read: they go on it once they are printed.
+    pub words: Handle<PersonMaterial>,
     pub layers: RenderLayers,
     pub range: VisibilityRange,
     /// How much (dB, at most 0) of the noise of their work the glass before them keeps in.
     pub hushed_db: f32,
+    /// Whether the sun reaches them, so that they throw a shadow.
+    pub shaded: bool,
 }
 
 /// Someone at home, on the entity of what keeps still of them.
@@ -86,12 +93,8 @@ pub(in crate::settlement) fn seat(
     (person, shape): &(Person, Shape),
     looks: Looks,
 ) {
-    let look = (
-        MeshMaterial3d(looks.paint),
-        looks.layers,
-        NotShadowCaster,
-        looks.range,
-    );
+    let look = (MeshMaterial3d(looks.paint), looks.layers, looks.range);
+    let mut drawn = Vec::new();
     let still = Mesh3d(meshes.add(shape.still.clone()));
     let at = Transform::from_isometry(person.at);
     let still = commands
@@ -124,9 +127,28 @@ pub(in crate::settlement) fn seat(
             .spawn((Mesh3d(mesh), place, look.clone(), ChildOf(still)))
             .id();
         if let Part::Trunk = part {
-            commands.spawn((head_on(entity, person.head), look.clone()));
+            let head = commands.spawn((head_on(entity, person.head), look.clone()));
+            drawn.push(head.id());
         }
+        drawn.push(entity);
         parts.push((entity, part));
+    }
+    if let Some(words) = &shape.words {
+        let mesh = Mesh3d(meshes.add(words.mesh.clone()));
+        let place = Part::Held.place(person, 0.0);
+        let page = (NewsPage(words.press), MeshMaterial3d(looks.words));
+        let entity = commands
+            .spawn((mesh, place, look, ChildOf(still)))
+            .insert(page)
+            .id();
+        parts.push((entity, Part::Held));
+        drawn.push(entity);
+    }
+    drawn.push(still);
+    if !looks.shaded {
+        for entity in drawn {
+            commands.entity(entity).insert(NotShadowCaster);
+        }
     }
     commands.entity(still).insert(AtHome {
         person: person.clone(),
