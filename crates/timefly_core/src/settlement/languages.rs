@@ -219,8 +219,16 @@ pub fn street_language(geo: GeoDir, age: YearsBp) -> Option<LanguageGroup> {
     of_place(&city.country, lat, lon)
 }
 
+/// Latitudes and longitudes that hold Australia and its outline's coastal slack.
+const AUSTRALIA: [std::ops::RangeInclusive<f64>; 2] = [-45.0..=-9.5, 112.0..=155.0];
+
 /// Whether `geo` lies in Australia, or within the outline's coastal slack of it.
 pub(crate) fn in_australia(geo: GeoDir) -> bool {
+    // Every shop front asks, and the regions' outlines take long to search.
+    let (lat, lon) = geo_to_latlon(geo);
+    if !AUSTRALIA[0].contains(&lat) || !AUSTRALIA[1].contains(&lon) {
+        return false;
+    }
     let regions = Regions::shipped();
     regions
         .containing_by_coast(geo)
@@ -241,7 +249,23 @@ pub fn indigenous_americas(geo: GeoDir, age: YearsBp) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::culture::regions::COAST_SLACK_KM;
     use crate::geo::latlon_to_geo;
+
+    #[test]
+    fn australias_box_holds_its_outline_and_the_slack() {
+        let regions = Regions::shipped();
+        let land = regions.all().iter().find(|r| r.id == "australia").unwrap();
+        let slack = COAST_SLACK_KM / 111.0;
+        for &corner in land.polygons.iter().flat_map(|p| p.vertices()) {
+            let (lat, lon) = geo_to_latlon(GeoDir(corner));
+            for by in [-slack, slack] {
+                assert!(AUSTRALIA[0].contains(&(lat + by)), "{lat} {lon}");
+                let by = by / lat.to_radians().cos();
+                assert!(AUSTRALIA[1].contains(&(lon + by)), "{lat} {lon}");
+            }
+        }
+    }
 
     fn language(lat: f64, lon: f64, year: i32) -> Option<LanguageGroup> {
         street_language(latlon_to_geo(lat, lon), YearsBp::of_year(year))
