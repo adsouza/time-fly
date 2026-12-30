@@ -1510,14 +1510,21 @@ def script_path_violations(repo_root=ROOT.parent):
 LINK = re.compile(r"\]\((?!\w+:|[#/<])([^)\s#,]+/[^)\s#,]*\.\w+)(?:#[^)]*)?\)")
 
 
-def link_violations(repo_root=ROOT.parent):
-    """Every file the architecture guide or a README links to must exist."""
+def ignored(path):
+    """Whether Git ignores `path`: a downloaded table, which a fresh clone doesn't have yet."""
+    return subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=ROOT.parent,
+                          capture_output=True).returncode == 0
+
+
+def link_violations(repo_root=ROOT.parent, ignored=ignored):
+    """Every file the architecture guide or a README links to must exist, or be one of the tables
+    that packaging/fetch_tables.py downloads."""
     for path in (repo_root / "README.md", repo_root / "ARCHITECTURE.md", *sorted((repo_root / "data").rglob("README.md"))):
         if not path.is_file():
             continue
         for number, line in enumerate(path.read_text().splitlines(), 1):
             for link in LINK.findall(line):
-                if not (path.parent / link).exists():
+                if not (path.parent / link).exists() and not ignored(path.parent / link):
                     yield f"{path.relative_to(repo_root).as_posix()}:{number}: links to {link}, which doesn't exist"
 
 
@@ -1875,9 +1882,9 @@ def check_negative_examples():
         if named != ["README.md:1: names tools/dev/moved.sh, which doesn't exist"]:
             sys.exit(f"Architecture check fixture mismatch (script paths): {named}")
         (Path(temp) / "README.md").write_text(
-            "[a](packaging/bake_demo.py) [b](packaging/gone.py#L3) [c](https://example.com/x/y.py) [d](#here) [e](1.5,2.5)\n"
+            "[a](packaging/bake_demo.py) [b](packaging/gone.py#L3) [c](https://example.com/x/y.py) [d](#here) [e](1.5,2.5) [f](data/fetched.bin)\n"
         )
-        linked = list(link_violations(Path(temp)))
+        linked = list(link_violations(Path(temp), lambda path: path.name == "fetched.bin"))
         if linked != ["README.md:1: links to packaging/gone.py, which doesn't exist"]:
             sys.exit(f"Architecture check fixture mismatch (links): {linked}")
         spec = Path(temp) / "spec.md"
