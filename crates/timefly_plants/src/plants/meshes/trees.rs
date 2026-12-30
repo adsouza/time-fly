@@ -6,9 +6,10 @@
 pub(super) mod fruit;
 pub(super) mod regional;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use std::sync::OnceLock;
 
 use bevy::prelude::*;
-use timefly_core::vegetation::kinds::PlantKind;
+use timefly_core::vegetation::kinds::{PLANT_VARIANTS, PlantKind};
 
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
@@ -261,52 +262,20 @@ pub(super) fn vine_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     broadleaf_canopy(PlantKind::VineTree, v, lod)
 }
 
-fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMeshes {
-    let l = broadleaf_layout(kind, v);
-    let tone = match kind {
+fn broadleaf_tone(kind: PlantKind) -> f32 {
+    match kind {
         PlantKind::CherryTree => LEAF_CHERRY,
         PlantKind::Jacaranda => LEAF_JACARANDA,
         _ => fruit::leaves(kind).unwrap_or(LEAF_CANOPY),
-    };
+    }
+}
+
+fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    let l = broadleaf_layout(kind, v);
+    let tone = broadleaf_tone(kind);
     let (crown, extent) = envelope(&l.lobes);
     match lod {
-        PlantLod::Full | PlantLod::Mid => {
-            let mut b = PlantBuilder::detailed(lod);
-            b.leaf_tone(tone);
-            let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
-            let (spine, radii) = l.trunk();
-            let (cards, size) = fruit::cards(kind);
-            b.tube(
-                PlantPart::Bark,
-                &Tube::along(spine, radii, 7, bark_sway(BROADLEAF_SWAY)),
-                |_, _| 1.0,
-            );
-            for (lobe, fork) in l.lobes.iter().zip(&l.forks) {
-                branch(
-                    &mut b,
-                    *fork,
-                    lobe.centre,
-                    BROADLEAF_LIFT,
-                    BROADLEAF_LIMB_R,
-                    BROADLEAF_SWAY,
-                );
-                leaf_clump(
-                    &mut b,
-                    &mut rng,
-                    *lobe,
-                    cards,
-                    (crown, extent),
-                    size,
-                    (0.1, 0.45),
-                );
-            }
-            fruit::hang(&mut b, &l, (kind, v), lod);
-            // Lianas are too fine to see past the full mesh's range.
-            if kind == PlantKind::VineTree && lod == PlantLod::Full {
-                regional::vines(&mut b, &l, v);
-            }
-            b.finish()
-        }
+        PlantLod::Full | PlantLod::Mid => broadleaf_near(kind, v, lod).finish(),
         PlantLod::Low => {
             let mut b = PlantBuilder::new(Normals::OutOfAxis);
             b.leaf_tone(tone);
@@ -321,6 +290,48 @@ fn broadleaf_canopy(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMes
             b.finish()
         }
     }
+}
+
+/// The tree as it is up close, before it is made one unit tall.
+fn broadleaf_near(kind: PlantKind, v: usize, lod: PlantLod) -> PlantBuilder {
+    let l = broadleaf_layout(kind, v);
+    let tone = broadleaf_tone(kind);
+    let (crown, extent) = envelope(&l.lobes);
+    let mut b = PlantBuilder::detailed(lod);
+    b.leaf_tone(tone);
+    let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
+    let (spine, radii) = l.trunk();
+    let (cards, size) = fruit::cards(kind);
+    b.tube(
+        PlantPart::Bark,
+        &Tube::along(spine, radii, 7, bark_sway(BROADLEAF_SWAY)),
+        |_, _| 1.0,
+    );
+    for (lobe, fork) in l.lobes.iter().zip(&l.forks) {
+        branch(
+            &mut b,
+            *fork,
+            lobe.centre,
+            BROADLEAF_LIFT,
+            BROADLEAF_LIMB_R,
+            BROADLEAF_SWAY,
+        );
+        leaf_clump(
+            &mut b,
+            &mut rng,
+            *lobe,
+            cards,
+            (crown, extent),
+            size,
+            (0.1, 0.45),
+        );
+    }
+    fruit::hang(&mut b, &l, (kind, v), lod);
+    // Lianas are too fine to see past the full mesh's range.
+    if kind == PlantKind::VineTree && lod == PlantLod::Full {
+        regional::vines(&mut b, &l, v);
+    }
+    b
 }
 
 // --- Conifer ---------------------------------------------------------------------------------
@@ -1230,15 +1241,24 @@ pub fn climb(kind: PlantKind, variant: usize) -> Option<Climb> {
         return None;
     }
     let l = broadleaf_layout(kind, variant);
+    // The drawn tree is made one unit tall once its leaves are on.
+    static SCALES: [[OnceLock<f32>; PLANT_VARIANTS]; 2] =
+        [const { [const { OnceLock::new() }; PLANT_VARIANTS] }; 2];
+    let known = &SCALES[usize::from(kind == PlantKind::VineTree)][variant];
+    let scale = *known.get_or_init(|| {
+        let tree = broadleaf_near(kind, variant, PlantLod::Full);
+        tree.top().recip()
+    });
     let (spine, radii) = l.trunk();
     let limbs = l.lobes.iter().zip(&l.forks);
     let limbs = limbs.map(|(lobe, fork)| Limb {
-        wood: branch_spine(*fork, lobe.centre, BROADLEAF_LIFT),
-        radius: BROADLEAF_LIMB_R.into(),
-        leaves: lobe.radius,
+        wood: branch_spine(*fork, lobe.centre, BROADLEAF_LIFT).map(|p| p * scale),
+        radius: <[f32; 2]>::from(BROADLEAF_LIMB_R).map(|r| r * scale),
+        leaves: lobe.radius * scale,
     });
+    let trunk = spine.into_iter().zip(radii);
     Some(Climb {
-        trunk: spine.into_iter().zip(radii).collect(),
+        trunk: trunk.map(|(p, r)| (p * scale, r * scale)).collect(),
         limbs: limbs.collect(),
     })
 }

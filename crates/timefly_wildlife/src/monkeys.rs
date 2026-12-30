@@ -6,6 +6,7 @@
 //! The colours are each kind's own (Primate Info Net's and Animal Diversity Web's descriptions,
 //! listed in `data/ecology/README.md`), and the lengths of the limbs rounded from the same.
 
+pub mod boughs;
 pub mod route;
 
 use bevy_math::prelude::*;
@@ -543,22 +544,23 @@ pub fn placed(kind: Monkey, pose: &Pose, looks: Quat) -> Vec<Transform> {
 }
 
 /// Where the [`parts`] are on a monkey in `coat` as it swings under a hand, `Reaching` for the next
-/// grip or `Resting`, for a sheet of models.
+/// branch in a leap or `Resting`, for a sheet of models.
 pub fn shown(coat: Coat, how: &str) -> Vec<Transform> {
-    let tree = |x: f32| route::Trunk {
+    let build = build(coat.kind);
+    let trees = [0.0, 9.0, 18.0].map(|x| boughs::Trunk {
         at: Vec3::X * x,
-        radius: 0.2,
-        clear_m: 1.0,
-    };
-    let strung = route::Liana::new(vec![tree(0.0), tree(12.0), tree(24.0)]);
-    let troop = strung.and_then(|liana| route::Troop::new(liana, build(coat.kind), 1));
-    let Some(troop) = troop else {
+        radius: 0.25,
+        lean: Vec3::ZERO,
+    });
+    let way = boughs::Way::new(trees.to_vec(), build.arm_m, 1);
+    let Some(troop) = way.and_then(|way| route::Troop::new(way, build, 1)) else {
         return Vec::new();
     };
+    let [under, leaps] = troop.leaps_s();
     let t = match how {
-        "Reaching" => troop.under_s(4) + 0.5 * troop.swing_s(),
+        "Reaching" => leaps,
         "Resting" => troop.round_s() - 2.0,
-        _ => troop.under_s(4),
+        _ => under,
     };
     let mut pose = troop.pose(0, t);
     let to = pose.at;
@@ -569,82 +571,77 @@ pub fn shown(coat: Coat, how: &str) -> Vec<Transform> {
     placed(coat.kind, &pose, Quat::IDENTITY)
 }
 
-/// The liana that `troop` swings along, with the coils that hold it to the trees, its leaves and
-/// its tendrils, in the troop's frame.
-pub fn liana(liana: &route::Liana) -> Mesh {
-    use route::THICK_M;
-    let part = Builder::default;
-    let (mut wood, mut thin, mut leaves) = (part(), part(), part());
-    let points: Vec<Vec3> = liana.points().collect();
-    for pair in points.chunks(2).collect::<Vec<_>>().windows(2) {
-        wood.prism(pair[0][0], pair[1][0], THICK_M);
-    }
-    // A thinner one winds round it.
-    let wound = |i: usize| {
-        let turn = 0.55 * i as f32;
-        points[i] + 0.034 * Vec3::new(0.0, turn.sin(), 0.0) + 0.034 * turn.cos() * Vec3::Z
-    };
-    for i in (0..points.len() - 1).step_by(2) {
-        thin.prism(wound(i), wound((i + 2).min(points.len() - 1)), 0.011);
-    }
-    // Wound twice round each trunk, and across to where it passes.
-    for (tree, side) in liana.trees.iter().zip(&liana.sides) {
-        let r = tree.radius + 0.6 * THICK_M;
-        let across = side.cross(Vec3::Y);
-        let coil = |turn: f32| {
-            let (s, c) = turn.sin_cos();
-            tree.at + r * (*side * c + across * s) + Vec3::Y * (0.045 * turn - 0.28)
-        };
-        const ROUND: usize = 14;
-        for k in 0..2 * ROUND {
-            let turn = |k: usize| std::f32::consts::TAU * k as f32 / ROUND as f32;
-            wood.prism(coil(turn(k)), coil(turn(k + 1)), 0.9 * THICK_M);
+/// The branches of `way`, with their twigs and leaves, in the troop's frame.
+pub fn branches(way: &boughs::Way) -> Mesh {
+    let [mut wood, mut near, mut foot, mut dark, mut light] = [(); 5].map(|()| Builder::default());
+    for bough in &way.boughs {
+        for (k, ends) in bough.points.windows(2).enumerate() {
+            let ([a, b], [ra, rb]) = ([ends[0].0, ends[1].0], [ends[0].1, ends[1].1]);
+            // A little into the next piece, so that a bend has no gap.
+            taper(
+                match k {
+                    0..3 => &mut foot,
+                    3..6 => &mut near,
+                    _ => &mut wood,
+                },
+                a,
+                b + (b - a) * (0.4 * rb / a.distance(b).max(1e-3)),
+                ra,
+                rb,
+            );
         }
-        let near = points
-            .iter()
-            .min_by(|a, b| {
-                let off = |p: &Vec3| p.distance_squared(tree.at + *side * tree.radius);
-                off(a).total_cmp(&off(b))
-            })
-            .copied()
-            .unwrap_or(tree.at);
-        for (up, along) in [(0.27, -0.3), (0.0, 0.3)] {
-            let from = tree.at + *side * tree.radius + Vec3::Y * up;
-            wood.prism(from, near + across * along * 0.4, 0.8 * THICK_M);
-        }
-    }
-    // A few leaves, and tendrils that hang down.
-    let own = |i: usize, k: u32| {
-        let h = (i as u32).wrapping_mul(0x9e37_79b9) ^ k.wrapping_mul(0x85eb_ca6b);
-        let h = (h ^ (h >> 15)).wrapping_mul(0x2c1b_3c6d);
-        ((h ^ (h >> 13)) & 0xffff) as f32 / 65_535.0
-    };
-    for i in (0..points.len()).step_by(3) {
-        if own(i, 1) > 0.45 {
-            continue;
-        }
-        let at = points[i];
-        let turn = std::f32::consts::TAU * own(i, 2);
-        let out = Vec3::new(turn.cos(), -0.5 - 0.6 * own(i, 3), turn.sin()).normalize();
-        let long = 0.11 + 0.09 * own(i, 4);
-        let wide = out.cross(Vec3::Y).normalize_or(Vec3::X) * 0.36 * long;
-        let (mid, tip) = (at + out * 0.45 * long - Vec3::Y * 0.01, at + out * long);
-        for flip in [1.0, -1.0] {
-            leaves.add(&[at, mid + wide * flip, tip], &[[0, 1, 2]]);
-        }
-        leaves.add(&[at, mid - wide, tip], &[[0, 2, 1]]);
-        leaves.add(&[at, mid + wide, tip], &[[0, 2, 1]]);
-        if own(i, 5) < 0.12 {
-            let end = at - Vec3::Y * (0.4 + 0.8 * own(i, 6));
-            thin.prism(at, end, 0.006);
+        let own = |k: u32, salt: u32| boughs::dice(bough.seed ^ (k << 8), 40 + salt);
+        let (tip, _) = bough.at(1.0);
+        let on = (tip - bough.at(0.9).0).normalize_or(Vec3::X);
+        // Twigs near its end, clear of the hands, and one that goes on from its tip.
+        const TWIGS: u32 = 5;
+        for k in 0..=TWIGS {
+            let u = if k == TWIGS {
+                1.0
+            } else {
+                [0.5, 0.62, 0.86, 0.91, 0.96][k as usize]
+            };
+            let (from, thick) = bough.at(u);
+            let side = if k % 2 == 0 { 1.0 } else { -1.0 };
+            let across = on.cross(Vec3::Y).normalize_or(Vec3::Z) * side;
+            let way = if k == TWIGS {
+                on
+            } else {
+                on * 0.5 + across * (0.5 + 0.4 * own(k, 1)) + Vec3::Y * (0.35 + 0.4 * own(k, 2))
+            };
+            let way = way.normalize_or(Vec3::Y);
+            let long = 0.35 + 0.4 * own(k, 3);
+            let end = from + way * long;
+            taper(&mut wood, from, end, 0.55 * thick, 0.004);
+            const LEAVES: u32 = 11;
+            for j in 0..LEAVES {
+                let salt = 10 + 5 * j;
+                let at = from.lerp(end, 0.25 + 0.75 * (j + 1) as f32 / LEAVES as f32);
+                let round = std::f32::consts::TAU * (0.38 * j as f32 + own(k, salt));
+                let off = way.any_orthonormal_vector();
+                let off = Quat::from_axis_angle(way, round) * off;
+                let out = (off + way * 0.6 - Vec3::Y * 0.25 * own(k, salt + 1)).normalize();
+                let leaves = if own(k, salt + 2) < 0.6 {
+                    &mut dark
+                } else {
+                    &mut light
+                };
+                leaf(leaves, at, out, 0.13 + 0.09 * own(k, salt + 3));
+            }
         }
     }
-    let low = points.iter().map(|p| p.y).fold(f32::MAX, f32::min);
+    let low = (way.boughs.iter())
+        .flat_map(|bough| bough.points.iter().map(|p| p.0.y))
+        .fold(f32::MAX, f32::min);
     let layers = [
-        (wood, [112, 92, 66]),
-        (thin, [96, 98, 56]),
-        (leaves, [84, 128, 52]),
+        (wood, [106, 82, 60]),
+        // As dark as the bark it grows out of.
+        (foot, [84, 62, 44]),
+        (near, [95, 72, 52]),
+        (dark, [58, 98, 40]),
+        (light, [96, 138, 56]),
     ];
+    // The shade is by the height over nought.
     let up: Vec<(Builder, Rgb)> = layers
         .iter()
         .map(|(b, colour)| {
@@ -656,11 +653,27 @@ pub fn liana(liana: &route::Liana) -> Mesh {
     shaded_mesh_in(&up, 1.0).translated_by(Vec3::Y * (low - 1.0))
 }
 
+/// A leaf `long` m long that grows from `at` the way `out`, folded along its middle, both faces.
+fn leaf(to: &mut Builder, at: Vec3, out: Vec3, long: f32) {
+    let wide = out.cross(Vec3::Y).normalize_or(Vec3::X) * 0.24 * long;
+    let (mid, tip) = (
+        at + out * 0.45 * long,
+        at + out * long - Vec3::Y * 0.12 * long,
+    );
+    let up = Vec3::Y * 0.05 * long;
+    for side in [1.0, -1.0] {
+        let edge = mid + wide * side + up;
+        to.add(&[at, edge, tip], &[[0, 1, 2]]);
+        to.add(&[at, edge, tip], &[[0, 2, 1]]);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use bevy_mesh::VertexAttributeValues;
 
-    use super::route::{Liana, Troop, Trunk};
+    use super::boughs::{Trunk, Way};
+    use super::route::Troop;
     use super::*;
 
     fn points(mesh: &Mesh) -> Vec<Vec3> {
@@ -676,14 +689,15 @@ mod tests {
         let tree = |x: f32, z: f32| Trunk {
             at: Vec3::new(x, 8.0, z),
             radius: 0.3,
-            clear_m: 2.0,
+            lean: Vec3::ZERO,
         };
         let trees = vec![tree(0.0, 0.0), tree(9.0, 0.5), tree(18.0, 4.0)];
-        Troop::new(Liana::new(trees).unwrap(), build(kind), 3).unwrap()
+        let build = build(kind);
+        Troop::new(Way::new(trees, build.arm_m, 5).unwrap(), build, 3).unwrap()
     }
 
     #[test]
-    fn every_kind_holds_the_liana_by_its_hands_as_it_swings() {
+    fn every_kind_holds_the_branches_by_its_hands_as_it_swings() {
         for coat in Coat::all() {
             let (troop, parts) = (troop(coat.kind), parts(coat));
             let made = shape(coat.kind);
@@ -695,8 +709,10 @@ mod tests {
                 let grips = [3, 7]
                     .map(|i: usize| places[i].transform_point(Vec3::NEG_Y * made.arm[1] * long));
                 let off = [0, 1].map(|h| grips[h].distance(pose.hands[h]));
-                let held = off.into_iter().fold(f32::MAX, f32::min);
-                assert!(held < 0.05, "{coat:?} at {k}: {off:?}");
+                for (off, hand) in off.into_iter().zip(pose.hands) {
+                    let holds = troop.way.grips.iter().any(|g| g.at.distance(hand) < 1e-3);
+                    assert!(!holds || off < 0.05, "{coat:?} at {k}: {off}");
+                }
                 // Each lower part begins where the upper ends.
                 for (upper, lower, long_m) in [(2, 3, made.arm[0]), (4, 5, made.leg[0])] {
                     let end = places[upper].transform_point(Vec3::NEG_Y * long_m * long);
@@ -710,22 +726,23 @@ mod tests {
     }
 
     #[test]
-    fn they_hang_below_the_liana_and_clear_of_the_trunks() {
+    fn they_swing_clear_of_the_trunks() {
         for kind in Monkey::ALL {
             let troop = troop(kind);
             let parts = parts(Coat { kind, dark: false });
             let shapes: Vec<Vec<Vec3>> = parts.iter().map(points).collect();
-            let tree = troop.liana.trees[1];
+            let trees = &troop.way.trees;
             let mut near = f32::MAX;
             for k in 0..300 {
                 let pose = troop.pose(0, 0.1 * k as f32);
-                assert!(pose.at.y < 7.95);
                 let places = placed(kind, &pose, Quat::IDENTITY);
                 // The body and the head.
                 for (shape, place) in shapes.iter().zip(&places).take(2) {
                     for p in shape.iter().step_by(7) {
-                        let off = place.transform_point(*p) - tree.at;
-                        near = near.min(off.with_y(0.0).length() - tree.radius);
+                        for tree in trees {
+                            let off = place.transform_point(*p) - tree.at;
+                            near = near.min(off.with_y(0.0).length() - tree.radius);
+                        }
                     }
                 }
             }
@@ -743,13 +760,13 @@ mod tests {
     }
 
     #[test]
-    fn the_lianas_mesh_goes_all_the_way_and_is_small() {
+    fn the_branches_mesh_has_leaves_at_every_tree_and_is_small() {
         let troop = troop(Monkey::Spider);
-        let mesh = liana(&troop.liana);
-        let points = points(&mesh);
-        assert!(points.len() < 30_000, "{}", points.len());
-        let [west, east] = (points.iter().map(|p| p.x))
-            .fold([f32::MAX, f32::MIN], |[a, b], x| [a.min(x), b.max(x)]);
-        assert!(west < 0.1 && east > 17.9, "{west} {east}");
+        let points = points(&branches(&troop.way));
+        assert!(points.len() < 90_000, "{}", points.len());
+        for tree in &troop.way.trees {
+            let near = points.iter().filter(|p| p.distance(tree.at) < 4.0);
+            assert!(near.count() > 1_000);
+        }
     }
 }

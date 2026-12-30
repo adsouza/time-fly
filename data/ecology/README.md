@@ -467,7 +467,7 @@ hippo's length deep, near a shore. Where a river is shallower, down to 1.6 m, it
 - **Size, pods and breath**: [Wikipedia](https://en.wikipedia.org/wiki/Hippo). They cannot swim or float: they
   [walk and bound along the bottom](https://math.wcupa.edu/sciences-mathematics/biology/fFish/documents/2009JM%20Hippo.pdf)
   (Coughlin and Fish 2009: about half a metre a second, off the bed for much of a stride). The dance is made of
-  those bounds, and of turns, rolls and bows that no hippo was ever filmed at.
+  those bounds, and of turns, rolls and bows that no hippo was ever filmed at. Each dances freestyle, by itself.
 - **Clear water**: a pod's pool is as clear as a spring, so that the dance can be seen, whatever the river round it. Such
   pools are real at [Mzima Springs](https://en.wikipedia.org/wiki/Mzima_Springs) in Kenya, where hippos were filmed under
   water; most of their rivers are muddy.
@@ -485,13 +485,14 @@ hippo's length deep, near a shore. Where a river is shallower, down to 1.6 m, it
 
 ## Monkeys
 
-`animals.json`, `monkeys`: those that swing through the trees. A troop has a liana strung between three or more
-climbable trees, and goes along it hand over hand. The boxes for living kinds start a million years ago, a round
+`animals.json`, `monkeys`: those that swing through the trees. A troop goes along three or more climbable trees,
+hand over hand from branch to branch, and leaps from tree to tree. The boxes for living kinds start a million years ago, a round
 number, and do not show where forests have since been cleared: the trees that the game draws do that.
 
 - **How they swing** follows [gibbons and doucs filmed side by side](https://people.ohio.edu/stevensn/documents/Wright%20et%20al%202008%20Comparisons%20of%20suspensory%20behaviors%20among%20gibbons%20and%20doucs.pdf)
   (Wright and others 2008). It is a gibbon's and a spider monkey's usual way to go, and nearly half of a captive douc's.
-  Colobus monkeys and langurs mostly run and leap; that they swing here is the game's own doing.
+  Colobus monkeys and langurs mostly run and leap; that they swing here is the game's own doing. The side branches they
+  swing from, under the crowns, are the game's own too.
 - **[Geoffroy's spider monkey](https://animaldiversity.org/accounts/Ateles_geoffroyi)**, Mexico to Panama, and the
   [black spider monkeys](https://primate.wisc.edu/primate-info-net/pin-factsheets/) of the Amazon and the Guianas, four near
   kinds in one. Both hold on with their tails.

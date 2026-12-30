@@ -4,10 +4,11 @@
 //!
 //! Where each kind lives is in `data/ecology/animals.json`; the sources are in
 //! `data/ecology/README.md`. Hippos cannot swim: under the water they bound along the bed, a foot
-//! at a time and most of the while off it. The dance grows from that. It is a round of figures
-//! ([`Figure`]) that the whole pod does together, in a ring with the calf in the middle. How high
-//! they rear and spring is worked out once for the water they have ([`Member`]), so none ever
-//! breaks the surface. Where one is depends on nothing but the clock.
+//! at a time and most of the while off it. The dance grows from that. Each dances freestyle, by
+//! itself on a patch of the bed of its own: the next move ([`Move`]) is whatever comes to it, for
+//! as long as it likes, whatever the others do. How high it rears and springs is worked out once
+//! for the water it has ([`Member`]), so none ever breaks the surface. Where one is depends on
+//! nothing but the clock.
 
 use std::f64::consts::{PI, TAU};
 
@@ -116,6 +117,8 @@ pub struct Member {
     /// water its pool has.
     rears: f64,
     springs_m: f64,
+    /// Where its own patch of the bed is, from the middle of the pool (m).
+    patch: DVec2,
 }
 
 /// Hippos that keep together.
@@ -126,8 +129,6 @@ pub struct Pod {
     pub home: DVec3,
     /// The least water (m) in the pool.
     pub depth_m: f64,
-    /// How wide (m, its radius) the ring is that they dance in.
-    ring_m: f64,
     seed: u32,
     pub members: Vec<Member>,
 }
@@ -149,10 +150,42 @@ fn swell(u: f64, edge: f64) -> f64 {
     ease(u / edge) * ease((1.0 - u) / edge)
 }
 
-/// How wide (m) the ring of so many grown ones is.
-fn ring_m(grown: usize, long_m: f64) -> f64 {
-    let least = if grown + 1 >= WITH_CALF { 1.05 } else { 0.8 };
-    long_m * (1.35 * grown as f64 / TAU).max(least)
+/// How far (m) from the middle of the pool the patches of so many grown ones lie at most.
+fn room_m(grown: usize, long_m: f64) -> f64 {
+    let least = if grown + 1 >= WITH_CALF { 1.344 } else { 1.024 };
+    long_m * (0.275 * grown as f64).max(least)
+}
+
+/// Patches for hippos `longs_m` long within `room_m` of the middle, strewn anyhow and then pushed
+/// apart until each has [`APART`] of its length to itself. A calf's is beside its mother's.
+fn patches(longs_m: &[f64], room_m: f64, seed: u32) -> Vec<DVec2> {
+    let mut at: Vec<DVec2> = (0..longs_m.len() as u32)
+        .map(|k| {
+            let far = room_m * unit(seed, 80 + 2 * k).sqrt();
+            far * DVec2::from_angle(TAU * unit(seed, 81 + 2 * k))
+        })
+        .collect();
+    let calf = longs_m.len() - 1;
+    for _ in 0..400 {
+        if longs_m.len() >= WITH_CALF {
+            let to = at[0] - at[calf];
+            at[calf] += 0.1 * to;
+        }
+        for i in 1..at.len() {
+            for j in 0..i {
+                let short = APART * 0.5 * (longs_m[i] + longs_m[j]) - at[i].distance(at[j]);
+                if short > 0.0 {
+                    let away = (at[i] - at[j]).normalize_or(DVec2::X) * 0.5 * short;
+                    at[i] += away;
+                    at[j] -= away;
+                }
+            }
+        }
+        for p in &mut at {
+            *p = p.clamp_length_max(room_m);
+        }
+    }
+    at
 }
 
 /// The pod that keeps in `tile` of [`TILE_M`], if one does: the same each time.
@@ -204,11 +237,11 @@ fn settle(kind: Hippo, home: DVec2, seed: u32, land: &Land) -> Option<Pod> {
         })
     };
     let wanted = 4 + (unit(seed, 2) * 5.0) as usize;
-    let (count, ring_m, depth_m) = (3..=wanted).rev().find_map(|count| {
+    let (count, room_m, depth_m) = (3..=wanted).rev().find_map(|count| {
         let grown = count - usize::from(count >= WITH_CALF);
-        let ring_m = ring_m(grown, long_m);
-        let depth_m = least(OUT * ring_m + 0.65 * long_m)?;
-        Some((count, ring_m, depth_m))
+        let room_m = room_m(grown, long_m);
+        let depth_m = least(room_m + ROUND * long_m)?;
+        Some((count, room_m, depth_m))
     })?;
     let long_m = long_m * (depth_m / (DEEP[0] * long_m)).min(1.0);
     let members = (0..count).map(|k| {
@@ -217,13 +250,17 @@ fn settle(kind: Hippo, home: DVec2, seed: u32, land: &Land) -> Option<Pod> {
         let size = if calf { CALF } else { 0.92 + 0.08 * own };
         Member::new(size * long_m, own, depth_m)
     });
+    let mut members: Vec<Member> = members.collect();
+    let longs_m: Vec<f64> = members.iter().map(|me| me.long_m).collect();
+    for (me, patch) in members.iter_mut().zip(patches(&longs_m, room_m, seed)) {
+        me.patch = patch;
+    }
     Some(Pod {
         kind,
         home: DVec3::new(home.x, here.level_m, home.y),
         depth_m,
-        ring_m,
         seed,
-        members: members.collect(),
+        members,
     })
 }
 
@@ -289,8 +326,8 @@ impl Pose {
 /// How a body is held, wherever it is.
 #[derive(Clone, Copy, Debug, Default)]
 struct Hold {
-    /// Turned to its left from the way round the ring, leaning to its right, nose up, and rolled
-    /// about its own length (radians).
+    /// Turned to its left, leaning to its right, nose up, and rolled about its own length
+    /// (radians).
     spin: f64,
     lean: f64,
     pitch: f64,
@@ -302,8 +339,6 @@ struct Hold {
     gape: f64,
     /// How much (0 to 1) it stands on its hind legs, which then stay where they are.
     on_hind: f64,
-    /// How much farther out than the ring it is, as a share of its way to [`OUT`].
-    out: f64,
 }
 
 impl Hold {
@@ -313,6 +348,19 @@ impl Hold {
             * DQuat::from_rotation_x(self.lean)
             * DQuat::from_rotation_z(self.pitch)
             * DQuat::from_rotation_x(self.roll)
+    }
+
+    /// The same the other way about: its left for its right.
+    fn mirrored(self) -> Self {
+        let [a, b, c, d] = self.legs;
+        Self {
+            spin: -self.spin,
+            lean: -self.lean,
+            roll: -self.roll,
+            legs: [b, a, d, c],
+            head: [-self.head[0], self.head[1]],
+            ..self
+        }
     }
 
     fn head_turn(&self) -> DQuat {
@@ -347,50 +395,86 @@ impl Hold {
     }
 }
 
-/// What the whole pod does for [`FIGURE_S`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Figure {
-    /// Round the ring in slow bounds, legs flung out.
-    Leaps,
-    /// Up on one hind leg, and three times round on it.
+/// What one hippo does for a while.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Move {
+    /// Once round a loop of its own in slow bounds, legs flung out.
+    Bounds,
+    /// Up on one hind leg, and round and round on it.
     Pirouette,
-    /// Off the bed and once over, each after the one before it.
+    /// Off the bed and right over, to one side and then to the other.
     Rolls,
-    /// Up on their hind legs and facing in, they sway together and wave.
+    /// Up on its hind legs, it sways and waves.
     Sway,
-    /// One leg flung up behind, the fore legs held out.
+    /// One leg flung up behind, the fore legs held out, and slowly round.
     Arabesque,
-    /// Facing in, they stretch their fore legs out and go down on them, twice.
+    /// It stretches its fore legs out and goes down on them.
     Bow,
+    /// It bounces from foot to foot, its rump going one way and its head the other.
+    Shimmy,
+    /// It springs up and turns right round in the water.
+    Twirl,
 }
 
-/// The dance: its figures in turn, for ever.
-pub const DANCE: [Figure; 7] = [
-    Figure::Leaps,
-    Figure::Pirouette,
-    Figure::Rolls,
-    Figure::Leaps,
-    Figure::Sway,
-    Figure::Arabesque,
-    Figure::Bow,
+const MOVES: [Move; 8] = [
+    Move::Bounds,
+    Move::Pirouette,
+    Move::Rolls,
+    Move::Sway,
+    Move::Arabesque,
+    Move::Bow,
+    Move::Shimmy,
+    Move::Twirl,
 ];
-/// How long (s) a figure takes.
-pub const FIGURE_S: f64 = 14.0;
-/// How many bounds a figure of leaps has: one in 2.8 s, as Coughlin and Fish (2009) saw.
-const BOUNDS: f64 = 5.0;
-/// How far (in lengths) a bound goes.
-const BOUND: f64 = 0.45;
-/// How far out from the ring they stand as they face in.
-const OUT: f64 = 1.28;
+
+/// How long (s) a move takes on average, and how much of that its beginning may be late by.
+const MOVE_S: f64 = 12.0;
+const LATE: f64 = 0.45;
+/// The first part of a move, in which the hippo turns to face the way it will.
+const TURNS: f64 = 0.15;
+/// How far (radians) either way of its usual heading it faces.
+const FACES: f64 = 1.0;
+/// How often a hippo does the move it likes best rather than any.
+const FAVOURITE: f64 = 0.25;
+/// How far (in lengths) apart the hippos' patches are, and how far round the middle of its patch
+/// one reaches.
+const APART: f64 = 1.5;
+const ROUND: f64 = 0.65;
+/// How wide (in lengths, its radius) the loop is that it bounds round.
+const LOOP: f64 = 0.3;
+/// How long (s) a bound takes, as Coughlin and Fish (2009) saw.
+const BOUND_S: f64 = 2.8;
+
+/// What a hippo does at a moment.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Doing {
+    what: Move,
+    /// How far through it is (0 to 1), once it has turned the way it will face.
+    u: f64,
+    /// How long (s) that takes.
+    long_s: f64,
+    /// How much (0 to 1) it has turned, and the yaws (radians) it turns from and to.
+    turned: f64,
+    faces: [f64; 2],
+    /// Whether it does it the other way about.
+    mirrored: bool,
+}
+
+impl Doing {
+    /// How often something that takes about `every_s` is done in this move.
+    fn times(&self, every_s: f64) -> f64 {
+        (self.long_s / every_s).round().max(1.0)
+    }
+}
 
 /// How high (radians) a hippo rears that has all the water it wants.
 const UPRIGHT: f64 = 1.25;
 /// How high (in lengths) it springs with room to.
 const SPRING: f64 = 0.3;
 
-fn leaps(u: f64, lag: f64, me: &Member) -> Hold {
-    let full = swell(u, 0.08);
-    let beat = TAU * (BOUNDS * u - lag * full);
+fn bounds(now: &Doing, me: &Member) -> Hold {
+    let full = swell(now.u, 0.08);
+    let beat = TAU * now.times(BOUND_S) * now.u;
     let hop = full * 0.5 * (1.0 - beat.cos());
     let leg = |swing: f64, out: f64| Leg {
         swing: swing * hop,
@@ -411,6 +495,13 @@ fn leaps(u: f64, lag: f64, me: &Member) -> Hold {
     }
 }
 
+/// How far (0 to 1) round its loop a hippo is: each bound goes fastest in mid-spring.
+fn round_loop(now: &Doing) -> f64 {
+    let bounds = now.times(BOUND_S);
+    let b = bounds * now.u;
+    (b - 0.13 * (TAU * b).sin()) / bounds
+}
+
 /// Reared up `up` of the way (0 to 1), its hind legs under it.
 fn reared(up: f64, me: &Member) -> Hold {
     let pitch = up * me.rears;
@@ -428,10 +519,11 @@ fn reared(up: f64, me: &Member) -> Hold {
     }
 }
 
-fn pirouette(u: f64, me: &Member) -> Hold {
+fn pirouette(now: &Doing, me: &Member) -> Hold {
+    let u = now.u;
     let up = swell(u, 0.2);
     let mut hold = reared(up, me);
-    hold.spin = 3.0 * TAU * ease((u - 0.08) / 0.84);
+    hold.spin = now.times(4.2) * TAU * ease((u - 0.08) / 0.84);
     // The fore legs over its head, one hind foot drawn up to the other knee.
     let arm = |more: f64| Leg {
         swing: (1.15 + more) * up,
@@ -446,14 +538,10 @@ fn pirouette(u: f64, me: &Member) -> Hold {
     hold
 }
 
-fn rolls(u: f64, place: f64, me: &Member) -> Hold {
-    // Round the ring twice, over to one side and then to the other.
-    let (round, way) = if u < 0.5 {
-        (2.0 * u, 1.0)
-    } else {
-        (2.0 * u - 1.0, -1.0)
-    };
-    let v = ((round - 0.45 * place) / 0.55).clamp(0.0, 1.0);
+fn rolls(now: &Doing, me: &Member) -> Hold {
+    let over = now.times(4.6) * now.u;
+    let v = (over.fract() / 0.85).min(1.0);
+    let way = if over % 2.0 < 1.0 { 1.0 } else { -1.0 };
     let up = (PI * v).sin().powi(2);
     let leg = |swing: f64| Leg {
         swing: swing * up,
@@ -469,14 +557,13 @@ fn rolls(u: f64, place: f64, me: &Member) -> Hold {
     }
 }
 
-fn sway(u: f64, me: &Member) -> Hold {
-    let up = swell(u, 0.2);
-    let beat = (TAU * 4.0 * u).sin();
+fn sway(now: &Doing, me: &Member) -> Hold {
+    let up = swell(now.u, 0.2);
+    let part = TAU * now.times(2.4 + 1.6 * me.own) * now.u;
+    let beat = part.sin();
     let mut hold = reared(up, me);
-    hold.spin = INWARD * up;
-    hold.out = up;
     hold.lean = 0.2 * up * beat;
-    hold.roll = 0.2 * up * (TAU * 4.0 * u + 0.8).sin();
+    hold.roll = 0.2 * up * (part + 0.8).sin();
     let arm = |side: f64| Leg {
         swing: (1.0 + 0.45 * side * beat) * up,
         bend: (0.2 + 0.25 * side * beat) * up,
@@ -488,7 +575,8 @@ fn sway(u: f64, me: &Member) -> Hold {
     hold
 }
 
-fn arabesque(u: f64, me: &Member) -> Hold {
+fn arabesque(now: &Doing, me: &Member) -> Hold {
+    let u = now.u;
     let up = swell(u, 0.22);
     // A little of the rearing it could do, so it clears the bed.
     let pitch = up * me.rears.min(0.35);
@@ -514,10 +602,8 @@ fn arabesque(u: f64, me: &Member) -> Hold {
     }
 }
 
-fn bow(u: f64) -> Hold {
-    let face = swell(u, 0.15);
-    let down = ((u - 0.12) / 0.76).clamp(0.0, 1.0);
-    let down = (TAU * down).sin().powi(2);
+fn bow(now: &Doing) -> Hold {
+    let down = (PI * now.times(4.5) * now.u).sin().powi(2);
     let fore = Leg {
         swing: 0.95 * down,
         bend: 0.1 * down,
@@ -528,18 +614,74 @@ fn bow(u: f64) -> Hold {
         ..Leg::default()
     };
     Hold {
-        spin: INWARD * face,
-        out: face,
         pitch: -0.18 * down,
         legs: [fore, fore, hind, hind],
         head: [0.0, -0.15 * down],
-        gape: 0.9 * face * (PI * u).sin().powi(8),
+        gape: 0.9 * (PI * now.u).sin().powi(8),
         ..Hold::default()
     }
 }
 
-/// The turn (radians) from the way round the ring to its middle.
-const INWARD: f64 = -PI / 2.0;
+fn shimmy(now: &Doing, me: &Member) -> Hold {
+    let up = swell(now.u, 0.12);
+    let beat = TAU * now.times(1.7 + 0.8 * me.own) * now.u;
+    let side = up * beat.sin();
+    // Off its feet as it swings across, the ones on the far side first.
+    let hop = up * beat.cos().powi(2);
+    let leg = |side: f64, fore: f64| Leg {
+        swing: 0.3 * fore * hop + 0.25 * side,
+        bend: -0.5 * hop,
+        out: 0.2 * hop,
+    };
+    Hold {
+        spin: 0.16 * side,
+        roll: 0.16 * side,
+        lift_m: (0.05 * me.long_m).min(me.springs_m) * hop,
+        legs: [
+            leg(side, 1.0),
+            leg(-side, 1.0),
+            leg(-side, -1.0),
+            leg(side, -1.0),
+        ],
+        head: [-0.55 * side, 0.15 * up + 0.1 * hop],
+        ..Hold::default()
+    }
+}
+
+fn twirl(now: &Doing, me: &Member) -> Hold {
+    let spring = now.times(3.8) * now.u;
+    let v = ((spring.fract() - 0.08) / 0.84).clamp(0.0, 1.0);
+    let up = (PI * v).sin().powi(2);
+    let leg = |swing: f64, out: f64| Leg {
+        swing: swing * up,
+        bend: -0.3 * up,
+        out: out * up,
+    };
+    Hold {
+        spin: TAU * ease(v),
+        lean: 0.18 * up,
+        pitch: 0.25 * up * (me.springs_m / (SPRING * me.long_m)),
+        lift_m: 0.75 * me.springs_m * up,
+        legs: [leg(1.2, 0.7), leg(0.8, 0.8), leg(-0.7, 0.7), leg(-1.1, 0.6)],
+        head: [0.4 * up, 0.2 * up],
+        ..Hold::default()
+    }
+}
+
+/// On its toes for a moment, `turned` of the way (0 to 1) to where it will face.
+fn turning(turned: f64, me: &Member) -> Hold {
+    let up = (PI * turned).sin();
+    let leg = |swing: f64| Leg {
+        swing: swing * up,
+        bend: -0.35 * up,
+        out: 0.1 * up,
+    };
+    Hold {
+        lift_m: (0.05 * me.long_m).min(me.springs_m) * up,
+        legs: [leg(0.35), leg(0.1), leg(-0.1), leg(0.2)],
+        ..Hold::default()
+    }
+}
 
 impl Member {
     fn new(long_m: f64, own: f64, depth_m: f64) -> Self {
@@ -548,11 +690,21 @@ impl Member {
             own,
             rears: UPRIGHT,
             springs_m: 0.0,
+            patch: DVec2::ZERO,
         };
         let has = (depth_m - UNDER_M) / long_m;
         let tall = |rears: f64| {
             let me = Self { rears, ..me };
-            [pirouette(0.5, &me), sway(0.5, &me), arabesque(0.5, &me)]
+            let at = |what: Move| Doing {
+                what,
+                u: 0.5,
+                long_s: MOVE_S,
+                turned: 1.0,
+                faces: [0.0; 2],
+                mirrored: false,
+            };
+            [Move::Pirouette, Move::Sway, Move::Arabesque]
+                .map(|what| me.held(&at(what)))
                 .iter()
                 .map(|hold| hold.reach())
                 .fold(0.0, |most: f64, [low, high]| most.max(high - low))
@@ -573,6 +725,24 @@ impl Member {
         me.springs_m = ((has - 0.52) * long_m).clamp(0.0, SPRING * long_m);
         me
     }
+
+    /// How it holds itself.
+    fn held(&self, now: &Doing) -> Hold {
+        if now.turned < 1.0 {
+            return turning(now.turned, self);
+        }
+        let hold = match now.what {
+            Move::Bounds => bounds(now, self),
+            Move::Pirouette => pirouette(now, self),
+            Move::Rolls => rolls(now, self),
+            Move::Sway => sway(now, self),
+            Move::Arabesque => arabesque(now, self),
+            Move::Bow => bow(now),
+            Move::Shimmy => shimmy(now, self),
+            Move::Twirl => twirl(now, self),
+        };
+        if now.mirrored { hold.mirrored() } else { hold }
+    }
 }
 
 /// How long (s) a hippo takes from one dip to the next, and how long it stays under.
@@ -586,27 +756,40 @@ const LIES: f64 = 0.112;
 const DIPS: f64 = 0.17;
 
 impl Pod {
-    /// How far (radians) apart they are on the ring.
-    fn apart(&self) -> f64 {
-        TAU / self.grown() as f64
-    }
-
-    fn grown(&self) -> usize {
-        self.members.len() - usize::from(self.members.len() >= WITH_CALF)
-    }
-
     /// How far (m) from its home the pod reaches.
     pub fn reach_m(&self) -> f64 {
-        OUT * self.ring_m + 0.65 * f64::from(self.kind.length_m())
+        let long_m = f64::from(self.kind.length_m());
+        let grown = self.members.len() - usize::from(self.members.len() >= WITH_CALF);
+        room_m(grown, long_m) + ROUND * long_m
     }
 
-    /// The figure danced at `t` (s), how many came before it, and how far through it (0 to 1) it
-    /// is.
-    pub fn figure(&self, t: f64) -> (Figure, u64, f64) {
-        let turns = t / FIGURE_S + (unit(self.seed, 5) * DANCE.len() as f64).floor();
-        let done = turns.floor().max(0.0) as u64;
-        let k = (done % DANCE.len() as u64) as usize;
-        (DANCE[k], done, turns.rem_euclid(1.0))
+    /// What the hippo `i` does at `t` (s): moves of its own choosing, one after another.
+    fn doing(&self, i: usize, t: f64) -> Doing {
+        let mine = self.seed ^ (i as u32 + 1).wrapping_mul(0x9e37_79b1);
+        let part = t / MOVE_S + 100.0 * unit(mine, 0);
+        let chance = |n: i64, k: u32| unit(mine ^ (n as u32).wrapping_mul(0x85eb_ca6b), k);
+        let begins = |n: i64| n as f64 + LATE * chance(n, 1);
+        let mut n = part.floor() as i64;
+        if part < begins(n) {
+            n -= 1;
+        }
+        let any = |chance: f64| MOVES[(chance * 0.999 * MOVES.len() as f64) as usize];
+        let what = if chance(n, 2) < FAVOURITE {
+            any(unit(mine, 3))
+        } else {
+            any(chance(n, 4))
+        };
+        let faces = |n: i64| TAU * unit(mine, 5) + FACES * (2.0 * chance(n, 6) - 1.0);
+        let lasts = begins(n + 1) - begins(n);
+        let gone = (part - begins(n)) / lasts;
+        Doing {
+            what,
+            u: ((gone - TURNS) / (1.0 - TURNS)).clamp(0.0, 1.0),
+            long_s: lasts * (1.0 - TURNS) * MOVE_S,
+            turned: ease(gone / TURNS),
+            faces: [faces(n - 1), faces(n)],
+            mirrored: chance(n, 7) < 0.5,
+        }
     }
 
     /// How the hippo `i` lies in the water at `t` (s), for one who looks from above.
@@ -648,50 +831,21 @@ impl Pod {
     /// How the hippo `i` dances at `t` (s) on the `bed`, whose height (m) that tells.
     pub fn dances(&self, i: usize, t: f64, bed: impl Fn(DVec2) -> Option<f64>) -> Pose {
         let me = &self.members[i];
-        let soloist = i >= self.grown();
-        let ring_m = if soloist {
-            0.45 * me.long_m
-        } else {
-            self.ring_m
-        };
-        let (figure, done, u) = self.figure(t);
-        let place = i as f64 / self.grown() as f64;
-        // Every other one a little behind.
-        let lag = if i % 2 == 1 && !soloist { 0.14 } else { 0.0 };
-        let hold = match figure {
-            Figure::Leaps => leaps(u, lag, me),
-            Figure::Pirouette => pirouette(u, me),
-            Figure::Rolls => rolls(u, place.min(1.0), me),
-            Figure::Sway => sway(u, me),
-            Figure::Arabesque => arabesque(u, me),
-            Figure::Bow => bow(u),
-        };
-        // The bounds that were made before this one, and the part of it that is: each goes
-        // fastest in mid-spring.
-        let before = |n: usize| DANCE[..n].iter().filter(|f| **f == Figure::Leaps).count() as u64;
-        let len = DANCE.len();
-        let made = done / len as u64 * before(len) + before((done % len as u64) as usize);
-        let bounds = made as f64 * BOUNDS
-            + if figure == Figure::Leaps {
-                let b = BOUNDS * u - lag * swell(u, 0.08);
-                b - 0.13 * (TAU * b).sin()
-            } else {
-                0.0
-            };
-        let bound_m = BOUND * f64::from(self.kind.length_m());
-        let way = if unit(self.seed, 6) < 0.5 { 1.0 } else { -1.0 };
-        let gone = bounds * bound_m / self.ring_m;
-        let round = way * (gone + self.apart() * i as f64) + TAU * unit(self.seed, 8);
-        let from = DVec2::from_angle(round);
-        // Turned left or right to go round, and mirrored so that inward is inward.
-        let out = if soloist { 0.0 } else { hold.out };
-        let stand = from * ring_m * (1.0 + (OUT - 1.0) * out);
-        let ahead = from.perp() * way;
-        let heading = DQuat::from_rotation_y((-ahead.y).atan2(ahead.x));
-        let hold = Hold {
-            spin: hold.spin * way,
-            ..hold
-        };
+        let now = self.doing(i, t);
+        let hold = me.held(&now);
+        let [from, to] = now.faces;
+        let mut yaw = from + (to - from) * now.turned;
+        let mut stand = me.patch;
+        if now.what == Move::Bounds {
+            // Round by the side that the middle of the pool is on.
+            let left = DVec2::new(-to.sin(), -to.cos());
+            let way = if left.dot(me.patch) < 0.0 { 1.0 } else { -1.0 };
+            let start = yaw;
+            yaw += way * TAU * round_loop(&now);
+            let gone = DVec2::new(yaw.sin() - start.sin(), yaw.cos() - start.cos());
+            stand += way * LOOP * me.long_m * gone;
+        }
+        let heading = DQuat::from_rotation_y(yaw);
         let turn = heading * hold.turn();
         // Its hind feet stay where they were before it reared.
         let feet = Hold::default().hind();
@@ -714,6 +868,8 @@ impl Pod {
 
 #[cfg(test)]
 mod tests {
+    use bevy_math::Vec3Swizzles;
+
     use super::*;
     use crate::deep_time::YearsBp;
     use crate::region::biome::BiomeClass;
@@ -772,7 +928,8 @@ mod tests {
         ]
     }
 
-    const ROUND_S: f64 = FIGURE_S * DANCE.len() as f64;
+    /// Long enough for each to do every move.
+    const WHILE_S: f64 = 40.0 * MOVE_S;
 
     #[test]
     fn they_live_in_africas_rivers_and_lakes_and_lived_farther_out() {
@@ -820,7 +977,9 @@ mod tests {
         // Small cows in the shallows.
         let small = on_river(1.65, 25.0, LUANGWA);
         assert!(small.len() > 20, "{}", small.len());
-        let grown = small.iter().flat_map(|pod| &pod.members[..pod.grown()]);
+        let grown = small
+            .iter()
+            .flat_map(|pod| &pod.members[..pod.members.len().min(WITH_CALF - 1)]);
         assert!(grown.into_iter().all(|m| (2.5..3.1).contains(&m.long_m)));
         // A brook, a puddle, an abyss, and a river of France.
         assert!(on_river(4.5, 5.0, LUANGWA).is_empty());
@@ -883,8 +1042,8 @@ mod tests {
             for pod in on_river(deep_m, 30.0, LUANGWA).iter().take(4) {
                 for (i, me) in pod.members.iter().enumerate() {
                     let mut stood = 0;
-                    for k in 0..1_000 {
-                        let t = ROUND_S * f64::from(k) / 1_000.0;
+                    for k in 0..3_000 {
+                        let t = WHILE_S * f64::from(k) / 3_000.0;
                         let pose = pod.dances(i, t, bed);
                         let [low, high] = reach(&pose, me.long_m);
                         let floor = bed(DVec2::new(pose.at.x, pose.at.z)).unwrap();
@@ -895,10 +1054,10 @@ mod tests {
                         assert!(
                             under > 0.05,
                             "{:?}: {under} m under, {deep_m} m deep",
-                            pod.figure(t)
+                            pod.doing(i, t)
                         );
                     }
-                    assert!(stood > 500, "{stood}");
+                    assert!(stood > 1_000, "{stood}");
                 }
             }
         }
@@ -909,9 +1068,9 @@ mod tests {
         let pod = on_river(5.5, 30.0, LUANGWA).remove(0);
         let bed = |_: DVec2| Some(LEVEL_M - 5.5);
         let (mut upright, mut upside, mut highest) = (0.0_f64, 1.0_f64, 0.0_f64);
-        let still = pod.dances(0, 0.0, bed).at.y;
-        for k in 0..4_000 {
-            let pose = pod.dances(0, ROUND_S * f64::from(k) / 4_000.0, bed);
+        let still = LEVEL_M - 5.5 + frame::STANDS * pod.members[0].long_m;
+        for k in 0..8_000 {
+            let pose = pod.dances(0, WHILE_S * f64::from(k) / 8_000.0, bed);
             upright = upright.max((pose.turn * DVec3::X).y);
             upside = upside.min((pose.turn * DVec3::Y).y);
             highest = highest.max(pose.at.y - still);
@@ -937,11 +1096,11 @@ mod tests {
                     .collect()
             };
             let mut last = all(0.0);
-            for k in 1..=((2.0 * ROUND_S) / step) as u32 {
+            for k in 1..=(WHILE_S / step) as u32 {
                 let t = f64::from(k) * step;
                 let now = all(t);
                 for (i, (a, b)) in last.iter().zip(&now).enumerate() {
-                    let what = pod.figure(t);
+                    let what = pod.doing(i, t);
                     let mps = a.at.distance(b.at) / step;
                     assert!(mps < 3.0, "{what:?}: {mps} m/s");
                     let turned = a.turn.angle_between(b.turn) / step;
@@ -965,24 +1124,54 @@ mod tests {
     }
 
     #[test]
-    fn they_go_the_way_they_face_and_face_in_to_bow() {
-        let pod = on_river(4.5, 30.0, LUANGWA).remove(0);
-        let bed = |_: DVec2| Some(LEVEL_M - 4.5);
-        for k in 0..(DANCE.len() as u32) {
-            let t = FIGURE_S * (f64::from(k) + 0.5);
-            let pose = pod.dances(0, t, bed);
-            let ahead = (pose.turn * DVec3::X).with_y(0.0).normalize();
-            match pod.figure(t).0 {
-                Figure::Leaps => {
-                    let went = pod.dances(0, t + 1.4, bed).at - pose.at;
-                    assert!(went.with_y(0.0).normalize().dot(ahead) > 0.8);
+    fn each_dances_by_itself_and_makes_it_up_as_it_goes() {
+        for pod in on_river(4.5, 30.0, LUANGWA).iter().take(12) {
+            let count = pod.members.len();
+            let (mut alike, mut pairs) = (0, 0);
+            for k in 0..4_000 {
+                let t = WHILE_S * f64::from(k) / 4_000.0;
+                let now: Vec<Doing> = (0..count).map(|i| pod.doing(i, t)).collect();
+                for (i, a) in now.iter().enumerate() {
+                    for b in &now[..i] {
+                        pairs += 1;
+                        alike += u32::from(a.what == b.what && (a.u - b.u).abs() < 0.1);
+                    }
                 }
-                Figure::Bow | Figure::Sway => {
-                    let home = (pod.home - pose.at).with_y(0.0).normalize();
-                    assert!(home.dot(ahead) > 0.9, "{:?}", pod.figure(t));
+            }
+            assert!(alike * 12 < pairs, "{alike} of {pairs}");
+            for i in 0..count {
+                let moves: Vec<Doing> = (0..100)
+                    .map(|k| pod.doing(i, f64::from(k) * MOVE_S))
+                    .collect();
+                for what in MOVES {
+                    assert!(moves.iter().any(|m| m.what == what), "{i} never {what:?}");
                 }
-                _ => {}
+                let longs = moves.iter().map(|m| m.long_s);
+                let short = longs.clone().fold(f64::MAX, f64::min);
+                let long = longs.fold(0.0, f64::max);
+                assert!(short < 9.0 && long > 12.0, "{short} {long}");
             }
         }
+    }
+
+    #[test]
+    fn they_bound_the_way_they_face_and_come_back_to_their_own_patch() {
+        let pod = on_river(4.5, 30.0, LUANGWA).remove(0);
+        let bed = |_: DVec2| Some(LEVEL_M - 4.5);
+        let mut bounded = 0;
+        for k in 0..4_000 {
+            let t = WHILE_S * f64::from(k) / 4_000.0;
+            let pose = pod.dances(0, t, bed);
+            let off = pose.at.xz() - pod.home.xz() - pod.members[0].patch;
+            assert!(off.length() < 0.75 * 3.6, "{off} from its patch");
+            let now = pod.doing(0, t);
+            if now.what == Move::Bounds && (0.1..0.85).contains(&now.u) {
+                bounded += 1;
+                let ahead = (pose.turn * DVec3::X).xz().normalize();
+                let went = pod.dances(0, t + 0.1, bed).at.xz() - pose.at.xz();
+                assert!(went.normalize().dot(ahead) > 0.8, "{now:?}");
+            }
+        }
+        assert!(bounded > 50, "{bounded}");
     }
 }
