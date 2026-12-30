@@ -1219,7 +1219,12 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
     // bearing would miss the Coronado bend and erase crossing roads.
     if matches!(
         p.entry.id.as_str(),
-        "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway" | "crossing-maputo"
+        "sandiego-san-diegocoronado-bridge"
+            | "mont-saint-michel-causeway"
+            | "crossing-maputo"
+            | "crossing-montreal-jacques-cartier"
+            | "crossing-montreal-champlain"
+            | "crossing-montreal-mercier"
     ) {
         let here = mid - p.centre;
         let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
@@ -1230,10 +1235,11 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
                 && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
         };
         if p.entry.id != "mont-saint-michel-causeway" {
-            let tolerance = if p.entry.id == "crossing-maputo" {
-                54.
-            } else {
-                19.
+            let tolerance = match p.entry.id.as_str() {
+                "crossing-maputo" => 54.,
+                // Three decks side by side.
+                "crossing-montreal-champlain" => 40.,
+                _ => 19.,
             };
             return p.cleared_spots().is_some_and(|spots| {
                 spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {

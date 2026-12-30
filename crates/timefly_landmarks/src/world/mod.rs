@@ -24,6 +24,8 @@ use timefly_landmarks_southeast_asia::world as southeast_asia;
 use timefly_landmarks_west_asia::world as west_asia;
 
 #[cfg(test)]
+mod montreal_bridge_tests;
+#[cfg(test)]
 mod tests;
 
 /// Build a world site by id, checking direct builders before fallbacks to preserve precedence.

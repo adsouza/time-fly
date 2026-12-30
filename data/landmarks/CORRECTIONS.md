@@ -3120,8 +3120,6 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The White Tower: the wide opening with a stair in the western hall is made up, to let the fly go up. The door is 2.6 m wide, where the real one is about 1.8 m.
 * The White Tower: what stands in the halls is a guess: a king's hall and chamber in 1350, a store of guns, powder, pikes and plate from 1540, and the Line of Kings from 1845. The real Line moved into the White Tower in 1882. The riders and their colours are made up. The chapel was a store for records until 1857 and is drawn as a chapel throughout.
 
-### Edmonton (rank 2190)
-
 ### Edmonton (ranks 2190 to 2194)
 
 * Fort Edmonton: the fifth fort, of 1830. Its place comes from the north-east bastion marked on the Legislature's south lawn. The Big House's 70 by 60 feet and three storeys are recorded. The palisade's 64 by 90 m, every height, and where the stores and quarters stood are guesses. The camps of the Plains peoples stay round it until 1875.
@@ -3141,3 +3139,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The helicopter hangs from the roof of the great hall. The real one, a Bell-47D1 of 1945, hangs over a stair beside it.
 * The garden lies at the street's level, where the real one is sunk two feet. The gate is Hector Guimard's of about 1900, which has stood there since 1958. The cloaked writer is after Rodin's Balzac and the bather after Maillol's The River, both as dragonflies. The museum's later sculptures are by artists too recent to parody, so none is drawn.
 * All pictures are the game's parodies, each of an original of 1930 or before, so all hang from the first stage on. Six are after works the museum holds, and so is Starry Flight. The others are after painters it holds, not always after its own works. Only artists who died over 70 years ago are parodied.
+
+### Montreal's bridges (ranks 2250 to 2257)
+
+* Every line and the river piers come from OpenStreetMap through Overture. The heights between the recorded clearances, the depths of girders and trusses and the piers' shapes are guesses.
+* Victoria Bridge: its stops show the piers of 1857, the trusses of 1898 and the lift span of 1959. The tube of 1859 falls between two stops. The lift span is always down.
+* Jacques Cartier Bridge: the south end is 14 m lower before 1958. The approaches' spans are evenly spaced, not the real ones one by one.
+* Pont des Îles hung from a 51 m pylon at first. No source found says when that went, so it is not drawn.
+* Champlain Bridge: the bridge of 1962 goes when the one of 2019 opens. In truth it was taken down from 2020 to 2024.
+* Honoré-Mercier Bridge: the arch's place among the spans is a guess.
+* Saint-Laurent Railway Bridge: the two lift spans over the Seaway, 400 m past its end, are not models.

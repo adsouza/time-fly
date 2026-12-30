@@ -198854,6 +198854,482 @@
           ]
         }
       ]
+    },
+    {
+      "id": "crossing-montreal-victoria",
+      "rank": 2250,
+      "group": "crossing-montreal-victoria",
+      "name": "Victoria Bridge",
+      "category": "bridge",
+      "anchor": [
+        45.491804,
+        -73.528854
+      ],
+      "yaw_deg": 64.24,
+      "footprint": {
+        "rect": [
+          2024,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1855,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-victoria",
+            "phase": "begun"
+          },
+          "caption": "24 stone piers, built to break the river's ice",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Victoria_Bridge_(Montreal) (6,592 feet of tubes on 24 piers; built 1854-1859; 60 feet of clearance in the middle; rebuilt with trusses 1897-1898)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-victoria",
+            "phase": "tube"
+          },
+          "caption": "the first bridge over the St. Lawrence, a tube of iron",
+          "top_m": 25.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Victoria_Bridge_(Montreal) (6,592 feet of tubes on 24 piers; built 1854-1859; 60 feet of clearance in the middle; rebuilt with trusses 1897-1898)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-victoria",
+            "phase": "trusses"
+          },
+          "caption": "steel trusses on the old piers, with a road on each side",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Victoria_Bridge_(Montreal) (6,592 feet of tubes on 24 piers; built 1854-1859; 60 feet of clearance in the middle; rebuilt with trusses 1897-1898)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-victoria"
+          },
+          "caption": "one span lifts for ships in the Seaway",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Victoria_Bridge_(Montreal) (6,592 feet of tubes on 24 piers; built 1854-1859; 60 feet of clearance in the middle; rebuilt with trusses 1897-1898)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given",
+            "https://en.wikipedia.org/wiki/Saint_Lawrence_Seaway (opened 1959)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-jacques-cartier",
+      "rank": 2251,
+      "group": "crossing-montreal-jacques-cartier",
+      "name": "Jacques Cartier Bridge",
+      "category": "bridge",
+      "anchor": [
+        45.52214,
+        -73.534965
+      ],
+      "yaw_deg": 98.51,
+      "footprint": {
+        "rect": [
+          3130,
+          380
+        ],
+        "spots_m": [[-1561, -165, 20], [-1517, -145, 20], [-1463, -133, 20], [-1409, -120, 20], [-1355, -108, 20], [-1301, -96, 20], [-1275, -89, 20], [-1222, -64, 20], [-1169, -39, 20], [-1116, -14, 20], [-1064, 10, 20], [-1011, 35, 20], [-958, 60, 20], [-916, 75, 20], [-861, 81, 20], [-807, 87, 20], [-752, 93, 20], [-698, 99, 20], [-643, 105, 20], [-588, 111, 20], [-534, 117, 20], [-479, 123, 20], [-419, 129, 20], [-360, 134, 20], [-300, 140, 20], [-241, 146, 20], [-181, 152, 20], [-122, 157, 20], [-62, 163, 20], [-24, 163, 20], [12, 161, 20], [43, 156, 20], [83, 147, 20], [140, 131, 20], [198, 115, 20], [255, 100, 20], [313, 84, 20], [370, 68, 20], [428, 52, 20], [485, 37, 20], [543, 21, 20], [600, 5, 20], [645, -8, 20], [690, -20, 20], [735, -32, 20], [780, -45, 20], [835, -60, 20], [891, -75, 20], [946, -90, 20], [1002, -105, 20], [1057, -120, 20], [1112, -135, 20], [1168, -150, 20], [1223, -165, 20], [1279, -165, 20], [1336, -165, 20], [1392, -165, 20], [1448, -165, 20], [1505, -165, 20], [1561, -165, 20]]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-jacques-cartier",
+            "phase": "low"
+          },
+          "caption": "a green steel cantilever over the harbor",
+          "top_m": 104.0,
+          "sources": [
+            "https://jacquescartierchamplain.ca/en/structures/jacques-cartier-bridge/ (opened 1930; 2,765 m with a main span of 334 m; the spans over the Seaway raised in 1957 and 1958)",
+            "https://en.wikipedia.org/wiki/Jacques_Cartier_Bridge",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-jacques-cartier"
+          },
+          "caption": "its south end raised so ships can pass on the Seaway",
+          "top_m": 104.0,
+          "sources": [
+            "https://jacquescartierchamplain.ca/en/structures/jacques-cartier-bridge/ (opened 1930; 2,765 m with a main span of 334 m; the spans over the Seaway raised in 1957 and 1958)",
+            "https://en.wikipedia.org/wiki/Jacques_Cartier_Bridge",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-concorde",
+      "rank": 2252,
+      "group": "crossing-montreal-concorde",
+      "name": "Concordia Bridge",
+      "category": "bridge",
+      "anchor": [
+        45.50613,
+        -73.539132
+      ],
+      "yaw_deg": 63.05,
+      "footprint": {
+        "rect": [
+          884,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-concorde"
+          },
+          "caption": "the road and trains to Expo 67",
+          "sources": [
+            "https://structurae.net/structures/20007238 (spans of 103.7, 3 × 160 and 103.7 m; 28.6 m wide; opened 1965)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-iles",
+      "rank": 2253,
+      "group": "crossing-montreal-iles",
+      "name": "Pont des Îles",
+      "category": "bridge",
+      "anchor": [
+        45.508057,
+        -73.530792
+      ],
+      "yaw_deg": 102.12,
+      "footprint": {
+        "rect": [
+          290,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-iles"
+          },
+          "caption": "from Île Sainte-Hélène to the made island of Expo 67",
+          "sources": [
+            "https://structurae.net/structures/bridge-of-the-isles (two spans of 104.92 m, 28.7 m wide and 2.75 m deep, 1966; it hung from a pylon at first, which is not drawn because the year it went is unknown)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-champlain",
+      "rank": 2254,
+      "group": "crossing-montreal-champlain",
+      "name": "Champlain Bridge",
+      "category": "bridge",
+      "anchor": [
+        45.468414,
+        -73.512388
+      ],
+      "yaw_deg": 96.54,
+      "footprint": {
+        "rect": [
+          3640,
+          270
+        ],
+        "spots_m": [[-1815, 0, 38], [-1775, -9, 38], [-1720, -14, 38], [-1666, -18, 38], [-1612, -23, 38], [-1557, -28, 38], [-1504, -32, 38], [-1450, -36, 38], [-1397, -40, 38], [-1343, -44, 38], [-1290, -48, 38], [-1236, -51, 38], [-1182, -54, 38], [-1128, -57, 38], [-1074, -59, 38], [-1020, -61, 38], [-966, -64, 38], [-911, -66, 38], [-857, -68, 38], [-803, -70, 38], [-749, -71, 38], [-695, -72, 38], [-641, -73, 38], [-587, -74, 38], [-533, -75, 38], [-479, -76, 38], [-420, -76, 38], [-361, -76, 38], [-303, -76, 38], [-244, -76, 38], [-185, -76, 38], [-128, -75, 38], [-71, -73, 38], [-14, -72, 38], [43, -70, 38], [100, -69, 38], [155, -68, 38], [210, -66, 38], [265, -65, 38], [320, -63, 38], [374, -62, 38], [429, -60, 38], [484, -59, 38], [539, -57, 38], [594, -56, 38], [642, -54, 38], [690, -52, 38], [738, -51, 38], [786, -49, 38], [834, -47, 38], [885, -45, 38], [935, -42, 38], [986, -40, 38], [1037, -38, 38], [1087, -35, 38], [1138, -33, 38], [1194, -30, 38], [1250, -26, 38], [1306, -23, 38], [1361, -20, 38], [1417, -17, 38], [1473, -13, 38], [1529, -10, 38], [1586, -6, 38], [1643, -2, 38], [1701, 2, 38], [1758, 6, 38], [1815, 10, 38]]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-champlain",
+            "phase": "first"
+          },
+          "spots_m": [[-1815, 45, 22], [-1775, 53, 22], [-1720, 48, 22], [-1666, 44, 22], [-1612, 39, 22], [-1557, 34, 22], [-1504, 30, 22], [-1450, 26, 22], [-1397, 22, 22], [-1343, 18, 22], [-1290, 14, 22], [-1236, 11, 22], [-1182, 8, 22], [-1128, 5, 22], [-1074, 3, 22], [-1020, 1, 22], [-966, -2, 22], [-911, -4, 22], [-857, -6, 22], [-803, -8, 22], [-749, -9, 22], [-695, -10, 22], [-641, -11, 22], [-587, -12, 22], [-533, -13, 22], [-479, -14, 22], [-420, -14, 22], [-361, -14, 22], [-303, -14, 22], [-244, -14, 22], [-185, -14, 22], [-128, -13, 22], [-71, -11, 22], [-14, -10, 22], [43, -8, 22], [100, -7, 22], [155, -6, 22], [210, -4, 22], [265, -3, 22], [320, -1, 22], [374, 0, 22], [429, 2, 22], [484, 3, 22], [539, 5, 22], [594, 6, 22], [642, 8, 22], [690, 10, 22], [738, 11, 22], [786, 13, 22], [834, 15, 22], [885, 17, 22], [935, 20, 22], [986, 22, 22], [1037, 24, 22], [1087, 27, 22], [1138, 29, 22], [1194, 32, 22], [1250, 36, 22], [1306, 39, 22], [1361, 42, 22], [1417, 45, 22], [1473, 49, 22], [1529, 52, 22], [1586, 55, 22], [1643, 57, 22], [1701, 60, 22], [1758, 62, 22], [1815, 65, 22]],
+          "caption": "concrete spans, and a steel cantilever over the Seaway",
+          "top_m": 69.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Champlain_Bridge_(Montreal,_1962%E2%80%932019) (opened 1962, closed 2019; a main span of 215.5 m)",
+            "https://jacquescartierchamplain.ca/en/structures/original-champlain-bridge/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-champlain"
+          },
+          "spots_m": [[-1815, 0, 38], [-1775, -9, 38], [-1720, -14, 38], [-1666, -18, 38], [-1612, -23, 38], [-1557, -28, 38], [-1504, -32, 38], [-1450, -36, 38], [-1397, -40, 38], [-1343, -44, 38], [-1290, -48, 38], [-1236, -51, 38], [-1182, -54, 38], [-1128, -57, 38], [-1074, -59, 38], [-1020, -61, 38], [-966, -64, 38], [-911, -66, 38], [-857, -68, 38], [-803, -70, 38], [-749, -71, 38], [-695, -72, 38], [-641, -73, 38], [-587, -74, 38], [-533, -75, 38], [-479, -76, 38], [-420, -76, 38], [-361, -76, 38], [-303, -76, 38], [-244, -76, 38], [-185, -76, 38], [-128, -75, 38], [-71, -73, 38], [-14, -72, 38], [43, -70, 38], [100, -69, 38], [155, -68, 38], [210, -66, 38], [265, -65, 38], [320, -63, 38], [374, -62, 38], [429, -60, 38], [484, -59, 38], [539, -57, 38], [594, -56, 38], [642, -54, 38], [690, -52, 38], [738, -51, 38], [786, -49, 38], [834, -47, 38], [885, -45, 38], [935, -42, 38], [986, -40, 38], [1037, -38, 38], [1087, -35, 38], [1138, -33, 38], [1194, -30, 38], [1250, -26, 38], [1306, -23, 38], [1361, -20, 38], [1417, -17, 38], [1473, -13, 38], [1529, -10, 38], [1586, -6, 38], [1643, -2, 38], [1701, 2, 38], [1758, 6, 38], [1815, 10, 38]],
+          "caption": "three decks hung from one tower, trains in the middle",
+          "top_m": 168.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Champlain_Bridge_(Montreal,_2019%E2%80%93present) (opened 2019; a main span of 240 m under a tower of 170 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-estacade",
+      "rank": 2255,
+      "group": "crossing-montreal-estacade",
+      "name": "Champlain Bridge Ice Control Structure",
+      "category": "bridge",
+      "anchor": [
+        45.465854,
+        -73.518778
+      ],
+      "yaw_deg": 96.46,
+      "footprint": {
+        "rect": [
+          2104,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-estacade"
+          },
+          "caption": "72 piers that hold back the river's ice",
+          "sources": [
+            "https://jacquescartierchamplain.ca/en/structures/champlain-bridge-ice-control-structure/ (built 1964-1965; 2,043 m long on 72 piers; a bike path since 2016)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-mercier",
+      "rank": 2256,
+      "group": "crossing-montreal-mercier",
+      "name": "Honoré-Mercier Bridge",
+      "category": "bridge",
+      "anchor": [
+        45.413324,
+        -73.658943
+      ],
+      "yaw_deg": 202.16,
+      "footprint": {
+        "rect": [
+          2490,
+          504
+        ],
+        "spots_m": [[-1240, -93, 16], [-1195, -95, 16], [-1150, -97, 16], [-1094, -99, 16], [-1038, -102, 16], [-981, -104, 16], [-925, -106, 16], [-869, -109, 16], [-812, -111, 16], [-756, -114, 16], [-700, -116, 16], [-644, -118, 16], [-589, -121, 16], [-533, -123, 16], [-478, -126, 16], [-422, -128, 16], [-366, -130, 16], [-311, -133, 16], [-255, -135, 16], [-200, -138, 16], [-144, -140, 16], [-88, -142, 16], [-31, -145, 16], [25, -147, 16], [81, -150, 16], [137, -152, 16], [194, -155, 16], [250, -157, 16], [300, -159, 16], [350, -162, 16], [400, -164, 16], [450, -166, 16], [481, -165, 16], [512, -164, 16], [567, -157, 16], [622, -149, 16], [676, -142, 16], [731, -135, 16], [786, -127, 16], [841, -120, 16], [884, -101, 16], [928, -82, 16], [966, -43, 16], [1004, -4, 16], [1042, 34, 16], [1080, 73, 16], [1119, 115, 16], [1158, 156, 16], [1196, 198, 16], [1235, 240, 16], [-1181, -136, 16], [-1140, -148, 16], [-1099, -160, 16], [-1045, -164, 16], [-988, -163, 16], [-930, -163, 16], [-872, -162, 16], [-815, -161, 16], [-758, -161, 16], [-700, -160, 16], [-644, -159, 16], [-589, -159, 16], [-533, -158, 16], [-478, -158, 16], [-422, -157, 16], [-366, -156, 16], [-311, -156, 16], [-255, -155, 16], [-200, -155, 16], [-144, -154, 16], [-88, -156, 16], [-31, -158, 16], [25, -160, 16], [81, -161, 16], [137, -163, 16], [194, -165, 16], [250, -167, 16], [300, -170, 16], [350, -172, 16], [400, -175, 16], [450, -178, 16], [495, -188, 16], [534, -203, 16], [573, -218, 16], [612, -233, 16], [653, -236, 16], [695, -240, 16], [736, -243, 16], [784, -222, 16], [831, -200, 16], [863, -168, 16], [895, -136, 16], [927, -103, 16], [959, -71, 16], [996, -31, 16], [1034, 8, 16], [1071, 48, 16], [1108, 87, 16], [1145, 127, 16], [1183, 166, 16], [1220, 206, 16]]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-mercier",
+            "phase": "low"
+          },
+          "spots_m": [[-1240, -93, 16], [-1195, -95, 16], [-1150, -97, 16], [-1094, -99, 16], [-1038, -102, 16], [-981, -104, 16], [-925, -106, 16], [-869, -109, 16], [-812, -111, 16], [-756, -114, 16], [-700, -116, 16], [-644, -118, 16], [-589, -121, 16], [-533, -123, 16], [-478, -126, 16], [-422, -128, 16], [-366, -130, 16], [-311, -133, 16], [-255, -135, 16], [-200, -138, 16], [-144, -140, 16], [-88, -142, 16], [-31, -145, 16], [25, -147, 16], [81, -150, 16], [137, -152, 16], [194, -155, 16], [250, -157, 16], [299, -159, 16], [349, -162, 16], [398, -164, 16], [448, -167, 16], [497, -169, 16]],
+          "caption": "a road over the Lachine Rapids",
+          "top_m": 37.4,
+          "sources": [
+            "https://jacquescartierchamplain.ca/en/structures/honore-mercier-bridge/history/ (opened 1934, 1,361.25 m long, its steel arch 121.87 m; the south part raised in 1958 and 1959; the second bridge of 1963)",
+            "https://en.wikipedia.org/wiki/Honor%C3%A9_Mercier_Bridge",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given; where the arch stands among the spans"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-mercier",
+            "phase": "raised"
+          },
+          "spots_m": [[-1240, -93, 16], [-1195, -95, 16], [-1150, -97, 16], [-1094, -99, 16], [-1038, -102, 16], [-981, -104, 16], [-925, -106, 16], [-869, -109, 16], [-812, -111, 16], [-756, -114, 16], [-700, -116, 16], [-644, -118, 16], [-589, -121, 16], [-533, -123, 16], [-478, -126, 16], [-422, -128, 16], [-366, -130, 16], [-311, -133, 16], [-255, -135, 16], [-200, -138, 16], [-144, -140, 16], [-88, -142, 16], [-31, -145, 16], [25, -147, 16], [81, -150, 16], [137, -152, 16], [194, -155, 16], [250, -157, 16], [300, -159, 16], [350, -162, 16], [400, -164, 16], [450, -166, 16], [481, -165, 16], [512, -164, 16], [567, -157, 16], [622, -149, 16], [676, -142, 16], [731, -135, 16], [786, -127, 16], [841, -120, 16], [884, -101, 16], [928, -82, 16], [966, -43, 16], [1004, -4, 16], [1042, 34, 16], [1080, 73, 16], [1119, 115, 16], [1158, 156, 16], [1196, 198, 16], [1235, 240, 16]],
+          "caption": "its south end raised over the Seaway",
+          "top_m": 49.5,
+          "sources": [
+            "https://jacquescartierchamplain.ca/en/structures/honore-mercier-bridge/history/ (opened 1934, 1,361.25 m long, its steel arch 121.87 m; the south part raised in 1958 and 1959; the second bridge of 1963)",
+            "https://en.wikipedia.org/wiki/Honor%C3%A9_Mercier_Bridge",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given; where the arch stands among the spans"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-mercier"
+          },
+          "spots_m": [[-1240, -93, 16], [-1195, -95, 16], [-1150, -97, 16], [-1094, -99, 16], [-1038, -102, 16], [-981, -104, 16], [-925, -106, 16], [-869, -109, 16], [-812, -111, 16], [-756, -114, 16], [-700, -116, 16], [-644, -118, 16], [-589, -121, 16], [-533, -123, 16], [-478, -126, 16], [-422, -128, 16], [-366, -130, 16], [-311, -133, 16], [-255, -135, 16], [-200, -138, 16], [-144, -140, 16], [-88, -142, 16], [-31, -145, 16], [25, -147, 16], [81, -150, 16], [137, -152, 16], [194, -155, 16], [250, -157, 16], [300, -159, 16], [350, -162, 16], [400, -164, 16], [450, -166, 16], [481, -165, 16], [512, -164, 16], [567, -157, 16], [622, -149, 16], [676, -142, 16], [731, -135, 16], [786, -127, 16], [841, -120, 16], [884, -101, 16], [928, -82, 16], [966, -43, 16], [1004, -4, 16], [1042, 34, 16], [1080, 73, 16], [1119, 115, 16], [1158, 156, 16], [1196, 198, 16], [1235, 240, 16], [-1181, -136, 16], [-1140, -148, 16], [-1099, -160, 16], [-1045, -164, 16], [-988, -163, 16], [-930, -163, 16], [-872, -162, 16], [-815, -161, 16], [-758, -161, 16], [-700, -160, 16], [-644, -159, 16], [-589, -159, 16], [-533, -158, 16], [-478, -158, 16], [-422, -157, 16], [-366, -156, 16], [-311, -156, 16], [-255, -155, 16], [-200, -155, 16], [-144, -154, 16], [-88, -156, 16], [-31, -158, 16], [25, -160, 16], [81, -161, 16], [137, -163, 16], [194, -165, 16], [250, -167, 16], [300, -170, 16], [350, -172, 16], [400, -175, 16], [450, -178, 16], [495, -188, 16], [534, -203, 16], [573, -218, 16], [612, -233, 16], [653, -236, 16], [695, -240, 16], [736, -243, 16], [784, -222, 16], [831, -200, 16], [863, -168, 16], [895, -136, 16], [927, -103, 16], [959, -71, 16], [996, -31, 16], [1034, 8, 16], [1071, 48, 16], [1108, 87, 16], [1145, 127, 16], [1183, 166, 16], [1220, 206, 16]],
+          "caption": "two bridges side by side",
+          "top_m": 49.5,
+          "sources": [
+            "https://jacquescartierchamplain.ca/en/structures/honore-mercier-bridge/history/ (opened 1934, 1,361.25 m long, its steel arch 121.87 m; the south part raised in 1958 and 1959; the second bridge of 1963)",
+            "https://en.wikipedia.org/wiki/Honor%C3%A9_Mercier_Bridge",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given; where the arch stands among the spans"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-montreal-saint-laurent",
+      "rank": 2257,
+      "group": "crossing-montreal-saint-laurent",
+      "name": "Saint-Laurent Railway Bridge",
+      "category": "bridge",
+      "anchor": [
+        45.419517,
+        -73.659463
+      ],
+      "yaw_deg": 196.89,
+      "footprint": {
+        "rect": [
+          1116,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1887,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-saint-laurent",
+            "phase": "single"
+          },
+          "caption": "one track across the river at Lachine",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.structuremag.org/article/lachine-rapids-bridge/ (built 1886-1887: spans of 242, 270 and 408 feet; doubled 1910-1913)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        },
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-montreal-saint-laurent"
+          },
+          "caption": "two bridges side by side, a track on each",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.structuremag.org/article/lachine-rapids-bridge/ (built 1886-1887: spans of 242, 270 and 408 feet; doubled 1910-1913)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the line and the piers in the river, through Overture Maps)",
+            "Builder's estimates: the depths of the girders, the piers' shapes and the heights between the ones given"
+          ]
+        }
+      ]
     }
   ]
 }

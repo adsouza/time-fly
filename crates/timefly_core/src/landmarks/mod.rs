@@ -46,6 +46,44 @@ pub fn oresund_road(x: f32) -> Vec3 {
     Vec3::new(x, 67. - 54. * d / run, x * x * bend)
 }
 
+/// The height (m) of the rails on Montreal's Victoria Bridge, which climb 1 in 130 from either bank
+/// to clear 60 feet of water in the middle. Shared by its trusses and the railway.
+pub fn victoria_rail(x: f32) -> f32 {
+    19.4 - (x.abs() - 50.).max(0.) / 130.
+}
+
+/// The middle deck of Montreal's Champlain Bridge of 2019 between its approaches: `[x, z, height]`
+/// (m) at each bend. Shared by its three decks and the trains between the roads.
+pub const CHAMPLAIN_DECK: [[f32; 3]; 11] = [
+    [-1557., -28., 11.],
+    [-1290., -48., 14.5],
+    [-1128., -57., 17.],
+    [-803., -70., 22.],
+    [-479., -76., 27.],
+    [-185., -76., 31.5],
+    [100., -69., 36.],
+    [594., -56.5, 42.],
+    [834., -47., 42.5],
+    [1138., -33., 32.5],
+    [1529., -10.5, 16.],
+];
+
+/// The point of [`CHAMPLAIN_DECK`] at `x`, or none on the approaches.
+pub fn champlain_deck(x: f32) -> Option<Vec3> {
+    let on = |w: &&[[f32; 3]; 2]| (w[0][0]..=w[1][0]).contains(&x);
+    let [a, b] = CHAMPLAIN_DECK.array_windows().find(on)?;
+    let t = (x - a[0]) / (b[0] - a[0]);
+    Some(Vec3::new(
+        x,
+        a[2] + (b[2] - a[2]) * t,
+        a[1] + (b[1] - a[1]) * t,
+    ))
+}
+
+/// Half the length (m) of the railway bridge at Lachine, and its level rails' height over the river.
+pub const SAINT_LAURENT_HALF_M: f32 = 557.;
+pub const SAINT_LAURENT_RAIL_M: f32 = 17.;
+
 /// Dated architectural plans used by the shell's precinct generator.
 pub fn historic_precincts_json() -> &'static str {
     crate::packed::packed_text!("landmarks/sites/historic-precincts.json")

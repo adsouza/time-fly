@@ -119,7 +119,8 @@ use std::sync::LazyLock;
 /// Fort Sumter, the Selimiye Barracks, Fort Knox, Pearl Harbor's memorial and battleship, two parts of Area 51,
 /// Bovington's Tank Museum).
 /// Ireland: 2170–2174 (Bunratty and its folk park, Blarney, Trim, the Rock of Cashel).
-pub const MAX_RANK: u32 = 2200;
+/// Montreal's bridges: 2250–2257.
+pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
