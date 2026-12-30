@@ -43,6 +43,8 @@ pub enum Hat {
     Knit,
     /// A cap with a long peak.
     Peak,
+    /// A rubber cap to swim in, tight on the skull.
+    Bathing,
 }
 
 /// How high on the skull most hats' edges are.
@@ -61,6 +63,7 @@ impl Hat {
             Hat::Skullcap => Some(0.72),
             Hat::Cloche => Some(0.3),
             Hat::Knit | Hat::Pelt => Some(0.4),
+            Hat::Bathing => Some(0.34),
             _ => Some(EDGE),
         }
     }
@@ -351,6 +354,14 @@ pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
                 Vec3::splat(0.026),
                 [6, 9],
             );
+        }
+        Hat::Bathing => {
+            let rubber = l.of(colour);
+            let rows = if fit.sides < 18 { 4 } else { 8 };
+            rubber.sheet(rows, fit.sides, |u, v| {
+                skull.at(TAU * u, 1.0 + (edge - 1.0) * v * v, 0.014)
+            });
+            fit.ribbon(l, band, [-0.006, 0.014], [0.011, 0.012]);
         }
         Hat::Peak => {
             fit.turned(l.of(colour), &dome(0.086));

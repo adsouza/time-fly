@@ -20,6 +20,7 @@ mod paint;
 mod pelt;
 pub mod shape;
 mod skull;
+pub mod swimwear;
 #[cfg(test)]
 mod tests;
 

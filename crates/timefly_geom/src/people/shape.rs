@@ -119,7 +119,7 @@ impl Limb {
     }
 }
 
-/// What an arm wears: a sleeve of a cloth that covers a share of it.
+/// What an arm wears: a sleeve of a cloth that covers a share of it, or none at 0.
 #[derive(Clone, Copy, Debug)]
 pub struct Sleeve {
     pub cloth: (Surface, Rgb),
@@ -151,7 +151,7 @@ pub fn arm_between(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb, [from
         stretch(over, [0.0, 0.31], sleeve.bulk + 0.021);
     }
     if sleeve.share <= 0.0 {
-        stretch(l.on(Surface::Skin, skin), [0.0, 1.0], -0.004);
+        stretch(l.on(Surface::Skin, skin), [0.0, 1.0], -0.006);
         return;
     }
     let share = sleeve.share.clamp(0.05, 0.93);
@@ -274,6 +274,11 @@ impl Torso {
         let wide = Vec3::Z * (broad - own - more) * s.signum() * s.abs().powf(0.72);
         let over = (self.neck - self.hips) * (share - share.min(1.0));
         self.ring(share.min(1.0), turn, more, 1.0) + wide + over
+    }
+
+    /// A point on it a `share` of the way up, `u` of the way round from the front to the right.
+    pub fn on(&self, share: f32, u: f32) -> Vec3 {
+        self.ring(share, u, 0.0, 1.0)
     }
 
     /// How many rows its stretch between two shares is drawn in.

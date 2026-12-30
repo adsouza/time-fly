@@ -1,0 +1,200 @@
+use super::*;
+use crate::people::figure::{BONES, Bone};
+use crate::people::swimwear::SOLE_M;
+use bevy_math::{Isometry3d, Vec3};
+
+const YEARS: [i32; 4] = [1950, 1974, 1991, 2026];
+
+/// Someone at each thing that is done, of a kind that does it.
+fn everyone() -> Vec<Bather> {
+    let acts = [
+        (
+            Act::Laps {
+                long: 20.0,
+                start: 0.3,
+            },
+            Kind::Swimmer,
+        ),
+        (Act::Round { radius: 1.6 }, Kind::Adult),
+        (Act::Tread, Kind::Adult),
+        (Act::Stand { deep: 0.8 }, Kind::Adult),
+        (Act::Stand { deep: 0.4 }, Kind::Child),
+        (Act::Splash { deep: 0.8 }, Kind::Child),
+        (Act::Splash { deep: 0.4 }, Kind::Child),
+        (Act::Float, Kind::Adult),
+        (Act::Sit { high: 0.33 }, Kind::Adult),
+        (Act::Sit { high: 0.33 }, Kind::Child),
+        (Act::Bask, Kind::Basker),
+        (Act::Watch, Kind::Guard),
+    ];
+    let one = |(act, kind), seed| Bather {
+        at: Vec3::new(3.0, 1.55, -4.0),
+        yaw: 0.7,
+        act,
+        kind,
+        seed,
+    };
+    let all = acts.into_iter().enumerate();
+    all.flat_map(|(k, how)| (0..6).map(move |n| one(how, (10 * k + n) as u64)))
+        .collect()
+}
+
+/// Where someone's hands and ankles are, and their neck.
+fn ends(one: &Bather, who: Design, t: f32) -> [Vec3; 5] {
+    let (place, pose) = (one.place(t), one.pose(who, t));
+    let end = |(at, long): (Isometry3d, f32), half: f32| at * (Vec3::X * half * long);
+    let size = who.size();
+    let hand = |k: usize| end(pose.arms[k][1], 0.3 * size);
+    let foot = |k: usize| Vec3::from(pose.feet[k].translation);
+    [hand(0), hand(1), foot(0), foot(1), pose.trunk * who.neck()].map(|at| place * at)
+}
+
+#[test]
+fn limbs_keep_their_length() {
+    for one in everyone() {
+        let who = one.design(Fashion::Now);
+        for k in 0..60 {
+            let pose = one.pose(who, 0.11 * k as f32);
+            for (_, long) in (pose.arms.iter().chain(&pose.legs)).flatten() {
+                assert!((long - 1.0).abs() < 0.01, "{:?} {long}", one.act);
+            }
+            // Each shin ends at its foot.
+            for side in [0, 1] {
+                let (at, long) = pose.legs[side][1];
+                let shin = at * (Vec3::X * 0.41 * long * who.size());
+                let foot = Vec3::from(pose.feet[side].translation);
+                assert!(shin.distance(foot) < 1e-3, "{:?}", one.act);
+            }
+        }
+    }
+}
+
+#[test]
+fn nothing_jumps() {
+    const DT: f32 = 0.01;
+    for one in everyone() {
+        let who = one.design(Fashion::Now);
+        let elbow = |t: f32| {
+            let pose = one.pose(who, t);
+            [0, 1].map(|k| Vec3::from(pose.arms[k][1].0.translation))
+        };
+        for k in 0..4_500 {
+            let t = k as f32 * DT;
+            let (a, b) = (ends(&one, who, t), ends(&one, who, t + DT));
+            for (a, b) in a.iter().zip(b) {
+                let mps = a.distance(b) / DT;
+                assert!(mps < 4.6, "{:?} at {t}: {mps} m/s", one.act);
+            }
+            for (a, b) in elbow(t).iter().zip(elbow(t + DT)) {
+                let mps = a.distance(b) / DT;
+                assert!(mps < 5.0, "{:?} elbow at {t}: {mps} m/s", one.act);
+            }
+        }
+    }
+}
+
+/// A lap swimmer keeps to their half of the lane, swims the way they face, and gets to both ends.
+#[test]
+fn laps_stay_in_their_lane() {
+    let one = Bather {
+        at: Vec3::ZERO,
+        yaw: 0.0,
+        act: Act::Laps {
+            long: 20.0,
+            start: 0.3,
+        },
+        kind: Kind::Swimmer,
+        seed: 3,
+    };
+    let (mut lo, mut hi) = (Vec3::MAX, Vec3::MIN);
+    for k in 0..600 {
+        let t = 0.1 * k as f32;
+        let place = one.place(t);
+        let at = Vec3::from(place.translation);
+        (lo, hi) = (lo.min(at), hi.max(at));
+        let ahead = Vec3::from(one.place(t + 0.05).translation) - at;
+        assert!(
+            ahead.normalize().dot(place.rotation * Vec3::X) > 0.99,
+            "{t}"
+        );
+    }
+    let most = Vec3::new(10.0, 0.0, moves::TURN_M);
+    assert!(
+        (hi - most).length() < 0.05 && (lo + most).length() < 0.05,
+        "{lo} {hi}"
+    );
+}
+
+/// Heads are over the water, and feet that stand on the floor are on it.
+#[test]
+fn nobody_drowns() {
+    for one in everyone() {
+        let who = one.design(Fashion::Now);
+        let head = 0.33 * who.size();
+        for k in 0..40 {
+            let t = 0.17 * k as f32;
+            let (place, pose) = (one.place(t), one.pose(who, t));
+            let top = place * (pose.trunk * (who.neck() + pose.neck * Vec3::Y * head));
+            let middle = place * (pose.trunk * (who.neck() + pose.neck * Vec3::Y * head / 2.0));
+            let high = top.y.max(middle.y + head / 2.0) - one.at.y;
+            assert!(high > 0.06, "{:?} {high}", one.act);
+            if let Act::Stand { deep } | Act::Splash { deep } = one.act {
+                for foot in pose.feet {
+                    let sole = foot.translation.y - SOLE_M * who.size();
+                    assert!((sole + deep).abs() < 0.02, "{:?} {sole}", one.act);
+                }
+            }
+        }
+    }
+}
+
+/// Everybody is decent: women and girls are covered up to the chest, or in two parts, and everyone
+/// about the hips, in every year.
+#[test]
+fn everybody_wears_a_swimsuit() {
+    use crate::people::Build;
+    for year in YEARS {
+        for kind in [
+            Kind::Swimmer,
+            Kind::Adult,
+            Kind::Child,
+            Kind::Basker,
+            Kind::Guard,
+        ] {
+            let mut female = 0;
+            for k in 0..kind.count() {
+                let who = Design {
+                    kind,
+                    k,
+                    fashion: Fashion::of(year),
+                };
+                let suit = who.suit();
+                let covers = suit.covers();
+                assert!(covers[0][0] == 0.0 && covers[0][1] > 0.1 && suit.legs() > 0.0);
+                let chest = covers.iter().any(|[low, high]| *low < 0.6 && *high > 0.7);
+                let look = who.look();
+                assert!(chest || look.build != Build::Woman, "{who:?}");
+                female += usize::from(chest);
+            }
+            assert_eq!(female, usize::from(kind.count()) / 2, "{kind:?} {year}");
+        }
+    }
+}
+
+/// The suits change with the years, and the people do not.
+#[test]
+fn suits_follow_the_fashion() {
+    let who = |year, k| Design {
+        kind: Kind::Adult,
+        k,
+        fashion: Fashion::of(year),
+    };
+    let suits = |year| (0..14).map(|k| who(year, k).suit()).collect::<Vec<_>>();
+    for pair in YEARS.windows(2) {
+        assert_ne!(suits(pair[0]), suits(pair[1]));
+        for k in 0..14 {
+            assert_eq!(who(pair[0], k).look().tone, who(pair[1], k).look().tone);
+        }
+    }
+    assert_eq!(BONES, [Bone::Upper, Bone::Fore]);
+}

@@ -7,9 +7,10 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::{
-    BuildingUse, alexandria, badgir, building_uses, cairo, damascus, skyline, venice, water_tower,
+    BuildingUse, alexandria, badgir, building_uses, cairo, damascus, skyline, slab_flats, venice,
+    water_tower,
 };
-use timefly_core::settlement::{Building, OrientedRect, variety};
+use timefly_core::settlement::{Building, OrientedRect, architecture::Design, variety};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
 // geographic north (tenths of a degree) along the first axis, top and base
@@ -142,6 +143,10 @@ fn restyle_historic_modern_building(b: &mut Building, lat: f64, lon: f64, height
         // Preserve UNESCO Walled Old City Damascus courtyard houses under modern surveys.
         b.material = MATERIAL_MUD_BRICK;
         b.form = FORM_HOUSE;
+    } else if slab_flats::stands(lat, lon, b.footprint.half, height_m) {
+        b.material = variety::mapped_wall(lat, lon);
+        b.form = Design::SlabFlats.form();
+        b.height_m = slab_flats::drawn_height_m(height_m);
     } else if b.form == FORM_HOUSE && venice::on_foot(lat, lon, YearCe::PRESENT) {
         b.material = venice::plaster(lat, lon);
     } else if b.form == FORM_HOUSE

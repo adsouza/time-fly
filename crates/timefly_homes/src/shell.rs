@@ -170,7 +170,7 @@ fn form(name: &str) -> Option<Unit> {
             unit(Plan::Court(square(0.5), square(court)), 0.0, 1.0)
         }
         "house" => unit(whole(), 0.0, 0.88),
-        "low_rise" => unit(whole(), 0.0, 1.0),
+        "low_rise" | "SlabFlats" => unit(whole(), 0.0, 1.0),
         "tower" => unit(whole(), 0.0, 0.95),
         "hipped_house" => unit(whole(), 0.0, 0.75),
         "shelter" => gabled(0.5, 0.08, 0.0, 0.0, true),
@@ -207,6 +207,7 @@ fn town_form(name: &str) -> Option<Unit> {
             ground: Some(Rect::new([-0.5, -0.495], [0.5, 0.42])),
             ..unit(whole(), 0.0, 0.6)
         },
+        "BayHouse" | "BayPair" => unit(front_is(0.4), 0.0, 0.67),
         "Brownstone" => unit(front_is(0.28), 0.0, 0.94),
         "MarbleRowhouse" => unit(front_is(0.41), 0.1, 0.94),
         _ => return None,

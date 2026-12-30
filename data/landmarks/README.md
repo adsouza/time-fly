@@ -1564,5 +1564,9 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 - Liberty Village: the Toronto Carpet Factory, the paper works that became the Toy Factory lofts, the John Inglis works
   that became Liberty Market, and the chapel of the Central Prison.
 
+**The Distillery District (rank 2185)** is in `distillery.rs` there: Gooderham and Worts' works of 1859 to 1927 round
+Trinity Street, with the stone distillery and the windmill of 1832 as its parts. From 2003 there are trees and café
+tables in its brick streets.
+
 An entry clears mapped houses only from the spots where its models stand (`spots_m`), so the streets, trees and houses
 between them stay.

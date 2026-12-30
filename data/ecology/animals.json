@@ -457,7 +457,7 @@
     {
       "animals": ["Roo"],
       "continents": ["Australia"],
-      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf"],
+      "biomes": ["MonsoonSavanna", "Steppe", "ColdDesert", "Mediterranean", "TemperateBroadleaf"],
       "areas": [{"lat": [-39, -12], "lon": [113, 154]}]
     },
     {
@@ -558,14 +558,90 @@
       ]
     },
     {
-      "animals": ["Gastornis"],
+      "animals": ["Coryphodon"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [62, 90], "lon": [-180, 180], "since": 50000000, "until": 50000000}],
+      "note": "Ellesmere Island's swamp forests"
+    },
+    {
+      "animals": ["Uintatherium", "Gastornis", "Coryphodon"],
       "continents": ["Americas"],
       "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 50000000, "until": 50000000}]
     },
     {
-      "animals": ["Gastornis"],
+      "animals": ["Carodnia"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 50000000, "until": 50000000}]
+    },
+    {
+      "animals": ["Numidotherium"],
       "continents": ["Eurasia"],
-      "areas": [{"lat": [35, 90], "lon": [-180, 45], "since": 50000000, "until": 50000000}]
+      "areas": [
+        {
+          "lat": [0, 26],
+          "lon": [28, 52],
+          "since": 50000000,
+          "until": 50000000,
+          "note": "Arabia, then joined to Africa"
+        },
+        {
+          "lat": [-16, 5],
+          "lon": [60, 80],
+          "since": 50000000,
+          "until": 50000000,
+          "note": "India, still an island: a stand-in for its anthracobunids"
+        }
+      ]
+    },
+    {
+      "animals": ["Gastornis", "Coryphodon"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [22, 90], "lon": [-180, 45], "since": 50000000, "until": 50000000}]
+    },
+    {
+      "animals": ["Coryphodon", "Uintatherium"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {
+          "lat": [5, 90],
+          "lon": [45, 180],
+          "since": 50000000,
+          "until": 50000000,
+          "except": [{"lat": [5, 26], "lon": [45, 52]}]
+        }
+      ]
+    },
+    {
+      "animals": ["Numidotherium"],
+      "continents": ["Africa"],
+      "areas": [
+        {
+          "lat": [-90, 90],
+          "lon": [-180, 180],
+          "since": 50000000,
+          "until": 50000000,
+          "except": [{"lat": [-36, -20], "lon": [35, 45]}],
+          "note": "no land animal of that age is known from Madagascar"
+        }
+      ]
+    },
+    {
+      "animals": ["Notiolofos"],
+      "continents": ["Antarctica"],
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 50000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Dromornis"],
+      "continents": ["Australia"],
+      "areas": [
+        {
+          "lat": [-90, 90],
+          "lon": [90, 161],
+          "since": 50000000,
+          "until": 35000000,
+          "note": "a foot from Eocene Queensland may be one of these birds'; none is known from New Zealand so early"
+        }
+      ]
     },
     {
       "animals": ["Megacerops"],
@@ -573,9 +649,106 @@
       "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 35000000, "until": 35000000}]
     },
     {
+      "animals": ["Astrapothere"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Dromornis"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {
+          "lat": [-34, -27],
+          "lon": [127, 141],
+          "since": 50000000,
+          "until": 50000000,
+          "note": "what is now southern New Guinea"
+        },
+        {"lat": [-31, -21], "lon": [124, 140], "since": 35000000, "until": 35000000},
+        {"lat": [-23, -12], "lon": [131, 145], "since": 20000000, "until": 20000000},
+        {"lat": [-18, -7], "lon": [130, 149], "since": 10000000, "until": 10000000},
+        {"lat": [-14, -4], "lon": [130, 151], "since": 5000000, "until": 5000000}
+      ],
+      "note": "New Guinea, on the edge of Australia"
+    },
+    {
+      "animals": ["Arsinoitherium"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [3, 28.5], "lon": [29, 58], "since": 35000000, "until": 35000000, "note": "Arabia"}]
+    },
+    {
+      "animals": ["Palaeotherium"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [28, 90], "lon": [-180, 45], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["GiantRhino", "Embolotherium"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [-20, 90], "lon": [45, 180], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Arsinoitherium"],
+      "continents": ["Africa"],
+      "areas": [
+        {
+          "lat": [-90, 90],
+          "lon": [-180, 180],
+          "since": 35000000,
+          "until": 35000000,
+          "except": [{"lat": [-31, -16], "lon": [37.5, 46]}],
+          "note": "no land animal of that age is known from Madagascar"
+        }
+      ]
+    },
+    {
+      "animals": ["Moa"],
+      "continents": ["Australia"],
+      "areas": [
+        {"lat": [-54, -44], "lon": [172, 180], "since": 20000000, "until": 20000000, "note": "New Zealand"},
+        {"lat": [-54, -44], "lon": [-180, -172], "since": 20000000, "until": 20000000},
+        {"lat": [-51, -40], "lon": [170, 180], "since": 10000000, "until": 10000000},
+        {"lat": [-51, -40], "lon": [-180, -175], "since": 10000000, "until": 10000000},
+        {
+          "lat": [-49, -33.9],
+          "lon": [165.5, 179.9],
+          "since": 5000000,
+          "until": 570,
+          "note": "gone within 150 years of the first people"
+        }
+      ]
+    },
+    {
+      "animals": ["ElephantBird"],
+      "continents": ["Africa"],
+      "areas": [
+        {"lat": [-27, -13], "lon": [41.5, 49.5], "since": 20000000, "until": 20000000, "note": "Madagascar"},
+        {"lat": [-27, -11], "lon": [42.8, 51], "since": 10000000, "until": 1000}
+      ]
+    },
+    {
       "animals": ["Daeodon", "Moropus"],
       "continents": ["Americas"],
       "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 20000000, "until": 20000000}]
+    },
+    {
+      "animals": ["Astrapothere", "Astrapothere", "TerrorBird"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 20000000, "until": 20000000}]
+    },
+    {
+      "animals": ["Gomphotherium", "Deinotherium"],
+      "continents": ["Africa"],
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 20000000, "until": 20000000}]
+    },
+    {
+      "animals": ["Gomphotherium"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 20000000, "until": 20000000}]
+    },
+    {
+      "animals": ["Dromornis"],
+      "continents": ["Australia"],
+      "areas": [{"lat": [-90, -9], "lon": [100, 161], "since": 20000000, "until": 5000000}]
     },
     {
       "animals": ["EarlyMammoth", "Deinotherium"],
@@ -588,9 +761,14 @@
       "areas": [{"lat": [-90, 56], "lon": [-180, 180], "since": 10000000, "until": 5000000}]
     },
     {
+      "animals": ["Mastodon"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [56, 90], "lon": [-180, 180], "since": 10000000, "until": 5000000}]
+    },
+    {
       "animals": ["GroundSloth", "TerrorBird"],
       "continents": ["Americas"],
-      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 5000000, "until": 3000000}]
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 10000000, "until": 3000000}]
     },
     {
       "animals": ["TerrorBird", "GroundSloth"],
@@ -598,10 +776,97 @@
       "areas": [{"lat": [-90, 35], "lon": [-180, 180], "since": 5000000, "until": 3000000}]
     },
     {
+      "animals": ["Gomphotherium", "Mastodon"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 10000000, "until": 5000000}]
+    },
+    {
+      "animals": ["Coryphodon"],
+      "continents": ["Unknown"],
+      "areas": [{"lat": [0, 60], "lon": [5, 150], "since": 50000000, "until": 50000000}],
+      "note": "the lands between Africa, India and Asia whose crust is gone since"
+    },
+    {
+      "animals": ["GiantRhino", "Embolotherium"],
+      "continents": ["Unknown"],
+      "areas": [{"lat": [0, 60], "lon": [45, 150], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Palaeotherium"],
+      "continents": ["Unknown"],
+      "areas": [{"lat": [28, 60], "lon": [-10, 45], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Arsinoitherium"],
+      "continents": ["Unknown"],
+      "areas": [{"lat": [-10, 28], "lon": [20, 45], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Gomphotherium"],
+      "continents": ["Unknown"],
+      "areas": [{"lat": [-10, 60], "lon": [-10, 150], "since": 20000000, "until": 20000000}]
+    },
+    {
+      "animals": ["Deinotherium"],
+      "continents": ["Unknown"],
+      "areas": [{"lat": [-10, 60], "lon": [-10, 150], "since": 10000000, "until": 5000000}]
+    },
+    {
+      "animals": ["Yak"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra", "ColdDesert", "Steppe", "Boreal"],
+      "areas": [
+        {
+          "lat": [32.5, 38.5],
+          "lon": [76, 103.5],
+          "since": 1000000,
+          "until": 150,
+          "note": "the Tibetan Plateau, north of the Himalaya"
+        },
+        {"lat": [30.2, 32.5], "lon": [80, 103], "since": 1000000, "until": 150},
+        {"lat": [28.2, 30.2], "lon": [85.5, 97], "since": 1000000, "until": 150},
+        {"lat": [36.5, 39.5], "lon": [71, 75.5], "since": 1000000, "until": 4000, "note": "the Pamirs"},
+        {"lat": [40.5, 42.8], "lon": [73, 81], "since": 1000000, "until": 4000, "note": "the Tian Shan"},
+        {"lat": [31, 38], "lon": [80, 97], "since": 1000000, "note": "today's herds"}
+      ]
+    },
+    {
+      "animals": ["SteppeMammoth", "Muskox"],
+      "continents": ["Eurasia", "Americas"],
+      "biomes": ["Tundra"],
+      "areas": [{"lat": [55, 90], "lon": [-180, 180], "since": 1000000, "until": 130000}]
+    },
+    {
+      "animals": ["SteppeMammoth", "Elasmotherium"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [43, 58], "lon": [30, 90], "since": 1000000, "until": 130000}]
+    },
+    {
       "animals": ["SteppeMammoth"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
-      "areas": [{"lat": [35, 90], "lon": [-180, 180], "since": 1000000, "until": 500000}]
+      "areas": [{"lat": [35, 90], "lon": [-180, 180], "since": 1000000, "until": 130000}]
+    },
+    {
+      "animals": ["SteppeMammoth"],
+      "continents": ["Americas"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [
+        {
+          "lat": [57, 90],
+          "lon": [-180, 180],
+          "since": 1000000,
+          "until": 130000,
+          "note": "mammoths crossed to Alaska more than a million years ago"
+        }
+      ]
+    },
+    {
+      "animals": ["EarlyMammoth"],
+      "continents": ["Eurasia"],
+      "except_biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [36, 90], "lon": [-180, 45], "since": 1000000, "until": 700000}]
     },
     {
       "animals": ["StraightTusk", "GiantDeer"],
@@ -616,15 +881,57 @@
       "areas": [{"lat": [38, 90], "lon": [-180, 45], "since": 100000, "until": 50000}]
     },
     {
+      "animals": ["Woolly", "Rhino", "CaveLion", "Muskox"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra"],
+      "areas": [{"lat": [55, 90], "lon": [-180, 180], "since": 100000, "until": 14000}]
+    },
+    {
+      "animals": ["Woolly", "Rhino", "Elasmotherium", "CaveLion"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [43, 58], "lon": [30, 90], "since": 100000, "until": 39000}]
+    },
+    {
       "animals": ["Woolly", "Rhino", "CaveLion", "Woolly"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
-      "areas": [{"lat": [38, 90], "lon": [-180, 180], "since": 100000, "until": 14000, "note": "the woolly rhino and the cave lion are gone by about 14 ka"}]
+      "areas": [
+        {
+          "lat": [38, 90],
+          "lon": [-180, 180],
+          "since": 100000,
+          "until": 14000,
+          "note": "the woolly rhino and the cave lion are gone by about 14 ka"
+        }
+      ]
     },
     {
-      "animals": ["Woolly"],
+      "animals": ["Woolly", "Muskox"],
       "continents": ["Eurasia"],
-      "areas": [{"lat": [68, 90], "lon": [80, 180], "since": 14000, "until": 10000, "note": "the last mainland mammoths, on the Arctic coast"}]
+      "areas": [
+        {
+          "lat": [68, 90],
+          "lon": [80, 180],
+          "since": 14000,
+          "until": 10000,
+          "note": "the last mainland mammoths, on the Arctic coast"
+        }
+      ]
+    },
+    {
+      "animals": ["Muskox"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra"],
+      "areas": [
+        {
+          "lat": [70, 80],
+          "lon": [60, 165],
+          "since": 10000,
+          "until": 2600,
+          "note": "the youngest known, on the Taymyr Peninsula"
+        }
+      ]
     },
     {
       "animals": ["GiantDeer", "Aurochs"],
@@ -637,30 +944,176 @@
       "areas": [{"lat": [38, 61], "lon": [-180, 45], "since": 21000, "until": 5000}]
     },
     {
+      "animals": ["Stegodon"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {"lat": [-11, 20], "lon": [92, 127], "since": 1000000, "until": 50000, "note": "Southeast Asia"}
+      ]
+    },
+    {
+      "animals": ["StraightTusk", "Stegodon"],
+      "continents": ["Eurasia"],
+      "except_biomes": ["Tundra", "ColdDesert"],
+      "areas": [{"lat": [4, 42], "lon": [60, 150], "since": 1000000, "until": 50000}]
+    },
+    {
+      "animals": ["StraightTusk"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {"lat": [12, 42], "lon": [25, 60], "since": 1000000, "until": 130000, "note": "the Middle East"}
+      ]
+    },
+    {
+      "animals": ["Aurochs"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {"lat": [25, 38], "lon": [25, 70], "since": 100000, "until": 5000, "note": "the Middle East and Iran"}
+      ]
+    },
+    {
+      "animals": ["SteppeMammoth", "GiantDeer"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [42, 62], "lon": [45, 180], "since": 1000000, "until": 130000}],
+      "note": "the woods of Siberia and Manchuria between the ice ages"
+    },
+    {
+      "animals": ["Woolly", "Rhino", "GiantDeer"],
+      "continents": ["Eurasia"],
+      "biomes": ["Boreal", "TemperateBroadleaf", "Mediterranean", "Steppe", "Tundra", "ColdDesert"],
+      "areas": [{"lat": [42, 62], "lon": [45, 180], "since": 100000, "until": 50000}]
+    },
+    {
+      "animals": ["GiantDeer"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [42, 62], "lon": [45, 180], "since": 100000, "until": 50000}]
+    },
+    {
+      "animals": ["Woolly", "Rhino", "Aurochs"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [
+        {"lat": [33, 38], "lon": [100, 150], "since": 100000, "until": 14000, "note": "northern China"}
+      ]
+    },
+    {
+      "animals": ["Aurochs"],
+      "continents": ["Eurasia"],
+      "biomes": ["Steppe", "TemperateBroadleaf"],
+      "areas": [
+        {"lat": [21, 33], "lon": [97, 125], "since": 21000, "until": 11000, "note": "the south of China"}
+      ]
+    },
+    {
+      "animals": ["Buffalo"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {
+          "lat": [8, 18],
+          "lon": [33, 43.5],
+          "since": 100000,
+          "until": 10000,
+          "note": "the Horn of Africa and the Red Sea hills"
+        }
+      ]
+    },
+    {
+      "animals": ["Diprotodon"],
+      "continents": ["Eurasia"],
+      "areas": [
+        {
+          "lat": [-11, -1],
+          "lon": [131, 151],
+          "since": 1000000,
+          "until": 50000,
+          "note": "New Guinea, whose own diprotodonts were smaller"
+        }
+      ]
+    },
+    {
+      "animals": ["Woolly", "CaveLion", "Muskox"],
+      "continents": ["Americas"],
+      "biomes": ["Tundra"],
+      "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 12800}]
+    },
+    {
       "animals": ["Woolly", "CaveLion"],
       "continents": ["Americas"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 12800}]
     },
     {
+      "animals": ["Muskox"],
+      "continents": ["Americas"],
+      "biomes": ["Tundra"],
+      "areas": [
+        {"lat": [62, 84], "lon": [-141, -80], "since": 12800},
+        {"lat": [75, 84], "lon": [-90, -60], "since": 12800, "note": "Ellesmere Island"},
+        {"lat": [70, 84], "lon": [-60, -15], "since": 12800, "note": "Greenland"},
+        {
+          "lat": [66, 72],
+          "lon": [-168, -141],
+          "since": 12800,
+          "until": 130,
+          "note": "Alaska, until hunters killed the last of them"
+        }
+      ]
+    },
+    {
       "animals": ["GroundSloth", "Glyptodont", "Smilodon"],
       "continents": ["Americas"],
-      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 1000000, "until": 11600, "note": "South America's last large herds, a little after the north's"}]
+      "areas": [
+        {
+          "lat": [-90, 9],
+          "lon": [-180, 180],
+          "since": 1000000,
+          "until": 11600,
+          "note": "South America's last large herds, a little after the north's"
+        }
+      ]
     },
     {
       "animals": ["Columbian", "Mastodon", "GroundSloth", "Smilodon"],
       "continents": ["Americas"],
-      "areas": [{"lat": [-90, 57], "lon": [-180, 180], "since": 1000000, "until": 12800, "note": "last dates about 13,800 to 11,400 years ago"}]
+      "areas": [
+        {
+          "lat": [-90, 57],
+          "lon": [-180, 180],
+          "since": 1000000,
+          "until": 12800,
+          "note": "last dates about 13,800 to 11,400 years ago"
+        }
+      ]
     },
     {
       "animals": ["Diprotodon", "Kangaroo", "MarsupialLion", "Megalania"],
       "continents": ["Australia"],
-      "areas": [{"lat": [-38.5, -15], "lon": [135, 154], "since": 500000, "until": 50000, "note": "the east and the Lake Eyre basin"}]
+      "areas": [
+        {
+          "lat": [-38.5, -15],
+          "lon": [135, 154],
+          "since": 1000000,
+          "until": 50000,
+          "note": "the east and the Lake Eyre basin"
+        }
+      ]
     },
     {
       "animals": ["Diprotodon", "Kangaroo", "MarsupialLion"],
       "continents": ["Australia"],
-      "areas": [{"lat": [-90, -11], "lon": [-180, 180], "since": 500000, "until": 50000}]
+      "areas": [{"lat": [-90, -11], "lon": [-180, 180], "since": 1000000, "until": 50000}]
+    },
+    {
+      "animals": ["StraightTusk"],
+      "continents": ["Africa"],
+      "areas": [
+        {
+          "lat": [-90, 90],
+          "lon": [-180, 180],
+          "since": 1000000,
+          "until": 130000,
+          "except": [{"lat": [-27, -11], "lon": [42.8, 51]}]
+        }
+      ]
     },
     {
       "animals": ["Buffalo"],
