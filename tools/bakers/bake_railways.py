@@ -33,6 +33,8 @@ import numpy as np
 from check_railways import check
 from ohm_testbeds import is_test_feature
 from rail_joins import CLASS, MOUTH, START, WORD, U, V, X, Y, join, mark, smooth, unique
+from rail_seams import close, tiles_of
+
 from timefly_bake.log import configure, traced
 
 TRAFFIC = ROOT / "data/railways/traffic.bin"
@@ -137,24 +139,46 @@ def _traffic(kind, name, tags=None):
     return 1
 
 
+def _features(modern):
+    """The kind, name and geometry of each railway in the source, in a stable order."""
+    import duckdb
+
+    db = duckdb.connect(config={"threads": 1})
+    return db.execute(
+        """select kind, name, geometry from read_parquet(?)
+        where kind_detai='rail' or kind in ('ng','du') order by fid""",
+        [str(modern)],
+    )
+
+
+@traced
+def source_tiles(modern):
+    """The source tile each railway was cut from, or no number: only main lines were. And
+    whether it is disused."""
+    import shapely
+
+    kinds, _, shapes = zip(*_features(modern).fetchall())
+    kinds = np.array(kinds)
+    tiles = np.full((len(kinds), 2), np.nan)
+    main = kinds == "rail"
+    tiles[main] = tiles_of(shapely.bounds(shapely.from_wkb(shapes))[main])
+    return tiles, kinds == "du"
+
+
 @traced
 def tracks(modern, survey):
-    """Stable edge order shared by the survey and the normal tile bake."""
-    import duckdb
+    """Stable edge order shared by the survey and the normal tile bake: each edge's ends,
+    traffic class, kind and railway."""
     import shapely
 
     boxes = json.loads((survey / "boxes.json").read_text())
     mask = shapely.union_all([shapely.box(*b) for b in boxes.values()])
     shapely.prepare(mask)
-    db = duckdb.connect(config={"threads": 1})
-    rows = db.execute(
-        """select kind, name, geometry from read_parquet(?)
-        where kind_detai='rail' or kind in ('ng','du') order by fid""",
-        [str(modern)],
-    )
+    rows = _features(modern)
+    railway = itertools.count()
     while batch := rows.fetchmany(2048):
         for kind, name, geom in batch:
-            track = shapely.from_wkb(geom)
+            track, number = shapely.from_wkb(geom), next(railway)
             if mask.intersects(track):
                 track = track.difference(mask)
             for line in shapely.get_parts(track):
@@ -162,7 +186,7 @@ def tracks(modern, survey):
                     coords = list(line.coords)
                     service = _traffic(kind, name or "")
                     for a, b in itertools.pairwise(coords):
-                        yield a, b, service, kind
+                        yield a, b, service, kind, number
 
 
 @traced
@@ -172,14 +196,14 @@ def graded_tracks(modern, survey):
     raw = zlib.decompress((survey / "grades.zlib").read_bytes())
     parts = struct.iter_unpack("<IiiH", raw)
     part = next(parts, None)
-    for i, (a, b, service, _) in enumerate(tracks(modern, survey)):
+    for i, (a, b, service, _, number) in enumerate(tracks(modern, survey)):
         if part is None or part[0] != i:
-            yield a, b, 0, service
+            yield a, b, 0, service, number
             continue
         while part and part[0] == i:
             _, x, y, code = part
             end = (x / 1e5, y / 1e5)
-            yield a, end, code, service
+            yield a, end, code, service, number
             a = end
             part = next(parts, None)
         if (x, y) != tuple(round(v * 1e5) for v in b):
@@ -226,21 +250,37 @@ def _array(rows, width):
 
 
 @traced
-def modern_edges(modern, survey):
+def whole(rows, tiles, disused, sites):
+    """The source's edges, each with its railway last, without the seams of the source's tiles,
+    and with the disused sidings tied to the lines they left."""
+    edges, railway = rows[:, :7], rows[:, 7]
+    siding = disused[railway]
+    lines = close(edges[~siding], tiles[railway[~siding]], sites)
+    edges = np.concatenate([lines, edges[siding]])
+    # The full survey of the sidings misses the simplified lines by some metres.
+    return join(edges, sites, sidings=np.arange(len(edges)) >= len(lines))
+
+
+@traced
+def modern_edges(modern, survey, sites):
     """Today's tracks. Without a start year the end year holds the deck style and the
     heights of both ends instead: zero in the oldest records."""
-    rows = [
-        edge
-        for a, b, code, service in graded_tracks(modern, survey)
-        for edge in _edges([a, b], 0, code, service)
-    ]
+    rows = _array(
+        (
+            (*edge, number)
+            for a, b, code, service, number in graded_tracks(modern, survey)
+            for edge in _edges([a, b], 0, code, service)
+        ),
+        8,
+    )
+    main = whole(rows, *source_tiles(modern), sites)
     raw = zlib.decompress((survey / "survey.zlib").read_bytes())
-    rows += (
+    detailed = (
         r
         for r in ((*p[:4], 0, *p[4:]) for p in struct.iter_unpack("<iiiiHB", raw))
         if r[:2] != r[2:4]
     )
-    return _array(rows, 7)
+    return np.concatenate([main, _array(detailed, 7)])
 
 
 def _mouths(line, years):
@@ -349,7 +389,7 @@ def bake(modern, history, out):
 
     stats = Counter()
     sites = exact_sites()
-    today = modern_edges(modern, ROOT / "data/railways")
+    today = modern_edges(modern, ROOT / "data/railways", sites)
     past, mouths = dated_edges(history, stats)
     if not len(today) or not len(past):
         raise ValueError("missing railway data")

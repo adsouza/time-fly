@@ -62,6 +62,32 @@ def test_tracks_that_do_not_belong_together_stay_apart(other):
     assert np.array_equal(join(edges), edges)
 
 
+def test_a_track_that_ends_almost_on_another_meets_it_there():
+    # Less than a metre and a quarter to the side: the other track bends to the end.
+    edges = tracks([0, 1, 500, 1, 0, 0, 1], [300, 0, 1000, 0, 0, 0, 1])
+    joined = join(edges)
+    assert len(joined) == 3
+    assert (1000, 0) in reach(joined, (0, 1))
+
+
+def test_a_disused_siding_is_tied_to_the_line_by_a_gentle_switch():
+    line, siding = [0, 0, 1000, 0, 0, 0, 1], [600, 7, 800, 40, 0, 0, 0]
+    other = [100, -5, 300, -5, 0, 0, 0]
+    edges = tracks(line, siding, other)
+    tied = join(edges, sidings=np.array([False, True, False]))
+    assert (0, 0) in reach(tied, (800, 40))
+    (link,) = (e for e in tied.tolist() if e[:2] == [600, 7] and e[3] == 0)
+    assert link[CLASS] == 0
+    # It swings no more than about ten degrees from the siding's own way.
+    way = np.array([link[2] - 600, -7]) @ [-200, -33]
+    assert way / np.hypot(link[2] - 600, 7) / np.hypot(200, 33) > 0.98
+    # A narrow gauge track beside the line stays apart from it.
+    assert other in tied.tolist()
+    assert (0, 0) not in reach(tied, (100, -5))
+    # Trains have no use for either.
+    assert np.array_equal(join(edges), edges)
+
+
 def test_a_high_speed_line_runs_on_over_ordinary_track_but_not_the_other_way():
     fast, slow = [0, 0, 500, 0, 0, 0, 2], [540, 0, 1000, 0, 0, 0, 1]
     joined = join(tracks(fast, slow))
