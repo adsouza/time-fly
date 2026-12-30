@@ -97,7 +97,9 @@ impl SettlementSettings {
             (_, true, true) => (200, 3_500),
             (_, true, false) => (500, 6_000),
             (true, false, _) => (3_000, 10_000),
-            (false, false, _) => (6_000, 20_000),
+            // From 900 m over a big city some 55,000 blocks are in range: with fewer, the near
+            // suburbs take them all and the far side of the city isn't drawn.
+            (false, false, _) => (6_000, 60_000),
         };
         SettlementSettings {
             budgeted: web.then(|| Duration::from_secs_f64(WEB_SETTLEMENT_BUDGET_MS / 1000.0)),

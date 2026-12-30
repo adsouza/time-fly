@@ -1187,5 +1187,7 @@ mod cap_tests {
             SettlementSettings::for_platform(false, false, false).full_cap,
             6_000
         );
+        // Montreal in 1991 wanted 54,861 blocks from 900 m, 2026-12-30.
+        assert!(SettlementSettings::for_platform(false, false, false).block_cap > 54_861);
     }
 }
