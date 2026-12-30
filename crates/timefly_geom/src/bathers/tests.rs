@@ -1,4 +1,5 @@
 use super::*;
+use crate::people::Skins;
 use crate::people::figure::{BONES, Bone};
 use crate::people::swimwear::SOLE_M;
 use bevy_math::{Isometry3d, Vec3};
@@ -52,7 +53,7 @@ fn ends(one: &Bather, who: Design, t: f32) -> [Vec3; 5] {
 #[test]
 fn limbs_keep_their_length() {
     for one in everyone() {
-        let who = one.design(Fashion::Now);
+        let who = one.design((Fashion::Now, Skins::EVERYONE));
         for k in 0..60 {
             let pose = one.pose(who, 0.11 * k as f32);
             for (_, long) in (pose.arms.iter().chain(&pose.legs)).flatten() {
@@ -73,7 +74,7 @@ fn limbs_keep_their_length() {
 fn nothing_jumps() {
     const DT: f32 = 0.01;
     for one in everyone() {
-        let who = one.design(Fashion::Now);
+        let who = one.design((Fashion::Now, Skins::EVERYONE));
         let elbow = |t: f32| {
             let pose = one.pose(who, t);
             [0, 1].map(|k| Vec3::from(pose.arms[k][1].0.translation))
@@ -129,7 +130,7 @@ fn laps_stay_in_their_lane() {
 #[test]
 fn nobody_drowns() {
     for one in everyone() {
-        let who = one.design(Fashion::Now);
+        let who = one.design((Fashion::Now, Skins::EVERYONE));
         let head = 0.33 * who.size();
         for k in 0..40 {
             let t = 0.17 * k as f32;
@@ -167,6 +168,7 @@ fn everybody_wears_a_swimsuit() {
                     kind,
                     k,
                     fashion: Fashion::of(year),
+                    skins: Skins::EVERYONE,
                 };
                 let suit = who.suit();
                 let covers = suit.covers();
@@ -188,6 +190,7 @@ fn suits_follow_the_fashion() {
         kind: Kind::Adult,
         k,
         fashion: Fashion::of(year),
+        skins: Skins::EVERYONE,
     };
     let suits = |year| (0..14).map(|k| who(year, k).suit()).collect::<Vec<_>>();
     for pair in YEARS.windows(2) {
