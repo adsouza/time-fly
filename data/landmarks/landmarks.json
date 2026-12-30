@@ -199485,6 +199485,100 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-tavern-on-the-green",
+      "rank": 2234,
+      "group": "central-park-sights",
+      "name": "Tavern on the Green",
+      "category": "hotels, dining & retail",
+      "anchor": [
+        40.772174,
+        -73.977628
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          66,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "sheepfold"
+          },
+          "caption": "the fold of the sheep that graze the Sheep Meadow",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (Jacob Wrey Mould's sheepfold, 1870)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "tavern"
+          },
+          "caption": "the sheep have gone to Brooklyn and the fold is a restaurant",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (20 October 1934)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "crystal"
+          },
+          "caption": "a glass room full of chandeliers fills the yard",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (Warner LeRoy's Crystal Room, 1976 to 2009)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "restored"
+          },
+          "caption": "open again without its additions",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (reopened 24 April 2014)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1587,6 +1587,7 @@ and which of them to leave out.
 - Wollman Rink ([`rink.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/rink.rs)).
 - The Delacorte Theater ([`theater.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/theater.rs)).
 - The Loeb Boathouse ([`boathouse.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/boathouse.rs)).
+- Tavern on the Green ([`tavern.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/tavern.rs)).
 
 ### Ireland
 

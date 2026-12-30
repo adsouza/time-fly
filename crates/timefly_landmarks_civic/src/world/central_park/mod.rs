@@ -16,6 +16,7 @@ mod rink;
 mod stalls;
 mod statues;
 mod stonework;
+mod tavern;
 mod theater;
 
 use super::*;
@@ -44,6 +45,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "loeb-boathouse" => about(s, [3.5, -1.5], boathouse::boathouse),
         "naumburg-bandshell" => mall::bandshell(s),
         "strawberry-fields" => imagine::imagine(s),
+        "tavern-on-the-green" => tavern::sheepfold(s),
         "the-mall" => mall::mall(s),
         "wollman-rink" => about(s, [-12., 8.], rink::wollman),
         _ => return None,

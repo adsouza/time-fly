@@ -3161,3 +3161,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Wollman Rink: the house of the rebuilding of 1986 also stands for the first one of 1950. It has ice in summer too, though the real one becomes a pickleball court.
 * Delacorte Theater: the set on its stage is made up, and changes every summer in life.
 * Loeb Boathouse: Vaux's boathouse of 1874 is put at the same spot, which is a guess, and stands at 1950 though it may have gone earlier.
+* Tavern on the Green: the roofs and walls follow the survey. The Crystal Room's shape is made up from descriptions.
