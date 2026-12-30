@@ -168,6 +168,7 @@ pub fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {
             | "crossing-erasmus"
             | "crossing-dom-luis"
             | "long-bien-bridge"
+            | "edmonton-high-level-bridge"
             | "crossing-old-yamuna"
             | "veresk-bridge"
     ) && p.stage.state != timefly_core::landmarks::State::Begun
@@ -288,6 +289,11 @@ pub fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, 
             let track = 2. * direction.signum();
             let ramp = ((-248. - x) / 153.).max((x - 287.) / 114.).max(0.);
             (track + (z - track) * taper, (16. - 11.3 * ramp) as f32, 60.)
+        }
+        // One track left on the top deck, already turning at either end.
+        "edmonton-high-level-bridge" if x.abs() <= 388.5 => {
+            let turning = ((x.abs() - 330.) / 40.).clamp(0., 1.);
+            (z * turning, 47.5, 6.)
         }
         "crossing-oresund" if (-3540. ..=4270.).contains(&x) => {
             let road = timefly_core::landmarks::oresund_road(x as f32);
@@ -1245,6 +1251,15 @@ mod tests {
         assert_eq!(
             crossing_track("veresk-bridge", -50., 0.4, 1.),
             Some((0., 110.))
+        );
+        // Edmonton's one track keeps to the middle of its deck, then turns off either end.
+        assert_eq!(
+            crossing_track("edmonton-high-level-bridge", 100., 2., 1.),
+            Some((0., 47.5))
+        );
+        assert_eq!(
+            crossing_track("edmonton-high-level-bridge", -380., 4.6, 1.),
+            Some((4.6, 47.5))
         );
         // The line's lower loop passes the bridge's foot.
         assert!(crossing_track("veresk-bridge", -57., -80., 0.98).is_none());
