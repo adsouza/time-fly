@@ -75,7 +75,7 @@ impl NodeWater {
     /// The level (m over the base) it brings to the water round it, on ground `ground_m` over the
     /// base. A node with no speed stands under a brink: `level_m` is that of the water below, and
     /// its own water lies in the ground, or the river above would run on down the cliff.
-    fn blended_m(self, ground_m: f32) -> f32 {
+    pub(crate) fn blended_m(self, ground_m: f32) -> f32 {
         if self.speed_mps > 0 {
             return self.level_m;
         }

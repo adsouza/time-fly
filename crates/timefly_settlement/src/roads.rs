@@ -1419,7 +1419,7 @@ mod tests {
     }
 
     /// Today's streets stand at 1974 and 1991 where the city had built by then (Bangkok's
-    /// centre, not the rice fields east of it), with a bridge over water between two built banks;
+    /// centre and Midtown's tower ground, not the rice fields east of it), with a bridge over water between two built banks;
     /// never an expressway raised over the city, a footway, a freeway's profile, or any at a stop
     /// before 1800.
     #[test]
@@ -1463,6 +1463,11 @@ mod tests {
             assert!(!drawn(city, year, 1, 2.), "{year}: raised over the city");
             assert!(!drawn(fields, year, 0, 2.), "{year}: fields");
             assert!(!drawn(fields, year, 1, -4.), "{year}: bridge in the fields");
+        }
+        // 53rd Street by the Museum of Modern Art runs over ground Midtown's towers hold.
+        let midtown = (40.761_52, -73.977_97);
+        for year in [1929, 1950, 1974, 1991] {
+            assert!(drawn(midtown, year, 0, 2.), "{year}: Midtown");
         }
         // Only the houses keep off a narrow one.
         let lane = Road {

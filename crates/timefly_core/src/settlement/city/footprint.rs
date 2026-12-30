@@ -225,27 +225,32 @@ impl CityFootprint {
     /// Whether the cell under city-frame `(x, z)` is built over: the city's houses or a
     /// skyline's towers.
     pub fn built_over_local(&self, x: f64, z: f64) -> bool {
-        let side = i64::from(self.side());
-        let i = (x / self.cell_m + f64::from(self.half)).floor() as i64;
-        let j = (z / self.cell_m + f64::from(self.half)).floor() as i64;
-        if !(0..side).contains(&i) || !(0..side).contains(&j) {
-            return false;
-        }
-        let k = (j * side + i) as usize;
-        self.cells[k] > 0 || self.towers.binary_search(&(k as u32)).is_ok()
+        self.built_near_local(x, z, 0.0)
     }
 
-    /// Whether the cell under city-frame `(x, z)`, or one within `margin_m` of it, is built.
+    /// Whether the cell under city-frame `(x, z)`, or one within `margin_m` of it, holds the
+    /// city's houses.
     pub fn covers_local(&self, x: f64, z: f64, margin_m: f64) -> bool {
+        self.any_near(x, z, margin_m, |k| self.cells[k] > 0)
+    }
+
+    /// Whether the cell under city-frame `(x, z)`, or one within `margin_m` of it, is built
+    /// over: the city's houses or a skyline's towers.
+    fn built_near_local(&self, x: f64, z: f64, margin_m: f64) -> bool {
+        self.any_near(x, z, margin_m, |k| {
+            self.cells[k] > 0 || self.towers.binary_search(&(k as u32)).is_ok()
+        })
+    }
+
+    /// Whether `is` holds for the cell under city-frame `(x, z)` or one within `margin_m` of it.
+    fn any_near(&self, x: f64, z: f64, margin_m: f64, is: impl Fn(usize) -> bool) -> bool {
         let side = i64::from(self.side());
         let reach = (margin_m / self.cell_m).ceil() as i64;
         let ci = (x / self.cell_m + f64::from(self.half)).floor() as i64;
         let cj = (z / self.cell_m + f64::from(self.half)).floor() as i64;
         (cj - reach..=cj + reach).any(|j| {
             (ci - reach..=ci + reach).any(|i| {
-                (0..side).contains(&i)
-                    && (0..side).contains(&j)
-                    && self.cells[(j * side + i) as usize] > 0
+                (0..side).contains(&i) && (0..side).contains(&j) && is((j * side + i) as usize)
             })
         })
     }
@@ -1289,12 +1294,14 @@ async fn region_footprints_sliced(
     fps
 }
 
-/// The first footprint whose built cells lie within `margin_m` of direction `dir`.
+/// The first footprint built over within `margin_m` of direction `dir`, under its houses or a
+/// skyline's towers: the city whose streets run there. The streets of Midtown were left out in
+/// 1950 where their middles fell on tower ground, 53rd Street among them (Tony, 2026-12-30).
 pub fn covering(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> Option<&CityFootprint> {
     fps.iter().find(|fp| {
         fp.frame
             .dir_to_local(dir)
-            .is_some_and(|(x, z)| fp.covers_local(x, z, margin_m))
+            .is_some_and(|(x, z)| fp.built_near_local(x, z, margin_m))
     })
 }
 
