@@ -168,8 +168,7 @@ jobs:
         run: PYTHONPATH=tools/bake python3 -m timefly_bake.canal_sources --check
       - name: Install system packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          tools/dev/apt-install.sh \
             pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
 
       - name: Rust toolchain (rust-toolchain.toml)
@@ -184,6 +183,9 @@ jobs:
 
       - name: Every ignored test is run somewhere, or says why not
         run: python3 tools/dev/check-ignored-tests.py
+
+      - name: Tests of the package installer
+        run: tools/dev/test-apt-install.sh
 
       - name: Tests of the test timer and its pre-push hook
         run: python3 tools/dev/test-test-times.py
@@ -257,8 +259,7 @@ jobs:
 
       - name: Install system packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          tools/dev/apt-install.sh \
             pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers libvulkan1
 
       - name: Rust toolchain (rust-toolchain.toml)
@@ -434,8 +435,7 @@ jobs:
 
       - name: Install system packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          tools/dev/apt-install.sh \
             pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
 
       - name: Rust toolchain (rust-toolchain.toml)
@@ -559,8 +559,7 @@ jobs:
 
       - name: Install system packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          tools/dev/apt-install.sh \
             pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
 
       - name: Rust toolchain (rust-toolchain.toml)
@@ -845,8 +844,7 @@ jobs:
       - name: Install system packages
         if: (!startsWith(matrix.suite, 'core'))
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          tools/dev/apt-install.sh \
             pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
 
       - name: Rust toolchain (rust-toolchain.toml)
