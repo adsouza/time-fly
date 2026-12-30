@@ -2129,6 +2129,60 @@ fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
     }
 }
 
+/// The ground a city covered in 1950 stays built up in 1991, however low its coreness: as much of
+/// it as its people then filled, nearest its point and on its side of a broad river.
+#[test]
+fn what_stood_before_the_suburbs_stays_built_up() {
+    let n = DISTRICT_CELLS;
+    let named = |name: &str, at| {
+        let fp = footprint_at(at, Style::Metro, 40 * n, |_, _| 120);
+        CityFootprint {
+            name: name.into(),
+            cell_m: 300.0,
+            ..fp
+        }
+    };
+    let montreal = named("Montreal", [45.5046, -73.5566]);
+    let all = districts(&montreal);
+    let old = before_suburbs(&montreal, &all);
+    // 1,242,000 people at 120 a hectare: 103.5 km² in districts of 2.25.
+    assert_eq!(old.len(), 46);
+    let (suburbs, _) = suburbs_of(&montreal);
+    assert!(old.is_disjoint(&suburbs));
+    assert!(suburbs.len() > 1_400, "{}", suburbs.len());
+    let far = |ab: &[i32; 2]| {
+        let [u, v] = district_local(&montreal, *ab);
+        u.hypot(v)
+    };
+    assert!(old.iter().all(|ab| far(ab) < 7_500.0));
+    // A river 1.5 km wide to the east keeps the far bank for the suburbs.
+    let centre = 20 * n;
+    let river = CityFootprint {
+        cells: (0..montreal.cells.len() as u32)
+            .map(|c| {
+                if (centre + 5..centre + 10).contains(&(c % (40 * n))) {
+                    0
+                } else {
+                    120
+                }
+            })
+            .collect(),
+        ..named("Montreal", [45.5046, -73.5566])
+    };
+    let old = before_suburbs(&river, &districts(&river));
+    assert!(
+        old.len() >= 46 && old.iter().all(|&[a, _]| a <= 21),
+        "{old:?}"
+    );
+    // Neither a city of no record nor one of the same name elsewhere had any.
+    for fp in [
+        named("Test", [45.5046, -73.5566]),
+        named("Montreal", [10.0, 10.0]),
+    ] {
+        assert!(before_suburbs(&fp, &districts(&fp)).is_empty());
+    }
+}
+
 /// The streets round documented office towers are downtown, beside a centre the coreness puts
 /// elsewhere: Montreal's of 1991 stood among detached houses.
 #[test]
