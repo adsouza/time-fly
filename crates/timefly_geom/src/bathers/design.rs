@@ -13,7 +13,7 @@ use crate::people::{
 pub(super) const TRUNK_M: f32 = 0.51;
 
 /// How swimsuits are cut in a year.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Fashion {
     /// Skirted suits, bathing caps and high trunks.
     Fifties,
@@ -46,6 +46,13 @@ impl Fashion {
     }
 }
 
+/// Those who come to a water, at a place and in a year.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Crowd {
+    pub fashion: Fashion,
+    pub skins: Skins,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
     /// One who swims laps.
@@ -74,9 +81,7 @@ impl Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Design {
     pub kind: Kind,
-    pub fashion: Fashion,
-    /// How light and dark the people about are.
-    pub skins: Skins,
+    pub crowd: Crowd,
     pub k: u8,
 }
 
@@ -160,12 +165,11 @@ const CAPS: [Rgb; 6] = [
 
 impl Design {
     /// The one that `seed` picks.
-    pub fn new(kind: Kind, (fashion, skins): (Fashion, Skins), seed: u64) -> Self {
+    pub fn new(kind: Kind, crowd: Crowd, seed: u64) -> Self {
         let k = roll(seed, 201) * f32::from(kind.count());
         Design {
             kind,
-            fashion,
-            skins,
+            crowd,
             k: k as u8,
         }
     }
@@ -190,8 +194,9 @@ impl Design {
     pub fn look(self) -> Look {
         let female = self.is_female();
         let folk = Folk {
-            skin: self.skins,
-            ..Folk::everyone(self.fashion.year()).women(f32::from(u8::from(female)))
+            skin: self.crowd.skins,
+            year: self.crowd.fashion.year(),
+            women: f32::from(u8::from(female)),
         };
         let look = match self.kind {
             Kind::Child => Look::child(self.seed(), folk),
@@ -210,10 +215,10 @@ impl Design {
             look.length.clamp(Length::Bob, Length::Long)
         };
         Look {
-            // From the palest to the darkest among each kind, whatever its seeds say.
+            // From the palest to the darkest there among each kind, whatever its seeds say.
             tone: {
-                let share = (f32::from(self.k) + 0.5) * 0.618_034;
-                (share.fract() * f32::from(crate::people::TONE_COUNT)) as u8
+                let share = |by: f32| ((f32::from(self.k) + 0.5) * by).fract();
+                folk.skin.tone(share(0.618_034), share(0.754_878))
             },
             length,
             glasses: if self.roll(202) < shades {
@@ -234,13 +239,13 @@ impl Design {
     }
 
     fn worn(self) -> Headgear {
-        let capped = match (self.kind, self.fashion) {
+        let capped = match (self.kind, self.crowd.fashion) {
             (Kind::Swimmer, _) => 0.75,
             // The rule for women at the city's pools of the time.
             (Kind::Adult, Fashion::Fifties) if self.is_female() => 0.75,
             _ => 0.0,
         };
-        let shaded = match (self.kind, self.fashion) {
+        let shaded = match (self.kind, self.crowd.fashion) {
             (Kind::Guard, Fashion::Nineties | Fashion::Now) => 0.5,
             _ => 0.0,
         };
@@ -255,7 +260,7 @@ impl Design {
 
     pub fn suit(self) -> Swimsuit {
         if self.kind == Kind::Guard {
-            let cut = match (self.is_female(), self.fashion) {
+            let cut = match (self.is_female(), self.crowd.fashion) {
                 (true, _) => Cut::OnePiece,
                 (false, Fashion::Fifties) => Cut::HighTrunks,
                 (false, _) => Cut::Trunks,
@@ -265,7 +270,7 @@ impl Design {
                 ..Swimsuit::new(cut, ORANGE)
             };
         }
-        let colours = match self.fashion {
+        let colours = match self.crowd.fashion {
             Fashion::Fifties => FIFTIES,
             Fashion::Seventies => SEVENTIES,
             Fashion::Nineties => NINETIES,
@@ -276,7 +281,7 @@ impl Design {
             trim: self.pick(&colours, 208),
             ..suit
         };
-        match self.fashion {
+        match self.crowd.fashion {
             Fashion::Fifties | Fashion::Now if self.is_female() && self.roll(209) < 0.35 => {
                 Swimsuit {
                     stripes: Some(WHITE),
@@ -294,13 +299,13 @@ impl Design {
 
     fn cut(self) -> Cut {
         let r = self.roll(210);
-        let two_piece = match (self.kind, self.fashion) {
+        let two_piece = match (self.kind, self.crowd.fashion) {
             (Kind::Child | Kind::Swimmer, _) | (_, Fashion::Fifties) => 0.0,
             (_, Fashion::Seventies) => 0.7,
             (_, Fashion::Nineties) => 0.35,
             (_, Fashion::Now) => 0.5,
         };
-        match (self.is_female(), self.fashion, self.kind) {
+        match (self.is_female(), self.crowd.fashion, self.kind) {
             (true, ..) if r < two_piece => Cut::Bikini,
             (true, Fashion::Fifties, Kind::Adult | Kind::Basker) => Cut::Skirted,
             (true, ..) => Cut::OnePiece,

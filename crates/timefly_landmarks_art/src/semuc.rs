@@ -3,7 +3,9 @@
 use super::models::{Lod, Model};
 use super::parts::face;
 use super::watercourse::{End, Reach};
+use crate::geometry::bathers::Fashion;
 use crate::prelude::*;
+use timefly_landmarks_kit::bathing::{Bath, Water};
 
 // Approximate cross sections along the SW–NE axis. Metres along, left and
 // right banks, crest above the seat. Adjacent pools share their curved lip.
@@ -214,8 +216,37 @@ pub fn pools(lod: Lod) -> Model {
     for i in 0..7 {
         pool(&mut m, i, n);
         banks(&mut m, i, n);
+        if lod == Lod::Full {
+            bathers(&mut m, i);
+        }
     }
     m
+}
+
+/// Visitors swim in pool `i` and sit on its banks, since a road came near.
+fn bathers(m: &mut Model, i: usize) {
+    let bath = Bath {
+        water: Water::Swim,
+        level: SECTIONS[i][3],
+        deep: 1.3,
+        since: Fashion::Seventies,
+    };
+    // Its outline, a little way in from the drawn lip.
+    let outline = |inset: f32| -> Vec<Vec2> {
+        [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]]
+            .into_iter()
+            .zip([[1., 0.], [0., 1.], [-1., 0.], [0., -1.]])
+            .flat_map(|(from, way)| {
+                (0..12).map(move |k| {
+                    let t = k as f32 / 6.;
+                    let [u, v] = [0, 1].map(|n: usize| inset * (from[n] + t * way[n]));
+                    surface(i, u, v)
+                })
+            })
+            .collect()
+    };
+    bath.mill_in(&mut m.bathers, &outline(0.95), 2.);
+    bath.perch(&mut m.bathers, &outline(1.), 0.2, 2);
 }
 
 // The flat landmark builder splits vertices at every triangle. Give copies
@@ -301,5 +332,27 @@ mod tests {
                     .all(|v| v.x.abs() < 184. && v.z.abs() < 56.)
             );
         }
+    }
+
+    #[test]
+    fn visitors_swim_in_the_pools_and_not_in_the_river() {
+        let all = pools(Lod::Full).bathers;
+        assert!((12..60).contains(&all.len()), "{} bathers", all.len());
+        for one in &all {
+            let pool = (0..7).find(|&i| {
+                let ring: Vec<Vec2> = (0..80)
+                    .map(|j| {
+                        let t = 2. * (j % 20) as f32 / 20. - 1.;
+                        let [u, v] = [[t, -1.], [1., t], [-t, 1.], [-1., -t]][j / 20];
+                        surface(i, u, v)
+                    })
+                    .collect();
+                let ahead = Quat::from_rotation_y(one.yaw) * Vec3::X * 0.5;
+                super::super::parts::within(&ring, (one.at + ahead).xz())
+            });
+            let pool = pool.unwrap_or_else(|| panic!("{one:?} is ashore"));
+            assert_eq!(one.at.y, SECTIONS[pool][3], "{one:?}");
+        }
+        assert!(pools(Lod::Mid).bathers.is_empty());
     }
 }

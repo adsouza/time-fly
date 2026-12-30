@@ -78,3 +78,21 @@ fn the_barrier_stands_over_the_lagoon_and_the_new_lava_behind_it() {
     let flow = west.height(Vec2::new(20., -100.));
     assert!((WATER_M + 2.5..crest).contains(&flow), "{flow}");
 }
+
+/// They bathe in the lagoon that was open in each age, and nowhere else.
+#[test]
+fn bathers_come_to_the_lagoon_of_their_day() {
+    for (id, year, phase, some) in [
+        ("svartsengi", 1991, "1987", true),
+        ("svartsengi", 2026, "today", false),
+        ("blue-lagoon", 1991, "1987", false),
+        ("blue-lagoon", 2026, "today", true),
+    ] {
+        let (all, land) = (at(id, year).bathers, land(id, phase));
+        let count = if some { 20..130 } else { 0..1 };
+        assert!(count.contains(&all.len()), "{id} {year}: {}", all.len());
+        for one in all {
+            assert!(land.wet(one.at.xz()), "{id} {year}: {one:?} is ashore");
+        }
+    }
+}
