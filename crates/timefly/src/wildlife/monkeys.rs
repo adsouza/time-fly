@@ -1,8 +1,9 @@
 //! The monkeys of the warm forests ([`timefly_core::fauna::monkeys`] says which live where, and
-//! since when). Where a few climbable trees stand in line with nothing between them, a liana is
-//! strung from one to the next, and a troop swings along it hand over hand, rests at the end and
-//! comes back ([`timefly_wildlife::monkeys::route`]). The strings are found once for each tile of
-//! trees and kept on its entity, so they go with it.
+//! since when). Where a few climbable trees stand in line with nothing between them, those have side
+//! branches under their crowns ([`timefly_wildlife::monkeys::boughs`]), and a troop swings from
+//! branch to branch, leaps from tree to tree, rests at the end and comes back
+//! ([`timefly_wildlife::monkeys::route`]). The ways are found once for each tile of trees and kept
+//! on its entity, so they go with it.
 use super::attention::{Response, Style};
 use super::street_animals::{drawn_part, fur_or_feathers, point_at_swatches, put};
 use super::*;
@@ -17,25 +18,30 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::vegetation::continent::continent_of_present;
 use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
 use timefly_core::vegetation::place::Plant;
-use timefly_wildlife::monkeys::route::{HIGH_M, LONG_M, Liana, SPAN_M, Troop, Trunk, string};
-use timefly_wildlife::monkeys::{Coat, build, liana, parts, placed};
+use timefly_wildlife::monkeys::boughs::{HIGH_M, LONG_M, SPAN_M, Trunk, Way, long_m, string};
+use timefly_wildlife::monkeys::route::Troop;
+use timefly_wildlife::monkeys::{Coat, branches, build, parts, placed};
 
 /// Monkeys are drawn within this distance (m) of the camera, and dropped past [`KEEP_M`].
 const SPAWN_M: f64 = 120.0;
 const KEEP_M: f64 = 132.0;
-/// They fade out over this distance (m).
+/// They fade out over this distance (m), and their branches after them.
 const FADE_M: std::ops::Range<f32> = 92.0..116.0;
+const BRANCHES_FADE_M: std::ops::Range<f32> = 98.0..130.0;
 /// How far apart (m) two troops are at least.
 const APART_M: f64 = 105.0;
 /// How far (m) round a troop's first tree its trees stand, and the side of the cells they are
 /// looked up in.
 const ROUND_M: f64 = 32.0;
-/// The least height (m) of a tree that is in a liana's way.
+/// The least height (m) of a tree that is in a troop's way.
 const IN_WAY_M: f32 = 3.0;
-/// How many trees of a tile are tried for a string.
+/// How many trees of a tile are tried for a way.
 const TRIES: usize = 260;
-/// How far (m) a monkey hangs under the liana.
+/// How far (m) a monkey hangs under its branches, and rises over them in a leap.
 const HANGS_M: f32 = 1.5;
+const LEAPS_M: f32 = 0.6;
+/// How far (m) from the line between two trunks a monkey reaches as it goes by them.
+const BESIDE_M: f32 = 0.9;
 
 pub(super) fn install(app: &mut App) {
     app.add_message::<SoundAt>()
@@ -67,14 +73,15 @@ fn setup(
     });
 }
 
-/// Holds every troop this long (s) past the middle of its leader's way out, for a picture.
+/// Holds every troop this long (s) past the middle of its leader's longest leap on the way out, for
+/// a picture.
 #[derive(Resource, Clone, Copy, Debug)]
 pub struct HoldMonkeys(pub f32);
 
-/// A troop with its liana.
+/// A troop with its trees' branches.
 #[derive(Clone, Debug)]
 pub struct Band {
-    /// The first tree's foot (region-local, m): the liana is about it.
+    /// The first tree's foot (region-local, m): the way is about it.
     pub foot: DVec3,
     pub kind: Monkey,
     pub troop: Troop,
@@ -83,17 +90,17 @@ pub struct Band {
 }
 
 impl Band {
-    /// Where its leader is (region-local, m) `past` seconds after the middle of its way out, and
-    /// the way it goes: where a picture is taken.
+    /// Where its leader is (region-local, m) `past` seconds after the middle of its longest
+    /// leap on the way out, and the way it goes: where a picture is taken.
     pub fn midway(&self, past: f32) -> (DVec3, Vec3) {
-        let t = self.troop.midway_s() + past;
+        let t = self.troop.leaps_s()[1] + past;
         let [now, soon] = [t, t + 1.5].map(|t| self.troop.pose(0, t).at);
         (self.foot + now.as_dvec3(), (soon - now).with_y(0.0))
     }
 
     fn clock(&self, clock: f32, held: Option<&HoldMonkeys>) -> f32 {
         match held {
-            Some(HoldMonkeys(past)) => self.troop.midway_s() + past,
+            Some(HoldMonkeys(past)) => self.troop.leaps_s()[1] + past,
             None => clock + self.own * self.troop.round_s(),
         }
     }
@@ -104,7 +111,7 @@ fn dice(seed: u32, salt: u32) -> f32 {
     crate::plants::material::pcg(seed ^ salt) as f32 / u32::MAX as f32
 }
 
-/// The trunk of `plant` at the height `y_m`, about `foot`, if a liana can pass it there.
+/// The trunk of `plant` at the height `y_m`, about `foot`, if it has room for branches there.
 fn trunk(plant: &Plant, wood: &Climb, y_m: f64, foot: DVec3) -> Option<Trunk> {
     let high = plant.height_m;
     let up_m = (y_m - plant.local_m.y) as f32;
@@ -123,20 +130,21 @@ fn trunk(plant: &Plant, wood: &Climb, y_m: f64, foot: DVec3) -> Option<Trunk> {
         [pair[1].0, Vec3::splat(pair[1].1)],
     );
     let t = (y - a.y) / (b.y - a.y).max(1e-6);
-    let at = Quat::from_rotation_y(plant.yaw) * a.lerp(b, t) * high;
+    let yaw = Quat::from_rotation_y(plant.yaw);
+    let at = yaw * a.lerp(b, t) * high;
     Some(Trunk {
         at: (plant.local_m - foot).as_vec3() + at,
         radius: ra.lerp(rb, t).x * high,
-        clear_m: fork_m - up_m,
+        lean: yaw * ((b - a) / (b.y - a.y).max(1e-6)).with_y(0.0),
     })
 }
 
-/// How far (m) round the middle of `plant` its wood or its leaves reach at a height that a monkey
-/// under a liana at `y_m` takes up.
+/// How far (m) round the middle of `plant` its wood or its leaves reach at a height that monkeys
+/// on branches at `y_m` take up.
 fn reach_m(plant: &Plant, y_m: f64) -> f32 {
     let high = plant.height_m;
     let up = |y: f32| ((y_m - plant.local_m.y) as f32 + y) / high;
-    let (low, top) = (up(-HANGS_M), up(0.3));
+    let (low, top) = (up(-HANGS_M), up(LEAPS_M));
     if top < 0.0 || low > 1.02 {
         return 0.0;
     }
@@ -165,12 +173,12 @@ fn round_cell((x, z): (i32, i32)) -> impl Iterator<Item = (i32, i32)> {
     (x - 1..=x + 1).flat_map(move |x| (z - 1..=z + 1).map(move |z| (x, z)))
 }
 
-/// The liana from the tree `first`, among the trees `beside` it.
-fn strung(
+/// The trees on a way from the tree `first`, among the trees `beside` it.
+fn trees_from(
     first: &Plant,
     beside: &[&Plant],
     woods: &HashMap<(PlantKind, usize), Climb>,
-) -> Option<Liana> {
+) -> Option<Vec<Trunk>> {
     let wood = |p: &Plant| woods.get(&(p.kind, plant_variant(p.seed)));
     let foot = first.local_m;
     let forks = wood(first)?.limbs.iter().map(|limb| limb.wood[0].y);
@@ -198,15 +206,15 @@ fn strung(
                 return true;
             }
             let on = ((at - from).dot(to - from) / long).clamp(0.0, 1.0);
-            from.lerp(to, on).distance(at) > reach_m + 0.55
+            from.lerp(to, on).distance(at) > reach_m + BESIDE_M
         })
     };
     let way = string(0, &trees, clear);
     if way.len() < 3 {
         return None;
     }
-    let liana = Liana::new(way.into_iter().map(|k| trees[k]).collect())?;
-    (liana.long_m() >= LONG_M[0]).then_some(liana)
+    let way: Vec<Trunk> = way.into_iter().map(|k| trees[k]).collect();
+    (long_m(&way) >= LONG_M[0]).then_some(way)
 }
 
 /// The troops among `plants`, of `kinds`: at least [`APART_M`] apart, the same each time.
@@ -245,13 +253,16 @@ pub fn bands(plants: &[Plant], kinds: &[Monkey]) -> Vec<Band> {
             .copied()
             .filter(|p| p.local_m.distance(foot) < ROUND_M + f64::from(SPAN_M[1]))
             .collect();
-        let Some(liana) = strung(plant, &beside, &woods) else {
+        let Some(trees) = trees_from(plant, &beside, &woods) else {
             continue;
         };
         let kind = kinds[(dice(plant.seed, 1) * kinds.len() as f32) as usize % kinds.len()];
         let [few, many] = kind.troop();
         let count = few + (dice(plant.seed, 2) * (many - few + 1) as f32) as u32;
-        let Some(troop) = Troop::new(liana, build(kind), count.min(many) as usize) else {
+        let build = build(kind);
+        let way = Way::new(trees, build.arm_m, plant.seed);
+        let troop = way.and_then(|way| Troop::new(way, build, count.min(many) as usize));
+        let Some(troop) = troop else {
             continue;
         };
         out.push(Band {
@@ -309,7 +320,7 @@ fn find(
     commands.entity(tile.entity).insert(Bands(found));
 }
 
-/// A part of a monkey, or a liana.
+/// A part of a monkey, or the branches of its trees.
 #[derive(Component, Clone, Copy)]
 struct MonkeyPart;
 
@@ -318,7 +329,7 @@ type BandId = (Entity, usize);
 
 /// A troop that is drawn.
 struct Drawn {
-    liana: Entity,
+    branches: Entity,
     /// Each one's parts, and what it makes of the fly.
     monkeys: Vec<(Vec<Entity>, Response)>,
 }
@@ -335,8 +346,8 @@ impl Drawn {
             point_at_swatches(&mut mesh);
             meshes.add(mesh)
         };
-        let strung = drawn_part(add(liana(&band.troop.liana)), paint, FADE_M);
-        let strung = commands.spawn((MonkeyPart, strung)).id();
+        let wood = drawn_part(add(branches(&band.troop.way)), paint, BRANCHES_FADE_M);
+        let branches = commands.spawn((MonkeyPart, wood)).id();
         let monkeys = (0..band.troop.count).map(|i| {
             let coat = Coat::of(band.kind, (band.own * 7.0 + 0.618 * i as f32).fract());
             let meshes = of
@@ -357,13 +368,13 @@ impl Drawn {
         });
         Self {
             monkeys: monkeys.collect(),
-            liana: strung,
+            branches,
         }
     }
 
     fn despawn(&self, commands: &mut Commands) {
         let parts = self.monkeys.iter().flat_map(|(parts, _)| parts);
-        for part in parts.chain([&self.liana]) {
+        for part in parts.chain([&self.branches]) {
             commands.entity(*part).try_despawn();
         }
     }
@@ -412,7 +423,7 @@ fn draw(
         };
         let foot = origin.to_render(band.foot);
         let whole = Transform::from_translation(foot);
-        put(&mut commands, &mut parts, troop.liana, whole);
+        put(&mut commands, &mut parts, troop.branches, whole);
         let t = band.clock(clock, held.as_deref());
         for (i, (monkey, response)) in troop.monkeys.iter_mut().enumerate() {
             let pose = band.troop.pose(i, t);
@@ -481,7 +492,7 @@ mod tests {
         assert!((2..=9).contains(&bands.len()), "{}", bands.len());
         for (i, band) in bands.iter().enumerate() {
             assert!(band.troop.count >= 2, "{}", band.troop.count);
-            assert!(band.troop.liana.trees.len() >= 3);
+            assert!(band.troop.way.trees.len() >= 3);
             for other in &bands[..i] {
                 assert!(other.foot.distance(band.foot) >= APART_M);
             }

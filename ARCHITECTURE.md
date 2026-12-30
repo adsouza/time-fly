@@ -1155,10 +1155,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   tells, and moves them aside for the nymph. It lists the pods' pools in `application::dive`'s
   `ClearPools`, and the dive's step clears the water's murk there, or the dance would be hidden.
 - **Monkeys** (the shell's `wildlife::monkeys`): the core's `fauna::monkeys` says which kinds live at
-  a place and year. Each tile of trees keeps its troops: `timefly_wildlife::monkeys::route` strings a
-  liana between trees whose trunks are bare at one height (`meshes::climb` gives their wood) with
-  nothing in the way, and poses each monkey as it swings from grip to grip. The arms reach the grips
-  by bending at the elbow (`monkeys::placed`).
+  a place and year. Each tile of trees keeps its troops. Where trees whose trunks are bare at
+  one height (`meshes::climb` gives their wood) stand in line with nothing in the way,
+  `timefly_wildlife::monkeys::boughs` gives each of them side branches under its crown, drawn with
+  the troop, with one grip to a branch. `monkeys::route` poses each monkey as it swings from grip to
+  grip and flies across the gaps from tree to tree. The arms reach the grips by bending at the elbow
+  (`monkeys::placed`).
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

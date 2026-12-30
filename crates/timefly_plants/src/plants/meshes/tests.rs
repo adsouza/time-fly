@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use bevy::mesh::{PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::{Mesh, Vec3, Vec3Swizzles};
-use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
+use timefly_core::vegetation::kinds::{PLANT_VARIANTS, PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{
@@ -631,6 +631,30 @@ fn the_leaves_over_a_trunk_end_where_the_nests_lie() {
                 (mean - LEAVES_END).abs() < 0.07,
                 "{kind:?} {variant}: {mean}"
             );
+        }
+    }
+}
+
+/// What climbs a tree, nests in it or hangs from it holds the wood that is drawn.
+#[test]
+fn the_wood_to_climb_is_where_the_tree_is_drawn() {
+    for kind in [PlantKind::BroadleafTree, PlantKind::VineTree] {
+        for variant in 0..PLANT_VARIANTS {
+            let wood = climb(kind, variant).unwrap();
+            let tree = plant_meshes(kind, PlantLod::Full).swap_remove(variant);
+            let points = Part::of(&tree.opaque.unwrap()).positions;
+            let on = |middle: Vec3, radius: f32| {
+                let off = points.iter().map(|p| (p.distance(middle) - radius).abs());
+                off.filter(|off| *off < 1e-3).count()
+            };
+            // The lowest ring flares.
+            for (middle, radius) in &wood.trunk[1..] {
+                let found = on(*middle, *radius);
+                assert!(found >= 7, "{kind:?} {variant}: {found} at {middle}");
+            }
+            for limb in &wood.limbs {
+                assert!(on(limb.wood[2], limb.radius[1]) >= 5, "{kind:?} {variant}");
+            }
         }
     }
 }
