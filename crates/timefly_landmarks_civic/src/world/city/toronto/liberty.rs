@@ -7,18 +7,18 @@ use super::fronts::Front;
 use super::*;
 use parks::grove;
 
-const RED_BRICK: Colour = [146, 76, 58];
+pub(super) const RED_BRICK: Colour = [146, 76, 58];
 /// The prison's, dug and burnt by its prisoners.
 const PRISON_BRICK: Colour = [112, 80, 66];
 /// The green copper and paint of the mills' cornices.
 const CORNICE: Colour = [52, 98, 84];
-const LINTEL: Colour = [206, 196, 172];
+pub(super) const LINTEL: Colour = [206, 196, 172];
 /// The panes of the bridge.
 const PANE: Colour = [43, 48, 53];
 const SIDING: Colour = [214, 200, 164];
-const STEEL: Colour = [58, 62, 66];
+pub(super) const STEEL: Colour = [58, 62, 66];
 const CANOPY: Colour = [178, 48, 40];
-const YARD: Colour = [142, 116, 100];
+pub(super) const YARD: Colour = [142, 116, 100];
 
 /// How a works' fronts are laid out.
 #[derive(Clone, Copy)]

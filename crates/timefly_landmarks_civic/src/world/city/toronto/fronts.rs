@@ -77,6 +77,16 @@ impl Front {
         face(s.m.part(c), &ring, point(self.out(), 0.));
     }
 
+    /// The triangle under a gable's slopes over the whole wall, from `foot` up by `rise`.
+    pub(super) fn gable(&self, s: &mut Site, c: Colour, [foot, rise]: [f32; 2], off: f32) {
+        let corners = [
+            point(self.at(0., off), foot),
+            point(self.at(self.long, off), foot),
+            point(self.at(self.long / 2., off), foot + rise),
+        ];
+        face(s.m.part(c), &corners, point(self.out(), 0.));
+    }
+
     fn bounds(&self, [a, b]: [f32; 2], [near, far]: [f32; 2], y: [f32; 2]) -> [Vec3; 2] {
         let [p, q] = [self.at(a, near), self.at(b, far)];
         [point(p.min(q), y[0]), point(p.max(q), y[1])]

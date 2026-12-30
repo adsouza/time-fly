@@ -2019,13 +2019,33 @@ fn places_of_worship_keep_their_faiths_size() {
 #[test]
 fn baltimore_has_a_rowhouse_of_its_own() {
     use crate::settlement::architecture::{Design, brownstone_share, rowhouse_at};
-    assert_eq!(rowhouse_at(39.283), Design::MarbleRowhouse);
-    for lat in [39.948, 40.667, 42.342] {
-        assert_eq!(rowhouse_at(lat), Design::Brownstone);
+    assert_eq!(rowhouse_at(39.283, -76.593), Design::MarbleRowhouse);
+    for (lat, lon) in [(39.948, -75.174), (40.667, -73.981), (42.342, -71.074)] {
+        assert_eq!(rowhouse_at(lat, lon), Design::Brownstone);
     }
     assert!(Design::MarbleRowhouse.is_rowhouse() && Design::Brownstone.is_rowhouse());
     // Washington and Annapolis have no rows here.
     for (lat, lon) in [(38.913, -77.032), (38.978, -76.489)] {
+        assert_eq!(brownstone_share(lat, lon, YearCe(2026.)), 0.);
+    }
+}
+
+/// Old Toronto's streets are of bay-and-gable houses from the 1870s; the suburbs have none.
+#[test]
+fn toronto_has_bay_and_gable_houses() {
+    use crate::settlement::architecture::{Design, brownstone_share, rowhouse_at};
+    for (name, lat, lon) in [
+        ("Cabbagetown", 43.6668, -79.3668),
+        ("The Annex", 43.669, -79.406),
+        ("Kensington", 43.6548, -79.401),
+        ("Riverdale", 43.668, -79.35),
+    ] {
+        assert_eq!(rowhouse_at(lat, lon), Design::BayHouse, "{name}");
+        assert!(brownstone_share(lat, lon, YearCe(1900.)) > 0.7, "{name}");
+        assert_eq!(brownstone_share(lat, lon, YearCe(1857.)), 0., "{name}");
+    }
+    // Downtown's banks, and Scarborough.
+    for (lat, lon) in [(43.6480, -79.3800), (43.773, -79.258)] {
         assert_eq!(brownstone_share(lat, lon, YearCe(2026.)), 0.);
     }
 }

@@ -145,6 +145,9 @@ const RECESSED: u32 = 8u;
 const PROJECTING: u32 = 9u;
 const BALCONY_SLAB: u32 = 10u;
 const BALCONY_RAIL: u32 = 11u;
+// A front longer (m) than these is a slab's, and one with five runs of balconies (balconies.rs).
+const SLAB_M: f32 = 36.0;
+const LONG_SLAB_M: f32 = 66.0;
 const BROWNSTONE_FRONT: u32 = 12u;
 const BROWNSTONE_REAR: u32 = 13u;
 const SANDSTONE: u32 = 14u;
@@ -835,8 +838,11 @@ fn facade_colour(
         return Facade(wall, 0.0, vec3<f32>(0.0));
     }
     let style = pcg(seed ^ 0x3c6ef372u);
+    // A slab's balconies run on over four bays in five (meshes/balconies.rs).
+    let slab = balcony != 0u && span > SLAB_M;
+    let balcony_bays = select(7.0, select(16.0, 26.0, span > LONG_SLAB_M), slab);
     let room = select(select(vec2<f32>(3.25, 3.1), vec2<f32>(1.55, 3.6), tower), CLASSROOM_M, classes);
-    let bays = select(max(1.0, round(span / room.x)), 7.0, balcony != 0u);
+    let bays = select(max(1.0, round(span / room.x)), balcony_bays, balcony != 0u);
     let floors = max(1.0, round(h / room.y));
     let pitch = vec2<f32>(span / bays, h / floors);
     let uv = vec2<f32>(p.x + half, p.y) / pitch;
@@ -853,7 +859,8 @@ fn facade_colour(
 
     // Punched windows, wider ribbon windows, or a glazed curtain wall.
     let wide = !house && !classes && h > 8.0 && (style & 4u) != 0u;
-    let sliding = balcony != 0u && floor_id > 0u && (bay == 1u || bay == 5u);
+    let sliding = balcony != 0u && floor_id > 0u
+        && select(bay == 1u || bay == 5u, bay % 5u != 0u, slab);
     let margin = select(select(select(0.215, 0.105, wide || sliding), 0.04, tower), 0.09, classes);
     let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);
     let head = select(select(0.82, 0.94, tower), 0.88, classes);
@@ -907,8 +914,9 @@ fn facade_colour(
         if block {
             // At distance replace the slabs and glass guards by their
             // pixel coverage. Keep the ground floor and the roof clear.
-            let stacks = filtered_band(uv.x, pixel.x, 7.0, 1.0, 2.0)
-                + filtered_band(uv.x, pixel.x, 7.0, 5.0, 6.0);
+            let stacks = select(filtered_band(uv.x, pixel.x, 7.0, 1.0, 2.0)
+                + filtered_band(uv.x, pixel.x, 7.0, 5.0, 6.0),
+                filtered_band(uv.x, pixel.x, 5.0, 1.0, 5.0), slab);
             let slab = filtered_band(uv.y, pixel.y, 1.0, 0.91, 1.0);
             let guard = filtered_band(uv.y, pixel.y, 1.0, 0.0, 0.35);
             let upper = smoothstep(1.0 - pixel.y * 0.5, 1.0 + pixel.y * 0.5, uv.y);

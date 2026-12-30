@@ -265,8 +265,8 @@ impl Standing {
                 | Arena | WaterTower | RoofWaterTower | RoofBadgir | Helipad | ConicalTower
                 | Friary | Greyfriars | HitchingRail => Standing::Sunk,
                 Factory | StripMall | School | Hospital | WardHospital | ParkHouse
-                | FireStation | PoliceStation | FuelStation | BoardSchool | WoodenSchool
-                | SchoolFront | SchoolWing => Standing::AllRound,
+                | FireStation | PoliceStation | FuelStation | SlabFlats | BoardSchool
+                | WoodenSchool | SchoolFront | SchoolWing => Standing::AllRound,
                 FalseFront | FrontierHotel | Saloon => Standing::Floored,
                 _ => Standing::Front,
             };
@@ -443,6 +443,10 @@ fn friary_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32, Opt
     (base, foot.filter(|foot| base - foot > BUILDING_EMBED_M))
 }
 
+/// The least (m) a bay-and-gable house is drawn tall: two storeys under its gable. The survey
+/// guesses most of Toronto's heights from their surroundings, gardens and all.
+const BAY_LEAST_M: f32 = 9.;
+
 fn is_friary(b: &Building) -> bool {
     use timefly_core::settlement::architecture::Design;
     matches!(
@@ -467,6 +471,10 @@ impl PlacedBuilding {
             self.building.footprint = lot;
             self.building.form = design.form();
             self.mesh = crate::meshes::regional_index(design);
+            if design.is_bay_and_gable() {
+                self.building.material = timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
+                self.building.height_m = self.building.height_m.max(BAY_LEAST_M);
+            }
         }
     }
 

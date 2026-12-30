@@ -5,7 +5,7 @@
 
 use bevy_math::{Vec2, Vec3};
 use timefly_settlement::kits::Facade;
-use timefly_settlement::meshes::Openings;
+use timefly_settlement::meshes::{Openings, balconies};
 
 /// A rectangle on a wall (m: along it from the middle of its building, and up from the ground),
 /// or on a floor (along x and z).
@@ -187,7 +187,7 @@ impl Wall {
         let tower = self.tower();
         let span = 2.0 * self.half;
         let bays = if balconied(self.code) {
-            7.0
+            balconies::bays(span) as f32
         } else {
             round(span / if tower { 1.55 } else { 3.25 }).max(1.0)
         };
@@ -218,7 +218,9 @@ impl Wall {
             };
             for bay in 0..bays as u32 {
                 // The doors to the balconies.
-                let sliding = balconied(self.code) && level > 0 && (bay == 1 || bay == 5);
+                let sliding = balconied(self.code)
+                    && level > 0
+                    && balconies::has_doors(2.0 * self.half, bay as usize);
                 let sill = if sliding { 0.055 } else { sill };
                 let margin = match (tower, wide || sliding) {
                     (true, _) => 0.04,
@@ -486,8 +488,10 @@ mod tests {
             "let margin = select(select(select(0.215, 0.105, wide || sliding), 0.04, tower), 0.09, classes);",
             "let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);",
             "let head = select(select(0.82, 0.94, tower), 0.88, classes);",
-            "let bays = select(max(1.0, round(span / room.x)), 7.0, balcony != 0u);",
-            "let sliding = balcony != 0u && floor_id > 0u && (bay == 1u || bay == 5u);",
+            "let slab = balcony != 0u && span > SLAB_M;",
+            "let balcony_bays = select(7.0, select(16.0, 26.0, span > LONG_SLAB_M), slab);",
+            "let bays = select(max(1.0, round(span / room.x)), balcony_bays, balcony != 0u);",
+            "let sliding = balcony != 0u && floor_id > 0u && select(bay == 1u || bay == 5u, bay % 5u != 0u, slab);",
             "let up = filtered_band(uv.y, pixel.y, 1.0, select(sill, 0.055, sliding), head);",
             "let classes = code == CLASSROOMS && u32(in.part.x) == 0u && abs(face.y) < 0.5;",
             "let modern = classes || balcony != 0u || house",
@@ -503,6 +507,12 @@ mod tests {
         assert!(shader.contains(&format!("const TWO_STOREYS_M: f32 = {TWO_STOREYS_M:?};")));
         assert!(shader.contains(&format!("const LOW_ROWHOUSE_M: f32 = {LOW_ROWHOUSE_M:?};")));
         assert!(shader.contains(&format!("const FACADE_TOWER_M: f32 = {TOWER_M:?};")));
+        for (name, wide) in [
+            ("SLAB_M", balconies::SLAB_M),
+            ("LONG_SLAB_M", balconies::LONG_SLAB_M),
+        ] {
+            assert!(shader.contains(&format!("const {name}: f32 = {wide:?};")));
+        }
     }
 
     /// Its twin leaves out a school's classroom windows, as no school opens as a home.

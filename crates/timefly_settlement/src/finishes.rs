@@ -64,7 +64,8 @@ impl Finish {
         Some(match d {
             TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
             | ParishChurch | MayaHouse | MayaRange | ShopHouse | FalseFront | FrontierHotel
-            | Saloon | Livery | HitchingRail | BoardSchool | SchoolFront | SchoolWing => {
+            | Saloon | Livery | HitchingRail | BayHouse | BayPair | SlabFlats | BoardSchool
+            | SchoolFront | SchoolWing => {
                 return None;
             }
             // The white-painted church of a timber town.

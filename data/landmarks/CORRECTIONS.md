@@ -3090,3 +3090,10 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The Inglis works are drawn from 1903 with the sheds that stand today. Their stack, and the paper works' one, are guesses.
 * The heights in Liberty Village are counted from floors in photographs, apart from the lofts' new floors, which are estimates.
 * The Central Prison itself isn't drawn. Its chapel stands alone from the start, with a stub of the prison's wall until 1920.
+
+### The Distillery District (rank 2185)
+
+* The outlines are OpenStreetMap's. The heights are counted from the floors, and the stack's is an estimate.
+* The works were built between 1859 and 1927. The game shows the stone distillery from 1861, all the brick works together from 1895 and the case goods warehouse from 1927.
+* The windmill's place is only described: west of Trinity Street, half a block south of Mill Street. Its sails and cap are made up.
+* The lake's shore of 1832 to 1925 below the works is an estimate (`data/hydrology/lake_shores.json`). It had been drawn north of them, at Front Street.

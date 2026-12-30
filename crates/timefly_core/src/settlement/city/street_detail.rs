@@ -25,6 +25,7 @@
 //! country's street style of the time ([`country_style`]).
 
 use super::bike_racks::{Cycling, cycling_in};
+use super::cycle_colours::{LaneColour, cycle_colours};
 use crate::deep_time::YearCe;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
@@ -40,7 +41,7 @@ const SIDES_BYTES: usize = 10;
 #[derive(
     Copy, Clone, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
 )]
-pub struct Style(pub u8);
+pub struct Style(pub u16);
 
 /// How a country's signal heads are mounted.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -80,10 +81,43 @@ impl Style {
         !self.red_lanes() && (self.mounting() == Mounting::MastArms || self.0 & GREEN_LANES != 0)
     }
 
-    /// This style with `city`'s green lanes and cycling ([`country_style`]'s bits): the street
+    /// The colour its cycle lanes and tracks along streets are surfaced in, where they are: the
+    /// street packs' red and green, else the city's ([`cycle_colours`]).
+    pub fn lanes(self) -> Option<LaneColour> {
+        if self.red_lanes() {
+            Some(LaneColour::Red)
+        } else if self.green_lanes() {
+            Some(LaneColour::Green)
+        } else {
+            lane_colour(self.0 >> LANES_SHIFT)
+        }
+    }
+
+    /// The colour they take across a side street, where it isn't their own ([`cycle_colours`]).
+    pub fn lane_crossings(self) -> Option<LaneColour> {
+        lane_colour(self.0 >> LANE_CROSSINGS_SHIFT)
+    }
+
+    /// The colour its cycle paths away from streets are surfaced in, where they are.
+    pub fn cycle_paths(self) -> Option<LaneColour> {
+        self.lanes().filter(|_| self.0 & COLOURED_PATHS != 0)
+    }
+
+    /// This style with `city`'s lane colours and cycling ([`country_style`]'s bits): the street
     /// packs carry no such bits, so a present-day street takes them from the city it runs through.
     pub fn with_lanes_of(self, city: Style) -> Style {
-        Style(self.0 | city.0 & (GREEN_LANES | CYCLING))
+        Style(self.0 | city.0 & (GREEN_LANES | CYCLING | CITY_COLOURS))
+    }
+
+    /// This style with the cycle lanes' colours of the city `name` in `country`.
+    pub fn coloured_as(self, name: &str, country: &str) -> Style {
+        let colours = cycle_colours(name, country);
+        Style(
+            self.0 & !CITY_COLOURS
+                | colour_bits(colours.lanes) << LANES_SHIFT
+                | colour_bits(colours.crossings) << LANE_CROSSINGS_SHIFT
+                | if colours.paths { COLOURED_PATHS } else { 0 },
+        )
     }
 
     /// How much people cycle here ([`country_style`]); much wherever cycle lanes are red.
@@ -223,7 +257,7 @@ pub fn decode_frame(raw: &[u8]) -> Result<FrameDetail, Fault> {
                     lat: f64::from(i32_at(r, 0)) * 1e-7,
                     lon: f64::from(i32_at(r, 4)) * 1e-7,
                     kind: kind(r[8], r[9])?,
-                    style: Style(r[10]),
+                    style: Style(u16::from(r[10])),
                 })
             })
             .collect(),
@@ -492,12 +526,38 @@ pub fn crossing_markings(year: YearCe, style: Style) -> Option<Markings> {
 
 /// [`Style`]'s bit for a North American country (its crossings keep two lines): above the bits
 /// the street packs use.
-const NORTH_AMERICA: u8 = 1 << 4;
+const NORTH_AMERICA: u16 = 1 << 4;
 /// Its cycle lanes and tracks are painted green ([`Style::green_lanes`]).
-const GREEN_LANES: u8 = 1 << 5;
+const GREEN_LANES: u16 = 1 << 5;
 /// How much its people cycle ([`Style::cycling`]): two bits, [`Cycling`] in order.
-const CYCLING_SHIFT: u8 = 6;
-const CYCLING: u8 = 3 << CYCLING_SHIFT;
+const CYCLING_SHIFT: u16 = 6;
+const CYCLING: u16 = 3 << CYCLING_SHIFT;
+/// The city's own lane colours ([`cycle_colours`]): two bits each for its lanes and for where they
+/// cross a side street, and one for whether its paths away from streets are coloured.
+const LANES_SHIFT: u16 = 8;
+const LANE_CROSSINGS_SHIFT: u16 = 10;
+const COLOURED_PATHS: u16 = 1 << 12;
+const CITY_COLOURS: u16 = 3 << LANES_SHIFT | 3 << LANE_CROSSINGS_SHIFT | COLOURED_PATHS;
+
+/// A lane colour's two bits in a [`Style`], and back.
+fn colour_bits(colour: Option<LaneColour>) -> u16 {
+    match colour {
+        None => 0,
+        Some(LaneColour::Red) => 1,
+        Some(LaneColour::Green) => 2,
+        Some(LaneColour::Blue) => 3,
+    }
+}
+
+fn lane_colour(bits: u16) -> Option<LaneColour> {
+    match bits & 3 {
+        1 => Some(LaneColour::Red),
+        2 => Some(LaneColour::Green),
+        3 => Some(LaneColour::Blue),
+        _ => None,
+    }
+}
+
 /// The countries (as `data/culture/cities/cities.json` names them) that paint their cycle lanes
 /// green.
 const GREEN_LANE_COUNTRIES: &[&str] = &[
@@ -576,8 +636,8 @@ const LEFT_UNTIL: &[(&str, f64)] = &[
 
 /// The street style of the city `name` in `country` (`data/culture/cities/cities.json`) in
 /// calendar `year`: the side its traffic keeps to then, its signals' mounting (overhead in North
-/// America and Japan from [`OVERHEAD_SIGNALS_FROM_CE`], posts before and elsewhere), and how much
-/// its people cycle. The street packs' furniture carries its own present-day style.
+/// America and Japan from [`OVERHEAD_SIGNALS_FROM_CE`], posts before and elsewhere), how much its
+/// people cycle and its cycle lanes' colours ([`cycle_colours`]). The street packs' furniture carries its own present-day style.
 pub fn country_style(name: &str, country: &str, year: YearCe) -> Style {
     let left = match name {
         // Kept left under Britain and Portugal and since; Gibraltar keeps right from 1929.
@@ -602,12 +662,13 @@ pub fn country_style(name: &str, country: &str, year: YearCe) -> Style {
     };
     let green = GREEN_LANE_COUNTRIES.contains(&country);
     Style(
-        u8::from(left)
+        u16::from(left)
             | mounting << 1
             | if american { NORTH_AMERICA } else { 0 }
             | if green { GREEN_LANES } else { 0 }
-            | (cycling_in(country, year) as u8) << CYCLING_SHIFT,
+            | (cycling_in(country, year) as u16) << CYCLING_SHIFT,
     )
+    .coloured_as(name, country)
 }
 
 /// The sidewalk's width (m) on each side of a generated city's street `gap_m` wide from block
@@ -744,6 +805,26 @@ mod tests {
         let tokyo = country_style("Tokyo", "Japan", YearCe(1991.0));
         assert!(tokyo.left_hand());
         assert_eq!(tokyo.mounting(), Mounting::Horizontal);
+    }
+
+    #[test]
+    fn a_city_lends_its_streets_its_lane_colours() {
+        let of = |name, country| country_style(name, country, YearCe(2026.0));
+        // A street pack's plain style, as in Germany.
+        let berlin = Style(0).with_lanes_of(of("Berlin", "Germany"));
+        assert_eq!(berlin.lanes(), Some(LaneColour::Green));
+        assert_eq!(berlin.lane_crossings(), Some(LaneColour::Red));
+        assert_eq!(berlin.cycle_paths(), None);
+        // Green lanes alone don't make it North American or Australian.
+        assert!(!berlin.green_lanes());
+        assert_eq!(of("Copenhagen", "Denmark").lanes(), None);
+        let crossings = of("Copenhagen", "Denmark").lane_crossings();
+        assert_eq!(crossings, Some(LaneColour::Blue));
+        let dutch = Style(1 << 3).with_lanes_of(of("Amsterdam", "Netherlands"));
+        assert_eq!(dutch.cycle_paths(), Some(LaneColour::Red));
+        let new_york = of("New York", "United States of America");
+        assert_eq!(new_york.lanes(), Some(LaneColour::Green));
+        assert_eq!(new_york.cycle_paths(), None);
     }
 
     #[test]

@@ -609,6 +609,8 @@ pub(crate) fn hosts(b: &PlacedBuilding) -> bool {
                     | TileHouse
                     | Brownstone
                     | MarbleRowhouse
+                    | BayHouse
+                    | BayPair
             )
         })
 }

@@ -908,7 +908,9 @@ fn street_style_near(name: &str, at: [f64; 2], year: YearCe) -> super::street_de
                 .map(|(c, _)| c)
         })
         .map_or_else(Default::default, |c| {
+            // A district mapped under its own name has its city's lanes.
             super::street_detail::country_style(name, &c.country, year)
+                .coloured_as(&c.name, &c.country)
         })
 }
 
@@ -1772,6 +1774,35 @@ mod tests {
 
     /// A built ring 40 texels across round open farmland: its middle is enclosed; farmland
     /// outside it, and in a bay open to one side, is not.
+    /// The mapped outline over the middle of a city takes that city's lane colours, and so does a
+    /// district there that is mapped under a name of its own.
+    #[test]
+    fn a_citys_outline_takes_its_own_lane_colours() {
+        let year = YearCe(2026.0);
+        let epoch = crate::settlement::city::ghsl::epoch_for(year).unwrap();
+        for &(name, country, _) in crate::settlement::city::cycle_colours::CITIES {
+            let city = crate::settlement::recorded::shipped_cities()
+                .iter()
+                .find(|c| c.name == name && c.country == country)
+                .unwrap();
+            let middle = city.centre.0;
+            let outline = (epoch.cities.iter())
+                .max_by(|a, b| {
+                    let near = |c: &crate::settlement::city::ghsl::PackedCity| {
+                        latlon_to_geo(c.at[0], c.at[1]).0.dot(middle)
+                    };
+                    near(a).total_cmp(&near(b))
+                })
+                .unwrap();
+            let own = crate::settlement::city::street_detail::country_style(name, country, year);
+            for called in [&outline.name, "Old Town"] {
+                let style = street_style_near(called, outline.at, year);
+                assert_eq!(style.lanes(), own.lanes(), "{name}, as {called}");
+                assert_eq!(style.lane_crossings(), own.lane_crossings());
+            }
+        }
+    }
+
     #[test]
     fn a_present_day_citys_parks_keep_no_farmland_but_its_fringe_does() {
         let res = 101u32;
