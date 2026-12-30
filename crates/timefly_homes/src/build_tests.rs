@@ -12,7 +12,7 @@ use timefly_settlement::meshes::{MESHES, SurveyWalls, balconies, form_meshes};
 use crate::build::{Hour, Inside, habits, inside};
 use crate::cut::Side;
 use crate::facade::{Rect, pcg};
-use crate::patch::Solid;
+use crate::patch::{Patch, Solid};
 use crate::plan::{Site, house};
 use crate::shell::{balconied, shell};
 use crate::style::{Place, Warmth};
@@ -34,6 +34,7 @@ fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> P
         lat_lon: [48.0, 2.0],
         year: YearCe(date),
         warmth: Warmth::Mild,
+        flue: None,
     }
 }
 
@@ -695,6 +696,131 @@ fn most_new_houses_have_room_for_a_bathtub_and_towels() {
     }
 }
 
+/// Today's houses with a chimney have a stove or a fireplace under it, whose flames are in its
+/// opening, and the others have neither.
+#[test]
+fn new_houses_burn_what_their_chimneys_are_for() {
+    use crate::furnish::furnish;
+    use crate::stock::Piece;
+    use crate::style::{Flue, style};
+    let cases = cases();
+    let new = ["gabled_house", "porch_house"];
+    for (flue, own) in [
+        (None, None),
+        (Some(Flue::Stove), Some(Piece::WoodStove)),
+        (Some(Flue::Hearth), Some(Piece::Fireplace)),
+    ] {
+        let (mut homes, mut fires) = (0, 0);
+        for case in cases.iter().filter(|c| new.contains(&c.0)) {
+            let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+            let place = Place {
+                part: WorldPart::NorthernEurope,
+                flue,
+                ..case.3
+            };
+            for seed in (0..12).map(pcg) {
+                let site = Site {
+                    shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+                    mesh: &form_meshes()[index],
+                    scale: Vec3::from(case.1),
+                    seed,
+                    facade: case.2,
+                    rise_m: 0.1,
+                    modern: true,
+                    bath: true,
+                    clear: &|_| true,
+                };
+                for home in house(&site).unwrap().homes {
+                    homes += 1;
+                    let furniture = furnish(&home, &style(&place, home.seed));
+                    let any = [Piece::WoodStove, Piece::Fireplace];
+                    let is = |p: &&(usize, Piece, Vec<Patch>)| any.contains(&p.1);
+                    let Some((_, piece, patches)) = furniture.pieces.iter().find(is) else {
+                        assert!(furniture.flames.is_empty());
+                        continue;
+                    };
+                    assert_eq!(Some(*piece), own);
+                    fires += 1;
+                    let ends = [Vec3::INFINITY, Vec3::NEG_INFINITY];
+                    let points = patches.iter().flat_map(|p| p.at);
+                    let [lo, hi] = points.fold(ends, |[lo, hi], p| [lo.min(p), hi.max(p)]);
+                    assert!(!furniture.flames.is_empty());
+                    for f in &furniture.flames {
+                        let inside = f.foot.cmpgt(lo).all() && f.foot.cmplt(hi).all();
+                        assert!(inside, "{piece:?}: {} from {lo} to {hi}", f.foot);
+                    }
+                }
+            }
+        }
+        // A few have no wall free for one.
+        let least = if flue.is_some() { homes * 2 / 3 } else { 0 };
+        assert!(fires >= least, "{flue:?}: {fires} of {homes}");
+    }
+}
+
+/// By night a room is mostly lit by its fire, most of all beside it, and by day less; what no fire
+/// lights is steady.
+#[test]
+fn a_fire_lights_its_room_more_by_night() {
+    use crate::style::Flue;
+    let case = cases().into_iter().find(|c| c.0 == "gabled_house").unwrap();
+    let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+    // How much of the light on each corner of a home is steady, and how far it is from a flame.
+    let steady = |flue, seed, night| {
+        let place = Place {
+            part: WorldPart::NorthernEurope,
+            year: YearCe(2025.0),
+            flue,
+            ..case.3
+        };
+        let site = Site {
+            shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+            mesh: &form_meshes()[index],
+            scale: Vec3::from(case.1),
+            seed,
+            facade: case.2,
+            rise_m: 0.1,
+            modern: true,
+            bath: true,
+            clear: &|_| true,
+        };
+        let made = inside(&site, &place, Hour { night, gain: 1.0 }).unwrap();
+        let mut out: Vec<(f32, f32)> = Vec::new();
+        for (_, mesh) in &made.meshes {
+            let of = |a| mesh.attribute(a).unwrap();
+            let VertexAttributeValues::Float32x3(at) = of(Mesh::ATTRIBUTE_POSITION) else {
+                panic!("positions");
+            };
+            let VertexAttributeValues::Float32x4(lit) = of(Mesh::ATTRIBUTE_COLOR) else {
+                panic!("colours");
+            };
+            for (p, c) in at.iter().zip(lit) {
+                let far = made.flames.iter().map(|f| f.foot.distance(Vec3::from(*p)));
+                out.push((far.fold(f32::INFINITY, f32::min), c[3]));
+            }
+        }
+        out
+    };
+    let mean = |all: &[(f32, f32)], near: f32| {
+        let own: Vec<f32> = all.iter().filter(|c| c.0 < near).map(|c| c.1).collect();
+        own.iter().sum::<f32>() / own.len().max(1) as f32
+    };
+    let seed = (0..12)
+        .map(pcg)
+        .find(|s| steady(Some(Flue::Stove), *s, 1.0)[0].0.is_finite())
+        .expect("a home with a stove");
+    let (night, day) = (
+        steady(Some(Flue::Stove), seed, 1.0),
+        steady(Some(Flue::Stove), seed, 0.0),
+    );
+    assert!(night.iter().chain(&day).all(|c| c.1 > 0.0 && c.1 <= 1.0));
+    let (by_it, about) = (mean(&night, 1.5), mean(&night, 6.0));
+    assert!(by_it < 0.7 && by_it < about, "{by_it} {about}");
+    let by_day = mean(&day, 1.5);
+    assert!(by_day > by_it + 0.1, "{by_day} {by_it}");
+    assert!(steady(None, seed, 1.0).iter().all(|c| c.1 == 1.0));
+}
+
 /// A television is never in a corner, and most have a seat before them that faces them.
 #[test]
 fn televisions_stand_along_a_wall_and_face_a_seat() {
@@ -807,6 +933,7 @@ fn a_mapped_buildings_open_windows_lead_to_each_other() {
         lat_lon: [48.0, 2.0],
         year: YearCe(year),
         warmth: Warmth::Mild,
+        flue: None,
     };
     let house = [[0.0, 0.0], [0.0, 9.0], [12.0, 9.0], [12.0, 0.0]];
     let ell = [
@@ -863,6 +990,7 @@ fn balcony_doors_lead_into_flats() {
         lat_lon: [48.0, 2.0],
         year: YearCe(2026.0),
         warmth: Warmth::Mild,
+        flue: None,
     };
     for (variant, mesh) in balconies::variants().enumerate().skip(2) {
         let floors = 3 + (variant - 2) / 4;

@@ -12,13 +12,14 @@ use timefly_core::settlement::world_parts::WorldPart;
 use crate::build::{Hour, mesh};
 use crate::crafts;
 use crate::facade::{Rect, pcg};
+use crate::flames::Flame;
 use crate::furnish::Furniture;
 use crate::goods::{self, Cooking, Ware};
 use crate::jokes::{Joke, Spot};
 use crate::layout::Role;
 use crate::light::{self, light};
 use crate::pastimes;
-use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, mix, shade, tint};
+use crate::patch::{Lit, Patch, Solid, Stand, Surface as S, Tint, mix, shade, tint};
 use crate::people::{Person, Shape, staff};
 use crate::plan::{Gap, Home, Opening, Room, Run};
 use crate::rooms::ShopFinish;
@@ -476,11 +477,13 @@ impl Filled<'_> {
         let own = self.things.len();
         let perches = model.perches.iter().map(|p| (own, stand, *p));
         self.out.perches.extend(perches);
-        self.things.extend(model.patches.iter().map(|p| Patch {
-            at: p.at.map(|v| stand.place(v)),
-            normal: p.normal.map(|v| stand.turn(v)),
-            ..*p
-        }));
+        let flames: Vec<Patch> = model.flames.iter().flat_map(Flame::still).collect();
+        self.things
+            .extend(model.patches.iter().chain(&flames).map(|p| Patch {
+                at: p.at.map(|v| stand.place(v)),
+                normal: p.normal.map(|v| stand.turn(v)),
+                ..*p
+            }));
     }
 
     /// Stands a thing facing the street, `back` metres in front of the back wall.
@@ -983,6 +986,7 @@ pub(crate) fn fitted_out(shop: &Shop) -> Fitted {
         lat_lon: shop.lat_lon,
         year: shop.year,
         warmth: Warmth::Mild,
+        flue: None,
     };
     let style = style(&place, shop.seed);
     let mut dice = Dice::new(pcg(shop.seed ^ 0x5f0b_11d3));
@@ -1137,7 +1141,7 @@ fn meshes(
 ) -> Vec<(S, Mesh)> {
     let things = things.into_iter().filter(|p| faces(p, window));
     let patches: Vec<(usize, Patch)> = things.map(|p| (0, p)).collect();
-    let lit: Vec<[Tint; 4]> = light(home, furniture, &patches, hour.night, hour.gain);
+    let lit: Vec<[Lit; 4]> = light(home, furniture, &patches, hour.night, hour.gain);
     let mut out = Vec::new();
     for s in S::ALL {
         let own = || {

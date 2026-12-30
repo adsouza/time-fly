@@ -31982,17 +31982,35 @@
         "fitted": 114,
         "wings": 528
       }
+    },
+    "model-montreal-lasalle": {
+      "first_pack": 4773,
+      "packs": 2,
+      "buildings": 26529,
+      "heights": {
+        "reported": 13529,
+        "floors": 138,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13215,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 256,
+        "conflicts": 99,
+        "fitted": 93,
+        "wings": 449
+      }
     }
   },
-  "buildings": 61271577,
-  "records": 62322683,
-  "bytes": 539086765,
+  "buildings": 61298106,
+  "records": 62349568,
+  "bytes": 539313660,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 358359,
-    "conflicts": 126613,
-    "fitted": 96143,
-    "wings": 449349
+    "large": 358615,
+    "conflicts": 126712,
+    "fitted": 96236,
+    "wings": 449798
   }
 }

@@ -7,6 +7,7 @@ mod istanbul;
 mod masonry;
 mod metal;
 mod modern;
+mod montreal;
 mod old_london;
 mod suspension;
 mod timber;
@@ -51,13 +52,15 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "maputo" => suspension::maputo(s, ends),
         "old-london" => old_london::build(s),
         "avignon" => heritage::avignon(s),
-        _ => return build_more(s, name),
+        _ => return build_more(s, name, ends),
     }
     Some(())
 }
 
-fn build_more(s: &mut Site, name: &str) -> Option<()> {
-    istanbul::build(s, name).or_else(|| delhi::build(s, name))
+fn build_more(s: &mut Site, name: &str, ends: Option<[f32; 2]>) -> Option<()> {
+    istanbul::build(s, name)
+        .or_else(|| delhi::build(s, name))
+        .or_else(|| montreal::build(s, name, ends))
 }
 
 impl Site<'_> {

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "montreal-lasalle",
+    "center": [
+      45.418,
+      -73.658
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "crossing-montreal-mercier",
+      "crossing-montreal-saint-laurent"
+    ]
+  }
+]

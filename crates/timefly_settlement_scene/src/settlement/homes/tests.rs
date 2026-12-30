@@ -86,6 +86,21 @@ fn homes_open_by_the_fly_and_shut_behind_it() {
             middles.push((r.ends[0] + r.ends[1]) / 2.0 + DVec3::Y * (r.height_m - 0.4));
         }
     }
+    // Of those with a fire, all that isn't seen through is painted in its light.
+    let mut fires = 0;
+    for home in homes.open.values() {
+        let own = world.get::<Children>(home.root).unwrap();
+        let has = |e: &Entity| world.get::<fires::Burning>(*e).is_some();
+        let lit = |e: &&Entity| {
+            world
+                .get::<MeshMaterial3d<FirelightMaterial>>(**e)
+                .is_some()
+        };
+        let fire = own.iter().any(|e| has(&e));
+        assert_eq!(own.iter().filter(|e| lit(&e)).count() > 3, fire);
+        fires += usize::from(fire);
+    }
+    assert!(fires > 0, "no fire in a town of 1776");
     // High in a room there is air, where the building's own boxes left none.
     let free = middles.iter().filter(|p| !meets(world, **p)).count();
     assert!(
@@ -454,6 +469,7 @@ fn nothing_of_a_building_stands_before_its_open_windows() {
                     temperate: true,
                     band: Band::Any,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 };
                 let with_balconies = balconies::variant(b.mesh, &b.building, false);
                 let form = with_balconies.map_or(&forms[mesh], |k| &flats[k]);

@@ -43,7 +43,7 @@ use super::material::{
 use super::meshes::balconies;
 use super::meshes::{
     MESHES, ROUND_BLOCK_MESHES, Skyline, TOWN_HOUSES, aerial_meshes, block_mesh,
-    building_transform, city_block_mesh, form_meshes, foundation_mesh, platform_mesh,
+    building_transform, chimney_mesh, city_block_mesh, form_meshes, foundation_mesh, platform_mesh,
     regional_index, round_block_mesh, street_block, town_house,
 };
 use super::textures::ensure_kit_textures;
@@ -118,6 +118,8 @@ pub struct SettlementAssets {
     pub street_blocks: Vec<[Handle<Mesh>; 2]>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
+    /// A cold land's chimney stack ([`chimney_mesh`]).
+    pub chimney: Handle<Mesh>,
     /// A foundation on a slope ([`foundation_mesh`]), for the full tier and the block tier.
     pub foundation: [Handle<Mesh>; 2],
     /// Each kit family's full-tier material, by [`KitId`].
@@ -194,6 +196,7 @@ pub(super) fn load_settlement_assets(
             .map(|skyline| [false, true].map(|distant| meshes.add(street_block(skyline, distant))))
             .collect(),
         platform: meshes.add(platform_mesh()),
+        chimney: meshes.add(chimney_mesh()),
         foundation: [false, true].map(|block| meshes.add(foundation_mesh(block))),
         finishes: {
             let modern_base = kits
@@ -491,7 +494,7 @@ pub fn spawn_building_scaled(
             material,
             local,
             tag,
-            range,
+            range.clone(),
             range_tag,
             ChildOf(id),
         ));
@@ -499,7 +502,36 @@ pub fn spawn_building_scaled(
             platform.insert(NotShadowCaster);
         }
     }
+    if !block {
+        spawn_chimney(commands, assets, id, b, (range, range_tag));
+    }
     id
+}
+
+/// Spawns the chimney stack of the house `b`, if its mesh has none of its own, as a child of its
+/// entity `house` that shows as far off as it does.
+fn spawn_chimney(
+    commands: &mut Commands,
+    assets: &SettlementAssets,
+    house: Entity,
+    b: &PlacedBuilding,
+    range: (VisibilityRange, BuildingRange),
+) {
+    let (Some(stand), Some(chimney)) = (b.chimney_transform(), b.chimney) else {
+        return;
+    };
+    let finish = chimney.masonry.finish() as usize;
+    commands.spawn((
+        Visibility::Inherited,
+        RenderLayers::layer(TERRAIN_LAYER),
+        Mesh3d(assets.chimney.clone()),
+        MeshMaterial3d(assets.finishes[finish].clone()),
+        stand,
+        MeshTag::new(building_tag(MATERIAL_BAKED_BRICK.0, b.seed, false)),
+        range,
+        NotShadowCaster,
+        ChildOf(house),
+    ));
 }
 
 /// Whether a building of `design` stands so seldom that its own form can be drawn afar too.

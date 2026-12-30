@@ -120,7 +120,8 @@ use std::sync::LazyLock;
 /// Bovington's Tank Museum).
 /// Ireland: 2170–2174 (Bunratty and its folk park, Blarney, Trim, the Rock of Cashel).
 /// Belvedere Castle in Central Park: 2220. The park's other sights: 2221–2242.
-pub const MAX_RANK: u32 = 2_300;
+/// Montreal's bridges: 2250–2257.
+pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

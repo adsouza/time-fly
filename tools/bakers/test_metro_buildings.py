@@ -378,7 +378,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1574
+    assert len(assigned) == 1576
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -553,6 +553,8 @@ def test_mapped_buildings_around_models():
     assert {sites[i]["id"] for i in np.flatnonzero(~found)} == UNDER_THE_SEA | OIL_RIG_SITES | {
         "stonehenge",
         "delta-oesterdam",
+        # In the middle of the St. Lawrence.
+        "crossing-montreal-estacade",
         "pueblo-bonito",
         # These former silica springs are on the present-day lakeshore.
         "pink-terrace",
@@ -622,7 +624,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1691
+    assert len(routes) == len(audit["approaches"]) == 1692
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

@@ -352,6 +352,35 @@ fn broad_buildings_are_not_drawn_as_houses() {
     }
 }
 
+/// In Tromsø most mapped houses have a chimney, but none under an attic, whose roof is cut only
+/// after the stack would be seated.
+#[test]
+fn a_mapped_house_under_an_attic_has_no_chimney() {
+    let (lat, lon) = (69.65, 18.96);
+    let mut source = flat_source_at(lat, lon, 10.);
+    let grid = Arc::get_mut(&mut source.grid).expect("one owner");
+    grid.spec.snapshot = YearsBp::of_year(2026);
+    let spruce = timefly_core::region::biome::BiomeClass::Boreal as u8;
+    for field in [&mut grid.inner, &mut grid.apron] {
+        field.surface_mut().fill([spruce, 0, 0, 0]);
+    }
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut batch = Batch::new(&source, key, Layer::Buildings);
+    let mut smoking = |boulevard| {
+        batch.boulevard = boulevard;
+        let houses = (0..40).map(|id| {
+            let row = mapped(row_at(lat, lon, 4 * id), 12., 8.);
+            let site = batch.site(&row, (0, 0)).expect("in reach");
+            let outline = batch.outline(&row, &site, 0).expect("in reach");
+            let mut survey = Survey::default();
+            batch.solid(&row, &site, outline, Footing::Ground, &mut survey)
+        });
+        houses.filter(|h| h.chimney_mouth().is_some()).count()
+    };
+    assert!(smoking(false) > 20);
+    assert_eq!(smoking(true), 0);
+}
+
 /// In London in 1820 a mapped building is drawn with the town houses' kit: their brick or
 /// stucco, their slate or brown tile, and their windows. By 2026, and in Seattle, it is not.
 #[test]
