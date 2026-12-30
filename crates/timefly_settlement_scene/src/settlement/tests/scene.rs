@@ -9,6 +9,9 @@ use timefly_core::{
     region::{APRON_SIZE_M, REGION_SIZE_M, frame::RegionFrame, grid::RegionGrid},
 };
 
+use timefly_settlement::ranking::Ranking;
+use timefly_settlement::tiles::{SettlementTileKey, TileLayout};
+
 use crate::region::ActiveRegion;
 use crate::terrain::{TerrainScene, add_terrain_systems, material::TerrainMaterial};
 
@@ -92,4 +95,27 @@ pub(crate) fn moving_box_feet(moving: &crate::scene::obstacles::mobile::Mobile) 
         _ => None,
     };
     moving.0.iter().filter_map(foot).collect()
+}
+
+/// The tile `key` on `entity` as it is drawn with nothing but what is in its `layout`.
+pub(crate) fn shown_tile(
+    key: SettlementTileKey,
+    entity: Entity,
+    layout: TileLayout,
+) -> crate::settlement::tiles::ShownTile {
+    crate::settlement::tiles::ShownTile {
+        key,
+        max_height_m: 0.0,
+        kite_roofs: default(),
+        pens: default(),
+        layout: Arc::new(layout),
+        field: default(),
+        ranking: Ranking::of(&[], bevy::math::DVec3::ZERO),
+        obstacles: Arc::from([]),
+        entity,
+        full: Vec::new(),
+        block: Vec::new(),
+        block_hidden: Vec::new(),
+        occupied_slots: 0,
+    }
 }

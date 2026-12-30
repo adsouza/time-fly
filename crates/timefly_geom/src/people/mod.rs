@@ -16,6 +16,7 @@ mod glasses;
 mod hair;
 mod hats;
 mod look;
+pub mod motion;
 mod paint;
 mod pelt;
 pub mod shape;
