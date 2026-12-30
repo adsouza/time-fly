@@ -711,6 +711,7 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::style::Warmth;
     use bevy_mesh::VertexAttributeValues;
     use timefly_core::deep_time::YearCe;
     use timefly_core::settlement::world_parts::WorldPart;
@@ -727,6 +728,7 @@ mod tests {
             part: WorldPart::NorthAmerica,
             year: YearCe(year),
             lat_lon: [38.5, -106.0],
+            warmth: Warmth::Mild,
         };
         inside(
             &mesh(sign(5).iter().map(|p| (p, [p.colour; 4]))),

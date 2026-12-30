@@ -8,7 +8,6 @@ use std::sync::Weak;
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
@@ -18,7 +17,9 @@ use timefly_core::transport::buses::drive::Roads;
 use timefly_core::transport::buses::kinds::Mix;
 use timefly_core::transport::buses::laid::Way;
 use timefly_core::transport::buses::{Network, Town};
-use timefly_settlement::buses::lands::{garb_at, local_at};
+use timefly_geom::people::Skins;
+use timefly_settlement::buses::lands::local_at;
+use timefly_settlement::buses::{Locals, seats};
 use timefly_settlement::roads::surface::Surface;
 use timefly_settlement::survey::CHUNK_M;
 
@@ -61,9 +62,7 @@ pub(super) struct Traffic {
     whose: Whose,
     pub mix: Mix,
     pub most: usize,
-    /// What the drivers of horses and oxen wear.
-    pub garb: Garb,
-    pub year: CalendarYear,
+    pub locals: Locals,
 }
 
 impl Traffic {
@@ -83,13 +82,22 @@ impl Traffic {
             }
         };
         let drawn = mix.iter().any(|(kind, _)| kind.is_drawn());
-        let garb = if drawn { garb_at(geo, year) } else { Garb::Cap };
+        let ridden = mix.iter().any(|(kind, _)| !seats(*kind).is_empty());
+        // The search for the nearest town is long.
+        let locals = if drawn || ridden {
+            Locals::at(geo, year)
+        } else {
+            Locals {
+                garb: Garb::Cap,
+                year,
+                skins: Skins::EVERYONE,
+            }
+        };
         Some(Traffic {
             whose,
             mix,
             most,
-            garb,
-            year,
+            locals,
         })
     }
 }

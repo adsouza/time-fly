@@ -10,7 +10,7 @@ use bevy_mesh::Mesh;
 
 use crate::people::figure::{self, Clothes, Pose};
 use crate::people::{
-    Curl, Figure, Folk, Gaze, Hat, Head, Headgear, Layers, Length, Look, Mind, Rgb, roll,
+    Curl, Figure, Folk, Gaze, Hat, Head, Headgear, Layers, Length, Look, Mind, Rgb, Skins, roll,
 };
 use crate::taper;
 
@@ -88,7 +88,7 @@ impl Caulker {
         };
         // The trade in Baltimore was its Black shipwrights'.
         let folk = Folk {
-            skin: [0.7, 1.0],
+            skin: Skins::of([70, 100]),
             ..Folk::everyone(year).women(women)
         };
         let look = Look::new(self.seed, folk);

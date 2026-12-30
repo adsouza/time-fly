@@ -169,6 +169,7 @@ fn swing(
 mod tests {
     use super::*;
     use crate::people::Face;
+    use timefly_geom::people::Skins;
     use timefly_geom::swings::{Seat, Wardrobe};
 
     fn one(seed: u64) -> Swing {
@@ -178,6 +179,7 @@ mod tests {
             drop_m: 2.0,
             seat: Seat::Belt,
             wardrobe: Wardrobe::New,
+            skins: Skins::EVERYONE,
             seed,
         }
     }

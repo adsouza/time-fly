@@ -3,6 +3,7 @@ use bevy_math::prelude::*;
 
 use super::look::{Build, Look};
 use super::paint::{Layers, Logo, Rgb, Surface, mix};
+use super::pelt;
 use super::shape::{Limb, Sleeve, Torso, arm, arm_between, ball, hand as palm};
 
 /// What someone wears below the neck.
@@ -21,7 +22,20 @@ pub struct Clothes {
     /// How much of an arm and of a leg is covered.
     pub sleeves: f32,
     pub legs: f32,
+    /// What the shirt is made of: hide with the hair on, say, or bare skin.
+    pub top: Surface,
+    /// The fur round its cuffs and its hem, and round the tops of the boots.
+    pub fur: Option<Rgb>,
+    /// A pelt hung round the shoulders.
+    pub mantle: Option<Rgb>,
+    /// How much of a leg the boots cover.
+    pub boots: f32,
+    /// How much (m) stouter than cloth all of it makes them.
+    pub bulk: f32,
 }
+
+/// The pile of a pelt.
+pub const FUR: Surface = Surface::Strands;
 
 impl Clothes {
     pub fn new(shirt: Rgb, trousers: Rgb, shoes: Rgb) -> Self {
@@ -35,13 +49,21 @@ impl Clothes {
             shoes,
             sleeves: 0.9,
             legs: 1.0,
+            top: Surface::Weave,
+            fur: None,
+            mantle: None,
+            boots: 0.0,
+            bulk: 0.0,
         }
     }
 
     fn sleeve(&self) -> Sleeve {
         Sleeve {
-            cloth: self.shirt,
+            cloth: (self.top, self.shirt),
             share: self.sleeves,
+            fur: self.fur,
+            bulk: self.bulk,
+            pelt: self.mantle,
         }
     }
 }
@@ -87,10 +109,22 @@ const SHIRT: [f32; 2] = [0.14, 1.0];
 
 /// The trunk, from the hips to the neck.
 pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
-    torso.draw(l.of(clothes.trousers), [0.0, 0.12], 0.003);
-    torso.draw(l.of(clothes.belt), [0.1, 0.16], 0.006);
+    let bulk = clothes.bulk;
+    if let Some(fur) = clothes.fur {
+        // A coat over the hips, with a hem of fur.
+        torso.draw(l.on(clothes.top, clothes.shirt), [0.02, 0.2], bulk + 0.004);
+        torso.draw(l.on(FUR, fur), [-0.06, 0.05], bulk + 0.018);
+    } else {
+        torso.draw(l.of(clothes.trousers), [0.0, 0.12], bulk + 0.003);
+        torso.draw(l.of(clothes.belt), [0.1, 0.16], bulk + 0.006);
+    }
+    if let Some(pelt) = clothes.mantle {
+        // Arms are as large, of the usual, as the trunk is.
+        let thick = ARM_THICK_M[0] * torso.size + bulk;
+        pelt::drape(l, torso, pelt, bulk, thick);
+    }
     let Some(second) = clothes.stripes else {
-        torso.draw(l.of(clothes.shirt), SHIRT, 0.0);
+        torso.draw(l.on(clothes.top, clothes.shirt), SHIRT, bulk);
         if let Some(logo) = clothes.logo {
             let print = (Surface::Logo(logo), clothes.shirt);
             torso.print(l, print, SHIRT);
@@ -116,20 +150,30 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
         bend: bend(hip, ankle, LEG_M * size, way),
         thick: LEG_THICK_M.map(|r| r * size),
     };
-    leg_between(l, &limb, (cloth, clothes.legs), skin, [0.0, 1.0]);
+    let cover = (cloth, clothes.legs, clothes.bulk);
+    leg_between(l, &limb, cover, skin, [0.0, 1.0]);
+    if clothes.boots > 0.0 {
+        let top = 1.0 - clothes.boots;
+        let boot = l.of(clothes.shoes);
+        limb.draw(boot, [top, 1.0], clothes.bulk + 0.008);
+        if let Some(fur) = clothes.fur {
+            let cuff = [top - 0.02, top + 0.05];
+            limb.draw(l.on(FUR, fur), cuff, clothes.bulk + 0.018);
+        }
+    }
     shoe(l, ankle, limb.at(0.8), size, clothes.shoes);
 }
 
-/// A leg between two shares of it, in a `cloth` that covers a share.
+/// A leg between two shares of it, in a `cloth` that covers a share and is so thick (m).
 fn leg_between(
     l: &mut Layers,
     limb: &Limb,
-    (cloth, share): (Rgb, f32),
+    (cloth, share, bulk): (Rgb, f32, f32),
     skin: Rgb,
     [from, to]: [f32; 2],
 ) {
     if share > from {
-        limb.draw(l.of(cloth), [from, share.min(to)], 0.0);
+        limb.draw(l.of(cloth), [from, share.min(to)], bulk);
     }
     if share < to {
         let bare = l.on(Surface::Skin, skin);
@@ -215,7 +259,9 @@ pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, 
             palm(&mut half, limb.to, Vec3::X, skin);
             let (joint, thick) = (limb.to / 2.0, ARM_THICK_M[1] * size);
             if sleeve.share > 0.5 {
-                ball(half.of(sleeve.cloth), joint, Vec3::splat(thick), [4, 8]);
+                let (surface, colour) = sleeve.cloth;
+                let round = Vec3::splat(thick + sleeve.bulk);
+                ball(half.on(surface, colour), joint, round, [4, 8]);
             } else {
                 let bare = half.on(Surface::Skin, skin);
                 ball(bare, joint, Vec3::splat(thick - 0.006), [4, 8]);
@@ -227,7 +273,7 @@ pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, 
 }
 
 /// Half a leg, along `+x` from the joint it turns about: [`Elbow::place`] puts it on someone. The
-/// foot is apart: it lies on the ground however the shin is turned ([`flat_shoe`]).
+/// foot is apart: it lies on the ground however the shin is turned ([`flat_shoe`]). It has no boots.
 pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, Rgb)) {
     let limb = Limb {
         from: Vec3::ZERO,
@@ -235,7 +281,7 @@ pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Cloth
         bend: Vec3::ZERO,
         thick: LEG_THICK_M.map(|r| r * size),
     };
-    let dress = (clothes.trousers, clothes.legs);
+    let dress = (clothes.trousers, clothes.legs, clothes.bulk);
     let mut half = Layers::default();
     let from = match which {
         Bone::Upper => {
@@ -246,7 +292,8 @@ pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Cloth
             leg_between(&mut half, &limb, dress, skin, [0.5, 1.0]);
             let (joint, thick) = (limb.to / 2.0, LEG_THICK_M[1] * size);
             if clothes.legs > 0.5 {
-                ball(half.of(clothes.trousers), joint, Vec3::splat(thick), [5, 9]);
+                let round = Vec3::splat(thick + clothes.bulk);
+                ball(half.of(clothes.trousers), joint, round, [5, 9]);
             } else {
                 let bare = half.on(Surface::Skin, skin);
                 ball(bare, joint, Vec3::splat(thick - 0.008), [5, 9]);

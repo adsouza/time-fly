@@ -7,7 +7,10 @@
 //!   gondolier on its port side, with brass sea horses and red seats.
 
 use bevy::prelude::*;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::maritime::Hull;
+use timefly_core::settlement::skins::peoples;
+use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
@@ -16,7 +19,7 @@ use super::company::{Berth, Company};
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, RowerAt, linear};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear};
+use timefly_geom::people::{Folk, Hat, Headgear, Skins};
 
 /// What stands amidships.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,7 +65,11 @@ pub fn look(type_id: &str) -> Option<Look> {
         clothes,
         worn,
         folk: Folk {
-            skin: [0.0, 0.65],
+            skin: Skins(peoples(
+                WorldPart::Mediterranean,
+                [45.4, 12.3],
+                CalendarYear(year).into(),
+            )),
             ..Folk::everyone(year).women(if year < 2010 { 0.0 } else { 0.15 })
         },
     };

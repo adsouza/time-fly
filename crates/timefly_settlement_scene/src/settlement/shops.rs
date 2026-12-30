@@ -409,6 +409,7 @@ impl Shops {
                     use_aabb: false,
                 },
                 hushed_db: BEHIND_GLASS_DB,
+                shaded: false,
             };
             seat(commands, &mut assets.meshes, root, one, looks);
         }

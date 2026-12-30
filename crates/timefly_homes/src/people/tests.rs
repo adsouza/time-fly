@@ -10,11 +10,13 @@ use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Build, SHUT};
 
+use super::campfire::campfire;
 use super::{CUTS, Doing, Noise, Person, Prop, Shape};
 use crate::build::Hour;
 use crate::build_tests::{cases, made};
 use crate::market::tests::opened;
 use crate::shop::{FLOOR_Y, Shop, Trade, shop_room};
+use crate::style::Place;
 
 /// What is done only by those who work in a shop.
 const WORK: [Doing; 6] = [
@@ -102,6 +104,20 @@ fn shops() -> &'static [(Trade, Home)] {
     })
 }
 
+/// The camps of foragers, with who is round their fires.
+fn camps() -> &'static [Home] {
+    static CAMPS: OnceLock<Vec<Home>> = OnceLock::new();
+    CAMPS.get_or_init(|| {
+        let of = |(place, seed, shelters): (Place, u32, usize)| Home {
+            year: place.year,
+            people: campfire(&place, seed, shelters, &|_| 0.0).people,
+            floors: vec![0.0],
+            tops: Vec::new(),
+        };
+        super::campfire::tests::camps().map(of).collect()
+    })
+}
+
 /// The faces of `meshes` that face up near someone.
 fn near<'a>(meshes: impl Iterator<Item = &'a Mesh>, people: &[(Person, Shape)]) -> Vec<[Vec3; 4]> {
     let close = |c: &[Vec3; 4]| {
@@ -115,6 +131,7 @@ fn near<'a>(meshes: impl Iterator<Item = &'a Mesh>, people: &[(Person, Shape)]) 
 fn everyone() -> impl Iterator<Item = (&'static Home, &'static Person, &'static Shape)> {
     (homes().iter())
         .chain(shops().iter().map(|s| &s.1))
+        .chain(camps())
         .flat_map(|h| h.people.iter().map(move |(p, s)| (h, p, s)))
 }
 
@@ -142,7 +159,7 @@ fn tops(mesh: &Mesh) -> Vec<[Vec3; 4]> {
 }
 
 #[test]
-fn some_homes_have_people_in_and_together_they_do_everything_there_is_to_do() {
+fn some_homes_have_people_in_and_with_the_camps_they_do_everything_there_is_to_do() {
     let lived_in = homes().iter().filter(|h| !h.people.is_empty()).count();
     let share = lived_in as f32 / homes().len() as f32;
     assert!((0.35..0.95).contains(&share), "{share}");

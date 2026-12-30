@@ -6,10 +6,12 @@ use std::collections::HashMap;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
 use timefly_core::deep_time::CalendarYear;
-use timefly_geom::people::{Figure, Folk, Head, roll};
+use timefly_core::geo::render_to_geo;
+use timefly_core::settlement::skins::peoples_at;
+use timefly_geom::people::{Figure, Folk, Head, Skins, roll};
 use timefly_settlement::sitters::{carried, casual};
 
-use super::{ShipAssets, VesselRoutes};
+use super::{ShipAssets, Ships};
 use crate::people::{daylit, spawn_person};
 
 /// How far off (m) they are drawn.
@@ -60,11 +62,14 @@ impl Company {
             .collect()
     }
 
-    /// The `who`th of those who may be aboard in a `year`, on seat `n`, about its top and facing
-    /// ahead.
-    pub fn figure(&self, n: usize, who: u64, year: CalendarYear) -> Figure {
+    /// The `who`th of those of these `skins` who may be aboard in a `year`, on seat `n`, about its
+    /// top and facing ahead.
+    pub fn figure(&self, n: usize, who: u64, (year, skin): (CalendarYear, Skins)) -> Figure {
         let sits = (self.berths[n].drop_m, f32::INFINITY);
-        let folk = Folk::everyone(year.get()).women(0.5);
+        let folk = Folk {
+            skin,
+            ..Folk::everyone(year.get())
+        };
         carried(sits, folk, 0xb0a7_0000 + who, |look, seed| {
             casual(look, year.into(), seed)
         })
@@ -92,29 +97,34 @@ type New = (
 );
 
 /// Those modelled so far, by how far their ankles are under the seat (mm), who and when.
-type Shapes = HashMap<(i32, u64, CalendarYear), (Handle<Mesh>, Head)>;
+type Shapes = HashMap<(i32, u64, (CalendarYear, Skins)), (Handle<Mesh>, Head)>;
 
 /// Draws those who have come aboard since, each like all who look the same in the same boats.
 pub(super) fn draw_company(
     mut commands: Commands,
     new: Query<New, Without<Seated>>,
     assets: Option<Res<ShipAssets>>,
-    routes: Res<VesselRoutes>,
+    ships: Res<Ships>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut shapes: Local<Shapes>,
 ) {
-    let (Some(assets), Some(age)) = (assets, routes.age) else {
+    let (Some(assets), Some(grid)) = (assets, ships.grid()) else {
         return;
     };
-    let year = age.year();
+    if new.is_empty() {
+        return;
+    }
+    let spec = &grid.spec;
+    let skins = Skins(peoples_at(render_to_geo(spec.center), spec.snapshot));
+    let when = (spec.snapshot.year(), skins);
     for (entity, taken, range, layers) in &new {
         let Some(company) = assets.company(taken.vessel) else {
             continue;
         };
         let drop_mm = (company.berths[taken.berth].drop_m * 1000.0).round() as i32;
-        let key = (drop_mm, taken.who, year);
+        let key = (drop_mm, taken.who, when);
         let (mesh, head) = shapes.entry(key).or_insert_with(|| {
-            let Figure { body, head } = company.figure(taken.berth, taken.who, year);
+            let Figure { body, head } = company.figure(taken.berth, taken.who, when);
             (meshes.add(body), head)
         });
         commands.entity(entity).try_insert(Seated);
@@ -185,7 +195,11 @@ mod tests {
                 let who = n as u64 % 5;
                 let key = ((berth.drop_m * 1000.0).round() as i32, who);
                 let [low, high] = *reach.entry(key).or_insert_with(|| {
-                    let at = corners(&company.figure(n, who, CalendarYear(1900)).body);
+                    let at = corners(
+                        &company
+                            .figure(n, who, (CalendarYear(1900), Skins::EVERYONE))
+                            .body,
+                    );
                     let first = [at[0]; 2];
                     at.iter().fold(first, |[a, b], p| [a.min(*p), b.max(*p)])
                 });
