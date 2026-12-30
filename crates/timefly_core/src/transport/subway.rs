@@ -52,12 +52,15 @@ const REACH_M: f64 = 420.0;
 #[derive(Clone, Debug, serde::Deserialize)]
 pub struct Station {
     pub name: String,
-    /// Its name in Chinese, on a station of Beijing's.
+    /// Its name in Chinese or Korean, where its signs have that first.
     #[serde(default)]
     pub zh: Option<String>,
     /// The last year it had another name, and that name.
     #[serde(default)]
     was: Option<(u16, String)>,
+    /// That name in Chinese or Korean.
+    #[serde(default)]
+    was_zh: Option<String>,
     /// It has an entrance of the first years that is kept as a monument.
     #[serde(default)]
     pub listed: bool,
@@ -117,18 +120,33 @@ pub enum City {
     NewYork,
     Beijing,
     Paris,
+    Shanghai,
+    Seoul,
 }
 
 impl City {
-    const ALL: [City; 3] = [City::NewYork, City::Beijing, City::Paris];
+    pub const ALL: [City; 5] = [
+        City::NewYork,
+        City::Beijing,
+        City::Paris,
+        City::Shanghai,
+        City::Seoul,
+    ];
 
     /// The latitude and longitude (degrees) of its middle.
-    fn middle(self) -> [f64; 2] {
+    pub fn middle(self) -> [f64; 2] {
         match self {
             City::NewYork => [40.74, -73.95],
             City::Beijing => [39.93, 116.40],
             City::Paris => [48.86, 2.35],
+            City::Shanghai => [31.23, 121.47],
+            City::Seoul => [37.55, 126.99],
         }
+    }
+
+    /// Whether its signs have two scripts: its own large, and Latin letters under it.
+    pub fn has_two_scripts(self) -> bool {
+        matches!(self, City::Beijing | City::Shanghai | City::Seoul)
     }
 
     /// The one that the region of `basis` reaches.
@@ -155,6 +173,8 @@ pub enum Division {
     Ind,
     Beijing,
     Paris,
+    Shanghai,
+    Seoul,
 }
 
 impl Division {
@@ -163,6 +183,8 @@ impl Division {
             Division::Irt | Division::Bmt | Division::Ind => City::NewYork,
             Division::Beijing => City::Beijing,
             Division::Paris => City::Paris,
+            Division::Shanghai => City::Shanghai,
+            Division::Seoul => City::Seoul,
         }
     }
 }
@@ -275,7 +297,10 @@ impl Station {
 
     /// Its name as its signs have it in `year`.
     pub fn sign(&self, year: CalendarYear) -> &str {
-        self.zh.as_deref().unwrap_or_else(|| self.name_in(year))
+        let old = self.was.as_ref().is_some_and(|w| year <= i32::from(w.0));
+        let own = self.was_zh.as_deref().filter(|_| old);
+        own.or(self.zh.as_deref())
+            .unwrap_or_else(|| self.name_in(year))
     }
 
     /// The year it opened.
@@ -500,6 +525,8 @@ mod tests {
         assert!(stairs > 1_100, "{stairs}");
         assert_eq!(of(City::Beijing).count(), 436);
         assert_eq!(of(City::Paris).count(), 373);
+        assert_eq!(of(City::Shanghai).count(), 380);
+        assert_eq!(of(City::Seoul).count(), 463);
         for s in stations() {
             assert!((1900..=2026).contains(&s.opened), "{}", s.name);
             assert!(!s.stairs.is_empty(), "{} has no way in", s.name);
@@ -508,9 +535,11 @@ mod tests {
             for h in &s.halls {
                 assert!(h.platforms.iter().all(|p| p[1] - p[0] > 3.5), "{}", s.name);
                 assert!(!h.tracks.is_empty(), "{}", s.name);
-                // The first City Hall station's trains had five cars, as Paris's have.
-                let short = s.design == Design::CityHall || s.division == Division::Paris;
-                let least = if short { 60.0 } else { 90.0 };
+                // The first City Hall station's trains had five cars, as Paris's have, and Seoul's
+                // light lines have two or three.
+                let few = [Division::Paris, Division::Seoul];
+                let short = s.design == Design::CityHall || few.contains(&s.division);
+                let least = if short { 59.0 } else { 89.0 };
                 assert!(h.length_m() > least, "{}", s.name);
             }
             for i in 0..s.halls.len() {

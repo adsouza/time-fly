@@ -170,12 +170,15 @@ mod tests {
 
     #[test]
     fn every_ad_fits_and_can_be_written() {
-        let cities = [City::NewYork, City::Beijing, City::Paris];
+        let cities = City::ALL;
         let mut renderers = cities.map(|city| SignRenderer::new(city.language()));
         let side = DOT * pictures::DOTS;
         let name = [CELL[0] - side - 3 * PAD, CELL[1] - STRIP - 2 * PAD];
         let line = [CELL[0] - 2 * PAD, STRIP - 12];
-        for (ad, k) in ADS.iter().flat_map(|ad| [(ad, 0), (ad, 1), (ad, 2)]) {
+        for (ad, k) in ADS
+            .iter()
+            .flat_map(|ad| (0..cities.len()).map(move |k| (ad, k)))
+        {
             let (renderer, city) = (&mut renderers[k], cities[k]);
             let [firm, says] = ad.words(city);
             for (text, room, sizes) in [(firm, name, NAMES), (says, line, LINES)] {
@@ -191,6 +194,26 @@ mod tests {
                         let boxes = run.positioned_glyphs().filter(|g| g.id == 0).count();
                         assert_eq!(boxes, 0, "{text} has no glyph");
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_korean_word_stays_on_one_line() {
+        let mut renderer = SignRenderer::new(City::Seoul.language());
+        let side = DOT * pictures::DOTS;
+        let name = [CELL[0] - side - 3 * PAD, CELL[1] - STRIP - 2 * PAD];
+        let line = [CELL[0] - 2 * PAD, STRIP - 12];
+        for ad in &ADS {
+            let [firm, says] = ad.words(City::Seoul);
+            for (text, room, sizes) in [(firm, name, NAMES), (says, line, LINES)] {
+                let avail = (room[0] as f32, room[1] as f32);
+                let layout = renderer.fit_words(text, City::Seoul.language(), avail, sizes);
+                for line in layout.lines() {
+                    let end = line.text_range().end;
+                    let whole = end == text.len() || text[..end].ends_with(char::is_whitespace);
+                    assert!(whole, "{text} breaks after {}", &text[..end]);
                 }
             }
         }
@@ -248,7 +271,9 @@ mod tests {
         let years = [1929, 1950, 1991, 2026].map(|year| (year, City::NewYork));
         let beijings = [1991, 2026].map(|year| (year, City::Beijing));
         let paris = [1900, 1974, 2026].map(|year| (year, City::Paris));
-        for (year, city) in years.into_iter().chain(beijings).chain(paris) {
+        let seoul = [1974, 1991, 2026].map(|year| (year, City::Seoul));
+        let away = beijings.into_iter().chain(paris).chain(seoul);
+        for (year, city) in years.into_iter().chain(away) {
             let head = format!(
                 "P7\nWIDTH {w}\nHEIGHT {h}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n"
             );

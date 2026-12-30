@@ -66,6 +66,8 @@ pub struct Shape {
 const NUMBERED: &[f32] = &[-4.9, 0.0, 4.9];
 const LETTERED: &[f32] = &[-6.75, -2.25, 2.25, 6.75];
 const BEIJING: &[f32] = &[-7.0, -2.33, 2.33, 7.0];
+const SHANGHAI: &[f32] = &[-9.2, -4.6, 0.0, 4.6, 9.2];
+const SEOUL: &[f32] = &[-7.2, -2.4, 2.4, 7.2];
 const PARIS: &[f32] = &[-5.4, -1.8, 1.8, 5.4];
 /// The white of Paris's cars since 1992, and the green stripe it came with.
 const WHITE: u32 = 0xec_ef_ea;
@@ -122,6 +124,35 @@ impl Shape {
             pane_m: 0.95,
             words: "",
             ..numbered
+        };
+        // What Asia's new ones have in common: bare metal and a dark front.
+        let today = Self {
+            side: rgb(0xc6cacd),
+            door: rgb(0xced2d4),
+            front: rgb(0xe2e4e5),
+            mask: Some(rgb(0x121416)),
+            roof: rgb(0x93979a),
+            ink: rgb(0x20252b),
+            wall: rgb(0xeeefee),
+            floor: rgb(0x5a5f66),
+            seats: [rgb(0x5a93b8), rgb(0x5288ab)],
+            window_m: [0.82, 1.72],
+            ..beijing
+        };
+        let seoul = Self {
+            half_m: 9.7,
+            side_m: 1.5,
+            doors: SEOUL,
+            side: rgb(0xede7d3),
+            door: rgb(0xe3ddc9),
+            front: rgb(0xede7d3),
+            roof: rgb(0x8f918c),
+            ink: rgb(0x33363a),
+            number: 2118,
+            wall: rgb(0xe4e0d0),
+            floor: rgb(0x6a6358),
+            seats: [rgb(0x3f7a5a), rgb(0x39704f)],
+            ..beijing
         };
         match stock {
             Stock::LowV => Self {
@@ -274,6 +305,44 @@ impl Shape {
                 window_m: [0.82, 1.72],
                 ..beijing
             },
+            Stock::ShanghaiA => Self {
+                half_m: 11.45,
+                side_m: 1.46,
+                doors: SHANGHAI,
+                pane_m: 1.2,
+                number: 14_071,
+                ..today
+            },
+            Stock::ShanghaiC => Self {
+                side_m: 1.26,
+                number: 8014,
+                ..today
+            },
+            Stock::SeoulFirst => Self {
+                side: rgb(0xa8322c),
+                band: Some((0.84, 1.76, rgb(0xefe9d8))),
+                door: rgb(0xa8322c),
+                front: rgb(0xa8322c),
+                number: 1001,
+                seats: [rgb(0x9c2f38), rgb(0x8f2a33)],
+                ..seoul
+            },
+            Stock::SeoulOld => seoul,
+            Stock::SeoulNew => Self {
+                half_m: 9.7,
+                side_m: 1.5,
+                doors: SEOUL,
+                number: 2061,
+                seats: [rgb(0x6f7f94), rgb(0xc27a94)],
+                ..today
+            },
+            Stock::SeoulLight => Self {
+                half_m: 6.7,
+                side_m: 1.26,
+                doors: &[-3.4, 3.4],
+                number: 126,
+                ..today
+            },
             Stock::Teak => Self {
                 half_m: 4.74,
                 doors: &[-2.75, 2.75],
@@ -361,6 +430,10 @@ impl Shape {
     pub fn city(&self) -> City {
         match self.stock {
             Stock::Changchun | Stock::BeijingB => City::Beijing,
+            Stock::ShanghaiA | Stock::ShanghaiC => City::Shanghai,
+            Stock::SeoulFirst | Stock::SeoulOld | Stock::SeoulNew | Stock::SeoulLight => {
+                City::Seoul
+            }
             Stock::Teak
             | Stock::Sprague
             | Stock::Mf67

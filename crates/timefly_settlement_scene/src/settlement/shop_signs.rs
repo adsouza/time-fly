@@ -11,7 +11,9 @@ use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use parley::fontique::{Blob, Collection, CollectionOptions, SourceCache};
-use parley::style::{FontFamily, FontFamilyName, OverflowWrap, StyleProperty, TextWrapMode};
+use parley::style::{
+    FontFamily, FontFamilyName, OverflowWrap, StyleProperty, TextWrapMode, WordBreak,
+};
 use parley::{
     Alignment, AlignmentOptions, FontContext, Layout, LayoutContext, PositionedLayoutItem,
 };
@@ -194,6 +196,10 @@ impl SignRenderer {
         }
         if let Some(locale) = locale_for(lang).and_then(|tag| tag.parse().ok()) {
             builder.push_default(StyleProperty::Locale(Some(locale)));
+        }
+        // Korean has spaces between its words, so a line ends at one of them.
+        if lang == SignLanguage::Korean {
+            builder.push_default(StyleProperty::WordBreak(WordBreak::KeepAll));
         }
         if wrap_width.is_some() {
             builder.push_default(StyleProperty::OverflowWrap(overflow));

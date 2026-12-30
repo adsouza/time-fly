@@ -18,7 +18,7 @@ use super::{Era, RAILING_M, Run};
 /// How high (m) over the top step the lamps and masts reach.
 pub(super) const HIGH_M: f32 = 4.05;
 /// The middle of the railing's bars, from the stair's middle.
-const SIDE_M: f32 = STAIR_HALF_M as f32 + 0.17;
+pub(super) const SIDE_M: f32 = STAIR_HALF_M as f32 + 0.17;
 /// The greyish green that the iron has been painted since the first years.
 const IRON: u32 = 0x4f7a63;
 const STONE: u32 = 0xcfc8b4;
@@ -79,13 +79,13 @@ pub(super) fn entrance(
         }
         metropolitain(iron, run);
     } else {
-        parapet(iron, run);
+        parapet(iron, run, rgb(STONE));
         post(iron, lamps, run, style);
     }
     plate(iron, run, station, era);
 }
 
-fn up(p: Vec2) -> Vec3 {
+pub(super) fn up(p: Vec2) -> Vec3 {
     Vec3::new(p.x, 0.0, p.y)
 }
 
@@ -278,8 +278,7 @@ fn kiosk(iron: &mut Paint, lamps: &mut Paint, run: &Run) {
 }
 
 /// A low wall of dressed stone with a coping.
-fn parapet(iron: &mut Paint, run: &Run) {
-    let stone = rgb(STONE);
+pub(super) fn parapet(iron: &mut Paint, run: &Run, stone: Colour) {
     for side in sides(run) {
         course(iron, side, [-0.35, 0.18], 0.16, dim(stone, 0.86));
         course(iron, side, [0.18, RAILING_M - 0.13], 0.12, stone);

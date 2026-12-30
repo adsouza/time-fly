@@ -68,6 +68,8 @@ bundle check without `--remote-osm`.
 | New York subway stations | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; USGS 3DEP; see [New York subway stations](#new-york-subway-stations) | ODbL 1.0, separate database (`railways/nyc_subway.json`) | [Subway bake](../tools/bakers/bake_subway.py) |
 | Beijing subway stations | [Wikidata](https://www.wikidata.org) (CC0); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; Copernicus GLO-30; Noto Sans SC (OFL 1.1); see [Beijing subway stations](#beijing-subway-stations) | ODbL 1.0, separate database (`railways/beijing_subway.json`) | [City subway bake](../tools/bakers/bake_city_subways.py) |
 | Paris Métro stations | [Wikidata](https://www.wikidata.org) (CC0); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; Copernicus GLO-30; see [Paris Métro stations](#paris-métro-stations) | ODbL 1.0, separate database (`railways/paris_subway.json`) | [City subway bake](../tools/bakers/bake_city_subways.py) |
+| Shanghai Metro stations | [Wikidata](https://www.wikidata.org) (CC0); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; Copernicus GLO-30; Noto Sans SC (OFL 1.1); see [Shanghai Metro stations](#shanghai-metro-stations) | ODbL 1.0, separate database (`railways/shanghai_subway.json`) | [City subway bake](../tools/bakers/bake_city_subways.py) |
+| Seoul subway stations | [Wikidata](https://www.wikidata.org) (CC0); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; Copernicus GLO-30; Noto Sans KR (OFL 1.1); see [Seoul subway stations](#seoul-subway-stations) | ODbL 1.0, separate database (`railways/seoul_subway.json`) | [City subway bake](../tools/bakers/bake_city_subways.py) |
 | New York elevated lines | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; see [New York elevated lines](#new-york-elevated-lines) | ODbL 1.0, separate database (`railways/nyc_elevated.json`) | [Elevated bake](../tools/bakers/bake_elevated.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | [Power lines](power/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-12-16.0 | ODbL 1.0, separate database (`modern-power/` packs) | [Power line bake](../tools/bakers/bake_power_lines.py) |
@@ -2622,7 +2624,7 @@ table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then
 ## Beijing subway stations
 
 [`beijing_subway.json`](railways/beijing_subway.json) holds 436 underground stations on 25 lines of
-the Beijing Subway, with 1,719 stairs down to them. It is a separate database under
+the Beijing Subway, with 1,715 stairs down to them. It is a separate database under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build.
 
 - The lines, their colours, the order of their stations, the stations' names in Chinese and
@@ -2656,7 +2658,7 @@ CACHE`, then `beijing bake CACHE`. The lines are in
 ## Paris Métro stations
 
 [`paris_subway.json`](railways/paris_subway.json) holds 373 underground stations on the 16 lines of
-the Paris Métro (a station that two lines share is one for each), with 1,489 stairs down to them.
+the Paris Métro (a station that two lines share is one for each), with 1,485 stairs down to them.
 It is a separate database under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build. Its sources
 are [Beijing's](#beijing-subway-stations): Wikidata for the lines, the stations, their names and
@@ -2679,6 +2681,41 @@ best known kinds of each time.
 drawn nowhere; the stations closed since 1939; passages between lines; escalators and elevators;
 and the doors along the platforms' edges of the lines without drivers, which would keep the fly
 off the trains. Until 1976 the southern half of line 13 was line 14; it is numbered 13 throughout.
+
+## Shanghai Metro stations
+
+[`shanghai_subway.json`](railways/shanghai_subway.json) holds 380 underground stations on lines 1, 2
+and 4 to 18 of the Shanghai Metro, with 1,502 stairs down to them, all as they are today: the
+game has no year between the first line's opening in 1993 and the present. It is a separate database
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build. Its
+sources and its bake are [Beijing's](#beijing-subway-stations), fetched December 30, 2026.
+
+**What is real and what is not.** As in Beijing. A platform is as long as six wide cars, or as the
+trains of lines 1, 2, 6 and 14, which are longer or shorter. The shelters with their glass walls and
+red badge, the halls in their line's colour and the cars are our own, after the real ones.
+
+**What is left out.** 154 stations in the open, among them nearly all of line 3's, whose trains are
+not drawn; one of the four at Longyang Road, which stairs had no room for; the Pujiang line, the
+maglev and the airport link; and what Beijing's leave out.
+
+## Seoul subway stations
+
+[`seoul_subway.json`](railways/seoul_subway.json) holds 463 underground stations on 18 lines in and
+around Seoul and Incheon, with 1,847 stairs down to them. It is a separate database under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build. Its sources
+and its bake are [Beijing's](#beijing-subway-stations), fetched December 30, 2026, with
+[Noto Sans KR](https://github.com/notofonts/noto-cjk) Bold for the signs' letters.
+
+**What is real and what is not.** As in Beijing. The source has no order for the stations of six
+lines, which [`city_subways.py`](../tools/bakers/city_subways.py) gives, with the years of a few
+stations and two old names. The first line runs from 1974, as the first section under Jongno did.
+The walls of granite round the stairs, the yellow poles since the 2000s, the roofs over every other
+stair, the halls and the cars are our own, after the real ones; how the cars were painted by year is
+from general knowledge.
+
+**What is left out.** 87 stations in the open; one line's station at Gimpo Airport, which stairs had no
+room for; five whose tracks are not mapped there, on line 7 and the airport line; the railways that
+line 1's trains run on to; and what Beijing's leave out.
 
 ## New York elevated lines
 

@@ -1,6 +1,7 @@
 """The lines and halls of the cities' subways (tools/bakers/bake_city_subways.py)."""
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +58,13 @@ def test_a_line_goes_by_the_station_it_is_told_to():
     assert bake.way(line("A D", via="B"), all_stops, pairs) == ["A", "B", "D"]
 
 
+def test_a_line_can_be_given_its_order():
+    all_stops = stops(A=1, B=1, C=9999, D=1)
+    assert bake.way(line("A D", order="A B C D"), all_stops, []) == ["A", "B", "D"]
+    with pytest.raises(ValueError, match="no E on T0"):
+        bake.way(line("A D", order="A E D"), all_stops, [])
+
+
 def test_a_ring_is_gone_round_once():
     pairs = beside(("A", "B"), ("B", "C"), ("C", "D"), ("D", "A"))
     path = bake.way(line("A A"), stops(A=1, B=1, C=1, D=1), pairs)
@@ -76,6 +84,27 @@ def test_a_wrong_label_gets_the_name_on_the_sign():
     assert stops(X=1)["X"].sign == "Y" and stops(X=1)["X"].name == "Why"
     assert stops(A=1)["A"].sign == stops(A=1)["A"].name == "A"
     assert stops(A=[])["A"].first == 9999
+
+
+@pytest.mark.parametrize(
+    ("label", "name"),
+    [
+        ("Gangnam station", "Gangnam"),
+        ("Express Bus Terminal Station, Seoul", "Express Bus Terminal"),
+        ("Seongnam Station (Gyeonggi)", "Seongnam"),
+        ("Dunchon–Oryun station", "Dunchon-Oryun"),
+        ("Stationers' Hall", "Stationers' Hall"),
+    ],
+)
+def test_a_name_is_what_its_signs_have(label, name):
+    assert bake.Stop({"zh": "강남역", "en": label}, np.zeros(2), [1], CITY).name == name
+
+
+def test_a_station_keeps_both_its_old_names():
+    city = replace(CITY, was={"B": (2016, "A", "가"), "C": (1998, "D")})
+    station = {"name": "B", "sign": "나", "listed": False}
+    assert bake._also(station, city) == {"zh": "나", "was": [2016, "A"], "was_zh": "가"}
+    assert bake._also({**station, "name": "C"}, city) == {"zh": "나", "was": [1998, "D"]}
 
 
 @pytest.mark.parametrize(("apart", "platforms"), [(12.0, 1), (7.0, 1), (4.0, 2), (0.3, 1)])
@@ -121,3 +150,17 @@ def test_every_citys_lines_have_ends_and_branches_of_lines(name):
     assert len(set(routes)) == len(routes)
     assert all(not ln.branch_of or ln.branch_of in routes for ln in city.lines)
     assert set(city.opened) <= set(routes) and set(city.skip) - {"*"} <= set(routes)
+
+
+def test_no_stair_stands_in_another_stations():
+    def station(east, *stairs):
+        at = [39.9, 116.4 + east / (111_195 * np.cos(np.radians(39.9)))]
+        return {"at": at, "stairs": [{"at": list(p), "dir": [0.0, 1.0]} for p in stairs]}
+
+    # The second's stair lies across the first's, which has another one.
+    rows = [station(0, (0, 0), (30, 0)), station(1, (1, 2))]
+    assert bake.part_stairs(rows) == 1
+    assert [s["at"] for s in rows[0]["stairs"]] == [[30, 0]] and len(rows[1]["stairs"]) == 1
+    # Beside each other they stay, and so does the last way in.
+    rows = [station(0, (0, 0)), station(4, (0, 0)), station(4, (0, 1))]
+    assert bake.part_stairs(rows) == 0

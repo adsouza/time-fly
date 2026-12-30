@@ -360,7 +360,7 @@ mod tests {
                 // in the open cut of the Brighton line. The other cities' go past their stations in
                 // the open.
                 let most = match way.route.get(..2) {
-                    Some("BJ") => 40_000.0,
+                    Some("BJ" | "SL") => 40_000.0,
                     Some(_) => 25_000.0,
                     None => 12_000.0,
                 };

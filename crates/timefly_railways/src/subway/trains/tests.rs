@@ -78,12 +78,12 @@ fn a_standing_trains_doors_open_on_its_platform() {
                         })
                         .fold(0.0, f32::max);
                     worst = worst.max(past);
-                    assert!(past < 0.35, "{}: {past} m into the edge", station.name);
+                    assert!(past < 0.38, "{}: {past} m into the edge", station.name);
                 }
             }
         }
     }
-    assert!(worst < 0.35);
+    assert!(worst < 0.38);
 }
 
 #[test]

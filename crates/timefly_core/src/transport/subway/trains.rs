@@ -59,6 +59,18 @@ pub enum Stock {
     Changchun,
     /// Its cars of today, of bare metal with their line's colour.
     BeijingB,
+    /// Shanghai's long cars of today, with five doors.
+    ShanghaiA,
+    /// The narrow ones of its lines 5, 6 and 8.
+    ShanghaiC,
+    /// The first trains under Seoul, of 1974: red, with a white band.
+    SeoulFirst,
+    /// The cars of its later lines up to the 2000s: cream over their line's colour.
+    SeoulOld,
+    /// Those of today, of bare metal.
+    SeoulNew,
+    /// The short ones of its light lines.
+    SeoulLight,
     /// Paris's first short cars, of varnished teak.
     Teak,
     /// Its steel cars of 1908 to 1983 ("Sprague-Thomson").
@@ -74,7 +86,7 @@ pub enum Stock {
 }
 
 impl Stock {
-    pub const ALL: [Stock; 17] = [
+    pub const ALL: [Stock; 23] = [
         Stock::LowV,
         Stock::Standard,
         Stock::R9,
@@ -86,6 +98,12 @@ impl Stock {
         Stock::R211,
         Stock::Changchun,
         Stock::BeijingB,
+        Stock::ShanghaiA,
+        Stock::ShanghaiC,
+        Stock::SeoulFirst,
+        Stock::SeoulOld,
+        Stock::SeoulNew,
+        Stock::SeoulLight,
         Stock::Teak,
         Stock::Sprague,
         Stock::Mf67,
@@ -100,6 +118,10 @@ impl Stock {
             // The last of the old ones went in the 2010s.
             (Division::Beijing, ..=2007) => Stock::Changchun,
             (Division::Beijing, _) => Stock::BeijingB,
+            (Division::Shanghai, _) => Stock::ShanghaiA,
+            (Division::Seoul, ..=1979) => Stock::SeoulFirst,
+            (Division::Seoul, ..=2005) => Stock::SeoulOld,
+            (Division::Seoul, _) => Stock::SeoulNew,
             (Division::Paris, ..=1919) => Stock::Teak,
             (Division::Paris, _) => Stock::Sprague,
             (Division::Irt, ..=1959) => Stock::LowV,
@@ -116,8 +138,12 @@ impl Stock {
 
     /// The cars of `route` in `year`, where most of its city's are others.
     fn on(self, route: &str, year: CalendarYear) -> Self {
-        if self != Stock::Sprague {
-            return self;
+        match (self, route) {
+            (Stock::ShanghaiA, "SH5" | "SH6" | "SH8") => return Stock::ShanghaiC,
+            (Stock::SeoulOld, "SL1") if year <= 1998 => return Stock::SeoulFirst,
+            (Stock::SeoulNew, "SLUI" | "SLSL" | "SLGG" | "SLI2") => return Stock::SeoulLight,
+            (Stock::Sprague, _) => {}
+            _ => return self,
         }
         match (route.get(2..).unwrap_or_default(), year.get()) {
             (_, ..=1956) => Stock::Sprague,
@@ -136,7 +162,10 @@ impl Stock {
         match self {
             Stock::LowV | Stock::R36 | Stock::Redbird | Stock::R142 => 15.6,
             Stock::Standard => 20.4,
-            Stock::Changchun | Stock::BeijingB => 19.5,
+            Stock::Changchun | Stock::BeijingB | Stock::ShanghaiC => 19.5,
+            Stock::ShanghaiA => 23.5,
+            Stock::SeoulFirst | Stock::SeoulOld | Stock::SeoulNew => 20.0,
+            Stock::SeoulLight => 14.0,
             Stock::R9 | Stock::R32 | Stock::R160 | Stock::R211 => 18.4,
             Stock::Teak => 9.9,
             Stock::Sprague => 14.2,
@@ -148,6 +177,7 @@ impl Stock {
         match self {
             Stock::LowV | Stock::R36 | Stock::Redbird | Stock::R142 => 1.4,
             Stock::Changchun | Stock::BeijingB => 1.4,
+            Stock::ShanghaiC | Stock::SeoulLight => 1.32,
             Stock::Teak
             | Stock::Sprague
             | Stock::Mf67
@@ -166,6 +196,10 @@ impl Stock {
                 | Stock::R160
                 | Stock::R211
                 | Stock::BeijingB
+                | Stock::ShanghaiA
+                | Stock::ShanghaiC
+                | Stock::SeoulNew
+                | Stock::SeoulLight
                 | Stock::Mf67
                 | Stock::Mp59
                 | Stock::Mf77
@@ -177,7 +211,15 @@ impl Stock {
     pub fn modern(self) -> bool {
         matches!(
             self,
-            Stock::R142 | Stock::R160 | Stock::R211 | Stock::BeijingB | Stock::Mp14
+            Stock::R142
+                | Stock::R160
+                | Stock::R211
+                | Stock::BeijingB
+                | Stock::ShanghaiA
+                | Stock::ShanghaiC
+                | Stock::SeoulNew
+                | Stock::SeoulLight
+                | Stock::Mp14
         )
     }
 

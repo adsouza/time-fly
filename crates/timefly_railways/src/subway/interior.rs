@@ -104,8 +104,8 @@ impl Look {
                 };
                 (glaze, dim(glaze, 0.8))
             }
-            // Beijing's stations have their line's.
-            Division::Beijing => {
+            // Asia's stations have their line's.
+            Division::Beijing | Division::Shanghai | Division::Seoul => {
                 let line = rgb(letters::route(&station.routes[0])[0]);
                 (line, dim(line, 0.45))
             }
@@ -113,13 +113,21 @@ impl Look {
         let tablet = match station.division {
             _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
             Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
-            Division::Beijing => [rgb(0xf4f3ec), rgb(0x17181a)],
+            Division::Beijing | Division::Seoul => [rgb(0xf4f3ec), rgb(0x17181a)],
+            Division::Shanghai => letters::route(&station.routes[0]).map(rgb),
             Division::Paris => [rgb(0x17387f), rgb(0xf6f6f0)],
             _ => [dim(band, 0.8), rgb(0xf0ead6)],
         };
         // Slabs of marble, not white tiles, and its columns are clad in it.
         let (tile, steel) = match station.division {
             Division::Beijing => (rgb(0xd9d4c6), rgb(0xe4e0d4)),
+            // Panels of white enamel.
+            Division::Shanghai => (rgb(0xe9ecec), rgb(0xf0f1f0)),
+            // Glazed tiles, cream or pale green, and granite.
+            Division::Seoul => (
+                pick(&[0xe6dfca, 0xdfe3d6, 0xe9e4d8, 0xd8dfe0], 3),
+                rgb(0xc4c1ba),
+            ),
             // Milky white, and what frames the posters.
             Division::Paris => (rgb(0xf6f4ec), band),
             _ => (rgb(0xf1efe6), steel),
@@ -319,9 +327,9 @@ impl Works<'_> {
         // Paris's plates are as long as the name.
         let most = if self.is_paris() { 40 } else { 22 };
         let name = letters::shown(self.station.sign(self.era.year), most);
-        // Beijing's in letters that all can read, under its own.
-        let beijing = self.station.division == Division::Beijing;
-        let under = beijing.then(|| letters::shown(&self.station.name, 22));
+        // In letters that all can read, under its own.
+        let two = self.plan.city.has_two_scripts();
+        let under = two.then(|| letters::shown(&self.station.name, 22));
         let own_band = self.station.division == Division::Ind;
         let height = match () {
             _ if own_band => 0.2,
@@ -361,7 +369,7 @@ impl Works<'_> {
                 along: up(dir, 0.0),
                 out: up(wall.inward, 0.0),
             };
-            let deep = if beijing { 0.24 } else { 0.13 };
+            let deep = if two { 0.24 } else { 0.13 };
             let half = Vec2::new(wide / 2.0, height / 2.0 + deep);
             let [ground, ink] = self.look.tablet.map(|c| dim(c, l));
             if !own_band {
@@ -709,7 +717,7 @@ impl Works<'_> {
             );
             let mid = up(p, (low + top) / 2.0);
             let tall = (top - low) / 2.0;
-            if self.station.division == Division::Beijing {
+            if self.plan.city.has_two_scripts() {
                 let half = Vec3::new(0.17, tall, 0.17);
                 self.plain
                     .block(mid, along, half, dim(steel, Light::WALL), STANDING);

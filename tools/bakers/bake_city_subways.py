@@ -7,7 +7,7 @@
 `CITY fetch CACHE` downloads the sources (about 2 minutes, 180 MB kept): the lines, their stations
 in order and the years they opened from Wikidata, the tracks, streets and buildings from an Overture
 Maps release (OSM's, for the most part), the ground from Copernicus GLO-30, and for signs in Chinese
-their letters from Noto Sans SC. `CITY bake CACHE` lays the stations out with New York's planner
+or Korean their letters from Noto Sans. `CITY bake CACHE` lays the stations out with New York's planner
 (subway_plan.py) in about three minutes. See data/README.md.
 """
 
@@ -15,6 +15,7 @@ import argparse
 import collections
 import json
 import math
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -42,7 +43,7 @@ GROUND_TILE = "Copernicus_DSM_COG_10_N{:02d}_00_E{:03d}_00_DEM"
 WIKIDATA = "https://query-next.wikidata.org/sparql"
 FONT_URL = (
     "https://raw.githubusercontent.com/notofonts/noto-cjk/"
-    "f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf"
+    "f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/{0}/NotoSans{0}-Bold.otf"
 )
 # How many squares a letter is each way.
 LETTER = 24
@@ -72,7 +73,7 @@ def ask(query):
 @traced
 def fetch_lines(path, city):
     """The stations of the lines, their places, names, neighbours and opening days."""
-    lines = " ".join(f"wd:{line.items[0]}" for line in city.lines)
+    lines = " ".join(f"wd:{item}" for line in city.lines for item in line.items)
     stations = ask(f"SELECT ?s ?c ?line WHERE {{ VALUES ?line {{{lines}}} ?s wdt:P81 ?line; wdt:P625 ?c }}")
     of = "VALUES ?s {" + " ".join(sorted({f"wd:{r['s']}" for r in stations})) + "}"
     tongues = ",".join(f'"{k}"' for k in (*city.signs, city.latin) if k)
@@ -118,7 +119,7 @@ def fetch(cache, city):
     jobs = [lambda: fetch_lines(cache / "lines.json", city), lambda: fetch_ground(cache / "ground.npy", city)]
     jobs += [lambda k=k: fetch_overture(k, cache / f"{k}.parquet", city.box) for k in OVERTURE]
     if city.words:
-        jobs.append(lambda: urllib.request.urlretrieve(FONT_URL, cache / "font.otf"))
+        jobs.append(lambda: urllib.request.urlretrieve(FONT_URL.format(city.font), cache / "font.otf"))
     with ThreadPoolExecutor(len(jobs)) as pool:
         for job in [pool.submit(job) for job in jobs]:
             job.result()
@@ -128,8 +129,9 @@ class Stop:
     """A station as Wikidata has it, whatever the lines that stop there."""
 
     def __init__(self, names, place, opened, city):
-        self.sign = next((names[k] for k in city.signs if k in names), "").removesuffix("站")
-        self.name = names.get(city.latin, self.sign).removesuffix(" station").removesuffix(" Station")
+        self.sign = next((names[k] for k in city.signs if k in names), "").removesuffix("站").removesuffix("역")
+        # "Gangnam station", "Express Bus Terminal Station, Seoul", "Seongnam Station (Gyeonggi)".
+        self.name = re.sub(r" [Ss]tation(, \w+| \(\w+\))?$", "", names.get(city.latin, self.sign)).replace("–", "-")
         self.sign, self.name = city.named.get(self.sign, (self.sign, self.name))
         # The years it opened on one line after another.
         self.place, self.opened = place, sorted(opened)
@@ -157,6 +159,18 @@ def read_stops(found, city):
 @traced
 def way(line, stops, beside, skip=()):
     """The line's open stations from one end to the other."""
+    is_open = lambda s: stops[s].first <= LAST_YEAR and stops[s].sign not in skip  # noqa: E731
+    if line.order:
+        by_sign = collections.defaultdict(list)
+        for key, stop in stops.items():
+            by_sign[stop.sign].append(key)
+        best = []
+        for sign in line.order.split():
+            if not by_sign[sign]:
+                raise ValueError(f"no {sign} on {line.route}")
+            here = stops[best[-1]].place if best else stops[by_sign[sign][0]].place
+            best.append(min(by_sign[sign], key=lambda k: np.hypot(*(stops[k].place - here))))
+        return list(filter(is_open, best))
     near = collections.defaultdict(set)
     for row in beside:
         a, b = row["s"], row["to"]
@@ -176,7 +190,7 @@ def way(line, stops, beside, skip=()):
             best = path
     if not best:
         raise ValueError(f"no way along {line.route}")
-    return [s for s in best if stops[s].first <= LAST_YEAR and stops[s].sign not in skip]
+    return list(filter(is_open, best))
 
 
 @traced
@@ -198,10 +212,10 @@ class Tracks:
     """The mapped subway tracks: which pair of them a station is on."""
 
     @traced
-    def __init__(self, cache, city):
+    def __init__(self, cache, city, kinds=("subway",)):
         import pyarrow.parquet as pq
 
-        rows = pq.read_table(cache / "segment.parquet", filters=[("class", "=", "subway")])
+        rows = pq.read_table(cache / "segment.parquet", filters=[("class", "in", kinds)])
         self.rows, self.lines = rows.to_pylist(), []
         for row in self.rows:
             self.lines.append(city.frame.metres(shapely.from_wkb(row["geometry"])))
@@ -296,7 +310,10 @@ def lay_hall(p, first, second, platform_m, level, on=0, sides_m=0):
             strip = line.offset_curve(sign * (low + high) / 2).buffer((high - low) / 2, cap_style="flat")
             platforms.append(strip)
         try:
-            return Hall(platforms, [], level)
+            hall = Hall(platforms, [], level)
+            # On a bend a gap for two tracks can look as wide as New York's for three.
+            hall.tracks = [hall.tracks[0], hall.tracks[-1]]
+            return hall
         except ValueError:
             continue
     raise ValueError("no straight stretch")
@@ -315,16 +332,17 @@ def _corners(hall):
 def read_stations(cache, city):
     """The underground stations of every line, and the lines with the stops of theirs."""
     found = json.loads((cache / "lines.json").read_text())
-    stops, tracks = read_stops(found, city), Tracks(cache, city)
+    stops = read_stops(found, city)
+    mapped = {kinds: Tracks(cache, city, kinds.split()) for kinds in {line.tracks for line in city.lines}}
     listed = {row["s"] for row in found.get("listed", ())}
     points = collections.defaultdict(list)
     import pyarrow.parquet as pq
 
-    mapped = pq.read_table(cache / "infrastructure.parquet", filters=[("class", "=", "subway_station")])
-    for row in mapped.to_pylist():
+    named = pq.read_table(cache / "infrastructure.parquet", filters=[("class", "=", "subway_station")])
+    for row in named.to_pylist():
         name = (row.get("names") or {}).get("primary") or ""
         p = city.frame.metres(shapely.from_wkb(row["geometry"])).centroid
-        points[name.removesuffix("站")].append(np.array(p.coords[0]))
+        points[name.removesuffix("站").removesuffix("역")].append(np.array(p.coords[0]))
     colours = {row["line"]: row["c"] for row in found["colours"]}
     stations, lines, log, trunk = [], [], collections.Counter(), {}
     everywhere = city.skip.get("*", set())
@@ -332,8 +350,9 @@ def read_stations(cache, city):
     calls = collections.Counter(s for ln, path in zip(city.lines, ways) if not ln.branch_of for s in path)
     shared = {s for s, n in calls.items() if n > 1}
     for line, path in zip(city.lines, ways):
-        opened = years(path, shared, stops, city.opened.get(line.route, ()))
-        own = []
+        older = {s for s in path if stops[s].first < line.since}
+        opened = years(path, shared | older, stops, city.opened.get(line.route, ()))
+        own, tracks = [], mapped[line.tracks]
         for i, key in enumerate(path):
             stop = stops[key]
             if station := trunk.get((line.branch_of, key)):
@@ -470,10 +489,48 @@ def _also(station, city):
     if station["sign"] != station["name"]:
         also["zh"] = station["sign"]
     if station["name"] in city.was:
-        also["was"] = city.was[station["name"]]
+        year, name, *sign = city.was[station["name"]]
+        also["was"] = [year, name]
+        if sign:
+            also["was_zh"] = sign[0]
     if station["listed"]:
         also["listed"] = True
     return also
+
+
+def _grounds(rows):
+    """The ground each stair takes with the step before it, west to east: the shape, and the place of
+    its station and of itself in the lists."""
+    found, wide = [], math.cos(math.radians(rows[0]["at"][0]))
+    for i, row in enumerate(rows):
+        lat, lon = row["at"]
+        home = np.array([lon * wide, lat]) * 111_195
+        for k, stair in enumerate(row["stairs"]):
+            d = np.array(stair["dir"])
+            line = shapely.LineString([home + stair["at"] - d * 1.8, home + stair["at"] + d * 5.2])
+            found.append((line.buffer(1.5, cap_style="flat"), i, k))
+    return sorted(found, key=lambda f: f[0].bounds[0])
+
+
+@traced
+def part_stairs(rows):
+    """Takes away the stairs that stand in another station's, where two lines' lie on one another:
+    those of the station with the most. How many."""
+    gone, found = set(), _grounds(rows)
+    left = [len(row["stairs"]) for row in rows]
+    for n, (shape, i, k) in enumerate(found):
+        for other, j, m in found[n + 1 :]:
+            if other.bounds[0] > shape.bounds[2]:
+                break
+            if i == j or {(i, k), (j, m)} & gone or not shape.intersects(other):
+                continue
+            out = (i, k) if left[i] > left[j] else (j, m)
+            if left[out[0]] > 1:
+                gone.add(out)
+                left[out[0]] -= 1
+    for i, row in enumerate(rows):
+        row["stairs"] = [stair for k, stair in enumerate(row["stairs"]) if (i, k) not in gone]
+    return len(gone)
 
 
 @traced
@@ -496,12 +553,14 @@ def bake(cache, out, city):
     rows = [{**row, **also[row["stop"]]} for row in table(stations, city.frame)]
     shut = [row["name"] for row in rows if not (row["stairs"] and row["flights"])]
     rows = [row for row in rows if row["stairs"] and row["flights"]]
+    log["stairs in another station's taken away"] = part_stairs(rows)
     kept = {row["stop"] for row in rows}
     lines = [{**line, "stops": [s for s in line["stops"] if s in kept]} for line in lines]
     dumps = lambda row: json.dumps(row, separators=(",", ":"), ensure_ascii=False)  # noqa: E731
     parts = [f'"{k}":[\n' + ",\n".join(map(dumps, of)) + "\n]" for k, of in (("lines", lines), ("stations", rows))]
     if city.words:
-        parts.append('"letters":' + dumps(letters([s["sign"] for s in stations], city.words, cache / "font.otf")))
+        names = [s["sign"] for s in stations] + [name for was in city.was.values() for name in was[2:]]
+        parts.append('"letters":' + dumps(letters(names, city.words, cache / "font.otf")))
     out.write_text("{" + ",\n".join(parts) + "}\n")
     print(len(rows), "stations:", ", ".join(f"{n} {what}" for what, n in log.items()), "left out with no way in:", shut)
 

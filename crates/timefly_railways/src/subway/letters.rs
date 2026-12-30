@@ -1,10 +1,10 @@
 //! Letters five squares wide and seven high, as a mosaic's setter or a stencil makes them, with
-//! the marks over and under French ones, and Beijing's Chinese ones in finer squares.
+//! the marks over and under French ones, and Chinese and Korean ones in finer squares.
 
 use bevy_math::{Vec2, Vec3};
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::transport::subway::Station;
 use timefly_core::transport::subway::cities::{self, LETTER};
-use timefly_core::transport::subway::{Division, Station};
 
 use super::paint::{Colour, Paint};
 
@@ -256,10 +256,10 @@ pub(super) fn lines(routes: &[String]) -> Vec<&String> {
     all.filter(new).map(|(_, r)| r).collect()
 }
 
-/// A station's name as its signs have it: Beijing's in both its languages where there is room.
+/// A station's name as its signs have it, in both their scripts where there is room.
 pub(super) fn both(station: &Station, most: usize, year: CalendarYear) -> String {
     let name = shown(station.sign(year), most);
-    if station.division != Division::Beijing {
+    if !station.division.city().has_two_scripts() {
         return name;
     }
     let both = format!("{name} {}", station.name.to_uppercase());

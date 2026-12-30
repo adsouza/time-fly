@@ -65,7 +65,8 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
     let shape = Shape::of(stock);
     let colours = match stock {
         Stock::LowV | Stock::Standard => return None,
-        Stock::Changchun | Stock::BeijingB => return Some(stripes(&shape, route)),
+        Stock::SeoulFirst => return Some(numbers(&shape, route)),
+        _ if shape.city().has_two_scripts() => return Some(stripes(&shape, route)),
         _ if shape.city() == City::Paris => return Some(numbers(&shape, route)),
         Stock::R9 => [rgb(BLACK), rgb(0xf3efe0)],
         _ if era.black_signs() => letters::route(route).map(rgb),
@@ -123,16 +124,18 @@ pub fn signs(stock: Stock, route: &str, era: Era) -> Option<Signs> {
     })
 }
 
-/// What marks a train of Beijing's line `route`: a stripe of its colour round every car, and today
-/// its number and its name.
+/// What marks a train of line `route` in Beijing, Shanghai or Seoul: a stripe of its colour round
+/// every car, up to the windows of Seoul's older ones, and today its number and its name.
 fn stripes(shape: &Shape, route: &str) -> Signs {
     let colours = letters::route(route).map(rgb);
-    let [low, high] = [0.34, 0.52];
+    let old_seoul = shape.stock == Stock::SeoulOld;
+    let [low, high] = if old_seoul { [-0.1, 0.8] } else { [0.34, 0.52] };
     let (at, half) = ((low + high) / 2.0, (high - low) / 2.0);
     let (mut front, mut side) = (Paint::default(), Paint::default());
     let board = shape.front_board();
     let across = Vec2::new(shape.side_m * 0.985, half);
-    board.panel(&mut front, Vec2::Y * 0.62, across, 0.016, colours[0]);
+    let y = if old_seoul { at } else { 0.62 };
+    board.panel(&mut front, Vec2::Y * y, across, 0.016, colours[0]);
     let modern = shape.stock.modern();
     if modern {
         let ahead = Board {
@@ -171,7 +174,12 @@ fn stripes(shape: &Shape, route: &str) -> Signs {
                 };
                 ahead.disc(&mut side, at - Vec2::X * 0.36, 0.082, route, colours);
                 let ink = dim(rgb(0xffa51f), 1.3);
-                ahead.write(&mut side, "号线", at + Vec2::X * 0.1, 0.1, 0.006, ink);
+                let words = if shape.city() == City::Seoul {
+                    "호선"
+                } else {
+                    "号线"
+                };
+                ahead.write(&mut side, words, at + Vec2::X * 0.1, 0.1, 0.006, ink);
             }
         }
     }
@@ -181,8 +189,8 @@ fn stripes(shape: &Shape, route: &str) -> Signs {
     }
 }
 
-/// The number of Paris's line `route` on the front of its trains: white on a dark plate at first,
-/// then in the line's colour, and today on the sides as well.
+/// The number of the line `route` on the front of Paris's trains, and of Seoul's first: white on a
+/// dark plate at first, then in the line's colour, and today on the sides as well.
 fn numbers(shape: &Shape, route: &str) -> Signs {
     let (mut front, mut side) = (Paint::default(), Paint::default());
     let colours = letters::route(route).map(rgb);
@@ -192,7 +200,10 @@ fn numbers(shape: &Shape, route: &str) -> Signs {
         ..board
     };
     let at = Vec2::new(0.0, 1.98);
-    if matches!(shape.stock, Stock::Teak | Stock::Sprague) {
+    if matches!(
+        shape.stock,
+        Stock::Teak | Stock::Sprague | Stock::SeoulFirst
+    ) {
         board.panel(&mut front, at, Vec2::splat(0.17), 0.045, rgb(0x1d2c4c));
         ahead.disc(&mut front, at, 0.15, route, [rgb(0x1d2c4c), rgb(0xf3efe0)]);
     } else {

@@ -19,6 +19,7 @@ mod paint;
 mod paris;
 mod posters;
 pub mod raised;
+mod seoul;
 mod street;
 pub mod trains;
 mod vault;
@@ -348,7 +349,8 @@ impl Plan {
                 vaulted: false,
                 roofed: match plan.city {
                     City::NewYork => false,
-                    City::Beijing => true,
+                    City::Beijing | City::Shanghai => true,
+                    City::Seoul => seoul::has_canopy(era.year, index),
                     City::Paris => index == 0 && paris::has_kiosk(station, era.year),
                 },
             };

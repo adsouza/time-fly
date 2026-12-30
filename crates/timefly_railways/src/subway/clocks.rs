@@ -137,8 +137,11 @@ fn when(row: &Row) -> String {
         (City::NewYork, 0) => "NOW".to_owned(),
         (City::NewYork, m) => format!("{m} MIN"),
         // "Coming in".
-        (City::Beijing, 0) => "进站".to_owned(),
-        (City::Beijing, m) => format!("{m}分钟"),
+        (City::Beijing | City::Shanghai, 0) => "进站".to_owned(),
+        (City::Beijing | City::Shanghai, m) => format!("{m}分钟"),
+        // "Arriving".
+        (City::Seoul, 0) => "도착".to_owned(),
+        (City::Seoul, m) => format!("{m}분"),
         (City::Paris, m) => format!("{m:02} MN"),
     }
 }

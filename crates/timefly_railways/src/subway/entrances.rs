@@ -5,7 +5,7 @@
 use bevy_math::{DVec3, Vec3Swizzles};
 
 use super::street::{LAMPS_M, ROOF_M, ROOF_THICK_M};
-use super::{City, Plan, Run, city_hall, paris};
+use super::{City, Plan, Run, city_hall, paris, seoul};
 
 /// The sign comes up as the fly comes from the farther to the nearer of these distances (m).
 const COMES_M: [f64; 2] = [250.0, 180.0];
@@ -44,6 +44,7 @@ impl Plan {
             _ if run.roofed => ROOF_M + ROOF_THICK_M,
             _ if self.has_kiosks() => city_hall::RIDGE_M,
             City::Paris => paris::HIGH_M,
+            City::Seoul => seoul::HIGH_M,
             _ => LAMPS_M,
         };
         let street = self.runs.iter().filter(|r| r.street.is_some());

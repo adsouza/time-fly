@@ -44,6 +44,8 @@ static TABLE: LazyLock<Table> = LazyLock::new(|| {
     let tables = [
         include_str!("../../../../../data/railways/beijing_subway.json"),
         include_str!("../../../../../data/railways/paris_subway.json"),
+        include_str!("../../../../../data/railways/shanghai_subway.json"),
+        include_str!("../../../../../data/railways/seoul_subway.json"),
     ];
     let mut all = Table {
         lines: Vec::new(),
@@ -94,19 +96,25 @@ pub fn city_of(route: &str) -> City {
     match route.get(..2) {
         Some("BJ") => City::Beijing,
         Some("PA") => City::Paris,
+        Some("SH") => City::Shanghai,
+        Some("SL") => City::Seoul,
         _ => City::NewYork,
     }
 }
 
-/// A Chinese letter's squares from the top row, the leftmost the highest of [`LETTER`] bits.
+/// A Chinese or Korean letter's squares from the top row, the leftmost the highest of [`LETTER`] bits.
 pub fn letter(c: char) -> Option<&'static [u32; LETTER]> {
     LETTERS.get(&c)
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::openings;
     use super::*;
     use crate::deep_time::CalendarYear;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+    use crate::region::frame::RegionFrame;
+    use bevy_math::DVec2;
 
     fn of(city: City) -> Vec<Station> {
         let own = |s: &Station| s.division.city() == city;
@@ -142,7 +150,7 @@ mod tests {
                 assert!(line(route).expect("a line").stops.contains(&s.stop));
             }
         }
-        assert_eq!(lines().iter().filter(|l| l.round).count(), 2);
+        assert_eq!(lines().iter().filter(|l| l.round).count(), 4);
     }
 
     #[test]
@@ -151,6 +159,27 @@ mod tests {
             for hall in &s.halls {
                 assert_eq!(hall.tracks.len(), 2, "{}", s.name);
                 assert!(hall.tracks[1] - hall.tracks[0] > 2.8, "{}", s.name);
+            }
+        }
+    }
+
+    #[test]
+    fn no_stair_stands_in_another_stations() {
+        for city in City::ALL.into_iter().filter(|c| *c != City::NewYork) {
+            let [lat, lon] = city.middle();
+            let center = geo_to_render(latlon_to_geo(lat, lon));
+            let basis = RegionFrame { center }.basis();
+            let year = CalendarYear::PRESENT;
+            let all = openings(&basis, year, DVec2::ZERO, 60_000.0);
+            assert!(all.len() > 1_000, "{city:?}: {}", all.len());
+            for (i, stair) in all.iter().enumerate() {
+                // Down its middle, from before the top step to the end of the opening.
+                for m in 0..=12 {
+                    let p = stair.top + stair.along * (f64::from(m) / 2.0 - 1.2);
+                    let other = all.iter().enumerate();
+                    let mut other = other.filter(|(j, o)| *j != i && o.in_the_way(p, 0.0));
+                    assert!(other.next().is_none(), "{city:?}: {}", stair.top);
+                }
             }
         }
     }
@@ -204,10 +233,45 @@ mod tests {
     }
 
     #[test]
-    fn every_letter_of_every_chinese_name_has_a_shape() {
-        for s in of(City::Beijing) {
-            let name = s.zh.as_deref().expect("a Chinese name");
-            for c in name.chars().filter(|c| !c.is_ascii()) {
+    fn seouls_first_line_was_its_only_one_in_1974() {
+        let count = |year, route: &str| {
+            let open = open(City::Seoul, year);
+            open.iter().filter(|r| *r == route).count()
+        };
+        assert!(open(City::Seoul, 1973).is_empty());
+        assert_eq!((count(1974, "SL1"), open(City::Seoul, 1974).len()), (9, 9));
+        let then = open(City::Seoul, 1991);
+        assert!(
+            then.iter()
+                .all(|r| ["SL1", "SL2", "SL3", "SL4"].contains(&r.as_str()))
+        );
+        assert!(count(2026, "SL5") > 40 && count(2026, "SL9") > 30);
+        // The station by the old stadium is called after the park there now.
+        let stations = of(City::Seoul);
+        let park = stations
+            .iter()
+            .find(|s| s.name.starts_with("Dongdaemun History"));
+        let park = park.expect("the park");
+        assert_eq!(park.sign(CalendarYear(1991)), "동대문운동장");
+        assert_eq!(park.sign(CalendarYear(2026)), "동대문역사문화공원");
+    }
+
+    #[test]
+    fn shanghai_has_its_metro_only_now() {
+        assert!(open(City::Shanghai, 1991).is_empty());
+        assert!(open(City::Shanghai, 2026).len() > 380);
+    }
+
+    #[test]
+    fn every_letter_of_every_name_in_two_scripts_has_a_shape() {
+        let both = City::ALL.into_iter().filter(|c| c.has_two_scripts());
+        for s in both.flat_map(of) {
+            let name = s.zh.clone().expect("a name in the city's script");
+            let was = s.was_zh.clone().unwrap_or_default();
+            for c in (name.clone() + &was)
+                .chars()
+                .filter(|c| c.is_alphabetic() && !c.is_ascii())
+            {
                 let inked = letter(c).map_or(0, |rows| rows.iter().map(|r| r.count_ones()).sum());
                 assert!((20..500).contains(&inked), "{c} in {name}");
             }

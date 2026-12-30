@@ -170,7 +170,7 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
     };
     let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
     let folk = Folk {
-        skin: if city == City::Beijing {
+        skin: if city.has_two_scripts() {
             [0.0, 0.35]
         } else {
             [0.0, 1.0]
@@ -286,8 +286,9 @@ fn leaves(place: &Place, spine: [f32; 2], half: Vec2, fold: f32, lean: f32) -> [
 pub(super) fn press(city: City) -> StreetVoice {
     match city {
         City::NewYork => StreetVoice::AmericanEnglish,
-        City::Beijing => StreetVoice::ChineseSimplified,
+        City::Beijing | City::Shanghai => StreetVoice::ChineseSimplified,
         City::Paris => StreetVoice::EuropeanFrench,
+        City::Seoul => StreetVoice::Korean,
     }
 }
 

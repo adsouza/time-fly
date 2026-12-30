@@ -63,6 +63,7 @@ pub(super) fn station() -> Station {
         stop: "city-hall-1904".to_owned(),
         zh: None,
         was: None,
+        was_zh: None,
         listed: false,
         division: Division::Irt,
         routes: Vec::new(),

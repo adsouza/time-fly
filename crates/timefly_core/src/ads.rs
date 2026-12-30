@@ -6,6 +6,7 @@
 
 mod fr;
 pub mod kiosks;
+mod ko;
 pub mod posters;
 mod zh;
 
@@ -60,7 +61,8 @@ impl City {
     pub fn language(self) -> SignLanguage {
         match self {
             City::NewYork => SignLanguage::English,
-            City::Beijing => SignLanguage::ChineseSimplified,
+            City::Beijing | City::Shanghai => SignLanguage::ChineseSimplified,
+            City::Seoul => SignLanguage::Korean,
             City::Paris => SignLanguage::French,
         }
     }
@@ -68,7 +70,7 @@ impl City {
     fn region(self) -> ShopRegions {
         match self {
             City::NewYork => ShopRegions::NORTH_AMERICA,
-            City::Beijing => ShopRegions::EAST_ASIA,
+            City::Beijing | City::Shanghai | City::Seoul => ShopRegions::EAST_ASIA,
             City::Paris => ShopRegions::FRANGISTAN,
         }
     }
@@ -473,7 +475,8 @@ impl Ad {
     pub fn words(&self, city: City) -> [&'static str; 2] {
         let lines: &[(&str, &'static str)] = match city {
             City::NewYork => return [self.name(), self.line],
-            City::Beijing => &zh::LINES,
+            City::Beijing | City::Shanghai => &zh::LINES,
+            City::Seoul => &ko::LINES,
             City::Paris => &fr::LINES,
         };
         let shop = self.shop().map(|(id, _)| shop_name(id, city.language()));
@@ -626,6 +629,21 @@ mod tests {
             names.sort_unstable();
             names.dedup();
             assert!(names.len() >= 12, "{year:?}: {}", names.len());
+        }
+    }
+
+    #[test]
+    fn seouls_ads_are_in_korean() {
+        for (name, _) in ko::LINES {
+            assert!(ADS.iter().any(|a| a.name() == name), "{name}");
+        }
+        let hangul = |s: &str| s.chars().any(|c| ('가'..='힣').contains(&c));
+        for ad in &ADS {
+            let [_, line] = ad.words(City::Seoul);
+            assert!(hangul(line) && line.chars().count() <= 22, "{line}");
+        }
+        for year in [1974, 1991, 2026].map(CalendarYear) {
+            assert_eq!(sheet(year, City::Seoul).len(), PLACES);
         }
     }
 
