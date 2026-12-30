@@ -45,7 +45,8 @@
 //! out those in drawn water, never the whole district. Lattice sites already keep
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
-use std::collections::BTreeSet;
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, BinaryHeap};
 
 use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use crate::deep_time::YearCe;
@@ -812,10 +813,117 @@ fn port_district(
         .map(|(_, ab)| ab)
 }
 
+/// The last count of a city's people before its garden suburbs ([`GARDEN_SUBURBS_FROM_CE`]).
+const BEFORE_SUBURBS_CE: f64 = 1950.0;
+/// How near (km) its recorded city's point a footprint of the same name stands.
+const SAME_CITY_KM: f64 = 20.0;
+
+/// A step over ground nobody built on costs this many times one through the city. The broad river
+/// off Montreal kept Longueuil a village until its bridges filled with commuters.
+const GAP_FACTOR: u32 = 10;
+
+/// The districts `fp`'s city covered before its garden suburbs: those nearest its point by the way
+/// through the city ([`way_from_centre`]), until they hold its people of [`BEFORE_SUBURBS_CE`] at
+/// the density its own outline had then ([`super::footprint::density_per_ha`]). Montreal's Plateau
+/// and Rosemont stood as detached houses on lawns in 1991, and the city looked smaller than in
+/// 1929 (Tony, 2026-12-30).
+fn before_suburbs(fp: &CityFootprint, districts: &[([i32; 2], District)]) -> BTreeSet<[i32; 2]> {
+    let point = render_to_geo(RenderDir(fp.frame.center)).0;
+    let near = (SAME_CITY_KM / crate::geo::EARTH_RADIUS_KM).cos();
+    let people = crate::settlement::recorded::shipped_cities()
+        .iter()
+        .filter(|c| c.name == fp.name && c.centre.0.dot(point) > near)
+        // A city that moved has a record for each of its centres; only the last has this year.
+        .find_map(|c| c.people_in(YearCe(BEFORE_SUBURBS_CE)));
+    people.map_or_else(BTreeSet::new, |people| {
+        nearest_holding(fp, districts, people)
+    })
+}
+
+/// The districts of `fp` nearest its point that hold `people` at a pre-war city's density.
+fn nearest_holding(
+    fp: &CityFootprint,
+    districts: &[([i32; 2], District)],
+    people: f64,
+) -> BTreeSet<[i32; 2]> {
+    let ways = way_from_centre(fp);
+    let mut outward: Vec<_> = districts
+        .iter()
+        .map(|&([a, b], d)| {
+            let cells = (0..DISTRICT_CELLS.pow(2)).filter(|bit| d.mask >> bit & 1 == 1);
+            let way: u64 = cells
+                .map(|bit| {
+                    let i = a as u32 * DISTRICT_CELLS + bit % DISTRICT_CELLS;
+                    let j = b as u32 * DISTRICT_CELLS + bit / DISTRICT_CELLS;
+                    u64::from(ways[(j * fp.side() + i) as usize])
+                })
+                .sum();
+            let built = d.mask.count_ones();
+            (way / u64::from(built.max(1)), [a, b], built)
+        })
+        .collect();
+    outward.sort_unstable();
+    let cell_ha = fp.cell_m.powi(2) / 1e4;
+    let mut left_ha = people / super::footprint::density_per_ha(Style::Modern);
+    outward
+        .into_iter()
+        .take_while(|&(_, _, built)| {
+            let ha = f64::from(built) * cell_ha;
+            let whole = left_ha >= 0.5 * ha;
+            left_ha -= ha;
+            whole
+        })
+        .map(|(_, ab, _)| ab)
+        .collect()
+}
+
+/// How far each cell of `fp` lies from its point by the easiest way, in tenths of a cell: straight
+/// or slantwise from cell to cell, [`GAP_FACTOR`] times as far where nothing is built.
+fn way_from_centre(fp: &CityFootprint) -> Vec<u32> {
+    let side = fp.side();
+    let mut ways = vec![u32::MAX; fp.cells.len()];
+    let mut heap = BinaryHeap::from([Reverse((0, fp.half, fp.half))]);
+    while let Some(Reverse((way, i, j))) = heap.pop() {
+        if i >= side || j >= side || way >= ways[(j * side + i) as usize] {
+            continue;
+        }
+        ways[(j * side + i) as usize] = way;
+        for (di, dj) in [
+            (-1, -1),
+            (0, -1),
+            (1, -1),
+            (-1, 0),
+            (1, 0),
+            (-1, 1),
+            (0, 1),
+            (1, 1),
+        ] {
+            let (Some(i), Some(j)) = (i.checked_add_signed(di), j.checked_add_signed(dj)) else {
+                continue;
+            };
+            if i >= side || j >= side {
+                continue;
+            }
+            let cell = (j * side + i) as usize;
+            let step = if di != 0 && dj != 0 { 14 } else { 10 };
+            let step = if fp.cells[cell] == 0 {
+                step * GAP_FACTOR
+            } else {
+                step
+            };
+            if way + step < ways[cell] {
+                heap.push(Reverse((way + step, i, j)));
+            }
+        }
+    }
+    ways
+}
+
 /// The districts of `fp` laid as garden suburbs in `year`, by their index: those that
 /// [`District::suburban`] says and no tower of a survey stands in, all those past
 /// [`INNER_CITY_M`], and any knot of built-up districts out among them that isn't the city's
-/// centre or close to it ([`INNER_KNOT_DISTRICTS`]). A single district just past the cut-off stood as a square of
+/// centre or close to it ([`INNER_KNOT_DISTRICTS`]). What the city covered before the suburbs
+/// stays built up ([`before_suburbs`]). A single district just past the cut-off stood as a square of
 /// terraces a kilometre or two wide in the middle of the houses (Nairobi in 1991, 2026-12-23;
 /// 2,600 such squares round 263 cities at that stop).
 fn suburbs(
@@ -831,8 +939,12 @@ fn suburbs(
         let [u, v] = district_local(fp, ab);
         u.hypot(v)
     };
+    let old = before_suburbs(fp, districts);
     let (mut suburbs, mut built_up) = (BTreeSet::new(), BTreeSet::new());
     for &(ab, district) in districts {
+        if old.contains(&ab) {
+            continue;
+        }
         let distance = from_centre(ab);
         // Office towers stand downtown, however low their district's coreness.
         let downtown = || {
@@ -860,8 +972,16 @@ fn suburbs(
             .iter()
             .map(|&ab| from_centre(ab))
             .fold(f64::MAX, f64::min);
-        let central =
-            nearest <= CENTRE_M || (nearest <= INNER_KNOT_M && knot.len() >= INNER_KNOT_DISTRICTS);
+        // What touches the old city is more of it.
+        let joined = knot.iter().any(|&[a, b]| {
+            nearest <= INNER_CITY_M
+                && [[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]]
+                    .iter()
+                    .any(|beside| old.contains(beside))
+        });
+        let central = joined
+            || nearest <= CENTRE_M
+            || (nearest <= INNER_KNOT_M && knot.len() >= INNER_KNOT_DISTRICTS);
         if !central {
             suburbs.extend(knot);
         }
