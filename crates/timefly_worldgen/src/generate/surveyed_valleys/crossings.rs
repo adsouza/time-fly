@@ -16,10 +16,13 @@ const TARN_LEVEL_M: f32 = 341.;
 const RIVER_GRADE: f32 = 2e-5;
 
 const RECORD: usize = 24 + 2 + 81 * 81 * 2;
-const DATA: &[u8] = include_bytes!("../../../../../data/landmarks/sites/bridge-valleys.bin");
+
+fn data() -> &'static [u8] {
+    timefly_core::packed::bytes("landmarks/sites/bridge-valleys.bin")
+}
 
 fn survey(name: &str, centre: [f64; 2]) -> Option<Survey> {
-    let row = DATA
+    let row = data()
         .as_chunks::<RECORD>()
         .0
         .iter()
@@ -768,7 +771,7 @@ mod tests {
             ("old-london", 140., 9.),
             ("avignon", 451., 14.),
         ];
-        assert_eq!(DATA.len(), (cases.len() + 2) * RECORD);
+        assert_eq!(data().len(), (cases.len() + 2) * RECORD);
         for name in ["millau-viaduct", "pont-du-gard"] {
             assert!(survey(name, [0.; 2]).is_some());
         }

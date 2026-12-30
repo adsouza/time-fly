@@ -145,21 +145,34 @@ pub fn installed_tables() -> Option<&'static InstalledTables> {
     INSTALLED.get()
 }
 
+/// The table at `path`, which must be in the build's manifest. It is looked up at each call, so a
+/// caller keeps what it makes of it; for the core's own, see `packed_bytes!`.
+pub fn bytes(path: &'static str) -> &'static [u8] {
+    if let Some(tables) = installed_tables() {
+        return tables.get(path).expect("table in the build manifest");
+    }
+    #[cfg(all(feature = "test-tables", not(target_arch = "wasm32")))]
+    {
+        assert!(index_of(path).is_some(), "{path} is not a fetched table");
+        crate::testkit::test_table(path)
+    }
+    #[cfg(not(all(feature = "test-tables", not(target_arch = "wasm32"))))]
+    panic!("the game starts with a complete table set")
+}
+
+/// Gives a text table when asked, for lists of tables that are only read once installed.
+pub type Text = fn() -> &'static str;
+
+/// [`bytes`] of a table that is text.
+pub fn text(path: &'static str) -> &'static str {
+    std::str::from_utf8(bytes(path)).expect("a text table is UTF-8")
+}
+
 /// Resolve once per call site. Some callers read the coast mask in a hot loop.
 macro_rules! packed_bytes {
     ($table:literal) => {{
         static AT: std::sync::OnceLock<&'static [u8]> = std::sync::OnceLock::new();
-        *AT.get_or_init(|| {
-            if let Some(tables) = $crate::packed::installed_tables() {
-                return tables.get($table).expect("table in the build manifest");
-            }
-            #[cfg(all(feature = "test-tables", not(target_arch = "wasm32")))]
-            {
-                $crate::testkit::test_table($table)
-            }
-            #[cfg(not(all(feature = "test-tables", not(target_arch = "wasm32"))))]
-            panic!("the game starts with a complete table set")
-        })
+        *AT.get_or_init(|| $crate::packed::bytes($table))
     }};
 }
 pub(crate) use packed_bytes;

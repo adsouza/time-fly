@@ -52,7 +52,7 @@ BAKES = ("globe", "tiles", "climate")
 # (`packed_bytes!("hydrology/islands.bin")`), by its folder.
 DATA = re.compile(
     r"\binclude_(?:bytes|str)!\s*\(\s*(?:concat!\s*\(\s*)?\"(?:\.\./)+data/(\w+)/"
-    r"|\bpacked_(?:bytes|text)!\s*\(\s*\"(\w+)/"
+    r"|\bpacked(?:_(?:bytes|text)!|::(?:bytes|text))\s*\(\s*\"(\w+)/"
 )
 
 

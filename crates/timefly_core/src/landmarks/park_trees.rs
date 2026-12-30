@@ -18,7 +18,7 @@ impl TreeMap {
     fn table(self) -> &'static [u8] {
         match self {
             Self::CentralPark => {
-                include_bytes!("../../../../data/landmarks/central_park_trees.bin")
+                crate::packed::packed_bytes!("landmarks/central_park_trees.bin")
             }
             Self::ElRetiro => include_bytes!("../../../../data/landmarks/el_retiro_trees.bin"),
             Self::HydePark => include_bytes!("../../../../data/landmarks/hyde_park_trees.bin"),

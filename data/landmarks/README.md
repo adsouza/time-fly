@@ -43,7 +43,7 @@ Dated footprints, building parts and point landmarks stream into settlement tile
 ## Surveyed sites
 
 `sites/` holds a site's surveyed geometry when it is too large for a stage's `params`, named by
-the stage's `site` param and compiled into the shell's generator: `machu-picchu.json` (model
+the stage's `site` param and read by its generator, the larger ones as [fetched tables](../fetched_tables.txt): `machu-picchu.json` (model
 `terraces`) is Machu Picchu's ground grid (8 m, heights over the entry's `height_m`, a cover
 letter per cell), its terrace and free-standing walls (`[x, z, top, bottom]` points) and its
 houses (outline, floor, foot and gable box), in the entry's model frame, from OpenStreetMap

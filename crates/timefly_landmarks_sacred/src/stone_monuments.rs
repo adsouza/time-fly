@@ -549,8 +549,8 @@ fn menhirs(
     use std::collections::BTreeMap;
     use std::sync::LazyLock;
     static FIELDS: LazyLock<BTreeMap<String, Vec<[f32; 2]>>> = LazyLock::new(|| {
-        serde_json::from_str(include_str!(
-            "../../timefly/assets/landmarks/carnac-menhirs.json"
+        serde_json::from_str(timefly_core::packed::text(
+            "landmarks/sites/carnac-menhirs.json",
         ))
         .expect("mapped Carnac fields parse")
     });
