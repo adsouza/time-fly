@@ -26,6 +26,10 @@ pub(super) const BORE_M: f32 = 3.5;
 pub(super) const OVER_STAIR_M: f32 = SPRING_M + 2.0;
 /// How high (m) over the street the entrances' roofs begin.
 pub(super) const EAVES_M: f32 = 2.45;
+/// How high (m) those roofs rise over their eaves, and the tips on them over the street.
+const DOME_M: f32 = 1.0;
+const FINIAL_M: f32 = 0.35;
+pub(super) const RIDGE_M: f32 = EAVES_M + DOME_M + FINIAL_M;
 
 /// Where the platform's vaults spring from the walls, and how much higher their crown is (m).
 const SPRING_M: f32 = 1.95;
@@ -1411,7 +1415,6 @@ fn over_stair(run: &Run) -> (f32, f32) {
 
 fn kiosk(iron: &mut Paint, globes: &mut Paint, run: &Run) {
     const SILL_M: f32 = 0.85;
-    const DOME_M: f32 = 1.0;
     let paint = rgb(0x3f4a40);
     let glass = rgb(0xaebfb8);
     let (half, length) = over_stair(run);
@@ -1503,7 +1506,7 @@ fn kiosk(iron: &mut Paint, globes: &mut Paint, run: &Run) {
     let tip = centre + Vec3::Y * DOME_M;
     iron.bar(
         tip - Vec3::Y * 0.05,
-        tip + Vec3::Y * 0.35,
+        tip + Vec3::Y * FINIAL_M,
         [0.06, 0.01],
         8,
         paint,
