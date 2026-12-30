@@ -1809,7 +1809,7 @@ fn shipped_inputs(
 /// blocks on empty paving (Tony's canal shot, 2026-12-23).
 #[test]
 fn venices_surveyed_houses_stand_by_their_canals() {
-    use timefly_core::settlement::city::venice;
+    use timefly_core::settlement::{architecture::Design, city::venice};
     use timefly_settlement::tiles::TileJob;
     let (_, source) = flat_present(45.4372, 12.3320);
     let key = SettlementTileKey { ix: 0, iz: 0 };
@@ -1835,6 +1835,10 @@ fn venices_surveyed_houses_stand_by_their_canals() {
             !source.works.within_canal(centre, axis, half, 0.0),
             "a house over the water at {centre}"
         );
+        // Its churches are of stone.
+        if Design::from_form(b.building.form).is_some_and(Design::is_church) {
+            continue;
+        }
         real += 1;
         plastered += usize::from(source.kits.family(b.kit).id == venice::FAMILY);
     }
