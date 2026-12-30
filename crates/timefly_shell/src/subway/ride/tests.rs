@@ -10,6 +10,7 @@ use crate::application::view::Underground;
 use crate::fly_camera::FlyState;
 use crate::railways::ElevatedLines;
 use crate::scene::obstacles::SubwayObstacles;
+use crate::scene::obstacles::mobile::Body;
 use crate::terrain::tests::scene::{region, scene_app};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::elevated;
@@ -67,16 +68,18 @@ impl Rider {
         rider
     }
 
-    /// The clock stands until the station is laid out, which takes a busy computer longer: the
-    /// same trains come first on every run.
+    /// The clock stands until the station is laid out and its first trains are drawn, which takes
+    /// a busy computer longer: the same trains come first on every run.
     fn wait_for_the_station(&mut self) {
         let start = std::time::Instant::now();
-        let laid = |app: &App| {
+        let mut cars = self.app.world_mut().query::<&Body>();
+        let mut ready = |app: &App| {
             let fly = app.world().resource::<FlyState>().pos_m;
-            app.world().resource::<Underground>().stations.contains(fly)
+            let laid = app.world().resource::<Underground>().stations.contains(fly);
+            laid && cars.iter(app.world()).next().is_some()
         };
-        while !laid(&self.app) {
-            assert!(start.elapsed().as_secs() < 60, "no station");
+        while !ready(&self.app) {
+            assert!(start.elapsed().as_secs() < 60, "no station with a train");
             self.step();
         }
         let mut clock = self.app.world_mut().resource_mut::<TimeUpdateStrategy>();
@@ -166,11 +169,14 @@ impl Rider {
         near.expect("a station").0
     }
 
-    /// Rides on until the doors open again: where that is.
+    /// Rides on until the doors open again: where that is. The train stands until the next station
+    /// is laid out, which may be many steps on a busy computer.
     fn ride(&mut self) -> &'static str {
+        let start = std::time::Instant::now();
         let mut stood = false;
         let mut last = self.fly();
-        for i in 0..6_000 {
+        let in_time = |i: &usize| *i < 6_000 || start.elapsed().as_secs() < 60;
+        for i in (0..).take_while(in_time) {
             self.step();
             let fly = self.fly();
             assert!(self.aboard(), "lost after {i} steps at {}", fly.pos_m);
@@ -200,9 +206,8 @@ fn a_ride_goes_from_station_to_station_under_the_ground_and_over_it() {
     let at = |stop: &str| way.iter().position(|w| *w == stop);
     let start = at("115").expect("it");
     let mut both = [false; 2];
-    // How long a busy machine takes to lay the station out decides which trains it sees, so
-    // several in a row may go one way.
-    for skipped in 0..12 {
+    // The tracks take turns, so the first three trains go both ways.
+    for skipped in 0..3 {
         let mut rider = Rider::at("115", 0, 2026);
         rider.board(skipped);
         assert_eq!(rider.here(), "115");
@@ -241,7 +246,8 @@ fn a_shuttle_goes_back_and_forth() {
 /// The Sea Beach line has no station of its own in the table, and turns back at its end.
 #[test]
 fn a_ride_goes_to_coney_island_and_back() {
-    for skipped in 0..5 {
+    // Its four tracks take turns, and the trains of one of them go there.
+    for skipped in 0..4 {
         let mut rider = Rider::at("R41", 0, 2026);
         rider.board(skipped);
         if rider.ride() == "D43" {

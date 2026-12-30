@@ -26,8 +26,15 @@ pub(super) fn eats_meat(kind: usize) -> bool {
     let bear =
         |k| k == modern::BASE + Animal::Grizzly as usize || k == FOSSIL_BEAR || k == SUN_BEAR;
     let rests = on_foot::RESTING.contains(&kind) && !bear(kind);
-    rests || kind == cenozoic::BASE + Species::TerrorBird as usize
+    rests || HUNTERS.contains(&kind)
 }
+
+/// The hunters that never rest as one of [`on_foot::RESTING`] does.
+const HUNTERS: [usize; 3] = [
+    cenozoic::BASE + Species::TerrorBird as usize,
+    cenozoic::BASE + Species::Megalania as usize,
+    modern::BASE + Animal::Perentie as usize,
+];
 
 /// Whether `kind` feeds at big kills: the hunters of the older stops, the cats, and the bears but
 /// for the cave bear, which lived on plants (Bocherens et al. 1994), and the sun bear, which
@@ -93,6 +100,8 @@ fn living(animal: Animal) -> Option<(f64, f64, Step)> {
         Animal::Gorilla => (0.75, 0.7, Step::KNUCKLES),
         Animal::Orangutan => (0.5, 0.6, Step::FISTS),
         Animal::Roo => (3., 1.5, Step::HOP),
+        Animal::Perentie => (0.6, 1.1, Step::LIZARD),
+        Animal::Tegu => (0.32, 1.2, Step::LIZARD),
         _ => return None,
     })
 }
@@ -103,6 +112,8 @@ fn fossil(species: Species) -> Option<(f64, f64, Step)> {
         Deinotherium | EarlyMammoth | SteppeMammoth | StraightTusk | Woolly | Mastodon
         | Columbian => (1.1, 0.3, Step::PILLARS),
         Megacerops | Rhino => (0.95, 0.45, Step::PILLARS),
+        // Not fast: it ran at some 3 m/s at most (Clemente et al. 2009).
+        Megalania => (0.8, 0.45, Step::LIZARD),
         Glyptodont => (0.45, 0.35, Step::PILLARS),
         Diprotodon | Moropus => (0.75, 0.45, Step::BEAR),
         Daeodon | Bison | Buffalo | Aurochs => (1., 0.55, Step::HOOVED),

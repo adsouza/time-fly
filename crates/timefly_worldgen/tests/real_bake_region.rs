@@ -7017,3 +7017,39 @@ fn the_hudson_has_turtles_on_its_rocks_and_whales_and_dolphins_on_the_real_bake(
     assert!((1..=6).contains(&seen["whale"]), "{seen:?}");
     assert!((2..=14).contains(&seen["dolphins"]), "{seen:?}");
 }
+
+/// Monitors rest on the real banks of rivers from Zambia and Egypt to Borneo, each kind on its own
+/// continent.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn monitors_live_on_the_banks_of_africa_and_asia_on_the_real_bake() {
+    use timefly_core::maritime::wildlife::{Animal, sighted};
+    use timefly_core::spatial::TileRect;
+    let hydro = past_pass(0.0, true);
+    let around = TileRect {
+        min_m: [-8_000.0; 2],
+        size_m: 16_000.0,
+    };
+    for (place, lat, lon, kind) in [
+        ("the Luangwa", -13.1, 31.79, Animal::NileMonitor),
+        ("the Okavango", -18.95, 22.5, Animal::NileMonitor),
+        ("Luxor", 25.7, 32.62, Animal::NileMonitor),
+        ("the Kinabatangan", 5.62, 118.55, Animal::WaterMonitor),
+        ("Colombo", 6.95, 79.95, Animal::WaterMonitor),
+        ("the Mekong", 12.5, 106.0, Animal::WaterMonitor),
+    ] {
+        let (grid, frame, _) = region_grid_with_water(lat, lon, 0.0, Some(&hydro), None);
+        let lizard = |a| matches!(a, Animal::NileMonitor | Animal::WaterMonitor);
+        let mut seen = sighted(&grid, &hydro, around);
+        seen.retain(|e| lizard(e.animal));
+        seen.sort_by(|a, b| a.centre.length().total_cmp(&b.centre.length()));
+        eprintln!("{place}: {}", seen.len());
+        for e in seen.iter().take(4) {
+            let at = frame.basis().local_to_dir(e.centre.x, e.centre.y);
+            let (lat, lon) = geo_to_latlon(render_to_geo(at));
+            eprintln!("  {lat:.4} {lon:.4}");
+        }
+        assert!(!seen.is_empty(), "{place}");
+        assert!(seen.iter().all(|e| e.animal == kind), "{place}");
+    }
+}

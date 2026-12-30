@@ -27,6 +27,7 @@ mod forts;
 mod france;
 mod garrisons;
 mod gulf_forts;
+mod ireland;
 mod japan;
 mod korea_forts;
 mod rohtas;
@@ -436,6 +437,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| france::build(s, id))
         .or_else(|| gulf_forts::build(s, id))
         .or_else(|| garrisons::build(s, id))
+        .or_else(|| ireland::build(s, id))
 }
 
 pub fn build_direct(

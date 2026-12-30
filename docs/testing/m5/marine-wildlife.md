@@ -75,16 +75,21 @@ The generic model appears from 5 million years ago in the Old World and
 [Crocodylus fossil record](https://pubmed.ncbi.nlm.nih.gov/21459152/).
 The lowland ranges are approximate and do not model past range shifts.
 
-## Water monitors
+## Monitors by the water
 
 In Bangkok, look round the lakes of Lumphini Park (13.7309, 100.5414, from the 1929 stop on) and
-along low banks of the Chao Phraya. They are two metres long, dark brown with rows of yellow spots
-over the back and pale rings down the tail, with a banded snout. One rests on the bank, walks
-down into the water, swims out with sweeps of its tail and comes back. Its tail bends in three
+along low banks of the Chao Phraya. Water monitors are two metres long, dark brown with rows of
+yellow spots over the back and pale rings down the tail, with a banded snout. One rests on the bank,
+walks down into the water, swims out with sweeps of its tail and comes back. Its tail bends in three
 places and a forked tongue flicks out every few seconds. In the park it walks on the drawn banks and
-swims at the drawn water. Nobody meets one outside greater Bangkok, or in the park before 1925.
+swims at the drawn water. There are none in the park before 1925.
 
-`animal_sheet` draws it alone (`ANIMAL_SHEET_ONLY=sea_WaterMonitor`).
+Elsewhere in tropical Asia, from Sri Lanka to Sulawesi and the Philippines, they are half as thick
+on low banks. By Africa's rivers and lakes and along the Nile look for Nile monitors: olive, with
+rows of yellow rings, and dark bars across a yellow belly. Neither lives in India's west, New Guinea,
+the Sahara or the Kalahari.
+
+`animal_sheet` draws each alone (`ANIMAL_SHEET_ONLY=sea_WaterMonitor` or `sea_NileMonitor`).
 
 ## Checks
 

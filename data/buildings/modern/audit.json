@@ -31887,17 +31887,91 @@
         "fitted": 2,
         "wings": 17
       }
+    },
+    "model-bunratty": {
+      "first_pack": 4765,
+      "packs": 1,
+      "buildings": 2256,
+      "heights": {
+        "reported": 0,
+        "floors": 26,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2247,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 9,
+        "fitted": 7,
+        "wings": 37
+      }
+    },
+    "model-blarney": {
+      "first_pack": 4766,
+      "packs": 1,
+      "buildings": 11726,
+      "heights": {
+        "reported": 0,
+        "floors": 352,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11287,
+        "default": 123,
+        "podium": 5,
+        "part_floors": 21
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 16,
+        "fitted": 13,
+        "wings": 58
+      }
+    },
+    "model-trim": {
+      "first_pack": 4767,
+      "packs": 1,
+      "buildings": 7352,
+      "heights": {
+        "reported": 0,
+        "floors": 791,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6284,
+        "default": 302
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 9,
+        "fitted": 6,
+        "wings": 31
+      }
+    },
+    "model-cashel": {
+      "first_pack": 4768,
+      "packs": 1,
+      "buildings": 5277,
+      "heights": {
+        "reported": 2487,
+        "floors": 172,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2560,
+        "default": 74
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 20
+      }
     }
   },
-  "buildings": 61193658,
-  "records": 62244214,
-  "bytes": 538416387,
+  "buildings": 61220269,
+  "records": 62270958,
+  "bytes": 538638198,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 357874,
-    "conflicts": 126432,
-    "fitted": 95999,
-    "wings": 448675
+    "large": 357959,
+    "conflicts": 126471,
+    "fitted": 96029,
+    "wings": 448821
   }
 }
