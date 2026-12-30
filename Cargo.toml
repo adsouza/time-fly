@@ -120,6 +120,14 @@ inherits = "dev"
 opt-level = 0
 debug = false
 
+# But for what unpacks the world tables: unoptimized, it took a fifth to a third of every test that
+# builds a town.
+[profile.ci-test.package.ruzstd]
+opt-level = 3
+
+[profile.ci-test.package.twox-hash]
+opt-level = 3
+
 # The core real-data tests generate terrain and hydrology for hundreds of locations.
 # Optimize the simulation and its dependencies while keeping dev's runtime checks.
 [profile.real-data]
