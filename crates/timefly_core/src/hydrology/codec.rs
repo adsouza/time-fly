@@ -14,7 +14,7 @@ use crate::deep_time::YearsBp;
 use crate::region::grid_codec::{GridDecodeError, Reader, Writer};
 
 const MAGIC: &[u8; 4] = b"TFEH";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 fn kind_tag(k: LakeKind) -> u8 {
     match k {
@@ -38,24 +38,8 @@ impl EraHydrology {
         w.u32(VERSION);
         w.f64(self.age.0);
         w.u32(self.lattice.n);
-        w.len(self.lakes.len());
-        for l in &self.lakes {
-            w.f32(l.level_m);
-            w.f32(l.spill_m);
-            w.u8(kind_tag(l.kind));
-            w.f64(l.inflow_m3s);
-            w.f64(l.evaporation_m3s);
-            w.f64(l.outflow_m3s);
-            w.f64(l.area_km2);
-            w.u32(l.exit);
-            w.f64(l.surplus_m3s);
-        }
+        self.write_lakes(w);
         self.rivers.write(w);
-        w.u8(u8::from(self.data_lakes));
-        w.len(self.unplaced_lake_levels.len());
-        for name in &self.unplaced_lake_levels {
-            w.str(name);
-        }
         w.len(self.coast.len());
         for c in &self.coast {
             w.0.extend_from_slice(&c.to_le_bytes());
@@ -74,12 +58,51 @@ impl EraHydrology {
                 w.f64(*x);
             }
         }
+        self.write_course_edits(w);
+    }
+
+    /// The lakes, and what was looked for among the data's.
+    pub(super) fn write_lakes(&self, w: &mut Writer) {
+        w.len(self.lakes.len());
+        for l in &self.lakes {
+            w.f32(l.level_m);
+            w.f32(l.spill_m);
+            w.u8(kind_tag(l.kind));
+            w.f64(l.inflow_m3s);
+            w.f64(l.evaporation_m3s);
+            w.f64(l.outflow_m3s);
+            w.f64(l.area_km2);
+            w.u32(l.exit);
+            w.f64(l.surplus_m3s);
+        }
+        w.u8(u8::from(self.data_lakes));
+        w.len(self.unplaced_lake_levels.len());
+        for name in &self.unplaced_lake_levels {
+            w.str(name);
+        }
+    }
+
+    pub(super) fn read_lakes(&mut self, r: &mut Reader) -> Result<(), GridDecodeError> {
+        self.lakes = read_list(r, 57, read_lake)?;
+        self.data_lakes = read_flag(r, "data lakes")?;
+        self.unplaced_lake_levels = read_list(r, 4, read_string)?;
+        Ok(())
+    }
+
+    /// Where the pass departed from today's courses.
+    pub(super) fn write_course_edits(&self, w: &mut Writer) {
         w.u32s(&self.basin_routed);
         w.len(self.course_cycle_cuts.len());
         for (a, b) in &self.course_cycle_cuts {
             w.u32(*a);
             w.u32(*b);
         }
+    }
+
+    pub(super) fn read_course_edits(&mut self, r: &mut Reader) -> Result<(), GridDecodeError> {
+        self.basin_routed = r.u32s()?;
+        self.course_cycle_cuts = read_list(r, 8, read_cut)?;
+        Ok(())
     }
 
     /// The era from [`EraHydrology::to_bytes`]'s bytes.
@@ -99,47 +122,54 @@ impl EraHydrology {
         }
         let age = YearsBp(r.f64()?);
         let lattice = CubeLattice { n: r.u32()? };
-        let lakes = read_list(r, 57, read_lake)?;
-        let rivers = RiverGraph::read(r)?;
-        let data_lakes = read_flag(r, "data lakes")?;
-        let unplaced_lake_levels = read_list(r, 4, read_string)?;
+        let mut era = EraHydrology::empty(lattice);
+        era.age = age;
+        era.read_lakes(r)?;
+        era.rivers = RiverGraph::read(r)?;
         let n = r.len(2)?;
-        let coast = read_u16s(r.take(n * 2)?);
-        let ocean = r.u64s()?;
-        let lake_nodes = read_list(r, 8, read_lake_node)?;
-        let anchors = read_list(r, 28, read_anchor)?;
-        let basin_routed = r.u32s()?;
-        let course_cycle_cuts = read_list(r, 8, read_cut)?;
-        let mut era = EraHydrology {
-            age,
-            lattice,
-            lakes,
-            rivers,
-            data_lakes,
-            unplaced_lake_levels,
-            coast,
-            ocean,
-            // Once the nodes are known to be the lattice's.
-            lake_blocks: LakeBlocks::default(),
-            lake_nodes,
-            anchors,
-            basin_routed,
-            course_cycle_cuts,
-            memo: Default::default(),
-            inlets: Default::default(),
-        };
+        era.coast = read_u16s(r.take(n * 2)?);
+        era.ocean = r.u64s()?;
+        era.lake_nodes = read_list(r, 8, read_lake_node)?;
+        era.anchors = read_list(r, 28, read_anchor)?;
+        era.read_course_edits(r)?;
         era.validate_wire()?;
         era.lake_blocks = LakeBlocks::of(lattice, &era.lake_nodes);
         Ok(era)
     }
 
-    fn validate_wire(&self) -> Result<(), GridDecodeError> {
+    /// An era to read into, with nothing in it yet.
+    pub(super) fn empty(lattice: CubeLattice) -> EraHydrology {
+        EraHydrology {
+            age: YearsBp(0.0),
+            lattice,
+            lakes: Vec::new(),
+            rivers: RiverGraph::default(),
+            data_lakes: false,
+            unplaced_lake_levels: Vec::new(),
+            coast: Vec::new(),
+            ocean: Vec::new(),
+            // Once the nodes are known to be the lattice's.
+            lake_blocks: LakeBlocks::default(),
+            lake_nodes: Vec::new(),
+            anchors: Vec::new(),
+            basin_routed: Vec::new(),
+            course_cycle_cuts: Vec::new(),
+            memo: Default::default(),
+            inlets: Default::default(),
+        }
+    }
+
+    /// How many nodes the lattice has.
+    pub(super) fn cells(&self) -> Result<u32, GridDecodeError> {
         let n = self.lattice.n;
-        let cells = n
-            .checked_mul(n)
+        n.checked_mul(n)
             .and_then(|size| size.checked_mul(6))
             .filter(|&size| size > 0)
-            .ok_or(GridDecodeError::Invalid("lattice dimensions"))?;
+            .ok_or(GridDecodeError::Invalid("lattice dimensions"))
+    }
+
+    pub(super) fn validate_wire(&self) -> Result<(), GridDecodeError> {
+        let cells = self.cells()?;
         if !self.age.0.is_finite()
             || (!self.coast.is_empty() && self.coast.len() != cells as usize)
             || self.ocean.len() != cells.div_ceil(64) as usize

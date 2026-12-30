@@ -197,6 +197,8 @@ pub(crate) struct GraphBuild {
     side: BTreeMap<usize, (Down, f32, f32)>,
     diverted: BTreeMap<usize, (f32, f32)>,
     river_nodes: Vec<u32>,
+    /// The nodes came with their beds as a build left them ([`GraphBuild::of_nodes`]).
+    settled: bool,
     phase: BuildPhase,
     next: usize,
     nodes: Vec<RiverNode>,
@@ -263,6 +265,7 @@ impl GraphBuild {
             diverted: Default::default(),
             nodes: Vec::new(),
             river_nodes,
+            settled: false,
             phase: BuildPhase::Nodes,
             next: 0,
             upstream_start: Vec::new(),
@@ -281,6 +284,29 @@ impl GraphBuild {
             bucket_items: Vec::new(),
             bucket_caps: Vec::new(),
         }
+    }
+
+    /// A build that only derives the graph's lists again from its finished `nodes`, by
+    /// [`GraphBuild::derive`]. Every receiver must be one of the nodes.
+    pub(super) fn of_nodes(nodes: Vec<RiverNode>) -> GraphBuild {
+        let mut build = Self::unreserved(nodes.iter().map(|n| n.node).collect());
+        build.settled = true;
+        build.upstream_start = vec![0; nodes.len() + 1];
+        build.phase = BuildPhase::Count;
+        build.nodes = nodes;
+        build
+    }
+
+    /// [`GraphBuild::step`] for a build of finished nodes; whether it is done.
+    pub(super) fn derive(&mut self, lattice: &CubeLattice, lakes: &[Lake], budget: u32) -> bool {
+        self.step(
+            lattice,
+            &|_| unreachable!("the nodes are gathered"),
+            &|_| unreachable!("the nodes are gathered"),
+            lakes,
+            budget,
+        )
+        .0
     }
 
     pub(crate) fn with_deltas(
@@ -478,8 +504,13 @@ impl GraphBuild {
     fn link_step(&mut self, k: usize, r: usize) -> bool {
         if k == r {
             self.fill = Vec::new();
-            self.pending = Vec::with_capacity(r);
-            self.phase = BuildPhase::Pending;
+            self.phase = if self.settled {
+                self.down_bed = Vec::with_capacity(r);
+                BuildPhase::DownBed
+            } else {
+                self.pending = Vec::with_capacity(r);
+                BuildPhase::Pending
+            };
             self.next = 0;
             return true;
         }

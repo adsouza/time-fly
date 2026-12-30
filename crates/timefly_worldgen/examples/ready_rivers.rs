@@ -25,8 +25,8 @@ fn main() -> stop_passes::Outcome<()> {
     let folder = Path::new(out);
     std::fs::create_dir_all(folder)?;
     stop_passes::each(root.as_ref(), |era| {
-        let bytes = era.to_bytes();
-        if EraHydrology::from_bytes(&bytes)? != *era {
+        let bytes = era.pack();
+        if !era.reads_back_as(&EraHydrology::unpack(&bytes)?) {
             return Err(format!("{} years ago does not read back", era.age.0).into());
         }
         let name = ready::file_name(era.age);
