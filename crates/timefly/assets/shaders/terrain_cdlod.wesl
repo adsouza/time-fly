@@ -866,6 +866,15 @@ fn fine_shore(texel: vec2<i32>, f: vec2<f32>) -> vec2<f32> {
     return vec2<f32>(1.0, four_taps(nodes, at - low));
 }
 
+// `FineShore::wet`: whether the inner field's cell at `texel` has a page with ground under the sea
+// in it. A page's lowest height follows its last node.
+fn page_wet(texel: vec2<i32>) -> bool {
+    let header = u32(last_feature().z);
+    if header == 0u { return false; }
+    let start = u32(survey_page(header, vec4<i32>(ground_feature(header)), texel));
+    return start > 0u && shore_node(start, SHORE_NODES * SHORE_NODES) < 0.0;
+}
+
 // `height_with`'s blend at region-local xz, of the fields read at `inner_uv` and `apron_uv`: a
 // smoothstep on max(|x|, |z|) between e0 and e1. Each side is skipped where its weight is zero.
 // The inner field has its rivers' banks as quads `bank_quad` m wide draw them and its fine shores
@@ -1053,6 +1062,25 @@ fn river_mip(params: TerrainParams, cell: vec2<u32>, lod: u32, levels: u32) -> R
     return RiverMip(j, min(first, edge), min(last, edge));
 }
 
+// `river_floor::touches_fine_water`: whether a LOD `lod` vertex at `cell` touches a cell of texels
+// whose fine shore holds water, where its quads are as wide as a texel or half as wide.
+fn touches_fine_water(params: TerrainParams, cell: vec2<u32>, lod: u32) -> bool {
+    let f = field_cells(params, params.inner);
+    let per = u32(f.y);
+    if f.y <= 0 || (per & (per - 1u)) != 0u { return false; }
+    let shift = power_of_two(per);
+    if lod > shift || lod + 1u < shift || last_feature().z == 0.0 { return false; }
+    let at = vec2<i32>(cell) - vec2<i32>(f.x);
+    let first = (at - vec2<i32>(1)) >> vec2<u32>(shift);
+    let last = at >> vec2<u32>(shift);
+    for (var y = first.y; y <= last.y; y += 1) {
+        for (var x = first.x; x <= last.x; x += 1) {
+            if page_wet(vec2<i32>(x, y)) { return true; }
+        }
+    }
+    return false;
+}
+
 // x: the river floor; y: the shore level (`river_floor::shore_level_m`), the least standing water
 // level in the same cells.
 fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> vec2<f32> {
@@ -1090,7 +1118,10 @@ fn shore_lowered(h: f32, shore: f32, quad: f32) -> f32 {
 // `river_floor::lowered_m`: the ground `h` of a LOD `lod` vertex at `cell`, lowered onto its river
 // floor and under the standing water beside it.
 fn lod_lowered(inner: texture_2d<f32>, params: TerrainParams, h: f32, cell: vec2<u32>, lod: u32) -> f32 {
-    let floors = river_floor(inner, params, cell, lod);
+    var floors = river_floor(inner, params, cell, lod);
+    if touches_fine_water(params, cell, lod) {
+        floors.y = 0.0;
+    }
     return min(min(h, floors.x), shore_lowered(h, floors.y, params.lattice.x * f32(1u << lod)));
 }
 
@@ -1104,6 +1135,9 @@ fn river_surface(inner_water: texture_2d<u32>, params: TerrainParams, cell: vec2
         for (var x = mip.first.x; x <= mip.last.x; x += 1) {
             least = min(least, bitcast<vec2<f32>>(textureLoad(inner_water, vec2<i32>(x, y), i32(mip.level)).rg));
         }
+    }
+    if touches_fine_water(params, cell, lod) {
+        least.y = 0.0;
     }
     let level = min(height, least.x);
     let share = shore_share(ground, least.y, params.lattice.x * f32(1u << lod));

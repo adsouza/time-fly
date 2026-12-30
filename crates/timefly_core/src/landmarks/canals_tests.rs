@@ -140,20 +140,28 @@ fn hare_island_keeps_its_narrow_northern_strait() {
     }
 }
 
+/// The bend the Chao Phraya left in 1542 is the canals round Thonburi, and the capitals across
+/// the river have their moats from the years they were dug. The river itself is the harbour box's
+/// (`hydrology::coastmask`).
 #[test]
-fn the_thonburi_cut_separates_the_two_capital_banks() {
+fn thonburis_canals_lie_in_the_rivers_old_bend() {
     let (_, bytes) = shipped_parts();
     let courses = Courses::parse(bytes).unwrap();
-    let marks = |year| water_marks(&for_region(&courses, &spec(13.744, 100.491, year)));
-    assert!(marks(1526).is_empty());
-    for year in [1776, 1929, 1991, 2026] {
-        assert!(
-            marks(year).iter().any(|mark| matches!(mark,
-                Mark::Water { half, .. } if (175.0..250.0).contains(&(half[0] * 2.0))
-            )),
-            "{year}"
-        );
-    }
+    let widths = |year| -> Vec<f64> {
+        water_marks(&for_region(&courses, &spec(13.744, 100.491, year)))
+            .iter()
+            .filter_map(|mark| match mark {
+                Mark::Water { half, .. } => Some(half[0] * 2.0),
+                _ => None,
+            })
+            .collect()
+    };
+    assert!(widths(1526).is_empty());
+    let first = widths(1600);
+    assert!(!first.is_empty() && first.iter().all(|w| (25.0..60.0).contains(w)));
+    let moats = |year| widths(year).iter().filter(|&&w| w < 22.0).count();
+    let (taksins, rattanakosins, modern) = (moats(1776), moats(1820), moats(1991));
+    assert!(taksins < rattanakosins && rattanakosins < modern);
 }
 
 /// Venice's Grand Canal is a still canal at sea level, painted: the region's texels can't hold a

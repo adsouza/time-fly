@@ -712,6 +712,14 @@ Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left 
 metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
 front.
 
+Two boxes hold a tidal river between its banks (2026-12-29). A region draws a river on a course of its
+own, which cuts off bends whose necks are narrower than 2 km, and both cities stand in such bends:
+the Chao Phraya ran up to 6 km from its place at Bangkok, and the Brisbane River up to 3 km. Bangkok's box
+follows the river from Pathum Thani to the Gulf of Thailand, and leaves out water narrower than 75 m,
+the city's canals, which the terrain paints ([Canal courses](#canal-courses)). Brisbane's follows its
+river from the Bremer to Moreton Bay, and floods ground that the elevation grid has up to 160 m high. The
+Chao Phraya's banks moved with its cuts ([Made land](#made-land)).
+
 Baltimore's box takes in the Inner Harbor, Fells Point, Canton, the Middle Branch and the Patapsco
 past Fort McHenry, all of which the coarse mask left as land.
 [An outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
@@ -750,7 +758,8 @@ river cross that much of its water before it ends there (150 m in New Orleans, f
 and a box with `draws_lakes` draws its standing water from its shore alone: the region leaves
 out the hydrology's lakes, lake spread and reservoirs inside it. A box's `land_top_m` caps its
 land that the elevation grid reads as sea floor, which rises like a beach to 13 m elsewhere:
-Venice's islands stand 1.5 m over their lagoon. The boxes of Hamburg, Savannah, Cat Lai (Ho Chi Minh
+Venice's islands stand 1.5 m over their lagoon. A box's `river_bank` bounds the part
+whose water is a tidal river's: no beach is drawn along it (Bangkok, Brisbane). The boxes of Hamburg, Savannah, Cat Lai (Ho Chi Minh
 City) and Antwerp hold the rivers and docks up to their container ports, with a seed in each. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
 clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
 coast mask across the box's outer 1.5 km. Run from the repository root:
@@ -1147,6 +1156,18 @@ fronds and islets is sea at every stop anyway:
 
 ```sh
 uv run --script tools/bakers/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
+```
+
+A river that moved is two pieces. At Bangkok the Chao Phraya's cuts of 1542 (past the Grand Palace),
+1636 (below Nonthaburi) and 1722 (Ko Kret's) are dug pieces, and the two bends that the first two left dry are
+made land, the river 220 m wide until its year: `"river": true` marks an outline that is both banks
+of a river, so that the ground beside it counts its distance from them. The bends' courses are those of the
+canals they became, from OpenStreetMap. The script also writes those canals and the city's moats
+([`thonburi.json`](landmarks/canal_sources/thonburi.json)), and OpenHistoricalMap's thinner lines of
+the same water are left out of the game (`landmarks::waterways`):
+
+```sh
+uv run --script tools/bakers/trace_bangkok.py data/hydrology/made_land.json
 ```
 
 Water dug out of the land is a piece the other way round (`"dug": true`): ground before its year,
@@ -1553,8 +1574,8 @@ Natural Earth 1:10m physical vectors, rivers + lake centerlines, version 5.1.2, 
 centrelines outside mapped lakes and the cited additions in `rivers_extra.json`. Cited flow
 directions, connections and local ETOPO end heights determine upstream order. Ranks 0–7 use
 1 km great-circle Ramer–Douglas–Peucker simplification. Rank 8 keeps all vertices at the
-table's coordinate precision of 0.001°. The result has 1,920 courses and 105,731 points in
-1,827,595 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
+table's coordinate precision of 0.001°. The result has 1,921 courses and 105,936 points in
+1,831,293 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
 is in `rivers_extra.json` and their licence texts are in `data/hydrology/attribution/gshhg/`.
 
 Eras older than 250 years burn this baseline followed by the [modern hybrid](../tools/bakers/hybrid/README.md)'s
@@ -1592,6 +1613,10 @@ reach near Cameron (35.92 N, 111.45 W) to the Colorado, on the owner's copy of
 The Niagara above the falls is a fourth addition (2026-12-29). Natural Earth's line starts at the
 Whirlpool Rapids, below them, so the river left Lake Erie 10 km west of its channel. The line is
 OpenStreetMap's, by the Chippawa Channel and the Horseshoe Falls; `rivers_extra.json` cites it.
+
+The Brisbane River is a fifth (2026-12-29): neither Natural Earth nor the hybrid had it, and the pass
+routed one of its own up to 3 km off. The line is OpenStreetMap's, from the meeting of its branches
+above Lake Wivenhoe to Moreton Bay. Above the Bremer the region still cuts its narrowest loops.
 
 Where the terrain is today's (recent eras; rivers and lakes Task 11b, owner ruling 2026-11-26),
 the continental pass burns each course into its routing: the running minimum of the era's node
@@ -2278,9 +2303,9 @@ the Staten Island Ferry alone since. `python3 tools/bakers/bake_double_enders.py
 
 ### World ferries
 
-[`ports/ferry_harbours.json`](ports/ferry_harbours.json) is a hand table of the ferries of 39 more
+[`ports/ferry_harbours.json`](ports/ferry_harbours.json) is a hand table of the ferries of 41 more
 harbors and straits, from Baltimore and San Francisco Bay to Helsinki and Tallinn, Buenos Aires,
-Toronto, Istanbul and Hong Kong: the feet that lines land at, how often boats sail, and the stops
+Toronto, Istanbul, Bangkok and Brisbane: the feet that lines land at, how often boats sail, and the stops
 of the game that each line runs at. `python3 tools/bakers/bake_world_ferries.py WATER` fits it to the
 drawn shore and writes [`culture/world_ferries.json`](culture/world_ferries.json); with names of
 harbors it does only those.
@@ -2300,8 +2325,7 @@ harbors it does only those.
   livery. Car ferries sail with closed or empty decks.
 - **How often** boats sail is rounded from today's timetables, and a guess for earlier dates.
 - **Left out:** lines longer than a region holds (Buenos Aires to Montevideo), harbors whose water
-  the game doesn't draw where it is (Bangkok, Brisbane, New Orleans, Barreiro across from
-  Lisbon), islands it doesn't draw (Georges Island in Boston, Cheung Chau) and passengers.
+  the game doesn't draw where it is (New Orleans, Barreiro across from Lisbon), islands it doesn't draw (Georges Island in Boston, Cheung Chau) and passengers.
 
 ## Railway tracks
 

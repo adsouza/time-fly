@@ -747,7 +747,8 @@ pub(super) fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
 /// The Grand Canyon fix (2026-11-29): coarse vertices near a river sit on its floor on the GPU
 /// as `vertex_ground_m` puts them, read from the height texture's river-floor mips; partly
 /// morphed ones blend their own LOD's floor at their cell into the next LOD's at the cell they
-/// slide to, `own (1 − k) + next k` over the blended height at the morphed position. LODs 11,
+/// slide to, `own (1 − k) + next k` over the blended height at the morphed position. LODs 9 and 10
+/// (quads no wider than a texel, which only a fine shore lowers), 11,
 /// 13 and 16 (quads of 2, 8 and 64 texels) over a 900 m gorge; both the lowering and the blend
 /// between two different floors are engaged.
 #[test]
@@ -778,6 +779,9 @@ fn wesl_shores_sink_as_in_rust() {
         field.elevation_m_mut()[i] = -10.0;
         field.water_level_m_mut()[i] = 0.0;
     }
+    let (col, row) = channel[200];
+    let shore = timefly_core::region::fine_shore::test_shore(col as u32 + 3, row as u32 + 3);
+    field.set_shore(shore);
     check_lowered_vertices(&grid, &channel);
 }
 
@@ -796,7 +800,7 @@ fn check_lowered_vertices(grid: &RegionGrid, river: &[(usize, usize)]) {
     let root = -settings.extent_m() / 2.0;
     let quad = settings.finest_quad_m();
     let mut patches = Vec::new();
-    for lod in [11u32, 13, 16] {
+    for lod in [9u32, 10, 11, 13, 16] {
         let size = settings.patch_quads << lod;
         for &(c, r) in [river[40], river[200], river[333]].iter() {
             let at = |t: usize| (cells.start + t as u32 * cells.per_texel) / size * size;

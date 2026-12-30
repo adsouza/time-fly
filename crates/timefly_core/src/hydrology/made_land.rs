@@ -33,17 +33,23 @@
 //! marsh a couple of metres high, so its pieces say how high it stood (`land_top_m`,
 //! [`low_land_m`]).
 //!
+//! A river's old bed is a piece whose outline is the whole river, both banks of it (`"river": true`:
+//! the Chao Phraya's bends at Bangkok, before its cuts of 1542 and 1636). The survey's distance
+//! beside it is to today's shore, a kilometre off, so the ground near its banks counts from them
+//! ([`banks_m`]).
+//!
 //! The outlines are traced from the sources each names (`tools/bakers/trace_made_land.py` for
 //! harbour fill, `tools/bakers/trace_polders.py` for the polders, `tools/bakers/trace_canals.py` for
 //! dug water, `tools/bakers/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
-//! its dug canals, `tools/bakers/trace_new_orleans.py` for New Orleans' lakefront and the canals
+//! its dug canals, `tools/bakers/trace_bangkok.py` for the Chao Phraya's cuts and old bends,
+//! `tools/bakers/trace_new_orleans.py` for New Orleans' lakefront and the canals
 //! dug east and south of it, `tools/bakers/draw_abu_qir_bay.py` for the land lost there).
 
 use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-use super::rings::inside_and_edge_m;
+use super::rings::{METRES_PER_DEG, inside_and_edge_m};
 use super::squares::Squares;
 use crate::deep_time::CalendarYear;
 use crate::table_read::{Fault, ReadError};
@@ -66,6 +72,10 @@ pub struct Piece {
     /// Water dug out of the land (a canal, a basin) rather than land filled out of the water.
     #[serde(default)]
     pub dug: bool,
+    /// A river's old bed, its outline both of its banks: the ground beside it is as far from the
+    /// shore as from the outline.
+    #[serde(default)]
+    pub river: bool,
     /// The most (m) a dug piece's ground stood above the sea, where the elevation grid has only
     /// today's sea floor.
     #[serde(default)]
@@ -107,6 +117,29 @@ impl Piece {
         inside.then_some(edge_m)
     }
 
+    /// `bbox`, with the ground beside a river's old bed that counts its distance from it.
+    fn reach(&self) -> [f64; 4] {
+        if !self.river {
+            return self.bbox;
+        }
+        let [w, s, e, n] = self.bbox;
+        let lat = BANKS_M / METRES_PER_DEG;
+        let lon = lat / s.abs().max(n.abs()).to_radians().cos().max(0.01);
+        [w - lon, s - lat, e + lon, n + lat]
+    }
+
+    /// How far (m) `(lat, lon)` lies outside a river's old bed, or `None` in it or past
+    /// [`BANKS_M`].
+    fn outside_m(&self, lat: f64, lon: f64) -> Option<f64> {
+        let [w, s, e, n] = self.reach();
+        if !self.river || !((w..=e).contains(&lon) && (s..=n).contains(&lat)) {
+            return None;
+        }
+        let rings = std::iter::once(&self.ring).chain(&self.holes);
+        let (inside, edge_m) = inside_and_edge_m(rings, lat, lon);
+        (!inside && edge_m < BANKS_M).then_some(edge_m)
+    }
+
     fn check(&mut self) -> Result<(), Fault> {
         if self.ring.len() < 3
             || self.holes.iter().any(|h| h.len() < 3)
@@ -119,6 +152,9 @@ impl Piece {
             return Err(Fault::rule(
                 "only a dug piece's ground has a top, 1 m up or more",
             ));
+        }
+        if self.river && self.dug {
+            return Err(Fault::rule("a river's old bed was filled, not dug"));
         }
         if let Some(p) = std::iter::once(&self.ring)
             .chain(&self.holes)
@@ -169,7 +205,7 @@ pub fn shipped() -> &'static [Piece] {
 pub(super) fn any_near(lat: f64, lon: f64) -> bool {
     static SQUARES: OnceLock<Squares> = OnceLock::new();
     SQUARES
-        .get_or_init(|| Squares::of(shipped().iter().map(Piece::bbox)))
+        .get_or_init(|| Squares::of(shipped().iter().map(Piece::reach)))
         .touched(lat, lon)
 }
 
@@ -185,13 +221,27 @@ pub fn undug_m(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear) -> Opti
     pending(pieces, lat, lon, year, true)
 }
 
+/// How far (m) from a river's old bed its banks still tell the distance to the shore: as far as
+/// the harbour boxes keep theirs.
+const BANKS_M: f64 = 1016.0;
+
+/// How far (m) `(lat, lon)` lies from the nearest river that has not yet left its old bed in
+/// `year`, or `None` where none is near.
+fn banks_m(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear) -> Option<f64> {
+    pieces
+        .iter()
+        .filter(|p| p.river && p.made_ce > year)
+        .filter_map(|p| p.outside_m(lat, lon))
+        .reduce(f64::min)
+}
+
 /// The land function `land_m` (m, positive on land) at a point in `year`: no more than minus the
 /// distance into made land not yet made there, and no less than the distance into water not yet
 /// dug.
 pub fn dated_m(pieces: &[Piece], land_m: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
     let land_m = match unmade_m(pieces, lat, lon, year) {
         Some(inside) => land_m.min(-inside),
-        None => land_m,
+        None => banks_m(pieces, lat, lon, year).map_or(land_m, |off| land_m.min(off)),
     };
     match undug_m(pieces, lat, lon, year) {
         Some(inside) => land_m.max(inside),
@@ -264,6 +314,24 @@ mod tests {
         // The dug piece is no fill: only B (filled 1900) counts as unmade.
         assert_eq!(unmade_m(&p, lat, lon, CalendarYear(1700)), None);
         assert!(unmade_m(&p, lat, -73.998, CalendarYear(1700)).is_some());
+    }
+
+    /// Beside a river's old bed the shore is its bank, not today's a kilometre off.
+    #[test]
+    fn a_rivers_old_bed_has_banks_of_its_own() {
+        let bed = SQUARE.replacen(r#""source": "s","#, r#""source": "s", "river": true,"#, 1);
+        let p = parse(&bed).unwrap();
+        let land = |lon, year| dated_m(&p, 1016.0, 40.005, lon, CalendarYear(year));
+        assert!(
+            (land(-73.989, 1700) - 85.0).abs() < 2.0,
+            "off its east bank"
+        );
+        assert!((land(-73.991, 1700) + 85.0).abs() < 2.0, "in the river");
+        assert_eq!(land(-73.989, 1800), 1016.0, "it has moved");
+        assert_eq!(land(-73.97, 1700), 1016.0, "far from it");
+        assert_eq!(dated_m(&p, 20.0, 40.005, -73.989, CalendarYear(1700)), 20.0);
+        let dug = bed.replace(r#""river": true"#, r#""river": true, "dug": true"#);
+        assert!(parse(&dug).is_err());
     }
 
     #[test]

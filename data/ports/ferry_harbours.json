@@ -920,6 +920,105 @@
         "https://en.wikipedia.org/wiki/Fullers360",
         "https://en.wikipedia.org/wiki/Devonport_Ferry"
       ]
+    },
+    {
+      "id": "chao-phraya",
+      "name": "The Chao Phraya at Bangkok",
+      "box": [13.695, 100.47, 13.855, 100.53],
+      "cell_m": 6,
+      "feet": {
+        "nonthaburi": ["Nonthaburi", 13.8419, 100.491],
+        "bang_po": ["Bang Po", 13.8064, 100.5188],
+        "thewet": ["Thewet", 13.772, 100.5001],
+        "phra_arthit": ["Phra Arthit", 13.7636, 100.494],
+        "wang_lang": ["Wang Lang (Prannok)", 13.7563, 100.4869],
+        "tha_tien": ["Tha Tien", 13.7458, 100.4901],
+        "memorial_bridge": ["Memorial Bridge", 13.7397, 100.4982],
+        "ratchawong": ["Ratchawong", 13.7384, 100.5047],
+        "si_phraya": ["Si Phraya", 13.7284, 100.5131],
+        "sathorn": ["Sathorn", 13.7189, 100.5127],
+        "wat_rajsingkorn": ["Wat Rajsingkorn", 13.7065, 100.5038],
+        "tha_chang": ["Tha Chang", 13.7532, 100.4883],
+        "wat_rakhang": ["Wat Rakhang", 13.7525, 100.4867],
+        "tha_tien_ferry": ["Tha Tien ferry pier", 13.7454, 100.4904],
+        "wat_arun": ["Wat Arun", 13.7439, 100.4899],
+        "phra_chan": ["Tha Phra Chan", 13.7566, 100.4887],
+        "wang_lang_ferry": ["Wang Lang ferry pier", 13.7558, 100.4868],
+        "ratchawong_ferry": ["Ratchawong ferry pier", 13.7385, 100.5044],
+        "din_daeng": ["Tha Din Daeng", 13.737, 100.5038],
+        "si_phraya_ferry": ["Si Phraya ferry pier", 13.7295, 100.5129],
+        "khlong_san": ["Khlong San", 13.7291, 100.5116],
+        "nonthaburi_ferry": ["Nonthaburi ferry pier", 13.8425, 100.491],
+        "bang_si_mueang": ["Bang Si Mueang", 13.8419, 100.4893]
+      },
+      "lines": [
+        {"network": "chao-phraya-express", "every_min": 30, "stops": [1974, 1991, 2026], "feet": ["nonthaburi", "bang_po", "thewet", "phra_arthit", "wang_lang", "tha_tien", "memorial_bridge", "ratchawong", "si_phraya", "sathorn", "wat_rajsingkorn"]},
+        {"network": "chao-phraya-crossings", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["tha_tien_ferry", "wat_arun"]},
+        {"network": "chao-phraya-crossings", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["tha_chang", "wat_rakhang"]},
+        {"network": "chao-phraya-crossings", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["phra_chan", "wang_lang_ferry"]},
+        {"network": "chao-phraya-crossings", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["ratchawong_ferry", "din_daeng"]},
+        {"network": "chao-phraya-crossings", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["si_phraya_ferry", "khlong_san"]},
+        {"network": "chao-phraya-crossings", "every_min": 10, "stops": [1974, 1991, 2026], "feet": ["nonthaburi_ferry", "bang_si_mueang"]}
+      ],
+      "sources": [
+        "Wikipedia, Chao Phraya Express Boat (from 1971; its lines and piers). https://en.wikipedia.org/wiki/Chao_Phraya_Express_Boat",
+        "Thaiest, Bangkok river boats (boats every 15 to 30 minutes; ferries across at most of the main piers). https://thaiest.com/thailand/bangkok/river-boats",
+        "OpenStreetMap contributors via Overture Maps 2026-12-16.0: the piers",
+        "A call: the express's 11 stops of its 30 and more; the crossings' ten minutes, and their years before today's"
+      ]
+    },
+    {
+      "id": "brisbane-river",
+      "name": "The Brisbane River",
+      "box": [-27.505, 152.985, -27.43, 153.095],
+      "cell_m": 5,
+      "feet": {
+        "uq": ["UQ St Lucia", -27.4967, 153.0196],
+        "west_end": ["West End", -27.4904, 153.0032],
+        "guyatt_park": ["Guyatt Park", -27.4923, 153.0022],
+        "regatta": ["Regatta", -27.4833, 152.9969],
+        "milton": ["Milton", -27.4736, 153.0055],
+        "north_quay": ["North Quay", -27.4727, 153.0225],
+        "south_bank": ["South Bank", -27.4759, 153.0223],
+        "gardens_point": ["QUT Gardens Point", -27.4785, 153.0262],
+        "riverside": ["Riverside", -27.467, 153.0313],
+        "riverside_ferry": ["Riverside, the KittyCat's pontoon", -27.4678, 153.0312],
+        "howard_smith": ["Howard Smith Wharves", -27.4632, 153.0375],
+        "sydney_street": ["Sydney Street", -27.4748, 153.0422],
+        "mowbray_park": ["Mowbray Park", -27.4773, 153.0433],
+        "new_farm_park": ["New Farm Park", -27.4717, 153.0526],
+        "hawthorne": ["Hawthorne", -27.4612, 153.0531],
+        "bulimba": ["Bulimba", -27.4507, 153.0521],
+        "teneriffe": ["Teneriffe", -27.4519, 153.0493],
+        "apollo_road": ["Apollo Road", -27.4432, 153.0638],
+        "bretts_wharf": ["Bretts Wharf", -27.4403, 153.0641],
+        "northshore": ["Northshore Hamilton", -27.4455, 153.0838],
+        "maritime_museum": ["Maritime Museum", -27.482, 153.0288],
+        "holman_street": ["Holman Street", -27.4657, 153.0335],
+        "dockside": ["Dockside", -27.4725, 153.039],
+        "edward_street": ["Edward Street", -27.4735, 153.0322],
+        "thornton_street": ["Thornton Street", -27.472, 153.0345]
+      },
+      "lines": [
+        {"network": "citycat", "every_min": 30, "stops": [2026], "feet": ["uq", "west_end", "guyatt_park", "regatta", "milton", "north_quay", "south_bank", "gardens_point", "riverside"]},
+        {"network": "citycat", "every_min": 30, "stops": [2026], "feet": ["riverside", "howard_smith", "sydney_street", "mowbray_park", "new_farm_park", "hawthorne", "bulimba", "teneriffe", "apollo_road", "bretts_wharf", "northshore"]},
+        {"network": "kittycat", "every_min": 15, "stops": [2026], "feet": ["bulimba", "teneriffe"]},
+        {"network": "kittycat", "every_min": 15, "stops": [2026], "feet": ["dockside", "sydney_street"]},
+        {"network": "kittycat", "every_min": 15, "stops": [2026], "feet": ["holman_street", "riverside_ferry"]},
+        {"network": "kittycat", "every_min": 15, "stops": [2026], "feet": ["maritime_museum", "gardens_point"]},
+        {"network": "brisbane-crossings", "every_min": 15, "stops": [1950, 1974, 1991], "feet": ["edward_street", "thornton_street"]},
+        {"network": "brisbane-crossings", "every_min": 15, "stops": [1991], "feet": ["riverside", "dockside"]},
+        {"network": "brisbane-crossings", "every_min": 15, "stops": [1974, 1991], "feet": ["bulimba", "teneriffe"]}
+      ],
+      "sources": [
+        "Brisbane City Council, CityCat services. https://www.brisbane.qld.gov.au/traffic-transport/public-transport/citycat-speedycat-ferry-services/citycat-22",
+        "Brisbane City Council, KittyCat services (the four crossings). https://brisbane.qld.gov.au/traffic-transport/public-transport/citycat-ferry-services/cityhopper",
+        "Wikipedia, Transdev Brisbane Ferries (CityCats from November 1996). https://en.wikipedia.org/wiki/Transdev_Brisbane_Ferries",
+        "Kangaroo Point History, Ferries (motor ferries from Edward Street to Thornton Street from 1926; Riverside to Dockside from 1990). https://kangaroopointhistory.com.au/the-river/ferries",
+        "Wikipedia, Bulimba ferry wharf. https://en.wikipedia.org/wiki/Bulimba_ferry_wharf",
+        "OpenStreetMap contributors via Overture Maps 2026-12-16.0: the terminals",
+        "A call: how often the boats sail, the CityCats' one line drawn as two that meet at Riverside, the KittyCat's own pontoon 90 m beside them, and Bulimba's motor ferry at the 1974 stop"
+      ]
     }
   ]
 }

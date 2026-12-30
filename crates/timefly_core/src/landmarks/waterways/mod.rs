@@ -72,6 +72,40 @@ pub struct Pool {
 /// (`_reason` in `tools/bakers/bake_ohm_waterways.py`), so this list can go with the next bake.
 const BRIDGE_MAINS: [&str; 1] = ["w198423847"];
 
+/// Bangkok's cuts of the Chao Phraya, which the harbour box draws at their full width from the
+/// surveyed banks (`hydrology/harbours.json`), dated by `hydrology/made_land.json`; and the city's
+/// canals with their banks, which the terrain paints at their own width
+/// (`landmarks/canal_sources/thonburi.json`). Drawn here as well, the river had a ribbon 35 m wide
+/// down the middle of its 250 m, and every texel of running water keeps the shore round it coarse.
+const DRAWN_FROM_SURVEYS: [&str; 26] = [
+    "w124920951",
+    "w152017875",
+    "w205746282",
+    "w205746284",
+    "w205746286",
+    "w27846938",
+    "w198840745",
+    "w198840746",
+    "w198840747",
+    "w198840758",
+    "w198840759",
+    "w198840760",
+    "w198840766",
+    "w198840795",
+    "w201433148",
+    "w201433149",
+    "w205746289",
+    "w23757723",
+    "w124744178",
+    "w169343052",
+    "w169343780",
+    "w169344471",
+    "w176792564",
+    "w176792565",
+    "w176792566",
+    "w198840796",
+];
+
 const LIMIT: f64 = REGION_SIZE_M / 2.0 + 2000.;
 impl Frame {
     fn meets(&self, lat: f64, lon: f64, year: YearCe) -> bool {
@@ -132,7 +166,8 @@ fn clip(a: DVec2, b: DVec2) -> Option<(DVec2, DVec2)> {
 impl Waterways {
     fn insert(&mut self, row: Row, spec: &RegionSpec) {
         let Row(id, kind, start, end, width, form, coords, level, boat_denied) = row;
-        if !(start..end).contains(&spec.snapshot.date()) || BRIDGE_MAINS.contains(&id.as_str()) {
+        let left_out = BRIDGE_MAINS.iter().chain(&DRAWN_FROM_SURVEYS);
+        if !(start..end).contains(&spec.snapshot.date()) || left_out.into_iter().any(|o| *o == id) {
             return;
         }
         let basis = spec.frame().basis();

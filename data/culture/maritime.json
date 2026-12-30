@@ -892,6 +892,21 @@
       ]
     },
     {
+      "id": "express-boat",
+      "name": "River express boat",
+      "era": ["1971 CE", "present"],
+      "hull": { "length_m": 30.0, "beam_m": 3.2, "draft_m": 0.9 },
+      "speed_mps": 6.2,
+      "look": "A very long, narrow boat, low in the water, with rows of seats under one long white roof on posts, a small wheelhouse in the bow and an open platform at the stern.",
+      "calls": [
+        "size: between the smaller and the larger of the Chao Phraya boats, 26 to 32 m long and 2.7 m wide or more",
+        "speed: a call"
+      ],
+      "citations": [
+        "Wikipedia, Chao Phraya Express Boat. https://en.wikipedia.org/wiki/Chao_Phraya_Express_Boat"
+      ]
+    },
+    {
       "id": "dugout-canoe",
       "name": "Dugout canoe",
       "era": ["8000 BCE", "present"],
@@ -3765,7 +3780,8 @@
           "baltimore-water-taxi",
           "harbor-connector",
           "treasure-island",
-          "toronto-water-taxi"
+          "toronto-water-taxi",
+          "kittycat"
         ]
       },
       "era": ["1975 CE", "present"],
@@ -4061,12 +4077,29 @@
           "mumbai-launches",
           "kochi-boats",
           "gosport",
-          "djurgarden"
+          "djurgarden",
+          "chao-phraya-crossings",
+          "brisbane-crossings"
         ]
       },
       "era": ["1930 CE", "present"],
       "citations": [
         "Wikipedia, Gateway of India. https://en.wikipedia.org/wiki/Gateway_of_India"
+      ]
+    },
+    {
+      "id": "chao-phraya-express",
+      "type": "express-boat",
+      "culture": "Thai",
+      "water": {
+        "kind": "ferries",
+        "networks": [
+          "chao-phraya-express"
+        ]
+      },
+      "era": ["1971 CE", "present"],
+      "citations": [
+        "Wikipedia, Chao Phraya Express Boat. https://en.wikipedia.org/wiki/Chao_Phraya_Express_Boat"
       ]
     },
     {
@@ -4095,7 +4128,8 @@
           "havnebus",
           "stockholm-commuter",
           "king-county-water-taxi",
-          "sydney-fast"
+          "sydney-fast",
+          "citycat"
         ]
       },
       "era": ["1996 CE", "present"],

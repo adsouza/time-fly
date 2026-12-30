@@ -228,7 +228,7 @@ type Pages = BTreeMap<(u32, u32), [f32; SHORE_PAGE]>;
 pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint) {
     let basis = grid.spec.frame().basis();
     let year = grid.spec.snapshot.year();
-    let mut pages = Pages::new();
+    let mut windows = Vec::new();
     for bbox in coastmask::fine_boxes() {
         let Some(mut window) = Window::of(grid, &basis, bbox) else {
             continue;
@@ -242,11 +242,21 @@ pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint)
             survey.read_row(&mut window, row);
             checkpoint.checkpoint().await;
         }
-        if !window.agrees(survey.field) {
-            continue;
+        if window.agrees(survey.field) {
+            windows.push(window);
         }
+    }
+    // Boxes may overlap (Bangkok's river and its city's shore), so a cell on one's edge asks
+    // them all whether the cell beside it is redrawn.
+    let mut pages = Pages::new();
+    for window in &windows {
+        let survey = Survey {
+            field: &grid.inner,
+            basis: &basis,
+            year,
+        };
         for row in window.first[1]..window.last()[1] {
-            survey.lay_row(&window, row, &mut pages);
+            survey.lay_row(&windows, window, row, &mut pages);
             checkpoint.checkpoint().await;
         }
     }
@@ -278,10 +288,13 @@ impl Survey<'_> {
         }
     }
 
-    /// The pages of the cells redrawn in a row of `window`.
-    fn lay_row(&self, window: &Window, row: usize, pages: &mut Pages) {
+    /// The pages of the cells redrawn in a row of `window`, one of `windows`.
+    fn lay_row(&self, windows: &[Window], window: &Window, row: usize, pages: &mut Pages) {
         for col in window.first[0]..window.last()[0] {
-            if let Some(page) = self.cell_page(window, col, row) {
+            if pages.contains_key(&(row as u32, col as u32)) {
+                continue;
+            }
+            if let Some(page) = self.cell_page(windows, window, col, row) {
                 pages.insert((row as u32, col as u32), page);
             }
         }
@@ -296,11 +309,11 @@ impl Survey<'_> {
     }
 
     /// Which nodes of the cell's page lie on an edge it shares with a cell that keeps its
-    /// texels' ground.
-    fn held(&self, window: &Window, col: usize, row: usize) -> [bool; SHORE_PAGE] {
+    /// texels' ground in every one of `windows`.
+    fn held(&self, windows: &[Window], col: usize, row: usize) -> [bool; SHORE_PAGE] {
         let kept = |dc: isize, dr: isize| {
             let cell = col.checked_add_signed(dc).zip(row.checked_add_signed(dr));
-            !cell.is_some_and(|(c, r)| self.redrawn(window, c, r))
+            !cell.is_some_and(|(c, r)| windows.iter().any(|w| self.redrawn(w, c, r)))
         };
         let around: [[bool; 3]; 3] = std::array::from_fn(|r| {
             std::array::from_fn(|c| (r, c) != (1, 1) && kept(c as isize - 1, r as isize - 1))
@@ -316,7 +329,13 @@ impl Survey<'_> {
     }
 
     /// The page of the cell at `(col, row)`; `None` where its texels say as much.
-    fn cell_page(&self, window: &Window, col: usize, row: usize) -> Option<[f32; SHORE_PAGE]> {
+    fn cell_page(
+        &self,
+        windows: &[Window],
+        window: &Window,
+        col: usize,
+        row: usize,
+    ) -> Option<[f32; SHORE_PAGE]> {
         let field = self.field;
         let step = field.spacing_m();
         let near = REJOINED_M + step * std::f64::consts::FRAC_1_SQRT_2;
@@ -331,7 +350,7 @@ impl Survey<'_> {
         let new = page(
             heights,
             wet,
-            self.held(window, col, row),
+            self.held(windows, col, row),
             |fu, fv| self.land_m(x0 + fu * step, z0 + fv * step),
             |fu, fv| {
                 harbours::low_land_m(
@@ -431,14 +450,18 @@ mod tests {
         }
     }
 
-    /// A region over Sydney Harbour in 2026, 37 km across, `height` m high where the survey has
-    /// the shore at that distance (`None` outside its boxes).
     fn sydney(height: impl Fn(Option<f64>) -> f32) -> RegionGrid {
+        region([-33.85, 151.22], height)
+    }
+
+    /// A region 37 km across round a spot in 2026, `height` m high where the survey has the shore
+    /// at that distance (`None` outside its boxes).
+    fn region([lat, lon]: [f64; 2], height: impl Fn(Option<f64>) -> f32) -> RegionGrid {
         let spec = RegionSpec {
             inner_res: 129,
             apron_res: 65,
             ..RegionSpec::new(
-                geo_to_render(latlon_to_geo(-33.85, 151.22)),
+                geo_to_render(latlon_to_geo(lat, lon)),
                 YearsBp::of_year(2026),
                 1,
             )
@@ -513,6 +536,39 @@ mod tests {
         // Most of the ground lies away from the water and keeps its texels and its relief.
         let relief = field.ecology().iter().filter(|e| e[ECOLOGY_WATER_FADE] > 0);
         assert!(relief.count() > n * n / 2);
+    }
+
+    #[test]
+    fn a_river_runs_on_from_one_box_into_another() {
+        // Two boxes overlap on the Chao Phraya at Bangkok. Each once held the texels' ground along
+        // its own edge, a bank of earth across the river (the pictures of 2026-12-29).
+        let ground = |land: Option<f64>| {
+            if land.is_some_and(|m| m < 0.0) {
+                -8.0
+            } else {
+                4.0
+            }
+        };
+        let grid = laid(region([13.72, 100.51], ground));
+        let shore = grid.inner.shore();
+        let mut edges = 0;
+        for ((col, row), page) in shore.cells() {
+            let along = |k: usize| [(k, 0), (0, k)].map(|(i, j)| j * SHORE_NODES + i);
+            let beside = [shore.page(col, row - 1), shore.page(col - 1, row)];
+            for (side, page_beside) in beside.into_iter().enumerate() {
+                let Some(other) = page_beside else {
+                    continue;
+                };
+                edges += 1;
+                let far = [SHORE_CELLS * SHORE_NODES, SHORE_CELLS][side];
+                for k in 0..SHORE_NODES {
+                    let node = along(k)[side];
+                    let (here, there) = (page[node], other[node + far]);
+                    assert!((here - there).abs() < 0.01, "{here} m meets {there} m");
+                }
+            }
+        }
+        assert!(edges > 300, "{edges} edges");
     }
 
     #[test]

@@ -1509,7 +1509,8 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         // The sea's shore only: a coast's coarse cell, where its texel's water rule lets the sea
         // stand. A low plain inland (Kanto's along the Tone) is no shore, however near sea level.
         let steep_coast = self.hydro.is_some_and(|hy| hy.has_coast_distances()) && coast_km <= 0.35;
-        let shore = if sea && h > -SHORE_BAND_M && (h <= SHORE_BAND_M || steep_coast) {
+        let shore = sea && h > -SHORE_BAND_M && (h <= SHORE_BAND_M || steep_coast);
+        let shore = if shore && !self.river_bank(dir) {
             SURFACE_SHORE
         } else {
             0
@@ -1520,6 +1521,15 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             (ice * 255.0).round() as u8,
             shore | raise_byte,
         ]
+    }
+
+    /// Whether the shore at `dir` is a tidal river's bank
+    /// ([`river_bank`](timefly_core::hydrology::coastmask::harbours::river_bank)),
+    /// as it has been since the sea came up to it.
+    fn river_bank(&self, dir: RenderDir) -> bool {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        self.spec.snapshot.0 <= shore::SHORE_MAP_MAX_AGE_Y
+            && timefly_core::hydrology::coastmask::harbours::river_bank(lat, lon)
     }
 
     /// Distance to the coast (km) at a direction, bilinear from the apron's transform.

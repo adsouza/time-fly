@@ -181,6 +181,32 @@ static LAUNCH: Look = Look {
     mast_m: 1.4,
 };
 
+static EXPRESS: Look = Look {
+    form: Form::Single {
+        side_m: 0.9,
+        rise_m: [0.1, 0.7],
+        stern: 0.7,
+        fullness: 5.0,
+    },
+    hull: WHITE,
+    stripe: (ORANGE, [0.5, 0.88]),
+    trim: WOOD,
+    decks: &[canopy([-0.8, 0.66], 0.9, 2.1, WHITE)],
+    bridge: (
+        Deck {
+            windows: [0.42, 0.9],
+            pane_m: 0.8,
+            rake_m: 0.4,
+            ..deck([0.66, 0.76], 0.62, 2.3, WHITE)
+        },
+        0,
+    ),
+    funnel: None,
+    sun: None,
+    boats: (0, 0),
+    mast_m: 1.0,
+};
+
 static CACILHEIRO: Look = Look {
     form: Form::Single {
         side_m: 1.7,
@@ -503,6 +529,7 @@ pub fn look(type_id: &str) -> Option<&'static Look> {
         "water-taxi" => &WATER_TAXI,
         "abra" => &ABRA,
         "harbor-launch" => &LAUNCH,
+        "express-boat" => &EXPRESS,
         "cacilheiro" => &CACILHEIRO,
         "mersey-ferry" => &MERSEY,
         "vapur" => &VAPUR,

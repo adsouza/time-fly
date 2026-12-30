@@ -73,6 +73,8 @@
     {"id": "hamburg-port", "name": "The port of Hamburg and the Elbe below it", "bbox": [9.76, 53.44, 10.08, 53.6], "seeds": [[9.87, 53.546]]},
     {"id": "savannah-port", "name": "The Savannah River from the sea to Garden City", "bbox": [-81.22, 31.98, -80.84, 32.19], "seeds": [[-81.115, 32.105], [-81.0, 32.08]], "min_water_m": 100},
     {"id": "cat-lai", "name": "The Dong Nai and Saigon rivers at Cat Lai", "bbox": [106.7, 10.62, 106.88, 10.82], "seeds": [[106.76, 10.735]], "min_water_m": 100},
-    {"id": "antwerp-docks", "name": "Antwerp's docks and the Scheldt before them", "bbox": [4.17, 51.23, 4.42, 51.39], "seeds": [[4.27, 51.31], [4.255, 51.29], [4.23, 51.28], [4.305, 51.31]]}
+    {"id": "antwerp-docks", "name": "Antwerp's docks and the Scheldt before them", "bbox": [4.17, 51.23, 4.42, 51.39], "seeds": [[4.27, 51.31], [4.255, 51.29], [4.23, 51.28], [4.305, 51.31]]},
+    {"id": "bangkok", "name": "The Chao Phraya from Pathum Thani through Bangkok to the Gulf of Thailand", "bbox": [100.42, 13.5, 100.66, 14.08], "min_water_m": 75, "river_bank": [100.42, 13.6, 100.66, 14.08]},
+    {"id": "brisbane", "name": "The tidal Brisbane River from the Bremer through the city to Moreton Bay", "bbox": [152.84, -27.66, 153.24, -27.3], "channel_ground_m": 160, "river_bank": [152.84, -27.66, 153.15, -27.39]}
   ]
 }
