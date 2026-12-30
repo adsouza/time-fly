@@ -10,9 +10,7 @@ runs:
 
     - name: Install osmium for the OHM fixture export
       shell: bash
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends osmium-tool
+      run: tools/dev/apt-install.sh osmium-tool
 
     - uses: actions/cache@v6
       with:
