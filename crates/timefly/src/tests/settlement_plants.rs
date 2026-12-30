@@ -23,7 +23,7 @@ use timefly_core::settlement::bce_age;
 use timefly_core::terrain::{LodSettings, blended_height_m, drawn_ground_m};
 use timefly_core::vegetation::continent::Continent;
 use timefly_core::vegetation::kinds::SizeClass;
-use timefly_core::vegetation::place::{Plant, PlantField, place_tile};
+use timefly_core::vegetation::place::{Plant, PlantField, class_tile_m, place_tile};
 use timefly_worldgen::run::GenInputs;
 
 use crate::plants::material::add_plant_material_systems;
@@ -1114,6 +1114,47 @@ fn savanna() -> App {
         std::time::Duration::from_millis(200),
     ));
     app
+}
+
+#[test]
+fn wildlife_camels_march_across_the_dunes() {
+    use crate::wildlife;
+    use timefly_wildlife::{desert, survey::tile_seed};
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
+    wildlife::install(&mut app);
+    let sahara = geo_to_render(latlon_to_geo(24., 12.));
+    let grid = region_with(sahara, YearsBp(0.), BiomeClass::HotDesert, 60);
+    enter(&mut app, &grid);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        Duration::from_millis(200),
+    ));
+    // The nearest tile with a caravan in it.
+    let side = class_tile_m(SizeClass::Shrub);
+    let tiles = (0..400).flat_map(|ring: i64| (-ring..=ring).map(move |x| (x, ring)));
+    let centre = |(x, z): (i64, i64)| (DVec2::new(x as f64, z as f64) + 0.5) * side;
+    let spot = tiles
+        .filter(|&(x, z)| desert::may_have_caravan(&grid, centre((x, z)), tile_seed(x, z)))
+        .map(centre)
+        .next()
+        .expect("a sand sea");
+    place_camera(&mut app, spot.x, spot.y + 30., 10., DVec2::NEG_Y);
+    settle_plants(&mut app, 400);
+    let mut parties = app.world_mut().query::<&wildlife::roaming::Roaming>();
+    let mut caravan = |app: &App| {
+        let mut all = parties.iter(app.world()).filter_map(|r| r.herd_at(spot));
+        all.next().expect("a caravan")
+    };
+    let before = caravan(&app);
+    assert!((2..=5).contains(&before.len()), "{} camels", before.len());
+    for _ in 0..600 {
+        app.update();
+    }
+    for ((kind, was, _), (_, is, _)) in before.iter().zip(caravan(&app)) {
+        assert_eq!(*kind, desert::BASE);
+        assert!(was.distance(is) > 6., "one stands still");
+    }
 }
 
 #[test]

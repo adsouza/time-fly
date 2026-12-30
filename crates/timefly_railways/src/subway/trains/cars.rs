@@ -2,6 +2,7 @@
 //! lit inside with its seats, poles and cards, and what hangs under the floor.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_core::transport::subway::trains::{FLOOR_M, Stock};
 
 use super::super::letters::{self, Board};
@@ -39,6 +40,11 @@ pub fn fleet(stock: Stock, era: Era) -> Fleet {
         head: head.mesh(),
         tail: tail.mesh(),
     }
+}
+
+/// Who prints the newspapers that people read on the trains of `stock`.
+pub fn press(stock: Stock) -> StreetVoice {
+    riders::press(Shape::of(stock).is_beijing())
 }
 
 /// The signs of a train on `route`, on the cars that have any: the letters of the city's own
@@ -247,6 +253,7 @@ impl Works {
             inside: inside.mesh(),
             ads: ads.mesh(),
             papers: readers.papers.mesh(),
+            words: readers.words.mesh(),
             riders: readers.bodies.mesh(),
             heads: readers.heads,
             shut: leaves(&[1.0, -1.0]),

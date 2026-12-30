@@ -2,7 +2,8 @@
 //! ([`timefly_wildlife::roam`]) if its model can walk: a dinosaur alone or as a hunt, a cat, a
 //! bear, an ape or another big animal of later times alone, or with those the survey stands it
 //! together with ([`gather`]), some of them at a kill, and Iceland's horses and Laramidia's
-//! duckbills with their herds; and so do the python and the boa. A spinosaur fishes along its
+//! duckbills with their herds, and camels in a caravan ([`march`]); and so do the python and the
+//! boa. A spinosaur fishes along its
 //! bank. [`advance`] plays the parties near the fly forward, tells the big ones' steps as they fall
 //! ([`Footfall`]), and [`super::animate`] draws their
 //! animals as they then stand; [`bend`] lays a snake's body along
@@ -14,8 +15,8 @@ use timefly_core::shore_walk::drawn_spot;
 use timefly_core::vegetation::place::near_drawn_water;
 use timefly_wildlife::limbs;
 use timefly_wildlife::roam::{
-    self, Beast, DEEPEST_M, Figure, Party, Range, Soundings, Stage, Start, Stood, goes_in_herds,
-    home_m,
+    self, Beast, DEEPEST_M, Figure, MARCH_M, Party, Range, Soundings, Stage, Start, Stood,
+    goes_in_herds, home_m,
 };
 use timefly_wildlife::snakes;
 
@@ -51,15 +52,18 @@ impl Roaming {
         self.figures.get(i)
     }
 
-    /// If it is the herd met at `spot`: each animal's model, where it stands and its heading.
+    /// If it is the herd or the caravan met at `spot`: each animal's model, where it stands and its
+    /// heading.
     pub(crate) fn herd_at(&self, spot: DVec2) -> Option<Vec<(usize, DVec3, f32)>> {
-        let here = self.party.range().centre().distance(spot) < 1.;
+        // A caravan's camels stand about their spot, not evenly.
+        let near = if self.party.is_caravan() { 8. } else { 1. };
+        let here = self.party.range().centre().distance(spot) < near;
         here.then(|| self.herd()).flatten()
     }
 
-    /// If it is a herd: each animal's model, where it stands and its heading.
+    /// If it is a herd or a caravan: each animal's model, where it stands and its heading.
     pub(crate) fn herd(&self) -> Option<Vec<(usize, DVec3, f32)>> {
-        self.party.is_herd().then(|| {
+        (self.party.is_herd() || self.party.is_caravan()).then(|| {
             let beasts = self.party.beasts().into_iter().zip(&self.figures);
             let mark = |(beast, f): (Beast, &Figure)| {
                 let ahead = f.turn * Vec3::X;
@@ -207,6 +211,8 @@ fn party(setting: &Setting, start: Start) -> Option<Party> {
 fn name(kind: usize) -> String {
     match kind {
         herds::LIONESS => "Lioness".to_owned(),
+        k if k == desert::BASE => "Dromedary".to_owned(),
+        k if desert::is_camel(k) => "Bactrian".to_owned(),
         k if k >= modern::BASE => format!("{:?}", modern::ALL[k - modern::BASE]),
         k if k >= cenozoic::BASE => format!("{:?}", cenozoic::ALL[k - cenozoic::BASE]),
         k => format!("{:?}", Ancient::ALL[k]),
@@ -253,6 +259,45 @@ pub(super) fn set_out(
 
 /// How much room (m) one that stays at the water takes up.
 const DRINKER_M: f64 = 1.2;
+
+/// Sends the camels of the `placements` on the march as one caravan, out over the dunes round their
+/// tile.
+pub(super) fn march(
+    commands: &mut Commands,
+    setting: &Setting,
+    placements: &mut Vec<survey::Placement>,
+) {
+    let mut camels = Vec::new();
+    let mut first = None;
+    placements.retain(|placement| match *placement {
+        survey::Placement::Whole {
+            kind,
+            at,
+            yaw,
+            scale,
+            seed,
+        } if desert::is_camel(kind) => {
+            first.get_or_insert(seed);
+            camels.push(Stood {
+                kind,
+                at: at.xz(),
+                yaw,
+                scale,
+            });
+            false
+        }
+        _ => true,
+    });
+    let Some(seed) = first else {
+        return;
+    };
+    let spot = camels.iter().map(|c| c.at).sum::<DVec2>() / camels.len() as f64;
+    let limbs = |kind| setting.limbs(kind);
+    let range = setting.home(spot, MARCH_M);
+    if let Some(party) = Party::caravan(range, &limbs, &camels, seed) {
+        send(commands, setting, party, Vec::new(), seed);
+    }
+}
 
 /// Sends those of the `placements` that a survey stood together on their way as one herd, and
 /// leaves the rest: one on its own, or cats and bears that rest.
@@ -341,6 +386,8 @@ fn send(
     } else if party.is_feast() {
         let hunter = party.beasts().get(1).map_or(kind, |b| b.kind);
         format!("{} feast", name(on_foot::resting(hunter)))
+    } else if party.is_caravan() {
+        format!("{} caravan", name(kind))
     } else if party.is_herd() && horses::is_horse(kind) {
         "Horse herd".to_owned()
     } else if party.is_herd() {

@@ -14,8 +14,11 @@ use super::{Doing, To};
 use crate::patch::{Solid, Stand, Tint};
 
 mod joint;
+mod news;
 
 pub use joint::CUTS;
+pub use news::Headlines;
+pub(super) use news::News;
 
 /// How large a child is of a grown-up, and its head.
 pub(super) const CHILD: f32 = 0.74;
@@ -42,6 +45,7 @@ pub enum Prop {
     /// With meat on its end.
     Skewer,
     Book,
+    Newspaper,
     Pen,
     /// Scissors, in the right hand.
     Scissors,
@@ -73,6 +77,8 @@ pub struct Shape {
     pub bones: [Mesh; 2],
     /// What they hold.
     pub held: Option<Mesh>,
+    /// The words on that, if it is a newspaper.
+    pub words: Option<Headlines>,
     /// The joint a butcher slices, and one of its [`CUTS`] across it and one along it.
     pub joint: Option<[Mesh; 3]>,
 }
@@ -119,6 +125,8 @@ pub(super) struct Scene {
     pub sees: Option<Vec3>,
     pub chopsticks: bool,
     pub pot: Rgb,
+    /// What they read if it is no book.
+    pub news: Option<News>,
 }
 
 /// How someone is folded up: where their hips and neck are, and their legs, over the floor.
@@ -273,7 +281,11 @@ impl Person {
         }
         let mut upper = Layers::default();
         trunk(&mut upper, &torso, clothes);
-        let (rest, work) = hands(doing, to, &fold, size);
+        let (mut rest, work) = hands(doing, to, &fold, size);
+        let news = scene.news.filter(|_| doing == Doing::Read);
+        if let Some(news) = news {
+            rest = news.hands().map(|hand| fold.hips + hand);
+        }
         lay(&mut still, scene, &fold, work, size, clothes.shirt);
         let mut about = Layers::default();
         about.append_with(&upper, |p| p - fold.hips);
@@ -283,7 +295,12 @@ impl Person {
             half.mesh()
         });
         let neck = fold.neck - fold.hips;
-        let sees = scene.sees.map_or(looks(doing), |at| {
+        let ahead = if news.is_some() {
+            OVER_NEWS
+        } else {
+            looks(doing)
+        };
+        let sees = scene.sees.map_or(ahead, |at| {
             let way = at - fold.neck - Vec3::Y * 0.2 * size;
             Gaze {
                 right: way.z.atan2(way.x),
@@ -305,11 +322,17 @@ impl Person {
             ..Head::new(*look, dress.worn, neck, *seed)
         };
         let held = prop(scene);
+        let mut paper = Layers::default();
+        let words = news.map(|news| news.draw(&mut paper, fold.hips, *seed));
         let shape = Shape {
             still: still.mesh(),
             trunk: about.mesh(),
             bones,
-            held: held.map(|p| drawn(p, work, rest)),
+            held: held.map(|p| match p {
+                Prop::Newspaper => paper.mesh(),
+                p => drawn(p, work, rest),
+            }),
+            words,
             joint: (doing == Doing::Chop).then(joint::drawn),
         };
         let person = Person {
@@ -393,7 +416,12 @@ impl Person {
             Doing::Roast => right += Vec3::new(0.0, 0.02 * wave(3.0), 0.02 * wave(4.3)),
             Doing::Eat => right = right.lerp(self.at_mouth(), self.bite(t)),
             Doing::Read => {
-                let turns = now_and_then(t, 8.0, 0.16);
+                // Nobody lets go of a newspaper.
+                let turns = if self.held == Some(Prop::Newspaper) {
+                    0.0
+                } else {
+                    now_and_then(t, 8.0, 0.16)
+                };
                 right += Vec3::new(-0.02, 0.06, -0.2) * turns * self.size;
                 let drift = Vec3::Y * 0.006 * wave(5.0);
                 (left, right) = (left + drift, right + drift);
@@ -600,7 +628,7 @@ impl Person {
                 Quat::from_rotation_x(-self.steer(own)),
             ),
             // The left hand holds it while the right one turns a page.
-            Prop::Book => {
+            Prop::Book | Prop::Newspaper => {
                 let [rest, _] = self.rest;
                 Isometry3d::from_translation(left - rest)
             }
@@ -654,6 +682,12 @@ impl Person {
 fn turning(t: f32) -> Quat {
     Quat::from_rotation_x(0.7 * t)
 }
+
+/// The way whoever reads a newspaper looks.
+const OVER_NEWS: Gaze = Gaze {
+    right: 0.0,
+    up: -0.36,
+};
 
 /// The way they look when nothing is before them, from the head's straight ahead.
 fn looks(doing: Doing) -> Gaze {
@@ -920,6 +954,7 @@ fn prop(scene: &Scene) -> Option<Prop> {
         Doing::Roast => Prop::Skewer,
         Doing::Eat if scene.chopsticks => Prop::Chopsticks,
         Doing::Eat => Prop::Spoon,
+        Doing::Read if scene.news.is_some() => Prop::Newspaper,
         Doing::Read => Prop::Book,
         Doing::Write => Prop::Pen,
         Doing::Trim => Prop::Scissors,
@@ -1007,6 +1042,8 @@ fn drawn(prop: Prop, work: Vec3, rest: [Vec3; 2]) -> Mesh {
             }
         }
         Prop::Book => book(&mut l, rest),
+        // Drawn with its words ([`News::draw`]).
+        Prop::Newspaper => {}
         Prop::Scissors => {
             let b = l.on(Surface::Plain, STEEL);
             for side in [-1.0_f32, 1.0] {

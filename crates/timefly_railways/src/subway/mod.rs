@@ -11,6 +11,7 @@
 
 mod city_hall;
 mod clocks;
+mod entrances;
 mod interior;
 mod joined;
 mod letters;
@@ -32,6 +33,7 @@ use timefly_core::transport::subway::{
 use timefly_geom::Hole;
 
 pub use clocks::{PlatformClocks, Row};
+pub use entrances::Entrance;
 pub use interior::{Interior, interior};
 pub use paint::{herringbone_texture, tile_texture};
 use street::SIDEWALK_M;

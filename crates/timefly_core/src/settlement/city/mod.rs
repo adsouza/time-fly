@@ -33,6 +33,7 @@ pub mod link_kiosks;
 pub mod mailboxes;
 pub mod mapped_grounds;
 pub mod mapped_playgrounds;
+pub mod newspapers;
 pub mod paving;
 pub mod perimeter;
 pub mod play_statues;

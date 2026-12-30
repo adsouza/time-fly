@@ -14,7 +14,7 @@ use timefly_core::fauna::modern::Animal;
 use timefly_core::fauna::sightings::{CELL_M, REACH_M, Sight};
 use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::RegionGrid;
-use timefly_wildlife::roam::home_m;
+use timefly_wildlife::roam::{MARCH_M, home_m};
 pub(crate) use timefly_wildlife::sightings::*;
 
 /// The cells looked at so far in the current region, each with its rare animal, if any.
@@ -29,12 +29,13 @@ impl Sightings {
         self.cells.values().flatten()
     }
 
-    /// How far (m) a herd that is met in the tile of `half` its side about `centre` roams from
+    /// How far (m) a herd or a caravan that is met in the tile of `half` its side about `centre` roams from
     /// there, if there is one.
     pub(super) fn herd_in(&self, centre: DVec2, half: f64) -> Option<f64> {
         let near = |s: &&Sighting| (s.at.xz() - centre).abs().max_element() <= half;
         self.all().filter(near).find_map(|s| match s.sight {
             Sight::Land(creature) if is_herd(s.sight) => home_m(model_index(creature)),
+            Sight::Caravan(_) => Some(MARCH_M),
             _ => None,
         })
     }
@@ -98,6 +99,11 @@ pub(super) fn is_herd(sight: Sight) -> bool {
         Sight::Land(Creature::Ancient(a)) => a.roams_in_herds(),
         _ => false,
     }
+}
+
+/// Whether several set out together from there, each to be marked where it then is.
+pub(super) fn sets_out(sight: Sight) -> bool {
+    is_herd(sight) || matches!(sight, Sight::Caravan(_))
 }
 
 /// Use the mesh's coat, dimensions and actual visibility range, including the sauropod's scale.

@@ -309,6 +309,8 @@ pub struct EyeLook {
     pub size: Vec4,
     /// x: bounce Hz; y: spectrum Hz; z: visibility; w: unused.
     pub pace: Vec4,
+    /// As `size`, for the train over a subway stair.
+    pub train: Vec4,
 }
 
 /// Material for the beckoning entrance/wreck/dive eyes and icons.

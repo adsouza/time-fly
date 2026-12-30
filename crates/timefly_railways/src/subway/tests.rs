@@ -464,3 +464,31 @@ fn the_platforms_have_clocks_today() {
     let plan = Plan::new(station, &station.site(&basis).unwrap(), then, ground);
     assert!(plan.clocks().is_empty());
 }
+
+#[test]
+fn a_sign_hangs_clear_over_every_way_down() {
+    for (station, plan) in PLANS.iter() {
+        let open = station.stairs.iter().filter(|s| s.is_open(NOW.year));
+        let ways: Vec<_> = plan.entrances().collect();
+        assert_eq!(ways.len(), open.count(), "{}", station.name);
+        let obstacles = plan.obstacles();
+        let rooms = Cavity(plan.rooms());
+        for way in ways {
+            assert!(rooms.contains(way.top), "{}", station.name);
+            let up = way.over.y - way.top.y;
+            assert!((2.5..5.0).contains(&up), "{}: {up} m", station.name);
+            let met = near(&obstacles, way.over, 3.0);
+            assert!(met.iter().all(|o| o.contact(way.over, 0.1).is_none()));
+        }
+    }
+}
+
+#[test]
+fn a_sign_shows_near_by_and_goes_at_the_top_step() {
+    let way = PLANS[0].1.entrances().next().unwrap();
+    let shows = |off: DVec3| way.beckons(way.top + off);
+    assert_eq!(shows(DVec3::X * 260.0), 0.0);
+    assert!((0.1..0.9).contains(&shows(DVec3::X * 215.0)));
+    assert_eq!(shows(DVec3::new(60.0, 40.0, 0.0)), 1.0);
+    assert_eq!(shows(DVec3::Y * 3.0), 0.0);
+}
