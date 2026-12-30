@@ -905,6 +905,7 @@ mod tests {
             walked: true,
             cycle: [Cycle::None; 2],
             surface: None,
+            crossing: None,
             paving: crate::paving::CONCRETE,
             guessed: [false; 2],
         };

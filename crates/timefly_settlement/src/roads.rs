@@ -462,8 +462,7 @@ struct Segment {
     colour: [u8; 3],
     bounds: [DVec2; 2],
     clearance: Clearance,
-    /// A present-day street's kerbs and one-way direction ([`crate::street_detail`]).
-    street: Option<(crate::street_detail::Kerbs, Option<bool>)>,
+    detail: Option<grades::Detail>,
 }
 
 /// How far (m) from built ground the ends of one of today's bridges may stand for it to be drawn
@@ -555,10 +554,11 @@ const FOOTWAY: [u8; 3] = [144, 142, 136];
 /// How wide (m) the street packs draw a cycleway. Footways are narrower.
 const CYCLEWAY_M: f64 = 2.0;
 
-/// Whether a road painted `colour` is one of those, drawn with their rough texture. Earth tracks,
-/// cobbles, flagstones and footways are not.
+/// Whether a road painted `colour` is one of those or a coloured cycle path, drawn with their rough
+/// texture. Earth tracks, cobbles, flagstones and footways are not.
 pub fn tarred(colour: [u8; 3]) -> bool {
     [ASPHALT, STREET, FREEWAY].contains(&colour)
+        || crate::street_detail::CYCLE_PAVING.contains(&colour)
 }
 
 impl Road {
@@ -650,6 +650,15 @@ impl Road {
         self.path == 1 && self.width < CYCLEWAY_M && year >= f64::from(PRESENT_YEAR_CE)
     }
 
+    /// Whether it is one of today's paved cycleways that the map draws apart from the streets. An
+    /// unpaved one looks the same in the street packs as a bridle path, and stays a path.
+    fn cycleway(&self, year: YearCe) -> bool {
+        self.path == 1
+            && self.width == CYCLEWAY_M
+            && self.surface == 1
+            && year >= f64::from(PRESENT_YEAR_CE)
+    }
+
     /// The paint of a road painted `colour` where its city lays pavements with `walk` and streets
     /// with `stone`: a street in setts is laid the city's way, and so is one in tar that today's map
     /// says is stone (`mapped`), which has been since the city had kerbs; one of today's footways
@@ -664,6 +673,26 @@ impl Road {
         }
     }
 
+    /// Its kerbs and one-way direction as a street tagged `sides`, in a town where it is `urban`,
+    /// in its place's `style`, with its pavements laid the way of `walk`.
+    fn street_detail(
+        &self,
+        sides: timefly_core::settlement::city::street_detail::Sides,
+        urban: bool,
+        style: timefly_core::settlement::city::street_detail::Style,
+        walk: Walk,
+    ) -> Option<grades::Detail> {
+        let kerbs = crate::street_detail::kerbs(self.width, sides, urban, style)
+            .laid(walk, self.width, sides);
+        let one_way = match (sides.0 >> 10) & 3 {
+            1 => Some(true),
+            2 => Some(false),
+            _ => None,
+        };
+        (kerbs.any() || kerbs.walked || one_way.is_some())
+            .then_some(grades::Detail::Street(kerbs, one_way))
+    }
+
     /// Projects one segment: a street's frontage, the ground it reserves, and its edge in the
     /// network, unless a landmark's deck replaces it.
     fn project_segment(
@@ -674,7 +703,13 @@ impl Road {
         edge: Segment,
     ) {
         let [a, b] = edge.ends;
-        let side = edge.axis.perp() * (self.width * 0.5);
+        // A cycleway may be drawn wider than it is mapped.
+        let width = if matches!(edge.detail, Some(grades::Detail::Cycleway(_))) {
+            grades::cycleways::TWO_WAY_M
+        } else {
+            self.width
+        };
+        let side = edge.axis.perp() * (width * 0.5);
         // Both road bakers classify pedestrian streets as streets (path == 0);
         // footways, tracks and steps are paths. Bridges and tunnels do not
         // control the frontage of a building on the ground below.
@@ -698,7 +733,7 @@ impl Road {
             edge.colour,
             [lo, hi],
             edge.clearance,
-            edge.street,
+            edge.detail,
         );
         if self.path == STEPPED_PATH && self.crossing == 1 && over_a_broad_canal(source, [a, b]) {
             network.seed(a, BROAD_LIFT_M);
@@ -888,6 +923,25 @@ impl Road {
         // What its pavements and, if it is one of stone, its carriageway are laid with: once a way
         // too, by its first segment in reach.
         let pavings = std::cell::OnceCell::new();
+        let town = |a: DVec2, b: DVec2| {
+            *urban.get_or_init(|| {
+                let mid = (a + b) * 0.5;
+                let city = timefly_core::settlement::city::footprint::covering(
+                    &source.city_footprints,
+                    basis.local_to_dir(mid.x, mid.y),
+                    0.,
+                );
+                // An older city's streets are kerbed where they are paved; a city's lanes take
+                // its own colours.
+                (
+                    city.is_some_and(|fp| present || paved_in(fp.style, year)),
+                    city.map_or(style, |fp| style.with_lanes_of(fp.street_style)),
+                )
+            })
+        };
+        let cycleway = self.cycleway(year);
+        // How far along the way each of its points lies.
+        let mut along_m = 0.;
         let mapped_stone = self.stone() && street_detail::sidewalks_in(year);
         if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
             return;
@@ -935,35 +989,25 @@ impl Road {
                         colour,
                         bounds: [lo, hi],
                         clearance,
-                        street: street.and_then(|sides| {
-                            let (urban, style) = *urban.get_or_init(|| {
-                                let mid = (a + b) * 0.5;
-                                let city = timefly_core::settlement::city::footprint::covering(
-                                    &source.city_footprints,
-                                    basis.local_to_dir(mid.x, mid.y),
-                                    0.,
-                                );
-                                // An older city's streets are kerbed where they are paved; a
-                                // city's lanes take its country's colour.
-                                (
-                                    city.is_some_and(|fp| present || paved_in(fp.style, year)),
-                                    city.map_or(style, |fp| style.with_lanes_of(fp.street_style)),
-                                )
-                            });
-                            let kerbs =
-                                crate::street_detail::kerbs(self.width, sides, urban, style)
-                                    .laid(walk, self.width, sides);
-                            let one_way = match (sides.0 >> 10) & 3 {
-                                1 => Some(true),
-                                2 => Some(false),
-                                _ => None,
-                            };
-                            (kerbs.any() || kerbs.walked || one_way.is_some())
-                                .then_some((kerbs, one_way))
-                        }),
+                        detail: if cycleway {
+                            Some(grades::Detail::Cycleway(grades::cycleways::Cycleway {
+                                one_way: street_detail::way_of_row(self.id)
+                                    .map(|_| network.street_sides(self.id).one_way()),
+                                style: town(a, b).1,
+                                from_m: along_m + start.distance(a),
+                            }))
+                        } else {
+                            street.and_then(|sides| {
+                                let (urban, style) = town(a, b);
+                                self.street_detail(sides, urban, style, walk)
+                            })
+                        },
                     };
                     self.project_segment(source, survey, network, edge);
                 }
+            }
+            if let (Some(start), Some(end)) = (prev, next) {
+                along_m += start.distance(end);
             }
             prev = next;
         }

@@ -21,6 +21,7 @@ pub mod building_uses;
 pub mod cairo;
 pub mod civic;
 pub mod courts;
+pub mod cycle_colours;
 pub mod damascus;
 pub mod dumpsters;
 pub mod fabric;
