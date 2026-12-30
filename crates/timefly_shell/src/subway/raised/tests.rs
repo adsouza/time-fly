@@ -69,6 +69,26 @@ fn a_station_stands_by_the_fly_and_its_trains_run() {
 }
 
 #[test]
+fn an_arrow_stands_in_each_open_door_over_the_street() {
+    use crate::landmarks::eyes::SubwayBeckons;
+    use timefly_landmarks::beckon::Sign;
+    let mut app = bronx(1950);
+    // A train comes every few minutes.
+    let step = std::time::Duration::from_secs(1);
+    app.init_resource::<SubwayBeckons>()
+        .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(step));
+    app.world_mut()
+        .resource_mut::<Time<Virtual>>()
+        .set_max_delta(step);
+    let doors = |app: &mut App| {
+        let all = &app.world().resource::<SubwayBeckons>().0;
+        all.iter().filter(|(_, b)| b.sign == Sign::Door).count()
+    };
+    assert!(steps(&mut app, 4_000, |a| doors(a) > 1), "no open doors");
+    assert!(steps(&mut app, 400, |a| doors(a) == 0), "they shut");
+}
+
+#[test]
 fn there_are_none_before_the_table_begins() {
     let mut app = bronx(1910);
     assert!(!steps(&mut app, 40, |a| {

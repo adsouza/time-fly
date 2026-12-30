@@ -23,6 +23,8 @@ const CURB_WIDE_M: f32 = 0.3;
 const RAIL_M: f32 = 1.02;
 const LAMP_M: f32 = 2.55;
 const GLOBE_M: f32 = 0.24;
+/// How high (m) over the top step the lamps reach.
+pub(super) const LAMPS_M: f32 = LAMP_M + GLOBE_M;
 const BALUSTER_EVERY_M: f32 = 0.16;
 /// A shelter's roof over a stair in Beijing: its height over the top step and its thickness, half
 /// its width, and how far it reaches out before that step and past the opening (m).

@@ -143,6 +143,13 @@ impl Lines<'_> {
         }
     }
 
+    /// The trains at the stations and on the lines that the fly may board.
+    pub fn open(&self) -> impl Iterator<Item = &Running> {
+        self.trains()
+            .map(|(_, running)| running)
+            .filter(|running| running.open_side().is_some())
+    }
+
     /// Every train that is drawn at a station or on a line.
     fn trains(&self) -> impl Iterator<Item = (On, &Running)> {
         let under = self.near.iter().flat_map(|(stop, near)| {
@@ -297,6 +304,11 @@ impl Ride {
     /// ends.
     pub fn is_dark(&self) -> bool {
         self.dark
+    }
+
+    /// Whether the fly is in a train.
+    pub fn is_aboard(&self) -> bool {
+        self.seat.is_some()
     }
 
     /// The underground station that the train goes to next: it has to be there in time.

@@ -20,6 +20,7 @@ use timefly_core::transport::stock::Car as Engine;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
 use timefly_core::transport::subway::{Station, stations};
 use timefly_geom::people::Head;
+use timefly_landmarks::beckon::Sign;
 use timefly_railways::subway::trains::{
     Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, signs, slide_m,
 };
@@ -28,6 +29,7 @@ use timefly_railways::subway::{Era, Plan};
 use super::clocks::Clocks;
 use super::{TUNNEL_LAYER, finished, seen, tunnel_part};
 use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
+use crate::landmarks::eyes::{Beckon, BeckoningEye};
 use crate::people::{head_on, lamplit};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
@@ -47,6 +49,21 @@ const STREET_DB: f32 = -17.0;
 /// How many steps a car brightens in as it comes out of the tunnel, and how bright it is there.
 const STEPS: usize = 8;
 const TUNNEL: f32 = 0.2;
+/// The arrow in an open door comes up as the fly comes from the farther to the nearer of these
+/// distances (m), and goes between these, as it flies in.
+const ARROW_M: [f32; 2] = [26.0, 18.0];
+const ARROW_GOES_M: [f32; 2] = [1.5, 0.6];
+/// It comes and goes with the doors, between these shares of the way they slide: from where the
+/// fly can go in ([`Running::open_side`]).
+const ARROW_OPENS: [f32; 2] = [0.35, 0.75];
+/// How far (m) before the door it stands.
+const ARROW_OUT_M: f32 = 0.1;
+
+/// 0 at `from`, 1 at `to` and beyond.
+fn ease([from, to]: [f32; 2], x: f32) -> f32 {
+    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
 
 /// What the cars' outsides are drawn in: from the tunnel's dark to the station's light, and in the
 /// open.
@@ -687,6 +704,42 @@ impl Running {
         let turned = self.cars[car].pose.is_some_and(|p| p.turned);
         let open = self.open_side().map(|side| own_side(side, turned));
         self.cabin(car).blocks(open)
+    }
+
+    /// The arrows in its open doors, for a fly at `fly`.
+    pub fn beckons(&self, fly: DVec3) -> Vec<(BeckoningEye, Beckon)> {
+        let Some(side) = self.open_side() else {
+            return Vec::new();
+        };
+        let wide = ease(ARROW_OPENS, self.open / slide_m(self.stock));
+        let mut found = Vec::new();
+        for (i, car) in self.cars.iter().enumerate() {
+            let Some((place, pose)) = self.place_of(i).zip(car.pose) else {
+                continue;
+            };
+            if !pose.shown || place.at.distance(fly) > f64::from(ARROW_M[0]) + self.stock.length_m()
+            {
+                continue;
+            }
+            let own = own_side(side, pose.turned);
+            for (k, door) in self.cabin(i).doorways(own, ARROW_OUT_M).enumerate() {
+                let at = place.outside(door);
+                let away = at.distance(fly) as f32;
+                let shows = wide * ease(ARROW_M, away) * (1.0 - ease(ARROW_GOES_M, away));
+                if shows > 0.0 {
+                    let sign = Sign::Door;
+                    let arrow = 1.0;
+                    let beckon = Beckon {
+                        at,
+                        shows,
+                        arrow,
+                        sign,
+                    };
+                    found.push((BeckoningEye::Door(self.root, i, k), beckon));
+                }
+            }
+        }
+        found
     }
 
     /// Takes it from its station: it goes on by itself.

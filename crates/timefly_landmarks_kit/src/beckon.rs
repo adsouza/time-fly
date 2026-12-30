@@ -110,6 +110,12 @@ pub enum Sign {
     Wreck,
     /// A tiny statue under the same arrow, for sculpture on the bed.
     Statue,
+    /// The front of a train on a blue plate, over an arrow that points down, for a subway stair
+    /// from the street (owner's request, 2026-12-30).
+    Train,
+    /// The buildings' arrow alone, as large as life, for the open door of a train (owner's
+    /// request, 2026-12-30).
+    Door,
 }
 
 /// A building's eye this moment, or a mine's spade, in its model space.

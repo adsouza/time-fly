@@ -2,7 +2,7 @@
 //! the rules are [`timefly_core::transport::subway`]'s, the plans and models
 //! [`timefly_railways::subway`]'s. This module lays out the stations near the fly on the region's
 //! ground, draws them, runs their trains ([`trains`]), and publishes their rooms ([`Underground::stations`]) and what the fly
-//! meets there ([`SubwayObstacles`]).
+//! meets there ([`SubwayObstacles`]), and the signs that show it the ways in ([`beckons`]).
 //!
 //! The street itself is opened over the stairs where it is drawn: the ground by
 //! [`crate::railways`], which owns the terrain's cuts, and the roads and sidewalks by the
@@ -14,6 +14,7 @@
 //! The stations of the elevated lines are [`raised`]'s, and the fly's rides on the trains
 //! [`ride`]'s.
 
+mod beckons;
 mod clocks;
 mod raised;
 mod ride;
@@ -47,6 +48,7 @@ use self::trains::{CarPaints, Frame, Trains, Yard};
 use crate::application::flight::{Carry, FlyCarry, FlyEye};
 use crate::application::schedule::CarrySystems;
 use crate::application::view::Underground;
+use crate::landmarks::eyes::SubwayBeckons;
 use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::SubwayObstacles;
@@ -73,6 +75,7 @@ impl Plugin for SubwayPlugin {
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
             .init_resource::<AdSheet>()
+            .init_resource::<SubwayBeckons>()
             .add_systems(Update, sync.in_set(CarrySystems).after(TerrainSceneSystems));
     }
 }
@@ -125,6 +128,8 @@ struct Network {
     ride: Ride,
     /// The station that is laid out for the fly's train.
     wanted: Option<usize>,
+    /// How far the fly has come up from under the street, from 0 to 1.
+    outside: f32,
 }
 
 impl Network {
@@ -165,10 +170,11 @@ fn sync(
     fly: FlyEye,
     mut assets: Drawing,
     (time, lines): (Option<Res<Time>>, Query<&ElevatedLines>),
-    (mut underground, mut obstacles, mut carry): (
+    (mut underground, mut obstacles, mut carry, signs): (
         ResMut<Underground>,
         ResMut<SubwayObstacles>,
         ResMut<FlyCarry>,
+        Option<ResMut<SubwayBeckons>>,
     ),
     mut network: Local<Network>,
 ) {
@@ -182,6 +188,8 @@ fn sync(
         assets.ads.put_away();
     }
     let mut cars = (Vec::new(), Vec::new(), false);
+    let at = current.as_ref().map(|(_, fly)| fly.pos_m);
+    let passed_s = time.as_ref().map_or(0.0, |t| t.delta_secs());
     if let Some((scene, fly)) = current {
         net.grid = Arc::downgrade(&scene.grid);
         let eye = fly.pos_m.xz();
@@ -251,6 +259,9 @@ fn sync(
         // They are read every frame, unlike the rest.
         let obstacles = obstacles.bypass_change_detection();
         (obstacles.cars, obstacles.shut_in) = (cars.1, cars.2);
+    }
+    if let Some(mut signs) = signs {
+        signs.0 = beckons::around(net, &underground, at, passed_s);
     }
 }
 
@@ -595,7 +606,9 @@ fn tiles((side, levels, data): (u32, u32, Vec<u8>)) -> Image {
 mod tests {
     use super::*;
     use crate::fly_camera::FlyState;
+    use crate::landmarks::eyes::Beckon;
     use crate::terrain::tests::scene::{region, scene_app};
+    use timefly_landmarks::beckon::Sign;
 
     fn run_until(app: &mut App, done: impl Fn(&World) -> bool) -> bool {
         (0..600).any(|_| {
@@ -677,6 +690,88 @@ mod tests {
         // From high over the street there is nothing to see of them.
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 200., 0.);
         assert_eq!(step(&mut app, 0.05), (Vec::new(), 0));
+    }
+
+    /// The signs over the stairs, and the arrows in the trains' doors.
+    fn signs(app: &App) -> [Vec<Beckon>; 2] {
+        let all = &app.world().resource::<SubwayBeckons>().0;
+        [Sign::Train, Sign::Door].map(|sign| {
+            let of = all.iter().filter(|(_, b)| b.sign == sign);
+            of.map(|(_, b)| *b).collect()
+        })
+    }
+
+    #[test]
+    fn a_train_and_an_arrow_show_the_stairs_by_the_fly_until_it_is_down_one() {
+        let grid = region(40.7188, -74.0005, 1950, |_, _| 5.);
+        let mut app = scene_app(&grid);
+        app.init_resource::<Underground>()
+            .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyCarry>()
+            .init_resource::<AdSheet>()
+            .init_resource::<SubwayBeckons>()
+            .init_resource::<FlyState>()
+            .insert_resource(Time::<()>::default())
+            .add_systems(Update, sync);
+        // The signs once `done` holds of them, the fly at `pos_m`: they fade in and out.
+        let wait = |app: &mut App, pos_m: DVec3, done: fn(usize) -> bool| {
+            app.world_mut().resource_mut::<FlyState>().pos_m = pos_m;
+            (0..600).any(|_| {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                app.update();
+                done(signs(app)[0].len())
+            })
+        };
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
+        let rooms = |w: &World| w.resource::<Underground>().stations.0.len();
+        assert!(run_until(&mut app, |w| rooms(w) > 50), "the rooms");
+        let street = DVec3::new(0., 60., 0.);
+        assert!(wait(&mut app, street, |n| n > 3), "by the stairs");
+        let shown = signs(&app)[0].clone();
+        assert!(shown.iter().all(|b| b.arrow == 1.0));
+        assert!(shown.iter().all(|b| b.at.y > 7.0), "over the street");
+
+        // High up none is near; down among the rooms none is seen.
+        let high = DVec3::new(0., 600., 0.);
+        assert!(wait(&mut app, high, |n| n == 0), "high up");
+        assert!(wait(&mut app, street, |n| n > 3), "down again");
+        let deep = app.world().resource::<Underground>().stations.0.clone();
+        let low = deep.iter().map(|r| r.ends[0]).find(|p| p.y < -2.0);
+        let low = low.expect("a platform") + DVec3::Y;
+        assert!(wait(&mut app, low, |n| n == 0), "among the rooms");
+        assert!(wait(&mut app, street, |n| n > 3), "back up");
+    }
+
+    #[test]
+    fn an_arrow_stands_in_each_open_door_by_the_fly() {
+        let grid = region(40.7188, -74.0005, 1950, |_, _| 5.);
+        let mut app = scene_app(&grid);
+        app.init_resource::<Underground>()
+            .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyCarry>()
+            .init_resource::<AdSheet>()
+            .init_resource::<SubwayBeckons>()
+            .init_resource::<FlyState>()
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(200),
+            ))
+            .add_systems(Update, sync);
+        // Near enough to every track by the stairs for the doors to be told apart.
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 7., 0.);
+        let mut most = 0;
+        let mut gone = false;
+        for _ in 0..6_000 {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+            app.update();
+            let doors = signs(&app)[1].len();
+            most = most.max(doors);
+            gone = most > 0 && doors == 0;
+            if gone {
+                break;
+            }
+        }
+        assert!(most > 1, "{most} doors");
+        assert!(gone, "they went as the doors shut");
     }
 
     #[test]
