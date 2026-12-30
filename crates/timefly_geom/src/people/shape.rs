@@ -122,8 +122,14 @@ impl Limb {
 /// What an arm wears: a sleeve of a cloth that covers a share of it, or none at 0.
 #[derive(Clone, Copy, Debug)]
 pub struct Sleeve {
-    pub cloth: Rgb,
+    pub cloth: (Surface, Rgb),
     pub share: f32,
+    /// The fur round its end.
+    pub fur: Option<Rgb>,
+    /// How much (m) stouter than cloth it makes an arm.
+    pub bulk: f32,
+    /// The pelt that hangs over its top.
+    pub pelt: Option<Rgb>,
 }
 
 /// An arm in its `sleeve`, with its hand.
@@ -134,20 +140,31 @@ pub fn arm(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb) {
 
 /// An arm between two shares of it.
 pub fn arm_between(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb, [from, to]: [f32; 2]) {
-    if sleeve.share <= 0.0 {
-        return limb.draw(l.on(Surface::Skin, skin), [from, to], -0.006);
-    }
-    let share = sleeve.share.clamp(0.05, 0.93);
     let stretch = |b: &mut Builder, [a, z]: [f32; 2], more: f32| {
         let (a, z) = (a.max(from), z.min(to));
         if z - a > 1e-3 {
             limb.draw(b, [a, z], more);
         }
     };
-    stretch(l.of(sleeve.cloth), [0.0, share], 0.0);
-    // The cuff, a little wider and darker, as a plastic figure's is moulded.
-    let cuff = l.of(mix(sleeve.cloth, [0, 0, 0], 0.18));
-    stretch(cuff, [share - 0.05, share], 0.006);
+    if let Some(pelt) = sleeve.pelt {
+        let over = l.on(super::figure::FUR, pelt);
+        stretch(over, [0.0, 0.31], sleeve.bulk + 0.021);
+    }
+    if sleeve.share <= 0.0 {
+        stretch(l.on(Surface::Skin, skin), [0.0, 1.0], -0.006);
+        return;
+    }
+    let share = sleeve.share.clamp(0.05, 0.93);
+    let (surface, cloth) = sleeve.cloth;
+    stretch(l.on(surface, cloth), [0.0, share], sleeve.bulk);
+    if let Some(fur) = sleeve.fur {
+        let cuff = l.on(super::figure::FUR, fur);
+        stretch(cuff, [share - 0.09, share], sleeve.bulk + 0.014);
+    } else {
+        // The cuff, a little wider and darker, as a plastic figure's is moulded.
+        let cuff = l.of(mix(cloth, [0, 0, 0], 0.18));
+        stretch(cuff, [share - 0.05, share], sleeve.bulk + 0.006);
+    }
     let bare = l.on(Surface::Skin, skin);
     stretch(bare, [share - 0.02, 1.0], -0.006);
 }
@@ -170,6 +187,8 @@ pub struct Torso {
     pub half: [[f32; 2]; 4],
     /// How far the chest stands out before it (m).
     pub bust: f32,
+    /// How large it is, of a grown-up's.
+    pub size: f32,
 }
 
 /// How many corners it has round it.
@@ -209,6 +228,7 @@ impl Torso {
             neck,
             half: half.map(|h| h.map(|m| m * size)),
             bust: bust * size,
+            size,
         }
     }
 
@@ -244,6 +264,16 @@ impl Torso {
                 0.0,
                 broad * square(s),
             )
+    }
+
+    /// A point about it a `share` of the way up, `turn` of the way round from the front to the
+    /// right: `more` (m) off it before and behind, and so `broad` (m) to either side.
+    pub(super) fn about(&self, share: f32, turn: f32, more: f32, broad: f32) -> Vec3 {
+        let [_, own] = self.half_at(share.min(1.0));
+        let (s, _) = (TAU * turn).sin_cos();
+        let wide = Vec3::Z * (broad - own - more) * s.signum() * s.abs().powf(0.72);
+        let over = (self.neck - self.hips) * (share - share.min(1.0));
+        self.ring(share.min(1.0), turn, more, 1.0) + wide + over
     }
 
     /// A point on it a `share` of the way up, `u` of the way round from the front to the right.

@@ -31,6 +31,7 @@ use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
 
 use timefly_geom::Builder;
+use timefly_geom::people::Skins;
 use timefly_geom::swings::{Seat, Swing, Wardrobe};
 
 mod animals;
@@ -344,7 +345,7 @@ fn swings(p: &mut Parts, l: &Look) {
 
 /// The seats under the beam of [`swings`], in its own frame: they move, so they are drawn apart
 /// ([`seats`]).
-fn swing_seats(l: &Look) -> Vec<Swing> {
+fn swing_seats(l: &Look, skins: Skins) -> Vec<Swing> {
     // A bucket seat for the little ones in the middle of three.
     let (along, wardrobe): (&[(f32, Seat)], _) = if l.timber() {
         (&[(-1.2, Seat::Plank), (1.2, Seat::Plank)], Wardrobe::Old)
@@ -359,6 +360,7 @@ fn swing_seats(l: &Look) -> Vec<Swing> {
         drop_m: top - SEAT_M,
         seat,
         wardrobe,
+        skins,
         seed: u64::from(l.seed) << 8 | k as u64,
     };
     along.iter().enumerate().map(hung).collect()
@@ -747,8 +749,8 @@ fn dealt(p: &PlacedPlayground) -> Vec<Laid> {
 }
 
 /// The seats of `p`'s swings, park-local over the ground at its centre: they move, and most have
-/// a child on them.
-pub fn seats(p: &PlacedPlayground) -> Vec<Swing> {
+/// a child on them, of the peoples that live there.
+pub fn seats(p: &PlacedPlayground, skins: Skins) -> Vec<Swing> {
     if p.play.era == Era::Plaza {
         return Vec::new();
     }
@@ -756,7 +758,7 @@ pub fn seats(p: &PlacedPlayground) -> Vec<Swing> {
     let sets = dealt(p).into_iter().filter(|laid| laid.piece == SWINGS);
     sets.enumerate()
         .flat_map(|(set, laid)| {
-            swing_seats(&look).into_iter().map(move |one| Swing {
+            swing_seats(&look, skins).into_iter().map(move |one| Swing {
                 pivot: laid.rotation * one.pivot + laid.lift,
                 yaw: laid.rotation.to_euler(EulerRot::YXZ).0,
                 seed: one.seed ^ (set as u64) << 48,
@@ -1302,7 +1304,7 @@ mod tests {
                 .into_iter()
                 .filter(|l| l.piece == SWINGS)
                 .collect();
-            let seats = seats(&p);
+            let seats = seats(&p, Skins::EVERYONE);
             assert_eq!(seats.len(), each * sets.len(), "{era:?}");
             assert!(!sets.is_empty(), "{era:?}: four cells hold all four pieces");
             for (k, seat) in seats.iter().enumerate() {
@@ -1315,7 +1317,7 @@ mod tests {
             }
         }
         let plaza = placed(Era::Plaza, 0.0, 0.0);
-        assert!(super::seats(&plaza).is_empty());
+        assert!(super::seats(&plaza, Skins::EVERYONE).is_empty());
     }
 
     #[test]

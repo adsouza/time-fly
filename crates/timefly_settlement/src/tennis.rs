@@ -85,11 +85,6 @@ impl Rally {
         self.moves[end].at(self.within(t), facing(end) * self.ball(t))
     }
 
-    /// The foot of the neck of the player at an `end`, on their trunk.
-    pub fn neck(&self, end: usize) -> Vec3 {
-        self.moves[end].neck()
-    }
-
     /// What is heard after `from` up to `to` (s), and where in the court's frame.
     pub fn noise(&self, from: f32, to: f32) -> Option<(Noise, Vec3)> {
         // A frame that long is a hitch: what it skipped is over.

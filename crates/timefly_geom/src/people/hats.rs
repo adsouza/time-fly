@@ -3,6 +3,7 @@ use std::f32::consts::{PI, TAU};
 
 use bevy_math::prelude::*;
 
+use super::figure::FUR;
 use super::hair::ease;
 use super::look::Look;
 use super::paint::{Layers, Rgb, Surface, mix};
@@ -16,6 +17,10 @@ pub enum Hat {
     Bare,
     /// A cowl round the head and neck.
     Hood,
+    /// The hood of a parka, with a ruff of fur round the face.
+    Parka,
+    /// A round cap of fur.
+    Pelt,
     /// Its brim turned up on three sides.
     Tricorn,
     Topper,
@@ -38,6 +43,10 @@ pub enum Hat {
     Knit,
     /// A cap with a long peak.
     Peak,
+    /// A batter's hard hat, down over both ears.
+    Helmet,
+    /// The same with a cage before the face, as a catcher and an umpire have.
+    Mask,
     /// A rubber cap to swim in, tight on the skull.
     Bathing,
 }
@@ -46,13 +55,18 @@ pub enum Hat {
 const EDGE: f32 = 0.5;
 
 impl Hat {
+    /// Whether no hair shows from under it.
+    pub fn covers_hair(self) -> bool {
+        matches!(self, Hat::Hood | Hat::Parka)
+    }
+
     /// Where the hair comes out from under it on the skull, whose crown is 1.
     pub fn edge(self) -> Option<f32> {
         match self {
-            Hat::Bare | Hat::Hood => None,
+            Hat::Bare | Hat::Hood | Hat::Parka => None,
             Hat::Skullcap => Some(0.72),
             Hat::Cloche => Some(0.3),
-            Hat::Knit => Some(0.4),
+            Hat::Knit | Hat::Pelt => Some(0.4),
             Hat::Bathing => Some(0.34),
             _ => Some(EDGE),
         }
@@ -119,6 +133,29 @@ impl Fit {
         lathe(b, self.foot, &rings, self.long, self.sides);
     }
 
+    /// As [`Self::turned`] in fur that lies from the crown down.
+    fn combed(&self, l: &mut Layers, colour: Rgb, rings: &[[f32; 2]]) {
+        let mut down = 0.0;
+        let along: Vec<f32> = (0..rings.len())
+            .map(|k| {
+                let [a, b] = [rings[k.saturating_sub(1)], rings[k]].map(|[out, y]| {
+                    // The crown is a point.
+                    Vec2::new((self.r + out).max(0.0), y)
+                });
+                down += a.distance(b);
+                down
+            })
+            .collect();
+        l.combed((FUR, colour), [rings.len() - 1, self.sides], |across, k| {
+            let [out, y] = rings[k];
+            let r = (self.r + out).max(0.0);
+            let (s, c) = (TAU * across).sin_cos();
+            let at = self.foot + Vec3::new(r * c * self.long, y, r * s);
+            // Six repeats of the strands round it.
+            (at, Vec2::new(6.0 * across, along[k] / 0.16))
+        });
+    }
+
     /// A band round it between two heights.
     fn ribbon(&self, l: &mut Layers, colour: Rgb, [low, top]: [f32; 2], [a, b]: [f32; 2]) {
         self.turned(l.of(colour), &[[b - 0.01, top], [b, top], [a, low]]);
@@ -155,15 +192,31 @@ impl Fit {
 pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
     let skull = Skull::new(look.face);
     let Some(edge) = worn.hat.edge() else {
-        if worn.hat == Hat::Hood {
+        if worn.hat.covers_hair() {
             hood(l, &skull, worn.colour);
+        }
+        if worn.hat == Hat::Parka {
+            ruff(l, &skull, worn.band);
         }
         return;
     };
     let fit = Fit::new(&skull, edge, l.is_far());
     let (colour, band) = (worn.colour, worn.band);
     match worn.hat {
-        Hat::Bare | Hat::Hood => {}
+        Hat::Bare | Hat::Hood | Hat::Parka => {}
+        Hat::Pelt => {
+            let rise = high(1.0) - fit.foot.y + 0.034;
+            let cap = [
+                [-1.0, rise],
+                [-0.07, rise - 0.01],
+                [-0.012, rise - 0.045],
+                [0.016, 0.05],
+                [0.022, 0.02],
+                [0.012, -0.004],
+                [-0.006, 0.0],
+            ];
+            fit.combed(l, colour, &cap);
+        }
         Hat::Tricorn => {
             fit.turned(l.of(colour), &dome(0.092));
             // Up behind and at both sides ahead.
@@ -318,6 +371,14 @@ pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
             fit.turned(l.of(colour), &dome(0.086));
             fit.peak(l.of(band), 0.085);
         }
+        Hat::Helmet => {
+            helmet(l, &skull, &fit, colour);
+            fit.peak(l.on(Surface::Plain, band), 0.062);
+        }
+        Hat::Mask => {
+            helmet(l, &skull, &fit, colour);
+            cage(l, &skull, band);
+        }
     }
 }
 
@@ -332,6 +393,61 @@ fn dome(high: f32) -> [[f32; 2]; 7] {
         [0.003, high * 0.14],
         [0.002, 0.0],
     ]
+}
+
+/// A hard shell over the crown and the ears.
+fn helmet(l: &mut Layers, skull: &Skull, fit: &Fit, colour: Rgb) {
+    let [rows, cols] = l.grid([4, 8]);
+    let shell = l.on(Surface::Plain, colour);
+    let crown = dome(0.094).map(|[out, y]| [if out > -1.0 { out + 0.014 } else { out }, y]);
+    fit.turned(shell, &crown);
+    fit.turned(shell, &[[0.016, 0.004], [0.002, -0.004]]);
+    for side in [-1.0, 1.0] {
+        // From the temple back round the ear, rounded off below.
+        let at = |u: f32, v: f32| {
+            let low = 0.78 * (1.0 - (2.0 * u - 1.0).powi(4));
+            skull.at(side * (1.05 + 1.15 * u), 0.52 - low * v, 0.026)
+        };
+        if side > 0.0 {
+            shell.sheet(rows, cols, |u, v| at(1.0 - u, v));
+        } else {
+            shell.sheet(rows, cols, at);
+        }
+    }
+}
+
+/// Bars and a padded rim before the face.
+fn cage(l: &mut Layers, skull: &Skull, colour: Rgb) {
+    let [n, sides] = l.grid([12, 6]);
+    let at = |round: f32, up: f32| skull.at(round, up, 0.05 - 0.012 * round.abs());
+    let bar = |ends: [[f32; 2]; 2], n: usize| -> Vec<(Vec3, f32)> {
+        let [a, b] = ends;
+        let along = |k: usize| k as f32 / n as f32;
+        (0..=n)
+            .map(|k| {
+                at(
+                    a[0] + (b[0] - a[0]) * along(k),
+                    a[1] + (b[1] - a[1]) * along(k),
+                )
+            })
+            .map(|p| (p, 0.0052))
+            .collect()
+    };
+    let steel = l.on(Surface::Plain, mix(colour, [150, 150, 156], 0.5));
+    for up in [0.34, -0.12, -0.36, -0.6] {
+        cord(steel, &bar([[-1.0, up], [1.0, up]], n), sides);
+    }
+    for round in [-0.62, 0.0, 0.62] {
+        let top = if round == 0.0 { -0.12 } else { 0.5 };
+        cord(steel, &bar([[round, top], [round, -0.72]], n / 2), sides);
+    }
+    let rim: Vec<(Vec3, f32)> = (0..=2 * n)
+        .map(|k| {
+            let (s, c) = (TAU * k as f32 / (2 * n) as f32).sin_cos();
+            (at(1.08 * s, -0.1 + 0.62 * c), 0.013)
+        })
+        .collect();
+    cord(l.of(colour), &rim, sides);
 }
 
 /// A crown pinched ahead and dented along the top.
@@ -379,19 +495,40 @@ fn turban(l: &mut Layers, fit: &Fit, colour: Rgb, band: Rgb) {
     }
 }
 
+/// A place on a cowl over `skull`: `round` from ahead, a `share` of the way from the crown down to
+/// its hem, and `off` the head (m).
+fn cowl(skull: &Skull, round: f32, share: f32, off: f32) -> Vec3 {
+    // Open round the face.
+    let open = 1.0 - ease(0.5, 0.95, round.abs());
+    let hem = -0.95 + 1.55 * open;
+    let up = 1.0 + (hem - 1.0) * share.powf(1.4);
+    let mut p = skull.at(round, up, off);
+    let low = ease(0.7, 1.0, share) * (1.0 - open);
+    p.y -= 0.055 * low;
+    let out = Vec3::new(round.cos(), 0.0, round.sin());
+    p + out * 0.075 * low
+}
+
+/// Long fur along the edge of a hood, from under the chin round the face and back.
+fn ruff(l: &mut Layers, skull: &Skull, colour: Rgb) {
+    let steps = if l.is_far() { 4 } else { 9 };
+    let edge = (-steps..=steps).map(|k| {
+        let aside = k as f32 / steps as f32;
+        let (round, thick) = (0.93 * aside, 0.04 - 0.01 * aside * aside);
+        (cowl(skull, round, 1.0, 0.036), thick)
+    });
+    let chin = skull.at(0.0, -0.95, 0.0) + Vec3::new(0.06, -0.045, 0.0);
+    let ring: Vec<(Vec3, f32)> = std::iter::once((chin - Vec3::Z * 0.02, 0.024))
+        .chain(edge)
+        .chain([(chin + Vec3::Z * 0.02, 0.024)])
+        .collect();
+    let sides = if l.is_far() { 4 } else { 8 };
+    cord(l.on(FUR, colour), &ring, sides);
+}
+
 /// A cowl: over the crown, round the face and down on the shoulders.
 fn hood(l: &mut Layers, skull: &Skull, colour: Rgb) {
-    let point = |round: f32, share: f32, off: f32| {
-        // Open round the face.
-        let open = 1.0 - ease(0.5, 0.95, round.abs());
-        let hem = -0.95 + 1.55 * open;
-        let up = 1.0 + (hem - 1.0) * share.powf(1.4);
-        let mut p = skull.at(round, up, off);
-        let low = ease(0.7, 1.0, share) * (1.0 - open);
-        p.y -= 0.055 * low;
-        let out = Vec3::new(round.cos(), 0.0, round.sin());
-        p + out * 0.075 * low
-    };
+    let point = |round: f32, share: f32, off: f32| cowl(skull, round, share, off);
     let cloth = l.of(colour);
     let round = |u: f32| TAU * u - PI;
     cloth.sheet(8, 22, |u, v| point(round(u), v, 0.034));

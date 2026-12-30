@@ -1,24 +1,31 @@
 //! Knights in plate armor, on foot and on armored horses. Each is laid out like the museum
 //! animals: `+x` forward, `+y` up, `+z` to its right, its feet on the ground, in metres.
+use super::facade::Wall;
+use super::limbs::{Stand, limb, tube};
 use super::*;
 use crate::geometry::Builder;
-use crate::parts::wire;
 
 const PLATE: Colour = [148, 152, 156];
 const DULL: Colour = [104, 108, 112];
 const DARK_COAT: Colour = [58, 46, 38];
 const LEATHER: Colour = [96, 62, 42];
+const BLACK: Colour = [38, 40, 42];
+const GILT: Colour = [196, 154, 82];
+
+fn v(x: f32, y: f32, z: f32) -> Vec3 {
+    Vec3::new(x, y, z)
+}
 
 /// What tells one knight from the next.
 #[derive(Copy, Clone)]
-pub(super) struct Colours {
+pub struct Colours {
     pub cloth: Colour,
     pub second: Colour,
     pub plume: Colour,
 }
 
 /// A suit of plate, standing.
-pub(super) fn on_foot(s: &mut Site, st: Stand, c: Colours) {
+pub fn on_foot(s: &mut Site, st: Stand, c: Colours) {
     let n = s.steps(8, 5, 0);
     let b = s.m.part(PLATE);
     for z in [-0.12, 0.12] {
@@ -108,7 +115,7 @@ fn upper(s: &mut Site, st: &Stand, hip: Vec3, c: Colours, riding: bool) {
 }
 
 /// A knight on a horse in armor and cloth, 2.6 m to the helmet, with a lance upright.
-pub(super) fn mounted(s: &mut Site, st: Stand, c: Colours, stepping: bool) {
+pub fn mounted(s: &mut Site, st: Stand, c: Colours, stepping: bool) {
     horse(s, &st, stepping);
     barding(s, &st, c);
     let n = s.steps(8, 5, 0);
@@ -320,7 +327,7 @@ fn barding(s: &mut Site, st: &Stand, c: Colours) {
 }
 
 /// A rack of weapons on a wall about `u`: swords, axes and halberds fanned round a shield.
-pub(super) fn trophy(s: &mut Site, wall: Wall, u: f32, y: f32, c: Colours) {
+pub fn trophy(s: &mut Site, wall: Wall, u: f32, y: f32, c: Colours) {
     if !s.full() {
         return;
     }
