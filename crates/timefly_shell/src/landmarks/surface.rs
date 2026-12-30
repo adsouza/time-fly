@@ -42,6 +42,7 @@ pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
         | Finish::Stained(_)
         | Finish::Falls
         | Finish::Pond
+        | Finish::Pool
         | Finish::Flare
         | Finish::Screen => None,
     }
