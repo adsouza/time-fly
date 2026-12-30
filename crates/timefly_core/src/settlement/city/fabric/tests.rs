@@ -2070,7 +2070,10 @@ fn brownstones_thin_toward_a_neighbourhoods_edge() {
 /// The districts `fp` lays as garden suburbs in 1991, of how many.
 fn suburbs_of(fp: &CityFootprint) -> (BTreeSet<[i32; 2]>, usize) {
     let districts = districts(fp);
-    (suburbs(fp, &districts, YearCe(1991.)), districts.len())
+    (
+        suburbs(fp, &districts, crate::deep_time::YearsBp::of_year(1991)),
+        districts.len(),
+    )
 }
 
 /// A lone built-up district out among the houses joins them (Nairobi's red square, Tony,
@@ -2081,7 +2084,8 @@ fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
     // 20 x 20 districts of 500 m: the city's centre, then `knot`.
     let city = |knot: &[[u32; 2]]| {
         let knot = knot.to_vec();
-        footprint(Style::Metro, 20 * n, move |i, j| {
+        // Open country: no city's documented towers stand there.
+        footprint_at([48.0, 10.0], Style::Metro, 20 * n, move |i, j| {
             let ab = [i / n, j / n];
             let centre = ab.iter().all(|k| (9..=10).contains(k));
             if centre || knot.contains(&ab) {
@@ -2123,6 +2127,21 @@ fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
         change(&mut fp);
         assert!(suburbs_of(&fp).0.is_empty());
     }
+}
+
+/// The streets round documented office towers are downtown, beside a centre the coreness puts
+/// elsewhere: Montreal's of 1991 stood among detached houses.
+#[test]
+fn districts_with_documented_towers_are_no_garden_suburbs() {
+    let n = DISTRICT_CELLS;
+    let built = |i: u32, j: u32| {
+        let centre = [i / n, j / n].iter().all(|k| (9..=10).contains(k));
+        if centre { 230 } else { 120 }
+    };
+    let suburbs_at = |at| suburbs_of(&footprint_at(at, Style::Metro, 20 * n, built)).0;
+    let (country, montreal) = (suburbs_at([48.0, 10.0]), suburbs_at([45.5088, -73.5542]));
+    assert_eq!(country.len(), 396);
+    assert!(montreal.len() < 385, "{}", montreal.len());
 }
 
 /// Where no garden suburbs were built, a thin city's district is rows along its streets, most of
