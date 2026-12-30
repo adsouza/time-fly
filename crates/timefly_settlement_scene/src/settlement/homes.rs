@@ -11,6 +11,7 @@
 //! changed for one with the open windows cut through ([`Homes::swap_meshes`]). A mapped building
 //! is part of its chunk's mesh, and is taken out of it for a mesh of its own ([`mapped`]).
 
+pub(super) mod fires;
 mod half_doors;
 mod mapped;
 mod mirror;
@@ -50,6 +51,7 @@ use timefly_homes::shell::{balconied, shell};
 pub use timefly_homes::stock::Piece as Fitting;
 use timefly_homes::style::{Place, Warmth};
 use timefly_homes::texture::{Textures, textures};
+use timefly_materials::firelight::FirelightMaterial;
 use timefly_settlement::reach::SITE_REACH_M;
 use timefly_settlement::roads::paved_m;
 use timefly_settlement::street_detail::Piece;
@@ -97,6 +99,7 @@ pub struct HomesPlugin;
 impl Plugin for HomesPlugin {
     #[tracing::instrument(name = "HomesPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        fires::register(app);
         app.init_resource::<Underground>()
             .init_resource::<Homes>()
             .init_resource::<BoxObstacles>()
@@ -111,6 +114,7 @@ impl Plugin for HomesPlugin {
                     darken,
                     mirror::reflect,
                     half_doors::swing,
+                    fires::burn,
                     people::live,
                     people::work,
                 )
@@ -272,7 +276,10 @@ struct Homes {
 #[derive(Default)]
 struct Paints {
     surfaces: HashMap<Surface, Handle<StandardMaterial>>,
+    /// Those of the homes with a fire, for each way that fires flicker.
+    firelit: HashMap<(Surface, usize), Handle<FirelightMaterial>>,
     outside: Option<Handle<StandardMaterial>>,
+    tongues: Option<fires::Tongues>,
 }
 
 /// What the homes are drawn with.
@@ -280,6 +287,7 @@ struct Paints {
 struct Drawing<'w> {
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
+    firelit: ResMut<'w, Assets<FirelightMaterial>>,
     images: ResMut<'w, Assets<Image>>,
     patterns: ResMut<'w, Patterns>,
     people: ResMut<'w, Assets<PersonMaterial>>,
@@ -628,6 +636,10 @@ impl Homes {
         self.paints.mix(assets, inside);
         let paints = &self.paints;
         let (root, glasses) = spawn(commands, assets, paints, &mut self.mirror, stand, inside);
+        if let Some(tongues) = &paints.tongues {
+            let flames = (&inside.flames[..], night_gain(night));
+            tongues.light(commands, &mut assets.materials, (root, &indoors()), flames);
+        }
         if let Drawn::Mapped(hidden) = &drawn {
             let mut walls = commands.spawn((
                 Mesh3d(cut),
@@ -854,6 +866,7 @@ impl Order {
             lat_lon: self.lat_lon,
             year: self.year,
             warmth: warmth(&self.grid, stand.foot, b.seed),
+            flue: fires::flue(&self.grid, b.chimney.is_some()),
         };
         // A finish of its own has no windows painted on (`settlement.wesl`).
         let plain = Design::from_form(b.building.form).and_then(|d| Finish::of(d, &family.id));
@@ -948,6 +961,11 @@ fn room(stand: &Stand, s: &Space) -> Room {
     }
 }
 
+/// The layers of what is inside a home.
+fn indoors() -> RenderLayers {
+    RenderLayers::from_layers(&[TERRAIN_LAYER, HOME_LAYER])
+}
+
 /// Draws a home at `stand`: its root, and its looking glasses.
 fn spawn(
     commands: &mut Commands,
@@ -967,15 +985,18 @@ fn spawn(
             Visibility::Inherited,
         ))
         .id();
-    let indoors = RenderLayers::from_layers(&[TERRAIN_LAYER, HOME_LAYER]);
+    let indoors = indoors();
     for (surface, mesh) in &inside.meshes {
         let mut part = commands.spawn((
             Mesh3d(assets.meshes.add(mesh.clone())),
-            MeshMaterial3d(paints.surfaces[surface].clone()),
             indoors.clone(),
             NotShadowCaster,
             ChildOf(root),
         ));
+        match fires::way(inside).and_then(|way| paints.firelit.get(&(*surface, way))) {
+            Some(paint) => part.insert(MeshMaterial3d(paint.clone())),
+            None => part.insert(MeshMaterial3d(paints.surfaces[surface].clone())),
+        };
         if let Some(programme) = Programme::on(*surface) {
             part.insert(TvPicture(programme));
         }
@@ -1029,9 +1050,22 @@ fn spawn(
 impl Paints {
     /// Mixes what `inside` is painted with and no home before it was.
     fn mix(&mut self, assets: &mut Drawing, inside: &Inside) {
+        let fire = inside.flames.first();
         for (surface, _) in &inside.meshes {
-            let mixed = || assets.materials.add(assets.patterns.lit_paint(*surface));
-            self.surfaces.entry(*surface).or_insert_with(mixed);
+            let paint = || assets.patterns.lit_paint(*surface);
+            // The alpha of what light comes through says how much, not how steady its light is.
+            if let Some(fire) = fire.filter(|_| surface.opacity() == 1.0) {
+                let mixed = || assets.firelit.add(fires::firelit(paint(), fire));
+                let key = (*surface, fire.kind);
+                self.firelit.entry(key).or_insert_with(mixed);
+            } else {
+                let mixed = || assets.materials.add(paint());
+                self.surfaces.entry(*surface).or_insert_with(mixed);
+            }
+        }
+        if fire.is_some() {
+            let new = || fires::Tongues::new(&mut assets.meshes);
+            self.tongues.get_or_insert_with(new);
         }
         self.outside.get_or_insert_with(|| {
             assets.materials.add(StandardMaterial {

@@ -4,7 +4,7 @@
 use bevy_math::{Vec2, Vec3};
 
 use crate::furnish::Furniture;
-use crate::patch::{Lamp, Patch, Tint};
+use crate::patch::{Lamp, Lit, Patch, Tint, steady};
 use crate::plan::{Gap, Home, Room};
 
 /// A window or a doorway as a source of light.
@@ -17,11 +17,13 @@ struct Pane {
 }
 
 /// A room's light.
-struct Lit<'a> {
+struct RoomLight<'a> {
     room: &'a Room,
     panes: Vec<Pane>,
     lamps: Vec<Lamp>,
     ambient: Tint,
+    /// The red of the fires' light that the walls throw back, a part of `ambient`.
+    glow: f32,
     solids: Vec<(Vec2, Vec2, Vec2)>,
 }
 
@@ -29,10 +31,11 @@ const DAYLIGHT: Tint = [1.0, 0.985, 0.95];
 /// How bright a room is of itself, by day and by night.
 const FLOOR_OF_LIGHT: [f32; 2] = [0.3, 0.1];
 
-impl Lit<'_> {
-    /// The light at `p` on something facing `n`.
-    fn at(&self, p: Vec3, n: Vec3) -> Tint {
+impl RoomLight<'_> {
+    /// The light at `p` on something facing `n`, and how much of its red is steady.
+    fn at(&self, p: Vec3, n: Vec3) -> Lit {
         let mut light = Vec3::from(self.ambient);
+        let mut fire = self.glow;
         for pane in &self.panes {
             let d = pane.at - p;
             let far = d.length_squared();
@@ -48,9 +51,13 @@ impl Lit<'_> {
             let e = lamp.power * (0.35 + 0.65 * n.dot(d / far.sqrt().max(1e-3))).max(0.0)
                 / (0.55 + 0.4 * far);
             light += e * Vec3::from(lamp.colour);
+            if lamp.burns {
+                fire += e * lamp.colour[0];
+            }
         }
+        let still = 1.0 - fire / light.x;
         let shade = self.corner(p) * self.under(p, n);
-        (light * shade).to_array()
+        (light * shade).extend(still).to_array()
     }
 
     /// How far a corner between walls, floor and ceiling is from the light.
@@ -97,9 +104,9 @@ pub fn light(
     patches: &[(usize, Patch)],
     night: f32,
     gain: f32,
-) -> Vec<[Tint; 4]> {
+) -> Vec<[Lit; 4]> {
     let day = 1.0 - 0.97 * night;
-    let lit: Vec<Lit> = home
+    let lit: Vec<RoomLight> = home
         .rooms
         .iter()
         .enumerate()
@@ -109,11 +116,14 @@ pub fn light(
         .iter()
         .map(|(room, p)| {
             if p.glows {
-                return [p.colour.map(|c| c * gain * (0.6 + 0.4 * night)); 4];
+                return [steady(p.colour.map(|c| c * gain * (0.6 + 0.4 * night))); 4];
             }
             [0, 1, 2, 3].map(|k| {
-                let l = lit[*room].at(p.at[k], p.normal[k]);
-                [0, 1, 2].map(|c| p.colour[c] * l[c] * gain)
+                let [r, g, b, still] = lit[*room].at(p.at[k], p.normal[k]);
+                let [x, y, z] = p.colour.map(|c| c * gain);
+                // The alpha of what light comes through is how much.
+                let clear = p.surface.opacity() < 1.0;
+                [x * r, y * g, z * b, if clear { 1.0 } else { still }]
             })
         })
         .collect()
@@ -143,7 +153,7 @@ fn room_light<'a>(
     (n, room): (usize, &'a Room),
     day: f32,
     night: f32,
-) -> Lit<'a> {
+) -> RoomLight<'a> {
     let mut panes = Vec::new();
     let mut area = 0.0;
     for run in &room.walls {
@@ -180,8 +190,13 @@ fn room_light<'a>(
         .collect();
     // Light thrown back by the walls.
     let mut ambient = DAYLIGHT.map(|c| c * bright);
+    let mut glow = 0.0;
     for l in &lamps {
-        ambient = [0, 1, 2].map(|k| ambient[k] + 0.14 * l.power * l.colour[k]);
+        let back = l.colour.map(|c| 0.14 * l.power * c);
+        ambient = [0, 1, 2].map(|k| ambient[k] + back[k]);
+        if l.burns {
+            glow += back[0];
+        }
     }
     let on_floor = |s: &&crate::patch::Solid| {
         let foot = s.centre.y - s.half.y;
@@ -207,11 +222,12 @@ fn room_light<'a>(
             .filter(|s| s.storey == room.storey)
             .map(|s| (s.rect.mid(), s.rect.size() / 2.0, Vec2::X)),
     );
-    Lit {
+    RoomLight {
         room,
         panes,
         lamps,
         ambient,
+        glow,
         solids,
     }
 }

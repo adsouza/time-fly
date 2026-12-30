@@ -17,7 +17,7 @@ use crate::furnish::Furniture;
 use crate::goods::{self, Ware};
 use crate::layout::Role;
 use crate::light::light;
-use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, shade};
+use crate::patch::{Lit, Patch, Solid, Stand, Surface as S, shade, steady};
 use crate::people::{Perch, Person, Shape, Table, To};
 use crate::plan::{Gap, Home, Opening, Room, Run, Way};
 use crate::rooms::ShopFinish;
@@ -262,12 +262,13 @@ pub fn inside(
     for (_, stall) in &stalls {
         row.add(stall, place, hour);
     }
-    let own = |p: &Patch| [p.colour; 4];
+    let own = |p: &Patch| [steady(p.colour); 4];
     Some(Row {
         open: stalls.iter().map(|s| s.0).collect(),
         inside: Inside {
             cut: cut(form, scale, &row.holes, &row.boxes),
             meshes: meshes(&row.lit),
+            flames: Vec::new(),
             outside: Some(mesh(row.outside.iter().map(|p| (p, own(p))))),
             mirrors: Vec::new(),
             spaces: row.spaces,
@@ -288,7 +289,7 @@ pub fn inside(
 /// The rooms made so far, in the building's axes.
 #[derive(Default)]
 struct Made {
-    lit: Vec<(Patch, [Tint; 4])>,
+    lit: Vec<(Patch, [Lit; 4])>,
     outside: Vec<Patch>,
     inner: Vec<Solid>,
     holes: Vec<Hole>,

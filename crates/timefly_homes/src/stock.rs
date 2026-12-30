@@ -8,6 +8,7 @@ use bevy_math::{Quat, Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::broadcast::{FLAT_FROM_CE, Programme, keys};
+use crate::flames::Flame;
 use crate::patch::{
     Lamp, Patch, Surface as S, Tint, block, flat, mix, pillow, shade, skin, tint, turned,
 };
@@ -22,6 +23,8 @@ pub enum Piece {
     Brazier,
     Fireplace,
     IronStove,
+    /// A steel stove with a glass door, as the Nordic lands heat their living rooms.
+    WoodStove,
     GreatStove,
     ClayOven,
     Range,
@@ -156,6 +159,8 @@ pub struct Glass {
 #[derive(Clone, Debug, Default)]
 pub struct Model {
     pub patches: Vec<Patch>,
+    /// The flames of the fire in it, which are not among the patches.
+    pub flames: Vec<Flame>,
     /// What the fly can't pass, as corners.
     pub solids: Vec<[Vec3; 2]>,
     pub lamp: Option<Lamp>,
@@ -326,11 +331,13 @@ impl Maker<'_> {
         });
     }
 
+    /// A light at `at`: its fire's, if one was made before it.
     pub(crate) fn light(&mut self, at: [f32; 3], colour: Tint, power: f32) {
         self.out.lamp = Some(Lamp {
             at: at.into(),
             colour,
             power,
+            burns: !self.out.flames.is_empty(),
         });
     }
 
@@ -350,26 +357,8 @@ impl Maker<'_> {
             [x - 0.05, y + 0.06, z - r * 0.8],
             [x + 0.05, y + 0.14, z + r * 0.8],
         );
-        let from = self.out.patches.len();
-        for (dx, dz, h) in [
-            (0.0, 0.0, 0.42),
-            (0.35, 0.2, 0.26),
-            (-0.4, -0.1, 0.3),
-            (0.1, -0.35, 0.22),
-        ] {
-            let h = h * (0.6 + r);
-            let hot = mix([2.6, 0.55, 0.08], [3.2, 1.5, 0.35], self.dice.roll());
-            let foot = [x + dx * r, y + 0.06, z + dz * r];
-            let wide = 0.28 * r;
-            self.turned(
-                S::Plain,
-                hot,
-                foot,
-                5,
-                &[[wide * 0.6, 0.0], [wide, h * 0.3], [0.0, h]],
-            );
-        }
-        self.glow(from);
+        let flames = Flame::laid(at.into(), r, &mut self.dice);
+        self.out.flames.extend(flames);
     }
 
     fn pot(&mut self, foot: [f32; 3], r: f32, h: f32, c: Tint) {
@@ -732,6 +721,94 @@ pub fn make(piece: Piece, style: &Style, seed: u32) -> Model {
     m.out
 }
 
+/// A stove on its hearth plate, its fire behind the glass of its door, and its pipe up and back
+/// into the chimney in the wall.
+fn wood_stove(m: &mut Maker) {
+    /// Where its back and its front are, and its door's foot and top.
+    const Z: [f32; 2] = [0.2, 0.6];
+    const DOOR: [f32; 2] = [0.44, 0.92];
+    let steel = tint(m.dice.pick(&[0x2a2a2d, 0x303034, 0x444446, 0xcfccc4]));
+    let black = tint(0x161618);
+    let (wide, high) = (m.dice.between(0.46, 0.56), m.dice.between(1.0, 1.16));
+    let slate = tint(m.dice.pick(&[0x33363a, 0x8d9296, 0x4a4642]));
+    m.mid(S::Plain, slate, wide + 0.5, [0.0, 0.015], [0.06, 0.95]);
+    // The log store it stands on, and the chamber's back, sides, floor and top.
+    m.mid(
+        S::Plain,
+        black,
+        wide - 0.06,
+        [0.015, 0.05],
+        [Z[0] + 0.03, 0.34],
+    );
+    for side in [-1.0, 1.0] {
+        let (a, b) = (side * wide / 2.0, side * (wide / 2.0 - 0.05));
+        let (lo, hi) = (a.min(b), a.max(b));
+        m.block(S::Plain, steel, [lo, 0.015, Z[0]], [hi, high, Z[1]]);
+    }
+    m.mid(
+        S::Plain,
+        black,
+        wide - 0.1,
+        [0.015, high - 0.015],
+        [Z[0], 0.04],
+    );
+    let floor = DOOR[0] - 0.05;
+    m.mid(
+        S::Plain,
+        steel,
+        wide - 0.1,
+        [floor, 0.05],
+        [Z[0], Z[1] - Z[0]],
+    );
+    let over = high - DOOR[1];
+    m.mid(
+        S::Plain,
+        steel,
+        wide - 0.1,
+        [DOOR[1], over],
+        [Z[0], Z[1] - Z[0]],
+    );
+    m.mid(
+        S::Plain,
+        shade(steel, 0.8),
+        wide + 0.03,
+        [high, 0.02],
+        [Z[0] - 0.01, 0.42],
+    );
+    // The door's handle.
+    let grip = wide / 2.0 - 0.03;
+    m.block(
+        S::Plain,
+        tint(0xb9bcc0),
+        [grip - 0.01, 0.6, Z[1]],
+        [grip + 0.01, 0.78, Z[1] + 0.03],
+    );
+    for (x, y) in [(-0.11, 0.07), (0.02, 0.07), (0.12, 0.08), (-0.04, 0.17)] {
+        let bark = shade(tint(0x8a6a4a), m.dice.between(0.8, 1.15));
+        m.block(
+            S::Wood,
+            bark,
+            [x - 0.05, y, 0.26],
+            [x + 0.05, y + 0.09, 0.56],
+        );
+    }
+    m.fire([0.0, DOOR[0], 0.42], 0.17);
+    m.light([0.0, 0.7, 0.95], FLAME, 0.8);
+    // The pipe, and the plate where it meets the wall.
+    let bend = 1.72;
+    m.turned(
+        S::Plain,
+        black,
+        [0.0, high + 0.02, 0.38],
+        10,
+        &[[0.07, 0.0], [0.07, bend - high], [0.0, bend - high]],
+    );
+    m.mid(S::Plain, black, 0.13, [bend - 0.13, 0.13], [0.0, 0.38]);
+    m.mid(S::Plain, black, 0.21, [bend - 0.17, 0.21], [0.0, 0.01]);
+    m.solid(wide, [0.0, high], [Z[0], Z[1]]);
+    m.solid(0.14, [high, bend], [0.0, 0.45]);
+}
+
 fn fires(piece: Piece, m: &mut Maker) {
     let (metal, wood) = (m.style.metal, m.style.wood);
     let iron = tint(0x26262a);
@@ -835,14 +912,33 @@ fn fires(piece: Piece, m: &mut Maker) {
             m.pot([0.17, 0.78, 0.42], 0.1, 0.15, pan);
             m.faces([0.17, 0.88], Vec2::NEG_Y, To::Stove(v(0.46, 0.93, 0.0)));
         }
+        Piece::WoodStove => wood_stove(m),
         Piece::GreatStove => {
             let white = tint(m.dice.pick(&[0xece7dc, 0xd9d4c8, 0xc9b79a]));
-            m.mid(S::Plaster, white, 1.7, [0.0, 1.35], [0.0, 1.35]);
+            // Its body round the mouth of the oven, and the soot within.
+            const MOUTH: [[f32; 2]; 2] = [[0.31, 0.75], [0.85, 1.17]];
+            let [[half, sill], [back, lintel]] = MOUTH;
+            m.mid(S::Plaster, white, 1.7, [sill, lintel - sill], [0.0, back]);
+            // In columns, so that the light on it is as smooth under the mouth as beside it.
+            for (lo, hi) in [(-0.85, -half), (-half, half), (half, 0.85)] {
+                m.block(S::Plaster, white, [lo, 0.0, 0.0], [hi, sill, 1.35]);
+                m.block(S::Plaster, white, [lo, lintel, 0.0], [hi, 1.35, 1.35]);
+                if hi - lo < 2.0 * half {
+                    m.block(S::Plaster, white, [lo, sill, back], [hi, lintel, 1.35]);
+                }
+            }
+            let soot = tint(0x2a211c);
+            let (wide, high) = (2.0 * half, lintel - sill);
+            m.mid(S::Plaster, soot, wide, [sill, high], [back, 0.01]);
+            m.mid(S::Plaster, soot, wide, [sill, 0.01], [back, 0.48]);
+            m.mid(S::Plaster, soot, wide, [lintel - 0.01, 0.01], [back, 0.48]);
+            for x in [-half, half - 0.01] {
+                m.block(S::Plaster, soot, [x, sill, back], [x + 0.01, lintel, 1.33]);
+            }
             m.mid(S::Plaster, white, 0.8, [1.35, 0.85], [0.0, 0.7]);
-            m.mid(S::Plaster, tint(0x1d1714), 0.62, [0.75, 0.42], [1.35, 0.01]);
             m.mid(S::Wood, wood, 1.8, [0.42, 0.05], [1.35, 0.32]);
-            m.fire([0.0, 0.76, 1.3], 0.13);
-            m.light([0.0, 0.95, 1.7], FLAME, 0.55);
+            m.fire([0.0, 0.76, 1.12], 0.18);
+            m.light([0.0, 0.95, 1.7], FLAME, 0.8);
             let cover = m.cloth(0);
             m.mid(S::Cloth, cover, 1.5, [1.35, 0.08], [0.72, 0.58]);
             m.solid(1.7, [0.0, 1.4], [0.0, 1.4]);
@@ -3117,6 +3213,7 @@ mod tests {
             lat_lon: [40.7, -74.0],
             year: YearCe(year),
             warmth: Warmth::Mild,
+            flue: None,
         };
         let style = style(&place, seed);
         (make(Piece::Bathtub, &style, seed), style.tiling.wall.0)
@@ -3132,6 +3229,7 @@ mod tests {
             lat_lon: [40.7, -74.0],
             year: YearCe(1991.0),
             warmth: Warmth::Mild,
+            flue: None,
         };
         let mut found = 0;
         for seed in 0..60 {
@@ -3207,6 +3305,7 @@ mod tests {
             lat_lon: [40.7, -74.0],
             year: YearCe(1991.0),
             warmth: Warmth::Mild,
+            flue: None,
         };
         for seed in 0..60 {
             let style = style(&place, seed);

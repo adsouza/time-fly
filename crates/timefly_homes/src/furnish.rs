@@ -8,12 +8,13 @@ use timefly_core::settlement::world_parts::WorldPart;
 mod viewing;
 
 use crate::facade::pcg;
+use crate::flames::Flame;
 use crate::layout::Role;
 use crate::patch::{Lamp, Patch, Solid, Stand};
 use crate::people::Perch;
 use crate::plan::{Gap, Home, Room, Stair};
 use crate::stock::{Glass, Model, Piece, Plumbing, Spot, make, plumbing};
-use crate::style::{Dice, Style, Tradition as T};
+use crate::style::{Dice, Flue, Style, Tradition as T};
 
 /// A looking glass in its room.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -28,10 +29,11 @@ pub struct Furniture {
     /// Each piece's room, itself, and its patches.
     pub pieces: Vec<(usize, Piece, Vec<Patch>)>,
     pub solids: Vec<Solid>,
+    pub flames: Vec<Flame>,
     /// Each lamp with its room.
     pub lamps: Vec<(usize, Lamp)>,
     pub mirrors: Vec<Mirror>,
-    /// Where each bathtub, toilet, towel rack and television stands, and its room.
+    /// Where each bathtub, toilet, towel rack, television and chimney's fire stands, and its room.
     pub fittings: Vec<(usize, Piece, Stand)>,
     /// Where people can be at each piece, which is that many in [`Furniture::pieces`].
     pub(crate) perches: Vec<(usize, Stand, Perch)>,
@@ -385,7 +387,7 @@ fn western(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
                 &[
                     (Rug, 0.9),
                     (Sofa, 0.9),
-                    (Fireplace, 0.55),
+                    (Fireplace, if style.flue.is_some() { 1.0 } else { 0.55 }),
                     (Armchair, 0.9),
                     (Radio, 0.85),
                     (FloorLamp, 0.8),
@@ -787,6 +789,14 @@ fn contemporary(style: &Style, role: Role, add: &mut impl FnMut(bool, &[(Piece, 
     };
     let lamp = if hot { Fan } else { Pendant };
     add(one || role == R::Living, &[(Rug, 0.75), (lamp, 1.0)]);
+    let fire = match style.flue {
+        Some(Flue::Stove) => Some(WoodStove),
+        Some(Flue::Hearth) => Some(Fireplace),
+        None => None,
+    };
+    if let Some(fire) = fire {
+        add(one || role == R::Living, &[(fire, 1.0)]);
+    }
     match floor {
         Some((seat, table)) => add(one || role == R::Living, &[(seat, 0.75), (table, 0.8)]),
         None => add(role == R::Living, &[(LowTable, 0.35)]),
@@ -1181,12 +1191,17 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
+        let flames = model.flames.iter().map(|f| f.placed(&stand));
+        self.out.flames.extend(flames);
         let perches = model
             .perches
             .iter()
             .map(|p| (self.out.pieces.len() - 1, stand, *p));
         self.out.perches.extend(perches.collect::<Vec<_>>());
-        if matches!(piece, Bathtub | Toilet | TowelRack | Television) {
+        if matches!(
+            piece,
+            Bathtub | Toilet | TowelRack | Television | Fireplace | GreatStove | WoodStove
+        ) {
             self.out.fittings.push((self.index, piece, stand));
         }
         self.out

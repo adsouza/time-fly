@@ -227,6 +227,7 @@ mod tests {
             platform: Default::default(),
             temperate: true,
             block_offset: [0.0; 3],
+            chimney: None,
         };
         // A side 40 m long whose east end has lost its house.
         let side = (DVec2::ZERO, DVec2::X * 40.0, DVec2::Y, 1.4);

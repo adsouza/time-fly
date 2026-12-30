@@ -7,6 +7,7 @@ use bevy_render::render_resource::{RenderPipelineDescriptor, SpecializedMeshPipe
 pub mod aurora;
 pub mod cloud;
 pub mod creature;
+pub mod firelight;
 pub mod globe;
 pub mod gpu_table;
 pub mod landmarks;

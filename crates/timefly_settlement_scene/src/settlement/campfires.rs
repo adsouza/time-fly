@@ -234,6 +234,7 @@ fn lay(
         lat_lon: geo_to_latlon(geo).into(),
         year: grid.spec.snapshot.date(),
         warmth: warmth(grid, at, site.seed),
+        flue: None,
     };
     let over = |p: Vec2| ground(x + f64::from(p.x), z + f64::from(p.y)) - foot;
     campfire::burns(&place).then(|| (at, campfire(&place, site.seed, shelters, &over)))

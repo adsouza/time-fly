@@ -186,6 +186,7 @@ impl Order {
             lat_lon: self.lat_lon,
             year: self.year,
             warmth: Warmth::Mild,
+            flue: super::fires::flue(&self.grid, m.solid.chimney_mouth().is_some()),
         }
     }
 

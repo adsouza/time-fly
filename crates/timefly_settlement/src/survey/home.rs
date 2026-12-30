@@ -131,6 +131,7 @@ impl Solid {
             }),
             wall: [138, 134, 128],
             roof: [128, 130, 126],
+            chimney: None,
         }
     }
 
