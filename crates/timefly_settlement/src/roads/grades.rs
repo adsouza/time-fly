@@ -6,11 +6,14 @@ use crate::{street_detail, street_signs};
 use timefly_core::cell_map::{CellMap, CellSet};
 use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
+use timefly_core::settlement::city::street_detail::Style;
+use timefly_core::transport::bikes::Over;
 use timefly_core::{region::grid::RegionGrid, terrain::LodSettings};
 mod approaches;
 pub mod cycleways;
 mod gaps;
 mod mouths;
+mod rides;
 use bevy_math::I64Vec2;
 use std::collections::VecDeque;
 
@@ -98,8 +101,8 @@ impl Node {
 /// What one of today's ways has besides its carriageway.
 #[derive(Clone, Copy)]
 pub enum Detail {
-    /// A street's kerbs, and its one-way direction ([`crate::street_detail`]).
-    Street(street_detail::Kerbs, Option<bool>),
+    /// A street's kerbs, its one-way direction and its place's style ([`crate::street_detail`]).
+    Street(street_detail::Kerbs, Option<bool>, Style),
     /// A cycleway apart from the streets.
     Cycleway(cycleways::Cycleway),
 }
@@ -119,6 +122,7 @@ struct Edge {
     kerbs: Option<street_detail::Kerbs>,
     one_way: Option<bool>,
     cycleway: Option<cycleways::Cycleway>,
+    style: Style,
 }
 
 fn node(p: DVec2) -> I64Vec2 {
@@ -217,10 +221,10 @@ impl Network {
                 [lift.max(clearance.at(0.)), lift.max(clearance.at(1.))],
             );
         }
-        let (kerbs, one_way, cycleway) = match detail {
-            Some(Detail::Street(kerbs, one_way)) => (Some(kerbs), one_way, None),
-            Some(Detail::Cycleway(way)) => (None, None, Some(way)),
-            None => (None, None, None),
+        let (kerbs, one_way, cycleway, style) = match detail {
+            Some(Detail::Street(kerbs, one_way, style)) => (Some(kerbs), one_way, None, style),
+            Some(Detail::Cycleway(way)) => (None, None, Some(way), way.style),
+            None => (None, None, None, Style::default()),
         };
         if kerbs.is_some() {
             let half = road.width * 0.5;
@@ -246,6 +250,7 @@ impl Network {
             kerbs,
             one_way,
             cycleway,
+            style,
         });
     }
 
@@ -822,9 +827,13 @@ impl Edge {
             drawn.kerbs(survey, (a, b), &kerbs, ends, mouths);
         }
         if survey.detail.street()
-            && let (Some((way, look)), false, 0) = (cycleway, raised, self.crossing)
+            && let Some((way, look)) = cycleway
         {
-            drawn.cycleway(survey, (a, b), &way, &look);
+            if !raised && self.crossing == 0 {
+                drawn.cycleway(survey, (a, b), &way, &look);
+            } else if self.crossing != 3 {
+                drawn.ride_path(survey, (drawn.along(a), drawn.along(b)), &look, Over::Deck);
+            }
         }
     }
 }
@@ -891,6 +900,7 @@ impl Drawn<'_> {
         if tb - ta < 0.5 {
             return;
         }
+        self.ride_street(survey, (ta, tb), kerbs);
         let at = |t: f64| self.edge.a + self.axis * t;
         let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
         let mut pieces = Vec::new();
@@ -1439,6 +1449,7 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             kerbs: None,
             one_way: None,
             cycleway: None,
+            style: Style::default(),
         };
         let mut survey = Survey::default();
         let network = (&CellMap::default(), &mouths::Mouths::default());
@@ -1476,6 +1487,7 @@ fn level_ways_end_on_the_ground_not_on_a_deck() {
                 kerbs: None,
                 one_way: None,
                 cycleway: None,
+                style: Style::default(),
             };
             let mut survey = Survey::default();
             let network = (&CellMap::default(), &mouths::Mouths::default());

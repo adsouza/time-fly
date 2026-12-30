@@ -21,7 +21,8 @@ use timefly_core::settlement::city::street_bins::{
 };
 use timefly_geom::{Builder, taper};
 
-use super::bike_racks::{by_railway, tube};
+use super::bicycles::tube;
+use super::bike_racks::by_railway;
 use super::generic::hash_at;
 use super::mailboxes::Squares;
 use super::{CYCLE_TRACK_M, Ground, Piece, turn, yaw};

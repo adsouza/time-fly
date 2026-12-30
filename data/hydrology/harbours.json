@@ -75,6 +75,11 @@
     {"id": "cat-lai", "name": "The Dong Nai and Saigon rivers at Cat Lai", "bbox": [106.7, 10.62, 106.88, 10.82], "seeds": [[106.76, 10.735]], "min_water_m": 100},
     {"id": "antwerp-docks", "name": "Antwerp's docks and the Scheldt before them", "bbox": [4.17, 51.23, 4.42, 51.39], "seeds": [[4.27, 51.31], [4.255, 51.29], [4.23, 51.28], [4.305, 51.31]]},
     {"id": "bangkok", "name": "The Chao Phraya from Pathum Thani through Bangkok to the Gulf of Thailand", "bbox": [100.42, 13.5, 100.66, 14.08], "min_water_m": 75, "river_bank": [100.42, 13.6, 100.66, 14.08]},
-    {"id": "brisbane", "name": "The tidal Brisbane River from the Bremer through the city to Moreton Bay", "bbox": [152.84, -27.66, 153.24, -27.3], "channel_ground_m": 160, "river_bank": [152.84, -27.66, 153.15, -27.39]}
+    {"id": "brisbane", "name": "The tidal Brisbane River from the Bremer through the city to Moreton Bay", "bbox": [152.84, -27.66, 153.24, -27.3], "channel_ground_m": 160, "river_bank": [152.84, -27.66, 153.15, -27.39]},
+    {"id": "montreal", "name": "The St. Lawrence round Montreal and Laval, from Lac Saint-Louis and the Lac des Deux Montagnes to Repentigny", "bbox": [-74.05, 45.24, -73.36, 45.8], "seeds": [[-73.54, 45.5], [-73.8, 45.4], [-73.5, 45.44], [-74.0, 45.46]], "exclude": [[-73.99, 45.265]], "min_water_m": 100, "river_bank": [-74.05, 45.24, -73.36, 45.8]},
+    {"id": "sorel", "name": "The St. Lawrence from Verchères to Sorel", "bbox": [-73.5, 45.76, -72.95, 46.1], "seeds": [[-73.24, 45.87], [-73.1, 46.06]], "min_water_m": 130, "river_bank": [-73.5, 45.76, -72.95, 46.1]},
+    {"id": "lac-saint-pierre", "name": "Lac Saint-Pierre and Sorel's islands, on the St. Lawrence", "bbox": [-73.02, 46.03, -72.45, 46.4], "seeds": [[-72.83, 46.2]], "min_water_m": 130, "river_bank": [-73.02, 46.03, -72.45, 46.4]},
+    {"id": "trois-rivieres", "name": "The St. Lawrence from Trois-Rivières to Portneuf", "bbox": [-72.6, 46.28, -71.75, 46.72], "seeds": [[-72.24, 46.49], [-71.88, 46.67]], "min_water_m": 130, "river_bank": [-72.6, 46.28, -71.75, 46.72]},
+    {"id": "quebec", "name": "The St. Lawrence from Neuville past Québec to the Île d'Orléans", "bbox": [-71.85, 46.56, -70.8, 47.0], "seeds": [[-71.58, 46.69], [-71.19, 46.81]], "min_water_m": 130, "river_bank": [-71.85, 46.56, -70.8, 47.0]}
   ]
 }

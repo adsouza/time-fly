@@ -35,6 +35,8 @@ pub struct Campfire {
     pub hearth: Mesh,
     /// Each tongue of its flames, about its own foot.
     pub flames: Vec<(Vec3, Mesh)>,
+    /// Its light on the ground in the dark, to add to what is there.
+    pub shine: Mesh,
     pub people: Vec<(Person, Shape)>,
     /// What the fly can't pass of the fire.
     pub solid: Solid,
@@ -54,6 +56,12 @@ pub fn flicker(k: usize, t: f32) -> Vec3 {
     Vec3::new(wide, up, wide)
 }
 
+/// How many times its usual light a fire gives `t` seconds in: it brightens as its middle tongue
+/// leaps up, half as much.
+pub fn glow(t: f32) -> f32 {
+    1.0 + 0.5 * (flicker(0, t).y - 1.0)
+}
+
 /// The fire of the camp of `seed` with so many `shelters` at `place`. `ground` is how high (m) the
 /// ground is somewhere across from the middle of the camp, over the ground there.
 pub fn campfire(
@@ -71,6 +79,7 @@ pub fn campfire(
     Campfire {
         hearth,
         flames,
+        shine: shine(ground),
         people,
         solid: Solid::between(
             Vec3::new(-across, -0.1, -across),
@@ -320,9 +329,41 @@ fn tongue([wide, high]: [f32; 2], lean: Vec2) -> Mesh {
     mesh(patches.iter().map(|p| (p, p.at.map(colour))))
 }
 
+/// How far (m) the fire lights the ground.
+const SHINE_M: f32 = 5.0;
+
+/// The fire's light on the `ground`: strongest by the stones, and none at [`SHINE_M`].
+fn shine(ground: &dyn Fn(Vec2) -> f32) -> Mesh {
+    /// Over the ground (m): its grain is up to about this high.
+    const OVER_M: f32 = 0.05;
+    const RINGS: usize = 16;
+    let ring = |k: usize| SHINE_M * (1.0 - k as f32 / RINGS as f32).powf(1.5);
+    let profile: Vec<_> = (0..=RINGS).map(|k| [ring(k), 0.0]).collect();
+    let mut patches: Vec<Patch> = Vec::new();
+    turned(
+        crate::patch::Surface::Plain,
+        [1.0; 3],
+        Vec3::ZERO,
+        &profile,
+        32,
+        &mut patches,
+    );
+    let strong = |p: Vec3| {
+        let off = p.xz().length();
+        let ends = 1.0 - (off / SHINE_M).min(1.0).powi(2);
+        [ends * ends / (1.0 + (off / 1.2).powi(2)); 3]
+    };
+    let colours: Vec<_> = patches.iter().map(|p| p.at.map(strong)).collect();
+    for patch in &mut patches {
+        patch.at = patch.at.map(|p| p + Vec3::Y * (ground(p.xz()) + OVER_M));
+    }
+    mesh(patches.iter().zip(colours))
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+    use bevy_mesh::VertexAttributeValues;
     use timefly_core::settlement::world_parts::WorldPart;
     use timefly_geom::people::{Build, Hat};
 
@@ -475,5 +516,30 @@ pub(super) mod tests {
             (low, high) = (low.min(size.y), high.max(size.y));
         }
         assert!(low > 0.6 && high < 1.4 && high - low > 0.3, "{low} {high}");
+
+        // It lights the ground about it, less and less, whichever way that slopes.
+        let slope = |p: Vec2| 0.1 * p.x;
+        let shine = campfire(&place(-8_000.0, Warmth::Mild), 5, 3, &slope).shine;
+        let at = shine.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+        let Some(VertexAttributeValues::Float32x4(light)) = shine.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours")
+        };
+        for (p, c) in at.as_float3().unwrap().iter().zip(light) {
+            let off = p[0].hypot(p[2]);
+            assert!((0.02..0.08).contains(&(p[1] - 0.1 * p[0])), "{p:?}");
+            assert!(c[0] <= 1.0 && (off < SHINE_M - 0.01 || c[0] < 1e-3));
+            assert!(off > 1.0 || c[0] > 0.4);
+        }
+
+        // Its light keeps time with them, and never flashes.
+        let glows: Vec<f32> = (0..1200).map(|n| glow(n as f32 / 60.0)).collect();
+        let [dim, bright] = [f32::min, f32::max].map(|of| glows.iter().copied().fold(1.0, of));
+        assert!((0.8..0.9).contains(&dim) && (1.1..1.2).contains(&bright));
+        for (n, two) in glows.windows(2).enumerate() {
+            let leaps = flicker(0, (n + 1) as f32 / 60.0).y > flicker(0, n as f32 / 60.0).y;
+            assert_eq!(leaps, two[1] > two[0]);
+            assert!((two[1] - two[0]).abs() < 0.05);
+        }
     }
 }

@@ -53,7 +53,7 @@ const CLOTHES: [Rgb; 8] = [
     [58, 62, 74],
     [212, 122, 62],
 ];
-const HATS: [Hat; 18] = [
+const HATS: [Hat; 19] = [
     Hat::Hood,
     Hat::Parka,
     Hat::Pelt,
@@ -70,6 +70,7 @@ const HATS: [Hat; 18] = [
     Hat::Cloche,
     Hat::Knit,
     Hat::Peak,
+    Hat::CycleHelmet,
     Hat::Helmet,
     Hat::Mask,
 ];
@@ -251,7 +252,10 @@ impl Sheet {
                 kind,
                 seed: first + k as u64,
             };
-            let who = one.design(Fashion::of([1950, 1974, 1991, 2026][row % 4]));
+            let who = one.design((
+                Fashion::of([1950, 1974, 1991, 2026][row % 4]),
+                Skins::EVERYONE,
+            ));
             let (shape, pose) = (who.shape(), one.pose(who, t));
             let at = self.cell * Vec2::new(column as f32, -(row as f32));
             let place = Transform::from_translation(at.extend(0.0) + Vec3::Y)

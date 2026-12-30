@@ -16,6 +16,7 @@ use bevy::image::ImageSampler;
 use bevy::light::NotShadowCaster;
 use bevy::light::cluster::ClusterConfig;
 use bevy::math::{Affine2, DVec3, Vec3A};
+use bevy::pbr::DistanceFog;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use timefly_homes::build::Space;
@@ -270,6 +271,30 @@ pub(super) fn reflect(
     }
 }
 
+/// How a glass's camera draws the room.
+fn lens() -> impl Bundle {
+    (
+        Hdr,
+        Msaa::Off,
+        Tonemapping::None,
+        ClusterConfig::None,
+        Exposure {
+            ev100: REGION_EV100,
+        },
+        AmbientLight {
+            brightness: AMBIENT,
+            ..default()
+        },
+        // The people's shader asks the fog how deep under water it is (`daylight.wesl`), and does
+        // not compile for a camera without any: this one is too thin to be seen.
+        DistanceFog {
+            color: Color::NONE,
+            ..default()
+        },
+        RenderLayers::from_layers(&[HOME_LAYER, FLY_LAYER]),
+    )
+}
+
 /// The camera of `glass`, its picture and the pane's paint.
 fn light(
     commands: &mut Commands,
@@ -299,18 +324,7 @@ fn light(
                 ..default()
             },
             RenderTarget::Image(picture.clone().into()),
-            Hdr,
-            Msaa::Off,
-            Tonemapping::None,
-            ClusterConfig::None,
-            Exposure {
-                ev100: REGION_EV100,
-            },
-            AmbientLight {
-                brightness: AMBIENT,
-                ..default()
-            },
-            RenderLayers::from_layers(&[HOME_LAYER, FLY_LAYER]),
+            lens(),
             at,
             Projection::custom(view),
         ))
@@ -362,6 +376,18 @@ mod tests {
             * (middle - front * 0.03).extend(1.0);
         assert!(wall.z > wall.w);
         assert!(behind(middle - front, middle, front, size).is_none());
+    }
+
+    /// Without a fog the people at home break the globe's and the region's pictures once a glass
+    /// shows them; one that is seen, or that says it is water, would change the room.
+    #[test]
+    fn a_glass_has_a_fog_that_is_not_seen() {
+        let mut world = World::new();
+        let camera = world.spawn(lens());
+        let fog = camera.get::<DistanceFog>().expect("a fog");
+        assert_eq!(fog.color.alpha(), 0.0);
+        assert!(fog.directional_light_exponent >= 0.0);
+        assert_eq!(fog.directional_light_color.alpha(), 0.0);
     }
 
     #[test]

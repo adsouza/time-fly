@@ -1045,7 +1045,8 @@ to each other.
 made up for the game, with its dragonfly in each
 ([`guggenheim_pictures.rs`](../../crates/timefly_landmarks/src/guggenheim_pictures.rs)). They hang
 up the ramp in the order the originals were painted, each with its title on a plate and a lamp of
-its own. The museum never held this show. A parody paints over a photograph of the original, which
+its own. Eight of the modern ones were made for the Tates and hang there too. The museum never held
+this show. A parody paints over a photograph of the original, which
 is in the public domain, or is drawn from nothing; `paintings.json` says which. The foot of each
 picture file is its title plate, from `TITLE_FROM` of its height down.
 
@@ -1579,7 +1580,7 @@ between them stay.
 
 ### Lombard Street
 
-**The crooked block (rank 2190)** (owner's request, 2026-12-30) is in
+**The crooked block (rank 2198)** (owner's request, 2026-12-30) is in
 [`world/city/lombard.rs`](../../crates/timefly_landmarks_civic/src/world/city/lombard.rs). It lies on the drawn ground,
 which there is San Francisco's survey ([surveyed city ground](../README.md#surveyed-city-ground)): `lombard_lie.rs`
 holds that slope, and a test compares the two. `roads.rs` in `timefly_settlement` leaves out the mapped ways that the

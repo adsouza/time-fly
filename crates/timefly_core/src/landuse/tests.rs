@@ -212,7 +212,7 @@ fn the_shipped_arrival_table_matches_the_core() {
         .iter()
         .map(|m| m.id.as_str())
         .collect();
-    assert_eq!(ids.len(), 13, "{ids:?}");
+    assert_eq!(ids.len(), 16, "{ids:?}");
     for (lat, lon, id) in [
         (30.0, 31.2, "africa"),
         (27.33, 68.14, "eurasia"),
@@ -220,7 +220,11 @@ fn the_shipped_arrival_table_matches_the_core() {
         (-33.9, 151.2, "sahul"),
         (64.1, -21.9, "iceland"),
         (21.3, -157.9, "hawaii"),
-        (71.2, -179.5, "eurasia"),
+        (71.2, -179.5, "arctic-eurasia"),
+        (71.1, 25.8, "arctic-eurasia"),
+        (71.3, -156.8, "arctic-alaska"),
+        (69.1, -105.1, "arctic-canada"),
+        (66.4, 112.3, "eurasia"),
         (64.5, -165.4, "americas"),
     ] {
         assert_eq!(

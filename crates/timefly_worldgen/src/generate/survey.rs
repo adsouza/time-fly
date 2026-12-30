@@ -42,6 +42,13 @@ static ARCHIVE: LazyLock<(Vec<Frame>, &[u8])> = LazyLock::new(|| {
     )
 });
 
+/// Outlines mapped as built-up ground that only show how far a set of map sheets reached: their
+/// cover code, first year and first corner (longitude and latitude, millionths of a degree).
+/// Toronto's fire insurance plans of 1890 took in the whole city within its limits, with High
+/// Park's edge and Rosedale's ravines, and that ground was painted as roofs without a house on
+/// it. The city's traced outline says what was built.
+const SHEET_COVERS: [(u8, f64, [i32; 2]); 1] = [(5, 1890.0, [-79_459_820, 43_654_460])];
+
 type Bounds = [f32; 4];
 
 fn union(a: Bounds, b: Bounds) -> Bounds {
@@ -210,7 +217,7 @@ fn project_parcels(
 ) -> Vec<Bounds> {
     let mut triangles = Vec::new();
     for Parcel(rank, kind, a, b, x, y, points, faces, paint) in parcels {
-        if !(a..b).contains(&year) {
+        if !(a..b).contains(&year) || SHEET_COVERS.contains(&(kind, a, [x, y])) {
             continue;
         }
         // The five land-cover codes occupy the low three bits. A surveyed field
@@ -287,6 +294,15 @@ mod tests {
         }
         assert_eq!(cover(-17.720, 178.008, 1750., 0.), None);
         assert_eq!(cover(37.470130, -122.179633, 1000., 0.), None);
+    }
+
+    /// Toronto's fire insurance plans took in ground without houses: Rosedale's ravines and the
+    /// edge of High Park.
+    #[test]
+    fn a_map_sheets_cover_is_not_built_ground() {
+        for (lat, lon) in [(43.677, -79.373), (43.648, -79.453)] {
+            assert_eq!(cover(lat, lon, 1900., 0.), None);
+        }
     }
 
     #[test]
