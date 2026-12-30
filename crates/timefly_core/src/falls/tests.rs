@@ -237,9 +237,12 @@ fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
                     .filter(|(_, water)| water.speed_mps > 0 && water.shown)
                     .map(|(height, water)| water.level_m - height)
                     .fold(f32::NEG_INFINITY, f32::max);
-                if deepest == f32::NEG_INFINITY {
-                    continue;
-                }
+                // Where no river runs, no water stands.
+                let most = if deepest == f32::NEG_INFINITY {
+                    0.0
+                } else {
+                    deepest.max(0.0) + UNDER_LEVEL_M
+                };
                 let (u, v) = (own(k % columns, p.columns), own(k / columns, p.rows));
                 for at in [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]] {
                     let [x, z] = [u + at[0] * p.step_m, v + at[1] * p.step_m];
@@ -247,7 +250,7 @@ fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
                         continue;
                     };
                     assert!(
-                        water.thickness_m <= deepest.max(0.0) + UNDER_LEVEL_M,
+                        water.thickness_m <= most,
                         "{}: {} m at {x}, {z} beside water {deepest} m deep",
                         f.id,
                         water.thickness_m
