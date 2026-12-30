@@ -5,31 +5,18 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_geom::people::figure::BONES;
 use timefly_settlement::courts::PlacedCourts;
-use timefly_settlement::tennis::moves::Posed;
 use timefly_settlement::tennis::{self, Noise, Player, Rally, Shape, facing, rallies};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
-use timefly_shell::people::{daylit, head_on};
 use timefly_shell::render_origin::RenderOrigin;
 
-use crate::scene::{PlantView, TERRAIN_LAYER};
+use crate::scene::PlantView;
+use crate::settlement::players::{self, Body, COME_M, Drawn as Someone, GO_M};
 
-/// Within how far (m) of the camera a rally's players are there, past how far they are gone, and
-/// how far off they draw: a player is a dozen pixels tall there.
-const COME_M: f64 = 170.0;
-const GO_M: f64 = 190.0;
-const DRAWN_M: f32 = 165.0;
 /// The most rallies put on their courts in a frame.
 const NEW_A_FRAME: usize = 2;
-/// From this far (m) on the ball is drawn larger, as large at most as this many times itself:
-/// a real one is under a pixel wide across a court.
-const BALL_FROM_M: f32 = 14.0;
-const BALL_MOST: f32 = 3.0;
-
 /// The rallies on a block of courts, on its entity.
 #[derive(Component)]
 pub(in crate::settlement) struct Playing(Vec<Court>);
@@ -45,36 +32,8 @@ struct Court {
 struct Drawn {
     root: Entity,
     ball: Entity,
-    players: [Vec<(Entity, Part)>; 2],
-}
-
-/// What moves of a player.
-#[derive(Clone, Copy, Debug)]
-enum Part {
-    Trunk,
-    /// The neck, on the trunk: the head is its child.
-    Neck,
-    /// Half an arm or half a leg on a side.
-    Arm(usize, usize),
-    Leg(usize, usize),
-    Shoe(usize),
-    Racket,
-}
-
-impl Part {
-    fn place(self, p: &Posed, neck: Vec3) -> Transform {
-        let limb = |(at, long): (Isometry3d, f32)| {
-            Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0))
-        };
-        match self {
-            Part::Trunk => Transform::from_isometry(p.trunk),
-            Part::Neck => Transform::from_translation(neck).with_rotation(p.neck),
-            Part::Arm(side, half) => limb(p.arms[side][half]),
-            Part::Leg(side, half) => limb(p.legs[side][half]),
-            Part::Shoe(side) => Transform::from_isometry(p.shoes[side]),
-            Part::Racket => Transform::from_isometry(p.racket),
-        }
-    }
+    /// Each player's body and racket.
+    players: [(Someone, Entity); 2],
 }
 
 /// Who plays on a block of `courts`, if anyone does.
@@ -138,11 +97,6 @@ fn put_on(
     block: Entity,
     rally: &Rally,
 ) -> Drawn {
-    let look = (
-        daylit(),
-        RenderLayers::layer(TERRAIN_LAYER),
-        VisibilityRange::abrupt(0.0, DRAWN_M),
-    );
     let place = Transform::from_translation(rally.middle);
     let root = (place, Visibility::Inherited, ChildOf(block));
     let root = commands.spawn(root).id();
@@ -151,7 +105,7 @@ fn put_on(
         .get_or_insert_with(|| meshes.add(tennis::kit::tennis_ball()));
     let ball = (
         Mesh3d(ball.clone()),
-        look.clone(),
+        players::drawn(),
         Transform::from_translation(rally.ball(0.0)),
         ChildOf(root),
     );
@@ -166,32 +120,21 @@ fn put_on(
         let own = commands.spawn((own, Visibility::Inherited, ChildOf(root)));
         let own = own.id();
         let pose = rally.pose(end, 0.0);
-        let mut parts = Vec::new();
-        let mut add = |on: Entity, part: Part, mesh: Option<&Handle<Mesh>>| {
-            let place = part.place(&pose, shape.head.neck);
-            let mut one = commands.spawn((place, Visibility::Inherited, ChildOf(on)));
-            if let Some(mesh) = mesh {
-                one.insert((Mesh3d(mesh.clone()), look.clone()));
-            }
-            parts.push((one.id(), part));
-            one.id()
+        let body = Body {
+            trunk: &shape.trunk,
+            arms: &shape.arms,
+            legs: &shape.legs,
+            shoe: &shape.shoe,
+            head: shape.head,
         };
-        let trunk = add(own, Part::Trunk, Some(&shape.trunk));
-        let neck = add(trunk, Part::Neck, None);
-        for side in [0, 1] {
-            for half in 0..BONES.len() {
-                add(own, Part::Arm(side, half), Some(&shape.arms[half]));
-                add(own, Part::Leg(side, half), Some(&shape.legs[half]));
-            }
-            add(own, Part::Shoe(side), Some(&shape.shoe));
-        }
-        add(own, Part::Racket, Some(&shape.racket));
-        let head = timefly_geom::people::Head {
-            neck: Vec3::ZERO,
-            ..shape.head
-        };
-        commands.spawn((head_on(neck, head), look.clone()));
-        parts
+        let racket = (
+            Mesh3d(shape.racket.clone()),
+            players::drawn(),
+            Transform::from_isometry(pose.racket),
+            ChildOf(own),
+        );
+        let someone = body.put_on(commands, own, &pose.body);
+        (someone, commands.spawn(racket).id())
     });
     Drawn {
         root,
@@ -213,18 +156,16 @@ pub(in crate::settlement) fn play(
         let Some(drawn) = &court.drawn else {
             continue;
         };
-        for (end, parts) in drawn.players.iter().enumerate() {
+        for (end, (someone, racket)) in drawn.players.iter().enumerate() {
             let pose = court.rally.pose(end, t);
-            let neck = court.rally.neck(end);
-            for (entity, part) in parts {
-                if let Ok(mut place) = places.get_mut(*entity) {
-                    *place = part.place(&pose, neck);
-                }
+            someone.pose(&pose.body, &mut places);
+            if let Ok(mut place) = places.get_mut(*racket) {
+                *place = Transform::from_isometry(pose.racket);
             }
         }
         if let Ok(mut place) = places.get_mut(drawn.ball) {
             let far = eye.map_or(0.0, |e| DVec2::new(e.x, e.z).distance(court.at)) as f32;
-            let size = (far / BALL_FROM_M).clamp(1.0, BALL_MOST);
+            let size = players::ball_size(far);
             *place = Transform::from_translation(court.rally.ball(t)).with_scale(Vec3::splat(size));
         }
     }
@@ -275,6 +216,7 @@ mod tests {
     use timefly_core::settlement::layout::OrientedRect;
     use timefly_core::terrain::LodSettings;
 
+    use crate::settlement::players::BALL_MOST;
     use crate::settlement::scene_tests::region;
 
     /// A block of ten tennis courts at (500, 200).
@@ -370,7 +312,7 @@ mod tests {
         let world = app.world_mut();
         let first = &world.query::<&Playing>().single(world).unwrap().0[0];
         let drawn = first.drawn.as_ref().unwrap();
-        let (ball, trunk) = (drawn.ball, drawn.players[0][0].0);
+        let (ball, trunk) = (drawn.ball, drawn.players[0].0.trunk());
         let at = |app: &App, one: Entity| *app.world().get::<Transform>(one).unwrap();
         let before = [ball, trunk].map(|one| at(&app, one));
         assert_eq!(before[0].scale, Vec3::splat(BALL_MOST));

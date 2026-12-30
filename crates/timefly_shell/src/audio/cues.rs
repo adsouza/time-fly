@@ -86,6 +86,12 @@ pub enum Cue {
     TennisHit,
     /// A tennis ball on the court.
     TennisBounce,
+    /// A pitch in a catcher's glove.
+    GlovePop,
+    /// A ball thrown softly into a glove.
+    GloveCatch,
+    /// A bat swung through the air.
+    BatSwish,
     /// A film song out of a minibus's loud speakers (a loop).
     FilmSong,
     /// An ambulance's siren (a loop).
@@ -139,7 +145,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 67] = [
+    pub const ALL: [Cue; 70] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -180,6 +186,9 @@ impl Cue {
         Cue::Scissors,
         Cue::TennisHit,
         Cue::TennisBounce,
+        Cue::GlovePop,
+        Cue::GloveCatch,
+        Cue::BatSwish,
         Cue::FilmSong,
         Cue::Siren,
         Cue::CableCar,
@@ -334,6 +343,13 @@ impl Cue {
                 "people/tennis_hit_3.ogg",
             ],
             Cue::TennisBounce => &["people/tennis_bounce_1.ogg", "people/tennis_bounce_2.ogg"],
+            Cue::GlovePop => &[
+                "people/glove_pop_1.ogg",
+                "people/glove_pop_2.ogg",
+                "people/glove_pop_3.ogg",
+            ],
+            Cue::GloveCatch => &["people/glove_catch_1.ogg", "people/glove_catch_2.ogg"],
+            Cue::BatSwish => &["people/bat_swish_1.ogg", "people/bat_swish_2.ogg"],
             _ => &[],
         }
     }
@@ -343,14 +359,14 @@ impl Cue {
         use Cue::*;
         match self {
             Spit | BarkScratch | Scissors => 25.0,
-            Cleaver | TennisBounce => 45.0,
+            Cleaver | TennisBounce | GloveCatch | BatSwish => 45.0,
             Songbird | Pigeon | Duck | Raccoon | Squirrel | Hiss | Bleat | LlamaHum | Grunt => 60.0,
             Parrot | Snort | Owl | Deer | Moo => 120.0,
             Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
-            Windmill | WindPump | Anvil | TennisHit => 90.0,
+            Windmill | WindPump | Anvil | TennisHit | GlovePop => 90.0,
             WindTurbine => 350.0,
             Fumarole => 250.0,
             LavaLake => 500.0,
@@ -370,11 +386,12 @@ impl Cue {
     }
 
     /// The fewest seconds between two plays of the cue, so that a herd that notices the fly
-    /// together doesn't sound as one loud chord. Each ball is struck in its own time, and all are
-    /// heard.
+    /// together doesn't sound as one loud chord. Each ball is struck or caught in its own time, and
+    /// all are heard.
     pub fn gap_s(self) -> f64 {
         match self {
             Cue::TennisHit | Cue::TennisBounce => 0.03,
+            Cue::GlovePop | Cue::GloveCatch | Cue::BatSwish => 0.03,
             _ => 0.6,
         }
     }

@@ -7,6 +7,7 @@ use std::f32::consts::TAU;
 use bevy_math::{Quat, Vec3};
 use bevy_mesh::Mesh;
 use timefly_geom::people::figure::{BONES, Clothes, bone, flat_shoe, leg_bone, trunk};
+use timefly_geom::people::motion::TRUNK_M;
 use timefly_geom::people::shape::{Torso, ball, cord};
 use timefly_geom::people::{
     Build, Folk, Hat, Head, Headgear, Layers, Look, Rgb, Surface, mix, roll,
@@ -21,8 +22,6 @@ pub(super) const SWEET_M: f32 = 0.445;
 const BUTT_M: f32 = 0.07;
 /// Half the length and the breadth of its head, inside the frame (m).
 const HEAD_M: [f32; 2] = [0.165, 0.125];
-/// From the hips up to the foot of the neck (m).
-const TRUNK_M: f32 = 0.51;
 /// The share of them who hold the racket in the left hand, who hit a backhand with both, and of
 /// the women who wear a skirt.
 const LEFT: f32 = 0.12;

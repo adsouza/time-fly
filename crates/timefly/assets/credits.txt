@@ -479,10 +479,12 @@ Vehicles, from Freesound (freesound.org), CC0 1.0 unless noted:
   "Tram_4.mp3" by SoundAppProject
 
 People at their work and their games, from Freesound (freesound.org), CC0 1.0 unless noted:
+  "[ MPooman ] Baseball Glove Sounds (High Quality)" by MPooman
   "Anvil - Lokomo 125 kg - Hammer on 6mm steel 1 time short" by ldezem
   "Chop on cuttingboard" by SunBanana
   "repetitive anvil hammering.wav" by vestibule-door
   "scissors" by richwise
+  "Swing Whoosh.wav" by yutface
   "Tennis Ball being hit" by jacklilley
   "Tennis Serves 3" by jamesdrake89
 

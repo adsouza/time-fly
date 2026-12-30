@@ -3,6 +3,7 @@ use bevy_math::Isometry3d;
 use timefly_core::settlement::city::courts::{Courts, Look};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_geom::people::figure::LEG_M;
+use timefly_geom::people::motion::ANKLE_M;
 
 const STEP_S: f32 = 1.0 / 60.0;
 
@@ -76,18 +77,18 @@ fn players_are_people() {
             let mut last: Option<Vec3> = None;
             for t in times(&rally) {
                 let p = rally.pose(end, t);
-                for limb in p.arms.iter().chain(&p.legs) {
+                for limb in p.body.arms.iter().chain(&p.body.legs) {
                     for (_, long) in limb {
                         assert!(*long < 1.05, "{n} {end} at {t}: {long}");
                     }
                 }
-                let hips = Vec3::from(p.trunk.translation);
+                let hips = Vec3::from(p.body.trunk.translation);
                 assert!((0.5..0.98).contains(&(hips.y / size)), "{hips}");
                 assert!(hips.x < -BASELINE_M && hips.x > -BASELINE_M - ROOM_M + 0.7);
                 assert!(hips.z.abs() < 4.2, "{hips}");
-                for shoe in p.shoes {
+                for shoe in p.body.shoes {
                     let ankle = shoe.translation;
-                    assert!(ankle.y > 0.9 * moves::ANKLE_M * size, "{ankle}");
+                    assert!(ankle.y > 0.9 * ANKLE_M * size, "{ankle}");
                     assert!(hips.distance(ankle.into()) < 1.05 * LEG_M * size + 0.1);
                 }
                 if let Some(last) = last {
@@ -108,12 +109,12 @@ fn nothing_jumps() {
         let at = |i: &Isometry3d| Vec3::from(i.translation);
         [
             at(&p.racket),
-            at(&p.arms[0][1].0),
-            at(&p.arms[1][1].0),
-            at(&p.legs[0][1].0),
-            at(&p.legs[1][1].0),
-            at(&p.shoes[0]),
-            at(&p.shoes[1]),
+            at(&p.body.arms[0][1].0),
+            at(&p.body.arms[1][1].0),
+            at(&p.body.legs[0][1].0),
+            at(&p.body.legs[1][1].0),
+            at(&p.body.shoes[0]),
+            at(&p.body.shoes[1]),
         ]
     };
     for (n, rally) in some().enumerate() {
@@ -149,7 +150,7 @@ fn planted_feet_do_not_slide() {
             let still = [0, 1].map(|k| {
                 let toe = |p: &moves::Posed| {
                     let size = Player::new(rally.players[end]).size();
-                    p.shoes[k] * (Vec3::new(0.11, -0.07, 0.0) * size)
+                    p.body.shoes[k] * (Vec3::new(0.11, -0.07, 0.0) * size)
                 };
                 toe(&last).distance(toe(&now)) < 1e-3
             });

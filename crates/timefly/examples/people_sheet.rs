@@ -43,7 +43,7 @@ const CLOTHES: [Rgb; 8] = [
     [58, 62, 74],
     [212, 122, 62],
 ];
-const HATS: [Hat; 14] = [
+const HATS: [Hat; 16] = [
     Hat::Hood,
     Hat::Tricorn,
     Hat::Topper,
@@ -58,6 +58,8 @@ const HATS: [Hat; 14] = [
     Hat::Cloche,
     Hat::Knit,
     Hat::Peak,
+    Hat::Helmet,
+    Hat::Mask,
 ];
 
 fn asked<T: std::str::FromStr>(name: &str, or: T) -> T {
