@@ -99,10 +99,10 @@ fn airport_grade_is_unchanged() {
 
 fn before_city_pads(work: &Work) -> bool {
     // Only remove the New York and London batches, the two parks round a boating lake (Hyde
-    // Park reaches London's grids), the Science Museum, Tate Britain, Central Park's sights and the
-    // armories. All airport strips, earlier landmarks and generic venues must still reproduce the
-    // original grades.
-    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151 | 2175 | 2221..=2242)
+    // Park reaches London's grids), the Science Museum, Tate Britain, New York's Museum of
+    // Modern Art, Central Park's sights and the armories. All airport strips, earlier landmarks
+    // and generic venues must still reproduce the original grades.
+    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151 | 2175..=2176 | 2221..=2242)
         || site.entry.group == crate::landmarks::armories::GROUP)
 }
 

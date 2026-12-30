@@ -3122,6 +3122,18 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Muttart Conservatory: the floor areas have a source. The heights, 24 and 18.5 m, are guesses, and so is which of the four pyramids stands where.
 * West Edmonton Mall: the outline is OpenStreetMap's, cut into rectangles. The heights are guesses. The parts of 1999 stand from 1985, so the 1991 stop shows them early.
 
+### The Museum of Modern Art, New York (rank 2176)
+
+* The outlines, and the heights of the buildings of 1939, 1964 and of both towers, are the city's survey. The survey gives the galleries of 2004 one height of 74.7 m, but they have six floors, so they are drawn 41 m high with plant on the roof. That height is an estimate.
+* 53 West 53 is drawn as three leaning wedges of glass. The real one has many more folds. It stands 6 m farther east than in life, for the tower on Sixth Avenue is drawn a little too wide.
+* 1939: the lobby, the stair in the corner and two floors of rooms are drawn. The real rooms had partitions that moved for each show. The basement theater, the offices and the members' lounge aren't drawn. The bent screens in the garden follow descriptions, not a plan.
+* 1964: the narrow annex of 1951 comes with this stage. The rooms in the annex, in the east wing and under the garden's terrace can't be entered.
+* 1984: the moving stairs climb two floors, where the real ones climbed four. The west wing's rooms can't be entered.
+* Now: two floors of rooms are drawn beside the great hall, where the real museum has five and many more rooms. The building of 1939 can't be entered in this stage, nor can the galleries of 2019, whose stair is seen through the glass. The stage starts in 2019, and Taniguchi's building of 2004 has none of its own, for no stop shows it.
+* The helicopter hangs from the roof of the great hall. The real one, a Bell-47D1 of 1945, hangs over a stair beside it.
+* The garden lies at the street's level, where the real one is sunk two feet. The gate is Hector Guimard's of about 1900, which has stood there since 1958. The cloaked writer is after Rodin's Balzac and the bather after Maillol's The River, both as dragonflies. The museum's later sculptures are by artists too recent to parody, so none is drawn.
+* All pictures are the game's parodies, each of an original of 1930 or before, so all hang from the first stage on. Six are after works the museum holds, and so is Starry Flight. The others are after painters it holds, not always after its own works. Only artists who died over 70 years ago are parodied.
+
 ### Belvedere Castle, New York (rank 2220)
 
 * Owner report, 2026-12-30: "Is belvedere castle in central Park properly depicted?" It wasn't there at all, and the ground under it was level.
