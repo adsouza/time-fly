@@ -22,7 +22,7 @@ use timefly_core::transport::subway::{Station, stations};
 use timefly_geom::people::Head;
 use timefly_landmarks::beckon::Sign;
 use timefly_railways::subway::trains::{
-    Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, signs, slide_m,
+    Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, press, signs, slide_m,
 };
 use timefly_railways::subway::{Era, Plan};
 
@@ -32,8 +32,8 @@ use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
 use crate::landmarks::eyes::{Beckon, BeckoningEye};
 use crate::people::{head_on, lamplit};
 use crate::scatter::ScatterAnchor;
-use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::{Body, Bounds};
+use crate::scene::{NewsPage, TERRAIN_LAYER};
 use crate::spotting::Spottable;
 
 /// How near (m) the fly must be to a station's stairs or tracks, in plan, for its trains to run,
@@ -106,6 +106,7 @@ struct CarMeshes {
     inside: Handle<Mesh>,
     ads: Handle<Mesh>,
     papers: Handle<Mesh>,
+    words: Handle<Mesh>,
     riders: Handle<Mesh>,
     heads: Vec<Head>,
     shut: Handle<Mesh>,
@@ -119,6 +120,7 @@ impl CarMeshes {
             inside: meshes.add(car.inside),
             ads: meshes.add(car.ads),
             papers: meshes.add(car.papers),
+            words: meshes.add(car.words),
             riders: meshes.add(car.riders),
             heads: car.heads,
             shut: meshes.add(car.shut),
@@ -301,6 +303,7 @@ pub(super) struct Frame<'a, 'w, 's> {
     pub cars: &'a CarPaints,
     pub plain: &'a Handle<StandardMaterial>,
     pub ads: &'a Handle<StandardMaterial>,
+    pub news: &'a Handle<StandardMaterial>,
     pub yard: &'a mut Yard,
     pub era: Era,
     pub clock_s: f64,
@@ -616,6 +619,7 @@ impl Running {
             hang(&meshes.inside, frame.plain, straight);
             hang(&meshes.ads, frame.ads, straight);
             let riders = hang(&meshes.papers, frame.plain, straight);
+            let words = hang(&meshes.words, frame.news, straight);
 
             let side = own_side(side, pose.turned);
             let shut = hang(&meshes.shut, outside, facing(-side));
@@ -630,6 +634,9 @@ impl Running {
                 let lamps = if i == 0 { &fleet.head } else { &fleet.tail };
                 own_lamps.push(hang(lamps, frame.plain, straight));
             }
+            commands
+                .entity(words)
+                .insert((NewsPage(press(stock)), ChildOf(riders)));
             let layers = RenderLayers::from_layers(&[TERRAIN_LAYER, TUNNEL_LAYER]);
             let look = (lamplit(), layers, NotShadowCaster);
             let bodies = (Mesh3d(meshes.riders.clone()), look.clone(), ChildOf(riders));

@@ -6,7 +6,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_geom::people::{Build, Folk, Glasses, Length, Look, Rgb};
 
 use super::dress::{Dress, dress, folk, shod};
-use super::household::{chopsticks, lettered, srgb, stands};
+use super::household::{chopsticks, lettered, news, srgb, stands};
 use super::pose::{Person, Scene, Shape, Who};
 use super::{Doing, Perch, To};
 use crate::furnish::Furniture;
@@ -190,6 +190,7 @@ impl Shop<'_> {
             sees: None,
             chopsticks: chopsticks(self.style),
             pot: srgb(self.style.pot),
+            news: news(self.style, &who, true),
         };
         Person::new(&who, &scene)
     }
