@@ -784,7 +784,7 @@ impl FieldWaterMask {
                 );
             }
         }
-        for patch in field.falls().patches() {
+        for patch in field.falls().patches().iter().filter(|p| !p.land) {
             let ([x, z], reach) = (patch.centre.map(f64::from), f64::from(patch.reach_m()));
             mark_gorge_cells(
                 &mut cells,

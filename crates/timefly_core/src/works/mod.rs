@@ -32,7 +32,7 @@ pub use rails::{
 };
 mod grade;
 pub use grade::{
-    GRID_PAD_TEXELS, Pad, Wet, analytic_pads, grade, grade_pad, grade_with, hill_knobs,
+    GRID_PAD_TEXELS, Pad, Wet, analytic_pads, grade, grade_pad, grade_with, hill_knobs, inland_wet,
     relief_knobs, smooth_under, texel_wet,
 };
 

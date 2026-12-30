@@ -431,6 +431,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, lookup, packed, region, surface, table_read, work |
 | `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region, table_read |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, packed, region, sha256 |
+| `city_ground` | the surveyed ground of hilly cities | falls, packed, region, table_read |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, falls, globe, hydrology, landmarks, packed, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
 | `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, packed, region, transport |
