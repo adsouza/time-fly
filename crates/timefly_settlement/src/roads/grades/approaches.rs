@@ -626,6 +626,7 @@ mod tests {
             crossing,
             kerbs: None,
             one_way: None,
+            cycleway: None,
         };
         network
             .edges
@@ -654,6 +655,7 @@ mod tests {
             stepped: false,
             kerbs: None,
             one_way: None,
+            cycleway: None,
         });
     }
 

@@ -372,12 +372,61 @@ pub fn skin(surface: Surface, colour: Tint, rings: &[Vec<Vec3>], out: &mut Vec<P
     }
 }
 
+/// A plump pillow round `middle`, `half` its size along `right`, `up` and the way it faces: its
+/// corners are round, and it is thin along its edges.
+pub fn pillow(
+    surface: Surface,
+    colour: Tint,
+    middle: Vec3,
+    [right, up]: [Vec3; 2],
+    half: Vec3,
+    out: &mut Vec<Patch>,
+) {
+    /// Into how many patches each side is cut, both ways.
+    const CUTS: u8 = 8;
+    /// How far its corners are drawn in, against its half sides.
+    const ROUND: f32 = 0.12;
+    let face = right.cross(up);
+    // Closer together towards the edges, where it curves the most.
+    let step = |k: u8| (f32::from(k) / f32::from(CUTS) - 0.5) * std::f32::consts::PI;
+    let corner = |i: u8, j: u8, side: f32| {
+        let ((x, a), (y, b)) = (step(i).sin_cos(), step(j).sin_cos());
+        let at = Vec2::new(x * (1.0 - ROUND * y * y), y * (1.0 - ROUND * x * x));
+        let plump = (a * b).max(0.0).powf(0.7);
+        let place = |v: Vec3| right * v.x + up * v.y + face * v.z;
+        let normal = Vec3::new(x.powi(3), y.powi(3), side * plump);
+        let uv = at * Vec2::new(half.x, -half.y) / surface.repeat_m();
+        (
+            middle + place(at.extend(side * plump) * half),
+            place(normal).normalize_or(face * side),
+            uv,
+        )
+    };
+    for side in [1.0, -1.0] {
+        for (i, j) in (0..CUTS).flat_map(|i| (0..CUTS).map(move |j| (i, j))) {
+            let mut round = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)];
+            if side < 0.0 {
+                round.reverse();
+            }
+            let all = round.map(|(i, j)| corner(i, j, side));
+            out.push(Patch {
+                surface,
+                colour,
+                glows: false,
+                at: all.map(|c| c.0),
+                normal: all.map(|c| c.1),
+                uv: all.map(|c| c.2),
+            });
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn boxes_and_turned_shapes_face_outwards() {
+    fn boxes_turned_shapes_and_pillows_face_outwards() {
         let mut patches = Vec::new();
         block(
             Surface::Plain,
@@ -405,6 +454,16 @@ mod tests {
             ring(0.0, 0.5),
         ];
         skin(Surface::Plain, [1.0; 3], &rings, &mut patches);
+        let lean = [Vec3::X, Vec3::new(0.0, 0.8, -0.6)];
+        let half = Vec3::new(0.2, 0.18, 0.07);
+        pillow(
+            Surface::Plain,
+            [1.0; 3],
+            Vec3::ZERO,
+            lean,
+            half,
+            &mut patches,
+        );
         for p in patches {
             let mid = p.at.iter().sum::<Vec3>() / 4.0;
             let wound = (p.at[2] - p.at[0]).cross(p.at[3] - p.at[1]);

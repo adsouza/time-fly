@@ -1097,6 +1097,14 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Bike lanes and paths**: `timefly_core`'s `settlement::city::cycle_colours` tells how each
+  country, and a few cities that differ from it, colours its cycle lanes, their crossings and its
+  paths apart from the streets. The colours travel in the street `Style`. Lanes and tracks tagged
+  on a street are drawn with its kerbs, and carried past side streets in the crossings' colour.
+  Today's paved cycleways that the map draws as ways of their own come as paths in the street
+  packs (`Road::cycleway`); `roads::grades::cycleways` draws each as its nearest street's track
+  where one runs close beside it, and elsewhere as a wider path for both directions, with a
+  dashed line, bicycle symbols, and paint where it crosses a street.
 - **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
   their streets in a year, how many of them, with what and behind which railing: a few recorded
   ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
