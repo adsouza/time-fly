@@ -21,7 +21,7 @@ const HATS: [Hat; 18] = [
     Hat::Cloche,
     Hat::Knit,
     Hat::Peak,
-    Hat::Helmet,
+    Hat::CycleHelmet,
 ];
 
 fn corners(mesh: &Mesh) -> Vec<Vec3> {

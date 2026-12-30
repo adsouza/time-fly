@@ -7,24 +7,15 @@
 //!
 //! All in the player's own frame ([`super`]).
 
-use std::f32::consts::PI;
-
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3, Vec4};
-use timefly_geom::people::Gaze;
-use timefly_geom::people::figure::{ARM_M, BONES, Elbow, LEG_M};
-use timefly_geom::people::gaze::{MOST_RIGHT, MOST_UP};
+use timefly_geom::people::motion::{
+    self, Build, Foot, Stance, Steps, TALL_M, eased, eased_all, turned,
+};
 
 use super::kit::{Player, SWEET_M};
 use super::rally::Shot;
 use super::{BASELINE_M, facing};
 
-/// How high (m) the hips of someone upright are, and their ankles, of the usual size.
-const TALL_M: f32 = 0.88;
-pub(super) const ANKLE_M: f32 = 0.07;
-/// Half the way between the hips' joints.
-const HIP_M: f32 = 0.088;
-/// From the ankle ahead to the ball of the foot (m).
-const TOE_M: f32 = 0.11;
 /// How far (m) from the strings the middle of a ball on them is.
 const ON_STRINGS_M: f32 = 0.04;
 /// How far along the handle from one hand the other holds it (m), at the ready and with both.
@@ -32,22 +23,10 @@ const THROAT_M: f32 = 0.2;
 const BOTH_M: f32 = 0.09;
 /// Behind the baseline (m), where they wait.
 const WAITS_M: f32 = 0.95;
-/// How many steps a second they take, and how far (m) at most they get with one.
-const PACE_HZ: f32 = 4.6;
-const STRIDE_M: f32 = 0.42;
-
 /// Where all that moves of a player is.
 #[derive(Clone, Copy, Debug)]
 pub struct Posed {
-    /// The trunk, about the hips.
-    pub trunk: Isometry3d,
-    /// The head's turn on the trunk: it follows the ball.
-    pub neck: Quat,
-    /// Both halves of each arm and leg, left then right, and how much each is stretched.
-    pub arms: [[(Isometry3d, f32); 2]; 2],
-    pub legs: [[(Isometry3d, f32); 2]; 2],
-    /// Each shoe, about its ankle.
-    pub shoes: [Isometry3d; 2],
+    pub body: motion::Posed,
     /// The racket, about the hand that holds it: its handle along `x`, its strings across `z`.
     pub racket: Isometry3d,
 }
@@ -224,161 +203,12 @@ impl Swing {
     }
 }
 
-/// How the feet stand: the spot between them, how they are turned to the right, and half the way
-/// (m) from one to the other.
-#[derive(Clone, Copy, Debug)]
-struct Stance {
-    at: Vec2,
-    turn: f32,
-    wide: f32,
-}
-
-/// To the right by `turn`.
-fn turned(turn: f32) -> Quat {
-    Quat::from_rotation_y(-turn)
-}
-
-impl Stance {
-    /// Where the foot on `side` stands, -1 for the left.
-    fn foot(&self, side: f32) -> Vec3 {
-        Vec3::new(self.at.x, 0.0, self.at.y) + turned(self.turn) * Vec3::Z * side * self.wide
-    }
-
-    fn toward(&self, to: &Stance, share: f32) -> Stance {
-        let mix = |a: f32, b: f32| a + (b - a) * share;
-        Stance {
-            at: self.at.lerp(to.at, share),
-            turn: mix(self.turn, to.turn),
-            wide: mix(self.wide, to.wide),
-        }
-    }
-}
-
-/// A run from one stance to another: `count` steps, each foot in turn.
-#[derive(Clone, Copy, Debug)]
-struct Steps {
-    from: Stance,
-    to: Stance,
-    start: f32,
-    end: f32,
-    count: usize,
-    /// The side of the foot that goes first.
-    first: f32,
-}
-
-/// Where a foot is: over its spot by `up`, turned to the right, and its toe down (radians).
-#[derive(Clone, Copy, Debug)]
-struct Foot {
-    at: Vec3,
-    turn: f32,
-    toe: f32,
-}
-
-fn smooth(x: f32) -> f32 {
-    let x = x.clamp(0.0, 1.0);
-    x * x * (3.0 - 2.0 * x)
-}
-
-/// How much of a run is behind them, a `share` of its time in: they pick up speed over the first
-/// quarter, and lose it over the last.
-fn gets_going(share: f32) -> f32 {
-    const EASE: f32 = 0.25;
-    let from_rest = |s: f32| {
-        let on = if s < EASE {
-            0.5 * s * s / EASE
-        } else {
-            s - 0.5 * EASE
-        };
-        on / (1.0 - EASE)
-    };
-    if share < 0.5 {
-        from_rest(share.max(0.0))
-    } else {
-        1.0 - from_rest((1.0 - share).max(0.0))
-    }
-}
-
-impl Steps {
-    fn new(from: Stance, to: Stance, start: f32, end: f32) -> Steps {
-        // The last step brings the feet together, and gets them no further.
-        let far = from.at.distance(to.at) / STRIDE_M + 1.0;
-        let count = ((end - start) * PACE_HZ).max(far).round().max(2.0) as usize;
-        let across = to.at.y - from.at.y;
-        Steps {
-            from,
-            to,
-            start,
-            end,
-            count,
-            first: if across < 0.0 { -1.0 } else { 1.0 },
-        }
-    }
-
-    fn share(&self, t: f32) -> f32 {
-        ((t - self.start) / (self.end - self.start)).clamp(0.0, 1.0)
-    }
-
-    /// Where the spot between their feet has got to: at an even run between a start and a stop.
-    fn stance(&self, t: f32) -> Stance {
-        self.from.toward(&self.to, gets_going(self.share(t)))
-    }
-
-    /// The stance that the foot of a step comes down for: where they are half a step later, but the
-    /// last two at the end.
-    fn lands(&self, step: isize) -> Stance {
-        if step < 0 {
-            return self.from;
-        }
-        if step + 2 >= self.count as isize {
-            return self.to;
-        }
-        let share = gets_going((step as f32 + 1.6) / self.count as f32);
-        self.from.toward(&self.to, share)
-    }
-
-    fn foot(&self, side: f32, t: f32) -> Foot {
-        let phase = self.share(t) * self.count as f32;
-        let step = (phase.floor() as isize).min(self.count as isize - 1);
-        let odd = step % 2 != 0;
-        let mine = (side == self.first) != odd;
-        if !mine || self.share(t) >= 1.0 {
-            let on = self.lands(if mine { step } else { step - 1 });
-            return Foot {
-                at: on.foot(side),
-                turn: on.turn,
-                toe: 0.0,
-            };
-        }
-        let (off, on) = (self.lands(step - 2), self.lands(step));
-        let (a, b) = (off.foot(side), on.foot(side));
-        let along = phase - step as f32;
-        let stride = (a.distance(b) / 0.9).min(1.0);
-        let lift = (PI * along).sin();
-        Foot {
-            at: a.lerp(b, smooth(along)) + Vec3::Y * lift * (0.03 + 0.1 * stride),
-            turn: off.turn + (on.turn - off.turn) * smooth(along),
-            // Most a third of the way along.
-            toe: 0.9 * stride * 6.75 * along * (1.0 - along).powi(2),
-        }
-    }
-
-    /// How far (m) they bob up between steps, less how low they get to run.
-    fn bob(&self, t: f32) -> f32 {
-        let far = self.from.at.distance(self.to.at) / (self.end - self.start);
-        let s = (PI * self.share(t) * self.count as f32).sin();
-        let low = (PI * self.share(t)).sin();
-        (far / 3.0).min(1.0) * (0.045 * s * s - 0.07 * low)
-    }
-}
-
 /// A player's whole round.
 #[derive(Clone, Debug)]
 pub struct Moves {
     /// 1 for a right-hander, -1 for a left-hander.
     hand: f32,
-    size: f32,
-    shoulders: [Vec3; 2],
-    neck: Vec3,
+    build: Build,
     holds: Vec<Hold>,
     runs: Vec<Steps>,
     /// When the other strikes the ball: they hop.
@@ -448,18 +278,16 @@ impl Moves {
         }
         Moves {
             hand,
-            size,
-            shoulders: [-1.0, 1.0].map(|side| torso.shoulder(side)),
-            neck: torso.neck,
+            build: Build {
+                size,
+                shoulders: [-1.0, 1.0].map(|side| torso.shoulder(side)),
+                neck: torso.neck,
+            },
             holds,
             runs,
             hops,
             period,
         }
-    }
-
-    pub(super) fn neck(&self) -> Vec3 {
-        self.neck
     }
 
     /// How they hold themselves at `t`.
@@ -486,7 +314,7 @@ impl Moves {
         let four = [i - 1, i, i + 1, i + 2].map(of);
         let times = four.map(|h| h.at);
         let numbers = four.map(|h| h.numbers());
-        let mixed = std::array::from_fn(|j| eased(times, numbers.map(|n| n[j]), t));
+        let mixed = eased_all(times, numbers, t);
         let turns = four.map(|h| Vec4::from(h.racket));
         // The wrap may turn it to its other side; any two in a row lie on the same half.
         let mut turns = turns;
@@ -528,7 +356,7 @@ impl Moves {
 
     /// How they are at `t` within the round, with the ball at `ball`.
     pub(super) fn at(&self, t: f32, ball: Vec3) -> Posed {
-        let size = self.size;
+        let size = self.build.size;
         let h = self.hold(t);
         let (run, since) = self.run(t);
         let stance = run.stance(since);
@@ -544,33 +372,20 @@ impl Moves {
         let racket = h.racket;
         let long = racket * Vec3::X;
         let grown = |p: Vec3| spot + p * size + Vec3::Y * 0.05 * hop;
-        // The shoulders' own places, from hips at the origin.
-        let shoulder = |side: usize| trunk * self.shoulders[side];
-        let within = |side: usize, to: Vec3, most: f32| {
-            let from = shoulder(side);
-            from + (to - from).clamp_length_max(most * ARM_M * size)
-        };
+        let within = |side, to, most| self.build.within(trunk, side, to, most);
         let main = usize::from(self.hand > 0.0);
         let held = within(main, grown(h.hand), 1.02);
         let other = grown(h.free).lerp(held + long * h.along, h.grip);
         // On its way from one side to the other that hand goes round in front of its shoulder.
-        let near = shoulder(1 - main).distance(other) / (0.24 * size);
+        let shoulder = trunk * self.build.shoulders[1 - main];
+        let near = shoulder.distance(other) / (0.24 * size);
         let other = other + trunk.rotation * Vec3::X * 0.3 * size * (-near * near).exp();
         let mut hands = [Vec3::ZERO; 2];
         hands[main] = held;
         hands[1 - main] = within(1 - main, other, 1.03);
-        let arms = [0, 1].map(|side| {
-            let out = [-1.0, 1.0][side];
-            let arm = Elbow::on(trunk, self.shoulders[side], out, hands[side], size);
-            BONES.map(|bone| arm.place(bone))
-        });
         let back = usize::from(stance.turn > 0.0);
-        let mut legs = [[(Isometry3d::IDENTITY, 1.0); 2]; 2];
-        let mut shoes = [Isometry3d::IDENTITY; 2];
-        for side in [0, 1] {
-            let out = [-1.0, 1.0][side];
-            let foot = run.foot(out, since);
-            let hip = trunk * (Vec3::Z * out * HIP_M * size);
+        let feet = [0, 1].map(|side| {
+            let foot = run.foot([-1.0, 1.0][side], since);
             let mut foot = Foot {
                 at: foot.at + Vec3::Y * 0.05 * hop,
                 ..foot
@@ -580,73 +395,22 @@ impl Moves {
                 // They come up on the toes of the foot behind.
                 foot.toe = foot.toe.max(0.95 * h.through);
             }
-            let shoe = foot.shoe(hip, size);
-            let ankle = Vec3::from(shoe.translation);
-            let knees = turned(0.5 * h.turn + 0.5 * foot.turn + 0.18 * out) * Vec3::X;
-            let leg = Elbow::knee(hip, ankle, knees, size);
-            legs[side] = BONES.map(|bone| leg.place(bone));
-            shoes[side] = shoe;
-        }
+            foot
+        });
+        let knees = [0, 1].map(|side| {
+            let out = 0.18 * [-1.0, 1.0][side];
+            turned(0.5 * h.turn + 0.5 * feet[side].turn + out) * Vec3::X
+        });
         Posed {
-            trunk,
-            neck: self.watch(trunk, ball),
-            arms,
-            legs,
-            shoes,
+            body: self.build.posed(trunk, hands, feet, knees, ball),
             racket: Isometry3d::new(held, racket),
         }
-    }
-
-    /// The head's turn on the `trunk` toward the `ball`.
-    fn watch(&self, trunk: Isometry3d, ball: Vec3) -> Quat {
-        let eyes = trunk * self.neck + Vec3::Y * 0.2;
-        let to = trunk.rotation.inverse() * (ball - eyes);
-        let gaze = Gaze {
-            right: to.z.atan2(to.x).clamp(-MOST_RIGHT, MOST_RIGHT),
-            up: to
-                .y
-                .atan2(Vec2::new(to.x, to.z).length())
-                .clamp(MOST_UP[0], MOST_UP[1]),
-        };
-        gaze.turn()
     }
 
     /// Where the middle of the strings is, `racket` as it is held.
     #[cfg(test)]
     pub(super) fn strings(racket: Isometry3d) -> (Vec3, Vec3) {
         (racket * (Vec3::X * SWEET_M), racket.rotation * Vec3::Z)
-    }
-}
-
-impl Foot {
-    /// Where its shoe is, for a leg from the `hip`: its heel up as far as the leg needs.
-    fn shoe(&self, hip: Vec3, size: f32) -> Isometry3d {
-        let turn = turned(self.turn);
-        let toe = self.at + turn * Vec3::X * TOE_M * size;
-        let tipped = |down: f32| {
-            let tip = Quat::from_rotation_z(-down);
-            let ankle = toe + turn * (tip * Vec3::new(-TOE_M, ANKLE_M, 0.0) * size);
-            Isometry3d::new(ankle, turn * tip)
-        };
-        let most = 0.985 * LEG_M * size;
-        let far = |shoe: &Isometry3d| hip.distance(shoe.translation.into());
-        // No further than where the ankle is between the toe and the hip: past that it gets away.
-        let to = turn.inverse() * (hip - toe);
-        let best = ANKLE_M.atan2(-TOE_M) - to.y.atan2(to.x);
-        let (mut low, mut high) = (self.toe, best.min(1.25).max(self.toe));
-        let shoe = tipped(low);
-        if far(&shoe) <= most {
-            return shoe;
-        }
-        for _ in 0..8 {
-            let mid = 0.5 * (low + high);
-            if far(&tipped(mid)) > most {
-                low = mid;
-            } else {
-                high = mid;
-            }
-        }
-        tipped(high)
     }
 }
 
@@ -672,28 +436,6 @@ fn nearer(from: Quat, to: Quat) -> Quat {
     } else {
         over
     }
-}
-
-/// A smooth way through four `values` at their `times`, between the middle two: it never goes past
-/// them (Fritsch and Carlson's cubic).
-fn eased(times: [f32; 4], values: [f32; 4], t: f32) -> f32 {
-    let step: [f32; 3] = std::array::from_fn(|i| (times[i + 1] - times[i]).max(1e-4));
-    let slope: [f32; 3] = std::array::from_fn(|i| (values[i + 1] - values[i]) / step[i]);
-    let through = |i: usize| {
-        let (a, b) = (slope[i], slope[i + 1]);
-        if a * b <= 0.0 {
-            return 0.0;
-        }
-        let (u, v) = (2.0 * step[i + 1] + step[i], step[i + 1] + 2.0 * step[i]);
-        (u + v) / (u / a + v / b)
-    };
-    let (m0, m1) = (through(0) * step[1], through(1) * step[1]);
-    let s = ((t - times[1]) / step[1]).clamp(0.0, 1.0);
-    let (s2, s3) = (s * s, s * s * s);
-    (2.0 * s3 - 3.0 * s2 + 1.0) * values[1]
-        + (s3 - 2.0 * s2 + s) * m0
-        + (3.0 * s2 - 2.0 * s3) * values[2]
-        + (s3 - s2) * m1
 }
 
 impl Player {

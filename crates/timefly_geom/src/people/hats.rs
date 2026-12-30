@@ -43,10 +43,14 @@ pub enum Hat {
     Knit,
     /// A cap with a long peak.
     Peak,
+    /// A batter's hard hat, down over both ears.
+    Helmet,
+    /// The same with a cage before the face, as a catcher and an umpire have.
+    Mask,
     /// A rubber cap to swim in, tight on the skull.
     Bathing,
     /// A cyclist's: ribs of foam with air between them.
-    Helmet,
+    CycleHelmet,
 }
 
 /// How high on the skull most hats' edges are.
@@ -369,12 +373,20 @@ pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
             fit.turned(l.of(colour), &dome(0.086));
             fit.peak(l.of(band), 0.085);
         }
-        Hat::Helmet => helmet(l, &fit, colour, band),
+        Hat::CycleHelmet => cycle_helmet(l, &fit, colour, band),
+        Hat::Helmet => {
+            helmet(l, &skull, &fit, colour);
+            fit.peak(l.on(Surface::Plain, band), 0.062);
+        }
+        Hat::Mask => {
+            helmet(l, &skull, &fit, colour);
+            cage(l, &skull, band);
+        }
     }
 }
 
 /// Ribs from the brow over to the back, a dark shell under them, and a band round it all.
-fn helmet(l: &mut Layers, fit: &Fit, colour: Rgb, dark: Rgb) {
+fn cycle_helmet(l: &mut Layers, fit: &Fit, colour: Rgb, dark: Rgb) {
     let half = Vec3::new(fit.r * fit.long + 0.024, 0.118, fit.r + 0.014);
     let foot = fit.foot - Vec3::Y * 0.004;
     // How far it is over its edge `x` along and `z` across it (-1 to 1).
@@ -424,6 +436,61 @@ fn dome(high: f32) -> [[f32; 2]; 7] {
         [0.003, high * 0.14],
         [0.002, 0.0],
     ]
+}
+
+/// A hard shell over the crown and the ears.
+fn helmet(l: &mut Layers, skull: &Skull, fit: &Fit, colour: Rgb) {
+    let [rows, cols] = l.grid([4, 8]);
+    let shell = l.on(Surface::Plain, colour);
+    let crown = dome(0.094).map(|[out, y]| [if out > -1.0 { out + 0.014 } else { out }, y]);
+    fit.turned(shell, &crown);
+    fit.turned(shell, &[[0.016, 0.004], [0.002, -0.004]]);
+    for side in [-1.0, 1.0] {
+        // From the temple back round the ear, rounded off below.
+        let at = |u: f32, v: f32| {
+            let low = 0.78 * (1.0 - (2.0 * u - 1.0).powi(4));
+            skull.at(side * (1.05 + 1.15 * u), 0.52 - low * v, 0.026)
+        };
+        if side > 0.0 {
+            shell.sheet(rows, cols, |u, v| at(1.0 - u, v));
+        } else {
+            shell.sheet(rows, cols, at);
+        }
+    }
+}
+
+/// Bars and a padded rim before the face.
+fn cage(l: &mut Layers, skull: &Skull, colour: Rgb) {
+    let [n, sides] = l.grid([12, 6]);
+    let at = |round: f32, up: f32| skull.at(round, up, 0.05 - 0.012 * round.abs());
+    let bar = |ends: [[f32; 2]; 2], n: usize| -> Vec<(Vec3, f32)> {
+        let [a, b] = ends;
+        let along = |k: usize| k as f32 / n as f32;
+        (0..=n)
+            .map(|k| {
+                at(
+                    a[0] + (b[0] - a[0]) * along(k),
+                    a[1] + (b[1] - a[1]) * along(k),
+                )
+            })
+            .map(|p| (p, 0.0052))
+            .collect()
+    };
+    let steel = l.on(Surface::Plain, mix(colour, [150, 150, 156], 0.5));
+    for up in [0.34, -0.12, -0.36, -0.6] {
+        cord(steel, &bar([[-1.0, up], [1.0, up]], n), sides);
+    }
+    for round in [-0.62, 0.0, 0.62] {
+        let top = if round == 0.0 { -0.12 } else { 0.5 };
+        cord(steel, &bar([[round, top], [round, -0.72]], n / 2), sides);
+    }
+    let rim: Vec<(Vec3, f32)> = (0..=2 * n)
+        .map(|k| {
+            let (s, c) = (TAU * k as f32 / (2 * n) as f32).sin_cos();
+            (at(1.08 * s, -0.1 + 0.62 * c), 0.013)
+        })
+        .collect();
+    cord(l.of(colour), &rim, sides);
 }
 
 /// A crown pinched ahead and dented along the top.

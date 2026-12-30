@@ -20,6 +20,7 @@ use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
 mod ads;
+mod baseball;
 pub mod buses;
 pub mod campfires;
 mod courts;
@@ -39,6 +40,7 @@ mod marina;
 mod newspapers;
 mod oilfields;
 mod patterns;
+mod players;
 pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
@@ -146,6 +148,7 @@ impl Plugin for SettlementPlugin {
                     power::draw,
                     courts::draw,
                     courts::players::come_and_go,
+                    (baseball::draw, baseball::come_and_go).chain(),
                     ads::billboards::draw,
                     kiosks::change,
                     marina::draw,
@@ -184,7 +187,12 @@ impl Plugin for SettlementPlugin {
             .init_resource::<kiosks::KioskScreens>()
             .add_systems(
                 Update,
-                (ads::print_sheet, courts::players::sound, newspapers::print),
+                (
+                    ads::print_sheet,
+                    courts::players::sound,
+                    baseball::sound,
+                    newspapers::print,
+                ),
             )
             .add_systems(
                 PostUpdate,
@@ -193,6 +201,7 @@ impl Plugin for SettlementPlugin {
                     livestock::peck_heads,
                     wind::turn,
                     courts::players::play,
+                    baseball::play,
                 )
                     .before(bevy::transform::TransformSystems::Propagate),
             );

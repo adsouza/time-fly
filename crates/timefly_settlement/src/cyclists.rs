@@ -284,7 +284,7 @@ impl Cyclist {
         };
         let r = roll(self.seed, 66);
         if r < helmets {
-            return Headgear::new(Hat::Helmet, self.pick(&HELMETS, 67));
+            return Headgear::new(Hat::CycleHelmet, self.pick(&HELMETS, 67));
         }
         if self.look.build == Build::Man && roll(self.seed, 68) < 0.15 {
             return Headgear::new(Hat::Peak, self.pick(&TROUSERS, 67));

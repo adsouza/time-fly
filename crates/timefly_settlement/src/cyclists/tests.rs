@@ -58,7 +58,7 @@ fn wheels_and_cranks_turn_ahead() {
 fn they_differ_by_place() {
     let helmets = |cycling| {
         (0..CYCLISTS)
-            .filter(|k| Cyclist::new(*k, cycling).worn().hat == Hat::Helmet)
+            .filter(|k| Cyclist::new(*k, cycling).worn().hat == Hat::CycleHelmet)
             .count()
     };
     let [little, much] = [Cycling::Little, Cycling::Much].map(helmets);
