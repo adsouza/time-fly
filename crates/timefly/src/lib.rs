@@ -323,7 +323,7 @@ pub fn app(
         AssetReach::Tool => downloads::register_for_tool(&mut app),
         AssetReach::Play => downloads::register(&mut app),
     }
-    // Each survey collection has an independent pin in the data repository.
+    // Each survey collection and the railway tiles have pins of their own in the data repository.
     // Native builds also support local packs and a cache.
     #[cfg(target_arch = "wasm32")]
     {
@@ -332,6 +332,7 @@ pub fn app(
             ("osm", osm_assets()),
             ("modern", modern_assets()),
             ("ohm", ohm_assets()),
+            ("railways", railway_assets()),
         ] {
             app.register_asset_source(name, AssetSourceBuilder::platform_default(&root, None));
         }
@@ -655,7 +656,7 @@ pub fn app(
 }
 
 #[cfg(target_arch = "wasm32")]
-use timefly_shell::{modern_assets, ohm_assets, osm_assets};
+use timefly_shell::{modern_assets, ohm_assets, osm_assets, railway_assets};
 
 #[cfg(test)]
 #[path = "tests/mod.rs"]

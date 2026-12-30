@@ -2,7 +2,11 @@
 # requires-python = ">=3.11"
 # dependencies = ["zstandard==0.26.0"]
 # ///
-"""Stage one Zstandard frame per occupied tile, leaving the shared raw bake intact."""
+"""Stage one Zstandard frame per occupied tile, leaving the shared raw bake intact.
+
+The full Linux package ships them. The browser reads the ones that Time Fly Data keeps in
+`railways-web/`, which this script made (data/README.md, "Railway tracks").
+"""
 
 import sys as _sys
 from pathlib import Path as _Path
@@ -13,6 +17,7 @@ from timefly_bake.log import traced  # noqa: E402
 
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import zstandard
@@ -24,16 +29,18 @@ from check_railways import check
 def stage(source: Path, target: Path) -> None:
     check(source)
     target.mkdir(parents=True, exist_ok=False)
-    compressor = zstandard.ZstdCompressor(level=10)
-    decoder = zstandard.ZstdDecompressor()
-    raw_size = packed_size = 0
-    for tile in sorted(source.glob("*.rail")):
+
+    def pack(tile):
         raw = tile.read_bytes()
         packed = target / tile.name
-        packed_size += packed.write_bytes(compressor.compress(raw))
-        raw_size += len(raw)
-        if decoder.decompress(packed.read_bytes(), allow_extra_data=False) != raw:
+        packed.write_bytes(zstandard.ZstdCompressor(level=19).compress(raw))
+        if zstandard.ZstdDecompressor().decompress(packed.read_bytes(), allow_extra_data=False) != raw:
             raise ValueError(f"railway round trip failed for {tile.name}")
+        return len(raw), packed.stat().st_size
+
+    with ThreadPoolExecutor() as pool:
+        sizes = list(pool.map(pack, sorted(source.glob("*.rail"))))
+    raw_size, packed_size = map(sum, zip(*sizes, strict=True))
     (target / "index.bin").write_bytes((source / "index.bin").read_bytes())
     print(f"Railway tiles: {raw_size:,} bytes -> {packed_size:,} bytes")
 

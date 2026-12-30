@@ -94,6 +94,12 @@ pub fn modern_assets() -> String {
     survey_assets(include_str!("../../../data/modern/revision.txt"))
 }
 
+/// The railway tiles, compressed for the browser. [`railways`] asks for them by number.
+pub fn railway_assets() -> String {
+    let root = survey_assets(include_str!("../../../data/railways/revision.txt"));
+    format!("{root}/railways-web")
+}
+
 fn survey_assets(revision: &str) -> String {
     let revision = revision.trim();
     format!("https://raw.githubusercontent.com/adsouza/time-fly-data/{revision}")

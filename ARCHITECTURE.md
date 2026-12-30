@@ -1371,15 +1371,15 @@ The same code builds for both targets. The main differences are:
   check runs the WebGPU build to a globe, but the WebGL2 one only until it has built the globe's
   scene.
 - **Survey streaming.** The game uses local indexes to choose packs by location and date.
-  For WebGPU, `lib.rs` registers three Bevy asset sources. `modern://`, `osm://` and `ohm://`
-  resolve to the corresponding [pinned commits](data/README.md#survey-storage) on
+  For the browser, `lib.rs` registers four Bevy asset sources. `modern://`, `osm://`, `ohm://` and
+  `railways://` resolve to the corresponding [pinned commits](data/README.md#survey-storage) on
   `raw.githubusercontent.com`. The settlement and political map loaders request geometry
   directly from those sources. Pages serves the tables, audits and credits and excludes the packs.
 - **Native downloads.** During play, `downloads.rs` wraps Bevy's file reader before the asset
   plugin starts. For a missing file it checks the verified cache before trying HTTPS.
   The three survey manifests authorize downloads from the same commits as the browser.
   `data/railways/packs.json` does so for the raw railway tiles, which the browser gets compressed
-  from Pages. `data/native_downloads.json` pins the terrain manifest on Pages.
+  from `railways-web/` at the same commit. `data/native_downloads.json` pins the terrain manifest on Pages.
   That terrain manifest pins the overview and regional grids.
   Six concurrent workers share a connection pool. Downloads and cache reads
   are size-limited and checked against SHA-256. Each cache entry is named by digest and published
@@ -1431,10 +1431,11 @@ The same code builds for both targets. The main differences are:
   (`packaging/map_data_list.py`). Data that this code can't read needs a new package.
   To try it all without publishing, also compile with `TIMEFLY_STAND_IN_REPOSITORIES` set to the
   address of a server that has files as `raw.githubusercontent.com/adsouza` does.
-- **Terrain and railway pins.** Pages and slim package staging check these pins.
+- **Terrain and railway pins.** Pages checks the terrain pin, and package staging checks both.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
-  Pages and full Linux builds run `packaging/stage_railways.py` to compress each tile.
+  Full Linux builds run `packaging/stage_railways.py` to compress each tile. The browser's
+  copies in Time Fly Data were made with it too, and CI compares them with the raw tiles.
   Regenerate the terrain manifest's pin from the staged assets with
   `python3 packaging/native_downloads.py _site/assets --write` so its hash covers the wire bytes.
   To smoke-test the deployed data with a temporary cache, run

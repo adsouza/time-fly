@@ -51,6 +51,17 @@ use crate::terrain::{TerrainRailCuts, TerrainScene, TerrainSceneSystems};
 #[cfg(any(target_arch = "wasm32", test))]
 const INDEX: &[u8; 2592] = include_bytes!("../../timefly/assets/railways/index.bin");
 
+/// Where the asset server finds 5° tile number `tile`: the browser's come compressed from the data
+/// repository (`railway_assets`), the desktop's from its own files or its downloads.
+fn tile_path(tile: usize) -> String {
+    let source = if cfg!(target_arch = "wasm32") {
+        "railways://"
+    } else {
+        "railways/"
+    };
+    format!("{source}{tile}.rail")
+}
+
 /// Whether any track was ever laid in 5° tile number `tile`. The desktop's map data can be newer
 /// than the build's index.
 fn has_tracks(tile: usize) -> bool {
@@ -58,7 +69,7 @@ fn has_tracks(tile: usize) -> bool {
     return INDEX[tile] != 0;
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let name = format!("railways/{tile}.rail");
+        let name = tile_path(tile);
         let data = crate::downloads::map_data::MapData::in_use();
         data.pack(name.as_ref()).is_some()
     }
@@ -327,10 +338,7 @@ fn start_build(
     st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
     for cell in cells.iter().filter(|c| has_tracks(c.tile)) {
         st.tiles.entry(cell.tile).or_insert_with(|| {
-            crate::asset_retry::SceneryLoad::new(
-                server.load(format!("railways/{}.rail", cell.tile)),
-                now_s,
-            )
+            crate::asset_retry::SceneryLoad::new(server.load(tile_path(cell.tile)), now_s)
         });
     }
     st.loaded = settled_tiles(st, server, tiles, now_s);

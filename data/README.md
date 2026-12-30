@@ -12,7 +12,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/`, `modern-power/` | 1,227 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
-| [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
+| [Railways](#railway-tracks) | `railways/`, `railways-web/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -2445,11 +2445,16 @@ visual references including [early steam](https://blog.railwaymuseum.org.uk/pict
 [Shinkansen](https://global.jr-central.co.jp/en/company/ir/factsheets/_pdf/factsheets2025.pdf#page=7)
 and [TGV](https://www.archives.sncf.com/operation-tgv-100/).
 
-Pages, the packages and CI fetch the raw tiles from Time Fly Data, so no build asks Overpass.
+The packages and CI fetch the raw tiles from Time Fly Data, so no build asks Overpass.
 `uv run --script packaging/stage_railways.py SOURCE TARGET` checks that bake,
 writes each tile as one Zstandard frame under the same filename in a new
-directory, and checks every round trip. Pages and full Linux packages ship
-those frames. Slim installs download the raw tiles from Time Fly Data, by the same pins as the
+directory, and checks every round trip. Full Linux packages ship those frames.
+The browser loads the ones in Time Fly Data's `railways-web/`, at the commit in
+[`revision.txt`](railways/revision.txt), so that the web game's site needn't hold them.
+A new bake needs new ones there: run the script with `railways-web` in a checkout of that
+repository as `TARGET`, after removing the old directory. CI fetches them with
+`python3 packaging/fetch_railways.py crates/timefly/assets/railways --web TARGET` and compares
+each with its raw tile. Slim installs download the raw tiles from Time Fly Data, by the same pins as the
 builds, so a package keeps its railways after a new bake is live.
 The loader also accepts raw local bakes, whose first directory offset is zero.
 The bake needs access to GitHub raw content and the OpenHistoricalMap

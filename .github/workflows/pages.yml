@@ -210,8 +210,6 @@ jobs:
       - uses: ./.github/actions/world-bakes
         id: bakes
 
-      - uses: ./.github/actions/railways
-
       - name: Tests of the page's own scripts
         run: node --test tools/dev/test-*.mjs
 
@@ -256,7 +254,7 @@ jobs:
           grep -q "const build = \"${build}\"" _site/index.html
           sed -i -E "s#(from ['\"]\./snippets/[^'\"?]+)(['\"])#\1?v=${build}\2#g" _site/timefly.js _site/timefly_webgl.js _site/timefly_worker.js
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          # Stream map geometry from the pinned data repository.
+          # Stream map geometry and railway tiles from the pinned data repository.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \
             --exclude=/ohm-buildings/ --exclude=/ohm-political/ --exclude=/ohm-industry/ --exclude=/historical-roads/ \
             --exclude=/today-districts/ \
@@ -278,7 +276,6 @@ jobs:
           mkdir -p _site/assets/ohm-political
           cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/
           python3 packaging/check_survey_bundles.py _site/assets --remote-osm --remote-modern --remote-historical
-          uv run --script packaging/stage_railways.py crates/timefly/assets/railways _site/assets/railways
           python3 packaging/native_downloads.py _site/assets
           test ! -e _site/assets/data/climate/bake.log
 

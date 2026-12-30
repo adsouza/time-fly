@@ -462,7 +462,8 @@ jobs:
         run: |
           uv run --script tools/bakers/test_urban_rail.py
           export TIMEFLY_STAGED_RAILWAYS="$RUNNER_TEMP/staged-railways"
-          uv run --script packaging/stage_railways.py crates/timefly/assets/railways "$TIMEFLY_STAGED_RAILWAYS"
+          # The copies that the browser loads, against the raw tiles.
+          python3 packaging/fetch_railways.py crates/timefly/assets/railways --web "$TIMEFLY_STAGED_RAILWAYS"
           set -o pipefail
           cargo test --locked --profile ci-test ${{ matrix.packages }} -- --ignored --exact \
             railways::tests::shipped_network_spans_six_continents_and_both_eras | tee "$RUNNER_TEMP/railway-result"
