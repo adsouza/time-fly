@@ -1610,6 +1610,47 @@ mod harbour_tests {
         }
     }
 
+    /// The St. Lawrence round Montreal and Laval lies between its own banks, without the canals
+    /// dug beside it, and Ile Notre-Dame is river before Expo 67 (2026-12-30: none of it was
+    /// drawn).
+    #[test]
+    fn the_st_lawrence_runs_round_montreal_to_quebec() {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon) in [
+            ("Lac Saint-Louis", 45.4000, -73.8000),
+            ("the Lachine Rapids", 45.4250, -73.5900),
+            ("the La Prairie Basin", 45.4500, -73.5200),
+            ("the river off the Old Port", 45.5100, -73.5420),
+            ("Lac des Deux Montagnes", 45.4600, -73.9900),
+            ("the Riviere des Prairies", 45.5667, -73.6700),
+            ("the river at Sorel", 46.0600, -73.1000),
+            ("Lac Saint-Pierre", 46.2000, -72.8300),
+            ("the river at Trois-Rivieres", 46.3340, -72.5400),
+            ("the river at Quebec", 46.8100, -71.1950),
+        ] {
+            assert!(water(lat, lon, TODAY_CE), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Place Ville Marie", 45.5015, -73.5695),
+            ("Mount Royal", 45.5048, -73.5874),
+            ("Laval", 45.5800, -73.7400),
+            ("Ile Sainte-Helene", 45.5170, -73.5345),
+            ("the Beauharnois Canal", 45.2650, -73.9900),
+            ("Quebec's upper town", 46.8120, -71.2110),
+        ] {
+            assert!(!water(lat, lon, TODAY_CE), "{place}");
+        }
+        let notre_dame = |year| water(45.5060, -73.5250, CalendarYear(year));
+        assert!(notre_dame(1950) && !notre_dame(1974));
+        // The harbour's quays and the pier that shelters them were built in the river.
+        for (lat, lon) in [(45.5052, -73.5500), (45.5030, -73.5440)] {
+            let pier = |year| water(lat, lon, CalendarYear(year));
+            assert!(pier(1776) && pier(1857) && !pier(1929), "{lat} {lon}");
+        }
+    }
+
     /// The Hudson runs unbroken from Yonkers to West Point, and its water floods the
     /// ground the elevation grid averages with the gorge's hills; other boxes keep the usual
     /// limit (sandy necks across the river past Peekskill and at Hastings, 2026-12-27). The
