@@ -24,6 +24,7 @@ mod baseball;
 pub mod buses;
 pub mod campfires;
 mod courts;
+mod covers;
 mod crowds;
 pub mod cyclists;
 mod darks;
@@ -42,6 +43,7 @@ mod oilfields;
 mod patterns;
 mod players;
 pub mod playgrounds;
+mod prints;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
 mod markers;
@@ -191,7 +193,7 @@ impl Plugin for SettlementPlugin {
                     ads::print_sheet,
                     courts::players::sound,
                     baseball::sound,
-                    newspapers::print,
+                    prints::lay,
                 ),
             )
             .add_systems(
