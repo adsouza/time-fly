@@ -3160,3 +3160,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Carousel: one pavilion stands for the three of 1871, 1912 and 1924, and its look is made up.
 * Wollman Rink: the house of the rebuilding of 1986 also stands for the first one of 1950. It has ice in summer too, though the real one becomes a pickleball court.
 * Delacorte Theater: the set on its stage is made up, and changes every summer in life.
+* Loeb Boathouse: Vaux's boathouse of 1874 is put at the same spot, which is a guess, and stands at 1950 though it may have gone earlier.

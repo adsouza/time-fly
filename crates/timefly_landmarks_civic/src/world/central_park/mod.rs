@@ -4,12 +4,14 @@
 //! Each is laid out in metres in its own frame from the laser survey of 2013 to 2014, and
 //! `landmarks.json` holds its place and bearing.
 mod bethesda;
+mod boathouse;
 mod bridges;
 mod carousel;
 mod figures;
 mod imagine;
 mod mall;
 mod obelisk;
+mod ranges;
 mod rink;
 mod stalls;
 mod statues;
@@ -39,6 +41,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "cleopatras-needle" => obelisk::needle(s),
         "delacorte-theater" => theater::delacorte(s),
         "gapstow-bridge" => bridges::gapstow(s),
+        "loeb-boathouse" => about(s, [3.5, -1.5], boathouse::boathouse),
         "naumburg-bandshell" => mall::bandshell(s),
         "strawberry-fields" => imagine::imagine(s),
         "the-mall" => mall::mall(s),

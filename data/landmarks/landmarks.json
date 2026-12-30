@@ -199417,6 +199417,74 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-loeb-boathouse",
+      "rank": 2233,
+      "group": "central-park-sights",
+      "name": "Loeb Boathouse",
+      "category": "hotels, dining & retail",
+      "anchor": [
+        40.775327,
+        -73.968751
+      ],
+      "yaw_deg": 347,
+      "footprint": {
+        "rect": [
+          112,
+          36
+        ],
+        "clear_m": [
+          61,
+          33
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "cut_m": 0.1
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-loeb-boathouse",
+            "phase": "vaux"
+          },
+          "caption": "row boats for hire, from two floors of painted timber",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Loeb_Boathouse (Calvert Vaux's boathouse of 1874)",
+            "Builder's estimates: where it stood along this shore",
+            "https://www.centralparknyc.org/locations/loeb-boathouse (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the furniture"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-loeb-boathouse",
+            "phase": "loeb"
+          },
+          "caption": "lunch over the water, and row boats",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Loeb_Boathouse (1954)",
+            "https://www.centralparknyc.org/locations/loeb-boathouse (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the furniture"
+          ]
+        }
+      ]
     }
   ]
 }
