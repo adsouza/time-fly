@@ -4,6 +4,7 @@
 //! (`timefly_landmarks_{frangistan,west_asia,africa,south_asia,east_asia,southeast_asia,americas,art,engineering,civic}`).
 
 pub mod aircraft;
+pub mod bathing;
 pub mod beckon;
 pub mod carved;
 pub mod castles;

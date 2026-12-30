@@ -5468,14 +5468,16 @@ fn raised_beach_height_has_shore_rise_symmetry_cap_and_blend() {
 #[test]
 fn a_deep_inland_hollow_keeps_its_ground_and_a_polder_is_raised() {
     for h0 in [5.0, -0.5, -4.0, -10.0] {
-        assert_eq!(inland_floor_m(1.0, h0), 1.0, "{h0}");
+        assert_eq!(inland_floor_m(1.0, h0, h0), 1.0, "{h0}");
     }
     for h0 in [-30.0, -100.0, -370.0] {
-        assert_eq!(inland_floor_m(1.0, h0), h0);
+        assert_eq!(inland_floor_m(1.0, h0, h0), h0);
+        // A lake's bank cut into the hollow's ground stays as it was cut.
+        assert_eq!(inland_floor_m(1.0, h0, h0 - 40.0), h0 - 40.0);
     }
     // No step between the two: the ground falls all the way.
     let floors: Vec<f64> = (-40..0)
-        .map(|h| inland_floor_m(1.0, f64::from(h)))
+        .map(|h| inland_floor_m(1.0, f64::from(h), f64::from(h)))
         .collect();
     assert!(
         floors

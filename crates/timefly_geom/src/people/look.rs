@@ -153,6 +153,14 @@ impl Skins {
     fn band(&self, roll: f32) -> [u8; 2] {
         pick(roll, &self.0.map(|(band, share)| (band, f32::from(share))))
     }
+
+    /// The [`Look::tone`] this far (0 to 1) from the lightest to the darkest of the people of
+    /// whoever has this `roll`.
+    pub fn tone(&self, within: f32, roll: f32) -> u8 {
+        let [light, dark] = self.band(roll).map(f32::from);
+        let share = (light + (dark - light) * within) / 100.0;
+        (share * f32::from(TONE_COUNT - 1)).round() as u8
+    }
 }
 
 /// Who someone is a pick from.

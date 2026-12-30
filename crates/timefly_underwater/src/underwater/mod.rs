@@ -2,7 +2,7 @@
 //! [`DiveState::view`] says the nymph is below the surface.
 //!
 //! The region stays the region: the bed, the hulls and the rocks keep their places and their
-//! materials, and what is above the water is hidden behind it. Nine things change.
+//! materials, and what is above the water is hidden behind it. Ten things change.
 //!
 //! - **The light and the murk** ([`flood_view`]). Every region material already fades into the
 //!   camera's `DistanceFog`, so the water is that fog: its colour the water's, dimmed with the
@@ -12,6 +12,8 @@
 //! - **The surface from below**: the region's water, made to be seen from above, is hidden, and
 //!   a disc round the eye shows Snell's window and the mirror round it.
 //! - **Specks** adrift in the water, which show that the nymph moves where nothing else is near.
+//! - **The current** ([`current`]): a river carries the specks, the ripples and their light past the
+//!   nymph, and a fast one is full of streaks, foam and bubbles.
 //! - **The bed** close by ([`bed`]): what it is made of, for the ground's paint (`bed.wesl`), and
 //!   its stones, in the material of everything that is only ever seen under water
 //!   ([`submerged`]).
@@ -29,7 +31,7 @@
 //! In the air, a blue eye over a bouncing arrow shows the painted canals the fly can dive into
 //! ([`plunge`]).
 //!
-//! The surface and the specks share one material and shader (`underwater.wesl`). The froth that
+//! The surface, the specks and the bubbles share one material and shader (`underwater.wesl`). The froth that
 //! hides the change is the cloud's (`crate::cloud`).
 
 mod animal_models;
@@ -38,6 +40,7 @@ mod ashore;
 mod bed;
 mod canal;
 mod comb_jelly;
+pub mod current;
 pub mod drowned;
 mod electric_eel;
 mod finds;
@@ -70,6 +73,7 @@ pub use timefly_materials::underwater::{
     UNDERWATER_SHADER, UnderParams, UnderwaterMaterial, UnderwaterPart,
 };
 
+use self::current::Current;
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::schedule::FlySystems;
 use crate::application::view::{BedHere, BedObstacles};
@@ -97,6 +101,16 @@ pub const SPECKS: usize = if cfg!(target_arch = "wasm32") {
 } else {
     700
 };
+/// The bubbles repeat in a box this wide (m), as deep as the water that holds them.
+pub const BUBBLE_BOX_M: f32 = 6.0;
+/// How many bubbles and puffs of them the box holds: fewer on the web.
+pub const BUBBLES: usize = if cfg!(target_arch = "wasm32") {
+    900
+} else {
+    2_200
+};
+/// A river carries bubbles down no further than this (m).
+const BUBBLES_DOWN_M: f64 = 2.5;
 /// The eye's place in the water is taken modulo this (m), whole boxes, to keep its precision.
 const EYE_WRAP_M: f64 = 256.0 * SPECK_BOX_M as f64;
 /// The sun's glare through the surface.
@@ -146,14 +160,14 @@ pub fn surface_mesh() -> Mesh {
     )
 }
 
-/// The specks: a quad each, all four corners at the speck's place in the box (0 to 1), told apart
-/// by their `UV_0` (−1 to 1), which the shader spreads to face the eye.
-pub fn specks_mesh() -> Mesh {
+/// The specks: `count` quads, all four corners at the speck's place in the box (0 to 1), told
+/// apart by their `UV_0` (−1 to 1), which the shader spreads to face the eye. The bubbles too.
+pub fn specks_mesh(count: usize) -> Mesh {
     // Roberts' sequence in three dimensions: evenly spread, never in rows.
     const G: f64 = 1.220_744_084_605_76;
     let steps = [1.0 / G, 1.0 / (G * G), 1.0 / (G * G * G)];
     let (mut positions, mut uvs, mut indices) = (Vec::new(), Vec::new(), Vec::new());
-    for i in 0..SPECKS as u32 {
+    for i in 0..count as u32 {
         let at = steps.map(|step| (0.5 + step * f64::from(i)).fract() as f32);
         positions.extend([at; 4]);
         uvs.extend([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]);
@@ -180,14 +194,21 @@ fn falloff(water: &WaterHere) -> FogFalloff {
     FogFalloff::from_visibility_squared(water.murk.sight_m as f32)
 }
 
-/// The region camera's fog and ambient light in `water`.
-pub fn water_look(water: &WaterHere) -> (DistanceFog, AmbientLight) {
+/// The region camera's fog and ambient light in `water`, which `current` carries along.
+pub fn water_look(water: &WaterHere, current: &Current) -> (DistanceFog, AmbientLight) {
     let (hue, daylight) = light_in(water);
+    let carried = current.carried_m.as_vec2();
     let fog = DistanceFog {
         color: linear_rgb(water.fog_colour()),
-        // No sun glow (its alpha is 0): its red carries the water's level instead, and its
-        // exponent the daylight, for the materials that ask (`daylight.wesl`).
-        directional_light_color: Color::linear_rgba(water.level_m as f32, 0.0, 0.0, 0.0),
+        // No sun glow (its alpha is 0): its red carries the water's level instead, its green and
+        // blue how far the current has run, and its exponent the daylight, for the materials that
+        // ask (`daylight.wesl`).
+        directional_light_color: Color::linear_rgba(
+            water.level_m as f32,
+            carried.x,
+            carried.y,
+            0.0,
+        ),
         // Never zero, which says the air.
         directional_light_exponent: -daylight.max(1e-3),
         falloff: falloff(water),
@@ -213,21 +234,32 @@ pub fn backdrop(water: &WaterHere, air: SkyParams) -> SkyParams {
     }
 }
 
-/// The uniform of `part` in `water` for an eye at `eye_m` (region-local), under the sky `air`.
+/// The uniform of `part` in `water`, which runs as `current` says, for an eye at `eye_m`
+/// (region-local), under the sky `air`.
 pub fn under_params(
     part: UnderwaterPart,
     water: &WaterHere,
+    current: &Current,
     eye_m: DVec3,
     air: &SkyParams,
 ) -> UnderParams {
     let FogFalloff::ExponentialSquared { density } = falloff(water) else {
         unreachable!("the water's fog is exponential squared");
     };
-    let eye = eye_m.map(|v| v.rem_euclid(EYE_WRAP_M)).as_vec3();
+    let carried = DVec3::new(current.carried_m.x, 0.0, current.carried_m.y);
+    let eye = (eye_m - carried)
+        .map(|v| v.rem_euclid(EYE_WRAP_M))
+        .as_vec3();
+    let (kind, box_m) = match part {
+        UnderwaterPart::Surface => (0.0, SPECK_BOX_M),
+        UnderwaterPart::Specks => (1.0, SPECK_BOX_M),
+        UnderwaterPart::Bubbles => (2.0, BUBBLE_BOX_M),
+    };
+    let down_m = water.bed_depth_m.min(BUBBLES_DOWN_M) as f32;
     UnderParams {
         state: Vec4::new(
-            f32::from(u8::from(part == UnderwaterPart::Specks)),
-            SPECK_BOX_M,
+            kind,
+            box_m,
             (water.level_m - SURFACE_SINK_M) as f32,
             water.daylight(),
         ),
@@ -238,12 +270,16 @@ pub fn under_params(
         sun: REGION_SUN_DIRECTION
             .normalize()
             .extend(SUN_GLARE * f32::from(u8::from(air.sun_color != Vec4::ZERO))),
+        flow: current.flow_mps.extend(current.rough()).extend(down_m),
     }
 }
 
 /// The parts' entities and materials, there for the whole session, hidden above the water.
 #[derive(Component, Clone, Debug)]
-pub struct UnderwaterScene(Handle<UnderwaterMaterial>);
+pub struct UnderwaterScene {
+    part: UnderwaterPart,
+    material: Handle<UnderwaterMaterial>,
+}
 
 pub struct UnderwaterPlugin;
 
@@ -269,11 +305,13 @@ impl Plugin for UnderwaterPlugin {
 pub(crate) fn add_underwater_systems(app: &mut App) {
     app.init_resource::<BedHere>()
         .init_resource::<BedObstacles>()
+        .init_resource::<Current>()
         .init_resource::<growth::HabitatHere>()
         .init_resource::<looked_into::LookedInto>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
         (
+            current::run_current,
             flood_view,
             draw_parts,
             bed::read_bed,
@@ -308,13 +346,25 @@ fn spawn_parts(
             UnderwaterPart::Surface,
             surface_mesh(),
         ),
-        ("Specks in the water", UnderwaterPart::Specks, specks_mesh()),
+        (
+            "Specks in the water",
+            UnderwaterPart::Specks,
+            specks_mesh(SPECKS),
+        ),
+        (
+            "Bubbles in the water",
+            UnderwaterPart::Bubbles,
+            specks_mesh(BUBBLES),
+        ),
     ];
     for (name, part, mesh) in parts {
         let material = materials.add(UnderwaterMaterial::unseen(part));
         commands.spawn((
             Name::new(name),
-            UnderwaterScene(material.clone()),
+            UnderwaterScene {
+                part,
+                material: material.clone(),
+            },
             Mesh3d(meshes.add(mesh)),
             MeshMaterial3d(material),
             Transform::IDENTITY,
@@ -331,6 +381,7 @@ fn spawn_parts(
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn flood_view(
     dive: Res<DiveState>,
+    current: Res<Current>,
     sky: Option<Res<RegionSky>>,
     water: Option<Res<RegionWater>>,
     night: Option<Res<Night>>,
@@ -350,7 +401,7 @@ fn flood_view(
         let air = regional_sky(sky.era, sky.biome, night);
         let (fog, ambient, params) = match &here {
             Some(water) => {
-                let (fog, ambient) = water_look(water);
+                let (fog, ambient) = water_look(water, &current);
                 (fog, ambient, backdrop(water, air))
             }
             None => {
@@ -389,9 +440,12 @@ fn flood_view(
     };
 }
 
-/// Shows the surface and the specks round the eye while it is under the water.
+/// Shows the surface and the specks round the eye while it is under the water, and the bubbles
+/// where that is rough.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn draw_parts(
     dive: Res<DiveState>,
+    current: Res<Current>,
     sky: Option<Res<RegionSky>>,
     night: Option<Res<Night>>,
     origin: Option<Res<RenderOrigin>>,
@@ -405,11 +459,15 @@ fn draw_parts(
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
+        if part.part == UnderwaterPart::Bubbles && current.rough() <= 0.0 {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
+        }
         let origin = origin.as_deref().copied().unwrap_or_default();
         let air = regional_sky(sky.era, sky.biome, night.as_ref().map_or(0.0, |n| n.0));
-        if let Some(mut material) = materials.get_mut(&part.0) {
+        if let Some(mut material) = materials.get_mut(&part.material) {
             let eye_m = origin.to_local(eye.translation);
-            material.params = under_params(material.part, water, eye_m, &air);
+            material.params = under_params(part.part, water, &current, eye_m, &air);
         }
         visibility.set_if_neq(Visibility::Inherited);
     }

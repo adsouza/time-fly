@@ -13,10 +13,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.lean(GLASS, [0., 0., 24., 39.], 0., 18.);
             s.block(METAL, [5., -2., 14., 36.], 0., 15.);
         }
-        "american-museum-of-natural-history"
-        | "roosevelt-memorial"
-        | "hayden-planetarium"
-        | "gilder-center" => super::natural_history::build(s, name),
         "apollo-theater" | "apollo-theater-auditorium" => return apollo::build(s, name),
         "apple-fifth-avenue" => {
             s.cube();
@@ -64,11 +60,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.curtain(METAL, [0., 0., 91., 37.], 41., 246.);
             s.curtain(METAL, [0., 0., 67., 46.], 41., 240.);
         }
-        "metropolitan-museum-of-art"
-        | "temple-of-dendur"
-        | "met-arms-and-armor"
-        | "astor-court"
-        | "met-roof-garden" => super::metropolitan::build(s, name),
         "new-york-city-hall" => {
             s.masonry(WHITE, [0., 0., 78., 19.], 0., 19.);
             s.masonry(WHITE, [31., 6., 16., 32.], 0., 22.);
@@ -159,7 +150,27 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.oval(GLASS, [0., 0., 98., 32.], 11., 14.);
             s.oculus();
         }
-        _ => return gantry_plaza::build(s, name),
+        _ => return museum(s, name).or_else(|| gantry_plaza::build(s, name)),
+    }
+    Some(())
+}
+
+/// The great museums, each a model of several entries.
+fn museum(s: &mut Site, name: &str) -> Option<()> {
+    match name {
+        "american-museum-of-natural-history"
+        | "roosevelt-memorial"
+        | "hayden-planetarium"
+        | "gilder-center" => super::natural_history::build(s, name),
+        "museum-of-modern-art" | "moma-sculpture-garden" | "moma-towers" => {
+            super::moma::build(s, name);
+        }
+        "metropolitan-museum-of-art"
+        | "temple-of-dendur"
+        | "met-arms-and-armor"
+        | "astor-court"
+        | "met-roof-garden" => super::metropolitan::build(s, name),
+        _ => return None,
     }
     Some(())
 }

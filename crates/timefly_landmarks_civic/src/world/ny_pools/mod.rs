@@ -5,7 +5,7 @@
 //! Each plan is measured in metres from the middle of its main pool, `+x` along the pool and `+z`
 //! to the right of it, on orthophotos of 2011 to 2024 (USDA NAIP) laid over the heights of the
 //! 2013-14 lidar survey (USGS 3DEP). `landmarks.json` holds each one's bearing.
-mod basins;
+pub(super) mod basins;
 mod crowd;
 mod halls;
 mod plans;

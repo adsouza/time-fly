@@ -1,6 +1,8 @@
-//! People riding bicycles along today's cycle lanes and paths near the fly: puts them where the
-//! core's motion says ([`timefly_core::transport::bikes`]), on what the settlement tiles draw, and
-//! turns their wheels, cranks and legs ([`timefly_settlement::cyclists`]).
+//! People riding bicycles near the fly, along today's cycle lanes and paths and by the kerbs of
+//! other streets, today's and older ones: puts them where the core's motion says
+//! ([`timefly_core::transport::bikes`]), on what the settlement tiles draw, and turns their wheels,
+//! cranks and legs ([`timefly_settlement::cyclists`]). They and what else drives there mind one
+//! another ([`super::buses`]).
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::sync::{Arc, Weak};
@@ -8,10 +10,13 @@ use std::sync::{Arc, Weak};
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::deep_time::YearCe;
+use timefly_core::geo::render_to_geo;
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::settlement::city::bike_racks::{Cycling, ridden};
 use timefly_core::terrain::drawn_ground_m;
-use timefly_core::transport::bikes::{Heights, Lane, Lanes, Over, Rider, Riders};
+use timefly_core::transport::bikes::{Heights, Lane, Lanes, Over, Rider, Riders, Vehicle};
+use timefly_settlement::buses::Locals;
 use timefly_settlement::cyclists::{CYCLISTS, Cyclist, Posed, Shape, cycling};
 
 use super::road_surfaces::{RoadSurfaces, ShownSurfaces};
@@ -33,6 +38,8 @@ const GATHER_M: f64 = 340.0;
 const GATHER_AGAIN_M: f64 = 60.0;
 /// This near the edge (m) of what is put together, a lane that ends goes on beyond.
 const EDGE_M: f64 = 60.0;
+/// Who lives about the fly is looked up anew once it has gone so far (m): that takes long.
+const MOVED_M: f64 = 500.0;
 /// How many of them may be made in one frame, whose meshes are new.
 const NEW_A_FRAME: usize = 1;
 /// A road or path is drawn about this high (m) over the ground.
@@ -42,6 +49,7 @@ const ROAD_M: f64 = 0.23;
 #[derive(Resource, Default)]
 pub struct Cyclists {
     local: Option<Riding>,
+    /// Those made, of the locals they are among.
     shapes: HashMap<(u32, u8), Shape<Handle<Mesh>>>,
 }
 
@@ -51,6 +59,8 @@ struct Riding {
     surfaces: RoadSurfaces,
     /// Where the fly was as the lanes were put together, and which tiles were shown.
     from: Option<(DVec2, u64)>,
+    /// Who lives about where the fly was.
+    locals: (DVec2, Locals),
     drawn: HashMap<u32, Drawn>,
 }
 
@@ -114,6 +124,16 @@ impl Cyclists {
         self.local.iter().flat_map(|l| &l.riders.riders)
     }
 
+    /// All of them as something to mind for what else drives, of which `traffic` is what they mind.
+    pub(super) fn meet(&mut self, traffic: impl Iterator<Item = Vehicle>) -> Vec<Vehicle> {
+        let riders = self.local.as_mut().map(|l| &mut l.riders);
+        riders.map_or_else(Vec::new, |riders| {
+            riders.traffic.clear();
+            riders.traffic.extend(traffic);
+            riders.riders.iter().map(Rider::vehicle).collect()
+        })
+    }
+
     fn clear(&mut self, commands: &mut Commands) {
         for drawn in self.local.take().into_iter().flat_map(|l| l.drawn) {
             commands.entity(drawn.1.root).try_despawn();
@@ -121,7 +141,7 @@ impl Cyclists {
     }
 }
 
-/// Has people ride about the fly, near the ground of today.
+/// Has people ride about the fly, near the ground, in the years that people did.
 pub(super) fn ride(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -133,9 +153,9 @@ pub(super) fn ride(
 ) {
     let near = scene.as_deref().zip(fly.spot()).and_then(|(scene, fly)| {
         let DVec3 { x, y, z } = fly.pos_m;
-        let today = scene.grid.spec.snapshot.year() == CalendarYear::PRESENT;
+        let year: YearCe = scene.grid.spec.snapshot.date();
         let ground_m = f64::from(drawn_ground_m(&scene.grid, &scene.settings, x, z, 0));
-        (today && y < ground_m + CEILING_M).then_some((scene, fly.pos_m))
+        (ridden(year, Cycling::Much) && y < ground_m + CEILING_M).then_some((scene, fly.pos_m))
     });
     let grid = near.map(|(scene, _)| Arc::downgrade(&scene.grid));
     let stays = |l: &Riding| grid.as_ref().is_some_and(|g| l.grid.ptr_eq(g));
@@ -146,14 +166,29 @@ pub(super) fn ride(
         return;
     };
     let Cyclists { local, shapes } = &mut *cyclists;
-    let local = local.get_or_insert_with(|| Riding {
-        grid,
-        riders: Riders::new(time.elapsed().as_millis() as u64, MOST),
-        surfaces: RoadSurfaces::default(),
-        from: None,
-        drawn: HashMap::new(),
+    let at = eye.xz();
+    let look = || {
+        let geo = render_to_geo(scene.grid.spec.frame().local_to_dir(at.x, at.y));
+        (at, Locals::at(geo, scene.grid.spec.snapshot.year()))
+    };
+    let local = local.get_or_insert_with(|| {
+        shapes.clear();
+        Riding {
+            grid,
+            riders: Riders::new(time.elapsed().as_millis() as u64, MOST),
+            surfaces: RoadSurfaces::default(),
+            from: None,
+            locals: look(),
+            drawn: HashMap::new(),
+        }
     });
-    local.gather(eye.xz(), &tiles);
+    if local.locals.0.distance(at) > MOVED_M {
+        let before = std::mem::replace(&mut local.locals, look());
+        if before.1 != local.locals.1 {
+            shapes.clear();
+        }
+    }
+    local.gather(at, &tiles);
     let ridden = Ridden {
         scene,
         surfaces: local.surfaces.shown(&tiles),
@@ -204,7 +239,7 @@ impl Riding {
                 Entry::Occupied(held) => held.into_mut(),
                 Entry::Vacant(free) => {
                     let key = (rider.id.wrapping_mul(7) % CYCLISTS, rider.busy);
-                    let who = Cyclist::new(key.0, cycling(key.1));
+                    let who = Cyclist::new(key.0, cycling(key.1), &self.locals.1);
                     let shape = match shapes.entry(key) {
                         Entry::Occupied(held) => held.into_mut(),
                         Entry::Vacant(_) if new == NEW_A_FRAME => continue,
