@@ -2,9 +2,9 @@
 //! Hides and furs are apart ([`furs`]).
 
 use timefly_core::deep_time::YearCe;
-use timefly_core::settlement::world_parts::WorldPart;
+use timefly_core::settlement::skins::peoples;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb, mix};
+use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb, Skins, mix};
 use timefly_settlement::sitters::logos;
 
 use super::furs;
@@ -23,46 +23,11 @@ pub(super) struct Dress {
     pub mending: Rgb,
 }
 
-/// The lightest and darkest skin of those who live in `part`, on [`Folk`]'s scale.
-fn skin(part: WorldPart, year: YearCe) -> [f32; 2] {
-    use WorldPart as P;
-    // Towns with people from all over.
-    let mixed = year >= YearCe(1950.0);
-    match part {
-        P::WestAfrica => [0.65, 1.0],
-        P::SouthernAfrica => [0.6, 1.0],
-        P::MiddleEast => [0.15, 0.6],
-        P::Steppe => [0.05, 0.4],
-        P::NorthIndia => [0.3, 0.75],
-        P::Bengal => [0.4, 0.85],
-        P::SouthIndia => [0.5, 0.95],
-        P::Himalaya => [0.15, 0.55],
-        P::China => [0.0, 0.4],
-        P::JapanKorea => [0.0, 0.35],
-        P::SoutheastAsia => [0.15, 0.6],
-        P::IslandSoutheastAsia => [0.2, 0.65],
-        P::NorthernEurope | P::Australia if mixed => [0.0, 1.0],
-        P::NorthernEurope | P::EasternEurope => [0.0, 0.3],
-        P::Mediterranean => [0.05, 0.5],
-        P::Inuit => [0.15, 0.45],
-        P::NorthAmerica | P::Brazil | P::Caribbean => [0.0, 1.0],
-        P::NorthAmericaFirst | P::MesoamericaFirst | P::AndesFirst | P::LowlandsFirst => {
-            [0.25, 0.6]
-        }
-        P::CentralAmerica | P::Andes => [0.1, 0.7],
-        P::Plains => [0.0, 0.55],
-        P::Australia => [0.0, 0.4],
-        P::Pacific => [0.4, 0.8],
-        P::FirstPeople => [0.45, 1.0],
-        P::Ice | P::Beasts => [0.0, 1.0],
-    }
-}
-
 /// Whom the people of a home of `style` are picked from.
 pub(super) fn folk(style: &Style) -> Folk {
     let YearCe(year) = style.year;
     Folk {
-        skin: skin(style.part, style.year),
+        skin: Skins(peoples(style.part, style.lat_lon, style.year)),
         ..Folk::everyone(year as i32)
     }
 }

@@ -7,6 +7,7 @@
 //! river to the comfort station (north-north-east) and `+z` to Riverside Drive.
 use super::climbing_fish::{chance, curved};
 use super::*;
+use timefly_geom::people::Skins;
 use timefly_geom::swings::{Seat, Swing, Wardrobe};
 use timefly_landmarks_kit::fountains::{Jet, Nozzle};
 

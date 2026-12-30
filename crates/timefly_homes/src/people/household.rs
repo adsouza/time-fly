@@ -62,7 +62,8 @@ pub(crate) fn household(
         .map(|c| (dice.roll().powf(1.0 / c.weight), c))
         .collect();
     left.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let folk = folk(style);
+    // A family.
+    let folk = folk(style).kin(dice.roll());
     let mut people: Vec<(Chance, Person, Shape)> = Vec::new();
     for (_, chance) in left {
         if people.len() == most {

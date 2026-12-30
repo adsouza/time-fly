@@ -161,7 +161,7 @@ fn round(
             stands,
         });
     }
-    let folk = folk(style);
+    let folk = folk(style).kin(dice.roll());
     let one = |k: usize| seated(style, folk, &seats, k, dice);
     (0..seats.len()).map(one).collect()
 }

@@ -4,8 +4,9 @@
 //! `cargo run -p timefly --example people_sheet -- <out.png> [width height]`
 //!
 //! `PEOPLE_SHEET` picks what: `crowd` (the default), `faces` (heads alone, larger), `hats`,
-//! `children`, `lamps` (a crowd as the subway's lamps light it), or `camps` (the company round a
-//! foragers' fire, from the coldest climate to the hottest, 100,000 and 21,000 years ago).
+//! `children`, `lamps` (a crowd as the subway's lamps light it), `camps` (the company round a
+//! foragers' fire, from the coldest climate to the hottest, 100,000 and 21,000 years ago), or
+//! `places` (a row of faces for each of a few places and dates).
 //! `PEOPLE_SHEET_COLUMNS` and `PEOPLE_SHEET_ROWS` set how many, `PEOPLE_SHEET_SEED` who comes first, `PEOPLE_SHEET_YEAR` when,
 //! and `PEOPLE_SHEET_YAW` (degrees) turns them.
 
@@ -30,10 +31,12 @@ use timefly::scene::{
     REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
 use timefly::terrain::view::REGION_SKY;
-use timefly_core::deep_time::YearCe;
+use timefly_core::deep_time::{YearCe, YearsBp};
+use timefly_core::geo::latlon_to_geo;
+use timefly_core::settlement::skins::peoples_at;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::{self, BONES, Clothes, Pose};
-use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, roll};
+use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, Skins, roll};
 use timefly_homes::people::campfire::campfire;
 use timefly_homes::style::{Place, Warmth};
 
@@ -74,6 +77,20 @@ fn asked<T: std::str::FromStr>(name: &str, or: T) -> T {
 
 /// The years of the camps' rows.
 const CAMPED: [f64; 2] = [-98_000.0, -19_000.0];
+
+/// The latitude, longitude and year of the places' rows.
+const PLACES: [(f64, f64, i32); 10] = [
+    (48.9, 2.3, -19_000), // Paris
+    (48.9, 2.3, 1526),
+    (12.6, -8.0, 1526),  // Bamako
+    (35.0, 135.8, 1857), // Kyoto
+    (19.4, -99.1, 1400), // Mexico City
+    (41.9, 12.5, 100),   // Rome
+    (25.6, 85.1, -250),  // Patna
+    (32.8, -79.9, 1857), // Charleston
+    (51.5, -0.1, 1929),  // London
+    (51.5, -0.1, 1974),
+];
 
 /// Those round the fire of a camp of `seed`, whose middle is `at`.
 fn camp(world: &mut World, at: Vec3, (year, warmth): (f64, Warmth), seed: u32) {
@@ -173,8 +190,12 @@ impl Sheet {
                 what,
             };
         }
-        let faces = what == "faces" || what == "hats";
-        let (columns, rows) = if faces { (7, 4) } else { (12, 3) };
+        let faces = ["faces", "hats", "places"].contains(&what.as_str());
+        let (columns, rows) = match what.as_str() {
+            "places" => (12, PLACES.len()),
+            _ if faces => (7, 4),
+            _ => (12, 3),
+        };
         Sheet {
             columns: asked("PEOPLE_SHEET_COLUMNS", columns),
             rows: asked("PEOPLE_SHEET_ROWS", rows),
@@ -208,6 +229,14 @@ impl Sheet {
         let yaw: f32 = asked("PEOPLE_SHEET_YAW", 24.0);
         for k in 0..self.columns * self.rows {
             let seed = first + k as u64;
+            let folk = match PLACES.get(k / self.columns) {
+                Some(&(lat, lon, year)) if self.what == "places" => Folk {
+                    skin: Skins(peoples_at(latlon_to_geo(lat, lon), YearsBp::of_year(year))),
+                    year,
+                    ..folk
+                },
+                _ => folk,
+            };
             let child = self.what == "children";
             let look = if child {
                 Look::child(seed, folk)

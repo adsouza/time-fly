@@ -1,8 +1,10 @@
 //! The people who sit in the cars, reading newspapers and books, in the clothes of the year.
 
 use bevy_math::{Quat, Vec2, Vec3};
+use timefly_core::settlement::skins::peoples;
+use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb};
+use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Skins};
 use timefly_geom::taper;
 
 use super::super::letters::Board;
@@ -162,8 +164,13 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, beijing: bool) {
         _ => Reading::Book,
     };
     let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
+    let (part, at) = if beijing {
+        (WorldPart::China, [39.9, 116.4])
+    } else {
+        (WorldPart::NorthAmerica, [40.7, -74.0])
+    };
     let folk = Folk {
-        skin: if beijing { [0.0, 0.35] } else { [0.0, 1.0] },
+        skin: Skins(peoples(part, at, era.year.into())),
         year,
         women: match dress.hat.0 {
             Cloche => 1.0,

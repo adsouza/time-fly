@@ -11,7 +11,7 @@ use super::craft::{Craft, FLOOR_M, Limb, Lines, PolerAt, Yard};
 use super::crew::Dress;
 use super::townboat::vault;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear};
+use timefly_geom::people::{Folk, Hat, Headgear, Skins};
 
 /// The kinds of boat here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,7 +78,7 @@ fn boatman() -> Dress {
         },
         worn: Headgear::new(Hat::Turban, [196, 62, 48]),
         folk: Folk {
-            skin: [0.45, 0.95],
+            skin: Skins::of([45, 95]),
             ..Folk::everyone(2026).women(0.1)
         },
     }

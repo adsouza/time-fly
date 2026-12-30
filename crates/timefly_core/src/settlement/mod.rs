@@ -58,6 +58,7 @@ pub mod params;
 pub mod power;
 pub mod recorded;
 pub mod sites;
+pub mod skins;
 pub mod solar;
 pub mod south_asia;
 pub mod southeast_asia;

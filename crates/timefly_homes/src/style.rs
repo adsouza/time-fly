@@ -181,6 +181,8 @@ pub fn modern(t: Tradition) -> bool {
 pub struct Style {
     pub tradition: Tradition,
     pub part: WorldPart,
+    /// In degrees.
+    pub lat_lon: [f64; 2],
     pub year: YearCe,
     pub warmth: Warmth,
     /// Walls, and their lower part where that is panelled or painted apart.
@@ -632,6 +634,7 @@ pub fn style(place: &Place, seed: u32) -> Style {
     Style {
         tradition: t,
         part: place.part,
+        lat_lon: place.lat_lon,
         warmth: place.warmth,
         year: place.year,
         wall,
