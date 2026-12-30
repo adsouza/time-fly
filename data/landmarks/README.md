@@ -1566,3 +1566,11 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 
 An entry clears mapped houses only from the spots where its models stand (`spots_m`), so the streets, trees and houses
 between them stay.
+
+### Lombard Street
+
+**The crooked block (rank 2190)** (owner's request, 2026-12-30) is in
+[`world/city/lombard.rs`](../../crates/timefly_landmarks_civic/src/world/city/lombard.rs). It lies on the drawn ground,
+which there is San Francisco's survey ([surveyed city ground](../README.md#surveyed-city-ground)): `lombard_lie.rs`
+holds that slope, and a test compares the two. `roads.rs` in `timefly_settlement` leaves out the mapped ways that the
+model draws itself.

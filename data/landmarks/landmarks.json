@@ -197764,6 +197764,174 @@
           "top_m": 13.6
         }
       ]
+    },
+    {
+      "id": "sanfrancisco-lombard-street",
+      "rank": 2190,
+      "group": "sanfrancisco-lombard-street",
+      "name": "Lombard Street",
+      "category": "streets, squares & districts",
+      "anchor": [
+        37.80211,
+        -122.418808
+      ],
+      "yaw_deg": 80.1,
+      "footprint": {
+        "rect": [
+          126,
+          21
+        ],
+        "spots_m": [
+          [
+            -56,
+            0,
+            8
+          ],
+          [
+            -48,
+            0,
+            8
+          ],
+          [
+            -40,
+            0,
+            8
+          ],
+          [
+            -32,
+            0,
+            8
+          ],
+          [
+            -24,
+            0,
+            8
+          ],
+          [
+            -16,
+            0,
+            8
+          ],
+          [
+            -8,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            8,
+            0,
+            8
+          ],
+          [
+            16,
+            0,
+            8
+          ],
+          [
+            24,
+            0,
+            8
+          ],
+          [
+            32,
+            0,
+            8
+          ],
+          [
+            40,
+            0,
+            8
+          ],
+          [
+            48,
+            0,
+            8
+          ],
+          [
+            56,
+            0,
+            8
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 54,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-lombard-street",
+            "phase": "track"
+          },
+          "caption": "a street on the map. On the hill, a path for goats",
+          "top_m": 30.4,
+          "sources": [
+            "Builder's estimate: the unpaved street of the city's first years"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-lombard-street",
+            "phase": "cobbled"
+          },
+          "caption": "straight up, and so steep that flowers grow between the cobbles",
+          "top_m": 30.4,
+          "sources": [
+            "https://www.sfchronicle.com/chronicle_vault/article/Lombard-Street-s-twisted-traffic-history-A-13661645.php (straight and cobbled in 1920, with flowers between the stones, too steep for cars)",
+            "Builder's estimate: the year of the cobbles"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-lombard-street",
+            "phase": "shrubs"
+          },
+          "caption": "eight bends of new brick, so that a car can get down in one piece",
+          "top_m": 31.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lombard_Street_(San_Francisco) (built in 1922 with eight sharp turns, red brick, for a natural grade of 27%)",
+            "OpenStreetMap contributors, via Overture Maps (ODbL): the bends",
+            "USGS 3D Elevation Program (public domain): the slope",
+            "Builder's estimates: the first planting, the widths of the lane and the stairs"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-lombard-street",
+            "phase": "gardens"
+          },
+          "caption": "the crookedest street, if you never ask Vermont Street",
+          "top_m": 31.5,
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=132206 (8 bends, 12 beds with over 2,000 hydrangeas, some 250 steps on each side)",
+            "https://www.sfchronicle.com/chronicle_vault/article/Lombard-Street-s-twisted-traffic-history-A-13661645.php (Peter Bercut, who planted the hydrangeas, had a plaque there by 1972; Vermont Street)",
+            "OpenStreetMap contributors, via Overture Maps (ODbL): the bends",
+            "USGS 3D Elevation Program (public domain): the slope",
+            "Builder's estimate: the year of the hydrangeas"
+          ]
+        }
+      ]
     }
   ]
 }

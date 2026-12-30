@@ -678,28 +678,36 @@ impl Road {
         // Both road bakers classify pedestrian streets as streets (path == 0);
         // footways, tracks and steps are paths. Bridges and tunnels do not
         // control the frontage of a building on the ground below.
-        if self.path == 0 && self.crossing == 0 {
+        let drive = self.path == 0 && self.width <= DRIVE_M;
+        let left = beside_crooked_block(source, [a, b], drive);
+        let drawn = left == [None; 2];
+        if self.path == 0 && self.crossing == 0 && !drawn {
             Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
         }
-        self.reserve(survey, a, b, side, source.grid.spec.snapshot.date());
+        // The block's garage drives run in under the fronts of its houses, which would be left out.
+        if !(drawn && drive) {
+            self.reserve(survey, a, b, side, source.grid.spec.snapshot.date());
+        }
         // A hidden generic deck must not also raise the streets at
         // either abutment. Keep its placement reservation above.
         if self.crossing == 1 && replaced_deck(source, a, b, edge.axis) {
             return;
         }
         // A rock modelled larger than the open ground it stands on hides the ways mapped there.
-        if under_rock_art(source, a, b) {
+        if drawn || under_rock_art(source, a, b) {
             return;
         }
         let [lo, hi] = edge.bounds;
-        network.add(
-            [a, b],
-            self,
-            edge.colour,
-            [lo, hi],
-            edge.clearance,
-            edge.street,
-        );
+        for ends in left.into_iter().flatten() {
+            network.add(
+                ends,
+                self,
+                edge.colour,
+                [lo, hi],
+                edge.clearance,
+                edge.street,
+            );
+        }
         if self.path == STEPPED_PATH && self.crossing == 1 && over_a_broad_canal(source, [a, b]) {
             network.seed(a, BROAD_LIFT_M);
             network.seed(b, BROAD_LIFT_M);
@@ -1056,6 +1064,45 @@ fn under_rock_art(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
         .landmarks()
         .filter(|p| p.entry.category == "rock art")
         .any(|p| [a, b, (a + b) * 0.5].iter().any(|q| p.contains(*q, 0.)))
+}
+
+/// How wide (m) today's survey draws a drive or an alley at most.
+const DRIVE_M: f64 = 4.0;
+
+/// What is left to draw of the way between `ends` where Lombard Street's crooked block draws its own
+/// bends, stairs and drives: the pieces short of the block and beyond it. A street that only crosses
+/// is left whole, and of a `drive` that leaves the block for a garage there is nothing.
+fn beside_crooked_block(
+    source: &SettlementSource,
+    ends: [DVec2; 2],
+    drive: bool,
+) -> [Option<[DVec2; 2]>; 2] {
+    let whole = [Some(ends), None];
+    let Some(p) = (source.works.landmarks()).find(|p| p.entry.id == "sanfrancisco-lombard-street")
+    else {
+        return whole;
+    };
+    if drive && ends.iter().any(|q| p.contains(*q, 1.)) {
+        return [None; 2];
+    }
+    let [a, b] = ends.map(|q| {
+        let d = q - p.centre;
+        DVec2::new(d.dot(p.axis), d.dot(p.axis.perp()))
+    });
+    if a.y.abs().max(b.y.abs()) > p.half.y + 1. {
+        return whole;
+    }
+    let at = |x: f64| ends[0].lerp(ends[1], (x - a.x) / (b.x - a.x));
+    let outer = |side: f64| {
+        let edge = side * p.half.x;
+        match [a, b].map(|q| (q.x - edge) * side > 0.) {
+            [true, true] => Some(ends),
+            [true, false] => Some([ends[0], at(edge)]),
+            [false, true] => Some([at(edge), ends[1]]),
+            [false, false] => None,
+        }
+    };
+    [outer(-1.), outer(1.)]
 }
 
 fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
@@ -1743,6 +1790,47 @@ mod tests {
             assert!(!deck_walk(&source, p.point(x, 13.), p.point(x, -30.)));
         }
         assert!(!deck_walk(&source, p.point(450., 13.), p.point(450., -17.)));
+    }
+
+    #[test]
+    fn lombard_streets_crooked_block_draws_its_own_ways() {
+        let source = crate::test_support::flat_source_at(37.80211, -122.418808, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sanfrancisco-lombard-street")
+            .unwrap();
+        let left = |ends: [[f64; 2]; 2], drive| {
+            let ends = ends.map(|[x, z]| p.point(x, z));
+            beside_crooked_block(&source, ends, drive).map(|piece| {
+                piece.map(|ends| {
+                    ends.map(|q| {
+                        let d = q - p.centre;
+                        [d.dot(p.axis), d.dot(p.axis.perp())].map(|v| v.round())
+                    })
+                })
+            })
+        };
+        // A bend and a flight of the stairs are the model's.
+        assert_eq!(left([[-20., -5.], [-12., 5.]], false), [None; 2]);
+        assert_eq!(left([[40., 9.], [-40., 9.]], false), [None; 2]);
+        // The straight street of 1857 stops at the block and goes on beyond it, either way round.
+        let [top, foot] = [[[-74., 0.], [-63., 0.]], [[63., 0.], [72., 0.]]];
+        let back = |[a, b]: [[f64; 2]; 2]| [b, a];
+        assert_eq!(left([top[0], foot[1]], false), [Some(top), Some(foot)]);
+        assert_eq!(
+            left([foot[1], top[0]], false),
+            [Some(back(top)), Some(back(foot))]
+        );
+        // A drive that ends under a garage's front is the model's too; a street would not be.
+        let drive = [[-23., 14.], [-19., -6.]];
+        assert_eq!(left(drive, true), [None; 2]);
+        assert_eq!(left(drive, false), [Some(drive), None]);
+        // Hyde Street runs past the top of the block, and the street goes on uphill of it.
+        let hyde = [[-75., -30.], [-75., 30.]];
+        assert_eq!(left(hyde, false), [Some(hyde), None]);
+        let uphill = [[-73., 0.], [-125., -2.]];
+        assert_eq!(left(uphill, false), [Some(uphill), None]);
     }
 
     #[test]

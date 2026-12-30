@@ -314,6 +314,10 @@ mod las_vegas;
 mod letters;
 mod library_of_congress;
 mod lisbon;
+mod lombard;
+mod lombard_lie;
+#[cfg(test)]
+mod lombard_tests;
 mod london;
 mod los_angeles;
 mod madrid;

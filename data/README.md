@@ -1573,6 +1573,7 @@ kind the great waterfalls use. To add a city, add a row to `CITIES` in the baker
   river, so that no water moves.
 - It is laid back to 26,000 years ago, as fine relief is. In a region older than 3,000 years it
   shifts with the ground round it.
+- The terrain's made-up detail relief keeps off it: bumps of up to 0.7 m hid Lombard Street's bricks.
 - Today's ground stands at every stop, so the cuts and fills of the last 180 years (Rincon Hill's
   Second Street cut, Telegraph Hill's quarries, the filled coves) are there too early.
 - `real_bake_region/city_hills.rs` holds the tops of the city's 43 named hills to their surveyed

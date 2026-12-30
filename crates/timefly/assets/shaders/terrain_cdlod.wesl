@@ -575,7 +575,7 @@ fn falls_light_step(xz: vec2<f32>, coarse: f32) -> f32 {
     return step;
 }
 
-// How much of the ground at xz is a hilly city's survey.
+// `FallsGround::surveyed_share`: how much of the ground at xz is a hilly city's survey.
 fn surveyed_hills(xz: vec2<f32>) -> f32 {
     var share = 0.0;
     let header = u32(last_feature().w);
@@ -1915,7 +1915,8 @@ fn cdlod_vertex(
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
         if relief != 0.0 {
             let place = cell_local(params, m.cell, m.slide);
-            relief = relief * level_relief(place) * falls_water(place).relief;
+            relief = relief * level_relief(place) * falls_water(place).relief
+                * (1.0 - surveyed_hills(place));
         }
     }
     let blended = vertex_height(inner, apron, params, m.cell, m.slide, lod_quad);

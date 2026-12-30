@@ -3090,3 +3090,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The Inglis works are drawn from 1903 with the sheds that stand today. Their stack, and the paper works' one, are guesses.
 * The heights in Liberty Village are counted from floors in photographs, apart from the lofts' new floors, which are estimates.
 * The Central Prison itself isn't drawn. Its chapel stands alone from the start, with a stub of the prison's wall until 1920.
+
+### Lombard Street's crooked block (rank 2190)
+
+* The bends are OpenStreetMap's, drawn in by a fifth so that the kerbs clear the stairs. The widths of the brick lane (5 m), the stairs and the beds are estimates.
+* No year was found for the hydrangeas. Peter Bercut, who planted them, had a plaque on the street by 1972. They are drawn from 1950, and plain shrubs before that.
+* The street was straight and cobbled in 1920. The year of the cobbles (1890) and the earth track before them (1850) are guesses.
+* The slope is today's, at every stop. The bends were laid in 1922 to ease it from 27 to 16 percent for cars.
+* The bends stand in for the mapped roadway, stairs and drives inside the block.
