@@ -93,6 +93,7 @@ pub(super) fn install(app: &mut App) {
     app.init_resource::<great_herds::GreatHerds>();
     // The sound plugin reads these; register them here too for launches that make no sound.
     app.add_message::<crate::audio::SoundAt>();
+    app.add_message::<crate::audio::Footfall>();
     app.init_resource::<sightings::Sightings>();
     app.init_resource::<roamers::Roamers>();
     app.init_resource::<crate::scene::RegionAssetTurn>();

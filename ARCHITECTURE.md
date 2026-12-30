@@ -1236,6 +1236,13 @@ animals borrow a living relative's call, slowed for size), llamas spit, clawing 
 bark, and each penguin colony's spot carries a din loop. Cue files load once the first region
 is shown, so the first dive doesn't compete with the globe's downloads.
 
+Every big animal that walks (from about 35 kg, `timefly_wildlife::weight`) is heard to tread:
+`roam::Party::take_footfalls` tells each foot as it lands, `wildlife::roaming` and
+`wildlife::aquatic` (crocodiles) send it as an `audio::Footfall`, and `audio::footfalls` plays a
+thud made in code for its kind of foot (pillar, hoof, pad or claw) and the weight on it: a sauropod's
+is deep and carries 260 m, a tiger's soft and heard from close by. A foot set down in water splashes,
+and at most ten steps sound at once.
+
 Vehicles carry loops: a train's engine chuffs, hums or drones at a rate that follows its speed
 and whistles, sounds its horn or rings its bell as it comes on (`railways::traffic`); cable
 cars and ropeway cabins, moving aircraft (jets or propellers, quieter taxiing) and boats under

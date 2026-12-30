@@ -4,8 +4,8 @@
 
 use super::gait::{Figure, Ground};
 use super::{
-    Build, Carcass, Cast, Dice, Feast, Herd, Hunt, Mover, Placed, Range, Slither, Soundings, Wade,
-    Wander, muster, paces, room_for,
+    Build, Carcass, Cast, Dice, Feast, Footfall, Herd, Hunt, Mover, Placed, Range, Slither,
+    Soundings, Wade, Wander, muster, paces, room_for,
 };
 use crate::carcass::Kill;
 use crate::cenozoic::{self, Species};
@@ -293,6 +293,21 @@ impl Party {
             }
         }
         calls
+    }
+
+    /// The steps that its big animals have taken since it was last asked.
+    pub fn take_footfalls(&mut self) -> Vec<Footfall> {
+        fn of<'a>(walkers: impl Iterator<Item = (&'a Build, &'a mut Mover)>) -> Vec<Footfall> {
+            walkers.flat_map(|(b, m)| m.take_footfalls(b)).collect()
+        }
+        match &mut self.0 {
+            Act::Alone(w) => of(w.walkers()),
+            Act::Wade(w) => of(w.walkers()),
+            Act::Hunt(h) => of(h.walkers()),
+            Act::Herd(h) => of(h.walkers()),
+            Act::Feast(f) => of(f.walkers()),
+            Act::Slither(_) => Vec::new(),
+        }
     }
 
     /// The ground it is on.
