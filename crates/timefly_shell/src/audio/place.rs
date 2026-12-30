@@ -52,10 +52,6 @@ pub struct SoundLoop {
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct Carried;
 
-/// The fewest seconds between two plays of one cue, so a herd that notices the fly together
-/// doesn't sound as one loud chord.
-const CUE_GAP_S: f64 = 0.6;
-
 /// At most this many loops sound at once, the loudest first.
 const MAX_LOOPS: usize = 6;
 
@@ -136,7 +132,7 @@ impl CueBank {
     ) -> Option<Handle<AudioSource>> {
         let handles = self.handles.get(&cue)?;
         let (count, last) = self.played.get(&cue).copied().unwrap_or((0, f64::MIN));
-        if now_s - last < CUE_GAP_S {
+        if now_s - last < cue.gap_s() {
             return None;
         }
         let handle = handles.get(count as usize % handles.len())?;

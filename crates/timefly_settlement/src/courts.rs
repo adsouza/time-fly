@@ -167,7 +167,7 @@ impl PlacedCourts {
     }
 
     /// Block-local `p`, `y` m above the ground there, from the model's origin.
-    fn point(&self, p: Vec2, y: f32) -> Vec3 {
+    pub(crate) fn point(&self, p: Vec2, y: f32) -> Vec3 {
         Vec3::new(p.x, self.ground_at(p) - self.ground_at(Vec2::ZERO) + y, p.y)
     }
 
@@ -185,7 +185,7 @@ impl PlacedCourts {
     }
 
     /// Each court's middle in the block's frame.
-    fn cells(&self) -> impl Iterator<Item = Vec2> + '_ {
+    pub(crate) fn cells(&self) -> impl Iterator<Item = Vec2> + '_ {
         let [along, across] = self.courts.count.map(usize::from);
         let cell = self.courts.cell_m(self.rect.half);
         (0..along * across).map(move |k| {

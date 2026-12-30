@@ -6,7 +6,7 @@
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
 //! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]),
-//! its street trees ([`street_trees`]), the paving of its old streets ([`paving`]), its golf courses ([`golf`]), its farm and street troughs
+//! its street trees ([`street_trees`]), the paving of its old streets ([`paving`]), its golf courses ([`golf`]), the people at tennis on its courts ([`tennis`]), its farm and street troughs
 //! ([`troughs`]), the machines and bales on its fields ([`farm_machines`]), its sheep's
 //! wool ([`fleece`]) and the flocks on its solar farms ([`solar_flock`]); the decks that join piers and waterside buildings to
 //! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
@@ -54,6 +54,7 @@ pub mod suburbs;
 pub mod survey;
 pub mod surveyed_city;
 pub mod tank_circuits;
+pub mod tennis;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod textures;
