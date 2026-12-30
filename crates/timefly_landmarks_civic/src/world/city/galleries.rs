@@ -1,7 +1,8 @@
 //! What the museums the fly can enter are made of: halls inside wings, and round-limbed figures.
 use super::*;
-use crate::geometry::Builder;
 use crate::interiors::{deco_box, solid_box, wall};
+use crate::world::facade::Wall;
+pub(super) use crate::world::limbs::{Stand, limb, tube};
 
 pub(super) fn v(x: f32, y: f32, z: f32) -> Vec3 {
     Vec3::new(x, y, z)
@@ -128,67 +129,68 @@ impl Hall {
     }
 }
 
-/// Where an animal stands, the way it faces (from `+x` toward `+z`) and its size.
-#[derive(Copy, Clone)]
-pub(super) struct Stand {
-    pub at: Vec3,
-    pub yaw: f32,
-    pub size: f32,
-}
+/// A picture of [`crate::paintings::PICTURES`] and its width over its height, its title plate apart.
+pub(super) type Canvas = (&'static str, f32);
 
-impl Stand {
-    pub fn new(at: Vec3, yaw: f32, size: f32) -> Self {
-        Self { at, yaw, size }
+/// `picture` in a frame of colour `c` on `side`, its middle `u` along it at `y`, `high` tall with
+/// its title plate.
+pub(super) fn framed(
+    s: &mut Site,
+    c: Colour,
+    side: Wall,
+    (name, shape): Canvas,
+    [u, y]: [f32; 2],
+    high: f32,
+) {
+    let wide = high * shape * 0.92;
+    let (hw, hh, rail) = (wide / 2., high / 2., 0.06 * high);
+    let b = s.m.part(c);
+    for (a, c, lo, hi) in [
+        (-hw - rail, hw + rail, hh, hh + rail),
+        (-hw - rail, hw + rail, -hh - rail, -hh),
+        (-hw - rail, -hw, -hh, hh),
+        (hw, hw + rail, -hh, hh),
+    ] {
+        side.rib(b, [u + a, u + c], [y + lo, y + hi], 0.14);
     }
-
-    pub(super) fn put(&self, p: Vec3) -> Vec3 {
-        self.at + Quat::from_rotation_y(-self.yaw) * (p * self.size)
-    }
-}
-
-/// A round of `n` sides along `path`: each point with its half width and half height.
-pub(super) fn tube(b: &mut Builder, st: &Stand, path: &[(Vec3, f32, f32)], n: usize) {
-    // Each ring's sideways turns no more than the path does, or an upright limb would twist.
-    let mut side = Vec3::ZERO;
-    let mut rings: Vec<Vec<Vec3>> = Vec::new();
-    for (k, &(p, wide, high)) in path.iter().enumerate() {
-        let way = path[(k + 1).min(path.len() - 1)].0 - path[k.saturating_sub(1)].0;
-        let way = way.normalize_or(Vec3::X);
-        let level = way.cross(Vec3::Y);
-        side = if k > 0 {
-            side.reject_from_normalized(way)
-        } else if level.length() > 0.3 {
-            level
-        } else {
-            Vec3::Z.reject_from_normalized(way)
-        }
-        .normalize_or(Vec3::Z);
-        let up = side.cross(way);
-        let ring = (0..n).map(|i| {
-            let (sin, cos) = (TAU * i as f32 / n as f32).sin_cos();
-            st.put(p + side * (cos * wide) + up * (sin * high))
-        });
-        rings.push(ring.collect());
-    }
-    for (k, pair) in rings.windows(2).enumerate() {
-        let mid = st.put((path[k].0 + path[k + 1].0) / 2.);
-        for i in 0..n {
-            let j = (i + 1) % n;
-            let quad = [pair[0][i], pair[0][j], pair[1][j], pair[1][i]];
-            let out = (quad[0] + quad[1] + quad[2] + quad[3]) / 4. - mid;
-            for tri in [[quad[0], quad[1], quad[2]], [quad[0], quad[2], quad[3]]] {
-                face(b, &tri, out);
-            }
-        }
-    }
-    let ends = [(0, 1), (path.len() - 1, path.len() - 2)];
-    for (end, next) in ends {
-        face(b, &rings[end], st.put(path[end].0) - st.put(path[next].0));
+    let corner = side.point(u - hw, y + hh, 0.02);
+    let right = side.point(u + hw, y + hh, 0.02) - corner;
+    if s.full() {
+        let sheet = crate::paintings::Painting::panel(name, corner, right, -Vec3::Y * high);
+        s.m.hang(sheet);
     }
 }
 
-/// A limb of even thickness at each joint.
-pub(super) fn limb(b: &mut Builder, st: &Stand, joints: &[Vec3], r: &[f32], n: usize) {
-    let path: Vec<_> = joints.iter().zip(r).map(|(p, r)| (*p, *r, *r)).collect();
-    tube(b, st, &path, n);
+/// A person of stone or bronze on a round base, `high` tall, facing `yaw` (from `+x` toward `+z`).
+pub(super) fn statue(s: &mut Site, c: Colour, at: Vec3, yaw: f32, high: f32) {
+    let st = Stand::new(at, yaw, high);
+    let n = s.steps(8, 5, 4);
+    let b = s.m.part(c);
+    for z in [-0.05, 0.05] {
+        let joints = [v(0., 0.5, z), v(0.02, 0.27, z), v(-0.02 + z * 0.6, 0., z)];
+        limb(b, &st, &joints, &[0.055, 0.042, 0.03], n);
+    }
+    let torso = [
+        (v(0., 0.46, 0.), 0.085, 0.06),
+        (v(0., 0.6, 0.), 0.07, 0.05),
+        (v(0.01, 0.74, 0.), 0.1, 0.062),
+        (v(0., 0.82, 0.), 0.085, 0.045),
+        (v(0., 0.86, 0.), 0.03, 0.03),
+    ];
+    tube(b, &st, &torso, n);
+    let head = [
+        (v(0.005, 0.85, 0.), 0.026, 0.028),
+        (v(0.012, 0.9, 0.), 0.04, 0.048),
+        (v(0.012, 0.95, 0.), 0.04, 0.05),
+        (v(0.004, 0.995, 0.), 0.015, 0.02),
+    ];
+    tube(b, &st, &head, n);
+    let arms = [
+        [v(0., 0.79, -0.1), v(-0.01, 0.62, -0.13), v(0.08, 0.5, -0.1)],
+        [v(0., 0.79, 0.1), v(0.06, 0.66, 0.15), v(0.13, 0.76, 0.09)],
+    ];
+    for joints in arms {
+        limb(b, &st, &joints, &[0.03, 0.024, 0.017], n);
+    }
+    s.m.collide(at + Vec3::Y * high / 2., v(0.35, 1., 0.35) * high);
 }

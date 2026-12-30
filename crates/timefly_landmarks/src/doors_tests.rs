@@ -50,6 +50,11 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("baltimore-st-michael-ukrainian", 1),
     ("albany-dudley-observatory", 2),
     ("london-science-museum", 3),
+    ("london-tate-britain", 3),
+    // The power station's turbine hall too, before and after it shut.
+    ("london-tate-modern", 4),
+    // The White Tower, up its timber stair.
+    ("london-tower-of-london", 3),
     ("newyorkcity-american-museum-of-natural-history", 3),
     ("newyorkcity-roosevelt-memorial", 1),
     // The Rose Center's cube, since 2000.

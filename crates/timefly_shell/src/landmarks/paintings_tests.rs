@@ -5,7 +5,7 @@ use serde::Deserialize;
 use timefly_core::landmarks::table::shipped;
 use timefly_landmarks::guggenheim_pictures::{SHOW, TITLE_FROM};
 use timefly_landmarks::models::{self, Lod};
-use timefly_landmarks::paintings::PICTURES;
+use timefly_landmarks::paintings::{PICTURES, Painting};
 
 use super::*;
 
@@ -41,6 +41,49 @@ const LICENCES: [&str; 6] = [
     "CC-BY-SA-4.0",
 ];
 
+/// The buildings that hang pictures.
+const GALLERIES: [&str; 6] = [
+    "guggenheim-new-york",
+    "london-tate-britain",
+    "london-tate-modern",
+    "newyorkcity-met-arms-and-armor",
+    "newyorkcity-metropolitan-museum-of-art",
+    "rome-sistine-chapel",
+];
+
+/// A stage's pictures and, for a flat one, its shape (width over height, title plate and all).
+type Shapes = BTreeMap<&'static str, Option<f32>>;
+
+/// What hangs in the landmarks that `within` picks, by building and stage.
+fn hung(within: impl Fn(&str) -> bool) -> BTreeMap<(&'static str, usize), Shapes> {
+    let mut out = BTreeMap::new();
+    for e in shipped().entries.iter().filter(|e| within(&e.id)) {
+        for (k, stage) in e.stages.iter().enumerate() {
+            let full = models::build(&stage.params, &Default::default(), Lod::Full);
+            let pictures = full.iter().flat_map(|m| &m.paintings);
+            let hung: Shapes = pictures.map(|p| (p.picture, shape(p))).collect();
+            if !hung.is_empty() {
+                out.insert((e.id.as_str(), k), hung);
+            }
+        }
+    }
+    out
+}
+
+/// A framed picture's width over its height. A fresco bends over a vault and has more corners, and
+/// so has a picture whose title plate hangs apart.
+fn shape(p: &Painting) -> Option<f32> {
+    if p.corners.len() != 4 {
+        return None;
+    }
+    let at = |u: f32, v: f32| {
+        let mut corners = p.corners.iter();
+        corners.find(|c| c.uv == Vec2::new(u, v)).map(|c| c.at)
+    };
+    let corner = at(0., 0.)?;
+    Some(corner.distance(at(1., 0.)?) / corner.distance(at(0., 1.)?))
+}
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly")
 }
@@ -68,20 +111,17 @@ fn every_picture_is_hung_shipped_credited_and_in_the_ledger() {
         assert!(e.source.starts_with("https://"), "{}", e.source);
         assert!(!e.title.is_empty() && !e.edits.is_empty());
     }
-    let mut hung = BTreeSet::new();
-    for e in &shipped().entries {
-        for stage in &e.stages {
-            let full = models::build(&stage.params, &Default::default(), Lod::Full);
-            hung.extend(full.iter().flat_map(|m| &m.paintings).map(|p| p.picture));
-        }
-    }
-    assert_eq!(hung, PICTURES.into_iter().collect());
+    let all = hung(|_| true);
+    let galleries: BTreeSet<&str> = all.keys().map(|(id, _)| *id).collect();
+    assert_eq!(galleries, GALLERIES.into());
+    let pictures: BTreeSet<&str> = all.values().flat_map(|h| h.keys().copied()).collect();
+    assert_eq!(pictures, PICTURES.into());
 }
 
 #[test]
 fn the_pictures_decode_with_their_mips_within_the_budget() {
     let shapes = BTreeMap::from(SHOW);
-    let mut buildings: BTreeMap<&str, [usize; 2]> = BTreeMap::new();
+    let mut files: BTreeMap<&str, ([usize; 2], f32)> = BTreeMap::new();
     for name in PICTURES {
         let jpeg = std::fs::read(root().join("assets").join(path(name))).unwrap();
         let image = decode(&jpeg).unwrap();
@@ -100,14 +140,28 @@ fn the_pictures_decode_with_their_mips_within_the_budget() {
             let drawn = w as f32 / (h as f32 * TITLE_FROM);
             assert!((drawn / shape - 1.0).abs() < 0.01, "{name}: {drawn}");
         }
-        let building = name.split_once('-').expect("the show's name comes first").0;
-        let [weight, area] = buildings.entry(building).or_default();
-        *weight += jpeg.len();
-        *area += texels as usize;
+        let cost = [jpeg.len(), texels as usize];
+        files.insert(name, (cost, w as f32 / h as f32));
     }
-    for (building, [weight, area]) in buildings {
-        assert!(weight <= BUDGET, "{building}: {weight} bytes of pictures");
-        assert!(area <= TEXELS, "{building}: {area} texels");
+    for ((building, stage), hung) in hung(|id| GALLERIES.contains(&id)) {
+        let mut total = [0; 2];
+        for (name, shape) in hung {
+            let (cost, drawn) = files[name];
+            total = [total[0] + cost[0], total[1] + cost[1]];
+            if let Some(shape) = shape.filter(|_| !name.starts_with("sistine")) {
+                let off = (drawn / shape - 1.0).abs();
+                assert!(
+                    off < 0.01,
+                    "{building} {stage}: {name} is {drawn}, hung as {shape}"
+                );
+            }
+        }
+        let [weight, area] = total;
+        assert!(
+            weight <= BUDGET,
+            "{building} {stage}: {weight} bytes of pictures"
+        );
+        assert!(area <= TEXELS, "{building} {stage}: {area} texels");
     }
 }
 

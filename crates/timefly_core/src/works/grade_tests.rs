@@ -1,6 +1,7 @@
 use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::region::falls_ground::{FallsGround, FallsPatch};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
 use crate::region::ground_feature::GroundFeature;
 use crate::works::grade::{MAX_SHOULDER_M, SHOULDER_GRADE, raised_ground};
@@ -74,7 +75,7 @@ fn digest(f: &Field) -> u64 {
 /// and on 2026-12-29 when the Science Museum did.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0x4bbb844d50c14261),
+    (1929, 51.36, -0.12, 0x1de28c56e7cf3391),
     (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
     (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
     (1991, 22.31355, 114.2055, 0x246d71cb4793fc68),
@@ -97,9 +98,10 @@ fn airport_grade_is_unchanged() {
 
 fn before_city_pads(work: &Work) -> bool {
     // Only remove the New York and London batches, the two parks round a boating lake (Hyde
-    // Park reaches London's grids), the Science Museum and the armories. All airport strips,
-    // earlier landmarks and generic venues must still reproduce the original grades.
-    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151)
+    // Park reaches London's grids), the Science Museum, Tate Britain and the armories. All
+    // airport strips, earlier landmarks and generic venues must still reproduce the original
+    // grades.
+    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151 | 2175)
         || site.entry.group == crate::landmarks::armories::GROUP)
 }
 
@@ -909,7 +911,7 @@ fn lalibela_church_floor_is_cut_below_the_original_surface() {
 }
 
 /// Sutro Tower's pad, whose height is the mean ground under it, lies on top of the hill that
-/// Twin Peaks' knobs restore, not at the bottom of a pit through it.
+/// a city's survey restores, not at the bottom of a pit through it.
 #[test]
 fn a_landmark_on_a_restored_hill_stands_on_top_of_it() {
     let mut g = grid(2026, 37.75523, -122.45284);
@@ -922,6 +924,23 @@ fn a_landmark_on_a_restored_hill_stands_on_top_of_it() {
         .find_map(Pad::of)
         .unwrap();
     assert_eq!(sutro.height_m, None);
+    // A round hill 160 m high, as steep as the real one.
+    let nodes = (0..81 * 81).map(|i| {
+        let from_top = f32::hypot((i % 81) as f32 - 40.0, (i / 81) as f32 - 40.0) * 24.0;
+        [coarse + (160.0 - 0.3 * from_top).max(0.0), 1.0]
+    });
+    let hill = FallsPatch {
+        centre: [sutro.centre.x as f32, sutro.centre.y as f32],
+        yaw_rad: 0.0,
+        step_m: 24.0,
+        shoulder_m: 100.0,
+        base_m: 0.0,
+        columns: 81,
+        rows: 81,
+        land: true,
+        nodes: nodes.collect(),
+    };
+    g.inner.set_falls(FallsGround::new(vec![hill]));
     grade(&mut g, &nowhere_wet);
     let ground = |p: DVec2| raised_ground(&g.inner, g.ground_features(), p).unwrap();
     let top = ground(sutro.centre);

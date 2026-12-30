@@ -2,6 +2,7 @@
 //! clears the net, bounces once inside the lines and comes up to where the other player strikes it.
 
 use bevy_math::Vec3;
+use timefly_geom::people::motion::throw;
 use timefly_geom::people::roll;
 
 use super::{BASELINE_M, facing};
@@ -9,7 +10,6 @@ use super::{BASELINE_M, facing};
 /// How many strokes a rally has before it goes round again: even, so that it ends where it began.
 pub const SHOTS: usize = 20;
 pub const BALL_M: f32 = 0.033;
-const GRAVITY: f32 = 9.81;
 /// How much of its pace along the court a ball keeps as it bounces.
 const KEEPS: f32 = 0.72;
 /// How long (s) a ball flies from the racket to its bounce.
@@ -87,11 +87,6 @@ pub(super) fn shots(seed: u64, hand: [f32; 2]) -> (Vec<Shot>, f32) {
         })
         .collect();
     (shots, at)
-}
-
-/// A throw from `from` that is at `to` after `long` seconds, `t` seconds in.
-fn throw(from: Vec3, to: Vec3, long: f32, t: f32) -> Vec3 {
-    from.lerp(to, t / long) + Vec3::Y * 0.5 * GRAVITY * t * (long - t)
 }
 
 /// Where the ball is at `t`, within the round.

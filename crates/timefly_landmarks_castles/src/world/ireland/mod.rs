@@ -35,14 +35,14 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// A wall from `a` to `b` with openings right through it, each `u` along from the wall's middle.
-struct Pierced {
-    line: [Vec2; 2],
-    thick: f32,
-    y: [f32; 2],
+pub(super) struct Pierced {
+    pub line: [Vec2; 2],
+    pub thick: f32,
+    pub y: [f32; 2],
 }
 
 impl Pierced {
-    fn build(&self, s: &mut Site, c: Colour, holes: &[Opening]) {
+    pub fn build(&self, s: &mut Site, c: Colour, holes: &[Opening]) {
         let [a, b] = self.line;
         let long = a.distance(b);
         let way = (b - a) / long;

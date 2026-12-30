@@ -74,6 +74,8 @@ pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
 /// The share of a mapped playground's halves that must be clear of mapped buildings: a mapped
 /// play area may touch the buildings round it, but not stand on them.
 pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
+/// Two ball fields whose plates are nearer (m) are the same one.
+const DIAMONDS_APART_M: f64 = 12.0;
 
 /// How near (m) a seated building's centre stands to where its layout laid it, for its
 /// grounds to count it as seated ([`TileJob::seat_grounds`]).
@@ -732,6 +734,8 @@ pub struct TileLayout {
     pub mapped_grounds: Vec<Ground>,
     /// The nets, hoops, walls and fences of its mapped courts ([`crate::courts`]).
     pub courts: Vec<crate::courts::PlacedCourts>,
+    /// Its ball fields, mapped and of its schools ([`crate::baseball`]).
+    pub diamonds: Vec<crate::baseball::Diamond>,
     /// The advertisements round Times Square ([`crate::billboards`]).
     pub billboards: Vec<crate::billboards::Billboard>,
     /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
@@ -1103,6 +1107,7 @@ pub struct TileJob {
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
     courts: Vec<crate::courts::PlacedCourts>,
+    diamonds: Vec<crate::baseball::Diamond>,
     billboards: Vec<crate::billboards::Billboard>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
@@ -1755,6 +1760,7 @@ impl TileJob {
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
             courts: Vec::new(),
+            diamonds: Vec::new(),
             billboards: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
@@ -2147,6 +2153,9 @@ impl TileJob {
             .map_or(Climate::Temperate, |(x, z)| {
                 climate_at(&source.grid, age, x, z, pair.0.seed)
             });
+        // A block box a documented tower stands in gives way to its houses, which keep off the
+        // tower one by one.
+        let skyline = source.mapped_skyline.read().unwrap();
         let walled = pair
             .1
             .masses
@@ -2160,6 +2169,7 @@ impl TileJob {
                         .works
                         .overlaps_wall(f.centre.into(), axis, f.half.into())
                         || on_open_ground(source, &f)
+                        || skyline.roofs.overlaps(&f)
                         || timefly_core::settlement::sites::water_crosses(&source.grid, &f)
                 })
             })
@@ -2590,7 +2600,7 @@ impl TileJob {
                 })
             })
         };
-        let kept =
+        let kept: Vec<Ground> =
             laid.grounds
                 .iter()
                 .filter(|g| {
@@ -2608,6 +2618,11 @@ impl TileJob {
                 })
                 .copied()
                 .collect();
+        for g in kept.iter().filter(|g| g.is_ball_field()) {
+            if let Some(rect) = region(g.rect) {
+                self.lay_diamond(&g.moved(rect.centre, seat.carry.turn));
+            }
+        }
         self.sites[seat.index].1.grounds = kept;
     }
 
@@ -3640,6 +3655,7 @@ impl TileJob {
             }
             self.mapped_grounds.push(*g);
             self.stand_courts(source, g, &core);
+            self.lay_diamond(g);
             // A city core's plaza (a mapped car park, `mapped_grounds::Kind::Plaza`) has its
             // trees and benches, unless a mapped building stands on it (a multi-storey car park).
             if g.surface == timefly_core::settlement::city::Surface::Plaza
@@ -3656,6 +3672,23 @@ impl TileJob {
                         drawn_ground_m(&source.grid, &source.settings, x, z, 0)
                     }));
             }
+        }
+    }
+
+    /// Keeps `g` as a ball field to play on, if it is one, unless a building of the survey stands
+    /// on its middle or it is another's double.
+    fn lay_diamond(&mut self, g: &Ground) {
+        let Some(diamond) = crate::baseball::Diamond::new(g) else {
+            return;
+        };
+        let middle = OrientedRect {
+            half: g.rect.half.map(|h| h * MAPPED_PLAYGROUND_CORE),
+            ..g.rect
+        };
+        let double =
+            |d: &crate::baseball::Diamond| d.home.distance(diamond.home) < DIAMONDS_APART_M;
+        if !self.survey.blocks.overlaps_outline(&middle) && !self.diamonds.iter().any(double) {
+            self.diamonds.push(diamond);
         }
     }
 
@@ -3953,6 +3986,7 @@ impl TileJob {
             mapped_playgrounds: self.mapped_playgrounds,
             mapped_grounds: self.mapped_grounds,
             courts: self.courts,
+            diamonds: self.diamonds,
             billboards: self.billboards,
             oil_pads: self.oil_pads,
         }
@@ -5226,6 +5260,39 @@ mod stream_tests {
         assert_eq!(stood, [open.rect]);
     }
 
+    /// Ball fields can be played on, but for one with a mapped building on it, and one that is
+    /// mapped twice is one.
+    #[test]
+    fn ball_fields_are_played_on_once() {
+        use timefly_core::settlement::city::civic::HomePlate;
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let field = |x: f64| Ground {
+            rect: OrientedRect {
+                centre: [x, 1_000.],
+                half: [45., 42.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Pitch,
+            verge_m: 0.,
+            marks: Some(Marks::Ball(HomePlate {
+                far_end: true,
+                right: false,
+            })),
+        };
+        let (open, again, covered) = (field(1_000.), field(1_003.), field(1_200.));
+        let all = vec![open, again, covered];
+        assert!(source.mapped_grounds.set(all.clone()).is_ok());
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let hall = covered.rect.corners().map(DVec2::from);
+        Arc::make_mut(&mut job.survey.blocks).insert_outline(&hall);
+        job.seat_mapped_grounds(&source);
+        assert_eq!(job.mapped_grounds, all);
+        assert_eq!(
+            job.diamonds,
+            [crate::baseball::Diamond::new(&open).unwrap()]
+        );
+    }
+
     #[test]
     fn a_cage_keeps_its_fence_beside_an_open_court() {
         use timefly_core::settlement::city::courts::{Courts, Layout as Game, Look};
@@ -5320,6 +5387,36 @@ mod stream_tests {
             SettlementTileKey::containing(DVec2::new(-1.0, 4_000.0)),
             SettlementTileKey { ix: -1, iz: 1 }
         );
+    }
+
+    /// A city's few documented towers stand among its streets, which keep off their outlines: each
+    /// cleared the ground 70 m round it, and Montreal's of 1991 stood on a kilometre of grass.
+    #[test]
+    fn documented_towers_stand_among_the_citys_streets() {
+        // Place Ville Marie and the towers round it.
+        let source = crate::test_support::flat_source_in(45.5015, -73.567, 30., CalendarYear(1991));
+        let (mut towers, mut houses) = (Vec::new(), Vec::new());
+        for (ix, iz) in [(-1, -1), (-1, 0), (0, -1), (0, 0)] {
+            let mut job = TileJob::new(&source, SettlementTileKey { ix, iz });
+            while !job.step(&source) {}
+            for b in job.buildings.iter() {
+                let f = b.building.footprint;
+                if DVec2::from(f.centre).length() > 700. {
+                } else if b.band == Band::Mapped {
+                    towers.push(f);
+                } else {
+                    houses.push(f);
+                }
+            }
+        }
+        assert!(towers.len() >= 15, "{} towers", towers.len());
+        for t in &towers {
+            let nearest = houses
+                .iter()
+                .map(|h| DVec2::from(h.centre).distance(t.centre.into()))
+                .fold(f64::INFINITY, f64::min);
+            assert!(nearest < 80., "{:?}: {nearest} m", t.centre);
+        }
     }
 
     #[test]

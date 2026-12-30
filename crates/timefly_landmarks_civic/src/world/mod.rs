@@ -11,7 +11,7 @@ pub use timefly_landmarks_kit::world::{
 };
 pub use timefly_landmarks_kit::world::{
     anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
-    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    japan_roof, jordan, knights, levant as levant_kit, limbs, maya, mining, parks, persia,
     rain_forest as rain_forest_kit, stations,
 };
 const TURF: Colour = [112, 134, 78];

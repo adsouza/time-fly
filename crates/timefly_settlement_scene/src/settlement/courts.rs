@@ -13,7 +13,8 @@ use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use timefly_settlement::courts::{
-    BUILT_PER_FRAME, KEEP_M, MESH_CELLS, Netting, PlacedCourts, SEEN_M, SPAWN_M, model, obstacles,
+    BUILT_PER_FRAME, KEEP_M, MESH_CELLS, Netting, Part, PlacedCourts, SEEN_M, SPAWN_M, model,
+    obstacles,
 };
 use timefly_settlement::playgrounds::Colour;
 
@@ -24,14 +25,26 @@ use crate::textures::{TEXTURE_PX, linear_mip, mip_chain, rgba_layer, texture_arr
 
 pub(super) mod players;
 
-/// The blocks built near the camera, by their tile's entity and their index in the tile, and the
-/// materials: by colour, solid and netting.
+/// The blocks built near the camera, by their tile's entity and their index in the tile.
 #[derive(Default)]
 pub(super) struct Drawn {
     built: HashMap<(Entity, usize), Entity>,
+    stands: Stands,
+}
+
+/// What draws the parts of courts and of backstops: their materials, by colour, solid and netting.
+#[derive(Default)]
+pub(super) struct Stands {
     materials: HashMap<(Colour, bool), Handle<StandardMaterial>>,
     netting: Option<Handle<Image>>,
 }
+
+/// Where meshes, materials and images are kept.
+pub(super) type Stores<'a> = (
+    &'a mut Assets<Mesh>,
+    &'a mut Assets<StandardMaterial>,
+    &'a mut Assets<Image>,
+);
 
 type Queued<'a> = (f64, (Entity, usize), DVec2, &'a PlacedCourts);
 
@@ -103,11 +116,7 @@ fn sort_tile<'a>(
 /// Builds one block of courts under its tile's entity.
 fn build(
     commands: &mut Commands,
-    (meshes, materials, images): (
-        &mut Assets<Mesh>,
-        &mut Assets<StandardMaterial>,
-        &mut Assets<Image>,
-    ),
+    stores: Stores,
     drawn: &mut Drawn,
     (tile, anchor, courts): (Entity, DVec2, &PlacedCourts),
 ) -> Entity {
@@ -123,15 +132,25 @@ fn build(
         parent.insert(playing);
     }
     let parent = parent.id();
-    let netting = drawn
-        .netting
-        .get_or_insert_with(|| images.add(netting_image()));
-    for part in model(courts) {
-        let mut spawn = |mesh: Mesh, net: bool| {
-            let material = drawn
-                .materials
-                .entry((part.colour, net))
-                .or_insert_with(|| {
+    drawn.stands.put(commands, stores, parent, model(courts));
+    parent
+}
+
+impl Stands {
+    /// Puts a model's `parts` under `parent`.
+    pub fn put(
+        &mut self,
+        commands: &mut Commands,
+        (meshes, materials, images): Stores,
+        parent: Entity,
+        parts: Vec<Part>,
+    ) {
+        let netting = self
+            .netting
+            .get_or_insert_with(|| images.add(netting_image()));
+        for part in parts {
+            let mut spawn = |mesh: Mesh, net: bool| {
+                let material = self.materials.entry((part.colour, net)).or_insert_with(|| {
                     let solid = crate::landmarks::material(part.colour);
                     materials.add(if net {
                         netting_material(solid, netting.clone())
@@ -139,28 +158,28 @@ fn build(
                         solid
                     })
                 });
-            let child = (
-                Mesh3d(meshes.add(mesh)),
-                MeshMaterial3d(material.clone()),
-                Transform::default(),
-                RenderLayers::layer(TERRAIN_LAYER),
-                VisibilityRange::abrupt(0.0, SEEN_M),
-                ChildOf(parent),
-            );
-            if net {
-                commands.spawn((child, NotShadowCaster));
-            } else {
-                commands.spawn(child);
+                let child = (
+                    Mesh3d(meshes.add(mesh)),
+                    MeshMaterial3d(material.clone()),
+                    Transform::default(),
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    VisibilityRange::abrupt(0.0, SEEN_M),
+                    ChildOf(parent),
+                );
+                if net {
+                    commands.spawn((child, NotShadowCaster));
+                } else {
+                    commands.spawn(child);
+                }
+            };
+            if !part.solid.is_empty() {
+                spawn(part.solid.mesh(), false);
             }
-        };
-        if !part.solid.is_empty() {
-            spawn(part.solid.mesh(), false);
-        }
-        if !part.mesh.corners.is_empty() {
-            spawn(netting_mesh(&part.mesh), true);
+            if !part.mesh.corners.is_empty() {
+                spawn(netting_mesh(&part.mesh), true);
+            }
         }
     }
-    parent
 }
 
 fn netting_material(solid: StandardMaterial, cords: Handle<Image>) -> StandardMaterial {
@@ -208,17 +227,14 @@ fn netting_mesh(netting: &Netting) -> Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Arc;
-
     use bevy::asset::AssetPlugin;
     use bevy::math::DVec3;
     use timefly_core::settlement::city::courts::{Courts, Layout, Look};
     use timefly_core::settlement::layout::OrientedRect;
     use timefly_core::terrain::LodSettings;
-    use timefly_settlement::ranking::Ranking;
     use timefly_settlement::tiles::TileLayout;
 
-    use crate::settlement::scene_tests::region;
+    use crate::settlement::scene_tests::{region, shown_tile};
 
     fn courts(x: f64, layout: Layout) -> PlacedCourts {
         let rect = OrientedRect {
@@ -270,21 +286,7 @@ mod tests {
             ],
             ..default()
         };
-        let tile = ShownTile {
-            key,
-            max_height_m: 0.0,
-            kite_roofs: default(),
-            pens: default(),
-            layout: Arc::new(layout),
-            field: default(),
-            ranking: Ranking::of(&[], DVec3::ZERO),
-            obstacles: Arc::from([]),
-            entity,
-            full: Vec::new(),
-            block: Vec::new(),
-            block_hidden: Vec::new(),
-            occupied_slots: 0,
-        };
+        let tile = shown_tile(key, entity, layout);
         let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
         tiles.shown.insert(key, tile);
         assert_eq!(standing(&mut app), (0, 0), "no camera is in the region");

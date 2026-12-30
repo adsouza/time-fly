@@ -28,6 +28,7 @@ RUN=(
   "timefly_worldgen real_bake_region volcano_island_reconstructions_on_real_tiles"
   "timefly_worldgen real_bake_region dry_snowline_on_the_real_bake"
   "timefly_worldgen real_bake_region grand_canyon_relief"
+  "timefly_worldgen real_bake_region san_franciscos_hills_stand_at_their_surveyed_heights"
   "timefly_worldgen real_bake_region desert_band_share"
   "timefly_worldgen real_bake_region todays_lakes_on_the_real_overview"
   "timefly_worldgen real_bake_region past_closed_basins_keep_to_todays_lakes"

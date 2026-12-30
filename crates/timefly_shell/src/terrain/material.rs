@@ -112,7 +112,8 @@ pub const RAMP_AMOUNT: f32 = 0.4;
 pub const BRUSH_STRENGTH: f32 = 0.08;
 /// How much steeper the terrain is lit than it is: the 293 m field's slopes read as soft
 /// rolling ground at flight altitudes, and a painter models the forms more boldly. Shading
-/// only; the geometry and the slope rules (rock, snow) use the true slope.
+/// only; the geometry and the slope rules (rock, snow) use the true slope. A hilly city's surveyed
+/// ground (`surveyed_hills`) is lit as steep as it is.
 pub const RELIEF_EXAGGERATION: f32 = 1.8;
 
 /// The ramp's shade level for snow (others use 0.27): lifted so snow in shadow is paler than

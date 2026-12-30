@@ -2,7 +2,9 @@
 //!
 //! Local `+x` points a little south of east and `+z` south. Every tower and wall stands on its
 //! OpenStreetMap outline; the White Tower's 36 by 32 m plan and 27 m walls are published, the
-//! ring towers' heights estimates.
+//! ring towers' heights estimates. The fly may go into the White Tower, up the timber stair.
+mod white_tower;
+
 use super::*;
 
 const RAG: Colour = [186, 178, 156];
@@ -86,7 +88,7 @@ pub(super) fn tower_of_london(s: &mut Site) {
         ring(s);
         river_front(s);
     });
-    white_tower(s);
+    white_tower::draw(s);
     if s.phase.is_some() {
         queens_house(s);
         chapel(s);
@@ -130,7 +132,7 @@ fn curtain(s: &mut Site, a: Vec2, b: Vec2, h: f32, thick: f32) {
         out,
         lod: s.lod,
     };
-    wall.merlons(s.m.part(KENT), run.length(), [h, 1.1], 1.3, 0.5);
+    wall.merlons(s.m.part(KENT), run.length(), [h, 1.1], 2., 0.5);
 }
 
 /// A drum tower with a battlemented head and a row of slits.
@@ -150,10 +152,10 @@ fn round_tower(s: &mut Site, (x, z, r, h): (f32, f32, f32, f32)) {
     if !s.full() {
         return;
     }
-    let n = (TAU * r / 2.6).round() as usize;
+    let n = (TAU * r / 3.3).round() as usize;
     for i in 0..n {
         let wall = Wall::round(c, r, TAU * i as f32 / n as f32, s.lod);
-        wall.bar(s.m.part(RAG), [-0.65, 0.65], [h, h + 1.1], [-0.6, 0.]);
+        wall.bar(s.m.part(RAG), [-0.85, 0.85], [h, h + 1.1], [-0.6, 0.]);
         if i % 3 == 0 {
             for y in [0.35 * h, 0.68 * h] {
                 let slit = Opening::new(0., 0.7, y, y + 1.7, Head::Pointed);
@@ -228,116 +230,6 @@ fn river_front(s: &mut Site) {
     });
 }
 
-/// The White Tower: a square keep with an apse at its south-east corner, three square turrets
-/// and a round one at the north-east.
-fn white_tower(s: &mut Site) {
-    let c = v(1.4, -2.2);
-    let body = [c.x, c.y, 31.4, 36.4];
-    let (x0, x1) = (c.x - 15.7, c.x + 15.7);
-    let (z0, z1) = (c.y - 18.2, c.y + 18.2);
-    s.with_finish(Finish::Stone, |s| {
-        s.taper(PALE_TRIM, [c.x, c.y, 33.4, 38.4], 0., 3.4, [31.6, 36.6]);
-        s.block(PALE_TRIM, body, 3.4, 25.6);
-        // St John's Chapel's apse, and the round stair turret.
-        s.turn(
-            PALE_TRIM,
-            [x1 - 0.3, z1 - 6.7],
-            &[(6.4, 0.), (5.7, 3.4), (5.7, 25.6)],
-        );
-        s.turn(
-            PALE_TRIM,
-            [x1 - 1.6, z0 + 1.6],
-            &[(4.6, 0.), (4.2, 3.4), (4.2, 32.6)],
-        );
-        for (at, r, faces, rows) in [
-            (
-                v(x1 - 0.3, z1 - 6.7),
-                5.7,
-                [-0.7, 0., 0.7],
-                [6., 12.4, 18.8],
-            ),
-            (v(x1 - 1.6, z0 + 1.6), 4.2, [-1.6, -0.8, 0.], [9., 18., 28.]),
-        ] {
-            for angle in faces {
-                let wall = Wall::round(at, r, angle, s.lod);
-                for y in rows {
-                    let light = Opening::new(0., 1.1, y, y + 2.6, Head::Round);
-                    s.window([VOID, RAG], wall, light);
-                }
-            }
-            s.roundel(RAG, at.into(), &[(r + 0.15, 25.), (r + 0.15, 25.5)]);
-        }
-        for [x, z] in [
-            [x0 + 2.4, z0 + 2.4],
-            [x0 + 2.4, z1 - 2.4],
-            [x1 - 2.4, z1 - 2.4],
-        ] {
-            let turret = [x, z, 5.8, 5.8];
-            s.block(PALE_TRIM, turret, 3.4, 31.8);
-            s.course(RAG, turret, [25.4, 25.9], 0.15);
-            s.battlements(PALE_TRIM, turret, 31.8, 0.9);
-        }
-        s.battlements(PALE_TRIM, body, 25.6, 1.5);
-    });
-    let roof = [c.x, c.y, 29., 34.];
-    s.gabled(LEAD, roof, [24.6, 27.6]);
-    for [x, z] in [
-        [x0 + 2.4, z0 + 2.4],
-        [x0 + 2.4, z1 - 2.4],
-        [x1 - 2.4, z1 - 2.4],
-        [x1 - 1.6, z0 + 1.6],
-    ] {
-        cupola(s, [x, z]);
-    }
-    if !s.near() {
-        return;
-    }
-    for (i, (wall, len)) in Wall::sides(body, s.lod).into_iter().enumerate() {
-        // Flat buttresses climb the walls between the windows.
-        let n = if i < 2 { 4 } else { 5 };
-        for u in bays(len - 7., n) {
-            for (lo, hi) in [(7.4, 10.2), (13.2, 16.6), (19.4, 22.8)] {
-                let o = Opening::new(u, 1.9, lo, hi, Head::Round);
-                s.window([VOID, RAG], wall, o);
-            }
-            if s.full() {
-                let edge = u + 0.5 * (len - 7.) / n as f32;
-                wall.rib(s.m.part(RAG), [edge - 0.6, edge + 0.6], [3.4, 24.8], 0.3);
-            }
-        }
-    }
-    // The timber stair to the door, a storey up the south wall.
-    s.block(OAK, [c.x - 8., z1 + 3., 7., 3.4], 0., 5.6);
-    for k in 0..6 {
-        let x = c.x - 2.8 + k as f32 * 1.6;
-        s.block(OAK, [x, z1 + 3., 1.6, 2.4], 0., 5. - 0.8 * k as f32);
-    }
-    let south = Wall::new([c.x, z1], [0., 1.], s.lod);
-    south.pane(
-        s.m.part(OAK),
-        Opening::new(-8., 1.8, 5.6, 8.8, Head::Round),
-        0.1,
-    );
-}
-
-/// A turret's cap: a plain cone until Henry VIII's lead onions of 1532, with their gilt vanes.
-fn cupola(s: &mut Site, c: [f32; 2]) {
-    if s.phase.is_none() {
-        s.roundel(LEAD, c, &[(2.7, 31.8), (0., 35.4)]);
-        return;
-    }
-    let onion = [
-        (2.3, 31.8),
-        (2.5, 32.6),
-        (2.2, 33.5),
-        (1.2, 34.2),
-        (0.35, 34.6),
-        (0.3, 35.),
-    ];
-    s.roundel(LEAD, c, &onion);
-    s.roundel(GILT, c, &[(0.3, 35.), (0.06, 36.2)]);
-}
-
 /// The Queen's House: half-timbered gables round the corner of Tower Green.
 fn queens_house(s: &mut Site) {
     for (x, z, w, d) in [
@@ -408,7 +300,7 @@ fn barracks(s: &mut Site) {
         (6.4, 9., Head::Flat),
         (10.8, 13.2, Head::Flat),
     ];
-    own.windows([VOID, PALE_TRIM], body, &rows, [4.2, 1.7]);
+    own.windows([VOID, PALE_TRIM], body, &rows, [4.8, 1.9]);
     s.m.extend_placed(own.0.m, c, -0.06);
     for ([x, z, w, d], h, colour) in [
         ([56.9, -31.8, 16., 26.], 12., RED_BRICK),
@@ -422,7 +314,7 @@ fn barracks(s: &mut Site) {
         s.block(colour, body, 0., h);
         s.hipped(TILE, [c.x, c.y, w + 0.6, d + 0.6], [h, h + 4.]);
         let rows = [(1.6, 3.6, Head::Flat), (5.2, 7.2, Head::Flat)];
-        s.windows([VOID, PALE_TRIM], body, &rows, [3.4, 1.3]);
+        s.windows([VOID, PALE_TRIM], body, &rows, [3.8, 1.4]);
         s.course(PALE_TRIM, body, [h - 0.5, h], 0.3);
     }
 }

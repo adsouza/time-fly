@@ -737,6 +737,22 @@
       "edits": "cut 0.51-1.06 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "people/bat_swish_1.ogg",
+      "title": "Swing Whoosh.wav",
+      "author": "yutface",
+      "source": "https://freesound.org/people/yutface/sounds/257015/",
+      "licence": "CC0-1.0",
+      "edits": "cut 12.07-12.37 s, mono 44.1 kHz, 120 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/bat_swish_2.ogg",
+      "title": "Swing Whoosh.wav",
+      "author": "yutface",
+      "source": "https://freesound.org/people/yutface/sounds/257015/",
+      "licence": "CC0-1.0",
+      "edits": "cut 18.38-18.68 s, mono 44.1 kHz, 120 Hz high-pass, faded, levelled"
+    },
+    {
       "file": "people/cleaver_1.ogg",
       "title": "Chop on cuttingboard",
       "author": "SunBanana",
@@ -751,6 +767,46 @@
       "source": "https://freesound.org/people/SunBanana/sounds/862542/",
       "licence": "CC0-1.0",
       "edits": "cut 0.16-0.50 s, slowed 8 %, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/glove_catch_1.ogg",
+      "title": "[ MPooman ] Baseball Glove Sounds (High Quality)",
+      "author": "MPooman",
+      "source": "https://freesound.org/people/MPooman/sounds/649084/",
+      "licence": "CC0-1.0",
+      "edits": "cut 22.39-22.61 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/glove_catch_2.ogg",
+      "title": "[ MPooman ] Baseball Glove Sounds (High Quality)",
+      "author": "MPooman",
+      "source": "https://freesound.org/people/MPooman/sounds/649084/",
+      "licence": "CC0-1.0",
+      "edits": "cut 26.90-27.12 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/glove_pop_1.ogg",
+      "title": "[ MPooman ] Baseball Glove Sounds (High Quality)",
+      "author": "MPooman",
+      "source": "https://freesound.org/people/MPooman/sounds/649084/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.25-0.55 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/glove_pop_2.ogg",
+      "title": "[ MPooman ] Baseball Glove Sounds (High Quality)",
+      "author": "MPooman",
+      "source": "https://freesound.org/people/MPooman/sounds/649084/",
+      "licence": "CC0-1.0",
+      "edits": "cut 4.26-4.56 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "people/glove_pop_3.ogg",
+      "title": "[ MPooman ] Baseball Glove Sounds (High Quality)",
+      "author": "MPooman",
+      "source": "https://freesound.org/people/MPooman/sounds/649084/",
+      "licence": "CC0-1.0",
+      "edits": "cut 8.33-8.63 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
       "file": "people/pool_crowd.ogg",

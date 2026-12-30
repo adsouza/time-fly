@@ -48,8 +48,8 @@ const GATE_AT: f64 = 0.3;
 pub const MESH_REPEAT_M: f32 = 0.44;
 pub const MESH_CELLS: usize = 8;
 
-const GREEN_STEEL: Colour = [44, 62, 50];
-const STEEL: Colour = [148, 152, 150];
+pub(crate) const GREEN_STEEL: Colour = [44, 62, 50];
+pub(crate) const STEEL: Colour = [148, 152, 150];
 const WHITE: Colour = [226, 226, 220];
 const RIM: Colour = [214, 84, 28];
 const CONCRETE: Colour = [178, 174, 165];
@@ -84,7 +84,7 @@ pub struct Netting {
 impl Netting {
     /// A sheet with `corners` in order round it, whose texture runs `along` its first side (m from
     /// the sheet's start) and up its height. Chain link hangs on its corner (`diamond`).
-    fn sheet(&mut self, corners: [Vec3; 4], along: [f32; 2], diamond: bool) {
+    pub(crate) fn sheet(&mut self, corners: [Vec3; 4], along: [f32; 2], diamond: bool) {
         let height = [
             corners[0].distance(corners[3]),
             corners[1].distance(corners[2]),
@@ -247,10 +247,10 @@ fn fence_runs(half: [f64; 2], taken: impl Fn([f64; 2]) -> bool) -> Vec<[Vec2; 2]
 
 /// The parts of a block's model by colour.
 #[derive(Default)]
-struct Parts(Vec<Part>);
+pub(crate) struct Parts(pub Vec<Part>);
 
 impl Parts {
-    fn of(&mut self, colour: Colour) -> &mut Part {
+    pub fn of(&mut self, colour: Colour) -> &mut Part {
         let k = self.0.iter().position(|p| p.colour == colour);
         let k = k.unwrap_or_else(|| {
             self.0.push(Part {

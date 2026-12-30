@@ -68,6 +68,15 @@ struct Survey {
     groups: BTreeMap<[i32; 2], Group>,
 }
 
+impl Survey {
+    /// Whether the point `x` metres east and `y` north of the survey's origin is in its bounds.
+    fn in_bounds(&self, x: f64, y: f64) -> bool {
+        self.bounds.iter().any(|&[w, s, e, n]| {
+            x >= f64::from(w) && x <= f64::from(e) && y >= f64::from(s) && y <= f64::from(n)
+        })
+    }
+}
+
 fn surveys() -> &'static [Survey] {
     static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -165,6 +174,19 @@ pub(super) fn districts(
     }
 }
 
+/// Whether `d` lies in the bounds of a survey that by `age` had seen every building in them.
+pub(super) fn surveyed_whole(d: RenderDir, age: YearsBp) -> bool {
+    let year = age.year();
+    surveys().iter().any(|s| {
+        let reach = s.radius_m / EARTH_RADIUS_M;
+        year >= s.survey_year
+            && (d.0 - s.frame.center).length_squared() <= reach * reach
+            && s.frame
+                .dir_to_local(d)
+                .is_some_and(|(x, z)| s.in_bounds(x, -z))
+    })
+}
+
 pub(super) fn claims(d: RenderDir, age: YearsBp, margin: f64) -> bool {
     let year = age.year();
     surveys().iter().any(|s| {
@@ -176,11 +198,7 @@ pub(super) fn claims(d: RenderDir, age: YearsBp, margin: f64) -> bool {
             return false;
         };
         let y = -z;
-        if year >= s.survey_year
-            && s.bounds.iter().any(|&[w, s, e, n]| {
-                x >= f64::from(w) && x <= f64::from(e) && y >= f64::from(s) && y <= f64::from(n)
-            })
-        {
+        if year >= s.survey_year && s.in_bounds(x, y) {
             return true;
         }
         // Earlier surveys are incomplete. Let historical fabric reach the dated buildings.
@@ -387,6 +405,27 @@ mod tests {
         let tower = geo_to_render(latlon_to_geo(48.8421, 2.322));
         assert!(claims(tower, YearsBp::of_year(1991), 0.));
         assert!(!claims(tower, YearsBp::of_year(1950), 0.));
+    }
+
+    /// Montreal's towers of 1991 stand among its houses, which keep off their outlines one by one;
+    /// Chicago's, all of them surveyed, are their city.
+    #[test]
+    fn the_citys_houses_run_up_to_its_documented_towers() {
+        let fabric = |lat, lon, year| {
+            let d = geo_to_render(latlon_to_geo(lat, lon));
+            !super::super::claims_fabric(d, YearsBp::of_year(year), 100.)
+        };
+        for (lat, lon) in [
+            (45.5015, -73.5695),
+            (45.5000, -73.5680),
+            (53.5430, -113.4930),
+        ] {
+            assert!(
+                fabric(lat, lon, 1974) && fabric(lat, lon, 1991),
+                "{lat} {lon}"
+            );
+        }
+        assert!(!fabric(41.8827, -87.6300, 2026));
     }
 
     #[test]

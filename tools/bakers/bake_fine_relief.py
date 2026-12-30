@@ -212,6 +212,9 @@ BOXES = [
     ("hvita", "Hvítárgljúfur", 64.24, -20.32, 64.39, -19.96, None),
     # The mountains behind Nachi Falls, a landmark with its own cliff.
     ("nachi", "Nachi Falls", 33.58, 135.77, 33.78, 136.01, None),
+    # Edmonton: the valley of the North Saskatchewan, 50 m deep and a kilometre wide through the city,
+    # with the ravines of Whitemud and Mill Creeks.
+    ("edmonton", "Edmonton", 53.38, -113.76, 53.70, -113.26, None),
 ]
 
 
