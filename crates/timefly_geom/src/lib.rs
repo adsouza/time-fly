@@ -7,6 +7,7 @@ use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
 pub mod bathers;
+pub mod bathing;
 pub mod caulkers;
 pub mod lettering;
 pub mod newspaper;

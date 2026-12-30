@@ -8,6 +8,7 @@ use bevy::{
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::region::{biome::BiomeClass, grid::RegionGrid};
+use timefly_core::settlement::bathing::bathed_in;
 use timefly_core::settlement::city::footprint::covers;
 use timefly_core::terrain::{LodSettings, blended_height_m, blended_water, drawn_ground_m};
 use timefly_core::vegetation::{
@@ -41,43 +42,6 @@ const STEP_M: f64 = 5.0;
 /// How steep sand may be to lie on, and how steep it is when nobody lies up and down it.
 const STEEP: f32 = 0.2;
 const TILTED: f32 = 0.05;
-
-/// Coasts where hardly anybody bathes in no more than a swimsuit in public, as south, north, west
-/// and east (degrees), and the coasts among those where people do.
-const MODEST: [[f64; 4]; 3] = [
-    // Arabia, Egypt, the Levant and Iran.
-    [12.0, 37.8, 29.0, 61.6],
-    // From Pakistan to Myanmar.
-    [5.0, 27.0, 61.6, 94.5],
-    // The Horn of Africa.
-    [-1.5, 18.5, 37.0, 51.5],
-];
-const EASY: [[f64; 4]; 9] = [
-    // Turkey and Cyprus.
-    [34.5, 37.8, 26.0, 36.2],
-    // Lebanon and Israel.
-    [31.2, 34.7, 34.2, 36.0],
-    // Eilat, Aqaba and the Sinai's resorts.
-    [27.6, 29.7, 34.2, 35.1],
-    // Hurghada.
-    [26.6, 27.6, 33.5, 34.2],
-    // Dubai and Abu Dhabi.
-    [24.2, 25.6, 54.0, 55.7],
-    // Goa.
-    [14.8, 15.9, 73.6, 74.2],
-    // Sri Lanka and the Maldives.
-    [5.0, 9.9, 79.6, 82.0],
-    [-1.0, 7.3, 72.5, 74.0],
-    // The Caspian's other shore is no beach of theirs.
-    [37.0, 37.8, 48.9, 54.0],
-];
-
-fn bathed_in(lat: f64, lon: f64) -> bool {
-    let inside = |[south, north, west, east]: &[f64; 4]| {
-        (*south..*north).contains(&lat) && (*west..*east).contains(&lon)
-    };
-    !MODEST.iter().any(inside) || EASY.iter().any(inside)
-}
 
 /// The people of a square and what they brought, about `at`.
 #[derive(Debug, Default)]
