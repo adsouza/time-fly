@@ -2769,7 +2769,7 @@ impl TileJob {
         }
         let style = street_style_at(source, basis, seat);
         let driven = ways::driven_in(source, self.key);
-        let ridden = timefly_core::transport::bikes::ridden(year, style.cycling());
+        let ridden = timefly_core::settlement::city::bike_racks::ridden(year, style.cycling());
         if !driven && !ridden {
             return;
         }

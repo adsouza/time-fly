@@ -8,6 +8,7 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Isometry3d, Quat, Vec3};
 use bevy_mesh::Mesh;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::settlement::city::bike_racks::{Bike, Cycling, bike_in};
 use timefly_geom::people::figure::{ARM_M, BONES, Elbow, LEG_M, flat_shoe, leg_bone, reach, trunk};
 use timefly_geom::people::shape::Torso;
@@ -22,7 +23,7 @@ mod dress;
 /// How many different cyclists there are where people cycle as much.
 pub const CYCLISTS: u32 = 20;
 /// Before then bicycles were nearly all black, with a leather saddle.
-const PAINTED_FROM: i32 = 1950;
+const PAINTED_FROM: CalendarYear = CalendarYear(1950);
 
 /// From the hips up to the foot of the neck (m), and half the way between the hips' joints, of the
 /// usual size.
@@ -228,7 +229,7 @@ impl Cyclist {
             } else {
                 0.1
             };
-        let old = self.locals.year.get() < PAINTED_FROM;
+        let old = self.locals.year < PAINTED_FROM;
         let paints: &[Rgb] = if old { &OLD_PAINT } else { &PAINT };
         let paint = dress::pick(self.seed, 70, paints);
         let bicycle = Ridden::new(self.bike, &self.frame, paint, (basket, old));

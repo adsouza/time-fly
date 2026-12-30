@@ -189,14 +189,6 @@ fn lanes_come_before_streets() {
     assert!((6..=9).contains(&few), "{few}");
 }
 
-/// Few rode before the 1920s but where many do, and nobody before the 1890s.
-#[test]
-fn people_ride_from_when_they_did() {
-    let years = |cycling| [1857.0, 1900.0, 1929.0, 2026.0].map(|y| ridden(YearCe(y), cycling));
-    assert_eq!(years(Cycling::Little), [false, false, true, true]);
-    assert_eq!(years(Cycling::Some), [false, true, true, true]);
-}
-
 /// A rider stops for a cart across their way and goes on once it has gone.
 #[test]
 fn riders_wait_for_what_stands_in_their_way() {

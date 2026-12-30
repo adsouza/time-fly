@@ -7,9 +7,6 @@ use std::collections::{HashMap, VecDeque};
 
 use bevy_math::{DVec2, DVec3, IVec2, Vec3Swizzles};
 
-use crate::deep_time::YearCe;
-use crate::settlement::city::bike_racks::Cycling;
-
 /// A stretch along which people ride one way, from its first end to its last (m, in the region).
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Lane {
@@ -29,17 +26,6 @@ const APART_M: [f64; 3] = [55.0, 38.0, 24.0];
 const STREET_APART_M: [f64; 3] = [700.0, 300.0, 80.0];
 /// How much more seldom someone turns from a lane into a street that has none.
 const OFF_LANES: f64 = 0.15;
-
-/// Bicycles with two wheels of one size and air in their tyres: from the 1890s.
-const RIDDEN_FROM_CE: YearCe = YearCe(1895.0);
-/// And from when a few people had one even where cycling never caught on.
-const EVERYWHERE_FROM_CE: YearCe = YearCe(1920.0);
-
-/// Whether people rode bicycles in the streets in `year`, in a country where they cycle as much
-/// as `cycling` then.
-pub fn ridden(year: YearCe, cycling: Cycling) -> bool {
-    year >= EVERYWHERE_FROM_CE || (year >= RIDDEN_FROM_CE && cycling > Cycling::Little)
-}
 
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Over {
@@ -430,14 +416,14 @@ const BESIDE_M: f64 = 0.4;
 
 impl Vehicle {
     /// Where `p` is from its middle: along it and across (m).
-    fn from_middle(&self, p: DVec2) -> DVec2 {
+    fn off_middle(&self, p: DVec2) -> DVec2 {
         let off = p - self.at;
         DVec2::new(off.dot(self.ahead), off.perp_dot(self.ahead))
     }
 
     /// Whether `p` is in it, or within `room` (m) of it.
     pub(super) fn holds(&self, p: DVec2, room: f64) -> bool {
-        self.from_middle(p)
+        self.off_middle(p)
             .abs()
             .cmple(self.half + DVec2::splat(room))
             .all()
@@ -453,7 +439,7 @@ impl Vehicle {
         if self.at.distance(at) > SEEN_M + self.half.x
             || (self.ahead.dot(ahead) > 0.3
                 && self.holds(at, BESIDE_M)
-                && self.from_middle(at).x > 0.0)
+                && self.off_middle(at).x > 0.0)
         {
             return f64::INFINITY;
         }

@@ -2,9 +2,10 @@
 //! today near the fly, and by the kerbs of the other streets in the years that people did
 //! ([`ridden`]), a line for each way that they go.
 use super::*;
+use timefly_core::settlement::city::bike_racks::ridden;
 use timefly_core::settlement::city::street_detail::Style;
 use timefly_core::settlement::city::street_detail::{CYCLE_LANE_M, CYCLE_TRACK_M, Cycle};
-use timefly_core::transport::bikes::{Lane, ridden};
+use timefly_core::transport::bikes::Lane;
 use timefly_core::transport::buses::laid::Way;
 
 /// A track of a street stands this high (m) over the carriageway.

@@ -1,5 +1,4 @@
 use super::*;
-use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_geom::people::{Hat, Skins};
 

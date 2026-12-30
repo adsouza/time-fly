@@ -1,5 +1,6 @@
 //! What people wear on bicycles, by land and year: coats and caps at first, shirts from the 1960s,
 //! and helmets only once there were any.
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::settlement::city::bike_racks::Cycling;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_geom::people::figure::Clothes;
@@ -9,9 +10,9 @@ use crate::buses::Locals;
 
 /// The first year with cyclists' helmets, which only those who rode for sport wore, and the one
 /// from which others did.
-const HELMETS_FROM: [i32; 2] = [1980, 2000];
+const HELMETS_FROM: [CalendarYear; 2] = [CalendarYear(1980), CalendarYear(2000)];
 /// When nearly all of China's cities wore suits of blue, grey and green.
-const SUITS: std::ops::Range<i32> = 1950..1985;
+const SUITS: std::ops::Range<CalendarYear> = CalendarYear(1950)..CalendarYear(1985);
 
 const SHIRTS: [Rgb; 12] = [
     [236, 236, 232],
@@ -56,6 +57,8 @@ const HELMETS: [Rgb; 7] = [
     [120, 128, 134],
 ];
 
+/// Women's skirts came down to the ankles until then.
+const LONG_SKIRTS_TO: CalendarYear = CalendarYear(1915);
 const COATS: [Rgb; 7] = [
     [70, 64, 58],
     [58, 60, 74],
@@ -149,8 +152,8 @@ impl Rider<'_> {
     }
 
     pub fn dressed(&self, locals: &Locals) -> Dressed {
-        let year = locals.year.get();
-        let clothes = match (locals.garb, year) {
+        let year = locals.year;
+        let clothes = match (locals.garb, year.get()) {
             _ if self.sporty => self.for_sport(),
             (Garb::Gown, _) if SUITS.contains(&year) => self.suit(),
             (Garb::Kurta, ..2000) => self.cotton(),
@@ -191,13 +194,21 @@ impl Rider<'_> {
     }
 
     /// A woollen coat over trousers, or over a skirt: down to the ankles until the 1910s.
-    fn coat(&self, year: i32) -> Clothes {
+    fn coat(&self, year: CalendarYear) -> Clothes {
         let shoes = self.pick(63, &LEATHER);
         if self.look.build == Build::Woman {
             let dress = self.pick(62, &DRESSES);
             return Clothes {
-                legs: if year < 1915 { 0.94 } else { 0.66 },
-                ..Clothes::new(dress, dress, if year < 1915 { STOCKINGS } else { shoes })
+                legs: if year < LONG_SKIRTS_TO { 0.94 } else { 0.66 },
+                ..Clothes::new(
+                    dress,
+                    dress,
+                    if year < LONG_SKIRTS_TO {
+                        STOCKINGS
+                    } else {
+                        shoes
+                    },
+                )
             };
         }
         Clothes::new(self.pick(62, &COATS), self.pick(65, &DARK), shoes)
@@ -239,7 +250,7 @@ impl Rider<'_> {
     }
 
     /// Few wear a helmet where everyone cycles, but for sport all do.
-    fn is_helmeted(&self, year: i32) -> bool {
+    fn is_helmeted(&self, year: CalendarYear) -> bool {
         let [sport, all] = HELMETS_FROM;
         let share = match self.cycling {
             _ if year < sport => 0.0,
@@ -252,15 +263,15 @@ impl Rider<'_> {
         self.is(66, share)
     }
 
-    fn worn(&self, garb: Garb, year: i32) -> Headgear {
+    fn worn(&self, garb: Garb, year: CalendarYear) -> Headgear {
         if self.is_helmeted(year) {
             return Headgear::new(Hat::CycleHelmet, self.pick(67, &HELMETS));
         }
         let man = self.look.build == Build::Man;
-        let (share, hat) = match (garb, year) {
+        let (share, hat) = match (garb, year.get()) {
             // A cap of cloth, with its peak turned up.
             _ if self.sporty => (
-                if year < 1990 { 0.7 } else { 0.0 },
+                if year < CalendarYear(1990) { 0.7 } else { 0.0 },
                 Headgear::new(Hat::Cap, self.pick(67, &JERSEYS)),
             ),
             (Garb::Gown, _) if SUITS.contains(&year) => (
@@ -270,7 +281,7 @@ impl Rider<'_> {
             (Garb::Gown, ..1950) if man => (0.6, Headgear::new(Hat::Skullcap, DARK[3])),
             (Garb::Kasa, _) => (0.7, Headgear::new(Hat::Cone, STRAW)),
             (Garb::Kurta, _) if man => (
-                if year < 2000 { 0.4 } else { 0.1 },
+                if year < CalendarYear(2000) { 0.4 } else { 0.1 },
                 Headgear::new(Hat::Turban, self.pick(67, &TURBANS)),
             ),
             (Garb::Fez, _) if man => (0.8, Headgear::new(Hat::Fez, [168, 34, 34])),
@@ -287,10 +298,10 @@ impl Rider<'_> {
     }
 
     /// The share who wear a hat in the towns of Europe and its like, and which.
-    fn town_hat(&self, man: bool, year: i32) -> (f32, Headgear) {
+    fn town_hat(&self, man: bool, year: CalendarYear) -> (f32, Headgear) {
         let cloth = self.pick(67, &COATS);
         let cap = Headgear::new(Hat::Cap, cloth);
-        let hats = match (man, year) {
+        let hats = match (man, year.get()) {
             (true, ..1915) => (0.95, Headgear::new(Hat::Boater, STRAW)),
             (true, ..1940) => (0.9, Headgear::new(Hat::Fedora, cloth)),
             (true, _) => (0.45, Headgear::new(Hat::Fedora, cloth)),

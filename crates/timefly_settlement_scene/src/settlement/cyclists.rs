@@ -13,9 +13,9 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::render_to_geo;
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::settlement::city::bike_racks::Cycling;
+use timefly_core::settlement::city::bike_racks::{Cycling, ridden};
 use timefly_core::terrain::drawn_ground_m;
-use timefly_core::transport::bikes::{Heights, Lane, Lanes, Over, Rider, Riders, Vehicle, ridden};
+use timefly_core::transport::bikes::{Heights, Lane, Lanes, Over, Rider, Riders, Vehicle};
 use timefly_settlement::buses::Locals;
 use timefly_settlement::cyclists::{CYCLISTS, Cyclist, Posed, Shape, cycling};
 
