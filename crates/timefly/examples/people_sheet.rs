@@ -6,7 +6,8 @@
 //! `PEOPLE_SHEET` picks what: `crowd` (the default), `faces` (heads alone, larger), `hats`,
 //! `children`, `lamps` (a crowd as the subway's lamps light it), `camps` (the company round a
 //! foragers' fire, from the coldest climate to the hottest, 100,000 and 21,000 years ago),
-//! `places` (a row of faces for each of a few places and dates), or `bathers` (each thing done at a
+//! `babies` (a row with carriers, one with slings and one of women with child, each seen from all
+//! round), `places` (a row of faces for each of a few places and dates), or `bathers` (each thing done at a
 //! pool in a column, each age's swimsuits in a row, at `PEOPLE_SHEET_T` seconds).
 //! `PEOPLE_SHEET_COLUMNS` and `PEOPLE_SHEET_ROWS` set how many, `PEOPLE_SHEET_SEED` who comes first, `PEOPLE_SHEET_YEAR` when,
 //! and `PEOPLE_SHEET_YAW` (degrees) turns them.
@@ -38,7 +39,9 @@ use timefly_core::settlement::skins::peoples_at;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::bathers::{Act, Bather, Crowd, Fashion, Kind};
 use timefly_geom::people::figure::{self, BONES, Clothes, Pose};
-use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, Skins, roll};
+use timefly_geom::people::{
+    Baby, Beard, Folk, Hat, Head, Headgear, Layers, Length, Logo, Look, Rgb, Skins, roll,
+};
 use timefly_homes::people::campfire::campfire;
 use timefly_homes::style::{Place, Warmth};
 
@@ -171,15 +174,16 @@ fn camp(world: &mut World, at: Vec3, (year, warmth): (f64, Warmth), seed: u32) {
 }
 
 /// Someone standing with their hands at their sides, and where their neck is.
-fn standing(look: &Look, seed: u64, size: f32) -> (Layers, Vec3) {
+fn standing(look: &Look, seed: u64, size: f32, baby: Option<Baby>) -> (Layers, Vec3) {
     let pick = |salt| CLOTHES[(roll(seed, salt) * 7.99) as usize];
     let tall = size * look.tall();
     let hips = Vec3::Y * 0.86 * tall;
     let hands = |side: f32| hips + Vec3::new(0.08, -0.03 * tall, side * 0.27 * tall);
+    let held = baby.and_then(|b| b.cradled());
     let pose = Pose {
         hips,
         neck: hips + Vec3::Y * 0.51 * tall,
-        hands: [hands(-1.0), hands(1.0)],
+        hands: held.map_or([hands(-1.0), hands(1.0)], |h| h.map(|p| hips + p * tall)),
         ankles: [-0.1, 0.1].map(|z| Vec3::new(0.0, 0.07, z) * size),
         knees: Vec3::X,
         size: tall,
@@ -193,6 +197,7 @@ fn standing(look: &Look, seed: u64, size: f32) -> (Layers, Vec3) {
             Some(Logo::TijaraTides),
             Some(Logo::MegawattMogul),
         ][seed as usize % 4],
+        baby,
         ..Clothes::new(pick(90), pick(91), [40, 34, 32])
     };
     (figure::body(look, &clothes, &pose), pose.neck)
@@ -222,6 +227,7 @@ impl Sheet {
             "places" => (12, PLACES.len()),
             _ if faces => (7, 4),
             _ if bathers => (POOL.len(), 4),
+            "babies" => (10, 3),
             _ => (12, 3),
         };
         Sheet {
@@ -333,7 +339,25 @@ impl Sheet {
                 Headgear::BARE
             };
             let size = if child { 0.68 } else { 1.0 };
-            let (body, neck) = standing(&look, seed, size);
+            let (row, column) = (k / self.columns, k % self.columns);
+            let babies = self.what == "babies";
+            let look = match row % 3 {
+                _ if !babies => look,
+                0 => Look {
+                    beard: look.beard.min(Beard::Short),
+                    ..look
+                },
+                _ => Look {
+                    length: look.length.min(Length::Bob),
+                    ..Look::new(seed, folk.women(1.0))
+                },
+            };
+            let baby = babies.then(|| match row % 3 {
+                0 => Baby::front(&look, seed),
+                1 => Baby::back(&look, seed),
+                _ => Baby::Expected,
+            });
+            let (body, neck) = standing(&look, seed, size, baby);
             let mut head = Head::new(look, worn, neck, seed);
             head.size = size.max(0.86);
             let whole = self.cell.y > 1.0;
@@ -343,7 +367,12 @@ impl Sheet {
                 0.0,
             );
             // They face along x: turned to look out of the picture, and a little aside.
-            let turn = Quat::from_rotation_y((-90.0 + yaw).to_radians());
+            let round = if babies {
+                360.0 * column as f32 / self.columns as f32
+            } else {
+                0.0
+            };
+            let turn = Quat::from_rotation_y((-90.0 + yaw + round).to_radians());
             let place = Transform::from_translation(at).with_rotation(turn);
             let paint = if self.what == "lamps" {
                 lamplit()

@@ -701,7 +701,8 @@ fn wesl_drawn_ground_matches_rust() {
         let lod_quad = FINEST_QUAD_M * step as f32 * (1.0 + *k);
         let want = detail_relief_m(cell, [-slide[0], -slide[1]], roughness, fade, lod_quad)
             * grid.inner.level_ground().relief_share(x, z)
-            * grid.inner.falls().relief_share(x as f32, z as f32);
+            * grid.inner.falls().relief_share(x as f32, z as f32)
+            * (1.0 - grid.inner.falls().surveyed_share(x as f32, z as f32));
         let d = (gpu_relief - want).abs();
         assert!(
             d <= MORPHED_RELIEF_TOLERANCE_M,

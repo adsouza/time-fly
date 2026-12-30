@@ -31,6 +31,7 @@ use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_geom::Builder;
 
+mod attic;
 mod corrections;
 mod home;
 pub use home::Alone;
@@ -94,6 +95,9 @@ impl Row {
             // Ordinary footprints without a height or floor count used to
             // form a continuous 5 m shelf. Keep stacked parts aligned.
             0 if self.part == 0 && self.min_height == 0. => {
+                if let Some(height_m) = corrections::old_paris_m(self) {
+                    return height_m;
+                }
                 if since(self, BROAD_FROM_CE) && self.area_m2() >= BROAD_M2 {
                     return BROAD_HEIGHT_M;
                 }
@@ -803,6 +807,7 @@ impl Survey {
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
         // Only the owners of actual roofs contribute ground colour and infill.
+        attic::cut_all(Arc::make_mut(&mut self.chunks), &self.blocks);
         self.blocks = Default::default();
         for (x, z) in std::mem::take(&mut self.painted_blocks).covered_cells() {
             raster.cover(x, z);
@@ -905,6 +910,8 @@ pub struct Solid {
     point: bool,
     roof_shape: u8,
     roof_rise: f32,
+    /// Its sloping roof round any outline, before every other roof.
+    attic: Option<attic::Attic>,
     facade: Option<Facade>,
     wall: [u8; 3],
     roof: [u8; 3],
@@ -1471,6 +1478,8 @@ struct Batch<'a> {
     family: &'a crate::kits::KitFamily,
     /// What its houses' chimneys go by, in the lands that have them.
     raising: Option<crate::chimneys::Raising<'a>>,
+    /// Whether its houses stand under France's mansards and hips.
+    boulevard: bool,
 }
 
 /// Where a row stands: its anchor, solid form and half extents as a point.
@@ -1581,6 +1590,7 @@ impl<'a> Batch<'a> {
             kit,
             family: source.kits.family(kit),
             raising: crate::chimneys::Raising::at(source, centre),
+            boulevard: europe::kept_at(lat, lon, age.date()) == Some(europe::TownHouses::Boulevard),
         }
     }
 
@@ -1811,6 +1821,7 @@ impl<'a> Batch<'a> {
             point,
             roof_shape: shape,
             roof_rise: roof_rise.min((top - row.min_height) * 0.9),
+            attic: self.attic(row, site, broad, seed),
             facade: if shed {
                 None
             } else if town && (matches!(form, 0 | 5) || (form == 6 && self.year >= PALACES_FROM_CE))
@@ -2068,6 +2079,7 @@ impl Solid {
             point: false,
             roof_shape: 0,
             roof_rise: 0.,
+            attic: None,
             facade,
             wall: if deck { side } else { [138, 134, 128] },
             roof: if deck { top } else { [128, 130, 126] },
@@ -2110,7 +2122,7 @@ impl Solid {
 
     /// The height (m) of its walls' tops over its ground.
     fn wall_top(&self) -> f32 {
-        if self.pitched() {
+        if self.attic.is_some() || self.pitched() {
             self.top - self.roof_rise
         } else {
             self.top
@@ -2153,6 +2165,10 @@ impl Solid {
         }
         d.walls(meshes, facades, obstacles);
         if matches!(self.form, 1 | 2) {
+            return;
+        }
+        if let Some(attic) = &self.attic {
+            d.attic_roof(attic, meshes, obstacles);
             return;
         }
         let roof = meshes.entry(self.roof).or_default();
@@ -2508,6 +2524,11 @@ impl SolidDraw<'_> {
     /// A flat roof over the footprint's triangulation, every panel facing up.
     fn flat_roof(&self, roof: &mut Builder, out: &mut Vec<Obstacle>) {
         let points: Vec<_> = self.flat.iter().map(|&v| self.top(v)).collect();
+        self.lid(roof, out, &points);
+    }
+
+    /// The footprint's triangulation over `points`, its points at the top.
+    fn lid(&self, roof: &mut Builder, out: &mut Vec<Obstacle>, points: &[Vec3]) {
         for t in &self.solid.triangles {
             let [a, mut b, mut c] = t.map(|i| points[i]);
             if (b - a).cross(c - a).y < 0. {
@@ -2678,6 +2699,14 @@ mod tests {
         row.part = 0;
         row.height = 5.;
         assert_eq!(row.top(0), 5.);
+        // A house of 1754 on the Île de la Cité, 10 m by 11, and the shed in its yard.
+        let mut row: Row = serde_json::from_str(
+            "[37,1754,1850,23480000,488550000,[[[[0,0],[1400,0],[1400,1000],[0,1000]]]],[[[0,1,2],[0,2,3]]],0,0,0,0,0,0,0]",
+        )
+        .unwrap();
+        assert!((13.0..=18.0).contains(&row.top(0)));
+        row.polygons = vec![vec![vec![[0, 0], [300, 0], [300, 200], [0, 200]]]];
+        assert!(row.top(0) <= 6.);
     }
 
     #[test]
