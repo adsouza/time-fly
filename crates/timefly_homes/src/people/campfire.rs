@@ -10,6 +10,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_geom::people::shape::{ball, cord};
 use timefly_geom::people::{Folk, Glasses, Layers, Look, Rgb, Surface, mix};
 
+use super::babies;
 use super::dress::{dress, folk};
 use super::furs;
 use super::household::srgb;
@@ -192,13 +193,16 @@ fn seated(style: &Style, folk: Folk, seats: &[Seat], k: usize, dice: &mut Dice) 
     let mut dress = dress(&look, style, dice);
     furs::wrap_up(&mut dress, style, dice);
     let fire = Vec3::new(seat.far, 0.42 - seat.lift, 0.0);
+    let to = if seat.stands {
+        To::Stove(fire)
+    } else {
+        To::Fire(fire.xy())
+    };
+    let mut who = Who { seed, look, dress };
+    babies::give(&mut who, style, folk, (seat.doing, to));
     let scene = Scene {
         at: seat.at,
-        to: if seat.stands {
-            To::Stove(fire)
-        } else {
-            To::Fire(fire.xy())
-        },
+        to,
         doing: seat.doing,
         sees: (seat.doing == Doing::Talk)
             .then(|| listener(seats, k))
@@ -207,7 +211,7 @@ fn seated(style: &Style, folk: Folk, seats: &[Seat], k: usize, dice: &mut Dice) 
         news: None,
         pot: srgb(style.pot),
     };
-    Person::new(&Who { seed, look, dress }, &scene)
+    Person::new(&who, &scene)
 }
 
 /// The face of whom the one in the `k`th seat talks to, in their own axes: the one least far to
