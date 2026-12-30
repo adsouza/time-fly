@@ -35,7 +35,7 @@ impl Surface {
 
     fn relief(self) -> f32 {
         match self {
-            Surface::Skin => 0.55,
+            Surface::Skin => 1.2,
             Surface::Strands => 2.4,
             Surface::Curls => 4.0,
             Surface::Coils => 2.8,
@@ -54,15 +54,16 @@ impl Surface {
     }
 }
 
-/// Pores in a skin that is a little uneven in colour, with fine creases between them.
+/// Pores in a skin that is a little uneven in colour, with fine creases between them. They are
+/// darker than the skin round them, since on a sunlit cheek their relief alone doesn't show.
 fn skin(u: f32, v: f32) -> Texel {
     let blotch = fbm(u, v, 3, 3, 3, 811) - 0.5;
-    let cell = worley(u, v, 24, 823);
-    let pore = 1.0 - ramp(0.1, 0.34, cell.f1);
-    let deep = 0.4 + 0.6 * unit(cell.id);
+    let cell = worley(u, v, 30, 823);
+    let pore = 1.0 - ramp(0.1, 0.35, cell.f1);
+    let deep = 0.25 + 0.75 * unit(cell.id);
     let crease = 1.0 - ramp(0.02, 0.2, cell.f2 - cell.f1);
-    let shade = 1.0 + 0.2 * blotch - 0.1 * pore * deep - 0.03 * crease;
-    let height = 0.6 - 0.5 * pore * deep - 0.22 * crease + 0.2 * fbm(u, v, 12, 12, 2, 829);
+    let shade = 1.0 + 0.22 * blotch - 0.34 * pore * deep - 0.05 * crease;
+    let height = 0.6 - 0.65 * pore * deep - 0.16 * crease + 0.2 * fbm(u, v, 12, 12, 2, 829);
     Texel::grey(shade, height, 0.56 + 0.14 * blotch + 0.1 * pore)
 }
 
@@ -192,9 +193,18 @@ mod tests {
         assert!(rough(&strands, [1, 0]) > 4.0 * rough(&strands, [0, 1]));
         let even = rough(&skin, [1, 0]) / rough(&skin, [0, 1]);
         assert!((0.8..1.25).contains(&even), "{even}");
-        // Hair is far livelier than skin.
+        // Hair is livelier than skin.
         for hair in [&strands, &curls, &coils] {
-            assert!(rough(hair, [1, 0]) > 1.5 * rough(&skin, [1, 0]));
+            let (hair, skin) = (rough(hair, [1, 0]), rough(&skin, [1, 0]));
+            assert!(hair > 1.1 * skin, "{hair} {skin}");
         }
+    }
+
+    #[test]
+    fn pores_are_darker_than_the_skin_round_them() {
+        let [skin, ..] = people_layers();
+        let dark = skin.iter().filter(|t| f32::from(t[2]) < 0.85 * 127.5);
+        let share = dark.count() as f32 / skin.len() as f32;
+        assert!((0.03..0.2).contains(&share), "{share}");
     }
 }
