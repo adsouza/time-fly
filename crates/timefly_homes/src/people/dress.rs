@@ -1,11 +1,13 @@
 //! What people wear indoors, by how the room is furnished and when, and whom they are picked from.
+//! Hides and furs are apart ([`furs`]).
 
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb};
+use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb, mix};
 use timefly_settlement::sitters::logos;
 
+use super::furs;
 use crate::style::{Dice, Style, Tradition};
 
 /// What someone has on.
@@ -17,6 +19,8 @@ pub(super) struct Dress {
     /// What is tied on before them at their work.
     pub apron: Option<Rgb>,
     pub worn: Headgear,
+    /// The colour of what they mend.
+    pub mending: Rgb,
 }
 
 /// The lightest and darkest skin of those who live in `part`, on [`Folk`]'s scale.
@@ -66,6 +70,7 @@ pub(super) fn folk(style: &Style) -> Folk {
 const DARK: Rgb = [40, 34, 32];
 const LEATHER: Rgb = [88, 60, 40];
 const LINEN: Rgb = [226, 216, 194];
+const PAPER: Rgb = [238, 232, 216];
 
 /// The colours of shirts and frocks from about 1920 on.
 const BRIGHT: &[Rgb] = &[
@@ -99,7 +104,6 @@ const RICH: &[Rgb] = &[
     [118, 58, 104],
     [230, 220, 198],
 ];
-const HIDE: &[Rgb] = &[[150, 108, 68], [176, 136, 92], [122, 84, 54]];
 
 /// The cut of a land's clothes: the colours of what covers the chest and the legs, how much of an
 /// arm and a leg they cover, and whether they are one gown from the shoulders down.
@@ -129,7 +133,8 @@ fn cut(tradition: Tradition) -> Cut {
         ..cut
     };
     match tradition {
-        T::Camp | T::Woodland => of(HIDE, HIDE, [0.35, 0.85], false),
+        // Of traders' cloth, once those of the forests and the ice bought it (`furs`).
+        T::Camp | T::Woodland | T::Arctic => shod(of(PLAIN, PLAIN, [0.9, 1.0], false)),
         T::MudBrick => of(&[LINEN, [206, 184, 142]], &[LINEN], [0.2, 0.5], true),
         T::Classical => of(
             &[LINEN, [236, 230, 216], [186, 86, 62], [198, 164, 92]],
@@ -179,12 +184,14 @@ fn cut(tradition: Tradition) -> Cut {
             [0.1, 0.5],
             false,
         ),
-        T::Arctic => of(&[[214, 200, 176], [150, 118, 86]], HIDE, [1.0, 1.0], false),
     }
 }
 
 /// What the person of `look` has on in a home of `style`.
 pub(super) fn dress(look: &Look, style: &Style, dice: &mut Dice) -> Dress {
+    if furs::worn_in(style) {
+        return furs::dress(look, style, dice);
+    }
     let YearCe(year) = style.year;
     let cut = cut(style.tradition);
     let (top, legs) = (dice.pick(cut.tops), dice.pick(cut.legs));
@@ -238,6 +245,8 @@ pub(super) fn dress(look: &Look, style: &Style, dice: &mut Dice) -> Dress {
         skirt: skirt.map(|c| if modern && !cut.gown { top } else { c }),
         apron: None,
         worn,
+        // Not what they have on.
+        mending: mix([top[2], top[0], top[1]], PAPER, 0.35),
     }
 }
 

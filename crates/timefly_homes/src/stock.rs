@@ -3082,7 +3082,7 @@ fn new_plumbing(style: &Style, seed: u32) -> Plumbing {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style::{Place, style};
+    use crate::style::{Place, Warmth, style};
     use timefly_core::deep_time::YearCe;
 
     /// The tub `seed` makes in a North American home of `year`, and what is tiled there.
@@ -3093,6 +3093,7 @@ mod tests {
             part: WorldPart::NorthAmerica,
             lat_lon: [40.7, -74.0],
             year: YearCe(year),
+            warmth: Warmth::Mild,
         };
         let style = style(&place, seed);
         (make(Piece::Bathtub, &style, seed), style.tiling.wall.0)
@@ -3145,6 +3146,7 @@ mod tests {
             part: WorldPart::NorthAmerica,
             lat_lon: [40.7, -74.0],
             year: YearCe(1991.0),
+            warmth: Warmth::Mild,
         };
         for seed in 0..60 {
             let style = style(&place, seed);

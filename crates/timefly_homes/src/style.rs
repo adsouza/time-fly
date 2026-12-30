@@ -3,6 +3,7 @@
 //! the home's seed.
 
 use timefly_core::deep_time::YearCe;
+use timefly_core::region::biome::BiomeClass;
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::facade::{pcg, unit};
@@ -56,6 +57,44 @@ pub struct Place<'a> {
     /// Where it stands (degrees north and east).
     pub lat_lon: [f64; 2],
     pub year: YearCe,
+    /// How warm those who live off the land there must keep.
+    pub warmth: Warmth,
+}
+
+/// How warm the people of a place must keep, by the coldest of its year.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Warmth {
+    /// Tundra, taiga, ice and high mountains.
+    Bitter,
+    /// Cold grassland and desert, and the woods of the north.
+    Cold,
+    #[default]
+    Mild,
+    /// Rainforest, savanna and hot desert.
+    Hot,
+}
+
+impl Warmth {
+    pub const ALL: [Warmth; 4] = [Warmth::Bitter, Warmth::Cold, Warmth::Mild, Warmth::Hot];
+
+    /// That of a place in `biome`, so many degrees north and `height_m` over the sea. The biomes
+    /// don't tell hot grassland from cold, which its place does.
+    pub fn of(biome: Option<BiomeClass>, north_deg: f64, height_m: f32) -> Self {
+        use BiomeClass as B;
+        // A kilometre up is as much colder as seven degrees of latitude.
+        let far = north_deg.abs() + f64::from(height_m.max(0.0)) * 7e-3;
+        match biome {
+            Some(B::Tundra | B::IceCap | B::Alpine | B::Boreal) => Warmth::Bitter,
+            Some(B::ColdDesert) => Warmth::Cold,
+            Some(B::HotDesert | B::TropicalRainforest) => Warmth::Hot,
+            Some(B::Steppe) if far >= 38.0 => Warmth::Cold,
+            Some(B::TemperateBroadleaf) if far >= 50.0 => Warmth::Cold,
+            Some(B::MonsoonSavanna | B::Steppe | B::TemperateBroadleaf) if far < 25.0 => {
+                Warmth::Hot
+            }
+            _ => Warmth::Mild,
+        }
+    }
 }
 
 use Tradition as T;
@@ -143,6 +182,7 @@ pub struct Style {
     pub tradition: Tradition,
     pub part: WorldPart,
     pub year: YearCe,
+    pub warmth: Warmth,
     /// Walls, and their lower part where that is panelled or painted apart.
     pub wall: (Surface, Tint),
     pub dado: Option<(Surface, Tint)>,
@@ -592,6 +632,7 @@ pub fn style(place: &Place, seed: u32) -> Style {
     Style {
         tradition: t,
         part: place.part,
+        warmth: place.warmth,
         year: place.year,
         wall,
         dado,
@@ -619,7 +660,29 @@ mod tests {
             part,
             lat_lon: [0.0; 2],
             year: YearCe(date),
+            warmth: Warmth::Mild,
         })
+    }
+
+    #[test]
+    fn grassland_is_as_warm_as_its_place() {
+        use BiomeClass as B;
+        let steppe = |north, height| Warmth::of(Some(B::Steppe), north, height);
+        assert_eq!(steppe(12.0, 300.0), Warmth::Hot, "the Sahel");
+        assert_eq!(steppe(-20.0, 1500.0), Warmth::Mild, "a high plain");
+        assert_eq!(steppe(49.0, 150.0), Warmth::Cold, "Ukraine");
+        assert_eq!(steppe(-49.0, 150.0), Warmth::Cold, "Patagonia");
+        // Below the sea is no warmer, and what isn't known is mild.
+        assert_eq!(steppe(38.0, -400.0), Warmth::Cold);
+        assert_eq!(Warmth::of(None, 70.0, 0.0), Warmth::Mild);
+        for (biome, warmth) in [
+            (B::Tundra, Warmth::Bitter),
+            (B::ColdDesert, Warmth::Cold),
+            (B::Mediterranean, Warmth::Mild),
+            (B::TropicalRainforest, Warmth::Hot),
+        ] {
+            assert_eq!(Warmth::of(Some(biome), 30.0, 0.0), warmth, "{biome:?}");
+        }
     }
 
     #[test]
@@ -675,6 +738,7 @@ mod tests {
             part: WorldPart::NorthAmerica,
             lat_lon: [48.0, 2.0],
             year: YearCe(2026.0),
+            warmth: Warmth::Mild,
         };
         let walls: std::collections::BTreeSet<String> = (0..50)
             .map(|seed| format!("{:?}", style(&place, seed).wall))

@@ -3,9 +3,11 @@ use super::*;
 use crate::Builder;
 use std::f32::consts::PI;
 
-const HATS: [Hat; 15] = [
+const HATS: [Hat; 17] = [
     Hat::Bare,
     Hat::Hood,
+    Hat::Parka,
+    Hat::Pelt,
     Hat::Tricorn,
     Hat::Topper,
     Hat::Cap,
@@ -154,7 +156,7 @@ fn faces_look_out() {
         }
     }
     let look = Look::new(1, Folk::everyone(2026));
-    for hat in HATS.into_iter().skip(2) {
+    for hat in HATS.into_iter().skip(3) {
         let mut l = Layers::default();
         hats::draw(&mut l, Headgear::new(hat, [9; 3]), &look);
         assert!(room(&l) > 1e-4, "{hat:?}");
@@ -173,8 +175,10 @@ fn a_limb_ends_in_a_hand_where_it_should() {
     assert!(limb.at(1.0).distance(limb.to) < 1e-6);
     let mut l = Layers::default();
     let sleeve = shape::Sleeve {
-        cloth: [40, 60, 90],
+        cloth: (Surface::Weave, [40, 60, 90]),
         share: 0.9,
+        fur: None,
+        bulk: 0.0,
     };
     shape::arm(&mut l, &limb, sleeve, [90, 60, 40]);
     let near = |to: Vec3| {

@@ -7,6 +7,7 @@ use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb};
 
 use super::dress::{dress, folk};
+use super::furs;
 use super::pose::{CHILD, Person, Scene, Shape, Who};
 use super::{Doing, Perch, To};
 use crate::furnish::Furniture;
@@ -130,7 +131,9 @@ fn person(dice: &mut Dice, folk: Folk, style: &Style, doing: Doing) -> Who {
     if doing.in_bed() {
         dress.worn = timefly_geom::people::Headgear::BARE;
         dress.skirt = None;
-        dress.clothes.sleeves = 0.9;
+        if !furs::worn_in(style) {
+            dress.clothes.sleeves = 0.9;
+        }
     }
     Who { seed, look, dress }
 }
@@ -261,7 +264,7 @@ fn down_the_bed(look: Look) -> f32 {
     FROM_HEAD_M + HEAD_M + 0.51 * look.tall() * size(look)
 }
 
-fn size(look: Look) -> f32 {
+pub(super) fn size(look: Look) -> f32 {
     if look.build == Build::Child {
         CHILD
     } else {

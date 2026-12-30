@@ -6,7 +6,7 @@ use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_geom::people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
 use timefly_geom::people::shape::{ball, cord, lathe};
-use timefly_geom::people::{Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, mix, roll};
+use timefly_geom::people::{Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
 use timefly_geom::{Builder, taper};
 
 use super::dress::Dress;
@@ -49,6 +49,8 @@ pub enum Prop {
     Mirror,
     Hammer,
     Cleaver,
+    /// A round pebble to strike flakes off a stone with.
+    Pebble,
 }
 
 /// What is heard of someone's work.
@@ -274,7 +276,7 @@ impl Person {
         let mut upper = Layers::default();
         trunk(&mut upper, &torso, clothes);
         let (rest, work) = hands(doing, to, &fold, size);
-        lay(&mut still, scene, &fold, work, size, clothes.shirt);
+        lay(&mut still, scene, &fold, work, size, dress.mending);
         let mut about = Layers::default();
         about.append_with(&upper, |p| p - fold.hips);
         let bones = BONES.map(|which| {
@@ -353,6 +355,9 @@ impl Person {
             Doing::Hammer => -0.06 - 0.1 * (1.0 - self.raised(t)),
             Doing::Chop => -0.06 - 0.1 * (1.0 - self.raised(t)) - 0.24 * joint::leans(t),
             Doing::Wait | Doing::Browse => 0.02 * (TAU * t / 8.7).sin(),
+            Doing::Warm => -0.13 + 0.03 * (TAU * t / 8.3).sin(),
+            Doing::Knap => -0.12 + 0.008 * breath,
+            Doing::Talk => -0.03 - 0.05 * now_and_then(t, 7.0, 0.5),
             Doing::Serve => -0.06 * now_and_then(t, 11.0, 0.4),
             // The head on a rest, and the lap where it is.
             Doing::Groomed | Doing::Treated => self.back,
@@ -474,6 +479,28 @@ impl Person {
                 // The wall of the pot drawn up between the fingers.
                 let up = Vec3::Y * 0.09 * (0.5 + 0.5 * wave(6.0));
                 (left, right) = (left + up, right + up);
+            }
+            Doing::Warm => {
+                // Held out, then rubbed together.
+                let rubs = now_and_then(t, 9.0, 0.3);
+                let near = Vec3::Z * (right.z - 0.05 * self.size) * rubs;
+                let rub = Vec3::X * 0.03 * wave(0.7) * rubs;
+                let drift = Vec3::Y * 0.012 * wave(3.4);
+                (left, right) = (left + near + rub + drift, right - near - rub + drift);
+            }
+            Doing::Talk => {
+                // Both hands tell it, the right one more.
+                let says = now_and_then(t, 7.0, 0.5);
+                let open = Vec3::new(0.06, 0.2 + 0.04 * wave(1.1), 0.03 * wave(1.7));
+                right += open * says * self.size;
+                left += Vec3::new(0.05, 0.11 + 0.03 * wave(1.3), 0.0)
+                    * now_and_then(t + 0.4, 14.0, 0.25)
+                    * self.size;
+            }
+            Doing::Knap => {
+                // Down on the edge of the stone, and a look at it after every few blows.
+                let up = self.raised(t);
+                right += Vec3::new(-0.05, 0.2, 0.07) * up * self.size;
             }
             Doing::Groomed | Doing::Treated => {
                 let breath = Vec3::Y * 0.006 * wave(4.2);
@@ -609,7 +636,7 @@ impl Person {
                 Isometry3d::new(right, down.slerp(back, self.bite(own)))
             }
             Prop::Skewer => Isometry3d::new(right, self.toward_work() * turning(own)),
-            Prop::Ladle | Prop::Pen => Isometry3d::from_translation(right),
+            Prop::Ladle | Prop::Pen | Prop::Pebble => Isometry3d::from_translation(right),
             Prop::Scissors | Prop::Mirror => {
                 let to = (self.work - right).normalize_or(Vec3::X);
                 Isometry3d::new(right, Quat::from_rotation_arc(Vec3::X, to))
@@ -662,7 +689,8 @@ fn looks(doing: Doing) -> Gaze {
         Doing::Read | Doing::Write | Doing::Mend => -0.5,
         Doing::Type => -0.2,
         Doing::Roast | Doing::Trim | Doing::Treat => -0.3,
-        Doing::Hammer | Doing::Chop | Doing::Throw => -0.55,
+        Doing::Hammer | Doing::Chop | Doing::Throw | Doing::Knap => -0.55,
+        Doing::Warm => -0.35,
         Doing::Browse => -0.12,
         _ => 0.0,
     };
@@ -681,6 +709,15 @@ fn hands(doing: Doing, to: To, fold: &Fold, size: f32) -> ([Vec3; 2], Vec3) {
             let [left, right] = lap(0.32, 0.2, 0.06);
             ([left, right], Vec3::ZERO)
         }
+        // Out to the fire.
+        (Doing::Warm, _) => (lap(0.4, 0.24, 0.13), Vec3::ZERO),
+        (Doing::Knap, _) => {
+            let core = Vec3::new(0.27, 0.12, -0.05) * size + Vec3::Y * fold.hips.y;
+            let left = core + Vec3::new(-0.02, -0.02, -0.07) * size;
+            let right = core + Vec3::new(-0.02, 0.085, 0.06) * size;
+            ([left, right], core)
+        }
+        (Doing::Talk, To::Stove(_)) => (lap(0.12, -0.04, 0.24), Vec3::ZERO),
         (Doing::Cook, To::Stove(pot)) => {
             let right = pot + Vec3::new(-0.13, 0.2, 0.05);
             let left = Vec3::new(pot.x - 0.26, pot.y - 0.1, pot.z - 0.3);
@@ -872,10 +909,8 @@ fn lay(l: &mut Layers, scene: &Scene, fold: &Fold, work: Vec3, size: f32, cloth:
                 .cuboid(at, sheet, Quat::IDENTITY);
         }
         Doing::Mend => {
-            // Cloth of another colour than what they have on.
-            let hue = mix([cloth[2], cloth[0], cloth[1]], PAPER, 0.35);
             let lap = Vec3::Y * fold.hips.y;
-            let over = l.of(hue);
+            let over = l.of(cloth);
             over.sheet(6, 10, |u, v| {
                 let (x, z) = (0.16 + 0.3 * v, 0.44 * (u - 0.5));
                 // Up to the hands in the middle, down over the thighs at its sides.
@@ -889,6 +924,19 @@ fn lay(l: &mut Layers, scene: &Scene, fold: &Fold, work: Vec3, size: f32, cloth:
                 return;
             };
             cape(l, fold, back, size);
+        }
+        Doing::Knap => {
+            let flint = [96, 92, 92];
+            let stone = l.on(Surface::Plain, flint);
+            ball(stone, work, Vec3::new(0.055, 0.035, 0.06) * size, [4, 7]);
+            // What has come off it.
+            for k in 0..7 {
+                let turn = 2.4 * k as f32;
+                let far = 0.03 + 0.022 * k as f32;
+                let at = Vec3::new(0.52 + far * turn.cos(), 0.012, 2.0 * far * turn.sin());
+                let flake = Quat::from_rotation_y(turn);
+                stone.cuboid(at * size, Vec3::new(0.05, 0.008, 0.028), flake);
+            }
         }
         Doing::Chop => joint::heaps(l, work),
         Doing::Hammer => {
@@ -926,6 +974,7 @@ fn prop(scene: &Scene) -> Option<Prop> {
         Doing::Treat => Prop::Mirror,
         Doing::Hammer => Prop::Hammer,
         Doing::Chop => Prop::Cleaver,
+        Doing::Knap => Prop::Pebble,
         _ => return None,
     })
 }
@@ -1040,6 +1089,11 @@ fn drawn(prop: Prop, work: Vec3, rest: [Vec3; 2]) -> Mesh {
             let blade = Vec3::new(0.22, 0.1, 0.005);
             l.on(Surface::Plain, STEEL)
                 .cuboid(Vec3::new(0.18, -0.02, 0.0), blade, Quat::IDENTITY);
+        }
+        Prop::Pebble => {
+            let stone = l.on(Surface::Plain, [146, 136, 122]);
+            let under = Vec3::new(0.012, -0.034, -0.014);
+            ball(stone, under, Vec3::new(0.034, 0.03, 0.03), [5, 8]);
         }
         Prop::Pen => {
             let (nib, top) = (Vec3::new(0.03, -0.05, -0.015), Vec3::new(-0.05, 0.1, 0.03));

@@ -77,7 +77,8 @@ The main components are listed below.
    and stairs behind them from a stock of layouts, and furnishes and lights them for their place
    and year. It gives back meshes, the boxes the fly meets and the rooms it may be in. It has no
    ECS; the settlement scene's `homes` module opens the homes near the fly, draws them and its
-   looking glasses.
+   looking glasses. Those round the fire of a foragers' camp are made here too, dressed for their
+   climate and date; the scene's `campfires` module lights the fires near the fly.
 11. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
@@ -137,7 +138,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/ages/`, `data/clouds/`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: assembly, `warmup`, `ships`, `voxel`, `wildlife`, `hydro_check`, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly_shell/` | Core Bevy runtime shell shared by `timefly` and the plugin crates (terrain, region, globe, navigation, cameras, input, audio, diagnostics, landmarks, railways, water, sky). |
-| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, and the homes the fly can enter. |
+| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, the homes the fly can enter and the campfires of foragers. |
 | `crates/timefly_ui/` | In-game UI plugin suite (HUD, slider, key strip, minimap, captions, tally, credits, bug shots, share links). |
 | `crates/timefly_plants/` | Region vegetation plugin (procedural plant meshes, thinning, crowds, tiles, obstacles). |
 | `crates/timefly_underwater/` | Underwater (nymph mode) plugin (bed, growth, shipwrecks, canals, submerged animals, fog). |

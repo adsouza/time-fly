@@ -4,8 +4,9 @@
 //! `cargo run -p timefly --example people_sheet -- <out.png> [width height]`
 //!
 //! `PEOPLE_SHEET` picks what: `crowd` (the default), `faces` (heads alone, larger), `hats`,
-//! `children`, or `lamps` (a crowd as the subway's lamps light it). `PEOPLE_SHEET_COLUMNS` and
-//! `PEOPLE_SHEET_ROWS` set how many, `PEOPLE_SHEET_SEED` who comes first, `PEOPLE_SHEET_YEAR` when,
+//! `children`, `lamps` (a crowd as the subway's lamps light it), or `camps` (the company round a
+//! foragers' fire, from the coldest climate to the hottest, 100,000 and 21,000 years ago).
+//! `PEOPLE_SHEET_COLUMNS` and `PEOPLE_SHEET_ROWS` set how many, `PEOPLE_SHEET_SEED` who comes first, `PEOPLE_SHEET_YEAR` when,
 //! and `PEOPLE_SHEET_YAW` (degrees) turns them.
 
 mod capture_lock;
@@ -29,8 +30,12 @@ use timefly::scene::{
     REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
 use timefly::terrain::view::REGION_SKY;
-use timefly_geom::people::figure::{self, Clothes, Pose};
+use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::world_parts::WorldPart;
+use timefly_geom::people::figure::{self, BONES, Clothes, Pose};
 use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, roll};
+use timefly_homes::people::campfire::campfire;
+use timefly_homes::style::{Place, Warmth};
 
 const SETTLE_FRAMES: u32 = 30;
 const CLOTHES: [Rgb; 8] = [
@@ -43,8 +48,10 @@ const CLOTHES: [Rgb; 8] = [
     [58, 62, 74],
     [212, 122, 62],
 ];
-const HATS: [Hat; 14] = [
+const HATS: [Hat; 16] = [
     Hat::Hood,
+    Hat::Parka,
+    Hat::Pelt,
     Hat::Tricorn,
     Hat::Topper,
     Hat::Cap,
@@ -63,6 +70,61 @@ const HATS: [Hat; 14] = [
 fn asked<T: std::str::FromStr>(name: &str, or: T) -> T {
     let said = std::env::var(name).ok();
     said.and_then(|s| s.parse().ok()).unwrap_or(or)
+}
+
+/// The years of the camps' rows.
+const CAMPED: [f64; 2] = [-98_000.0, -19_000.0];
+
+/// Those round the fire of a camp of `seed`, whose middle is `at`.
+fn camp(world: &mut World, at: Vec3, (year, warmth): (f64, Warmth), seed: u32) {
+    let place = Place {
+        kit: "camps",
+        form: "hide_tent",
+        part: WorldPart::FirstPeople,
+        lat_lon: [50.0, 30.0],
+        year: YearCe(year),
+        warmth,
+    };
+    let fire = campfire(&place, seed, 4, &|_| 0.0);
+    let glow = StandardMaterial {
+        unlit: true,
+        ..default()
+    };
+    let glow = MeshMaterial3d(world.resource_mut::<Assets<StandardMaterial>>().add(glow));
+    let mut add = |mesh: &Mesh| Mesh3d(world.resource_mut::<Assets<Mesh>>().add(mesh.clone()));
+    let mut lit = vec![(add(&fire.hearth), Transform::from_translation(at))];
+    let flames: Vec<_> = (fire.flames.iter())
+        .map(|(foot, mesh)| (add(mesh), Transform::from_translation(at + *foot)))
+        .collect();
+    let mut heads = Vec::new();
+    for (one, shape) in &fire.people {
+        let t = 2.0;
+        let place = |own: Isometry3d| {
+            let there = Isometry3d::from_translation(at) * one.at * own;
+            Transform::from_isometry(there)
+        };
+        lit.push((add(&shape.still), place(Isometry3d::IDENTITY)));
+        lit.push((add(&shape.trunk), place(one.trunk_at(t))));
+        for (bone, mesh) in BONES.into_iter().zip(&shape.bones) {
+            for side in 0..2 {
+                let (own, long) = one.arm(t, side, bone);
+                let stretch = Vec3::new(long, 1.0, 1.0);
+                lit.push((add(mesh), place(own).with_scale(stretch)));
+            }
+        }
+        lit.extend(shape.held.iter().map(|m| (add(m), place(one.held_at(t)))));
+        heads.push((place(one.trunk_at(t)), Face::new(one.head)));
+    }
+    for (mesh, place) in lit {
+        world.spawn((mesh, place, daylit()));
+    }
+    for (mesh, place) in flames {
+        world.spawn((mesh, place, glow.clone()));
+    }
+    for (place, face) in heads {
+        let mut body = world.spawn((place, Visibility::default()));
+        body.with_child((face, face.place(), daylit()));
+    }
 }
 
 /// Someone standing with their hands at their sides, and where their neck is.
@@ -103,6 +165,14 @@ struct Sheet {
 impl Sheet {
     fn asked() -> Self {
         let what = asked("PEOPLE_SHEET", "crowd".to_string());
+        if what == "camps" {
+            return Sheet {
+                columns: Warmth::ALL.len(),
+                rows: CAMPED.len(),
+                cell: Vec2::new(4.0, 2.9),
+                what,
+            };
+        }
         let faces = what == "faces" || what == "hats";
         let (columns, rows) = if faces { (7, 4) } else { (12, 3) };
         Sheet {
@@ -120,6 +190,20 @@ impl Sheet {
     /// Puts everyone in their places.
     fn fill(&self, world: &mut World) {
         let first: u64 = asked("PEOPLE_SHEET_SEED", 0);
+        if self.what == "camps" {
+            for k in 0..self.columns * self.rows {
+                let at = Vec2::new((k % self.columns) as f32, -((k / self.columns) as f32));
+                let year = CAMPED[k / self.columns];
+                let warmth = Warmth::ALL[k % self.columns];
+                camp(
+                    world,
+                    (at * self.cell).extend(0.0),
+                    (year, warmth),
+                    first as u32,
+                );
+            }
+            return;
+        }
         let folk = Folk::everyone(asked("PEOPLE_SHEET_YEAR", 2026));
         let yaw: f32 = asked("PEOPLE_SHEET_YAW", 24.0);
         for k in 0..self.columns * self.rows {
@@ -168,7 +252,11 @@ impl Sheet {
     fn frame(&self) -> (Vec3, Vec2) {
         let size = self.cell * Vec2::new(self.columns as f32, self.rows as f32);
         let whole = self.cell.y > 1.0;
-        let top = if whole { 1.98 } else { 0.49 };
+        let top = match self.what.as_str() {
+            "camps" => 1.9,
+            _ if whole => 1.98,
+            _ => 0.49,
+        };
         let middle = Vec3::new((size.x - self.cell.x) / 2.0, top - size.y / 2.0, 0.0);
         (middle, size)
     }
@@ -188,8 +276,11 @@ fn light(world: &mut World) {
     world.spawn((sun, place));
 }
 
-fn camera(world: &mut World, target: Handle<Image>, (middle, size): (Vec3, Vec2)) {
-    let eye = middle + Vec3::new(0.0, 0.12, 1.0).normalize() * 30.0;
+fn camera(world: &mut World, target: Handle<Image>, sheet: &Sheet) {
+    let (middle, size) = sheet.frame();
+    // Over the heads of those on this side of a fire.
+    let up = if sheet.what == "camps" { 0.55 } else { 0.12 };
+    let eye = middle + Vec3::new(0.0, up, 1.0).normalize() * 30.0;
     world.spawn((
         Camera3d::default(),
         Camera {
@@ -280,7 +371,7 @@ fn main() -> Result<(), String> {
     let sheet = Sheet::asked();
     sheet.fill(world);
     light(world);
-    camera(world, target.clone(), sheet.frame());
+    camera(world, target.clone(), &sheet);
 
     for _ in 0..SETTLE_FRAMES {
         step(&mut app);

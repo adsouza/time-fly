@@ -15,7 +15,7 @@ use crate::facade::{Rect, pcg};
 use crate::patch::Solid;
 use crate::plan::{Site, house};
 use crate::shell::{balconied, shell};
-use crate::style::Place;
+use crate::style::{Place, Warmth};
 
 const HOUR: Hour = Hour {
     night: 0.0,
@@ -33,6 +33,7 @@ fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> P
         part,
         lat_lon: [48.0, 2.0],
         year: YearCe(date),
+        warmth: Warmth::Mild,
     }
 }
 
@@ -805,6 +806,7 @@ fn a_mapped_buildings_open_windows_lead_to_each_other() {
         part: WorldPart::NorthAmerica,
         lat_lon: [48.0, 2.0],
         year: YearCe(year),
+        warmth: Warmth::Mild,
     };
     let house = [[0.0, 0.0], [0.0, 9.0], [12.0, 9.0], [12.0, 0.0]];
     let ell = [
@@ -860,6 +862,7 @@ fn balcony_doors_lead_into_flats() {
         part: WorldPart::Mediterranean,
         lat_lon: [48.0, 2.0],
         year: YearCe(2026.0),
+        warmth: Warmth::Mild,
     };
     for (variant, mesh) in balconies::variants().enumerate().skip(2) {
         let floors = 3 + (variant - 2) / 4;
