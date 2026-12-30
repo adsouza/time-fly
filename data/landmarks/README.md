@@ -1588,6 +1588,8 @@ and which of them to leave out.
 - The Delacorte Theater ([`theater.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/theater.rs)).
 - The Loeb Boathouse ([`boathouse.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/boathouse.rs)).
 - Tavern on the Green ([`tavern.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/tavern.rs)).
+- The Arsenal ([`arsenal.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/arsenal.rs)) and the zoo
+  ([`zoo.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/zoo.rs)), with the Delacorte Clock.
 
 ### Ireland
 

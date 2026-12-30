@@ -3,6 +3,7 @@
 //!
 //! Each is laid out in metres in its own frame from the laser survey of 2013 to 2014, and
 //! `landmarks.json` holds its place and bearing.
+mod arsenal;
 mod bethesda;
 mod boathouse;
 mod bridges;
@@ -18,6 +19,7 @@ mod statues;
 mod stonework;
 mod tavern;
 mod theater;
+mod zoo;
 
 use super::*;
 use timefly_landmarks_kit::world::Site;
@@ -35,6 +37,7 @@ const CUT_M: f32 = 0.1;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id.strip_prefix("central-park-")? {
         "alice-in-wonderland" => statues::alice(s),
+        "arsenal" => arsenal::arsenal(s),
         "balto" => statues::balto(s),
         "bethesda-terrace" => bethesda::terrace(s),
         "bow-bridge" => bridges::bow(s),
@@ -48,6 +51,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "tavern-on-the-green" => tavern::sheepfold(s),
         "the-mall" => mall::mall(s),
         "wollman-rink" => about(s, [-12., 8.], rink::wollman),
+        "zoo" => about(s, [0., 5.], zoo::zoo),
         _ => return None,
     }
     s.m.batch_flat_parts();

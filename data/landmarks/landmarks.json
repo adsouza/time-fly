@@ -199579,6 +199579,166 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-arsenal",
+      "rank": 2235,
+      "group": "central-park-sights",
+      "name": "The Arsenal",
+      "category": "Historic buildings",
+      "anchor": [
+        40.767635,
+        -73.971303
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          66,
+          26
+        ],
+        "clear_m": [
+          64,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-arsenal",
+            "phase": "stucco"
+          },
+          "caption": "an armoury with turrets, older than the park",
+          "top_m": 25.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arsenal_(Central_Park) (Martin E. Thompson, 1847 to 1851; under stucco until 1934)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the windows and the crenels"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-arsenal",
+            "phase": "brick"
+          },
+          "caption": "the office of the city parks, in bare brick again",
+          "top_m": 25.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arsenal_(Central_Park) (the parks department from 1934)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the windows and the crenels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-zoo",
+      "rank": 2236,
+      "group": "central-park-sights",
+      "name": "Central Park Zoo",
+      "category": "parks & attractions",
+      "anchor": [
+        40.767857,
+        -73.971832
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          152,
+          150
+        ],
+        "clear_m": [
+          124,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "menagerie"
+          },
+          "caption": "animals given to the park, in wooden sheds behind the Arsenal",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Zoo (the menagerie, chartered in 1864)",
+            "Builder's estimates: every shed and yard",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "new"
+          },
+          "caption": "brick houses round a pool of sea lions",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Zoo (Aymar Embury II's zoo, 2 December 1934)",
+            "Builder's estimates: the houses' looks beyond their places round the pool",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "clock"
+          },
+          "caption": "bronze animals dance on the clock on the hour",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delacorte_Clock (1965)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "present"
+          },
+          "caption": "three climates round the same pool, and no more cages",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Zoo (Kevin Roche's zoo, 8 August 1988)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        }
+      ]
     }
   ]
 }
