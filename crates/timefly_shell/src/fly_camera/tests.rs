@@ -2370,8 +2370,8 @@ mod chase {
         let went = (forward.pos_m - turned.pos_m).as_vec3();
         assert!(went.normalize().dot(ahead) > 0.999, "{went}");
 
-        // Gliding too, until the fly has stopped: the next flight re-aligns the pitch toward 0°
-        // (straight ahead).
+        // Gliding too, until the fly has stopped: the next flight re-aligns the pitch toward
+        // -90° (straight down, this high).
         send(&mut app, window, &[(2, Ended, a + down)]);
         for _ in 0..20 {
             app.update();
@@ -2388,7 +2388,7 @@ mod chase {
         send(&mut app, window, &[(2, Started, a), (2, Moved, a + on)]);
         let again = *app.world().resource::<FlyState>();
         assert!(
-            again.pitch > rested.pitch && again.pitch <= 0.0,
+            again.pitch < rested.pitch && again.pitch >= MIN_PITCH_DEG.to_radians(),
             "{} -> {}",
             rested.pitch,
             again.pitch
@@ -4673,10 +4673,10 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     };
     let run = |start_pitch_deg: f32, move_local: Vec3| run_at(2_000.0, start_pitch_deg, move_local);
 
-    // Cruising forward (level) -> 0° straight ahead.
-    assert!(run(-45.0, Vec3::new(0.0, 0.0, -1.0)).abs() < 0.1);
-    // Cruising forward + ascending (staying under 10 km AGL) -> 0° straight ahead.
-    assert!(run_at(500.0, -60.0, Vec3::new(0.0, 1.0, -1.0)).abs() < 0.1);
+    // Cruising forward (level) low down -> 0° straight ahead.
+    assert!(run_at(80.0, -45.0, Vec3::new(0.0, 0.0, -1.0)).abs() < 0.1);
+    // Cruising forward + ascending (staying under 100 m AGL) -> 0° straight ahead.
+    assert!(run_at(10.0, -60.0, Vec3::new(0.0, 1.0, -1.0)).abs() < 0.1);
     // Cruising forward + descending -> 45° along motion (no flat cruise cap).
     let diag_want = 1.0f64.atan2(1.0).to_degrees();
     let diag = run(0.0, Vec3::new(0.0, -1.0, -1.0));
@@ -4685,8 +4685,8 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     assert!((run(0.0, Vec3::new(0.0, -1.0, 0.0)) - 90.0).abs() < 0.1);
     // Pure ascending -> 90° overhead.
     assert!((run(0.0, Vec3::new(0.0, 1.0, 0.0)) - 90.0).abs() < 0.1);
-    // Reversing (level) -> 0° straight ahead.
-    assert!(run(-45.0, Vec3::new(0.0, 0.0, 1.0)).abs() < 0.1);
+    // Reversing (level) low down -> 0° straight ahead.
+    assert!(run_at(80.0, -45.0, Vec3::new(0.0, 0.0, 1.0)).abs() < 0.1);
     // Reversing + ascending -> facing -v (45° along motion).
     let rev_up = run(0.0, Vec3::new(0.0, 1.0, 1.0));
     assert!((rev_up - diag_want).abs() < 0.1, "{rev_up} vs {diag_want}");
@@ -4697,14 +4697,16 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     assert!((run(-37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     assert!((run(-37.0, Vec3::X) - 37.0).abs() < 1e-3);
 
-    // Mid-low (above 25 m), 10 km, mid transition (17.5 km), and high altitude (above 25 km):
-    // level cruising is behind (0°) <= 10 km, smoothly swings to overhead (90°) between 10 km
-    // and 25 km, and stays overhead (90°) >= 25 km; descending while cruising always follows
-    // the velocity angle with no hard snap or overhead lock.
+    // Low (above 25 m), 100 m, mid transition (450 m), 800 m, and higher: level cruising is
+    // behind (0°) <= 100 m, smoothly swings to overhead (90°) between 100 m and 800 m, and stays
+    // overhead (90°) >= 800 m; descending while cruising always follows the velocity angle with
+    // no hard snap or overhead lock.
     for (agl_m, want_level) in [
-        (250.0, 0.0),
-        (10_000.0, 0.0),
-        (17_500.0, 45.0),
+        (80.0, 0.0),
+        (100.0, 0.0),
+        (450.0, 45.0),
+        (800.0, 90.0),
+        (10_000.0, 90.0),
         (30_000.0, 90.0),
     ] {
         let start = if want_level > 45.0 { 0.0 } else { -60.0 };
@@ -4720,23 +4722,25 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             (shallow - shallow_want).abs() < 0.1,
             "{agl_m} m descending: {shallow} vs {shallow_want}"
         );
-        // Pure descending -> 90° overhead.
-        assert!((run_at(agl_m, 0.0, Vec3::new(0.0, -1.0, 0.0)) - 90.0).abs() < 0.1);
+        // Pure descending (staying above 25 m) -> 90° overhead.
+        if agl_m > 250.0 {
+            assert!((run_at(agl_m, 0.0, Vec3::new(0.0, -1.0, 0.0)) - 90.0).abs() < 0.1);
+        }
         // Hovering holds its current angle.
         assert!((run_at(agl_m, -37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     }
 
-    // Cruising forward while ascending from 8 km past 25 km smoothly swings the camera from 0°
-    // behind to 90° overhead across 10..25 km without any abrupt jump at 25 km.
+    // Cruising forward while ascending from 80 m past 800 m smoothly swings the camera from 0°
+    // behind to 90° overhead across 100..800 m without any abrupt jump at 800 m.
     let mut climb = FlyState {
-        pos_m: DVec3::new(0.0, 8_000.0, 0.0),
+        pos_m: DVec3::new(0.0, 80.0, 0.0),
         yaw: 0.0,
         pitch: 0.0,
         ..default()
     };
     let mut prev_look = chase_look_pitch_deg(climb.pitch);
     let mut saw_mid = false;
-    for _ in 0..300 {
+    for _ in 0..1_200 {
         let up = timefly_core::flight::speed::vertical_speed_multiple(climb.pos_m.y) as f32;
         climb = fly_step(
             climb,
@@ -4749,21 +4753,21 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             "at {} m: {prev_look}° -> {look}°",
             climb.pos_m.y
         );
-        if (15_000.0..=20_000.0).contains(&climb.pos_m.y) && (10.0..=80.0).contains(&look) {
+        if (300.0..=600.0).contains(&climb.pos_m.y) && (10.0..=80.0).contains(&look) {
             saw_mid = true;
         }
         prev_look = look;
-        if climb.pos_m.y > 40_000.0 && (look - 90.0).abs() < 0.2 {
+        if climb.pos_m.y > 1_000.0 && (look - 90.0).abs() < 0.2 {
             break;
         }
     }
     assert!(saw_mid, "never saw smooth mid-transition angle");
     assert!(
         (prev_look - 90.0).abs() < 0.5,
-        "settled at {prev_look}° above 25 km"
+        "settled at {prev_look}° above 800 m"
     );
 
-    // Manual tilt during movement is never fought on that frame, even above 25 km.
+    // Manual tilt during movement is never fought on that frame, however high.
     for agl_m in [2_000.0, 30_000.0] {
         let moving = FlyState {
             pos_m: DVec3::new(0.0, agl_m, 0.0),
