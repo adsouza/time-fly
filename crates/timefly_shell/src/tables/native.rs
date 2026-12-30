@@ -8,7 +8,7 @@ use crate::{
     args::LaunchArgs,
     asset_retry::{RETRY_DELAYS_S, reader_failure},
     diagnostics::{self, Session},
-    downloads::{self, PAGES, map_data::MapData},
+    downloads::{self, map_data::MapData},
     region::tiles::FileEntry,
     updates,
 };
@@ -332,20 +332,13 @@ impl Sources {
             bytes: table.bytes,
             sha256: table.sha256.to_owned(),
         };
-        let load = |url: &str| {
-            downloads::cached_or_fetch(path.as_deref(), &pin, || self.download(table, url))
+        // From the repository that keeps it, at this build's commit: Pages has only main's tables,
+        // compressed for the browser.
+        let download = || match self.data.table_url(table) {
+            Some(url) => self.download(table, &url),
+            None => Err(AssetReaderError::NotFound(table.path.into())),
         };
-        // Pages tracks main. If the deployed table has changed, a published
-        // build can still recover its exact version from the repository that keeps it.
-        let attempt = || {
-            let primary = load(&format!("{PAGES}tables/{}", table.path));
-            match (primary, self.data.table_url(table)) {
-                (Err(_), Some(url)) if self.agent.is_some() && !self.progress.stopped() => {
-                    load(&url)
-                }
-                (result, _) => result,
-            }
-        };
+        let attempt = || downloads::cached_or_fetch(path.as_deref(), &pin, download);
         with_retries(|| self.progress.stopped(), std::thread::sleep, attempt)
     }
 }
@@ -612,7 +605,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads the deployed world tables into an empty temporary cache"]
+    #[ignore = "downloads the world tables into an empty temporary cache"]
     fn cold_start_then_offline() {
         let tmp = tempfile::tempdir().unwrap();
         let mut sources = Sources {

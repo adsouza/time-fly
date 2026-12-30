@@ -161,7 +161,7 @@ To run the same build in a WebGPU browser, run the following from the repository
 ```sh
 cargo install --locked wasm-server-runner
 python3 packaging/fetch_tables.py
-python3 packaging/stage_tables.py data crates/timefly/assets/tables
+python3 packaging/stage_tables.py --web data crates/timefly/assets/tables
 cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```

@@ -1,21 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
+import { deflateSync } from "node:zlib";
 import { fetchTable } from "../../crates/timefly_shell/src/web_startup.js";
 
 const text = buffer => new TextDecoder().decode(buffer);
 const quietly = () => {};
+
+// `pieces` as the parts of one zlib stream that each unpack by themselves, and the stream's end.
+function packed(pieces) {
+    const parts = pieces.map((piece, i) => {
+        const text = Buffer.from(piece);
+        const head = Buffer.from([0x78, 0x01, 0, 0, 0, 0, 0]);
+        head.writeUInt16LE(text.length, 3);
+        head.writeUInt16LE(text.length ^ 0xffff, 5);
+        return Buffer.concat([i === 0 ? head : head.subarray(2), text]);
+    });
+    const checksum = deflateSync(pieces.join("")).subarray(-4);
+    return [...parts, Buffer.concat([Buffer.from([1, 0, 0, 0xff, 0xff]), checksum])];
+}
 
 // A response whose body gives `pieces`, each after `everyMs`, and then ends, stalls or breaks off.
 function slowly(pieces, everyMs, { signal, stalls = false, breaks = false }) {
     return new Response(new ReadableStream({
         async start(body) {
             signal.addEventListener("abort", () => body.error(signal.reason));
-            for (const piece of pieces) {
+            const parts = packed(pieces);
+            const end = parts.pop();
+            for (const part of parts) {
                 await wait(everyMs);
                 if (signal.aborted) return;
-                body.enqueue(new TextEncoder().encode(piece));
+                body.enqueue(part);
             }
+            // Till what came is unpacked.
+            if (breaks) await wait(20);
+            if (!stalls && !breaks) body.enqueue(end);
             if (breaks) body.error(new TypeError("network error"));
             else if (!stalls) body.close();
         },
@@ -30,7 +49,7 @@ for (const phase of ["headers", "body"]) {
         t.mock.method(globalThis, "fetch", async (_, { signal, cache }) => {
             if (cache === "reload") {
                 assert.equal(signal.aborted, false);
-                return new Response("ok");
+                return new Response(deflateSync("ok"));
             }
             if (phase === "body") return slowly(["o"], 0, { signal, stalls: true });
             return new Promise((_, reject) =>
@@ -69,7 +88,7 @@ test("a table is tried again only once the page is seen", async t => {
     globalThis.document = { hidden: true };
     t.after(() => delete globalThis.document);
     const fetched = t.mock.method(globalThis, "fetch", async (_, { cache }) => {
-        if (cache === "reload") return new Response("ok");
+        if (cache === "reload") return new Response(deflateSync("ok"));
         throw new TypeError("Failed to fetch");
     });
     const table = fetchTable("/table", false, quietly, { waitsMs: [1] });
@@ -85,4 +104,13 @@ test("a missing table is an error that says why", async t => {
     await assert.rejects(fetchTable("/table", false, quietly, { waitsMs: [1, 1] }), {
         message: "HTTP 404, 3 tries in 0 s",
     });
+});
+
+test("a table cut short is fetched again", async t => {
+    t.mock.method(console, "warn", () => {});
+    const whole = deflateSync("rivers and lakes");
+    t.mock.method(globalThis, "fetch", async (_, { cache }) =>
+        new Response(cache === "reload" ? whole : whole.subarray(0, -6)));
+    const table = await fetchTable("/table", false, quietly, { waitsMs: [1] });
+    assert.equal(text(table), "rivers and lakes");
 });

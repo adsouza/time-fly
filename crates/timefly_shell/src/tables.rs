@@ -7,7 +7,8 @@
 //! Browser behavior:
 //!
 //! - **Where the files come from:** the Pages workflow stages them with
-//!   `packaging/stage_tables.py`. For the development runner, stage them into
+//!   `packaging/stage_tables.py --web`, each a zlib stream that the browser unpacks as it
+//!   arrives. For the development runner, stage them into
 //!   `crates/timefly/assets/tables/` the same way.
 //! - **Caching:** plain HTTP caching. A table's URL carries its hash ([`table_url`]), so it stays
 //!   the same until the table changes: a returning player revalidates it (304) and downloads only
@@ -29,14 +30,14 @@ pub const TABLES_URL: &str = "assets/tables/";
 /// Hash digits in a table's URL.
 const URL_HASH_DIGITS: usize = 16;
 
-/// Where the page finds `table`. The site's cache servers keep a file for ten minutes under its
+/// Where the page finds `table`, compressed. The site's cache servers keep a file for ten minutes under its
 /// URL, whatever the browser asks of them, so with the plain path a page that had just been
 /// updated got the old tables on every try and couldn't start (#1201). The hash in the URL makes
 /// a changed table a new file to them, and `past_caches`, a number not used before, makes any.
 pub fn table_url(table: &Table, past_caches: Option<u64>) -> String {
     let hash = table.sha256.get(..URL_HASH_DIGITS).unwrap_or(table.sha256);
     let again = past_caches.map_or_else(String::new, |n| format!("&again={n}"));
-    format!("{TABLES_URL}{}?v={hash}{again}", table.path)
+    format!("{TABLES_URL}{}.z?v={hash}{again}", table.path)
 }
 
 /// Tries per table before the game gives up: at a stale one on the web, at any on desktop.
@@ -285,12 +286,12 @@ mod tests {
         let new = table("fedcba9876543210fedcba9876543210");
         assert_eq!(
             table_url(&old, None),
-            "assets/tables/hydrology/course_floors.bin?v=0123456789abcdef"
+            "assets/tables/hydrology/course_floors.bin.z?v=0123456789abcdef"
         );
         assert_ne!(table_url(&old, None), table_url(&new, None));
         assert_eq!(
             table_url(&new, Some(7)),
-            "assets/tables/hydrology/course_floors.bin?v=fedcba9876543210&again=7"
+            "assets/tables/hydrology/course_floors.bin.z?v=fedcba9876543210&again=7"
         );
     }
 

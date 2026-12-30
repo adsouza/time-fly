@@ -289,13 +289,13 @@ jobs:
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate
           python3 packaging/stage_landuse.py crates/timefly/assets/landuse _site/assets/landuse
-          python3 packaging/stage_tables.py data _site/assets/tables
+          python3 packaging/stage_tables.py --web data _site/assets/tables
           rm -f _site/assets/data/globe/bake.log _site/assets/data/tiles/bake.log
           test -f _site/assets/data/globe/manifest.json
           test -f _site/assets/data/tiles/manifest.json
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
-          test -f _site/assets/tables/hydrology/rivers_hybrid.json
+          test -f _site/assets/tables/hydrology/rivers_hybrid.json.z
           test -f "_site/assets/${{ steps.folder.outputs.rivers }}/0.era.zst"
           # The source records behind the map data stay in the data repository, where credits.txt
           # links to them: 62 MB that the game never reads, of the 1 GB that Pages allows.
