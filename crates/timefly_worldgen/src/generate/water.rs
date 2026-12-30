@@ -18,8 +18,9 @@
 //!         over surveyed water in the year gives lake = the nearby lake at its level, unless a higher lake's tap is there;
 //!         then, with a lake, the
 //!         box's survey raises its land over L and sinks its water under it, by the box weight)
-//!         a lake of the lake map takes its shore from its outline (outlined_lake): water over a
-//!         bed falling from the shore, no lake and a low bank on its land, whatever its cells hold
+//!         a lake of the lake map takes its shore from its outline (outlined_lake): one slope
+//!         through the lake's level at the shore, water over it on the lake's side and no lake
+//!         on its land, whatever its cells hold
 //! rt    = rivers[field].texel(dir, h1, texel_m); h = rt.h_m   (the stored height)
 //! candidates (level, river texel):
 //!   sea   if any corner < 0 and (no pass, or an ocean node among the hydro taps, or a tap's
@@ -61,6 +62,7 @@
 
 use bevy_math::{DVec2, DVec3};
 
+use super::detail::smoothstep;
 use super::rivers::{RegionRivers, RiverHit, SubPoint, across, chord_point, offset_point};
 use timefly_core::cube::{face_coords, texel_beyond};
 use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
@@ -182,14 +184,25 @@ pub(super) fn historical_lake_ground(
     Some(h1 + w * (near - h1))
 }
 
-/// How steeply (m per m) a mapped lake's bed falls from its shore, and the land rises to
-/// [`OUTLINE_BANK_M`] ([`outlined_lake`]). The ground passes through the lake's level at the shore
-/// itself, so the drawn waterline follows it between the texels.
-const OUTLINE_SLOPE: f64 = 0.02;
-/// How far (m) the land beside a mapped lake's shore stands above the lake.
-const OUTLINE_BANK_M: f64 = 1.0;
-/// How far (m) a lake's level may stand from its outline's, before the era's shift.
+/// How far (m) either side of a mapped lake's shore the ground is one straight slope through the
+/// lake's level ([`outlined_lake`]): more than a texel's diagonal (414 m). The drawn waterline
+/// is where the ground between the texels crosses the level, so the texels either side of the
+/// shore must stand over and under it in proportion to their distances from it. With a bed
+/// falling at 2% below hills rising at 40%, the line hugged each dry texel in turn: the Sea of
+/// Galilee's shore was a row of scallops a texel long (Tony, 2026-12-30).
+const OUTLINE_SHORE_M: f64 = 450.0;
+/// The least and the most that slope is (m per m). The most keeps the bed under a steep shore
+/// from being deeper than the lattice's own ([`DATA_LAKE_MAX_DEPTH_M`]).
+const OUTLINE_SLOPES: [f64; 2] = [0.01, 0.12];
+/// How far (m) inland of the shore the terrain is read for that slope.
+const OUTLINE_INLAND_M: f64 = 600.0;
+/// How steeply (m per m) a mapped lake's bed falls at least, out to [`lake_outlines::FAR_M`].
+const OUTLINE_BED_SLOPE: f64 = 0.02;
+/// How far (m) a lake's planned level may stand from its outline's, before the era's shift.
 const OUTLINE_LEVEL_TOL_M: f64 = 5.0;
+/// How far (m) below its planned level the region's check ([`super::lakefit`]) may draw a lake
+/// that still takes its outline. Lake Superior is drawn 5.7 m down, and lost its outline.
+const OUTLINE_LOWERED_M: f32 = 10.0;
 /// The share of the era's shift by which a lake's level may further differ: the shift changes
 /// along a large lake.
 const OUTLINE_SHIFT_TOL: f64 = 0.25;
@@ -208,19 +221,20 @@ pub(super) struct Outlined {
 /// lake near, or `tap` is another lake (an ice age's larger one, a reservoir).
 ///
 /// An outline counts only for a lake the pass holds within [`RESERVOIR_WATER_REACH_SPACINGS`] at
-/// about the outline's level moved by the era's `shift_m`. On its water the lake stands over a
-/// bed falling from the shore, wherever the lattice's cells end, to the lattice's own bed
-/// [`lake_outlines::FAR_M`] out. On land there is no lake, and the terrain comes down (or up) to
-/// the bank over the same distance: the terrain's samples lie 1.85 km apart and hold the lake's
-/// surface some metres off its level.
+/// about the outline's level moved by the era's `shift_m`. Within [`OUTLINE_SHORE_M`] of the
+/// shore the ground is one slope on both sides ([`shore_slope`], from the coarse `terrain`
+/// inland), and from there it goes over to its own by [`lake_outlines::FAR_M`]. On the outline's
+/// water the lake stands over it, wherever the lattice's cells end, down to the lattice's own
+/// bed. On land there is no lake, and the terrain comes down (or up) to the shore: its samples
+/// lie 1.85 km apart and hold the lake's surface some metres off its level.
 pub(super) fn outlined_lake(
     hydro: &EraHydrology,
-    dir: RenderDir,
-    (lat, lon): (f64, f64),
+    (dir, (lat, lon)): (RenderDir, (f64, f64)),
     (h0, bed_m): (f64, f64),
     tap: Option<LakeTap>,
     level: impl Fn(u16) -> Option<f32>,
     shift_m: impl FnOnce() -> f64,
+    terrain: impl Fn(RenderDir) -> f64,
 ) -> Option<Outlined> {
     let mut shores = lake_outlines::near(lat, lon).peekable();
     shores.peek()?;
@@ -229,45 +243,62 @@ pub(super) fn outlined_lake(
         (f64::from(level_m) - f64::from(s.level_m) - shift).abs()
     };
     let slack = OUTLINE_SHIFT_TOL * shift.abs();
+    // A lake's planned level: its outline is matched by it, though the lake may be drawn lower.
+    let planned = |id: u16, drawn_m: f32| {
+        let planned_m = hydro.lakes[usize::from(id)].level_m;
+        ((planned_m - drawn_m).abs() <= OUTLINE_LOWERED_M).then_some(planned_m)
+    };
+    let tap_level = tap.and_then(|t| planned(t.lake, t.level_m));
     let mut own = false;
-    let mut water: Option<(f64, LakeTap)> = None;
-    let mut land: Option<(f64, f32)> = None;
+    let mut water: Option<(lake_outlines::Shore, LakeTap)> = None;
+    let mut land: Option<(lake_outlines::Shore, f32)> = None;
     for s in shores {
-        let held = tap.filter(|t| off(&s, t.level_m) <= OUTLINE_LEVEL_TOL_M + slack);
+        let held =
+            tap.filter(|_| tap_level.is_some_and(|l| off(&s, l) <= OUTLINE_LEVEL_TOL_M + slack));
         own |= held.is_some();
         if s.distance_m >= lake_outlines::FAR_M {
             continue;
         }
         // The texel's own lake if it is clearly this one, else the best match nearby.
         let lake = held
-            .filter(|t| off(&s, t.level_m) <= 1.0 + slack)
+            .filter(|_| tap_level.is_some_and(|l| off(&s, l) <= 1.0 + slack))
             .or_else(|| {
                 lake_at_level(
                     hydro,
                     dir,
                     &level,
-                    |l| off(&s, l),
+                    |id, drawn_m| planned(id, drawn_m).map(|l| off(&s, l)),
                     OUTLINE_LEVEL_TOL_M + slack,
                 )
             });
         let Some(lake) = lake else { continue };
         if s.distance_m < 0.0 {
             if water.is_none_or(|(_, w)| w.level_m < lake.level_m) {
-                water = Some((s.distance_m, lake));
+                water = Some((s, lake));
             }
-        } else if land.is_none_or(|(d, _)| s.distance_m < d) {
-            land = Some((s.distance_m, lake.level_m));
+        } else if land.is_none_or(|(l, _)| s.distance_m < l.distance_m) {
+            land = Some((s, lake.level_m));
         }
     }
     let other = tap.filter(|_| !own);
-    if let Some((d, lake)) = water {
+    // The ground `s` from a shore at `level_m`, going over to `own_m` away from it.
+    let ground = |s: &lake_outlines::Shore, level_m: f32, own_m: f64| {
+        let away = smoothstep(OUTLINE_SHORE_M, lake_outlines::FAR_M, s.distance_m.abs());
+        if away >= 1.0 {
+            return own_m;
+        }
+        let level = f64::from(level_m);
+        let near = level + s.distance_m * shore_slope(s, dir, (lat, lon), level, &terrain);
+        near + away * (own_m - near)
+    };
+    if let Some((s, lake)) = water {
         if other.is_some_and(|t| t.level_m > lake.level_m) {
             return None;
         }
-        let near = h0.min(f64::from(lake.level_m) + d * OUTLINE_SLOPE);
-        let out = (-d / lake_outlines::FAR_M).min(1.0);
+        let out = s.distance_m.max(-lake_outlines::FAR_M);
+        let bed = f64::from(lake.level_m) + out * OUTLINE_BED_SLOPE;
         return Some(Outlined {
-            ground_m: near + out * out * (bed_m.min(near) - near),
+            ground_m: ground(&s, lake.level_m, bed.min(h0).min(bed_m)),
             lake: Some(LakeTap {
                 shore_steps: 0.0,
                 ..lake
@@ -277,30 +308,49 @@ pub(super) fn outlined_lake(
     if other.is_some() || (land.is_none() && !own) {
         return None;
     }
-    let ground_m = land.map_or(h0, |(d, level_m)| {
-        let bank = f64::from(level_m) + (d * OUTLINE_SLOPE).min(OUTLINE_BANK_M);
-        bank + (h0 - bank) * (d / lake_outlines::FAR_M)
-    });
     Some(Outlined {
         lake: None,
-        ground_m,
+        ground_m: land.map_or(h0, |(s, level_m)| ground(&s, level_m, h0)),
     })
 }
 
-/// The lake within [`RESERVOIR_WATER_REACH_SPACINGS`] of `dir` whose level is the least `off`, at
-/// most `tol_m` (ties: the nearer, then the lower index).
+/// The slope (m per m) of the ground through the shore of a mapped lake at `level` nearest a
+/// point: the terrain's rise from the shore to [`OUTLINE_INLAND_M`] inland of it, within
+/// [`OUTLINE_SLOPES`]. Points across the shore from each other read the same terrain, so they
+/// agree on it.
+fn shore_slope(
+    s: &lake_outlines::Shore,
+    dir: RenderDir,
+    (lat, lon): (f64, f64),
+    level: f64,
+    terrain: impl Fn(RenderDir) -> f64,
+) -> f64 {
+    let [least, most] = OUTLINE_SLOPES;
+    let Some((e, n)) = lake_outlines::landward(s.lake, lat, lon) else {
+        return least;
+    };
+    let (north, east) = RegionFrame { center: dir }.north_east();
+    let step = (east * e + north * n) * ((OUTLINE_INLAND_M - s.distance_m) / EARTH_RADIUS_M);
+    let inland = terrain(RenderDir((dir.0 + step).normalize()));
+    ((inland - level) / OUTLINE_INLAND_M).clamp(least, most)
+}
+
+/// The lake within [`RESERVOIR_WATER_REACH_SPACINGS`] of `dir` that is the least `off` (by its
+/// index and the level it is drawn at; `None` for no match), at most `tol_m` (ties: the nearer,
+/// then the lower index).
 fn lake_at_level(
     hydro: &EraHydrology,
     dir: RenderDir,
     level: impl Fn(u16) -> Option<f32>,
-    off: impl Fn(f32) -> f64,
+    off: impl Fn(u16, f32) -> Option<f64>,
     tol_m: f64,
 ) -> Option<LakeTap> {
     let reach_m = RESERVOIR_WATER_REACH_SPACINGS * hydro.lattice.mean_spacing_m();
     let mut best: Option<((f64, f64, u16), f32)> = None;
     reach_distances(hydro, dir, reach_m, |id, d| {
         let Some(level_m) = level(id) else { return };
-        let key = (off(level_m), d, id);
+        let Some(off) = off(id, level_m) else { return };
+        let key = (off, d, id);
         if key.0 <= tol_m && best.is_none_or(|(b, _)| key < b) {
             best = Some((key, level_m));
         }
@@ -1712,12 +1762,12 @@ mod tests {
             let lat_lon = geo_to_latlon(render_to_geo(dir));
             outlined_lake(
                 hydro,
-                dir,
-                lat_lon,
+                (dir, lat_lon),
                 (h0, bed_m),
                 own,
                 planned(hydro),
                 || shift,
+                |_| h0,
             )
         };
         let own = Some(tap(3194.0, LakeKind::Data, 0.4));
@@ -1729,12 +1779,12 @@ mod tests {
             assert_eq!(far.lake.unwrap().level_m, 3194.0);
             assert!((3173.0..3175.0).contains(&far.ground_m), "{far:?}");
             let near = ask(&lake, inshore, 3195.0, t, 0.0).unwrap();
-            assert!(near.lake.is_some() && (3185.0..3190.0).contains(&near.ground_m));
+            assert!(near.lake.is_some() && (3188.0..3193.0).contains(&near.ground_m));
             // A dry bank a little above the lake, from lower ground and from higher.
             for h0 in [3190.0, 3230.0] {
                 let b = ask(&lake, bank, h0, t, 0.0).unwrap();
                 assert_eq!(b.lake, None);
-                assert!((3193.0..3205.0).contains(&b.ground_m), "{b:?}");
+                assert!((3194.0..3212.0).contains(&b.ground_m), "{b:?}");
             }
         }
         // Past the bank the terrain is its own, and a cell's lake is taken off it.
@@ -1757,7 +1807,41 @@ mod tests {
         let middle = ask(&lake, offshore, 3195.0, deep, 0.0).unwrap();
         assert_eq!(middle.ground_m, 3193.0 - DATA_LAKE_MAX_DEPTH_M);
         let near = ask(&lake, inshore, 3195.0, deep, 0.0).unwrap();
-        assert!((3175.0..3190.0).contains(&near.ground_m), "{near:?}");
+        assert!((3188.0..3193.0).contains(&near.ground_m), "{near:?}");
+        // Under a hillside the bed falls as steeply as the bank rises, both in proportion to
+        // the distance from the shore: the waterline between them is the shore (Tony's Sea of
+        // Galilee shot, 2026-12-30).
+        let hill = |dir| {
+            let ll = geo_to_latlon(render_to_geo(dir));
+            let g = outlined_lake(
+                &lake,
+                (dir, ll),
+                (3300.0, 3143.0),
+                own,
+                planned(&lake),
+                || 0.0,
+                |_| 3300.0,
+            );
+            let d = lake_outlines::near(ll.0, ll.1).next().unwrap().distance_m;
+            (d, (g.unwrap().ground_m - 3194.0) / d)
+        };
+        let ((wet, under), (dry, over)) = (hill(inshore), hill(bank));
+        assert!(-OUTLINE_SHORE_M < wet && wet < 0.0 && 0.0 < dry && dry < OUTLINE_SHORE_M);
+        assert!((under - OUTLINE_SLOPES[1]).abs() < 1e-9 && (over - under).abs() < 1e-9);
+        // A lake drawn a little below its planned level keeps its outline, there.
+        let lowered = |drawn_m: f32| {
+            outlined_lake(
+                &lake,
+                (offshore, geo_to_latlon(render_to_geo(offshore))),
+                (3195.0, 3143.0),
+                Some(tap(drawn_m, LakeKind::Open, 1.0)),
+                |_| Some(drawn_m),
+                || 0.0,
+                |_| 3195.0,
+            )
+        };
+        assert_eq!(lowered(3187.0).unwrap().lake.unwrap().level_m, 3187.0);
+        assert_eq!(lowered(3150.0), None);
         // Far from any mapped lake no outline speaks.
         assert_eq!(ask(&lake, at(36.0, 100.1), 3300.0, own, 0.0), None);
     }
