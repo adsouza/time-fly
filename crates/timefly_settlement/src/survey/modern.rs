@@ -112,10 +112,16 @@ fn building(
         height_m,
     );
     // A mausoleum in a cemetery or a pavilion in a park, not a block of flats (Tony's
-    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render; churches, mosques,
+    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render; a school with classroom windows; churches, mosques,
     // temples, synagogues, fire/police stations and water towers in their own kits.
     if let Some(kind) = used {
+        let (shape, form) = (b.footprint, b.form);
         building_uses::restyle(&mut b, kind, lat, lon);
+        // A part of a school may stand on others: it takes the school's walls, not its form,
+        // whose windows start at the ground.
+        if base & PART != 0 && matches!(kind, BuildingUse::School | BuildingUse::SchoolFront) {
+            (b.footprint, b.form) = (shape, form);
+        }
     } else {
         restyle_historic_modern_building(&mut b, lat, lon, height_m);
     }
@@ -411,6 +417,36 @@ mod tests {
             .is_none()
         );
         assert!(building(&ROW, &basis, SettlementTileKey { ix: 2, iz: 0 }).is_none());
+    }
+
+    /// A mapped school's building takes classroom windows on its own shape; one that is a part
+    /// takes the school's walls and keeps its form.
+    #[test]
+    fn a_school_row_has_classroom_windows() {
+        use timefly_core::settlement::architecture::Design;
+        for (kind, design) in [
+            (BuildingUse::School, Design::SchoolWing),
+            (BuildingUse::SchoolFront, Design::SchoolFront),
+        ] {
+            let &([lat, lon], _) = building_uses::shipped()
+                .iter()
+                .find(|(_, k)| *k == kind)
+                .unwrap();
+            let basis = RegionFrame {
+                center: geo_to_render(latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7)),
+            }
+            .basis();
+            let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+            let row = Wing { lat, lon, ..ROW };
+            let (b, used) = building(&row, &basis, key).unwrap();
+            assert_eq!((used, b.form), (Some(kind), design.form()));
+            let part = Wing {
+                base: PART | 40,
+                ..row
+            };
+            let (part, _) = building(&part, &basis, key).unwrap();
+            assert_eq!((part.form, part.material), (FORM_HOUSE, b.material));
+        }
     }
 
     /// A row at a shipped hospital-with-helipad's centre comes out white with its use, and

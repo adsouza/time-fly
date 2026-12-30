@@ -17,14 +17,22 @@
 //!   its glass; one with a mapped helipad (`aeroway=helipad`) on its footprint carries the pad on
 //!   its roof ([`helipad`]). A cemetery's use wins over a hospital's, and a hospital's over a
 //!   park's.
+//! - **Schools** (Tony, 2026-12-30: "Yes" to "Shall I give real schools their own look, as
+//!   hospitals have"; `tools/bakers/bake_metro_schools.py`): every surveyed building or part in a
+//!   mapped school's grounds (`amenity=school`, Overture land use class `school`), and every
+//!   building mapped as a school (`building=school`) outside any, keeps its shape and height,
+//!   walled as its country's buildings are and lit by broad banks of classroom windows. The
+//!   bulkiest of each school has the entrance. No row says how a school really looks, so nothing
+//!   else is added. Every other use wins over a school's but a park's.
 
 use std::sync::OnceLock;
 
 use crate::settlement::Building;
 use crate::settlement::architecture::Design;
 use crate::settlement::layout::{
-    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
+    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MaterialId, OrientedRect,
 };
+use crate::settlement::variety;
 use crate::table_read::{Fault, ReadError, packed_rows};
 
 const MAGIC: &str = "TBU1";
@@ -58,6 +66,11 @@ pub enum BuildingUse {
     PoliceStation = 10,
     /// A mapped municipal water tower (`man_made=water_tower`).
     WaterTower = 11,
+    /// A building in a school's grounds (`amenity=school`): its surveyed shape with classroom
+    /// windows ([`Design::SchoolWing`]).
+    School = 12,
+    /// The bulkiest building of a school, which has its entrance ([`Design::SchoolFront`]).
+    SchoolFront = 13,
 }
 
 impl BuildingUse {
@@ -74,6 +87,8 @@ impl BuildingUse {
             9 => Some(BuildingUse::FireStation),
             10 => Some(BuildingUse::PoliceStation),
             11 => Some(BuildingUse::WaterTower),
+            12 => Some(BuildingUse::School),
+            13 => Some(BuildingUse::SchoolFront),
             _ => None,
         }
     }
@@ -86,7 +101,10 @@ impl BuildingUse {
         match self {
             BuildingUse::Tomb => surveyed_m.clamp(2.5, 6.0),
             BuildingUse::ParkHouse => surveyed_m.clamp(4.0, 9.0),
-            BuildingUse::Hospital | BuildingUse::HospitalHelipad => surveyed_m,
+            BuildingUse::Hospital
+            | BuildingUse::HospitalHelipad
+            | BuildingUse::School
+            | BuildingUse::SchoolFront => surveyed_m,
             BuildingUse::Church => surveyed_m.clamp(14.0, 48.0),
             BuildingUse::Mosque => surveyed_m.clamp(14.0, 45.0),
             BuildingUse::Temple => surveyed_m.clamp(10.0, 38.0),
@@ -106,7 +124,9 @@ impl BuildingUse {
 /// (the surveyed brick's and dressed stone's do).
 ///
 /// A hospital keeps its surveyed shape and height, in the present-day kits' rendered material
-/// (white render, a window to each room); a hospital tower keeps its glass.
+/// (white render, a window to each room); a hospital tower keeps its glass. A school too keeps
+/// its shape and height, and a school tower its glass ([`Design::SchoolWing`],
+/// [`Design::SchoolFront`]); its walls are its country's ([`variety::mapped_wall`]).
 pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
     let design = match kind {
         BuildingUse::Tomb => Design::Mausoleum,
@@ -115,6 +135,10 @@ pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
             if b.material != MATERIAL_MONUMENT {
                 b.material = MATERIAL_MUD_BRICK;
             }
+            return;
+        }
+        BuildingUse::School | BuildingUse::SchoolFront => {
+            restyle_school(b, kind, variety::mapped_wall(lat, lon));
             return;
         }
         BuildingUse::Church => Design::Chapel,
@@ -135,6 +159,23 @@ pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
     b.form = design.form();
     b.material = MATERIAL_REED;
     b.height_m = kind.height_m(b.height_m);
+}
+
+/// Draws the surveyed `b` as a school building faced with `wall`, its entrance on a long side.
+fn restyle_school(b: &mut Building, kind: BuildingUse, wall: MaterialId) {
+    if b.material == MATERIAL_MONUMENT {
+        return;
+    }
+    b.material = wall;
+    b.form = if kind == BuildingUse::SchoolFront {
+        if b.footprint.half[0] < b.footprint.half[1] {
+            b.footprint.half.swap(0, 1);
+            b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+        }
+        Design::SchoolFront.form()
+    } else {
+        Design::SchoolWing.form()
+    };
 }
 
 /// The helipad on the roof of the hospital building `b` (after [`restyle`]): a square pad as
@@ -280,6 +321,12 @@ mod tests {
         assert!(within(34.97, 35.04, 135.73, 135.80, BuildingUse::Temple) > 50);
         assert!(within(40.68, 40.80, -74.02, -73.93, BuildingUse::Synagogue) > 5);
         assert!(within(40.68, 40.80, -74.02, -73.93, BuildingUse::FireStation) > 10);
+        // Schools from `tools/bakers/bake_metro_schools.py`, each with one entrance.
+        let wings = within(40.68, 40.80, -74.02, -73.93, BuildingUse::School);
+        let fronts = within(40.68, 40.80, -74.02, -73.93, BuildingUse::SchoolFront);
+        assert!(wings > 20 && fronts > 50, "{wings} {fronts}");
+        assert!(within(51.45, 51.56, -0.25, 0.05, BuildingUse::SchoolFront) > 50);
+        assert!(within(35.62, 35.75, 139.65, 139.85, BuildingUse::SchoolFront) > 50);
         assert!(
             rows.iter()
                 .filter(|(_, k)| *k == BuildingUse::PoliceStation)
@@ -335,6 +382,43 @@ mod tests {
         let mut chennai = base;
         restyle(&mut chennai, BuildingUse::Temple, 13.08, 80.27);
         assert_eq!(chennai.form, Design::Vimana.form());
+    }
+
+    /// A school keeps its shape and height (a tower its glass), walled as its country's buildings
+    /// are; the one with the entrance turns it to a long side, on the same ground.
+    #[test]
+    fn a_school_keeps_its_shape_and_has_one_entrance() {
+        let base = Building {
+            footprint: OrientedRect {
+                centre: [5.0, -3.0],
+                half: [9.0, 30.0],
+                yaw: 0.4,
+            },
+            height_m: 12.0,
+            form: crate::settlement::layout::FORM_HOUSE,
+            material: crate::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let (lat, lon) = (51.5, -0.1);
+        let mut wing = base;
+        restyle(&mut wing, BuildingUse::School, lat, lon);
+        assert_eq!(wing.form, Design::SchoolWing.form());
+        assert_eq!((wing.footprint, wing.height_m), (base.footprint, 12.0));
+        assert_eq!(wing.material, variety::mapped_wall(lat, lon));
+        let mut front = base;
+        restyle(&mut front, BuildingUse::SchoolFront, lat, lon);
+        assert_eq!(front.form, Design::SchoolFront.form());
+        assert_eq!(front.footprint.half, [30.0, 9.0]);
+        for p in front.footprint.corners() {
+            assert!(base.footprint.contains(p[0], p[1], 1e-6));
+        }
+        assert_eq!(front.height_m, 12.0);
+        let mut tower = Building {
+            material: MATERIAL_MONUMENT,
+            ..base
+        };
+        let before = tower;
+        restyle(&mut tower, BuildingUse::SchoolFront, lat, lon);
+        assert_eq!(tower, before);
     }
 
     /// A hospital keeps its shape and height in white render (a tower its glass); its rooftop

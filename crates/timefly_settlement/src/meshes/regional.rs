@@ -367,6 +367,20 @@ impl Builder {
         let hi = ring(top, end);
         self.skin(lo, hi, part);
     }
+    /// A gabled roof along z from `y` to its ridge at `end`, its gables walls.
+    fn gable(&mut self, [w, d]: [f32; 2], y: f32, end: f32) {
+        let v = |x: f32, y: f32, z: f32| Vec3::new(x * w / 2., y, z * d / 2.);
+        let (l, r) = (
+            [v(-1., y, 1.), v(-1., y, -1.)],
+            [v(1., y, 1.), v(1., y, -1.)],
+        );
+        let ridge = [v(0., end, 1.), v(0., end, -1.)];
+        self.polygon(&[l[0], r[0], ridge[0]], Wall, false);
+        self.polygon(&[r[1], l[1], ridge[1]], Wall, false);
+        self.polygon(&[r[0], r[1], ridge[1], ridge[0]], Roof, false);
+        self.polygon(&[l[1], l[0], ridge[0], ridge[1]], Roof, false);
+        self.polygon(&[l[0], l[1], r[1], r[0]], Roof, false);
+    }
     pub fn skin<const N: usize>(&mut self, mut lo: [Vec3; N], hi: [Vec3; N], part: Part) {
         for i in 0..N {
             let j = (i + 1) % N;
@@ -519,6 +533,76 @@ impl Builder {
     }
 }
 
+/// A suburb's school (`civic`), a city's (`fabric::schools`) or a mapped one (`building_uses`).
+/// Its windows are laid on the storeys of the whole height, so each eaves stands on one.
+fn school(design: Design, b: &mut Builder) {
+    b.openings = Openings::Classrooms;
+    // A piece off the middle is made in the middle and moved, so whole classrooms fit its walls.
+    let hall = |b: &mut Builder, [x, z]: [f32; 2], size: [f32; 3], openings: Openings| {
+        let mut hall = Builder {
+            openings,
+            ..Default::default()
+        };
+        hall.block([0.; 3], size, Wall);
+        b.append(hall, x, z);
+    };
+    let roof = |b: &mut Builder, [x, z]: [f32; 2], size: [f32; 2], [y, end]: [f32; 2]| {
+        let mut gable = Builder::default();
+        gable.gable(size, y, end);
+        b.append(gable, x, z);
+    };
+    match design {
+        Design::School => {
+            // A suburb's (`civic`): an L of classrooms, two storeys along the front (+z), a
+            // one-storey wing back down the left, flat roofs.
+            hall(b, [0., 0.28], [1., 1., 0.44], Openings::Classrooms);
+            hall(b, [-0.29, -0.19], [0.42, 0.5, 0.62], Openings::Classrooms);
+            b.openings = Openings::Door;
+            b.block([0.18, 0., 0.48], [0.12, 0.48, 0.04], Wall);
+        }
+        Design::BoardSchool => {
+            // The three-storey brick school of the late 19th century: a long range under a
+            // hipped roof, a gabled wing across each end, a gabled bay with the door in the
+            // middle, and a ventilation cupola on the ridge.
+            b.block([0., 0., 0.], [0.94, 0.5, 0.76], Wall);
+            for x in [-0.385, 0.385] {
+                hall(b, [x, 0.], [0.22, 0.503, 1.], Openings::Classrooms);
+                roof(b, [x, 0.], [0.229, 0.996], [0.5, 0.745]);
+            }
+            b.block([0., 0., 0.], [0.17, 0.506, 0.9], Wall);
+            roof(b, [0., 0.], [0.179, 0.896], [0.502, 0.69]);
+            b.openings = Openings::None;
+            b.hip([0.93, 0.8], [0.7, 0.02], 0.495, 0.7, Roof);
+            b.block([0., 0.62, 0.], [0.05, 0.24, 0.11], Wall);
+            b.hip([0.062, 0.136], [0.004, 0.008], 0.855, 1., Roof);
+            b.openings = Openings::ShelterDoor;
+            b.block([0., 0., 0.455], [0.07, 0.13, 0.03], Wall);
+        }
+        Design::WoodenSchool => {
+            // Japan's timber school: two long storeys of windows under a hipped roof of tile, a
+            // gabled porch in the middle of the front.
+            hall(b, [0., -0.05], [0.98, 0.667, 0.8], Openings::Classrooms);
+            b.openings = Openings::None;
+            let mut hip = Builder::default();
+            hip.hip([1., 0.88], [0.84, 0.02], 0.655, 1., Roof);
+            b.append(hip, 0., -0.05);
+            roof(b, [0., 0.415], [0.12, 0.168], [0.36, 0.53]);
+            b.openings = Openings::ShelterDoor;
+            b.block([0., 0., 0.405], [0.1, 0.366, 0.14], Wall);
+        }
+        Design::SchoolFront => {
+            // A flat-roofed range with an entrance bay a little proud of each long side, as the
+            // maps don't say which side it is on.
+            b.block([0., 0., 0.], [1., 1., 0.95], Wall);
+            for z in [-0.47, 0.47] {
+                hall(b, [0., z], [0.11, 0.985, 0.06], Openings::Door);
+            }
+        }
+        _ => b.block([0.; 3], [1.; 3], Wall),
+    }
+    b.openings = Openings::None;
+}
+
 /// A suburb's civic lot's building (`civic`): a strip mall, a school, a chapel, a filling
 /// station or a hospital; or a mapped building in a cemetery or a park (`building_uses`): a tomb, or
 /// a park's pavilion.
@@ -533,16 +617,6 @@ fn civic(design: Design, b: &mut Builder) {
             b.openings = Openings::None;
             b.block([0., 0.58, 0.41], [1., 0.06, 0.18], Roof);
             b.block([0., 0.6, 0.48], [1., 0.4, 0.04], Roof);
-        }
-        School => {
-            // An L of classrooms: two storeys along the front (+z), a one-storey wing back
-            // down the left, flat roofs.
-            b.openings = Openings::Flats;
-            b.block([0., 0., 0.28], [1., 1., 0.44], Wall);
-            b.block([-0.29, 0., -0.19], [0.42, 0.56, 0.62], Wall);
-            b.openings = Openings::Door;
-            b.block([0.18, 0., 0.48], [0.12, 0.48, 0.04], Wall);
-            b.openings = Openings::None;
         }
         Chapel => {
             // A gabled hall, its ridge along its length, a square tower and steeple at its
@@ -596,6 +670,7 @@ fn civic(design: Design, b: &mut Builder) {
             b.block([0.2, 0.8, 0.], [0.08, 0.2, 0.5], Wall);
             b.block([0., 0.8, 0.], [0.32, 0.2, 0.08], Wall);
         }
+        School | BoardSchool | WoodenSchool | SchoolFront | SchoolWing => school(design, b),
         Hospital => {
             // A suburb's general hospital (`civic`): a long ward wing of four or five
             // storeys along the front (+z), a taller block of wards rising behind its middle,
@@ -810,9 +885,10 @@ pub fn mesh(design: Design) -> Mesh {
         Brownstone | MarbleRowhouse => return super::brownstone(design, false),
         TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
         | ParishChurch => return super::town_house(design, false),
-        StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
+        StripMall | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
         | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
-        | WaterTower | RoofWaterTower | RoofBadgir => civic(design, &mut b),
+        | WaterTower | RoofWaterTower | RoofBadgir | School | BoardSchool | WoodenSchool
+        | SchoolFront | SchoolWing => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

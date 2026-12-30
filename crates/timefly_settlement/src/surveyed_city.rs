@@ -126,6 +126,7 @@ pub fn as_surveyed(
             // Its real playgrounds, churches and stations are in the survey.
             play: None,
             hospital: None,
+            school: None,
             worship: None,
             station: None,
             water_tower: false,
@@ -160,6 +161,7 @@ mod tests {
             atlas: None,
             play: None,
             hospital: None,
+            school: None,
             worship: Some(timefly_core::settlement::architecture::Design::Factory),
             station: None,
             water_tower: true,

@@ -505,6 +505,7 @@ mod tests {
             atlas: None,
             play: None,
             hospital: None,
+            school: None,
             worship: None,
             station: None,
             water_tower: false,

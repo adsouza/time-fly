@@ -128,6 +128,9 @@ pub enum Openings {
     /// The foundation of a building on a slope ([`foundation_mesh`]): no openings, and concrete
     /// under a modern kit's.
     Foundation = 30,
+    /// A school's walls: a broad bank of windows to each classroom, on storeys of about four
+    /// metres of the whole form's height, whatever its kit's houses have.
+    Classrooms = 31,
 }
 
 /// A face's part, for its surface.
@@ -2343,6 +2346,42 @@ mod tests {
                 }
             }
             assert!(checked > 0, "{name}");
+        }
+    }
+
+    /// A school's walls end on a whole storey of its classroom windows (`settlement.wesl` lays
+    /// them about four metres apart on the form's whole height) at every height it is built.
+    #[test]
+    fn a_schools_eaves_stand_on_a_whole_storey() {
+        for (design, heights) in [
+            (Design::School, [7.0, 8.0]),
+            (Design::BoardSchool, [22.5, 25.5]),
+            (Design::WoodenSchool, [10.8, 11.8]),
+            (Design::SchoolFront, [12.0, 16.0]),
+            (Design::SchoolWing, [4.0, 24.0]),
+        ] {
+            let mesh = regional::mesh(design);
+            let p = attribute3(&mesh, Mesh::ATTRIBUTE_POSITION);
+            let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+            else {
+                panic!("no colours")
+            };
+            let mut walls = 0;
+            for (at, c) in p.iter().zip(c) {
+                if (c[2] * 255.0).round() as u8 != Openings::Classrooms as u8 {
+                    continue;
+                }
+                walls += 1;
+                for height in heights {
+                    let storeys = at.y * (height / 4.0f32).round();
+                    let over = storeys - storeys.round();
+                    assert!(
+                        (-1e-3..0.05).contains(&over),
+                        "{design:?} {height}: {storeys}"
+                    );
+                }
+            }
+            assert!(walls >= 16, "{design:?}");
         }
     }
 

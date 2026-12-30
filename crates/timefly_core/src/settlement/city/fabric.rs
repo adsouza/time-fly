@@ -29,7 +29,8 @@
 //!   plaza kit, [`super::playgrounds::Era::Plaza`]), and a few of its districts give a block
 //!   to a hospital: wards of brick round a lawn court before [`WARD_HOSPITALS_UNTIL_CE`], a
 //!   pale block of wards after (Tony, 2026-12-18, "hospitals plus town-centre squares" for
-//!   the past stops).
+//!   the past stops). From [`schools::SCHOOLS_FROM_CE`] they give some to schools in their yards,
+//!   built as schools of its place and period were ([`schools`]; Tony, 2026-12-30).
 //! - **Temple cities**: a temple town whose car streets ring its great temple (Madurai,
 //!   Thanjavur, Kanchipuram, Kumbakonam: [`temple_town::CITY_TEMPLES`]) lays its houses in the
 //!   rings instead ([`rings`]): blocks of row houses back to back between car streets that
@@ -240,6 +241,7 @@ const STREAM_WATER_TOWER: u32 = 20;
 const STREAM_COURTS: u32 = 21;
 const STREAM_ROWS: u32 = 22;
 const STREAM_BACKS: u32 = 23;
+const STREAM_SCHOOL: u32 = 24;
 /// The buildings behind a town-house block's streets ([`GridLay::back_ranges`]): a frontage and
 /// a depth, the least clear ground on each side of a range, and their height as a share of a
 /// house's where houses are narrow (mews and workshops) and where they are wide (tenements).
@@ -310,6 +312,8 @@ pub struct District {
     /// A hospital in one of its blocks, and its design ([`Design::WardHospital`] or
     /// [`Design::Hospital`]).
     pub hospital: Option<Design>,
+    /// Its schools: their design, and how many of its blocks have one ([`schools`]).
+    pub school: Option<(Design, u8)>,
     /// A place of worship in one of its blocks (church, mosque, temple or synagogue).
     pub worship: Option<Design>,
     /// A fire or police station in one of its blocks.
@@ -447,6 +451,11 @@ impl District {
     /// Its side (m).
     pub fn side_m(&self) -> f64 {
         f64::from(self.cell_m) * f64::from(DISTRICT_CELLS)
+    }
+
+    /// The area of its built cells (km²).
+    pub fn built_km2(&self) -> f64 {
+        f64::from(self.mask.count_ones()) * f64::from(self.cell_m).powi(2) / 1e6
     }
 
     /// Whether cell `(ii, jj)` is built.
@@ -928,6 +937,9 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                         .flatten()
                 },
                 hospital: plain.then(|| hospital(style, year, seed)).flatten(),
+                school: (plain && !suburban)
+                    .then(|| schools::schools(style, year, [lat, lon], district.built_km2(), seed))
+                    .flatten(),
                 worship: (plain && !suburban)
                     .then(|| worship(style, year, lat, lon, seed))
                     .flatten(),
@@ -1013,6 +1025,7 @@ pub fn hospital(style: Style, year: YearCe, seed: u32) -> Option<Design> {
 }
 
 mod historic;
+pub mod schools;
 
 pub(in crate::settlement) fn has_historic_quarter_at(year: YearCe, lat: f64, lon: f64) -> bool {
     historic::district(year, lat, lon).is_some()
@@ -1217,6 +1230,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                         && matches!(fp.style, Style::Hippodamian | Style::Castrum),
                     play: None,
                     hospital: None,
+                    school: None,
                     worship: None,
                     station: None,
                     water_tower: false,
@@ -1295,6 +1309,10 @@ pub(in crate::settlement) fn layout_with_brownstones(
     let mut layout = finish(d, site, houses, block_of, &blocks);
     layout.playgrounds.extend(play);
     for b in &layout.buildings {
+        if schools::is_school(b.form) {
+            layout.grounds.push(schools::yard(b, schools::YARD_M));
+            continue;
+        }
         match Design::from_form(b.form) {
             Some(Design::WardHospital) => layout.grounds.push(ward_court(b)),
             Some(Design::FireStation | Design::PoliceStation) => {
@@ -1534,6 +1552,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         church_row,
         play,
         hospital,
+        schools: schools::spots(d, site, nv, lo, span),
         worship,
         station,
         water_tower,
@@ -1567,6 +1586,8 @@ struct GridLay<'s> {
     play: Option<(super::playgrounds::Era, u64, f64)>,
     /// The hospital still to place: its design and row (the first block it fits from there).
     hospital: Option<(Design, u64)>,
+    /// The schools still to place: the row each takes a block from, and how far along it (m).
+    schools: Vec<(u64, f64)>,
     /// The place of worship still to place: its design and preferred row.
     worship: Option<(Design, u64)>,
     /// The fire or police station still to place: its design and preferred row.
@@ -1659,6 +1680,7 @@ impl GridLay<'_> {
             || self.d.core < COURTS_CORE
             || b.brownstones
             || waiting.contains(&Some(b.row))
+            || self.schools.iter().any(|&(row, _)| row == b.row)
             || roll < 0.3
         {
             return vec![(b, along)];
@@ -1759,6 +1781,7 @@ impl GridLay<'_> {
         // A hospital or civic landmark takes its whole block: no houses round it.
         if kept_off.is_none()
             && (self.hospital(b)
+                || self.place_school(b)
                 || self.place_worship(b)
                 || self.place_station(b)
                 || self.place_water_tower(b))

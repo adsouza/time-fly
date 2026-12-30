@@ -1,5 +1,5 @@
 {
-  "buildings/modern/building_uses.bin": {"bytes": 1983011, "sha256": "3d90b433beee24b310719b0aa50e8966b28ef871a6e6bcdc7bb81c4fd481327d"},
+  "buildings/modern/building_uses.bin": {"bytes": 3892147, "sha256": "8ec36080161dac7dea336b93984d4615dabe87158f79512e9263cf0d67a90f3e"},
   "buildings/modern/cemeteries.bin": {"bytes": 325787, "sha256": "82bfe177e98130da2e1d3170b28caed8f6fc18842fc11c9882c3f7a5d5a111a3"},
   "buildings/modern/courts.bin": {"bytes": 957744, "sha256": "7a3d2069465c9a8ef44df687c005a46b6b887696dbbc5037c4b7fc13a4dab4ed"},
   "buildings/modern/grounds.bin": {"bytes": 4032376, "sha256": "5402d1f5a22d70aaa40ff9f81d0a0c279db8fdb8b78082a4b852b3abd4fcbd69"},

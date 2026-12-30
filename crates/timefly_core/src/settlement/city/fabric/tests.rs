@@ -72,6 +72,7 @@ fn full(style: Style) -> District {
         atlas: None,
         play: None,
         hospital: None,
+        school: None,
         worship: None,
         station: None,
         water_tower: false,
@@ -2144,4 +2145,162 @@ fn the_garden_suburb_countries_are_real() {
         assert!(cities.iter().any(|c| c.country == country), "{country}");
     }
     assert!(!builds_garden_suburbs("Thailand") && !builds_garden_suburbs("Kenya"));
+}
+
+/// Schools from 1870, so many to a square kilometre of built ground: brick with a cupola in
+/// Europe, timber in Japan, plain slabs from 1955 with some old ones left; few elsewhere until
+/// 1950, and none in a medieval town.
+#[test]
+fn schools_by_place_and_year() {
+    use schools::{EARLY_PER_KM2_ELSEWHERE, KEPT_SHARE, SCHOOLS_PER_KM2, schools};
+    const LONDON: [f64; 2] = [51.5, -0.1];
+    const TOKYO: [f64; 2] = [35.7, 139.75];
+    const LAGOS: [f64; 2] = [6.45, 3.4];
+    let n = 4_000u32;
+    // To a square kilometre, in districts of a small city's size and of a great one's.
+    let density = |style, year, at, design: Design| {
+        [0.25, 2.25].map(|km2| {
+            (0..n)
+                .filter_map(|s| schools(style, YearCe(year), at, km2, s * 7_919 + 3))
+                .filter(|(d, _)| *d == design)
+                .map(|(_, count)| f64::from(count))
+                .sum::<f64>()
+                / (f64::from(n) * km2)
+        })
+    };
+    let near = |got: [f64; 2], want: f64| {
+        for got in got {
+            assert!((got - want).abs() < 0.12, "{got} for {want}");
+        }
+    };
+    let kept = SCHOOLS_PER_KM2 * KEPT_SHARE;
+    for (style, year, at, design, want) in [
+        (
+            Style::Modern,
+            1900.0,
+            LONDON,
+            Design::BoardSchool,
+            SCHOOLS_PER_KM2,
+        ),
+        (
+            Style::Machi,
+            1929.0,
+            TOKYO,
+            Design::WoodenSchool,
+            SCHOOLS_PER_KM2,
+        ),
+        (
+            Style::Modern,
+            1900.0,
+            LAGOS,
+            Design::BoardSchool,
+            EARLY_PER_KM2_ELSEWHERE,
+        ),
+        (
+            Style::Metro,
+            1991.0,
+            TOKYO,
+            Design::SchoolFront,
+            SCHOOLS_PER_KM2,
+        ),
+        (
+            Style::Metro,
+            1991.0,
+            LAGOS,
+            Design::SchoolFront,
+            SCHOOLS_PER_KM2,
+        ),
+        (Style::Metro, 1991.0, LONDON, Design::BoardSchool, kept),
+        (
+            Style::Metro,
+            1991.0,
+            LONDON,
+            Design::SchoolFront,
+            SCHOOLS_PER_KM2 - kept,
+        ),
+        (Style::Modern, 1857.0, LONDON, Design::BoardSchool, 0.0),
+        (Style::Medieval, 1900.0, LONDON, Design::BoardSchool, 0.0),
+    ] {
+        near(density(style, year, at, design), want);
+    }
+}
+
+/// A great city's district lays most of its schools, apart from each other.
+#[test]
+fn a_big_districts_schools_stand_apart() {
+    let (mut laid, mut wanted) = (0, 0);
+    for seed in 0..6 {
+        let d = District {
+            school: Some((Design::BoardSchool, 3)),
+            cell_m: 300.0,
+            ..full(Style::Modern)
+        };
+        let l = layout(d, &site(Style::Modern, d, 900 + seed));
+        let at: Vec<_> = l
+            .buildings
+            .iter()
+            .filter(|b| schools::is_school(b.form))
+            .map(|b| b.footprint.centre)
+            .collect();
+        for (i, a) in at.iter().enumerate() {
+            for b in &at[..i] {
+                let apart = (a[0] - b[0]).hypot(a[1] - b[1]);
+                assert!(apart > 200.0, "{seed}: {apart} m");
+            }
+        }
+        laid += at.len();
+        wanted += 3;
+    }
+    assert!(laid + 2 >= wanted, "{laid} of {wanted}");
+}
+
+/// A district's school takes a block of its own on built ground, in a yard inside the block,
+/// with houses round it and none in its yard.
+#[test]
+fn a_districts_school_stands_in_its_yard() {
+    use crate::settlement::city::playgrounds::overlaps;
+    for (style, design) in [
+        (Style::Modern, Design::BoardSchool),
+        (Style::Grid, Design::BoardSchool),
+        (Style::Colonial, Design::BoardSchool),
+        (Style::Machi, Design::WoodenSchool),
+        (Style::Metro, Design::SchoolFront),
+    ] {
+        let mut laid = 0;
+        for seed in 0..8 {
+            let d = District {
+                school: Some((design, 1)),
+                ..full(style)
+            };
+            let l = layout(d, &site(style, d, 700 + seed));
+            let built: Vec<_> = l
+                .buildings
+                .iter()
+                .filter(|b| schools::is_school(b.form))
+                .collect();
+            let [b] = built[..] else {
+                assert!(built.is_empty(), "{style:?} {seed}: {}", built.len());
+                continue;
+            };
+            laid += 1;
+            assert_eq!(b.form, design.form());
+            assert!(b.footprint.half[0] > b.footprint.half[1]);
+            let yards: Vec<_> = l
+                .grounds
+                .iter()
+                .filter(|g| g.rect.centre == b.footprint.centre)
+                .collect();
+            let [yard] = yards[..] else {
+                panic!("{style:?} {seed}: {} yards", yards.len());
+            };
+            for house in l.buildings.iter().filter(|h| h.form != b.form) {
+                assert!(
+                    !overlaps(&yard.rect, &house.footprint, -0.05),
+                    "{style:?} {seed}: a house in the yard"
+                );
+            }
+            assert!(l.buildings.len() > 50, "{style:?} {seed}");
+        }
+        assert!(laid >= 6, "{style:?}: {laid} of 8");
+    }
 }

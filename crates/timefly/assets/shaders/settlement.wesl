@@ -171,6 +171,11 @@ const MARBLE_STEP: u32 = 29u;
 // The foundation of a building on a slope (`meshes::foundation_mesh`), and its weathered concrete.
 const FOUNDATION: u32 = 30u;
 const FOUNDATION_CONCRETE: vec3<f32> = vec3<f32>(0.30, 0.285, 0.26);
+// A school's walls (`Openings::Classrooms`): one broad bank of windows to a classroom, its width
+// and its storey's height (m), and how many of its lamps burn at night beside a home's.
+const CLASSROOMS: u32 = 31u;
+const CLASSROOM_M: vec2<f32> = vec2<f32>(7.6, 4.0);
+const CLASSROOMS_LIT: f32 = 0.2;
 // Baltimore County marble, scrubbed.
 const STEP_MARBLE = vec3<f32>(0.60, 0.585, 0.54);
 // The top of a marble-stepped house's stoop and basement, as a share of its height
@@ -822,6 +827,7 @@ fn window_light(at: vec2<u32>, seed: u32, seen: f32, grouped: f32, night: f32) -
 fn facade_colour(
     p: vec2<f32>, half: f32, height: f32, w: vec2<f32>, seed: u32,
     tower: bool, house: bool, front: bool, wall: vec3<f32>, balcony: u32, block: bool,
+    classes: bool,
 ) -> Facade {
     let span = 2.0 * half;
     let h = select(height, height * 0.75, house);
@@ -829,8 +835,9 @@ fn facade_colour(
         return Facade(wall, 0.0, vec3<f32>(0.0));
     }
     let style = pcg(seed ^ 0x3c6ef372u);
-    let bays = select(max(1.0, round(span / select(3.25, 1.55, tower))), 7.0, balcony != 0u);
-    let floors = max(1.0, round(h / select(3.1, 3.6, tower)));
+    let room = select(select(vec2<f32>(3.25, 3.1), vec2<f32>(1.55, 3.6), tower), CLASSROOM_M, classes);
+    let bays = select(max(1.0, round(span / room.x)), 7.0, balcony != 0u);
+    let floors = max(1.0, round(h / room.y));
     let pitch = vec2<f32>(span / bays, h / floors);
     let uv = vec2<f32>(p.x + half, p.y) / pitch;
     let pixel = w / pitch;
@@ -841,14 +848,15 @@ fn facade_colour(
     let groups = pixel / vec2<f32>(WINDOW_GROUP);
     let light = window_light(vec2<u32>(bay, floor_id), seed,
         1.0 - smoothstep(0.4, 1.1, max(pixel.x, pixel.y)),
-        1.0 - smoothstep(0.3, 1.2, max(groups.x, groups.y)), night_here());
+        1.0 - smoothstep(0.3, 1.2, max(groups.x, groups.y)), night_here())
+        * select(1.0, CLASSROOMS_LIT, classes);
 
     // Punched windows, wider ribbon windows, or a glazed curtain wall.
-    let wide = !house && h > 8.0 && (style & 4u) != 0u;
+    let wide = !house && !classes && h > 8.0 && (style & 4u) != 0u;
     let sliding = balcony != 0u && floor_id > 0u && (bay == 1u || bay == 5u);
-    let margin = select(select(0.215, 0.105, wide || sliding), 0.04, tower);
+    let margin = select(select(select(0.215, 0.105, wide || sliding), 0.04, tower), 0.09, classes);
     let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);
-    let head = select(0.82, 0.94, tower);
+    let head = select(select(0.82, 0.94, tower), 0.88, classes);
     let across = filtered_band(uv.x, pixel.x, 1.0, margin, 1.0 - margin);
     let up = filtered_band(uv.y, pixel.y, 1.0, select(sill, 0.055, sliding), head);
     let cover = across * up;
@@ -872,7 +880,13 @@ fn facade_colour(
     }
     // Dark reveals and a light sill. The centre bar stays inside the glass.
     let reveal = filtered_band(uv.y, pixel.y, 1.0, head - 0.065, head);
-    let bar = filtered_band(uv.x, pixel.x, 1.0, 0.486, 0.514);
+    var bar = filtered_band(uv.x, pixel.x, 1.0, 0.486, 0.514);
+    if classes {
+        // Six lights to a classroom's bank, and a rail under its top lights.
+        bar = filtered_band(6.0 * (uv.x - margin) / (1.0 - 2.0 * margin) + 0.5,
+            6.0 * pixel.x, 1.0, 0.455, 0.545);
+        bar = max(bar, filtered_band(uv.y, pixel.y, 1.0, 0.655, 0.675));
+    }
     let glass_share = clamp(cover - bar * up, 0.0, 1.0);
     var glass = GLASS * vec3<f32>(0.78, 0.92, 1.06) * (1.0 + detail * (pane - 0.42) * 1.5);
     glass *= 1.0 - 0.65 * reveal;
@@ -1317,7 +1331,9 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let urban = facade == FACADE_WINDOWS || facade == FACADE_GLAZED;
     let house = (urban || facade == FACADE_HOUSE) && u32(in.part.x) == 0u && (code == 1u || code == 2u || code == AERIAL_WALL);
     let balcony = select(0u, code, code == RECESSED || code == PROJECTING);
-    let modern = balcony != 0u || house || (urban && !town
+    // A school's classroom windows are its own, whatever its kit's houses have.
+    let classes = code == CLASSROOMS && u32(in.part.x) == 0u && abs(face.y) < 0.5;
+    let modern = classes || balcony != 0u || house || (urban && !town
         && (block || code == 5u || code == 6u) && code != FOUNDATION && abs(face.y) < 0.5);
     var o = vec2<f32>(0.0);
     @if(!SETTLEMENT_BLOCK) {
@@ -1346,7 +1362,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     @if(SETTLEMENT_BLOCK)
     var base = mean_colour;
     let flat_mix = select(0.0, flat_share(facade, u32(layer)), roof && face.y > 0.97);
-    if flat_mix > 0.0 && (code >= STREET_BLOCK || code == OPENINGS_CITY_BLOCK) {
+    if flat_mix > 0.0 && code != CLASSROOMS && (code >= STREET_BLOCK || code == OPENINGS_CITY_BLOCK) {
         // A whole block's roofs: their mean, for the houses' own to vary.
         base = mix(mean_colour, FLAT_ROOFS_MEAN, flat_mix);
     } else if flat_mix > 0.0 {
@@ -1366,9 +1382,10 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         lamps = church_light(stained, night_here());
     }
     if modern {
-        let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
+        let tower = !house && !classes && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
         let finish = facade_colour(in.face_m, in.openings.y, in.openings.z,
-            max(face_w, vec2<f32>(1e-3)), seed, tower, house, code == 1u, albedo, balcony, block);
+            max(face_w, vec2<f32>(1e-3)), seed, tower, house, code == 1u, albedo, balcony, block,
+            classes);
         albedo = finish.colour;
         glazing = finish.glazing;
         lamps = finish.light;
@@ -1449,7 +1466,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         albedo = base * finish_tint(plot, false);
         if facade > 0u {
             let finish = facade_colour(in.face_m, in.openings.y, in.openings.z, w, plot, false,
-                false, false, albedo * wall_hue(plot, facade, u32(layer)), 0u, true);
+                false, false, albedo * wall_hue(plot, facade, u32(layer)), 0u, true, false);
             albedo = finish.colour;
             lamps = finish.light;
         } else {

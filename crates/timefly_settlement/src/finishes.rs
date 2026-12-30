@@ -64,7 +64,9 @@ impl Finish {
         Some(match d {
             TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
             | ParishChurch | MayaHouse | MayaRange | ShopHouse | FalseFront | FrontierHotel
-            | Saloon | Livery | HitchingRail => return None,
+            | Saloon | Livery | HitchingRail | BoardSchool | SchoolFront | SchoolWing => {
+                return None;
+            }
             // The white-painted church of a timber town.
             Chapel if kit == FRONTIER => return None,
             Hayrick | Barn | Granary | Stockyard | Minka | Longhouse | WoodlandHouse | Stave
@@ -72,7 +74,7 @@ impl Finish {
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,
             Palace | Pavilion | Gatehouse => Self::Gold,
             Torii | Shrine | Pagoda | TempleHall => Self::Vermilion,
-            PalaceGate | Meru | RoofWaterTower => Self::Cedar,
+            PalaceGate | Meru | RoofWaterTower | WoodenSchool => Self::Cedar,
             Iwan => Self::Celadon,
             Mosque => Self::of_mosque(kit),
             Ottoman => Self::Granite,

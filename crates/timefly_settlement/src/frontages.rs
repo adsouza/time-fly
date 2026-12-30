@@ -9,6 +9,8 @@ use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::lookup::examined;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::city::civic::Ground;
+use timefly_core::settlement::city::fabric::schools;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
 use timefly_core::settlement::layout::{
     FORM_MOUND, FORM_PALISADE, FORM_SPHERE, FormId, OrientedRect,
@@ -94,6 +96,28 @@ impl StreetFrontages {
         ids.into_iter().map(|i| {
             let s = self.streets[i];
             (s.a, s.b, s.half)
+        })
+    }
+
+    /// The yaw of a lot at `p` whose front faces the nearest street within `reach` of it.
+    fn along(&self, p: DVec2, reach: f64) -> Option<f64> {
+        let (_, foot, a, b) = self
+            .beside(p, reach)
+            .map(|(a, b, _)| {
+                let d = b - a;
+                let foot = a + d * ((p - a).dot(d) / d.length_squared()).clamp(0.0, 1.0);
+                (p.distance(foot), foot, a, b)
+            })
+            .filter(|&(gap, ..)| gap <= reach)
+            .min_by(|a, b| a.0.total_cmp(&b.0))?;
+        let axis = (b - a).normalize();
+        let yaw = (-axis.y).atan2(axis.x);
+        // A lot's front is its local +z: (sin yaw, cos yaw).
+        let front = DVec2::new(yaw.sin(), yaw.cos());
+        Some(if (foot - p).dot(front) < 0.0 {
+            yaw + std::f64::consts::PI
+        } else {
+            yaw
         })
     }
 
@@ -404,6 +428,8 @@ pub struct StreetFit {
     moved: SurveyGround,
     /// The distant blocks placed so far.
     built: SurveyGround,
+    /// Whether its schools have their lots ([`StreetFit::settle_schools`]).
+    schooled: bool,
 }
 impl StreetFit {
     pub fn eligible(site: &Site, streets: &StreetFrontages, year: YearCe) -> bool {
@@ -442,6 +468,8 @@ impl StreetFit {
             for b in &houses {
                 if !stays_put(b) {
                     dealt.push(*b);
+                } else if schools::is_school(b.form) {
+                    // It finds its lot before any house does.
                 } else if let Some(b) = carry.building(basis, b) {
                     keep_lot(&mut occupied, &b.footprint);
                 }
@@ -475,6 +503,7 @@ impl StreetFit {
             occupied,
             moved: SurveyGround::default(),
             built: SurveyGround::default(),
+            schooled: false,
         }
     }
     pub fn step(
@@ -483,6 +512,9 @@ impl StreetFit {
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
+        if !std::mem::replace(&mut self.schooled, true) {
+            self.settle_schools(survey, basis);
+        }
         if self.step_fronts(survey, basis, budget) {
             return false;
         }
@@ -552,6 +584,85 @@ impl StreetFit {
             self.drop_broken_rows();
         }
         done
+    }
+
+    /// Gives each school a lot clear of the mapped streets and buildings, the nearest within
+    /// [`SCHOOL_REACH_M`] of where its district laid it, turned to that spot's street, before
+    /// any house is placed. Laid out blind, most stood across a mapped street and were left out.
+    /// One with no lot stays where it was laid, for the seating to judge.
+    fn settle_schools(&mut self, survey: &crate::survey::Survey, basis: &FrameBasis) {
+        for k in 0..self.houses.len() {
+            let b = self.houses[k];
+            if !schools::is_school(b.form) {
+                continue;
+            }
+            let Some(laid) = self.carry.building(basis, &b).map(|v| v.footprint) else {
+                continue;
+            };
+            let Some((lot, margin)) = self.school_lot(survey, basis, laid) else {
+                self.occupy(&laid, false);
+                continue;
+            };
+            let Some(footprint) = self.carry.local_footprint(basis, &lot) else {
+                continue;
+            };
+            let moved = Building { footprint, ..b };
+            let at = |g: &Ground| {
+                DVec2::from(g.rect.centre).distance(DVec2::from(b.footprint.centre)) < 0.01
+            };
+            if let Some(yard) = self.layout.grounds.iter_mut().find(|g| at(g)) {
+                *yard = schools::yard(&moved, margin);
+            }
+            self.houses[k] = moved;
+            let kept = widened(&lot, margin);
+            self.occupy(&kept, true);
+            for half in guard(&kept) {
+                self.built.insert(half);
+            }
+        }
+    }
+
+    /// The nearest lot to `laid` with room for a school, and how wide (m) its yard is there.
+    fn school_lot(
+        &self,
+        survey: &crate::survey::Survey,
+        basis: &FrameBasis,
+        laid: OrientedRect,
+    ) -> Option<(OrientedRect, f64)> {
+        // Square by square: one look at a whole yard reads every sliver of paving round it.
+        let clear = |r: &OrientedRect| {
+            !survey.ground.overlaps(r)
+                && !survey.lanes.overlaps(r)
+                && !survey.blocks.overlaps(r)
+                && !self.occupied.overlaps(r)
+        };
+        let free = |r: &OrientedRect| self.within_site(basis, r) && squares(r).all(|r| clear(&r));
+        SCHOOL_SHRINK.into_iter().find_map(|k| {
+            let half = [laid.half[0] * k, laid.half[1]];
+            school_spots(laid.centre.into()).find_map(|p| {
+                let street = survey.streets.along(p, SCHOOL_STREET_M);
+                [street, Some(laid.yaw)]
+                    .into_iter()
+                    .flatten()
+                    .find_map(|yaw| {
+                        let lot = OrientedRect {
+                            centre: p.to_array(),
+                            half,
+                            yaw,
+                        };
+                        let [least, most] = [schools::LEAST_YARD_M, schools::YARD_M];
+                        if !free(&widened(&lot, least)) {
+                            return None;
+                        }
+                        let margin = if free(&widened(&lot, most)) {
+                            most
+                        } else {
+                            least
+                        };
+                        Some((lot, margin))
+                    })
+            })
+        })
     }
 
     /// The pieces distant block `b`, laid at `original`, is tried again in: cut along the street
@@ -756,6 +867,55 @@ impl StreetFit {
             lone.next_if_eq(&(k - 1)).is_none()
         });
     }
+}
+
+/// How far (m) a school may move from where its district laid it, in steps of how much, the
+/// street it turns to, and the shares of its length it is tried at.
+const SCHOOL_REACH_M: f64 = 160.0;
+const SCHOOL_STEP_M: f64 = 16.0;
+const SCHOOL_STREET_M: f64 = 60.0;
+const SCHOOL_SHRINK: [f64; 2] = [1.0, 0.7];
+const SCHOOL_SQUARE_M: f64 = 20.0;
+
+/// `centre` and the spots round it a school is tried at, the nearest first.
+fn school_spots(centre: DVec2) -> impl Iterator<Item = DVec2> {
+    let n = (SCHOOL_REACH_M / SCHOOL_STEP_M) as i32;
+    let mut spots: Vec<_> = (-n..=n)
+        .flat_map(|i| (-n..=n).map(move |j| (i * i + j * j, i, j)))
+        .filter(|&(d, ..)| d <= n * n)
+        .collect();
+    spots.sort_unstable();
+    spots
+        .into_iter()
+        .map(move |(_, i, j)| centre + DVec2::new(i.into(), j.into()) * SCHOOL_STEP_M)
+}
+
+/// `r` with a margin of `by` m all round.
+fn widened(r: &OrientedRect, by: f64) -> OrientedRect {
+    OrientedRect {
+        half: r.half.map(|h| h + by),
+        ..*r
+    }
+}
+
+/// `r` cut into pieces of at most [`SCHOOL_SQUARE_M`] on a side.
+fn squares(r: &OrientedRect) -> impl Iterator<Item = OrientedRect> {
+    let r = *r;
+    let [nu, nv] = r.half.map(|h| (2.0 * h / SCHOOL_SQUARE_M).ceil() as u32);
+    let half = [r.half[0] / f64::from(nu), r.half[1] / f64::from(nv)];
+    let (s, c) = r.yaw.sin_cos();
+    (0..nu * nv).map(move |k| {
+        let at = |n: u32, half: f64, whole: f64| f64::from(2 * n + 1) * half - whole;
+        let (u, v) = (
+            at(k % nu, half[0], r.half[0]),
+            at(k / nu, half[1], r.half[1]),
+        );
+        OrientedRect {
+            centre: [r.centre[0] + u * c + v * s, r.centre[1] - u * s + v * c],
+            half,
+            yaw: r.yaw,
+        }
+    })
 }
 
 /// The size a distant block is tried at before it is cut in pieces, which cost more to draw.
