@@ -90,10 +90,14 @@ const TRIES: u32 = 24;
 /// to rear up in.
 const DEEP: [f64; 2] = [0.56, 2.4];
 const BEST: [f64; 2] = [1.15, 1.7];
+/// In a pool too shallow for a full-grown pod lives one of small cows, down to this share of its
+/// length.
+const SMALL: f64 = 0.78;
 /// The narrowest river (m, half its width) a pod lives in.
 const RIVER_M: f64 = 7.0;
-/// They keep within this far (m) of the shore: they go up it at dusk to graze.
-const SHORE_M: f64 = 60.0;
+/// They keep within the last of these (m) of the shore: they go up it at dusk to graze. A lake's
+/// bed falls off so gently that its pools lie far out.
+const SHORES_M: [f64; 4] = [30.0, 60.0, 120.0, 200.0];
 /// The water falls less than this (m) across a pool.
 const FALL_M: f64 = 0.06;
 /// They stay this far (m) under the surface as they dance.
@@ -179,7 +183,7 @@ fn settle(kind: Hippo, home: DVec2, seed: u32, land: &Land) -> Option<Pod> {
         Water::River { half_width_m } if half_width_m >= RIVER_M => {}
         _ => return None,
     }
-    let deep = |w: &Wet| (DEEP[0]..=DEEP[1]).contains(&(w.depth_m / long_m));
+    let deep = |w: &Wet| (SMALL * DEEP[0]..=DEEP[1]).contains(&(w.depth_m / long_m));
     if !deep(&here) {
         return None;
     }
@@ -187,8 +191,8 @@ fn settle(kind: Hippo, home: DVec2, seed: u32, land: &Land) -> Option<Pod> {
         let turn = TAU / f64::from(ways);
         (0..ways).map(move |k| home + r * DVec2::from_angle(turn * f64::from(k)))
     };
-    let ashore = |r| round(r, 8).any(|p| (land.water)(p).is_none());
-    if !ashore(SHORE_M) && !ashore(0.5 * SHORE_M) {
+    let ashore = |r: f64| round(r, 8).any(|p| (land.water)(p).is_none());
+    if !SHORES_M.into_iter().any(ashore) {
         return None;
     }
     // The least water over a round pool, if it is one.
@@ -206,6 +210,7 @@ fn settle(kind: Hippo, home: DVec2, seed: u32, land: &Land) -> Option<Pod> {
         let depth_m = least(OUT * ring_m + 0.65 * long_m)?;
         Some((count, ring_m, depth_m))
     })?;
+    let long_m = long_m * (depth_m / (DEEP[0] * long_m)).min(1.0);
     let members = (0..count).map(|k| {
         let own = unit(seed, 40 + k as u32);
         let calf = k + 1 == count && count >= WITH_CALF;
@@ -812,11 +817,36 @@ mod tests {
             let calves = pod.members.iter().filter(|m| m.long_m < 2.5).count();
             assert_eq!(calves, usize::from(pod.members.len() >= WITH_CALF));
         }
+        // Small cows in the shallows.
+        let small = on_river(1.65, 25.0, LUANGWA);
+        assert!(small.len() > 20, "{}", small.len());
+        let grown = small.iter().flat_map(|pod| &pod.members[..pod.grown()]);
+        assert!(grown.into_iter().all(|m| (2.5..3.1).contains(&m.long_m)));
         // A brook, a puddle, an abyss, and a river of France.
         assert!(on_river(4.5, 5.0, LUANGWA).is_empty());
         assert!(on_river(1.0, 25.0, LUANGWA).is_empty());
         assert!(on_river(12.0, 25.0, LUANGWA).is_empty());
         assert!(on_river(4.5, 25.0, [47.0, 2.0]).is_empty());
+    }
+
+    #[test]
+    fn a_lake_that_falls_off_gently_has_pods_along_its_shore() {
+        // The shore at z = 0, and a metre more water every 40 m out.
+        let wet = |p: DVec2| {
+            (p.y > 0.0).then_some(Wet {
+                water: Water::Lake,
+                level_m: LEVEL_M,
+                depth_m: p.y / 40.0,
+            })
+        };
+        let land = Land {
+            spot: &|_| spot(LUANGWA[0], LUANGWA[1], YearsBp(0.0)),
+            water: &wet,
+        };
+        let tiles = (0..40).flat_map(|x| (0..6).map(move |y| IVec2::new(x, y)));
+        let pods: Vec<Pod> = tiles.filter_map(|tile| super::pod(tile, &land)).collect();
+        assert!(pods.len() > 15, "{}", pods.len());
+        assert!(pods.iter().all(|pod| pod.home.z <= 200.0));
     }
 
     #[test]
@@ -848,7 +878,7 @@ mod tests {
 
     #[test]
     fn a_dancers_feet_are_on_the_bed_and_it_never_breaks_the_surface() {
-        for deep_m in [2.1, 2.8, 3.6, 5.5] {
+        for deep_m in [1.65, 2.1, 2.8, 3.6, 5.5] {
             let bed = |p: DVec2| Some(LEVEL_M - deep_m - 0.2 * (0.1 * p.x).sin().powi(2));
             for pod in on_river(deep_m, 30.0, LUANGWA).iter().take(4) {
                 for (i, me) in pod.members.iter().enumerate() {
