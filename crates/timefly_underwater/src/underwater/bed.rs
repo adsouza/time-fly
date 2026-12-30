@@ -18,6 +18,7 @@ use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::terrain::LodSettings;
 
+use super::current::is_brisk;
 use super::submerged::{SubmergedMaterial, submerged_material};
 use crate::application::dive::{DiveState, WaterHere, Waters};
 use crate::application::flight::FlyEye;
@@ -106,7 +107,7 @@ pub(super) fn read_bed(
     };
     let p = DVec2::new(spot.pos_m.x, spot.pos_m.z);
     let waters = Waters::new(&region.grid, None, p).with_canals(canals.as_deref());
-    let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, p.x, p.y));
+    let brisk = is_brisk(&waters, terrain.as_deref(), p);
     let ground = ground_round(&waters, p, brisk, sky.as_deref());
     let next = match bed.0 {
         // The ripples keep the way they had when the nymph came down.
