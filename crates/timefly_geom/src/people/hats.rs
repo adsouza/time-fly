@@ -49,6 +49,8 @@ pub enum Hat {
     Mask,
     /// A rubber cap to swim in, tight on the skull.
     Bathing,
+    /// A cyclist's: ribs of foam with air between them.
+    CycleHelmet,
 }
 
 /// How high on the skull most hats' edges are.
@@ -371,6 +373,7 @@ pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
             fit.turned(l.of(colour), &dome(0.086));
             fit.peak(l.of(band), 0.085);
         }
+        Hat::CycleHelmet => cycle_helmet(l, &fit, colour, band),
         Hat::Helmet => {
             helmet(l, &skull, &fit, colour);
             fit.peak(l.on(Surface::Plain, band), 0.062);
@@ -380,6 +383,46 @@ pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
             cage(l, &skull, band);
         }
     }
+}
+
+/// Ribs from the brow over to the back, a dark shell under them, and a band round it all.
+fn cycle_helmet(l: &mut Layers, fit: &Fit, colour: Rgb, dark: Rgb) {
+    let half = Vec3::new(fit.r * fit.long + 0.024, 0.118, fit.r + 0.014);
+    let foot = fit.foot - Vec3::Y * 0.004;
+    // How far it is over its edge `x` along and `z` across it (-1 to 1).
+    let over = |x: f32, z: f32, size: f32| {
+        let up = (1.0 - x * x - z * z).max(0.0).sqrt();
+        foot + Vec3::new(x, up, z) * half * size
+    };
+    let rib = |[from, to]: [f32; 2], size: f32| {
+        move |u: f32, v: f32| {
+            let z = from + (to - from) * u;
+            let end = (1.0 - z * z).max(0.0).sqrt();
+            over(end * (PI * v).cos(), z, size)
+        }
+    };
+    let [rows, _] = l.grid([10, 4]);
+    let shell = l.on(Surface::Plain, dark);
+    shell.sheet(rows, 6, rib([1.0, -1.0], 0.95));
+    let foam = l.on(Surface::Plain, colour);
+    for k in -2_i8..=2 {
+        let middle = 0.36 * f32::from(k);
+        foam.sheet(rows, 2, rib([middle + 0.12, middle - 0.12], 1.0));
+    }
+    let rim = [
+        [0.004, 0.034],
+        [0.018, 0.03],
+        [0.018, -0.004],
+        [0.0, -0.006],
+    ];
+    let rim = rim.map(|[out, y]| [out, y - 0.004]);
+    Fit {
+        foot: fit.foot,
+        r: fit.r,
+        long: fit.long * 1.03,
+        sides: fit.sides,
+    }
+    .turned(foam, &rim);
 }
 
 /// A round crown this high.
@@ -529,8 +572,9 @@ fn ruff(l: &mut Layers, skull: &Skull, colour: Rgb) {
 /// A cowl: over the crown, round the face and down on the shoulders.
 fn hood(l: &mut Layers, skull: &Skull, colour: Rgb) {
     let point = |round: f32, share: f32, off: f32| cowl(skull, round, share, off);
+    let (down, about) = if l.is_far() { (6, 16) } else { (8, 22) };
     let cloth = l.of(colour);
     let round = |u: f32| TAU * u - PI;
-    cloth.sheet(8, 22, |u, v| point(round(u), v, 0.034));
-    cloth.sheet(1, 22, |u, v| point(round(u), 1.0, 0.034 - 0.024 * v));
+    cloth.sheet(down, about, |u, v| point(round(u), v, 0.034));
+    cloth.sheet(1, about, |u, v| point(round(u), 1.0, 0.034 - 0.024 * v));
 }

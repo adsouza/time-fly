@@ -25,6 +25,7 @@ pub mod buses;
 pub mod campfires;
 mod courts;
 mod crowds;
+pub mod cyclists;
 mod darks;
 pub mod docks;
 pub mod farm_work;
@@ -48,6 +49,7 @@ pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 pub mod power;
+mod road_surfaces;
 pub mod roads;
 mod shop_paint;
 mod shop_signs;
@@ -161,6 +163,7 @@ impl Plugin for SettlementPlugin {
                 campfires::CampfiresPlugin,
             ))
             .init_resource::<buses::Buses>()
+            .init_resource::<cyclists::Cyclists>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()
             .init_resource::<docks::Docks>()
@@ -173,6 +176,7 @@ impl Plugin for SettlementPlugin {
                 (
                     buses::drive,
                     buses::spin,
+                    cyclists::ride,
                     trucks::drive,
                     docks::work,
                     farm_work::drive,

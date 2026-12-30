@@ -108,10 +108,18 @@ impl Drawn<'_> {
         let at = |i: usize| from + (to - from) * i as f64 / steps as f64;
         let mut pieces = Vec::new();
         let ground = StreetGround::new(self, &survey.shore);
+        // What people ride at one height over the path: where it starts, and how high.
+        let mut ridden: Vec<(f64, f32)> = Vec::new();
+        let mut ride = |from: f64, rise: f32| {
+            if ridden.last().is_none_or(|(_, last)| *last != rise) {
+                ridden.push((from, rise));
+            }
+        };
         for i in 0..steps {
             let span = (at(i), at(i + 1));
             let middle = self.edge.a + self.axis * (span.0 + span.1) * 0.5;
             if survey.streets.crosses(middle, self.axis) {
+                ride(span.0, CROSSING_RISE);
                 if let Some(colour) = look.crossing {
                     let band = self.band(span, 0.0, look.width);
                     pieces.push(paint_at(&ground, band, colour, CROSSING_RISE));
@@ -119,6 +127,7 @@ impl Drawn<'_> {
                 continue;
             }
             let rise = if look.on_pavement { TRACK_RISE } else { 0.0 };
+            ride(span.0, rise);
             if look.on_pavement {
                 pieces.push(self.raised_track(&ground, span, look));
             }
@@ -126,6 +135,10 @@ impl Drawn<'_> {
         }
         for piece in pieces {
             survey.lay_street_piece(piece);
+        }
+        for (k, &(start, rise)) in ridden.iter().enumerate() {
+            let end = ridden.get(k + 1).map_or(to, |next| next.0);
+            self.ride_path(survey, (start, end), look, Over::Road(rise));
         }
     }
 

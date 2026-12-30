@@ -1,9 +1,7 @@
 //! The streets that what drives about the fly drives on: those of a [`Town`]'s table, or, for the
 //! carts and cars of anywhere else, those the settlement tiles shown lay out
 //! ([`timefly_core::transport::buses::laid`]); and the road drawn on them.
-use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::collections::hash_map::Entry;
 use std::sync::Weak;
 
 use bevy::math::DVec2;
@@ -23,7 +21,8 @@ use timefly_settlement::buses::{Locals, seats};
 use timefly_settlement::roads::surface::Surface;
 use timefly_settlement::survey::CHUNK_M;
 
-use crate::settlement::tiles::{SettlementTileKey, SettlementTiles};
+use crate::settlement::road_surfaces::{RoadSurfaces, ShownSurfaces};
+use crate::settlement::tiles::SettlementTiles;
 use crate::terrain::TerrainScene;
 
 /// How far (m) the fly goes before it is asked anew which town it is over.
@@ -34,17 +33,8 @@ const GATHER_M: f64 = 1_600.0;
 const GATHER_AGAIN_M: f64 = 300.0;
 /// This near the edge (m) of what is put together, a street that ends goes on beyond.
 const EDGE_M: f64 = 150.0;
-/// The most survey chunks whose road surface is kept.
-const MOST_CHUNKS: usize = 64;
-/// And how many are looked up afresh in one frame.
-const CHUNKS_PER_FRAME: u32 = 2;
-/// A strip of road is filed under the chunk that holds its middle: it reaches this far (m) into
-/// the next.
-const STRIP_REACH_M: f64 = 24.0;
 /// A junction has traffic lights where a signal is drawn within this distance (m) of its middle.
 const SIGNAL_REACH_M: f64 = 20.0;
-
-type ChunkId = (Entity, IVec2);
 
 /// Whose streets are driven.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -137,7 +127,7 @@ impl Asked {
 pub(super) struct Streets {
     whose: Whose,
     laid: Laid,
-    surfaces: HashMap<ChunkId, Surface>,
+    surfaces: RoadSurfaces,
     /// Whether the traffic lights are those of today's map, or only those drawn.
     mapped_lights: bool,
 }
@@ -195,7 +185,7 @@ impl Streets {
         Streets {
             whose: traffic.whose,
             laid: Laid::default(),
-            surfaces: HashMap::new(),
+            surfaces: RoadSurfaces::default(),
             mapped_lights,
         }
     }
@@ -234,76 +224,31 @@ impl Streets {
         tiles: &'a SettlementTiles,
         scene: &'a TerrainScene,
     ) -> (&'a Network, DrawnRoads<'a>) {
-        if self.surfaces.len() > MOST_CHUNKS {
-            self.surfaces.clear();
-        }
         let net = match self.whose {
             Whose::Town(town) => town.streets(),
             Whose::Tiles { .. } => &self.laid.net,
         };
         let roads = DrawnRoads {
-            tiles,
             scene,
             painted: &self.laid.painted,
             mapped_lights: self.mapped_lights,
-            surfaces: RefCell::new(&mut self.surfaces),
-            left: Cell::new(CHUNKS_PER_FRAME),
+            surfaces: self.surfaces.shown(tiles),
         };
         (net, roads)
     }
 }
 
-/// The road surface of the tiles shown, worked out chunk by chunk as it is asked for.
+/// The road surface of the tiles shown, and the streets that are only painted.
 pub(super) struct DrawnRoads<'a> {
-    tiles: &'a SettlementTiles,
     scene: &'a TerrainScene,
     painted: &'a Painted,
     mapped_lights: bool,
-    surfaces: RefCell<&'a mut HashMap<ChunkId, Surface>>,
-    left: Cell<u32>,
-}
-
-impl DrawnRoads<'_> {
-    /// Hands the surface of the chunk `cell`, if its tile is shown, to `look`.
-    fn chunk<T>(&self, cell: IVec2, look: impl FnOnce(&Surface) -> Option<T>) -> Option<T> {
-        let key = SettlementTileKey::containing((cell.as_dvec2() + 0.5) * CHUNK_M);
-        let tile = self.tiles.shown.get(&key)?;
-        let id = (tile.entity, cell);
-        let mut surfaces = self.surfaces.borrow_mut();
-        let surface = match surfaces.entry(id) {
-            Entry::Occupied(held) => held.into_mut(),
-            Entry::Vacant(free) => {
-                self.left.set(self.left.get().checked_sub(1)?);
-                let chunk = tile.layout.survey.chunks.get(&(cell.x, cell.y));
-                free.insert(chunk.map(Surface::new).unwrap_or_default())
-            }
-        };
-        look(surface)
-    }
-
-    /// Hands the surfaces about `at` to `look`, one by one, until it finds something: a strip is
-    /// drawn with the chunk its middle lies in.
-    fn about<T>(&self, at: DVec2, look: impl Fn(&Surface) -> Option<T>) -> Option<T> {
-        let cell = |p: DVec2| (p / CHUNK_M).floor().as_ivec2();
-        let here = cell(at);
-        self.chunk(here, &look).or_else(|| {
-            let (low, high) = (cell(at - STRIP_REACH_M), cell(at + STRIP_REACH_M));
-            [
-                low,
-                high,
-                IVec2::new(low.x, high.y),
-                IVec2::new(high.x, low.y),
-            ]
-            .into_iter()
-            .filter(|c| *c != here)
-            .find_map(|c| self.chunk(c, &look))
-        })
-    }
+    surfaces: ShownSurfaces<'a>,
 }
 
 impl Roads for DrawnRoads<'_> {
     fn height_m(&self, at: DVec2, way: DVec2, from: Option<f64>) -> Option<f64> {
-        let drawn = self.about(at, |s| s.height_m(at, way, from));
+        let drawn = self.surfaces.about(at, |s| s.height_m(at, way, from));
         drawn.or_else(|| {
             let TerrainScene { grid, settings, .. } = self.scene;
             let ground = || f64::from(drawn_ground_m(grid, settings, at.x, at.y, 0));
@@ -312,7 +257,9 @@ impl Roads for DrawnRoads<'_> {
     }
 
     fn runs(&self, at: DVec2, way: DVec2) -> bool {
-        self.about(at, |s| s.runs(at, way).then_some(())).is_some()
+        self.surfaces
+            .about(at, |s| s.runs(at, way).then_some(()))
+            .is_some()
             || self.painted.under(at, Some(way))
     }
 
@@ -325,7 +272,7 @@ impl Roads for DrawnRoads<'_> {
             [-SIGNAL_REACH_M, SIGNAL_REACH_M].map(|m| ((at + m) / CHUNK_M).floor().as_ivec2());
         let lit = (low.x..=high.x)
             .flat_map(|x| (low.y..=high.y).map(move |z| IVec2::new(x, z)))
-            .any(|cell| self.chunk(cell, near).is_some());
+            .any(|cell| self.surfaces.chunk(cell, near).is_some());
         Some(lit)
     }
 }

@@ -123,6 +123,7 @@ mod tests {
                 kerbs: None,
                 one_way: None,
                 cycleway: None,
+                style: Style::default(),
             });
         }
         net

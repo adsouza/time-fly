@@ -2,6 +2,7 @@ use super::*;
 use crate::test_support::flat_source_at;
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::street_detail::{Cycle, country_style};
+use timefly_core::transport::bikes::Lane;
 
 const RED: [u8; 3] = street_detail::CYCLE_PAVING[1];
 const GREEN: [u8; 3] = street_detail::CYCLE_PAVING[2];
@@ -58,7 +59,11 @@ fn a_cycleway_beside_a_street_is_its_track_and_elsewhere_a_path() {
 /// The pieces of `way` drawn from `a` to `b` in the first tile, on flat ground at the equator.
 fn drawn(way: Cycleway, a: DVec2, b: DVec2) -> Vec<Piece> {
     let source = flat_source_at(0., 0., 10.);
-    let edge = Edge {
+    pieces(&source, &path(way, a, b), None)
+}
+
+fn path(way: Cycleway, a: DVec2, b: DVec2) -> Edge {
+    Edge {
         a,
         b,
         width: 2.,
@@ -70,8 +75,8 @@ fn drawn(way: Cycleway, a: DVec2, b: DVec2) -> Vec<Piece> {
         kerbs: None,
         one_way: None,
         cycleway: Some(way),
-    };
-    pieces(&source, &edge, None)
+        style: way.style,
+    }
 }
 
 fn pieces(
@@ -79,16 +84,24 @@ fn pieces(
     edge: &Edge,
     ends: Option<[Vec<street_detail::Arm>; 2]>,
 ) -> Vec<Piece> {
+    laid(source, edge, ends)
+        .chunks
+        .values()
+        .flat_map(|chunk| chunk.street.iter().cloned())
+        .collect()
+}
+
+fn laid(
+    source: &SettlementSource,
+    edge: &Edge,
+    ends: Option<[Vec<street_detail::Arm>; 2]>,
+) -> Survey {
     let mut survey = Survey::default();
     survey.streets = std::sync::Arc::new(street());
     let network = (&CellMap::default(), &mouths::Mouths::default());
     let key = SettlementTileKey { ix: 0, iz: 0 };
     edge.draw(source, key, &mut survey, network, ends);
     survey
-        .chunks
-        .values()
-        .flat_map(|chunk| chunk.street.iter().cloned())
-        .collect()
 }
 
 /// The paint of `colour` among `pieces`: the least and greatest x and z of each.
@@ -172,26 +185,8 @@ fn a_track_on_a_pavement_shows_over_it() {
 #[test]
 fn a_lane_is_carried_past_a_side_street_in_its_colour() {
     let source = flat_source_at(0., 0., 10.);
-    let mut kerbs = street_detail::kerbs(
-        10.,
-        Default::default(),
-        true,
-        country_style("Copenhagen", "Denmark", YearCe(2026.)),
-    );
-    kerbs.cycle = [Cycle::Lane; 2];
-    let edge = Edge {
-        a: DVec2::new(20., 40.),
-        b: DVec2::new(80., 40.),
-        width: 10.,
-        colour: ASPHALT,
-        crossing: 0,
-        path: false,
-        stepped: false,
-        clearance: Clearance::default(),
-        kerbs: Some(kerbs),
-        one_way: None,
-        cycleway: None,
-    };
+    let copenhagen = country_style("Copenhagen", "Denmark", YearCe(2026.));
+    let edge = laned(copenhagen, [Cycle::Lane; 2]);
     let arm = |dir: DVec2| street_detail::Arm {
         dir,
         half: 4.,
@@ -211,4 +206,94 @@ fn a_lane_is_carried_past_a_side_street_in_its_colour() {
         blue(vec![arm(DVec2::Y), arm(-DVec2::Y)]).is_empty(),
         "no way on"
     );
+}
+
+/// A street 10 m wide and 60 m long, with these cycle lanes on its left and right.
+fn laned(style: Style, cycle: [Cycle; 2]) -> Edge {
+    let mut kerbs = street_detail::kerbs(10., Default::default(), true, style);
+    kerbs.cycle = cycle;
+    Edge {
+        a: DVec2::new(20., 40.),
+        b: DVec2::new(80., 40.),
+        width: 10.,
+        colour: ASPHALT,
+        crossing: 0,
+        path: false,
+        stepped: false,
+        clearance: Clearance::default(),
+        kerbs: Some(kerbs),
+        one_way: None,
+        cycleway: None,
+        style,
+    }
+}
+
+/// Where people ride along `edge`: how far across, whether toward greater x, and how high.
+fn ridden(edge: &Edge) -> Vec<(f64, bool, Over)> {
+    let source = flat_source_at(0., 0., 10.);
+    let ends = edge.kerbs.map(|_| [Vec::new(), Vec::new()]);
+    let lanes = laid(&source, edge, ends).rides;
+    let of = |lane: &Lane| {
+        let [a, b] = lane.ends;
+        assert!((a.y - b.y).abs() < 1e-9 && (a.distance(b) - 60.).abs() < 1e-9);
+        (a.y, b.x > a.x, lane.over)
+    };
+    lanes.iter().map(of).collect()
+}
+
+/// People keep to the side that traffic keeps to, and to the one way of a one-way street.
+#[test]
+fn people_ride_with_the_traffic() {
+    let year = YearCe(2026.);
+    let berlin = country_style("Berlin", "Germany", year);
+    let london = country_style("London", "United Kingdom", year);
+    let road = Over::Road(0.);
+    let mut street = laned(berlin, [Cycle::Lane; 2]);
+    let (left, right) = (35.75, 44.25);
+    assert_eq!(ridden(&street), [(left, false, road), (right, true, road)]);
+    street.one_way = Some(false);
+    assert_eq!(ridden(&street), [(left, false, road), (right, false, road)]);
+    let street = laned(london, [Cycle::SharedLane, Cycle::None]);
+    assert_eq!(ridden(&street), [(36.2, true, road)]);
+    // A track is on the ground beside the road.
+    let track = ridden(&laned(berlin, [Cycle::None, Cycle::Track]));
+    assert!(
+        matches!(track[..], [(z, true, Over::Ground(m))] if z > 45.5 && m > ROAD_RISE),
+        "{track:?}"
+    );
+
+    let (a, b) = (DVec2::new(20., 60.), DVec2::new(80., 60.));
+    let mut path = path(way("Berlin", "Germany", None), a, b);
+    assert_eq!(ridden(&path), [(60.75, true, road), (59.25, false, road)]);
+    // Over a bridge too, but nobody is seen in a tunnel.
+    path.crossing = 1;
+    assert_eq!(ridden(&path).len(), 2);
+    path.crossing = 3;
+    assert!(ridden(&path).is_empty());
+}
+
+/// A track on a pavement comes down to the street that it crosses.
+#[test]
+fn people_ride_down_to_a_street_and_up_again() {
+    let source = flat_source_at(0., 0., 10.);
+    let one_way = way("Amsterdam", "Netherlands", Some(true));
+    let edge = path(one_way, DVec2::new(50., 8.), DVec2::new(50., 60.));
+    let lanes = laid(&source, &edge, None).rides;
+    assert_eq!(lanes.len(), 1, "{lanes:?}");
+    let mut survey = Survey::default();
+    let mut streets = street();
+    for (k, x) in [40., 57.].into_iter().enumerate() {
+        streets.insert(2 + k as u64, DVec2::new(x, 0.), DVec2::new(x, 90.), 3.);
+    }
+    streets.insert(9, DVec2::new(0., 40.), DVec2::new(90., 40.), 4.);
+    survey.streets = std::sync::Arc::new(streets);
+    let network = (&CellMap::default(), &mouths::Mouths::default());
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    edge.draw(&source, key, &mut survey, network, None);
+    let rises: Vec<Over> = survey.rides.iter().map(|lane| lane.over).collect();
+    let [on, over] = [TRACK_RISE, CROSSING_RISE].map(Over::Road);
+    assert_eq!(rises, [on, over, on]);
+    for pair in survey.rides.windows(2) {
+        assert_eq!(pair[0].ends[1], pair[1].ends[0]);
+    }
 }

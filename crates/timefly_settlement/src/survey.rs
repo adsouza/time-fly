@@ -721,6 +721,8 @@ pub struct Survey {
     pub tree_rows: Vec<crate::street_trees::Row>,
     /// The streets that carts drive, where the year had any ([`crate::roads::ways`]).
     pub ways: Arc<Vec<timefly_core::transport::buses::laid::Way>>,
+    /// Where people ride bicycles: today's cycle lanes, tracks and paths, near the fly.
+    pub rides: Arc<Vec<timefly_core::transport::bikes::Lane>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
