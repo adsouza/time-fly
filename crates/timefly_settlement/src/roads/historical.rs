@@ -82,7 +82,8 @@ static CITIES: LazyLock<[CityRoads; 2]> = LazyLock::new(|| {
     ]
 });
 
-/// The bridges with a known opening year, each over today's line ([`dated_bridges`]).
+/// The bridges with a known opening year, each over today's line ([`dated_bridges`]). One outside
+/// the mapped streets stands today too.
 ///
 /// [`dated_bridges`]: timefly_core::settlement::city::dated_bridges
 static BRIDGES: LazyLock<Bridges> = LazyLock::new(|| {
@@ -216,9 +217,16 @@ mod tests {
         }
         // Today the street packs hold it.
         assert!(!decks(trinity, 2026.).contains(&TRINITY));
+        // Nanjing's bridge of 1968 lies outside them.
+        let nanjing = [32.1156, 118.7400];
+        assert!(!decks(nanjing, 1950.).contains(&NANJING));
+        for year in [1974., 2026.] {
+            assert!(decks(nanjing, year).contains(&NANJING), "{year}");
+        }
     }
 
     const TRINITY: u64 = 2_060_757;
+    const NANJING: u64 = 3_082_765;
 
     #[test]
     fn each_dated_bridge_is_a_line_of_short_steps_with_a_lift_the_game_can_draw() {
@@ -227,7 +235,7 @@ mod tests {
         assert!(BRIDGES.squares.values().all(|rows| rows.len() < 500));
         for (_, road) in &BRIDGES.roads {
             let id = road.id;
-            assert!(road.start < road.end && road.end <= 2026., "{id}");
+            assert!(road.start < road.end && road.end <= 2027., "{id}");
             assert!(road.points.len() >= 2 && road.crossing <= 1, "{id}");
             assert!((1. ..=30.).contains(&road.width), "{id}: {}", road.width);
             assert!((0. ..=45.).contains(&road.rise), "{id}: {}", road.rise);

@@ -12,13 +12,15 @@ Before the Present the game draws today's bridges only where that is a fair gues
    folder: delete them to ask again),
 2. keeps those that carry a road, a street or a path, within `NEAR_CITY_M` of a town of
    `CITY_PEOPLE`, and at least `SHORTEST_M` long,
-3. finds each one's deck in the street packs, with `APPROACH_M` of the road at either end, and
+3. finds each one's deck in the street packs or, outside the mapped streets, in the same map's
+   tiles (`bake_metro_roads.py`), with `APPROACH_M` of the road at either end, and
 4. writes a row for each deck and each approach, with its years, and the keys of the packs' pieces
    that the rows stand for, so that the game doesn't draw those twice.
 
 A row is `[id, start, end, width, surface, crossing, conjectural, path, points, rise]`, as the
 game's `Road`. Points are ten-millionths of a degree of longitude and latitude, each as its
-difference from the last. The end is 2026 at the latest, when today's streets take over. `bridges.csv` beside the table names the bridges.
+difference from the last. The end is 2026 where today's streets take over, and 2027 where no street
+is mapped. `bridges.csv` beside the table names the bridges.
 
 Usage: bake_dated_bridges.py <cache folder>
 
@@ -33,7 +35,7 @@ import math
 import re
 import struct
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
@@ -163,7 +165,7 @@ def bridges(cache):
                 found[q] = dict(q=q, lat=float(at[2]), lon=float(at[1]), start=year, by=prop)
     rows = [found[q] for q in sorted(found)]
     near, _ = _towns().query(_unit(*np.array([(b["lat"], b["lon"]) for b in rows]).T))
-    rows = [b | dict(name="", length=0.0, end=None, kinds=set(), carries=set()) for b, d in zip(rows, near) if d <= NEAR_CITY_M]
+    rows = [b | dict(name="", length=0.0, clear=0.0, end=None, kinds=set(), carries=set()) for b, d in zip(rows, near) if d <= NEAR_CITY_M]
     found = {b["q"]: b for b in rows}
 
     def details(k):
@@ -178,6 +180,7 @@ def bridges(cache):
                 b["kinds"] |= {r[k].rsplit("/", 1)[1] for k in ("kind", "carries") if r[k].startswith("http")}
                 b["carries"] |= {r["carries"].rsplit("/", 1)[1]} if r["carries"].startswith("http") else set()
                 b["length"] = max(b["length"], float(r["length"] or 0))
+                b["clear"] = max(b["clear"], float(r["clear"] or 0))
                 b["end"] = _year_of(r["end"]) or b["end"]
     carried = sorted({c for b in rows if _for_trains(b) for c in b["carries"]})
     ways = set()
@@ -242,26 +245,53 @@ def _pack_roads(args):
     return [r for path in paths for r in _read_pack(path, wanted)]
 
 
+def _tile_roads(args):
+    import bake_metro_roads as metro
+
+    cache, tiles, wanted = args
+    return [
+        (way, *style[:3], style[4], [tuple(p) for p in points], 0.0)
+        for x, y in tiles
+        for _, way, style, points in metro._lines_of_tile(cache / "tiles", x, y)
+        if style[2] <= 1 and _touches(points, wanted)
+    ]
+
+
+def _tile_of(lon, lat):
+    x = int((lon + 180) / 360 * 16384)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 8192)
+    return x, y
+
+
 @traced
-def roads_near(found):
-    """The roads of the street packs near the places `found`."""
+def roads_near(found, covered, cache):
+    """The roads near the places `found`: those of the street packs, and those of the map tiles
+    that no pack covers."""
+    import bake_metro_roads as metro
+
     places = _unit(*np.array([(b["lat"], b["lon"]) for b in found]).T)
     tree = cKDTree(places)
     index = json.loads((ROOT / "data/roads/modern/index.json").read_bytes())
     packs = [ASSETS / f"modern-roads/{k}.rds" for k, box in enumerate(index) if _within(tree, box[:4])]
-    wanted = set()
+    tiles, wanted = set(), set()
     for b in found:
         reach = (min(b["length"], 12_000) or UNKNOWN_REACH_M) / 2 + APPROACH_M + 200
         dlat = reach / DEGREE_M
         dlon = dlat / math.cos(math.radians(b["lat"]))
         west, south, east, north = b["lon"] - dlon, b["lat"] - dlat, b["lon"] + dlon, b["lat"] + dlat
+        x0, y0 = _tile_of(west, north)
+        x1, y1 = _tile_of(east, south)
+        tiles |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)} - covered
         x0, y0, x1, y1 = (int(v * 1e7 // CELL) for v in (west, south, east, north))
         wanted |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+    tiles = sorted(tiles)
+    metro._fetch(cache / "tiles", tiles)
     with ProcessPoolExecutor(4) as pool:
         jobs = pool.map(_pack_roads, [(packs[i::64], wanted) for i in range(64)])
-        roads = [r for part in jobs for r in part]
-    print(f"{len(roads)} mapped roads near them", flush=True)
-    return roads
+        more = pool.map(_tile_roads, [(cache, tiles[i::64], wanted) for i in range(64)])
+        mapped, more = ([r for part in parts for r in part] for parts in (jobs, more))
+    print(f"{len(mapped)} mapped roads near them, {len(more)} in {len(tiles)} more tiles", flush=True)
+    return mapped, more
 
 
 class Net:
@@ -440,6 +470,17 @@ def dated_decks():
     return cKDTree(_unit(*(np.array(spots) * 1e-7).T)), years
 
 
+def _rise_of(b, length, lift, mapped):
+    """How high (m) a deck rises: as mapped, as published, or by its length outside the map."""
+    if mapped:
+        rise = lift
+    elif b["clear"] > PLAIN_LIFT:
+        rise = b["clear"]
+    else:
+        rise = 15.0 if length >= 1_000 else 10.0 if length >= 400 else 0.0
+    return round(min(rise, MOST_LIFT), 1) if rise > PLAIN_LIFT else 0
+
+
 def _models():
     """The bridges with a model of their own: their middles, how near one a deck of the same bridge
     runs, and the years each model stands."""
@@ -475,7 +516,11 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
     found = bridges(args.cache)
     print(f"{len(found)} dated bridges near towns", flush=True)
-    net = Net(roads_near(found))
+    raw = np.fromfile(ROOT / "data/roads/modern/coverage.bin", "<u4").tolist()
+    covered = {(v >> 16, v & 0xFFFF) for v in raw}
+    rows, more = roads_near(found, covered, args.cache)
+    packed = len(rows)
+    net = Net(rows + more)
     (own, anchors, reaches, stands), (dated, dated_years) = _models(), dated_decks()
 
     # Each deck, with every bridge that says it stood there.
@@ -510,6 +555,8 @@ def main():
     out, pieces, names = [], set(), []
     for d in decks:
         b = max(d["items"], key=lambda b: (b["end"] is None, b["length"]))
+        mapped = [i for i in sorted(d["used"]) if i < packed]
+        outside = len(mapped) < len(d["used"])
         first = net.rows[max(d["used"], key=lambda i: len(net.rows[i][5]))]
         middle = np.array(d["points"][len(d["points"]) // 2])[::-1] * 1e-7
         line = shapely.LineString(d["flat"](d["points"]))
@@ -523,9 +570,10 @@ def main():
             why["has its own model"] += 1
             continue
         lift = max(net.rows[i][6] for i in d["used"])
-        rise = round(min(lift, MOST_LIFT), 1) if lift > PLAIN_LIFT else 0
+        # A deck partly in the mapped streets keeps their height, or it would have a step.
+        rise = _rise_of(b, d["length"], lift, bool(mapped))
         for lo, hi in years:
-            hi = min(hi, 2026)
+            hi = min(hi, 2027 if outside else 2026)
             if lo >= hi:
                 continue
             for k, (points, crossing) in enumerate([(d["points"], 1), *((r, 0) for r in d["roads"])]):
@@ -533,9 +581,10 @@ def main():
                 steps = [list(line[0])] + [[q[0] - p[0], q[1] - p[1]] for p, q in zip(line, line[1:])]
                 row = [FIRST_ID + b["q"], lo, hi, first[1], first[2], crossing, 0, int(bool(first[4])), steps]
                 out.append(row + [rise] if rise and crossing else row)
-        pieces |= {piece_key(net.rows[i][0], *net.rows[i][5][0]) for i in d["used"] if net.rows[i][3] == 1}
+        pieces |= {piece_key(net.rows[i][0], *net.rows[i][5][0]) for i in mapped if net.rows[i][3] == 1}
         names.append([f"Q{b['q']}", b["name"], *(round(float(v), 5) for v in middle), round(d["length"]),
-                      " ".join(f"{lo}-{hi if hi < 2026 else ''}" for lo, hi in years), rise])
+                      " ".join(f"{lo}-{hi if hi < 2026 else ''}" for lo, hi in years), rise,
+                      "" if not outside else "outside the mapped streets"])  # fmt: skip
     out.sort(key=lambda r: (r[0], r[1], r[5] == 0, r[8]))
     keys = sorted(pieces)
     steps = [b - a for a, b in zip([0, *keys], keys)]
@@ -543,9 +592,12 @@ def main():
     (OUT / "bridges.json").write_text(json.dumps(table, separators=(",", ":")).replace("],[1126", "],\n[1126") + "\n")
     with (OUT / "bridges.csv").open("w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["wikidata", "name", "latitude", "longitude", "length_m", "years", "rise_m"])
+        w.writerow(["wikidata", "name", "latitude", "longitude", "length_m", "years", "rise_m", "where"])
         w.writerows(sorted(names, key=lambda n: int(n[0][1:])))
-    print(f"{len(names)} decks, {len(out)} rows, {len(keys)} pieces; left out: {dict(why)}")
+    stats = defaultdict(int)
+    for n in names:
+        stats[n[7] or "mapped"] += 1
+    print(f"{len(names)} decks {dict(stats)}, {len(out)} rows, {len(keys)} pieces; left out: {dict(why)}")
 
 
 def _every_15m(points, line, flat):
