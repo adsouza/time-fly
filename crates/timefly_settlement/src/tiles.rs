@@ -1225,6 +1225,24 @@ struct Seating {
     seated_masses: Vec<Option<[f64; 3]>>,
 }
 
+/// The street style of the city that the site of `seat` is in.
+fn street_style_at(
+    source: &SettlementSource,
+    basis: &timefly_core::region::frame::FrameBasis,
+    seat: &Seating,
+) -> timefly_core::settlement::city::street_detail::Style {
+    seat.carry
+        .point(basis, [0.0, 0.0])
+        .and_then(|(x, z)| {
+            timefly_core::settlement::city::footprint::covering(
+                &source.city_footprints,
+                basis.local_to_dir(x, z),
+                0.,
+            )
+        })
+        .map_or_else(Default::default, |c| c.street_style)
+}
+
 /// Common seating for site layouts and streamed, region-local metro wings.
 struct Placement {
     kit: timefly_core::settlement::KitId,
@@ -2750,10 +2768,13 @@ impl TileJob {
         use crate::roads::ways;
         let (site, _) = &self.sites[seat.index];
         let year = source.grid.spec.snapshot.date();
-        if !self.survey.detail.street()
-            || !ways::made_up(site, year)
-            || !ways::driven_in(source, self.key)
-        {
+        if !self.survey.detail.street() || !ways::made_up(site, year) {
+            return;
+        }
+        let style = street_style_at(source, basis, seat);
+        let driven = ways::driven_in(source, self.key);
+        let ridden = timefly_core::settlement::city::bike_racks::ridden(year, style.cycling());
+        if !driven && !ridden {
             return;
         }
         let survey = &self.survey;
@@ -2784,7 +2805,13 @@ impl TileJob {
             .into_iter()
             .filter(|w| clear(w.ends))
             .collect();
-        Arc::make_mut(&mut self.survey.ways).extend(ways);
+        if ridden {
+            let kerbs = (ways.iter()).flat_map(|w| crate::roads::grades::along_painted(w, style));
+            Arc::make_mut(&mut self.survey.rides).extend(kerbs);
+        }
+        if driven {
+            Arc::make_mut(&mut self.survey.ways).extend(ways);
+        }
     }
 
     /// Lays a paved city district's era street detail
@@ -2812,17 +2839,7 @@ impl TileJob {
         }
         let ground = PaintedGround(source);
         let mut pieces = Vec::new();
-        let style = seat
-            .carry
-            .point(basis, [0.0, 0.0])
-            .and_then(|(x, z)| {
-                timefly_core::settlement::city::footprint::covering(
-                    &source.city_footprints,
-                    basis.local_to_dir(x, z),
-                    0.,
-                )
-            })
-            .map_or_else(Default::default, |c| c.street_style);
+        let style = street_style_at(source, basis, seat);
         if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
             && let Some((x, z)) = seat.carry.point(basis, at)
             && !source.canal_within(DVec2::new(x, z), crate::street_detail::CANAL_CLEAR_M)

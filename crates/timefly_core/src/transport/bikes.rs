@@ -1,7 +1,8 @@
-//! People on bicycles along today's cycle lanes and paths (Tony, 2026-12-30: "people actually
-//! riding bikes along them when the fly is nearby"): where they ride ([`Lanes`]) and how they move
-//! ([`Riders`]). The settlement tiles say where the lanes are drawn ([`Lane`]); how a rider looks
-//! is `timefly_settlement::cyclists`.
+//! People on bicycles: along today's cycle lanes and paths (Tony, 2026-12-30: "people actually
+//! riding bikes along them when the fly is nearby"), and by the kerbs of other streets, today and
+//! in the years since people cycled. Here is where they ride ([`Lanes`]) and how they move
+//! ([`Riders`]), minding what else drives ([`Vehicle`]). The settlement tiles say where the lanes
+//! are drawn ([`Lane`]); how a rider looks is `timefly_settlement::cyclists`.
 use std::collections::{HashMap, VecDeque};
 
 use bevy_math::{DVec2, DVec3, IVec2, Vec3Swizzles};
@@ -15,10 +16,16 @@ pub struct Lane {
     pub over: Over,
     /// How much people cycle in its city: which of [`APART_M`].
     pub busy: u8,
+    /// Whether it is no cycle lane or path, only the side of a street.
+    pub street: bool,
 }
 
 /// How far (m) apart people ride one way: where few cycle, where some do and where many do.
 const APART_M: [f64; 3] = [55.0, 38.0, 24.0];
+/// And by the kerb of a street that has no lane for them.
+const STREET_APART_M: [f64; 3] = [700.0, 300.0, 80.0];
+/// How much more seldom someone turns from a lane into a street that has none.
+const OFF_LANES: f64 = 0.15;
 
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Over {
@@ -36,10 +43,18 @@ impl Lane {
     fn length_m(&self) -> f64 {
         self.ends[0].distance(self.ends[1])
     }
+
+    /// How many people ride it at once.
+    fn holds(&self) -> f64 {
+        let apart = if self.street { STREET_APART_M } else { APART_M };
+        self.length_m() / apart[usize::from(self.busy).min(2)]
+    }
 }
 
 /// Ends this near (m) each other are one place: a lane goes on there.
 const JOINED_M: f64 = 1.5;
+/// A line by the kerb breaks off at a bend, to go on at most so far (m) away, maybe further back.
+const BENT_M: f64 = 4.0;
 /// How far (m) ahead a rider looks for the next lane where one stops: over a junction.
 const ACROSS_M: f64 = 24.0;
 /// And, where none goes on, for one to turn back by.
@@ -97,8 +112,9 @@ impl<'a> Starts<'a> {
             on = self
                 .near(end, ACROSS_M)
                 .filter(|n| {
-                    let gap = (self.lanes[*n as usize].ends[0] - end).normalize_or_zero();
-                    ahead(n, -0.2) && gap.dot(way) > 0.2
+                    let (gap, far) = (self.lanes[*n as usize].ends[0] - end).normalize_and_length();
+                    let bent = far < BENT_M && ahead(n, 0.5);
+                    bent || (ahead(n, -0.2) && gap.dot(way) > 0.2)
                 })
                 .collect();
         }
@@ -247,9 +263,13 @@ impl Rider {
             let Some(&last) = self.route.back() else {
                 return;
             };
-            let way = lanes.lanes[last as usize].way();
+            let from = &lanes.lanes[last as usize];
             let on = &lanes.onward[last as usize];
-            let weight = |k: u32| (1.05 + lanes.lanes[k as usize].way().dot(way)).powi(4);
+            let weight = |k: u32| {
+                let to = &lanes.lanes[k as usize];
+                let leaves = to.street && !from.street;
+                (1.05 + to.way().dot(from.way())).powi(4) * if leaves { OFF_LANES } else { 1.0 }
+            };
             let mut left = roll(&mut self.dice) * on.iter().map(|&k| weight(k)).sum::<f64>();
             let taken = on.iter().copied().find(|&k| {
                 left -= weight(k);
@@ -381,6 +401,59 @@ impl Rider {
     }
 }
 
+/// What else drives in the street: a bus, a cart or a car.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Vehicle {
+    /// The ground under its middle (m), the way it faces, and half its length and width (m).
+    pub at: DVec2,
+    pub ahead: DVec2,
+    pub half: DVec2,
+    pub speed: f64,
+}
+
+/// How much room (m) a rider wants beside a vehicle.
+const BESIDE_M: f64 = 0.4;
+
+impl Vehicle {
+    /// Where `p` is from its middle: along it and across (m).
+    fn off_middle(&self, p: DVec2) -> DVec2 {
+        let off = p - self.at;
+        DVec2::new(off.dot(self.ahead), off.perp_dot(self.ahead))
+    }
+
+    /// Whether `p` is in it, or within `room` (m) of it.
+    pub(super) fn holds(&self, p: DVec2, room: f64) -> bool {
+        self.off_middle(p)
+            .abs()
+            .cmple(self.half + DVec2::splat(room))
+            .all()
+    }
+
+    /// The most speed for a rider at `at` on their way `ahead` to keep out of it.
+    fn lets(&self, at: DVec2, ahead: DVec2) -> f64 {
+        // From full speed they need so far to stop.
+        const SEEN_M: f64 = 14.0;
+        const STEP_M: f64 = 0.5;
+        const STOP_M: f64 = 1.2;
+        // Beside its front half they ride on: it waits for them.
+        if self.at.distance(at) > SEEN_M + self.half.x
+            || (self.ahead.dot(ahead) > 0.3
+                && self.holds(at, BESIDE_M)
+                && self.off_middle(at).x > 0.0)
+        {
+            return f64::INFINITY;
+        }
+        let steps = (SEEN_M / STEP_M) as u32;
+        let far = (0..=steps)
+            .map(|k| f64::from(k) * STEP_M)
+            .find(|m| self.holds(at + ahead * *m, BESIDE_M));
+        far.map_or(f64::INFINITY, |far| {
+            let goes = self.speed * self.ahead.dot(ahead).max(0.0);
+            goes + (1.6 * SLOWER * (far - STOP_M).max(0.0)).sqrt()
+        })
+    }
+}
+
 /// Where a rider is, for the others.
 struct Spot {
     id: u32,
@@ -395,6 +468,8 @@ struct Spot {
 #[derive(Clone, Debug)]
 pub struct Riders {
     pub riders: Vec<Rider>,
+    /// What drives among them.
+    pub traffic: Vec<Vehicle>,
     /// The most of them at once.
     most: usize,
     lanes: Lanes,
@@ -409,10 +484,23 @@ pub trait Heights {
     fn height_m(&self, at: DVec2, way: DVec2, over: Over, from: Option<f64>) -> Option<f64>;
 }
 
+impl Rider {
+    /// It and how fast it goes, for what else drives.
+    pub fn vehicle(&self) -> Vehicle {
+        Vehicle {
+            at: self.at_ground(),
+            ahead: self.ahead,
+            half: DVec2::new(0.9, 0.3),
+            speed: self.speed,
+        }
+    }
+}
+
 impl Riders {
     pub fn new(seed: u64, most: usize) -> Riders {
         Riders {
             riders: Vec::new(),
+            traffic: Vec::new(),
             most,
             lanes: Lanes::default(),
             next: 0,
@@ -439,8 +527,11 @@ impl Riders {
         for _ in 0..steps as usize {
             let lanes = &self.lanes;
             let all: Vec<Spot> = self.riders.iter().map(|r| r.spot(lanes)).collect();
+            let traffic = &self.traffic;
             self.riders.retain_mut(|r| {
-                let most = r.behind(&all, lanes);
+                let (at, ahead) = (r.at_ground(), r.ahead);
+                let most = (traffic.iter().map(|v| v.lets(at, ahead)))
+                    .fold(r.behind(&all, lanes), f64::min);
                 r.ride(dt, lanes, most) && r.at_ground().distance(eye) < GONE_M
             });
         }
@@ -460,13 +551,21 @@ impl Riders {
             let middle = lane.ends[0].midpoint(lane.ends[1]);
             middle.distance(eye) < COME_M[1]
         };
+        let holds = |street: bool| -> f64 {
+            let all = self.lanes.lanes.iter();
+            all.filter(|l| l.street == street && near(l))
+                .map(Lane::holds)
+                .sum()
+        };
+        // Those on lanes and paths come first, and the streets have the rest.
+        let most = self.most as f64;
+        let (own, streets) = (holds(false).min(most), holds(true));
+        let thinned = ((most - own) / streets.max(1e-9)).min(1.0);
         let close: Vec<(u32, f64)> = (self.lanes.lanes.iter().enumerate())
             .filter(|(_, lane)| near(lane))
             .map(|(k, lane)| {
-                (
-                    k as u32,
-                    lane.length_m() / APART_M[usize::from(lane.busy).min(2)],
-                )
+                let share = if lane.street { thinned } else { 1.0 };
+                (k as u32, share * lane.holds())
             })
             .collect();
         let share: f64 = close.iter().map(|(_, share)| share).sum();
@@ -499,7 +598,11 @@ impl Riders {
             COME_M[0]
         };
         let free = |r: &Rider| r.at_ground().distance(at) > ROOM_M;
-        if at.distance(eye) < least || !self.riders.iter().all(free) {
+        let clear = |v: &Vehicle| !v.holds(at, ROOM_M / 2.0);
+        if at.distance(eye) < least
+            || !self.riders.iter().all(free)
+            || !self.traffic.iter().all(clear)
+        {
             return;
         }
         let Some(y) = heights.height_m(at, lane.way(), lane.over, None) else {

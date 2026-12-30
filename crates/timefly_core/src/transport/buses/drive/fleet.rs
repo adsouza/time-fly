@@ -4,6 +4,7 @@ use bevy_math::DVec2;
 use super::{Bus, DECIDE_M, Dice, Halt, ONE_PLACE_M, OnGround, Pose, Roads, Traffic, World, meet};
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::region::frame::FrameBasis;
+use crate::transport::bikes::Vehicle;
 use crate::transport::buses::Network;
 use crate::transport::buses::kinds::Mix;
 use crate::transport::buses::lights::Lights;
@@ -33,6 +34,8 @@ const FRAME_S: f64 = 1.0;
 pub struct Fleet {
     pub buses: Vec<Bus>,
     pub lights: Lights,
+    /// The people on bicycles among them.
+    pub riders: Vec<Vehicle>,
     /// The kinds of bus that come on.
     mix: Mix,
     /// The most of them at once.
@@ -53,6 +56,7 @@ impl Fleet {
             most,
             buses: Vec::new(),
             lights: Lights::default(),
+            riders: Vec::new(),
             dice: Dice(seed),
             next_id: 0,
             tickets: 0,
@@ -117,6 +121,7 @@ impl Fleet {
                     .collect(),
                 tickets: &mut self.tickets,
                 others: others().map(Bus::pose).collect(),
+                riders: &self.riders,
                 standing: others().filter(|b| stands(b)).map(Bus::pose).collect(),
             };
             bus.step(dt, world, &mut traffic);

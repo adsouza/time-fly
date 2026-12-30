@@ -15,6 +15,7 @@ mod gaps;
 mod mouths;
 mod rides;
 use bevy_math::I64Vec2;
+pub(crate) use rides::along_painted;
 use std::collections::VecDeque;
 
 pub const GRADE: f64 = 0.08;

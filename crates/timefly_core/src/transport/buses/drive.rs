@@ -10,7 +10,9 @@ use super::kinds::{Build, Kind};
 use super::lights::{Light, Lights};
 use super::{Network, Run};
 use crate::region::frame::FrameBasis;
+use crate::transport::bikes::Vehicle;
 
+mod bicycles;
 mod fleet;
 mod track;
 
@@ -169,6 +171,8 @@ pub struct Bus {
     /// Where its front is (m along its track).
     front_m: f64,
     speed: f64,
+    /// How far (m) it has moved out of its lane, past someone on a bicycle.
+    out_m: f64,
     cruise: f64,
     /// Whether it is on its way to a call ([`Build::on_call`]).
     on_call: bool,
@@ -188,6 +192,8 @@ struct Traffic<'a> {
     in_hand: Vec<(DVec2, u64)>,
     tickets: &'a mut u64,
     others: Vec<Pose>,
+    /// The people on bicycles.
+    riders: &'a [Vehicle],
     /// Those of them that stand.
     standing: Vec<Pose>,
 }
@@ -232,6 +238,7 @@ impl Bus {
             inside: Vec::new(),
             front_m: 0.0,
             speed: 0.0,
+            out_m: 0.0,
             cruise: 0.0,
             on_call,
             held_up: 0.0,
@@ -281,7 +288,7 @@ impl Bus {
             ..
         } = self.build;
         let axle = self.front_m - front_m;
-        let [front, back] = [axle, axle - wheelbase_m].map(|m| self.track.point(m));
+        let [front, back] = [axle, axle - wheelbase_m].map(|m| self.on(m));
         let ahead = (front - back).normalize_or(DVec3::X);
         Pose {
             at: front + ahead * (front_m - length_m / 2.0),
@@ -312,7 +319,7 @@ impl Bus {
 
     /// What reaches along its track from the first of these marks (m) to the second.
     fn along_track(&self, [from, to]: [f64; 2]) -> Pose {
-        let [at, nose] = [from, to].map(|m| self.track.point(m));
+        let [at, nose] = [from, to].map(|m| self.on(m));
         Pose {
             at,
             ahead: (nose - at).normalize_or(DVec3::X),
@@ -355,10 +362,12 @@ impl Bus {
         } else {
             ahead
         };
+        let among = self.among(traffic.riders, &traffic.others);
         let most = self
             .cruise
             .min(self.track.limit(self.front_m))
             .min(halting(gap))
+            .min(halting(among.gap_m))
             .min(self.for_halts(dt, ahead, traffic));
         self.speed = most.clamp(
             (self.speed - BRAKE * dt).max(0.0),
@@ -370,6 +379,7 @@ impl Bus {
             0.0
         };
         self.front_m += self.speed * dt;
+        self.move_out(among.out, self.speed * dt);
         let back = self.front_m - self.build.length_m;
         let track = &self.track;
         self.inside

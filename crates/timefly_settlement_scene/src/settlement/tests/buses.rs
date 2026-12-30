@@ -175,6 +175,7 @@ fn app_on_ground(lat: f64, lon: f64, year: i32, ground_m: f32) -> (App, FrameBas
     let mut app = scene_tests::scene_app(&grid);
     app.init_resource::<SettlementTiles>()
         .init_resource::<Buses>()
+        .init_resource::<Cyclists>()
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
             50,
         )))

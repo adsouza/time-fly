@@ -80,7 +80,7 @@ pub(super) struct Track {
 }
 
 /// The way to the kerb from a lane along `way`, on the side `side`.
-fn kerb(way: DVec2, side: f64) -> DVec2 {
+pub(super) fn kerb(way: DVec2, side: f64) -> DVec2 {
     way.perp() * -side
 }
 
@@ -206,6 +206,10 @@ impl Track {
         self.from_m = net.length_m(run) - left;
         (self.run, self.path) = (run, path);
         true
+    }
+
+    pub(super) fn side(&self) -> f64 {
+        self.side
     }
 
     /// How far it is laid (m).

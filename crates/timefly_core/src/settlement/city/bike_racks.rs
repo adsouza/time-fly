@@ -104,6 +104,17 @@ pub fn cycling_in(country: &str, year: YearCe) -> Cycling {
     }
 }
 
+/// Bicycles with two wheels of one size and air in their tyres: from the 1890s.
+const RIDDEN_FROM_CE: YearCe = YearCe(1895.0);
+/// And from when a few people had one even where cycling never caught on.
+const EVERYWHERE_FROM_CE: YearCe = YearCe(1920.0);
+
+/// Whether people rode bicycles in the streets in `year`, in a country where they cycle as much
+/// as `cycling` then.
+pub fn ridden(year: YearCe, cycling: Cycling) -> bool {
+    year >= EVERYWHERE_FROM_CE || (year >= RIDDEN_FROM_CE && cycling > Cycling::Little)
+}
+
 /// A rack's design.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Rack {
@@ -375,5 +386,13 @@ mod tests {
         assert!(little < some && some < much && much < 0.5);
         assert!(rack_chance(Cycling::Much, false, year) < much);
         assert_eq!(rack_chance(Cycling::Much, true, YearCe(1857.0)), 0.0);
+    }
+
+    /// Few rode before the 1920s but where many do, and nobody before the 1890s.
+    #[test]
+    fn people_ride_from_when_they_did() {
+        let years = |cycling| [1857.0, 1900.0, 1929.0, 2026.0].map(|y| ridden(YearCe(y), cycling));
+        assert_eq!(years(Cycling::Little), [false, false, true, true]);
+        assert_eq!(years(Cycling::Some), [false, true, true, true]);
     }
 }

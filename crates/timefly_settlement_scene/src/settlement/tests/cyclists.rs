@@ -42,6 +42,7 @@ fn app(year: i32) -> App {
                 ends: [DVec2::new(a, z), DVec2::new(b, z)],
                 over: Over::Road(0.1),
                 busy: 2,
+                street: false,
             });
         }
         let corner = |x: f64, z: f32| Vec3::new(x as f32, PATH_M, z);
@@ -122,9 +123,9 @@ fn people_ride_near_the_fly() {
     }
 }
 
-/// They are gone once the fly is high or far, and nobody rode there long ago.
+/// They are gone once the fly is high or far, and nobody rode before there were bicycles.
 #[test]
-fn nobody_rides_far_from_the_fly_or_before_today() {
+fn nobody_rides_far_from_the_fly_or_before_there_were_bicycles() {
     let mut today = app(PRESENT_YEAR_CE);
     run(&mut today, 60);
     assert!(drawn(&mut today) > 0);
@@ -138,7 +139,12 @@ fn nobody_rides_far_from_the_fly_or_before_today() {
         run(&mut today, 400);
         assert!(drawn(&mut today) > 0, "they come back");
     }
-    let mut then = app(1929);
+    let mut then = app(1857);
     run(&mut then, 60);
     assert_eq!(drawn(&mut then), 0);
+    let mut later = app(1929);
+    run(&mut later, 60);
+    assert!(drawn(&mut later) > 0);
+    let riding = later.world().resource::<Cyclists>().local.as_ref().unwrap();
+    assert_eq!(riding.locals.1.year.get(), 1929);
 }
