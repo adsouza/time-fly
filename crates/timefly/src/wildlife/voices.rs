@@ -153,8 +153,17 @@ fn fossil(species: Species) -> Option<Voice> {
     let v = Voice::pitched;
     Some(match species {
         Gastornis => v(Boom, 0.8),
+        Dromornis | ElephantBird => v(Boom, 0.62),
+        Moa => v(Boom, 0.75),
         TerrorBird => v(Boom, 0.9),
-        Megacerops => v(Snort, 0.7),
+        Megacerops | Embolotherium => v(Snort, 0.7),
+        GiantRhino | Elasmotherium => v(Snort, 0.6),
+        Uintatherium | Arsinoitherium | Astrapothere => v(Bellow, 0.8),
+        Notiolofos | Palaeotherium => v(Snort, 0.95),
+        Coryphodon | Yak => v(Grunt, 0.7),
+        Carodnia | Muskox => v(Grunt, 0.85),
+        Numidotherium => v(Trumpet, 1.3).at(-4.),
+        Gomphotherium | Stegodon => v(Trumpet, 0.85),
         Moropus => v(Snort, 0.8),
         Rhino => v(Snort, 0.7),
         Daeodon | Diprotodon => v(Grunt, 0.7),

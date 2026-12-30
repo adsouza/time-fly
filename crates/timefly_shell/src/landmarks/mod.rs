@@ -44,6 +44,7 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
+use timefly_landmarks::geometry::bathers::{Bather, Fashion};
 use timefly_landmarks::geometry::caulkers::Caulker;
 use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
@@ -52,6 +53,7 @@ use timefly_landmarks::wheels::{Motion, Wheel};
 use self::eyes::{Beckon, Beckons};
 use self::lamps::{Lights, Lit, animate_lights};
 use crate::application::flight::FlyEye;
+use crate::bathers::Bathers;
 use crate::caulkers::Crew;
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
@@ -135,6 +137,8 @@ struct Shown {
     swings: Vec<Swing>,
     /// The people at work on a ship in it, if it is a shipyard.
     crew: Vec<Caulker>,
+    /// The people at its swimming pools.
+    bathers: Vec<Bather>,
     /// The lamps that light its rooms, if the fly may enter it.
     lamps: Vec<doors::Lamp>,
     /// How daylight dies away in it, if it is a mine.
@@ -159,6 +163,7 @@ impl Shown {
         });
         self.swings = full.swings.clone();
         self.crew = full.crew.clone();
+        self.bathers = full.bathers.clone();
         self.lamps = full.lamps.clone();
         self.dusk = full.dusk;
         self.colliders = Arc::new(full.colliders.clone());
@@ -279,7 +284,7 @@ struct Materials {
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     stained: HashMap<([u8; 3], models::Side), Handle<glass::GlassMaterial>>,
     falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
-    pond: HashMap<[u8; 3], Handle<pond::PondMaterial>>,
+    pond: HashMap<models::Look, Handle<pond::PondMaterial>>,
     screen: HashMap<[u8; 3], Handle<led_sphere::ScreenMaterial>>,
     /// Emissive gas flare materials, visible day and night without Bevy point lights (R28).
     flare: HashMap<[u8; 3], Handle<StandardMaterial>>,
@@ -348,6 +353,7 @@ impl Scene {
                 movers: Vec::new(),
                 swings: Vec::new(),
                 crew: Vec::new(),
+                bathers: Vec::new(),
                 beckoner: None,
                 lamps: Vec::new(),
                 dusk: None,
@@ -608,12 +614,18 @@ fn spawn_meshes(
                     .or_insert_with(|| falls.add(falls::material(colour)))
                     .clone(),
             )),
-            (Finish::Pond, _) => child.insert((
+            (Finish::Pond | Finish::Pool, _) => child.insert((
                 MeshMaterial3d(
                     looks
                         .pond
-                        .entry(colour)
-                        .or_insert_with(|| pond.add(pond::material(colour)))
+                        .entry(*look)
+                        .or_insert_with(|| {
+                            pond.add(if look.finish == Finish::Pool {
+                                pond::clear(colour)
+                            } else {
+                                pond::material(colour)
+                            })
+                        })
                         .clone(),
                 ),
                 NotShadowCaster,
@@ -867,6 +879,15 @@ fn spawn_drawn_landmark(
     }
     if lod != Lod::Far && !shown.crew.is_empty() {
         commands.entity(e).insert(Crew(shown.crew.clone()));
+    }
+    if lod != Lod::Far
+        && !shown.bathers.is_empty()
+        && let Some(v) = scene
+    {
+        let fashion = Fashion::of(v.grid.spec.snapshot.year().0);
+        commands
+            .entity(e)
+            .insert(Bathers::new(fashion, &shown.bathers));
     }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
     if let Some(wheel) = Wheel::of(&p.stage.params) {

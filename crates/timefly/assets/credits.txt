@@ -479,6 +479,7 @@ Vehicles, from Freesound (freesound.org), CC0 1.0 unless noted:
   "Tram_4.mp3" by SoundAppProject
 
 People at their work and their games, from Freesound (freesound.org), CC0 1.0 unless noted:
+  "amb, ext, outdoor swimming pool, many children, splashes, bformat-fuma.wav" by drewhalasz
   "Anvil - Lokomo 125 kg - Hammer on 6mm steel 1 time short" by ldezem
   "Chop on cuttingboard" by SunBanana
   "repetitive anvil hammering.wav" by vestibule-door

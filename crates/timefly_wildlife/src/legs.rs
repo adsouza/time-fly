@@ -133,14 +133,48 @@ pub fn four(stand: &Stand) -> Vec<Leg> {
         .collect()
 }
 
+/// The joints of the leg on one `side` of an animal that stands as `stand` says, and its foot
+/// from the ankle down.
+pub fn footed(stand: &Stand, side: f32, fore: bool) -> Leg {
+    let shape = shape(stand.make, fore);
+    let at = place(stand, side, fore);
+    let limb = Limb {
+        hip: at([0., 1.]),
+        knee: at(shape.knee),
+        ankle: at(shape.ankle),
+        ball: at([shape.ball, 0.]),
+    };
+    let mut leg = Leg::bare(limb);
+    foot(stand, &limb, &mut leg);
+    leg
+}
+
+/// Where a point of a leg lies, given how far ahead of the hip and how high it is over the height
+/// of the hip.
+fn place(stand: &Stand, side: f32, fore: bool) -> impl Fn([f32; 2]) -> Vec3 {
+    let [x, tall] = if fore { stand.shoulder } else { stand.hip };
+    let (wide, astride) = (stand.wide, stand.astride);
+    // From the hip out to the foot, so that the leg hangs a little outward or in.
+    move |[ahead, up]| {
+        let out = astride + (wide - astride) * up;
+        Vec3::new(x + ahead * tall, up * tall, side * out)
+    }
+}
+
+fn foot(stand: &Stand, limb: &Limb, leg: &mut Leg) {
+    match stand.make {
+        Make::Toes => paw(leg, limb, stand.thick),
+        Make::Soles => sole(leg, limb, stand.thick),
+        Make::Hooves => hoof(leg, limb, stand.thick),
+        Make::Cushions => cushion(leg, limb, stand.thick),
+        Make::Pillars => pad(leg, limb, stand.thick),
+    }
+}
+
 fn leg(stand: &Stand, side: f32, fore: bool) -> Leg {
     let shape = shape(stand.make, fore);
-    let [x, tall] = if fore { stand.shoulder } else { stand.hip };
-    // From the hip out to the foot, so that the leg hangs a little outward or in.
-    let at = |[ahead, up]: [f32; 2]| {
-        let out = stand.astride + (stand.wide - stand.astride) * up;
-        Vec3::new(x + ahead * tall, up * tall, side * out)
-    };
+    let [_, tall] = if fore { stand.shoulder } else { stand.hip };
+    let at = place(stand, side, fore);
     let limb = Limb {
         hip: at([0., 1.]),
         knee: at(shape.knee),
@@ -156,13 +190,7 @@ fn leg(stand: &Stand, side: f32, fore: bool) -> Leg {
         at([ahead, up]),
         Vec3::new(long * tall, high * tall, broad * r),
     );
-    match stand.make {
-        Make::Toes => paw(&mut leg, &limb, r),
-        Make::Soles => sole(&mut leg, &limb, r),
-        Make::Hooves => hoof(&mut leg, &limb, r),
-        Make::Cushions => cushion(&mut leg, &limb, r),
-        Make::Pillars => pad(&mut leg, &limb, r),
-    }
+    foot(stand, &limb, &mut leg);
     leg
 }
 

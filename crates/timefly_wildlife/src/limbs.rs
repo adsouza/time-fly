@@ -170,13 +170,26 @@ impl Leg {
         );
         oval(&mut shin, limb.ankle, Vec3::splat(1.04 * girth.ankle));
         Self {
-            limb,
             thigh,
             shin,
+            ..Self::bare(limb)
+        }
+    }
+
+    /// A leg with nothing on its joints yet.
+    pub fn bare(limb: Limb) -> Self {
+        Self {
+            limb,
+            thigh: Builder::default(),
+            shin: Builder::default(),
             foot: Builder::default(),
             toes: Builder::default(),
             claws: Builder::default(),
         }
+    }
+
+    pub fn limb(&self) -> &Limb {
+        &self.limb
     }
 
     /// Adds its pieces to `model` in the colours of its skin and its claws.
