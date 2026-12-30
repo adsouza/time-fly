@@ -723,7 +723,7 @@ impl Road {
             return;
         }
         // A rock modelled larger than the open ground it stands on hides the ways mapped there.
-        if under_rock_art(source, a, b) {
+        if under_rock_art(source, a, b) || (self.path == 0 && through_a_pool(source, a, b)) {
             return;
         }
         let [lo, hi] = edge.bounds;
@@ -1100,6 +1100,20 @@ fn under_rock_art(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
         .landmarks()
         .filter(|p| p.entry.category == "rock art")
         .any(|p| [a, b, (a + b) * 0.5].iter().any(|q| p.contains(*q, 0.)))
+}
+
+/// Whether a street of an old map runs through a public pool that has stood there since: its lamps
+/// and poles would stand in the water.
+fn through_a_pool(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
+    const INSIDE_M: f64 = 3.;
+    source
+        .works
+        .landmarks()
+        .filter(|p| p.entry.group == "new-york-pools")
+        .any(|p| {
+            let within = |share: f64| p.contains(a.lerp(b, share), -INSIDE_M);
+            (0..=8).any(|k| within(f64::from(k) / 8.))
+        })
 }
 
 fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
@@ -1772,6 +1786,24 @@ mod tests {
             to.max(*east)
         });
         assert!(walked > 110., "{walked}");
+    }
+
+    #[test]
+    fn no_street_runs_through_a_pool() {
+        let source = crate::test_support::flat_source_at(40.672795, -74.003_844_6, 52.);
+        let mut landmarks = source.works.landmarks();
+        let p = landmarks
+            .find(|p| p.entry.id == "newyorkcity-red-hook-pool")
+            .unwrap();
+        let [x, z] = p.half.to_array();
+        let through = |a: [f64; 2], b: [f64; 2]| {
+            through_a_pool(&source, p.point(a[0], a[1]), p.point(b[0], b[1]))
+        };
+        assert!(through([-x - 20., 5.], [x + 20., 5.]));
+        assert!(through([0., 0.], [0., z + 90.]));
+        // Those round it stay, even if its edge is drawn a little over theirs.
+        assert!(!through([-x - 20., z - 1.], [x + 20., z - 1.]));
+        assert!(!through([x + 4., -z], [x + 4., z]));
     }
 
     #[test]
