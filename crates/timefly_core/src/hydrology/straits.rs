@@ -150,7 +150,7 @@ mod tests {
     #[test]
     fn the_shipped_straits_parse_and_run_node_to_node() {
         let straits = shipped_straits();
-        assert_eq!(straits.len(), 7);
+        assert_eq!(straits.len(), 8);
         let bosporus = &straits[0];
         assert_eq!(
             (bosporus.name.as_str(), bosporus.sill_m),
@@ -162,6 +162,25 @@ mod tests {
         for w in nodes.windows(2) {
             assert!(lattice.neighbours(w[0]).contains(&Some(w[1])), "{w:?}");
         }
+    }
+
+    /// The St. Lawrence's channel lies between the lattice's nodes, and the pass's ocean ended
+    /// below Quebec: Montreal's river was dry land at every stop (2026-12-30).
+    #[test]
+    fn the_st_lawrence_is_sea_to_the_lachine_rapids() {
+        let channel = shipped_straits()
+            .iter()
+            .find(|s| s.name == "St. Lawrence ship channel")
+            .expect("the St. Lawrence entry");
+        let lattice = CubeLattice { n: 900 };
+        let nodes = strait_levels(&lattice, channel);
+        for w in nodes.windows(2) {
+            assert!(lattice.neighbours(w[0].0).contains(&Some(w[1].0)), "{w:?}");
+        }
+        assert!(nodes.iter().all(|n| n.1 < 0.0));
+        let last = lattice.dir(nodes[nodes.len() - 1].0);
+        let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(last));
+        assert!((lat - 45.43).abs() < 0.1 && (lon + 73.53).abs() < 0.1);
     }
 
     #[test]
