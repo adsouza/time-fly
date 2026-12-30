@@ -1,5 +1,5 @@
-//! Prints what people hold to read, a sheet for each newspaper press and each shelf of books in
-//! someone's hands ([`Print`]), and lays it on their pages ([`PrintedPage`]).
+//! Prints what people hold to read and bookshops lay out, a sheet for each newspaper press and
+//! each shelf of books in sight ([`Print`]), and lays it on their pages ([`PrintedPage`]).
 
 use std::collections::BTreeMap;
 
@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use timefly_core::settlement::city::books::Print;
 use timefly_core::settlement::city::{books, newspapers as papers};
+use timefly_materials::settlement::ShopWindowMaterial;
 use timefly_shell::people::PersonMaterial;
 
 use super::street_signs::with_smaller_copies;
@@ -58,14 +59,37 @@ impl Sheets {
     }
 }
 
-type Paint<'a, M> = Option<&'a MeshMaterial3d<M>>;
+/// The paints that pages are drawn with: those in people's hands at home, those in a train, and
+/// those behind a shop's window.
+type Paints<'a> = (
+    Option<&'a MeshMaterial3d<PersonMaterial>>,
+    Option<&'a MeshMaterial3d<StandardMaterial>>,
+    Option<&'a MeshMaterial3d<ShopWindowMaterial>>,
+);
+
+/// Lays `sheet` on what is painted with `paint`, whose texture `on` finds.
+fn lay_on<M: Material>(
+    paint: Option<&MeshMaterial3d<M>>,
+    paints: &mut Assets<M>,
+    sheet: &Handle<Image>,
+    on: fn(&mut M) -> &mut StandardMaterial,
+    of: fn(&M) -> &StandardMaterial,
+) {
+    if let Some(id) = paint
+        && (paints.get(id)).is_some_and(|m| of(m).base_color_texture.as_ref() != Some(sheet))
+        && let Some(mut paint) = paints.get_mut(id)
+    {
+        on(&mut paint).base_color_texture = Some(sheet.clone());
+    }
+}
 
 /// Lays every page's sheet on it once it is printed.
 pub(super) fn lay(
-    pages: Query<(&PrintedPage, Paint<PersonMaterial>, Paint<StandardMaterial>)>,
+    pages: Query<(&PrintedPage, Paints)>,
     mut images: ResMut<Assets<Image>>,
     mut people: ResMut<Assets<PersonMaterial>>,
     mut plain: ResMut<Assets<StandardMaterial>>,
+    mut windows: ResMut<Assets<ShopWindowMaterial>>,
     mut sheets: Local<Sheets>,
 ) {
     let mut held: Vec<Print> = pages.iter().map(|page| page.0.0).collect();
@@ -75,20 +99,10 @@ pub(super) fn lay(
         let Some(sheet) = sheets.sheet(print, &held, &mut images) else {
             continue;
         };
-        let sheet = Some(sheet);
-        for (_, person, other) in pages.iter().filter(|page| page.0.0 == print) {
-            if let Some(id) = person
-                && (people.get(id)).is_some_and(|m| m.base.base_color_texture != sheet)
-                && let Some(mut paint) = people.get_mut(id)
-            {
-                paint.base.base_color_texture.clone_from(&sheet);
-            }
-            if let Some(id) = other
-                && (plain.get(id)).is_some_and(|m| m.base_color_texture != sheet)
-                && let Some(mut paint) = plain.get_mut(id)
-            {
-                paint.base_color_texture.clone_from(&sheet);
-            }
+        for (_, (person, other, window)) in pages.iter().filter(|page| page.0.0 == print) {
+            lay_on(person, &mut people, &sheet, |m| &mut m.base, |m| &m.base);
+            lay_on(other, &mut plain, &sheet, |m| m, |m| m);
+            lay_on(window, &mut windows, &sheet, |m| &mut m.base, |m| &m.base);
         }
     }
 }
@@ -108,6 +122,7 @@ mod tests {
             .init_asset::<Image>()
             .init_asset::<StandardMaterial>()
             .init_asset::<PersonMaterial>()
+            .init_asset::<ShopWindowMaterial>()
             .add_systems(Update, lay);
         app
     }
@@ -149,5 +164,22 @@ mod tests {
         assert_ne!(printed(&mut app, &other), sheet);
         let (_, again) = hold(&mut app, NEWS);
         assert_ne!(printed(&mut app, &again), sheet);
+    }
+    /// What lies behind a shop's window has its sheet too.
+    #[test]
+    fn books_in_a_shop_have_their_covers() {
+        let mut app = app();
+        let (_, held) = hold(&mut app, COVERS);
+        let mut windows = (app.world_mut()).resource_mut::<Assets<ShopWindowMaterial>>();
+        let paint = windows.add(ShopWindowMaterial {
+            base: StandardMaterial::default(),
+            extension: Default::default(),
+        });
+        let page = (PrintedPage(COVERS), MeshMaterial3d(paint.clone()));
+        app.world_mut().spawn(page);
+        let sheet = printed(&mut app, &held);
+        let windows = app.world().resource::<Assets<ShopWindowMaterial>>();
+        let shown = windows.get(&paint).unwrap();
+        assert_eq!(shown.base.base_color_texture, Some(sheet));
     }
 }

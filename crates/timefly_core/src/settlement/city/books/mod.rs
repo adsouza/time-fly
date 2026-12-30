@@ -252,7 +252,7 @@ impl Binding {
     }
 }
 
-/// What a sheet has on it that people hold to read.
+/// What a sheet has on it that people hold to read, or shops lay out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Print {
     /// A press's names and headlines ([`super::newspapers::SHEET`]).
@@ -261,16 +261,20 @@ pub enum Print {
     Covers(StreetVoice, Binding),
 }
 
+/// The cells of the books on `voice`'s shelf that were written by `year`.
+pub fn written(voice: StreetVoice, year: YearCe) -> Vec<u8> {
+    let all = titles::of(voice).titles.iter().enumerate();
+    all.filter(|(_, book)| YearCe(f64::from(book.from)) <= year)
+        .map(|(cell, _)| cell as u8)
+        .collect()
+}
+
 /// The cell of a book from `voice`'s shelf that someone could read in `year`, none if they had
 /// not written any yet. `pick` is any number, and neighbours don't pick alike.
 pub fn cover(voice: StreetVoice, year: YearCe, pick: u64) -> Option<u8> {
-    let written = titles::of(voice).titles.iter().enumerate();
-    let written: Vec<usize> = written
-        .filter(|(_, book)| YearCe(f64::from(book.from)) <= year)
-        .map(|(cell, _)| cell)
-        .collect();
+    let written = written(voice, year);
     let nth = (shuffled(pick) >> 32) as usize % written.len().max(1);
-    written.get(nth).map(|&cell| cell as u8)
+    written.get(nth).copied()
 }
 
 /// The book whose cover cell `cell` of `voice`'s sheets has.

@@ -2225,7 +2225,10 @@ impl BusRoads {
         use timefly_settlement::tiles::TileJob;
         let (_, source) = flat_in(year, at[0], at[1]);
         let key = SettlementTileKey { ix: 0, iz: 0 };
-        let mut job = TileJob::new(&source, key);
+        // Begun out in the Atlantic: looking for the city's made-up buildings takes half the time or
+        // more, and only the survey's streets matter here.
+        let (_, sea) = flat_in(year, 45.0, -35.0);
+        let mut job = TileJob::new(&sea, key);
         job.inputs = shipped_inputs(&source, key);
         while !job.step(&source) {}
         let layout = job.finish();
@@ -2488,7 +2491,7 @@ fn subway_stairs_stay_clear_of_houses() {
 #[test]
 fn harlems_blocks_are_built_up_between_todays_streets() {
     use timefly_settlement::tiles::TileJob;
-    for (year, least) in [(1950, 0.25), (1991, 0.2)] {
+    let share = |year: i32| {
         // The first kilometre of the tile: central Harlem.
         let (_, source) = flat_in(year, 40.8160, -73.9480);
         let key = SettlementTileKey { ix: 0, iz: 0 };
@@ -2504,8 +2507,14 @@ fn harlems_blocks_are_built_up_between_todays_streets() {
             .filter(|f| f.centre.iter().all(|&c| (0.0..side).contains(&c)))
             .map(|f| 4.0 * f.half[0] * f.half[1])
             .sum();
-        let share = roofs / (side * side);
-        println!("Harlem {year}: {share:.2} under roofs");
-        assert!(share > least, "{year}: {share:.2} under roofs");
-    }
+        roofs / (side * side)
+    };
+    // Side by side: each takes several seconds and needs nothing of the other.
+    let [older, newer] = std::thread::scope(|threads| {
+        [1950, 1991]
+            .map(|year| threads.spawn(move || share(year)))
+            .map(|share| share.join().unwrap())
+    });
+    println!("Harlem: {older:.2} and {newer:.2} under roofs");
+    assert!(older > 0.25 && newer > 0.2, "{older:.2} {newer:.2}");
 }
