@@ -1435,6 +1435,35 @@ pub fn has_street_rows(d: District) -> bool {
     }
 }
 
+/// The share of the ground in and within `reach_m` of `lot` that buildings cover by the bake of
+/// `site`'s plan: `lot` lies in the site's own frame, as [`layout`] lays it.
+pub fn cover_round(site: &Site, lot: &OrientedRect, reach_m: f64) -> f64 {
+    let SiteOrigin::Skyline(District::Grid { plan, .. }) = site.origin else {
+        return 0.0;
+    };
+    let Some(s) = shipped().get(usize::from(plan)) else {
+        return 0.0;
+    };
+    let local = RegionFrame {
+        center: site.centre,
+    }
+    .basis();
+    let (sin, cos) = lot.yaw.sin_cos();
+    let steps = -COVER_STEPS..=COVER_STEPS;
+    let shares = steps.clone().flat_map(|i| {
+        steps.clone().map(move |j| {
+            let u = (lot.half[0] + reach_m) * f64::from(i) / f64::from(COVER_STEPS);
+            let v = (lot.half[1] + reach_m) * f64::from(j) / f64::from(COVER_STEPS);
+            let x = lot.centre[0] + u * cos + v * sin;
+            let z = lot.centre[1] - u * sin + v * cos;
+            s.uv(local.local_to_dir(x, z))
+                .and_then(|[u, v]| s.cell(u, v))
+                .map_or(0.0, |cell| f64::from(cell.cover))
+        })
+    });
+    shares.sum::<f64>() / f64::from((2 * COVER_STEPS + 1).pow(2))
+}
+
 /// Whether a lattice site at `d` stands down for a skyline standing at `age`
 /// ([`Skyline::claims`]).
 pub fn claims(d: RenderDir, age: YearsBp) -> bool {
@@ -1461,6 +1490,9 @@ pub fn claims_fabric(d: RenderDir, age: YearsBp, cell_m: f64) -> bool {
 pub fn towers_near(d: RenderDir, age: YearsBp, margin: f64) -> bool {
     survey::claims(d, age, margin)
 }
+
+/// [`cover_round`] reads this many points to each side of a lot's middle, both ways.
+const COVER_STEPS: i32 = 2;
 
 /// Open ground farther than this (m) from a region's centre is none of its business.
 const OPEN_REACH_M: f64 = 200_000.0;
@@ -1834,6 +1866,36 @@ mod tests {
                 "{name}: {m} against {midtown_median}"
             );
         }
+    }
+
+    #[test]
+    fn a_plan_knows_how_much_of_the_ground_round_a_lot_is_built_over() {
+        let basis = RegionFrame {
+            center: at(40.7615, -73.9775),
+        }
+        .basis();
+        let tile = TileRect {
+            min_m: [-1_000.0; 2],
+            size_m: 2_000.0,
+        };
+        let sites = sites_in(&Kits::single(), &basis, tile, YearsBp::of_year(1950));
+        let site = sites.first().expect("a district of Midtown");
+        let local = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let cover = |lat, lon| {
+            let (x, z) = local.dir_to_local(at(lat, lon)).unwrap();
+            let lot = OrientedRect {
+                centre: [x, z],
+                half: [30.0; 2],
+                yaw: 0.0,
+            };
+            cover_round(site, &lot, 40.0)
+        };
+        let midtown = cover(40.7600, -73.9760);
+        assert!((0.3..0.8).contains(&midtown), "{midtown} of Midtown");
+        assert!(cover(40.7813, -73.9665) < 0.05, "the Great Lawn");
     }
 
     #[test]
