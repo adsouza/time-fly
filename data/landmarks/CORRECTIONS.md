@@ -3156,3 +3156,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Naumburg Bandshell: how dark its stone was from 1970 to 2021 is a guess.
 * Cleopatra's Needle: its signs are cut in the right columns, but they are not the real text. It is not drawn in Alexandria, where it stood before 1880.
 * Strawberry Fields: only the round place with the mosaic is drawn. The mosaic has fewer rays than the real one.
+* Alice and Balto: the bronzes are simple shapes in the poses of the real ones. The shape of Balto's rock is made up.

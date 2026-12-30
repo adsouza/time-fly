@@ -199166,6 +199166,90 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-alice-in-wonderland",
+      "rank": 2228,
+      "group": "central-park-sights",
+      "name": "Alice in Wonderland",
+      "category": "monuments & public art",
+      "anchor": [
+        40.775037,
+        -73.966528
+      ],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-alice-in-wonderland"
+          },
+          "caption": "a tea party for children to climb on",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alice_in_Wonderland_(statue) (José de Creeft, 1959)",
+            "https://www.centralparknyc.org/locations/alice-wonderland (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the poses of the smaller figures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-balto",
+      "rank": 2229,
+      "group": "central-park-sights",
+      "name": "Balto",
+      "category": "monuments & public art",
+      "anchor": [
+        40.76996,
+        -73.971014
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          12,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-balto"
+          },
+          "caption": "the sled dog who brought the medicine to Nome",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Statue_of_Balto (Frederick G. R. Roth, December 1925)",
+            "https://www.centralparknyc.org/locations/balto (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the shape of the rock"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -10,6 +10,7 @@ mod imagine;
 mod mall;
 mod obelisk;
 mod stalls;
+mod statues;
 mod stonework;
 
 use super::*;
@@ -27,6 +28,8 @@ const CUT_M: f32 = 0.1;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id.strip_prefix("central-park-")? {
+        "alice-in-wonderland" => statues::alice(s),
+        "balto" => statues::balto(s),
         "bethesda-terrace" => bethesda::terrace(s),
         "bow-bridge" => bridges::bow(s),
         "cleopatras-needle" => obelisk::needle(s),

@@ -1581,6 +1581,8 @@ and which of them to leave out.
   [`stalls.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/stalls.rs).
 - Cleopatra's Needle ([`obelisk.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/obelisk.rs)).
 - Strawberry Fields ([`imagine.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/imagine.rs)).
+- Alice in Wonderland and Balto
+  ([`statues.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/statues.rs)).
 
 ### Ireland
 
