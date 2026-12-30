@@ -1,10 +1,11 @@
 //! The people in a home: who is in, and what they are at, by what stands there and when
 //! ([`household`]); those who work and buy in a shop ([`staff`]); those round the fire of a camp
-//! ([`campfire`]); what they wear ([`dress`], [`furs`]); and how they hold themselves and move at it
+//! ([`campfire`]); which few have a baby ([`babies`]); what they wear ([`dress`], [`furs`]); and how they hold themselves and move at it
 //! ([`pose`]).
 //!
 //! Someone's own axes are [`timefly_geom::people`]'s: x ahead, y up and z to their right.
 
+mod babies;
 pub mod campfire;
 mod dress;
 mod furs;

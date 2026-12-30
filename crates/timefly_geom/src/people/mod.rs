@@ -8,6 +8,7 @@
 //! What a person does is their own model's to pose: [`figure`] puts a body together from where its
 //! hips, hands and feet are, and [`head`] is the head. Both are [`Layers`]: surfaces in colours, whose
 //! textures the shell lays on. People face along `x`, their right to `z`.
+mod baby;
 mod beard;
 mod face;
 pub mod figure;
@@ -25,6 +26,7 @@ pub mod swimwear;
 #[cfg(test)]
 mod tests;
 
+pub use baby::{Baby, Infant, Room};
 pub use gaze::{Gaze, Mind};
 pub use hats::{Hat, Headgear};
 pub use look::{

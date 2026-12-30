@@ -187,6 +187,8 @@ pub struct Torso {
     pub half: [[f32; 2]; 4],
     /// How far the chest stands out before it (m).
     pub bust: f32,
+    /// How far the belly does (m), if a baby is in it.
+    pub belly: f32,
     /// How large it is, of a grown-up's.
     pub size: f32,
 }
@@ -236,6 +238,7 @@ impl Torso {
             neck,
             half: half.map(|h| h.map(|m| m * size)),
             bust: bust * size,
+            belly: 0.0,
             size,
         }
     }
@@ -259,6 +262,20 @@ impl Torso {
         self.bust * (-up * up).exp() * ahead.max(0.0).powf(0.8)
     }
 
+    /// The same with a baby in it.
+    pub fn expecting(self) -> Self {
+        Torso {
+            belly: 0.16 * self.size,
+            ..self
+        }
+    }
+
+    /// How far the belly stands out there: as round as a ball, highest at the navel.
+    fn belly_at(&self, share: f32, ahead: f32) -> f32 {
+        let up = (share - 0.31) / if share < 0.31 { 0.18 } else { 0.2 };
+        self.belly * (-up * up).exp() * ahead.max(0.0).powf(1.2)
+    }
+
     /// A point of the ring around it a `share` of the way up, `u` of the way round from the front
     /// to the right, `more` stouter (m) and `open` of the way out from the middle.
     fn ring(&self, share: f32, u: f32, more: f32, open: f32) -> Vec3 {
@@ -268,7 +285,7 @@ impl Torso {
         let square = |v: f32| v.signum() * v.abs().powf(0.72);
         self.hips.lerp(self.neck, share)
             + Vec3::new(
-                deep * square(c) + open * self.bust_at(share, c),
+                deep * square(c) + open * (self.bust_at(share, c) + self.belly_at(share, c)),
                 0.0,
                 broad * square(s),
             )
@@ -287,6 +304,11 @@ impl Torso {
     /// A point on it a `share` of the way up, `u` of the way round from the front to the right.
     pub fn on(&self, share: f32, u: f32) -> Vec3 {
         self.ring(share, u, 0.0, 1.0)
+    }
+
+    /// The same, `more` (m) off it.
+    pub(super) fn off(&self, share: f32, u: f32, more: f32) -> Vec3 {
+        self.ring(share, u, more, 1.0)
     }
 
     /// How many rows its stretch between two shares is drawn in.

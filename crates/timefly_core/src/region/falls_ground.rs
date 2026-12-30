@@ -366,6 +366,18 @@ impl FallsGround {
         ((taps.height_m() - p.base_m - level) / RELIEF_RISE_M).clamp(0.0, 1.0)
     }
 
+    /// How much of the ground at a point is a hilly city's survey. The terrain's detail relief is
+    /// made up, so it keeps off by this share: streets and stairs lie on the survey's own ground.
+    pub fn surveyed_share(&self, x: f32, z: f32) -> f32 {
+        self.patches
+            .iter()
+            .filter(|p| p.land)
+            .map(|p| (p, p.weight(x, z)))
+            .filter(|(_, w)| *w > 0.0)
+            .map(|(p, w)| w * p.taps(x, z).share())
+            .fold(0.0, f32::max)
+    }
+
     /// The highest node of the patches that reach within `radius` of a point.
     pub fn highest(&self, x: f64, z: f64, radius: f64) -> f32 {
         self.patches
@@ -639,6 +651,10 @@ mod tests {
         // To the falls' readers it isn't there.
         assert!(hills.water(x, z).is_none() && !hills.near(f64::from(x), f64::from(z), 0.0));
         assert_eq!(hills.relief_share(x, z), 1.0);
+        // The made-up bumps keep off the hills, but not the lake or the land beyond.
+        assert_eq!(hills.surveyed_share(x, z), 1.0);
+        assert_eq!(hills.surveyed_share(0.0, 0.0), 0.0);
+        assert_eq!(hills.surveyed_share(2000.0, 0.0), 0.0);
         // The light reads the hills a node to each side, and the lake as the fields' own ground.
         assert!((hills.light_step_m(x, z, 293.0).unwrap() - 24.0).abs() < 0.01);
         assert_eq!(hills.light_step_m(0.0, 0.0, 293.0), Some(293.0));

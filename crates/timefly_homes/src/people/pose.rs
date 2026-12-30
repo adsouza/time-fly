@@ -6,7 +6,7 @@ use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_geom::people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
 use timefly_geom::people::shape::{ball, cord, lathe};
-use timefly_geom::people::{Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
+use timefly_geom::people::{Baby, Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
 use timefly_geom::{Builder, taper};
 
 use super::dress::Dress;
@@ -96,6 +96,8 @@ pub struct Person {
     /// Their head, from the hips.
     pub head: Head,
     pub held: Option<Prop>,
+    /// The baby they have, if they are one of the few with one.
+    pub baby: Option<Baby>,
     /// What the fly can't pass of them.
     pub solid: Solid,
     /// The light where they are.
@@ -288,6 +290,9 @@ impl Person {
         if let Some(news) = news {
             rest = news.hands().map(|hand| fold.hips + hand);
         }
+        if let Some(held) = clothes.baby.and_then(|b| b.held()) {
+            rest = held.map(|hand| fold.hips + hand);
+        }
         lay(&mut still, scene, &fold, work, size, dress.mending);
         let mut about = Layers::default();
         about.append_with(&upper, |p| p - fold.hips);
@@ -344,7 +349,8 @@ impl Person {
             hips: fold.hips,
             head,
             held,
-            solid: solid(scene.at, to, &fold, size),
+            baby: clothes.baby,
+            solid: solid(scene.at, to, &fold, (size, clothes.baby)),
             light: [1.0; 3],
             shoulders: [-1.0, 1.0].map(|side| torso.shoulder(side) - fold.hips),
             size,
@@ -357,6 +363,15 @@ impl Person {
             },
         };
         (person, shape)
+    }
+
+    /// From where to where before their hips (m) their baby is.
+    pub(super) fn baby_reach(&self) -> Option<[f32; 2]> {
+        self.baby.map(|baby| match baby {
+            Baby::Expected => [0.1, 0.27],
+            Baby::Front(_) => [0.1, 0.32],
+            Baby::Back(_) => [-0.34, -0.1],
+        })
     }
 
     /// The seconds of someone's own clock: no two move together.
@@ -1160,7 +1175,7 @@ fn book(l: &mut Layers, rest: [Vec3; 2]) {
 }
 
 /// The box round someone that the fly can't pass.
-fn solid(at: Isometry3d, to: To, fold: &Fold, size: f32) -> Solid {
+fn solid(at: Isometry3d, to: To, fold: &Fold, (size, baby): (f32, Option<Baby>)) -> Solid {
     let crown = fold.neck.y + 0.31 * size;
     let (middle, half) = match to {
         To::Bed { .. } => (
@@ -1179,6 +1194,15 @@ fn solid(at: Isometry3d, to: To, fold: &Fold, size: f32) -> Solid {
             )
         }
     };
+    // As deep again as what a baby is in or under.
+    let (ahead, behind) = match baby {
+        Some(Baby::Front(_)) => (0.16, 0.0),
+        Some(Baby::Expected) => (0.1, 0.0),
+        Some(Baby::Back(_)) => (0.0, 0.16),
+        None => (0.0, 0.0),
+    };
+    let middle = middle + Vec3::X * (ahead - behind) / 2.0;
+    let half = half + Vec3::X * (ahead + behind) / 2.0;
     // Lying, their length is along the bed; else what is ahead of them is.
     let lying = matches!(to, To::Bed { .. });
     let along = at.rotation * if lying { Vec3::Y } else { Vec3::X };
