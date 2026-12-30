@@ -8,6 +8,7 @@
 //! Every rule here is mirrored by the Python reference pass (Task 11), so the neighbour order,
 //! the tie rules and the float formats are part of the contract, not implementation details.
 
+pub mod bankside;
 pub mod climate;
 pub mod coastmask;
 mod codec;

@@ -2488,6 +2488,11 @@ those by landmark models that fit their own rails to
 these (`exact_sites`). Where the source has a longer gap, or a line
 really ends, trains stop, stand for a while and go back.
 
+The main lines' tracks are chords of up to a kilometre and more. By a wide river whose banks are mapped
+(`hydrology/gorges.json`), the game leads a chord that cuts across a bend round it on its own bank
+(`timefly_core::hydrology::bankside`), or the riverfront railway of New Orleans crosses the Mississippi and back.
+
+
 The rails on columns run 6 m above the ground, an estimate from the 14 feet
 (4.3 m) of clear height above the pavement in New York's
 [1867 charter](https://nycsubway.org/wiki/Chapter_06:_Elevated_Railroads) and
@@ -3134,8 +3139,8 @@ still water that boats are let out on is one level, 221 m. Its valley has a box 
 `new-orleans-mississippi` (2026-12-30) is the river from Carrollton to Meraux, cut bank to bank every
 250 m through [OpenStreetMap's river](https://www.openstreetmap.org/copyright) (Overture 2026-12-16.0). Its middle is
 also a reach of `surveyed_reaches.json`: Natural Earth's line cuts off the bend at Algiers Point. The
-river stands at 1.15 m, just over the ground that the game draws for the delta (1 m), and at 0.95 m at the
-two ends. The real one stands higher, behind levees that the game doesn't draw. A river winds as it likes again
+river falls from 0.95 m to 0.6 m, just under the ground that the game draws for the delta (1 m).
+The real one stands higher, behind levees that the game doesn't draw. A river winds as it likes again
 only 3 km past a surveyed reach (`surveyed_reaches::winding`), so that it meets the reach's ends.
 
 `gdw-N` (2026-12-11, [`tools/bakers/bake_dam_gorges.py`](../tools/bakers/bake_dam_gorges.py)): a gorge

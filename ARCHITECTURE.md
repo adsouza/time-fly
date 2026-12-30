@@ -917,6 +917,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   survey covers the building stream's outer ring, tile diagonal and site reach.
   Surveyed tracks bypass mountain grading. Their encoded endpoint rises interpolate
   above drawn ground, including where the radius or an airfield clips the edge.
+  Other tracks are chords; one that cuts across the bend of a mapped river is led round it on its own bank
+  (`timefly_core::hydrology::bankside`).
   The survey bake matches urban rail bridges to conventional track by position
   and heading. Split edges keep the original train service. `railways/urban.rs`
   draws steel girders, masonry arches, concrete spans, narrow monorail guideways

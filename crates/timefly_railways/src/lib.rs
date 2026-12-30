@@ -30,6 +30,7 @@ use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 pub use mountain::Cuts;
 use timefly_core::deep_time::{CalendarYear, PRESENT_YEAR_CE};
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::hydrology::bankside;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
@@ -122,6 +123,14 @@ pub struct Cell {
     pub slot: usize,
     pub lon: f64,
     pub lat: f64,
+}
+
+impl Cell {
+    /// The end (`[lat, lon]`) of a railway's tile edge `raw` whose coordinates start at byte `at`.
+    fn point(&self, raw: &[u8; 12], at: usize) -> [f64; 2] {
+        let word = |i: usize| f64::from(i16::from_le_bytes([raw[i], raw[i + 1]]));
+        [self.lat + word(at + 2) * 1e-5, self.lon + word(at) * 1e-5]
+    }
 }
 
 pub fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
@@ -341,6 +350,34 @@ impl Edge {
         let (lo, hi) = ((along - half).max(0.), (along + half).min(self.length));
         (hi > lo).then_some((lo, hi))
     }
+
+    /// The edge led along `line` (`[lat, lon]`) in place of its chord ([`bankside`]).
+    fn led<'a>(
+        &'a self,
+        line: &[[f64; 2]],
+        basis: &'a FrameBasis,
+        center: DVec2,
+    ) -> impl Iterator<Item = Self> + 'a {
+        let points: Vec<DVec2> = line
+            .iter()
+            .filter_map(|&[lat, lon]| basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon))))
+            .map(|(x, z)| DVec2::new(x, z) - center)
+            .collect();
+        let last = points.len().saturating_sub(2);
+        (0..=last).filter_map(move |i| {
+            let (&a, &b) = (points.get(i)?, points.get(i + 1)?);
+            let length = a.distance(b);
+            (length >= 0.1).then(|| Self {
+                a,
+                b,
+                unit: (b - a) / length,
+                length,
+                survey: None,
+                class: self.class,
+                mouths: [self.mouths[0] && i == 0, self.mouths[1] && i == last],
+            })
+        })
+    }
 }
 
 impl Build {
@@ -362,30 +399,51 @@ impl Build {
             else {
                 continue;
             };
-            // Keep ground-level buildings clear of every non-tram rail line (and all dated or
-            // surveyed lines) so tracks do not run through blocks without a survey box.
-            let keeps_buildings_off = !TRAM || edge.survey.is_some() || year != PRESENT_YEAR_CE;
-            let radius = if keeps_buildings_off {
-                config.building_radius
-            } else {
-                RESERVE_RADIUS
-            };
-            if edge.distance_from_eye() <= radius {
-                approaches::reserve_track(
-                    &mut self.clearance,
-                    &self.crossings,
-                    edge.a + center,
-                    edge.b + center,
-                    year,
-                    TRAM,
-                    keeps_buildings_off,
-                );
+            if !TRAM
+                && edge.survey.is_none()
+                && let Some(line) =
+                    bankside::round(cell.point(raw, 0), cell.point(raw, 4), year.into())
+            {
+                for piece in edge.led(&line, &basis, center) {
+                    self.lay_out::<TRAM>(center, year, &piece, config);
+                }
+                continue;
             }
-            let range = if TRAM { TRAM_RADIUS } else { RADIUS };
-            if let Some((lo, hi)) = edge.within(range) {
-                self.emit_clear::<TRAM>(center, &edge, lo, hi);
-                self.mouths.extend(mouths::of(&edge, lo, hi));
-            }
+            self.lay_out::<TRAM>(center, year, &edge, config);
+        }
+    }
+
+    /// Reserves the ground of `edge` and queues what the eye sees of it for strips.
+    fn lay_out<const TRAM: bool>(
+        &mut self,
+        center: DVec2,
+        year: CalendarYear,
+        edge: &Edge,
+        config: &BuildConfig,
+    ) {
+        // Keep ground-level buildings clear of every non-tram rail line (and all dated or
+        // surveyed lines) so tracks do not run through blocks without a survey box.
+        let keeps_buildings_off = !TRAM || edge.survey.is_some() || year != PRESENT_YEAR_CE;
+        let radius = if keeps_buildings_off {
+            config.building_radius
+        } else {
+            RESERVE_RADIUS
+        };
+        if edge.distance_from_eye() <= radius {
+            approaches::reserve_track(
+                &mut self.clearance,
+                &self.crossings,
+                edge.a + center,
+                edge.b + center,
+                year,
+                TRAM,
+                keeps_buildings_off,
+            );
+        }
+        let range = if TRAM { TRAM_RADIUS } else { RADIUS };
+        if let Some((lo, hi)) = edge.within(range) {
+            self.emit_clear::<TRAM>(center, edge, lo, hi);
+            self.mouths.extend(mouths::of(edge, lo, hi));
         }
     }
 
@@ -1381,8 +1439,9 @@ mod tests {
         }
     }
 
-    #[test]
-    fn non_tram_present_day_tracks_reserve_building_clearance() {
+    /// The build of one track at Present, from (`lat`, `lon`) to `to` degrees north and east of it, in
+    /// a dry region about its start.
+    fn one_track(lat: f64, lon: f64, to: [f64; 2]) -> (RegionGrid, Build) {
         use timefly_core::{
             deep_time::YearsBp,
             region::grid::{Field, RegionSpec},
@@ -1391,7 +1450,7 @@ mod tests {
             inner_res: 3,
             apron_res: 3,
             ..RegionSpec::new(
-                geo_to_render(latlon_to_geo(43.645, -79.38)),
+                geo_to_render(latlon_to_geo(lat, lon)),
                 YearsBp::of_year(PRESENT_YEAR_CE),
                 1,
             )
@@ -1403,9 +1462,11 @@ mod tests {
             apron: field,
             boulders: Default::default(),
         };
+        // Start and end years 0: always active.
         let mut raw = [0u8; 12];
-        // Offset endpoint b by +0.002° east (~160 m); start/end years 0 (always active).
-        raw[4..6].copy_from_slice(&200i16.to_le_bytes());
+        let coord = |degrees: f64| ((degrees * 1e5).round() as i16).to_le_bytes();
+        raw[4..6].copy_from_slice(&coord(to[1]));
+        raw[6..8].copy_from_slice(&coord(to[0]));
         let mut build = Build::default();
         let config = BuildConfig {
             building_radius: 1000.,
@@ -1415,18 +1476,38 @@ mod tests {
         let cell = Cell {
             tile: 0,
             slot: 0,
-            lon: -79.38,
-            lat: 43.645,
+            lon,
+            lat,
         };
-        build.collect::<false>(
-            &grid,
-            DVec2::ZERO,
-            CalendarYear(PRESENT_YEAR_CE),
-            cell,
-            &raw,
-            &[0],
-            &config,
+        let year = CalendarYear(PRESENT_YEAR_CE);
+        build.collect::<false>(&grid, DVec2::ZERO, year, cell, &raw, &[0], &config);
+        (grid, build)
+    }
+
+    #[test]
+    fn a_riverfront_track_rounds_the_bend_on_its_bank() {
+        // The French Quarter's, whose chord cuts across the Mississippi.
+        let (_, build) = one_track(29.95306, -90.06319, [0.0084, 0.00768]);
+        let (first, last) = (build.edges[0], build.edges[build.edges.len() - 1]);
+        assert!(build.edges.len() > 20, "{} pieces", build.edges.len());
+        assert!(
+            build
+                .edges
+                .windows(2)
+                .all(|w| w[0].1.distance(w[1].0) < 1e-6)
         );
+        let middle = first.0.midpoint(last.1);
+        let off = |e: &(DVec2, DVec2, Option<urban::Survey>, u8)| e.0.distance(middle);
+        assert!(build.edges.iter().all(|e| off(e) > 100.));
+        // On the other side of town it is one straight track.
+        let (_, inland) = one_track(29.99306, -90.06319, [0.0084, 0.00768]);
+        assert_eq!(inland.edges.len(), 1);
+    }
+
+    #[test]
+    fn non_tram_present_day_tracks_reserve_building_clearance() {
+        // About 160 m of track, going east.
+        let (grid, build) = one_track(43.645, -79.38, [0., 0.002]);
         let mid = grid
             .spec
             .frame()

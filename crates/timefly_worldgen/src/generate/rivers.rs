@@ -3439,6 +3439,9 @@ fn arc_near_square(basis: &FrameBasis, a: DVec3, b: DVec3, half: f64, r: f64) ->
 pub struct RiverTexel {
     pub h_m: f64,
     pub hit: Option<RiverHit>,
+    /// Whether it lies between the banks of a mapped channel ([`channels`]), whose bed is carved
+    /// though its water is drawn apart, so there is no hit.
+    pub channel: bool,
 }
 
 /// The river at a texel. Flow is in the texel's own east and north
@@ -3691,7 +3694,11 @@ impl RegionRivers {
             self.subpoint_m,
             2.0 * self.subpoint_m
         );
-        let mut out = RiverTexel { h_m, hit: None };
+        let mut out = RiverTexel {
+            h_m,
+            hit: None,
+            channel: false,
+        };
         if self.subsegs.is_empty() {
             return out;
         }
@@ -3764,6 +3771,7 @@ impl RegionRivers {
                 mouth_width = mouth_width.max(0.44 * texel_m * coverage);
             }
             if ss.channel {
+                out.channel |= d <= w_eff / 2.0;
                 continue;
             }
             let ribbon = half_width - d;
