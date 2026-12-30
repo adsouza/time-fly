@@ -18,7 +18,7 @@ use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 
 const MAGIC: &[u8; 4] = b"TFRG";
-const VERSION: u32 = 5;
+const VERSION: u32 = 6;
 
 /// Why bytes could not be read as a region.
 #[derive(Clone, Debug, PartialEq, Eq)]

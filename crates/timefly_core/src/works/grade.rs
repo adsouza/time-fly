@@ -357,7 +357,7 @@ pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<GroundFeature> 
 /// Whether `wet` holds at region-local `p` and the water is not the open sea: a river runs in a
 /// texel round `p`'s nearest (its ribbon reaches over the dry texels beside it), or one of them
 /// holds standing water above sea level ([`SEA_LEVEL_SLACK_M`]), a lake.
-fn inland_wet(f: &Field, p: DVec2, wet: Wet) -> bool {
+pub fn inland_wet(f: &Field, p: DVec2, wet: Wet) -> bool {
     if !wet(f, p) {
         return false;
     }
@@ -450,15 +450,12 @@ fn emit_sea_basin(
     ));
 }
 
-/// The bilinear ground (m) of `f` at region-local `p` with the knobs of `raised` on it, or
-/// `None` off the field.
+/// The bilinear ground (m) of `f` at region-local `p` with its surveyed patches and the knobs of
+/// `raised` on it, or `None` off the field.
 pub(super) fn raised_ground(f: &Field, raised: &[GroundFeature], p: DVec2) -> Option<f32> {
-    let ground = f.height_at(p.x, p.y)?;
-    Some(
-        raised
-            .iter()
-            .fold(ground, |h, k| k.height(p.x as f32, p.y as f32, h)),
-    )
+    let (x, z) = (p.x as f32, p.y as f32);
+    let ground = f.falls().fold(x, z, f.height_at(p.x, p.y)?);
+    Some(raised.iter().fold(ground, |h, k| k.height(x, z, h)))
 }
 
 /// The analytic ground features (D4) of the landmark pads that the grid grade leaves alone,

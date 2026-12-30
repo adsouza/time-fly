@@ -555,13 +555,13 @@ fn wesl_drawn_ground_matches_rust() {
     });
     grid.inner
         .set_level_ground(LevelGround::new(level.to_vec()));
-    // And a waterfall's survey over the third.
+    // And a waterfall's survey over the third, with a city's hills over the last.
     use timefly_core::region::falls_ground::test_falls;
     grid.inner.set_falls(test_falls(-85_900.0, 71_600.0));
     let settings = LodSettings::region();
     let rig = MorphRig::new(&grid);
     let centre = settings.centre_cells();
-    // Patches of LOD 0 and LOD 3 around four places in the inner field (outside the blend
+    // Patches of LOD 0 and LOD 3 around five places in the inner field (outside the blend
     // band), unmorphed: their morph starts far beyond any camera.
     let mut patches = Vec::new();
     for lod in [0u32, 3] {
@@ -571,6 +571,7 @@ fn wesl_drawn_ground_matches_rust() {
             (12_345, -6_789),
             (-300_001, 250_003),
             (350_000, 380_000),
+            (-300_500, 247_500),
         ] {
             for (px, pz) in [(0, 0), (1, 0), (0, 1)] {
                 let at = |c: i64, p: i64| {
@@ -594,7 +595,9 @@ fn wesl_drawn_ground_matches_rust() {
         .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
         .collect();
     let (mut worst, mut worst_ulps, mut checked, mut relief) = (0.0f32, 0.0f32, 0, 0.0f32);
-    let (mut levelled, mut surveyed) = (0, 0);
+    let (mut levelled, mut surveyed, mut hills) = (0, 0, 0);
+    let city = grid.inner.falls().patches().iter().find(|p| p.land);
+    let city = city.expect("the test's survey has a city's hills");
     for at in [[0.0, 0.0], [-60_937.5, 4_687.5]] {
         let origin = render_origin(at);
         let camera = origin.to_render(DVec3::new(at[0], 3_000.0, at[1]));
@@ -633,6 +636,7 @@ fn wesl_drawn_ground_matches_rust() {
             checked += 1;
             levelled += usize::from(level.iter().any(|pad| pad.elevation_m == want));
             surveyed += usize::from(grid.inner.falls().near(x, z, 0.0));
+            hills += usize::from(city.weight(x as f32, z as f32) > 0.0);
         }
     }
     assert!(levelled > 100, "{levelled} vertices on a level ground");
@@ -640,6 +644,7 @@ fn wesl_drawn_ground_matches_rust() {
         surveyed > 1_000,
         "{surveyed} vertices on a waterfall's survey"
     );
+    assert!(hills > 1_000, "{hills} vertices on a city's survey");
     println!(
         "{checked} vertices: worst {worst:e} m ({worst_ulps} ulp of the height), relief up to {relief} m"
     );
