@@ -124,6 +124,9 @@ fn wide(ware: Ware) -> f32 {
 
 /// Fills the strip from `x[0]` to `x[1]` at height `y`, `z[0]` to `z[1]` deep, with `ware`.
 pub(crate) fn fill(m: &mut Maker, ware: Ware, x: [f32; 2], y: f32, z: [f32; 2]) {
+    if ware == Ware::Piles {
+        return pastimes::piles(m, x, y, z);
+    }
     let each = wide(ware);
     let n = ((x[1] - x[0]) / each).floor() as i32;
     let slack = (x[1] - x[0] - n as f32 * each) / 2.0;
@@ -321,7 +324,8 @@ fn one(m: &mut Maker, ware: Ware, foot: [f32; 3], deep: f32, hue: Tint) {
             }
         }
         Ware::Books => pastimes::book(m, foot, deep),
-        Ware::Piles => pastimes::pile(m, foot, deep),
+        // A row of its own ([`fill`]).
+        Ware::Piles => {}
         Ware::Toys => pastimes::toy(m, foot, deep),
         Ware::Candles | Ware::Scrolls | Ware::Kettles | Ware::Pots | Ware::Heaps => {
             crafts::one(m, ware, foot, deep);

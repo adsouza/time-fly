@@ -2368,13 +2368,14 @@ impl<F: CoarseField> Sampler<'_, F> {
         // again into the raised ground. Raised whole, it buried a stream held at the
         // sea's level under the floor: its water never drew and only its wet bank
         // showed, a dark band half a kilometre wide (New Orleans at 100 years ago,
-        // 2026-12-08).
-        let dish = match &self.rivers[at.kind.index()] {
-            Some(rivers) if carved.hit.is_some_and(|r| r.fade > 0.0) => {
-                Some(rivers.texel(at.dir, ground.m, at.texel_m).h_m)
-            }
-            _ => None,
-        };
+        // 2026-12-08). A mapped channel's bed hid its river from far off, where the
+        // ground is drawn without the channel's own cut (New Orleans, 2026-12-30).
+        let hit = carved.hit.is_some_and(|r| r.fade > 0.0);
+        let dish = self.rivers[at.kind.index()]
+            .as_ref()
+            .map(|rivers| rivers.texel(at.dir, ground.m, at.texel_m))
+            .filter(|t| hit || t.channel)
+            .map(|t| t.h_m);
         carved.h = match dish {
             Some(h) if h.is_finite() => h,
             _ => carved.h.max(floor),

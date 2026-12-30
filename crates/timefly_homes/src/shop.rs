@@ -1142,23 +1142,18 @@ fn meshes(
     let things = things.into_iter().filter(|p| faces(p, window));
     let patches: Vec<(usize, Patch)> = things.map(|p| (0, p)).collect();
     let lit: Vec<[Lit; 4]> = light(home, furniture, &patches, hour.night, hour.gain);
-    let mut out = Vec::new();
-    for s in S::ALL {
-        let own = || {
-            let all = patches.iter().zip(&lit);
-            all.filter(move |((_, p), _)| p.surface == s)
-                .map(|((_, p), c)| (p, *c))
-        };
-        if own().next().is_some() {
-            let made = mesh(own());
-            let through = vec![window; made.count_vertices()];
-            out.push((
-                s,
-                made.with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, through),
-            ));
-        }
-    }
-    out
+    let own = |s: S| {
+        let all = patches.iter().zip(&lit);
+        let own = all.filter(move |((_, p), _)| p.surface == s);
+        let made = mesh(own.map(|((_, p), c)| (p, *c)));
+        let through = vec![window; made.count_vertices()];
+        (
+            s,
+            made.with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, through),
+        )
+    };
+    let surfaces = S::of(patches.iter().map(|p| &p.1));
+    surfaces.into_iter().map(own).collect()
 }
 
 #[cfg(test)]

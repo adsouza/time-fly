@@ -75,6 +75,14 @@ fn ferries_float(at: [f64; 2], year: i32, count: [usize; 3]) {
     assert_eq!([found.routes, found.barges, found.slips], count, "{year}");
 }
 
+/// The Natchez lies in the river at the Toulouse Street wharf, and sails in it to Chalmette and back.
+pub fn the_natchez_floats() {
+    const FRENCH_QUARTER: [f64; 2] = [29.9552, -90.0622];
+    for year in [1991, 2026] {
+        ferries_float(FRENCH_QUARTER, year, [1, 0, 0]);
+    }
+}
+
 /// The harbours whose ferries are checked where none are named, by the year they are checked at.
 const CHECKED: [(&str, i32); 5] = [
     ("baltimore", 2026),

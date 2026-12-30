@@ -1026,7 +1026,7 @@ fn a_boat_is_spawned_with_all_its_kit() {
             let strokes = parts
                 .iter()
                 .filter(|e| world.get::<ShipStroke>(**e).is_some());
-            let wheels = usize::from(kit.wheel.is_some());
+            let wheels = kit.wheels.as_ref().map_or(0, |(.., axles)| axles.len());
             let scopes = usize::from(kit.scope.is_some());
             let limbs = kit.crew.iter().map(|limb| limb.motions.len());
             let crew = if furled { 0 } else { limbs.sum() };

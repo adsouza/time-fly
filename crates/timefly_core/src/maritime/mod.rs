@@ -251,6 +251,12 @@ impl Vessel {
         count.min(limit.max(OPEN_WATER_PER_SIGHT as u32))
     }
 
+    /// Whether it is so seldom seen on its river that a region shows it on the longest of its
+    /// stretches there only, not one on every stretch.
+    pub fn is_rare(&self) -> bool {
+        matches!(self.water, Water::River { .. }) && self.traffic_per_100km < RARE_PER_100KM
+    }
+
     /// Even spacing on the full cycle gives at most one boat per direction
     /// in any sight window. Other waters retain independent slot phases.
     pub fn starting_phase_m(&self, slot: u32, count: u32, length_m: f64) -> f64 {
@@ -263,6 +269,9 @@ impl Vessel {
         }
     }
 }
+
+/// Fewer boats than this to 100 km of river are rare ([`Vessel::is_rare`]).
+pub const RARE_PER_100KM: f64 = 0.3;
 
 /// The population density (people per km²) at which a route carries the table's traffic.
 pub const REFERENCE_DENSITY_PER_KM2: f64 = 10.0;

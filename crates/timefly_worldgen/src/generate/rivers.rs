@@ -116,7 +116,8 @@
 //!   ties lowest river index), between relaxed nodes. A terminal end takes its segment's start
 //!   values and the normal left of its own chord. A, λ and the normal interpolate in t (node
 //!   values exactly at t = 0 and 1); offset = A × fbm(key_at(p), λ, 2 octaves) along the
-//!   normal at the relaxed point p.
+//!   normal at the relaxed point p. A surveyed reach keeps its own bends: A falls to 0 along it
+//!   (2026-12-30: the Mississippi ran up to 250 m beside its mapped banks at New Orleans).
 //! Head taper (2026-11-29): a segment's discharge at sub-point k is q_head + (q − q_head)·t,
 //!   q its node's discharge and q_head what arrives at its head: q where a refined river
 //!   flows in, else the sum of its unrefined upstream nodes' discharges (0 for a true source),
@@ -3384,7 +3385,8 @@ impl<'a> RiverBuilder<'a> {
 }
 
 /// `p` meandered by amplitude `a` and wavelength `lambda` along `normal` (projected at `p`):
-/// `a × fbm(key_at(p), λ, 2 octaves)`. Exactly `p` when `a` is 0.
+/// `a × fbm(key_at(p), λ, 2 octaves)`, less of it near a surveyed reach and none along one
+/// ([`surveyed_reaches::winding`]). Exactly `p` when `a` is 0.
 fn meander_point(
     p: DVec3,
     a: f64,
@@ -3395,6 +3397,7 @@ fn meander_point(
     if a == 0.0 {
         return p;
     }
+    let a = a * surveyed_reaches::winding(p);
     let n = normal - p * p.dot(normal);
     let l = n.length();
     if !l.is_finite() || l <= 1e-12 {
@@ -3436,6 +3439,9 @@ fn arc_near_square(basis: &FrameBasis, a: DVec3, b: DVec3, half: f64, r: f64) ->
 pub struct RiverTexel {
     pub h_m: f64,
     pub hit: Option<RiverHit>,
+    /// Whether it lies between the banks of a mapped channel ([`channels`]), whose bed is carved
+    /// though its water is drawn apart, so there is no hit.
+    pub channel: bool,
 }
 
 /// The river at a texel. Flow is in the texel's own east and north
@@ -3688,7 +3694,11 @@ impl RegionRivers {
             self.subpoint_m,
             2.0 * self.subpoint_m
         );
-        let mut out = RiverTexel { h_m, hit: None };
+        let mut out = RiverTexel {
+            h_m,
+            hit: None,
+            channel: false,
+        };
         if self.subsegs.is_empty() {
             return out;
         }
@@ -3761,6 +3771,7 @@ impl RegionRivers {
                 mouth_width = mouth_width.max(0.44 * texel_m * coverage);
             }
             if ss.channel {
+                out.channel |= d <= w_eff / 2.0;
                 continue;
             }
             let ribbon = half_width - d;

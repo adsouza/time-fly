@@ -152,3 +152,66 @@ fn a_pear_stands_in_every_electronics_window_of_1991() {
         );
     }
 }
+
+/// Every bookshop lays out its region's own books, bound as they were in its year, each cover
+/// whole and the right way up, and never two of the same side by side.
+#[test]
+fn bookshops_lay_out_the_books_of_their_region() {
+    use timefly_core::settlement::city::books::{Binding, Print, SHEET};
+    use timefly_core::settlement::city::street_signs::StreetVoice as V;
+    let places = [
+        (WorldPart::NorthernEurope, [51.5, -0.1], V::BritishEnglish),
+        (WorldPart::JapanKorea, [35.7, 139.7], V::Japanese),
+    ];
+    for (part, lat_lon, voice) in places {
+        for (year, binding) in [(1900.0, Binding::Cloth), (2026.0, Binding::Colour)] {
+            for seed in 0..4 {
+                let shop = Shop {
+                    part,
+                    lat_lon,
+                    ..some(Trade::Bookshop, year, seed)
+                };
+                let room = shop_room(&shop, hour(0.0));
+                let printed = |s: &Surface| matches!(s, Surface::Printed(_));
+                let mut printed = room.meshes.iter().filter(|m| printed(&m.0));
+                let (surface, mesh) = printed.next().unwrap();
+                let print = Print::Covers(voice, binding);
+                assert_eq!(*surface, Surface::Printed(print));
+                assert!(printed.next().is_none());
+                let Some(VertexAttributeValues::Float32x2(uv)) =
+                    mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+                else {
+                    panic!("no coordinates");
+                };
+                let at = points(mesh);
+                let covers: Vec<(&[Vec3], u8)> = (at.chunks(4).zip(uv.chunks(4)))
+                    .map(|(at, uv)| {
+                        let cell = (uv[3][0] * f32::from(SHEET.cols as u16)).round() as u8;
+                        assert_eq!(uv, {
+                            let [a, b, c, d] = timefly_core::settlement::city::books::corners(cell);
+                            [d, c, b, a]
+                        });
+                        (at, cell)
+                    })
+                    .collect();
+                assert!(covers.len() >= 10, "{}", covers.len());
+                let standing = |at: &[Vec3]| at[3].y > at[0].y + 0.2;
+                for (at, cell) in &covers {
+                    let up = at[3] - at[0];
+                    assert!(up.y > 0.23 || up.z < -0.2, "{up}");
+                    let beside = covers.iter().filter(|(other, _)| {
+                        let apart = other[0] - at[0];
+                        standing(other) == standing(at)
+                            && apart.length() < 0.23
+                            && apart.x.abs() > 0.1
+                    });
+                    for (_, other) in beside {
+                        assert_ne!(cell, other);
+                    }
+                }
+                let stand = covers.iter().filter(|(at, _)| standing(at)).count();
+                assert!(stand > 3 && stand < covers.len(), "{stand}");
+            }
+        }
+    }
+}

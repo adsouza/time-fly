@@ -21,6 +21,9 @@ fn the_spree_and_the_mississippi_keep_to_their_mapped_banks() {
         assert!(channel(52.5201, 13.4009, year).is_some(), "{year}");
         assert!(channel(52.5133, 13.4120, year).is_none(), "{year}");
     }
+    // Off the French Quarter, once the river had come back from Bayou Lafourche.
+    assert!(channel(29.9537, -90.0592, 1026.0).is_some());
+    assert!(channel(29.9537, -90.0592, 990.0).is_none());
     assert!(
         channel(52.5210, 13.3763, -20_000.0).is_none(),
         "before the channel's date"

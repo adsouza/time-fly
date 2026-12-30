@@ -81679,15 +81679,15 @@
       "group": "neworleans-steamboat-natchez",
       "name": "Steamboat NATCHEZ",
       "category": "stations & transport",
-      "anchor": [29.955153, -90.062195],
-      "yaw_deg": 44,
+      "anchor": [29.955199, -90.062413],
+      "yaw_deg": 28.2,
       "footprint": {
-        "rect": [84, 15]
+        "rect": [98, 20]
       },
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 0
+        "height_m": 0.75
       },
       "tier": 2,
       "kind": "schematic",
@@ -81703,7 +81703,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Natchez_(boat)#Natchez_IX"
           ],
-          "top_m": 22.0
+          "top_m": 9.0
         }
       ]
     },

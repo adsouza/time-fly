@@ -40,7 +40,7 @@ use super::patterns::{Patterns, TvPicture};
 use super::tiles::{SettlementTileSystems, SettlementTiles};
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
-use crate::scene::{PlantView, TERRAIN_LAYER};
+use crate::scene::{PlantView, PrintedPage, TERRAIN_LAYER};
 
 /// How far (m) from the eye there are rooms in the shops.
 const REACH_M: f32 = 44.0;
@@ -331,6 +331,10 @@ impl Shops {
     fn mix(&mut self, assets: &mut Drawing, room: &ShopRoom) {
         let look = look(self.drawn_reach);
         for (surface, _) in &room.meshes {
+            if matches!(surface, Surface::Printed(_)) && !self.paints.contains_key(surface) {
+                // No street has books of two regions, and their sheets are large.
+                self.paints.retain(|s, _| !matches!(s, Surface::Printed(_)));
+            }
             self.paints.entry(*surface).or_insert_with(|| {
                 assets.materials.add(ShopWindowMaterial {
                     base: assets.patterns.lit_paint(*surface),
@@ -388,6 +392,9 @@ impl Shops {
             ));
             if let Some(programme) = Programme::on(surface) {
                 part.insert(TvPicture(programme));
+            }
+            if let Surface::Printed(print) = surface {
+                part.insert(PrintedPage(print));
             }
         }
         let window = window(front.width);

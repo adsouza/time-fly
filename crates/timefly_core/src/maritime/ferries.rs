@@ -1,7 +1,8 @@
 //! Ferries that shuttle about a harbour or across a strait: their landings, and how each route's
 //! boats sail. `data/culture/ferries.json` holds New York's small passenger boats of today,
 //! `data/culture/double_enders.json` its Staten Island Ferry and the steam ferries of older dates,
-//! and `data/culture/world_ferries.json` the ferries of the world's other harbours.
+//! `data/culture/world_ferries.json` the ferries of the world's other harbours, and
+//! `data/culture/river_cruises.json`, written by hand, boats that go out and back to one quay.
 //!
 //! - **A route** is a round ([`Round`]): out by its landings and back again, one boat every
 //!   headway, each boat's place a function of the clock.
@@ -9,6 +10,8 @@
 //!   backs off, turns on the spot and makes for the next landing, on the right of the course.
 //!   It slows for bends and landings. What is left of the last headway is spent at the two ends,
 //!   `layover_s` of it at the far one.
+//! - **Alongside.** A berth along a quay ([`Berth::aside_m`]) is left and reached sideways, as an
+//!   excursion boat with a thruster does: a river cruise goes out from one and comes back to it.
 //! - **Double-enders** have a bow and a wheelhouse at each end. One comes straight in to its slip and
 //!   leaves the other way, straight out, without turning: it sails every other leg astern.
 //! - **Large boats** gather way, turn and slow down more gently than small ones ([`Handling`]).
@@ -121,6 +124,10 @@ pub struct Berth {
     pub heading_deg: f64,
     #[serde(default)]
     pub slip: Option<Slip>,
+    /// How far (m) to starboard a boat moves off before it goes ahead, and comes in from again: it
+    /// lies along a quay here. Less than 0 to port.
+    #[serde(default)]
+    pub aside_m: Option<f64>,
 }
 
 /// A ferry stop.
@@ -201,6 +208,7 @@ pub fn shipped_ferries() -> &'static Ferries {
         for more in [
             parsed(crate::packed::packed_text!("culture/double_enders.json")),
             parsed(crate::packed::packed_text!("culture/world_ferries.json")),
+            parsed(crate::packed::packed_text!("culture/river_cruises.json")),
         ] {
             all.landings.extend(more.landings);
             all.routes.extend(more.routes);
@@ -506,6 +514,42 @@ fn passage(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) ->
     backing.chain(turning).chain(sailing).collect()
 }
 
+/// How fast (m/s) a boat moves sideways off a quay, on the whole.
+const ASIDE_MPS: f64 = 0.4;
+
+/// A boat's way from its place along one quay to its place along another, each second from casting
+/// off: sideways off the first, by `then`, and sideways in to the second.
+fn along_quays(
+    [(from, off_m), (to, in_m)]: [(Pose, f64); 2],
+    then: &[DVec2],
+    hull: &Hull,
+    speed_mps: f64,
+) -> Vec<Pose> {
+    let goes = Handling::of(hull);
+    let clear = |at: Pose, aside_m: f64| Pose {
+        at_m: at.at_m + at.heading.perp() * aside_m,
+        ..at
+    };
+    let shift = |a: Pose, b: Pose| {
+        let long_s = (a.at_m.distance(b.at_m) / ASIDE_MPS).ceil().max(1.0);
+        (0..long_s as usize).map(move |s| Pose {
+            at_m: a.at_m.lerp(b.at_m, ease(s as f64 / long_s)),
+            ..a
+        })
+    };
+    let (off, near) = (clear(from, off_m), clear(to, in_m));
+    let course = course(off.at_m, then, &near, &goes);
+    let swing = off.heading.angle_to(along(&course, 0));
+    let turn_s = (1.5 * swing.abs() / goes.turn_rad_s).max(1.0).ceil();
+    let turning = (0..turn_s as usize).map(|s| Pose {
+        heading: DVec2::from_angle(swing * ease(s as f64 / turn_s)).rotate(off.heading),
+        ..off
+    });
+    let sailing = sailed(&course, near, speed_mps, &goes);
+    let leaving = shift(from, off).chain(turning);
+    leaving.chain(sailing).chain(shift(near, to)).collect()
+}
+
 /// `route`'s round for `hull` on the plane of `local`; `None` where a part of it is off the plane.
 pub async fn round(
     ferries: &Ferries,
@@ -515,28 +559,33 @@ pub async fn round(
     local: impl Fn(GeoDir) -> Option<DVec2>,
     checkpoint: &mut impl Checkpoint,
 ) -> Option<Round> {
-    let berths: Vec<Pose> = route
+    let (berths, asides): (Vec<Pose>, Vec<Option<f64>>) = route
         .calls
         .iter()
         .map(|c| {
             let berth = ferries.berth(c)?;
             let (bow, heading) = aligned(&local, berth.bow, berth.heading_deg)?;
-            Some(Pose {
+            let place = Pose {
                 at_m: bow - heading * hull.length_m / 2.0,
                 heading,
-            })
+            };
+            Some((place, berth.aside_m))
         })
-        .collect::<Option<_>>()?;
+        .collect::<Option<Vec<_>>>()?
+        .into_iter()
+        .unzip();
     let mut passages = Vec::new();
     for (k, call) in route.calls.iter().enumerate() {
         let then: Vec<DVec2> = call.then.iter().map(|p| local(*p)).collect::<Option<_>>()?;
-        let to = berths[(k + 1) % berths.len()];
-        let sail = if route.double_ended {
-            crossing
-        } else {
-            passage
-        };
-        passages.push(sail(berths[k], &then, to, hull, speed_mps));
+        let next = (k + 1) % berths.len();
+        let (from, to) = (berths[k], berths[next]);
+        passages.push(match (asides[k], asides[next]) {
+            (Some(off_m), Some(in_m)) => {
+                along_quays([(from, off_m), (to, in_m)], &then, hull, speed_mps)
+            }
+            _ if route.double_ended => crossing(from, &then, to, hull, speed_mps),
+            _ => passage(from, &then, to, hull, speed_mps),
+        });
         checkpoint.checkpoint().await;
     }
     let sailing: usize = passages.iter().map(Vec::len).sum();

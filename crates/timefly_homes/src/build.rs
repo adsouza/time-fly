@@ -184,11 +184,11 @@ pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Lit; 4])>) -> 
 /// The lit patches as a mesh to a surface.
 pub(crate) fn meshes(all: &[(Patch, [Lit; 4])]) -> Vec<(Surface, Mesh)> {
     let own = |s: Surface| {
-        let of = || all.iter().filter(move |p| p.0.surface == s);
-        let any = of().next().is_some();
-        any.then(|| (s, mesh(of().map(|(p, c)| (p, *c)))))
+        let of = all.iter().filter(move |p| p.0.surface == s);
+        (s, mesh(of.map(|(p, c)| (p, *c))))
     };
-    Surface::ALL.into_iter().filter_map(own).collect()
+    let surfaces = Surface::of(all.iter().map(|p| &p.0));
+    surfaces.into_iter().map(own).collect()
 }
 
 /// How far (m) a room's space ends short of its walls: the fly counts as in it a little past its

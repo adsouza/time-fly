@@ -2,6 +2,7 @@
 
 use super::*;
 use std::time::Duration;
+use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SHOPS, ShopEra};
 use timefly_settlement::reach::TileDetail;
 use timefly_settlement::street_detail::model;
@@ -197,4 +198,60 @@ fn a_shop_past_the_edge_of_its_streets_tile_is_near() {
     let seen = |x: f64| near(&tiles, DVec3::new(x, 2.0, -28.0)).len();
     assert!(key.distance_m(at.as_dvec3().xz()) > f64::from(REACH_M));
     assert_eq!((seen(104.0), seen(70.0), seen(200.0)), (1, 1, 0));
+}
+
+/// The covers of a bookshop's books are printed on their shelf's sheet, and only one shelf's
+/// paint is kept.
+#[test]
+fn a_bookshops_covers_are_pages_to_print() {
+    use timefly_core::settlement::world_parts::WorldPart;
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<ShopWindowMaterial>()
+        .init_asset::<PersonMaterial>()
+        .init_resource::<Shops>()
+        .init_resource::<Patterns>();
+    let room = |part: WorldPart, lat_lon: [f64; 2]| {
+        let shop = Shop {
+            trade: Trade::Bookshop,
+            width: 5.0,
+            part,
+            lat_lon,
+            year: YearCe(2026.0),
+            seed: 1,
+            joke: None,
+        };
+        let hour = Hour {
+            night: 0.0,
+            gain: 1.0,
+        };
+        shop_room(&shop, hour)
+    };
+    let rooms = [
+        room(WorldPart::NorthernEurope, [51.5, -0.1]),
+        room(WorldPart::JapanKorea, [35.7, 139.7]),
+    ];
+    let shopfront = Front::of(&front(baker(), Vec3::X * 6.0, 1.0, 5.0)).unwrap();
+    let draw = move |mut commands: Commands, mut assets: Drawing, mut shops: ResMut<Shops>| {
+        for room in &rooms {
+            shops.mix(&mut assets, room);
+            shops.spawn(&mut commands, &mut assets, &shopfront, room.clone());
+        }
+    };
+    let draw = app.world_mut().register_system(draw);
+    app.world_mut().run_system(draw).unwrap();
+    let world = app.world_mut();
+    let mut pages = world.query::<(&PrintedPage, &MeshMaterial3d<ShopWindowMaterial>)>();
+    let pages: Vec<_> = (pages.iter(world))
+        .map(|(page, paint)| (Surface::Printed(page.0), paint.0.clone()))
+        .collect();
+    let [(british, _), (japanese, paint)] = &pages[..] else {
+        panic!("{pages:?}");
+    };
+    assert_ne!(british, japanese);
+    let paints = &world.resource::<Shops>().paints;
+    assert!(!paints.contains_key(british));
+    assert_eq!(paints.get(japanese), Some(paint));
 }
