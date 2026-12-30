@@ -199250,6 +199250,67 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-carousel",
+      "rank": 2230,
+      "group": "central-park-sights",
+      "name": "The Carousel",
+      "category": "parks & attractions",
+      "anchor": [
+        40.769936,
+        -73.97525
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          32,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-carousel",
+            "phase": "pavilion"
+          },
+          "caption": "a mule and a horse under the floor turn it",
+          "top_m": 9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Carousel (the first, 1871; the animals under the floor; those of 1912 and 1924)",
+            "Builder's estimates: the look of the pavilions, which burned in 1924 and 1950",
+            "https://www.centralparknyc.org/locations/carousel (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-carousel",
+            "phase": "house"
+          },
+          "caption": "horses from Coney Island in a new brick house",
+          "top_m": 11,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Carousel (Stein and Goldstein's carousel of 1908, brought here in 1951; 57 horses)",
+            "https://www.centralparknyc.org/locations/carousel (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -3157,3 +3157,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Cleopatra's Needle: its signs are cut in the right columns, but they are not the real text. It is not drawn in Alexandria, where it stood before 1880.
 * Strawberry Fields: only the round place with the mosaic is drawn. The mosaic has fewer rays than the real one.
 * Alice and Balto: the bronzes are simple shapes in the poses of the real ones. The shape of Balto's rock is made up.
+* Carousel: one pavilion stands for the three of 1871, 1912 and 1924, and its look is made up.

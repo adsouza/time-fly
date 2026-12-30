@@ -5,6 +5,7 @@
 //! `landmarks.json` holds its place and bearing.
 mod bethesda;
 mod bridges;
+mod carousel;
 mod figures;
 mod imagine;
 mod mall;
@@ -32,6 +33,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "balto" => statues::balto(s),
         "bethesda-terrace" => bethesda::terrace(s),
         "bow-bridge" => bridges::bow(s),
+        "carousel" => carousel::carousel(s),
         "cleopatras-needle" => obelisk::needle(s),
         "gapstow-bridge" => bridges::gapstow(s),
         "naumburg-bandshell" => mall::bandshell(s),
