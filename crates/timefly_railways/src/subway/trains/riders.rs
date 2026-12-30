@@ -9,7 +9,9 @@ use timefly_core::settlement::world_parts::WorldPart;
 use timefly_core::transport::subway::City;
 use timefly_geom::newspaper::{Newspaper, SHEET, Words};
 use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Skins};
+use timefly_geom::people::{
+    Baby, Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Room, Skins,
+};
 use timefly_geom::taper;
 
 use super::super::letters::Board;
@@ -156,42 +158,67 @@ pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Reader
     all
 }
 
+/// Who sits in a car.
+struct Rider {
+    seed: u64,
+    dress: &'static Dress,
+    look: Look,
+    baby: Option<Baby>,
+}
+
+impl Rider {
+    fn new(n: usize, era: Era, city: City) -> Self {
+        let year = era.year.get();
+        let wardrobe = match year {
+            ..=1965 => &HATTED,
+            1966..=1985 => &SEVENTIES,
+            1986..=2005 => &NINETIES,
+            _ => &TODAY,
+        };
+        let dress = &wardrobe[(n * 5 + 1) % wardrobe.len()];
+        let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
+        let part = match city {
+            City::NewYork => WorldPart::NorthAmerica,
+            City::Beijing | City::Shanghai => WorldPart::China,
+            City::Seoul => WorldPart::JapanKorea,
+            City::Paris => WorldPart::NorthernEurope,
+        };
+        let folk = Folk {
+            skin: Skins(peoples(part, city.middle(), era.year.into())),
+            year,
+            women: match dress.hat.0 {
+                Cloche => 1.0,
+                _ if dress.skirt => 1.0,
+                Fedora => 0.0,
+                _ => 0.5,
+            },
+        };
+        let look = Look::new(seed, folk);
+        let look = if dress.skirt {
+            look.long_haired()
+        } else {
+            look
+        };
+        Self {
+            seed,
+            dress,
+            look,
+            baby: Baby::of(&look, folk, seed, Room::SEATED),
+        }
+    }
+}
+
 fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
-    let year = era.year.get();
-    let wardrobe = match year {
-        ..=1965 => &HATTED,
-        1966..=1985 => &SEVENTIES,
-        1986..=2005 => &NINETIES,
-        _ => &TODAY,
-    };
-    let dress = &wardrobe[(n * 5 + 1) % wardrobe.len()];
+    let Rider {
+        seed,
+        dress,
+        look,
+        baby,
+    } = Rider::new(n, era, city);
     let reading = match n % 5 {
         0 | 3 => Reading::Broadsheet,
         2 => Reading::Tabloid,
         _ => Reading::Book,
-    };
-    let seed = 0x5eb_0000 + 97 * n as u64 + 7919 * year.unsigned_abs() as u64;
-    let part = match city {
-        City::NewYork => WorldPart::NorthAmerica,
-        City::Beijing | City::Shanghai => WorldPart::China,
-        City::Seoul => WorldPart::JapanKorea,
-        City::Paris => WorldPart::NorthernEurope,
-    };
-    let folk = Folk {
-        skin: Skins(peoples(part, city.middle(), era.year.into())),
-        year,
-        women: match dress.hat.0 {
-            Cloche => 1.0,
-            _ if dress.skirt => 1.0,
-            Fedora => 0.0,
-            _ => 0.5,
-        },
-    };
-    let look = Look::new(seed, folk);
-    let look = if dress.skirt {
-        look.long_haired()
-    } else {
-        look
     };
     let [out, up, front] = match reading {
         Reading::Broadsheet => [0.31, 0.93, 0.4],
@@ -201,10 +228,12 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
     // Modelled facing `x` over the floor under the back of their seat.
     let both = |x, y, z: f32| [Vec3::new(x, y, -z), Vec3::new(x, y, z)];
     let hips = Vec3::new(0.18, SEAT_HIGH_M + 0.075, 0.0);
+    // Who has their arms full reads nothing.
+    let arms = baby.and_then(|b| b.cradled());
     let pose = Pose {
         hips,
         neck: hips + Vec3::new(-0.01, 0.51 * look.tall(), 0.0),
-        hands: both(front, up, out),
+        hands: arms.map_or(both(front, up, out), |held| held.map(|p| hips + p)),
         ankles: both(0.6, 0.075, 0.1),
         knees: Vec3::new(1.0, 1.0, 0.0),
         size: 1.0,
@@ -212,6 +241,7 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
     let cloth = hex(dress.legs);
     let clothes = Clothes {
         legs: if dress.skirt { 0.45 } else { 1.0 },
+        baby,
         ..Clothes::new(hex(dress.coat), cloth, hex(dress.shoes))
     };
     let mut body = figure::body(&look, &clothes, &pose);
@@ -224,7 +254,7 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
     // Bent over the page, until a fly comes.
     let rest = Gaze {
         right: 0.0,
-        up: -0.38,
+        up: if arms.is_some() { -0.12 } else { -0.38 },
     };
     all.heads.push(Head {
         yaw: place.yaw(),
@@ -236,6 +266,9 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
             seed,
         )
     });
+    if arms.is_some() {
+        return;
+    }
     match reading {
         Reading::Book => book(&mut all.papers, place, n),
         paper => {
@@ -391,6 +424,48 @@ pub(super) fn oval(
             } else {
                 paint.face(&c.map(corner), towards);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_core::deep_time::CalendarYear;
+
+    /// Some of today's riders have a baby in a carrier, and those before had none.
+    #[test]
+    fn a_few_riders_have_babies_in_carriers_today() {
+        for city in [City::NewYork, City::Beijing, City::Paris] {
+            let carriers = |year| {
+                let era = Era { year };
+                (0..60)
+                    .filter(|&n| matches!(Rider::new(n, era, city).baby, Some(Baby::Front(_))))
+                    .count()
+            };
+            let today = carriers(CalendarYear::PRESENT);
+            assert!((1..=12).contains(&today), "{today} of 60");
+            for year in [1936, 1974, 1991] {
+                assert_eq!(carriers(CalendarYear(year)), 0, "{year}");
+            }
+        }
+    }
+
+    /// Whoever has a baby holds it, or the belly it is in, and no paper or book.
+    #[test]
+    fn who_has_a_baby_reads_nothing() {
+        let era = Era {
+            year: CalendarYear::PRESENT,
+        };
+        let place = Place {
+            at: Vec3::ZERO,
+            side: 1.0,
+        };
+        for n in 0..60 {
+            let mut all = Readers::default();
+            reader(&mut all, &place, n, era, City::NewYork);
+            let holds = Rider::new(n, era, City::NewYork).baby.is_some();
+            assert_eq!(all.papers.is_empty(), holds, "{n}");
         }
     }
 }

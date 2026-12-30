@@ -1,6 +1,7 @@
 //! Bodies: put together from where someone's hips, hands and feet are.
 use bevy_math::prelude::*;
 
+use super::baby::{self, Baby};
 use super::look::{Build, Look};
 use super::paint::{Layers, Logo, Rgb, Surface, mix};
 use super::pelt;
@@ -34,6 +35,8 @@ pub struct Clothes {
     pub boots: f32,
     /// How much (m) stouter than cloth all of it makes them.
     pub bulk: f32,
+    /// The baby they have, on them or in them.
+    pub baby: Option<Baby>,
 }
 
 /// The pile of a pelt.
@@ -57,6 +60,7 @@ impl Clothes {
             mantle: None,
             boots: 0.0,
             bulk: 0.0,
+            baby: None,
         }
     }
 
@@ -112,6 +116,25 @@ pub const SHIRT: [f32; 2] = [0.14, 1.0];
 
 /// The trunk, from the hips to the neck.
 pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
+    let Some(baby) = &clothes.baby else {
+        return clad(l, torso, clothes);
+    };
+    let torso = if *baby == Baby::Expected {
+        torso.expecting()
+    } else {
+        *torso
+    };
+    let clear = Clothes {
+        logo: clothes.logo.filter(|_| !matches!(baby, Baby::Front(_))),
+        back: clothes.back.filter(|_| !matches!(baby, Baby::Back(_))),
+        ..*clothes
+    };
+    clad(l, &torso, &clear);
+    baby::draw(l, &torso, clothes.bulk, baby);
+}
+
+/// The trunk in its clothes.
+fn clad(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
     let bulk = clothes.bulk;
     if let Some(fur) = clothes.fur {
         // A coat over the hips, with a hem of fur.
