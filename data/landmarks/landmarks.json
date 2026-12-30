@@ -199311,6 +199311,48 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-wollman-rink",
+      "rank": 2231,
+      "group": "central-park-sights",
+      "name": "Wollman Rink",
+      "category": "sports & racing",
+      "anchor": [
+        40.767879,
+        -73.974502
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          96,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-wollman-rink"
+          },
+          "caption": "skating under the lights of the hotels",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wollman_Rink (opened 21 December 1950; rebuilt 1980 to 1986)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the house and the lamps before 1986"
+          ]
+        }
+      ]
     }
   ]
 }

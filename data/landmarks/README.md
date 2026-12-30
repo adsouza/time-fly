@@ -1584,6 +1584,7 @@ and which of them to leave out.
 - Alice in Wonderland and Balto
   ([`statues.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/statues.rs)).
 - The Carousel ([`carousel.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/carousel.rs)).
+- Wollman Rink ([`rink.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/rink.rs)).
 
 ### Ireland
 

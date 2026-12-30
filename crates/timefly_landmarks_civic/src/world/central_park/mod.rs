@@ -10,6 +10,7 @@ mod figures;
 mod imagine;
 mod mall;
 mod obelisk;
+mod rink;
 mod stalls;
 mod statues;
 mod stonework;
@@ -39,6 +40,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "naumburg-bandshell" => mall::bandshell(s),
         "strawberry-fields" => imagine::imagine(s),
         "the-mall" => mall::mall(s),
+        "wollman-rink" => about(s, [-12., 8.], rink::wollman),
         _ => return None,
     }
     s.m.batch_flat_parts();

@@ -3158,3 +3158,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Strawberry Fields: only the round place with the mosaic is drawn. The mosaic has fewer rays than the real one.
 * Alice and Balto: the bronzes are simple shapes in the poses of the real ones. The shape of Balto's rock is made up.
 * Carousel: one pavilion stands for the three of 1871, 1912 and 1924, and its look is made up.
+* Wollman Rink: the house of the rebuilding of 1986 also stands for the first one of 1950. It has ice in summer too, though the real one becomes a pickleball court.
