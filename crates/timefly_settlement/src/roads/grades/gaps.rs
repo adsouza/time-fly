@@ -122,6 +122,7 @@ mod tests {
                 crossing,
                 kerbs: None,
                 one_way: None,
+                cycleway: None,
             });
         }
         net
