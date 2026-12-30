@@ -267,7 +267,8 @@ impl Standing {
                 | Arena | WaterTower | RoofWaterTower | RoofBadgir | Helipad | ConicalTower
                 | Friary | Greyfriars | HitchingRail => Standing::Sunk,
                 Factory | StripMall | School | Hospital | WardHospital | ParkHouse
-                | FireStation | PoliceStation | FuelStation | SlabFlats => Standing::AllRound,
+                | FireStation | PoliceStation | FuelStation | SlabFlats | BoardSchool
+                | WoodenSchool | SchoolFront | SchoolWing => Standing::AllRound,
                 FalseFront | FrontierHotel | Saloon => Standing::Floored,
                 _ => Standing::Front,
             };
@@ -5499,6 +5500,10 @@ mod stream_tests {
             Design::WardHospital,
             Design::Friary,
             Design::Greyfriars,
+            Design::BoardSchool,
+            Design::WoodenSchool,
+            Design::SchoolFront,
+            Design::SchoolWing,
         ] {
             assert!(city_landmark(&b(d.form())), "{d:?}");
         }
@@ -6413,6 +6418,7 @@ mod stream_tests {
             atlas: None,
             play: None,
             hospital: None,
+            school: None,
             worship: None,
             station: None,
             water_tower: false,
@@ -6691,6 +6697,7 @@ mod stream_tests {
                 atlas: None,
                 play: None,
                 hospital: None,
+                school: None,
                 worship: None,
                 station: None,
                 water_tower: false,

@@ -126,6 +126,10 @@ designs!(
     BayHouse,
     BayPair,
     SlabFlats,
+    BoardSchool,
+    WoodenSchool,
+    SchoolFront,
+    SchoolWing,
 );
 
 impl Design {
@@ -167,6 +171,10 @@ impl Design {
                 | Self::WardHospital
                 | Self::Friary
                 | Self::Greyfriars
+                | Self::BoardSchool
+                | Self::WoodenSchool
+                | Self::SchoolFront
+                | Self::SchoolWing
         )
     }
 }
