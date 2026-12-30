@@ -24,6 +24,7 @@ pub mod stadiums;
 pub mod surveyed_mound;
 pub mod table;
 pub mod types;
+pub mod vista_rock;
 pub mod waterways;
 pub mod wrecks;
 

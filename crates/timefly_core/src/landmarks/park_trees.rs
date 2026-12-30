@@ -1,6 +1,7 @@
 //! Parks whose trees are placed one by one rather than scattered: where each stands, in the
 //! park's model space. They come from `tools/bakers/bake_park_trees.py`.
 
+use super::vista_rock;
 use serde::Deserialize;
 
 /// A park with a table of its trees.
@@ -37,10 +38,19 @@ impl TreeMap {
 
     /// Where its trees stand (`[x, z]`, m), in random order: every n-th is a fair sample.
     pub fn trees(self) -> impl Iterator<Item = [f32; 2]> {
-        self.table().as_chunks().0.iter().map(|&[a, b, c, d]| {
+        let spots = self.table().as_chunks().0.iter().map(|&[a, b, c, d]| {
             // Half-metres.
             [i16::from_le_bytes([a, b]), i16::from_le_bytes([c, d])].map(|v| f32::from(v) / 2.0)
-        })
+        });
+        spots.filter(move |&at| self != Self::CentralPark || !vista_rock::bare(at))
+    }
+
+    /// How far (m) a rock lifts the ground at `at` over the level park.
+    pub fn lift_m(self, at: [f32; 2]) -> f32 {
+        match self {
+            Self::CentralPark => vista_rock::lift_m(at),
+            _ => 0.0,
+        }
     }
 }
 
@@ -48,6 +58,7 @@ impl TreeMap {
 mod tests {
     use super::*;
     use crate::landmarks::params::Params;
+    use crate::landmarks::params::modern::Outline;
     use crate::landmarks::table::shipped;
 
     fn within(ring: &[[f32; 2]], [x, z]: [f32; 2]) -> bool {
@@ -61,7 +72,7 @@ mod tests {
     #[test]
     fn trees_stand_in_their_park_and_off_its_waters_and_meadows() {
         for (id, map, count) in [
-            ("central-park", TreeMap::CentralPark, 18_000),
+            ("central-park", TreeMap::CentralPark, 17_996),
             ("el-retiro", TreeMap::ElRetiro, 600),
             ("hyde-park", TreeMap::HydePark, 2_600),
             ("lumphini-park", TreeMap::LumphiniPark, 3_600),
@@ -71,14 +82,22 @@ mod tests {
             let trees: Vec<[f32; 2]> = map.trees().collect();
             assert_eq!(trees.len(), count, "{id}");
             let entry = shipped().entries.iter().find(|e| e.id == id);
+            // A water that is gone today has trees where it was.
+            let today = entry.unwrap().stages.last().unwrap().params.clone();
+            let Params::Park(today) = today else {
+                panic!("{id} is a park");
+            };
             for stage in &entry.unwrap().stages {
                 let Params::Park(park) = &stage.params else {
                     panic!("{id} is a park");
                 };
                 assert_eq!(park.trees, Some(map));
+                let gone = |o: &&Outline| today.water_outlines.iter().all(|now| now.name != o.name);
+                let shores = park.water_outlines.iter().filter(|o| !gone(o));
+                let shores: Vec<_> = shores.chain(&park.lawn_outlines).collect();
                 for &t in &trees {
                     assert!(t[0].abs() < park.half_m[0] && t[1].abs() < park.half_m[1]);
-                    for o in park.water_outlines.iter().chain(&park.lawn_outlines) {
+                    for o in &shores {
                         let dry = o.islands.iter().any(|island| within(island, t));
                         assert!(
                             dry || !within(&o.ring, t),

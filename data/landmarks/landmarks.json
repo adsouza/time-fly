@@ -18585,10 +18585,9 @@
             "half_m": [2050.0, 415.0],
             "seed": 1858,
             "trees": "central_park",
-            "waters": [
-              [-169.0, 0.0, 557.0, 255.0, 0.0, 1.0]
-            ],
             "water_outlines": [
+              {"name": "Receiving Reservoir, south basin", "depth_m": 5.0, "banks": "quay", "rim": true, "ring": [[-212.0, -106.5], [-214.0, 92.5], [-419.0, 95.5], [-419.0, -76.5], [-403.0, -83.5], [-403.0, -107.5]]},
+              {"name": "Receiving Reservoir, north basin", "depth_m": 5.0, "banks": "quay", "rim": true, "ring": [[91.0, -117.5], [93.0, 105.5], [-190.0, 105.5], [-188.0, -115.5]]},
               {
                 "name": "The Pond",
                 "depth_m": 1.5,
@@ -198444,6 +198443,148 @@
             "https://en.wikipedia.org/wiki/West_Edmonton_Mall (phases of 1981, 1983, 1985 and 1999; the World Waterpark of 1985, 20,903 m²)",
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "Builder's estimates: every height; the parts of 1999 stand from 1985"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belvedere-castle",
+      "castle": true,
+      "rank": 2220,
+      "group": "belvedere-castle",
+      "name": "Belvedere Castle",
+      "category": "Historic fortresses",
+      "anchor": [
+        40.779175,
+        -73.969195
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          87,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "folly"
+          },
+          "caption": "a castle built for the view and nothing else",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the pavilions of 1871 look like today's"
+          ]
+        },
+        {
+          "from": 1899,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "bare"
+          },
+          "caption": "its wooden pavilions have rotted away",
+          "top_m": 34.8,
+          "sources": [
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the year the last pavilion went"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "weather"
+          },
+          "caption": "the city's weather is measured on its roof",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: where each instrument stood on the tower"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "derelict"
+          },
+          "caption": "boarded up, with everybody's name on it",
+          "top_m": 28.0,
+          "sources": [
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the year; the weeds, the paint and the fallen stones"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "restored"
+          },
+          "caption": "open again, pavilions and all",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the posts and braces of the pavilions"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "today"
+          },
+          "caption": "the wooden tower is back after 147 years",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/restoration/belvedere-castle (2019: the wooden tower again, clear windows, bluestone paving)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the posts and braces of the pavilions and their tower"
           ]
         }
       ]

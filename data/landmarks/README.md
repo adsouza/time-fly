@@ -1546,6 +1546,14 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 - Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
   beside it, and a few older ones made for the museum.
 
+### Central Park
+
+**Belvedere Castle (rank 2220)** (owner's question, 2026-12-30) is in
+[`world/belvedere/`](../../crates/timefly_landmarks_castles/src/world/belvedere/mod.rs), with Vista Rock under it. The
+rock's surveyed ground is [`sites/vista-rock.json`](sites/vista-rock.json), and
+[`vista_rock.rs`](../../crates/timefly_core/src/landmarks/vista_rock.rs) tells the park's trees how high to stand on it
+and which of them to leave out.
+
 ### Ireland
 
 **Castles and the Rock of Cashel (ranks 2170 to 2174)** (owner's request, 2026-12-29) are in

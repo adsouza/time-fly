@@ -3121,3 +3121,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Alberta Legislature: the outline is OpenStreetMap's. Only the dome's 57 m has a source; the walls are a guess.
 * Muttart Conservatory: the floor areas have a source. The heights, 24 and 18.5 m, are guesses, and so is which of the four pyramids stands where.
 * West Edmonton Mall: the outline is OpenStreetMap's, cut into rectangles. The heights are guesses. The parts of 1999 stand from 1985, so the 1991 stop shows them early.
+
+### Belvedere Castle, New York (rank 2220)
+
+* Owner report, 2026-12-30: "Is belvedere castle in central Park properly depicted?" It wasn't there at all, and the ground under it was level.
+* Vista Rock is part of the model, because the game levels all of Central Park. Its shape is the USGS laser survey's of 2013 to 2014, in steps of 2 m. It fades out at its edges to meet the level park, so its outer slopes are gentler or steeper than the real ones. The park's trees stand on it, but for four that would stand in the castle, on its steps or in the road.
+* The rock runs on 31 m past the entry's `rect`, to the north. A `rect` over all of it would fill in Turtle Pond.
+* The rock's shape is today's at every stop.
+* The tunnel of the 79th Street road is there, 40 m long. Its arch and the walls at its mouths are guesses, and the road in it is a plain one.
+* The Receiving Reservoir of 1842 to 1931 came right up to the rock. It is drawn as the two basins OpenHistoricalMap maps; the old rectangle would have cut into the castle. Their depth (5 m) and stone edge are a guess.
+* The heights come from the laser survey, and the outline from the city's survey of its buildings. The windows, the turrets and the tower's gables follow photographs of all sides.
+* The years between which things changed are partly guesses. The wooden pavilions were up by 1871 and rotted "by the turn of the century"; an old photograph shows the terrace without them. They are gone from 1899 here. The tower lost its pointed roof for the weather station in 1919. The castle stands empty from 1962 here; the sources say "the early 1960s".
+* The look of the weather station's instruments, and where they stood, are guesses, and so are the weeds and the painted names of 1974.
+* The first wooden tower, taken down in 1872, isn't drawn, because no stop shows it.
+* Nobody can go into the castle, and its flag is today's fifty stars at every stop.

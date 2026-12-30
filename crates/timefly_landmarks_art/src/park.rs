@@ -151,6 +151,8 @@ fn rim(b: &mut Builder, ring: &[Vec2], outer: &[Vec2]) {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ParkTree {
     pub local_xz: Vec2,
+    /// How far its foot stands over the level park.
+    pub lift_m: f32,
     pub crown_r_m: f32,
     pub seed: u32,
 }
@@ -171,8 +173,9 @@ pub fn tree_placements(params: &Park) -> Vec<ParkTree> {
     planted(params, &wet, 1).collect()
 }
 
-/// Every `keep`-th tree of the park's table. The table keeps off the surveyed shores itself; an
-/// oval of water that is gone today (`wet`, as [`ponds`] gives them) it does not know.
+/// Every `keep`-th tree of the park's table. The table keeps off today's surveyed shores itself; a
+/// water that is gone today, drawn with its shore or as an oval (`wet`, as [`ponds`] gives them), it
+/// does not know.
 fn planted(
     params: &Park,
     wet: &[(Vec2, Vec2, f32)],
@@ -183,9 +186,10 @@ fn planted(
         .enumerate()
         .step_by(keep)
         .map(|(k, p)| (k as u32, Vec2::from(p)))
-        .filter(|&(_, p)| dry(p, wet))
+        .filter(|&(_, p)| dry(p, wet) && !params.water_outlines.iter().any(|o| o.wet(p.into())))
         .map(|(k, p)| ParkTree {
             local_xz: p,
+            lift_m: params.trees.map_or(0.0, |map| map.lift_m(p.into())),
             crown_r_m: CROWN_M
                 * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0)),
             // Mix index bits into the upper seed bits so `ScatterInstance::shape`
@@ -244,7 +248,8 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         Lod::Far => Some((40, 2.4)),
     } {
         for t in planted(params, &wet, keep) {
-            tree(&mut m, t.local_xz, broader * t.crown_r_m, t.seed, lod);
+            let foot = Vec3::new(t.local_xz.x, t.lift_m, t.local_xz.y);
+            tree(&mut m, foot, broader * t.crown_r_m, t.seed, lod);
         }
     }
     // No boxes but the rocks': the fly bounces off the trunks of the trees the shell plants, as
@@ -385,19 +390,14 @@ fn dry(p: Vec2, wet: &[(Vec2, Vec2, f32)]) -> bool {
     })
 }
 
-/// A tree at `p` with crown radius `r` (`seed` shades it), its trunk at full detail.
-fn tree(m: &mut Model, p: Vec2, r: f32, seed: u32, lod: Lod) {
+/// A tree at `foot` with crown radius `r` (`seed` shades it), its trunk at full detail.
+fn tree(m: &mut Model, foot: Vec3, r: f32, seed: u32, lod: Lod) {
     let colour = jitter(CROWN, seed, 10);
-    crown(
-        m.part(colour),
-        Vec3::new(p.x, TRUNK_M + 0.8 * r, p.y),
-        r,
-        0.8,
-    );
+    crown(m.part(colour), foot + Vec3::Y * (TRUNK_M + 0.8 * r), r, 0.8);
     if lod == Lod::Full {
         let top = TRUNK_M + 0.3 * r;
         m.part(TRUNK).cuboid(
-            Vec3::new(p.x, (top - SINK_M) / 2.0, p.y),
+            foot + Vec3::Y * (top - SINK_M) / 2.0,
             Vec3::new(0.6, top + SINK_M, 0.6),
             Quat::IDENTITY,
         );
@@ -425,6 +425,26 @@ mod tests {
         .as_object()
         .unwrap()
         .clone()
+    }
+
+    #[test]
+    fn no_tree_stands_in_the_reservoir_that_lay_in_central_park_until_the_1930s() {
+        let trees = |year: i32| {
+            let entries = &timefly_core::landmarks::table::shipped().entries;
+            let park = entries.iter().find(|e| e.id == "central-park").unwrap();
+            let age = timefly_core::deep_time::YearsBp::of_year(year);
+            let stage = timefly_core::landmarks::standing_at(park, age).unwrap();
+            let timefly_core::landmarks::params::Params::Park(params) = &stage.params else {
+                panic!("a park");
+            };
+            // The middle of today's Great Lawn's trees, and the reservoir's south-east corner.
+            let inside = |t: &ParkTree| {
+                (-405.0..-230.0).contains(&t.local_xz.x) && (-90.0..80.0).contains(&t.local_xz.y)
+            };
+            tree_placements(params).iter().filter(|t| inside(t)).count()
+        };
+        assert_eq!(trees(1900), 0);
+        assert!(trees(2026) > 20);
     }
 
     #[test]
