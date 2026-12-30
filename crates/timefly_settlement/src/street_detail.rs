@@ -37,6 +37,7 @@ use timefly_geom::Hole;
 pub mod bike_racks;
 pub mod dumpsters;
 mod generic;
+pub mod link_kiosks;
 pub mod mailboxes;
 pub(crate) mod shop_props;
 mod shopfronts;
@@ -210,6 +211,8 @@ pub enum Piece {
     Mailbox(mailboxes::Mailbox),
     /// An open dumpster behind a building ([`dumpsters`]).
     Dumpster(dumpsters::Dumpster),
+    /// A LinkNYC kiosk ([`link_kiosks`]).
+    LinkKiosk(link_kiosks::LinkKiosk),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -260,6 +263,7 @@ impl Piece {
             | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::Mailbox(mailboxes::Mailbox { at, .. })
             | Piece::Dumpster(dumpsters::Dumpster { at, .. })
+            | Piece::LinkKiosk(link_kiosks::LinkKiosk { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. })
@@ -1366,6 +1370,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
             Piece::Dumpster(d) => dumpsters::dumpster_model(&mut out, d, d.at - o),
+            Piece::LinkKiosk(kiosk) => link_kiosks::kiosk_model(&mut out, kiosk, kiosk.at - o),
             Piece::BikeRack { .. } => {}
             Piece::Trough {
                 at,

@@ -2,12 +2,12 @@
 
 use timefly_core::ads::Picture;
 
-pub(super) const DOTS: u32 = 16;
+pub(in crate::settlement) const DOTS: u32 = 16;
 
 type Rows = [u16; DOTS as usize];
 
 /// The rows of a picture from the top, each from its left in the highest bit.
-pub(super) fn dots(picture: Picture) -> Rows {
+pub(in crate::settlement) fn dots(picture: Picture) -> Rows {
     let (_, rows) = PICTURES
         .iter()
         .find(|(p, _)| *p == picture)

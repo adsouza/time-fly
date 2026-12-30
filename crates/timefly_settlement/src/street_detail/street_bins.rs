@@ -3,7 +3,8 @@
 //!
 //! [`put_out`] stands them once the lamps, signals, signs, awnings and racks have their places,
 //! a few steps from the corner along one of its kerbs, out of the way of the curb ramps. The
-//! mailboxes ([`super::mailboxes`]) go up just before them, on the same terms.
+//! LinkNYC kiosks ([`super::link_kiosks`]) and the mailboxes ([`super::mailboxes`]) go up just
+//! before them, out of the same things' way.
 //!
 //! In a bin's own frame its opening is on the +x side, toward the walls.
 
@@ -13,6 +14,7 @@ use std::f32::consts::{SQRT_2, TAU};
 use bevy_math::{DVec2, Quat, Vec3};
 use timefly_core::cell_map::CellMap;
 use timefly_core::settlement::SiteTile;
+use timefly_core::settlement::city::link_kiosks::link_kiosks;
 use timefly_core::settlement::city::mailboxes::{MAILBOXES_FROM_CE, mailboxes};
 use timefly_core::settlement::city::street_bins::{
     BINS_FROM_CE, Bin, BinPaint, StreetBins, street_bins,
@@ -83,6 +85,10 @@ impl Obstacle {
             }
             Piece::BikeRack { ends, kind } => Some(Self(ends.map(flat), kind.lay.depth_m() * 0.5)),
             Piece::Mailbox(mailbox) => round(mailbox.at, 0.3),
+            Piece::LinkKiosk(kiosk) => {
+                let (ends, reach) = kiosk.line();
+                Some(Self(ends.map(flat), f64::from(reach)))
+            }
             Piece::Trough {
                 at,
                 yaw,
@@ -207,7 +213,7 @@ impl Around {
         }
     }
 
-    fn free(&self, p: DVec2) -> bool {
+    pub(super) fn free(&self, p: DVec2) -> bool {
         let near = self.obstacles.get(&Self::square(p));
         near.is_none_or(|near| near.iter().all(|o| o.clear_of(p)))
     }
@@ -219,12 +225,12 @@ impl Around {
     }
 
     /// Whether a cycle track runs under `p`.
-    fn on_track(&self, p: DVec2) -> bool {
+    pub(super) fn on_track(&self, p: DVec2) -> bool {
         self.strips(p).any(|(_, pavement)| !pavement)
     }
 
     /// The top of the pavement under `p`.
-    fn pavement(&self, p: DVec2) -> Option<f32> {
+    pub(super) fn pavement(&self, p: DVec2) -> Option<f32> {
         self.strips(p).map(|(top, _)| top).reduce(f32::max)
     }
 }
@@ -325,7 +331,38 @@ fn place(
     placed
 }
 
-/// Puts out the mailboxes and then the bins at the `crossings` of the tile `rect`, whose streets
+/// The LinkNYC kiosks that the city has in the tile `rect`, each by a kerb near its place.
+fn put_up_kiosks(
+    survey: &Survey,
+    around: &mut Around,
+    clear: &dyn Fn(DVec2) -> bool,
+    rect: SiteTile,
+    (source, ground): (&SettlementSource, &impl Ground),
+) -> Vec<Piece> {
+    let basis = source.grid.spec.frame().basis();
+    let sites = link_kiosks(&basis, source.grid.spec.snapshot.year())
+        .filter(|(p, _)| rect.contains(p.x, p.y));
+    let mut put = Vec::new();
+    for (p, make) in sites {
+        let site = Site {
+            ground,
+            around,
+            clear,
+        };
+        let room = super::link_kiosks::room_m(make);
+        let off_stairs = |q, along| !source.works.overlaps_stair(q, along, room);
+        let streets = survey.streets.beside(p, super::link_kiosks::STREETS_M);
+        let Some(kiosk) = super::link_kiosks::place(&site, (p, make), streets, &off_stairs) else {
+            continue;
+        };
+        let kiosk = Piece::LinkKiosk(kiosk);
+        around.add(&kiosk);
+        put.push(kiosk);
+    }
+    put
+}
+
+/// Puts up the kiosks, then the mailboxes and then the bins at the `crossings` of the tile `rect`, whose streets
 /// are otherwise furnished; mailboxes stand at the corner houses of its `blocks` without
 /// pavements too, among its `buildings`.
 pub(crate) fn put_out(
@@ -345,12 +382,13 @@ pub(crate) fn put_out(
     let mut around = Around::of(survey.chunks.values());
     let clear =
         |p| stands(survey, ground, p) && !by_railway(survey, source.rails.as_deref(), p, 0.3);
+    let mut put = put_up_kiosks(survey, &mut around, &clear, rect, (source, ground));
     let site = Site {
         ground,
         around: &around,
         clear: &clear,
     };
-    let mut put: Vec<Piece> = super::mailboxes::place(
+    let boxes = super::mailboxes::place(
         &site,
         crossings,
         &corner_houses(survey, buildings, blocks),
@@ -359,10 +397,10 @@ pub(crate) fn put_out(
         &mut by_square(&basis, |at| mailboxes(at, year)),
     )
     .into_iter()
-    .map(Piece::Mailbox)
-    .collect();
-    for mailbox in &put {
-        around.add(mailbox);
+    .map(Piece::Mailbox);
+    for mailbox in boxes {
+        around.add(&mailbox);
+        put.push(mailbox);
     }
     let site = Site {
         ground,

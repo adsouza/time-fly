@@ -9,11 +9,12 @@ use std::collections::{HashMap, HashSet};
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 
 use super::buses::Buses;
 use super::darks::Darks;
+use super::kiosks::{self, KioskScreens};
 use super::livestock::{LivestockAssets, stand_at_trough};
 use super::shop_paint::ShopPaint;
 use super::subway_stairs::Stairs;
@@ -77,7 +78,7 @@ pub(super) fn draw(
     mut images: ResMut<Assets<Image>>,
     buses: Res<Buses>,
     livestock: Option<Res<LivestockAssets>>,
-    mut drawn: Local<Drawn>,
+    (mut drawn, mut screens): (Local<Drawn>, ResMut<KioskScreens>),
 ) {
     let Some(view) = view else {
         return;
@@ -123,9 +124,18 @@ pub(super) fn draw(
         if let Some(assets) = &livestock {
             stand_horses(&mut commands, assets, parent, origin, pieces);
         }
+        let standing = stairs.clear(pieces);
+        let middle = origin + CHUNK_M / 2.;
+        let middle = DVec3::new(middle.x, street_height(&standing).into(), middle.y);
+        kiosks::hang(
+            &mut commands,
+            &mut screens,
+            (&mut meshes, &mut materials),
+            (parent, middle.as_vec3(), &standing),
+        );
         let lamps = drawn.lamps(
             &mut commands,
-            (parent, id, &stairs.clear(pieces)),
+            (parent, id, &standing),
             lights,
             &mut meshes,
             &mut materials,
@@ -341,7 +351,8 @@ fn build(
             | Piece::HighwaySign(_)
             | Piece::StreetBin(_)
             | Piece::Mailbox(_)
-            | Piece::Dumpster(_) => shops.push(piece.clone()),
+            | Piece::Dumpster(_)
+            | Piece::LinkKiosk(_) => shops.push(piece.clone()),
             Piece::BikeRack { ends, kind } => racks.push((*ends, *kind)),
             _ => other.push(piece.clone()),
         }
@@ -747,6 +758,7 @@ mod tests {
         let mut app = scene_app(&grid);
         app.init_resource::<SettlementTiles>()
             .init_resource::<Buses>()
+            .init_resource::<super::super::kiosks::KioskScreens>()
             .add_systems(Update, draw);
         // A line painted across the street, in each of four chunks along it.
         let mut layout = TileLayout::default();

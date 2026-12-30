@@ -116,6 +116,7 @@ impl Stairs {
             | Piece::StreetSign(_) => self.near(piece.anchor(), 0.2),
             Piece::Mailbox(_) => self.near(piece.anchor(), 0.3),
             Piece::Dumpster(_) => self.near(piece.anchor(), 1.1),
+            Piece::LinkKiosk(_) => self.near(piece.anchor(), 0.6),
             // Every kind is named, so that a new one has to be thought about here. These are cut
             // open, hang overhead, belong to a house (`clear` sees to a shop's tables), or are laid
             // clear of the stairs.

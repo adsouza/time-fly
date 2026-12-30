@@ -3241,7 +3241,7 @@ impl Flotilla {
     }
 }
 
-/// What `--flock`, `--dumpster`, `--climber`, `--duck` and `--squirrel` look for.
+/// What `--flock`, `--dumpster`, `--climber`, `--kiosk`, `--duck` and `--squirrel` look for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Quarry {
     Flock(Option<WireBird>),
@@ -3249,6 +3249,8 @@ enum Quarry {
     Dumpster(usize),
     /// The nearest climber on a wall but so many.
     Climber(usize),
+    /// The nearest LinkNYC kiosk with screens but so many.
+    Kiosk(usize),
     /// A party of ducks, and the time (s) it is held at.
     Ducks(Flotilla, f64),
     /// The nearest pod of hippos but so many, and the time (s) it is held at.
@@ -3263,7 +3265,7 @@ enum Quarry {
 
 /// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
 /// the region's centre, `AZ` degrees round from where its first bird faces, facing it; and
-/// `--dumpster`, `--climber` and `--squirrel` likewise.
+/// `--dumpster`, `--climber`, `--kiosk` (from before one of its screens) and `--squirrel` likewise.
 #[derive(Resource, Clone)]
 struct FlockFollow {
     distance_m: f64,
@@ -3286,11 +3288,12 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 8] = [
+    const FLAGS: [&str; 9] = [
         "--person=",
         "--flock=",
         "--dumpster=",
         "--climber=",
+        "--kiosk=",
         "--duck=",
         "--hippo=",
         "--monkey=",
@@ -3305,6 +3308,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
              --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], \
+             --kiosk=<metres>[,<degrees>[,<k>]], \
              --person=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
              kind>[,<s>]]] or --hippo, --monkey or \
              --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
@@ -3332,6 +3336,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         }
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
         "--climber" => (3, 25.0, nth().map(Quarry::Climber)),
+        "--kiosk" => (3, 25.0, nth().map(Quarry::Kiosk)),
         "--person" => (3, 30.0, nth().map(Quarry::Person)),
         "--duck" => {
             let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
@@ -3445,6 +3450,18 @@ fn follow_flock(
                     _ => None,
                 });
                 nearest_sight(climbers, k)
+            }
+            Quarry::Kiosk(k) => {
+                let kiosks = chunks.flat_map(|c| &c.street).filter_map(|p| match p {
+                    Piece::LinkKiosk(kiosk) => {
+                        let [screen, _] = kiosk.screens()?;
+                        let out = Quat::from_rotation_y(screen.facing) * Vec3::Z;
+                        let middle = screen.at.with_y(kiosk.at.y + 1.6).as_dvec3();
+                        Some((middle, out, 0.05))
+                    }
+                    _ => None,
+                });
+                nearest_sight(kiosks, k)
             }
             Quarry::Ducks(which, t) => {
                 commands.insert_resource(timefly::HoldDucks(t));
@@ -5820,6 +5837,8 @@ mod tests {
         assert_eq!(flock("--dumpster=3,25,1"), second);
         let rose = (6.0, 25.0, Quarry::Climber(0));
         assert_eq!(flock("--climber=6"), rose);
+        let third = (5.0, 40.0, Quarry::Kiosk(2));
+        assert_eq!(flock("--kiosk=5,40,2"), third);
         let second = (3.0, 30.0, Quarry::Person(1));
         assert_eq!(flock("--person=3,30,1"), second);
         let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));

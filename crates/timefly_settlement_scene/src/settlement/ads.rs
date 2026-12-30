@@ -2,7 +2,7 @@
 //! ([`AdSheet`]): each in its firm's own colours, with a little picture and what it says.
 
 pub(super) mod billboards;
-mod pictures;
+pub(super) mod pictures;
 
 use bevy::image::{ImageAddressMode, ImageSampler};
 use bevy::prelude::*;
