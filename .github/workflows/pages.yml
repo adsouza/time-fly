@@ -206,8 +206,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/world-tables
-        with:
-          with-records: 'true'
 
       - uses: ./.github/actions/world-bakes
         id: bakes
@@ -258,7 +256,7 @@ jobs:
           grep -q "const build = \"${build}\"" _site/index.html
           sed -i -E "s#(from ['\"]\./snippets/[^'\"?]+)(['\"])#\1?v=${build}\2#g" _site/timefly.js _site/timefly_webgl.js _site/timefly_worker.js
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          # Stream map geometry from the pinned data repository. Keep credits and audits here.
+          # Stream map geometry from the pinned data repository.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \
             --exclude=/ohm-buildings/ --exclude=/ohm-political/ --exclude=/ohm-industry/ --exclude=/historical-roads/ \
             --exclude=/today-districts/ \
@@ -275,19 +273,10 @@ jobs:
           test -f _site/assets/landuse/manifest.json
           test -f _site/assets/tables/hydrology/rivers_hybrid.json
           test -f "_site/assets/${{ steps.folder.outputs.rivers }}/0.era.zst"
-          mkdir -p _site/assets/{ohm-political,ohm-buildings,ohm-industry,historical-roads,today-districts}
-          cp data/culture/districts/audit.json _site/assets/today-districts/
+          # The source records behind the map data stay in the data repository, where credits.txt
+          # links to them: 62 MB that the game never reads, of the 1 GB that Pages allows.
+          mkdir -p _site/assets/ohm-political
           cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/
-          cp data/culture/political/{features.jsonl.gz,credits.jsonl.gz,audit.json} _site/assets/ohm-political/
-          mkdir -p _site/assets/{modern-roads,modern-buildings,modern-piers}
-          cp data/roads/modern/{audit.json,tiles.json} _site/assets/modern-roads/
-          cp data/buildings/modern/audit.json _site/assets/modern-buildings/
-          cp data/roads/historical/{audit.json,sources.jsonl.gz} _site/assets/historical-roads/
-          cp data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} _site/assets/tables/hydrology/ohm/
-          cp data/landuse/ohm/*json* _site/assets/tables/landuse/ohm/
-          cp data/industry/modern/{audit.json,sources.jsonl.gz} _site/assets/modern-piers/
-          cp data/industry/ohm/*json* _site/assets/ohm-industry/
-          cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
           python3 packaging/check_survey_bundles.py _site/assets --remote-osm --remote-modern --remote-historical
           uv run --script packaging/stage_railways.py crates/timefly/assets/railways _site/assets/railways
           python3 packaging/native_downloads.py _site/assets

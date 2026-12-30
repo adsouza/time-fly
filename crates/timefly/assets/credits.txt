@@ -46,6 +46,7 @@ Historical buildings and landmarks courtesy of OpenHistoricalMap contributors.
   with its permission. Individual source terms apply to the adapted data.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/landmarks/ohm
+  Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/buildings
 
 Historical industrial sites and ports courtesy of OpenHistoricalMap contributors.
   Time Fly adapts dated locations and footprints from the 2026-12-11 planet.
@@ -53,6 +54,7 @@ Historical industrial sites and ports courtesy of OpenHistoricalMap contributors
   each OHM identity in sources.jsonl.gz, including CC BY-SA and ODbL material.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/industry/ohm
+  Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/industry
 
 Map-name script fallbacks are subsets of GNU Unifont and Unifont Upper 17.0.04,
   copyright 1998-2026 Roman Czyborra, Paul Hardy and the Unifont contributors.
@@ -68,6 +70,7 @@ Historical political boundaries and place names courtesy of OpenHistoricalMap co
   dates, licences and attributions, including geometry-member credits.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/culture/political
+  Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/political
 
 Historical land-use polygons courtesy of OpenHistoricalMap contributors.
   Time Fly classifies and triangulates dated polygons in the 2026-12-11 planet.
@@ -76,6 +79,7 @@ Historical land-use polygons courtesy of OpenHistoricalMap contributors.
   Includes National Library of Scotland material reproduced with its permission.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/landuse/ohm
+  Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/landuse
 
 Historical waterways courtesy of OpenHistoricalMap contributors.
   Time Fly dates, simplifies and reconciles mapped channels, dams and reservoirs
@@ -85,6 +89,7 @@ Historical waterways courtesy of OpenHistoricalMap contributors.
   of Scotland, NHD, basemap.at and Bundesamt fuer Landestopografie.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/hydrology/ohm
+  Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/waterways
 
 Floating ice in ancient climates uses PhanDA by Judd et al. (2024).
 A 485-million-year history of Earth's surface temperature.
@@ -674,13 +679,15 @@ Dated OSM buildings, streets and paths (c) OpenStreetMap contributors.
 Historical road and path geometry courtesy of OpenHistoricalMap contributors.
 Individual source, licence and attribution tags accompany the road packs.
 https://www.openhistoricalmap.org/copyright
+Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/roads
 
 Modern waterfront piers: (c) OpenStreetMap contributors, Overture Maps Foundation,
   base infrastructure, land, water and buildings, release 2026-11-18.0. ODbL 1.0.
   https://www.openstreetmap.org/copyright  https://docs.overturemaps.org/attribution/
   Changes: merged pier areas, buffered centrelines, clipped surveyed shores
   and retained supported buildings.
-  Separate database in assets/modern-piers with source identifiers in sources.jsonl.gz.
+  Separate database, with source identifiers in sources.jsonl.gz:
+  https://github.com/adsouza/time-fly-data/tree/main/sources/modern/piers
 
 Modern metro roads: (c) OpenStreetMap contributors, ODbL. Source tiles from
 OpenFreeMap, using the OpenMapTiles schema. https://www.openstreetmap.org/copyright
