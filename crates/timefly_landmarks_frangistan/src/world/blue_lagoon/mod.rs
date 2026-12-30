@@ -28,8 +28,8 @@ struct Tract {
 }
 
 static SURVEY: LazyLock<Survey> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
-        "../../../../../data/landmarks/sites/blue-lagoon.json"
+    serde_json::from_str(timefly_core::packed::text(
+        "landmarks/sites/blue-lagoon.json",
     ))
     .expect("the lagoon's survey parses")
 });

@@ -32,10 +32,9 @@ use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::TempleField;
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "bagan",
-    include_str!("../../../data/landmarks/sites/bagan.json"),
-)];
+const SITES: &[(&str, timefly_core::packed::Text)] = &[("bagan", || {
+    timefly_core::packed::text("landmarks/sites/bagan.json")
+})];
 
 /// Bagan's red-brown brick, the whitewash, the gilding, and weathered brick on a ruin.
 pub const BRICK: [u8; 3] = [150, 84, 60];
@@ -72,7 +71,7 @@ struct Monument {
 impl Site {
     fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        serde_json::from_str(text).ok()
+        serde_json::from_str(text()).ok()
     }
 }
 

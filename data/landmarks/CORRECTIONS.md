@@ -3066,3 +3066,16 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Trim: at the 1200 stop the keep is half built, between its works of 1176 and 1206. Its height, 21 m with turrets to 26 m, is an estimate. The ditch and its water aren't drawn. The north tower of the keep and most of the river wall are gone from 1649.
 * Trim: the Boyne's mapped course passed about 300 m south of the castle. It now takes its surveyed channel for 16 km. The game's river is only a few metres wide so near its head, so the water is painted 27 m wide on the same line.
 * The Rock of Cashel: the top is level here and the real one isn't. The roof came off in 1749 in the common account. The cross of 1867 broke in 1976, and the choir's hall was restored about 1975, so one stage from 1976 shows both. The scaffolds of the 2010s fall between the stops.
+
+### Palace of Fine Arts, San Francisco (rank 376)
+
+* The outlines are OpenStreetMap's. The heights, the 100 or so columns, the fourteen clusters that carry the boxes, the planters and the domes stand where the USGS laser survey of 2023 found them. The old entry lay about 14 m too far south, and had no hall and no lagoon.
+* The palace is five models, because one can hold only so many triangles: the rotunda, the two colonnades, the exhibition hall and the lagoon.
+* Every shape is the concrete palace's of 1967. The plaster one of 1915 is drawn with the same measures. Its colours, and the pergola along the hall, are guesses from what is written about it.
+* It decayed bit by bit. The game draws one worn state from 1945, which is a guess, so that the 1950 stop shows it. Which urns, figures and coffers had fallen by then is made up.
+* The rebuilding of 1964 to 1967 falls between two stops, and isn't drawn. The two end pylons were cast in 1973 and 1974, so the colonnades lack them from 1967 to 1973.
+* The dome was tan or burnt orange and is pale in the aerial photographs of 2018. It was coated anew in 2004, so it is drawn pale from 2005. Nothing found says that the colour changed then.
+* The inside of the dome is a guess: its height, and the size and place of the panels and coffers. So are the winged figures, the procession on the attic and the weeping women, which are plain figures and not copies of Ulric Ellerhusen's and Bruno Zimm's.
+* Nobody can go into the hall, and its doors and panels are guesses.
+* The lagoon has today's shores from the start, low banks of earth, and a depth of 1.2 m, all guesses for 1915. Its small second island isn't drawn. Its water lies 0.25 m under the paving; the survey has it 1.2 m under. The small fountain in the south arm is drawn at the Present only.
+* The trees stand where the laser survey found their crowns, at every stop. The redwoods and cypresses along the hall were planted in 1968, and grow from 1974 to the Present. Their heights are the survey's for the Present and guesses before.

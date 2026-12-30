@@ -193,6 +193,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
     Entry {
         id: format!("oil-rig-{}", r.id),
         outside_city: false,
+        castle: false,
         rank: GENERIC_RANK,
         group: GROUP.into(),
         name: r.name.clone(),

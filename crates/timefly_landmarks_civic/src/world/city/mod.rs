@@ -329,6 +329,7 @@ mod natural_history;
 mod new_orleans;
 mod new_york_city;
 mod orsay;
+mod palace_of_fine_arts;
 mod paris;
 mod philadelphia;
 mod phoenix;

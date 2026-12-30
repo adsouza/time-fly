@@ -91,10 +91,8 @@ enum Facade {
 }
 
 static SURVEY: LazyLock<Survey> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
-        "../../../../data/landmarks/sites/waterloo.json"
-    ))
-    .expect("the campus survey parses")
+    serde_json::from_str(timefly_core::packed::text("landmarks/sites/waterloo.json"))
+        .expect("the campus survey parses")
 });
 
 /// One stretch of wall in the open air.

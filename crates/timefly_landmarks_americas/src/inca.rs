@@ -28,10 +28,9 @@ use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::IncaTerraces;
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "machu-picchu",
-    include_str!("../../../data/landmarks/sites/machu-picchu.json"),
-)];
+const SITES: &[(&str, timefly_core::packed::Text)] = &[("machu-picchu", || {
+    timefly_core::packed::text("landmarks/sites/machu-picchu.json")
+})];
 
 /// Cut granite, the grass of the terraces and plazas, the forest floor and the scrub that takes
 /// an abandoned site, the thatch, and the tree crowns.
@@ -141,7 +140,7 @@ impl Ground {
 impl Site {
     fn named(name: &str) -> Option<Site> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        let site: Site = serde_json::from_str(text).ok()?;
+        let site: Site = serde_json::from_str(text()).ok()?;
         site.valid().then_some(site)
     }
 

@@ -262,7 +262,7 @@ fn collide_platform(m: &mut Model, rings: &[&[Vec2]], y: f32, spacing: f32) {
 pub fn shores(p: &ReclaimedShores, _lod: Lod) -> Option<Model> {
     let site = p.site.as_str();
     let data = match site {
-        "the-world" => include_str!("../../../data/landmarks/sites/the-world.json"),
+        "the-world" => timefly_core::packed::text("landmarks/sites/the-world.json"),
         "kansai" => include_str!("../../../data/landmarks/sites/kansai.json"),
         _ => return None,
     };

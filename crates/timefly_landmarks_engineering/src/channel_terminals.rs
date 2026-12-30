@@ -41,8 +41,8 @@ struct Pair {
     coquelles: Terminal,
 }
 static TERMINALS: LazyLock<Pair> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
-        "../../../data/landmarks/sites/channel-terminals.json"
+    serde_json::from_str(timefly_core::packed::text(
+        "landmarks/sites/channel-terminals.json",
     ))
     .expect("mapped shuttle terminals")
 });

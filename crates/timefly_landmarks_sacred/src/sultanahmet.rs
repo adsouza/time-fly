@@ -44,8 +44,8 @@ const ROOFS: [Colour; 6] = [
 
 pub fn build(st: &GroundedSitePhase, seat: &Seat, lod: Lod) -> Option<Model> {
     static PLAN: LazyLock<Plan> = LazyLock::new(|| {
-        serde_json::from_str(include_str!(
-            "../../timefly/assets/landmarks/sultanahmet-footprints.json"
+        serde_json::from_str(timefly_core::packed::text(
+            "landmarks/sites/sultanahmet-footprints.json",
         ))
         .expect("surveyed Sultanahmet plans parse")
     });
@@ -151,8 +151,8 @@ mod tests {
     use super::*;
     #[test]
     fn far_views_keep_every_roof_mapped_for_the_active_stage() {
-        let plan: Plan = serde_json::from_str(include_str!(
-            "../../timefly/assets/landmarks/sultanahmet-footprints.json"
+        let plan: Plan = serde_json::from_str(timefly_core::packed::text(
+            "landmarks/sites/sultanahmet-footprints.json",
         ))
         .unwrap();
         for (phase, modern) in [("survey", true), ("fountain", false), ("complex", false)] {
@@ -179,8 +179,8 @@ mod tests {
 
     #[test]
     fn the_modern_survey_keeps_the_square_open_and_the_market_along_its_street() {
-        let plan: Plan = serde_json::from_str(include_str!(
-            "../../timefly/assets/landmarks/sultanahmet-footprints.json"
+        let plan: Plan = serde_json::from_str(timefly_core::packed::text(
+            "landmarks/sites/sultanahmet-footprints.json",
         ))
         .unwrap();
         assert_eq!(plan.buildings.len(), 423);

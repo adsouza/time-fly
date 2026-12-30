@@ -162,6 +162,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
     Entry {
         id: format!("dam-gdw-{}", r.gdw_id),
         outside_city: false,
+        castle: false,
         rank: GENERIC_RANK,
         group: GROUP.into(),
         name: r.dam.clone(),

@@ -173,7 +173,7 @@ impl Table {
 pub fn table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
     TABLE.get_or_init(|| {
-        let mut table = Table::parse(include_str!("../../../../data/landmarks/nazca.json"))
+        let mut table = Table::parse(crate::packed::packed_text!("landmarks/nazca.json"))
             .expect("the shipped marks table parses");
         let more = Table::parse(include_str!("../../../../data/landmarks/marks.json"))
             .expect("the shipped hand-written marks parse");

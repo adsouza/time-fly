@@ -183,6 +183,7 @@ pub fn entry(r: &Row) -> Entry {
     Entry {
         id: format!("armory-{}", r.id),
         outside_city: false,
+        castle: false,
         rank: GENERIC_RANK,
         group: GROUP.into(),
         name: r.name.clone(),

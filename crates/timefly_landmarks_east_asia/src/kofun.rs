@@ -26,10 +26,9 @@ use super::parts::{crown, prism, unit};
 use crate::geometry::Builder;
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "daisen-kofun",
-    include_str!("../../../data/landmarks/sites/daisen-kofun.json"),
-)];
+const SITES: &[(&str, timefly_core::packed::Text)] = &[("daisen-kofun", || {
+    timefly_core::packed::text("landmarks/sites/daisen-kofun.json")
+})];
 
 /// The river stones' grey, the terraces' bare earth, grass and scrub, the planted forest's
 /// floor and crowns, and the moats' water.
@@ -68,7 +67,7 @@ struct Site {
 impl Site {
     fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
-        let s: Site = serde_json::from_str(text).ok()?;
+        let s: Site = serde_json::from_str(text()).ok()?;
         let g = &s.grid;
         (g.cols >= 2
             && g.rows >= 2
