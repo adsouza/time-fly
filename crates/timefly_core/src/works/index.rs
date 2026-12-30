@@ -48,7 +48,11 @@ impl Index {
             Work::Landmark(_) => self.landmarks.push(id),
             Work::Wall(_) => self.walls.push(id),
             Work::Open(_) => self.open.push(id),
-            Work::Strip(_) | Work::Canal(_) | Work::Support(_) | Work::Stair(_) => {}
+            Work::Strip(_)
+            | Work::Canal(_)
+            | Work::Support(_)
+            | Work::Stair(_)
+            | Work::Forecourt(_) => {}
         }
         self.works.push(w);
     }

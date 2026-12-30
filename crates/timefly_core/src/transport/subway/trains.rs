@@ -428,6 +428,17 @@ impl Service {
         (self.hall_m + self.length_m()) / 2.0
     }
 
+    /// A train that stands, its doors still shut.
+    pub fn stood(&self) -> Moment {
+        Moment {
+            nose_m: self.stop_m(),
+            speed_mps: 0.0,
+            doors: 0.0,
+            stage: Stage::Standing(0.0),
+            number: 0,
+        }
+    }
+
     /// The way they run through the middle of `hall`, theirs: a unit vector east and north.
     pub fn ahead(&self, hall: &Hall) -> DVec2 {
         let middle = hall.length_m() / 2.0;

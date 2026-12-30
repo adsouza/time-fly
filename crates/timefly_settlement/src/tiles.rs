@@ -824,23 +824,22 @@ impl SettlementSource {
         let (basis, year) = (grid.spec.frame().basis(), grid.spec.snapshot.year());
         let down = timefly_core::transport::subway::openings(&basis, year, DVec2::ZERO, reach_m);
         let up = timefly_core::transport::elevated::stairs_near(&basis, year, DVec2::ZERO, reach_m);
-        let grounds = down.into_iter().map(|o| o.ground()).chain(up);
-        let stairs = grounds.map(|[centre, axis, half]| timefly_core::landmarks::Area {
-            centre,
-            axis,
-            half,
-        });
+        let area =
+            |[centre, axis, half]: [DVec2; 3]| timefly_core::landmarks::Area { centre, axis, half };
+        let forecourts: Vec<_> = down.iter().map(|o| area(o.forecourt())).collect();
+        let stairs = down.iter().map(|o| o.ground()).chain(up).map(area);
         // And the ferry houses, at the head of their slips.
         let houses = timefly_core::maritime::ferries::house_grounds(&grid.spec)
             .into_iter()
-            .map(|[centre, axis, half]| timefly_core::landmarks::Area { centre, axis, half });
+            .map(area);
         let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
             .with_canals(
                 timefly_core::landmarks::canals::shipped_courses(),
                 &grid.spec,
             )
             .with_supports(supports)
-            .with_stairs(stairs.chain(houses));
+            .with_stairs(stairs.chain(houses))
+            .with_forecourts(forecourts);
         let terrace_slopes = works
             .landmarks()
             .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
@@ -1567,6 +1566,7 @@ fn blocked(
             .any(point_blocked)
         || source.works.overlaps_landmark(centre, axis, half)
         || source.works.overlaps_stair(centre, axis, half)
+        || (!mapped && source.works.overlaps_forecourt(centre, axis, half))
         || source.works.within_canal(centre, axis, half, bank_m)
 }
 
@@ -4275,6 +4275,43 @@ mod mapped_neighbour_tests {
             source.mapped_playgrounds(),
             job.mapped_playgrounds()
         ));
+    }
+
+    /// No house that the game makes up crowds a stair of Paris's first line: they stood at both
+    /// sides of some in 1900, and across the way to others. A mapped one stands where it did.
+    #[test]
+    fn made_up_houses_leave_the_ground_about_a_subway_stair_open() {
+        use timefly_core::deep_time::CalendarYear;
+        use timefly_core::settlement::{Building, OrientedRect};
+        let year = CalendarYear(1900);
+        let source = crate::test_support::flat_source_in(48.8575, 2.3514, 30., year);
+        let basis = source.grid.spec.frame().basis();
+        let stairs = timefly_core::transport::subway::openings(&basis, year, DVec2::ZERO, 1_000.0);
+        assert!(stairs.len() > 4);
+        let survey = crate::survey::Survey::default();
+        let stands = |at: DVec2, along: DVec2, band| {
+            let house = Building {
+                footprint: OrientedRect {
+                    centre: at.into(),
+                    half: [4.0, 4.0],
+                    yaw: (-along.y).atan2(along.x),
+                },
+                height_m: 12.0,
+                form: FORM_HOUSE,
+                material: MATERIAL_MONUMENT,
+            };
+            !blocked(&source, &survey, &SurveyGround::default(), &house, band)
+        };
+        for s in stairs {
+            let side = s.top + s.along * 2.0 + s.along.perp() * 6.5;
+            let across = s.top - s.along * 10.0;
+            for at in [side, across] {
+                assert!(!stands(at, s.along, Band::CityHouse) && !stands(at, s.along, Band::Any));
+                assert!(stands(at, s.along, Band::Mapped), "{at}");
+            }
+            let beyond = s.top - s.along * 13.5;
+            assert!(stands(beyond, s.along, Band::CityHouse), "{beyond}");
+        }
     }
 
     /// The fly passes under a house's eaves to its walls, between a porch's posts, between a
