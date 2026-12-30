@@ -36,7 +36,7 @@ use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds};
-use crate::scene::{FADES, PlantView, REGION_SUN_LUX, TERRAIN_LAYER};
+use crate::scene::{PlantView, REGION_SUN_LUX, TERRAIN_LAYER};
 
 /// How far (m) from the fly a camp's fire is lit, and how much farther it burns on.
 const LIT_M: f64 = 170.0;
@@ -336,7 +336,7 @@ fn draw(
     let glow = assets.materials.add(StandardMaterial {
         base_color: Color::linear_rgb(gain, gain, gain),
         unlit: true,
-        alpha_mode: FADES,
+        alpha_mode: crate::scene::FADES,
         ..default()
     });
     for (k, (foot, mesh)) in fire.flames.iter().enumerate() {
