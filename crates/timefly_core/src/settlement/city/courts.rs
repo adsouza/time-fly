@@ -8,6 +8,9 @@
 //!   documents the layout and how it tells a court's size, direction and colours): one rectangle
 //!   per block of courts side by side, sorted by latitude. © OpenStreetMap contributors
 //!   (ODbL 1.0), via Overture.
+//! - **Public pools** (Tony, 2026-12-30, after New York's pools had swimmers: "What about other
+//!   places?") are laid the same way from a table of their own (`data/buildings/modern/pools.bin`,
+//!   `tools/bakers/bake_metro_pools.py`): a pool in its deck is one more [`Layout`].
 //! - A block's first axis (local `+x`) runs along its courts' length. A half court's hoop and a
 //!   one-wall handball court's wall stand at its start, the `-x` end.
 
@@ -35,17 +38,36 @@ pub enum Layout {
     HandballPair = 4,
     /// Team handball, with two goals.
     TeamHandball = 5,
+    /// A swimming pool in its deck ([`DECK_M`]), and one for small children.
+    Pool = 6,
+    PaddlingPool = 7,
 }
 
+/// How wide (m) a pool's deck is: a block's sides are the deck's outer ones.
+pub const DECK_M: f64 = 2.5;
+/// How far (m) a pool's water lies under its deck.
+pub const FREEBOARD_M: f64 = 0.2;
+
 impl Layout {
-    pub const ALL: [Layout; 6] = [
+    pub const ALL: [Layout; 8] = [
         Layout::Tennis,
         Layout::Basketball,
         Layout::HalfCourt,
         Layout::Handball,
         Layout::HandballPair,
         Layout::TeamHandball,
+        Layout::Pool,
+        Layout::PaddlingPool,
     ];
+
+    /// How deep (m) the water of a pool is; `None` of a court.
+    pub fn water_m(self) -> Option<f64> {
+        match self {
+            Layout::Pool => Some(1.3),
+            Layout::PaddlingPool => Some(0.4),
+            _ => None,
+        }
+    }
 
     /// The length and width (m) of a full-size court between its outer lines. A smaller court's
     /// lines shrink with it.
@@ -57,6 +79,8 @@ impl Layout {
             Layout::Handball => [10.36, 6.1],
             Layout::HandballPair => [20.72, 6.1],
             Layout::TeamHandball => [40.0, 20.0],
+            Layout::Pool => [25.0, 12.5],
+            Layout::PaddlingPool => [8.0, 5.0],
         }
     }
 }
@@ -221,12 +245,20 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<MappedCourts>, ReadError> {
     Ok(rows)
 }
 
-/// The shipped table (module docs).
+/// The shipped tables (module docs), the courts' and the pools', as one.
 pub fn shipped() -> &'static [MappedCourts] {
     static ROWS: OnceLock<Vec<MappedCourts>> = OnceLock::new();
     ROWS.get_or_init(|| {
-        parse(crate::packed::packed_bytes!("buildings/modern/courts.bin"))
-            .expect("the shipped mapped courts parse")
+        let mut rows = parse(crate::packed::packed_bytes!("buildings/modern/courts.bin"))
+            .expect("the shipped mapped courts parse");
+        rows.extend(
+            parse(include_bytes!(
+                "../../../../../data/buildings/modern/pools.bin"
+            ))
+            .expect("the shipped mapped pools parse"),
+        );
+        rows.sort_by_key(|r| r.lat_e7);
+        rows
     })
 }
 
@@ -328,7 +360,7 @@ mod tests {
         let sorted = [(1.0, 1.0, 0, 0, 0x11), (2.0, 1.0, 0, 0x55, 0x11)];
         assert!(parse(&table(&sorted)).is_ok());
         assert!(parse(&table(&[sorted[1], sorted[0]])).is_err());
-        for (kind, count) in [(6, 0x11), (0x80, 0x11), (0, 0x10), (0, 0x01)] {
+        for (kind, count) in [(8, 0x11), (0x80, 0x11), (0, 0x10), (0, 0x01)] {
             assert!(parse(&table(&[(1.0, 1.0, 0, kind, count)])).is_err());
         }
     }

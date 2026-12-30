@@ -4,6 +4,7 @@
 use crate::prelude::*;
 
 use crate::geometry::Builder;
+pub use crate::geometry::bathing::within;
 use timefly_core::flight::obstacles::ShellPiece;
 
 /// A hash of `k` under `seed` in `[0, 1)`.
@@ -199,19 +200,6 @@ pub fn prism(b: &mut Builder, outline: &[Vec2], y0: f32, y1: f32, bottom: bool) 
 const OUTLINE_ROWS: f32 = 32.0;
 const OUTLINE_ROW_M: f32 = 5.0;
 const OUTLINE_SLACK_M: f32 = 2.5;
-
-/// Whether `p` lies inside `ring`.
-pub fn within(ring: &[Vec2], p: Vec2) -> bool {
-    let n = ring.len();
-    let mut inside = false;
-    for i in 0..n {
-        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
-        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
-            inside = !inside;
-        }
-    }
-    inside
-}
 
 /// Boxes that fill `ring` from `bottom` to `top` and leave its courts and bays open: rows along
 /// its longest side, those that begin and end alike joined. A rectangle at any bearing is one box.

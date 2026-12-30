@@ -1,24 +1,32 @@
 //! Draws the nets, hoops, walls and fences of the mapped courts near the camera
 //! ([`timefly_settlement::courts`] models them): one mesh per colour a block, and one more for
 //! its netting, which has a texture of cords or wire with clear gaps between them. People are at
-//! tennis on some of them ([`players`]).
+//! tennis on some of them ([`players`]), and in and round the pools ([`timefly_settlement::pools`]).
 
 use std::collections::{HashMap, HashSet};
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
+use timefly_core::flight::obstacles::{Obstacle, clear_height_m};
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::settlement::bathing::bathed_in;
+use timefly_geom::bathers::Act;
 use timefly_settlement::courts::{
     BUILT_PER_FRAME, KEEP_M, MESH_CELLS, Netting, Part, PlacedCourts, SEEN_M, SPAWN_M, model,
     obstacles,
 };
 use timefly_settlement::playgrounds::Colour;
+use timefly_settlement::pools;
+use timefly_shell::bathers::Bathers;
 
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
+use crate::landmarks::pond::{self, PondMaterial};
 use crate::scene::obstacles::SurveyObstacles;
 use crate::scene::{PlantView, TERRAIN_LAYER};
 use crate::textures::{TEXTURE_PX, linear_mip, mip_chain, rgba_layer, texture_array};
@@ -30,6 +38,7 @@ pub(super) mod players;
 pub(super) struct Drawn {
     built: HashMap<(Entity, usize), Entity>,
     stands: Stands,
+    water: Option<Handle<PondMaterial>>,
 }
 
 /// What draws the parts of courts and of backstops: their materials, by colour, solid and netting.
@@ -46,7 +55,7 @@ pub(super) type Stores<'a> = (
     &'a mut Assets<Image>,
 );
 
-type Queued<'a> = (f64, (Entity, usize), DVec2, &'a PlacedCourts);
+type Queued<'a> = (f64, (Entity, usize), DVec2, &'a ShownTile);
 
 /// Builds the blocks within [`SPAWN_M`] of the camera (at most [`BUILT_PER_FRAME`] a frame,
 /// nearest first) and drops those past [`KEEP_M`].
@@ -55,7 +64,10 @@ pub(super) fn draw(
     tiles: Res<SettlementTiles>,
     view: Option<Res<PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    (mut materials, mut waters): (
+        ResMut<Assets<StandardMaterial>>,
+        ResMut<Assets<PondMaterial>>,
+    ),
     mut images: ResMut<Assets<Image>>,
     mut drawn: Local<Drawn>,
 ) {
@@ -76,13 +88,26 @@ pub(super) fn draw(
         keep
     });
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
-    for (_, id, anchor, courts) in queue.into_iter().take(BUILT_PER_FRAME) {
+    for (_, id, anchor, tile) in queue.into_iter().take(BUILT_PER_FRAME) {
+        let courts = &tile.layout.courts[id.1];
         let entity = build(
             &mut commands,
             (&mut meshes, &mut materials, &mut images),
             &mut drawn,
             (id.0, anchor, courts),
         );
+        if let Some(water) = pools::water(courts) {
+            let water = Mesh3d(meshes.add(water.mesh()));
+            let look = drawn
+                .water
+                .get_or_insert_with(|| waters.add(pond::clear(pools::WATER)));
+            fill(
+                &mut commands,
+                (&view.grid, &tile.obstacles),
+                (entity, courts),
+                (water, MeshMaterial3d(look.clone())),
+            );
+        }
         drawn.built.insert(id, entity);
     }
 }
@@ -108,7 +133,7 @@ fn sort_tile<'a>(
                 wanted.insert(id);
             }
         } else if dist <= SPAWN_M {
-            queue.push((dist, id, anchor, courts));
+            queue.push((dist, id, anchor, tile));
         }
     }
 }
@@ -182,6 +207,44 @@ impl Stands {
     }
 }
 
+/// Fills the `pool` with its water, and with people where they bathe, clear of its tile's
+/// `buildings`.
+fn fill(
+    commands: &mut Commands,
+    (grid, buildings): (&RegionGrid, &[Obstacle]),
+    (entity, pool): (Entity, &PlacedCourts),
+    water: (Mesh3d, MeshMaterial3d<PondMaterial>),
+) {
+    commands.spawn((
+        water,
+        Transform::default(),
+        RenderLayers::layer(TERRAIN_LAYER),
+        VisibilityRange::abrupt(0.0, SEEN_M),
+        NotShadowCaster,
+        ChildOf(entity),
+    ));
+    let [x, z] = pool.rect.centre;
+    let (lat, lon) = geo_to_latlon(render_to_geo(grid.spec.frame().local_to_dir(x, z)));
+    if bathed_in(lat, lon) {
+        let place = pool.transform(DVec2::ZERO);
+        let mut all = pools::bathers(pool);
+        all.retain(|one| {
+            let reach = if let Act::Laps { long, .. } = one.act {
+                0.5 * long
+            } else {
+                0.0
+            };
+            [-reach, 0.0, reach].into_iter().all(|ahead| {
+                let way = Quat::from_rotation_y(one.yaw) * Vec3::X * ahead;
+                let p = place.transform_point(one.at + way).as_dvec3() + DVec3::Y;
+                clear_height_m(p, 0.5, buildings) <= p.y
+            })
+        });
+        let all = Bathers::at(grid, DVec2::new(x, z), &all);
+        commands.entity(entity).insert(all);
+    }
+}
+
 fn netting_material(solid: StandardMaterial, cords: Handle<Image>) -> StandardMaterial {
     StandardMaterial {
         base_color_texture: Some(cords),
@@ -228,7 +291,6 @@ fn netting_mesh(netting: &Netting) -> Mesh {
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
-    use bevy::math::DVec3;
     use timefly_core::settlement::city::courts::{Courts, Layout, Look};
     use timefly_core::settlement::layout::OrientedRect;
     use timefly_core::terrain::LodSettings;
@@ -272,6 +334,7 @@ mod tests {
         app.add_plugins((MinimalPlugins, AssetPlugin::default()));
         app.init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
+            .init_asset::<PondMaterial>()
             .init_asset::<Image>()
             .init_resource::<SettlementTiles>()
             .add_systems(Update, draw);
@@ -305,6 +368,23 @@ mod tests {
         assert!(materials.iter().any(|(_, m)| {
             m.alpha_mode == AlphaMode::Blend && m.cull_mode.is_none() && m.double_sided
         }));
+    }
+
+    /// A pool is filled, and has people in it where they bathe in public.
+    #[test]
+    fn a_pool_has_water_and_people() {
+        for (lat, lon, peopled) in [(40.7, -74.0, true), (24.86, 67.0, false)] {
+            let mut world = World::new();
+            let pool = courts(100.0, Layout::Pool);
+            let entity = world.spawn_empty().id();
+            let grid = region(lat, lon, 2026, |_, _| 5.0);
+            let mut queue = bevy::ecs::world::CommandQueue::default();
+            let mut commands = Commands::new(&mut queue, &world);
+            fill(&mut commands, (&grid, &[]), (entity, &pool), default());
+            queue.apply(&mut world);
+            assert_eq!(world.get::<Children>(entity).unwrap().len(), 1);
+            assert_eq!(world.get::<Bathers>(entity).is_some(), peopled);
+        }
     }
 
     /// The netting is mostly gaps, and its smallest level a thin veil of the same colour.
