@@ -1575,5 +1575,11 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 Trinity Street, with the stone distillery and the windmill of 1832 as its parts. From 2003 there are trees and café
 tables in its brick streets.
 
+**Casa Loma (rank 501)** (owner's request, 2026-12-30) is in `casa_loma/` there. The fly can go in, from the drive under
+the carriage porch or from the terrace: the great hall is open to its roof, and an oak corridor leads past the library,
+the dining room and the study to the conservatory. The outline, the towers' places and most heights are OpenStreetMap's.
+The order of the rooms is the city's heritage report's. Their sizes are estimates from photographs, and so is the glass
+dome's outside.
+
 An entry clears mapped houses only from the spots where its models stand (`spots_m`), so the streets, trees and houses
 between them stay.

@@ -48,6 +48,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("washingtondc-library-of-congress", 1),
     ("baltimore-peabody-library", 1),
     ("baltimore-st-michael-ukrainian", 1),
+    ("toronto-casa-loma", 1),
     ("albany-dudley-observatory", 2),
     ("london-science-museum", 3),
     ("london-tate-britain", 3),
