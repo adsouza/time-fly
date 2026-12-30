@@ -135,14 +135,20 @@ fn another_release_replaces_the_app() {
     let (folder, update) = player();
     update.look(&releases);
     assert_eq!(update.stage(), UpdateStage::Offered { bytes: size });
-    assert!(update.install().is_none(), "not asked for yet");
+    update.install();
+    assert_eq!(program(&update), "old", "not asked for yet");
 
     accept(&update, &releases);
     assert_eq!(update.stage(), UpdateStage::Ready);
     assert_eq!(program(&update), "old", "until the game has ended");
-    let opens = update.install().unwrap();
+    assert!(update.reopen().is_none(), "not asked for yet");
+    update.accept();
+    assert_eq!(update.stage(), UpdateStage::Restarting);
+    // Once, however often it is asked for.
+    update.install();
+    update.install();
     // Under the name the player gave it.
-    assert_eq!(opens.0, folder.path().join("My Fly.app"));
+    assert_eq!(update.reopen().unwrap().0, folder.path().join("My Fly.app"));
     assert_eq!(program(&update), "new");
     assert_eq!(source_commit(&update.installed.app).unwrap(), NEW);
 
@@ -191,7 +197,7 @@ fn a_release_that_is_not_as_described_leaves_the_app() {
         update.look(&releases);
         accept(&update, &releases);
         assert_eq!(update.stage(), UpdateStage::Failed);
-        assert!(update.install().is_none());
+        update.install();
         assert_eq!(program(&update), "old");
     }
     // The player can try again.
@@ -205,11 +211,35 @@ fn a_release_that_is_not_as_described_leaves_the_app() {
 fn a_swap_that_fails_brings_the_old_app_back() {
     let (_folder, update) = player();
     storage::empty_folder(&update.installed.staging()).unwrap();
-    update.set(UpdateStage::Ready);
-    // Nothing was unpacked.
-    let opens = update.install().unwrap();
-    assert_eq!(opens.0, update.installed.app);
+    // Its app is gone.
+    update.state().unpacked = true;
+    update.set(UpdateStage::Restarting);
+    update.install();
+    assert_eq!(update.reopen().unwrap().0, update.installed.app);
     assert_eq!(program(&update), "old");
+}
+
+/// macOS's own quits tear the world down and never come back to `main`.
+#[test]
+fn a_new_version_that_waits_is_installed_by_any_quit() {
+    let archive = pack(NEW);
+    let releases = publish(manifest(NEW, &archive), archive);
+    for later in [false, true] {
+        let (_folder, update) = player();
+        update.look(&releases);
+        accept(&update, &releases);
+        if later {
+            update.later();
+            assert_eq!(update.stage(), UpdateStage::None);
+        }
+        let mut app = App::new();
+        app.insert_resource(InstallOnTeardown(update.clone()));
+        app.update();
+        assert_eq!(program(&update), "old");
+        app.world_mut().clear_all();
+        assert_eq!(program(&update), "new");
+        assert!(update.reopen().is_none(), "the player only quit");
+    }
 }
 
 #[test]
@@ -218,7 +248,8 @@ fn later_hides_the_offer_and_an_update_under_way_stays() {
         (UpdateStage::Offered { bytes: 1 }, UpdateStage::None),
         (UpdateStage::Failed, UpdateStage::None),
         (UpdateStage::Downloading(3), UpdateStage::Downloading(3)),
-        (UpdateStage::Ready, UpdateStage::Ready),
+        (UpdateStage::Ready, UpdateStage::None),
+        (UpdateStage::Restarting, UpdateStage::Restarting),
     ] {
         let update = AppUpdate::stand_in(stage);
         update.later();
@@ -230,15 +261,15 @@ fn later_hides_the_offer_and_an_update_under_way_stays() {
 }
 
 #[test]
-fn a_ready_update_ends_the_game_once() {
+fn a_restart_ends_the_game_once() {
     let mut app = App::new();
-    let update = AppUpdate::stand_in(UpdateStage::Unpacking);
+    let update = AppUpdate::stand_in(UpdateStage::Ready);
     app.add_plugins(MinimalPlugins)
         .insert_resource(update.clone())
-        .add_systems(Last, end_when_ready);
+        .add_systems(Last, end_to_restart);
     app.update();
-    assert_eq!(app.should_exit(), None);
-    update.set(UpdateStage::Ready);
+    assert_eq!(app.should_exit(), None, "the player can play on");
+    update.accept();
     app.update();
     assert_eq!(app.should_exit(), Some(AppExit::Success));
     let world = app.world_mut();

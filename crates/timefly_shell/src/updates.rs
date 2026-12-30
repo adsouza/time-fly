@@ -7,9 +7,11 @@
 //!   an older one that was put back.
 //! - **Installing:** the archive has to match the manifest's SHA-256, and what it holds has to be
 //!   the commit it names, before anything of the player's is touched. The new app is unpacked beside
-//!   the old one, so that two renames swap them. The game then ends as usual, which saves the
-//!   flight, and the new one opens.
-//! - **Failing:** the installed app stays, or comes back, and the player can try again.
+//!   the old one, so that two renames swap them. That waits until the game ends, because a running
+//!   game still reads its app's files. The player can restart at once, which ends the game as
+//!   usual and opens the new one, or play on and have the new one at the next start.
+//! - **Failing:** the installed app stays, or comes back, and the player can try again. After a
+//!   crash the next launch offers the release again.
 
 use std::{
     io::{self, Write},
@@ -222,16 +224,18 @@ pub enum UpdateStage {
     /// So much of it is here, in percent.
     Downloading(u8),
     Unpacking,
-    /// Unpacked: the game ends, and [`AppUpdate::install`] does the rest.
+    /// Unpacked: it takes the app's place when the game ends.
     Ready,
+    /// The player wants it now: the game ends, and [`AppUpdate::reopen`] opens the new one.
+    Restarting,
     /// The installed app is as it was.
     Failed,
 }
 
 impl UpdateStage {
-    /// Whether the player can take the update up, or leave it.
+    /// Whether the player can take the next step, or leave it.
     pub fn is_open(self) -> bool {
-        matches!(self, Self::Offered { .. } | Self::Failed)
+        matches!(self, Self::Offered { .. } | Self::Failed | Self::Ready)
     }
 }
 
@@ -239,6 +243,8 @@ impl UpdateStage {
 struct State {
     stage: UpdateStage,
     release: Option<Release>,
+    /// Whether the new app waits in [`STAGING`] for the game to end, shown or not.
+    unpacked: bool,
 }
 
 /// The update on offer, shared by the game and the thread that works on it.
@@ -297,13 +303,27 @@ impl AppUpdate {
         state.release = Some(release);
     }
 
-    /// Takes the offer, or tries again after a failure. The rest happens in the background.
+    /// Takes the next step: the offer, which goes on in the background, another try after a
+    /// failure, or the restart.
     pub fn accept(&self) {
+        if self.restart() {
+            return;
+        }
         let Some(release) = self.take_up() else {
             return;
         };
         let update = self.clone();
         std::thread::spawn(move || update.prepare(&Releases::published(), &release));
+    }
+
+    /// Whether there is a new app to restart into. The game then ends.
+    fn restart(&self) -> bool {
+        let mut state = self.state();
+        let ready = state.stage == UpdateStage::Ready;
+        if ready {
+            state.stage = UpdateStage::Restarting;
+        }
+        ready
     }
 
     /// The release to work on, unless there is none or it is being worked on already.
@@ -316,7 +336,7 @@ impl AppUpdate {
         state.release.clone()
     }
 
-    /// Hides the offer until the next launch.
+    /// Hides the offer, or the reminder to restart, until the next launch.
     pub fn later(&self) {
         let mut state = self.state();
         if state.stage.is_open() {
@@ -334,25 +354,49 @@ impl AppUpdate {
             self.set(UpdateStage::Unpacking);
             unpack(&archive, &self.installed, &release.manifest.commit)
         });
-        self.set(match unpacked {
-            Ok(()) => UpdateStage::Ready,
+        let mut state = self.state();
+        state.unpacked = unpacked.is_ok();
+        state.stage = match unpacked {
+            Ok(()) => {
+                info!("the new version is ready for the next start");
+                UpdateStage::Ready
+            }
             Err(error) => {
                 warn!(%error, "the update failed");
                 UpdateStage::Failed
             }
-        });
+        };
     }
 
-    /// Swaps the apps once the game has ended for an update, and says what to open then.
-    pub fn install(&self) -> Option<Reopen> {
-        if self.stage() != UpdateStage::Ready {
-            return None;
+    /// Swaps the apps if a new one waits.
+    fn install(&self) {
+        if !std::mem::take(&mut self.state().unpacked) {
+            return;
         }
-        let Installed { app, .. } = &self.installed;
         let staging = self.installed.staging();
-        // A failure is logged there and leaves the old app, which opens again.
-        let _ = storage::swap_folder(app, &staging.join(APP), &staging.join(REPLACED));
-        Some(Reopen(app.clone()))
+        let new = staging.join(APP);
+        // A failure is logged there and leaves the old app.
+        let _ = storage::swap_folder(&self.installed.app, &new, &staging.join(REPLACED));
+    }
+
+    /// What to open once the game has ended for a restart.
+    pub fn reopen(&self) -> Option<Reopen> {
+        let restarts = self.stage() == UpdateStage::Restarting;
+        restarts.then(|| Reopen(self.installed.app.clone()))
+    }
+}
+
+/// Installs the update when the `App`'s world is torn down. That is the only end that every quit
+/// comes to: after a quit from macOS (`Cmd+Q`, the Dock, a shutdown) `App::run` never returns
+/// (`diagnostics::EndOnTeardown`).
+#[derive(Resource)]
+struct InstallOnTeardown(AppUpdate);
+
+impl Drop for InstallOnTeardown {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            self.0.install();
+        }
     }
 }
 
@@ -368,7 +412,7 @@ impl Reopen {
     }
 }
 
-/// Looks for another release, and ends the game when one is ready to take over.
+/// Looks for another release, installs it when the game ends, and ends the game for a restart.
 pub struct UpdatesPlugin;
 
 impl Plugin for UpdatesPlugin {
@@ -379,7 +423,8 @@ impl Plugin for UpdatesPlugin {
         };
         let update = AppUpdate::new(installed);
         app.insert_resource(update.clone())
-            .add_systems(Last, end_when_ready);
+            .insert_resource(InstallOnTeardown(update.clone()))
+            .add_systems(Last, end_to_restart);
         std::thread::spawn(move || {
             // The last update's leftovers, if there was one.
             let _ = storage::remove_folder(&update.installed.staging());
@@ -388,12 +433,12 @@ impl Plugin for UpdatesPlugin {
     }
 }
 
-fn end_when_ready(
+fn end_to_restart(
     update: Res<AppUpdate>,
     mut exits: MessageWriter<AppExit>,
     mut ending: Local<bool>,
 ) {
-    if !*ending && update.stage() == UpdateStage::Ready {
+    if !*ending && update.stage() == UpdateStage::Restarting {
         *ending = true;
         info!("ending the game to open the new version");
         exits.write(AppExit::Success);

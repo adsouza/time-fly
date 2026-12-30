@@ -4,17 +4,16 @@ use bevy::picking::events::Pointer;
 use bevy::picking::pointer::{Location, PointerId};
 
 use super::*;
-use crate::ui::altitude::AltitudeOverlayPlugin;
 
 const OFFER: UpdateStage = UpdateStage::Offered { bytes: 194_030_600 };
 
-/// The HUD's column in a game whose update has got to `stage`, or that can have none.
+/// A game whose update has got to `stage`, or that can have none.
 fn game(stage: Option<UpdateStage>) -> App {
     let mut app = App::new();
     if let Some(stage) = stage {
         app.insert_resource(AppUpdate::stand_in(stage));
     }
-    app.add_plugins((MinimalPlugins, AltitudeOverlayPlugin, UpdateNoticePlugin));
+    app.add_plugins((MinimalPlugins, UpdateNoticePlugin));
     app.update();
     app
 }
@@ -62,7 +61,7 @@ fn a_game_that_cannot_be_updated_has_no_notice() {
 fn the_notice_follows_the_update() {
     for (stage, says, open) in [
         (UpdateStage::None, "", false),
-        (OFFER, "New version: update and restart (195 MB)", true),
+        (OFFER, "New version: download and install (195 MB)", true),
         (
             UpdateStage::Downloading(40),
             "Downloading the new version: 40%",
@@ -70,10 +69,15 @@ fn the_notice_follows_the_update() {
         ),
         (
             UpdateStage::Unpacking,
-            "Unpacking the new version\u{2026}",
+            "Installing the new version\u{2026}",
             false,
         ),
-        (UpdateStage::Ready, "Restarting\u{2026}", false),
+        (
+            UpdateStage::Ready,
+            "The new version is ready: restart to use it",
+            true,
+        ),
+        (UpdateStage::Restarting, "Restarting\u{2026}", false),
         (
             UpdateStage::Failed,
             "The update did not work: try again",
@@ -100,8 +104,19 @@ fn a_click_takes_the_update_up() {
 }
 
 #[test]
-fn later_hides_the_notice() {
-    let mut app = game(Some(OFFER));
-    click::<LaterButton>(&mut app);
-    assert!(!shown::<UpdateNotice>(&mut app));
+fn a_click_on_the_reminder_restarts() {
+    let mut app = game(Some(UpdateStage::Ready));
+    click::<UpdateButton>(&mut app);
+    let stage = app.world().resource::<AppUpdate>().stage();
+    assert_eq!(stage, UpdateStage::Restarting);
+    assert!(!shown::<LaterButton>(&mut app));
+}
+
+#[test]
+fn later_hides_the_offer_and_the_reminder() {
+    for stage in [OFFER, UpdateStage::Ready] {
+        let mut app = game(Some(stage));
+        click::<LaterButton>(&mut app);
+        assert!(!shown::<UpdateNotice>(&mut app));
+    }
 }
