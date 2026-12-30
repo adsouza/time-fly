@@ -446,7 +446,6 @@ LAYER_SEAMS = {
 # when you loosen one, lower its number. Move what the new part shares into a part below both.
 KNOT_LIMIT = 5
 KNOTS = {
-    "timefly/ships": 11,
     "timefly_core/culture": 20,
     "timefly_core/fauna": 7,
     "timefly_core/hydrology": 9,
