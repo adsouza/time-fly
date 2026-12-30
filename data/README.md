@@ -621,10 +621,11 @@ city's own houses.
 
 ### Dated towers
 
-Nine cities whose skylines rose before the Present stop have their documented towers alone,
+Eleven cities whose skylines rose before the Present stop have their documented towers alone,
 each with its own years (`dated` in the `surveys` of [`culture/skylines.json`](culture/skylines.json),
 2026-12-17): London (20), Paris (49), Tokyo (13), Shanghai west of the river (8), Hong Kong (16),
-Moscow (6), São Paulo (5), Sydney (9) and Toronto (12). Chicago's Loop survey already dates its
+Moscow (6), São Paulo (5), Sydney (9), Toronto (12), and from 2026-12-30 Montreal (29) and
+Edmonton (15). Chicago's Loop survey already dates its
 own. Each tower comes from its city's list of tallest buildings on Wikipedia (linked as `list`):
 completion year and height, for buildings about 100 m and taller by 1991 plus the few that
 stood by 1950 (Shanghai's Bund and Nanjing Road, São Paulo's Martinelli and Altino Arantes,
@@ -650,7 +651,7 @@ Manhattan eras' lots) is pale stone or brick by a hash of its position, stone fo
 ```sh
 uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with fsspec --with aiohttp \
   python tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines /tmp/sky-cache \
-  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers
+  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers,montreal-towers,edmonton-towers
 ```
 
 ## Harbour shores

@@ -2147,6 +2147,9 @@ impl TileJob {
             .map_or(Climate::Temperate, |(x, z)| {
                 climate_at(&source.grid, age, x, z, pair.0.seed)
             });
+        // A block box a documented tower stands in gives way to its houses, which keep off the
+        // tower one by one.
+        let skyline = source.mapped_skyline.read().unwrap();
         let walled = pair
             .1
             .masses
@@ -2160,6 +2163,7 @@ impl TileJob {
                         .works
                         .overlaps_wall(f.centre.into(), axis, f.half.into())
                         || on_open_ground(source, &f)
+                        || skyline.roofs.overlaps(&f)
                         || timefly_core::settlement::sites::water_crosses(&source.grid, &f)
                 })
             })
@@ -5320,6 +5324,36 @@ mod stream_tests {
             SettlementTileKey::containing(DVec2::new(-1.0, 4_000.0)),
             SettlementTileKey { ix: -1, iz: 1 }
         );
+    }
+
+    /// A city's few documented towers stand among its streets, which keep off their outlines: each
+    /// cleared the ground 70 m round it, and Montreal's of 1991 stood on a kilometre of grass.
+    #[test]
+    fn documented_towers_stand_among_the_citys_streets() {
+        // Place Ville Marie and the towers round it.
+        let source = crate::test_support::flat_source_in(45.5015, -73.567, 30., CalendarYear(1991));
+        let (mut towers, mut houses) = (Vec::new(), Vec::new());
+        for (ix, iz) in [(-1, -1), (-1, 0), (0, -1), (0, 0)] {
+            let mut job = TileJob::new(&source, SettlementTileKey { ix, iz });
+            while !job.step(&source) {}
+            for b in job.buildings.iter() {
+                let f = b.building.footprint;
+                if DVec2::from(f.centre).length() > 700. {
+                } else if b.band == Band::Mapped {
+                    towers.push(f);
+                } else {
+                    houses.push(f);
+                }
+            }
+        }
+        assert!(towers.len() >= 15, "{} towers", towers.len());
+        for t in &towers {
+            let nearest = houses
+                .iter()
+                .map(|h| DVec2::from(h.centre).distance(t.centre.into()))
+                .fold(f64::INFINITY, f64::min);
+            assert!(nearest < 80., "{:?}: {nearest} m", t.centre);
+        }
     }
 
     #[test]

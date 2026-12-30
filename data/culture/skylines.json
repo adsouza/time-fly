@@ -3513,6 +3513,735 @@
       ]
     },
     {
+      "id": "montreal-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Montreal",
+      "origin": [
+        45.502,
+        -73.566
+      ],
+      "dated": [
+        {
+          "name": "Old Royal Bank Building",
+          "overture": "a487846d-353c-4279-a0e9-59ce2294a821",
+          "latlon": [
+            45.50225,
+            -73.55913
+          ],
+          "half_m": [
+            27,
+            26
+          ],
+          "yaw_deg": 63,
+          "height_m": 121,
+          "from_year": 1928,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Bell Telephone Building",
+          "overture": "a052d647-a1ca-4994-9c16-ebe056ba6482",
+          "latlon": [
+            45.50149,
+            -73.5653
+          ],
+          "half_m": [
+            26,
+            19
+          ],
+          "yaw_deg": 59,
+          "height_m": 96,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Aldred Building",
+          "overture": "4e90f5a8-8b45-4f42-9858-847af09b743b",
+          "latlon": [
+            45.50527,
+            -73.55674
+          ],
+          "half_m": [
+            10,
+            10
+          ],
+          "yaw_deg": 61,
+          "height_m": 97,
+          "from_year": 1930,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Sun Life Building",
+          "overture": "c6d538d7-6b07-4a20-a770-d4f66ab4d905",
+          "latlon": [
+            45.5002,
+            -73.57019
+          ],
+          "half_m": [
+            30,
+            20
+          ],
+          "yaw_deg": 145,
+          "height_m": 122,
+          "from_year": 1931,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Place Ville Marie",
+          "overture": "a0bd3e20-49c0-4792-be69-aaf343ee03e3",
+          "latlon": [
+            45.50158,
+            -73.56863
+          ],
+          "half_m": [
+            30,
+            30
+          ],
+          "yaw_deg": 10,
+          "height_m": 188,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "CIBC Tower",
+          "overture": "9ce1b8de-0655-4151-8bc8-89e47aa8c072",
+          "latlon": [
+            45.49855,
+            -73.57097
+          ],
+          "half_m": [
+            23,
+            16
+          ],
+          "yaw_deg": 56,
+          "height_m": 184,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "Telus Tower (CIL House)",
+          "overture": "ee429e80-3462-4f4e-ba53-92278cf08f74",
+          "latlon": [
+            45.50198,
+            -73.5665
+          ],
+          "half_m": [
+            26,
+            18
+          ],
+          "yaw_deg": 55,
+          "height_m": 136,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "Hydro-Québec Building",
+          "overture": "35c881d6-98ef-461a-b7e4-7f6e20e0452f",
+          "latlon": [
+            45.50827,
+            -73.56259
+          ],
+          "half_m": [
+            26,
+            15
+          ],
+          "yaw_deg": 58,
+          "height_m": 110,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour de la Bourse",
+          "overture": "4963a46f-b3d7-4c29-b2a2-70028014bdc9",
+          "latlon": [
+            45.50067,
+            -73.56179
+          ],
+          "half_m": [
+            24,
+            24
+          ],
+          "yaw_deg": 58,
+          "height_m": 190,
+          "from_year": 1964,
+          "until_year": 2026
+        },
+        {
+          "name": "Le Port-Royal",
+          "overture": "24152b6f-1c4d-4d73-a678-7f92af3f292e",
+          "latlon": [
+            45.49788,
+            -73.58101
+          ],
+          "half_m": [
+            15,
+            26
+          ],
+          "yaw_deg": 145,
+          "height_m": 122,
+          "from_year": 1964,
+          "until_year": 2026
+        },
+        {
+          "name": "Terminal Tower",
+          "overture": "6659062e-5bce-49a0-85b6-67dece0558af",
+          "latlon": [
+            45.50102,
+            -73.56746
+          ],
+          "half_m": [
+            36,
+            19
+          ],
+          "yaw_deg": 55,
+          "height_m": 125,
+          "from_year": 1966,
+          "until_year": 2026
+        },
+        {
+          "name": "Château Champlain",
+          "overture": "8330cd28-9c10-4654-bbc3-427433e761b5",
+          "latlon": [
+            45.49757,
+            -73.56738
+          ],
+          "half_m": [
+            16,
+            15
+          ],
+          "yaw_deg": 144,
+          "height_m": 139,
+          "from_year": 1967,
+          "until_year": 2026
+        },
+        {
+          "name": "Place du Canada",
+          "overture": "8dab42f1-6da4-46b7-81bc-6a393c47bf28",
+          "latlon": [
+            45.49749,
+            -73.56664
+          ],
+          "half_m": [
+            20,
+            22
+          ],
+          "yaw_deg": 146,
+          "height_m": 113,
+          "from_year": 1967,
+          "until_year": 2026
+        },
+        {
+          "name": "500 Place d'Armes",
+          "overture": "5a20d5d2-5716-4a0b-83ec-3117e7d1ddfa",
+          "latlon": [
+            45.50435,
+            -73.55761
+          ],
+          "half_m": [
+            18,
+            22
+          ],
+          "yaw_deg": 61,
+          "height_m": 133,
+          "from_year": 1968,
+          "until_year": 2026
+        },
+        {
+          "name": "Maison de Radio-Canada",
+          "overture": "2eced35b-6b86-447a-bbfd-2d286f1b6794",
+          "latlon": [
+            45.51813,
+            -73.55091
+          ],
+          "half_m": [
+            18,
+            16
+          ],
+          "yaw_deg": 177,
+          "height_m": 101,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Intact",
+          "overture": "0e278810-3961-4cd3-a82c-ce3624868544",
+          "latlon": [
+            45.50411,
+            -73.57235
+          ],
+          "half_m": [
+            21,
+            19
+          ],
+          "yaw_deg": 145,
+          "height_m": 105,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "1000 Sherbrooke West",
+          "overture": "3547581d-d929-4fb2-aa10-bbf0067a4b91",
+          "latlon": [
+            45.50273,
+            -73.57509
+          ],
+          "half_m": [
+            17,
+            17
+          ],
+          "yaw_deg": 56,
+          "height_m": 128,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Complexe Desjardins, South Tower",
+          "overture": "1dbfd434-7d22-403f-9876-993e8a4dd078",
+          "latlon": [
+            45.50686,
+            -73.56406
+          ],
+          "half_m": [
+            23,
+            23
+          ],
+          "yaw_deg": 148,
+          "height_m": 152,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Complexe Desjardins, East Tower",
+          "overture": "1dbfd434-7d22-403f-9876-993e8a4dd078",
+          "latlon": [
+            45.50758,
+            -73.5637
+          ],
+          "half_m": [
+            23,
+            23
+          ],
+          "yaw_deg": 148,
+          "height_m": 130,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Complexe Desjardins, North Tower",
+          "overture": "1dbfd434-7d22-403f-9876-993e8a4dd078",
+          "latlon": [
+            45.50811,
+            -73.56446
+          ],
+          "half_m": [
+            23,
+            23
+          ],
+          "yaw_deg": 148,
+          "height_m": 108,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Hôtel Omni Mont-Royal",
+          "overture": "97b7b96a-f707-488c-acc6-63b4556b2f78",
+          "latlon": [
+            45.50191,
+            -73.57608
+          ],
+          "half_m": [
+            20,
+            8
+          ],
+          "yaw_deg": 56,
+          "height_m": 104,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Place Sherbrooke",
+          "overture": "e8bb0e0c-afec-45e9-8699-8b081e53bd8f",
+          "latlon": [
+            45.50211,
+            -73.57553
+          ],
+          "half_m": [
+            30,
+            11
+          ],
+          "yaw_deg": 145,
+          "height_m": 104,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Le Centre Sheraton",
+          "overture": "9b1a6a4b-7b0d-4e2b-a6dd-b824b084e1e8",
+          "latlon": [
+            45.49803,
+            -73.57159
+          ],
+          "half_m": [
+            21,
+            18
+          ],
+          "yaw_deg": 146,
+          "height_m": 118,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "National Bank Tower",
+          "overture": "4c69a2b8-6201-4c5d-8c53-397d669e7cf2",
+          "latlon": [
+            45.50178,
+            -73.56395
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 153,
+          "height_m": 128,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "700 de la Gauchetière",
+          "overture": "31cb1042-009c-4a6a-ab32-e403cd68fbcc",
+          "latlon": [
+            45.50102,
+            -73.56449
+          ],
+          "half_m": [
+            29,
+            29
+          ],
+          "yaw_deg": 142,
+          "height_m": 128,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "1100 René-Lévesque",
+          "overture": "e12c0c80-f446-4722-bc40-858d846a4c1f",
+          "latlon": [
+            45.49806,
+            -73.57022
+          ],
+          "half_m": [
+            32,
+            16
+          ],
+          "yaw_deg": 10,
+          "height_m": 102,
+          "from_year": 1986,
+          "until_year": 2026
+        },
+        {
+          "name": "KPMG Tower",
+          "overture": "258b42f6-400c-4439-8739-c72d9ac92b8e",
+          "latlon": [
+            45.50418,
+            -73.57098
+          ],
+          "half_m": [
+            29,
+            18
+          ],
+          "yaw_deg": 56,
+          "height_m": 146,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "Bell Media Tower",
+          "overture": "20deb286-4c59-4e55-9a12-af76fcdd1bee",
+          "latlon": [
+            45.50223,
+            -73.57275
+          ],
+          "half_m": [
+            24,
+            17
+          ],
+          "yaw_deg": 142,
+          "height_m": 125,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Scotia Tower",
+          "overture": "090b21a3-6970-45bb-a3c8-b38c8d3653d2",
+          "latlon": [
+            45.50229,
+            -73.5749
+          ],
+          "half_m": [
+            22,
+            14
+          ],
+          "yaw_deg": 145,
+          "height_m": 128,
+          "from_year": 1990,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "edmonton-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Edmonton",
+      "origin": [
+        53.543,
+        -113.493
+      ],
+      "dated": [
+        {
+          "name": "McLeod Building",
+          "overture": "2ff2bfb0-a911-4a64-89d9-a11306b0cef0",
+          "latlon": [
+            53.542,
+            -113.4909
+          ],
+          "half_m": [
+            16,
+            14
+          ],
+          "yaw_deg": 96,
+          "height_m": 35,
+          "from_year": 1915,
+          "until_year": 2026
+        },
+        {
+          "name": "Hotel Macdonald",
+          "overture": "7d684be3-04d0-4f4f-b557-7d31ab454d87",
+          "latlon": [
+            53.54043,
+            -113.48937
+          ],
+          "half_m": [
+            14,
+            8
+          ],
+          "yaw_deg": 6,
+          "height_m": 47,
+          "from_year": 1915,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "CN Tower",
+          "overture": "00cf12e8-378a-4a18-9c26-14fe8d1be312",
+          "latlon": [
+            53.54694,
+            -113.49138
+          ],
+          "half_m": [
+            14,
+            21
+          ],
+          "yaw_deg": 6,
+          "height_m": 111,
+          "from_year": 1966,
+          "until_year": 2026
+        },
+        {
+          "name": "ATB Place Tower",
+          "overture": "057d77f1-6f31-4ad7-92b0-2f2b0d8ced54",
+          "latlon": [
+            53.54073,
+            -113.49078
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 96,
+          "height_m": 90,
+          "from_year": 1969,
+          "until_year": 2026
+        },
+        {
+          "name": "Telus House",
+          "overture": "b95cbd23-14df-4e0a-892e-6e780cd928ec",
+          "latlon": [
+            53.54008,
+            -113.4914
+          ],
+          "half_m": [
+            19,
+            27
+          ],
+          "yaw_deg": 6,
+          "height_m": 134,
+          "from_year": 1971,
+          "until_year": 2026
+        },
+        {
+          "name": "Edmonton House",
+          "overture": "05a94be5-0158-4e45-9f63-d49afafb20ca",
+          "latlon": [
+            53.53844,
+            -113.49504
+          ],
+          "half_m": [
+            14,
+            13
+          ],
+          "yaw_deg": 179,
+          "height_m": 121,
+          "from_year": 1971,
+          "until_year": 2026
+        },
+        {
+          "name": "102A Tower",
+          "overture": "6fc2c1d4-e549-4851-8b64-1733266588a2",
+          "latlon": [
+            53.54409,
+            -113.49251
+          ],
+          "half_m": [
+            18,
+            15
+          ],
+          "yaw_deg": 6,
+          "height_m": 103,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "TD Tower",
+          "overture": "d8ed3804-2d54-4170-8701-a8f8dc2d466e",
+          "latlon": [
+            53.54349,
+            -113.49298
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 6,
+          "height_m": 117,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "MNP Tower",
+          "overture": "809fc5f1-2aa6-44ee-91cc-4123f1e1a84c",
+          "latlon": [
+            53.54516,
+            -113.49289
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 96,
+          "height_m": 118,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Sun Life Place",
+          "overture": "0289a102-bdc4-4af7-9a34-de5f606cca7b",
+          "latlon": [
+            53.54218,
+            -113.48784
+          ],
+          "half_m": [
+            19,
+            21
+          ],
+          "yaw_deg": 103,
+          "height_m": 108,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Canadian Western Bank Place",
+          "overture": "0081db15-0156-4ba2-934c-9abe5c7f7fc5",
+          "latlon": [
+            53.54058,
+            -113.49799
+          ],
+          "half_m": [
+            17,
+            20
+          ],
+          "yaw_deg": 90,
+          "height_m": 121,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Bell Tower",
+          "overture": "17bcdcd9-e0cf-409b-b765-ac86d12f48b6",
+          "latlon": [
+            53.54497,
+            -113.4943
+          ],
+          "half_m": [
+            19,
+            19
+          ],
+          "yaw_deg": 174,
+          "height_m": 130,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Rice Howard Place, Tower 1",
+          "overture": "3d7185bd-73be-4aae-bdf3-6b08bec6db3f",
+          "latlon": [
+            53.54159,
+            -113.49263
+          ],
+          "half_m": [
+            16,
+            17
+          ],
+          "yaw_deg": 6,
+          "height_m": 113,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Manulife Place",
+          "overture": "0284e4d6-59b1-49be-bf06-0b4ae64d1b11",
+          "latlon": [
+            53.54265,
+            -113.4944
+          ],
+          "half_m": [
+            27,
+            18
+          ],
+          "yaw_deg": 90,
+          "height_m": 146,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Commerce Place",
+          "overture": "8ab6d756-8162-4cf7-ad3e-5a481adc3533",
+          "latlon": [
+            53.54197,
+            -113.49509
+          ],
+          "half_m": [
+            34,
+            19
+          ],
+          "yaw_deg": 90,
+          "height_m": 125,
+          "from_year": 1990,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
       "id": "lujiazui",
       "source": "osm-snapshot"
     },
