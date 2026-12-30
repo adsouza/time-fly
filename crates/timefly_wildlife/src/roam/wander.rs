@@ -84,6 +84,10 @@ impl Wander {
         &self.mover
     }
 
+    pub(super) fn walkers(&mut self) -> impl Iterator<Item = (&Build, &mut Mover)> {
+        std::iter::once((&self.build, &mut self.mover))
+    }
+
     pub(super) fn mover_mut(&mut self) -> &mut Mover {
         &mut self.mover
     }

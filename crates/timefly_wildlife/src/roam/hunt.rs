@@ -197,6 +197,12 @@ impl Hunt {
         &self.prey.mover
     }
 
+    pub(super) fn walkers(&mut self) -> impl Iterator<Item = (&Build, &mut Mover)> {
+        let hunters = self.hunters.iter_mut();
+        std::iter::once((&self.cast.prey, &mut self.prey.mover))
+            .chain(hunters.map(|h| (&self.cast.hunter, &mut h.mover)))
+    }
+
     pub fn hunters(&self) -> impl Iterator<Item = &Mover> {
         self.hunters.iter().map(|h| &h.mover)
     }

@@ -499,6 +499,8 @@ QUIET_MESSAGES = {
     # A request to play a sound at a place, as often as animals notice the fly: the sound is
     # the outcome, and nothing else reacts to it.
     "SoundAt",
+    # The same for a big animal's step as its foot lands, several a second in a herd.
+    "Footfall",
 }
 # Modules that write files themselves: the storage seam, diagnostics (which records its own
 # failures) and the headless tools, which report on stdout.

@@ -4,7 +4,7 @@
 //! python or a boa that winds its way over the ground ([`Slither`]); and a spinosaur that fishes
 //! along its banks ([`Wade`]). A [`Party`] is whichever of
 //! them sets out from an animal the survey placed. Each kind has its own pace and kind of step
-//! (`paces`).
+//! (`paces`), and the big ones' steps are told as they fall ([`Footfall`]).
 //!
 //! Unlike the walks along a shore ([`timefly_core::shore_walk`]), which repeat, these are played
 //! forward a step at a time from a seed, so no two rounds are alike. An animal ([`Mover`]) gets
@@ -24,6 +24,7 @@ mod paces;
 mod party;
 mod range;
 mod slither;
+mod tread;
 mod wade;
 mod wander;
 
@@ -36,6 +37,7 @@ pub use muster::home_m;
 pub use party::{Beast, Party, Stage, Start, Stood, goes_in_herds};
 pub use range::Range;
 pub use slither::Slither;
+pub use tread::{Footfall, LEAST_KG, Tread};
 pub use wade::{DEEPEST_M, Soundings, Wade};
 pub use wander::Wander;
 

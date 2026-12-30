@@ -48,6 +48,7 @@ mod sweep;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod theropods;
+pub mod weight;
 pub mod wire_birds;
 pub mod zebras;
 

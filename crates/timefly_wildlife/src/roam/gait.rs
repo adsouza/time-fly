@@ -3,6 +3,7 @@
 //! spot steps round, and one that stops first brings its feet back under it.
 
 use super::mover::Build;
+use super::tread::Tread;
 use super::{toward, way, wrapped};
 use crate::bitten::SITES;
 use crate::limbs::{Bone, Footing, Limb, Swing};
@@ -45,6 +46,8 @@ pub(super) struct Step {
     pub longest: f64,
     /// How it hops, for a kind whose legs all go together.
     pub hop: Option<Hop>,
+    /// What it sets on the ground, which its steps sound like.
+    pub tread: Tread,
 }
 
 /// How a kangaroo carries itself.
@@ -148,6 +151,7 @@ impl Step {
         sway: 0.,
         longest: 1.5,
         hop: None,
+        tread: Tread::Claw,
     };
     /// A kangaroo's: both feet at once, off its toes, its back level and its tail pumping. With
     /// its head at the grass it shuffles on between its forepaws and its tail.
@@ -168,12 +172,14 @@ impl Step {
             pump: 0.16,
             nod: 0.06,
         }),
+        tread: Tread::Pad,
         ..Step::TWO_LEGS
     };
     pub const FOUR_LEGS: Step = Step {
         duty: 0.72,
         heel: 0.22,
         longest: 1.1,
+        tread: Tread::Pillar,
         ..Step::TWO_LEGS
     };
     /// A long, swinging stride that rolls over the hoof.
@@ -183,6 +189,7 @@ impl Step {
         lift: 0.1,
         heel: 0.55,
         span: 1.68,
+        tread: Tread::Hoof,
         ..Step::FOUR_LEGS
     };
     /// A cat's: long and low, its paws folding under as they come forward.
@@ -195,6 +202,7 @@ impl Step {
         fold: 0.45,
         lag: 0.22,
         give: 0.06,
+        tread: Tread::Pad,
         ..Step::FOUR_LEGS
     };
     /// A bear's: heavy and rolling, the legs of a side nearly together.
@@ -207,6 +215,7 @@ impl Step {
         lag: 0.15,
         rock: 0.045,
         give: 0.06,
+        tread: Tread::Pad,
         ..Step::FOUR_LEGS
     };
     /// A deer's or an ox's: the hoof stays flat while the pastern rolls over it.
@@ -219,6 +228,7 @@ impl Step {
         fold: 0.7,
         lag: 0.22,
         give: 0.045,
+        tread: Tread::Hoof,
         ..Step::FOUR_LEGS
     };
     /// A giraffe's: both legs of a side swing nearly as one.
@@ -256,6 +266,7 @@ impl Step {
         fling: 0.05,
         rock: 0.06,
         give: 0.03,
+        tread: Tread::Pad,
         ..Step::FOUR_LEGS
     };
     /// An orangutan's, on its fists: slower, wider in the arm and more of a sway.
@@ -282,6 +293,7 @@ impl Step {
         give: 0.1,
         sway: 0.13,
         longest: 2.6,
+        tread: Tread::Pad,
         ..Step::FOUR_LEGS
     };
     /// A big running bird's: its long shank swings over flat toes.
@@ -331,6 +343,8 @@ struct Foot {
     tip: f64,
     /// How far ahead of where it rests it comes down, over how far it does at a steady walk.
     comes: f64,
+    /// It has come down since [`Gait::take_landed`] last asked.
+    landed: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -515,6 +529,7 @@ impl Gait {
                 part: 0.5,
                 tip: 0.,
                 comes: 0.,
+                landed: false,
             }
         });
         Self {
@@ -597,7 +612,7 @@ impl Gait {
             let part = parts[i];
             let aloft = part < 1. - duty;
             if !aloft {
-                foot.lifted = None;
+                foot.landed |= foot.lifted.take().is_some();
             } else if foot.lifted.is_none()
                 && (foot.part >= 1. - duty || part < foot.part)
                 && (goes || astray(foot, limb))
@@ -811,6 +826,18 @@ impl Gait {
             level: 0.85 * lean,
             dip: 0.,
         }
+    }
+
+    /// The feet that have come down since it was last asked: where each did, and how far it was
+    /// carried, over how far it is at a steady walk.
+    pub(super) fn take_landed(&mut self) -> Vec<(DVec2, f64)> {
+        let landed = self.feet.iter_mut().filter(|f| f.landed);
+        landed
+            .map(|f| {
+                f.landed = false;
+                (f.at, f.comes)
+            })
+            .collect()
     }
 
     /// Where it is in its stride: 1 as all its legs have stepped, and how much it is on the move.
