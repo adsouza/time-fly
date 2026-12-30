@@ -9,7 +9,7 @@ The game strings the world's overhead power lines from pylon to pylon where Open
 - **Pylons** stand where the line's mapped points are. Where a line is mapped with few points, the bake puts pylons between them, as far apart as is usual for its voltage.
 - **Their shape** comes from the towers' own tags (1.5 million have one). A line without tagged towers gets the shape that most tagged lines of its voltage have in its country, or else a guess (`_usual`). Their height follows the voltage and the shape, and rises where the wires would hang too low over a hill. It is not the real height.
 - **Lines to farms**: many solar and wind farms have no mapped line, because their cables run underground or nobody has mapped them. A farm of at least 20 hectares or 5 turbines that lies 0.4 to 6 km from a mapped line gets a made-up row of poles to the nearest one, 21,625 of them. None crosses the sea.
-- **Yards** stand where a line ends within a mapped substation. The gantry, switches and transformer are the same everywhere, sized by the line.
+- **Yards** stand where a line ends within a mapped substation. The gantry, switches and transformer are the same everywhere, sized by the line. The game's made-up power company, Megawatt Mogul, has its logo over the gantry and on the transformer, and on the transformers of the streets' utility poles.
 
 ## Years
 

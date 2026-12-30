@@ -11,6 +11,7 @@ use timefly_geom::{Builder, taper};
 use crate::farm_machines::{Colour, Parts};
 use crate::power::Wire;
 use crate::prelude::*;
+use crate::street_signs::faces::{Faces, WHOLE};
 
 const GALVANISED: Colour = [138, 143, 146];
 const TUBE_GREY: Colour = [150, 152, 150];
@@ -20,6 +21,7 @@ const CERAMIC: Colour = [120, 78, 58];
 const CONCRETE: Colour = [166, 162, 154];
 const TANK: Colour = [128, 138, 134];
 const GRAVEL: Colour = [148, 142, 130];
+const BOARD: Colour = [24, 34, 56];
 
 /// How far a pylon's foot goes into the ground, for a slope.
 const FOOT: f32 = -0.07;
@@ -73,6 +75,14 @@ const POLE_ARMS: [Arm; 3] = [(0.7, 0.085), (0.8, -0.085), (0.9, 0.085)];
 /// A gantry's height is as much of its line's pylons', and half its width of its own height.
 pub const GANTRY_SHARE: f32 = 0.42;
 const GANTRY_HALF: f32 = 0.62;
+/// The board on top of a gantry's beam with the power company's logo on both sides: its middle
+/// and its size.
+pub const GANTRY_BOARD: [Vec3; 2] = [Vec3::new(0., 1.05, 0.), Vec3::new(0.024, 0.32, 0.32)];
+/// A yard's transformer: the middle and the size of its tank, and how wide the logos on it are.
+const TRANSFORMER: [Vec3; 2] = [Vec3::new(1.46, 0.12, 0.), Vec3::new(0.26, 0.24, 0.6)];
+const TANK_LOGO: f32 = 0.2;
+/// How far a logo stands off what it is on.
+const LOGO_OFF: f32 = 0.003;
 
 /// Where a wire is held, from the pylon's foot.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -537,7 +547,42 @@ pub fn gantry() -> Mesh {
             );
         }
     }
+    let [middle, size] = GANTRY_BOARD;
+    p.of(BOARD).cuboid(middle, size, Quat::IDENTITY);
+    for z in [-0.1, 0.1] {
+        bar(
+            p.of(GALVANISED),
+            Vec3::new(0., 0.8, z),
+            Vec3::new(0., middle.y, z),
+            0.01,
+        );
+    }
     p.mesh()
+}
+
+/// The logos on a [`gantry`]'s board, one to the line and one to the yard.
+pub fn gantry_logos() -> Mesh {
+    let [middle, size] = GANTRY_BOARD;
+    let mut faces = Faces::default();
+    for yaw in [0., std::f32::consts::PI] {
+        let turn = Quat::from_rotation_y(yaw);
+        let at = middle + turn * Vec3::X * (size.x / 2. + LOGO_OFF);
+        faces.board(at, turn, [size.z, size.y], WHOLE);
+    }
+    faces.mesh()
+}
+
+/// The logos on the transformer of a [`yard`], on all its sides but the one with the radiators.
+pub fn yard_logos() -> Mesh {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let [middle, size] = TRANSFORMER;
+    let mut faces = Faces::default();
+    for (yaw, deep) in [(PI, size.x), (FRAC_PI_2, size.z), (-FRAC_PI_2, size.z)] {
+        let turn = Quat::from_rotation_y(yaw);
+        let at = middle + turn * Vec3::X * (deep / 2. + LOGO_OFF);
+        faces.board(at, turn, [TANK_LOGO; 2], WHOLE);
+    }
+    faces.mesh()
 }
 
 /// The yard behind it, along +X, on its gravel, whose top is at y = 0: posts for the switches, and
@@ -580,9 +625,8 @@ pub fn yard() -> Mesh {
             0.004,
         );
     }
-    let tank = Vec3::new(1.46, 0.12, 0.);
-    p.of(TANK)
-        .cuboid(tank, Vec3::new(0.26, 0.24, 0.6), Quat::IDENTITY);
+    let [middle, size] = TRANSFORMER;
+    p.of(TANK).cuboid(middle, size, Quat::IDENTITY);
     p.of(CONCRETE).cuboid(
         Vec3::new(1.5, -0.07, 0.),
         Vec3::new(0.56, 0.16, 0.86),
@@ -796,6 +840,33 @@ mod tests {
                     "{kind:?}"
                 );
                 assert!(middle.z.abs() + half.z < wide + 0.01, "{kind:?}");
+            }
+        }
+    }
+
+    /// Each looks out from the side it is on, just off it.
+    #[test]
+    fn a_substations_logos_lie_on_its_board_and_transformer() {
+        for (logos, [middle, size], count) in [
+            (gantry_logos(), GANTRY_BOARD, 2),
+            (yard_logos(), TRANSFORMER, 3),
+        ] {
+            let normals = logos.attribute(Mesh::ATTRIBUTE_NORMAL).unwrap();
+            let normals = normals.as_float3().unwrap();
+            let at = corners(&logos);
+            assert_eq!(at.len(), 4 * count);
+            for (k, four) in at.as_chunks::<4>().0.iter().enumerate() {
+                let out = Vec3::from(normals[4 * k]);
+                for p in four {
+                    let from = *p - middle;
+                    let off = from.dot(out) - (size / 2.).dot(out.abs());
+                    assert!((off - LOGO_OFF).abs() < 1e-4, "{off}");
+                    let along = from - out * from.dot(out);
+                    assert!(along.abs().cmple(size / 2. + 1e-4).all(), "{along}");
+                }
+                // Upright, and its right is the reader's.
+                let [a, b, _, d] = *four;
+                assert!(a.y > d.y && (b - a).cross(Vec3::Y).dot(out) > 0.);
             }
         }
     }

@@ -48,7 +48,6 @@ const SALT_BUMPOUT: u32 = 0xB011_0001;
 const SALT_BUMPOUT_J: u32 = 0xB011_0002;
 const SALT_PLANTER: u32 = 0xB011_0003;
 const SALT_MANHOLE: u32 = 0x5E0E_0001;
-const SALT_TRANSFORMER: u32 = 0x7A45_0001;
 
 /// Era and regional style governing generic procedural street furniture.
 #[derive(Copy, Clone, Debug)]
@@ -1133,13 +1132,7 @@ pub(super) fn utility_pole_model(
             rot,
         );
     }
-    let p = DVec2::new(f64::from(at.x), f64::from(at.z));
-    if hash_at(p, SALT_TRANSFORMER) < 0.25 {
-        let c = at + Vec3::Y * (height - 2.3) + arm_dir * 0.32;
-        out.entry(POLE)
-            .or_default()
-            .prism(c - Vec3::Y * 0.375, c + Vec3::Y * 0.375, 0.22);
-    }
+    super::transformers::transformer_model(out, at, crossarm, height);
 }
 
 fn wire_tube(b: &mut Builder, p0: Vec3, p1: Vec3, radius: f32) {
