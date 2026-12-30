@@ -198884,6 +198884,204 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-the-mall",
+      "rank": 2224,
+      "group": "central-park-sights",
+      "name": "The Mall",
+      "category": "streets, squares & districts",
+      "anchor": [
+        40.771582,
+        -73.971894
+      ],
+      "yaw_deg": 16.3,
+      "footprint": {
+        "rect": [
+          434,
+          76
+        ],
+        "clear_m": [
+          414,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "bandstand"
+          },
+          "caption": "a straight walk under young elms to a painted bandstand",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Mall (the walk, 1858 to 1862, and Jacob Wrey Mould's bandstand)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "bandstand-poets"
+          },
+          "caption": "writers in bronze line the foot of the walk",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Mall (Shakespeare, 1872; Scott, 1872; Halleck, 1877; Burns, 1880; the Indian Hunter, 1869)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "bandstand-columbus"
+          },
+          "caption": "the elms meet over the walk",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Columbus_Monument_(Central_Park) (1894)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 1923,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "poets"
+          },
+          "caption": "a cathedral of elms",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (the bandstand gave way to it)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "pioneers"
+          },
+          "caption": "three women have joined the poets, and artists sell their work",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Women's_Rights_Pioneers_Monument (26 August 2020)",
+            "https://static.nycgovparks.org/images/pagefiles/57/expressive-matter-faq.pdf (the rules for artists' tables: 8 by 3 feet, and 50 feet from a monument)",
+            "https://www.tripadvisor.com/Attraction_Review-g60763-d532126-Reviews-The_Mall-New_York_City_New_York.html (visitors of 2021 to 2024 find the walk lined with vendors)",
+            "Builder's estimates: where each stall stands and what it sells",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-naumburg-bandshell",
+      "rank": 2225,
+      "group": "central-park-sights",
+      "name": "Naumburg Bandshell",
+      "category": "performance & entertainment",
+      "anchor": [
+        40.772676,
+        -73.971014
+      ],
+      "yaw_deg": 16.3,
+      "footprint": {
+        "rect": [
+          19,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-naumburg-bandshell",
+            "phase": "new"
+          },
+          "caption": "free concerts under a half dome of limestone",
+          "top_m": 15,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (William G. Tachau, 1923)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the coffers and the columns, from photographs"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-naumburg-bandshell",
+            "phase": "neglected"
+          },
+          "caption": "the shell is dark with soot",
+          "top_m": 15,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (the plans to pull it down, stopped in court in 1993)",
+            "Builder's estimates: how dark, and the year",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the coffers and the columns, from photographs"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-naumburg-bandshell",
+            "phase": "new"
+          },
+          "caption": "clean, and with its concerts again",
+          "top_m": 15,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (the restoration of 2021)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the coffers and the columns, from photographs"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1574,6 +1574,11 @@ and which of them to leave out.
 - Bow Bridge and Gapstow Bridge
   ([`bridges.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/bridges.rs)): only a metre of the bed
   under the middle is their own pad (`clear_m`). Their models carry banks down to the hills at both ends.
+- The Mall and the Naumburg Bandshell
+  ([`mall.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/mall.rs)). The elms are trees of the park
+  ([`park_mall.rs`](../../crates/timefly_core/src/landmarks/park_mall.rs)) with broader crowns than the rest. Today's
+  artists and craft sellers are in
+  [`stalls.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/stalls.rs).
 
 ### Ireland
 

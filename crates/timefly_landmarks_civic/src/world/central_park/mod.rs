@@ -6,6 +6,8 @@
 mod bethesda;
 mod bridges;
 mod figures;
+mod mall;
+mod stalls;
 mod stonework;
 
 use super::*;
@@ -26,6 +28,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "bethesda-terrace" => bethesda::terrace(s),
         "bow-bridge" => bridges::bow(s),
         "gapstow-bridge" => bridges::gapstow(s),
+        "naumburg-bandshell" => mall::bandshell(s),
+        "the-mall" => mall::mall(s),
         _ => return None,
     }
     s.m.batch_flat_parts();
