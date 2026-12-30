@@ -136,6 +136,15 @@ const LANES: &[(&str, &[Lane])] = &[
     ),
     ("crossing-old-london", &pair(140.0, 8.)),
     (
+        "edmonton-high-level-bridge",
+        &[
+            ([-386., 21.4], [-1., 0.24], 7.2),
+            // 109 Street's two arms.
+            ([380., 16.2], [1., -0.03], 7.2),
+            ([384., -23.8], [1., -0.12], 7.2),
+        ],
+    ),
+    (
         "long-bien-bridge",
         &[
             ([-929., -4.9], [-1., 0.], 3.6),

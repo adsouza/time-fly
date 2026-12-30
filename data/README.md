@@ -105,7 +105,7 @@ bundle check without `--remote-osm`.
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | San Francisco's hills (region terrain) | [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) 1/3 arc-second, tile n38w123, bare-earth heights in metres NAVD 88, read 2026-12-30 and sampled at 24 m; see [Surveyed city ground](#surveyed-city-ground) | Public domain | [City ground bake](../tools/bakers/bake_city_ground.py), compiled in ([`terrain/city_ground.bin`](terrain/city_ground.bin)) |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad, Gjirokastër, Xochimilco, Takachiho and great waterfall terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, Xochimilco and Takachiho, read 2026-12-28, and the country round 38 great waterfalls, read 2026-12-29; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad, Gjirokastër, Xochimilco, Takachiho, Edmonton and great waterfall terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, Xochimilco and Takachiho, read 2026-12-28, the country round 38 great waterfalls, read 2026-12-29, and Edmonton's river valley, read 2026-12-30; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | 37 great waterfalls (Niagara, Victoria, Iguazu, Angel, Kaieteur, Yosemite, Gullfoss and the 30 of [falls.json](../tools/bakers/falls/falls.json)) | Ground: USGS 3D Elevation Program 1/3 arc-second (Niagara, Yosemite, Yellowstone, Shoshone, Multnomah), [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (the broad rivers above Niagara, Victoria and Iguazu, and every falls not named here; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), [ArcticDEM v4.1](https://www.pgc.umn.edu/data/arcticdem/) 2 m (Gullfoss, Dettifoss, Goðafoss, Skógafoss, Seljalandsfoss, Vøringsfossen and Virginia Falls; Polar Geospatial Center). Rivers, islands and the edges: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Overture Maps 2026-12-16.0; see [Great waterfalls](#great-waterfalls) | USGS: public domain; Copernicus DEM licence; ArcticDEM CC BY 4.0; ODbL 1.0, separate database ([`terrain/falls.bin`](terrain/falls.bin)) | [Waterfall bake](../tools/bakers/falls/export.py), compiled in |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
@@ -622,10 +622,11 @@ city's own houses.
 
 ### Dated towers
 
-Nine cities whose skylines rose before the Present stop have their documented towers alone,
+Eleven cities whose skylines rose before the Present stop have their documented towers alone,
 each with its own years (`dated` in the `surveys` of [`culture/skylines.json`](culture/skylines.json),
 2026-12-17): London (20), Paris (49), Tokyo (13), Shanghai west of the river (8), Hong Kong (16),
-Moscow (6), São Paulo (5), Sydney (9) and Toronto (12). Chicago's Loop survey already dates its
+Moscow (6), São Paulo (5), Sydney (9), Toronto (12), and from 2026-12-30 Montreal (29) and
+Edmonton (15). Chicago's Loop survey already dates its
 own. Each tower comes from its city's list of tallest buildings on Wikipedia (linked as `list`):
 completion year and height, for buildings about 100 m and taller by 1991 plus the few that
 stood by 1950 (Shanghai's Bund and Nanjing Road, São Paulo's Martinelli and Altino Arantes,
@@ -651,7 +652,7 @@ Manhattan eras' lots) is pale stone or brick by a hash of its position, stone fo
 ```sh
 uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with fsspec --with aiohttp \
   python tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines /tmp/sky-cache \
-  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers
+  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers,montreal-towers,edmonton-towers
 ```
 
 ## Harbour shores
@@ -2024,6 +2025,21 @@ of one the British War Office compiled in 1927; the library describes most of it
 domain. The scans are courtesy of the University of Texas Libraries, The University of Texas at
 Austin. The game spreads the city's recorded population over these rings (about 1,600 hectares)
 from 1946 to 1960.
+
+## Toronto from 1900 to 1950
+
+The same file holds two outlines of Toronto, traced by hand from Canada's 1:63,360 topographic map,
+Toronto sheet (30 M/11), which draws every house. The first serves the 1900 stop: the closely built
+blocks of the [1909 edition](https://maps.library.utoronto.ca/dvhmp/Scans/NTS_historical/G_3400s_63-126_1904-_sheet34_1909_copy2_R%28300ppi%29.JPG),
+surveyed in 1907, about 3,000 hectares. The second serves 1929: the streets lined with houses on the
+[1931 printing](https://maps.library.utoronto.ca/dvhmp/Scans/NTS_historical/G_3400s_63-126_1904-_sheet34_1931_R_lines_UTM.JPG),
+surveyed in 1923, about 9,700 hectares. It serves 1950 too, without the suburbs built after the war.
+Each was fitted to the sheet's own lines of latitude and longitude. The sheet ends at 79.5° west, so
+Weston and New Toronto are left out. The maps are in the
+[public domain](https://ocul.on.ca/topomaps/faq); the scans are courtesy of the University of
+Toronto's Map and Data Library. Before 1900 the city grows from King and Yonge streets
+([`histories.json`](culture/cities/histories.json)): the tables' own point stands in Davisville,
+5.5 km north of the harbour.
 
 ## City walls
 
