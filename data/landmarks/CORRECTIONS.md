@@ -3097,3 +3097,7 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The works were built between 1859 and 1927. The game shows the stone distillery from 1861, all the brick works together from 1895 and the case goods warehouse from 1927.
 * The windmill's place is only described: west of Trinity Street, half a block south of Mill Street. Its sails and cap are made up.
 * The lake's shore of 1832 to 1925 below the works is an estimate (`data/hydrology/lake_shores.json`). It had been drawn north of them, at Front Street.
+
+### Edmonton (rank 2190)
+
+* Fort Edmonton: the fifth fort, of 1830. Its place comes from the north-east bastion marked on the Legislature's south lawn. The Big House's 70 by 60 feet and three storeys are recorded. The palisade's 64 by 90 m, every height, and where the stores and quarters stood are guesses. The camps of the Plains peoples stay round it until 1875.
