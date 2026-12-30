@@ -137,7 +137,14 @@ fn every_kind_of_car_is_built_to_its_size() {
             stock.half_width_m() as f32 + 0.02,
         );
         for car in fleet.middles.iter().chain([&fleet.cab]) {
-            for mesh in [&car.body, &car.inside, &car.papers, &car.riders, &car.shut] {
+            for mesh in [
+                &car.body,
+                &car.inside,
+                &car.papers,
+                &car.words,
+                &car.riders,
+                &car.shut,
+            ] {
                 for p in positions(mesh) {
                     assert!(p.is_finite());
                     assert!(p.x.abs() < half + 0.05 && p.z.abs() < side, "{stock:?} {p}");

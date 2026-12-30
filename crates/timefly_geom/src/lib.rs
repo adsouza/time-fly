@@ -8,6 +8,7 @@ use bevy_mesh::{Mesh, PrimitiveTopology};
 
 pub mod caulkers;
 pub mod lettering;
+pub mod newspaper;
 pub mod people;
 mod pierce;
 pub mod sculpt;

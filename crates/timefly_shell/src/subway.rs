@@ -113,6 +113,8 @@ struct Paints {
     woven: Handle<StandardMaterial>,
     plain: Handle<StandardMaterial>,
     ads: Handle<StandardMaterial>,
+    /// The words of the newspapers that are read on the trains.
+    news: Handle<StandardMaterial>,
     cars: CarPaints,
 }
 
@@ -403,6 +405,7 @@ fn run_trains(
         cars: &paints.cars,
         plain: &paints.plain,
         ads: &paints.ads,
+        news: &paints.news,
         yard: &mut net.yard,
         era,
         clock_s,
@@ -569,6 +572,7 @@ impl Paints {
                 base_color_texture: Some(images.add(tiles(herringbone_texture()))),
                 ..unlit.clone()
             }),
+            news: materials.add(unlit.clone()),
             plain: materials.add(unlit),
             ads: assets.ads.material(materials),
             cars: CarPaints::new(materials),
