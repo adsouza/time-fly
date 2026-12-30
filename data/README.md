@@ -2006,6 +2006,21 @@ domain. The scans are courtesy of the University of Texas Libraries, The Univers
 Austin. The game spreads the city's recorded population over these rings (about 1,600 hectares)
 from 1946 to 1960.
 
+## Toronto from 1900 to 1950
+
+The same file holds two outlines of Toronto, traced by hand from Canada's 1:63,360 topographic map,
+Toronto sheet (30 M/11), which draws every house. The first serves the 1900 stop: the closely built
+blocks of the [1909 edition](https://maps.library.utoronto.ca/dvhmp/Scans/NTS_historical/G_3400s_63-126_1904-_sheet34_1909_copy2_R%28300ppi%29.JPG),
+surveyed in 1907, about 3,000 hectares. The second serves 1929: the streets lined with houses on the
+[1931 printing](https://maps.library.utoronto.ca/dvhmp/Scans/NTS_historical/G_3400s_63-126_1904-_sheet34_1931_R_lines_UTM.JPG),
+surveyed in 1923, about 9,700 hectares. It serves 1950 too, without the suburbs built after the war.
+Each was fitted to the sheet's own lines of latitude and longitude. The sheet ends at 79.5° west, so
+Weston and New Toronto are left out. The maps are in the
+[public domain](https://ocul.on.ca/topomaps/faq); the scans are courtesy of the University of
+Toronto's Map and Data Library. Before 1900 the city grows from King and Yonge streets
+([`histories.json`](culture/cities/histories.json)): the tables' own point stands in Davisville,
+5.5 km north of the harbour.
+
 ## City walls
 
 The [city wall database](culture/cities/walls.tfl) is distributed under

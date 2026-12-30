@@ -1,6 +1,6 @@
 # Historical land use
 
-Dated OpenHistoricalMap polygons supply land cover within the 300 km flight region. Where multiple observations apply, the smallest mapped polygon feature takes priority. Equal areas use the most recent start, then the lowest encoded OHM identity. Inner rings remain holes. In a hole, outside all polygons, or between documented uses, the game reads its usual HYDE, KK09 and procedural cover. Surveyed land does not change population estimates or terrain height.
+Dated OpenHistoricalMap polygons supply land cover within the 300 km flight region. Where multiple observations apply, the smallest mapped polygon feature takes priority. Equal areas use the most recent start, then the lowest encoded OHM identity. Inner rings remain holes. In a hole, outside all polygons, or between documented uses, the game reads its usual HYDE, KK09 and procedural cover. Surveyed land does not change population estimates or terrain height. One outline is skipped where the game reads the table (`SHEET_COVERS` in `timefly_worldgen`'s `generate/survey.rs`): Toronto's fire insurance plans of 1890, which mark the ground the sheets took in, ravines included, and not what was built.
 
 ## Worldwide coverage
 

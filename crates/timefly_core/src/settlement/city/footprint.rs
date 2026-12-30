@@ -4,7 +4,8 @@
 //!
 //! - **Atlas maps.** At the 1929 stop, surveyed cities use their historical extent and
 //!   block statistics ([`crate::settlement::atlas`]). Local surveys keep priority on shared ground.
-//!   At the 1950 stop Nanjing takes the extent a plan of 1955 shades (`traced_extents.json`).
+//!   Nanjing at the 1950 stop, and Toronto from 1900 to 1950, take the extents traced from maps of
+//!   their time (`traced_extents.json`).
 //! - **Area from people.** A city covers its people ([`crate::settlement::recorded`]) at its style's density
 //!   ([`density_per_ha`]): about 200 people a hectare in a medieval European town, 150 in a
 //!   Chinese walled capital with its gardens and open ground, 250 in an Islamic town, 120 in an
@@ -2537,11 +2538,12 @@ mod tests {
     fn atlas_replaces_each_grown_city_only_at_the_interwar_stop() {
         use crate::settlement::city::fabric;
         use crate::settlement::{atlas, recorded};
-        for year in [1776., 1928., 1930., 1991., 2026.] {
-            assert!(atlas::surveys(YearCe(year)).is_empty());
+        // Toronto's traced outline stands from 1920 to 1960.
+        for (year, traced) in [(1776., 0), (1928., 1), (1930., 1), (1991., 0), (2026., 0)] {
+            assert_eq!(atlas::surveys(YearCe(year)).len(), traced, "{year}");
         }
         let surveys = atlas::surveys(YearCe(1929.));
-        assert_eq!(surveys.len(), 10);
+        assert_eq!(surveys.len(), 11);
         for survey in surveys {
             let [lat, lon] = survey.city.at;
             let grid = dry_region(lat, lon, YearsBp::of_year(1929));
@@ -2582,6 +2584,63 @@ mod tests {
                 assert!(fp.atlas[0].is_none());
                 assert_eq!(fp.atlas[1].unwrap().grid_percent, 41);
             }
+        }
+    }
+
+    /// Toronto's past city stands on its harbour, as wide as the maps of its time show it: the
+    /// tables' point is in Davisville, 5.5 km inland, and a city grown there from the usual 120
+    /// people a hectare left Liberty Village and the Distillery among fields (Tony, 2026-12-30).
+    #[test]
+    fn old_toronto_covers_the_ground_its_maps_show() {
+        let shipped = crate::settlement::recorded::shipped_cities();
+        let davisville = (43.7001, -79.3880);
+        let liberty_village = (43.6388, -79.4215);
+        let distillery = (43.6503, -79.3596);
+        let crescent_town = (43.6950, -79.2930);
+        for (year, hectares, city, country) in [
+            (
+                1900,
+                2700.0..3100.0,
+                &[liberty_village, distillery][..],
+                &[davisville][..],
+            ),
+            (
+                1929,
+                9000.0..10_000.0,
+                &[liberty_village, distillery, davisville],
+                &[crescent_town],
+            ),
+            (
+                1950,
+                9000.0..10_000.0,
+                &[liberty_village, distillery, davisville],
+                &[],
+            ),
+        ] {
+            let grid = dry_region(43.66, -79.39, YearsBp::of_year(year));
+            let fps = footprints(&grid, shipped);
+            let mut named = fps.iter().filter(|fp| fp.name == "Toronto");
+            let fp = named.next().expect("Toronto stands");
+            assert!(named.next().is_none(), "one Toronto in {year}");
+            let covers = |&(lat, lon): &(f64, f64)| {
+                let (x, z) = fp
+                    .frame
+                    .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                    .expect("near the city");
+                fp.built_over_local(x, z)
+            };
+            assert!(
+                hectares.contains(&fp.area_ha()),
+                "{year}: {} ha",
+                fp.area_ha()
+            );
+            assert!(
+                (60.0..110.0).contains(&fp.people_per_ha),
+                "{year}: {}",
+                fp.people_per_ha
+            );
+            assert!(city.iter().all(covers), "{year}: the city's own quarters");
+            assert!(!country.iter().any(covers), "{year}: country still");
         }
     }
 

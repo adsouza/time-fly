@@ -2176,6 +2176,54 @@
           "grow_from_start": true
         }
       ]
+    },
+    {
+      "city": "Toronto",
+      "country": "Canada",
+      "why": "York was laid out in 1793 beside the harbour, near Parliament Street, and the city grew from there. The source point stands in Davisville, 5.5 km north, which was farmland until the twentieth century, so the old districts are centred on King and Yonge streets. The table starts in 1900 and the model ran it back to a town before it stood: the earlier figures are the estimate of 1799 and the counts of 1834 to 1891. The 810,000 of 1931 take in the suburbs beyond the city's limits, as the outline traced for 1929 does and as the table's figures from 1950 do. The source coordinate stays for the modern satellite surveys. https://en.wikipedia.org/wiki/History_of_Toronto https://en.wikipedia.org/wiki/Demographics_of_Toronto https://en.wikipedia.org/wiki/List_of_largest_Canadian_cities_by_census",
+      "add_pop": [
+        [
+          1799,
+          240
+        ],
+        [
+          1834,
+          9252
+        ],
+        [
+          1851,
+          30000
+        ],
+        [
+          1871,
+          56092
+        ],
+        [
+          1881,
+          86415
+        ],
+        [
+          1891,
+          181220
+        ],
+        [
+          1931,
+          810000
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1793,
+            null
+          ],
+          "historical_at": [
+            43.649,
+            -79.3778
+          ],
+          "grow_from_start": true
+        }
+      ]
     }
   ]
 }
