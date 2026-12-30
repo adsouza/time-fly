@@ -177,8 +177,8 @@ These come from the design spec (§19 and §20) and are followed throughout:
   An opaque hop placement requests a throttle reset. The shell applies it to the input
   resources before placing the fly.
   Tile streaming uses the same pattern in stages. Plants and rocks share
-  [the grid transition rules](crates/timefly/src/scene/stream.rs). After collecting finished
-  work, [the plant planner](crates/timefly/src/plants/tiles/plan.rs) decides visibility,
+  [the grid transition rules](crates/timefly_shell/src/scene/stream.rs). After collecting finished
+  work, [the plant planner](crates/timefly_plants/src/plants/tiles/plan.rs) decides visibility,
   distance caps, pool refreshes, eviction and placement priority. The shell gathers settlement
   reservations one tile at a time so the budget check includes each lookup and the cost of
   starting earlier placements. [The rock planner](crates/timefly/src/voxel.rs) keeps finished
@@ -343,8 +343,9 @@ snapshot a region is built for, is a `deep_time::YearCe`, which `YearsBp::date` 
 crate the checker refuses bare `i32` and `f64` year fields and parameters, bare `f64` ages, hand
 rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`.
 
-Shared state has one writer each, listed in the checker's `WRITERS`. A second writer goes
-through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a
+Shared state has one writer each. A resource that a second file writes is listed in the checker's
+`WRITERS` with every file that writes it and the reason they may share it, or the check fails.
+Otherwise a second writer goes through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a
 command message (`TimeSelectionRequested`: the slider picks a time, navigation decides whether it
 queues or applies). The HUD reads read models (`FlyPlace`, `FlyMotion`, `MeasuredSpeeds`,
 `NavigationNotices`), never the flight or navigation state. The rest of presentation reads where
@@ -359,10 +360,17 @@ scripted bench drivers, and only shrinks. Dated cutoffs the shell reads have one
 (`deep_time::LAST_GLACIAL_MAXIMUM` for the recent stops, `fauna::is_cenozoic` and
 `fauna::anchors_encounter` for which animals can appear).
 
+The parts inside one module, or inside one crate, may import each other only in small knots. The
+checker finds the largest import cycle in each and refuses more than `KNOT_LIMIT` (5) parts, or
+more than the size `KNOTS` lists for the ones that were bigger when the rule came in. Those sizes
+only shrink. A new part that would join a knot takes what it shares from a part below both.
+
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
 checks core dependencies, grouped imports, simple aliases, Bevy resource writers and the
 diagnostics aspect (above). Even in approved memo files it flags direct uses of common
-filesystem, network, environment, clock, random and console APIs in pure crates. Navigation draws nothing: it publishes `NavigationNotices`, and
+filesystem, network, environment, clock, random and console APIs in pure crates. The web worker
+and the materials are held to the same, but for the worker's own state and clock (`WORKER_SHELL`).
+It also refuses a link in this guide or a README of `data/` to a file that isn't there. Navigation draws nothing: it publishes `NavigationNotices`, and
 `ui::notices` draws them, so `region` may not import `ui`.
 It checks explicit mutable access, removal and constructor-based insertion. Resource
 types inferred from variables, cross-file re-exports and macros still need review.

@@ -202,7 +202,7 @@ looked like a castle, such as the 69th Regiment's in New York, doesn't belong in
 landmark in group `stadiums`. These venues keep the usual grading and ground reservation
 and never caption. The shell receives the stable ID as `venue` on every stage.
 
-The [model plans](../../crates/timefly_landmarks/src/stadium/plans.rs) give each venue its
+The [model plans](../../crates/timefly_landmarks_civic/src/stadium/plans.rs) give each venue its
 own section. Modern plans specify the field, roof, outline exponent, heights of the four
 stands in metres (+X, +Z, −X, −Z), seating and facade. Ancient plans give wall height,
 bay count and arena proportions. Use the catalog footprint for scale and bearing. Treat
@@ -458,7 +458,7 @@ basins. Local palettes shade each pool from the centre to the rim. The
 dimensions, depths, colours and drops are illustrative. Modelled water is
 static and does not change the regional river network.
 
-All seven sites use [short watercourses](../../crates/timefly_landmarks/src/watercourse.rs)
+All seven sites use [short watercourses](../../crates/timefly_landmarks_art/src/watercourse.rs)
 at the top and bottom. Each channel joins an opening in the end pool at
 its water level. These are local interpretations of the flow. Their outer
 ends, including the bays at Rotomahana, stop within the landmark footprint.
@@ -474,7 +474,7 @@ are artistic interpretations.
 The [local valley profiles](../../crates/timefly_core/src/works/grade/terraces.rs)
 supply the relief missing at regional grid resolution. Overlapping hills
 and rounded channels shape the terrain under the banks, paths and trees.
-The terrain and [pool models](../../crates/timefly_landmarks/src/terraces.rs)
+The terrain and [pool models](../../crates/timefly_landmarks_art/src/terraces.rs)
 share a height reference. The profiles are illustrative. When moving a
 pool, check the ground clearance and vegetation footprint at its new position.
 
@@ -499,7 +499,7 @@ share a single [survey window](../buildings/modern/natural.json).
 
 ## Osaka Castle and Edo Castle
 
-Two castles (ranks 1179–1180, [`world/japan/`](../../crates/timefly_landmarks/src/world/japan/mod.rs))
+Two castles (ranks 1179–1180, [`world/japan/`](../../crates/timefly_landmarks_castles/src/world/japan/mod.rs))
 share one kit of keeps, turrets, gates, walls, moats and bridges. Each is drawn from a dated plan
 (`sites/osaka-castle.json`, `sites/edo-castle.json`), whose `phases` say until which year each
 part stands:
@@ -520,7 +520,7 @@ part stands:
 ## Isfahan's great square
 
 Naqsh-e Jahan Square (rank 1185) and the Sheikh Lotfollah Mosque on its east side (rank 1186) join
-the Shah Mosque at its south end ([`world/isfahan.rs`](../../crates/timefly_landmarks/src/world/isfahan.rs)):
+the Shah Mosque at its south end ([`world/isfahan.rs`](../../crates/timefly_landmarks_west_asia/src/world/isfahan.rs)):
 
 - **Stages**: the ground laid out from 1598 with one storey of shops and the palace's gatehouse;
   from 1619 two storeys, Ali Qapu's tower and terrace, the bazaar's gate, and the channel and
@@ -534,7 +534,7 @@ the Shah Mosque at its south end ([`world/isfahan.rs`](../../crates/timefly_land
 
 Suzhou's historic city model combines continuous settlement records, sequential city walls, a
 painted canal network and six multi-era landmarks (ranks 935–940,
-[`world/suzhou.rs`](../../crates/timefly_landmarks/src/world/suzhou.rs)):
+[`world/suzhou.rs`](../../crates/timefly_landmarks_east_asia/src/world/suzhou.rs)):
 
 - **Canals** (`canal_sources/suzhou.json`, baked by `tools/bakers/bake_suzhou.py`): painted
   reaches from [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) (ODbL
@@ -555,7 +555,7 @@ painted canal network and six multi-era landmarks (ranks 935–940,
 
 Yazd's historical model combines continuous settlement records, sequential earthen city walls,
 city-wide custom rooftop windcatchers (*badgirs*), and seven multi-era landmarks (ranks 941–947,
-[`world/yazd.rs`](../../crates/timefly_landmarks/src/world/yazd.rs)) textured with triplanar PBR
+[`world/yazd.rs`](../../crates/timefly_landmarks_west_asia/src/world/yazd.rs)) textured with triplanar PBR
 finishes:
 
 - **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): corrects
@@ -583,7 +583,7 @@ Historic Cairo's multi-era model closes the Roman/Byzantine gap between Memphis 
 replaces the generic procedural stone ring with traced Fatimid and Ayyubid ashlar walls, restores
 the Khalij al-Misri canal and historic ponds, preserves UNESCO Historic Cairo under modern surveys,
 and adds ten triplanar-PBR landmarks (ranks 948–957,
-[`world/cairo.rs`](../../crates/timefly_landmarks/src/world/cairo.rs)):
+[`world/cairo.rs`](../../crates/timefly_landmarks_africa/src/world/cairo.rs)):
 
 - **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): models Memphis's
   decline through 400 CE, adds Roman/Byzantine **Babylon** (30 BCE–641 CE, Old Cairo), bridges
@@ -625,7 +625,7 @@ Ottoman Turkish Town, and the Belle Époque Eastern Harbour Corniche:
   modernization from 1860 CE, and Anfushi / Terbana Turkish Town preservation across 1950, 1991,
   and 2026 including Present-day Overture surveys.
 - **Landmarks** (`landmarks.json`, ranks 982–987,
-  [`world/alexandria.rs`](../../crates/timefly_landmarks/src/world/alexandria.rs)): Pharos
+  [`world/alexandria.rs`](../../crates/timefly_landmarks_africa/src/world/alexandria.rs)): Pharos
   Lighthouse & Citadel of Qaitbay (982), Mouseion & Great Library (983), Caesareum & Cleopatra's
   Needles (984), Kom el-Dikka (985), Mosque of Abu al-Abbas al-Mursi (986), and Ras el-Tin Palace
   (987).
@@ -652,7 +652,7 @@ and UNESCO Old City layers along the Barada River:
   (`DAMASCUS_MOSQUE_SHARE = 0.50`) from 705 CE, western Mandate boulevards from 1900 CE, and UNESCO
   Walled Old City preservation across 1950, 1991, and 2026 including Present-day Overture surveys.
 - **Landmarks** (`landmarks.json`, upgraded `umayyad` rank 255 + ranks 988–993,
-  [`world/damascus.rs`](../../crates/timefly_landmarks/src/world/damascus.rs)): Temple of Hadad /
+  [`world/damascus.rs`](../../crates/timefly_landmarks_west_asia/src/world/damascus.rs)): Temple of Hadad /
   Jupiter / St. John Cathedral / Umayyad Mosque (255), Citadel of Damascus (988), Azem Palace
   (989), Khan As'ad Pasha (990), Bab Sharqi & Straight Street Gate (991), Tekkiye Sulaymaniyya
   (992), and Hejaz Railway Station (993).
@@ -692,7 +692,7 @@ and UNESCO Old City layers along the Barada River:
   `hoa-binh-reservoir.json`, `reservoir_lakes.bin`): adds **West Lake (Hồ Tây)**, **Trúc Bạch
   Lake** (1620), **Hoàn Kiếm Lake**, the **Tô Lịch River** (866), and **Hòa Bình Reservoir**
   (1988, GRanD 5782, 116.0 m).
-- **Landmarks** (`landmarks.json`, ranks 958–967, [`world/hanoi.rs`](../../crates/timefly_landmarks/src/world/hanoi.rs)):
+- **Landmarks** (`landmarks.json`, ranks 958–967, [`world/hanoi.rs`](../../crates/timefly_landmarks_southeast_asia/src/world/hanoi.rs)):
   Cổ Loa Citadel (958), Imperial Citadel of Thăng Long (959), Temple of Literature / Văn Miếu
   (960), One Pillar Pagoda (961), Trấn Quốc Pagoda (962), Hoàn Kiếm & Turtle Tower (963), St.
   Joseph's Cathedral / Báo Thiên Pagoda (964), Long Biên Bridge (965), Hanoi Opera House (966),
@@ -701,7 +701,7 @@ and UNESCO Old City layers along the Barada River:
 
 ## Historic Xi'an
 
-Ten multi-stage monuments (ranks 994–1003, [`world/xian.rs`](../../crates/timefly_landmarks/src/world/xian.rs))
+Ten multi-stage monuments (ranks 994–1003, [`world/xian.rs`](../../crates/timefly_landmarks_east_asia/src/world/xian.rs))
 trace Chang'an and Xi'an from the Neolithic to the present: Banpo Neolithic Village (994), Han
 Weiyang Palace Qiandian Hall (995), Tang Daming Palace Hanyuan Hall (996), Giant Wild Goose Pagoda
 (997, 5-storey 652 CE → 7-storey 704 CE), Small Wild Goose Pagoda (998, 15-storey 709 CE → 13-storey
@@ -724,7 +724,7 @@ Neo-Babylonian city along its Euphrates paleochannel:
 - **Waterways** (`canal_sources/ur.json`, compiled into `canals.tfc2`): painted Euphrates
   paleochannel, North & West Harbours, and interior city canal (3500–400 BCE).
 - **Landmarks** (`landmarks.json`, existing `ziggurat-of-ur` rank 68 + ranks 1048–1050,
-  [`world/ur.rs`](../../crates/timefly_landmarks/src/world/ur.rs)): Temenos Courtyard & E-nun-mah
+  [`world/mesopotamia/ur.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/ur.rs)): Temenos Courtyard & E-nun-mah
   (1048), Giparu & Ningal Temple (1049), and Royal Cemetery & Ur III Mausolea (1050).
 
 ## Historic Uruk
@@ -740,7 +740,7 @@ Seleucid/Parthian city along its internal canal network:
   representing the main north–south canal trunk, twin side branches, and north/south harbour basins
   (3500 BCE–300 CE).
 - **Landmarks** (`landmarks.json`, ranks 1051–1053,
-  [`world/uruk.rs`](../../crates/timefly_landmarks/src/world/uruk.rs)): Anu Ziggurat & White
+  [`world/mesopotamia/uruk.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/uruk.rs)): Anu Ziggurat & White
   Temple / Bit Resh (1051), Eanna Precinct & Ziggurat (1052), and Irigal Sanctuary (1053).
 
 ## Historic Babylon
@@ -758,7 +758,7 @@ and Parthian city across both banks of the Euphrates:
 - **Euphrates** (`../hydrology/`): along the west side of the inner wall until 200 CE (`rivers_past.json`), and in
   today's bed up to 450 m further west after that (`surveyed_reaches.json`, `babylon`).
 - **Landmarks** (`landmarks.json`, ranks 1054–1058,
-  [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
+  [`world/mesopotamia/babylon.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/babylon.rs)): Etemenanki Ziggurat
   (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of
   Nebuchadnezzar II (1057), and Greek Theatre of Babylon (1058). The Hanging Gardens (2105) are in
   [The missing wonders](#the-missing-wonders).
@@ -777,7 +777,7 @@ imperial capital along the Khosr River:
 - **Waterways** (`canal_sources/nineveh.json`, compiled into `canals.tfc2`): Khosr River
   (continuous to present) and Sennacherib's eastern defensive moat (700–612 BCE).
 - **Landmarks** (`landmarks.json`, ranks 1059–1062,
-  [`world/nineveh.rs`](../../crates/timefly_landmarks/src/world/nineveh.rs)): Southwest Palace of
+  [`world/mesopotamia/nineveh.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/nineveh.rs)): Southwest Palace of
   Sennacherib (1059), North Palace of Ashurbanipal (1060), Nebi Yunus & Ekal Masharti Arsenal
   (1061), and Nergal Gate (1062).
 
@@ -792,7 +792,7 @@ its abandonment after the Bronze Age collapse:
   (`hattusa-walls`, 1550–1180 BCE, masonry) round the Lower and Upper City, a schematic course
   split at the Lion, Sphinx (Yerkapı), and King's Gates.
 - **Landmarks** (`landmarks.json`, ranks 1063–1067,
-  [`world/hattusa.rs`](../../crates/timefly_landmarks/src/world/hattusa.rs)): Büyükkale royal
+  [`world/hattusa.rs`](../../crates/timefly_landmarks_west_asia/src/world/hattusa.rs)): Büyükkale royal
   citadel (1063, Old Kingdom and Empire phases), Great Temple of the Storm God and Sun Goddess of
   Arinna (1064), Lion Gate (1065), Yerkapı rampart with its postern tunnel and Sphinx Gate (1066),
   and the Upper City temple quarter (1067). All stand ruined after 1180 BCE.
@@ -807,7 +807,7 @@ the existing `karnak` and `hatshepsut` (Deir el-Bahari) landmarks, which are unc
   Birket Habu harbour basin and its channel to the Nile, holding water for his jubilees
   (1361–1330 BCE) and gone after.
 - **Landmarks** (`landmarks.json`, ranks 1068–1073,
-  [`world/thebes.rs`](../../crates/timefly_landmarks/src/world/thebes.rs)): Luxor Temple (1068,
+  [`world/thebes.rs`](../../crates/timefly_landmarks_africa/src/world/thebes.rs)): Luxor Temple (1068,
   Amenhotep III's core, then Ramesses II's pylon, obelisks, and court; one obelisk gone to Paris
   from 1836), the 2.7 km Avenue of Sphinxes to Karnak (1069, Nectanebo I, buried, then restored and
   reopened in 2021), Medinet Habu (1070), the Ramesseum (1071), Malkata palace (1072), and the
@@ -822,7 +822,7 @@ The Erligang-period Shang capital under modern Zhengzhou (Henan, China):
   (`zhengzhou-shang-wall`, 1550–1300 BCE, rampart) traced from its surviving sections mapped as
   OpenStreetMap `historic=city_wall` ways, with schematic joins across the lost stretches.
 - **Landmarks** (`landmarks.json`, rank 1074,
-  [`world/zhengzhou.rs`](../../crates/timefly_landmarks/src/world/zhengzhou.rs)): the palace
+  [`world/zhengzhou.rs`](../../crates/timefly_landmarks_east_asia/src/world/zhengzhou.rs)): the palace
   platforms in the north-east of the walled city (1074), thatched halls on rammed-earth
   foundations, ruined after 1300 BCE.
 
@@ -837,7 +837,7 @@ Linzi (Zibo, Shandong, China), capital of the state of Qi:
   550 BCE–300 CE) and the Tian Qi Small City (`linzi-small-city`, 386 BCE–300 CE) reaching into
   its south-west corner. Both courses are schematic.
 - **Landmarks** (`landmarks.json`, ranks 1075–1076,
-  [`world/linzi.rs`](../../crates/timefly_landmarks/src/world/linzi.rs)): Huangongtai, the
+  [`world/linzi.rs`](../../crates/timefly_landmarks_east_asia/src/world/linzi.rs)): Huangongtai, the
   terraced palace platform in the Small City (1075), and the Jixia Academy halls by the west gate
   (1076).
 
@@ -851,7 +851,7 @@ Historic Mari (Tell Hariri, Syria), the planned circular city on the Euphrates:
   the outer flood dyke (`mari-dyke`, earth), both schematic rings (1.3 km and 1.9 km across) from
   2900 to 1759 BCE.
 - **Landmarks** (`landmarks.json`, ranks 1077–1078,
-  [`world/mari.rs`](../../crates/timefly_landmarks/src/world/mari.rs)): the Great Royal Palace
+  [`world/mesopotamia/mari.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/mari.rs)): the Great Royal Palace
   (1077, Early Dynastic, then Zimri-Lim's palace, burnt in 1759 BCE) and the Temple of Ishtar
   (1078).
 
@@ -864,7 +864,7 @@ Akhenaten's capital, built from about 1346 BCE and left about 1332 BCE:
   population (before the foundation) is replaced by 30,000 in 1340 BCE.
 - **City walls**: none; Akhetaten was an open city bounded by its stelae.
 - **Landmarks** (`landmarks.json`, ranks 1079–1082,
-  [`world/amarna.rs`](../../crates/timefly_landmarks/src/world/amarna.rs)): the Great Aten Temple
+  [`world/amarna.rs`](../../crates/timefly_landmarks_africa/src/world/amarna.rs)): the Great Aten Temple
   (1079) with its fields of offering tables, the Small Aten Temple (1080), the Great Palace and
   King's House with the bridge over the Royal Road (1081), and the North Palace (1082). All are
   foundations only after 1332 BCE.
@@ -877,7 +877,7 @@ Caral (Supe valley, Peru), the oldest city of the Americas:
   plaza-style town of about 3,000 people from 2600 to 1800 BCE, drawn below the ancient population
   threshold because it is a documented planned centre.
 - **Landmarks** (`landmarks.json`, ranks 1083–1085,
-  [`world/caral.rs`](../../crates/timefly_landmarks/src/world/caral.rs)): the Pirámide Mayor and
+  [`world/caral.rs`](../../crates/timefly_landmarks_americas/src/world/caral.rs)): the Pirámide Mayor and
   its sunken circular plaza (1083), the Amphitheatre Temple (1084), and the Pyramid of the Gallery
   (1085), mounds after about 1800 BCE.
 
@@ -889,7 +889,7 @@ The Minoan palace town on Crete:
   1950 to 1100 BCE, centred on the palace (`35.2979, 25.1631`).
 - **City walls**: none; Minoan Knossos was unwalled.
 - **Landmarks** (`landmarks.json`, ranks 1086–1088,
-  [`world/knossos.rs`](../../crates/timefly_landmarks/src/world/knossos.rs)): the palace (1086;
+  [`world/knossos.rs`](../../crates/timefly_landmarks_frangistan/src/world/knossos.rs)): the palace (1086;
   the First Palace from 1900 BCE, the Neopalatial palace from 1700 BCE, ruined about 1375 BCE,
   and Evans's concrete restorations from 1925), the Little Palace (1087), and the Theatral Area
   with the Royal Road (1088).
@@ -904,7 +904,7 @@ The Late Bronze Age citadel in the Argolid:
   masonry, 1350–468 BCE) traced from OpenStreetMap relation `5248579`, split at the Lion Gate
   and the North Gate.
 - **Landmarks** (`landmarks.json`, ranks 1089–1092,
-  [`world/mycenae.rs`](../../crates/timefly_landmarks/src/world/mycenae.rs)): the Lion Gate (1089),
+  [`world/mycenae.rs`](../../crates/timefly_landmarks_frangistan/src/world/mycenae.rs)): the Lion Gate (1089),
   Grave Circle A (1090, shaft graves from 1600 BCE, walled in about 1250 BCE), the palace megaron
   (1091), and the Treasury of Atreus (1092).
 
@@ -918,7 +918,7 @@ The Assyrian capital from Ashurnasirpal II to the empire's fall:
   879–612 BCE) round the tell mapped as OpenStreetMap way `295528281`. The 7.5 km outer wall is
   not mapped and is left out.
 - **Landmarks** (`landmarks.json`, ranks 1093–1094,
-  [`world/nimrud.rs`](../../crates/timefly_landmarks/src/world/nimrud.rs)): the Northwest Palace of
+  [`world/mesopotamia/nimrud.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/nimrud.rs)): the Northwest Palace of
   Ashurnasirpal II (1093; ruined in 612 BCE, blown up in 2015) and the Ezida temple of Nabu (1094).
 
 ## Khorsabad (Dur-Sharrukin)
@@ -931,7 +931,7 @@ Sargon II's new capital, built 717–706 BCE and never more than sparsely popula
   masonry, 717–612 BCE) traced from OpenStreetMap ways `889522426`, `889522422`, and `889522425`,
   split at the seven gates and citadel gate A.
 - **Landmarks** (`landmarks.json`, ranks 1095–1096,
-  [`world/khorsabad.rs`](../../crates/timefly_landmarks/src/world/khorsabad.rs)): Sargon II's palace
+  [`world/mesopotamia/khorsabad.rs`](../../crates/timefly_landmarks_west_asia/src/world/mesopotamia/khorsabad.rs)): Sargon II's palace
   on its 12 m terrace, with the temple quarter and the painted ziggurat (1095), and the temple of
   the Sebetti (1096).
 
@@ -942,7 +942,7 @@ The Neolithic proto-city on the Konya plain:
 - **Settlement history** (`data/culture/cities/ancient_towns.json` and `cities.json`): a new
   packed-house town of about 6,000 people from 7500 to 5600 BCE.
 - **Landmarks** (`landmarks.json`, ranks 1097–1098,
-  [`world/catalhoyuk.rs`](../../crates/timefly_landmarks/src/world/catalhoyuk.rs)): the East Mound
+  [`world/catalhoyuk.rs`](../../crates/timefly_landmarks_west_asia/src/world/catalhoyuk.rs)): the East Mound
   (1097; roof-entered houses on a mound that grows into a 20 m tell, with today's excavation
   shelters) and the Chalcolithic West Mound (1098).
 
@@ -964,7 +964,7 @@ settlement assumptions used to regenerate the city table.
 ## Prehistoric rock art (ranks 1152–1177)
 
 Twenty-four open-air sites and two caves, each a mass of modelled rock with flat walls that carry its
-best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/mod.rs)):
+best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks_art/src/world/rock_art/mod.rs)):
 
 | Rank | Site | Made |
 |---|---|---|
@@ -997,7 +997,7 @@ best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world
 
 Lascaux stands at ground level inside a low modelled hill, with no hole cut in the ground. The
 entrance passage, the Hall of the Bulls and the Axial Gallery
-([`rock_art/cave.rs`](../../crates/timefly_landmarks/src/world/rock_art/cave.rs)) are open to
+([`rock_art/cave.rs`](../../crates/timefly_landmarks_art/src/world/rock_art/cave.rs)) are open to
 the fly at every stop: past the fallen rock that choked the mouth from about 16,000 BCE, and
 between the leaves of the bronze door since 1948.
 
@@ -1030,7 +1030,7 @@ model comes into view, as a star does.
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
 
 **The Sistine Chapel (rank 1178)** stands north of St. Peter's Basilica from 1483
-([`world/sistine.rs`](../../crates/timefly_landmarks/src/world/sistine.rs)). The fly enters by the
+([`world/sistine.rs`](../../crates/timefly_landmarks_sacred/src/world/sistine.rs)). The fly enters by the
 east door, 10 m up, over a terrace that stands for the palace rooms there. Its stages follow the
 paintings: the walls under a blue vault with gold stars (1483), Michelangelo's ceiling (1512), his
 Last Judgment (1541), and the entrance wall's two repainted scenes (1574).
@@ -1043,7 +1043,7 @@ to each other.
 
 **The Guggenheim's paintings (rank 144)** are the second exception: parodies of famous paintings,
 made up for the game, with its dragonfly in each
-([`guggenheim_pictures.rs`](../../crates/timefly_landmarks/src/guggenheim_pictures.rs)). They hang
+([`guggenheim_pictures.rs`](../../crates/timefly_landmarks_art/src/guggenheim_pictures.rs)). They hang
 up the ramp in the order the originals were painted, each with its title on a plate and a lamp of
 its own. Eight of the modern ones were made for the Tates and hang there too. The museum never held
 this show. A parody paints over a photograph of the original, which
@@ -1071,18 +1071,18 @@ colleges, and Student Village 1. `sites/waterloo.json` holds the outlines, floor
 paths, from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0)
 through Overture Maps. Rebuild it with `tools/bakers/bake_waterloo.py fetch CACHE`, then `bake CACHE`.
 
-[`world/waterloo.rs`](../../crates/timefly_landmarks/src/world/waterloo.rs) raises each building from
+[`world/waterloo.rs`](../../crates/timefly_landmarks_civic/src/world/waterloo.rs) raises each building from
 its floors and dresses its walls by kind. Dana Porter Library, the Davis Centre's glass vault, the
 Quantum-Nano Centre's lattice and the gymnasium's space frame have parts of their own. Each building
 stands from the year in the script's table. A stage's `phase` is its year. The last stage has none,
 and leaves the roads and paths to the street survey, which draws them at Present.
 
 **The Salt Cathedral of Zipaquirá (rank 1183)** is the first mine the fly can enter
-([`world/salt_cathedral.rs`](../../crates/timefly_landmarks/src/world/salt_cathedral.rs)), at the
+([`world/salt_cathedral.rs`](../../crates/timefly_landmarks_mines/src/world/salt_cathedral.rs)), at the
 present stop only. A tunnel 386 m long runs west from its square, past the fourteen stations of the
 cross, to the dome, the choir and three naves under the hill.
 
-A mine is a list of halls ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)): the rock's
+A mine is a list of halls ([`mine.rs`](../../crates/timefly_landmarks_kit/src/mine.rs)): the rock's
 face, the walls the fly bounces off and the rooms it may be in all come from it. `Model::rooms`
 lists those rooms and `Model::dusk` says where daylight ends. While the fly is in a room, that
 room's floor stands in for the ground, for the camera too, and the trees and houses on the hill
@@ -1091,14 +1091,14 @@ out (`mouth` in `lib.rs`), so a dive onto the hill ends on the hill. The rooms m
 game's own hill, and a test holds them to it.
 
 **The Wieliczka Salt Mine (rank 1187)** is entered down a shaft
-([`world/wieliczka.rs`](../../crates/timefly_landmarks/src/world/wieliczka.rs)). A shaft is a hall
+([`world/wieliczka.rs`](../../crates/timefly_landmarks_mines/src/world/wieliczka.rs)). A shaft is a hall
 whose head stands in the mine's porch, the house over it, and `Mine::sky` says where the rock stops
 being carved. The mine grows with its dates: the shaft and an old chamber (1640), St Anthony's
 Chapel (1698), the way down to the Michałowice Chamber (1803), St Kinga's Chapel and the lake (1896)
 and Copernicus in salt (1973).
 
 **The Sedlec Ossuary (rank 1188)** is a chapel under a chapel
-([`world/sedlec`](../../crates/timefly_landmarks/src/world/sedlec/mod.rs)). The ground's `cut_m` and
+([`world/sedlec/`](../../crates/timefly_landmarks_sacred/src/world/sedlec/mod.rs)). The ground's `cut_m` and
 `clear_m` dig a pit the size of the lower chapel's inside, whose banks lie within its walls. The way
 in is a porch on the churchyard with stairs down from it. The bones follow the stages: loose heaps
 (1400), six pyramids (1511), Santini's porch and stucco round them (1710), and four pyramids behind
@@ -1106,7 +1106,7 @@ grilles with Rint's chandelier, candelabra, garlands and coat of arms (1870). `b
 skull, a long bone and a stack of bone ends, and `rint.rs` strings them.
 
 **Five more mines (ranks 1189 to 1193)** share the parts in
-[`world/mining.rs`](../../crates/timefly_landmarks/src/world/mining.rs): the yard cut into the
+[`world/mining.rs`](../../crates/timefly_landmarks_kit/src/world/mining.rs): the yard cut into the
 slope, the portal, doors, rails, stairs, crystals and lamps.
 
 * The Khewra Salt Mine (`world/khewra.rs`) leads past a mosque of salt bricks and over a bridge of
@@ -1127,7 +1127,7 @@ A hall at least 30 m high and wide is carved in cells of 2 m, which keeps the gr
   are mines of halls like those above. Hills fitted to the Copernicus heights give each its mountain.
 * Falun's Great Pit and Kimberley's Big Hole are an `open_pit` with `sheer`: no benches, one sweep
   down to a flat floor. The ground takes the same profile (`crater_level`), and
-  [`old_pits.rs`](../../crates/timefly_landmarks/src/old_pits.rs) lays the rock over it and stands the
+  [`old_pits.rs`](../../crates/timefly_landmarks_mines/src/old_pits.rs) lays the rock over it and stands the
   `works` round it: `windlasses`, `slide`, `headgears`, `idle` or `platform`. `water_m` is the lake's
   depth under the rim. A sheer pit is round, so its first two sizes are the same.
 * Zollverein (`world/zollverein.rs`) and Falun's Creutz shaft (`world/falun.rs`) are groups of
@@ -1135,7 +1135,7 @@ A hall at least 30 m high and wide is carved in cells of 2 m, which keeps the gr
 
 **The yogini temples (ranks 1194 to 1196)** at Hirapur, Ranipur-Jharial and Bhedaghat are ring walls
 round a court open to the sky, with a goddess in every niche or bay of the inner face. They share
-[`world/yogini/`](../../crates/timefly_landmarks/src/world/yogini/mod.rs):
+[`world/yogini/`](../../crates/timefly_landmarks_south_asia/src/world/yogini/mod.rs):
 
 * `laid.rs` lays a wall block by block on any face and sweeps a ring of slabs with one section.
 * `figure.rs` carves a goddess from her stance, head, number of arms and mount, whole or broken. The
@@ -1147,7 +1147,7 @@ round a court open to the sky, with a goddess in every niche or bay of the inner
 
 **Greek sanctuaries (ranks 1197 to 1214)** are the first group of World Heritage sites: Delphi,
 Olympia, Epidaurus, Delos, Bassae, Samos, Aigai, Philippi, Choirokoitia and the chapel near the top
-of Mount Olympus. They share [`world/greek/`](../../crates/timefly_landmarks/src/world/greek/mod.rs):
+of Mount Olympus. They share [`world/greek/`](../../crates/timefly_landmarks_kit/src/world/greek/mod.rs):
 
 * `order.rs` cuts Doric and Ionic columns, whole, broken or fallen in rows of drums.
 * `temple.rs` builds a temple from its columns, steps, beams, gables and tiles (`Dress`), and its ruin
@@ -1161,42 +1161,42 @@ it as a smooth dome.
 
 **Ancient Anatolia (ranks 1215 to 1235)** is the second group: Ephesus, Pergamon, Troy, Nemrut Dağ,
 Aphrodisias, Sardis, Xanthos and Letoon, Gordion, Arslantepe, Ani, Göreme and Divriği. The models are in
-[`world/anatolia/`](../../crates/timefly_landmarks/src/world/anatolia/mod.rs) and build their temples and
+[`world/anatolia/`](../../crates/timefly_landmarks_west_asia/src/world/anatolia/mod.rs) and build their temples and
 theatres with the Greek kit. `mod.rs` adds parts later groups can reuse: `mound` and `heap` for solid
 hills of any profile, `relief` for shapes standing out from a wall, `arch` for round and pointed
 openings, and `placed` for anything turned to a bearing.
 
 **The Persian empires (ranks 1236 to 1249)** are the third group: Persepolis, the Tomb of Cyrus, Bisotun,
 Susa, Chogha Zanbil, Firuzabad, Takht-e Soleyman, Shushtar, Hegmataneh, Shahr-i Sokhta, Kaldar Cave and
-Bam. The models are in [`world/persia/`](../../crates/timefly_landmarks/src/world/persia/mod.rs). `mod.rs`
+Bam. The models are in [`world/persia/`](../../crates/timefly_landmarks_west_asia/src/world/persia/mod.rs). `mod.rs`
 adds parts for mud-brick places that later groups can reuse: `room` for a room with doors in any wall,
 `teeth` for stepped battlements, `climb` for flights of steps, `cupola`, `bay` for deep arched niches and
 `pierced` for a wall with an opening of any outline.
 
 **Syria, Iraq and Lebanon (ranks 1250 to 1265)** are the fourth group: Palmyra, Bosra, Aleppo, Saint
 Simeon, Hatra, Ashur, Erbil, Byblos, Anjar, the Cedars of God, the fair at Tripoli and Beaufort Castle.
-The models are in [`world/levant/`](../../crates/timefly_landmarks/src/world/levant/mod.rs). `mod.rs` adds
+The models are in [`world/levant/`](../../crates/timefly_landmarks_west_asia/src/world/levant/mod.rs). `mod.rs` adds
 parts for towns on hills that later groups can reuse: `hill` for a flat-topped mound with any outline,
 `houses` for rows of flat-roofed houses with a rule for where they may stand, `strewn` for fallen blocks
 and `reach` for how far an outline lies in any direction. A theatre's bank of earth now has its own colour.
 
 **The Holy Land (ranks 1266 to 1277)** is the fifth group: Masada, Acre, Avdat, Megiddo, the bell caves of
 Bet Guvrin, Bet She'arim, the caves of Mount Carmel, the Church of the Nativity, Hebron, Sebastia and Saint
-Hilarion. The models are in [`world/holy_land/`](../../crates/timefly_landmarks/src/world/holy_land/mod.rs).
+Hilarion. The models are in [`world/levant/`](../../crates/timefly_landmarks_west_asia/src/world/levant/mod.rs).
 `mod.rs` adds `crag` for rock that rises in bands with a rough edge, `rooms_left` for the low walls of a dug
 building and `yard_house` for rooms round a yard. The cave tools `rock_skin` and `solid_rock` now live beside
-[Kaldar's cave](../../crates/timefly_landmarks/src/world/persia/kaldar.rs), for every cave to use.
+[Kaldar's cave](../../crates/timefly_landmarks_west_asia/src/world/persia/kaldar.rs), for every cave to use.
 
 **Jordan, Sinai and nearby (ranks 1278 to 1288)** is the sixth group: Quseir Amra, Um er-Rasas, Umm
 al-Jimal, the Baptism Site, As-Salt, Wadi Rum, Aqaba's reef, Saint Catherine's Monastery, Battir, the Shrine
 of the Báb and Dizengoff Square. The models are in
-[`world/jordan/`](../../crates/timefly_landmarks/src/world/jordan/mod.rs). `mod.rs` adds `half_round` for
+[`world/jordan/`](../../crates/timefly_landmarks_west_asia/src/world/jordan/mod.rs). `mod.rs` adds `half_round` for
 vaults seen from inside and out, and `lights` for rows of round-headed windows. The reef stands on the sea
 (`fixed` at 0 m) and only its top shows, as the game's water hides what is under it.
 
 **North Africa and Sudan (ranks 1289 to 1298)** is the seventh group: Timgad, Djémila, the Royal Mausoleum
 of Mauretania, Sabratha, Cyrene, Dougga, Volubilis, Kerkuane, Abu Mena and Gebel Barkal. The models are in
-[`world/africa/`](../../crates/timefly_landmarks/src/world/africa/mod.rs). `mod.rs` adds `gateway` for arches
+[`world/classical_africa/`](../../crates/timefly_landmarks_africa/src/world/classical_africa/mod.rs). `mod.rs` adds `gateway` for arches
 through a wall, `smooth_column` and `stump` for columns whole and broken, and `bow` for curved rows.
 
 **The Blue Lagoon (rank 1299)** is four adjoining sites on one level: the lagoon with its spa and
@@ -1217,77 +1217,77 @@ heights and a Landsat scene of May 1992. Rebuild it with `fetch CACHE`, then `ba
 **Roman and Etruscan Italy (ranks 1300 to 1310)** is the eighth group: the Maritime Theatre and the Canopus
 of Hadrian's Villa, the Villa Romana del Casale, Cerveteri, Aquileia, three buildings of Ravenna, Barumini,
 Montessu and Santa Sofia at Benevento. The models are in
-[`world/italy/`](../../crates/timefly_landmarks/src/world/italy/mod.rs). `mod.rs` adds `Church`, a church
+[`world/italy/`](../../crates/timefly_landmarks_frangistan/src/world/italy/mod.rs). `mod.rs` adds `Church`, a church
 with a high nave between two aisles, and `apse` for its round end.
 
 **The Romans in the west and the Balkans (ranks 1311 to 1324)** is the ninth group: the theatre of Orange, the
 Maison Carrée, Diocletian's Palace, Gamzigrad, Pécs, two buildings of Butrint, two of Chersonese, Las Médulas,
 Sarmizegetusa Regia, the tombs of Kazanlak and Sveshtari and the Madara Rider. The models are in
-[`world/romans/`](../../crates/timefly_landmarks/src/world/romans/mod.rs). Split, Gamzigrad and Sarmizegetusa
+[`world/romans/`](../../crates/timefly_landmarks_frangistan/src/world/romans/mod.rs). Split, Gamzigrad and Sarmizegetusa
 draw the surveyed outlines kept in [`sites/roman-provinces.json`](sites/roman-provinces.json).
 
 **The Maya and Central America (ranks 1325 to 1336)** is the tenth group: Copán, Quiriguá, Structures I and II of
 Calakmul, Tak'alik Ab'aj, Joya de Cerén, the stone spheres of Finca 6, three buildings of Antigua Guatemala, León
 Viejo and León's cathedral. The models are in
-[`world/maya/`](../../crates/timefly_landmarks/src/world/maya/mod.rs).
+[`world/maya/`](../../crates/timefly_landmarks_americas/src/world/maya/mod.rs).
 
 **Mexico (ranks 1337 to 1346)** is the eleventh group: the Pyramid of the Niches at El Tajín, the feathered serpents
 of Xochicalco, Paquimé, Mitla, Yagul, the aqueduct of Padre Tembleque, the Purrón Dam, the Hospicio Cabañas, Luis
 Barragán's house and the distillery at Tequila. The models are in
-[`world/anahuac/`](../../crates/timefly_landmarks/src/world/anahuac/mod.rs). The Wixárika Route is left out: the
+[`world/anahuac/`](../../crates/timefly_landmarks_americas/src/world/anahuac/mod.rs). The Wixárika Route is left out: the
 people whose sacred way it is ask that visits to it be strictly regulated.
 
 **The Andes before the Inca (ranks 1347 to 1357)** is the twelfth group: Chavín de Huántar, the fort and the thirteen
 towers of Chankillo, the statues of San Agustín, the painted tombs of Tierradentro, the carved rock of Samaipata, a
 Chinchorro camp and cemetery at Arica, Gran Pajatén, the Pucará de Tilcara, the giant puyas of Huascarán and the
 petroglyphs of Pusharo in Manú. The models are in
-[`world/andes/`](../../crates/timefly_landmarks/src/world/andes/mod.rs), but for Pusharo, which is with the rock art.
+[`world/andes/`](../../crates/timefly_landmarks_americas/src/world/andes/mod.rs), but for Pusharo, which is with the rock art.
 Chankillo's hills and Tilcara's are raised with `relief` knobs, as the game's own ground there is a smooth plain.
 
 **The Indus and Gujarat (ranks 1358 to 1369)** is the thirteenth group: Moenjodaro, Dholavira, the Dharmarajika stupa and
 the town of Sirkap at Taxila, Takht-i-Bahi, a tomb of Makli, the Alamgiri Gate and the Shalimar Gardens of Lahore, the
 Sohail Gate of Rohtas Fort, the great mosques of Champaner and Ahmedabad and the stepwell Rani-ki-Vav. The models are in
-[`world/indus/`](../../crates/timefly_landmarks/src/world/indus/mod.rs). Dholavira's tanks and the stepwell go down into
+[`world/indus/`](../../crates/timefly_landmarks_south_asia/src/world/indus/mod.rs). Dholavira's tanks and the stepwell go down into
 the ground: each stands in a walled cut (`cut_m`). Takht-i-Bahi's hill is raised with `relief` knobs.
 
 **Buddhist India and Nepal (ranks 1370 to 1379)** is the fourteenth group: the Great Stupa of Sanchi, the Mahabodhi
 Temple, Sarnath, Nalanda, the Ajanta Caves, Lumbini and Paharpur, and three later places in the same country: the
 Moidams of Charaideo, the glass hall of Santiniketan and the Sixty Dome Mosque. The models are in
-[`world/stupas/`](../../crates/timefly_landmarks/src/world/stupas/mod.rs). Ajanta's gorge stands in a walled cut
+[`world/stupas/`](../../crates/timefly_landmarks_south_asia/src/world/stupas/mod.rs). Ajanta's gorge stands in a walled cut
 (`cut_m`), and its larger caves are real rooms behind their doors.
 
 **Hindu temples of India, and Goa (ranks 1380 to 1391)** is the fifteenth group: Khajuraho, two temples at Hampi, the
 Great Temple of Thanjavur, the Shore Temple and Five Rathas of Mahabalipuram, Pattadakal, the great cave of Elephanta,
 Somanathapura, Ramappa, and Old Goa's Bom Jesus and Sé Cathedral. The models are in
-[`world/mandirs/`](../../crates/timefly_landmarks/src/world/mandirs/mod.rs). Elephanta's cave is one room under a hill
+[`world/mandirs/`](../../crates/timefly_landmarks_south_asia/src/world/mandirs/mod.rs). Elephanta's cave is one room under a hill
 of its own, open on three sides. Mahabalipuram's beach has a shore box in `islands.json`, as the coarse coast put the
 Shore Temple in the sea.
 
 **Rajasthan, Assam and India's hill railways (ranks 1392 to 1401)** is the sixteenth group: the mosque and palace of
 Fatehpur Sikri, Jaipur's Hawa Mahal and Jantar Mantar, Sindhudurg's sea fort, the Batasia Loop, the bridge at Kanoh, and
 the parks of Keoladeo, Kaziranga and Manas. The models are in
-[`world/rajput/`](../../crates/timefly_landmarks/src/world/rajput/mod.rs). Sindhudurg draws its whole islet, as Alcatraz
+[`world/rajput/`](../../crates/timefly_landmarks_south_asia/src/world/rajput/mod.rs). Sindhudurg draws its whole islet, as Alcatraz
 does. The Batasia Loop and the bridge at Kanoh draw their own rails, so the surveyed track there is left out
 (`rajput::TRACKS`). Raised ground shapes the ravine under the bridge and the hill at Manas.
 
 **Sri Lanka and Sri Ksetra (ranks 1402 to 1412)** is the seventeenth group: two stupas of Anuradhapura, the quadrangle and
 rock Buddhas of Polonnaruwa, the caves of Dambulla, the Temple of the Tooth, Galle's walls and lighthouse, the Bawbawgyi
 stupa in Burma, Adam's Peak and Sinharaja. The models are in
-[`world/lanka/`](../../crates/timefly_landmarks/src/world/lanka/mod.rs). Dambulla's five caves are rooms to fly into, under
+[`world/lanka/`](../../crates/timefly_landmarks_south_asia/src/world/lanka/mod.rs). Dambulla's five caves are rooms to fly into, under
 a rock that the model draws. Raised ground shapes the hill round it and the whole of Adam's Peak. Galle's headland has its
 own shore box.
 
 **The Khmer and Cham temples (ranks 1413 to 1422)** is the eighteenth group: Preah Vihear's summit and its first gate,
 Sambor Prei Kuk, Koh Ker, Vat Phou, My Son, the stupa of Si Thep, Phu Phrabat's rock tower, the Plain of Jars and the
 memorial at Choeung Ek. The models are in
-[`world/khmer_cham/`](../../crates/timefly_landmarks/src/world/khmer_cham/mod.rs). Raised ground shapes Preah Vihear's
+[`world/khmer_cham/`](../../crates/timefly_landmarks_southeast_asia/src/world/khmer_cham/mod.rs). Raised ground shapes Preah Vihear's
 cliff, Vat Phou's mountain and the hills round My Son. Vat Phou's hillside is part of its model. The cave at the Plain of
 Jars is a room to fly into, and out of through its roof.
 
 **Siam and Vietnam (ranks 1423 to 1432)** is the nineteenth group: two temples at Ayutthaya, Wat Mahathat at Sukhothai,
 Wat Phra Mahathat at Nakhon Si Thammarat, Ban Chiang's graves, the Citadel of the Hồ, a river cave at Trang An, the bronze
 pagoda of Yên Tử, the Fighting Cocks in Hạ Long Bay and Hang Sơn Đoòng. The models are in
-[`world/siam_viet/`](../../crates/timefly_landmarks/src/world/siam_viet/mod.rs). Raised ground shapes Yên Tử's mountain and
+[`world/siam_viet/`](../../crates/timefly_landmarks_southeast_asia/src/world/siam_viet/mod.rs). Raised ground shapes Yên Tử's mountain and
 the limestone hills round both caves. Hang Cả and Sơn Đoòng are caves to fly through, each in a hill that is part of its
 model.
 
@@ -1295,7 +1295,7 @@ model.
 Gumuling at Yogyakarta, Pura Taman Ayun on Bali, the coal silos of Sawahlunto, the beds of Sangiran, the Dutch square of
 Melaka, Khoo Kongsi in George Town, a cave at Lenggong, the West Mouth of Niah, the forest institute at Kepong, the
 cathedral of Vigan and the bandstand of the Singapore Botanic Gardens. The models are in
-[`world/nusantara/`](../../crates/timefly_landmarks/src/world/nusantara/mod.rs). Raised ground shapes the hills round both
+[`world/nusantara/`](../../crates/timefly_landmarks_southeast_asia/src/world/nusantara/mod.rs). Raised ground shapes the hills round both
 caves, and the fly can go into each. George Town's shore is cut from the map (`penang` in
 [`islands.json`](../hydrology/islands.json)).
 
@@ -1303,21 +1303,21 @@ caves, and the fly can go into each. George Town's shore is cut from the map (`p
 Pala-U, the flowers of the Kaas plateau, Kasara Durbar at Chitwan, the temple of Shangchul Mahadev at Shangarh, a salt
 lick at Huai Kha Khaeng, giant flowers at Kerinci Seblat, the dragon walk on Rinca, the Carstensz Glacier and the pygmy
 forest of Mount Hamiguitan. The models are in
-[`world/rain_forest/`](../../crates/timefly_landmarks/src/world/rain_forest/mod.rs). Both falls are cut into the ground
+[`world/rain_forest/`](../../crates/timefly_landmarks_southeast_asia/src/world/rain_forest/mod.rs). Both falls are cut into the ground
 and their water moves (`Finish::Falls`). The glacier shrinks from stop to stop.
 
 **Cave temples and holy mountains of China (ranks 1455 to 1466)** is the twenty-second group: the nine-storey tower of
 the Mogao caves, the Fengxian shrine at Longmen, Cave 20 at Yungang, Great Buddha Bend at Baodingshan, two temples of
 Mount Wutai, the Golden Hall on Wudang, the South Gate to Heaven on Mount Tai, the pagoda of Songyue, the observatory at
 Gaocheng, Shaolin's Pagoda Forest and the Fish Mouth at Dujiangyan. The models are in
-[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs); its carved figures are one shape
+[`world/china/`](../../crates/timefly_landmarks_east_asia/src/world/china/mod.rs); its carved figures are one shape
 (`colossus.rs`) in four poses. The Min is held on its mapped course beside the Fish Mouth
 ([`surveyed_reaches.json`](../hydrology/surveyed_reaches.json)).
 
 **Palaces and tombs of China (ranks 1467 to 1474)** is the twenty-third group: Putuo Zongcheng at Chengde, the palace of
 Yinxu, the palace hill of Liangzhu, the Muqing Pavilion of Xanadu, Tomb 3 of the Western Xia, the Tomb of the General at
 Ji'an, the cave of Peking Man at Zhoukoudian and the Leifeng Pagoda. The models are in
-[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs). Hangzhou gains its West Lake
+[`world/china/`](../../crates/timefly_landmarks_east_asia/src/world/china/mod.rs). Hangzhou gains its West Lake
 ([`historical_lakes.json`](../hydrology/historical_lakes.json)), which is too small for the lake map: Su Shi's causeway
 crosses it from 1089, and its islands rise in 1607 and 1800.
 
@@ -1325,68 +1325,68 @@ crosses it from 1089, and its islands rise in 1607 and 1800.
 Pool, the round houses of Tianluokeng, the towers of Zili, Hongcun's South Lake, the front of St Paul's in Macao, the
 Bagua Mansion on Kulangsu, Quanzhou's twin pagodas, the gate of Tangya, the imperial kilns of Jingdezhen, the rice
 terraces of Duoyishu and the village of Wengji. The models are in
-[`world/china/south/`](../../crates/timefly_landmarks/src/world/china/south/mod.rs). Kulangsu and Xiamen gain their
+[`world/china/south/`](../../crates/timefly_landmarks_east_asia/src/world/china/south/mod.rs). Kulangsu and Xiamen gain their
 shores in [`islands.json`](../hydrology/islands.json).
 
 **Korean palaces and forts (ranks 1486 to 1497)** is the twenty-fifth group: the throne hall of Changdeokgung, Jongmyo's
 main hall, the north gate of Hwaseong, the command post of Namhansanseong, the pagodas of Mireuksa, the tomb of King
 Taejo, Haeinsa's library of printing blocks, the wooden pagoda of Beopjusa, the school of Byeongsan, a house in Hahoe,
 the dolmen of Bugeun-ri and the Gaya tombs of Jisan-dong. The models are in
-[`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs).
+[`world/korea/`](../../crates/timefly_landmarks_east_asia/src/world/korea/mod.rs).
 
 **Northern Korea and Mongolia (ranks 1498 to 1504)** is the twenty-sixth group: the tomb of King Tongmyong, Kaesong's south
 gate, the Kuryong Falls, the monastery of Erdene Zuu on the site of Karakorum's palace, the deer stones of Uushigiin Ovor,
 the ovoos of the Threshold Pass and a Xiongnu tomb at Gol Mod II. The models are in
-[`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs) and
-[`world/steppe/`](../../crates/timefly_landmarks/src/world/steppe/mod.rs).
+[`world/korea/`](../../crates/timefly_landmarks_east_asia/src/world/korea/mod.rs) and
+[`world/steppe/`](../../crates/timefly_landmarks_central_asia/src/world/steppe/mod.rs).
 
 **Japan's shrines and temples (ranks 1505 to 1513)** is the twenty-seventh group: Itsukushima, Horyu-ji, Tosho-gu at
 Nikko, the golden hall of Chuson-ji, the Nachi Falls, the Ishibutai grave at Asuka, Hetsu-miya at Munakata, Shuri Castle
 and the Jomon village of Sannai-Maruyama. The models are in
-[`world/yamato/`](../../crates/timefly_landmarks/src/world/yamato/mod.rs), with the roofs of
-[`world/japan/`](../../crates/timefly_landmarks/src/world/japan/roof.rs). Itsukushima has a box in
+[`world/japan/`](../../crates/timefly_landmarks_east_asia/src/world/japan/mod.rs), with the roofs of
+[`world/japan_roof.rs`](../../crates/timefly_landmarks_kit/src/world/japan_roof.rs). Itsukushima has a box in
 [`harbours.json`](../hydrology/harbours.json), because the strait before it was drawn as land.
 
 **Modern and rural Japan (ranks 1514 to 1520)** is the twenty-eighth group: the Hiroshima Peace Memorial, the thatched
 village of Ogimachi, the Tomioka Silk Mill, the coal island of Hashima, the Ryugenji mine at Iwami Ginzan, the split
 hill of the Sado gold mine and Oura Cathedral at Nagasaki. The models are in
-[`world/yamato/meiji/`](../../crates/timefly_landmarks/src/world/yamato/meiji/mod.rs). The mine is a real tunnel, built
-with the kit of the other mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)).
+[`world/japan/meiji/`](../../crates/timefly_landmarks_east_asia/src/world/japan/meiji/mod.rs). The mine is a real tunnel, built
+with the kit of the other mines ([`mine.rs`](../../crates/timefly_landmarks_kit/src/mine.rs)).
 
 **Islamic Iran (ranks 1521 to 1533)** is the twenty-ninth group: the Jameh Mosque of Isfahan, the dome of Soltaniyeh, the
 shrine of Sheikh Safi, the bazaar of Tabriz, Gonbad-e Qabus, the Edifice of the Sun in the Golestan Palace, the monastery
 of Saint Thaddeus, the inn of Deyr-e Gachin, the cave village of Maymand, the qanat of Gonabad, Alamut, Uraman Takht and
 the Veresk Bridge. The models are in
-[`world/persia/later/`](../../crates/timefly_landmarks/src/world/persia/later/mod.rs). The qanat is a real tunnel, built
-with the kit of the mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)), and a fly can go into the dome of
+[`world/persia/`](../../crates/timefly_landmarks_west_asia/src/world/persia/mod.rs). The qanat is a real tunnel, built
+with the kit of the mines ([`mine.rs`](../../crates/timefly_landmarks_kit/src/mine.rs)), and a fly can go into the dome of
 Soltaniyeh.
 
 **The Silk Road's oases (ranks 1534 to 1546)** are the thirtieth group: Po-i-Kalyan in Bukhara, Ak-Saray, the tomb of
 Sultan Sanjar in Merv, the minaret of Kutlug Timur, Old Nisa, the mausoleum of Khoja Ahmed Yasawi, Rabat-i Malik, Sarazm,
 the palace of Hulbuk, the minaret of Jam, the mosque on Sulaiman-Too, the rock mosque of Shakpak-Ata and the Chorsu
 bazaar in Tashkent. The models are in
-[`world/persia/later/oases/`](../../crates/timefly_landmarks/src/world/persia/later/oases/mod.rs). A fly can go into the
+[`world/oases/`](../../crates/timefly_landmarks_central_asia/src/world/oases/mod.rs). A fly can go into the
 tombs of Sanjar and Yasawi, Old Nisa's round hall, Shakpak-Ata and the bazaar.
 
 **Old Arabia (ranks 1547 to 1557)** is the thirty-first group: the tower houses of Sana'a, Shibam, the Great Mosque of
 Zabid, the Barran temple at Marib, the Nasseef House in Jeddah, Salwa Palace at At-Turaif, Qasr al-Farid at Hegra,
 Qaryat al-Faw, Qasr Ibrahim in Hofuf and the carved rocks of Jubbah and Hima. The towns are in
-[`world/persia/later/arabia/`](../../crates/timefly_landmarks/src/world/persia/later/arabia/mod.rs), Shibam and Salwa
+[`world/arabia/`](../../crates/timefly_landmarks_west_asia/src/world/arabia/mod.rs), Shibam and Salwa
 from their real plans, and the rocks in
-[`world/rock_art/arabian.rs`](../../crates/timefly_landmarks/src/world/rock_art/arabian.rs). A fly can go into Qasr al-Farid.
+[`world/rock_art/arabian.rs`](../../crates/timefly_landmarks_art/src/world/rock_art/arabian.rs). A fly can go into Qasr al-Farid.
 
 **The Gulf and Oman (ranks 1558 to 1569)** are the thirty-second group: Bahla Fort, the beehive tombs of Al-Ayn,
 Sumhuram, Falaj Daris, the tomb of Bibi Maryam at Qalhat, Qal'at al-Bahrain, Bu Mahir Fort at the start of the pearling
 path, a royal mound at A'ali, Al Zubarah Fort, the Grand Tomb at Hili, the rock shelter of Jebel Faya and the falls of
 Wadi Wurayah. The models are in
-[`world/persia/later/gulf/`](../../crates/timefly_landmarks/src/world/persia/later/gulf/mod.rs), the big forts and
+[`world/gulf/`](../../crates/timefly_landmarks_west_asia/src/world/gulf/mod.rs), the big forts and
 Sumhuram from their real outlines.
 
 **Towns of the Maghreb (ranks 1570 to 1581)** are the thirty-third group: Aït Benhaddou, Bab Mansour in Meknes, the
 Hassan tower in Rabat, the harbour fort of Essaouira, Tétouan's Bab el-Okla, the cistern of Mazagan, the Ketchaoua
 mosque in Algiers, Ghardaïa, the great mosque of the Beni Hammad, the Zaytuna mosque in Tunis, the ribat of Sousse and
 Sidi Bou Saïd. The models are in
-[`world/persia/later/maghreb/`](../../crates/timefly_landmarks/src/world/persia/later/maghreb/mod.rs). Essaouira's
+[`world/maghreb/`](../../crates/timefly_landmarks_africa/src/world/maghreb/mod.rs). Essaouira's
 fort and the houses of Ghardaïa and Sidi Bou Saïd stand on their real outlines. A fly can go into the cistern, by its
 door or through the round hole in its roof.
 
@@ -1394,7 +1394,7 @@ door or through the round hole in its roof.
 Bursa, the houses of Safranbolu, the Eşrefoğlu mosque at Beyşehir, the bridge of Višegrad, Mangalem in Berat, the
 castle of Gjirokastër, St John at Kaneo, the stećci of Radimlja, Kotor's cathedral, and the monasteries of Sopoćani,
 Studenica and Gračanica. The models are in
-[`world/persia/later/rumelia/`](../../crates/timefly_landmarks/src/world/persia/later/rumelia/mod.rs). A fly can go
+[`world/rumelia/`](../../crates/timefly_landmarks_frangistan/src/world/rumelia/mod.rs). A fly can go
 into the Eşrefoğlu mosque. The Bay of Kotor, the Drina's valley at Višegrad and Gjirokastër's ridge have boxes in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin); the bay has its real shore in
 [`harbours.json`](../hydrology/harbours.json), and the Drina its real course in
@@ -1403,7 +1403,7 @@ into the Eşrefoğlu mosque. The Bay of Kotor, the Drina's valley at Višegrad a
 **The Caucasus (ranks 1594 to 1605)** is the thirty-fifth group: Svetitskhoveli and Jvari at Mtskheta, Gelati,
 Chazhashi in Ushguli, Haghpat, Geghard, Etchmiadzin, Zvartnots, the Maiden Tower of Baku, the palace of Sheki,
 Khinalig and Naryn-Kala at Derbent. The models are in
-[`world/persia/later/caucasus/`](../../crates/timefly_landmarks/src/world/persia/later/caucasus/mod.rs). A fly can go
+[`world/caucasus/`](../../crates/timefly_landmarks_west_asia/src/world/caucasus/mod.rs). A fly can go
 into Geghard's rooms in the rock and Haghpat's great hall. Chazhashi, Khinalig and Naryn-Kala stand on the ground as the
 region draws it: their ground kind is `fixed`, and each model holds the drawn heights under it (a `Lie`), so a change
 to the terrain there means taking those heights again. Mtskheta, Geghard, Haghpat, Ushguli, Khinalig and Derbent have
@@ -1413,7 +1413,7 @@ Centre.
 **West Africa's earth builders (ranks 1606 to 1616)** is the thirty-sixth group: the Tomb of Askia, the mosques of
 Agadez, Kong and Chinguetti, Teli under the cliff of Bandiagara, the court of Tiébélé, Loropéni, the furnaces of
 Tiwêga, the shrine at Besease, the palaces of Abomey and Koutammakou. The models are in
-[`world/persia/later/savanna/`](../../crates/timefly_landmarks/src/world/persia/later/savanna/mod.rs). Teli stands on
+[`world/savanna/`](../../crates/timefly_landmarks_africa/src/world/savanna/mod.rs). Teli stands on
 the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a
 `Lie`), so a change to the terrain there means taking those heights again. The cliff has a box in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
@@ -1421,7 +1421,7 @@ the ground as the region draws it: its ground kind is `fixed`, and the model hol
 **West Africa's coast and rivers (ranks 1617 to 1627)** is the thirty-seventh group: Gorée, Kunta Kinteh Island, the
 fort over Cidade Velha, the governor's palace at Grand-Bassam, the hospital of Água Izé, the stone circles of Wassu,
 Iwol, Dioron Boumak, the grove of Osun, the Hidi's palace at Sukur and Diy-Gid-Biy. The models are in
-[`world/persia/later/coast/`](../../crates/timefly_landmarks/src/world/persia/later/coast/mod.rs). Gorée and Kunta
+[`world/coast/`](../../crates/timefly_landmarks_africa/src/world/coast/mod.rs). Gorée and Kunta
 Kinteh are too narrow for the region's mesh, so each model brings its own island and stands at the sea's height. Iwol
 stands on the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it
 (a `Lie`). Cidade Velha, Sukur and the ridges of Diy-Gid-Biy have boxes in
@@ -1430,7 +1430,7 @@ stands on the ground as the region draws it: its ground kind is `fixed`, and the
 **Ethiopia and the Horn (ranks 1628 to 1637)** is the thirty-eighth group: the stelae of Aksum, Tiya and Tuto Fela, the
 Konso town of Gamole, Melka Kunture, the hills of Hadar and Kibish, Asmara's Cinema Impero, the Jinbar Falls and the
 shelter of Fincha Habera. The models are in
-[`world/persia/later/horn/`](../../crates/timefly_landmarks/src/world/persia/later/horn/mod.rs). Gamole stands on the
+[`world/horn/`](../../crates/timefly_landmarks_africa/src/world/horn/mod.rs). Gamole stands on the
 ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a `Lie`).
 The edge of the Simien Mountains has a box in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin), and the model carves the
 upper 215 m of the falls. Hadar and Kibish bring their own hill, because the region draws both places flat.
@@ -1438,22 +1438,22 @@ upper 215 m of the falls. Hadar and Kibish bring their own hill, because the reg
 **East Africa and the Indian Ocean (ranks 1638 to 1647)** is the thirty-ninth group: Gedi, Kaya Kinondo, Thimlich
 Ohinga, the Kasubi Tombs, the Kigali Genocide Memorial, the Kolo painted shelter, Moroni's Old Friday Mosque, the Royal
 City of Ambohimanga, Aapravasi Ghat, and Le Morne with its Slave Route Monument. The models are in
-[`world/persia/later/zanj/`](../../crates/timefly_landmarks/src/world/persia/later/zanj/mod.rs). Ambohimanga, Le Morne,
+[`world/zanj/`](../../crates/timefly_landmarks_africa/src/world/zanj/mod.rs). Ambohimanga, Le Morne,
 Port Louis and Moroni have boxes in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin), and the last three have shores in
 [`islands.json`](../hydrology/islands.json). The memorial in Kigali is shown only as it stands today.
 
 **Southern Africa (ranks 1648 to 1659)** is the fortieth group: Mapungubwe Hill, the Khami Hill Complex, Nswatugi Cave,
 the Tsodilo Hills, the Chentcherere Rock Shelter, Kulumbimbi in Mbanza Kongo, Robben Island Prison, the Union
 Buildings, the Sterkfontein Caves, Sibudu Cave, a Nama camp in the Richtersveld and a ǂKhomani camp in the Kalahari.
-The models are in [`world/persia/later/limpopo/`](../../crates/timefly_landmarks/src/world/persia/later/limpopo/mod.rs)
-and [`world/rock_art/southern.rs`](../../crates/timefly_landmarks/src/world/rock_art/southern.rs). Robben Island has a
+The models are in [`world/limpopo/`](../../crates/timefly_landmarks_africa/src/world/limpopo/mod.rs)
+and [`world/rock_art/southern.rs`](../../crates/timefly_landmarks_art/src/world/rock_art/southern.rs). Robben Island has a
 shore of its own in [`islands.json`](../hydrology/islands.json), and Meintjieskop, the Union Buildings' hill, a box in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin). The site called Human Rights, Liberation and Reconciliation is shown by
 the Union Buildings, and the Pleistocene sites of modern human behaviour by Sibudu.
 
 **French cathedrals and abbeys (ranks 1660 to 1669)** is the forty-first group: the cathedrals of Chartres, Reims,
 Amiens, Bourges, Strasbourg and Albi, the basilica of Vézelay, Fontenay Abbey, the abbey church of Saint-Savin, and
-Sainte-Foy in Conques. The models are in [`world/europe/`](../../crates/timefly_landmarks/src/world/europe/mod.rs),
+Sainte-Foy in Conques. The models are in [`world/france/`](../../crates/timefly_landmarks_frangistan/src/world/france/mod.rs),
 where `church.rs` is a kit for a long church: a nave between aisles, a transept, a choir, a round end with chapels,
 flying arches and vaults, all hollow. The fly can go into every one of them. Conques also stands for the roads to
 Santiago in France, and Strasbourg's cathedral for the city's two old quarters.
@@ -1462,9 +1462,9 @@ Santiago in France, and Strasbourg's cathedral for the city's two old quarters.
 Nancy, Caesar's Tower in Provins, Saint Joseph's in Le Havre, Place de la Bourse in Bordeaux, the Monolithic Church of
 Saint-Émilion, the Hotel Negresco in Nice, the Clos de Vougeot, Pommery's chalk cellars in Reims, the Royal Saltworks
 at Arc-et-Senans, and the Fonserannes Locks on the Canal du Midi. The models are in
-[`world/europe/palaces/`](../../crates/timefly_landmarks/src/world/europe/palaces/mod.rs), where `range.rs` is a kit
+[`world/france/palaces/`](../../crates/timefly_landmarks_frangistan/src/world/france/palaces/mod.rs), where `range.rs` is a kit
 for long houses with rows of windows, and the cellars in
-[`cellar.rs`](../../crates/timefly_landmarks/src/world/europe/cellar.rs). The fly can go into Saint Joseph's, the
+[`pommery.rs`](../../crates/timefly_landmarks_mines/src/world/pommery.rs). The fly can go into Saint Joseph's, the
 Monolithic Church and the cellars. Le Havre has its mapped shore in [`harbours.json`](../hydrology/harbours.json), the
 Meurthe at Nancy its real course in [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), and the hill at
 Fonserannes a box in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
@@ -1472,8 +1472,8 @@ Fonserannes a box in [`fine_relief.bin`](https://github.com/adsouza/time-fly-dat
 **French forts and memorials (ranks 1681 to 1688)** is the forty-third group: Neuf-Brisach, Quéribus Castle, the
 Mulberry harbour at Arromanches, the Thiepval Memorial, Cordouan Lighthouse, the slag heaps of Loos-en-Gohelle, La
 Couvertoirade, and the Chauvet Cave. The models are in
-[`world/europe/forts/`](../../crates/timefly_landmarks/src/world/europe/forts/mod.rs), and the cave is in
-[`rock_art/chauvet.rs`](../../crates/timefly_landmarks/src/world/rock_art/chauvet.rs). The fly can go into the keep of
+[`world/france/`](../../crates/timefly_landmarks_castles/src/world/france/mod.rs), and the cave is in
+[`rock_art/chauvet.rs`](../../crates/timefly_landmarks_art/src/world/rock_art/chauvet.rs). The fly can go into the keep of
 Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
 
@@ -1490,7 +1490,7 @@ The monitors walk on the same bank that is drawn (`timefly_core::landmarks::pool
 
 **The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
 mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
-[`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands
+[`world/abu_qir/`](../../crates/timefly_landmarks_africa/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands
 and canals of Thonis, so they are part of its model. The land they stood on is in
 [`made_land.json`](../hydrology/made_land.json), and goes down with them. What the divers found is on the sea floor
 from then on, in [Shipwrecks](#shipwrecks).

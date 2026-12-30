@@ -4,6 +4,7 @@ Check conventional Rust paths in production modules. Cargo enforces the crate
 graph. This check catches common aliases and grouped imports without resolving Rust scopes or macros.
 """
 import ast
+from concurrent.futures import ProcessPoolExecutor
 from graphlib import TopologicalSorter, CycleError
 import json
 import os
@@ -236,7 +237,9 @@ CORE_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:trace|debug|info|wa
 
 # Shared shell state and the files allowed to write it (spec §19, "time writes and HUD reads").
 # Anything else that writes one goes through its owner's writer `SystemParam` or a command
-# message. Where two files are listed, each writes a part the other never touches.
+# message. Where two files are listed, each writes a part the other never touches, or the comment
+# says why they may share it. A resource only one file writes needs no entry; a second writer does
+# (review 5 §5).
 WRITERS = {
     "FlyPlacements": {"application/placement.rs"},
     "GlobeTime": {"time.rs"},
@@ -346,6 +349,67 @@ WRITERS = {
     # turns layers off.
     "GlobeExaggeration": {"globe_flight.rs", "globe/capture.rs"},
     "GlobeDebugView": {"globe/capture.rs", "bench/globe.rs"},
+    # The player's saved settings: each control writes its own field.
+    "Settings": {"audio/mod.rs", "ui/controls_key.rs", "ui/count_question.rs", "ui/hints_tab.rs", "ui/hud_scale.rs"},
+    # The one line of toast: whoever has something to say replaces it.
+    "ShotToast": {"ui/bug_shot.rs", "ui/own_place.rs", "ui/share_link.rs", "ui/swim_note.rs", "ui/tilt_button.rs"},
+    # The shot, saved flight or link to fly to: started at launch or by the player's button, stepped
+    # by the session, called off with Esc.
+    "ShotRestore": {"session/own_place.rs", "session/snapshot.rs", "ui/cancel_flight.rs", "lib.rs"},
+    "HeldCamera": {"session/own_place.rs", "session/snapshot.rs"},
+    # Each ground paint marks what it changed; the ground's tiles take the marks.
+    "GroundChanges": {"settlement/golf.rs", "settlement/mapped_roofs.rs", "terrain/ground_tiles.rs", "terrain/mod.rs"},
+    "ChangedParts": {"terrain/mod.rs", "terrain/patch_upload.rs"},
+    # The rooms the fly may enter: each kind has a field, written by what draws it.
+    "Underground": {"landmarks/mod.rs", "settlement/homes.rs", "subway.rs"},
+    # One heavy generator a frame: each takes the turn through `claim_region_asset_turn`.
+    "RegionAssetTurn": {
+        "plants/tiles.rs", "settlement/kites.rs", "settlement/livestock.rs", "settlement/pools.rs",
+        "ships/mod.rs", "wildlife/aquatic.rs", "wildlife/mod.rs",
+    },
+    # Caches made on first use by whichever needs the piece first.
+    "AdSheet": {"settlement/ads.rs", "settlement/ads/billboards.rs", "subway.rs"},
+    "KioskScreens": {"settlement/kiosks.rs", "settlement/street_detail.rs"},
+    # The trucks' and the docks' one look; the birds on the wires have another of that name.
+    "Looks": {"settlement/docks.rs", "settlement/trucks.rs", "wildlife/wire_birds.rs"},
+    "Patterns": {"settlement/homes.rs", "settlement/shops.rs"},
+    # The buttons start a climb; the keys that fly it end it.
+    "AutoClimb": {"flight_input/mod.rs", "ui/climb_buttons.rs"},
+    # The drawn buildings' boxes, and the furnished homes that take the place of some.
+    "BoxObstacles": {"settlement/homes.rs", "settlement/pools.rs"},
+    # The far names step aside for a caption.
+    "Captions": {"ui/caption.rs", "ui/wider_names.rs"},
+    # The player's answer turns the counting on or off.
+    "Counter": {"usage/native.rs", "ui/count_question.rs"},
+    # The place's sounds load the bank; the takes are drawn from it.
+    "CueBank": {"audio/place.rs", "audio/takes.rs"},
+    # A bus takes waiting riders off the pavement.
+    "Cyclists": {"settlement/buses.rs", "settlement/cyclists.rs"},
+    # Whoever used this frame's Esc says so.
+    "EscapeTaken": {"ui/cancel_flight.rs", "ui/copyable.rs"},
+    # The globe's own parts, each with its materials.
+    "GlobeScene": {"globe/mod.rs", "globe/paint.rs", "globe/water.rs"},
+    # The mirrors hang in the homes and keep their pictures there.
+    "Homes": {"settlement/homes.rs", "settlement/homes/mirror.rs"},
+    # Regions made early and the one shown share the worker's shelf.
+    "KeptRegions": {"region/early.rs", "region/job.rs"},
+    "ShippedFile": {"hydro/job.rs", "hydro/shipped.rs"},
+    "Sightings": {"wildlife/mod.rs", "wildlife/sightings.rs"},
+    # Put there for one reader, which takes it away.
+    "PendingInGameNotice": {"diagnostics/mod.rs", "ui/crash_notice.rs"},
+    "UnreadableLink": {"lib.rs", "ui/share_link.rs"},
+    # The address bar follows the view, and the controls' key.
+    "SharePage": {"ui/controls_key.rs", "ui/share_link.rs"},
+    # The world-consistency check sets it for its scenes.
+    "SettlementSettings": {"settlement/mod.rs", "world_consistency.rs"},
+    "LandUse": {"landuse.rs", "world_consistency.rs"},
+    # Sound that starts with the first region: the plugin makes each, its own file runs it.
+    "Muffles": {"audio/mod.rs", "audio/underwater.rs"},
+    "Orchestra": {"audio/mod.rs", "audio/music.rs"},
+    # One region is made at a time: the one asked for, or a neighbour made early.
+    "RegionJob": {"region/early.rs", "region/job.rs"},
+    # Each bench names itself to the GPU timer.
+    "GpuBenchmarkScope": {"bench/globe.rs", "bench/journey/mod.rs", "bench/region/mod.rs"},
 }
 
 
@@ -374,6 +438,34 @@ LAYER_SEAMS = {
     "fly_camera/mod.rs": {"creature"},
     "fly_camera/path.rs": {"scene"},
     "globe_flight.rs": {"creature"},
+}
+
+# The parts of one module, or of one crate, may import each other in a small knot. A bigger one
+# can't be read, moved or built apart, and grows by an import at a time (review 5 §2), so the
+# largest cycle of each is held at KNOT_LIMIT, or at the size listed here. The sizes only shrink:
+# when you loosen one, lower its number. Move what the new part shares into a part below both.
+KNOT_LIMIT = 5
+KNOTS = {
+    "timefly/ships": 11,
+    "timefly_core/culture": 20,
+    "timefly_core/fauna": 7,
+    "timefly_core/hydrology": 9,
+    "timefly_core/region": 6,
+    "timefly_core/settlement": 30,
+    "timefly_core/vegetation": 11,
+    "timefly_homes": 15,
+    "timefly_landmarks_kit": 7,
+    "timefly_settlement": 27,
+    "timefly_settlement_scene/settlement": 6,
+    "timefly_ui/ui": 14,
+    "timefly_underwater/underwater": 12,
+}
+# The web worker is a small shell of its own; all it keeps and reads for itself is here.
+WORKER_SHELL = {
+    # A job's progress, watched from the page, and the clock its steps are timed by.
+    "lib.rs": {"AtomicU32", "Instant::now"},
+    # The page's side: the engine between messages and the memory count.
+    "web.rs": {"AtomicUsize", "Cell<", "RefCell", "thread_local!"},
 }
 
 # Every crate speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
@@ -801,20 +893,150 @@ def text_errors(source):
         yield found.group()
 
 
-def writes(source, state):
-    # A generic state (`NextState<RegionState>`) may be spaced or path-qualified inside.
-    name = re.escape(state).replace("<", r"\s*<\s*(?:\w+::)*").replace(">", r"\s*>")
-    ty = rf"(?:\w+::)*{name}(?!\w)"
-    generic = r"\b(?:ResMut|(?:get_)?resource_mut::|remove_resource::|(?:try_)?resource_scope::|insert_resource::)\s*<\s*(?:'\w+,\s*)?"
-    return (re.search(generic + ty + r"\s*[,>]", source)
-            or re.search(r"\binsert_resource\s*\(\s*" + ty, source))
+TYPE_NAME = r"((?:\w+::)*\w+(?:\s*<\s*(?:\w+::)*\w+\s*>)?)"
+WRITE = re.compile(
+    r"\b(?:ResMut|(?:get_)?resource_mut::|remove_resource::|(?:try_)?resource_scope::|insert_resource::)"
+    rf"\s*<\s*(?:'\w+,\s*)?{TYPE_NAME}\s*[,>]"
+    r"|\binsert_resource\s*\(\s*((?:[a-z]\w*::)*[A-Z]\w*(?:\s*<\s*(?:\w+::)*\w+\s*>)?)"
+)
+RESOURCE = re.compile(
+    r"#\[derive\(([^)]*)\)\]\s*(?:#\[[^\]]*\]\s*)*(pub(?:\([\w:]+\))?\s+)?(?:struct|enum)\s+(\w+)"
+)
+
+
+def written(source):
+    """The resources `source` writes. A generic one (`NextState<RegionState>`) may be spaced or
+    path-qualified inside."""
+    return {re.sub(r"\w+::|\s", "", m[1] or m[2]) for m in WRITE.finditer(source)}
+
+
+def unlisted_writers(resources, writers, listed=None):
+    """The resources more than one file writes that WRITERS leaves out. `resources` maps a name to
+    the files that define it, `writers` a name to the files that write it, each with whether it
+    is a private one of that file's own."""
+    listed = WRITERS if listed is None else listed
+    for name in sorted(resources.keys() - listed.keys()):
+        files = writers.get(name, {})
+        if len(resources[name]) > 1:
+            files = [file for file, own in files.items() if not own]
+        if len(files) > 1:
+            yield (f"{name} is written by {', '.join(sorted(files))}; leave it one writer, or list them "
+                   "in WRITERS with the reason")
+
+
+def part_of(relative, inside):
+    """The part of a module (`inside` it) or of a crate that a file belongs to, and how many
+    modules deep the file is."""
+    path = list(relative.with_suffix("").parts)
+    if path[-1] in ("mod", "lib", "main"):
+        path.pop()
+    path = path[1:] if inside else path
+    return (path[0] if path else None), len(path)
+
+
+def largest_cycle(graph):
+    """The most nodes of `graph` that all reach each other."""
+    order, low, stack, held = {}, {}, [], set()
+    best = []
+
+    def visit(node):
+        nonlocal best
+        order[node] = low[node] = len(order)
+        stack.append(node)
+        held.add(node)
+        for target in sorted(graph.get(node, ())):
+            if target not in order:
+                visit(target)
+                low[node] = min(low[node], low[target])
+            elif target in held:
+                low[node] = min(low[node], order[target])
+        if low[node] == order[node]:
+            cycle = stack[stack.index(node):]
+            del stack[stack.index(node):]
+            held.difference_update(cycle)
+            if len(cycle) > max(1, len(best)):
+                best = cycle
+
+    for node in sorted(graph):
+        if node not in order:
+            visit(node)
+    return sorted(best)
+
+
+def named_modules(source, crate, depth):
+    """The paths, two names long, that `source` takes from the root of its crate or from the
+    module `depth` levels above it: `(from the root, first, second)`."""
+    for start, up, first, second in PATH_START.findall(source):
+        if start == "crate" or start == crate:
+            yield True, first, second
+        elif up.count("super") == depth:
+            yield False, first, second
+
+
+PATH_START = re.compile(r"(?<!:)\b(?:(crate|timefly\w*)|((?:super::)*super))::(\w+)(?:::(\w+))?")
+
+
+def knots(files):
+    """The largest import cycle inside each module of the core and the shell, and inside each
+    other crate. `files` lists (crate name, path in it, normalized source)."""
+    units = {}
+    for crate, relative, source in files:
+        inside = crate in ("timefly_core", *SHELL_CRATE_NAMES)
+        if inside and len(relative.parts) < 2:
+            continue
+        module = relative.parts[0] if inside else ""
+        units.setdefault((crate, module), []).append((relative, source))
+    for (crate, module), sources in sorted(units.items()):
+        parts = {part_of(relative, module)[0] for relative, _ in sources} - {None}
+        graph = {}
+        for relative, source in sources:
+            part, depth = part_of(relative, module)
+            if part is None:
+                continue
+            found = {
+                second if from_root and module else first
+                for from_root, first, second in named_modules(source, crate, depth)
+                if not (from_root and module) or first == module
+            }
+            graph.setdefault(part, set()).update(found & parts - {part})
+        yield f"{crate}/{module}".rstrip("/"), largest_cycle(graph)
+
+
+def knot_violations(sizes, limits=None):
+    limits = KNOTS if limits is None else limits
+    for unit, cycle in sizes.items():
+        limit = limits.get(unit, KNOT_LIMIT)
+        if len(cycle) > limit:
+            yield (f"{unit}: {len(cycle)} of its parts import each other in one cycle (at most {limit}): "
+                   f"{', '.join(cycle)}; move what they share into a part below them")
+
+
+def scanned(job):
+    """The normalized source of a file and, for the shell's, its systems' branches."""
+    path, relative, shell = job
+    source = production(path)
+    if shell:
+        depth = len(relative.parts)
+        if path.stem == "mod" or (depth == 1 and path.stem in ("main", "lib")):
+            depth -= 1
+        source = absolute_siblings(source, depth)
+    source = normalized(source)
+    systems = list(system_branches(source)) if shell and not path.stem.endswith("_tests") else []
+    return source, systems
+
+
+def impurities(label, source, allowed=()):
+    for found in sorted(set(IMPURE.findall(source)) - set(allowed)):
+        yield f"{label} holds mutable state ({found}); keep it in the shell"
+    for found in sorted(set(EFFECT.findall(code_only(source))) - set(allowed)):
+        yield f"{label} uses {found} in pure code; supply inputs from the shell"
 
 
 def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
     geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
-    score_root=SCORE, worker_root=WORKER, shell_roots=None,
+    score_root=SCORE, worker_root=WORKER, materials_root=MATERIALS, shell_roots=None,
 ):
     if shell_roots is None:
         shell_roots = tuple(r for r in SHELL_CRATES if (r / "src").exists()) if app_root == APP else (app_root,)
@@ -914,19 +1136,25 @@ def violations(
         *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *geom_roots, *railways_roots,
     )
     context_edges_used = set()
+    resources, writers = {}, {}
+    sources = {}
     for crate in (*pure_roots, *shell_roots, *feature_roots):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
-            if "tests" in relative.parts or path.stem in ("tests", "testkit", "fixtures"):
+            if "tests" not in relative.parts and path.stem not in ("tests", "testkit", "fixtures"):
+                sources[path] = (path, relative, crate in shell_roots)
+    if len(sources) > 200:
+        with ProcessPoolExecutor() as pool:
+            sources = dict(zip(sources, pool.map(scanned, sources.values(), chunksize=16)))
+    else:
+        sources = {path: scanned(job) for path, job in sources.items()}
+    for crate in (*pure_roots, *shell_roots, *feature_roots):
+        for path in sorted((crate / "src").rglob("*.rs")):
+            if path not in sources:
                 continue
+            relative = path.relative_to(crate / "src")
             module = relative.parts[0].removesuffix(".rs")
-            source = production(path)
-            if crate in shell_roots:
-                depth = len(relative.parts)
-                if path.stem == "mod" or (depth == 1 and path.stem in ("main", "lib")):
-                    depth -= 1
-                source = absolute_siblings(source, depth)
-            source = normalized(source)
+            source, systems = sources[path]
             denied = ()
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
@@ -1031,7 +1259,7 @@ def violations(
                 for raw in LANDMARK_DATES.finditer(source):
                     yield f"{relative}: `{raw.group()}` dates a landmark in code; name a phase or a Feature in data/landmarks"
             if crate in shell_roots and not path.stem.endswith("_tests"):
-                for name, branches in system_branches(source):
+                for name, branches in systems:
                     key = f"{relative.as_posix()}::{name}"
                     if branches > FAT_SYSTEM_BRANCHES and key not in FAT_SYSTEMS:
                         yield (
@@ -1072,17 +1300,41 @@ def violations(
                 if FLY_WRITE_MODEL.search(source):
                     yield f"{relative} reads FlyState; read the fly through application::flight::FlyEye"
             if crate in shell_roots:
-                for state, allowed in WRITERS.items():
-                    if relative.as_posix() in allowed:
-                        continue
-                    if writes(source, state):
+                own = set()
+                for derived, public, name in RESOURCE.findall(source):
+                    if re.search(r"\bResource\b", derived):
+                        resources.setdefault(name, set()).add(relative.as_posix())
+                        if not public:
+                            own.add(name)
+                for state in sorted(written(source)):
+                    # A file's private resource is its own, whatever others share its name.
+                    if state in WRITERS and state not in own and relative.as_posix() not in WRITERS[state]:
                         yield f"{relative} must use the application writer for {state}"
-    # The web worker sends its errors to the page as text, and only there.
+                    if not path_is_tests(relative):
+                        writers.setdefault(state, {})[relative.as_posix()] = state in own
+    yield from unlisted_writers(resources, writers)
+    yield from knot_violations(dict(knots([
+        (crate.name, path.relative_to(crate / "src"), sources[path][0])
+        for crate in (*pure_roots, *shell_roots, *feature_roots)
+        for path in sorted((crate / "src").rglob("*.rs"))
+        if path in sources and not path.stem.endswith("_tests") and path.stem != "test_support"
+    ])))
+    # The web worker sends its errors to the page as text, and only there. What it computes is as
+    # pure as the core it calls.
     if worker_root and (worker_root / "src").exists():
         for path in sorted((worker_root / "src").rglob("*.rs")):
             relative = path.relative_to(worker_root / "src")
-            for found in text_errors(normalized(production(path))):
+            source = normalized(production(path))
+            for found in text_errors(source):
                 yield f"timefly_worker/{relative}: `{found}` is an error as text; give it a type"
+            if not path_is_tests(relative):
+                yield from impurities(f"timefly_worker/{relative}", source, WORKER_SHELL.get(relative.as_posix(), ()))
+    # The materials know Bevy's renderer but keep no state and read nothing by themselves.
+    if materials_root and (materials_root / "src").exists():
+        for path in sorted((materials_root / "src").rglob("*.rs")):
+            relative = path.relative_to(materials_root / "src")
+            if not path_is_tests(relative) and "tests" not in relative.parts:
+                yield from impurities(f"timefly_materials/{relative}", normalized(production(path)))
     cycles = {
         (a, b)
         for a in PRESENTATION
@@ -1254,6 +1506,28 @@ def script_path_violations(repo_root=ROOT.parent):
                     yield f"{path.relative_to(repo_root).as_posix()}:{number}: names {named}, which doesn't exist"
 
 
+# A link to a file of the repository: a path with a folder and an ending, not a URL or an example.
+LINK = re.compile(r"\]\((?!\w+:|[#/<])([^)\s#,]+/[^)\s#,]*\.\w+)(?:#[^)]*)?\)")
+
+
+def ignored(path):
+    """Whether Git ignores `path`: a downloaded table, which a fresh clone doesn't have yet."""
+    return subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=ROOT.parent,
+                          capture_output=True).returncode == 0
+
+
+def link_violations(repo_root=ROOT.parent, ignored=ignored):
+    """Every file the architecture guide or a README links to must exist, or be one of the tables
+    that packaging/fetch_tables.py downloads."""
+    for path in (repo_root / "README.md", repo_root / "ARCHITECTURE.md", *sorted((repo_root / "data").rglob("README.md"))):
+        if not path.is_file():
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            for link in LINK.findall(line):
+                if not (path.parent / link).exists() and not ignored(path.parent / link):
+                    yield f"{path.relative_to(repo_root).as_posix()}:{number}: links to {link}, which doesn't exist"
+
+
 def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
     for name in sorted(contexts.keys() - owns.keys()):
         yield f"context {name} has no OWNS entry for the spec §19 table"
@@ -1379,6 +1653,18 @@ def check_negative_examples():
         (app / "src/args.rs").write_text("use crate::diagnostics::probe;")
         (app / "src/diagnostics").mkdir()
         (app / "src/diagnostics/probe.rs").write_text("use crate::args::LaunchArgs;")
+        for name in ("chairs", "tables"):
+            (app / f"src/{name}.rs").write_text(
+                "#[derive(Resource, Default)] struct Legs; fn count(l: ResMut<Legs>, t: ResMut<Tally>) {}"
+            )
+        (app / "src/tally.rs").write_text(
+            "#[derive(Resource)] pub struct Tally(u8); #[derive(Resource)] pub struct Lone; "
+            "fn start(app: &mut App, l: ResMut<Lone>) { app.insert_resource(crate::tally::Tally::new()); }"
+        )
+        (wk / "src/shelf.rs").write_text("static KEPT: Mutex<u8> = Mutex::new(0);")
+        mt = Path(temp) / "materials"
+        (mt / "src").mkdir(parents=True)
+        (mt / "src/glass.rs").write_text("fn shader() { std::fs::read(p); }")
         (app / "src/mat.rs").write_text("fn paint(m: ResMut<Assets<TerrainMaterial>>) {}")
         (app / "src/cfg_all.rs").write_text(
             "#[cfg(all(test, not(target_arch = \"wasm32\")))] mod tests { fn t() { std::fs::write(p, b); } }"
@@ -1533,6 +1819,9 @@ def check_negative_examples():
             "landmarks.rs: `year: f64` should be a YearCe or CalendarYear",
             "landmarks.rs: `made_ce: i32` should be a YearCe or CalendarYear",
             "mat.rs must use the application writer for Assets<TerrainMaterial>",
+            "Tally is written by chairs.rs, tables.rs, tally.rs; leave it one writer, or list them in WRITERS with the reason",
+            "timefly_worker/shelf.rs holds mutable state (Mutex); keep it in the shell",
+            "timefly_materials/glass.rs uses std::fs in pure code; supply inputs from the shell",
             "SHELL_SUPPORT cycle through args, diagnostics",
             *(
                 f"dated.rs: `{raw}` dates a landmark in code; name a phase or a Feature in data/landmarks"
@@ -1547,10 +1836,23 @@ def check_negative_examples():
         }
         actual = set(violations(
             core, app, flow_root=None, check_shell_modules=False, landmarks_root=lm, wildlife_root=wl,
-            settlement_root=st, worldgen_root=wg, worker_root=wk,
+            settlement_root=st, worldgen_root=wg, worker_root=wk, materials_root=mt,
         ))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")
+        knot = [
+            ("timefly_core", Path("farms/mod.rs"), "pub mod barns; use crate::farms::barns::Barn;"),
+            ("timefly_core", Path("farms/barns.rs"), "use super::fields::Row; use crate::geo::x;"),
+            ("timefly_core", Path("farms/fields.rs"), "use crate::farms::mills::Mill;"),
+            ("timefly_core", Path("farms/mills/mod.rs"), "mod stone;"),
+            ("timefly_core", Path("farms/mills/stone.rs"), "use super::super::barns::Barn; use super::fields;"),
+            ("timefly_core", Path("farms/wells.rs"), "use super::barns::Barn;"),
+        ]
+        if dict(knots(knot)) != {"timefly_core/farms": ["barns", "fields", "mills"]}:
+            sys.exit(f"Architecture check fixture mismatch (knots): {dict(knots(knot))}")
+        sizes = dict(knots(knot))
+        if list(knot_violations(sizes, {"timefly_core/farms": 3})) or not list(knot_violations(sizes, {"timefly_core/farms": 2})):
+            sys.exit("Architecture check fixture mismatch: a knot is held at the wrong size")
         unclassified = Path(temp) / "unclassified"
         (unclassified / "src").mkdir(parents=True)
         (unclassified / "src/mystery.rs").write_text("pub fn x() {}")
@@ -1579,6 +1881,12 @@ def check_negative_examples():
         named = list(script_path_violations(Path(temp)))
         if named != ["README.md:1: names tools/dev/moved.sh, which doesn't exist"]:
             sys.exit(f"Architecture check fixture mismatch (script paths): {named}")
+        (Path(temp) / "README.md").write_text(
+            "[a](packaging/bake_demo.py) [b](packaging/gone.py#L3) [c](https://example.com/x/y.py) [d](#here) [e](1.5,2.5) [f](data/fetched.bin)\n"
+        )
+        linked = list(link_violations(Path(temp), lambda path: path.name == "fetched.bin"))
+        if linked != ["README.md:1: links to packaging/gone.py, which doesn't exist"]:
+            sys.exit(f"Architecture check fixture mismatch (links): {linked}")
         spec = Path(temp) / "spec.md"
         small, owns = {"geo": set(), "region": {"geo"}}, {"geo": "frames", "region": "kernel"}
         spec.write_text(f"x\n{TABLE_BEGIN}\n| stale |\n{TABLE_END}\n")
@@ -1642,7 +1950,7 @@ if __name__ == "__main__":
     if "--write-context-table" in sys.argv:
         write_context_table()
     errors = (list(violations()) + list(spec_violations()) + list(architecture_violations())
-              + list(packaging_bake_violations()) + list(script_path_violations())
+              + list(packaging_bake_violations()) + list(script_path_violations()) + list(link_violations())
               + list(proptest_regression_violations()))
     if errors:
         sys.exit("\n".join(errors))

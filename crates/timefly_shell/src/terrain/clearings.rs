@@ -829,6 +829,7 @@ mod tests {
         for (name, v) in [
             ("CLEARING_FADE_M", CLEARING_FADE_M),
             ("CLEARING_WOBBLE_M", CLEARING_WOBBLE_M),
+            ("CLEARING_SWING_M", CLEARING_SWING_M),
             (
                 "TOWN_PARCEL_MARGIN_M",
                 timefly_core::settlement::params::TOWN_PARCEL_MARGIN_M as f32,
