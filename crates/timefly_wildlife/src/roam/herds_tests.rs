@@ -68,6 +68,9 @@ fn all() -> Vec<(usize, usize, f64)> {
         living(Animal::Roo, 10, 3.8),
         (lioness, 6, 4.1),
         fossil(Species::Bison, 15, 5.6),
+        fossil(Species::Yak, 10, 5.4),
+        fossil(Species::Muskox, 12, 4.2),
+        fossil(Species::Gomphotherium, 3, 4.6),
         fossil(Species::Woolly, 3, 4.6),
         fossil(Species::Columbian, 3, 4.6),
     ]

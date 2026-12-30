@@ -601,7 +601,7 @@ const ANIMALS: [(Animal, &str, Section); 37] = {
 };
 
 /// The animals between the dinosaurs and today, all but one gone.
-const SPECIES: [(Species, &str, Section); 30] = {
+const SPECIES: [(Species, &str, Section); 48] = {
     use Species::*;
     [
         (Gastornis, "Gastornis", Extinct),
@@ -630,6 +630,24 @@ const SPECIES: [(Species, &str, Section); 30] = {
         (Buffalo, "Giant buffalo", Extinct),
         (MarsupialLion, "Marsupial lion", Extinct),
         (Megalania, "Megalania", Extinct),
+        (Uintatherium, "Uintatherium", Extinct),
+        (Coryphodon, "Coryphodon", Extinct),
+        (Numidotherium, "Numidotherium", Extinct),
+        (Carodnia, "Carodnia", Extinct),
+        (Notiolofos, "Notiolofos", Extinct),
+        (GiantRhino, "Giant hornless rhinoceros", Extinct),
+        (Embolotherium, "Embolotherium", Extinct),
+        (Arsinoitherium, "Arsinoitherium", Extinct),
+        (Palaeotherium, "Palaeotherium", Extinct),
+        (Astrapothere, "Astrapothere", Extinct),
+        (Gomphotherium, "Gomphotherium", Extinct),
+        (Stegodon, "Stegodon", Extinct),
+        (Dromornis, "Thunderbird", Extinct),
+        (Moa, "Giant moa", Extinct),
+        (ElephantBird, "Elephant bird", Extinct),
+        (Elasmotherium, "Elasmotherium", Extinct),
+        (Yak, "Wild yak", Living),
+        (Muskox, "Muskox", Living),
         (MammothBones, "Mammoth skeleton", Extinct),
         (HornedBones, "Horned skeleton", Extinct),
         (BirdBones, "Giant bird skeleton", Extinct),

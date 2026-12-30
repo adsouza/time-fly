@@ -344,6 +344,91 @@ known, is left out. The model is 1.2 m long and 70 cm tall at the shoulder, blac
 muzzle and a golden crescent on its chest. It walks, stands up and claws at trunks as it does after
 bees' nests; that it also climbs and sleeps in trees is not shown.
 
+## The giants of the emptier stops
+
+`fauna::cenozoic` chooses them from the `cenozoic` rows, the models are `giants.rs` and
+`great_birds.rs` in `timefly_wildlife`. Each land has the biggest animals known from it near the
+stop's date. The boxes are broad: a kind known from a few sites stands for its whole land. Where a
+row stands for something less certain than that, it is said here.
+
+**50 million years**
+
+- [*Uintatherium*](https://en.wikipedia.org/wiki/Uintatherium): 50.5 to 37 million years ago in
+  North America, and in Henan, China. 1.5 m at the shoulder; estimates of its weight run from 0.7 to
+  4.5 t. Three pairs of knobs under the skin, and sabres with a flange of the jaw behind each.
+- [*Coryphodon*](https://en.wikipedia.org/wiki/Coryphodon): North America, Europe, Mongolia, China
+  and Ellesmere Island, so it also stands for the Arctic. It is near its last date at this stop.
+- [*Numidotherium*](https://en.wikipedia.org/wiki/Numidotherium): Algeria, about 46 million years
+  ago, 0.9 to 1 m tall. It stands for all of Africa and Arabia. In India, then an island, it stands
+  in for the anthracobunids, which were of its size; that is a simplification.
+- [*Carodnia*](https://en.wikipedia.org/wiki/Carodnia): Brazil and Patagonia, the largest mammal of
+  its time in South America, as big as a tapir.
+- [*Notiolofos*](https://en.wikipedia.org/wiki/Notiolofos): Seymour Island, 55 to 34 million years
+  ago, some 400 kg: Antarctica's largest, here and at 35 million years.
+- *Dromornis* in Australia at 50 and 35 million years is an inference. The oldest bones of its family
+  are 25 million years old, but [a foot in Eocene rock near Brisbane](https://research.monash.edu/en/publications/the-foot-of-a-bird-from-the-eocene-redbank-plains-formation-of-qu/)
+  may be a relative's, and those early birds were smaller.
+
+**35 million years**
+
+- The giant hornless rhinoceros is [*Urtinotherium*](https://en.wikipedia.org/wiki/Urtinotherium), of
+  Mongolia, China and Kazakhstan, 5 to 6 t, a little smaller than the later *Paraceratherium*.
+- [*Embolotherium*](https://en.wikipedia.org/wiki/Embolotherium): Mongolia and China, 2.5 m at the
+  shoulder and about 3 t, with a ram of bone on its nose.
+- [*Arsinoitherium*](https://en.wikipedia.org/wiki/Arsinoitherium): Egypt, Libya and Ethiopia, and
+  its family in Arabia. 1.75 m at the shoulder.
+- [*Palaeotherium*](https://en.wikipedia.org/wiki/Palaeotherium): Europe. The model is *P. magnum*,
+  1.3 m at the shoulder; it had a long neck and three toes, and no trunk.
+- [Astrapotheres](https://en.wikipedia.org/wiki/Astrapotheriidae) in South America, also at 20
+  million years. The trunk is inferred from the high nostrils.
+
+**20 to 5 million years**
+
+- [*Gomphotherium*](https://en.wikipedia.org/wiki/Gomphotherium_land_bridge) left Africa for Eurasia
+  about 20 million years ago and reached North America some 4 million years later. With it in Africa
+  is *Deinotherium*, for [*Prodeinotherium*](https://en.wikipedia.org/wiki/Prodeinotherium), whose
+  oldest remains are from Kenya.
+- [*Dromornis*](https://en.wikipedia.org/wiki/Dromornis), Australia's thunderbird, to 3 m tall and
+  over 500 kg. Its box in New Guinea, then the edge of Australia, is an inference.
+- **Moa** in New Zealand from 20 million years: [St Bathans](https://en.wikipedia.org/wiki/St_Bathans_fauna)
+  has the bones and thick eggshell of early ones, 19 to 16 million years old. They end 570 years ago.
+- **Elephant birds** in Madagascar from 20 million years: none so old has been found, but
+  [their DNA](https://www.nature.com/articles/s41467-023-36405-3) parts the giant kinds from each
+  other before that. They end 1,000 years ago.
+- American mastodons stand in for *Mammut borsoni* in the far north of Eurasia.
+
+**The last million years**
+
+- [*Palaeoloxodon*](https://en.wikipedia.org/wiki/Palaeoloxodon) (the straight-tusked elephant)
+  covers Africa until 130,000 years ago, and the Middle East, India and eastern Asia, there with
+  [*Stegodon*](https://en.wikipedia.org/wiki/Stegodon), which has Southeast Asia to itself.
+- [*Elasmotherium*](https://en.wikipedia.org/wiki/Elasmotherium): the steppe from the Dnieper to
+  Kazakhstan, until [39,000 years ago](https://www.nature.com/articles/s41559-018-0722-0). It has a
+  low pad of horn on its brow. No horn was ever found, and a study of 2021 showed that the thin dome
+  could not have carried the long one it is often drawn with.
+- **Wild yak** on the Tibetan Plateau, the Pamirs and the Tian Shan. The boxes keep to the north of
+  the Himalaya. How long it has lived there is an inference; today it keeps to the plateau's north.
+- [**Muskox**](https://en.wikipedia.org/wiki/Muskox) on the Arctic tundra: in Siberia until 2,600
+  years ago, in Alaska until hunters killed the last in the 19th century, and in Canada and
+  Greenland to this day. The herds set free since the 1930s are not in the table.
+
+- The woods of Siberia and Manchuria have steppe mammoths and giant deer until 130,000 years ago,
+  then woolly mammoths, woolly rhinoceroses and giant deer. Woolly mammoths, woolly rhinoceroses and
+  aurochs are also in northern China to 14,000 years ago, and aurochs in the south of China and in
+  Iran; the giant African buffalo reaches the Horn of Africa. These fill strips between better
+  known ranges, so their edges are inferences.
+
+**Lands gone since.** Some ground between Africa, India and Asia at 50 to 5 million years lies on
+crust that has since been lost, so it has no continent of today (`Unknown`). Its rows continue the
+animals of the nearest land.
+
+**Hot deserts** have the giants of 50 to 5 million years a third as often as other land. Later
+deserts have none of these animals; camels and other living kinds have their own rows.
+
+**Left empty on purpose.** No land animal is known from Madagascar or New Zealand at 50 and 35
+million years. Antarctica has none after its ice came, about 34 million years ago. On land at 400
+million years there were only small arthropods, and at 540 million years nothing.
+
 ## The end of the Ice Age
 
 The slider stops at 10,000, 11,085, 11,995 and 21,000 years. North America's mammoths,

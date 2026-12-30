@@ -35,6 +35,24 @@ pub enum Species {
     Buffalo,
     MarsupialLion,
     Megalania,
+    Uintatherium,
+    Coryphodon,
+    Numidotherium,
+    Carodnia,
+    Notiolofos,
+    GiantRhino,
+    Embolotherium,
+    Arsinoitherium,
+    Palaeotherium,
+    Astrapothere,
+    Gomphotherium,
+    Stegodon,
+    Dromornis,
+    Moa,
+    ElephantBird,
+    Elasmotherium,
+    Yak,
+    Muskox,
     MammothBones,
     HornedBones,
     BirdBones,
@@ -67,11 +85,32 @@ pub const ALL: &[Species] = &[
     Buffalo,
     MarsupialLion,
     Megalania,
+    Uintatherium,
+    Coryphodon,
+    Numidotherium,
+    Carodnia,
+    Notiolofos,
+    GiantRhino,
+    Embolotherium,
+    Arsinoitherium,
+    Palaeotherium,
+    Astrapothere,
+    Gomphotherium,
+    Stegodon,
+    Dromornis,
+    Moa,
+    ElephantBird,
+    Elasmotherium,
+    Yak,
+    Muskox,
     MammothBones,
     HornedBones,
     BirdBones,
     CatBones,
 ];
+
+/// The last stop (years) at which the giants are met in hot deserts too, if seldom.
+const DESERT_GIANTS: f64 = 5e6;
 
 /// A fossil animal on land at `age`, or `None`; `seed` rolls the encounter, the pick, the
 /// predators' extra roll and the bones that stand in for one in nine.
@@ -84,7 +123,13 @@ pub fn choose(
     seed: u32,
 ) -> Option<Species> {
     use BiomeClass::*;
-    if matches!(biome, IceCap | HotDesert | Alpine) || seed % 10 >= 4 {
+    let barren = match biome {
+        IceCap | Alpine => true,
+        // A few of the giants cross the older stops' deserts; the later ones have their camels.
+        HotDesert => age.0 < DESERT_GIANTS || !super::modern::sparse_roll(seed),
+        _ => false,
+    };
+    if barren || seed % 10 >= 4 {
         return None;
     }
     let spot = ranges::Spot {
@@ -112,8 +157,10 @@ pub fn choose(
         return Some(animal);
     }
     Some(match animal {
-        Woolly | SteppeMammoth | Columbian | EarlyMammoth | Mastodon => MammothBones,
-        Gastornis | TerrorBird => BirdBones,
+        Woolly | SteppeMammoth | Columbian | EarlyMammoth | Mastodon | Gomphotherium | Stegodon => {
+            MammothBones
+        }
+        Gastornis | TerrorBird | Dromornis | Moa | ElephantBird => BirdBones,
         Buffalo | Aurochs | Bison => HornedBones,
         Smilodon => CatBones,
         _ => animal,
@@ -132,6 +179,8 @@ impl Species {
                 | Mastodon
                 | StraightTusk
                 | Deinotherium
+                | Gomphotherium
+                | Stegodon
         )
     }
 }
