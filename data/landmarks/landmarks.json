@@ -72822,17 +72822,17 @@
       "group": "toronto-casa-loma",
       "name": "Casa Loma",
       "category": "palaces, forts & castles",
-      "anchor": [43.6781, -79.4095],
-      "yaw_deg": 77,
+      "anchor": [43.678133, -79.409381],
+      "yaw_deg": 71.8,
       "footprint": {
-        "rect": [67, 41]
+        "rect": [76, 62]
       },
       "ground": {
         "kind": "pad",
         "shoulder_m": 3
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
           "from": 1914,
@@ -72841,11 +72841,14 @@
           "params": {
             "site": "toronto-casa-loma"
           },
-          "caption": "Toronto, 1914",
+          "caption": "ninety-eight rooms, an oven that takes a whole ox, and one family",
           "sources": [
-            "https://en.wikipedia.org/wiki/Casa_Loma"
+            "https://en.wikipedia.org/wiki/Casa_Loma (E. J. Lennox for Sir Henry Pellatt, 1911 to 1914; 98 rooms, the oven, the hidden doors of the study)",
+            "https://www.toronto.ca/legdocs/mmis/2012/pb/bgrd/backgroundfile-52442.pdf (the heritage report: the order of the rooms, their walls, floors and ceilings)",
+            "https://commons.wikimedia.org/wiki/Category:Casa_Loma (photographs of the walls, the great hall and the conservatory; the rooms' sizes are estimates from them)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outline, the towers and the heights"
           ],
-          "top_m": 41.0
+          "top_m": 40.6
         }
       ]
     },

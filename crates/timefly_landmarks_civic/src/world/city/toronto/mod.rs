@@ -1,4 +1,5 @@
 //! Toronto: its towers and halls, and the neighborhoods people know it by.
+mod casa_loma;
 mod crescent_town;
 mod distillery;
 mod fronts;
@@ -34,13 +35,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.barrel(WHITE, [63., 0., 37., 155.], 26., 37.);
             s.barrel(WHITE, [-63., 0., 37., 155.], 26., 37.);
             s.block(WHITE, [0., 82., 111., 24.], 25., 31.);
-        }
-        "casa-loma" => {
-            s.pitched(STONE, [0., 0., 65., 32.], 25.);
-            s.belfry(SAND, [-23., 11., 12., 12.], 0., 38.);
-            s.drum(PALE, [21., 12., 14., 14.], 0., 32.);
-            s.shard(COPPER, [21., 12., 14., 14.], 32., 41.);
-            s.gate(PALE, [0., 17., 16., 6.], 0., 20.);
         }
         "city-centre-transit-terminal" => {
             s.block(STONE, [0., 0., 142., 37.], 0., 1.);
@@ -91,6 +85,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
 fn neighborhood(s: &mut Site, name: &str) -> Option<()> {
     let phase = s.phase.unwrap_or_default();
     match name {
+        "casa-loma" => casa_loma::draw(s),
         "crescent-town" if !phase.is_empty() => crescent_town::farm(s, phase == "school"),
         "crescent-town" => crescent_town::massey_square(s),
         "crescent-place" => crescent_town::crescent_place(s),

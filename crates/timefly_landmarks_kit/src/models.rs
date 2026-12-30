@@ -313,6 +313,15 @@ impl Model {
         }
     }
 
+    /// Give each part left matte the finish of its colour.
+    pub fn finish_matte(&mut self, finish_of: impl Fn([u8; 3]) -> Finish) {
+        for (_, look, _) in &mut self.parts {
+            if look.finish == Finish::Matte {
+                look.finish = finish_of(look.colour);
+            }
+        }
+    }
+
     /// Take in `other`'s parts and colliders, its doors and its lamps.
     pub fn extend(&mut self, other: Model) {
         self.parts.extend(other.parts);
