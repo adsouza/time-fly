@@ -461,7 +461,7 @@ Central Park's ponds are as deep as `data/landmarks/landmarks.json` says, with i
 ## Hippos
 
 `animals.json`, `hippos`. A pod keeps in a lake or a slow river 14 m wide or more, in water about a
-hippo's length deep, near a shore. How many there are, how they lie and how they dance are in
+hippo's length deep, near a shore. Where a river is shallower, down to 1.6 m, it is one of small cows. How many there are, how they lie and how they dance are in
 `crates/timefly_core/src/fauna/hippos.rs`, and are the project's own.
 
 - **Size, pods and breath**: [Wikipedia](https://en.wikipedia.org/wiki/Hippo). They cannot swim or float: they
