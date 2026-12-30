@@ -150,3 +150,15 @@ def test_a_street_among_older_houses_only_took_its_name():
         (2, 1780, 12, [shapely.box(210, 105, 250, 120)]),
     ]
     assert paris.later_streets(now, years, ways, today) == {1905: ["Avenue Neuve"]}
+
+
+def test_a_bridge_runs_straight_on_to_its_street():
+    ways = [
+        (1, "Pont", shapely.LineString([(0, 0), (0, 100)]), None),
+        _way(2, (0, 100), (5, 130)),
+        _way(3, (0, 100), (40, 100)),  # along the quay
+        _way(4, (0, 0), (0, -90)),  # too long to be a bridge's end
+        _way(5, (0, -20), (1, 0)),
+        _way(6, (5, 130), (5, 150)),  # not at the bridge
+    ]
+    assert paris.approaches(ways) == {2, 5}

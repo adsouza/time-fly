@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy==2.5.5", "osmium==4.4.0", "pyarrow==21.0.0", "pyproj==3.7.2", "pyshp==3.0.2", "shapely==2.2.0", "zstandard==0.25.0"]
+# dependencies = ["numpy==2.5.5", "osmium==4.4.0", "pyarrow==21.0.0", "pyproj==3.7.2", "pyshp==3.2.0", "shapely==2.2.0", "zstandard==0.25.0"]
 # ///
 """Old Paris: its dated buildings, and the streets and houses of the Vasserot atlas.
 
@@ -234,9 +234,11 @@ def fetch_streets(cache):
 
     table = json.loads(AVENUES.read_bytes())
     (town,) = (t for t in table["towns"] if t["id"] == "paris")
-    with (cache / "names.jsonl").open("w") as out:
-        for name, line in _named(table["release"], town["box"]):
-            out.write(json.dumps([name, shapely.to_wkt(line)]) + "\n")
+    named = sorted(
+        json.dumps([name, shapely.to_wkt(line, rounding_precision=7)]) + "\n"
+        for name, line in _named(table["release"], town["box"])
+    )
+    (cache / "names.jsonl").write_text("".join(named))
     url = WIKIDATA + "?" + urllib.parse.urlencode({"query": OPENED, "format": "csv"})
     (cache / "opened.csv").write_bytes(_get(url, Accept="text/csv"))
 
@@ -477,6 +479,8 @@ def measure(line, blocks, tree):
 
 
 # Widths (m) of ways the blocks don't measure.
+# The longest piece of street behind a bridge that is drawn as part of it (m).
+APPROACH_M = 60
 OPEN_M = {"Pont": 12, "Boulevard": 14, "Avenue": 12, "Quai": 9, "Chemin": 5}
 
 
@@ -503,6 +507,30 @@ def streets(cache):
                 kind = record["TYPE"].replace("Petit Pont", "Pont")
                 out.append((record["ROWID"], kind, line, measure(line, blocks, tree)))
     return out
+
+
+@traced
+def approaches(ways):
+    """The ids of the short pieces that carry a bridge straight on into the street behind it. The
+    game's Seine is wider than the atlas's in places, so those are bridges too, and none of
+    them stops short of the bank."""
+    ends = []
+    for _, kind, line, _ in ways:
+        if kind == "Pont":
+            points = np.array(line.coords)
+            ends += [(points[0], points[0] - points[-1]), (points[-1], points[-1] - points[0])]
+    found = set()
+    for ident, kind, line, _ in ways:
+        if kind == "Pont" or line.length > APPROACH_M:
+            continue
+        points = np.array(line.coords)
+        for near, far in ((points[0], points[-1]), (points[-1], points[0])):
+            for end, along in ends:
+                on = far - near
+                straight = np.dot(on, along) > np.linalg.norm(on) * np.linalg.norm(along) * 0.82
+                if straight and np.hypot(*(near - end)) < 1.5:
+                    found.add(ident)
+    return found
 
 
 @traced
@@ -704,9 +732,11 @@ def bake(cache):
     def roads(scratch):
         out = scratch / "roads"
         writer = RoadWriter(scratch / "rows.db")
+        carried = approaches(ways)
+        print(len(carried), "pieces of street carry a bridge on")
         for ident, kind, line, gap in ways:
             points = [[round(x * 1e7), round(y * 1e7)] for x, y in degrees(line).coords]
-            crossing = int(kind == "Pont")
+            crossing = int(kind == "Pont" or ident in carried)
             start = first.get(ident, ATLAS_FROM)
             for span in ((start, SIDEWALKS_FROM), (SIDEWALKS_FROM, STREETS_UNTIL)):
                 width = carriageway(kind, gap, span[0] >= SIDEWALKS_FROM)

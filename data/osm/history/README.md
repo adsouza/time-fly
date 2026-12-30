@@ -17,7 +17,7 @@ Two surveys give Paris its buildings by year, and its streets from 1700 to Hauss
 | Survey | Used for | Source and licence |
 | --- | --- | --- |
 | Emprise bâtie Paris, [Apur](https://www.apur.org/open_data/EMPRISE_BATIE_OD.pdf) | 112,315 of today's buildings from the year each was built to 2026 | [City of Paris server](https://capgeo2.paris.fr/mobile/rest/services/BASEMAPS/FDC_CAPGEO_Fond_Ville/MapServer/259), December 30, 2026; [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
-| Atlas de Vasserot (1810–1836), vectorised by [ALPAGE](https://alpage.huma-num.fr/) | [4,368 street lines](https://purl.stanford.edu/db591kz1574) and [20,952 houses](https://purl.stanford.edu/kk239hv5615), with the [blocks](https://purl.stanford.edu/bz020fp6123) for the streets' widths | Stanford Libraries, December 30, 2026; [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Atlas de Vasserot (1810–1836), vectorised by [ALPAGE](https://alpage.huma-num.fr/) | [4,368 street lines](https://purl.stanford.edu/db591kz1574) and [20,949 houses](https://purl.stanford.edu/kk239hv5615), with the [blocks](https://purl.stanford.edu/bz020fp6123) for the streets' widths | Stanford Libraries, December 30, 2026; [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 
 **Years.** Apur dates 81,135 of its 128,175 buildings to the year and nearly all others to a period, such as 1851–1914. One known by its period takes the year of a dated building of that period on its own plot, or else of the nearest. That year is a guess. Buildings pulled down since are missing, so in 1900 and 1950 the game fills those plots with made-up houses.
 
@@ -25,7 +25,9 @@ Two surveys give Paris its buildings by year, and its streets from 1700 to Hauss
 
 **Streets by year.** [Wikidata](https://www.wikidata.org/) (CC0) has the opening year of about 2,000 of today's streets, and [Overture Maps](https://overturemaps.org/) their lines. An atlas street of 1701–1836 waits for its year, and so do the houses that stand on no older one. Streets opened in 1837–1857 join the atlas's from their year. Eleven of them are left out by hand, because Wikidata gives the year of the decree or of a first piece (`LATER` in the baker). Those opened since 1870 are listed in [paris.json](../../roads/modern/paris.json), which keeps them out of the earlier stops. A street without a year stands throughout.
 
-**Heights.** Apur measured today's roofs. An atlas house that still stands takes that height. The rest follow the law of August 25, 1784: walls of 11.7 m on streets under 7.8 m wide, 14.6 m under 9.75 m and 17.5 m on wider ones, less up to a fifth, plus the roof.
+**Heights.** Apur measured today's roofs. An atlas house that still stands takes that height. The rest follow the law of August 25, 1784: walls of 11.7 m on streets under 7.8 m wide, 14.6 m under 9.75 m and 17.5 m on wider ones, less up to a fifth, plus the roof. Their roofs are the game's: a mansard or a low hip round each outline, straight up against the neighbours.
+
+**Bridges.** Seven short pieces of street behind the bridges are drawn as part of them, because the game's Seine is wider in places than the atlas's.
 
 Dated OpenStreetMap outlines come first where they cover half of a building.
 

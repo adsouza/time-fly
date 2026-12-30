@@ -31,6 +31,23 @@ pub(super) fn correct(row: &mut Row) {
     }
 }
 
+/// The height (m) of an ordinary house of old Paris that OpenHistoricalMap maps without one: the
+/// 700 houses of the Île de la Cité and its bridges, from a plan of 1754. They had four and five
+/// floors under a tiled roof, where a house of unknown height anywhere else stands 5 m tall.
+pub(super) fn old_paris_m(row: &Row) -> Option<f32> {
+    const WITHIN_E7: [[i32; 2]; 2] = [[23_200_000, 23_800_000], [488_400_000, 488_800_000]];
+    let within = [row.lon, row.lat]
+        .iter()
+        .zip(WITHIN_E7)
+        .all(|(at, [from, to])| (from..to).contains(at));
+    // A yard's shed or privy stays low.
+    const HOUSE_M2: f64 = 30.;
+    (within && row.end < 1900. && row.height <= 0. && row.area_m2() >= HOUSE_M2).then(|| {
+        let seed = (row.id ^ (row.id >> 32)) as u32;
+        13. + 5. * timefly_core::settlement::sites::seed_unit_at(seed, 0, 1) as f32
+    })
+}
+
 /// Whether a building's start date is not the year it was built, so that an early stop leaves it
 /// out.
 ///
