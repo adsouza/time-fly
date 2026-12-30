@@ -4,11 +4,13 @@
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
-use bevy_math::{Vec2, Vec3};
+use bevy_math::{Quat, Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::broadcast::{FLAT_FROM_CE, Programme, keys};
-use crate::patch::{Lamp, Patch, Surface as S, Tint, block, flat, mix, shade, skin, tint, turned};
+use crate::patch::{
+    Lamp, Patch, Surface as S, Tint, block, flat, mix, pillow, shade, skin, tint, turned,
+};
 use crate::people::{Perch, Table, To};
 use crate::style::{Dice, Style};
 
@@ -449,6 +451,31 @@ impl Maker<'_> {
             .push([v(x - s / 2.0, 0.0, at), v(x + s / 2.0, 0.5, at + s)]);
     }
 
+    /// A pillow round `middle`, `half` its size, turned by `roll` in its own plane and then leant
+    /// back by `lean` (radians) from upright.
+    fn pillow(&mut self, c: Tint, middle: Vec3, roll: f32, lean: f32, half: Vec3) {
+        let turn = Quat::from_rotation_x(-lean) * Quat::from_rotation_z(roll);
+        let sides = [turn * Vec3::X, turn * Vec3::Y];
+        pillow(S::Cloth, c, middle, sides, half, &mut self.out.patches);
+    }
+
+    /// A pillow against the back of a sofa or an armchair `w` wide: on a sofa between those who
+    /// sit at its ends, and in an armchair a small one behind its sitter.
+    fn throw_pillow(&mut self, w: f32, sofa: bool) {
+        let (half, thick, free) = if sofa {
+            (0.17, 0.075, (w / 2.0 - 0.86).max(0.0))
+        } else {
+            (0.14, 0.05, 0.06)
+        };
+        let x = self.dice.between(-free, free);
+        let (roll, lean) = (self.dice.between(-0.14, 0.14), self.dice.between(0.18, 0.3));
+        // Its foot on the seat, a little sunk in, and its back against the cushion behind it.
+        let y = SOFA_M + half * lean.cos();
+        let z = 0.355 + (half * lean.sin()).max(thick);
+        let c = self.cloth(1);
+        self.pillow(c, v(x, y, z), roll, lean, v(half, half, thick));
+    }
+
     /// A mattress with its cover and pillows on a frame `h` high.
     fn bedding(&mut self, w: f32, long: f32, h: f32, pillows: u32) {
         let (sheet, cover) = (tint(0xe9e4d8), self.cloth(0));
@@ -463,11 +490,13 @@ impl Maker<'_> {
         for k in 0..pillows {
             let each = (w - 0.12) / pillows as f32;
             let x = -w / 2.0 + 0.06 + each * k as f32;
-            self.block(
-                S::Cloth,
+            // Sunk a little into the mattress, and its top where a head lies.
+            self.pillow(
                 shade(sheet, 1.05),
-                [x + 0.03, h + 0.15, 0.1],
-                [x + each - 0.03, h + 0.27, 0.46],
+                v(x + each / 2.0, h + 0.2, 0.28),
+                0.0,
+                FRAC_PI_2,
+                v(each / 2.0 - 0.02, 0.2, 0.07),
             );
         }
         for k in 0..pillows {
@@ -1334,13 +1363,7 @@ fn seats(piece: Piece, m: &mut Maker) {
             }
             m.legs(wood, w - 0.1, 0.1, 0.68, 0.1, 0.05);
             if m.dice.chance(0.6) {
-                let b = m.cloth(1);
-                m.block(
-                    S::Cloth,
-                    b,
-                    [-w / 2.0 + 0.2, SOFA_M, 0.34],
-                    [-w / 2.0 + 0.52, 0.72, 0.46],
-                );
+                m.throw_pillow(w, piece == Piece::Sofa);
             }
             m.solid(w, [0.0, 0.55], [0.0, 0.86]);
             m.solid(w, [0.55, 0.88], [0.0, 0.26]);
@@ -3096,6 +3119,42 @@ mod tests {
         };
         let style = style(&place, seed);
         (make(Piece::Bathtub, &style, seed), style.tiling.wall.0)
+    }
+
+    /// A pillow leans on a sofa's back with its foot on the seat, beside whoever sits there.
+    #[test]
+    fn throw_pillows_leave_room_to_sit() {
+        let place = Place {
+            kit: "metro",
+            form: "porch_house",
+            part: WorldPart::NorthAmerica,
+            lat_lon: [40.7, -74.0],
+            year: YearCe(1991.0),
+        };
+        let mut found = 0;
+        for seed in 0..60 {
+            let style = style(&place, seed);
+            let sofa = make(Piece::Sofa, &style, seed);
+            // It has more patches than everything else, and comes last.
+            let Some(from) = sofa.patches.len().checked_sub(128) else {
+                continue;
+            };
+            found += 1;
+            let points = || sofa.patches[from..].iter().flat_map(|p| p.at);
+            assert!(
+                sofa.patches[from..]
+                    .iter()
+                    .all(|p| p.colour == style.cloth[1])
+            );
+            let low = points().map(|p| p.y).fold(f32::MAX, f32::min);
+            assert!((low - SOFA_M).abs() < 0.03, "{seed}: {low}");
+            let back = points().map(|p| p.z).fold(f32::MAX, f32::min);
+            assert!((back - 0.36).abs() < 0.03, "{seed}: {back}");
+            for perch in &sofa.perches {
+                assert!(points().all(|p| (p.x - perch.at.x).abs() > 0.18), "{seed}");
+            }
+        }
+        assert!((25..50).contains(&found), "{found}");
     }
 
     /// Every tub before 1955, and a few kept since, stands on claw feet clear of the floor, with
