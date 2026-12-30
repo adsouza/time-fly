@@ -343,6 +343,7 @@ mod singapore;
 mod stockholm;
 mod structures;
 mod sydney;
+mod tates;
 mod toronto;
 mod vancouver;
 mod washington_d_c;

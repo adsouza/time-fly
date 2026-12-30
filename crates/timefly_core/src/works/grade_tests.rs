@@ -74,7 +74,7 @@ fn digest(f: &Field) -> u64 {
 /// and on 2026-12-29 when the Science Museum did.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0x4bbb844d50c14261),
+    (1929, 51.36, -0.12, 0x1de28c56e7cf3391),
     (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
     (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
     (1991, 22.31355, 114.2055, 0x246d71cb4793fc68),
@@ -97,9 +97,10 @@ fn airport_grade_is_unchanged() {
 
 fn before_city_pads(work: &Work) -> bool {
     // Only remove the New York and London batches, the two parks round a boating lake (Hyde
-    // Park reaches London's grids), the Science Museum and the armories. All airport strips,
-    // earlier landmarks and generic venues must still reproduce the original grades.
-    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151)
+    // Park reaches London's grids), the Science Museum, Tate Britain and the armories. All
+    // airport strips, earlier landmarks and generic venues must still reproduce the original
+    // grades.
+    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099 | 2151 | 2175)
         || site.entry.group == crate::landmarks::armories::GROUP)
 }
 

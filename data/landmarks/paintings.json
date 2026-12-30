@@ -447,6 +447,118 @@
       "source": "https://commons.wikimedia.org/wiki/File:Grant_Wood_-_American_Gothic_-_Google_Art_Project.jpg",
       "licence": "public-domain",
       "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-cholmondeley-ladies",
+      "title": "The Cholmonde-Fly Ladies, a parody of a painting of about 1605 by an unknown British painter",
+      "author": "an unknown British painter; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:British_School_17th_century_-_The_Cholmondeley_Ladies_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-hogarth",
+      "title": "Self-Portrait in an Earwig, a parody of a painting of about 1735 by William Hogarth",
+      "author": "William Hogarth; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:William_Hogarth_-_Self-Portrait_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-hay-wain",
+      "title": "The Hay Wing, a parody of a painting of 1821 by John Constable",
+      "author": "John Constable; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:John_Constable_The_Hay_Wain.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-temeraire",
+      "title": "The Flying Temeraire, a parody of a painting of 1839 by J. M. W. Turner",
+      "author": "J. M. W. Turner; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-carnation-lily",
+      "title": "Carnation, Lily, Lily, Gnats, a parody of a painting of 1886 by John Singer Sargent",
+      "author": "John Singer Sargent; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Carnation,_Lily,_Lily,_Rose_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-lady-of-shalott",
+      "title": "The Lady of Shallows, a parody of a painting of 1888 by John William Waterhouse",
+      "author": "John William Waterhouse; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Lady_of_Shalott_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "tate-surprised",
+      "title": "Surprised! A Tiger Spiketail, a parody of a work of 1891 by Henri Rousseau",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-blue-horse",
+      "title": "The Blue Horsefly, a parody of a work of 1911 by Franz Marc",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-discs",
+      "title": "Simultaneous Eyes, a parody of a work of 1912 by Robert Delaunay",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-sunblind",
+      "title": "The Sunblind, with Fly, a parody of a work of 1914 by Juan Gris",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-architectonic",
+      "title": "Painterly Arthropodics, a parody of a work of 1916 by Lyubov Popova",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-red-wedge",
+      "title": "Swat Not the Red Wing, a parody of a work of 1919 by El Lissitzky",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-hebuterne",
+      "title": "Jeanne Hébuterne, Compound-Eyed, a parody of a work of 1919 by Amedeo Modigliani",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "tate-senecio",
+      "title": "Senec-eye-o, a parody of a work of 1922 by Paul Klee",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
     }
   ]
 }
