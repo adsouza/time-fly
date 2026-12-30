@@ -85,6 +85,8 @@ pub const ARM_M: f32 = 0.6;
 pub const LEG_M: f32 = 0.82;
 /// How thick (m) an arm is at the shoulder, the elbow and the wrist.
 const ARM_THICK_M: [f32; 3] = [0.057, 0.05, 0.036];
+/// How thick (m) a leg is at the hip, the knee and the ankle.
+const LEG_THICK_M: [f32; 3] = [0.09, 0.072, 0.054];
 
 /// How far off the straight line between two ends the joint of a limb this long is, toward `way`.
 pub fn bend(from: Vec3, to: Vec3, long: f32, way: Vec3) -> Vec3 {
@@ -143,13 +145,10 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
         from: hip,
         to: ankle,
         bend: bend(hip, ankle, LEG_M * size, way),
-        thick: [0.09, 0.072, 0.054].map(|r| r * size),
+        thick: LEG_THICK_M.map(|r| r * size),
     };
-    limb.draw(l.of(cloth), [0.0, clothes.legs], clothes.bulk);
-    if clothes.legs < 1.0 {
-        let bare = l.on(Surface::Skin, skin);
-        limb.draw(bare, [clothes.legs - 0.02, 1.0], -0.008);
-    }
+    let cover = (cloth, clothes.legs, clothes.bulk);
+    leg_between(l, &limb, cover, skin, [0.0, 1.0]);
     if clothes.boots > 0.0 {
         let top = 1.0 - clothes.boots;
         let boot = l.of(clothes.shoes);
@@ -160,6 +159,23 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
         }
     }
     shoe(l, ankle, limb.at(0.8), size, clothes.shoes);
+}
+
+/// A leg between two shares of it, in a `cloth` that covers a share and is so thick (m).
+fn leg_between(
+    l: &mut Layers,
+    limb: &Limb,
+    (cloth, share, bulk): (Rgb, f32, f32),
+    skin: Rgb,
+    [from, to]: [f32; 2],
+) {
+    if share > from {
+        limb.draw(l.of(cloth), [from, share.min(to)], bulk);
+    }
+    if share < to {
+        let bare = l.on(Surface::Skin, skin);
+        limb.draw(bare, [(share - 0.02).max(from), to], -0.008);
+    }
 }
 
 /// A round-toed shoe at `ankle`, whose shin comes from `shin`.
@@ -209,12 +225,12 @@ fn elbow_way(side: f32) -> Vec3 {
     Vec3::new(-0.35, -1.0, 0.55 * side)
 }
 
-/// Half an arm that moves by itself.
+/// Half an arm or a leg that moves by itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Bone {
-    /// From the shoulder to the elbow.
+    /// From the shoulder to the elbow, or from the hip to the knee.
     Upper,
-    /// From the elbow to the hand, with both.
+    /// From the elbow to the hand, with both; or from the knee to the ankle, with the knee.
     Fore,
 }
 
@@ -253,14 +269,53 @@ pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, 
     l.append_with(&half, |p| p - Vec3::X * from);
 }
 
-/// An arm that moves: where its ends are, and which way its elbow points.
+/// Half a leg, along `+x` from the joint it turns about: [`Elbow::place`] puts it on someone. The
+/// foot is apart: it lies on the ground however the shin is turned ([`flat_shoe`]). It has no boots.
+pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, Rgb)) {
+    let limb = Limb {
+        from: Vec3::ZERO,
+        to: Vec3::X * LEG_M * size,
+        bend: Vec3::ZERO,
+        thick: LEG_THICK_M.map(|r| r * size),
+    };
+    let dress = (clothes.trousers, clothes.legs, clothes.bulk);
+    let mut half = Layers::default();
+    let from = match which {
+        Bone::Upper => {
+            leg_between(&mut half, &limb, dress, skin, [0.0, 0.5]);
+            0.0
+        }
+        Bone::Fore => {
+            leg_between(&mut half, &limb, dress, skin, [0.5, 1.0]);
+            let (joint, thick) = (limb.to / 2.0, LEG_THICK_M[1] * size);
+            if clothes.legs > 0.5 {
+                let round = Vec3::splat(thick + clothes.bulk);
+                ball(half.of(clothes.trousers), joint, round, [5, 9]);
+            } else {
+                let bare = half.on(Surface::Skin, skin);
+                ball(bare, joint, Vec3::splat(thick - 0.008), [5, 9]);
+            }
+            joint.x
+        }
+    };
+    l.append_with(&half, |p| p - Vec3::X * from);
+}
+
+/// A shoe on level ground, about the ankle, its toe along `+x`, and the sock in it.
+pub fn flat_shoe(l: &mut Layers, size: f32, shoe_colour: Rgb, sock: Rgb) {
+    let ring = Vec3::Y * 0.09 * size;
+    crate::taper(l.of(sock), ring, Vec3::ZERO, 0.052 * size, 0.05 * size);
+    shoe(l, Vec3::ZERO, Vec3::Y, size, shoe_colour);
+}
+
+/// An arm or a leg that moves: where its ends are, and which way its elbow or its knee points.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Elbow {
     pub shoulder: Vec3,
     pub hand: Vec3,
     pub way: Vec3,
-    /// The size of whom it is on.
-    pub size: f32,
+    /// How long (m) it is, straight.
+    pub long: f32,
 }
 
 impl Elbow {
@@ -270,24 +325,34 @@ impl Elbow {
             shoulder: body * shoulder,
             hand,
             way: body.rotation * elbow_way(side),
-            size,
+            long: ARM_M * size,
+        }
+    }
+
+    /// The leg of someone of this `size` from a `hip` to an `ankle`, its knee bent toward `way`.
+    pub fn knee(hip: Vec3, ankle: Vec3, way: Vec3, size: f32) -> Self {
+        Elbow {
+            shoulder: hip,
+            hand: ankle,
+            way,
+            long: LEG_M * size,
         }
     }
 
     pub fn joint(&self) -> Vec3 {
-        let bent = bend(self.shoulder, self.hand, ARM_M * self.size, self.way);
+        let bent = bend(self.shoulder, self.hand, self.long, self.way);
         self.shoulder.midpoint(self.hand) + bent
     }
 
-    /// Where a [`bone`] of it goes, and how many times its length it is drawn: 1 but for an arm
-    /// that is too short, which stretches to its hand.
+    /// Where a [`bone`] or a [`leg_bone`] of it goes, and how many times its length it is drawn: 1
+    /// but for one that is too short, which stretches to its hand.
     pub fn place(&self, which: Bone) -> (Isometry3d, f32) {
         let joint = self.joint();
         let (from, to) = match which {
             Bone::Upper => (self.shoulder, joint),
             Bone::Fore => (joint, self.hand),
         };
-        let long = (to - from).length() / (0.5 * ARM_M * self.size);
+        let long = (to - from).length() / (0.5 * self.long);
         let turn = Quat::from_rotation_arc(Vec3::X, (to - from).normalize_or(Vec3::X));
         (Isometry3d::new(from, turn), long)
     }

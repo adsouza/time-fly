@@ -402,6 +402,10 @@ impl Feast {
         &self.carcass
     }
 
+    pub(super) fn walkers(&mut self) -> impl Iterator<Item = (&Build, &mut Mover)> {
+        self.feeders.iter_mut().map(|f| (&f.build, &mut f.mover))
+    }
+
     /// Each hunter's build, and where it is.
     pub fn feeders(&self) -> impl Iterator<Item = (&Build, &Mover)> {
         self.feeders.iter().map(|f| (&f.build, &f.mover))

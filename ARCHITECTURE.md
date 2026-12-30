@@ -67,7 +67,8 @@ The main components are listed below.
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
    surveyed buildings and roads it reads from the survey packs, street frontages, suburban
-   infill, factories, playgrounds, mapped roofs, golf courses and power lines. It has no ECS either; the shell's
+   infill, factories, playgrounds, mapped roofs, golf courses and power lines. `tennis` works out the
+   rallies on tennis courts and how the players move, as functions of time. It has no ECS either; the shell's
    `settlement` module streams the tiles, loads the survey packs as assets, and draws the
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
@@ -1236,6 +1237,13 @@ attention response starts a display (`wildlife::voices` maps each model to its v
 animals borrow a living relative's call, slowed for size), llamas spit, clawing bears rake
 bark, and each penguin colony's spot carries a din loop. Cue files load once the first region
 is shown, so the first dive doesn't compete with the globe's downloads.
+
+Every big animal that walks (from about 35 kg, `timefly_wildlife::weight`) is heard to tread:
+`roam::Party::take_footfalls` tells each foot as it lands, `wildlife::roaming` and
+`wildlife::aquatic` (crocodiles) send it as an `audio::Footfall`, and `audio::footfalls` plays a
+thud made in code for its kind of foot (pillar, hoof, pad or claw) and the weight on it: a sauropod's
+is deep and carries 260 m, a tiger's soft and heard from close by. A foot set down in water splashes,
+and at most ten steps sound at once.
 
 Vehicles carry loops: a train's engine chuffs, hums or drones at a rate that follows its speed
 and whistles, sounds its horn or rings its bell as it comes on (`railways::traffic`); cable

@@ -142,6 +142,7 @@ impl Plugin for SettlementPlugin {
                     solar::draw,
                     power::draw,
                     courts::draw,
+                    courts::players::come_and_go,
                     ads::billboards::draw,
                     kiosks::change,
                     marina::draw,
@@ -176,10 +177,15 @@ impl Plugin for SettlementPlugin {
                     .before(crate::scene::obstacles::ObstacleSystems),
             )
             .init_resource::<kiosks::KioskScreens>()
-            .add_systems(Update, ads::print_sheet)
+            .add_systems(Update, (ads::print_sheet, courts::players::sound))
             .add_systems(
                 PostUpdate,
-                (livestock::swish_tails, livestock::peck_heads, wind::turn)
+                (
+                    livestock::swish_tails,
+                    livestock::peck_heads,
+                    wind::turn,
+                    courts::players::play,
+                )
                     .before(bevy::transform::TransformSystems::Propagate),
             );
         add_settlement_systems(app);

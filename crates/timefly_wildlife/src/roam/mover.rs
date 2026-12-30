@@ -2,11 +2,12 @@
 //! faces and how fast it goes and turns ([`Mover`]).
 
 use super::gait::{Figure, Gait, Ground, Neck, Step, Stoop};
+use super::tread::{Footfall, loads};
 use super::{Range, paces, toward, way, wrapped};
 use crate::limbs::Limb;
 use crate::{
     BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, kangaroo, ornithischians,
-    spinosaur, theropods, zebras,
+    spinosaur, theropods, weight, zebras,
 };
 use bevy_math::DVec2;
 
@@ -22,6 +23,8 @@ pub struct Build {
     pub nose: f64,
     /// Half its breadth at the hips and shoulders.
     pub girth: f64,
+    /// What it weighs.
+    pub weight_kg: f32,
     /// How fast it walks (m/s) and the most it turns (radians/s).
     pub walk_mps: f64,
     pub turn_rps: f64,
@@ -104,6 +107,7 @@ impl Build {
                 horses::HORSE | zebras::ZEBRA => 0.32,
                 _ => 0.8 * f64::from(footprint(kind).2),
             } * size,
+            weight_kg: weight::kg(kind, scale)?,
             walk_mps: walk * slower,
             turn_rps: turn / slower,
             stride_m: stride * size,
@@ -124,6 +128,11 @@ impl Build {
         let tall = f64::from(self.limbs.iter().map(|l| l.hip.y).fold(0., f32::max));
         let hip = f64::from(self.limbs[0].hip.x) / tall;
         Some(stoop.reach(bow, hip) * tall * f64::from(self.scale))
+    }
+
+    /// How many legs it walks on.
+    pub(super) fn legs(&self) -> usize {
+        self.limbs.len()
     }
 
     /// Whether it hops.
@@ -369,6 +378,11 @@ impl Mover {
     /// Where it is in its stride, 0 to 1, and how much it is on the move.
     pub(super) fn beat(&self) -> (f64, f64) {
         self.gait.beat()
+    }
+
+    /// The steps it has taken since it was last asked, if it is heavy enough for them to be heard.
+    pub(super) fn take_footfalls(&mut self, build: &Build) -> Vec<Footfall> {
+        loads(build, self.gait.take_landed())
     }
 
     #[cfg(test)]

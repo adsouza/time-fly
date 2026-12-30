@@ -1,6 +1,7 @@
 //! Draws the nets, hoops, walls and fences of the mapped courts near the camera
 //! ([`timefly_settlement::courts`] models them): one mesh per colour a block, and one more for
-//! its netting, which has a texture of cords or wire with clear gaps between them.
+//! its netting, which has a texture of cords or wire with clear gaps between them. People are at
+//! tennis on some of them ([`players`]).
 
 use std::collections::{HashMap, HashSet};
 
@@ -20,6 +21,8 @@ use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::obstacles::SurveyObstacles;
 use crate::scene::{PlantView, TERRAIN_LAYER};
 use crate::textures::{TEXTURE_PX, linear_mip, mip_chain, rgba_layer, texture_array};
+
+pub(super) mod players;
 
 /// The blocks built near the camera, by their tile's entity and their index in the tile, and the
 /// materials: by colour, solid and netting.
@@ -115,6 +118,9 @@ fn build(
     ));
     if let Some(wall) = obstacles(courts) {
         parent.insert(SurveyObstacles::new(vec![wall]));
+    }
+    if let Some(playing) = players::playing(courts) {
+        parent.insert(playing);
     }
     let parent = parent.id();
     let netting = drawn

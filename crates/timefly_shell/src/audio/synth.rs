@@ -72,14 +72,14 @@ fn recipe(strike: Strike) -> (Vec<Partial>, f32, f32, f32) {
 }
 
 /// A small deterministic generator (xorshift32): the same seed makes the same noise.
-struct Noise(u32);
+pub(super) struct Noise(u32);
 
 impl Noise {
-    fn new(seed: u32) -> Self {
+    pub(super) fn new(seed: u32) -> Self {
         Self(seed.wrapping_mul(0x9E37_79B9) | 1)
     }
     /// Uniform in [-1, 1).
-    fn next(&mut self) -> f32 {
+    pub(super) fn next(&mut self) -> f32 {
         let mut x = self.0;
         x ^= x << 13;
         x ^= x >> 17;
@@ -185,7 +185,7 @@ fn swell(u: f32, peak: f32) -> f32 {
 
 /// Air rushing through a band whose centre glides from `from_hz` to `to_hz` (exponentially)
 /// over `len_s`, swelling to its loudest at `peak` of the way.
-fn rush(len_s: f32, from_hz: f32, to_hz: f32, peak: f32, seed: u32) -> Vec<f32> {
+pub(super) fn rush(len_s: f32, from_hz: f32, to_hz: f32, peak: f32, seed: u32) -> Vec<f32> {
     let n = (len_s * SAMPLE_RATE as f32) as usize;
     let mut noise = Noise::new(seed);
     let mut bp = BandPass {
@@ -216,7 +216,7 @@ fn click(hz: f32, tau_s: f32, seed: u32) -> Vec<f32> {
 }
 
 /// Adds `part` into `out` from `at_s`, growing `out` as needed.
-fn mix_in(out: &mut Vec<f32>, part: &[f32], at_s: f32, gain: f32) {
+pub(super) fn mix_in(out: &mut Vec<f32>, part: &[f32], at_s: f32, gain: f32) {
     let start = (at_s * SAMPLE_RATE as f32) as usize;
     if out.len() < start + part.len() {
         out.resize(start + part.len(), 0.0);
@@ -270,7 +270,13 @@ fn bubble(hz: f32, tau_s: f32) -> Vec<f32> {
 
 /// `count` bubbles between `from_s` and `to_s`, crowded toward the start, each `hz` or up to
 /// twice that: `(when (s), its samples, its level)`.
-fn bubbles(count: u32, from_s: f32, to_s: f32, hz: f32, seed: u32) -> Vec<(f32, Vec<f32>, f32)> {
+pub(super) fn bubbles(
+    count: u32,
+    from_s: f32,
+    to_s: f32,
+    hz: f32,
+    seed: u32,
+) -> Vec<(f32, Vec<f32>, f32)> {
     let mut noise = Noise::new(seed);
     let mut share = move || 0.5 + 0.5 * noise.next();
     (0..count)

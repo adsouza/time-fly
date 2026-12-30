@@ -52,10 +52,6 @@ pub struct SoundLoop {
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct Carried;
 
-/// The fewest seconds between two plays of one cue, so a herd that notices the fly together
-/// doesn't sound as one loud chord.
-const CUE_GAP_S: f64 = 0.6;
-
 /// At most this many loops sound at once, the loudest first.
 const MAX_LOOPS: usize = 6;
 
@@ -74,10 +70,25 @@ pub(super) struct Listener {
 }
 
 impl Listener {
+    /// One at `at_m` that faces north.
+    #[cfg(test)]
+    pub(super) fn at(at_m: DVec3) -> Self {
+        Self {
+            at_m,
+            right: Vec3::X,
+        }
+    }
+
     /// The level (dB) and pan of a voice at `at_m`, or `None` when it is out of hearing.
     pub(super) fn hears(&self, voice: Voice, at_m: DVec3) -> Option<(f32, f32)> {
+        let (db, pan) = self.hears_to(voice.reach_m(), at_m)?;
+        Some((db + voice.level_db, pan))
+    }
+
+    /// The same for anything at `at_m` that carries `reach_m`, at its level close by.
+    pub(super) fn hears_to(&self, reach_m: f32, at_m: DVec3) -> Option<(f32, f32)> {
         let toward = (at_m - self.at_m).as_vec3();
-        let db = mix::distance_db(toward.length(), voice.reach_m())? + voice.level_db;
+        let db = mix::distance_db(toward.length(), reach_m)?;
         Some((db, mix::pan(toward, self.right)))
     }
 }
@@ -136,7 +147,7 @@ impl CueBank {
     ) -> Option<Handle<AudioSource>> {
         let handles = self.handles.get(&cue)?;
         let (count, last) = self.played.get(&cue).copied().unwrap_or((0, f64::MIN));
-        if now_s - last < CUE_GAP_S {
+        if now_s - last < cue.gap_s() {
             return None;
         }
         let handle = handles.get(count as usize % handles.len())?;
