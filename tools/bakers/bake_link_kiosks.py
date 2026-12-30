@@ -2,7 +2,7 @@
 
     python3 tools/bakers/bake_link_kiosks.py CACHE
 
-writes `data/buildings/modern/link_kiosks.json`. CACHE is a folder of its own for the city's list
+writes `data/kiosks/link_kiosks.json`. CACHE is a folder of its own for the city's list
 (NYC Open Data, "LinkNYC Kiosk Locations"), which is fetched when it isn't there yet.
 
 - A row is `[latitude, longitude, year, make]`: degrees to 6 places, the year it was installed,
@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "tools/bake"))
 
 from timefly_bake.log import configure, traced  # noqa: E402
 
-OUT = ROOT / "data/buildings/modern/link_kiosks.json"
+OUT = ROOT / "data/kiosks/link_kiosks.json"
 URL = "https://data.cityofnewyork.us/resource/s4kf-3yrf.json?boro=Manhattan&$limit=5000"
 MAKES = {"Link1.0": "kiosk", "Link5G_Ad": "tower", "Link5G_NonAd": "bare-tower"}
 STANDING = {"Live", "Removed Pending Reinstall"}

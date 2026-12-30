@@ -39,8 +39,8 @@ struct Empire {
 }
 
 static EMPIRES: LazyLock<(f64, Vec<Empire>)> = LazyLock::new(|| {
-    let baked: Baked = serde_json::from_str(include_str!(
-        "../../../../data/culture/political/empires.json"
+    let baked: Baked = serde_json::from_str(crate::packed::packed_text!(
+        "culture/political/empires.json"
     ))
     .expect("baked empire borders");
     let empires = baked

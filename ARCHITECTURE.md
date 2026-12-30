@@ -1147,6 +1147,17 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   or its places on the bank. The shell looks at the tiles near the camera a few at a time, draws the
   parties and moves them aside for boats. A park's pond is drawn flat on a plane that touches the
   Earth at the park's middle, so `Ponds::level_m` raises its ducks with it toward the park's ends.
+- **Hippos** (the shell's `wildlife::hippos`): the core's `fauna::hippos` gives each tile of 240 m at
+  most one pod in a pool of a lake or a slow river, and each hippo's pose twice over, as a function
+  of the clock: at rest in the water, and dancing on the bed. The shell draws the first from above.
+  Once the fly is the nymph under the water it eases them into the second, on the bed that `Waters`
+  tells, and moves them aside for the nymph. It lists the pods' pools in `application::dive`'s
+  `ClearPools`, and the dive's step clears the water's murk there, or the dance would be hidden.
+- **Monkeys** (the shell's `wildlife::monkeys`): the core's `fauna::monkeys` says which kinds live at
+  a place and year. Each tile of trees keeps its troops: `timefly_wildlife::monkeys::route` strings a
+  liana between trees whose trunks are bare at one height (`meshes::climb` gives their wood) with
+  nothing in the way, and poses each monkey as it swings from grip to grip. The arms reach the grips
+  by bending at the elbow (`monkeys::placed`).
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

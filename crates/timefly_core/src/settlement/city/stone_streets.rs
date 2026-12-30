@@ -34,8 +34,8 @@ fn read(raw: &[u8]) -> Option<Box<[u32]>> {
 }
 
 static KEYS: LazyLock<Box<[u32]>> = LazyLock::new(|| {
-    read(include_bytes!(
-        "../../../../../data/roads/modern/stone-streets.bin"
+    read(crate::packed::packed_bytes!(
+        "roads/modern/stone-streets.bin"
     ))
     .expect("the stone streets")
 });

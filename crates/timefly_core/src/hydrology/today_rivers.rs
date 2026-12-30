@@ -192,7 +192,7 @@ pub fn small_course_stamp() -> u64 {
     [
         curated_json().as_bytes(),
         today_rivers_json().as_bytes(),
-        PAST_RIVERS_JSON.as_bytes(),
+        past_rivers_json().as_bytes(),
         LAKE_MAP,
         CANAL_LAKES_JSON.as_bytes(),
         RESERVOIR_LAKES,
@@ -778,7 +778,9 @@ pub fn shipped_today_rivers() -> &'static [TodayRiver] {
 }
 
 /// The shipped past courses' JSON (`data/hydrology/rivers_past.json`).
-pub const PAST_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_past.json");
+pub fn past_rivers_json() -> &'static str {
+    crate::packed::packed_text!("hydrology/rivers_past.json")
+}
 
 /// A course that ran only for a span of the past: a river's bed since abandoned, or a channel
 /// since dried, such as the Ravi beside Harappa or the Hakra through Cholistan. Where the terrain
@@ -1066,7 +1068,7 @@ fn past_river_from(r: &Value) -> Result<PastRiver, Fault> {
 /// The shipped past courses, parsed once. Its tests guarantee it parses.
 pub fn shipped_past_rivers() -> &'static [PastRiver] {
     static RIVERS: OnceLock<Vec<PastRiver>> = OnceLock::new();
-    RIVERS.get_or_init(|| parse_past_rivers(PAST_RIVERS_JSON).expect("the past rivers parse"))
+    RIVERS.get_or_init(|| parse_past_rivers(past_rivers_json()).expect("the past rivers parse"))
 }
 
 /// How each shipped past course fits the table an era of the hybrid (`hybrid`) or of the

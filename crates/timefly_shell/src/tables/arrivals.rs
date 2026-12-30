@@ -86,7 +86,7 @@ impl Arrivals {
 }
 
 /// Folders under `data/` and what the tables in them hold, the first that fits.
-const PARTS: [(&str, &str); 17] = [
+const PARTS: [(&str, &str); 18] = [
     ("hydrology/ohm/", "Old canals and rivers"),
     ("hydrology/", "Rivers, lakes and shores"),
     ("terrain/", "Hills and valleys"),
@@ -96,6 +96,7 @@ const PARTS: [(&str, &str); 17] = [
     ("landmarks/", "Landmarks"),
     ("buildings/", "Buildings"),
     ("streetcars/", "Streetcars"),
+    ("aerialways/", "Cable cars"),
     ("roads/", "Roads"),
     ("railways/", "Railways"),
     ("osm/history/", "Old streets"),

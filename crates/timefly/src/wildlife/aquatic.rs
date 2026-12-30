@@ -71,11 +71,11 @@ enum Part {
     Tail(Animal),
     /// One of a plesiosaur's four flippers, beating ([`flipper_turn`]).
     Flipper(usize),
-    /// The next joints of a water monitor's long tail ([`monitor::link_turn`]).
-    Link(usize),
-    /// A water monitor's tongue, flicking out ([`monitor::flick`]).
-    Tongue,
-    /// One of a crocodilian's or a water monitor's four legs, stepping ([`leg_turn`]).
+    /// The next joints of a monitor's long tail ([`monitor::link_turn`]).
+    Link(Animal, usize),
+    /// A monitor's tongue, flicking out ([`monitor::flick`]).
+    Tongue(Animal),
+    /// One of a crocodilian's or a monitor's four legs, stepping ([`leg_turn`]).
     Leg(Animal, usize),
     Spray,
     Foam,
@@ -96,7 +96,7 @@ enum Swing {
 fn tail(animal: Animal) -> (f32, Swing, f32, f32) {
     match animal {
         Animal::Alligator | Animal::Crocodile => (-0.7, Swing::Sweep, 0.12, 3.2),
-        Animal::WaterMonitor => (monitor::JOINTS[0], Swing::Sweep, 0.2, 1.6),
+        Animal::WaterMonitor | Animal::NileMonitor => (monitor::JOINTS[0], Swing::Sweep, 0.2, 1.6),
         Animal::Shark | Animal::Megalodon => (-0.75, Swing::Sweep, 0.2, 1.7),
         Animal::Basilosaurus => (-3.0, Swing::Flukes, 0.1, 3.4),
         Animal::Plesiosaur => (-1.5, Swing::Sweep, 0.07, 3.6),
@@ -176,7 +176,7 @@ const LEG_ROOTS: [Vec3; 4] = [
     Vec3::new(-0.34, 0., -0.12),
 ];
 fn leg_roots(animal: Animal) -> [Vec3; 4] {
-    if animal == Animal::WaterMonitor {
+    if monitor(animal) {
         monitor::LEG_ROOTS
     } else {
         LEG_ROOTS
@@ -206,7 +206,7 @@ pub(super) fn leg(k: usize) -> Builder {
 
 #[cfg(test)]
 fn leg_of(animal: Animal, k: usize) -> Builder {
-    if animal == Animal::WaterMonitor {
+    if monitor(animal) {
         monitor::leg(k)
     } else {
         leg(k)
@@ -261,7 +261,7 @@ impl Split {
 fn length_m(animal: Animal) -> f32 {
     match animal {
         Animal::Alligator | Animal::Crocodile => 2.7,
-        Animal::WaterMonitor => 2.0,
+        Animal::WaterMonitor | Animal::NileMonitor => 2.0,
         Animal::Shark => 3.7,
         Animal::Megalodon => 15.0,
         Animal::Basilosaurus => 17.0,
@@ -312,7 +312,7 @@ pub(super) fn sections(animal: Animal) -> Vec<[f32; 4]> {
             [1.08, 0.04, 0.05, 0.113],
             [1.14, 0.045, 0.043, 0.078],
         ],
-        Animal::WaterMonitor => &monitor::SECTIONS,
+        Animal::WaterMonitor | Animal::NileMonitor => &monitor::SECTIONS,
         Animal::Basilosaurus => &[
             [-8.6, 0., 0.06, 0.11],
             [-6., 0.13, 0.31, 0.34],
@@ -393,7 +393,7 @@ pub(super) fn sections(animal: Animal) -> Vec<[f32; 4]> {
 
 /// An animal's body ahead of its tail's joint, and its tail ([`tail`]).
 pub(super) fn body_parts(animal: Animal) -> [Builder; 2] {
-    if animal == Animal::WaterMonitor {
+    if monitor(animal) {
         return monitor::body_parts();
     }
     let sections = sections(animal);
@@ -419,7 +419,7 @@ pub(super) fn body_parts(animal: Animal) -> [Builder; 2] {
     match animal {
         Animal::Alligator | Animal::Crocodile => crocodilian_details(&mut b, animal),
         // Its own ([`monitor`]).
-        Animal::WaterMonitor => {}
+        Animal::WaterMonitor | Animal::NileMonitor => {}
         Animal::Basilosaurus => {
             for side in [-1., 1.] {
                 b.fin([
@@ -637,11 +637,16 @@ fn countershaded(b: &Builder, colour: Color, belly: f32) -> Mesh {
     mesh
 }
 
+/// Whether an animal is one of the monitors that live by water ([`monitor`]).
+fn monitor(animal: Animal) -> bool {
+    matches!(animal, Animal::WaterMonitor | Animal::NileMonitor)
+}
+
 /// Whether an animal is a reptile that walks, with scales ([`scales`]).
 fn scaly(animal: Animal) -> bool {
     matches!(
         animal,
-        Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor
+        Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor | Animal::NileMonitor
     )
 }
 
@@ -669,18 +674,18 @@ fn skin_material(animal: Animal, scales: &PaintImages) -> StandardMaterial {
 
 /// The meshes of an animal's body, its tail, and what else of it moves by itself.
 fn meshes_of(animal: Animal) -> Vec<(Part, Mesh)> {
-    if animal == Animal::WaterMonitor {
-        let mut parts = vec![(Part::Body(animal), monitor::body())];
+    if monitor(animal) {
+        let mut parts = vec![(Part::Body(animal), monitor::body(animal))];
         parts.extend((0..monitor::JOINTS.len()).map(|k| {
             let part = if k == 0 {
                 Part::Tail(animal)
             } else {
-                Part::Link(k)
+                Part::Link(animal, k)
             };
-            (part, monitor::link(k))
+            (part, monitor::link(animal, k))
         }));
-        parts.push((Part::Tongue, monitor::tongue()));
-        parts.extend((0..4).map(|k| (Part::Leg(animal, k), monitor::leg_mesh(k))));
+        parts.push((Part::Tongue(animal), monitor::tongue()));
+        parts.extend((0..4).map(|k| (Part::Leg(animal, k), monitor::leg_mesh(animal, k))));
         return parts;
     }
     let [front, rear] = body_parts(animal);
@@ -712,7 +717,7 @@ pub fn sheet(images: &mut Assets<Image>) -> Vec<(String, Vec<(Mesh, StandardMate
         let placed = |(part, mesh): (Part, Mesh)| {
             let root = match part {
                 Part::Leg(_, k) => leg_roots(animal)[k],
-                Part::Tongue => monitor::TONGUE_ROOT,
+                Part::Tongue(_) => monitor::TONGUE_ROOT,
                 Part::Flipper(k) => FLIPPER_ROOTS[k],
                 _ => Vec3::ZERO,
             };
@@ -724,10 +729,11 @@ pub fn sheet(images: &mut Assets<Image>) -> Vec<(String, Vec<(Mesh, StandardMate
     ANIMALS.into_iter().map(model).collect()
 }
 
-const ANIMALS: [Animal; 12] = [
+const ANIMALS: [Animal; 13] = [
     Animal::Crocodile,
     Animal::Alligator,
     Animal::WaterMonitor,
+    Animal::NileMonitor,
     Animal::Megalodon,
     Animal::Basilosaurus,
     Animal::Plesiosaur,
@@ -745,6 +751,7 @@ fn colour(animal: Animal) -> Srgba {
         Animal::Crocodile => Srgba::rgb(0.33, 0.30, 0.18),
         Animal::Alligator => Srgba::rgb(0.20, 0.25, 0.14),
         Animal::WaterMonitor => Srgba::rgb(0.23, 0.20, 0.13),
+        Animal::NileMonitor => Srgba::rgb(0.31, 0.31, 0.19),
         Animal::Megalodon => Srgba::rgb(0.19, 0.26, 0.31),
         Animal::Basilosaurus => Srgba::rgb(0.32, 0.37, 0.38),
         Animal::Plesiosaur => Srgba::rgb(0.30, 0.31, 0.24),
@@ -764,7 +771,7 @@ fn colour(animal: Animal) -> Srgba {
 pub fn look(animal: Animal) -> marks::Look {
     let (half_len_m, half_width_m) = match animal {
         Animal::Alligator | Animal::Crocodile => (1.35, 0.22),
-        Animal::WaterMonitor => (1.0, 0.11),
+        Animal::WaterMonitor | Animal::NileMonitor => (1.0, 0.11),
         Animal::Shark => (1.7, 0.29),
         Animal::Megalodon => (1.7 * 4.2, 0.29 * 4.2),
         Animal::Basilosaurus => (8.5, 0.73),
@@ -788,7 +795,7 @@ pub fn look(animal: Animal) -> marks::Look {
 
 /// A diving animal's shape under the water, for where its dash has faded but the animal is down
 /// out of sight ([`super::marks`]): its body's full size at any distance, dark and see-through.
-/// None for crocodiles, alligators and water monitors, which never dive.
+/// None for crocodiles, alligators and monitors, which never dive.
 pub fn under(animal: Animal) -> Option<marks::Look> {
     if scaly(animal) {
         return None;
@@ -810,7 +817,7 @@ pub const UNDER_WATER: Srgba = Srgba::new(0.03, 0.08, 0.11, 0.45);
 pub fn submerged(animal: Animal, height: f64) -> f64 {
     let back = match animal {
         Animal::Alligator | Animal::Crocodile => 0.155,
-        Animal::WaterMonitor => 0.085,
+        Animal::WaterMonitor | Animal::NileMonitor => 0.085,
         Animal::Shark => -0.04,
         Animal::Megalodon => -0.04 * 4.2,
         Animal::Basilosaurus => 0.84,
@@ -993,7 +1000,7 @@ struct School {
     walks: HashMap<u32, Option<(ShoreWalk, f64)>>,
 }
 
-/// How near (m) an alligator, a crocodile or a water monitor is before its walk is laid.
+/// How near (m) an alligator, a crocodile or a monitor is before its walk is laid.
 const WALK_LAID_M: f64 = 300.;
 
 impl School {
@@ -1070,17 +1077,17 @@ fn transform(
     };
     let yaw = Quat::from_rotation_y((-p.heading.y).atan2(p.heading.x) as f32);
     match part {
-        Part::Body(kind) | Part::Tail(kind) | Part::Leg(kind, _) if kind == animal => Some(
-            body_transform(part, animal, &p, (&at, camera, yaw), (index, t)),
-        ),
-        Part::Tongue if monitor::flick(index, t) <= 0. => None,
-        Part::Link(_) | Part::Tongue if animal == Animal::WaterMonitor => Some(body_transform(
-            part,
-            animal,
-            &p,
-            (&at, camera, yaw),
-            (index, t),
-        )),
+        Part::Tongue(_) if monitor::flick(index, t) <= 0. => None,
+        Part::Body(kind)
+        | Part::Tail(kind)
+        | Part::Leg(kind, _)
+        | Part::Link(kind, _)
+        | Part::Tongue(kind)
+            if kind == animal =>
+        {
+            let placing = (&at as _, camera, yaw);
+            Some(body_transform(part, animal, &p, placing, (index, t)))
+        }
         Part::Flipper(_) if animal == Animal::Plesiosaur => Some(body_transform(
             part,
             animal,
@@ -1116,9 +1123,9 @@ fn body_transform(
         .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
         .with_scale(Vec3::splat(scale));
     match part {
-        Part::Tail(Animal::WaterMonitor) => body * monitor::link_transform(0, index, t, &p.walk),
-        Part::Link(k) => body * monitor::link_transform(k, index, t, &p.walk),
-        Part::Tongue => body * monitor::tongue_transform(index, t),
+        Part::Tail(kind) if monitor(kind) => body * monitor::link_transform(0, index, t, &p.walk),
+        Part::Link(_, k) => body * monitor::link_transform(k, index, t, &p.walk),
+        Part::Tongue(_) => body * monitor::tongue_transform(index, t),
         Part::Tail(_) => {
             let joint = Vec3::X * tail(animal).0;
             let swing = Transform::from_translation(joint)
@@ -1141,7 +1148,9 @@ fn body_transform(
 /// The foam an animal breaking the surface stirs, by its size; none round one that walks in.
 fn foam_transform(animal: Animal, p: &Pose, (at, camera, yaw): Placing) -> Option<Transform> {
     let size = match animal {
-        Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor => return None,
+        Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor | Animal::NileMonitor => {
+            return None;
+        }
         Animal::Whale | Animal::Basilosaurus | Animal::Megalodon | Animal::Mosasaur => 0.5,
         Animal::Plesiosaur => 0.3,
         Animal::Shark => 0.23,
@@ -1245,9 +1254,9 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        // Twelve bodies with their tails, a plesiosaur's flippers, two crocodilians' legs, a water
-        // monitor's legs, tongue and the rest of its tail, the spray and the foam.
-        assert_eq!(q.iter(world).count(), 45 * CAP);
+        // Thirteen bodies with their tails, a plesiosaur's flippers, two crocodilians' legs, two
+        // monitors' legs, tongues and the rest of their tails, the spray and the foam.
+        assert_eq!(q.iter(world).count(), 54 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
         let mut parts = world.query::<(&Slot, Option<&super::super::Body>)>();
         for (slot, body) in parts.iter(world) {

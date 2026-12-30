@@ -90,7 +90,7 @@ impl Build {
         let stride = match step.hop {
             // It springs farther than its legs reach.
             Some(_) => step.span * tall,
-            None => (step.span * reach / step.duty).min(if biped { 1.5 } else { 1.1 } * tall),
+            None => (step.span * reach / step.duty).min(step.longest * tall),
         };
         let (tail, nose) = clearance_ends(kind);
         Some(Self {
@@ -379,7 +379,7 @@ impl Mover {
     /// How it stands on `ground`, to be drawn.
     pub fn figure(&self, build: &Build, ground: &Ground) -> Figure {
         let mut figure = self.gait.figure(build, self.at, self.heading, ground);
-        figure.gaze = -self.gaze as f32;
+        figure.gaze -= self.gaze as f32;
         figure.gape = self.gape as f32;
         figure.holds = self.holds as f32;
         figure

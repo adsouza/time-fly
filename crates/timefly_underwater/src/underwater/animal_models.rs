@@ -16,6 +16,7 @@ use super::hunters::{hammerhead, swordfish};
 use super::manatee::manatee;
 use super::manta::{self, manta};
 use super::octopus::{self, octopus};
+use super::platypus::platypus;
 use super::sea_star::{self, sea_star};
 use super::seahorse::{self, seahorse};
 
@@ -95,6 +96,7 @@ pub(super) fn scales(kind: Swimmer) -> Option<Scales> {
         | Swimmer::MantaRay
         | Swimmer::Octopus
         | Swimmer::Manatee
+        | Swimmer::Platypus
         | Swimmer::Swordfish
         | Swimmer::Hammerhead
         | Swimmer::CombJelly
@@ -361,6 +363,15 @@ pub(super) fn add(whole: &mut Mesh, part: &Mesh) {
     whole.merge(part).expect("the parts share their attributes");
 }
 
+/// A perch's bars and red fins.
+fn perch_paint(p: Vec3, n: Vec3) -> Vec3 {
+    let body = shaded(Vec3::new(0.13, 0.16, 0.045), CREAM, n);
+    let bar = bump(1.7 * ((9.0 * p.x).sin().abs() - 1.0)) * (0.6 + p.y * 4.0).clamp(0.0, 1.0);
+    let red = Vec3::new(0.48, 0.10, 0.03);
+    let fins = if p.x < -0.66 || p.y < -0.30 { 0.8 } else { 0.0 };
+    body.lerp(BLACK * 2.0, 0.85 * bar).lerp(red, fins)
+}
+
 /// The model of `kind` in its `coat`th colouring.
 pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
     let long = kind.long_m();
@@ -396,14 +407,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
                 ..shape(0.33, 0.17, 0.62)
             },
             true,
-            |p, n| {
-                let body = shaded(Vec3::new(0.13, 0.16, 0.045), CREAM, n);
-                let bar =
-                    bump(1.7 * ((9.0 * p.x).sin().abs() - 1.0)) * (0.6 + p.y * 4.0).clamp(0.0, 1.0);
-                let red = Vec3::new(0.48, 0.10, 0.03);
-                let fins = if p.x < -0.66 || p.y < -0.30 { 0.8 } else { 0.0 };
-                body.lerp(BLACK * 2.0, 0.85 * bar).lerp(red, fins)
-            },
+            perch_paint,
         ),
         Swimmer::Carp => fish(
             &Fish {
@@ -472,6 +476,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::MantaRay => manta(coat, long),
         Swimmer::Octopus => octopus(coat, long),
         Swimmer::Manatee => manatee(long),
+        Swimmer::Platypus => platypus(long),
         Swimmer::Swordfish => swordfish(long),
         Swimmer::Hammerhead => hammerhead(long),
         Swimmer::CombJelly => comb_jelly(long),

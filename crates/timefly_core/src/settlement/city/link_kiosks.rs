@@ -1,7 +1,7 @@
 //! Manhattan's LinkNYC kiosks (Tony, 2026-12-29: "Add the LinkNYC kiosks/terminals to the
 //! sidewalks of Manhattan"): the city's own list of where each stands and since when.
 //!
-//! `data/buildings/modern/link_kiosks.json` (`tools/bakers/bake_link_kiosks.py`) holds 1,227: 1,207
+//! `data/kiosks/link_kiosks.json` (`tools/bakers/bake_link_kiosks.py`) holds 1,227: 1,207
 //! slabs of the first make, from the end of 2015 on, and 20 of the tall 5G towers from 2022 on.
 
 use std::sync::LazyLock;
@@ -37,7 +37,7 @@ struct Row(f64, f64, i32, LinkMake);
 
 /// From south to north.
 static ROWS: LazyLock<Vec<Row>> = LazyLock::new(|| {
-    let table = include_str!("../../../../../data/buildings/modern/link_kiosks.json");
+    let table = include_str!("../../../../../data/kiosks/link_kiosks.json");
     serde_json::from_str(table).expect("the LinkNYC kiosks")
 });
 

@@ -427,7 +427,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `globe` | globe sampling: rotations, endpoints, the visible surface | cube, formats, geo, geodynamics, surface |
 | `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, formats, geodynamics, globe, packed, surface, table_read |
 | `aviation` | dated landing areas and movement windows | shared, packed, region |
-| `falls` | the great waterfalls: surveyed ground, rivers and falling water, by date | shared, region, table_read |
+| `falls` | the great waterfalls: surveyed ground, rivers and falling water, by date | shared, packed, region, table_read |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, lookup, packed, region, surface, table_read, work |
 | `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region, table_read |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, packed, region, sha256 |

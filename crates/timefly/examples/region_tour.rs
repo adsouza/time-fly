@@ -150,6 +150,13 @@
 //! from the way its first duck faces (default 60), and holds them as they are at `T` seconds
 //! (default 0).
 //!
+//! `--hippo=D[,AZ[,K[,T]]]` does the same for the `K`th nearest pod of hippos; with `--under=M` the
+//! nymph is held `M` metres under the water there, where they dance.
+//!
+//! `--monkey=D[,AZ[,K[,T]]]` does the same for the leader of the `K`th nearest troop of monkeys, `AZ`
+//! degrees round from the way it goes (default 80), and holds them `T` seconds past the middle of
+//! its way. The fly winds out from the region's middle until it finds a pod or a troop.
+//!
 //! `--squirrel=D[,AZ[,K[,T]]]` does the same for the `K`th nearest gap that squirrels leap, `AZ`
 //! degrees round from the way they go (default 90, side-on), and holds them `T` seconds past the
 //! middle of the leap (default 0). The fly must start within some 80 m of the gap.
@@ -387,7 +394,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
-use timefly::application::dive::{DiveState, WaterHere, Waters};
+use timefly::application::dive::{ClearPools, DiveState, WaterHere, Waters};
 use timefly::application::flight::CAMERA_START_ALTITUDE_M;
 use timefly::application::view::Canals;
 use timefly::args::{
@@ -3246,6 +3253,10 @@ enum Quarry {
     Kiosk(usize),
     /// A party of ducks, and the time (s) it is held at.
     Ducks(Flotilla, f64),
+    /// The nearest pod of hippos but so many, and the time (s) it is held at.
+    Hippos(usize, f64),
+    /// The nearest troop of monkeys but so many, and how long (s) past the middle of its way.
+    Monkeys(usize, f32),
     /// The nearest leap but so many, and how long (s) past its middle.
     Squirrel(usize, f32),
     /// Somebody's head, the nearest but so many ([`follow_person`]).
@@ -3277,13 +3288,15 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 7] = [
+    const FLAGS: [&str; 9] = [
         "--person=",
         "--flock=",
         "--dumpster=",
         "--climber=",
         "--kiosk=",
         "--duck=",
+        "--hippo=",
+        "--monkey=",
         "--squirrel=",
     ];
     let ours = |a: &String| FLAGS.iter().any(|f| a.starts_with(f));
@@ -3297,7 +3310,8 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
              --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], \
              --kiosk=<metres>[,<degrees>[,<k>]], \
              --person=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
-             kind>[,<s>]]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
+             kind>[,<s>]]] or --hippo, --monkey or \
+             --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
         )
     };
     let (name, values) = flag.split_once('=').ok_or_else(bad)?;
@@ -3329,10 +3343,14 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
             let held = which.zip(number(3, Some(0.0)));
             (4, 60.0, held.map(|(which, t)| Quarry::Ducks(which, t)))
         }
-        _ => {
-            let past = number(3, Some(0.0));
-            let leap = nth().zip(past);
-            (4, 90.0, leap.map(|(k, s)| Quarry::Squirrel(k, s as f32)))
+        other => {
+            let held = nth().zip(number(3, Some(0.0)));
+            let (usual_deg, quarry): (f64, fn(usize, f64) -> Quarry) = match other {
+                "--hippo" => (60.0, Quarry::Hippos),
+                "--monkey" => (80.0, |k, s| Quarry::Monkeys(k, s as f32)),
+                _ => (90.0, |k, s| Quarry::Squirrel(k, s as f32)),
+            };
+            (4, usual_deg, held.map(|(k, s)| quarry(k, s)))
         }
     };
     let round = number(1, Some(usual_deg));
@@ -3358,14 +3376,19 @@ fn nearest_sight(seen: impl Iterator<Item = QuarrySight>, k: usize) -> Option<Qu
     seen.into_iter().nth(k)
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn follow_flock(
     mut commands: Commands,
     mut follow: ResMut<FlockFollow>,
     real: Res<Time<Real>>,
-    settlements: Option<Res<SettlementTiles>>,
-    rounds: Query<&timefly::SquirrelRounds>,
-    ducks: Option<Res<timefly::Ducks>>,
+    (settlements, scene): (Option<Res<SettlementTiles>>, Option<Res<TerrainScene>>),
+    (rounds, bands): (
+        Query<&timefly::SquirrelRounds>,
+        Query<&timefly::MonkeyBands>,
+    ),
+    (ducks, hippos): (Option<Res<timefly::Ducks>>, Option<Res<timefly::Hippos>>),
     fly: Option<ResMut<FlyState>>,
+    mut waited: Local<u32>,
 ) {
     use timefly_core::settlement::city::wire_birds::wire_birds;
     use timefly_settlement::street_detail::Piece;
@@ -3378,16 +3401,25 @@ fn follow_flock(
             spec.snapshot == follow.region.snapshot
                 && spec.center.0.distance(follow.region.era_dir.0) < 1e-4
         };
-        let settled = settlements.as_deref().filter(|s| s.settled());
-        let Some((tiles, source)) = settled
-            .and_then(|s| s.source().map(|source| (s, source)))
-            .filter(|(_, s)| ours(&s.grid.spec))
-        else {
-            return;
+        // Wild animals need no town.
+        let wild = matches!(follow.quarry, Quarry::Hippos(..) | Quarry::Monkeys(..));
+        let settled = settlements
+            .as_deref()
+            .filter(|s| s.settled())
+            .and_then(|s| s.source().map(|source| (s, &*source.grid)))
+            .filter(|_| !wild);
+        let grid = match (settled, scene.as_deref()) {
+            (Some((_, grid)), _) => grid,
+            (None, Some(scene)) if wild => &scene.grid,
+            _ => return,
         };
-        let spec = &source.grid.spec;
-        let chunks = tiles
-            .shown()
+        if !ours(&grid.spec) {
+            return;
+        }
+        let spec = &grid.spec;
+        let chunks = settled
+            .into_iter()
+            .flat_map(|(tiles, _)| tiles.shown())
             .flat_map(|(_, tile)| tile.layout.survey.chunks.values());
         let facing = |yaw: f32| Quat::from_rotation_y(yaw) * Vec3::X;
         let sight = match follow.quarry {
@@ -3440,6 +3472,23 @@ fn follow_flock(
                 };
                 nearest_sight(parties.filter_map(|p| which.sight(p, t)), k)
             }
+            Quarry::Hippos(k, t) => {
+                commands.insert_resource(timefly::HoldHippos(t));
+                let pods = hippos.iter().flat_map(|h| h.pods());
+                let sights = pods.map(|pod| {
+                    let faces = pod.rests(0, t).turn.as_quat() * Vec3::X;
+                    (pod.home, faces, 0.3)
+                });
+                nearest_sight(sights, k)
+            }
+            Quarry::Monkeys(k, past) => {
+                commands.insert_resource(timefly::HoldMonkeys(past));
+                let troops = bands.iter().flat_map(|b| &b.0).map(|band| {
+                    let (at, ahead) = band.midway(past);
+                    (at, ahead, -0.05)
+                });
+                nearest_sight(troops, k)
+            }
             Quarry::Squirrel(k, past) => {
                 commands.insert_resource(timefly::HoldSquirrels(past));
                 let leaps = rounds.iter().flat_map(|r| &r.0).map(|round| {
@@ -3451,6 +3500,19 @@ fn follow_flock(
             Quarry::Person(_) => None,
         };
         let Some((at, faces, steep)) = sight else {
+            // Wild animals are only looked for near the fly: it winds out from the middle.
+            let every = match follow.quarry {
+                Quarry::Hippos(..) => 12,
+                Quarry::Monkeys(..) => 90,
+                _ => return,
+            };
+            *waited += 1;
+            if (*waited).is_multiple_of(every) {
+                let place = f64::from(*waited / every);
+                let to = DVec2::from_angle(2.4 * place) * 170.0 * place.sqrt();
+                let ground_m = f64::from(timefly_core::terrain::blended_height_m(grid, to.x, to.y));
+                fly.pos_m = DVec3::new(to.x, ground_m + 30.0, to.y);
+            }
             return;
         };
         let turn = f64::from((-faces.z).atan2(faces.x)) - follow.azimuth_deg.to_radians();
@@ -4301,11 +4363,14 @@ fn along_water(waters: &Waters, at: DVec2, depth_m: f64) -> f32 {
     ways.max_by_key(|yaw| open(*yaw)).unwrap_or(0.0) as f32
 }
 
-/// `--under` with `--boat`: the nymph held that deep where [`follow_boat`] holds the fly.
-fn dive_by_boat(
+/// `--under` with `--boat` or `--hippo`: the nymph held that deep where [`follow_boat`] or
+/// [`follow_flock`] holds the fly.
+fn dive_beside(
     view: Res<UnderView>,
-    follow: Res<BoatFollow>,
+    boat: Option<Res<BoatFollow>>,
+    flock: Option<Res<FlockFollow>>,
     scene: Option<Res<TerrainScene>>,
+    pools: Option<Res<ClearPools>>,
     fly: Option<ResMut<FlyState>>,
     dive: Option<ResMut<DiveState>>,
 ) {
@@ -4314,14 +4379,17 @@ fn dive_by_boat(
     };
     let at = fly.pos_m.xz();
     let waters = Waters::new(&scene.grid, None, at);
-    let Some(column) = waters.column(at).filter(|_| follow.posed_at.is_some()) else {
+    let posed =
+        boat.is_some_and(|b| b.posed_at.is_some()) || flock.is_some_and(|f| f.posed_at.is_some());
+    let Some(column) = waters.column(at).filter(|_| posed) else {
         return;
     };
     let y = (column.level_m - view.depth_m).max(column.bed_m + UNDER_BED_M);
     fly.pos_m.y = y;
+    let water = WaterHere::new(column, waters.kind(at), y);
     dive.set_if_neq(DiveState {
         dive: Dive::Under { held_s: 0.0 },
-        water: Some(WaterHere::new(column, waters.kind(at), y)),
+        water: Some(pools.map_or(water, |pools| pools.clear(water, at))),
         ..default()
     });
 }
@@ -4448,7 +4516,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--climber=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--person=D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--climber=D[,AZ[,K]]] [--duck=D[,AZ[,K|KIND[,T]]]] [--hippo=D[,AZ[,K[,T]]]] [--monkey=D[,AZ[,K[,T]]]] [--squirrel=D[,AZ[,K[,T]]]] [--person=D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -5225,14 +5293,19 @@ fn main() -> AppExit {
                 .run_if(resource_exists::<StreamView>)
                 .before(FlySystems::Step),
             // After the dive's own step, which it overrides.
-            dive_by_boat
-                .run_if(resource_exists::<BoatFollow>)
+            dive_beside
+                .run_if(
+                    |boat: Option<Res<BoatFollow>>, flock: Option<Res<FlockFollow>>| {
+                        boat.is_some() || flock.is_some()
+                    },
+                )
                 .run_if(resource_exists::<UnderView>)
                 .after(FlySystems::Step)
                 .before(FlySystems::Apply),
             hold_under
                 .run_if(resource_exists::<UnderView>)
                 .run_if(not(resource_exists::<BoatFollow>))
+                .run_if(not(resource_exists::<FlockFollow>))
                 .after(FlySystems::Step)
                 .before(FlySystems::Apply),
             keep_beside
@@ -5465,6 +5538,8 @@ fn start_shot(
     commands.remove_resource::<FlockFollow>();
     commands.remove_resource::<timefly::HoldSquirrels>();
     commands.remove_resource::<timefly::HoldDucks>();
+    commands.remove_resource::<timefly::HoldHippos>();
+    commands.remove_resource::<timefly::HoldMonkeys>();
     commands.remove_resource::<HomeView>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
@@ -5772,7 +5847,12 @@ mod tests {
         assert_eq!(flock("--duck=2,40,Ducklings,12.5"), (2.0, 40.0, hens));
         let mallards = Quarry::Ducks(Flotilla::Of(Duck::Mallard), 0.0);
         assert_eq!(flock("--duck=2,40,Mallard"), (2.0, 40.0, mallards));
+        let pod = (9.0, 60.0, Quarry::Hippos(1, 20.0));
+        assert_eq!(flock("--hippo=9,60,1,20"), pod);
+        let troop = (4.0, 80.0, Quarry::Monkeys(0, 0.4));
+        assert_eq!(flock("--monkey=4,80,0,0.4"), troop);
         for bad in [
+            "--hippo=x",
             "--duck=2,40,Goose",
             "--dumpster=3,0,-1",
             "--squirrel=x",

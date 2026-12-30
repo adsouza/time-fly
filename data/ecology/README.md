@@ -458,6 +458,59 @@ million years ago, a round number.
 
 Central Park's ponds are as deep as `data/landmarks/landmarks.json` says, with its sources there.
 
+## Hippos
+
+`animals.json`, `hippos`. A pod keeps in a lake or a slow river 14 m wide or more, in water about a
+hippo's length deep, near a shore. How many there are, how they lie and how they dance are in
+`crates/timefly_core/src/fauna/hippos.rs`, and are the project's own.
+
+- **Size, pods and breath**: [Wikipedia](https://en.wikipedia.org/wiki/Hippo). They cannot swim or float: they
+  [walk and bound along the bottom](https://math.wcupa.edu/sciences-mathematics/biology/fFish/documents/2009JM%20Hippo.pdf)
+  (Coughlin and Fish 2009: about half a metre a second, off the bed for much of a stride). The dance is made of
+  those bounds, and of turns, rolls and bows that no hippo was ever filmed at.
+- **Clear water**: a pod's pool is as clear as a spring, so that the dance can be seen, whatever the river round it. Such
+  pools are real at [Mzima Springs](https://en.wikipedia.org/wiki/Mzima_Springs) in Kenya, where hippos were filmed under
+  water; most of their rivers are muddy.
+- **Where they are gone**: the last known in Egypt was killed in 1816, and by 1858 they were left on the Nubian Nile only
+  round [Meroe](https://biblio.naturalsciences.be/associated_publications/bjz/130-1/volume-130-1-pp-59-66.pdf). They lived in
+  the [southern Levant until the Iron Age](https://pmc.ncbi.nlm.nih.gov/articles/PMC2670510), in the lakes of the
+  [green Sahara](https://pmc.ncbi.nlm.nih.gov/articles/PMC2515196), and in
+  [Europe from Britain to Italy](https://eprints.whiterose.ac.uk/id/eprint/234512/) in the last warm spell. A few held out on the
+  Upper Rhine until about 31,000 years ago; the table leaves them out. The last of the
+  [Berg River](https://en.wikipedia.org/wiki/Berg_River) was shot in 1869, and the Cape's box ends there; today's
+  few reserves south of the [Lowveld](https://speciesstatus.sanbi.org/assessment/last-assessment/2064/) are left out too.
+- **Colombia** has had them since [some got loose in 1993](https://en.wikipedia.org/wiki/Hippo).
+- **[Malagasy hippos](https://en.wikipedia.org/wiki/Malagasy_hippopotamus)** were about 2 m long and died out about a
+  thousand years ago. Nobody knows their colour; they are drawn a pygmy hippo's brown.
+
+## Monkeys
+
+`animals.json`, `monkeys`: those that swing through the trees. A troop has a liana strung between three or more
+climbable trees, and goes along it hand over hand. The boxes for living kinds start a million years ago, a round
+number, and do not show where forests have since been cleared: the trees that the game draws do that.
+
+- **How they swing** follows [gibbons and doucs filmed side by side](https://people.ohio.edu/stevensn/documents/Wright%20et%20al%202008%20Comparisons%20of%20suspensory%20behaviors%20among%20gibbons%20and%20doucs.pdf)
+  (Wright and others 2008). It is a gibbon's and a spider monkey's usual way to go, and nearly half of a captive douc's.
+  Colobus monkeys and langurs mostly run and leap; that they swing here is the game's own doing.
+- **[Geoffroy's spider monkey](https://animaldiversity.org/accounts/Ateles_geoffroyi)**, Mexico to Panama, and the
+  [black spider monkeys](https://primate.wisc.edu/primate-info-net/pin-factsheets/) of the Amazon and the Guianas, four near
+  kinds in one. Both hold on with their tails.
+- **The mantled guereza**, the black and white colobus (up to 3,300 m), the **red-shanked douc** (up to 1,500 m) and
+  the **gray langurs**, all by [Primate Info Net's factsheets](https://primate.wisc.edu/primate-info-net/pin-factsheets/).
+- **The white-handed gibbon**, up to 1,200 m, is an ape. China's last gibbons of
+  [other kinds](https://pmc.ncbi.nlm.nih.gov/articles/PMC4632630), once as far north as the Yellow River, are not drawn.
+
+## Platypuses
+
+`animals.json`, `platypus`. The [Australian Platypus Conservancy](https://platypus.asn.au/distribution/) gives the range:
+the east from about Cooktown to Tasmania and King Island, the lower Murray and the Adelaide hills until before 1900, and the
+west of Kangaroo Island since some were let go there from 1928 on. The
+[Australian Museum](https://australian.museum/learn/animals/mammals/platypus/) gives its size, and how it rows with its
+forefeet, steers with the hind ones and shuts its eyes under water. Its dives of half a minute, the ten seconds between
+two and the depths are from [Bethge's study in Tasmania](https://fpa.tas.gov.au/__data/assets/pdf_file/0005/243563/Bethge2003.pdf).
+The living kind is known from [about 122,000 years ago](https://connectsci.au/az/article/45/3/AZ26018/278984/A-surprisingly-recent-record-of-the-toothed),
+and the box starts there.
+
 ## Giant anteater
 
 The [Smithsonian species account](https://nationalzoo.si.edu/animals/giant-anteater)
@@ -476,14 +529,54 @@ roughly, and the usual 21,000-year window is a simulation choice. It spends abou
 life underground, so it is one of the sparse animals, met a third as often as the others. From
 the air a dot marks it.
 
-## Water monitors
+## Perentie
 
-Bangkok's water monitors (*Varanus salvator*) are in
+Australia's largest lizard, over 2 m long, lives in the arid country from the coast of Western
+Australia to western Queensland ([Wikipedia](https://en.wikipedia.org/wiki/Perentie), [Australian
+Faunal Directory](https://biodiversity.org.au/afd/taxa/Perentie)). The four boxes follow the
+bioregions listed there. It is one of the sparse animals, so a dot marks it from the air. Its
+rows of ringed spots, netted neck and spotted legs follow the [species
+profile](https://www.nespthreatenedspecies.edu.au/media/gd5klgtk/azm_species-profile_perentie_v1.pdf)
+of the Arid Zone Monitoring project.
+
+## Black and white tegu
+
+*Salvator merianae* lives in open woods, savanna and grassland from Bahia to central Argentina, up
+to about 1,250 m ([Wikipedia](https://en.wikipedia.org/wiki/Argentine_black_and_white_tegu), [range
+study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6033913/)). The boxes are a rough outline of that.
+Males reach 1.2 to 1.4 m. The nine or ten crossbands of pale spots are from the [Honolulu
+Zoo](https://www.honoluluzoo.org/services/argentine-black-and-white-tegu/). The Amazon's gold tegus
+and the red tegu are other species and not in the game, and neither are the ones that people have
+let loose in Florida. A tegu sleeps through the winter in its burrow; the game shows it all year.
+
+## Megalania
+
+The giant monitor of Ice Age Australia is known from the east of the continent and the Lake Eyre
+basin, in open forest and woodland ([Australian
+Museum](https://australian.museum/learn/australia-over-time/extinct-animals/megalania-prisca/)). The
+latest bone that may be its own is some [50,000 years
+old](https://en.wikipedia.org/wiki/Megalania). Its length is disputed, from 4.5 m to more than
+5.5 m; it is drawn 4.8 m long, with the low crest on its snout that its skull had. Nobody knows its
+colour: it takes a plain brown, as many big monitors do. A hunter, it is met a third as often as
+the plant eaters it lived among.
+
+## Monitors by the water
+
+The Asian water monitor (*Varanus salvator*) and the Nile monitor (*Varanus niloticus*) are in
 `crates/timefly_core/src/maritime/wildlife/monitors.rs`, as they walk in and out of the water
-with the crocodiles. They live on low banks within a box round greater Bangkok, and thickest
-round the lakes of Lumphini Park, which has
-[about 400](https://en.wikipedia.org/wiki/Lumphini_Park): the game puts one on about every 34 m of
-shore, some 180. They grow to [about 2 m](https://www.thestar.com.my/lifestyle/living/2026/03/31/monitor-lizards-the-giants-of-bangkok039s-urban-jungle).
-The species ranges from Sri Lanka to Sulawesi; only Bangkok's are in the game. The 21,000-year
-window is a simulation choice, and the low banks they need keep them off the ground the sea
-covered.
+with the crocodiles. They live on low banks and grow to [about
+2 m](https://www.thestar.com.my/lifestyle/living/2026/03/31/monitor-lizards-the-giants-of-bangkok039s-urban-jungle).
+
+- **Water monitors** range from Sri Lanka and Bengal through Southeast Asia to Sulawesi, Wetar and
+  the Philippines, up to [1,800 m](https://en.wikipedia.org/wiki/Asian_water_monitor). The
+  Philippine ones have been species of their own [since
+  2007](https://en.wikipedia.org/wiki/Yellow-headed_water_monitor) and are drawn the same. They
+  are twice as thick on the ground in a box round greater Bangkok, and thickest round the lakes of
+  Lumphini Park, which has [about 400](https://en.wikipedia.org/wiki/Lumphini_Park): the game puts
+  one on about every 34 m of shore, some 180.
+- **Nile monitors** live by rivers and lakes south of the Sahara and along the Nile through Egypt,
+  up to [1,600 m](https://animaldiversity.org/accounts/Varanus_niloticus/), but not in the Horn, the
+  Kalahari or the western Cape.
+
+The boxes are rough outlines, how many there are is a guess, and the 21,000-year window is a
+simulation choice. The low banks they need keep them off the ground the sea covered.

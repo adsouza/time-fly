@@ -6,6 +6,8 @@ use crate::audio::{Cue, Voice};
 use cenozoic::Species;
 use modern::Animal;
 use timefly_core::fauna::ducks::Duck;
+use timefly_core::fauna::hippos::Hippo;
+use timefly_core::fauna::monkeys::Monkey;
 use timefly_core::fauna::ranges::PerchedAnimal;
 use timefly_core::settlement::city::{Squirrel, WireBird};
 
@@ -109,6 +111,26 @@ pub(super) fn of_duck(duck: Duck) -> Option<Voice> {
     })
 }
 
+/// The voice of a hippo (hippos.rs): a deep grunt.
+pub(super) fn of_hippo(hippo: Hippo, calf: bool) -> Voice {
+    match hippo {
+        _ if calf => Voice::pitched(Cue::Grunt, 1.05).at(-5.),
+        Hippo::Common => Voice::pitched(Cue::Grunt, 0.55),
+        Hippo::Malagasy => Voice::pitched(Cue::Grunt, 0.75).at(-2.),
+    }
+}
+
+/// The voice of a monkey in the trees (monkeys.rs): the smaller, the higher.
+pub(super) fn of_monkey(monkey: Monkey) -> Voice {
+    match monkey {
+        Monkey::Spider => Voice::pitched(Cue::Ape, 1.6).at(-3.),
+        Monkey::BlackSpider => Voice::pitched(Cue::Ape, 1.5).at(-3.),
+        Monkey::Guereza => Voice::pitched(Cue::Ape, 1.1).at(-2.),
+        Monkey::Douc | Monkey::HanumanLangur => Voice::pitched(Cue::Ape, 1.3).at(-3.),
+        Monkey::LarGibbon => Voice::pitched(Cue::Ape, 1.4),
+    }
+}
+
 /// The voice of a raccoon in a dumpster (raccoons.rs).
 pub(super) fn of_raccoon() -> Voice {
     Voice::of(Cue::Raccoon)
@@ -144,6 +166,7 @@ fn fossil(species: Species) -> Option<Voice> {
         CaveLion => v(Growl, 0.9),
         Smilodon => v(Growl, 0.95),
         MarsupialLion => v(Growl, 1.05),
+        Megalania => v(Hiss, 0.6),
         Glyptodont => v(Hiss, 0.7).at(-4.),
         Aurochs | Buffalo => v(Moo, 0.9),
         Bison => v(Moo, 0.85),
@@ -157,9 +180,9 @@ fn living(animal: Animal) -> Option<Voice> {
     use Cue::*;
     let v = Voice::pitched;
     Some(match animal {
-        Dragon | Boa => v(Hiss, 0.9),
+        Dragon | Boa | Perentie => v(Hiss, 0.9),
         GilaMonster => v(Hiss, 1.3).at(-7.),
-        Python => Voice::of(Hiss),
+        Python | Tegu => Voice::of(Hiss),
         Tortoise => v(Hiss, 0.8).at(-6.),
         LandIguana | MarineIguana => v(Hiss, 1.2).at(-6.),
         Panda => v(Bleat, 0.85),

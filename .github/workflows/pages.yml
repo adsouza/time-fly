@@ -114,7 +114,10 @@ jobs:
           (cd "$RUNNER_TEMP" && grep -F "$binaryen.tar.gz" "$GITHUB_WORKSPACE/packaging/web/binaryen.sha256" | sha256sum -c - && tar -xzf "$binaryen.tar.gz")
           wasm_opt="$RUNNER_TEMP/binaryen-version_134.a/bin/wasm-opt"
           wasm="$RUNNER_TEMP/pkg/${{ matrix.name }}_bg.wasm"
-          "$wasm_opt" -Os \
+          # Bevy's generic code comes out many times over, alike but for a constant or the function
+          # called. Merging those last takes 8 MB off the game; before `-Os`, which copies some of
+          # them again, it takes 5 (2026-12-29).
+          "$wasm_opt" -Os --merge-similar-functions \
             --enable-simd \
             --enable-bulk-memory \
             --enable-nontrapping-float-to-int \
