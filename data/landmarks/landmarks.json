@@ -67022,6 +67022,245 @@
       ]
     },
     {
+      "id": "newyorkcity-museum-of-modern-art",
+      "rank": 2176,
+      "group": "newyorkcity-museum-of-modern-art",
+      "name": "Museum of Modern Art",
+      "category": "museums & galleries",
+      "anchor": [40.761521, -73.977471],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [172, 66],
+        "spots_m": [[-68.4, -22.6, 8.0], [-68.4, -13.6, 8.0], [-68.4, -4.6, 8.0], [-68.4, 4.4, 8.0], [-68.4, 13.4, 8.0], [-68.4, 22.4, 8.0], [-57.3, -22.6, 8.0], [-57.3, -13.6, 8.0], [-57.3, -4.6, 8.0], [-57.3, 4.4, 8.0], [-57.3, 13.4, 8.0], [-57.3, 22.4, 8.0], [-46.3, -22.6, 8.0], [-46.3, -13.6, 8.0], [-46.3, -4.6, 8.0], [-46.3, 4.4, 8.0], [-46.3, 13.4, 8.0], [-46.3, 22.4, 8.0], [-35.2, -22.6, 8.0], [-35.2, -13.6, 8.0], [-35.2, -4.6, 8.0], [-35.2, 4.4, 8.0], [-35.2, 13.4, 8.0], [-35.2, 22.4, 8.0], [-24.2, -22.6, 8.0], [-24.2, -13.6, 8.0], [-24.2, -4.6, 8.0], [-24.2, 4.4, 8.0], [-24.2, 13.4, 8.0], [-24.2, 22.4, 8.0], [-13.1, -22.6, 8.0], [-13.1, -13.6, 8.0], [-13.1, -4.6, 8.0], [-13.1, 4.4, 8.0], [-13.1, 13.4, 8.0], [-13.1, 22.4, 8.0], [-2.0, -22.6, 8.0], [-2.0, -13.6, 8.0], [-2.0, -4.6, 8.0], [-2.0, 4.4, 8.0], [-2.0, 13.4, 8.0], [-2.0, 22.4, 8.0], [9.0, -22.6, 8.0], [9.0, -13.6, 8.0], [9.0, -4.6, 8.0], [9.0, 4.4, 8.0], [9.0, 13.4, 8.0], [9.0, 22.4, 8.0], [20.1, -22.6, 8.0], [20.1, -13.6, 8.0], [20.1, -4.6, 8.0], [20.1, 4.4, 8.0], [20.1, 13.4, 8.0], [20.1, 22.4, 8.0], [31.2, -22.6, 8.0], [31.2, -13.6, 8.0], [31.2, -4.6, 8.0], [31.2, 4.4, 8.0], [31.2, 13.4, 8.0], [31.2, 22.4, 8.0], [42.2, -22.6, 8.0], [42.2, -13.6, 8.0], [42.2, -4.6, 8.0], [42.2, 4.4, 8.0], [42.2, 13.4, 8.0], [42.2, 22.4, 8.0], [53.3, -22.6, 8.0], [53.3, -13.6, 8.0], [53.3, -4.6, 8.0], [53.3, 4.4, 8.0], [53.3, 13.4, 8.0], [53.3, 22.4, 8.0], [64.3, -22.6, 8.0], [64.3, -13.6, 8.0], [64.3, -4.6, 8.0], [64.3, 4.4, 8.0], [64.3, 13.4, 8.0], [64.3, 22.4, 8.0], [75.4, -22.6, 8.0], [75.4, -13.6, 8.0], [75.4, -4.6, 8.0], [75.4, 4.4, 8.0], [75.4, 13.4, 8.0], [75.4, 22.4, 8.0]]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-museum-of-modern-art",
+            "phase": "goodwin"
+          },
+          "caption": "white marble and milky glass among the brownstones",
+          "sources": [
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "https://www.moma.org/collection/works/82404 (Goodwin and Stone's flat front of marble and Thermolux glass, two long windows, and the roof's slab with round holes over a terrace)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 33,
+          "spots_m": [[41.6, 4.0, 8.0], [41.6, 13.2, 8.0], [41.6, 22.4, 8.0], [51.3, 4.0, 8.0], [51.3, 13.2, 8.0], [51.3, 22.4, 8.0], [61.0, 4.0, 8.0], [61.0, 13.2, 8.0], [61.0, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-museum-of-modern-art",
+            "phase": "johnson"
+          },
+          "caption": "a wing of dark steel beside the white front",
+          "sources": [
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "https://www.moma.org/collection/works/82404 (Goodwin and Stone's flat front of marble and Thermolux glass, two long windows, and the roof's slab with round holes over a terrace)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 33,
+          "spots_m": [[32.0, 8.0, 8.0], [32.0, 15.2, 8.0], [32.0, 22.4, 8.0], [42.9, 8.0, 8.0], [42.9, 15.2, 8.0], [42.9, 22.4, 8.0], [53.7, 8.0, 8.0], [53.7, 15.2, 8.0], [53.7, 22.4, 8.0], [64.6, 8.0, 8.0], [64.6, 15.2, 8.0], [64.6, 22.4, 8.0], [75.4, 8.0, 8.0], [75.4, 15.2, 8.0], [75.4, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-museum-of-modern-art",
+            "phase": "pelli"
+          },
+          "caption": "moving stairs climb behind glass over the garden",
+          "sources": [
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 33,
+          "spots_m": [[-10.0, 6.0, 8.0], [-10.0, 14.2, 8.0], [-10.0, 22.4, 8.0], [0.7, 6.0, 8.0], [0.7, 14.2, 8.0], [0.7, 22.4, 8.0], [11.4, 6.0, 8.0], [11.4, 14.2, 8.0], [11.4, 22.4, 8.0], [22.0, 6.0, 8.0], [22.0, 14.2, 8.0], [22.0, 22.4, 8.0], [32.7, 6.0, 8.0], [32.7, 14.2, 8.0], [32.7, 22.4, 8.0], [43.4, 6.0, 8.0], [43.4, 14.2, 8.0], [43.4, 22.4, 8.0], [54.1, 6.0, 8.0], [54.1, 14.2, 8.0], [54.1, 22.4, 8.0], [64.7, 6.0, 8.0], [64.7, 14.2, 8.0], [64.7, 22.4, 8.0], [75.4, 6.0, 8.0], [75.4, 14.2, 8.0], [75.4, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-museum-of-modern-art",
+            "phase": "now"
+          },
+          "caption": "a green helicopter hangs in a hall as high as the roof",
+          "sources": [
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "https://www.archdaily.com/430903/ad-classics-the-museum-of-modern-art (Taniguchi's lobby from street to street, the hall 110 feet high over it, and the fronts of black granite, aluminium and white and grey glass)",
+            "https://press.moma.org/wp-content/uploads/2019/10/2_MoMA_BuildingInformation_October2019_AH-FINAL.pdf (2019: the canopy of steel, the stair hung from a blade, and galleries in the lowest floors of 53 West 53)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 45.6,
+          "spots_m": [[-68.4, -22.6, 8.0], [-68.4, -13.6, 8.0], [-68.4, -4.6, 8.0], [-68.4, 4.4, 8.0], [-68.4, 13.4, 8.0], [-68.4, 22.4, 8.0], [-57.3, -22.6, 8.0], [-57.3, -13.6, 8.0], [-57.3, -4.6, 8.0], [-57.3, 4.4, 8.0], [-57.3, 13.4, 8.0], [-57.3, 22.4, 8.0], [-46.3, -22.6, 8.0], [-46.3, -13.6, 8.0], [-46.3, -4.6, 8.0], [-46.3, 4.4, 8.0], [-46.3, 13.4, 8.0], [-46.3, 22.4, 8.0], [-35.2, -22.6, 8.0], [-35.2, -13.6, 8.0], [-35.2, -4.6, 8.0], [-35.2, 4.4, 8.0], [-35.2, 13.4, 8.0], [-35.2, 22.4, 8.0], [-24.2, -22.6, 8.0], [-24.2, -13.6, 8.0], [-24.2, -4.6, 8.0], [-24.2, 4.4, 8.0], [-24.2, 13.4, 8.0], [-24.2, 22.4, 8.0], [-13.1, -22.6, 8.0], [-13.1, -13.6, 8.0], [-13.1, -4.6, 8.0], [-13.1, 4.4, 8.0], [-13.1, 13.4, 8.0], [-13.1, 22.4, 8.0], [-2.0, -22.6, 8.0], [-2.0, -13.6, 8.0], [-2.0, -4.6, 8.0], [-2.0, 4.4, 8.0], [-2.0, 13.4, 8.0], [-2.0, 22.4, 8.0], [9.0, -22.6, 8.0], [9.0, -13.6, 8.0], [9.0, -4.6, 8.0], [9.0, 4.4, 8.0], [9.0, 13.4, 8.0], [9.0, 22.4, 8.0], [20.1, -22.6, 8.0], [20.1, -13.6, 8.0], [20.1, -4.6, 8.0], [20.1, 4.4, 8.0], [20.1, 13.4, 8.0], [20.1, 22.4, 8.0], [31.2, -22.6, 8.0], [31.2, -13.6, 8.0], [31.2, -4.6, 8.0], [31.2, 4.4, 8.0], [31.2, 13.4, 8.0], [31.2, 22.4, 8.0], [42.2, -22.6, 8.0], [42.2, -13.6, 8.0], [42.2, -4.6, 8.0], [42.2, 4.4, 8.0], [42.2, 13.4, 8.0], [42.2, 22.4, 8.0], [53.3, -22.6, 8.0], [53.3, -13.6, 8.0], [53.3, -4.6, 8.0], [53.3, 4.4, 8.0], [53.3, 13.4, 8.0], [53.3, 22.4, 8.0], [64.3, -22.6, 8.0], [64.3, -13.6, 8.0], [64.3, -4.6, 8.0], [64.3, 4.4, 8.0], [64.3, 13.4, 8.0], [64.3, 22.4, 8.0], [75.4, -22.6, 8.0], [75.4, -13.6, 8.0], [75.4, -4.6, 8.0], [75.4, 4.4, 8.0], [75.4, 13.4, 8.0], [75.4, 22.4, 8.0]]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-moma-sculpture-garden",
+      "rank": 2176,
+      "group": "newyorkcity-museum-of-modern-art",
+      "part_of": "newyorkcity-museum-of-modern-art",
+      "name": "Abby Aldrich Rockefeller Sculpture Garden",
+      "category": "museums & galleries",
+      "anchor": [40.761521, -73.977471],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [172, 66],
+        "spots_m": [[-68.4, -22.6, 8.0], [-68.4, -13.6, 8.0], [-68.4, -4.6, 8.0], [-68.4, 4.4, 8.0], [-68.4, 13.4, 8.0], [-68.4, 22.4, 8.0], [-57.3, -22.6, 8.0], [-57.3, -13.6, 8.0], [-57.3, -4.6, 8.0], [-57.3, 4.4, 8.0], [-57.3, 13.4, 8.0], [-57.3, 22.4, 8.0], [-46.3, -22.6, 8.0], [-46.3, -13.6, 8.0], [-46.3, -4.6, 8.0], [-46.3, 4.4, 8.0], [-46.3, 13.4, 8.0], [-46.3, 22.4, 8.0], [-35.2, -22.6, 8.0], [-35.2, -13.6, 8.0], [-35.2, -4.6, 8.0], [-35.2, 4.4, 8.0], [-35.2, 13.4, 8.0], [-35.2, 22.4, 8.0], [-24.2, -22.6, 8.0], [-24.2, -13.6, 8.0], [-24.2, -4.6, 8.0], [-24.2, 4.4, 8.0], [-24.2, 13.4, 8.0], [-24.2, 22.4, 8.0], [-13.1, -22.6, 8.0], [-13.1, -13.6, 8.0], [-13.1, -4.6, 8.0], [-13.1, 4.4, 8.0], [-13.1, 13.4, 8.0], [-13.1, 22.4, 8.0], [-2.0, -22.6, 8.0], [-2.0, -13.6, 8.0], [-2.0, -4.6, 8.0], [-2.0, 4.4, 8.0], [-2.0, 13.4, 8.0], [-2.0, 22.4, 8.0], [9.0, -22.6, 8.0], [9.0, -13.6, 8.0], [9.0, -4.6, 8.0], [9.0, 4.4, 8.0], [9.0, 13.4, 8.0], [9.0, 22.4, 8.0], [20.1, -22.6, 8.0], [20.1, -13.6, 8.0], [20.1, -4.6, 8.0], [20.1, 4.4, 8.0], [20.1, 13.4, 8.0], [20.1, 22.4, 8.0], [31.2, -22.6, 8.0], [31.2, -13.6, 8.0], [31.2, -4.6, 8.0], [31.2, 4.4, 8.0], [31.2, 13.4, 8.0], [31.2, 22.4, 8.0], [42.2, -22.6, 8.0], [42.2, -13.6, 8.0], [42.2, -4.6, 8.0], [42.2, 4.4, 8.0], [42.2, 13.4, 8.0], [42.2, 22.4, 8.0], [53.3, -22.6, 8.0], [53.3, -13.6, 8.0], [53.3, -4.6, 8.0], [53.3, 4.4, 8.0], [53.3, 13.4, 8.0], [53.3, 22.4, 8.0], [64.3, -22.6, 8.0], [64.3, -13.6, 8.0], [64.3, -4.6, 8.0], [64.3, 4.4, 8.0], [64.3, 13.4, 8.0], [64.3, 22.4, 8.0], [75.4, -22.6, 8.0], [75.4, -13.6, 8.0], [75.4, -4.6, 8.0], [75.4, 4.4, 8.0], [75.4, 13.4, 8.0], [75.4, 22.4, 8.0]]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-moma-sculpture-garden",
+            "phase": "goodwin"
+          },
+          "caption": "bent wooden screens on gravel, laid out in a fortnight",
+          "sources": [
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 10.4,
+          "spots_m": [[41.6, 4.0, 8.0], [41.6, 13.2, 8.0], [41.6, 22.4, 8.0], [51.3, 4.0, 8.0], [51.3, 13.2, 8.0], [51.3, 22.4, 8.0], [61.0, 4.0, 8.0], [61.0, 13.2, 8.0], [61.0, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-moma-sculpture-garden",
+            "phase": "johnson"
+          },
+          "caption": "rooms without a roof: marble, birches and two canals",
+          "sources": [
+            "https://www.moma.org/docs/press_archives/3259/releases/MOMA_1964_0046_1964-05.pdf (the garden of 1953 and 1964: slabs of grey marble, two canals, birches, a wall of grey brick 18 feet high, and a terrace over new rooms at the east end)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 11.5,
+          "spots_m": [[32.0, 8.0, 8.0], [32.0, 15.2, 8.0], [32.0, 22.4, 8.0], [42.9, 8.0, 8.0], [42.9, 15.2, 8.0], [42.9, 22.4, 8.0], [53.7, 8.0, 8.0], [53.7, 15.2, 8.0], [53.7, 22.4, 8.0], [64.6, 8.0, 8.0], [64.6, 15.2, 8.0], [64.6, 22.4, 8.0], [75.4, 8.0, 8.0], [75.4, 15.2, 8.0], [75.4, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-moma-sculpture-garden",
+            "phase": "pelli"
+          },
+          "caption": "rooms without a roof: marble, birches and two canals",
+          "sources": [
+            "https://www.moma.org/docs/press_archives/3259/releases/MOMA_1964_0046_1964-05.pdf (the garden of 1953 and 1964: slabs of grey marble, two canals, birches, a wall of grey brick 18 feet high, and a terrace over new rooms at the east end)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 11.5,
+          "spots_m": [[-10.0, 6.0, 8.0], [-10.0, 14.2, 8.0], [-10.0, 22.4, 8.0], [0.7, 6.0, 8.0], [0.7, 14.2, 8.0], [0.7, 22.4, 8.0], [11.4, 6.0, 8.0], [11.4, 14.2, 8.0], [11.4, 22.4, 8.0], [22.0, 6.0, 8.0], [22.0, 14.2, 8.0], [22.0, 22.4, 8.0], [32.7, 6.0, 8.0], [32.7, 14.2, 8.0], [32.7, 22.4, 8.0], [43.4, 6.0, 8.0], [43.4, 14.2, 8.0], [43.4, 22.4, 8.0], [54.1, 6.0, 8.0], [54.1, 14.2, 8.0], [54.1, 22.4, 8.0], [64.7, 6.0, 8.0], [64.7, 14.2, 8.0], [64.7, 22.4, 8.0], [75.4, 6.0, 8.0], [75.4, 14.2, 8.0], [75.4, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-moma-sculpture-garden",
+            "phase": "now"
+          },
+          "caption": "a Paris Métro gate, a writer in a cloak, a bather in lead",
+          "sources": [
+            "https://www.moma.org/docs/press_archives/3259/releases/MOMA_1964_0046_1964-05.pdf (the garden of 1953 and 1964: slabs of grey marble, two canals, birches, a wall of grey brick 18 feet high, and a terrace over new rooms at the east end)",
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 11.5,
+          "spots_m": [[-68.4, -22.6, 8.0], [-68.4, -13.6, 8.0], [-68.4, -4.6, 8.0], [-68.4, 4.4, 8.0], [-68.4, 13.4, 8.0], [-68.4, 22.4, 8.0], [-57.3, -22.6, 8.0], [-57.3, -13.6, 8.0], [-57.3, -4.6, 8.0], [-57.3, 4.4, 8.0], [-57.3, 13.4, 8.0], [-57.3, 22.4, 8.0], [-46.3, -22.6, 8.0], [-46.3, -13.6, 8.0], [-46.3, -4.6, 8.0], [-46.3, 4.4, 8.0], [-46.3, 13.4, 8.0], [-46.3, 22.4, 8.0], [-35.2, -22.6, 8.0], [-35.2, -13.6, 8.0], [-35.2, -4.6, 8.0], [-35.2, 4.4, 8.0], [-35.2, 13.4, 8.0], [-35.2, 22.4, 8.0], [-24.2, -22.6, 8.0], [-24.2, -13.6, 8.0], [-24.2, -4.6, 8.0], [-24.2, 4.4, 8.0], [-24.2, 13.4, 8.0], [-24.2, 22.4, 8.0], [-13.1, -22.6, 8.0], [-13.1, -13.6, 8.0], [-13.1, -4.6, 8.0], [-13.1, 4.4, 8.0], [-13.1, 13.4, 8.0], [-13.1, 22.4, 8.0], [-2.0, -22.6, 8.0], [-2.0, -13.6, 8.0], [-2.0, -4.6, 8.0], [-2.0, 4.4, 8.0], [-2.0, 13.4, 8.0], [-2.0, 22.4, 8.0], [9.0, -22.6, 8.0], [9.0, -13.6, 8.0], [9.0, -4.6, 8.0], [9.0, 4.4, 8.0], [9.0, 13.4, 8.0], [9.0, 22.4, 8.0], [20.1, -22.6, 8.0], [20.1, -13.6, 8.0], [20.1, -4.6, 8.0], [20.1, 4.4, 8.0], [20.1, 13.4, 8.0], [20.1, 22.4, 8.0], [31.2, -22.6, 8.0], [31.2, -13.6, 8.0], [31.2, -4.6, 8.0], [31.2, 4.4, 8.0], [31.2, 13.4, 8.0], [31.2, 22.4, 8.0], [42.2, -22.6, 8.0], [42.2, -13.6, 8.0], [42.2, -4.6, 8.0], [42.2, 4.4, 8.0], [42.2, 13.4, 8.0], [42.2, 22.4, 8.0], [53.3, -22.6, 8.0], [53.3, -13.6, 8.0], [53.3, -4.6, 8.0], [53.3, 4.4, 8.0], [53.3, 13.4, 8.0], [53.3, 22.4, 8.0], [64.3, -22.6, 8.0], [64.3, -13.6, 8.0], [64.3, -4.6, 8.0], [64.3, 4.4, 8.0], [64.3, 13.4, 8.0], [64.3, 22.4, 8.0], [75.4, -22.6, 8.0], [75.4, -13.6, 8.0], [75.4, -4.6, 8.0], [75.4, 4.4, 8.0], [75.4, 13.4, 8.0], [75.4, 22.4, 8.0]]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-moma-towers",
+      "rank": 2176,
+      "group": "newyorkcity-museum-of-modern-art",
+      "part_of": "newyorkcity-museum-of-modern-art",
+      "name": "Museum Tower and 53 West 53",
+      "category": "museums & galleries",
+      "anchor": [40.761521, -73.977471],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [172, 66],
+        "spots_m": [[-68.4, -22.6, 8.0], [-68.4, -13.6, 8.0], [-68.4, -4.6, 8.0], [-68.4, 4.4, 8.0], [-68.4, 13.4, 8.0], [-68.4, 22.4, 8.0], [-57.3, -22.6, 8.0], [-57.3, -13.6, 8.0], [-57.3, -4.6, 8.0], [-57.3, 4.4, 8.0], [-57.3, 13.4, 8.0], [-57.3, 22.4, 8.0], [-46.3, -22.6, 8.0], [-46.3, -13.6, 8.0], [-46.3, -4.6, 8.0], [-46.3, 4.4, 8.0], [-46.3, 13.4, 8.0], [-46.3, 22.4, 8.0], [-35.2, -22.6, 8.0], [-35.2, -13.6, 8.0], [-35.2, -4.6, 8.0], [-35.2, 4.4, 8.0], [-35.2, 13.4, 8.0], [-35.2, 22.4, 8.0], [-24.2, -22.6, 8.0], [-24.2, -13.6, 8.0], [-24.2, -4.6, 8.0], [-24.2, 4.4, 8.0], [-24.2, 13.4, 8.0], [-24.2, 22.4, 8.0], [-13.1, -22.6, 8.0], [-13.1, -13.6, 8.0], [-13.1, -4.6, 8.0], [-13.1, 4.4, 8.0], [-13.1, 13.4, 8.0], [-13.1, 22.4, 8.0], [-2.0, -22.6, 8.0], [-2.0, -13.6, 8.0], [-2.0, -4.6, 8.0], [-2.0, 4.4, 8.0], [-2.0, 13.4, 8.0], [-2.0, 22.4, 8.0], [9.0, -22.6, 8.0], [9.0, -13.6, 8.0], [9.0, -4.6, 8.0], [9.0, 4.4, 8.0], [9.0, 13.4, 8.0], [9.0, 22.4, 8.0], [20.1, -22.6, 8.0], [20.1, -13.6, 8.0], [20.1, -4.6, 8.0], [20.1, 4.4, 8.0], [20.1, 13.4, 8.0], [20.1, 22.4, 8.0], [31.2, -22.6, 8.0], [31.2, -13.6, 8.0], [31.2, -4.6, 8.0], [31.2, 4.4, 8.0], [31.2, 13.4, 8.0], [31.2, 22.4, 8.0], [42.2, -22.6, 8.0], [42.2, -13.6, 8.0], [42.2, -4.6, 8.0], [42.2, 4.4, 8.0], [42.2, 13.4, 8.0], [42.2, 22.4, 8.0], [53.3, -22.6, 8.0], [53.3, -13.6, 8.0], [53.3, -4.6, 8.0], [53.3, 4.4, 8.0], [53.3, 13.4, 8.0], [53.3, 22.4, 8.0], [64.3, -22.6, 8.0], [64.3, -13.6, 8.0], [64.3, -4.6, 8.0], [64.3, 4.4, 8.0], [64.3, 13.4, 8.0], [64.3, 22.4, 8.0], [75.4, -22.6, 8.0], [75.4, -13.6, 8.0], [75.4, -4.6, 8.0], [75.4, 4.4, 8.0], [75.4, 13.4, 8.0], [75.4, 22.4, 8.0]]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1984,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-moma-towers",
+            "phase": "pelli"
+          },
+          "caption": "fifty-two floors of flats that helped to pay for the galleries",
+          "sources": [
+            "https://www.moma.org/documents/moma_press-release_327539.pdf (opened on 53rd Street in May 1939; Philip Johnson's garden of 1953 and wing of 1964; Cesar Pelli's west wing, garden hall and tower of 1984; Yoshio Taniguchi's building of 2004; Diller Scofidio + Renfro's of 2019)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 179.5,
+          "spots_m": [[-10.0, 6.0, 8.0], [-10.0, 14.2, 8.0], [-10.0, 22.4, 8.0], [0.7, 6.0, 8.0], [0.7, 14.2, 8.0], [0.7, 22.4, 8.0], [11.4, 6.0, 8.0], [11.4, 14.2, 8.0], [11.4, 22.4, 8.0], [22.0, 6.0, 8.0], [22.0, 14.2, 8.0], [22.0, 22.4, 8.0], [32.7, 6.0, 8.0], [32.7, 14.2, 8.0], [32.7, 22.4, 8.0], [43.4, 6.0, 8.0], [43.4, 14.2, 8.0], [43.4, 22.4, 8.0], [54.1, 6.0, 8.0], [54.1, 14.2, 8.0], [54.1, 22.4, 8.0], [64.7, 6.0, 8.0], [64.7, 14.2, 8.0], [64.7, 22.4, 8.0], [75.4, 6.0, 8.0], [75.4, 14.2, 8.0], [75.4, 22.4, 8.0], [41.6, -22.6, 8.0], [41.6, -14.0, 8.0], [50.1, -22.6, 8.0], [50.1, -14.0, 8.0], [58.5, -22.6, 8.0], [58.5, -14.0, 8.0], [67.0, -22.6, 8.0], [67.0, -14.0, 8.0], [75.4, -22.6, 8.0], [75.4, -14.0, 8.0]]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-moma-towers",
+            "phase": "now"
+          },
+          "caption": "a second tower of flats, like three splinters, with pictures at its foot",
+          "sources": [
+            "https://press.moma.org/wp-content/uploads/2019/10/2_MoMA_BuildingInformation_October2019_AH-FINAL.pdf (2019: the canopy of steel, the stair hung from a blade, and galleries in the lowest floors of 53 West 53)",
+            "https://www.skyscrapercenter.com/building/53-west-53/317 (Jean Nouvel's tower of 2019, 1,050 feet high, with its struts of concrete behind the glass)",
+            "https://data.cityofnewyork.us/resource/5zhs-2jue (New York City building footprints: BINs 1081128, 1081130, 1034537, 1087646 and 1090777, outlines and heights)",
+            "Builder's estimates: the sizes of the rooms, the heights of the floors, and which picture hangs where"
+          ],
+          "top_m": 320,
+          "spots_m": [[-68.4, -22.6, 8.0], [-68.4, -13.6, 8.0], [-68.4, -4.6, 8.0], [-68.4, 4.4, 8.0], [-68.4, 13.4, 8.0], [-68.4, 22.4, 8.0], [-57.3, -22.6, 8.0], [-57.3, -13.6, 8.0], [-57.3, -4.6, 8.0], [-57.3, 4.4, 8.0], [-57.3, 13.4, 8.0], [-57.3, 22.4, 8.0], [-46.3, -22.6, 8.0], [-46.3, -13.6, 8.0], [-46.3, -4.6, 8.0], [-46.3, 4.4, 8.0], [-46.3, 13.4, 8.0], [-46.3, 22.4, 8.0], [-35.2, -22.6, 8.0], [-35.2, -13.6, 8.0], [-35.2, -4.6, 8.0], [-35.2, 4.4, 8.0], [-35.2, 13.4, 8.0], [-35.2, 22.4, 8.0], [-24.2, -22.6, 8.0], [-24.2, -13.6, 8.0], [-24.2, -4.6, 8.0], [-24.2, 4.4, 8.0], [-24.2, 13.4, 8.0], [-24.2, 22.4, 8.0], [-13.1, -22.6, 8.0], [-13.1, -13.6, 8.0], [-13.1, -4.6, 8.0], [-13.1, 4.4, 8.0], [-13.1, 13.4, 8.0], [-13.1, 22.4, 8.0], [-2.0, -22.6, 8.0], [-2.0, -13.6, 8.0], [-2.0, -4.6, 8.0], [-2.0, 4.4, 8.0], [-2.0, 13.4, 8.0], [-2.0, 22.4, 8.0], [9.0, -22.6, 8.0], [9.0, -13.6, 8.0], [9.0, -4.6, 8.0], [9.0, 4.4, 8.0], [9.0, 13.4, 8.0], [9.0, 22.4, 8.0], [20.1, -22.6, 8.0], [20.1, -13.6, 8.0], [20.1, -4.6, 8.0], [20.1, 4.4, 8.0], [20.1, 13.4, 8.0], [20.1, 22.4, 8.0], [31.2, -22.6, 8.0], [31.2, -13.6, 8.0], [31.2, -4.6, 8.0], [31.2, 4.4, 8.0], [31.2, 13.4, 8.0], [31.2, 22.4, 8.0], [42.2, -22.6, 8.0], [42.2, -13.6, 8.0], [42.2, -4.6, 8.0], [42.2, 4.4, 8.0], [42.2, 13.4, 8.0], [42.2, 22.4, 8.0], [53.3, -22.6, 8.0], [53.3, -13.6, 8.0], [53.3, -4.6, 8.0], [53.3, 4.4, 8.0], [53.3, 13.4, 8.0], [53.3, 22.4, 8.0], [64.3, -22.6, 8.0], [64.3, -13.6, 8.0], [64.3, -4.6, 8.0], [64.3, 4.4, 8.0], [64.3, 13.4, 8.0], [64.3, 22.4, 8.0], [75.4, -22.6, 8.0], [75.4, -13.6, 8.0], [75.4, -4.6, 8.0], [75.4, 4.4, 8.0], [75.4, 13.4, 8.0], [75.4, 22.4, 8.0]]
+        }
+      ]
+    },
+    {
       "id": "newyorkcity-metropolitan-museum-of-art",
       "rank": 356,
       "group": "newyorkcity-metropolitan-museum-of-art",
@@ -72822,17 +73061,17 @@
       "group": "toronto-casa-loma",
       "name": "Casa Loma",
       "category": "palaces, forts & castles",
-      "anchor": [43.6781, -79.4095],
-      "yaw_deg": 77,
+      "anchor": [43.678133, -79.409381],
+      "yaw_deg": 71.8,
       "footprint": {
-        "rect": [67, 41]
+        "rect": [76, 62]
       },
       "ground": {
         "kind": "pad",
         "shoulder_m": 3
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
           "from": 1914,
@@ -72841,11 +73080,14 @@
           "params": {
             "site": "toronto-casa-loma"
           },
-          "caption": "Toronto, 1914",
+          "caption": "ninety-eight rooms, an oven that takes a whole ox, and one family",
           "sources": [
-            "https://en.wikipedia.org/wiki/Casa_Loma"
+            "https://en.wikipedia.org/wiki/Casa_Loma (E. J. Lennox for Sir Henry Pellatt, 1911 to 1914; 98 rooms, the oven, the hidden doors of the study)",
+            "https://www.toronto.ca/legdocs/mmis/2012/pb/bgrd/backgroundfile-52442.pdf (the heritage report: the order of the rooms, their walls, floors and ceilings)",
+            "https://commons.wikimedia.org/wiki/Category:Casa_Loma (photographs of the walls, the great hall and the conservatory; the rooms' sizes are estimates from them)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outline, the towers and the heights"
           ],
-          "top_m": 41.0
+          "top_m": 40.6
         }
       ]
     },

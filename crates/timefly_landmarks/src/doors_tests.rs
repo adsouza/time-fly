@@ -48,6 +48,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("washingtondc-library-of-congress", 1),
     ("baltimore-peabody-library", 1),
     ("baltimore-st-michael-ukrainian", 1),
+    ("toronto-casa-loma", 1),
     ("albany-dudley-observatory", 2),
     ("london-science-museum", 3),
     ("london-tate-britain", 3),
@@ -60,6 +61,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     // The Rose Center's cube, since 2000.
     ("newyorkcity-hayden-planetarium", 1),
     ("newyorkcity-metropolitan-museum-of-art", 2),
+    ("newyorkcity-museum-of-modern-art", 4),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
     // A chapel under a chapel, its doors in the porch.

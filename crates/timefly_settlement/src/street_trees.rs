@@ -246,6 +246,7 @@ pub(crate) fn rows_of_roads(roads: impl Iterator<Item = (DVec2, DVec2, f64)>) ->
                 sidewalk_m: [0.0; 2],
                 walked: true,
                 cycle: [Cycle::None; 2],
+                cycle_path: false,
                 surface: None,
                 crossing: None,
                 paving: crate::paving::CONCRETE,
@@ -879,6 +880,7 @@ mod tests {
                 sidewalk_m,
                 walked: true,
                 cycle: [Cycle::None; 2],
+                cycle_path: false,
                 surface: None,
                 crossing: None,
                 paving: crate::paving::CONCRETE,
@@ -890,7 +892,9 @@ mod tests {
 
     /// The trees of a tile with `rows` in central Paris in `year`, among `pieces`.
     fn planted(year: i32, rows: Vec<Row>, pieces: Vec<Piece>) -> Vec<StreetTree> {
-        let source = flat_source_in(48.86, 2.35, 30.0, CalendarYear(year));
+        let mut source = flat_source_in(48.86, 2.35, 30.0, CalendarYear(year));
+        // The streets are made up, and the city's real stairs to the Métro would lie across them.
+        source.works = Default::default();
         let mut survey = Survey::default();
         survey.detail = crate::reach::TileDetail::Street;
         survey.tree_rows = rows;

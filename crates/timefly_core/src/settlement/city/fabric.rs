@@ -29,7 +29,8 @@
 //!   plaza kit, [`super::playgrounds::Era::Plaza`]), and a few of its districts give a block
 //!   to a hospital: wards of brick round a lawn court before [`WARD_HOSPITALS_UNTIL_CE`], a
 //!   pale block of wards after (Tony, 2026-12-18, "hospitals plus town-centre squares" for
-//!   the past stops).
+//!   the past stops). From [`schools::SCHOOLS_FROM_CE`] they give some to schools in their yards,
+//!   built as schools of its place and period were ([`schools`]; Tony, 2026-12-30).
 //! - **Temple cities**: a temple town whose car streets ring its great temple (Madurai,
 //!   Thanjavur, Kanchipuram, Kumbakonam: [`temple_town::CITY_TEMPLES`]) lays its houses in the
 //!   rings instead ([`rings`]): blocks of row houses back to back between car streets that
@@ -45,7 +46,8 @@
 //! out those in drawn water, never the whole district. Lattice sites already keep
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
-use std::collections::BTreeSet;
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, BinaryHeap};
 
 use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use crate::deep_time::YearCe;
@@ -240,6 +242,7 @@ const STREAM_WATER_TOWER: u32 = 20;
 const STREAM_COURTS: u32 = 21;
 const STREAM_ROWS: u32 = 22;
 const STREAM_BACKS: u32 = 23;
+const STREAM_SCHOOL: u32 = 24;
 /// The buildings behind a town-house block's streets ([`GridLay::back_ranges`]): a frontage and
 /// a depth, the least clear ground on each side of a range, and their height as a share of a
 /// house's where houses are narrow (mews and workshops) and where they are wide (tenements).
@@ -310,6 +313,8 @@ pub struct District {
     /// A hospital in one of its blocks, and its design ([`Design::WardHospital`] or
     /// [`Design::Hospital`]).
     pub hospital: Option<Design>,
+    /// Its schools: their design, and how many of its blocks have one ([`schools`]).
+    pub school: Option<(Design, u8)>,
     /// A place of worship in one of its blocks (church, mosque, temple or synagogue).
     pub worship: Option<Design>,
     /// A fire or police station in one of its blocks.
@@ -447,6 +452,11 @@ impl District {
     /// Its side (m).
     pub fn side_m(&self) -> f64 {
         f64::from(self.cell_m) * f64::from(DISTRICT_CELLS)
+    }
+
+    /// The area of its built cells (km²).
+    pub fn built_km2(&self) -> f64 {
+        f64::from(self.mask.count_ones()) * f64::from(self.cell_m).powi(2) / 1e6
     }
 
     /// Whether cell `(ii, jj)` is built.
@@ -812,10 +822,117 @@ fn port_district(
         .map(|(_, ab)| ab)
 }
 
+/// The last count of a city's people before its garden suburbs ([`GARDEN_SUBURBS_FROM_CE`]).
+const BEFORE_SUBURBS_CE: f64 = 1950.0;
+/// How near (km) its recorded city's point a footprint of the same name stands.
+const SAME_CITY_KM: f64 = 20.0;
+
+/// A step over ground nobody built on costs this many times one through the city. The broad river
+/// off Montreal kept Longueuil a village until its bridges filled with commuters.
+const GAP_FACTOR: u32 = 10;
+
+/// The districts `fp`'s city covered before its garden suburbs: those nearest its point by the way
+/// through the city ([`way_from_centre`]), until they hold its people of [`BEFORE_SUBURBS_CE`] at
+/// the density its own outline had then ([`super::footprint::density_per_ha`]). Montreal's Plateau
+/// and Rosemont stood as detached houses on lawns in 1991, and the city looked smaller than in
+/// 1929 (Tony, 2026-12-30).
+fn before_suburbs(fp: &CityFootprint, districts: &[([i32; 2], District)]) -> BTreeSet<[i32; 2]> {
+    let point = render_to_geo(RenderDir(fp.frame.center)).0;
+    let near = (SAME_CITY_KM / crate::geo::EARTH_RADIUS_KM).cos();
+    let people = crate::settlement::recorded::shipped_cities()
+        .iter()
+        .filter(|c| c.name == fp.name && c.centre.0.dot(point) > near)
+        // A city that moved has a record for each of its centres; only the last has this year.
+        .find_map(|c| c.people_in(YearCe(BEFORE_SUBURBS_CE)));
+    people.map_or_else(BTreeSet::new, |people| {
+        nearest_holding(fp, districts, people)
+    })
+}
+
+/// The districts of `fp` nearest its point that hold `people` at a pre-war city's density.
+fn nearest_holding(
+    fp: &CityFootprint,
+    districts: &[([i32; 2], District)],
+    people: f64,
+) -> BTreeSet<[i32; 2]> {
+    let ways = way_from_centre(fp);
+    let mut outward: Vec<_> = districts
+        .iter()
+        .map(|&([a, b], d)| {
+            let cells = (0..DISTRICT_CELLS.pow(2)).filter(|bit| d.mask >> bit & 1 == 1);
+            let way: u64 = cells
+                .map(|bit| {
+                    let i = a as u32 * DISTRICT_CELLS + bit % DISTRICT_CELLS;
+                    let j = b as u32 * DISTRICT_CELLS + bit / DISTRICT_CELLS;
+                    u64::from(ways[(j * fp.side() + i) as usize])
+                })
+                .sum();
+            let built = d.mask.count_ones();
+            (way / u64::from(built.max(1)), [a, b], built)
+        })
+        .collect();
+    outward.sort_unstable();
+    let cell_ha = fp.cell_m.powi(2) / 1e4;
+    let mut left_ha = people / super::footprint::density_per_ha(Style::Modern);
+    outward
+        .into_iter()
+        .take_while(|&(_, _, built)| {
+            let ha = f64::from(built) * cell_ha;
+            let whole = left_ha >= 0.5 * ha;
+            left_ha -= ha;
+            whole
+        })
+        .map(|(_, ab, _)| ab)
+        .collect()
+}
+
+/// How far each cell of `fp` lies from its point by the easiest way, in tenths of a cell: straight
+/// or slantwise from cell to cell, [`GAP_FACTOR`] times as far where nothing is built.
+fn way_from_centre(fp: &CityFootprint) -> Vec<u32> {
+    let side = fp.side();
+    let mut ways = vec![u32::MAX; fp.cells.len()];
+    let mut heap = BinaryHeap::from([Reverse((0, fp.half, fp.half))]);
+    while let Some(Reverse((way, i, j))) = heap.pop() {
+        if i >= side || j >= side || way >= ways[(j * side + i) as usize] {
+            continue;
+        }
+        ways[(j * side + i) as usize] = way;
+        for (di, dj) in [
+            (-1, -1),
+            (0, -1),
+            (1, -1),
+            (-1, 0),
+            (1, 0),
+            (-1, 1),
+            (0, 1),
+            (1, 1),
+        ] {
+            let (Some(i), Some(j)) = (i.checked_add_signed(di), j.checked_add_signed(dj)) else {
+                continue;
+            };
+            if i >= side || j >= side {
+                continue;
+            }
+            let cell = (j * side + i) as usize;
+            let step = if di != 0 && dj != 0 { 14 } else { 10 };
+            let step = if fp.cells[cell] == 0 {
+                step * GAP_FACTOR
+            } else {
+                step
+            };
+            if way + step < ways[cell] {
+                heap.push(Reverse((way + step, i, j)));
+            }
+        }
+    }
+    ways
+}
+
 /// The districts of `fp` laid as garden suburbs in `year`, by their index: those that
 /// [`District::suburban`] says and no tower of a survey stands in, all those past
 /// [`INNER_CITY_M`], and any knot of built-up districts out among them that isn't the city's
-/// centre or close to it ([`INNER_KNOT_DISTRICTS`]). A single district just past the cut-off stood as a square of
+/// centre or close to it ([`INNER_KNOT_DISTRICTS`]). What the city covered before the suburbs
+/// stays built up ([`before_suburbs`]). A single district just past the cut-off stood as a square of
 /// terraces a kilometre or two wide in the middle of the houses (Nairobi in 1991, 2026-12-23;
 /// 2,600 such squares round 263 cities at that stop).
 fn suburbs(
@@ -831,8 +948,12 @@ fn suburbs(
         let [u, v] = district_local(fp, ab);
         u.hypot(v)
     };
+    let old = before_suburbs(fp, districts);
     let (mut suburbs, mut built_up) = (BTreeSet::new(), BTreeSet::new());
     for &(ab, district) in districts {
+        if old.contains(&ab) {
+            continue;
+        }
         let distance = from_centre(ab);
         // Office towers stand downtown, however low their district's coreness.
         let downtown = || {
@@ -860,8 +981,16 @@ fn suburbs(
             .iter()
             .map(|&ab| from_centre(ab))
             .fold(f64::MAX, f64::min);
-        let central =
-            nearest <= CENTRE_M || (nearest <= INNER_KNOT_M && knot.len() >= INNER_KNOT_DISTRICTS);
+        // What touches the old city is more of it.
+        let joined = knot.iter().any(|&[a, b]| {
+            nearest <= INNER_CITY_M
+                && [[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]]
+                    .iter()
+                    .any(|beside| old.contains(beside))
+        });
+        let central = joined
+            || nearest <= CENTRE_M
+            || (nearest <= INNER_KNOT_M && knot.len() >= INNER_KNOT_DISTRICTS);
         if !central {
             suburbs.extend(knot);
         }
@@ -938,6 +1067,9 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                         .flatten()
                 },
                 hospital: plain.then(|| hospital(style, year, seed)).flatten(),
+                school: (plain && !suburban)
+                    .then(|| schools::schools(style, year, [lat, lon], district.built_km2(), seed))
+                    .flatten(),
                 worship: (plain && !suburban)
                     .then(|| worship(style, year, lat, lon, seed))
                     .flatten(),
@@ -1023,6 +1155,7 @@ pub fn hospital(style: Style, year: YearCe, seed: u32) -> Option<Design> {
 }
 
 mod historic;
+pub mod schools;
 
 pub(in crate::settlement) fn has_historic_quarter_at(year: YearCe, lat: f64, lon: f64) -> bool {
     historic::district(year, lat, lon).is_some()
@@ -1227,6 +1360,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                         && matches!(fp.style, Style::Hippodamian | Style::Castrum),
                     play: None,
                     hospital: None,
+                    school: None,
                     worship: None,
                     station: None,
                     water_tower: false,
@@ -1305,6 +1439,10 @@ pub(in crate::settlement) fn layout_with_brownstones(
     let mut layout = finish(d, site, houses, block_of, &blocks);
     layout.playgrounds.extend(play);
     for b in &layout.buildings {
+        if schools::is_school(b.form) {
+            layout.grounds.push(schools::yard(b, schools::YARD_M));
+            continue;
+        }
         match Design::from_form(b.form) {
             Some(Design::WardHospital) => layout.grounds.push(ward_court(b)),
             Some(Design::FireStation | Design::PoliceStation) => {
@@ -1545,6 +1683,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         church_row,
         play,
         hospital,
+        schools: schools::spots(d, site, nv, lo, span),
         worship,
         station,
         water_tower,
@@ -1578,6 +1717,8 @@ struct GridLay<'s> {
     play: Option<(super::playgrounds::Era, u64, f64)>,
     /// The hospital still to place: its design and row (the first block it fits from there).
     hospital: Option<(Design, u64)>,
+    /// The schools still to place: the row each takes a block from, and how far along it (m).
+    schools: Vec<(u64, f64)>,
     /// The place of worship still to place: its design and preferred row.
     worship: Option<(Design, u64)>,
     /// The fire or police station still to place: its design and preferred row.
@@ -1670,6 +1811,7 @@ impl GridLay<'_> {
             || self.d.core < COURTS_CORE
             || b.brownstones
             || waiting.contains(&Some(b.row))
+            || self.schools.iter().any(|&(row, _)| row == b.row)
             || roll < 0.3
         {
             return vec![(b, along)];
@@ -1771,6 +1913,7 @@ impl GridLay<'_> {
         // A hospital or civic landmark takes its whole block: no houses round it.
         if kept_off.is_none()
             && (self.hospital(b)
+                || self.place_school(b)
                 || self.place_worship(b)
                 || self.place_station(b)
                 || self.place_water_tower(b))

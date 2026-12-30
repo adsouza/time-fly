@@ -481,18 +481,20 @@ mod tests {
             "let radius = bay * select(0.245, 0.30, door);",
             // `facade_colour`
             "let h = select(height, height * 0.75, house);",
-            "round(span / select(3.25, 1.55, tower))",
-            "let floors = max(1.0, round(h / select(3.1, 3.6, tower)));",
-            "let wide = !house && h > 8.0 && (style & 4u) != 0u;",
-            "let margin = select(select(0.215, 0.105, wide || sliding), 0.04, tower);",
+            // (`classes` are a school's walls, which no home has.)
+            "let room = select(select(vec2<f32>(3.25, 3.1), vec2<f32>(1.55, 3.6), tower), CLASSROOM_M, classes);",
+            "let floors = max(1.0, round(h / room.y));",
+            "let wide = !house && !classes && h > 8.0 && (style & 4u) != 0u;",
+            "let margin = select(select(select(0.215, 0.105, wide || sliding), 0.04, tower), 0.09, classes);",
             "let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);",
-            "let head = select(0.82, 0.94, tower);",
+            "let head = select(select(0.82, 0.94, tower), 0.88, classes);",
             "let slab = balcony != 0u && span > SLAB_M;",
             "let balcony_bays = select(7.0, select(16.0, 26.0, span > LONG_SLAB_M), slab);",
-            "let bays = select(max(1.0, round(span / select(3.25, 1.55, tower))), balcony_bays, balcony != 0u);",
+            "let bays = select(max(1.0, round(span / room.x)), balcony_bays, balcony != 0u);",
             "let sliding = balcony != 0u && floor_id > 0u && select(bay == 1u || bay == 5u, bay % 5u != 0u, slab);",
             "let up = filtered_band(uv.y, pixel.y, 1.0, select(sill, 0.055, sliding), head);",
-            "let modern = balcony != 0u || house",
+            "let classes = code == CLASSROOMS && u32(in.part.x) == 0u && abs(face.y) < 0.5;",
+            "let modern = classes || balcony != 0u || house",
             "out.openings.y = scale.x * 0.5;",
             "if front && floor_id == 0u && bay == u32(bays * 0.5) {",
             "return (word >> 22u) ^ word;",
@@ -510,6 +512,22 @@ mod tests {
             ("LONG_SLAB_M", balconies::LONG_SLAB_M),
         ] {
             assert!(shader.contains(&format!("const {name}: f32 = {wide:?};")));
+        }
+    }
+
+    /// Its twin leaves out a school's classroom windows, as no school opens as a home.
+    #[test]
+    fn no_school_is_a_home() {
+        use timefly_settlement::meshes::MESHES;
+        for name in [
+            "School",
+            "BoardSchool",
+            "WoodenSchool",
+            "SchoolFront",
+            "SchoolWing",
+        ] {
+            let mesh = MESHES.iter().position(|m| *m == name).expect(name) as u16;
+            assert_eq!(crate::shell::shell(mesh, Vec3::splat(20.0)), None, "{name}");
         }
     }
 

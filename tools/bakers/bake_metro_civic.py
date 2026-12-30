@@ -6,7 +6,7 @@
 `data/buildings/modern/building_uses.bin`.
 
 Reads the existing `TBU1` table and keeps only kinds 1–4 (`Tomb`, `ParkHouse`, `Hospital`,
-`HospitalHelipad`) so re-runs are idempotent. Scans Overture release `2026-11-18.0` across the
+`HospitalHelipad`) and the schools (`bake_metro_schools.py`), so re-runs are idempotent. Scans Overture release `2026-11-18.0` across the
 present-day survey windows (`bake_metro_grounds.windows()`), caching filtered results per
 Parquet file in `CACHE_DIR`:
 
@@ -21,9 +21,11 @@ Kinds:
   1 Tomb, 2 ParkHouse, 3 Hospital, 4 HospitalHelipad (preserved from input)
   5 Church, 6 Mosque, 7 Temple, 8 Synagogue
   9 FireStation, 10 PoliceStation, 11 WaterTower
+  12 School, 13 SchoolFront (preserved from input)
 
 Priority merge order (lower wins):
-  Tomb (0) < Worship 5..=8 (1) < Station/WaterTower 9..=11 (2) < Hospital 3..=4 (3) < ParkHouse (4)
+  Tomb (0) < Worship 5..=8 (1) < Station/WaterTower 9..=11 (2) < Hospital 3..=4 (3)
+  < School 12..=13 (4) < ParkHouse (5)
 
     uv run --script tools/bakers/bake_metro_civic.py data/buildings/modern/building_uses.bin CACHE_DIR PACKS_DIR
 
@@ -61,6 +63,7 @@ PART = cem.PART
 TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD = 1, 2, 3, 4
 CHURCH, MOSQUE, TEMPLE, SYNAGOGUE = 5, 6, 7, 8
 FIRE_STATION, POLICE_STATION, WATER_TOWER = 9, 10, 11
+SCHOOL, SCHOOL_FRONT = 12, 13
 
 PRIORITY = {
     TOMB: 0,
@@ -73,7 +76,9 @@ PRIORITY = {
     WATER_TOWER: 2,
     HOSPITAL: 3,
     HOSPITAL_HELIPAD: 3,
-    PARK_HOUSE: 4,
+    SCHOOL: 4,
+    SCHOOL_FRONT: 4,
+    PARK_HOUSE: 5,
 }
 
 BUILDING_CLASS_MAP = {
@@ -479,7 +484,7 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
 
     existing = decode_uses(args.building_uses)
-    kinds = range(1, 12) if args.only else (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD)
+    kinds = range(1, 14) if args.only else (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD, SCHOOL, SCHOOL_FRONT)
     kept = [(lat, lon, k) for lat, lon, k in existing if k in kinds]
     print(f"Preserved {len(kept)} existing rows from {args.building_uses}", flush=True)
 
@@ -509,7 +514,7 @@ def main():
     data = cem.encode_uses(rows)
     args.building_uses.write_bytes(data)
 
-    counts = {k: sum(1 for *_, kind in rows if kind == k) for k in range(1, 12)}
+    counts = {k: sum(1 for *_, kind in rows if kind == k) for k in range(1, 14)}
     print(f"Wrote {len(rows)} rows {counts}, {len(data):,} bytes -> {args.building_uses}", flush=True)
 
 

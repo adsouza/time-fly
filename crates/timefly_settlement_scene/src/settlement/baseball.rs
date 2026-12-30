@@ -1,14 +1,17 @@
 //! The practice games on the ball fields near the camera ([`timefly_settlement::baseball`]): the
 //! backstop behind each home plate, and on some fields the two teams, the umpire and the ball.
-//! Pitches are heard as they are caught, and bats as they are swung.
+//! Pitches are heard as they are caught, and bats as they are swung. The ball fields of the
+//! stadiums ([`BallGrounds`]) have games as well, on the ground of the stadium's model.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
+use timefly_core::deep_time::YearCe;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_geom::people::Skins;
+use timefly_landmarks::stadium::Infield;
 use timefly_settlement::baseball::kit::{Key, baseball};
 use timefly_settlement::baseball::{Diamond, Game, Noise, RUBBER_M, Shape, backstop};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
@@ -17,6 +20,7 @@ use timefly_shell::render_origin::RenderOrigin;
 use super::courts::Stands;
 use super::players::{self, Body, COME_M, Drawn as Someone, GO_M, skins_at};
 use super::tiles::SettlementTiles;
+use crate::landmarks::ball_grounds::{BallGround, BallGrounds};
 use crate::scene::PlantView;
 
 /// Within how far (m) of the camera a field's backstop stands, past how far it is gone, and the
@@ -27,12 +31,17 @@ const NEW_A_FRAME: usize = 2;
 /// How often (s) it is looked for how far someone walks in a game.
 const LOOK_S: f32 = 1.0;
 
+/// How far (m) home plate is from what is behind it in a stadium, at the least.
+const STADIUM_BEHIND_M: f32 = 6.0;
+
 /// A ball field near the camera, on an entity at its home plate.
 #[derive(Component)]
 pub(super) struct Field {
     diamond: Diamond,
     /// Where its mound is in the region.
     mound: DVec2,
+    /// The stadium's ground that it is on, if it is in one.
+    infield: Option<Infield>,
     /// The game on it, if there is one.
     game: Option<Game>,
     /// Its players and ball while the camera is near.
@@ -53,17 +62,23 @@ struct Player {
     bat: Option<Entity>,
 }
 
-/// The ground (m, from that at home plate) at the two ends of where someone walks.
-struct Slope {
-    ends: [Vec2; 2],
-    high: [f32; 2],
+/// The ground (m, from that at home plate) where someone walks.
+enum Slope {
+    /// At the two ends of it.
+    Ends([(Vec2, f32); 2]),
+    Stadium(Infield),
 }
 
 impl Slope {
     fn at(&self, p: Vec2) -> f32 {
-        let [a, b] = self.ends;
-        let along = (p - a).dot(b - a) / (b - a).length_squared().max(1e-3);
-        self.high[0].lerp(self.high[1], along.clamp(0.0, 1.0))
+        match self {
+            Slope::Ends([(a, low), (b, high)]) => {
+                let (a, b) = (*a, *b);
+                let along = (p - a).dot(b - a) / (b - a).length_squared().max(1e-3);
+                low.lerp(*high, along.clamp(0.0, 1.0))
+            }
+            Slope::Stadium(infield) => infield.height_m(p),
+        }
     }
 }
 
@@ -71,6 +86,54 @@ impl Slope {
 fn ground(view: &PlantView, diamond: &Diamond, p: Vec2) -> f32 {
     let at = |p: DVec2| drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0);
     at(diamond.in_region(p)) - at(diamond.home)
+}
+
+impl Field {
+    /// The field of a stadium, with its game in `year`.
+    fn stadium(ground: &BallGround, year: YearCe) -> Field {
+        let laid = ground.infield.field;
+        let diamond = Diamond {
+            home: ground.home,
+            yaw: ground.yaw,
+            scale: laid.scale,
+            sides_m: [laid.foul_m; 2],
+            behind_m: STADIUM_BEHIND_M,
+        };
+        Field {
+            mound: diamond.in_region(Vec2::X * RUBBER_M * diamond.scale),
+            game: diamond.stadium_game(year),
+            infield: Some(ground.infield),
+            diamond,
+            drawn: None,
+        }
+    }
+}
+
+/// Marks a stadium whose fields are open.
+#[derive(Component)]
+pub(super) struct Open;
+
+/// Opens the fields of the stadiums that have been drawn.
+pub(super) fn open(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    new: Query<(Entity, &BallGrounds), Without<Open>>,
+) {
+    let Some(view) = view else {
+        return;
+    };
+    let year = view.grid.spec.snapshot.year();
+    for (stadium, grounds) in &new {
+        commands.entity(stadium).insert(Open);
+        for ground in &grounds.0 {
+            commands.spawn((
+                Field::stadium(ground, year.into()),
+                ground.place(),
+                Visibility::Inherited,
+                ChildOf(stadium),
+            ));
+        }
+    }
 }
 
 /// The fields that have their backstops, by tile and number, and what those are made of.
@@ -122,6 +185,7 @@ pub(super) fn draw(
         let field = Field {
             diamond,
             mound: diamond.in_region(Vec2::X * RUBBER_M * diamond.scale),
+            infield: None,
             game: diamond.game(),
             drawn: None,
         };
@@ -169,10 +233,13 @@ pub(super) fn come_and_go(
             // A game has a dozen people: one a frame.
             (None, Some(game)) if far < COME_M && new == 0 => {
                 new += 1;
-                let level = |p: Vec2| ground(&view, &field.diamond, p);
+                let slope = |ends: [Vec2; 2]| match field.infield {
+                    Some(infield) => Slope::Stadium(infield),
+                    None => Slope::Ends(ends.map(|p| (p, ground(&view, &field.diamond, p)))),
+                };
                 let skins = skins_at(field.mound, &view.grid);
                 let stores = (&mut commands, &mut *meshes, &mut *kit);
-                field.drawn = Some(put_on(stores, entity, (game, skins), level));
+                field.drawn = Some(put_on(stores, entity, (game, skins), slope));
             }
             _ => {}
         }
@@ -183,7 +250,7 @@ fn put_on(
     (commands, meshes, kit): (&mut Commands, &mut Assets<Mesh>, &mut Kit),
     field: Entity,
     (game, skins): (&Game, Skins),
-    level: impl Fn(Vec2) -> f32,
+    slope: impl Fn([Vec2; 2]) -> Slope,
 ) -> Drawn {
     let root = (Transform::default(), Visibility::Inherited, ChildOf(field));
     let root = commands.spawn(root).id();
@@ -221,13 +288,9 @@ fn put_on(
             let held = (Mesh3d(mesh), players::drawn(), place, ChildOf(own));
             Some(commands.spawn(held).id())
         };
-        let ends = walks(game, k);
         Player {
             own,
-            slope: Slope {
-                ends,
-                high: ends.map(&level),
-            },
+            slope: slope(walks(game, k)),
             body,
             glove: hold(&shape.glove, pose.glove),
             bat: hold(&shape.bat, pose.bat),
@@ -352,7 +415,10 @@ mod tests {
     use bevy::camera::visibility::VisibilityPlugin;
     use bevy::math::DVec3;
     use bevy::time::TimeUpdateStrategy;
+    use timefly_core::landmarks::params::Params;
     use timefly_core::terrain::LodSettings;
+    use timefly_landmarks::models::{Lod, Model};
+    use timefly_landmarks::stadium::BallField;
     use timefly_settlement::tiles::{SettlementTileKey, TileLayout};
 
     use crate::settlement::players::BALL_MOST;
@@ -390,7 +456,7 @@ mod tests {
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
             20,
         )))
-        .add_systems(Update, (draw, come_and_go, play, sound).chain());
+        .add_systems(Update, (draw, open, come_and_go, play, sound).chain());
         look_from(&mut app, east);
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let place = (Transform::default(), Visibility::Inherited);
@@ -484,6 +550,120 @@ mod tests {
             }
         }
         assert!(held.iter().all(|n| *n > 20), "{held:?}");
+    }
+
+    /// A stadium has a game from when shirts have logos on them, on the ground of its model.
+    #[test]
+    fn stadiums_have_teams() {
+        let ground = |home: DVec2| BallGround {
+            infield: Infield {
+                field: BallField {
+                    plate: Vec2::new(-50.0, 0.0),
+                    out: Vec2::X,
+                    scale: 1.0,
+                    foul_m: 84.0,
+                },
+                y: 0.4,
+                drop_m: 0.15,
+            },
+            home,
+            yaw: 0.0,
+        };
+        for (year, people) in [(1929, 0), (1974, 12)] {
+            let mut app = park(900.0);
+            let eye = DVec3::new(1700.0, 60.0, 0.0);
+            app.insert_resource(PlantView {
+                grid: region(40.7, -74.0, year, |_, _| 9.0),
+                settings: LodSettings::region(),
+                camera_local_m: eye,
+                heading: DVec2::X,
+            });
+            let place = (Transform::from_xyz(1700.0, 9.0, 0.0), Visibility::Inherited);
+            let grounds = BallGrounds(vec![ground(DVec2::new(1650.0, 0.0))]);
+            let stadium = app.world_mut().spawn((place, grounds)).id();
+            for _ in 0..4 {
+                app.update();
+            }
+            assert_eq!(there(&mut app), (1, people), "{year}");
+            let world = app.world_mut();
+            let mut fields = world.query::<(&Field, &GlobalTransform)>();
+            let (field, at) = fields.single(world).unwrap();
+            assert!(at.translation().distance(Vec3::new(1650.0, 9.4, 0.0)) < 1e-3);
+            if let Some(drawn) = &field.drawn {
+                // The pitcher is up on the mound, and an outfielder a step below the infield.
+                let high = |k: usize| {
+                    let own = world.get::<Transform>(drawn.players[k].own).unwrap();
+                    own.translation.y
+                };
+                assert!(high(0) > 0.2, "{}", high(0));
+                assert!((high(8) + 0.15).abs() < 1e-3, "{}", high(8));
+            }
+            app.world_mut().entity_mut(stadium).despawn();
+            app.update();
+            assert_eq!(there(&mut app), (0, 0));
+        }
+    }
+
+    /// How many ball fields of `model` there are, each with room for its teams clear of what
+    /// stands there.
+    fn roomy_fields(id: &str, model: &Model) -> usize {
+        for infield in &model.infields {
+            let laid = infield.field;
+            let ground = BallGround {
+                infield: *infield,
+                home: laid.plate.as_dvec2(),
+                yaw: (-laid.out.y).atan2(laid.out.x),
+            };
+            let field = Field::stadium(&ground, YearCe(2026.0));
+            let game = field.game.unwrap();
+            assert_eq!(game.players.len(), 12, "{id}");
+            for k in 0..12 {
+                let at = field.diamond.in_region(game.spot(k, 0.0)).as_vec2();
+                let chest = Vec3::new(at.x, infield.y + 1.5, at.y);
+                let hit = model.colliders.iter().any(|c| {
+                    let off = Quat::from_rotation_y(-c.yaw) * (chest - c.centre);
+                    off.abs().cmple(c.half).all()
+                });
+                assert!(!hit, "{id} {k} {at}");
+            }
+        }
+        model.infields.len()
+    }
+
+    /// In every stadium that has one, the whole field is clear of the stands; one that is always
+    /// closed has nobody in it.
+    #[test]
+    fn stadium_fields_have_room() {
+        let mut fields = 0;
+        for entry in &timefly_core::landmarks::stadiums::shipped().entries {
+            for stage in &entry.stages {
+                let Params::Stadium(params) = &stage.params else {
+                    continue;
+                };
+                let model = timefly_landmarks::stadium::open_ground(params, Lod::Mid);
+                let of_it = model.map_or(0, |m| roomy_fields(&entry.id, &m));
+                assert!(of_it == 0 || entry.id != "stadium-tokyo-dome");
+                fields += of_it;
+            }
+        }
+        assert!((30..50).contains(&fields), "{fields}");
+    }
+
+    /// The ballparks with models of their own have them as well, and so does SkyDome, whose roof
+    /// opens.
+    #[test]
+    fn named_ballparks_have_room() {
+        for (id, lat, lon) in [
+            ("boston-fenway-park", 42.34639, -71.09778),
+            ("kansascity-kauffman-stadium", 39.0514, -94.4806),
+            ("toronto-skydome", 43.64154, -79.38915),
+        ] {
+            let spec = region(lat, lon, 2026, |_, _| 5.0).spec;
+            let placed = timefly_core::landmarks::for_region(&spec);
+            let park = placed.iter().find(|p| p.entry.id == id).expect(id);
+            let model = timefly_landmarks::model_of(park, Lod::Mid, &default()).expect(id);
+            assert_eq!(roomy_fields(id, &model), 1);
+        }
     }
 
     /// Each pitch is heard as it is caught, and from there; nothing is once the camera is gone.

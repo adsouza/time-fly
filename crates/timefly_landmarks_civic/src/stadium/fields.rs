@@ -65,12 +65,11 @@ fn diamond(m: &mut Model, inner: Vec2, turn: f32, edge: &[Vec2], lod: Lod) {
         scale: inner.min_element().min(76.) / 76.,
         foul_m: inner.y * 1.1,
     };
-    ground.draw(m, PITCH_TOP_M, lod);
+    ground.draw(m, [PITCH_TOP_M, PITCH_TOP_M - GROUND_TOP_M], lod);
 }
 
 /// The clay track's width (m) that tells a fielder the fence is near.
 const WARNING_TRACK_M: f32 = 4.6;
-pub(crate) use timefly_landmarks_kit::stadium::BallField;
 
 /// A chalk line from `a` to `b`, `half` metres either side of its middle.
 fn line(m: &mut Model, a: Vec2, b: Vec2, half: f32, y: f32) {

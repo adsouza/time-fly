@@ -22,10 +22,13 @@ pub(super) static PLANS: LazyLock<Vec<(&'static Station, Plan)>> = LazyLock::new
         let center = geo_to_render(latlon_to_geo(lat, lon));
         RegionFrame { center }.basis()
     };
-    let (new_york, beijing) = (basis(40.7, -74.0), basis(39.9, 116.4));
-    let site = |s: &Station| match s.division {
-        Division::Beijing => s.site(&beijing),
-        _ => s.site(&new_york),
+    let all = City::ALL.map(|city| {
+        let [lat, lon] = city.middle();
+        (city, basis(lat, lon))
+    });
+    let site = |s: &Station| {
+        let own = all.iter().find(|(city, _)| *city == s.division.city());
+        s.site(&own.expect("its city").1)
     };
     stations()
         .iter()
@@ -49,10 +52,15 @@ fn walk(cavity: &Cavity, obstacles: &[Obstacle], from: DVec3, path: &[DVec3]) ->
             let before = p;
             p += d.normalize() * STEP_M.min(d.length());
             for _ in 0..4 {
+                let mut met = false;
                 for o in obstacles {
                     if let Some(push) = o.contact(p, RADIUS_M) {
                         p += push.normal * push.depth_m;
+                        met = true;
                     }
+                }
+                if !met {
+                    break;
                 }
             }
             let floor = cavity.floor_from(before, |x, z| ground(DVec2::new(x, z)));
@@ -119,7 +127,7 @@ fn a_fly_gets_from_every_sidewalk_down_to_the_station() {
             // And over its railings from above, unless there is a roof.
             let above = at(3.0, 6.5);
             let (_, left) = walk(&cavity, &close, above, &[at(3.0, 0.3)]);
-            if (left > 0.5) != plan.sheltered {
+            if (left > 0.5) != run.roofed {
                 stuck.push(format!(
                     "{} {} from above {left:.1}",
                     station.name, station.stop
@@ -146,7 +154,7 @@ fn every_stair_inside_leads_to_a_platform() {
             let at = |u: f32, up: f32| plan.origin + run.at(u, 0.0, run.floor(u) + up).as_dvec3();
             let start = at(-0.6, 0.8);
             let path = [at(run.length / 2.0, 0.8), at(run.length + 1.0, 0.8)];
-            let close = near(&obstacles, start, 60.0);
+            let close = near(&obstacles, start, f64::from(run.length) + 4.0);
             let (end, left) = walk(&cavity, &close, start, &path);
             let on_platform = plan
                 .halls

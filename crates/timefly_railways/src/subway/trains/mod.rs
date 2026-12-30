@@ -7,6 +7,7 @@
 
 mod cabin;
 mod cars;
+mod gates;
 mod open;
 mod riders;
 mod shape;
@@ -21,6 +22,7 @@ use timefly_geom::people::Head;
 
 pub use cabin::{Block, Cabin};
 pub use cars::{fleet, press, signs};
+pub use gates::{Pane, Row, Screens, beside};
 pub use open::{Joined, OpenWay, TrackEnd};
 pub use tunnel::{TUBE_M, Tunnel, tunnel};
 
@@ -113,6 +115,8 @@ pub struct Way {
     floor: f32,
     /// Which side the platform is on, looking ahead: 1 right, -1 left.
     pub side: f32,
+    /// How far (m) that platform's edge is from the track's middle.
+    edge_m: f32,
     /// The hall's length by its axis: a train's distances are measured on that.
     axis_m: f32,
     stock: Stock,
@@ -147,6 +151,7 @@ impl Way {
             floor: hall.floor,
             // In the plan `z` runs to the right of `x`, and so does a positive cross product.
             side: wanted.unwrap_or(1.0),
+            edge_m: near.unwrap_or(0.0).abs(),
             axis_m: axis_m as f32,
             stock: service.stock,
         }

@@ -9,7 +9,7 @@ mod moves;
 #[cfg(test)]
 mod tests;
 
-pub use design::{Design, Fashion, Kind, Shape, drops};
+pub use design::{Crowd, Design, Fashion, Kind, Shape, drops};
 pub use moves::Posed;
 
 use bevy_math::prelude::*;
@@ -25,6 +25,8 @@ pub struct Bather {
     pub act: Act,
     pub kind: Kind,
     pub seed: u64,
+    /// The first age that people came there: before it, nobody is.
+    pub since: Fashion,
 }
 
 /// What someone at a pool does. Lengths are in metres.

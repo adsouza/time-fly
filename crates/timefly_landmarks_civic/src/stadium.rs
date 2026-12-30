@@ -18,6 +18,7 @@ mod roofs;
 
 use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Stadium as StadiumParams, StadiumState};
+pub use timefly_landmarks_kit::stadium::{BallField, Infield};
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use crate::geometry::Builder;

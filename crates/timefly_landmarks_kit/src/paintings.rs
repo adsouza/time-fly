@@ -14,7 +14,7 @@ use super::models::Model;
 
 /// Every picture the models hang: the files `landmarks/paintings/<name>.fresco.jpg` of the
 /// shell's assets, each with its source and licence in `data/landmarks/paintings.json`.
-pub const PICTURES: [&str; 70] = [
+pub const PICTURES: [&str; 76] = [
     "sistine-ceiling",
     "sistine-judgment",
     "sistine-moses-1",
@@ -85,6 +85,12 @@ pub const PICTURES: [&str; 70] = [
     "tate-red-wedge",
     "tate-hebuterne",
     "tate-senecio",
+    "moma-feneon",
+    "moma-sleeping-fly",
+    "moma-dream",
+    "moma-berlin-street",
+    "moma-fluttering-machine",
+    "moma-water-lilies",
 ];
 
 /// How far (m) a painting stands out from its wall, to win the depth test against it.

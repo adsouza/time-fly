@@ -118,6 +118,15 @@ impl Kind {
         matches!(self, Kind::NycEms | Kind::Fdny)
     }
 
+    /// Half its width (m), about.
+    pub const fn half_width_m(self) -> f64 {
+        match self {
+            Kind::Car(_) | Kind::Cart(_) => 0.95,
+            Kind::Trike(..) => 0.75,
+            _ => 1.25,
+        }
+    }
+
     /// The animals that draw it, if any do.
     pub const fn team(self) -> Option<Team> {
         match self {

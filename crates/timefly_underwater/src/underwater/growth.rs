@@ -10,7 +10,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3, IVec2};
 use bevy::prelude::*;
 use timefly_core::flight::bed::BedMix;
-use timefly_core::flight::dive::{Water, downstream};
+use timefly_core::flight::dive::Water;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::landmarks::wrecks::footprints;
@@ -19,6 +19,7 @@ use timefly_core::region::tidal_rivers;
 use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths};
 
 use super::bed::{TileFloor, bed_view, cells, ground_round, in_sight_of_bed, rise};
+use super::current::{Current, is_brisk, river_flow};
 use super::growth_models::{Shapes, Stand, Trunk};
 use super::looked_into::LookedInto;
 use super::submerged::{SubmergedMaterial, growth_material};
@@ -39,9 +40,13 @@ const READ_EVERY_M: f64 = 60.0;
 const MUDDY_HALF_WIDTH_M: f64 = 20.0;
 /// ...this far (m) from its mouth.
 const MUDDY_REACH_M: f64 = 5_000.0;
-/// How far water bends the leaves in it: a brisk river's and a slow one's.
-const BRISK_LEAN: f32 = 1.1;
+/// How far water bends the leaves in it: a slow river's, a brisk one's and one that runs
+/// [`FAST_MPS`].
 const SLOW_LEAN: f32 = 0.45;
+const BRISK_LEAN: f32 = 1.1;
+const FAST_LEAN: f32 = 1.7;
+/// A river as fast as they come (m/s).
+const FAST_MPS: f32 = 5.0;
 /// The solid things within this distance (m) of the nymph are in its way.
 const IN_THE_WAY_M: f64 = 12.0;
 /// The same for a wreck's plates, which are many and are found wherever they come near.
@@ -93,12 +98,28 @@ fn clear_sea(waters: &Waters, p: DVec2) -> bool {
     })
 }
 
-fn read(waters: &Waters, at: DVec2, region: &DrawnRegion, sky: &RegionSky, brisk: bool) -> Read {
+/// How far, and which way, a river of flow `flow` (m/s) bends the leaves in it.
+fn lean(flow: Vec2, brisk: bool) -> Vec2 {
+    let far = if brisk {
+        BRISK_LEAN + (FAST_LEAN - BRISK_LEAN) * (flow.length() / FAST_MPS).min(1.0)
+    } else {
+        SLOW_LEAN
+    };
+    flow.normalize_or_zero() * far
+}
+
+fn read(
+    waters: &Waters,
+    at: DVec2,
+    region: &DrawnRegion,
+    sky: &RegionSky,
+    brisk: bool,
+    flow: Vec2,
+) -> Read {
     let spec = region.grid.spec;
     let water = waters.kind(at);
     let dir = spec.frame().local_to_dir(at.x, at.y);
     let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(dir));
-    let way = downstream(at, |q| waters.river_level_m(q)).unwrap_or_default();
     Read {
         at,
         spec,
@@ -112,7 +133,7 @@ fn read(waters: &Waters, at: DVec2, region: &DrawnRegion, sky: &RegionSky, brisk
             brisk,
             tidal: water == Water::Sea && tidal_rivers::holds(spec.snapshot, lat_deg, lon_deg),
         },
-        drift: way.as_vec2() * if brisk { BRISK_LEAN } else { SLOW_LEAN },
+        drift: lean(flow, brisk),
     }
 }
 
@@ -235,11 +256,29 @@ fn plant(all: &[Growth], floor: &TileFloor, middle: DVec2, drift: Vec2) -> Plant
     }
 }
 
+/// Tells the leaves' material how far `current` has carried the water they sway in.
+fn sway_in(
+    current: &Current,
+    material: &Handle<SubmergedMaterial>,
+    materials: &mut Assets<SubmergedMaterial>,
+) {
+    let carried = current.carried_m.as_vec2();
+    let told = |m: &SubmergedMaterial| m.extension.look.facing.yz() == carried;
+    if materials.get(material).is_none_or(told) {
+        return;
+    }
+    if let Some(mut m) = materials.get_mut(material) {
+        let facing = &mut m.extension.look.facing;
+        *facing = Vec4::new(facing.x, carried.x, carried.y, facing.w);
+    }
+}
+
 /// Plants the bed round the nymph, nearest first, and takes up what is left behind.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn plant_bed(
     mut commands: Commands,
     looked: Res<LookedInto>,
+    current: Res<Current>,
     bed: Res<BedHere>,
     region: Option<Res<DrawnRegion>>,
     terrain: Option<Res<TerrainScene>>,
@@ -253,6 +292,9 @@ pub(super) fn plant_bed(
     mut grown: Query<(Entity, &mut GrowthTile, &mut Transform)>,
 ) {
     let scene = looked.0.zip(region).zip(sky);
+    if let Some(handle) = &planting.material {
+        sway_in(&current, handle, &mut materials);
+    }
     let Some(((looked, region), sky)) = scene else {
         for (entity, ..) in &grown {
             commands.entity(entity).despawn();
@@ -264,16 +306,18 @@ pub(super) fn plant_bed(
     let (eye, wet) = (looked.at, looked.wet);
     let spec = region.grid.spec;
     let waters = Waters::new(&region.grid, None, eye).with_canals(canals.as_deref());
-    let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, wet.x, wet.y));
+    let brisk = is_brisk(&waters, terrain.as_deref(), wet);
     let bed = bed
         .0
         .unwrap_or_else(|| bed_view(&waters, wet, ground_round(&waters, wet, brisk, Some(&sky))));
     let fresh = |r: &Read| r.spec == spec && r.at.distance(wet) < READ_EVERY_M;
     let read = *match planting.read.take().filter(fresh) {
         Some(read) => planting.read.insert(read),
-        None => planting
-            .read
-            .insert(self::read(&waters, wet, &region, &sky, brisk)),
+        None => {
+            let flow = river_flow(&waters, terrain.as_deref(), wet);
+            let read = self::read(&waters, wet, &region, &sky, brisk, flow);
+            planting.read.insert(read)
+        }
     };
     habitat.set_if_neq(HabitatHere(Some(read.here)));
     let mut wanted: HashMap<(Plot, IVec2), f64> = HashMap::new();
@@ -414,6 +458,16 @@ mod tests {
             let over = p + DVec3::Y * 1.0;
             assert!(boxes.iter().all(|b| b.contact(over, 0.05).is_none()));
         }
+    }
+
+    #[test]
+    fn faster_rivers_bend_the_leaves_further_downstream() {
+        let slow = lean(Vec2::new(0.2, 0.0), false);
+        let brisk = lean(Vec2::new(0.5, 0.0), true);
+        let fast = lean(Vec2::new(6.0, 0.0), true);
+        assert!(0.0 < slow.x && slow.x < brisk.x && brisk.x < fast.x);
+        assert_eq!(lean(Vec2::new(0.0, -6.0), true), Vec2::new(0.0, -FAST_LEAN));
+        assert_eq!(lean(Vec2::ZERO, false), Vec2::ZERO);
     }
 
     #[test]

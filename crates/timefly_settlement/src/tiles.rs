@@ -267,7 +267,8 @@ impl Standing {
                 | Arena | WaterTower | RoofWaterTower | RoofBadgir | Helipad | ConicalTower
                 | Friary | Greyfriars | HitchingRail => Standing::Sunk,
                 Factory | StripMall | School | Hospital | WardHospital | ParkHouse
-                | FireStation | PoliceStation | FuelStation | SlabFlats => Standing::AllRound,
+                | FireStation | PoliceStation | FuelStation | SlabFlats | BoardSchool
+                | WoodenSchool | SchoolFront | SchoolWing => Standing::AllRound,
                 FalseFront | FrontierHotel | Saloon => Standing::Floored,
                 _ => Standing::Front,
             };
@@ -824,23 +825,22 @@ impl SettlementSource {
         let (basis, year) = (grid.spec.frame().basis(), grid.spec.snapshot.year());
         let down = timefly_core::transport::subway::openings(&basis, year, DVec2::ZERO, reach_m);
         let up = timefly_core::transport::elevated::stairs_near(&basis, year, DVec2::ZERO, reach_m);
-        let grounds = down.into_iter().map(|o| o.ground()).chain(up);
-        let stairs = grounds.map(|[centre, axis, half]| timefly_core::landmarks::Area {
-            centre,
-            axis,
-            half,
-        });
+        let area =
+            |[centre, axis, half]: [DVec2; 3]| timefly_core::landmarks::Area { centre, axis, half };
+        let forecourts: Vec<_> = down.iter().map(|o| area(o.forecourt())).collect();
+        let stairs = down.iter().map(|o| o.ground()).chain(up).map(area);
         // And the ferry houses, at the head of their slips.
         let houses = timefly_core::maritime::ferries::house_grounds(&grid.spec)
             .into_iter()
-            .map(|[centre, axis, half]| timefly_core::landmarks::Area { centre, axis, half });
+            .map(area);
         let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
             .with_canals(
                 timefly_core::landmarks::canals::shipped_courses(),
                 &grid.spec,
             )
             .with_supports(supports)
-            .with_stairs(stairs.chain(houses));
+            .with_stairs(stairs.chain(houses))
+            .with_forecourts(forecourts);
         let terrace_slopes = works
             .landmarks()
             .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
@@ -1226,6 +1226,24 @@ struct Seating {
     seated_masses: Vec<Option<[f64; 3]>>,
 }
 
+/// The street style of the city that the site of `seat` is in.
+fn street_style_at(
+    source: &SettlementSource,
+    basis: &timefly_core::region::frame::FrameBasis,
+    seat: &Seating,
+) -> timefly_core::settlement::city::street_detail::Style {
+    seat.carry
+        .point(basis, [0.0, 0.0])
+        .and_then(|(x, z)| {
+            timefly_core::settlement::city::footprint::covering(
+                &source.city_footprints,
+                basis.local_to_dir(x, z),
+                0.,
+            )
+        })
+        .map_or_else(Default::default, |c| c.street_style)
+}
+
 /// Common seating for site layouts and streamed, region-local metro wings.
 struct Placement {
     kit: timefly_core::settlement::KitId,
@@ -1567,6 +1585,7 @@ fn blocked(
             .any(point_blocked)
         || source.works.overlaps_landmark(centre, axis, half)
         || source.works.overlaps_stair(centre, axis, half)
+        || (!mapped && source.works.overlaps_forecourt(centre, axis, half))
         || source.works.within_canal(centre, axis, half, bank_m)
 }
 
@@ -2750,10 +2769,13 @@ impl TileJob {
         use crate::roads::ways;
         let (site, _) = &self.sites[seat.index];
         let year = source.grid.spec.snapshot.date();
-        if !self.survey.detail.street()
-            || !ways::made_up(site, year)
-            || !ways::driven_in(source, self.key)
-        {
+        if !self.survey.detail.street() || !ways::made_up(site, year) {
+            return;
+        }
+        let style = street_style_at(source, basis, seat);
+        let driven = ways::driven_in(source, self.key);
+        let ridden = timefly_core::settlement::city::bike_racks::ridden(year, style.cycling());
+        if !driven && !ridden {
             return;
         }
         let survey = &self.survey;
@@ -2784,7 +2806,13 @@ impl TileJob {
             .into_iter()
             .filter(|w| clear(w.ends))
             .collect();
-        Arc::make_mut(&mut self.survey.ways).extend(ways);
+        if ridden {
+            let kerbs = (ways.iter()).flat_map(|w| crate::roads::grades::along_painted(w, style));
+            Arc::make_mut(&mut self.survey.rides).extend(kerbs);
+        }
+        if driven {
+            Arc::make_mut(&mut self.survey.ways).extend(ways);
+        }
     }
 
     /// Lays a paved city district's era street detail
@@ -2812,17 +2840,7 @@ impl TileJob {
         }
         let ground = PaintedGround(source);
         let mut pieces = Vec::new();
-        let style = seat
-            .carry
-            .point(basis, [0.0, 0.0])
-            .and_then(|(x, z)| {
-                timefly_core::settlement::city::footprint::covering(
-                    &source.city_footprints,
-                    basis.local_to_dir(x, z),
-                    0.,
-                )
-            })
-            .map_or_else(Default::default, |c| c.street_style);
+        let style = street_style_at(source, basis, seat);
         if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
             && let Some((x, z)) = seat.carry.point(basis, at)
             && !source.canal_within(DVec2::new(x, z), crate::street_detail::CANAL_CLEAR_M)
@@ -4281,6 +4299,43 @@ mod mapped_neighbour_tests {
         ));
     }
 
+    /// No house that the game makes up crowds a stair of Paris's first line: they stood at both
+    /// sides of some in 1900, and across the way to others. A mapped one stands where it did.
+    #[test]
+    fn made_up_houses_leave_the_ground_about_a_subway_stair_open() {
+        use timefly_core::deep_time::CalendarYear;
+        use timefly_core::settlement::{Building, OrientedRect};
+        let year = CalendarYear(1900);
+        let source = crate::test_support::flat_source_in(48.8575, 2.3514, 30., year);
+        let basis = source.grid.spec.frame().basis();
+        let stairs = timefly_core::transport::subway::openings(&basis, year, DVec2::ZERO, 1_000.0);
+        assert!(stairs.len() > 4);
+        let survey = crate::survey::Survey::default();
+        let stands = |at: DVec2, along: DVec2, band| {
+            let house = Building {
+                footprint: OrientedRect {
+                    centre: at.into(),
+                    half: [4.0, 4.0],
+                    yaw: (-along.y).atan2(along.x),
+                },
+                height_m: 12.0,
+                form: FORM_HOUSE,
+                material: MATERIAL_MONUMENT,
+            };
+            !blocked(&source, &survey, &SurveyGround::default(), &house, band)
+        };
+        for s in stairs {
+            let side = s.top + s.along * 2.0 + s.along.perp() * 6.5;
+            let across = s.top - s.along * 10.0;
+            for at in [side, across] {
+                assert!(!stands(at, s.along, Band::CityHouse) && !stands(at, s.along, Band::Any));
+                assert!(stands(at, s.along, Band::Mapped), "{at}");
+            }
+            let beyond = s.top - s.along * 13.5;
+            assert!(stands(beyond, s.along, Band::CityHouse), "{beyond}");
+        }
+    }
+
     /// The fly passes under a house's eaves to its walls, between a porch's posts, between a
     /// fence's rails, under a raised granary, between a temple's columns and into an arena's
     /// bowl, and still hits the walls, posts, rails, columns and seating.
@@ -5445,6 +5500,10 @@ mod stream_tests {
             Design::WardHospital,
             Design::Friary,
             Design::Greyfriars,
+            Design::BoardSchool,
+            Design::WoodenSchool,
+            Design::SchoolFront,
+            Design::SchoolWing,
         ] {
             assert!(city_landmark(&b(d.form())), "{d:?}");
         }
@@ -6359,6 +6418,7 @@ mod stream_tests {
             atlas: None,
             play: None,
             hospital: None,
+            school: None,
             worship: None,
             station: None,
             water_tower: false,
@@ -6637,6 +6697,7 @@ mod stream_tests {
                 atlas: None,
                 play: None,
                 hospital: None,
+                school: None,
                 worship: None,
                 station: None,
                 water_tower: false,

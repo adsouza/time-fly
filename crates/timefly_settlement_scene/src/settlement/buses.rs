@@ -21,6 +21,7 @@ use timefly_core::transport::buses::lights::Lights;
 
 use timefly_settlement::buses::cars::TURNS_A_SECOND;
 
+use super::cyclists::Cyclists;
 use super::tiles::SettlementTiles;
 use crate::application::flight::FlyEye;
 use crate::audio::{Cue, SoundLoop, Voice};
@@ -154,6 +155,7 @@ pub(super) fn drive(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut buses: ResMut<Buses>,
+    mut cyclists: ResMut<Cyclists>,
 ) {
     let over = scene.as_deref().zip(fly.spot()).and_then(|(scene, fly)| {
         let DVec3 { x, y, z } = fly.pos_m;
@@ -167,6 +169,7 @@ pub(super) fn drive(
         if buses.local.is_some() {
             buses.clear(&mut commands);
         }
+        cyclists.meet(std::iter::empty());
         return;
     };
     let grid = std::sync::Arc::downgrade(&scene.grid);
@@ -184,6 +187,8 @@ pub(super) fn drive(
         drawn: HashMap::new(),
         traffic,
     });
+    // They mind the people on bicycles, who mind them.
+    local.fleet.riders = cyclists.meet(local.fleet.buses.iter().map(Bus::vehicle));
     local.step(time.delta_secs_f64(), fly.pos_m, &tiles, scene);
     let mut paintshop = Paintshop {
         looks,

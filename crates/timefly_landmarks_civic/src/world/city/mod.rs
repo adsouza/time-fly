@@ -326,6 +326,7 @@ mod melbourne;
 mod metropolitan;
 mod miami;
 mod milan;
+mod moma;
 mod monaco;
 mod montreal;
 mod munich;

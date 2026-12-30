@@ -204,14 +204,14 @@ fn at_estuary(
 /// DEM reads as sea floor, to a hollow that keeps the DEM's ground.
 const INLAND_HOLLOW_M: [f64; 2] = [10.0, 30.0];
 
-/// The least height of surveyed land away from the sea: `floor`, but the DEM's own ground
-/// `h0` in a hollow deeper than any polder. Raised to the sea's level, the Jordan's valley was a
-/// plain 370 m too high with the river in a trench, which flooded wall to wall (the baptism site
-/// at 640 CE, 2026-12-23).
-fn inland_floor_m(floor: f64, h0: f64) -> f64 {
+/// The least height of surveyed land away from the sea: `floor`, but in a hollow of the DEM's
+/// (`h0`) deeper than any polder the `ground` there, which may be a lake's bank cut lower than
+/// the DEM's. Raised to the sea's level, the Jordan's valley was a plain 370 m too high with the
+/// river in a trench, which flooded wall to wall (the baptism site at 640 CE, 2026-12-23).
+fn inland_floor_m(floor: f64, h0: f64, ground: f64) -> f64 {
     let [shallow, deep] = INLAND_HOLLOW_M;
     let hollow = ((-shallow - h0) / (deep - shallow)).clamp(0.0, 1.0);
-    floor + (h0.min(floor) - floor) * hollow
+    floor + (ground.min(floor) - floor) * hollow
 }
 
 /// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
@@ -2206,9 +2206,12 @@ impl<F: CoarseField> Sampler<'_, F> {
         if !hydro.data_lakes {
             return h1;
         }
+        // The land a shore box raises: the terrain, but a mapped lake's bank where it is shaped.
+        let mut land_m = at.h0;
         // A mapped lake's own shoreline in place of its cells' squares.
         if !harbour_lakes && let Some(o) = self.outlined_lake(at, h1, hydro, own) {
             h1 = o.ground_m;
+            land_m = h1;
             carved.lake = o.lake;
         }
         // Historical drained lakes (e.g. the Basin of Mexico lake system prior to the Desagüe).
@@ -2228,7 +2231,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             carved.lake = Some(tap);
         }
         match carved.lake {
-            Some(tap) if boxed => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year),
+            Some(tap) if boxed => water::reservoir_shore_m(at.dir, land_m, h1, &tap, at.year),
             _ => h1,
         }
     }
@@ -2245,8 +2248,7 @@ impl<F: CoarseField> Sampler<'_, F> {
     ) -> Option<water::Outlined> {
         let mut o = water::outlined_lake(
             hydro,
-            at.dir,
-            at.lat_lon,
+            (at.dir, at.lat_lon),
             (at.h0, bed_m),
             own,
             |l| self.lake_level(hydro, l),
@@ -2254,6 +2256,10 @@ impl<F: CoarseField> Sampler<'_, F> {
                 self.field
                     .coast_shift_m(at.dir, self.sea_level_anomaly_m)
                     .unwrap_or(0.0)
+            },
+            |d| {
+                let lattice = &self.lattices[self.layers[at.kind.index()].lattice];
+                lattice.interp(self.field, d).elevation_m
             },
         )?;
         if o.lake.is_none()
@@ -2355,7 +2361,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             ground.beach = coast.margin_m < SURVEY_RAMP_M;
         }
         if inland {
-            floor = inland_floor_m(floor, at.h0);
+            floor = inland_floor_m(floor, at.h0, ground.m);
         }
         ground.m = ground.m.max(floor);
         // A river's dish (a small river's lies on texels outside its own width) is carved

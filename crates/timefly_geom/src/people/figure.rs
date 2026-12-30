@@ -4,7 +4,7 @@ use bevy_math::prelude::*;
 use super::look::{Build, Look};
 use super::paint::{Layers, Logo, Rgb, Surface, mix};
 use super::pelt;
-use super::shape::{Limb, Sleeve, Torso, arm, arm_between, ball, hand as palm};
+use super::shape::{Limb, Print, Sleeve, Torso, arm, arm_between, ball, hand as palm};
 
 /// What someone wears below the neck.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,6 +14,8 @@ pub struct Clothes {
     pub stripes: Option<Rgb>,
     /// What is printed on its chest, if it has no bands.
     pub logo: Option<Logo>,
+    /// What is printed on its back, likewise.
+    pub back: Option<Logo>,
     pub trousers: Rgb,
     /// The left leg's colour, if it is another.
     pub hose: Option<Rgb>,
@@ -43,6 +45,7 @@ impl Clothes {
             shirt,
             stripes: None,
             logo: None,
+            back: None,
             trousers,
             hose: None,
             belt: mix(trousers, [20, 16, 14], 0.4),
@@ -105,7 +108,7 @@ impl Pose {
 }
 
 /// The part of the trunk's height that a shirt covers.
-const SHIRT: [f32; 2] = [0.14, 1.0];
+pub const SHIRT: [f32; 2] = [0.14, 1.0];
 
 /// The trunk, from the hips to the neck.
 pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
@@ -125,9 +128,11 @@ pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
     }
     let Some(second) = clothes.stripes else {
         torso.draw(l.on(clothes.top, clothes.shirt), SHIRT, bulk);
-        if let Some(logo) = clothes.logo {
-            let print = (Surface::Logo(logo), clothes.shirt);
-            torso.print(l, print, SHIRT);
+        for (logo, back) in [(clothes.logo, false), (clothes.back, true)] {
+            if let Some(logo) = logo {
+                let print = (Surface::Logo(logo), clothes.shirt);
+                torso.print(l, print, SHIRT, Print { back, over: bulk });
+            }
         }
         return;
     };

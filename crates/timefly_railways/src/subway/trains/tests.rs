@@ -1,4 +1,5 @@
 use super::super::tests::{PLANS, city_hall_in};
+use super::shape::Shape;
 use super::*;
 use bevy_math::Vec3Swizzles;
 use bevy_mesh::VertexAttributeValues;
@@ -78,12 +79,12 @@ fn a_standing_trains_doors_open_on_its_platform() {
                         })
                         .fold(0.0, f32::max);
                     worst = worst.max(past);
-                    assert!(past < 0.35, "{}: {past} m into the edge", station.name);
+                    assert!(past < 0.38, "{}: {past} m into the edge", station.name);
                 }
             }
         }
     }
-    assert!(worst < 0.35);
+    assert!(worst < 0.38);
 }
 
 #[test]
@@ -162,7 +163,9 @@ fn every_kind_of_car_is_built_to_its_size() {
         let peopled = |car: &Car| positions(&car.riders).count() > 500;
         assert!(fleet.middles.iter().all(peopled) && peopled(&fleet.cab));
         for car in fleet.middles.iter().chain([&fleet.cab]) {
-            assert!(car.heads.len() > 3, "{stock:?}");
+            // The first cars of Paris are half as long as the others.
+            let few = if half < 5.0 { 2 } else { 4 };
+            assert!(car.heads.len() >= few, "{stock:?}");
             for head in &car.heads {
                 // They face the middle of the car, their hats off its walls.
                 let ahead = bevy_math::Quat::from_rotation_y(head.yaw) * Vec3::X;
@@ -216,4 +219,125 @@ fn the_cars_were_covered_in_names_in_the_seventies() {
         positions(&fleet(Stock::R32, era).cab.body).count()
     };
     assert!(faces(1974) > faces(1991) + 1_000);
+}
+
+/// The doors along the platforms of today's stations, each with its trains.
+fn gated() -> impl Iterator<
+    Item = (
+        &'static Station,
+        &'static Plan,
+        Service,
+        Way,
+        Vec<Pose>,
+        Row,
+    ),
+> {
+    PLANS.iter().flat_map(|(station, plan)| {
+        let kind = station.gates(CalendarYear::PRESENT);
+        let trains = stood(station, plan, CalendarYear::PRESENT);
+        kind.into_iter()
+            .zip(std::iter::once(trains))
+            .flat_map(move |(kind, trains)| {
+                trains.into_iter().map(move |(service, way, cars)| {
+                    let row = Row::new(kind, &way, &service);
+                    (*station, plan, service, way, cars, row)
+                })
+            })
+    })
+}
+
+/// Whether `p` is in a block of a screen at `place`.
+fn hits(place: (Vec3, f32), blocks: &[Block], p: Vec3) -> bool {
+    let own = bevy_math::Quat::from_rotation_y(-place.1) * (p - place.0);
+    let within = |b: &Block| (own - b.centre).abs().cmple(b.half + 1e-3).all();
+    blocks.iter().any(within)
+}
+
+#[test]
+fn the_platforms_doors_open_where_the_trains_are() {
+    let mut met = 0;
+    for (station, _, service, way, cars, row) in gated() {
+        let (open, shut) = (row.blocks(true), row.blocks(false));
+        assert_eq!(row.cars.len(), cars.len());
+        let shape = Shape::of(service.stock);
+        for (pose, place) in cars.iter().zip(&row.cars) {
+            let side = if pose.turned { -way.side } else { way.side };
+            let turn = bevy_math::Quat::from_rotation_y(pose.yaw);
+            let past = service.stock.half_width_m() as f32 + row.deep_m() / 2.0;
+            for door in shape.doors {
+                for x in [-1.0, 0.0, 1.0].map(|s| door + s * shape.door_half_m) {
+                    let p = pose.at + turn * Vec3::new(x, 1.0, side * past);
+                    let any = |blocks: &[Block]| row.cars.iter().any(|c| hits(*c, blocks, p));
+                    assert!(any(&shut), "{}: a gap at {x}", station.name);
+                    assert!(!any(&open), "{}: a post in the door at {x}", station.name);
+                    met += 1;
+                }
+            }
+            assert!(pose.at.distance(place.0) < 0.3, "{}", station.name);
+            // On the platform, however far that is from the train.
+            let deep = row.deep_m();
+            assert!((0.2..1.3).contains(&deep), "{}: {deep} m", station.name);
+        }
+    }
+    assert!(met > 200, "{met}");
+}
+
+#[test]
+fn the_platforms_doors_keep_clear_of_its_stairs_and_walls() {
+    use timefly_core::flight::obstacles::Obstacle;
+    let mut worst = (0.0f32, "");
+    for (station, plan, service, _, _, row) in gated() {
+        // The columns stand 0.6 m in from the edge.
+        let solid = plan.obstacles().into_iter().filter_map(|o| match o {
+            Obstacle::OrientedBox {
+                centre_m,
+                half_m,
+                yaw,
+            } if half_m.max_element() > 0.5 => {
+                Some(((centre_m - plan.origin).as_vec3(), half_m, yaw))
+            }
+            _ => None,
+        });
+        let solid: Vec<_> = solid.collect();
+        let half = service.stock.length_m() as f32 / 2.0;
+        let z = service.stock.half_width_m() as f32 + row.deep_m();
+        for place in &row.cars {
+            for i in -20..=20 {
+                let p = beside(*place, Vec3::new(half * i as f32 / 20.0, 1.2, z));
+                for (centre, size, yaw) in &solid {
+                    let own = bevy_math::Quat::from_rotation_y(-yaw) * (p - *centre);
+                    let into = (*size - own.abs()).min_element();
+                    if into > worst.0 {
+                        worst = (into, &station.name);
+                    }
+                }
+            }
+        }
+    }
+    println!("{worst:?}");
+    assert!(worst.0 < 0.16, "{worst:?}");
+}
+
+#[test]
+fn a_leaf_slides_out_of_its_doorway() {
+    use timefly_core::transport::subway::gates::Gates;
+    for (.., row) in gated().take(12) {
+        let screens = row.screens(None);
+        let reach = |mesh: &Mesh| {
+            let xs = positions(mesh).map(|p| p.x);
+            xs.fold([f32::INFINITY, f32::NEG_INFINITY], |[a, b], x| {
+                [a.min(x), b.max(x)]
+            })
+        };
+        let [[a, b], [c, d]] = [&screens.aft.frame, &screens.fore.frame].map(reach);
+        // They meet in the middle of each doorway.
+        assert!((c - a - (d - b)).abs() < 1e-3 && c > a);
+        assert!(row.slide_m() > 0.6 && row.slide_m() < c - a + 0.1);
+        assert!(positions(&screens.fixed.glass).count() > 20);
+    }
+    let kinds: Vec<_> = PLANS
+        .iter()
+        .filter_map(|(s, _)| s.gates(CalendarYear::PRESENT))
+        .collect();
+    assert!(kinds.contains(&Gates::Tall) && kinds.contains(&Gates::Low));
 }

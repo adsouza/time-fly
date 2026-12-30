@@ -52,11 +52,57 @@ const PATH_M: f32 = 0.9;
 /// A baseball infield by the rules' measures: home plate at `plate`, centre field towards the
 /// unit vector `out`, every length times `scale` where the ground is too small for it, and foul
 /// lines `foul_m` long.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BallField {
     pub plate: Vec2,
     pub out: Vec2,
     pub scale: f32,
     pub foul_m: f32,
+}
+
+/// The clay's and the grass's height (m) over the turf an infield is laid on.
+const PLATE_UP_M: f32 = 0.01;
+const GRASS_UP_M: f32 = 0.03;
+const MOUND_UP_M: f32 = 0.04;
+/// How flat (m) the top of the mound is about the rubber.
+const CROWN_M: f32 = 0.9;
+/// How far (m) someone's feet take to go up or down a step in the ground.
+const STEP_M: f32 = 0.5;
+
+/// A ball field as it was laid in a model, for those who play on it: they are drawn apart from the
+/// model's parts.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Infield {
+    pub field: BallField,
+    /// The height (m) in the model that it was laid at.
+    pub y: f32,
+    /// How much lower (m) the turf round it is.
+    pub drop_m: f32,
+}
+
+impl Infield {
+    /// Home plate, in the model's space.
+    pub fn home(&self) -> Vec3 {
+        at(self.field.plate, self.y)
+    }
+
+    /// How high (m) the ground is over home plate's at `p`: metres toward centre field from it, and
+    /// to the right of that, toward first base.
+    pub fn height_m(&self, p: Vec2) -> f32 {
+        let scale = self.field.scale;
+        let p = p / scale;
+        let from_rubber = p.distance(Vec2::X * RUBBER_M);
+        let up = 1.0 - ((from_rubber - CROWN_M) / (MOUND_M - CROWN_M)).clamp(0.0, 1.0);
+        // How far within the infield's edges, or the plate's clay.
+        let [first, third] = [p.x + p.y, p.x - p.y].map(|m| m * std::f32::consts::FRAC_1_SQRT_2);
+        let infield = (INFIELD_M - from_rubber)
+            .min(first + FOUL_CLAY_M)
+            .min(third + FOUL_CLAY_M);
+        let within = infield.max(BASE_CLAY_M - p.length()) * scale;
+        let on = (within / STEP_M + 0.5).clamp(0.0, 1.0);
+        let on = on * on * (3.0 - 2.0 * on);
+        up * (MOUND_UP_M + MOUND_HEIGHT_M) - (1.0 - on) * self.drop_m
+    }
 }
 
 impl BallField {
@@ -79,10 +125,15 @@ impl BallField {
             .collect()
     }
 
-    /// Lays the infield on turf whose top is at `y`: the clay, the grass square inside the base
+    /// Lays the infield at `y`, `drop_m` over the turf round it: the clay, the grass square inside the base
     /// paths, the mound, and nearer the lines, the bases and the batter's boxes.
-    pub fn draw(&self, m: &mut Model, y: f32, lod: Lod) {
+    pub fn draw(&self, m: &mut Model, [y, drop_m]: [f32; 2], lod: Lod) {
         use std::f32::consts::{FRAC_PI_2 as Q, PI};
+        m.infields.push(Infield {
+            field: *self,
+            y,
+            drop_m,
+        });
         let n = match lod {
             Lod::Full => 24,
             Lod::Mid => 12,
@@ -96,7 +147,7 @@ impl BallField {
         clay.push(self.to(-FOUL_CLAY_M, -FOUL_CLAY_M));
         fan(m.part(CLAY), middle, &clay, y);
         let plate = self.arc([0.; 2], BASE_CLAY_M, [0., TAU], n);
-        fan(m.part(CLAY), self.plate, &plate, y + 0.01);
+        fan(m.part(CLAY), self.plate, &plate, y + PLATE_UP_M);
         // The grass square, its corners cut round the plate and the bases.
         let mut grass = Vec::new();
         for (corner, from) in [
@@ -109,8 +160,8 @@ impl BallField {
             let tuck = (PATH_M / BASE_CLAY_M).asin();
             grass.extend(self.arc(corner, BASE_CLAY_M, [from - tuck, from - Q + tuck], n / 4));
         }
-        fan(m.part(GRASS[1]), middle, &grass, y + 0.03);
-        self.mound(m, y + 0.04, n / 2 + 2);
+        fan(m.part(GRASS[1]), middle, &grass, y + GRASS_UP_M);
+        self.mound(m, y + MOUND_UP_M, n / 2 + 2);
         if lod == Lod::Far {
             return;
         }
@@ -148,7 +199,7 @@ impl BallField {
                 .map(|i| centre + Vec2::from_angle(TAU * i as f32 / n as f32) * r * self.scale)
                 .collect()
         };
-        let (foot, crown) = (ring(MOUND_M), ring(0.9));
+        let (foot, crown) = (ring(MOUND_M), ring(CROWN_M));
         let top = y + MOUND_HEIGHT_M;
         let b = m.part(MOUND_CLAY);
         for i in 0..n {
@@ -196,4 +247,39 @@ fn line(m: &mut Model, a: Vec2, b: Vec2, half: f32, y: f32) {
         [a - edge, b - edge, b + edge, a + edge].map(|p| at(p, y)),
         Vec3::Y,
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Whoever stands on the mound is up on it, and the turf round the infield is a step down.
+    #[test]
+    fn an_infield_is_as_high_as_it_is_drawn() {
+        for scale in [1.0, 0.8] {
+            let field = BallField {
+                plate: Vec2::new(-40.0, 6.0),
+                out: Vec2::from_angle(0.4),
+                scale,
+                foul_m: 80.0,
+            };
+            let mut m = Model::default();
+            field.draw(&mut m, [2.0, 0.15], Lod::Full);
+            let [laid] = m.infields[..] else {
+                panic!("{:?}", m.infields)
+            };
+            assert_eq!(laid.home(), Vec3::new(-40.0, 2.0, 6.0));
+            let high = |x: f32, z: f32| laid.height_m(Vec2::new(x, z) * scale);
+            assert!(high(0.0, 0.0).abs() < 1e-6);
+            assert!((high(RUBBER_M, 0.0) - 0.294).abs() < 1e-4);
+            assert!((0.05..0.25).contains(&high(RUBBER_M - 1.8, 0.0)));
+            // Second base and first; the outfield, and foul ground on either side.
+            for [x, z] in [[38.8, 0.0], [19.4, 19.4], [-2.0, 0.0]] {
+                assert!(high(x, z).abs() < 1e-6, "{x} {z} {}", high(x, z));
+            }
+            for [x, z] in [[80.0, 0.0], [5.0, 14.0], [5.0, -14.0], [-9.0, 0.0]] {
+                assert!((high(x, z) + 0.15).abs() < 1e-6, "{x} {z} {}", high(x, z));
+            }
+        }
+    }
 }

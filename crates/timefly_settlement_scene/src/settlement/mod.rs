@@ -148,7 +148,7 @@ impl Plugin for SettlementPlugin {
                     power::draw,
                     courts::draw,
                     courts::players::come_and_go,
-                    (baseball::draw, baseball::come_and_go).chain(),
+                    (baseball::draw, baseball::open, baseball::come_and_go).chain(),
                     ads::billboards::draw,
                     kiosks::change,
                     marina::draw,

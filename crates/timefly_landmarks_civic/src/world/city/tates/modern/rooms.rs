@@ -4,7 +4,6 @@ use super::*;
 
 const LINING: Colour = [168, 166, 160];
 const BOARDS: Colour = [136, 104, 70];
-const BRONZE: Colour = [122, 88, 50];
 
 /// The well between its side walls and its ceiling, and the picture floor and its ceiling.
 const WELL: f32 = 13.;
@@ -181,54 +180,4 @@ fn well(s: &mut Site) {
     }
     let door = *s.m.doors.last().expect("the river doors");
     s.m.light_doorway(&door);
-}
-
-/// A bronze of a dragonfly in a hurry, walking upright, its wings blown to flames behind it.
-fn strider(s: &mut Site, at: Vec3) {
-    solid_box(
-        &mut s.m,
-        EBONY,
-        at - v(1.3, 0.05, 0.8),
-        at + v(1.3, 0.9, 0.8),
-    );
-    let st = Stand::new(at + Vec3::Y * 0.9, PI, 1.15);
-    let n = s.steps(10, 6, 0);
-    let b = s.m.part(BRONZE);
-    let trunk = [
-        (v(-0.15, 1.05, 0.), 0.2, 0.2),
-        (v(0.05, 1.5, 0.), 0.3, 0.34),
-        (v(0.15, 1.9, 0.), 0.32, 0.3),
-        (v(0.18, 2.15, 0.), 0.12, 0.12),
-    ];
-    tube(b, &st, &trunk, n);
-    for z in [-0.15, 0.15] {
-        let eye = [
-            (v(0.06, 2.3, z), 0.08, 0.1),
-            (v(0.2, 2.34, z), 0.2, 0.22),
-            (v(0.38, 2.28, z), 0.06, 0.08),
-        ];
-        tube(b, &st, &eye, n);
-    }
-    for (step, z) in [(0.62, -0.16), (-0.66, 0.16)] {
-        let leg = [
-            v(-0.1, 1.15, z),
-            v(0.45 * step + 0.12, 0.65, z),
-            v(step, 0., z),
-        ];
-        limb(b, &st, &leg, &[0.2, 0.15, 0.09], n);
-        // The calf trails back in a fin.
-        let fin = [v(0.45 * step + 0.05, 0.7, z), v(step - 0.42, 0.42, z)];
-        limb(b, &st, &fin, &[0.13, 0.02], n);
-    }
-    for (y, z) in [(1.75, -0.3), (1.75, 0.3), (1.35, -0.26), (1.35, 0.26)] {
-        let wing = [
-            v(0.02, y, z),
-            v(-0.5, y + 0.22, 1.7 * z),
-            v(-1.05, y - 0.05, 1.3 * z),
-        ];
-        limb(b, &st, &wing, &[0.1, 0.17, 0.02], n);
-    }
-    let tail = [v(-0.15, 1.1, 0.), v(-0.6, 0.75, 0.), v(-1., 0.8, 0.)];
-    limb(b, &st, &tail, &[0.17, 0.11, 0.03], n);
-    s.m.collide(at + Vec3::Y * 2.2, v(1.6, 2.6, 0.9));
 }

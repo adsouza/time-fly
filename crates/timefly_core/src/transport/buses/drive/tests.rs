@@ -23,7 +23,7 @@ impl Roads for West {
 }
 
 /// Roads everywhere, with no traffic lights drawn.
-struct Unlit;
+pub(super) struct Unlit;
 
 impl Roads for Unlit {
     fn height_m(&self, _: DVec2, _: DVec2, _: Option<f64>) -> Option<f64> {
@@ -205,6 +205,7 @@ fn a_bus_keeps_left_and_swings_out_for_a_left_turn() {
             stood_in: vec![],
             in_hand: vec![],
             tickets: &mut 0,
+            riders: &[],
             others: vec![],
             standing: vec![],
         };

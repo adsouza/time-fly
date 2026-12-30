@@ -138,7 +138,7 @@ impl Locals {
         }
     }
 
-    pub(super) fn folk(&self) -> Folk {
+    pub(crate) fn folk(&self) -> Folk {
         Folk {
             skin: self.skins,
             ..Folk::everyone(self.year.get())

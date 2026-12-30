@@ -44,7 +44,7 @@ OVERTURE = {
     "infrastructure": ("base", ["class", "geometry", "level", "source_tags"]),
     "segment": (
         "transportation",
-        ["subtype", "class", "geometry", "level_rules", "road_flags"],
+        ["subtype", "class", "geometry", "level_rules", "road_flags", "rail_flags"],
     ),
     "building": ("buildings", ["geometry", "is_underground"]),
 }

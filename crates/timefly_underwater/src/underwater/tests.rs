@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use bevy::asset::AssetPlugin;
+use bevy::math::DVec2;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::dive::{Column, Dive, Water};
 use timefly_core::geo::RenderDir;
@@ -23,6 +24,11 @@ fn at_depth(kind: Water, depth_m: f64) -> WaterHere {
     WaterHere::new(column, kind, -depth_m)
 }
 
+const STILL: Current = Current {
+    flow_mps: Vec2::ZERO,
+    carried_m: DVec2::ZERO,
+};
+
 fn luminance(c: Vec3) -> f32 {
     c.dot(Vec3::new(0.2126, 0.7152, 0.0722))
 }
@@ -36,7 +42,7 @@ fn the_water_darkens_and_takes_its_own_hue_with_depth() {
     let mut last = f32::MAX;
     for depth in [0.0, 2.0, 10.0, 25.0, 50.0] {
         let water = at_depth(Water::Sea, depth);
-        let (fog, ambient) = water_look(&water);
+        let (fog, ambient) = water_look(&water, &STILL);
         let seen = luminance(Vec3::from_array(
             fog.color.to_linear().to_f32_array_no_alpha(),
         ));
@@ -48,8 +54,8 @@ fn the_water_darkens_and_takes_its_own_hue_with_depth() {
     // Red goes first.
     assert!(light(50.0).x < 0.3 * light(50.0).z);
     assert!(light(0.0).x > 0.6 * light(0.0).z);
-    let (_, deep) = water_look(&at_depth(Water::Sea, 50.0));
-    let (_, shallow) = water_look(&at_depth(Water::Sea, 0.0));
+    let (_, deep) = water_look(&at_depth(Water::Sea, 50.0), &STILL);
+    let (_, shallow) = water_look(&at_depth(Water::Sea, 0.0), &STILL);
     assert!(deep.brightness < 0.4 * shallow.brightness);
 }
 
@@ -61,7 +67,7 @@ fn the_shade_floors_sink_with_the_daylight() {
     assert!(shader.contains("select(1.0, -fog.directional_light_exponent, under_water())"));
     let mut last = 1.0;
     for depth in [0.5, 5.0, 20.0, 50.0] {
-        let share = -water_look(&at_depth(Water::Sea, depth))
+        let share = -water_look(&at_depth(Water::Sea, depth), &STILL)
             .0
             .directional_light_exponent;
         assert!(share > 0.0 && share < last, "{depth}: {share}");
@@ -112,7 +118,7 @@ fn the_backdrop_is_the_fogs_and_brightens_overhead() {
     let (era, biome) = era_and_biome();
     let water = at_depth(Water::Lake, 4.0);
     let dome = backdrop(&water, sky_params(era, biome));
-    let (fog, _) = water_look(&water);
+    let (fog, _) = water_look(&water, &STILL);
     let fog = Vec3::from_array(fog.color.to_linear().to_f32_array_no_alpha());
     for (part, glow) in [(dome.zenith, UP_GLOW), (dome.horizon, 1.0), (dome.fog, 1.0)] {
         assert!(
@@ -156,7 +162,7 @@ fn the_shader_gets_the_eye_wrapped_and_the_surface_above_it() {
     let air = sky_params(era, biome);
     let water = at_depth(Water::Sea, 3.0);
     let eye = DVec3::new(-120_000.25, -3.0, 77_777.5);
-    let p = under_params(UnderwaterPart::Specks, &water, eye, &air);
+    let p = under_params(UnderwaterPart::Specks, &water, &STILL, eye, &air);
     assert_eq!(p.state.x, 1.0);
     assert_eq!(p.state.y, SPECK_BOX_M);
     for (wrapped, whole) in p.eye.truncate().to_array().iter().zip(eye.to_array()) {
@@ -165,14 +171,51 @@ fn the_shader_gets_the_eye_wrapped_and_the_surface_above_it() {
         let boxes = (whole - f64::from(*wrapped)) / f64::from(SPECK_BOX_M);
         assert!((boxes - boxes.round()).abs() < 1e-3, "{boxes}");
     }
-    let s = under_params(UnderwaterPart::Surface, &water, eye, &air);
+    let s = under_params(UnderwaterPart::Surface, &water, &STILL, eye, &air);
     assert_eq!(s.state.x, 0.0);
     assert!((s.state.z + 0.03).abs() < 1e-6 && f64::from(s.state.z) > eye.y);
 }
 
+/// A river carries all that shows in the water past the nymph, by the same way and as far.
+#[test]
+fn a_river_carries_the_water_past_the_eye() {
+    let (era, biome) = era_and_biome();
+    let air = sky_params(era, biome);
+    let water = at_depth(Water::River { half_width_m: 9.0 }, 1.0);
+    let river = Current {
+        flow_mps: Vec2::new(6.0, -1.0),
+        carried_m: DVec2::new(40.0, 7.0),
+    };
+    let eye = DVec3::new(1_000.0, -1.0, 500.0);
+    for part in [
+        UnderwaterPart::Surface,
+        UnderwaterPart::Specks,
+        UnderwaterPart::Bubbles,
+    ] {
+        let p = under_params(part, &water, &river, eye, &air);
+        assert_eq!((p.eye.x, p.eye.z), (960.0, 493.0));
+        assert_eq!(p.flow, Vec4::new(6.0, -1.0, 1.0, BUBBLES_DOWN_M as f32));
+        // Every box fits whole into the eye's wrap.
+        assert_eq!(EYE_WRAP_M % f64::from(p.state.y), 0.0);
+    }
+    let (fog, _) = water_look(&water, &river);
+    let told = fog.directional_light_color.to_linear();
+    assert_eq!((told.green, told.blue, told.alpha), (40.0, 7.0, 0.0));
+    let shader = include_str!("../../../timefly/assets/shaders/daylight.wesl");
+    assert!(shader.contains("fog.directional_light_color.gb, under_water()"));
+    assert_eq!(
+        water_look(&water, &STILL)
+            .0
+            .directional_light_color
+            .to_linear()
+            .green,
+        0.0
+    );
+}
+
 #[test]
 fn the_specks_fill_their_box_evenly() {
-    let mesh = specks_mesh();
+    let mesh = specks_mesh(SPECKS);
     let Some(bevy::mesh::VertexAttributeValues::Float32x3(at)) =
         mesh.attribute(Mesh::ATTRIBUTE_POSITION)
     else {

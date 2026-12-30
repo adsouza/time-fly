@@ -15,6 +15,7 @@ fn lane(a: [f64; 2], b: [f64; 2]) -> Lane {
         ends: [a.into(), b.into()],
         over: Over::Road(0.0),
         busy: 2,
+        street: false,
     }
 }
 
@@ -160,4 +161,59 @@ fn riders_come_and_go_with_the_fly() {
     assert!(riders.next > first);
     riders.step(0.02, DVec2::new(5000.0, 0.0), &Flat);
     assert!(riders.riders.is_empty());
+}
+
+/// Fewer ride by the kerb of a street than on a lane, and the lanes have theirs first.
+#[test]
+fn lanes_come_before_streets() {
+    let street = |z: f64| {
+        let both = path(&[[-150.0, z], [150.0, z]]);
+        both.into_iter().map(|l| Lane { street: true, ..l })
+    };
+    let lanes = path(&[[-150.0, 0.0], [150.0, 0.0]]);
+    let streets: Vec<Lane> = (0..6)
+        .flat_map(|k| street(20.0 + f64::from(k) * 20.0))
+        .collect();
+    let alone = riding(&streets).riders.len();
+    assert!(alone > 8, "{alone}");
+    let own = |riders: &Riders| {
+        let all = riders.riders.iter();
+        all.filter(|r| r.at.z.abs() < 5.0).count()
+    };
+    let both = riding(&[&lanes[..], &streets].concat());
+    assert_eq!(both.riders.len(), 12);
+    // The path has 25 of its own; what it leaves is the streets'.
+    assert_eq!(own(&both), 12);
+    let one: Vec<Lane> = street(0.0).collect();
+    let few = riding(&one).riders.len();
+    assert!((6..=9).contains(&few), "{few}");
+}
+
+/// A rider stops for a cart across their way and goes on once it has gone.
+#[test]
+fn riders_wait_for_what_stands_in_their_way() {
+    let mut riders = riding(&path(&[[-60.0, 0.0], [200.0, 0.0]]));
+    riders.riders.retain(|r| r.ahead.x > 0.0 && r.at.x < 60.0);
+    riders.riders.truncate(1);
+    riders.most = 1;
+    let from = riders.riders[0].at.x;
+    let cart = Vehicle {
+        at: DVec2::new(from + 15.0, 0.0),
+        ahead: DVec2::Y,
+        half: DVec2::new(2.0, 0.9),
+        speed: 0.0,
+    };
+    riders.traffic = vec![cart];
+    let eye = DVec2::new(from, 0.0);
+    for _ in 0..750 {
+        riders.step(0.02, eye, &Flat);
+    }
+    let r = &riders.riders[0];
+    assert!((10.0..13.1).contains(&(r.at.x - from)), "{r:?}");
+    assert!(r.speed < 0.2, "{r:?}");
+    riders.traffic.clear();
+    for _ in 0..500 {
+        riders.step(0.02, eye, &Flat);
+    }
+    assert!(riders.riders[0].at.x > from + 25.0);
 }
