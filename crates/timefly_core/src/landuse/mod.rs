@@ -21,11 +21,11 @@
 
 pub mod arrival;
 pub mod crops;
-pub mod far_north;
 pub mod frontier;
 pub mod orchards;
 pub mod parcels;
 pub mod recorded;
+pub mod scarce;
 
 #[cfg(test)]
 mod tests;
@@ -226,13 +226,14 @@ fn grid_value(grid: &Grid, channel: u8, lat_deg: f64, lon_deg: f64) -> Option<f3
     }
 }
 
-/// Land use at `geo` and `age` (see the module notes), with the [`far_north`]'s few people.
+/// Land use at `geo` and `age` (see the module notes), with the few people HYDE leaves out
+/// ([`scarce`]).
 pub fn sample(steps: &LandUseSteps, arrival: &Arrival, geo: GeoDir, age: YearsBp) -> LandUseSample {
     let mut out = LandUseSample {
         inhabited: arrival.inhabited(geo, age),
         ..values(steps, geo, age)
     };
-    far_north::apply(&mut out, geo_to_latlon(geo).0, age.date());
+    scarce::apply(&mut out, geo_to_latlon(geo).0, age.date());
     out
 }
 
