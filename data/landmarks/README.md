@@ -1590,6 +1590,9 @@ and which of them to leave out.
 - Tavern on the Green ([`tavern.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/tavern.rs)).
 - The Arsenal ([`arsenal.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/arsenal.rs)) and the zoo
   ([`zoo.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/zoo.rs)), with the Delacorte Clock.
+- The Conservatory Garden and the Shakespeare Garden with the Swedish Cottage
+  ([`gardens.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/gardens.rs)). The Shakespeare Garden is
+  part of its model on Vista Rock's slope, at the heights of `vista_rock.rs`.
 
 ### Ireland
 

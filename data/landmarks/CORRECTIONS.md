@@ -3164,3 +3164,5 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Tavern on the Green: the roofs and walls follow the survey. The Crystal Room's shape is made up from descriptions.
 * The Arsenal: its walls are surveyed. Its windows and crenels are made up.
 * Central Park Zoo: the menagerie of 1864 is wholly a guess. The houses of 1934 stand in the right places round the pool, but their fronts are made up. The clock has six animals of simple shape.
+* Conservatory Garden: the beds and hedges follow the map. The glass houses of 1899 have a made-up plan. The crabapples and tulips bloom at the same time and all year. The Untermyer fountain stands from 1937, though it came in 1947.
+* Shakespeare Garden: which flower grows where is made up. The year it is first shown run wild (1960) is a guess.

@@ -9,6 +9,7 @@ mod boathouse;
 mod bridges;
 mod carousel;
 mod figures;
+mod gardens;
 mod imagine;
 mod mall;
 mod obelisk;
@@ -43,10 +44,12 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "bow-bridge" => bridges::bow(s),
         "carousel" => carousel::carousel(s),
         "cleopatras-needle" => obelisk::needle(s),
+        "conservatory-garden" => gardens::conservatory(s),
         "delacorte-theater" => theater::delacorte(s),
         "gapstow-bridge" => bridges::gapstow(s),
         "loeb-boathouse" => about(s, [3.5, -1.5], boathouse::boathouse),
         "naumburg-bandshell" => mall::bandshell(s),
+        "shakespeare-garden" => gardens::shakespeare(s),
         "strawberry-fields" => imagine::imagine(s),
         "tavern-on-the-green" => tavern::sheepfold(s),
         "the-mall" => mall::mall(s),

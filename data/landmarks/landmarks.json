@@ -199739,6 +199739,187 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-conservatory-garden",
+      "rank": 2237,
+      "group": "central-park-sights",
+      "name": "Conservatory Garden",
+      "category": "parks & attractions",
+      "anchor": [
+        40.793712,
+        -73.952438
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          200,
+          104
+        ],
+        "clear_m": [
+          190,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-conservatory-garden",
+            "phase": "glass"
+          },
+          "caption": "palms and orchids under glass",
+          "top_m": 15,
+          "sources": [
+            "https://www.centralparknyc.org/locations/conservatory-garden (the glass conservatory of 1899)",
+            "Builder's estimates: the glass houses' plan and looks",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: what is planted where; the crabapples and tulips are in bloom together"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-conservatory-garden",
+            "phase": "garden"
+          },
+          "caption": "three formal gardens where the glass houses were",
+          "top_m": 6.4,
+          "sources": [
+            "https://www.centralparknyc.org/locations/conservatory-garden (1937; photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: what is planted where; the crabapples and tulips are in bloom together"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-shakespeare-garden",
+      "rank": 2238,
+      "group": "central-park-sights",
+      "name": "Shakespeare Garden",
+      "category": "parks & attractions",
+      "anchor": [
+        40.779793,
+        -73.969968
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          64,
+          104
+        ],
+        "clear_m": [
+          1,
+          1
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            -1,
+            -37,
+            12
+          ],
+          [
+            8,
+            16,
+            16
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1877,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "cottage"
+          },
+          "caption": "a Swedish schoolhouse from the fair in Philadelphia",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Swedish_Cottage_Marionette_Theatre (the Swedish schoolhouse of 1876, here since 1877)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        },
+        {
+          "from": 1916,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "garden"
+          },
+          "caption": "the flowers of the plays, three hundred years after him",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.centralparknyc.org/locations/shakespeare-garden (planted in 1912, named on 23 April 1916)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "overgrown"
+          },
+          "caption": "the garden has run wild",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.centralparknyc.org/locations/shakespeare-garden (volunteers began to mend it in 1975)",
+            "Builder's estimates: the year",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "restored"
+          },
+          "caption": "flowers of the plays between rustic fences",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.centralparknyc.org/locations/shakespeare-garden (the restoration of 1987; photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        }
+      ]
     }
   ]
 }
