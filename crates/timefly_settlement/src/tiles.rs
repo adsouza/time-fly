@@ -268,7 +268,8 @@ impl Standing {
                 | Friary | Greyfriars | HitchingRail => Standing::Sunk,
                 Factory | StripMall | School | Hospital | WardHospital | ParkHouse
                 | FireStation | PoliceStation | FuelStation | SlabFlats | BoardSchool
-                | WoodenSchool | SchoolFront | SchoolWing => Standing::AllRound,
+                | WoodenSchool | SchoolFront | SchoolWing | ChurchWall | ChurchHall
+                | ChurchTower => Standing::AllRound,
                 FalseFront | FrontierHotel | Saloon => Standing::Floored,
                 _ => Standing::Front,
             };
@@ -1495,6 +1496,42 @@ fn enclosing_seated_mass(
         }
     }
     best.map(|(_, pos)| pos)
+}
+
+/// Whether `b` is one of today's churches or a part of one.
+fn is_church(b: &Building) -> bool {
+    use timefly_core::settlement::architecture::Design;
+    Design::from_form(b.form).is_some_and(Design::is_church)
+}
+
+/// The roof of a skyline plan's block where the surveyed building `f` stands, if there is one.
+/// None where the plan's block stays: only an explicit `part` can improve on it, or a church, which
+/// the plan has no shape for.
+fn prior_roof(
+    roofs: &SurveyGround<f32>,
+    f: &OrientedRect,
+    part: bool,
+    church: bool,
+    base: f32,
+) -> Option<Option<f32>> {
+    if church && base > 0. {
+        Some(None)
+    } else if part || church {
+        Some(roofs.roof_height(f))
+    } else {
+        (!roofs.overlaps(f)).then_some(None)
+    }
+}
+
+/// The ground that a surveyed part or church `f` clears of a skyline plan's blocks: none if it is
+/// slight. The plan's survey is another one, so the houses against a church lie a little over it.
+fn displaced_ground(f: &OrientedRect, church: bool) -> Option<OrientedRect> {
+    let substantial = 2.0 * f.half[0].min(f.half[1]) >= 4.0 && 4.0 * f.half[0] * f.half[1] >= 25.0;
+    let slack = if church { 1. } else { 0. };
+    substantial.then(|| OrientedRect {
+        half: f.half.map(|h| h - slack),
+        ..*f
+    })
 }
 
 /// Whether a building footprint spanning `base_m..top_m` above ground intersects an elevated
@@ -3781,7 +3818,9 @@ impl TileJob {
                     Arc::make_mut(&mut survey.blocks).insert_outline(&corners);
                     surveyed_roofs.insert(f);
                 }
-                if !owns && (!part || base > 0. || skyline.roofs.is_empty()) {
+                // A church stands in place of the plain blocks that a skyline plan has there.
+                let church = is_church(&b);
+                if !owns && (!(part || church) || base > 0. || skyline.roofs.is_empty()) {
                     return;
                 }
                 if base == 0. && !part {
@@ -3793,14 +3832,8 @@ impl TileJob {
                         return;
                     }
                 }
-                // Only an explicit part can improve a lower district proxy. Preserve
-                // controls of equal or greater height, including in adjacent tiles.
-                let prior = if part {
-                    skyline.roofs.roof_height(f)
-                } else if skyline.roofs.overlaps(f) {
+                let Some(prior) = prior_roof(&skyline.roofs, f, part, church, base) else {
                     return;
-                } else {
-                    None
                 };
                 let [x, z] = f.centre;
                 let hits_viaduct = hits_viaduct(survey, f, base, b.height_m);
@@ -3812,7 +3845,7 @@ impl TileJob {
                 if (!owns && prior.is_none())
                     || hits_viaduct
                     || hits_rail
-                    || prior.is_some_and(|h| h >= b.height_m)
+                    || !church && prior.is_some_and(|h| h >= b.height_m)
                     || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                         timefly_core::settlement::sites::washes_over(&source.grid, x, z)
                             && !survey.shore.near(x, z, 0.)
@@ -3861,12 +3894,10 @@ impl TileJob {
                 let top_world = placed.ground_m + placed.building.height_m;
                 self.placed_modern_tops.insert_with([a, b, c], top_world);
                 self.placed_modern_tops.insert_with([a, c, d], top_world);
-                if prior.is_some()
-                    && 2.0 * f.half[0].min(f.half[1]) >= 4.0
-                    && 4.0 * f.half[0] * f.half[1] >= 25.0
-                {
+                if let Some(cleared) = prior.and_then(|_| displaced_ground(f, church)) {
                     // Only a substantial part that passed the same water, OHM and landmark
                     // checks as its owner may displace a neighbouring proxy.
+                    let [a, b, c, d] = cleared.corners().map(DVec2::from);
                     self.replacements.insert([a, b, c]);
                     self.replacements.insert([a, c, d]);
                 }
@@ -4914,6 +4945,46 @@ mod mapped_neighbour_tests {
         }
     }
 
+    /// Grace Cathedral stood inside a glass block: a skyline plan's own survey has its towers'
+    /// height over the whole of it.
+    #[test]
+    fn a_church_stands_in_place_of_a_skylines_block() {
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::city::building_uses::{self, BuildingUse};
+        for (kind, part, design) in [
+            (BuildingUse::ChurchHall, Some(0), Design::ChurchHall),
+            (BuildingUse::Church, None, Design::Chapel),
+        ] {
+            let laid = |source: &SettlementSource, at| {
+                let mut job = modern_job(source, 0, part);
+                job.inputs = crate::survey::Inputs::with_modern_test_rows_at(at, &[(part, 120)]);
+                job.step(source);
+                job
+            };
+            // The first one clear of today's landmarks and streets.
+            let (source, at, f) = building_uses::shipped()
+                .iter()
+                .filter(|([lat, lon], k)| *k == kind && *lat > 0 && *lon > 0)
+                .take(20)
+                .find_map(|&([lat, lon], _)| {
+                    let at = [lat + 100, lon - 100].map(|v| (f64::from(v) + 0.5) * 1e-7);
+                    let source = dry_source(at[0], at[1]);
+                    let f = laid(&source, at).buildings.first()?.building.footprint;
+                    Some((source, at, f))
+                })
+                .expect("a church on clear ground");
+            let [a, b, c, d] = f.corners().map(DVec2::from);
+            for t in [[a, b, c], [a, c, d]] {
+                let mut skyline = source.mapped_skyline.write().unwrap();
+                skyline.roofs.insert_with(t, 53.);
+            }
+            let job = laid(&source, at);
+            assert_eq!(job.buildings.len(), 1, "{kind:?}");
+            assert_eq!(job.buildings[0].building.form, design.form());
+            assert!(job.replacements.overlaps(&f));
+        }
+    }
+
     /// Cut at every lane, a city's distant blocks fell into about eight pieces each and used up
     /// the drawn blocks a kilometre out (Bangkok 1991 renders, 2026-12-23).
     #[test]
@@ -5507,6 +5578,8 @@ mod stream_tests {
             Design::WoodenSchool,
             Design::SchoolFront,
             Design::SchoolWing,
+            Design::ChurchWall,
+            Design::ChurchTower,
         ] {
             assert!(city_landmark(&b(d.form())), "{d:?}");
         }

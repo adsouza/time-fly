@@ -38,6 +38,10 @@ const LOOKUPS: &[(&str, Lookup)] = &[
     ("displaces_mapped", |w, p| {
         w.displaces_mapped(p, DVec2::X, BLOCK)
     }),
+    ("displaces_outline", |w, p| {
+        let half = [p - BLOCK, p + BLOCK, p + BLOCK * DVec2::new(1., -1.)];
+        w.displaces_outline([p - BLOCK, p + BLOCK], [half].into_iter())
+    }),
     ("island_ground_m", |w, p| w.island_ground_m(p).is_some()),
     ("on_park_lawn", |w, p| w.on_park_lawn(p, DVec2::X, BLOCK)),
     ("stands_in", |w, p| w.stands_in(p, DVec2::X, BLOCK)),

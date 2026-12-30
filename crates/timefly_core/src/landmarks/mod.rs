@@ -97,6 +97,19 @@ pub struct Area {
     pub half: DVec2,
 }
 
+/// Whether the triangle `t` overlaps a rectangle, as [`rects_overlap`] takes it.
+pub fn triangle_meets_rect(t: [DVec2; 3], (centre, axis, half): (DVec2, DVec2, DVec2)) -> bool {
+    let t = t.map(|p| DVec2::new((p - centre).dot(axis), (p - centre).dot(axis.perp())));
+    let sides = [t[1] - t[0], t[2] - t[1], t[0] - t[2]].map(DVec2::perp);
+    [DVec2::X, DVec2::Y].into_iter().chain(sides).all(|n| {
+        let along = t.map(|p| p.dot(n));
+        let reach = half.dot(n.abs());
+        let lo = along.into_iter().fold(f64::INFINITY, f64::min);
+        let hi = along.into_iter().fold(f64::NEG_INFINITY, f64::max);
+        lo < reach && hi > -reach
+    })
+}
+
 /// Whether two rectangles, each `(centre, unit axis of its first side, half sizes)`, overlap
 /// (separating axes).
 pub fn rects_overlap(a: (DVec2, DVec2, DVec2), b: (DVec2, DVec2, DVec2)) -> bool {

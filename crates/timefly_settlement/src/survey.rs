@@ -1529,10 +1529,9 @@ impl Outline {
     }
 
     fn on_landmark(&self, source: &SettlementSource) -> bool {
-        source.works.displaces_mapped(
-            (self.min + self.max) * 0.5,
-            DVec2::X,
-            (self.max - self.min) * 0.5,
+        source.works.displaces_outline(
+            [self.min, self.max],
+            self.triangles.iter().map(|t| t.map(|i| self.flat[i])),
         )
     }
 }

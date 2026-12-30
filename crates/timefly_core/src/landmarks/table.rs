@@ -111,6 +111,7 @@ use std::sync::LazyLock;
 /// French towns and palaces: 1670–1680.
 /// Parks round a boating lake: 2098 and 2099. Lumphini Park in Bangkok: 2110.
 /// French forts and memorials: 1681–1688.
+/// New York churches: 1689–1693.
 /// Baltimore: 2040–2058.
 /// Six more kinds of mine: 2070–2075.
 /// Gantry Plaza in New York: 2094–2096.
@@ -240,6 +241,11 @@ pub struct Footprint {
     /// clearing round the footprint.
     #[serde(default)]
     pub spots_m: Option<Vec<[f64; 3]>>,
+    /// Whether a mapped building makes way only where its own outline comes onto the ground
+    /// above. Unset, its north-south box is enough, and a landmark set askew to the compass
+    /// loses its neighbours (the hall of 1843 beside St. John the Divine).
+    #[serde(default)]
+    pub by_outline: bool,
 }
 
 impl Footprint {

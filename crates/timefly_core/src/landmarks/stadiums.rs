@@ -247,6 +247,7 @@ pub fn entry(r: &Row) -> Entry {
             rect: r.rect,
             clear_m: None,
             spots_m: None,
+            by_outline: false,
         },
         ground: Ground {
             kind: GroundKind::Pad,

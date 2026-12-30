@@ -174,6 +174,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             rect: [r.length_m, 2.0 * width],
             clear_m: None,
             spots_m: None,
+            by_outline: false,
         },
         ground: Ground {
             kind: GroundKind::Fixed,
