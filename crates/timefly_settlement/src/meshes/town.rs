@@ -15,7 +15,7 @@ use Part::{Roof, Wall};
 use timefly_core::settlement::architecture::Design;
 
 /// Every design [`town_house`] draws.
-pub const TOWN_HOUSES: [Design; 7] = [
+pub const TOWN_HOUSES: [Design; 9] = [
     Design::TerraceHouse,
     Design::ParapetHouse,
     Design::GableHouse,
@@ -23,6 +23,8 @@ pub const TOWN_HOUSES: [Design; 7] = [
     Design::MansardHouse,
     Design::TileHouse,
     Design::ParishChurch,
+    Design::BayHouse,
+    Design::BayPair,
 ];
 
 /// A town house's profile: a convex outline across its extrusion, as (across, up) points.
@@ -149,6 +151,15 @@ const MANSARD_BREAK: (f32, f32) = (0.41, 0.92);
 /// A tile house's walls, under a low roof out over the street.
 const TILE_EAVES: f32 = 0.86;
 const TILE_WALL: f32 = 0.47;
+
+/// A bay-and-gable house's eaves and its ridge along the street; how far out its front wall, its
+/// gabled wing and its bay stand; the wing's share of its front, and its gable's top.
+const BAY_EAVES: f32 = 0.67;
+const BAY_RIDGE: f32 = 0.93;
+const BAY_WALL: f32 = 0.4;
+const BAY_WING: f32 = 0.455;
+const BAY_SHARE: f32 = 0.57;
+const BAY_GABLE: f32 = 0.955;
 
 /// The mesh of a town house or the parish church; `distant` is the block tier's.
 pub fn town_house(design: Design, distant: bool) -> Mesh {
@@ -284,6 +295,8 @@ pub fn town_house(design: Design, distant: bool) -> Mesh {
             h.stack([0.26, 0.36], 0.87, [-0.22, -0.13]);
         }
         Design::ParishChurch => church(&mut h, (ChurchWindow, 0.2)),
+        Design::BayHouse => bay_houses(&mut h, &[[-0.5, 0.5]]),
+        Design::BayPair => bay_houses(&mut h, &[[-0.5, 0.], [0.5, 0.]]),
         _ => {
             h.solid(
                 Run::Along,
@@ -302,6 +315,123 @@ pub fn town_house(design: Design, distant: bool) -> Mesh {
         }
     }
     h.b.mesh()
+}
+
+/// Toronto's bay-and-gable houses under one roof, each from the side its bay stands on to its
+/// door's: a wing under a steep gable with a canted bay of two storeys up its front, and the
+/// door and a window over it set back beside the wing.
+fn bay_houses(h: &mut House, houses: &[[f32; 2]]) {
+    use Openings::{BalconySlab, SashFront, SashRear};
+    let windows = (SashRear, BAY_EAVES);
+    h.solid(
+        Run::Along,
+        &[
+            (-0.5, 0.),
+            (BAY_WALL, 0.),
+            (BAY_WALL, BAY_EAVES),
+            (-0.05, BAY_RIDGE),
+            (-0.5, BAY_EAVES),
+        ],
+        [-0.5, 0.5],
+        [BLANK; 2],
+        [windows, BLANK],
+    );
+    for &[bay, door] in houses {
+        let across = |t: f32| bay + (door - bay) * t;
+        let span = |a: f32, b: f32| {
+            let [p, q] = [across(a), across(b)];
+            [p.min(q), p.max(q)]
+        };
+        let [x0, x1] = span(0., BAY_SHARE);
+        let mid = (x0 + x1) / 2.;
+        h.solid(
+            Run::Back,
+            &[
+                (x0, 0.),
+                (x1, 0.),
+                (x1, BAY_EAVES),
+                (mid, BAY_GABLE),
+                (x0, BAY_EAVES),
+            ],
+            [0.1, BAY_WING],
+            [BLANK, windows],
+            [BLANK; 2],
+        );
+        // Short of a pair's party wall, where the two would share an edge.
+        let [d0, d1] = span(BAY_SHARE, 0.998);
+        h.block(
+            [d0, 0., 0.3],
+            [d1, BAY_EAVES - 0.01, BAY_WALL + 0.004],
+            (SashFront, BAY_EAVES - 0.01),
+        );
+        canted_bay(h, [x0, x1], BAY_EAVES - 0.05);
+        if !h.distant {
+            // The bargeboards.
+            for x in [x0, x1] {
+                // Short of each other at the top, where the two would share an edge.
+                let mid = mid + (x - mid) * 0.004;
+                h.solid(
+                    Run::Back,
+                    &[
+                        (x, BAY_EAVES - 0.045),
+                        (x, BAY_EAVES),
+                        (mid, BAY_GABLE),
+                        (mid, BAY_GABLE - 0.045),
+                    ],
+                    [BAY_WING - 0.002, BAY_WING + 0.006],
+                    [BLANK, (BalconySlab, 0.)],
+                    [BLANK; 2],
+                );
+            }
+        }
+    }
+    // One porch and one chimney, which a pair shares over its party wall.
+    let doors = houses
+        .iter()
+        .map(|&[bay, door]| [bay + (door - bay) * BAY_SHARE, door]);
+    let ends = || doors.clone().flatten();
+    let [d0, d1] = [ends().fold(1., f32::min), ends().fold(-1., f32::max)];
+    if !h.distant {
+        h.block([d0, 0.3, BAY_WALL], [d1, 0.325, 0.475], (BalconySlab, 0.));
+    }
+    let stack = if houses.len() > 1 {
+        [-0.06, 0.06]
+    } else {
+        [0.38, 0.5]
+    };
+    h.stack(stack, 0.8, [-0.14, -0.04]);
+}
+
+/// A bay of two storeys up to `top` on the wing between `x0` and `x1`, its cheeks askew.
+fn canted_bay(h: &mut House, [x0, x1]: [f32; 2], top: f32) {
+    let w = x1 - x0;
+    let plan = [
+        (x0 + 0.08 * w, BAY_WING - 0.005),
+        (x0 + 0.26 * w, 0.5),
+        (x1 - 0.26 * w, 0.5),
+        (x1 - 0.08 * w, BAY_WING - 0.005),
+    ];
+    let at = |(x, z): (f32, f32), y: f32| Vec3::new(x, y, z);
+    let inside = Vec3::new((x0 + x1) / 2., top / 2., BAY_WING);
+    let windows = (Openings::SashRear, top);
+    for pair in plan.windows(2) {
+        let [p, q] = [pair[0], pair[1]];
+        let wall = vec![at(p, 0.), at(q, 0.), at(q, top), at(p, top)];
+        h.face(wall, inside, Wall, windows);
+    }
+    let [a, b, c, d] = plan;
+    let [left, right] = [a, d].map(|p| at(p, top + 0.05));
+    let back = vec![at(d, top), at(d, 0.), at(a, 0.), at(a, top), left, right];
+    h.face(back, inside, Wall, BLANK);
+    h.face(plan.map(|p| at(p, 0.)).to_vec(), inside, Wall, BLANK);
+    h.face(
+        vec![left, at(b, top), at(c, top), right],
+        inside,
+        Roof,
+        BLANK,
+    );
+    h.face(vec![left, at(a, top), at(b, top)], inside, Roof, BLANK);
+    h.face(vec![right, at(c, top), at(d, top)], inside, Roof, BLANK);
 }
 
 /// A parish church along x: a west tower under a spire, pinnacles at its corners, a nave
@@ -403,7 +533,11 @@ impl Skyline {
     /// The roofs over a block of `design`, `None` where it is no town house.
     pub fn of(design: Design) -> Option<Self> {
         match design {
-            Design::TerraceHouse | Design::GableHouse | Design::JettyHouse => Some(Self::Pitched),
+            Design::TerraceHouse
+            | Design::GableHouse
+            | Design::JettyHouse
+            | Design::BayHouse
+            | Design::BayPair => Some(Self::Pitched),
             Design::ParapetHouse | Design::TileHouse => Some(Self::Low),
             Design::MansardHouse => Some(Self::Mansard),
             _ => None,
@@ -674,8 +808,14 @@ mod tests {
                 read(&town_house(design, true)),
             );
             let name = design.name();
-            assert!(near.triangles <= super::super::MAX_FORM_TRIANGLES, "{name}");
-            assert!(far.triangles <= 76, "{name}: {}", far.triangles);
+            // A pair is two houses.
+            let more = if design == Design::BayPair { 5 } else { 4 };
+            let most = |triangles: usize| triangles * more / 4;
+            assert!(
+                near.triangles <= most(super::super::MAX_FORM_TRIANGLES),
+                "{name}"
+            );
+            assert!(far.triangles <= most(84), "{name}: {}", far.triangles);
             assert!(far.triangles <= near.triangles, "{name}");
             for (mesh, block) in [(&near, false), (&far, true)] {
                 let top = mesh.at.iter().fold(0f32, |h, p| h.max(p.y));

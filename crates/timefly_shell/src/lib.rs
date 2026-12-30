@@ -10,6 +10,7 @@ pub mod art;
 pub mod asset_retry;
 pub mod audio;
 pub mod balloons;
+pub mod bathers;
 pub mod boulders;
 pub mod build_features;
 pub mod caulkers;

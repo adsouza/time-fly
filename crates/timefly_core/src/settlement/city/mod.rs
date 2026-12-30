@@ -43,6 +43,7 @@ pub mod replanned;
 pub mod shop_streets;
 pub mod shopfronts;
 pub mod skyline;
+pub mod slab_flats;
 pub mod spray_showers;
 pub mod squirrels;
 pub mod stone_streets;

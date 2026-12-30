@@ -1,6 +1,7 @@
 use super::super::tests::{at, at_lod};
 use super::basins::{Fill, bands, level};
 use super::*;
+use crate::geometry::bathers::{Act, Bather};
 use bevy_mesh::Mesh;
 
 /// A pool of the landmark in the model's own frame, from the plan's.
@@ -29,7 +30,7 @@ fn water(m: &Model) -> f32 {
     let ponds = m
         .looks()
         .into_iter()
-        .filter(|(l, _)| l.finish == Finish::Pond);
+        .filter(|(l, _)| matches!(l.finish, Finish::Pond | Finish::Pool));
     ponds
         .flat_map(|(_, mesh)| corners(&mesh))
         .map(|[a, b, c]| 0.5 * (b - a).cross(c - a).length())
@@ -95,4 +96,90 @@ fn the_deck_is_open_and_the_fly_stays_out_of_the_water() {
     assert!(!filled(&m, placed(id, 0., DECK_M + 1., 0.)));
     // The bathhouse stands between the pool and Bradhurst Avenue.
     assert!(filled(&m, placed(id, 0., DECK_M + 3., 24.)));
+}
+
+/// Where someone is in the frame of the pool's plan.
+fn on_plan(id: &str, one: &Bather, t: f32) -> Vec3 {
+    let pool = plans::POOLS.iter().find(|p| p.id == id).unwrap();
+    let at = Vec3::from(one.place(t).translation);
+    at + point(pool.middle(), 0.)
+}
+
+/// Every pool with water in it has a crowd of swimmers, of children and of people at its side; an
+/// empty one has nobody.
+#[test]
+fn people_come_to_every_pool_that_is_open() {
+    for pool in plans::POOLS {
+        let mut open = 0;
+        for year in [1950, 1974, 1991, 2026] {
+            let m = at(pool.id, year);
+            let count = |of: fn(Act) -> bool| m.bathers.iter().filter(|b| of(b.act)).count();
+            let wet = count(Act::swims);
+            let laps = count(|a| matches!(a, Act::Laps { .. }));
+            let guards = count(|a| a == Act::Watch);
+            let ashore = m.bathers.len() - wet - guards;
+            if water(&m) < 100. {
+                assert!(m.bathers.is_empty(), "{} {year}: {wet} swim", pool.id);
+                continue;
+            }
+            open += 1;
+            assert!((18..=85).contains(&wet), "{} {year}: {wet} swim", pool.id);
+            assert!((3..=16).contains(&laps), "{} {year}: {laps} laps", pool.id);
+            assert!(
+                (1..=6).contains(&guards),
+                "{} {year}: {guards} guards",
+                pool.id
+            );
+            assert!(
+                (6..=40).contains(&ashore),
+                "{} {year}: {ashore} ashore",
+                pool.id
+            );
+        }
+        assert!(open >= 2, "{}", pool.id);
+    }
+}
+
+/// Nobody swims through anybody else, or through a wall.
+#[test]
+fn swimmers_keep_clear_of_each_other() {
+    for (id, year) in [
+        ("newyorkcity-astoria-pool", 1950),
+        ("newyorkcity-mccarren-park-pool", 2026),
+        ("newyorkcity-jackie-robinson-pool", 1974),
+        ("newyorkcity-crotona-pool", 1950),
+    ] {
+        let m = at(id, year);
+        for t in (0..30).map(|k| 4.3 * k as f32) {
+            let all: Vec<Vec3> = m.bathers.iter().map(|b| on_plan(id, b, t)).collect();
+            for (i, a) in all.iter().enumerate() {
+                for (k, b) in all.iter().enumerate().skip(i + 1) {
+                    let pair = [m.bathers[i].act, m.bathers[k].act];
+                    assert!(a.distance(*b) > 0.7, "{id}: {pair:?} at {a} and {b}");
+                }
+                if m.bathers[i].act.swims() {
+                    // Over the water, with some to spare.
+                    let under = placed(id, a.x, DECK_M + 0.05, a.z);
+                    let y = m.bathers[i].at.y;
+                    assert!(y < DECK_M && filled(&m, under - Vec3::Y * 0.2), "{id} {a}");
+                }
+            }
+        }
+    }
+}
+
+/// The people on towels lie on the open deck: not in the water, nor in a wall or a stand.
+#[test]
+fn sunbathers_lie_on_the_open_deck() {
+    for pool in plans::POOLS {
+        let m = at(pool.id, 1950);
+        let lying = m.bathers.iter().filter(|b| b.act == Act::Bask);
+        for one in lying {
+            for end in [-0.8, 0.8] {
+                let p = one.at + Quat::from_rotation_y(one.yaw) * Vec3::X * end;
+                assert!(filled(&m, p.with_y(DECK_M - 0.1)), "{}: {p}", pool.id);
+                assert!(!filled(&m, p.with_y(DECK_M + 0.5)), "{}: {p}", pool.id);
+            }
+        }
+    }
 }

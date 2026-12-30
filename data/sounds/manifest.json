@@ -809,6 +809,14 @@
       "edits": "cut 8.33-8.63 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "people/pool_crowd.ogg",
+      "title": "amb, ext, outdoor swimming pool, many children, splashes, bformat-fuma.wav",
+      "author": "drewhalasz",
+      "source": "https://freesound.org/people/drewhalasz/sounds/434090/",
+      "licence": "CC0-1.0",
+      "edits": "cut 87-107 s of the first channel, mono 44.1 kHz, 100 Hz high-pass, crossfaded into an 18 s loop, levelled"
+    },
+    {
       "file": "people/scissors_1.ogg",
       "title": "scissors",
       "author": "richwise",
