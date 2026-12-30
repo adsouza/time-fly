@@ -1571,6 +1571,9 @@ and which of them to leave out.
 - Bethesda Terrace and Fountain
   ([`bethesda.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/bethesda.rs)): the arcade is open from
   the Mall's stair to the plaza. It stands `cut_m` under the park's level, so its plaza lies at the Lake.
+- Bow Bridge and Gapstow Bridge
+  ([`bridges.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/bridges.rs)): only a metre of the bed
+  under the middle is their own pad (`clear_m`). Their models carry banks down to the hills at both ends.
 
 ### Ireland
 

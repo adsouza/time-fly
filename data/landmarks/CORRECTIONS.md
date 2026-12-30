@@ -3150,3 +3150,5 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Owner request, 2026-12-30: "You can build everything you listed as separate commits and merge it all as 1 PR in the end." The places and outlines come from OpenStreetMap, and the heights from the laser survey of 2013 to 2014. What follows is what they don't tell.
 * Bethesda Terrace: the plan and heights are surveyed. The carving, the arcade's inside, the banners and the bronzes' poses are made up from photographs. The year the fountain ran dry (1970) is a guess; it was dry through the 1970s.
+* Bow Bridge: the year its urns went (1925) is a guess; they were gone by the 1920s. The pattern of its railing is simpler than the real one.
+* Gapstow Bridge: the wooden bridge of 1874 is drawn from its description, and the vines on the stone one are made up.

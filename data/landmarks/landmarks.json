@@ -198689,6 +198689,201 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-bow-bridge",
+      "rank": 2222,
+      "group": "central-park-sights",
+      "name": "Bow Bridge",
+      "category": "bridges",
+      "anchor": [
+        40.775764,
+        -73.971782
+      ],
+      "yaw_deg": 331.2,
+      "footprint": {
+        "rect": [
+          64,
+          20
+        ],
+        "clear_m": [
+          1,
+          1
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            -22,
+            0,
+            8
+          ],
+          [
+            22,
+            0,
+            8
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0.5,
+        "cut_m": 2.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "new"
+          },
+          "caption": "an iron bow across the Lake to the Ramble",
+          "top_m": 7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bow_Bridge_(Central_Park) (Vaux and Mould, 1859 to 1862; cast iron; eight urns)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "bare"
+          },
+          "caption": "the urns on its piers are gone",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bow_Bridge_(Central_Park) (the urns were lost by the 1920s)",
+            "Builder's estimates: the year",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "restored"
+          },
+          "caption": "mended with new iron",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bow_Bridge_(Central_Park) (the restoration of 1974)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "urns"
+          },
+          "caption": "its eight great urns are back",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/bow-bridge (the copies of the urns, 2008)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-gapstow-bridge",
+      "rank": 2223,
+      "group": "central-park-sights",
+      "name": "Gapstow Bridge",
+      "category": "bridges",
+      "anchor": [
+        40.766915,
+        -73.973837
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          56,
+          24
+        ],
+        "clear_m": [
+          1,
+          1
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            -19,
+            0,
+            8
+          ],
+          [
+            19,
+            0,
+            8
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0.5,
+        "cut_m": 1.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-gapstow-bridge",
+            "phase": "timber"
+          },
+          "caption": "a wooden bridge over the neck of the Pond",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gapstow_Bridge (Jacob Wrey Mould's bridge of wood and cast iron, 1874)",
+            "https://www.centralparknyc.org/locations/gapstow-bridge (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the look of the wooden bridge, and the vines"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-gapstow-bridge",
+            "phase": "stone"
+          },
+          "caption": "schist from the park itself in one low arch",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gapstow_Bridge (Howard and Caudwell's bridge of 1896, of Manhattan schist)",
+            "https://www.centralparknyc.org/locations/gapstow-bridge (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the look of the wooden bridge, and the vines"
+          ]
+        }
+      ]
     }
   ]
 }

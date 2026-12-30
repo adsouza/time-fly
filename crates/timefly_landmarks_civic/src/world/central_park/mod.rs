@@ -4,6 +4,7 @@
 //! Each is laid out in metres in its own frame from the laser survey of 2013 to 2014, and
 //! `landmarks.json` holds its place and bearing.
 mod bethesda;
+mod bridges;
 mod figures;
 mod stonework;
 
@@ -23,6 +24,8 @@ const CUT_M: f32 = 0.1;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id.strip_prefix("central-park-")? {
         "bethesda-terrace" => bethesda::terrace(s),
+        "bow-bridge" => bridges::bow(s),
+        "gapstow-bridge" => bridges::gapstow(s),
         _ => return None,
     }
     s.m.batch_flat_parts();
