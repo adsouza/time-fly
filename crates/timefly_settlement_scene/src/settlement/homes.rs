@@ -72,7 +72,7 @@ use crate::application::view::Underground;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::BoxObstacles;
-use crate::scene::{HOME_LAYER, PlantView, TERRAIN_LAYER};
+use crate::scene::{HOME_LAYER, PlantView, PrintedPage, TERRAIN_LAYER};
 
 /// How far (m) from the fly homes are opened.
 const OPEN_M: f64 = 60.0;
@@ -1000,6 +1000,9 @@ fn spawn(
         if let Some(programme) = Programme::on(*surface) {
             part.insert(TvPicture(programme));
         }
+        if let Surface::Printed(print) = *surface {
+            part.insert(PrintedPage(print));
+        }
     }
     if let (Some(mesh), Some(paint)) = (&inside.outside, &paints.outside) {
         commands.spawn((
@@ -1052,6 +1055,11 @@ impl Paints {
     fn mix(&mut self, assets: &mut Drawing, inside: &Inside) {
         let fire = inside.flames.first();
         for (surface, _) in &inside.meshes {
+            if matches!(surface, Surface::Printed(_)) && !self.surfaces.contains_key(surface) {
+                // Nobody has books of two regions open, and their sheets are large.
+                self.surfaces
+                    .retain(|s, _| !matches!(s, Surface::Printed(_)));
+            }
             let paint = || assets.patterns.lit_paint(*surface);
             // The alpha of what light comes through says how much, not how steady its light is.
             if let Some(fire) = fire.filter(|_| surface.opacity() == 1.0) {

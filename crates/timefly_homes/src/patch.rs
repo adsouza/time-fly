@@ -1,7 +1,10 @@
 //! What a home's inside is drawn from: four-cornered patches, each of one surface and tint,
 //! lit once all of them are in place.
 
+use std::collections::BTreeSet;
+
 use bevy_math::{Vec2, Vec3};
+use timefly_core::settlement::city::books::Print;
 
 use crate::broadcast::Programme;
 
@@ -57,9 +60,12 @@ pub enum Surface {
     Pear,
     /// A laptop's keys and pad ([`crate::broadcast::keys`]).
     Keys,
+    /// Something printed, which has a place of its own on the sheet: a book's cover.
+    Printed(Print),
 }
 
 impl Surface {
+    /// All but the printed ones, whose sheets are not made here.
     pub const ALL: [Surface; 41] = [
         Surface::Plain,
         Surface::Plaster,
@@ -104,6 +110,11 @@ impl Surface {
         Surface::Keys,
     ];
 
+    /// Those of `patches`, each once.
+    pub fn of<'a>(patches: impl Iterator<Item = &'a Patch>) -> BTreeSet<Self> {
+        patches.map(|p| p.surface).collect()
+    }
+
     /// How much of a wall or floor (m) one repeat of its texture covers.
     pub fn repeat_m(self) -> f32 {
         match self {
@@ -112,7 +123,11 @@ impl Surface {
             Surface::Boards => 1.2,
             Surface::Wood => 0.8,
             Surface::Matting | Surface::Brick => 0.9,
-            Surface::Tiles | Surface::OnAir(_) | Surface::Pear | Surface::Keys => 1.0,
+            Surface::Tiles
+            | Surface::OnAir(_)
+            | Surface::Pear
+            | Surface::Keys
+            | Surface::Printed(_) => 1.0,
             Surface::Stripes | Surface::Flowers => 0.6,
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,

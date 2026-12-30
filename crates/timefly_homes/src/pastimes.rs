@@ -3,10 +3,12 @@
 
 use std::f32::consts::TAU;
 
-use bevy_math::Vec3;
+use bevy_math::{Vec2, Vec3};
+use timefly_core::settlement::city::books::{Binding, Print, board, corners, written};
+use timefly_core::settlement::city::newspapers::opens_from_right;
 
 use crate::goods::{Ware, ball, fill, year};
-use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
+use crate::patch::{Surface as S, Tint, flat, mix, shade, skin, tint};
 use crate::stock::Maker;
 
 /// The bright paints of toys.
@@ -34,7 +36,7 @@ fn binding(m: &mut Maker) -> Tint {
 pub(crate) fn wide(ware: Ware) -> f32 {
     match ware {
         Ware::Books => 0.046,
-        Ware::Piles => 0.25,
+        Ware::Piles => 0.2,
         _ => 0.31,
     }
 }
@@ -61,40 +63,152 @@ pub(crate) fn book(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
     );
 }
 
-/// A pile of one book, and a copy stood up on it to be seen.
-pub(crate) fn pile(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
-    let (w, d) = (0.085, (deep / 2.0).min(0.12));
-    let (c, page) = (binding(m), tint(0xe9e0c6));
-    let n = m.dice.pick(&[2, 3, 4, 5]);
+/// A book's size (m), as wide for its height as its cover's cell of a sheet, and how thick its
+/// boards are.
+const WIDE_M: f32 = 0.157;
+const HIGH_M: f32 = 0.2355;
+const THICK_M: f32 = 0.034;
+const BOARD_M: f32 = 0.004;
+
+/// How a shop's copies of one title look.
+#[derive(Clone, Copy)]
+struct Edition {
+    boards: Tint,
+    /// The sheet its cover is on and the cell there; none for one with only a label.
+    cover: Option<(Print, u8)>,
+    /// The way from its middle to its spine, seen from the front.
+    spine: f32,
+}
+
+/// Piles of the books that the region wrote, from `x[0]` to `x[1]` at height `y`, `z[0]` to `z[1]`
+/// deep.
+pub(crate) fn piles(m: &mut Maker, x: [f32; 2], y: f32, z: [f32; 2]) {
+    let year = m.style.year;
+    let shelf = m.style.shelf.map(|voice| (voice, written(voice, year)));
+    let shelf = shelf.filter(|(_, cells)| !cells.is_empty());
+    let each = wide(Ware::Piles);
+    let n = ((x[1] - x[0]) / each).floor() as usize;
+    let slack = (x[1] - x[0] - n as f32 * each) / 2.0;
+    // Neighbours are of different books, all of the shelf's before one comes again.
+    let first = m.dice.between(0.0, 64.0) as usize;
     for k in 0..n {
-        let (at, dx) = (y + 0.034 * k as f32, m.dice.between(-0.008, 0.008));
+        let edition = match &shelf {
+            Some((voice, cells)) => {
+                let (cell, binding) = (cells[(first + k) % cells.len()], Binding::of(year));
+                let [r, g, b] = board(*voice, cell, binding);
+                Edition {
+                    boards: tint(u32::from_be_bytes([0, r, g, b])),
+                    cover: Some((Print::Covers(*voice, binding), cell)),
+                    spine: if opens_from_right(*voice) { 1.0 } else { -1.0 },
+                }
+            }
+            None => Edition {
+                boards: binding(m),
+                cover: None,
+                spine: -1.0,
+            },
+        };
+        let at = x[0] + slack + (k as f32 + 0.5) * each;
+        pile(m, [at, y, (z[0] + z[1]) / 2.0], z[1] - z[0], edition);
+    }
+}
+
+/// What is on the front of a book, on the rectangle with the corners `at` from its lower left one
+/// round by the right.
+fn front(m: &mut Maker, book: Edition, at: [Vec3; 4]) {
+    let from = |u: f32, v: f32| at[0] + (at[1] - at[0]) * u + (at[3] - at[0]) * v;
+    if let Some((print, cell)) = book.cover {
+        let [a, b, c, d] = corners(cell).map(Vec2::from);
+        let mut cover = flat(S::Printed(print), [1.0; 3], at, Vec2::ZERO);
+        cover.uv = [d, c, b, a];
+        m.out.patches.push(cover);
+        return;
+    }
+    let pale = mix(book.boards, tint(0xf5ead0), 0.8);
+    for [lo, hi] in [[0.66, 0.86], [0.18, 0.5]] {
+        let label = [[0.15, lo], [0.85, lo], [0.85, hi], [0.15, hi]].map(|[u, v]| from(u, v));
+        let label = flat(S::Plain, pale, label, Vec2::ZERO);
+        m.out.patches.push(label);
+    }
+}
+
+/// A pile of one book on `foot`, the way up to be read from the front, and often a copy stood up
+/// at the back of it to be seen. Where it is too shallow for that the books are cut short, behind
+/// what stands on them.
+fn pile(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32, book: Edition) {
+    /// How far (m) a cover is before its board.
+    const PROUD_M: f32 = 0.001;
+    let page = tint(0xe9e0c6);
+    let (w, d) = (WIDE_M / 2.0, (deep / 2.0).min(HIGH_M / 2.0));
+    let whole = d > HIGH_M / 2.0 - 0.01;
+    let n = m.dice.pick(&[2, 3, 4]);
+    let mut dx = 0.0;
+    for k in 0..n {
+        let at = y + THICK_M * k as f32;
+        dx = m.dice.between(-0.008, 0.008);
+        let x = x + dx;
         m.block(
             S::Plain,
             page,
-            [x + dx - w + 0.004, at + 0.004, z - d + 0.004],
-            [x + dx + w - 0.004, at + 0.03, z + d - 0.004],
+            [x - w + 0.004, at + BOARD_M, z - d + 0.004],
+            [x + w - 0.004, at + THICK_M - BOARD_M, z + d - 0.004],
         );
-        for up in [at, at + 0.03] {
+        for up in [at, at + THICK_M - BOARD_M] {
             m.block(
                 S::Plain,
-                c,
-                [x + dx - w, up, z - d],
-                [x + dx + w, up + 0.004, z + d],
+                book.boards,
+                [x - w, up, z - d],
+                [x + w, up + BOARD_M, z + d],
             );
         }
-    }
-    let top = y + 0.034 * n as f32;
-    let (lo, hi) = ([x - w, top, z - 0.012], [x + w, top + 0.23, z + 0.012]);
-    m.block(S::Plain, c, lo, hi);
-    let pale = mix(c, tint(0xf5ead0), 0.8);
-    for [a, b] in [[0.66, 0.86], [0.18, 0.5]] {
+        let back = x + book.spine * (w - 0.002);
         m.block(
             S::Plain,
-            pale,
-            [x - w * 0.7, top + 0.23 * a, z + 0.012],
-            [x + w * 0.7, top + 0.23 * b, z + 0.0135],
+            book.boards,
+            [back - 0.002, at, z - d],
+            [back + 0.002, at + THICK_M, z + d],
         );
     }
+    let top = y + THICK_M * n as f32;
+    if whole {
+        let (x, y) = (x + dx, top + PROUD_M);
+        let at = [[-w, d], [w, d], [w, -d], [-w, -d]];
+        front(m, book, at.map(|[a, b]| Vec3::new(x + a, y, z + b)));
+    }
+    if whole && m.dice.chance(0.4) {
+        return;
+    }
+    // The copy that stands: its boards, its pages between them and its spine.
+    let back = z - d + 0.01;
+    let ahead = back + THICK_M;
+    let (lo, hi) = (top + PROUD_M, top + PROUD_M + HIGH_M);
+    m.block(
+        S::Plain,
+        page,
+        [x - w + 0.004, lo + 0.004, back + BOARD_M],
+        [x + w - 0.004, hi - 0.004, ahead - BOARD_M],
+    );
+    for z in [back, ahead - BOARD_M] {
+        m.block(
+            S::Plain,
+            book.boards,
+            [x - w, lo, z],
+            [x + w, hi, z + BOARD_M],
+        );
+    }
+    let side = x + book.spine * (w - 0.002);
+    m.block(
+        S::Plain,
+        book.boards,
+        [side - 0.002, lo, back],
+        [side + 0.002, hi, ahead],
+    );
+    let at = [[-w, lo], [w, lo], [w, hi], [-w, hi]];
+    front(
+        m,
+        book,
+        at.map(|[a, y]| Vec3::new(x + a, y, ahead + PROUD_M)),
+    );
 }
 
 /// Makes one toy on its foot, on a shelf so deep.

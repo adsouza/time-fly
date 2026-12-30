@@ -30,8 +30,14 @@ fn hung(year: i32) -> Vec<(DVec2, f64, Billboard)> {
 #[test]
 fn times_square_is_hung_with_billboards_on_both_sides() {
     let mut most = 0;
-    for (year, least) in [(1929, 15), (1950, 5), (1991, 10), (2026, 20)] {
-        let all = hung(year);
+    let years = [(1929, 15), (1950, 5), (1991, 10), (2026, 20)];
+    // Side by side: each takes several seconds and needs nothing of the others.
+    let made = std::thread::scope(|threads| {
+        years
+            .map(|(year, _)| threads.spawn(move || hung(year)))
+            .map(|year| year.join().unwrap())
+    });
+    for ((year, least), all) in years.into_iter().zip(made) {
         let on = |side: f64| {
             let round = all.iter().filter(|(at, ..)| at.length() > 30.0);
             round.filter(|(_, out, _)| out * side > 0.5).count()
