@@ -36,13 +36,11 @@ use bevy::math::DVec2;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
+use super::players::skins_at;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
-use timefly_core::geo::render_to_geo;
-use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::play_statues::Animal;
-use timefly_core::settlement::skins::peoples_at;
 use timefly_geom::people::Skins;
 pub use timefly_settlement::playgrounds::*;
 
@@ -89,7 +87,7 @@ pub(super) fn draw(
             (&mut meshes, &mut materials),
             &mut drawn,
             (id.0, anchor, p),
-            skins_at(p, &source.grid),
+            skins_at(DVec2::from(p.play.park.centre), &source.grid),
         );
         drawn.built.insert(id, parent);
     }
@@ -121,13 +119,6 @@ fn sort_tile<'a>(
             queue.push((d, id, anchor, p));
         }
     }
-}
-
-/// How light and dark the children about `p` are, at the date of its region.
-fn skins_at(p: &PlacedPlayground, grid: &RegionGrid) -> Skins {
-    let [x, z] = p.play.park.centre;
-    let geo = render_to_geo(grid.spec.frame().local_to_dir(x, z));
-    Skins(peoples_at(geo, grid.spec.snapshot))
 }
 
 /// Builds playground `p` of the tile at `anchor` under the tile's entity: one mesh per colour,

@@ -4,6 +4,7 @@ use timefly_core::settlement::city::civic::HomePlate;
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_geom::people::figure::LEG_M;
 use timefly_geom::people::motion::ANKLE_M;
+use timefly_geom::people::{Look, Skins};
 
 const STEP_S: f32 = 1.0 / 60.0;
 
@@ -320,7 +321,12 @@ fn players_differ() {
         assert!(game.size == 1.0 || n % 2 == 1);
         for player in &game.players {
             left += usize::from(player.who.hand < 0.0);
-            let shape = player.who.shape();
+            // Of another people they are the same but for their skin.
+            let dark = player.who.shape(Skins::of([90, 100])).head.look;
+            assert!(dark.tone >= 14, "{}", dark.tone);
+            let shape = player.who.shape(Skins::EVERYONE);
+            let tone = shape.head.look.tone;
+            assert_eq!(shape.head.look, Look { tone, ..dark });
             assert_eq!(shape.bat.is_some(), player.who.role == Role::Batter);
             shape.map(|m| assert!(m.count_vertices() > 30));
         }

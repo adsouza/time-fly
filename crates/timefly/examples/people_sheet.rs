@@ -53,7 +53,7 @@ const CLOTHES: [Rgb; 8] = [
     [58, 62, 74],
     [212, 122, 62],
 ];
-const HATS: [Hat; 16] = [
+const HATS: [Hat; 18] = [
     Hat::Hood,
     Hat::Parka,
     Hat::Pelt,

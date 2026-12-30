@@ -2,6 +2,7 @@ use super::*;
 use bevy_math::Isometry3d;
 use timefly_core::settlement::city::courts::{Courts, Look};
 use timefly_core::settlement::layout::OrientedRect;
+use timefly_geom::people::Skins;
 use timefly_geom::people::figure::LEG_M;
 use timefly_geom::people::motion::ANKLE_M;
 
@@ -226,7 +227,8 @@ fn players_differ() {
     assert!(all.iter().any(|p| p.hand < 0.0) && all.iter().filter(|p| p.hand > 0.0).count() > 15);
     assert!(all.iter().any(|p| p.both_hands) && all.iter().any(|p| !p.both_hands));
     for p in all {
-        p.shape().map(|m| assert!(m.count_vertices() > 30));
+        p.shape(Skins::EVERYONE)
+            .map(|m| assert!(m.count_vertices() > 30));
     }
     assert!(kit::tennis_ball().count_vertices() > 100);
 }

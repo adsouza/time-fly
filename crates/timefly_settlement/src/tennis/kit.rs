@@ -10,7 +10,7 @@ use timefly_geom::people::figure::{BONES, Clothes, bone, flat_shoe, leg_bone, tr
 use timefly_geom::people::motion::TRUNK_M;
 use timefly_geom::people::shape::{Torso, ball, cord};
 use timefly_geom::people::{
-    Build, Folk, Hat, Head, Headgear, Layers, Look, Rgb, Surface, mix, roll,
+    Build, Folk, Hat, Head, Headgear, Layers, Look, Rgb, Skins, Surface, mix, roll,
 };
 
 use super::rally::BALL_M;
@@ -94,12 +94,21 @@ impl<M> Shape<M> {
     }
 }
 
+/// How the one of `seed` looks, of the peoples `skins`: these change nothing but their skin.
+fn look(seed: u64, skin: Skins) -> Look {
+    let folk = Folk {
+        skin,
+        ..Folk::everyone(2026)
+    };
+    Look::new(seed, folk)
+}
+
 impl Player {
     /// The `k`th of the [`PLAYERS`].
     pub fn new(k: usize) -> Player {
         let seed = 0x7e_4415 + k as u64;
         Player {
-            look: Look::new(seed, Folk::everyone(2026)),
+            look: look(seed, Skins::EVERYONE),
             seed,
             hand: if roll(seed, 41) < LEFT { -1.0 } else { 1.0 },
             both_hands: roll(seed, 42) < BOTH,
@@ -140,9 +149,11 @@ impl Player {
         }
     }
 
-    pub fn shape(&self) -> Shape {
+    /// What they are drawn as, of the peoples who live there.
+    pub fn shape(&self, skins: Skins) -> Shape {
+        let look = look(self.seed, skins);
         let (size, clothes) = (self.size(), self.clothes());
-        let dressed = (&clothes, self.look.skin());
+        let dressed = (&clothes, look.skin());
         let torso = self.torso();
         let mut upper = Layers::default();
         trunk(&mut upper, &torso, &clothes);
@@ -169,7 +180,7 @@ impl Player {
             legs: half(leg_bone),
             shoe: shoe.mesh(),
             racket: racket(self.pick(&FRAMES, 49)),
-            head: Head::new(self.look, worn, torso.neck, self.seed),
+            head: Head::new(look, worn, torso.neck, self.seed),
         }
     }
 }

@@ -2,10 +2,14 @@
 //! entity whose children are what moves of them ([`Posed`]).
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_geom::people::Head;
+use timefly_core::geo::render_to_geo;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::settlement::skins::peoples_at;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::motion::Posed;
+use timefly_geom::people::{Head, Skins};
 use timefly_shell::people::{daylit, head_on};
 
 use crate::scene::TERRAIN_LAYER;
@@ -19,6 +23,12 @@ const DRAWN_M: f32 = 165.0;
 /// one is under a pixel wide across a court.
 const BALL_FROM_M: f32 = 14.0;
 pub(super) const BALL_MOST: f32 = 3.0;
+
+/// How light and dark the people about `at` (region-local m) are, at the date of its region.
+pub(super) fn skins_at(at: DVec2, grid: &RegionGrid) -> Skins {
+    let geo = render_to_geo(grid.spec.frame().local_to_dir(at.x, at.y));
+    Skins(peoples_at(geo, grid.spec.snapshot))
+}
 
 /// How many times its size a ball is drawn that is `far` (m) off.
 pub(super) fn ball_size(far: f32) -> f32 {

@@ -7,13 +7,14 @@ use std::sync::Arc;
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
+use timefly_geom::people::Skins;
 use timefly_settlement::courts::PlacedCourts;
 use timefly_settlement::tennis::{self, Noise, Player, Rally, Shape, facing, rallies};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::render_origin::RenderOrigin;
 
 use crate::scene::PlantView;
-use crate::settlement::players::{self, Body, COME_M, Drawn as Someone, GO_M};
+use crate::settlement::players::{self, Body, COME_M, Drawn as Someone, GO_M, skins_at};
 
 /// The most rallies put on their courts in a frame.
 const NEW_A_FRAME: usize = 2;
@@ -52,7 +53,7 @@ pub(super) fn playing(courts: &PlacedCourts) -> Option<Playing> {
 /// The meshes of the players who have been seen, and the ball's.
 #[derive(Default)]
 pub(in crate::settlement) struct Kit {
-    players: HashMap<usize, Arc<Shape<Handle<Mesh>>>>,
+    players: HashMap<(usize, Skins), Arc<Shape<Handle<Mesh>>>>,
     ball: Option<Handle<Mesh>>,
 }
 
@@ -81,7 +82,9 @@ pub(in crate::settlement) fn come_and_go(
                 }
                 None if far < COME_M && new < NEW_A_FRAME => {
                     new += 1;
-                    let drawn = put_on(&mut commands, &mut meshes, &mut kit, block, &court.rally);
+                    let skins = skins_at(court.at, &view.grid);
+                    let stores = (&mut commands, &mut *meshes, &mut *kit);
+                    let drawn = put_on(stores, block, (&court.rally, skins));
                     court.drawn = Some(drawn);
                 }
                 _ => {}
@@ -91,11 +94,9 @@ pub(in crate::settlement) fn come_and_go(
 }
 
 fn put_on(
-    commands: &mut Commands,
-    meshes: &mut Assets<Mesh>,
-    kit: &mut Kit,
+    (commands, meshes, kit): (&mut Commands, &mut Assets<Mesh>, &mut Kit),
     block: Entity,
-    rally: &Rally,
+    (rally, skins): (&Rally, Skins),
 ) -> Drawn {
     let place = Transform::from_translation(rally.middle);
     let root = (place, Visibility::Inherited, ChildOf(block));
@@ -112,8 +113,8 @@ fn put_on(
     let ball = commands.spawn(ball).id();
     let players = [0, 1].map(|end| {
         let who = rally.players[end];
-        let shape = kit.players.entry(who).or_insert_with(|| {
-            let shape = Player::new(who).shape();
+        let shape = kit.players.entry((who, skins)).or_insert_with(|| {
+            let shape = Player::new(who).shape(skins);
             Arc::new(shape.map(|mesh| meshes.add(mesh)))
         });
         let own = Transform::from_rotation(facing(end));

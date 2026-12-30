@@ -7,7 +7,9 @@ use bevy_mesh::Mesh;
 use timefly_geom::people::figure::{BONES, Bone, Clothes, bone, flat_shoe, leg_bone, trunk};
 use timefly_geom::people::motion::{self, TRUNK_M};
 use timefly_geom::people::shape::{Torso, ball, cord};
-use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Look, Rgb, Surface, mix, roll};
+use timefly_geom::people::{
+    Folk, Hat, Head, Headgear, Layers, Look, Rgb, Skins, Surface, mix, roll,
+};
 
 /// How large children are, of grown-ups, and their heads.
 pub const CHILD: f32 = 0.8;
@@ -104,11 +106,23 @@ pub(super) fn teams(seed: u64) -> [usize; 2] {
     [field, (field + 1 + one(6, TEAMS.len() - 1)) % TEAMS.len()]
 }
 
+/// How the one of `seed` looks, of the peoples `skins`: these change nothing but their skin.
+fn look(seed: u64, child: bool, skin: Skins) -> Look {
+    let folk = Folk {
+        skin,
+        ..Folk::everyone(2026)
+    };
+    if child {
+        Look::child(seed + 7, folk)
+    } else {
+        Look::new(seed, folk)
+    }
+}
+
 impl Who {
     pub(super) fn new(role: Role, team: usize, number: usize, child: bool) -> Who {
         let seed =
             0x0ba5_eba1 + 64 * team as u64 + number as u64 + 32 * u64::from(role == Role::Batter);
-        let folk = Folk::everyone(2026);
         let left = match role {
             Role::Pitcher | Role::Batter => true,
             // First base, and the outfield.
@@ -121,11 +135,7 @@ impl Who {
             number,
             child,
             seed,
-            look: if child {
-                Look::child(seed + 7, folk)
-            } else {
-                Look::new(seed, folk)
-            },
+            look: look(seed, child, Skins::EVERYONE),
             hand: if left && roll(seed, 41) < LEFT {
                 -1.0
             } else {
@@ -187,10 +197,12 @@ impl Who {
         (clothes, Headgear::new(hat, cap).banded(band))
     }
 
-    pub fn shape(&self) -> Shape {
+    /// What they are drawn as, of the peoples who live there.
+    pub fn shape(&self, skins: Skins) -> Shape {
+        let look = look(self.seed, self.child, skins);
         let size = self.size();
         let (clothes, worn) = self.dress();
-        let dressed = (&clothes, self.look.skin());
+        let dressed = (&clothes, look.skin());
         let torso = self.torso();
         let pads = (self.role == Role::Catcher).then_some(mix(worn.colour, BLACK, 0.25));
         let mut upper = Layers::default();
@@ -233,7 +245,7 @@ impl Who {
             bat: (self.role == Role::Batter).then(|| bat(self.pick(&BATS, 43), size)),
             head: Head {
                 size: if self.child { CHILD_HEAD } else { 1.0 },
-                ..Head::new(self.look, worn, torso.neck, self.seed)
+                ..Head::new(look, worn, torso.neck, self.seed)
             },
         }
     }

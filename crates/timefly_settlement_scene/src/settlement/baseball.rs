@@ -8,13 +8,14 @@ use std::sync::Arc;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_core::terrain::drawn_ground_m;
+use timefly_geom::people::Skins;
 use timefly_settlement::baseball::kit::{Key, baseball};
 use timefly_settlement::baseball::{Diamond, Game, Noise, RUBBER_M, Shape, backstop};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::render_origin::RenderOrigin;
 
 use super::courts::Stands;
-use super::players::{self, Body, COME_M, Drawn as Someone, GO_M};
+use super::players::{self, Body, COME_M, Drawn as Someone, GO_M, skins_at};
 use super::tiles::SettlementTiles;
 use crate::scene::PlantView;
 
@@ -139,7 +140,7 @@ pub(super) fn draw(
 /// The meshes of the players who have been seen, and the ball's.
 #[derive(Default)]
 pub(super) struct Kit {
-    players: HashMap<Key, Arc<Shape<Handle<Mesh>>>>,
+    players: HashMap<(Key, Skins), Arc<Shape<Handle<Mesh>>>>,
     ball: Option<Handle<Mesh>>,
 }
 
@@ -169,14 +170,9 @@ pub(super) fn come_and_go(
             (None, Some(game)) if far < COME_M && new == 0 => {
                 new += 1;
                 let level = |p: Vec2| ground(&view, &field.diamond, p);
-                field.drawn = Some(put_on(
-                    &mut commands,
-                    &mut meshes,
-                    &mut kit,
-                    entity,
-                    game,
-                    level,
-                ));
+                let skins = skins_at(field.mound, &view.grid);
+                let stores = (&mut commands, &mut *meshes, &mut *kit);
+                field.drawn = Some(put_on(stores, entity, (game, skins), level));
             }
             _ => {}
         }
@@ -184,11 +180,9 @@ pub(super) fn come_and_go(
 }
 
 fn put_on(
-    commands: &mut Commands,
-    meshes: &mut Assets<Mesh>,
-    kit: &mut Kit,
+    (commands, meshes, kit): (&mut Commands, &mut Assets<Mesh>, &mut Kit),
     field: Entity,
-    game: &Game,
+    (game, skins): (&Game, Skins),
     level: impl Fn(Vec2) -> f32,
 ) -> Drawn {
     let root = (Transform::default(), Visibility::Inherited, ChildOf(field));
@@ -203,10 +197,13 @@ fn put_on(
     let ball = commands.spawn(ball).id();
     let sees = game.sees(0.0);
     let players = game.players.iter().enumerate().map(|(k, player)| {
-        let shape = kit.players.entry(player.who.key()).or_insert_with(|| {
-            let shape = player.who.shape();
-            Arc::new(shape.map(|mesh| meshes.add(mesh)))
-        });
+        let shape = kit
+            .players
+            .entry((player.who.key(), skins))
+            .or_insert_with(|| {
+                let shape = player.who.shape(skins);
+                Arc::new(shape.map(|mesh| meshes.add(mesh)))
+            });
         let own = (Transform::default(), Visibility::Inherited, ChildOf(root));
         let own = commands.spawn(own).id();
         let pose = game.pose(k, 0.0, sees);
