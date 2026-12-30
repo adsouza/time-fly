@@ -2,6 +2,7 @@
 
 use bevy_math::{Quat, Vec2, Vec3};
 use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::city::books::{self, Binding};
 use timefly_core::settlement::city::newspapers::{self, edition, opens_from_right};
 use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_core::settlement::skins::peoples;
@@ -123,6 +124,8 @@ pub(super) struct Readers {
     /// What they read, and the words on it ([`newspapers::SHEET`]).
     pub papers: Paint,
     pub words: Paint,
+    /// The covers of their books ([`books::SHEET`]).
+    pub covers: Paint,
     pub bodies: Layers,
     pub heads: Vec<Head>,
 }
@@ -223,7 +226,8 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
     let [out, up, front] = match reading {
         Reading::Broadsheet => [0.31, 0.93, 0.4],
         Reading::Tabloid => [0.23, 0.92, 0.41],
-        Reading::Book => [0.1, 0.84, 0.42],
+        // By its lower corners, clear of what is on the cover.
+        Reading::Book => [0.135, 0.835, 0.375],
     };
     // Modelled facing `x` over the floor under the back of their seat.
     let both = |x, y, z: f32| [Vec3::new(x, y, -z), Vec3::new(x, y, z)];
@@ -270,7 +274,7 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
         return;
     }
     match reading {
-        Reading::Book => book(&mut all.papers, place, n),
+        Reading::Book => book(all, place, press(city), YearCe::from(era.year), n),
         paper => {
             let voice = press(city);
             let tabloid = paper == Reading::Tabloid;
@@ -294,32 +298,40 @@ fn hex(colour: u32) -> Rgb {
     [r, g, b]
 }
 
-/// The two halves of what is held open: for each its board from outside (what others see) and
-/// from inside, about its middle, and half its size.
-fn leaves(place: &Place, spine: [f32; 2], half: Vec2, fold: f32, lean: f32) -> [[Board; 2]; 2] {
-    [-1.0, 1.0].map(|s| {
-        let (sin, cos) = fold.sin_cos();
-        // From the spine out to its edge, which comes back towards the reader.
-        let along = place.turned(Vec3::new(s * cos, 0.0, -sin));
-        let away = place.turned(Vec3::new(s * sin, 0.0, cos));
-        let up = (Vec3::Y * lean.cos() + away * lean.sin()).normalize();
-        let centre = place.at(0.0, spine[0], spine[1]) + along * half.x;
-        let out = along.cross(up).normalize();
-        let out = if out.dot(away) < 0.0 { -out } else { out };
-        // A board's height runs along `out × along`.
-        let board = |out: Vec3| {
-            let along = if out.cross(along).dot(up) > 0.0 {
-                along
-            } else {
-                -along
-            };
-            Board { centre, along, out }
+/// What is held open: its spine from outside (what others see), and its two halves, for each its
+/// board from outside and from inside, about its middle, and half its size. All of it leans away
+/// from the reader by `lean`, and each half comes back towards them from the spine by `fold`.
+fn leaves(
+    place: &Place,
+    spine: [f32; 2],
+    half: Vec2,
+    fold: f32,
+    lean: f32,
+) -> (Board, [[Board; 2]; 2]) {
+    let up = place.turned(Vec3::new(0.0, lean.cos(), lean.sin()));
+    let away = place.turned(Vec3::new(0.0, -lean.sin(), lean.cos()));
+    let across = place.turned(Vec3::X);
+    let spine = place.at(0.0, spine[0], spine[1]);
+    // A board's height runs along `out × along`.
+    let board = |centre: Vec3, along: Vec3, out: Vec3| {
+        let along = if out.cross(along).dot(up) > 0.0 {
+            along
+        } else {
+            -along
         };
-        [board(out), board(-out)]
-    })
+        Board { centre, along, out }
+    };
+    let (sin, cos) = fold.sin_cos();
+    let halves = [-1.0, 1.0].map(|s| {
+        let along = across * (s * cos) - away * sin;
+        let out = away * cos + across * (s * sin);
+        let centre = spine + along * half.x;
+        [board(centre, along, out), board(centre, along, -out)]
+    });
+    (board(spine, across, away), halves)
 }
 
-/// Who prints what they read.
+/// Who prints what they read, and writes it.
 pub(super) fn press(city: City) -> StreetVoice {
     match city {
         City::NewYork => StreetVoice::AmericanEnglish,
@@ -356,39 +368,47 @@ fn newspaper(all: &mut Readers, place: &Place, held: &Newspaper, paper: newspape
     }
 }
 
-fn book(paint: &mut Paint, place: &Place, n: usize) {
-    const COVERS: [u32; 6] = [0x8c2f2a, 0x2f5a7c, 0x3d6b48, 0xc9972e, 0x5b3a6a, 0xd9d2c0];
-    let cover = rgb(COVERS[(n * 5 + 1) % COVERS.len()]);
-    let ink = rgb(COVERS[(n * 5 + 4) % COVERS.len()]);
-    let half = Vec2::new(0.07, 0.105);
+/// A book from the shelf of whoever writes there, in the binding of the year.
+fn book(all: &mut Readers, place: &Place, shelf: StreetVoice, year: YearCe, n: usize) {
+    let binding = Binding::of(year);
+    let cell = books::cover(shelf, year, n as u64).unwrap_or(0);
+    let [r, g, b] = books::board(shelf, cell, binding);
+    let boards = rgb(u32::from_be_bytes([0, r, g, b]));
+    let half = Vec2::new(0.075, 0.115);
     let grey = rgb(0x9b978c);
-    for page in leaves(place, [0.88, 0.46], half, 0.3, 0.5) {
-        let [outer, inner] = page;
-        outer.panel(paint, Vec2::ZERO, half, 0.008, cover);
-        outer.panel(
-            paint,
-            Vec2::new(0.0, 0.045),
-            Vec2::new(0.045, 0.012),
-            0.011,
-            ink,
-        );
-        outer.panel(
-            paint,
-            Vec2::new(0.0, -0.03),
-            Vec2::new(0.032, 0.032),
-            0.011,
-            dim(ink, 0.8),
-        );
+    let from_right = opens_from_right(shelf);
+    let (spine, halves) = leaves(place, [0.91, 0.46], half, 0.3, 0.5);
+    spine.panel(
+        &mut all.papers,
+        Vec2::ZERO,
+        Vec2::new(0.007, half.y),
+        0.0085,
+        boards,
+    );
+    // The rider's right hand has the first.
+    for (right, [outer, inner]) in [false, true].into_iter().zip(halves) {
+        outer.panel(&mut all.papers, Vec2::ZERO, half, 0.008, boards);
+        if right == from_right {
+            let up = outer.out.cross(outer.along);
+            let uv = books::corners(cell);
+            let corner = |k: usize, x: f32, y: f32| {
+                let at = outer.centre + outer.along * x * half.x + up * y * half.y;
+                (at + outer.out * 0.0095, rgb(0xffffff), uv[k].into())
+            };
+            let corners = [
+                corner(0, -1.0, 1.0),
+                corner(1, 1.0, 1.0),
+                corner(2, 1.0, -1.0),
+                corner(3, -1.0, -1.0),
+            ];
+            all.covers.face(&corners, outer.out);
+        }
+        let paint = &mut all.papers;
         inner.panel(paint, Vec2::ZERO, half * 0.95, 0.004, rgb(0xf0ebdc));
         for k in 0..9 {
-            let y = 0.075 - 0.0185 * k as f32;
-            inner.panel(
-                paint,
-                Vec2::new(0.0, y),
-                Vec2::new(0.052, 0.003),
-                0.006,
-                grey,
-            );
+            let y = 0.082 - 0.0205 * k as f32;
+            let row = Vec2::new(0.056, 0.003);
+            inner.panel(paint, Vec2::new(0.0, y), row, 0.006, grey);
         }
     }
 }
@@ -466,6 +486,27 @@ mod tests {
             reader(&mut all, &place, n, era, City::NewYork);
             let holds = Rider::new(n, era, City::NewYork).baby.is_some();
             assert_eq!(all.papers.is_empty(), holds, "{n}");
+        }
+    }
+
+    #[test]
+    fn the_covers_of_an_open_book_meet_along_its_spine() {
+        let place = Place {
+            at: Vec3::ZERO,
+            side: 1.0,
+        };
+        let half = Vec2::new(0.075, 0.115);
+        let (_, halves) = leaves(&place, [0.9, 0.46], half, 0.3, 0.5);
+        for y in [-half.y, half.y] {
+            // Where each comes nearest to the other.
+            let inner = halves.map(|[outer, _]| {
+                [-half.x, half.x]
+                    .map(|x| outer.at(Vec2::new(x, y), 0.0))
+                    .into_iter()
+                    .min_by(|a, b| a.x.abs().total_cmp(&b.x.abs()))
+                    .unwrap()
+            });
+            assert!(inner[0].distance(inner[1]) < 1e-4, "{y}: {inner:?}");
         }
     }
 }

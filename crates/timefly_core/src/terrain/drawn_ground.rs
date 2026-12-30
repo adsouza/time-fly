@@ -57,7 +57,7 @@ pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
 /// The drawn height of an unmorphed vertex of LOD `lod` at `cell` (finest cells from the root's
 /// minimum corner, a multiple of `2^lod` on each axis): [`blended_height_m`] at its exact local
 /// position, lowered onto its river floor and under standing water ([`lowered_m`]), plus [`detail_relief_m`] there with offset 0 (none on a level ground,
-/// [`crate::region::level_ground`]), the ecology of [`detail_ecology`] and
+/// [`crate::region::level_ground`], or a hilly city's survey), the ecology of [`detail_ecology`] and
 /// quads `FINEST_QUAD_M × 2^lod` wide, plus the rock layers' offset ([`super::strata`]) in a
 /// canyon's zone.
 pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
@@ -79,6 +79,7 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     let relief = detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
         * grid.inner.level_ground().relief_share(x, z)
         * grid.inner.falls().relief_share(x as f32, z as f32)
+        * (1.0 - grid.inner.falls().surveyed_share(x as f32, z as f32))
         + vertex_strata_m(grid, x, z, blended, cell, water_fade, lod_quad);
     // The falls' survey holds its rivers' beds: the texels' would cut trenches into it.
     if grid.inner.falls().near(x, z, 0.0) {

@@ -6,6 +6,8 @@ use std::sync::OnceLock;
 use bevy_math::{Vec3, Vec3Swizzles};
 use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::city::books::{Binding, Print};
+use timefly_core::settlement::city::newspapers::opens_from_right;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Baby, Build, SHUT};
@@ -513,7 +515,8 @@ fn butchers_dice_joints_and_take_the_next_from_the_pile() {
 fn some_read_newspapers_where_there_are_any() {
     let (mut papers, mut books, mut front) = (0, 0, BTreeSet::new());
     for (home, one, shape) in everyone().filter(|p| p.1.doing == Doing::Read) {
-        let Some(words) = &shape.words else {
+        let words = shape.words.as_ref();
+        let Some(words) = words.filter(|w| matches!(w.print, Print::News(_))) else {
             assert_eq!(one.held, Some(Prop::Book));
             books += 1;
             continue;
@@ -578,4 +581,47 @@ fn a_few_have_babies_but_nobody_at_work() {
     println!("{with:?} of {grown}");
     assert!((0.01..0.12).contains(&share), "{with:?} of {grown}");
     assert!(with[0] > 0 && with[2] > 0, "{with:?}");
+}
+
+/// The front of a book is towards others and has a title of its reader's region in the binding of
+/// the time.
+#[test]
+fn books_show_their_covers_to_others() {
+    let (mut bindings, mut seen) = (BTreeSet::new(), BTreeSet::new());
+    let everyone = (homes().iter()).flat_map(|h| h.people.iter().map(move |(p, s)| (h, p, s)));
+    for (home, _, shape) in everyone.filter(|p| p.1.held == Some(Prop::Book)) {
+        let Some(cover) = &shape.words else {
+            continue;
+        };
+        let Print::Covers(shelf, binding) = cover.print else {
+            panic!("a book has headlines: {:?}", cover.print);
+        };
+        assert_eq!(binding, Binding::of(home.year));
+        bindings.insert(binding);
+        let at = points(&cover.mesh);
+        assert_eq!(at.len(), 4);
+        let normals = cover.mesh.attribute(Mesh::ATTRIBUTE_NORMAL).unwrap();
+        for n in normals.as_float3().unwrap() {
+            assert!(n[0] > 0.5, "it faces the reader: {n:?}");
+        }
+        let Some(VertexAttributeValues::Float32x2(uv)) = cover.mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("no place on the sheet");
+        };
+        // Upright, and read from the left: others' left is the reader's right.
+        for (a, b) in (0..4).flat_map(|a| (0..4).map(move |b| (a, b))) {
+            assert_eq!(uv[a][1] < uv[b][1], at[a].y > at[b].y + 0.05);
+            if uv[a][0] < uv[b][0] {
+                assert!(at[a].z > at[b].z + 0.05, "{shelf:?} is mirrored");
+            }
+        }
+        // On the left hand's half, but where books open from the right.
+        let middle = at.iter().map(|p| p.z).sum::<f32>() / 4.0;
+        assert_eq!(middle > 0.0, opens_from_right(shelf), "{shelf:?} {middle}");
+        seen.insert(uv.iter().map(|uv| (uv[0] * 8.0) as u32).min());
+    }
+    assert!(
+        bindings.len() > 2 && seen.len() > 3,
+        "{bindings:?} {seen:?}"
+    );
 }

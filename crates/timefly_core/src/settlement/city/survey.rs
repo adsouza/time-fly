@@ -620,6 +620,8 @@ fn bracketed(mask: u16) -> bool {
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MappedBlocks {
     outlines: Vec<Box<[DVec2]>>,
+    /// The least and the greatest corner of each outline.
+    bounds: Vec<[DVec2; 2]>,
     outline_cells: CellMap<(i32, i32), Vec<usize>>,
     coverage: MappedCoverage,
 }
@@ -651,6 +653,7 @@ impl MappedBlocks {
                 .push(self.outlines.len());
         }
         self.outlines.push(ring.into());
+        self.bounds.push([lo, hi]);
 
         self.coverage.insert_outline(ring);
     }
@@ -786,6 +789,10 @@ impl MappedBlocks {
             .filter_map(|key| self.outline_cells.get(&key))
             .flatten();
         examined("mapped outlines", ids)
+            .filter(move |&&i| {
+                let [from, to] = self.bounds[i];
+                from.cmple(hi).all() && to.cmpge(lo).all()
+            })
             .map(|&i| &*self.outlines[i])
             .filter(|ring| outline_overlaps(rect, ring))
     }

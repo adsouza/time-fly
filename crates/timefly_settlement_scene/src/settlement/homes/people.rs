@@ -9,7 +9,7 @@ use timefly_homes::people::{CUTS, Noise, Person, Shape};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
 use timefly_shell::render_origin::RenderOrigin;
-use timefly_shell::scene::NewsPage;
+use timefly_shell::scene::PrintedPage;
 
 /// How far off (m) they are drawn: nobody sees farther into a room.
 const DRAWN_M: f32 = 45.0;
@@ -136,7 +136,7 @@ pub(in crate::settlement) fn seat(
     if let Some(words) = &shape.words {
         let mesh = Mesh3d(meshes.add(words.mesh.clone()));
         let place = Part::Held.place(person, 0.0);
-        let page = (NewsPage(words.press), MeshMaterial3d(looks.words));
+        let page = (PrintedPage(words.print), MeshMaterial3d(looks.words));
         let entity = commands
             .spawn((mesh, place, look, ChildOf(still)))
             .insert(page)

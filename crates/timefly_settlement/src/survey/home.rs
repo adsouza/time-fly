@@ -123,6 +123,7 @@ impl Solid {
             point: false,
             roof_shape: 0,
             roof_rise: 0.,
+            attic: None,
             facade: Some(Facade {
                 seed,
                 material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK.0,

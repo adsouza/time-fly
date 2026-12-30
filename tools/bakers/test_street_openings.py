@@ -37,7 +37,7 @@ def test_a_street_opens_when_dated_ones_run_along_most_of_it():
 
 def test_each_opening_has_a_dated_and_sourced_avenue():
     towns = json.loads((DATA / "avenues.json").read_bytes())["towns"]
-    years = {t[k] for t in towns for k in ("unnamed_wide", "second_carriageway")}
+    years = {t[k] for t in towns for k in ("unnamed_wide", "second_carriageway") if k in t}
     for town in towns:
         for avenue in town["avenues"]:
             assert avenue["source"] and avenue["names"], avenue

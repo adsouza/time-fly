@@ -175,6 +175,8 @@ pub struct CityFootprint {
     /// Whether its country's modern cities have garden suburbs
     /// ([`super::fabric::builds_garden_suburbs`]).
     pub garden_suburbs: bool,
+    /// What it covered before its garden suburbs, once asked for.
+    pub before_suburbs: super::fabric::BeforeSuburbs,
 }
 
 impl CityFootprint {
@@ -888,6 +890,7 @@ fn mapped_footprint(
         atlas: [None; 2],
         street_style: street_style_near(&c.name, c.at, age.date()),
         garden_suburbs: garden_suburbs_near(c.at),
+        before_suburbs: Default::default(),
     })
 }
 
@@ -1197,6 +1200,7 @@ pub fn footprint_of(
     CityFootprint {
         street_style: super::street_detail::country_style(&city.name, &city.country, age.date()),
         garden_suburbs: super::fabric::builds_garden_suburbs(&city.country),
+        before_suburbs: Default::default(),
         name: city.name_in(age.date()).to_owned(),
         people,
         people_per_ha,

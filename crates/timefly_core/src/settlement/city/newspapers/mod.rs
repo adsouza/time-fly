@@ -59,8 +59,7 @@ pub fn edition(voice: StreetVoice, year: YearCe, tabloid: bool, pick: u64) -> Ed
     let all = &words::of(voice).headlines;
     let fits = |&k: &usize| YearCe(f64::from(all[k].0)) <= year;
     let count = (0..HEADLINES).filter(fits).count().max(1);
-    let mixed = (pick ^ pick >> 31).wrapping_mul(0x9E37_79B9_7F4A_7C15);
-    let mixed = (mixed ^ mixed >> 29).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    let mixed = shuffled(pick);
     let roll = |shift: u32, of: usize| (mixed >> shift) as u32 as usize % of.max(1);
     let front = roll(32, count);
     let inside = (front + 1 + roll(8, count - 1)) % count;
@@ -70,6 +69,12 @@ pub fn edition(voice: StreetVoice, year: YearCe, tabloid: bool, pick: u64) -> Ed
         front: cell(front),
         inside: cell(inside),
     }
+}
+
+/// `pick` with its bits shuffled, so that neighbours are far apart.
+pub(super) fn shuffled(pick: u64) -> u64 {
+    let mixed = (pick ^ pick >> 31).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    (mixed ^ mixed >> 29).wrapping_mul(0xBF58_476D_1CE4_E5B9)
 }
 
 /// The cell of the name of a press's broadsheet or its tabloid.

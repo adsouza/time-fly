@@ -9,7 +9,7 @@ use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb, roll};
 use super::babies;
 use super::dress::{dress, folk};
 use super::furs;
-use super::pose::{CHILD, News, Person, Prop, Scene, Shape, Who};
+use super::pose::{Book, CHILD, News, Person, Prop, Scene, Shape, Who};
 use super::{Doing, Perch, To};
 use crate::furnish::Furniture;
 use crate::patch::{Patch, Stand, Surface, Tint, flat};
@@ -95,6 +95,7 @@ pub(crate) fn household(
             chopsticks: chopsticks(style),
             pot: srgb(style.pot),
             news: news(style, &who, false),
+            book: book(style, &who),
         };
         let (mut one, mut shape) = Person::new(&who, &scene);
         // A newspaper takes more room than a book.
@@ -260,6 +261,11 @@ pub(super) fn news(style: &Style, who: &Who, abroad: bool) -> Option<News> {
         year: style.year,
         tabloid: small,
     })
+}
+
+/// The book that `who` would read, if any with a cover was written by then.
+pub(super) fn book(style: &Style, who: &Who) -> Option<Book> {
+    Book::new(style.shelf?, style.year, who.seed)
 }
 
 /// Whether ordinary homes of its tradition had books by [`BOOKS_FROM`].

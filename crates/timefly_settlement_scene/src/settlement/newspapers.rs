@@ -1,19 +1,12 @@
-//! Prints the newspapers' names and headlines ([`timefly_core::settlement::city::newspapers`]): a
-//! sheet for each press whose papers are in someone's hands, laid on their pages ([`NewsPage`]).
+//! Letters the newspapers' names and headlines ([`timefly_core::settlement::city::newspapers`]): a
+//! sheet for each press.
 
-use std::collections::BTreeMap;
-
-use bevy::prelude::*;
-use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use timefly_core::settlement::city::newspapers::{NAME_BAND, SHEET, name_cell, text};
 use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_geom::newspaper;
-use timefly_shell::people::PersonMaterial;
 
 use super::shop_signs::{SignRenderer, put_px};
-use super::street_signs::with_smaller_copies;
-use crate::scene::NewsPage;
 
 // The shop signs' pixels are put down in rows this wide.
 const _: () = assert!(SHEET.size()[0] == SHOP_ATLAS_W && SHEET.size()[1] <= SHOP_ATLAS_H);
@@ -42,7 +35,7 @@ fn room(cell: u8) -> ([u32; 2], [u32; 2], &'static [f32]) {
 }
 
 /// `voice`'s sheet, as sRGB texels: white, for the paper lends it its colour.
-fn sheet(voice: StreetVoice) -> Vec<u8> {
+pub(super) fn sheet(voice: StreetVoice) -> Vec<u8> {
     let [w, h] = SHEET.size();
     let mut texels = vec![255; (w * h * 4) as usize];
     let script = voice.script();
@@ -66,75 +59,6 @@ fn sheet(voice: StreetVoice) -> Vec<u8> {
         }
     }
     texels
-}
-
-enum Printed {
-    Yet(Task<Image>),
-    Done(Handle<Image>),
-}
-
-/// The sheets of the presses whose papers were last in anyone's hands.
-#[derive(Default)]
-pub(super) struct Sheets(BTreeMap<StreetVoice, Printed>);
-
-impl Sheets {
-    /// Asks for `voice`'s sheet; those that nobody holds any more make way for it.
-    fn sheet(
-        &mut self,
-        voice: StreetVoice,
-        held: &[StreetVoice],
-        images: &mut Assets<Image>,
-    ) -> Option<Handle<Image>> {
-        if !self.0.contains_key(&voice) {
-            self.0.retain(|other, _| held.contains(other));
-            let print = async move { with_smaller_copies(sheet(voice), SHEET.size()) };
-            let task = AsyncComputeTaskPool::get().spawn(print);
-            self.0.insert(voice, Printed::Yet(task));
-        }
-        let printed = self.0.get_mut(&voice)?;
-        if let Printed::Yet(task) = printed {
-            *printed = Printed::Done(images.add(block_on(poll_once(task))?));
-        }
-        match printed {
-            Printed::Done(image) => Some(image.clone()),
-            Printed::Yet(_) => None,
-        }
-    }
-}
-
-type Paint<'a, M> = Option<&'a MeshMaterial3d<M>>;
-
-/// Lays every page's sheet on it once it is printed.
-pub(super) fn print(
-    pages: Query<(&NewsPage, Paint<PersonMaterial>, Paint<StandardMaterial>)>,
-    mut images: ResMut<Assets<Image>>,
-    mut people: ResMut<Assets<PersonMaterial>>,
-    mut plain: ResMut<Assets<StandardMaterial>>,
-    mut sheets: Local<Sheets>,
-) {
-    let mut held: Vec<StreetVoice> = pages.iter().map(|page| page.0.0).collect();
-    held.sort_unstable();
-    held.dedup();
-    for &voice in &held {
-        let Some(sheet) = sheets.sheet(voice, &held, &mut images) else {
-            continue;
-        };
-        let sheet = Some(sheet);
-        for (_, person, other) in pages.iter().filter(|page| page.0.0 == voice) {
-            if let Some(id) = person
-                && (people.get(id)).is_some_and(|m| m.base.base_color_texture != sheet)
-                && let Some(mut paint) = people.get_mut(id)
-            {
-                paint.base.base_color_texture.clone_from(&sheet);
-            }
-            if let Some(id) = other
-                && (plain.get(id)).is_some_and(|m| m.base_color_texture != sheet)
-                && let Some(mut paint) = plain.get_mut(id)
-            {
-                paint.base_color_texture.clone_from(&sheet);
-            }
-        }
-    }
 }
 
 #[cfg(test)]
@@ -183,55 +107,6 @@ mod tests {
     #[test]
     fn every_headline_fits_its_page_4() {
         check(3);
-    }
-
-    fn app() -> App {
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
-            .init_asset::<Image>()
-            .init_asset::<StandardMaterial>()
-            .init_asset::<PersonMaterial>()
-            .add_systems(Update, print);
-        app
-    }
-
-    fn hold(app: &mut App, voice: StreetVoice) -> (Entity, Handle<StandardMaterial>) {
-        let mut plain = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
-        let paint = plain.add(StandardMaterial::default());
-        let page = (NewsPage(voice), MeshMaterial3d(paint.clone()));
-        (app.world_mut().spawn(page).id(), paint)
-    }
-
-    /// The sheet on a page, once it is there.
-    fn printed(app: &mut App, paint: &Handle<StandardMaterial>) -> Handle<Image> {
-        let start = std::time::Instant::now();
-        loop {
-            app.update();
-            let plain = app.world().resource::<Assets<StandardMaterial>>();
-            if let Some(sheet) = plain.get(paint).and_then(|m| m.base_color_texture.clone()) {
-                return sheet;
-            }
-            assert!(start.elapsed().as_secs() < 60);
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
-    }
-
-    #[test]
-    fn papers_of_a_press_share_its_sheet_until_another_is_read() {
-        let mut app = app();
-        let (first, paint) = hold(&mut app, StreetVoice::Swahili);
-        let sheet = printed(&mut app, &paint);
-        // Laid down, and another of the same press taken up.
-        app.world_mut().despawn(first);
-        app.update();
-        let (second, paint) = hold(&mut app, StreetVoice::Swahili);
-        assert_eq!(printed(&mut app, &paint), sheet);
-        // Another press's takes its place.
-        app.world_mut().despawn(second);
-        let (_, other) = hold(&mut app, StreetVoice::Finnish);
-        assert_ne!(printed(&mut app, &other), sheet);
-        let (_, again) = hold(&mut app, StreetVoice::Swahili);
-        assert_ne!(printed(&mut app, &again), sheet);
     }
 
     /// Writes the sheets for a look: `TIMEFLY_SIGN_SHEETS=<folder>`.
