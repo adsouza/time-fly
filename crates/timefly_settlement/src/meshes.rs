@@ -247,7 +247,7 @@ pub fn mesh_index(name: &str) -> Option<usize> {
 /// seats, or `None` for sloping, stepped, or otherwise unsuitable roof meshes.
 pub(crate) fn rooftop_seat_frac(mesh: u16) -> Option<f32> {
     match MESHES.get(usize::from(mesh)).copied()? {
-        "low_rise" | "flats" | "small_court" | "lime_terrace" => Some(1.0),
+        "low_rise" | "flats" | "small_court" | "lime_terrace" | "SlabFlats" => Some(1.0),
         "house" => Some(1.0 - PARAPET_HEIGHT),
         // On a glazed tower the outer shaft stops below the inset mechanical penthouse; corner
         // attachments rest on the shaft ledge rather than floating level with the penthouse top.
@@ -1861,18 +1861,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         veranda_house(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
-    let mut low_rise = Builder {
-        openings: Openings::Flats,
-        ..Default::default()
-    };
-    low_rise.cuboid(
-        Vec3::new(-0.5, 0.0, -0.5),
-        Vec3::new(0.5, 1.0, 0.5),
-        Part::Wall,
-        Part::Roof,
-        false,
-    );
-    shapes.push(low_rise.mesh());
+    shapes.push(regional::mesh(Design::SlabFlats));
     shapes.push(courtyard_house(SMALL_SHARE, Part::Roof));
     // The whitewash continues over the broad flat terrace.
     shapes.push(courtyard_house(LARGE_SHARE, Part::Wall));
@@ -1990,7 +1979,8 @@ pub fn aerial_meshes() -> Vec<(u16, Mesh)> {
     (0u16..)
         .zip(&forms)
         .filter(|(at, _)| {
-            !own.contains(at) && !matches!(MESHES[usize::from(*at)], "flats" | "low_rise")
+            !own.contains(at)
+                && !matches!(MESHES[usize::from(*at)], "flats" | "low_rise" | "SlabFlats")
         })
         .filter_map(|(at, form)| {
             let skyline = Skyline::over(at, false)?;
@@ -2277,7 +2267,17 @@ mod tests {
             let p = attribute3(&mesh, Mesh::ATTRIBUTE_POSITION);
             let n = attribute3(&mesh, Mesh::ATTRIBUTE_NORMAL);
             let tris = triangles(&mesh);
-            assert!(tris.len() <= MAX_FORM_TRIANGLES, "{name}: {}", tris.len());
+            // A pair of houses under one roof has more to draw than one.
+            let pair = if name == Design::BayPair.name() {
+                40
+            } else {
+                0
+            };
+            assert!(
+                tris.len() <= MAX_FORM_TRIANGLES + pair,
+                "{name}: {}",
+                tris.len()
+            );
             let volume: f32 = tris
                 .iter()
                 .map(|t| p[t[0]].dot(p[t[1]].cross(p[t[2]])) / 6.0)

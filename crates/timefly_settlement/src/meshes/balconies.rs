@@ -2,35 +2,108 @@
 //! projecting slabs nor recesses require extra street or collision clearance.
 use super::{
     Builder, Building, COURTYARD_SHARE, LOW_RISE_MESH, MESHES, Mesh, Openings, Part, Vec3,
-    court_and_roof,
+    court_and_roof, regional_index,
 };
+use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::city::slab_flats::STOREYS;
 
 const FIRST: usize = 3;
 const LAST: usize = 13;
 const STYLES: [Openings; 2] = [Openings::Recessed, Openings::Projecting];
 
+/// A front longer (m) than this is a slab's: its balconies run on from bay to bay, four at a
+/// time, with a bay of wall between.
+pub const SLAB_M: f32 = 36.;
+/// A front longer (m) than this has five runs of balconies and not three.
+pub const LONG_SLAB_M: f32 = 66.;
+/// How many bays from one bay of wall to the next.
+const RUN: usize = 5;
+/// The runs of a slab's two lengths.
+const RUNS: [usize; 2] = [3, 5];
+
+/// How many bays a front `span` m long is set out in.
+pub fn bays(span: f32) -> usize {
+    if span > SLAB_M {
+        RUN * RUNS[usize::from(span > LONG_SLAB_M)] + 1
+    } else {
+        7
+    }
+}
+
+/// Whether the bay `bay` of a front `span` m long has doors onto balconies over the ground floor.
+pub fn has_doors(span: f32, bay: usize) -> bool {
+    if span > SLAB_M {
+        !bay.is_multiple_of(RUN)
+    } else {
+        has_balcony(bay)
+    }
+}
+
+/// A near mesh of [`variants`].
+#[derive(Clone, Copy)]
+struct Near {
+    style: Openings,
+    floors: usize,
+    court: bool,
+    /// How many runs of balconies a slab has.
+    runs: Option<usize>,
+}
+
+fn nears() -> impl Iterator<Item = Near> {
+    let flats = (FIRST..=LAST).flat_map(|floors| {
+        [false, true].into_iter().flat_map(move |court| {
+            STYLES.into_iter().map(move |style| Near {
+                style,
+                floors,
+                court,
+                runs: None,
+            })
+        })
+    });
+    let slabs = (STOREYS[0]..=STOREYS[1]).step_by(2).flat_map(|floors| {
+        RUNS.into_iter().map(move |runs| Near {
+            style: Openings::Recessed,
+            floors,
+            court: false,
+            runs: Some(runs),
+        })
+    });
+    flats.chain(slabs)
+}
+
+/// Where a slab's meshes start.
+const SLABS: usize = STYLES.len() + 4 * (LAST - FIRST + 1);
+
 /// The first two meshes are the distant boxes. Then each storey count
-/// has a pair for a solid wing and a pair with an open courtyard.
+/// has a pair for a solid wing and a pair with an open courtyard, and after them each pair of
+/// storeys a slab of each length.
 pub fn variants() -> impl Iterator<Item = Mesh> {
     STYLES
         .into_iter()
-        .map(|style| build(style, 0, false))
-        .chain((FIRST..=LAST).flat_map(|floors| {
-            [false, true].into_iter().flat_map(move |court| {
-                STYLES
-                    .into_iter()
-                    .map(move |style| build(style, floors, court))
-            })
-        }))
+        .map(|style| build(style, None))
+        .chain(nears().map(|near| build(near.style, Some(near))))
 }
 
 pub fn variant(mesh: u16, b: &Building, distant: bool) -> Option<usize> {
+    let [x, z] = b.footprint.half;
+    let width = 2. * x.max(z);
+    if mesh == regional_index(Design::SlabFlats) {
+        let floors = (b.height_m / 3.1).round() as usize;
+        // Only a slab's front has room for its runs of bays.
+        if width <= f64::from(SLAB_M) || !(STOREYS[0]..=STOREYS[1]).contains(&floors) {
+            return None;
+        }
+        if distant {
+            return Some(0);
+        }
+        let pair = floors - STOREYS[0];
+        let long = usize::from(width > f64::from(LONG_SLAB_M));
+        return Some(SLABS + pair / 2 * RUNS.len() + long);
+    }
     let court = MESHES.get(usize::from(mesh)) == Some(&"flats");
     if !court && mesh != LOW_RISE_MESH {
         return None;
     }
-    let [x, z] = b.footprint.half;
-    let width = 2. * x.max(z);
     let depth = 2. * x.min(z);
     // The modern survey has no occupancy field. Limit inference to
     // apartment-sized wings. Neither towers nor detached houses qualify.
@@ -56,10 +129,10 @@ pub fn variant(mesh: u16, b: &Building, distant: bool) -> Option<usize> {
     Some(offset + style)
 }
 
-fn build(style: Openings, floors: usize, court: bool) -> Mesh {
+fn build(style: Openings, near: Option<Near>) -> Mesh {
     let mut b = Builder::default();
     let v = Vec3::new;
-    let distant = floors == 0;
+    let distant = near.is_none();
     let wall = if distant { Part::Roof } else { Part::Wall };
     for sign in [-1., 1.] {
         let x = 0.5 * sign;
@@ -69,18 +142,18 @@ fn build(style: Openings, floors: usize, court: bool) -> Mesh {
             wall,
             distant,
         );
-        if distant {
+        if let Some(near) = near {
+            frontage(&mut b, &near, sign);
+        } else {
             b.openings = style;
             b.polygon(
                 &[v(-x, 0., x), v(x, 0., x), v(x, 1., x), v(-x, 1., x)],
                 wall,
                 true,
             );
-        } else {
-            frontage(&mut b, style, floors, sign);
         }
     }
-    if court {
+    if near.is_some_and(|n| n.court) {
         court_and_roof(
             &mut b,
             COURTYARD_SHARE,
@@ -110,18 +183,44 @@ fn has_balcony(bay: usize) -> bool {
     bay == 1 || bay == 5
 }
 
-/// How far from the middle a bay stands over the ground floor.
-fn stands(style: Openings, bay: usize) -> f32 {
-    let recessed = style == Openings::Recessed;
-    if has_balcony(bay) || (!recessed && (1..=5).contains(&bay)) {
-        BACK
-    } else {
-        EDGE
-    }
+/// A stretch of a front over the ground floor.
+struct Bay {
+    across: [f32; 2],
+    /// How far from the middle it stands.
+    z: f32,
+    balcony: bool,
 }
 
-fn bay_span(bay: usize) -> [f32; 2] {
-    [bay, bay + 1].map(|k| k as f32 / 7. - 0.5)
+impl Near {
+    fn front(&self) -> Vec<Bay> {
+        if let Some(runs) = self.runs {
+            let bays = (RUN * runs + 1) as f32;
+            let at = |bay: usize| bay as f32 / bays - 0.5;
+            return (0..=2 * runs)
+                .map(|k| {
+                    let [wall, balcony] = [k / 2 * RUN, k % 2];
+                    let end = if balcony == 1 { RUN } else { 1 };
+                    Bay {
+                        across: [at(wall + balcony), at(wall + end)],
+                        z: if balcony == 1 { BACK } else { EDGE },
+                        balcony: balcony == 1,
+                    }
+                })
+                .collect();
+        }
+        let recessed = self.style == Openings::Recessed;
+        (0..7)
+            .map(|bay| {
+                let balcony = has_balcony(bay);
+                let back = balcony || (!recessed && (1..=5).contains(&bay));
+                Bay {
+                    across: [bay, bay + 1].map(|k| k as f32 / 7. - 0.5),
+                    z: if back { BACK } else { EDGE },
+                    balcony,
+                }
+            })
+            .collect()
+    }
 }
 
 /// A box from `lo` to `hi` before the front of `sign`.
@@ -132,12 +231,16 @@ fn before([x0, x1]: [f32; 2], [y0, y1]: [f32; 2], [z0, z1]: [f32; 2], sign: f32)
 }
 
 /// The balconies' slabs and rails on the front of `sign`, and what each is.
-fn slabs(style: Openings, floors: usize, sign: f32) -> Vec<(Openings, [Vec3; 2])> {
+fn slabs(near: &Near, sign: f32) -> Vec<(Openings, [Vec3; 2])> {
+    let floors = near.floors;
     let step = 1. / floors as f32;
     let mut out = Vec::new();
-    for bay in (0..7).filter(|&bay| stands(style, bay) < EDGE) {
-        let across = bay_span(bay);
-        let balcony = has_balcony(bay);
+    let mut ends = [false, true].into_iter().cycle();
+    for Bay {
+        across, balcony, ..
+    } in near.front().into_iter().filter(|bay| bay.z < EDGE)
+    {
+        let left = balcony && ends.next() == Some(false);
         for level in 1..if balcony { floors } else { 2 } {
             let y = level as f32 * step;
             let slab = before(across, [y - step * 0.06, y], [BACK, EDGE], sign);
@@ -148,8 +251,8 @@ fn slabs(style: Openings, floors: usize, sign: f32) -> Vec<(Openings, [Vec3; 2])
             let up = [y, y + step * 0.35];
             let rail = before(across, up, [EDGE - 0.005, EDGE], sign);
             out.push((Openings::BalconyRail, rail));
-            if style != Openings::Recessed {
-                let end = if bay == 1 {
+            if near.style != Openings::Recessed {
+                let end = if left {
                     [across[1] - 0.003, across[1]]
                 } else {
                     [across[0], across[0] + 0.003]
@@ -176,35 +279,32 @@ pub struct Air {
 
 /// The [`Air`] of the mesh `variant` ([`variant`]), or `None` for a distant one.
 pub fn air(variant: usize) -> Option<Air> {
-    let near = variant.checked_sub(STYLES.len())?;
-    let style = STYLES[near % 2];
-    let floors = FIRST + near / 4;
+    let near = nears().nth(variant.checked_sub(STYLES.len())?)?;
     let mut out = Air {
-        court: near % 4 >= 2,
+        court: near.court,
         back: BACK,
         recesses: Vec::new(),
         solid: Vec::new(),
     };
     for sign in [-1., 1.] {
-        for bay in (0..7).filter(|&bay| stands(style, bay) < EDGE) {
-            let over = |y| before(bay_span(bay), y, [BACK, EDGE], sign);
-            out.recesses.push(over([1. / floors as f32, 1.]));
+        for bay in near.front().into_iter().filter(|bay| bay.z < EDGE) {
+            let over = |y| before(bay.across, y, [BACK, EDGE], sign);
+            out.recesses.push(over([1. / near.floors as f32, 1.]));
             out.solid.push(over([0.995, 1.]));
         }
-        let slabs = slabs(style, floors, sign);
-        out.solid.extend(slabs.into_iter().map(|s| s.1));
+        out.solid
+            .extend(slabs(&near, sign).into_iter().map(|s| s.1));
     }
     Some(out)
 }
 
-fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
-    let step = 1. / floors as f32;
+fn frontage(b: &mut Builder, near: &Near, sign: f32) {
+    let step = 1. / near.floors as f32;
     let point = |x: f32, y: f32, z: f32| Vec3::new(x * sign, y, z * sign);
-    // Seven window bays. Continuous upper storey setbacks leave the sides open.
+    // Continuous upper storey setbacks leave the sides open.
     let mut last = EDGE;
-    for bay in 0..7 {
-        let [left, right] = bay_span(bay);
-        let z = stands(style, bay);
+    for bay in near.front() {
+        let ([left, right], z) = (bay.across, bay.z);
         if last != z {
             b.openings = Openings::None;
             b.polygon(
@@ -219,7 +319,7 @@ fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
             );
         }
         last = z;
-        b.openings = style;
+        b.openings = near.style;
         // A continuous sill closes the top of the ground floor.
         let plinth = if z == EDGE { step } else { step * 0.94 };
         for (y0, y1, depth) in [(0., plinth, EDGE), (step, 1., z)] {
@@ -235,9 +335,57 @@ fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
             );
         }
     }
-    for (code, [lo, hi]) in slabs(style, floors, sign) {
+    for (code, [lo, hi]) in slabs(near, sign) {
         b.openings = code;
-        b.cuboid(lo, hi, Part::Wall, Part::Wall, false);
+        if near.runs.is_some() {
+            long_balcony(b, code, [lo, hi]);
+        } else {
+            b.cuboid(lo, hi, Part::Wall, Part::Wall, false);
+        }
+    }
+}
+
+/// A slab's balcony, whose ends are walls: without the faces nobody sees, for a high slab has
+/// hundreds of them.
+fn long_balcony(b: &mut Builder, code: Openings, [lo, hi]: [Vec3; 2]) {
+    let v = Vec3::new;
+    let front = |z: f32, out: f32| {
+        [
+            v(lo.x, lo.y, z),
+            v(hi.x, lo.y, z),
+            v(hi.x, hi.y, z),
+            v(lo.x, hi.y, z),
+        ]
+        .map(|p| (p, out))
+    };
+    let mut faces = Vec::new();
+    if code == Openings::BalconyRail {
+        faces.extend([front(hi.z, 1.), front(lo.z, -1.)]);
+    } else {
+        faces.push(if hi.z > 0. {
+            front(hi.z, 1.)
+        } else {
+            front(lo.z, -1.)
+        });
+    }
+    for face in faces {
+        let mut face = face.to_vec();
+        if face[0].1 < 0. {
+            face.reverse();
+        }
+        let face: Vec<Vec3> = face.into_iter().map(|p| p.0).collect();
+        b.polygon(&face, Part::Wall, false);
+    }
+    if code == Openings::BalconySlab {
+        for (y, near, far) in [(hi.y, hi.z, lo.z), (lo.y, lo.z, hi.z)] {
+            let floor = [
+                v(lo.x, y, near),
+                v(hi.x, y, near),
+                v(hi.x, y, far),
+                v(lo.x, y, far),
+            ];
+            b.polygon(&floor, Part::Wall, false);
+        }
     }
 }
 
@@ -302,21 +450,27 @@ mod tests {
                     "{p}"
                 );
             }
-            let floors = FIRST + (index - 2) / 4;
+            let near = nears().nth(index - 2).unwrap();
+            let floors = near.floors;
             let decks = air
                 .solid
                 .iter()
                 .filter(|[lo, hi]| hi.z - lo.z > 0.07 && hi.x - lo.x > 0.1 && hi.y < 0.99);
-            let ledge = if index % 2 == 0 { 0 } else { 2 * 3 };
-            assert_eq!(decks.count(), 4 * (floors - 1) + ledge);
-            assert_eq!(air.court, (index - 2) % 4 >= 2);
+            let ledge = if near.style == Openings::Recessed {
+                0
+            } else {
+                2 * 3
+            };
+            let stacks = 2 * near.runs.unwrap_or(2);
+            assert_eq!(decks.count(), stacks * (floors - 1) + ledge);
+            assert_eq!(air.court, near.court);
         }
     }
 
     #[test]
     fn both_tiers_match_and_guards_stay_above_grade_inside_the_footprint() {
         let meshes: Vec<_> = variants().collect();
-        assert_eq!(meshes.len(), 2 + 4 * (LAST - FIRST + 1));
+        assert_eq!(meshes.len(), SLABS + 14 * RUNS.len());
         let mut active = [false; 2];
         for (index, mesh) in meshes.iter().enumerate() {
             let Some(VertexAttributeValues::Float32x3(pos)) =
@@ -330,8 +484,10 @@ mod tests {
                 panic!()
             };
             let distant = index < 2;
-            let court = !distant && (index - 2) % 4 >= 2;
-            let floors = if distant { 0 } else { FIRST + (index - 2) / 4 };
+            let near = index.checked_sub(2).and_then(|k| nears().nth(k));
+            let court = near.is_some_and(|n| n.court);
+            let floors = near.map_or(0, |n| n.floors);
+            let style = near.map_or(STYLES[index % 2], |n| n.style);
             let mut guards = 0;
             let mut walls = 0;
             for ([x, y, z], colour) in pos.iter().zip(tags) {
@@ -346,7 +502,7 @@ mod tests {
                 }
                 if STYLES.iter().any(|s| *s as u8 == code) {
                     walls += 1;
-                    assert_eq!(code, STYLES[index % 2] as u8);
+                    assert_eq!(code, style as u8);
                     assert_eq!(colour[1] > 0.5, distant);
                 }
             }
@@ -369,5 +525,54 @@ mod tests {
             }
         }
         assert_eq!(active, [true, true]);
+    }
+
+    /// The faces at the front look out, and a floor's top looks up.
+    #[test]
+    fn a_slabs_balconies_face_outward() {
+        for mesh in variants().skip(SLABS) {
+            let three = |at| match mesh.attribute(at) {
+                Some(VertexAttributeValues::Float32x3(v)) => v.clone(),
+                _ => panic!("three floats"),
+            };
+            let (at, normal) = (
+                three(Mesh::ATTRIBUTE_POSITION),
+                three(Mesh::ATTRIBUTE_NORMAL),
+            );
+            let index: Vec<usize> = mesh.indices().unwrap().iter().collect();
+            let mut out = 0;
+            for t in index.chunks(3) {
+                let [a, b, c] = [t[0], t[1], t[2]].map(|k| Vec3::from(at[k]));
+                let n = Vec3::from(normal[t[0]]);
+                assert!((b - a).cross(c - a).dot(n) > 0., "the winding");
+                if n.z.abs() > 0.5 && [a, b, c].iter().all(|p| p.z.abs() == EDGE) {
+                    assert!(n.z * a.z > 0.);
+                    out += 1;
+                }
+            }
+            assert!(out > 100);
+        }
+    }
+
+    #[test]
+    fn a_slab_has_a_mesh_of_its_storeys_and_length() {
+        let slab = |width: f64, floors: usize, distant: bool| {
+            let b = wing(width, 18., floors as f32 * 3.1);
+            variant(regional_index(Design::SlabFlats), &b, distant).unwrap()
+        };
+        assert!(slab(80., 20, true) < 2);
+        for (width, runs) in [(40., 3), (66., 3), (67., 5), (110., 5)] {
+            assert_eq!(bays(width as f32), RUN * runs + 1);
+            for floors in (STOREYS[0]..=STOREYS[1]).step_by(2) {
+                let near = nears().nth(slab(width, floors, false) - 2).unwrap();
+                assert_eq!((near.floors, near.runs), (floors, Some(runs)));
+                for bay in near.front() {
+                    // The middle of each stretch lies in a bay with doors, or not, as it has.
+                    let mid = (bay.across[0] + bay.across[1]) / 2. + 0.5;
+                    let at = (mid * bays(width as f32) as f32) as usize;
+                    assert_eq!(has_doors(width as f32, at), bay.balcony);
+                }
+            }
+        }
     }
 }

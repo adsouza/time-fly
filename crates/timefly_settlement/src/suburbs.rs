@@ -454,7 +454,7 @@ impl Infill {
                 district: d,
                 seed: site.seed,
                 brownstones: brownstone_share(lat, lon, YearCe::PRESENT),
-                rowhouse: rowhouse_at(lat),
+                rowhouse: rowhouse_at(lat, lon),
                 modern_coverage: Vec::new(),
                 region_origin: DVec2::ZERO,
                 region_rot: DVec2::X,

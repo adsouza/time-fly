@@ -42,6 +42,8 @@ fn cells(a: DVec2, b: DVec2) -> impl Iterator<Item = (i32, i32)> {
 
 /// The widest strip (m) between a divided street's two carriageways: narrower than a lot.
 const MEDIAN_M: f64 = 10.0;
+/// A measured bay-and-gable house wider (m) than this is a pair under one roof.
+const PAIR_M: f64 = 8.5;
 /// The least share of a street's width that its other carriageway has: a drive beside it has less.
 const CARRIAGEWAY_SHARE: f64 = 0.75;
 /// The sine of the most (about 15°) two carriageways of one street turn from each other.
@@ -162,10 +164,16 @@ impl StreetFrontages {
         let [width, depth] = lot.half;
         let p = DVec2::from(lot.centre);
         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
-        let design = rowhouse_at(lat);
+        let mut design = rowhouse_at(lat, lon);
+        if design == Design::BayHouse && width > PAIR_M / 2. {
+            design = Design::BayPair;
+        }
         // Baltimore's are smaller: some of two storeys, on lots of thirteen feet.
         let (heights, widths, depths) = match design {
             Design::MarbleRowhouse => (5.8..=14.0, 1.9..=3.6, 4.5..=11.5),
+            // The survey guesses most heights here.
+            Design::BayHouse => (5.0..=14.0, 2.0..=PAIR_M / 2., 4.5..=13.0),
+            Design::BayPair => (5.0..=14.0, PAIR_M / 2.0..=7.2, 4.5..=13.0),
             _ => (9.0..=15.5, 2.4..=3.95, 6.0..=11.5),
         };
         if !heights.contains(&height) || !widths.contains(&width) || !depths.contains(&depth) {

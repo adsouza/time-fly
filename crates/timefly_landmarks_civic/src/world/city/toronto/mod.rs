@@ -1,5 +1,6 @@
 //! Toronto: its towers and halls, and the neighborhoods people know it by.
 mod crescent_town;
+mod distillery;
 mod fronts;
 mod liberty;
 #[cfg(test)]
@@ -95,6 +96,9 @@ fn neighborhood(s: &mut Site, name: &str) -> Option<()> {
         "crescent-place" => crescent_town::crescent_place(s),
         "crescent-town-walkway" => crescent_town::walkway(s),
         "carpet-factory" => liberty::carpet_factory(s),
+        "distillery-district" => distillery::works(s, phase != "steam", phase == "open"),
+        "stone-distillery" => distillery::stone_distillery(s),
+        "worts-windmill" => distillery::windmill(s, phase == "sails"),
         "toy-factory" => liberty::toy_factory(s, phase == "lofts"),
         "inglis-works" => liberty::inglis_works(s, phase == "market"),
         "central-prison-chapel" => liberty::prison_chapel(s, phase == "alone"),
