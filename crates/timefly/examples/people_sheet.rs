@@ -220,7 +220,7 @@ impl Sheet {
         let (columns, rows) = match what.as_str() {
             "places" => (12, PLACES.len()),
             _ if faces => (7, 4),
-            _ if bathers => (POOL.len(), 4),
+            _ if bathers => (POOL.len(), 5),
             _ => (12, 3),
         };
         Sheet {
@@ -254,7 +254,7 @@ impl Sheet {
                 since: Fashion::Fifties,
             };
             let who = one.design(Crowd {
-                fashion: Fashion::of([1950, 1974, 1991, 2026][row % 4]),
+                fashion: Fashion::of([1929, 1950, 1974, 1991, 2026][row % 5]),
                 skins: Skins::EVERYONE,
             });
             let (shape, pose) = (who.shape(), one.pose(who, t));

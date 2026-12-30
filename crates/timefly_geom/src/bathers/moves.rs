@@ -166,11 +166,14 @@ impl Bather {
         }
     }
 
-    /// Waist-deep, their hands on the water; some talk with theirs.
+    /// Waist-deep, their hands on the water; some talk with theirs. In the shallows, or on the sand,
+    /// their hands hang.
     fn stand(&self, deep: f32, t: f32) -> Hold {
         let slow = (TAU * t / 5.3).sin();
         let hips = Vec3::new(0.0, HIPS_M - deep - 0.004, 0.02 * slow);
-        let mut hands = both(Vec3::new(0.27 + 0.03 * slow, 0.03, 0.36 - 0.05 * slow));
+        let wet = Vec3::new(0.27 + 0.03 * slow, 0.03, 0.36 - 0.05 * slow);
+        let hang = hips + Vec3::new(0.09 + 0.02 * slow, -0.05, 0.29);
+        let mut hands = both(wet.lerp(hang, ease(0.1, 0.45, hips.y)));
         let way = Vec3::new(-0.6, -0.5, 1.0);
         if self.own(8) < 0.4 {
             let talk = (TAU * t / 1.9).sin() * (0.6 + 0.4 * slow);
