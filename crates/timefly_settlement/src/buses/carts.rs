@@ -24,6 +24,11 @@ struct Plan {
     back: f32,
 }
 
+/// Where the back axle of a cart is.
+pub(super) fn back(cart: Cart) -> f32 {
+    Plan::of(cart).back
+}
+
 impl Plan {
     fn of(cart: Cart) -> Plan {
         let build = Kind::Cart(cart).build();

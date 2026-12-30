@@ -5,17 +5,44 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use timefly_geom::people::figure::{BONES, Bone};
-use timefly_homes::people::{Person, Shape};
+use timefly_homes::people::{CUTS, Noise, Person, Shape};
+use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
+use timefly_shell::render_origin::RenderOrigin;
 
 /// How far off (m) they are drawn: nobody sees farther into a room.
 const DRAWN_M: f32 = 45.0;
+
+/// What draws those in a home, `lit` by its lamps and windows.
+pub(super) fn at_home(
+    paints: &mut Assets<PersonMaterial>,
+    person: &Person,
+    layers: RenderLayers,
+) -> Looks {
+    Looks {
+        paint: paints.add(lit(person.light)),
+        layers,
+        range: VisibilityRange::abrupt(0.0, DRAWN_M),
+        hushed_db: 0.0,
+    }
+}
+
+/// What someone is drawn with, and where.
+#[derive(Clone)]
+pub(in crate::settlement) struct Looks {
+    pub paint: Handle<PersonMaterial>,
+    pub layers: RenderLayers,
+    pub range: VisibilityRange,
+    /// How much (dB, at most 0) of the noise of their work the glass before them keeps in.
+    pub hushed_db: f32,
+}
 
 /// Someone at home, on the entity of what keeps still of them.
 #[derive(Component)]
 pub(super) struct AtHome {
     person: Person,
     parts: Vec<(Entity, Part)>,
+    hushed_db: f32,
 }
 
 /// What moves of them.
@@ -25,6 +52,13 @@ enum Part {
     /// Half an arm on a side.
     Arm(usize, Bone),
     Held,
+    /// What a butcher slices, and a cut in it.
+    Joint,
+    Cut(usize),
+}
+
+fn sized((at, size): (Isometry3d, f32)) -> Transform {
+    Transform::from_isometry(at).with_scale(Vec3::splat(size))
 }
 
 impl Part {
@@ -33,6 +67,9 @@ impl Part {
         match self {
             Part::Trunk => Transform::from_isometry(one.trunk_at(t)),
             Part::Held => Transform::from_isometry(one.held_at(t)),
+            Part::Joint => sized(one.joint_at(t)),
+            // Too small to be seen until it is made.
+            Part::Cut(k) => sized(one.cut_at(t, k).unwrap_or((one.joint_at(t).0, 0.01))),
             Part::Arm(side, bone) => {
                 let (at, long) = one.arm(t, side, bone);
                 Transform::from_isometry(at).with_scale(Vec3::new(long, 1.0, 1.0))
@@ -41,19 +78,19 @@ impl Part {
     }
 }
 
-/// Draws `one` in the home under `root`.
-pub(super) fn seat(
+/// Draws someone in the home or the shop under `root`.
+pub(in crate::settlement) fn seat(
     commands: &mut Commands,
-    (meshes, paints): (&mut Assets<Mesh>, &mut Assets<PersonMaterial>),
+    meshes: &mut Assets<Mesh>,
     root: Entity,
     (person, shape): &(Person, Shape),
-    layers: RenderLayers,
+    looks: Looks,
 ) {
     let look = (
-        MeshMaterial3d(paints.add(lit(person.light))),
-        layers,
+        MeshMaterial3d(looks.paint),
+        looks.layers,
         NotShadowCaster,
-        VisibilityRange::abrupt(0.0, DRAWN_M),
+        looks.range,
     );
     let still = Mesh3d(meshes.add(shape.still.clone()));
     let at = Transform::from_isometry(person.at);
@@ -72,6 +109,14 @@ pub(super) fn seat(
         moving.extend([0, 1].map(|side| (Part::Arm(side, bone), mesh.clone())));
     }
     moving.extend((shape.held.iter()).map(|m| (Part::Held, meshes.add(m.clone()))));
+    if let Some(joint) = &shape.joint {
+        let [joint, across, along] = joint.clone().map(|m| meshes.add(m));
+        moving.push((Part::Joint, joint));
+        moving.extend((0..CUTS).map(|k| {
+            let cut = if k < CUTS / 2 { &across } else { &along };
+            (Part::Cut(k), cut.clone())
+        }));
+    }
     let mut parts = Vec::new();
     for (part, mesh) in moving {
         let place = part.place(person, 0.0);
@@ -86,6 +131,7 @@ pub(super) fn seat(
     commands.entity(still).insert(AtHome {
         person: person.clone(),
         parts,
+        hushed_db: looks.hushed_db,
     });
 }
 
@@ -102,5 +148,29 @@ pub(super) fn live(
                 *place = part.place(&one.person, t);
             }
         }
+    }
+}
+
+/// Makes the noise of their work, also behind the eye.
+pub(super) fn work(
+    mut commands: Commands,
+    time: Res<Time<Virtual>>,
+    origin: Option<Res<RenderOrigin>>,
+    people: Query<(&AtHome, &GlobalTransform, &InheritedVisibility)>,
+) {
+    let (now, step) = (time.elapsed_secs(), time.delta_secs());
+    let origin = origin.as_deref().copied().unwrap_or_default();
+    for (one, at, there) in &people {
+        let Some(noise) = one.person.noise(now - step, now).filter(|_| there.get()) else {
+            continue;
+        };
+        let (cue, level_db) = match noise {
+            Noise::Anvil => (Cue::Anvil, -4.0),
+            Noise::Cleaver => (Cue::Cleaver, -3.0),
+            Noise::Snip => (Cue::Scissors, -8.0),
+        };
+        let voice = Voice::of(cue).at(level_db + one.hushed_db);
+        let at_m = origin.to_local(at.translation() + Vec3::Y);
+        play_at(&mut commands, SoundAt { voice, at_m });
     }
 }

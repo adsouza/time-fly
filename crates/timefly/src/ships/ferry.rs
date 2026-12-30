@@ -9,6 +9,7 @@ use timefly_geom::{Builder, taper};
 
 use super::KitHeights;
 use super::below::painted;
+use super::company::{Berth, Company};
 use super::craft::{Craft, Finish, Layers, Lines, linear};
 
 /// Which ferry a type is.
@@ -146,9 +147,13 @@ pub(super) fn rail(b: &mut Builder, points: &[Vec3], high: f32) {
     }
 }
 
-/// Rows of benches from `aft` to `fore`, in two blocks either side of an aisle.
-pub(super) fn benches(b: &mut Builder, aft: f32, fore: f32, half: f32, deck: f32) {
+/// Rows of benches from `aft` to `fore`, in two blocks either side of an aisle, and the seats on
+/// them.
+pub(super) fn benches(b: &mut Builder, aft: f32, fore: f32, half: f32, deck: f32) -> Vec<Berth> {
     const APART_M: f32 = 1.25;
+    /// How wide a seat is (m).
+    const SEAT_M: f32 = 0.56;
+    let mut seats = Vec::new();
     let rows = ((fore - aft) / APART_M) as usize;
     let wide = half - 0.75;
     for k in 0..rows {
@@ -165,8 +170,18 @@ pub(super) fn benches(b: &mut Builder, aft: f32, fore: f32, half: f32, deck: f32
                 Vec3::new(0.08, 0.62, wide),
                 Quat::from_rotation_z(0.14),
             );
+            let abreast = (wide / SEAT_M) as usize;
+            seats.extend((0..abreast).map(|n| {
+                let along = (n as f32 - (abreast as f32 - 1.0) / 2.0) * SEAT_M;
+                Berth {
+                    at: Vec3::new(x - 0.02, deck + 0.44, z + along),
+                    yaw: 0.0,
+                    drop_m: -0.34,
+                }
+            }));
         }
     }
+    seats
 }
 
 /// A slab of deck `thick` metres deep whose top is at `y`.
@@ -342,7 +357,7 @@ fn catamaran(hull: &Hull) -> Craft {
             Quat::IDENTITY,
         );
     }
-    benches(matte.of(SEAT), -11.2, 0.9, half - 0.6, upper + 0.03);
+    let seats = benches(matte.of(SEAT), -11.2, 0.9, half - 0.6, upper + 0.03);
     let edge = half - 0.42;
     let y = upper + 0.02;
     let rails = metal.of(STEEL);
@@ -380,7 +395,10 @@ fn catamaran(hull: &Hull) -> Craft {
     let top_m = mast(&mut metal, &mut gloss, Vec3::new(3.1, roof, 0.0), 2.3);
     let mut below = Builder::default();
     skin(&mut below, hull);
-    finished([gloss, matte, metal], &below, [upper, top_m, 3.1])
+    Craft {
+        company: Company::on_benches(seats),
+        ..finished([gloss, matte, metal], &below, [upper, top_m, 3.1])
+    }
 }
 
 fn commuter(hull: &Hull) -> Craft {
@@ -434,7 +452,7 @@ fn commuter(hull: &Hull) -> Craft {
     .build(&mut gloss, WHITE, [0.42, 0.86], 1.0);
     let roof = upper + 2.23;
     slab(gloss.of(WHITE), plan(3.4, 6.7, 1.85), roof, 0.1);
-    benches(matte.of(STEEL), -10.2, 2.9, half - 0.5, upper + 0.03);
+    let seats = benches(matte.of(STEEL), -10.2, 2.9, half - 0.5, upper + 0.03);
     let edge = half - 0.34;
     let y = upper + 0.02;
     let rails = metal.of(STEEL);
@@ -473,7 +491,10 @@ fn commuter(hull: &Hull) -> Craft {
     let top_m = mast(&mut metal, &mut gloss, Vec3::new(4.4, roof, 0.0), 2.0);
     let mut below = Builder::default();
     l.skin(&mut below);
-    finished([gloss, matte, metal], &below, [upper, top_m, 4.4])
+    Craft {
+        company: Company::on_benches(seats),
+        ..finished([gloss, matte, metal], &below, [upper, top_m, 4.4])
+    }
 }
 
 /// The craft of its gloss, matte and metal parts, whose collider's deck, top and the place of that
@@ -502,6 +523,7 @@ pub(super) fn finished(
         body: parts.filter_map(|(f, l)| Some((f, l.mesh()?))).collect(),
         below: painted(below, |_| linear(ANTIFOULING)),
         crew: Vec::new(),
+        company: Company::default(),
         heights: KitHeights {
             deck_m,
             top_m,

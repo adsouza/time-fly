@@ -14,7 +14,7 @@
 mod half_doors;
 mod mapped;
 mod mirror;
-mod people;
+pub(super) mod people;
 mod solid;
 mod stalls;
 
@@ -111,6 +111,7 @@ impl Plugin for HomesPlugin {
                     mirror::reflect,
                     half_doors::swing,
                     people::live,
+                    people::work,
                 )
                     .chain()
                     .after(SettlementTileSystems)
@@ -991,8 +992,8 @@ fn spawn(
         ));
     }
     for one in &inside.people {
-        let assets = (&mut *assets.meshes, &mut *assets.people);
-        people::seat(commands, assets, root, one, indoors.clone());
+        let looks = people::at_home(&mut assets.people, &one.0, indoors.clone());
+        people::seat(commands, &mut assets.meshes, root, one, looks);
     }
     let hang = |(m, space): &_| mirror.hang(commands, assets, root, (stand, m, space));
     let hung: Vec<mirror::Hung> = inside.mirrors.iter().map(hang).collect();

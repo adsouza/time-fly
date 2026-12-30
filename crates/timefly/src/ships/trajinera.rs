@@ -6,6 +6,7 @@ use timefly_core::maritime::Hull;
 use timefly_geom::{oval, taper};
 
 use super::KitHeights;
+use super::company::Berth;
 use super::craft::{Craft, FLOOR_M, Lines, PolerAt, Yard};
 use super::crew::Dress;
 use timefly_geom::people::figure::Clothes;
@@ -214,11 +215,18 @@ fn furnish(yard: &mut Yard, l: &Lines) {
             Quat::IDENTITY,
         );
     }
+    yard.company.share = 0.5;
     let chairs = 9;
     for k in 0..chairs {
         let x = from + (k as f32 + 0.5) * (to - from) / chairs as f32;
         for side in [-1.0f32, 1.0] {
             let at = Vec3::new(x, FLOOR_M, side * 0.62);
+            yard.company.berths.push(Berth {
+                at: at + Vec3::Y * 0.43,
+                // At the table.
+                yaw: side * std::f32::consts::FRAC_PI_2,
+                drop_m: 0.09 - 0.43,
+            });
             let chair = yard.gloss.of([YELLOW, RED, BLUE][k % 3]);
             chair.cuboid(
                 at + Vec3::Y * 0.22,

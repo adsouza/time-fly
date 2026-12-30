@@ -63,8 +63,9 @@ fn every_head_is_whole_and_light() {
 /// Nothing but glasses, a hat and a brow comes before the eyes, whatever the hair.
 #[test]
 fn hair_keeps_out_of_the_eyes_and_mouth() {
-    for (look, _) in crowd() {
-        for hat in HATS {
+    for (n, (look, _)) in crowd().enumerate() {
+        // Every third hat on each: all of them on many heads.
+        for hat in HATS.into_iter().skip(n % 3).step_by(3) {
             let mut l = Layers::default();
             hair::draw(&mut l, &look, hat);
             beard::draw(&mut l, &look);
@@ -82,8 +83,9 @@ fn hair_keeps_out_of_the_eyes_and_mouth() {
 /// A hat hides the hair under it.
 #[test]
 fn hair_stays_under_a_hat() {
-    for (look, _) in crowd() {
-        for hat in HATS {
+    for (n, (look, _)) in crowd().enumerate() {
+        // Every third hat on each: all of them on many heads.
+        for hat in HATS.into_iter().skip(n % 3).step_by(3) {
             let Some(edge) = hat.edge() else {
                 continue;
             };

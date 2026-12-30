@@ -9,12 +9,13 @@
 use std::collections::BTreeMap;
 use std::f32::consts::FRAC_PI_2;
 
-use bevy::camera::visibility::RenderLayers;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::ecs::system::SystemParam;
 use bevy::light::NotShadowCaster;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
+use bevy::transform::TransformSystems;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::settlement::city::shopfronts::shop;
 use timefly_core::settlement::world_parts::world_part;
@@ -31,8 +32,10 @@ use timefly_materials::settlement::{
 };
 use timefly_settlement::street_detail::{Piece, dark_of};
 use timefly_shell::night::{Night, night_gain};
+use timefly_shell::people::{Glass, PersonMaterial, lit};
 
 use super::darks::{ShopKey, shop_key};
+use super::homes::people::{Looks, seat};
 use super::patterns::{Patterns, TvPicture};
 use super::tiles::{SettlementTileSystems, SettlementTiles};
 use crate::render_origin::RenderOriginSystems;
@@ -55,6 +58,10 @@ const COMING_M_S: f32 = 24.0;
 /// How far (m) the outer face of the glass is before the middle of a shopfront
 /// (`modern_shopfront_model`).
 const GLASS_M: f32 = 0.06;
+/// How much (dB) of the noise of work in a shop gets through its glass.
+const BEHIND_GLASS_DB: f32 = -8.0;
+/// Between how near and how far (m) those in the shops fade.
+const PEOPLE_FADE_M: std::ops::Range<f32> = 26.0..32.0;
 /// A room is made anew once the night has come this much nearer or gone (0 to 1).
 const DUSK: f32 = 0.15;
 
@@ -80,7 +87,8 @@ fn add_shops(app: &mut App) {
             fill_shops
                 .after(SettlementTileSystems)
                 .before(RenderOriginSystems),
-        );
+        )
+        .add_systems(PostUpdate, frame_people.after(TransformSystems::Propagate));
 }
 
 /// A shop whose room is drawn, on the entity it is drawn under: for the pictures' tour.
@@ -184,6 +192,47 @@ impl Front {
     }
 }
 
+/// Those in a room that is drawn, on its root: they are seen only through its window, whose place
+/// their paint has.
+#[derive(Component)]
+struct Behind {
+    /// As the room's vertices have it: the middle of the glass and half its width.
+    window: [f32; 2],
+    paints: Vec<Handle<PersonMaterial>>,
+    glass: Glass,
+}
+
+/// The glass of a room that stands at `at`, when rooms are seen as far as `reach`.
+fn glass(at: &GlobalTransform, [middle, half]: [f32; 2], reach: f32) -> Glass {
+    let across = at.affine().matrix3.x_axis;
+    Glass {
+        foot: at.translation().extend(middle),
+        front: Vec4::new(across.x, across.z, half, 0.0),
+        rect: look(reach).rect,
+    }
+}
+
+/// Tells the paint of those in the shops where their window is, when it moves (the origin does
+/// now and then) or is seen from another distance.
+fn frame_people(
+    shops: Res<Shops>,
+    mut rooms: Query<(&GlobalTransform, &mut Behind)>,
+    mut paints: ResMut<Assets<PersonMaterial>>,
+) {
+    for (at, mut room) in &mut rooms {
+        let now = glass(at, room.window, shops.drawn_reach);
+        if room.glass == now {
+            continue;
+        }
+        room.glass = now;
+        for paint in &room.paints {
+            if let Some(mut paint) = paints.get_mut(paint) {
+                paint.extension.glass = now;
+            }
+        }
+    }
+}
+
 /// A room that is drawn.
 struct Filled {
     root: Entity,
@@ -219,6 +268,7 @@ struct Drawing<'w> {
     materials: ResMut<'w, Assets<ShopWindowMaterial>>,
     images: ResMut<'w, Assets<Image>>,
     patterns: ResMut<'w, Patterns>,
+    people: ResMut<'w, Assets<PersonMaterial>>,
 }
 
 /// Has rooms in the shops the eye comes near, and none in those it has left.
@@ -299,7 +349,7 @@ impl Shops {
             };
             assets.patterns.add(&mut assets.images, textures);
             self.mix(assets, &room);
-            let root = self.spawn(commands, &mut assets.meshes, &m.front, room);
+            let root = self.spawn(commands, assets, &m.front, room);
             let night = m.night;
             if let Some(old) = self.filled.insert(m.front.key, Filled { root, night }) {
                 commands.entity(old.root).despawn();
@@ -313,7 +363,7 @@ impl Shops {
     fn spawn(
         &self,
         commands: &mut Commands,
-        meshes: &mut Assets<Mesh>,
+        assets: &mut Drawing,
         front: &Front,
         room: ShopRoom,
     ) -> Entity {
@@ -330,7 +380,7 @@ impl Shops {
             .id();
         for (surface, mesh) in room.meshes {
             let mut part = commands.spawn((
-                Mesh3d(meshes.add(mesh)),
+                Mesh3d(assets.meshes.add(mesh)),
                 MeshMaterial3d(self.paints[&surface].clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
                 NotShadowCaster,
@@ -340,6 +390,32 @@ impl Shops {
                 part.insert(TvPicture(programme));
             }
         }
+        let window = window(front.width);
+        let at = GlobalTransform::from(Transform::from_rotation(front.turn()));
+        let glass = glass(&at, window, self.drawn_reach);
+        let mut paints = Vec::new();
+        for one in &room.people {
+            let mut paint = lit(one.0.light);
+            paint.extension.glass = glass;
+            let paint = assets.people.add(paint);
+            paints.push(paint.clone());
+            let looks = Looks {
+                paint,
+                layers: RenderLayers::layer(TERRAIN_LAYER),
+                range: VisibilityRange {
+                    start_margin: 0.0..0.0,
+                    end_margin: PEOPLE_FADE_M,
+                    use_aabb: false,
+                },
+                hushed_db: BEHIND_GLASS_DB,
+            };
+            seat(commands, &mut assets.meshes, root, one, looks);
+        }
+        commands.entity(root).insert(Behind {
+            window,
+            paints,
+            glass,
+        });
         root
     }
 

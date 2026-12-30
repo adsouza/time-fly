@@ -5,14 +5,15 @@
 use std::f32::consts::TAU;
 use std::ops::Range;
 
-use bevy_math::Vec3;
+use bevy_math::{Vec2, Vec3};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::broadcast::{FLAT_FROM_CE, Programme};
-use crate::goods::{COUNTER_M, Ware, ball, fill, year};
-use crate::patch::{Surface as S, Tint, mix, shade, skin, tint};
+use crate::goods::{self, COUNTER_M, Ware, ball, fill, year};
+use crate::patch::{Stand, Surface as S, Tint, mix, shade, skin, tint};
 use crate::pear;
+use crate::people::{Table, To};
 use crate::stock::{Maker, SOFT_WHITE};
 
 const LEATHER: [u32; 5] = [0x2a1a12, 0x5a3420, 0x7a4a2a, 0x17120f, 0x8a2a22];
@@ -731,9 +732,34 @@ pub(crate) fn barber(m: &mut Maker, w: f32) {
         for j in 0..4 {
             scent(m, [x - 0.24 + 0.15 * j as f32, 0.86, 0.14]);
         }
-        barber_chair(m, x, 1.15, red);
+        // The one in use is swung round from the glass, a little toward the street.
+        if k == n / 2 {
+            swung(m, [x, 1.15], if x > 0.3 { -0.7 } else { 0.7 }, red);
+        } else {
+            barber_chair(m, x, 1.15, red);
+        }
     }
     m.solid(w, [0.0, 2.05], [0.0, 0.4]);
+}
+
+/// A barber's chair at (`x`, `z`) turned `aside` (radians) from facing the street, with places for
+/// whoever sits in it and whoever stands behind it.
+fn swung(m: &mut Maker, [x, z]: [f32; 2], aside: f32, c: Tint) {
+    let from = m.out.patches.len();
+    barber_chair(m, 0.0, 0.0, c);
+    let faces = Vec2::new(aside.sin(), aside.cos());
+    let stand = Stand {
+        at: Vec3::new(x, 0.0, z),
+        front: -faces,
+    };
+    for p in &mut m.out.patches[from..] {
+        p.at = p.at.map(|v| stand.place(v));
+        p.normal = p.normal.map(|v| stand.turn(v));
+    }
+    let (seat, back) = (0.56, 0.1);
+    m.faces([x, z], faces, To::Chair { seat, back });
+    let behind = Vec2::new(x, z) - 0.6 * faces;
+    m.faces(behind.into(), faces, To::Tend(Vec3::new(0.56, 1.32, 0.0)));
 }
 
 /// A chair on a pillar with a rest for the feet, its back to the street.
@@ -749,7 +775,7 @@ fn barber_chair(m: &mut Maker, x: f32, z: f32, c: Tint) {
     m.block(
         S::Plain,
         c,
-        [x - 0.27, 0.42, z - 0.26],
+        [x - 0.27, 0.42, z - 0.22],
         [x + 0.27, 0.56, z + 0.24],
     );
     m.block(
@@ -805,6 +831,7 @@ pub(crate) fn tellers(m: &mut Maker, w: f32) {
         [1.02, 0.04],
         [-0.02, 0.58],
     );
+    goods::counter_places(m, w, (1.06, [0.0, 0.58]));
     let n = (w / 1.1).floor().max(1.0) as i32;
     let barred = year(m) < 1960.0;
     m.mid(S::Wood, wood, w, [1.98, 0.08], [0.22, 0.08]);
@@ -902,6 +929,10 @@ pub(crate) fn surgery_chair(m: &mut Maker) {
         bar(m, steel, [[-0.3, 0.74, z], [0.06, 0.74, z]], [0.03, 0.03]);
         bar(m, steel, [[-0.1, 0.5, z], [-0.1, 0.74, z]], [0.018, 0.018]);
     }
+    let (seat, back) = (0.6, 0.62);
+    m.faces([-0.22, z], Vec2::X, To::Chair { seat, back });
+    // Beyond it, so that both are seen from the street.
+    m.faces([-0.55, -0.1], Vec2::Y, To::Tend(Vec3::new(0.52, 1.28, 0.0)));
     // The lamp on its arm.
     bar(
         m,
@@ -1037,6 +1068,7 @@ pub(crate) fn washers(m: &mut Maker, w: f32) {
         );
     }
     m.solid(w, [0.0, 1.95], [0.0, 0.66]);
+    goods::before_goods(m, w, 0.66);
 }
 
 /// A desk with a chair on either side, a screen or a book of tickets, and a globe on it.
@@ -1077,9 +1109,16 @@ pub(crate) fn desk(m: &mut Maker) {
         m.block(S::Plain, telephone, [-0.55, 0.81, 0.3], [-0.33, 0.84, 0.35]);
     }
     let c = m.style.cloth[1];
-    for (z, back) in [(-0.45, true), (1.1, false)] {
+    for (z, back) in [(-0.45, false), (0.9, true)] {
         m.chair(0.0, z, back, c);
     }
+    let table = Table {
+        top: 0.74,
+        edge: 0.24,
+    };
+    let (seat, keys) = (0.47, None);
+    m.perch([0.0, -0.24], To::Desk { seat, table, keys });
+    m.faces([0.0, 1.11], Vec2::NEG_Y, To::Sit(0.47));
 }
 
 /// A gramophone with a brass horn, on a cabinet.
@@ -1479,7 +1518,8 @@ pub(crate) fn waiting(m: &mut Maker, w: f32) {
     let c = m.style.cloth[2];
     for k in 0..n {
         let x = (k as f32 - (n - 1) as f32 / 2.0) * 0.62;
-        m.chair(x, 0.28, true, c);
+        m.chair(x, 0.06, false, c);
+        m.perch([x, 0.27], To::Sit(0.47));
     }
 }
 

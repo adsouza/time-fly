@@ -1,9 +1,10 @@
-//! What people wear at home, by how the home is furnished and when, and whom they are picked from.
+//! What people wear indoors, by how the room is furnished and when, and whom they are picked from.
 
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Build, Folk, Hat, Headgear, Logo, Look, Rgb};
+use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb};
+use timefly_settlement::sitters::logos;
 
 use crate::style::{Dice, Style, Tradition};
 
@@ -13,6 +14,8 @@ pub(super) struct Dress {
     pub clothes: Clothes,
     /// What falls from their waist over their legs, if they wear a skirt, a gown or a robe.
     pub skirt: Option<Rgb>,
+    /// What is tied on before them at their work.
+    pub apron: Option<Rgb>,
     pub worn: Headgear,
 }
 
@@ -180,16 +183,6 @@ fn cut(tradition: Tradition) -> Cut {
     }
 }
 
-/// The logos on the shirts of a year (Tony, 2026-12-29: Tijara Tides' in 1974 and 1991, Time Fly's
-/// in the present, and Megawatt Mogul's as well).
-fn logos(year: YearCe) -> &'static [Logo] {
-    match year {
-        y if y >= YearCe(2005.0) => &[Logo::TimeFly, Logo::MegawattMogul],
-        y if y >= YearCe(1965.0) => &[Logo::TijaraTides, Logo::MegawattMogul],
-        _ => &[],
-    }
-}
-
 /// What the person of `look` has on in a home of `style`.
 pub(super) fn dress(look: &Look, style: &Style, dice: &mut Dice) -> Dress {
     let YearCe(year) = style.year;
@@ -243,6 +236,17 @@ pub(super) fn dress(look: &Look, style: &Style, dice: &mut Dice) -> Dress {
     Dress {
         clothes,
         skirt: skirt.map(|c| if modern && !cut.gown { top } else { c }),
+        apron: None,
         worn,
+    }
+}
+
+/// The shoes of those who are out, or at their work: nobody has only socks on there.
+pub(super) fn shod(dress: &mut Dress, style: &Style, dice: &mut Dice) {
+    if matches!(
+        style.tradition,
+        Tradition::MidCentury | Tradition::Contemporary
+    ) {
+        dress.clothes.shoes = dice.pick(&[DARK, LEATHER, [232, 230, 224], [58, 62, 74]]);
     }
 }

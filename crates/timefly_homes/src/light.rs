@@ -32,7 +32,7 @@ const FLOOR_OF_LIGHT: [f32; 2] = [0.3, 0.1];
 impl Lit<'_> {
     /// The light at `p` on something facing `n`.
     fn at(&self, p: Vec3, n: Vec3) -> Tint {
-        let mut light = self.ambient;
+        let mut light = Vec3::from(self.ambient);
         for pane in &self.panes {
             let d = pane.at - p;
             let far = d.length_squared();
@@ -40,17 +40,17 @@ impl Lit<'_> {
             let falls =
                 (0.3 + 0.7 * n.dot(dir)).max(0.0) * (0.15 + 0.85 * (-dir).dot(pane.into)).max(0.0);
             let e = 1.5 * pane.share * pane.area * falls / (far + 0.6 * pane.area + 0.3);
-            light = [0, 1, 2].map(|k| light[k] + e * DAYLIGHT[k]);
+            light += e * Vec3::from(DAYLIGHT);
         }
         for lamp in &self.lamps {
             let d = lamp.at - p;
             let far = d.length_squared();
             let e = lamp.power * (0.35 + 0.65 * n.dot(d / far.sqrt().max(1e-3))).max(0.0)
                 / (0.55 + 0.4 * far);
-            light = [0, 1, 2].map(|k| light[k] + e * lamp.colour[k]);
+            light += e * Vec3::from(lamp.colour);
         }
         let shade = self.corner(p) * self.under(p, n);
-        light.map(|l| l * shade)
+        (light * shade).to_array()
     }
 
     /// How far a corner between walls, floor and ceiling is from the light.

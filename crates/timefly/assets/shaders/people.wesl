@@ -6,12 +6,15 @@
 // the roughness (timefly_texgen's people.rs).
 //
 // Underground and at home no sun reaches them, and they are as bright as the lamps and the windows
-// leave them (`light.yzw`).
+// leave them (`light.yzw`). Those in a shop with a window (`BEHIND_GLASS`) are drawn as the room
+// they are in is (shop_glass.wesl).
 
-import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+import bevy_pbr::render::forward_io::VertexOutput;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import package::daylight::daylight_share;
+@if(BEHIND_GLASS)
+import package::shop_glass::{seen_through, under_glass};
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
@@ -23,6 +26,25 @@ import bevy_pbr::render::pbr_functions::visibility_range_dither;
 // so many repeats of it across.
 const LAST_RELIEF: f32 = 5.0;
 const PRINT_WEAVES: f32 = 1.3;
+
+// The window they are seen through (timefly_materials' people.rs, `Glass`).
+@if(BEHIND_GLASS)
+struct Glass {
+    // Where the axes of the shop's room meet, and the middle of its window along the front.
+    foot: vec4<f32>,
+    // x, y: the x axis of the room on the ground; z: half the window's width.
+    front: vec4<f32>,
+    // As `WindowLook`'s in shop_window.wesl.
+    rect: vec4<f32>,
+}
+@if(BEHIND_GLASS)
+@group(constants::MATERIAL_BIND_GROUP) @binding(103) var<uniform> glass: Glass;
+
+struct PersonOutput {
+    @location(0) color: vec4<f32>,
+    @if(BEHIND_GLASS)
+    @builtin(frag_depth) depth: f32,
+}
 
 // `n` leant by the slope `t`, whose axes run the way that `uv` does over the surface through `p`.
 fn leant(n: vec3<f32>, t: vec2<f32>, p_dx: vec3<f32>, p_dy: vec3<f32>, uv_dx: vec2<f32>, uv_dy: vec2<f32>) -> vec3<f32> {
@@ -39,7 +61,7 @@ fn leant(n: vec3<f32>, t: vec2<f32>, p_dx: vec3<f32>, p_dy: vec3<f32>, uv_dx: ve
 }
 
 @fragment
-fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
+fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> PersonOutput {
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
     var pbr_input = pbr_input_from_standard_material(in, is_front);
@@ -71,11 +93,27 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         pbr_input.N = leant(pbr_input.N, slope, p_dx, p_dy, uv_dx, uv_dy);
         pbr_input.material.perceptual_roughness = texel.a;
     }
-    var out: FragmentOutput;
+    var out: PersonOutput;
     if light.y > 0.0 {
         let n = pbr_input.N;
         let lamps = 0.76 + 0.24 * n.y + 0.05 * n.x;
-        out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(colour * light.yzw * lamps, 1.0));
+        colour = colour * light.yzw * lamps;
+        @if(BEHIND_GLASS) {
+            let turn = mat3x3<f32>(
+                vec3<f32>(glass.front.x, 0.0, glass.front.y),
+                vec3<f32>(0.0, 1.0, 0.0),
+                vec3<f32>(-glass.front.y, 0.0, glass.front.x),
+            );
+            let window = vec2<f32>(glass.foot.w, glass.front.z);
+            let seen = seen_through(
+                in.position.xy, in.world_position.xyz, glass.foot.xyz, turn, window, glass.rect);
+            if !seen.through {
+                discard;
+            }
+            colour = under_glass(colour, seen.mirrored);
+            out.depth = seen.depth;
+        }
+        out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(colour, 1.0));
         return out;
     }
     pbr_input.material.base_color = vec4<f32>(colour, 1.0);

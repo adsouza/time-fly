@@ -43,6 +43,7 @@ pub mod reach;
 pub mod remote;
 pub mod roads;
 mod shop_runs;
+pub mod sitters;
 pub mod solar;
 pub mod solar_flock;
 pub mod street_detail;

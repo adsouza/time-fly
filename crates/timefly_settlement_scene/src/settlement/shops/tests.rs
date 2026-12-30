@@ -65,6 +65,27 @@ fn the_shader_reads_the_look_it_is_given() {
     let wesl = include_str!("../../../../timefly/assets/shaders/shop_window.wesl");
     assert!(wesl.contains("@binding(100) var<uniform> look: WindowLook;"));
     assert!(wesl.contains("rect: vec4<f32>,"));
+    let people = include_str!("../../../../timefly/assets/shaders/people.wesl");
+    assert!(people.contains("@binding(103) var<uniform> glass: Glass;"));
+}
+
+/// Those in a shop are seen through the very window that the room is.
+#[test]
+fn people_in_a_shop_are_behind_its_glass() {
+    let shop = Front::of(&front(baker(), Vec3::new(3.0, 0.2, -7.0), 0.7, 5.0)).unwrap();
+    let foot = shop.foot().as_vec3();
+    let at = GlobalTransform::from(Transform::from_rotation(shop.turn()).with_translation(foot));
+    let [middle, half] = window(5.0);
+    let glass = glass(&at, [middle, half], 30.0);
+    // As the shader puts it together.
+    let [x, z] = [glass.front.x, glass.front.y];
+    let turn = Mat3::from_cols(Vec3::new(x, 0.0, z), Vec3::Y, Vec3::new(-z, 0.0, x));
+    assert!(turn.abs_diff_eq(Mat3::from_quat(shop.turn()), 1e-6));
+    let whole = turn * Vec3::X * glass.foot.w + glass.foot.truncate();
+    let seen = shop.window().glass.as_vec3();
+    assert!(whole.xz().distance(seen.xz()) < 1e-4);
+    assert_eq!(glass.front.z, half);
+    assert_eq!(glass.rect, look(30.0).rect);
 }
 
 /// Rooms are seen no farther than the nearest shop without one, and come into view by and by.
@@ -108,6 +129,7 @@ fn a_shop_near_the_eye_has_its_room() {
         .init_asset::<Image>()
         .init_asset::<Mesh>()
         .init_asset::<ShopWindowMaterial>()
+        .init_asset::<PersonMaterial>()
         .init_resource::<Shops>()
         .init_resource::<Patterns>();
     let view = PlantView {
@@ -142,10 +164,19 @@ fn a_shop_near_the_eye_has_its_room() {
         let world = app.world_mut();
         let windows = world.query::<&ShopWindow>().iter(world).count();
         let drawn = world.query::<&Mesh3d>().iter(world).count();
-        (windows, drawn)
+        let people: Vec<_> = (world.query::<&Behind>().iter(world))
+            .flat_map(|b| &b.paints)
+            .cloned()
+            .collect();
+        let paints = world.resource::<Assets<PersonMaterial>>();
+        for paint in &people {
+            assert!(paints.get(paint).unwrap().extension.glass.front.z > 0.0);
+        }
+        (windows, drawn, people.len())
     };
-    let (windows, drawn) = fill(0.0);
+    let (windows, drawn, people) = fill(0.0);
     assert_eq!(windows, 1);
+    assert!(people > 0);
     assert!(drawn >= 4, "{drawn}");
     assert_eq!(fill(1.0).0, 1);
 }

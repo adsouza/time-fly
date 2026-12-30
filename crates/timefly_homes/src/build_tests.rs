@@ -2,8 +2,6 @@
 //! always two ways in or more, each is reached from each of the others by a fly that never
 //! passes through anything, and what is drawn and what it meets agree.
 
-use std::collections::VecDeque;
-
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
@@ -13,7 +11,7 @@ use timefly_settlement::meshes::{MESHES, SurveyWalls, balconies, form_meshes};
 
 use crate::build::{Hour, Inside, habits, inside};
 use crate::cut::Side;
-use crate::facade::pcg;
+use crate::facade::{Rect, pcg};
 use crate::patch::Solid;
 use crate::plan::{Site, house};
 use crate::shell::{balconied, shell};
@@ -395,37 +393,76 @@ impl Air {
     }
 
     fn cell(&self, p: Vec3) -> [usize; 3] {
-        let c = ((p - self.lo) / CELL_M).round().to_array();
-        [0, 1, 2].map(|k| (c[k].max(0.0) as usize).min(self.n[k] - 1))
+        let c = ((p - self.lo) / CELL_M).round().max(Vec3::ZERO);
+        let [x, y, z] = self.n;
+        [
+            (c.x as usize).min(x - 1),
+            (c.y as usize).min(y - 1),
+            (c.z as usize).min(z - 1),
+        ]
     }
 
     fn middle(&self, c: [usize; 3]) -> Vec3 {
-        self.lo + Vec3::from(c.map(|v| v as f32)) * CELL_M
+        self.lo + Vec3::new(c[0] as f32, c[1] as f32, c[2] as f32) * CELL_M
     }
 
     fn at(&self, c: [usize; 3]) -> usize {
         (c[0] * self.n[1] + c[1]) * self.n[2] + c[2]
     }
 
-    /// Every cell a fly gets to from `from` without leaving the building by another way.
-    fn reached(&self, from: Vec3, inside: impl Fn(Vec3) -> bool) -> Vec<bool> {
-        let mut seen = vec![false; self.free.len()];
-        let start = self.cell(from);
-        let mut queue = VecDeque::from([start]);
-        seen[self.at(start)] = true;
-        while let Some(c) = queue.pop_front() {
-            for k in 0..3 {
-                for up in [false, true] {
-                    let mut d = c;
-                    if (up && d[k] + 1 >= self.n[k]) || (!up && d[k] == 0) {
+    /// The free cells of the `rooms` (each a rectangle and its heights) where `inside` holds.
+    fn open(&self, rooms: &[(Rect, [f32; 2])], inside: impl Fn(Vec3) -> bool) -> Vec<bool> {
+        let mut open = vec![false; self.free.len()];
+        for (r, y) in rooms {
+            let from = self.cell(Vec3::new(r.lo.x, y[0], r.lo.y) - CELL_M);
+            let to = self.cell(Vec3::new(r.hi.x, y[1], r.hi.y) + CELL_M);
+            for cx in from[0]..=to[0] {
+                for cy in from[1]..=to[1] {
+                    let h = self.middle([cx, cy, 0]).y;
+                    if h <= y[0] || h >= y[1] {
                         continue;
                     }
-                    d[k] = if up { d[k] + 1 } else { d[k] - 1 };
-                    let i = self.at(d);
-                    if !seen[i] && self.free[i] && inside(self.middle(d)) {
-                        seen[i] = true;
-                        queue.push_back(d);
+                    for cz in from[2]..=to[2] {
+                        let i = self.at([cx, cy, cz]);
+                        if self.free[i] && !open[i] {
+                            let p = self.middle([cx, cy, cz]);
+                            open[i] = r.holds(Vec2::new(p.x, p.z)) && inside(p);
+                        }
                     }
+                }
+            }
+        }
+        open
+    }
+
+    /// Every cell a fly gets to from `from` by `open` ones, which stop short of the air's edges.
+    fn reached(&self, from: Vec3, open: &[bool]) -> Vec<bool> {
+        let mut seen = vec![false; open.len()];
+        let start = self.at(self.cell(from));
+        seen[start] = true;
+        let row = self.n[2];
+        let layer = self.n[1] * row;
+        let mut todo = vec![start];
+        // A stretch of a row at a time: a fly gets from one cell of it to all.
+        while let Some(i) = todo.pop() {
+            let (mut lo, mut hi) = (i, i);
+            while open[lo - 1] && !seen[lo - 1] {
+                lo -= 1;
+                seen[lo] = true;
+            }
+            while open[hi + 1] && !seen[hi + 1] {
+                hi += 1;
+                seen[hi] = true;
+            }
+            for beside in &[lo - row, lo + row, lo - layer, lo + layer] {
+                let mut on = false;
+                for j in *beside..=beside + (hi - lo) {
+                    let new = open[j] && !seen[j];
+                    if new && !on {
+                        seen[j] = true;
+                        todo.push(j);
+                    }
+                    on = new;
                 }
             }
         }
@@ -451,9 +488,9 @@ fn check(case: &Case, seed: u32, home: &Inside) -> Result<(), String> {
         _ => f32::INFINITY,
     };
     // Before a tent's door the slope has already fallen away, so out is past the slope there.
+    let tent = case.0 == "hide_tent";
     let doorstep = |p: Vec3| {
-        let leans =
-            case.0 == "hide_tent" && (Vec2::new(p.x, p.z) / half).length() > 1.0 - p.y / top;
+        let leans = tent && (Vec2::new(p.x, p.z) / half).length() > 1.0 - p.y / top;
         leans
             && home.ways.iter().any(|w| {
                 let (a, b) = (
@@ -463,15 +500,15 @@ fn check(case: &Case, seed: u32, home: &Inside) -> Result<(), String> {
                 p.cmpgt(a.min(b) - 0.5).all() && p.cmplt(a.max(b) + 0.5).all()
             })
     };
-    let indoors = |p: Vec3| {
-        (Vec2::new(p.x, p.z) / half).length() < round
-            && !doorstep(p)
-            && home.hollow.iter().any(|(r, y)| {
-                r.grown(0.001).holds(Vec2::new(p.x, p.z)) && p.y > y[0] && p.y < y[1].min(top + 0.4)
-            })
-    };
+    let indoors = |p: Vec3| (Vec2::new(p.x, p.z) / half).length() < round && !doorstep(p);
+    let rooms: Vec<_> = home
+        .hollow
+        .iter()
+        .map(|(r, y)| (r.grown(0.001), [y[0], y[1].min(top + 0.4)]))
+        .collect();
+    let open = air.open(&rooms, indoors);
     // A tent's slope stands far within its foot at a door's height.
-    let within = if case.0 == "hide_tent" { -1.0 } else { -0.12 };
+    let within = if tent { -1.0 } else { -0.12 };
     let from: Vec<Vec3> = home.ways.iter().map(|w| w.middle(within)).collect();
 
     let mut groups = 0;
@@ -484,7 +521,7 @@ fn check(case: &Case, seed: u32, home: &Inside) -> Result<(), String> {
             continue;
         }
         groups += 1;
-        let seen = air.reached(from[k], indoors);
+        let seen = air.reached(from[k], &open);
         let mut joined = 0;
         for (j, p) in from.iter().enumerate() {
             if seen[air.at(air.cell(*p))] {

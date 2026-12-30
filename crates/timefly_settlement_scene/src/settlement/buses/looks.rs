@@ -13,7 +13,8 @@ use timefly_geom::people::{Figure, Head};
 use timefly_settlement::buses::beasts::{self, Wheels};
 use timefly_settlement::buses::cars::spinner;
 use timefly_settlement::buses::{
-    DRIVERS, Paint, Parts, displays, driver, livery, model, routes, solid,
+    DRIVERS, Paint, Parts, Seat, displays, driver, livery, model, passenger, routes, seats, solid,
+    taken,
 };
 
 use crate::people::{daylit, spawn_person};
@@ -94,11 +95,53 @@ pub(in crate::settlement) enum Finish {
 /// Someone who drives a cart or carriage: their body and their head.
 type Driver = Option<(Handle<Mesh>, Head)>;
 
+/// Where and when a passenger's ride runs, their seat on it and their number.
+type Rider = (Kind, Garb, CalendarYear, usize, u32);
+
+/// The seats of a kind, and the passengers on them.
+#[derive(Default)]
+struct Rides {
+    seats: HashMap<Kind, Vec<Seat>>,
+    people: HashMap<Rider, (Handle<Mesh>, Head)>,
+}
+
+impl Rides {
+    /// Seats people on the bus of number `id`, whose body is `bus`.
+    fn board(
+        &mut self,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        (bus, kind, id): (Entity, Kind, u32),
+        (garb, year): (Garb, CalendarYear),
+    ) {
+        let seats = self.seats.entry(kind).or_insert_with(|| seats(kind));
+        for n in taken(kind, seats, id) {
+            let seat = &seats[n];
+            // All who sit alike share their meshes.
+            let alike = seats.iter().position(|s| s.sits_like(seat)).unwrap_or(n);
+            let who = (id.wrapping_mul(7).wrapping_add(5 * n as u32)) % DRIVERS;
+            let key = (kind, garb, year, alike, who);
+            let (body, head) = self.people.entry(key).or_insert_with(|| {
+                let Figure { body, head } = passenger((kind, seat), (garb, year), who);
+                (meshes.add(body), head)
+            });
+            let place =
+                Transform::from_translation(seat.at).with_rotation(Quat::from_rotation_y(seat.yaw));
+            let on = commands
+                .spawn((ChildOf(bus), place, Visibility::Inherited))
+                .id();
+            let layer = RenderLayers::layer(TERRAIN_LAYER);
+            spawn_person(commands, on, (body.clone(), *head), daylit(), layer);
+        }
+    }
+}
+
 /// The kinds and drivers drawn so far, and their paints.
 #[derive(Default)]
 pub(super) struct Looks {
     kinds: HashMap<Kind, Look>,
     drivers: HashMap<(Kind, Garb, CalendarYear, u32), Driver>,
+    rides: Rides,
     paints: HashMap<([u8; 3], Finish), Handle<StandardMaterial>>,
 }
 
@@ -337,6 +380,7 @@ impl Paintshop<'_> {
         let Looks {
             kinds,
             drivers,
+            rides,
             paints,
         } = &mut *self.looks;
         let look = kinds
@@ -370,6 +414,7 @@ impl Paintshop<'_> {
             let layer = RenderLayers::layer(TERRAIN_LAYER);
             spawn_person(commands, bus, (body.clone(), *head), daylit(), layer);
         }
+        rides.board(commands, self.meshes, (bus, kind, id), (garb, year));
         let mut lamps = Lamps {
             all: parts
                 .into_iter()

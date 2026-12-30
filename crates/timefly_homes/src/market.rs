@@ -17,7 +17,8 @@ use crate::furnish::Furniture;
 use crate::goods::{self, Ware};
 use crate::layout::Role;
 use crate::light::light;
-use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, shade, tint};
+use crate::patch::{Patch, Solid, Stand, Surface as S, Tint, shade};
+use crate::people::{Perch, Person, Shape, Table, To};
 use crate::plan::{Gap, Home, Opening, Room, Run, Way};
 use crate::rooms::ShopFinish;
 use crate::shop::{FLOOR_Y, Filled, Trade};
@@ -278,8 +279,8 @@ pub fn inside(
             leaves: Vec::new(),
             fittings: Vec::new(),
             views: row.views,
-            people: Vec::new(),
-            sights: Vec::new(),
+            people: row.people,
+            sights: row.sights,
         },
     })
 }
@@ -297,6 +298,8 @@ struct Made {
     before: Vec<(Rect, [f32; 2])>,
     ways: Vec<Way>,
     views: Vec<(Role, [Vec3; 2])>,
+    people: Vec<(Person, Shape)>,
+    sights: Vec<[Vec3; 2]>,
 }
 
 impl Made {
@@ -307,6 +310,15 @@ impl Made {
         let (home, mut room) = built(stall, &style);
         let (w, ceiling) = (room.size.x, home.rooms[0].y[1]);
         set_out(front.trade, &mut room, ceiling);
+        let top = COUNTER_Y - stall.lift - FLOOR_Y;
+        behind_counter(front.opening().x, top, &mut room.out);
+        let trade = (front.trade, &style);
+        for (one, shape) in crate::shop::staffed(&home, &room.out, trade, hour) {
+            let one = one.moved(&stand);
+            self.inner.push(one.solid);
+            self.sights.push(sight(&one));
+            self.people.push((one, shape));
+        }
         let moved = |p: &Patch| Patch {
             at: p.at.map(|v| stand.place(v)),
             normal: p.normal.map(|v| stand.turn(v)),
@@ -375,6 +387,37 @@ impl Made {
         let to = Vec3::new(0.2 * w, 0.55 * up, -stall.deep);
         self.views
             .push((Role::Shop, [stand.place(eye), stand.place(to)]));
+    }
+}
+
+/// From over the counter, or before it, a fly sees `one`.
+fn sight(one: &Person) -> [Vec3; 2] {
+    let ([eye, ..], to) = one.views();
+    [eye, to]
+}
+
+/// The places behind the counter on the street of an opening `open` wide, `top` over the floor.
+fn behind_counter(open: f32, top: f32, out: &mut Furniture) {
+    let (left, right) = (open * (0.5 - COUNTER), open / 2.0);
+    let n = ((right - left) / 0.8).floor().max(1.0) as i32;
+    let stand = Stand {
+        at: Vec3::new(0.0, FLOOR_Y, 0.0),
+        front: Vec2::Y,
+    };
+    for k in 0..n {
+        let perch = Perch {
+            at: Vec3::new(
+                left + (right - left) * (k as f32 + 0.5) / n as f32,
+                0.0,
+                -0.5,
+            ),
+            front: Vec2::Y,
+            to: To::Counter {
+                table: Table { top, edge: 0.44 },
+                behind: true,
+            },
+        };
+        out.perches.push((usize::MAX, stand, perch));
     }
 }
 
@@ -568,7 +611,7 @@ fn set_out(trade: Trade, room: &mut Filled, ceiling: f32) {
             room.put([0.0, FLOOR_Y + sunk, -d], Vec2::Y, |m| {
                 goods::meat_rail(m, long);
             });
-            room.stand(w * 0.12, 0.75, chopping_block);
+            room.stand(w * 0.12, 0.75, crafts::chopping_block);
         }
         T::Smith => {
             beside(room, 1.45);
@@ -688,27 +731,6 @@ fn goods_table(m: &mut Maker, wares: &[Ware]) {
     m.solid(w, [0.0, high + 0.2], [0.0, deep]);
 }
 
-/// A round of a trunk to chop on, with a cleaver in it.
-fn chopping_block(m: &mut Maker) {
-    let wood = tint(0xa07a4e);
-    let trunk = [[0.27, 0.0], [0.26, 0.74], [0.0, 0.74]];
-    m.turned(S::Wood, wood, [0.0, 0.0, 0.3], 12, &trunk);
-    m.block(
-        S::Plain,
-        tint(0x8d9499),
-        [-0.08, 0.73, 0.297],
-        [0.08, 0.84, 0.303],
-    );
-    m.block(
-        S::Wood,
-        shade(wood, 0.6),
-        [0.08, 0.79, 0.285],
-        [0.22, 0.825, 0.315],
-    );
-    goods::fill(m, Ware::Meat, [-0.24, -0.06], 0.74, [0.36, 0.5]);
-    m.solid(0.54, [0.0, 0.8], [0.03, 0.57]);
-}
-
 #[cfg(test)]
 #[path = "market_tests.rs"]
-mod tests;
+pub(crate) mod tests;

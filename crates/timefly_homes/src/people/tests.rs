@@ -1,16 +1,30 @@
-//! Those at home, over every kind of home and many seeds.
+//! Those at home and in the shops, over every kind of either and many seeds.
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use bevy_math::Vec3;
+use bevy_math::{Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::world_parts::WorldPart;
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Build, SHUT};
 
-use super::{Doing, Person, Shape};
+use super::{CUTS, Doing, Noise, Person, Shape};
+use crate::build::Hour;
 use crate::build_tests::{cases, made};
+use crate::market::tests::opened;
+use crate::shop::{FLOOR_Y, Shop, Trade, shop_room};
+
+/// What is done only by those who work in a shop.
+const WORK: [Doing; 6] = [
+    Doing::Serve,
+    Doing::Trim,
+    Doing::Treat,
+    Doing::Hammer,
+    Doing::Chop,
+    Doing::Throw,
+];
 
 struct Home {
     year: YearCe,
@@ -29,18 +43,9 @@ fn homes() -> &'static [Home] {
                 let Some(home) = made(&case, seed * 7919 + 17) else {
                     continue;
                 };
-                let near = |at: Vec3| {
-                    let close =
-                        |p: &(Person, Shape)| Vec3::from(p.0.at.translation).distance(at) < 1.5;
-                    home.people.iter().any(close)
-                };
-                let tops = (home.meshes.iter())
-                    .flat_map(|(_, m)| tops(m))
-                    .filter(|c| near(c.iter().sum::<Vec3>() / 4.0))
-                    .collect();
                 out.push(Home {
                     year: case.3.year,
-                    tops,
+                    tops: near(home.meshes.iter().map(|m| &m.1), &home.people),
                     people: home.people,
                     floors: home.spaces.iter().map(|s| s.y[0]).collect(),
                 });
@@ -50,8 +55,67 @@ fn homes() -> &'static [Home] {
     })
 }
 
+/// The shops of every trade in a few years, with who is in them.
+fn shops() -> &'static [(Trade, Home)] {
+    static SHOPS: OnceLock<Vec<(Trade, Home)>> = OnceLock::new();
+    SHOPS.get_or_init(|| {
+        let mut out = Vec::new();
+        for (n, trade) in (0..).zip(Trade::ALL) {
+            for (k, year) in (0..).zip([1857.0, 1929.0, 1991.0, 2026.0]) {
+                let seed = n + k;
+                let shop = Shop {
+                    trade,
+                    width: 4.6 + 0.9 * (seed % 5) as f32,
+                    part: [
+                        WorldPart::NorthernEurope,
+                        WorldPart::China,
+                        WorldPart::MiddleEast,
+                    ][seed as usize % 3],
+                    lat_lon: [40.0, 0.0],
+                    year: YearCe(year),
+                    seed: (n * 4 + k + 1_u32).wrapping_mul(0x9e37_79b9),
+                    joke: None,
+                };
+                let night = [0.0, 1.0][seed as usize % 2];
+                let room = shop_room(&shop, Hour { night, gain: 1.0 });
+                let home = Home {
+                    year: shop.year,
+                    tops: near(room.meshes.iter().map(|m| &m.1), &room.people),
+                    people: room.people,
+                    floors: vec![FLOOR_Y],
+                };
+                out.push((trade, home));
+            }
+            // Before their fronts had glass.
+            let open = opened(trade);
+            out.extend(open.into_iter().map(|(year, room)| {
+                let home = Home {
+                    year,
+                    tops: near(room.meshes.iter().map(|m| &m.1), &room.people),
+                    people: room.people,
+                    floors: room.spaces.iter().map(|s| s.y[0]).collect(),
+                };
+                (trade, home)
+            }));
+        }
+        out
+    })
+}
+
+/// The faces of `meshes` that face up near someone.
+fn near<'a>(meshes: impl Iterator<Item = &'a Mesh>, people: &[(Person, Shape)]) -> Vec<[Vec3; 4]> {
+    let close = |c: &[Vec3; 4]| {
+        let at = c.iter().sum::<Vec3>() / 4.0;
+        let near = |p: &(Person, Shape)| Vec3::from(p.0.at.translation).distance(at) < 1.5;
+        people.iter().any(near)
+    };
+    meshes.flat_map(tops).filter(close).collect()
+}
+
 fn everyone() -> impl Iterator<Item = (&'static Home, &'static Person, &'static Shape)> {
-    (homes().iter()).flat_map(|h| h.people.iter().map(move |(p, s)| (h, p, s)))
+    (homes().iter())
+        .chain(shops().iter().map(|s| &s.1))
+        .flat_map(|h| h.people.iter().map(move |(p, s)| (h, p, s)))
 }
 
 /// Moments (s) to look at them in.
@@ -78,7 +142,7 @@ fn tops(mesh: &Mesh) -> Vec<[Vec3; 4]> {
 }
 
 #[test]
-fn some_buildings_have_people_in_and_they_do_everything_there_is_to_do() {
+fn some_homes_have_people_in_and_together_they_do_everything_there_is_to_do() {
     let lived_in = homes().iter().filter(|h| !h.people.is_empty()).count();
     let share = lived_in as f32 / homes().len() as f32;
     assert!((0.35..0.95).contains(&share), "{share}");
@@ -170,26 +234,27 @@ fn who_sits_has_their_legs_out_of_the_seat() {
     let mut sitting = 0;
     let mut worst = (0.0, None);
     for (home, one, shape) in everyone() {
-        let hips = one.at * one.hips;
-        if one.doing.in_bed() || one.hips.y < 0.3 || one.hips.y > 0.7 {
+        let hips = one.hips;
+        if one.doing.in_bed() || hips.y < 0.3 || hips.y > 0.7 {
             continue;
         }
         sitting += 1;
-        let under = |c: &&[Vec3; 4]| (hips.y - 0.25..hips.y).contains(&c[0].y);
-        let seats: Vec<_> = home.tops.iter().filter(under).collect();
-        let knees = (points(&shape.still).into_iter()).filter(|p| p.x > one.hips.x + 0.12);
-        for p in knees.map(|p| one.at * p) {
-            for c in &seats {
+        // As they see it: in line with the seat, whichever way that is turned.
+        let own = one.at.inverse();
+        let seats: Vec<_> = (home.tops.iter())
+            .map(|c| c.map(|p| own * p))
+            .filter(|c| (hips.y - 0.25..hips.y).contains(&c[0].y))
+            .map(|c| (c.map(|p| p.xz()), c[0].y))
+            .collect();
+        for p in (points(&shape.still).into_iter()).filter(|p| p.x > hips.x + 0.12) {
+            for (c, top) in &seats {
                 let lo = c.iter().fold(c[0], |a, b| a.min(*b));
                 let hi = c.iter().fold(c[0], |a, b| a.max(*b));
-                let over = lo.x < p.x && p.x < hi.x && lo.z < p.z && p.z < hi.z;
-                let deep = c[0].y - p.y;
+                let over = lo.x < p.x && p.x < hi.x && lo.y < p.z && p.z < hi.y;
+                let deep = top - p.y;
                 if over && deep > worst.0 {
-                    let seat = (one.hips.y, one.at.inverse() * lo, one.at.inverse() * hi);
-                    worst = (
-                        deep,
-                        Some((one.doing, one.head.look.build, home.year, seat)),
-                    );
+                    let what = (one.doing, one.head.look.build, home.year);
+                    worst = (deep, Some((what, hips.y, lo, hi, *top)));
                 }
             }
         }
@@ -216,6 +281,7 @@ fn who_sleeps_has_shut_eyes_and_minds_no_fly() {
         let child = one.head.look.build == Build::Child;
         children += usize::from(child);
         assert!(!(child && matches!(one.doing, Doing::Cook | Doing::Roast)));
+        assert!(!(child && WORK.contains(&one.doing)), "{:?}", one.doing);
     }
     assert!(children > 3, "{children}");
 }
@@ -253,4 +319,174 @@ fn everyone_moves() {
             assert!(a.distance(b) < 0.06, "{:?}", one.doing);
         }
     }
+}
+
+/// Each shop has someone who works there, as its trade has it, and most have customers.
+#[test]
+fn shops_have_people_at_their_work() {
+    let (mut bought, mut idle) = (0, Vec::new());
+    for (trade, shop) in shops() {
+        let does = |doings: &[Doing]| (shop.people.iter()).any(|p| doings.contains(&p.0.doing));
+        let works = [WORK.as_slice(), &[Doing::Cook, Doing::Type, Doing::Write]].concat();
+        if !does(&works) {
+            idle.push((trade, shop.year.0 as i32));
+        }
+        bought += usize::from(does(&[
+            Doing::Wait,
+            Doing::Browse,
+            Doing::Eat,
+            Doing::Groomed,
+        ]));
+        for (doing, by) in [
+            (Doing::Trim, Trade::Barber),
+            (Doing::Treat, Trade::Surgery),
+            (Doing::Throw, Trade::Potter),
+        ] {
+            assert!(!does(&[doing]) || *trade == by, "{doing:?} at {trade:?}");
+        }
+        // Whoever sits in the big chair is seen to, and the other way about.
+        assert_eq!(does(&[Doing::Trim]), does(&[Doing::Groomed]));
+        assert_eq!(does(&[Doing::Treat]), does(&[Doing::Treated]));
+        let room = |k: usize| Vec3::from(shop.people[k].0.at.translation).with_y(0.0);
+        for a in 0..shop.people.len() {
+            for b in 0..a {
+                assert!(room(a).distance(room(b)) > 0.4, "{trade:?}");
+            }
+        }
+    }
+    assert!(idle.len() * 20 < shops().len(), "{idle:?}");
+    assert!(bought * 2 > shops().len(), "{bought} of {}", shops().len());
+}
+
+/// The scissors go round the head in the chair, and never into it.
+#[test]
+fn barbers_cut_hair_and_not_heads() {
+    let mut cuts = 0;
+    for (_, shop) in shops() {
+        let who = |doing| shop.people.iter().find(|p| p.0.doing == doing);
+        let (Some((by, _)), Some((of, _))) = (who(Doing::Trim), who(Doing::Groomed)) else {
+            continue;
+        };
+        cuts += 1;
+        assert_ne!(of.head.look.build, Build::Woman);
+        let head = of.at * (of.hips + of.head.neck) + Vec3::Y * 0.13;
+        for t in moments() {
+            let hand = by.at * by.hands(t)[1];
+            let off = hand.distance(head);
+            assert!((0.13..0.42).contains(&off), "{off} {t}");
+        }
+    }
+    assert!(cuts > 2, "{cuts}");
+}
+
+#[test]
+fn smiths_hammer_the_iron_and_not_themselves() {
+    let mut smiths = 0;
+    let all = shops().iter().flat_map(|(_, shop)| &shop.people);
+    for (by, shape) in all.filter(|p| p.0.doing == Doing::Hammer) {
+        smiths += 1;
+        let hammer = points(shape.held.as_ref().unwrap());
+        // Its head is the far end of it.
+        let far: Vec<Vec3> = hammer.into_iter().filter(|p| p.x > 0.2).collect();
+        let face = by.hips + by.head.neck + Vec3::Y * 0.13;
+        let (mut low, mut high) = (f32::MAX, f32::MIN);
+        for t in (0..400).map(|k| 0.03 * k as f32) {
+            let held = by.held_at(t);
+            let foot = far.iter().map(|p| held * *p);
+            let foot = foot.min_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
+            (low, high) = (low.min(foot.y), high.max(foot.y));
+            let clear = far.iter().map(|p| (held * *p).distance(face));
+            assert!(clear.fold(f32::MAX, f32::min) > 0.14, "{t}");
+        }
+        // The iron lies on the anvil, whose top is at 0.76 m.
+        let gap = low - 0.76;
+        assert!((0.0..0.06).contains(&gap), "{gap}");
+        assert!(high - low > 0.4, "{low} to {high}");
+    }
+    assert!(smiths > 0);
+}
+
+#[test]
+fn work_is_heard_when_the_blow_lands() {
+    let step = 1.0 / 60.0;
+    let mut heard = [0; 3];
+    for (_, shop) in shops() {
+        for (one, _) in &shop.people {
+            let hand = |t: f32| one.hands(t)[1].y;
+            for k in 1..1_800 {
+                let t = 5.0 + k as f32 * step;
+                let Some(noise) = one.noise(t - step, t) else {
+                    continue;
+                };
+                heard[noise as usize] += 1;
+                let of = match noise {
+                    Noise::Anvil => Doing::Hammer,
+                    Noise::Cleaver => Doing::Chop,
+                    Noise::Snip => Doing::Trim,
+                };
+                assert_eq!(one.doing, of);
+                if noise != Noise::Snip {
+                    // Down now, and well up a moment ago.
+                    assert!(hand(t) - hand(t + 0.1) < 0.02, "{noise:?} {t}");
+                    assert!(hand(t - 0.18) - hand(t) > 0.1, "{noise:?} {t}");
+                }
+            }
+        }
+    }
+    assert!(heard.iter().all(|n| *n > 20), "{heard:?}");
+}
+
+#[test]
+fn butchers_dice_joints_and_take_the_next_from_the_pile() {
+    const STEP_S: f32 = 1.0 / 30.0;
+    let mut butchers = 0;
+    for (_, shop) in shops() {
+        for (one, shape) in &shop.people {
+            assert_eq!(shape.joint.is_some(), one.doing == Doing::Chop);
+            if shape.joint.is_none() {
+                continue;
+            }
+            butchers += 1;
+            let (mut fresh, mut blows, mut most) = (0, 0, 0);
+            // Twice through, and then some.
+            for k in 1..1_650 {
+                let t = k as f32 * STEP_S;
+                let ((was, _), (is, size)) = (one.joint_at(t - STEP_S), one.joint_at(t));
+                let step = was.translation.distance(is.translation);
+                let turn = was.rotation.angle_between(is.rotation);
+                let cuts = (0..CUTS).filter_map(|k| one.cut_at(t, k));
+                let cuts: Vec<Vec3> = cuts.map(|(at, _)| at.translation.into()).collect();
+                most = most.max(cuts.len());
+                let [left, right] = one.hands(t);
+                if step > 0.04 {
+                    // The one on the tray is gone in the heap, and this one was on the pile.
+                    fresh += 1;
+                    assert!(cuts.is_empty() && size == 1.0, "{t}");
+                    continue;
+                }
+                assert!(turn < 0.12, "{t}: {turn}");
+                if step > 1e-4 {
+                    // It never moves by itself.
+                    assert!(left.distance(is * Vec3::ZERO) < 0.22, "{t}: {left}");
+                }
+                if one.noise(t - STEP_S, t).is_none() {
+                    continue;
+                }
+                blows += 1;
+                assert!(step < 1e-4 && turn < 5e-3, "{t}: it moves as it is cut");
+                let held = one.held_at(t);
+                let across = held.rotation * Vec3::Z;
+                assert!(
+                    (right - left).dot(across) > 0.04,
+                    "{t}: the hand is in the way"
+                );
+                let off = |cut: &Vec3| (*cut - right).dot(across).abs();
+                let under = cuts.iter().filter(|cut| off(cut) < 0.002).count();
+                assert!(under > 0, "{t}: no cut under the blade");
+            }
+            assert!(fresh >= 2 && blows >= 28, "{fresh} {blows}");
+            assert_eq!(most, CUTS);
+        }
+    }
+    assert!(butchers > 0);
 }
