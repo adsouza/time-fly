@@ -183,6 +183,10 @@ impl Herd {
         self.members.iter().map(|m| (m.kind, m.build.scale))
     }
 
+    pub(super) fn walkers(&mut self) -> impl Iterator<Item = (&Build, &mut Mover)> {
+        self.members.iter_mut().map(|m| (&m.build, &mut m.mover))
+    }
+
     pub fn movers(&self) -> impl Iterator<Item = &Mover> {
         self.members.iter().map(|m| &m.mover)
     }

@@ -11,6 +11,8 @@
 //! - **Sounds made in code** ([`synth`]) need no files: the fly's bumps (`FlyBumped`, the soft
 //!   tock of wood, the click of rock, the knock of a wall), louder the harder it hits, panned
 //!   toward the side it struck.
+//! - **Footsteps** ([`footfalls`], made in code too): the tread of every big animal as each foot
+//!   lands, deeper, louder and heard from farther off the heavier it is.
 //! - **Recorded sounds** are Ogg Vorbis files in `assets/sounds/`, each listed with its source,
 //!   author and licence in `data/sounds/manifest.json` and credited in the Esc panel. On the web
 //!   they are fetched when first played, never compiled into the wasm. A file that failed to
@@ -34,6 +36,7 @@ mod age_music;
 pub mod beds;
 mod cloud_music;
 pub mod cues;
+pub mod footfalls;
 pub mod gestures;
 pub mod manifest;
 pub mod mix;
@@ -54,6 +57,7 @@ use bevy_kira_audio::prelude::{
 use std::{sync::Arc, time::Duration};
 
 pub use cues::{Cue, Voice};
+pub use footfalls::{Footfall, Tread};
 pub use mix::{SoundKey, SoundKind, SoundSettings};
 pub use place::{Carried, SoundAt, SoundLoop, play_at};
 pub use takes::SoundTake;
@@ -139,6 +143,8 @@ impl Plugin for SoundPlugin {
             })
             .insert_resource(AmbientFlag(self.ambient))
             .add_message::<SoundAt>()
+            .add_message::<Footfall>()
+            .init_resource::<footfalls::StepBank>()
             .add_message::<crate::navigation::NavPhaseChanged>()
             .add_message::<crate::time::TimeChanged>()
             .init_resource::<place::CueBank>()
@@ -162,6 +168,7 @@ impl Plugin for SoundPlugin {
                     (
                         place::preload,
                         place::play_one_shots,
+                        footfalls::play,
                         place::follow_carriers,
                         place::run_loops,
                         takes::load,

@@ -948,10 +948,21 @@ fn wildlife_dinosaurs_walk_hunt_and_feed_on_the_drawn_ground() {
             .any(|n| n.as_str() == "Allosaur feast"),
         "a kill"
     );
+    let mut steps = Vec::new();
     for _ in 0..200 {
         app.update();
+        let falls = app.world().resource::<Messages<crate::audio::Footfall>>();
+        steps.extend(falls.iter_current_update_messages().copied());
     }
+    // Each step is heard from the ground, close to one of those that walk, and with its weight.
+    assert!(steps.iter().any(|s| s.load_kg > 1_000.), "nobody treads");
     let after = places(&app);
+    let party = |at: DVec3| {
+        let ends = before.iter().chain(&after);
+        ends.map(|(_, _, p)| p.distance(at))
+            .fold(f64::MAX, f64::min)
+    };
+    assert!(steps.iter().all(|s| party(s.at_m) < 60.));
     let walked = |(id, hunt, at): &&(Entity, bool, DVec3)| {
         let now = after.iter().find(|(other, ..)| other == id);
         !hunt && now.is_some_and(|(_, _, now)| now.distance(*at) > 2.)
@@ -961,6 +972,13 @@ fn wildlife_dinosaurs_walk_hunt_and_feed_on_the_drawn_ground() {
     for (_, _, at) in &after {
         let ground = drawn_ground_m(&view.grid, &view.settings, at.x, at.z, 0);
         assert!((at.y - f64::from(ground)).abs() < 0.5, "{at} over {ground}");
+    }
+    for at in steps.iter().map(|s| s.at_m) {
+        let ground = drawn_ground_m(&view.grid, &view.settings, at.x, at.z, 0);
+        assert!(
+            (at.y - f64::from(ground)).abs() < 0.05,
+            "{at} over {ground}"
+        );
     }
 }
 

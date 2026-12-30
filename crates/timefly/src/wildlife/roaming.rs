@@ -3,17 +3,19 @@
 //! bear, an ape or another big animal of later times alone, or with those the survey stands it
 //! together with ([`gather`]), some of them at a kill, and Iceland's horses and Laramidia's
 //! duckbills with their herds; and so do the python and the boa. A spinosaur fishes along its
-//! bank. [`advance`] plays the parties near the fly forward and [`super::animate`] draws their
+//! bank. [`advance`] plays the parties near the fly forward, tells the big ones' steps as they fall
+//! ([`Footfall`]), and [`super::animate`] draws their
 //! animals as they then stand; [`bend`] lays a snake's body along
 //! its joints.
 
 use super::*;
-use crate::audio::SoundAt;
+use crate::audio::{Footfall, SoundAt, Tread};
 use timefly_core::shore_walk::drawn_spot;
 use timefly_core::vegetation::place::near_drawn_water;
 use timefly_wildlife::limbs;
 use timefly_wildlife::roam::{
-    Beast, DEEPEST_M, Figure, Party, Range, Soundings, Stage, Start, Stood, goes_in_herds, home_m,
+    self, Beast, DEEPEST_M, Figure, Party, Range, Soundings, Stage, Start, Stood, goes_in_herds,
+    home_m,
 };
 use timefly_wildlife::snakes;
 
@@ -23,6 +25,8 @@ const NEAR_M: f64 = 300.0;
 const LONGEST_S: f64 = 0.25;
 /// Half the side (m) of the ground one that fishes keeps to.
 const BANK_M: f64 = 44.;
+/// Water deeper than this (m) splashes underfoot.
+pub(super) const SPLASHES_M: f64 = 0.03;
 /// Every so many of a snake's joints there is a box to bump into.
 const BOX_EVERY: usize = 2;
 
@@ -401,6 +405,23 @@ pub(super) fn bend(
     }
 }
 
+/// The step `fall` as it is heard: it splashes where the ground is under water.
+fn footfall(view: &PlantView, fall: roam::Footfall) -> Footfall {
+    let spot = drawn_spot(&view.grid, &view.settings, fall.at);
+    Footfall {
+        at_m: DVec3::new(fall.at.x, spot.ground_m + spot.depth_m(), fall.at.y),
+        tread: match fall.tread {
+            roam::Tread::Pillar => Tread::Pillar,
+            roam::Tread::Hoof => Tread::Hoof,
+            roam::Tread::Pad => Tread::Pad,
+            roam::Tread::Claw => Tread::Claw,
+        },
+        load_kg: fall.load_kg,
+        brisk: fall.brisk,
+        wet: spot.depth_m() > SPLASHES_M,
+    }
+}
+
 /// Plays the parties near the fly forward.
 pub(super) fn advance(
     time: Res<Time>,
@@ -409,7 +430,7 @@ pub(super) fn advance(
     tiles: Option<Res<PlantTiles>>,
     mut parties: Query<(&mut Roaming, &mut Transform)>,
     mut animals: Query<&mut Attention>,
-    mut calls: MessageWriter<SoundAt>,
+    (mut calls, mut steps): (MessageWriter<SoundAt>, MessageWriter<Footfall>),
 ) {
     let (Some(view), Some(tiles)) = (view, tiles) else {
         return;
@@ -425,6 +446,8 @@ pub(super) fn advance(
             } else {
                 Vec::new()
             };
+            let falls = roaming.party.take_footfalls();
+            steps.write_batch(falls.into_iter().map(|fall| footfall(&view, fall)));
             roaming.figures = roaming.party.figures(&|p| height(&view, p));
             roaming.spine = roaming
                 .party

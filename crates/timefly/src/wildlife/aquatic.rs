@@ -1,6 +1,7 @@
 //! A fixed pool on the same water surface, clock and snapshot as ships.
 //! Wildlife is decorative. No route, vessel or moving obstacle is created.
-use super::{marks, monitor, scales, walkers};
+use super::{marks, monitor, roaming, scales, walkers};
+use crate::audio::{Footfall, Tread};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::plants::PlantTiles;
 use crate::render_origin::RenderOrigin;
@@ -17,14 +18,13 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use std::collections::HashMap;
-use std::f32::consts::PI;
 use std::sync::{Arc, Weak};
 use timefly_core::discoveries::Find;
 use timefly_core::maritime::wildlife::{
     Animal, CAP, Encounter, Pose, RANGE, SIGHT_REACH_M, nearby, sighted,
 };
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::shore_walk::{ShoreWalk, WalkPose};
+use timefly_core::shore_walk::{ShoreWalk, WalkPose, drawn_spot};
 use timefly_core::spatial::TileRect;
 use timefly_core::terrain::blended_water;
 use timefly_landmarks::geometry::{Builder, oval, profile, textured};
@@ -32,7 +32,8 @@ use timefly_texgen::DETAIL_SCALE;
 use timefly_texgen::scales::scale_texture;
 
 pub(crate) fn install(app: &mut App) {
-    app.init_resource::<SeaSightings>()
+    app.add_message::<Footfall>()
+        .init_resource::<SeaSightings>()
         .init_resource::<crate::scene::RegionAssetTurn>()
         .add_systems(
             Startup,
@@ -213,20 +214,66 @@ fn leg_of(animal: Animal, k: usize) -> Builder {
     }
 }
 
+/// How many steps leg `k` has taken as its animal walks `w`: a front leg steps with the back leg of
+/// the other side.
+fn steps(k: usize, w: &WalkPose) -> f64 {
+    // One step to and fro takes the body on as far as its feet reach on the ground.
+    let step_m = std::f64::consts::TAU * f64::from(FOOT_OUT_M * LEG_SWING);
+    let lag = if matches!(k, 0 | 3) { 0. } else { 0.5 };
+    w.walked_m / step_m - lag
+}
+
 /// Leg `k`'s turn about its root as its animal walks `w`: a front leg steps with the back leg of
 /// the other side, on the ground as it goes back and lifted as it comes forward. In the water the
 /// legs trail, and paddle a little.
 fn leg_turn(k: usize, w: &WalkPose) -> Quat {
     let side = if k.is_multiple_of(2) { 1. } else { -1. };
-    let lag = if matches!(k, 0 | 3) { 0. } else { PI };
-    // One step to and fro takes the body on as far as its feet reach on the ground.
-    let step_m = std::f64::consts::TAU * f64::from(FOOT_OUT_M * LEG_SWING);
-    let turn = (w.walked_m / step_m).rem_euclid(1.) as f32 * std::f32::consts::TAU - lag;
+    let turn = steps(k, w).rem_euclid(1.) as f32 * std::f32::consts::TAU;
     let (s, c) = turn.sin_cos();
     let (moving, wet) = (w.moving as f32, w.afloat as f32);
     let sweep = moving * LEG_SWING * s * (1. - 0.6 * wet) - 0.55 * wet;
     let down = moving * (1. - wet) * (LEG_DOWN - LEG_LIFT * c.max(0.)) + 0.25 * wet;
     Quat::from_rotation_x(side * down) * Quat::from_rotation_y(side * sweep)
+}
+
+/// Whether leg `k`'s foot comes down between two moments of its animal's walk: it is on the ground
+/// from where [`leg_turn`] has it farthest forward. Not while the animal swims.
+fn comes_down(k: usize, before: &WalkPose, now: &WalkPose) -> bool {
+    let steps = |w: &WalkPose| (steps(k, w) - 0.25).floor();
+    now.afloat < 0.5 && now.moving > 0. && steps(now) > steps(before)
+}
+
+/// What a crocodile or an alligator of [`length_m`] weighs (kg). A monitor is too light to be heard.
+const CROCODILIAN_KG: f32 = 80.;
+
+/// The steps a crocodilian takes between two moments of its walk, as they are heard, in water as
+/// deep (m) as `depth_m` tells.
+fn footfalls(
+    animal: Animal,
+    before: &Pose,
+    now: &Pose,
+    depth_m: impl Fn(DVec2) -> f64,
+) -> Vec<Footfall> {
+    let (Animal::Alligator | Animal::Crocodile) = animal else {
+        return Vec::new();
+    };
+    let (Some(was), Some(walk)) = (&before.walk, &now.walk) else {
+        return Vec::new();
+    };
+    let fall = |k: usize| {
+        let root = LEG_ROOTS[k].as_dvec3();
+        let side = root.z + root.z.signum() * f64::from(FOOT_OUT_M);
+        let at = now.position + now.heading * root.x + now.heading.perp() * side;
+        Footfall {
+            at_m: DVec3::new(at.x, walk.feet_m, at.y),
+            tread: Tread::Pad,
+            load_kg: 0.5 * CROCODILIAN_KG,
+            brisk: walk.moving as f32,
+            wet: depth_m(at) > roaming::SPLASHES_M,
+        }
+    };
+    let down = (0..4).filter(|&k| comes_down(k, was, walk));
+    down.map(fall).collect()
 }
 
 /// A body being built in two pieces split at the tail's joint: what lies ahead of it and the
@@ -1199,7 +1246,7 @@ fn animate(
     hydro: Option<Res<HydroCache>>,
     (view, tiles): (Option<Res<PlantView>>, Option<Res<PlantTiles>>),
     origin: Option<Res<RenderOrigin>>,
-    mut school: Local<School>,
+    (mut school, mut steps): (Local<School>, MessageWriter<Footfall>),
     mut slots: Query<(
         &Slot,
         &mut Transform,
@@ -1222,6 +1269,16 @@ fn animate(
         let grid = active.map(|(_, grid)| grid.as_ref());
         Some((e.animal, school.pose(e, grid, elapsed)))
     });
+    if let Some((v, grid)) = active {
+        let depth_m = |p: DVec2| drawn_spot(grid, &v.settings, p).depth_m();
+        for (e, pose) in school.encounters.iter().zip(poses.iter().flatten()) {
+            if pose.1.walk.is_none() {
+                continue;
+            }
+            let before = school.pose(e, Some(grid.as_ref()), elapsed - time.delta_secs_f64());
+            steps.write_batch(footfalls(e.animal, &before, &pose.1, depth_m));
+        }
+    }
     for (slot, mut pose, mut visibility, body) in &mut slots {
         let target = poses[slot.index].and_then(|(animal, p)| {
             transform(slot.part, animal, p, &origin, camera, (slot.index, elapsed))
@@ -1335,6 +1392,50 @@ mod tests {
             );
             assert!(leg_turn(k, &pose(0., 0., 1.)).angle_between(Quat::IDENTITY) > 0.4);
         }
+    }
+
+    /// Each foot of a crocodile is heard once a step as it comes down, splashing in the shallows, and
+    /// not when it swims; a monitor is too light.
+    #[test]
+    fn a_crocodile_is_heard_as_its_feet_come_down() {
+        const STEPS: f64 = 5.;
+        let step_m = std::f64::consts::TAU * f64::from(FOOT_OUT_M * LEG_SWING);
+        let pose = |walked_m: f64, afloat| Pose {
+            position: DVec2::X * walked_m,
+            heading: DVec2::X,
+            surface: 0.,
+            height: 0.,
+            pitch: 0.,
+            spray: None,
+            foam: 0.,
+            walk: Some(WalkPose {
+                at: DVec2::X * walked_m,
+                feet_m: 2.,
+                heading: DVec2::X,
+                up: DVec3::Y,
+                afloat,
+                walked_m,
+                moving: 1.,
+            }),
+        };
+        let walk = |animal, afloat, depth: f64| -> Vec<Footfall> {
+            let at = |i: usize| 0.01 * i as f64;
+            (0..(STEPS * step_m / 0.01) as usize)
+                .flat_map(|i| {
+                    let (was, now) = (pose(at(i), afloat), pose(at(i + 1), afloat));
+                    footfalls(animal, &was, &now, |_| depth)
+                })
+                .collect()
+        };
+        let ashore = walk(Animal::Crocodile, 0., 0.);
+        assert!((18..=20).contains(&ashore.len()), "{}", ashore.len());
+        assert!(ashore.iter().all(|f| !f.wet && f.at_m.y == 2.));
+        assert!(walk(Animal::Alligator, 0., 0.1).iter().all(|f| f.wet));
+        assert!(walk(Animal::Crocodile, 1., 1.).is_empty());
+        assert!(walk(Animal::WaterMonitor, 0., 0.).is_empty());
+        // At rest nothing comes down.
+        let still = pose(1., 0.);
+        assert!(footfalls(Animal::Crocodile, &still, &still, |_| 0.).is_empty());
     }
 
     #[test]

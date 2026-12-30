@@ -120,6 +120,10 @@ impl Wade {
         self.walk.build()
     }
 
+    pub(super) fn walkers(&mut self) -> impl Iterator<Item = (&Build, &mut Mover)> {
+        self.walk.walkers()
+    }
+
     pub fn mover(&self) -> &Mover {
         self.walk.mover()
     }
