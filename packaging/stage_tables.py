@@ -1,9 +1,11 @@
 """Stage the mandatory world tables for Pages or an offline desktop install.
 
-Usage: stage_tables.py DATA DEST
+Usage: stage_tables.py [--web] DATA DEST
 
 Copies every table `DATA/fetched_tables.txt` lists (paths under DATA) to the same path under
-DEST, which the game serves as `assets/tables/` (crates/timefly/src/tables.rs). The game checks
+DEST, which the game reads as `assets/tables/` (crates/timefly_shell/src/tables.rs). With --web
+each is compressed to PATH.z, a zlib stream, as the browser asks for it: Pages counts a site's files
+as they lie there, and the JSON ones shrink to a quarter. The game checks
 each against the size and SHA-256 it was built with (crates/timefly_core/build.rs), so staging
 from the same checkout as the build is all it takes. Fails, copying nothing, when the list is
 missing or names a missing file or a path outside DATA. Prints the count and total size staged.
@@ -21,8 +23,11 @@ import argparse
 from pathlib import Path
 import shutil
 import sys
+import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+p.add_argument("--web", action="store_true", help="compress each table for the browser")
 p.add_argument("data", type=Path)
 p.add_argument("dest", type=Path)
 args = p.parse_args()
@@ -53,11 +58,19 @@ def listed(data):
     return paths
 
 
-paths = listed(args.data)
-total = 0
-for path in paths:
-    target = args.dest / path
+@traced
+def stage(path):
+    """Puts one table in its place; its size there."""
+    target = args.dest / (f"{path}.z" if args.web else path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(args.data / path, target)
-    total += target.stat().st_size
+    if args.web:
+        target.write_bytes(zlib.compress((args.data / path).read_bytes(), 9))
+    else:
+        shutil.copyfile(args.data / path, target)
+    return target.stat().st_size
+
+
+paths = listed(args.data)
+with ThreadPoolExecutor() as pool:
+    total = sum(pool.map(stage, paths))
 print(f"staged {len(paths)} tables, {total / 1e6:.1f} MB")

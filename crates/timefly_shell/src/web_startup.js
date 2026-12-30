@@ -467,7 +467,8 @@ async function untilRetry(waitMs) {
     while (globalThis.document?.hidden) await pause(500);
 }
 
-// Fetches a table, telling `onBytes` how much of it has come so far. Each table has its own further
+// Fetches a table from its zlib stream at `url`, telling `onBytes` how much of it has come so far,
+// as it is once unpacked. Each table has its own further
 // tries, for a lost connection takes all that are on their way.
 export async function fetchTable(url, reload, onBytes = () => {}, options = {}) {
     const { quietMs = 60_000, waitsMs = TABLE_WAITS_MS } = options;
@@ -514,7 +515,8 @@ async function tryTable(url, reload, onBytes, quietMs) {
                 out.enqueue(piece);
             },
         });
-        return await new Response(response.body.pipeThrough(counted)).arrayBuffer();
+        const table = response.body.pipeThrough(new DecompressionStream("deflate"));
+        return await new Response(table.pipeThrough(counted)).arrayBuffer();
     } finally {
         clearTimeout(timer);
     }
