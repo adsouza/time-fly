@@ -683,7 +683,9 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
         herds::LIONESS => modern::BASE + modern::Animal::Lion as usize,
         k => k,
     };
-    if kind >= modern::BASE {
+    if desert::is_camel(kind) {
+        desert::CAMEL
+    } else if kind >= modern::BASE {
         modern::footprint(modern::ALL[kind - modern::BASE])
     } else if kind >= cenozoic::BASE {
         cenozoic::footprint(cenozoic::ALL[kind - cenozoic::BASE])

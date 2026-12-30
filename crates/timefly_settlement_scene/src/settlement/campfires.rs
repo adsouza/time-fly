@@ -318,6 +318,8 @@ fn draw(
         } else {
             assets.people.add(lit(FIRELIGHT.map(|c| c * gain)))
         },
+        // Nobody reads here.
+        words: Handle::default(),
         layers: RenderLayers::layer(TERRAIN_LAYER),
         range: VisibilityRange {
             start_margin: 0.0..0.0,

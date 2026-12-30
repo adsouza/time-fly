@@ -6,8 +6,8 @@ use super::tread::{Footfall, loads};
 use super::{Range, paces, toward, way, wrapped};
 use crate::limbs::Limb;
 use crate::{
-    BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, kangaroo, ornithischians,
-    spinosaur, theropods, weight, zebras,
+    BROWSER, HORNED, PLATED, clearance_ends, desert, early, footprint, horses, kangaroo,
+    ornithischians, spinosaur, theropods, weight, zebras,
 };
 use bevy_math::DVec2;
 
@@ -114,6 +114,7 @@ impl Build {
             step,
             neck: match kind {
                 horses::HORSE | zebras::ZEBRA => Some(horses::NECK),
+                k if desert::is_camel(k) => Some(desert::NECK),
                 _ => step.hop.map(|_| kangaroo::NECK),
             },
             stoop: stoop(kind, step),

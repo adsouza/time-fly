@@ -57,7 +57,8 @@ The main components are listed below.
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
    `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
    the animals a survey stands together (`Party::group`), such as zebras (`zebras`), elephants and
-   mammoths; one on its own, a tiger or a moose say, wanders. Each kind has its pace and way of
+   mammoths; one on its own, a tiger or a moose say, wanders. Camels march in single file
+   (`Caravan`): the foremost lays a track that the others follow. Each kind has its pace and way of
    stepping (`paces`): cats, bears, hoofed animals, elephants, big birds, and the apes on their
    knuckles or fists; `kangaroo`s hop. `legs` builds their legs, and `on_foot` the cats and bears
    that also rest. Pythons and boas wind over the ground (`Slither`), each part of the body passing
@@ -1013,7 +1014,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
   are marked and range past their tile, but not into a village.
   The animals of later times roam within the tile they stand in, together if they stand in a group,
-  but for those in a paddock, at the water or at rest. Pythons and boas
+  but for those in a paddock, at the water or at rest. A caravan marches out over the dunes round
+  its tile. Pythons and boas
   slither about their tile, coil up and set off again; theirs are the only skinned meshes
   (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.

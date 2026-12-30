@@ -197277,6 +197277,493 @@
           ]
         }
       ]
+    },
+    {
+      "id": "toronto-crescent-town",
+      "rank": 2180,
+      "group": "toronto-crescent-town",
+      "name": "Crescent Town",
+      "category": "streets, squares & districts",
+      "anchor": [43.696213, -79.293303],
+      "yaw_deg": 82.5,
+      "footprint": {
+        "rect": [296, 184],
+        "spots_m": [
+          [-64.5, -71.5, 25.0],
+          [-64.5, -46.5, 25.0],
+          [-64.5, -21.5, 25.0],
+          [-64.5, 3.5, 25.0],
+          [29.0, -27.4, 25.5],
+          [29.0, -2.1, 25.5],
+          [29.0, 23.1, 25.5],
+          [29.0, 48.4, 25.5],
+          [-8.0, -74.0, 19.9],
+          [12.0, -74.0, 19.9],
+          [-132.0, -66.0, 20.8],
+          [-114.0, -37.0, 20.8],
+          [-97.0, 13.0, 20.8],
+          [-79.0, 42.0, 20.8],
+          [-37.0, 57.0, 20.8],
+          [-8.0, 76.0, 20.8],
+          [-104.0, -24.5, 26.3],
+          [-104.0, 6.5, 26.3],
+          [-17.0, -39.2, 33.9],
+          [-17.0, -1.5, 33.9],
+          [-17.0, 36.2, 33.9],
+          [68.5, 19.0, 23.4],
+          [68.5, 41.0, 23.4],
+          [68.5, 63.0, 23.4]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-crescent-town",
+            "phase": "farm"
+          },
+          "caption": "eighty cows and a very clean dairy, on Walter Massey's model farm",
+          "sources": [
+            "https://torontoplaques-old.pages.dev/Pages/Dentonia_Park_Farm.html (the farm of 1897, the house of 1914, the school from 1933 to 1969)",
+            "https://beachmetro.com/?p=6128 (80 cows, the dairy in the barn, the hundred-room house). Where the buildings stood is not recorded there: the plan is schematic."
+          ],
+          "top_m": 13.1,
+          "spots_m": [
+            [-11.0, 6.5, 73.5]
+          ]
+        },
+        {
+          "from": 1933,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-crescent-town",
+            "phase": "school"
+          },
+          "caption": "a house of a hundred rooms, and Crescent School's boys in all of them",
+          "sources": [
+            "https://torontoplaques-old.pages.dev/Pages/Dentonia_Park_Farm.html (the farm of 1897, the house of 1914, the school from 1933 to 1969)",
+            "https://beachmetro.com/?p=6128 (80 cows, the dairy in the barn, the hundred-room house). Where the buildings stood is not recorded there: the plan is schematic."
+          ],
+          "top_m": 13.1,
+          "spots_m": [
+            [-11.0, 6.5, 73.5]
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-crescent-town"
+          },
+          "caption": "five towers on a hill of their own, where nobody has to cross a road",
+          "sources": [
+            "https://www.skyscrapercenter.com/building/3-massey-square/19146 (37 floors, 108 m; 1 Massey Square 30 floors, 87.2 m; 5 Massey Square 29 floors, 90 m; Crescent Place 28 floors, 85.3 m)",
+            "https://towerrenewal.com/20-2/ (the aerial photograph and the square: high and low blocks, shops and library joined over the road, built from 1969 on)",
+            "https://commons.wikimedia.org/wiki/File:Crescent_Town.jpg (brown brick ends, cream balconies, pale panels)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 108.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-crescent-place",
+      "rank": 2180,
+      "group": "toronto-crescent-town",
+      "name": "Crescent Place",
+      "category": "houses & apartments",
+      "anchor": [43.695325, -79.291197],
+      "yaw_deg": 82.5,
+      "footprint": {
+        "rect": [124, 188],
+        "spots_m": [
+          [9.0, -81.6, 24.5],
+          [9.0, -56.9, 24.5],
+          [9.0, -32.1, 24.5],
+          [9.0, -7.4, 24.5],
+          [-41.0, -0.8, 24.5],
+          [-41.0, 23.8, 24.5],
+          [-41.0, 48.2, 24.5],
+          [-41.0, 72.8, 24.5],
+          [49.0, -1.6, 10.6],
+          [49.0, 9.1, 10.6],
+          [49.0, 19.9, 10.6],
+          [49.0, 30.6, 10.6],
+          [49.0, 41.4, 10.6],
+          [49.0, 52.1, 10.6],
+          [49.0, 62.9, 10.6],
+          [49.0, 73.6, 10.6],
+          [9.0, 20.8, 36.7],
+          [9.0, 56.2, 36.7]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-crescent-place"
+          },
+          "caption": "two towers and a long block round a garden",
+          "sources": [
+            "https://www.skyscrapercenter.com/building/3-massey-square/19146 (37 floors, 108 m; 1 Massey Square 30 floors, 87.2 m; 5 Massey Square 29 floors, 90 m; Crescent Place 28 floors, 85.3 m)",
+            "https://towerrenewal.com/20-2/ (the aerial photograph and the square: high and low blocks, shops and library joined over the road, built from 1969 on)",
+            "https://commons.wikimedia.org/wiki/File:Crescent_Town.jpg (brown brick ends, cream balconies, pale panels)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 85.3
+        }
+      ],
+      "part_of": "toronto-crescent-town"
+    },
+    {
+      "id": "toronto-crescent-town-walkway",
+      "rank": 2180,
+      "group": "toronto-crescent-town",
+      "name": "Walkway to Victoria Park station",
+      "category": "engineering",
+      "anchor": [43.694667, -79.29001],
+      "yaw_deg": 82.5,
+      "footprint": {
+        "rect": [94, 20],
+        "spots_m": [
+          [-41, -2, 8],
+          [-17, 5, 3],
+          [1, 5, 3],
+          [30, 5, 4]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-crescent-town-walkway"
+          },
+          "caption": "a roofed walk over the avenue to the subway",
+          "sources": [
+            "https://towerrenewal.com/20-2/ (the aerial photograph and the square: high and low blocks, shops and library joined over the road, built from 1969 on)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 7.4
+        }
+      ],
+      "part_of": "toronto-crescent-town"
+    },
+    {
+      "id": "toronto-carpet-factory",
+      "rank": 2181,
+      "group": "toronto-liberty-village",
+      "name": "Toronto Carpet Factory, Liberty Village",
+      "category": "engineering",
+      "anchor": [43.638434, -79.425089],
+      "yaw_deg": 73.5,
+      "footprint": {
+        "rect": [126, 200],
+        "spots_m": [
+          [-31.5, -46.4, 14.8],
+          [-31.5, -31.2, 14.8],
+          [-31.5, -16.0, 14.8],
+          [-31.5, -0.8, 14.8],
+          [-31.5, 14.4, 14.8],
+          [-31.5, 29.6, 14.8],
+          [-31.5, 44.8, 14.8],
+          [-31.5, 60.0, 14.8],
+          [-31.5, 75.2, 14.8],
+          [-31.5, 90.4, 14.8],
+          [1.5, -53.4, 17.0],
+          [1.5, -36.1, 17.0],
+          [1.5, -18.9, 17.0],
+          [1.5, -1.6, 17.0],
+          [1.5, 15.6, 17.0],
+          [1.5, 32.9, 17.0],
+          [1.5, 50.1, 17.0],
+          [1.5, 67.4, 17.0],
+          [-26.2, -74.5, 25.7],
+          [1.5, -74.5, 25.7],
+          [29.2, -74.5, 25.7],
+          [31.0, -46.2, 15.3],
+          [31.0, -30.8, 15.3],
+          [31.0, -15.2, 15.3],
+          [31.0, 0.2, 15.3]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-carpet-factory"
+          },
+          "caption": "three hundred weavers, one tall chimney and a great deal of fluff",
+          "sources": [
+            "https://www.doorsopenontario.on.ca/toronto/toronto-carpet-factory (in use by 1899, round a yard and a powerhouse)",
+            "https://commons.wikimedia.org/wiki/File:Toronto_Carpet_Factory_(37833271784).jpg (the six floors on Mowat Avenue, the arches and the bridge). Heights are counted from the floors in the photographs.",
+            "https://libertyvillagebia.com/?p=34 (the works of each firm and what they became)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 43.0
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-carpet-factory"
+          },
+          "caption": "the looms are gone. The people on every floor now have laptops",
+          "sources": [
+            "https://www.toronto.ca/legdocs/mmis/2026/pb/bgrd/backgroundfile-286112.pdf (closed in 1976; offices from 1995)",
+            "https://commons.wikimedia.org/wiki/File:Toronto_Carpet_Factory_(37833271784).jpg (the six floors on Mowat Avenue, the arches and the bridge). Heights are counted from the floors in the photographs.",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 43.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-toy-factory",
+      "rank": 2182,
+      "group": "toronto-liberty-village",
+      "name": "Toy Factory, Liberty Village",
+      "category": "engineering",
+      "anchor": [43.63912, -79.418929],
+      "yaw_deg": 73.5,
+      "footprint": {
+        "rect": [120, 92],
+        "spots_m": [
+          [-44.5, -35.4, 17.0],
+          [-44.5, -18.2, 17.0],
+          [-44.5, -1.0, 17.0],
+          [-44.5, 16.2, 17.0],
+          [-44.5, 33.4, 17.0],
+          [-18.0, -34.0, 17.4],
+          [-18.0, -14.0, 17.4],
+          [-18.0, 6.0, 17.4],
+          [6.5, 16.5, 30.8],
+          [37.5, 16.5, 30.8]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-toy-factory"
+          },
+          "caption": "cardboard boxes by the million, from Hinde and Dauch",
+          "sources": [
+            "https://acotoronto.ca/building.php?ID=3830 (built for the Hinde and Dauch Paper Company; no year given, so 1912 is a guess)",
+            "https://libertyvillagebia.com/?p=34 (the works of each firm and what they became)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 41.25
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-toy-factory"
+          },
+          "caption": "Irwin Toy works here. The boxes have toys in them now",
+          "sources": [
+            "https://acotoronto.ca/building.php?ID=3830 (Irwin Toy's factory; the year it moved in is approximate)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 41.25
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-toy-factory",
+            "phase": "lofts"
+          },
+          "caption": "lofts for people who used to want the toys",
+          "sources": [
+            "https://acotoronto.ca/building.php?ID=3830 (made into lofts in 2006 to 2008)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 41.25
+        }
+      ]
+    },
+    {
+      "id": "toronto-inglis-works",
+      "rank": 2183,
+      "group": "toronto-liberty-village",
+      "name": "Liberty Market",
+      "category": "engineering",
+      "anchor": [43.638256, -79.418278],
+      "yaw_deg": 73.5,
+      "footprint": {
+        "rect": [146, 102],
+        "spots_m": [
+          [-46.2, 0.0, 55.5],
+          [5.2, 0.0, 55.5],
+          [41.0, 35.0, 18.2],
+          [61.0, 35.0, 18.2]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-inglis-works"
+          },
+          "caption": "John Inglis makes boilers here, and steam engines for ships",
+          "sources": [
+            "https://libertyvillagebia.com/?p=34 (the works of each firm and what they became)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings. The chimney is an estimate."
+          ],
+          "top_m": 46.0
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-inglis-works"
+          },
+          "caption": "the Bren gun works. Its most famous worker is Ronnie, the Bren Gun Girl",
+          "sources": [
+            "https://thecanadianencyclopedia.ca/en/article/veronica-foster (Veronica Foster, on the Bren gun line of John Inglis Company in 1941)",
+            "https://libertyvillagebia.com/?p=34 (the works of each firm and what they became)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 46.0
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-inglis-works"
+          },
+          "caption": "no more guns. The same people make washing machines",
+          "sources": [
+            "https://en.wikipedia.org/wiki/John_Inglis_and_Company (household appliances after the war)",
+            "https://libertyvillagebia.com/?p=34 (the works of each firm and what they became)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 46.0
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-inglis-works",
+            "phase": "market"
+          },
+          "caption": "shops and lunch, under the old saw-tooth roof",
+          "sources": [
+            "https://www.toronto.ca/legdocs/mmis/2026/pb/bgrd/backgroundfile-286112.pdf (the market opened in 2005 in the Bren gun works)",
+            "https://commons.wikimedia.org/w/index.php?search=%22Liberty+Market%22+Toronto&title=Special:MediaSearch&type=image (the covered street and the sign)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-central-prison-chapel",
+      "rank": 2184,
+      "group": "toronto-liberty-village",
+      "name": "Central Prison Chapel, Liberty Village",
+      "category": "religious sites",
+      "anchor": [43.638775, -79.414469],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [24, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1877,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-central-prison-chapel"
+          },
+          "caption": "built by the prisoners who had to sit in it",
+          "sources": [
+            "https://www.heritagetrust.on.ca/oha/details/file?id=2108 (rectangular plan, hip roof, round-headed windows)",
+            "https://en.wikipedia.org/wiki/Toronto_Central_Prison_Chapel (built in 1877 by the prison's inmates)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 13.6
+        },
+        {
+          "from": 1920,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-central-prison-chapel",
+            "phase": "alone"
+          },
+          "caption": "the prison has gone. The chapel stayed behind",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Toronto_Central_Prison_Chapel (the last building of the Central Prison)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines, and the floors of the smaller buildings"
+          ],
+          "top_m": 13.6
+        }
+      ]
     }
   ]
 }

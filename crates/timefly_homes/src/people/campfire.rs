@@ -195,6 +195,7 @@ fn seated(style: &Style, folk: Folk, seats: &[Seat], k: usize, dice: &mut Dice) 
             .then(|| listener(seats, k))
             .flatten(),
         chopsticks: false,
+        news: None,
         pot: srgb(style.pot),
     };
     Person::new(&Who { seed, look, dress }, &scene)

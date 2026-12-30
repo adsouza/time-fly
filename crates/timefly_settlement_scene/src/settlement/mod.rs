@@ -35,6 +35,7 @@ pub use timefly_settlement::kits;
 mod livestock;
 mod mapped_roofs;
 mod marina;
+mod newspapers;
 mod oilfields;
 mod patterns;
 pub mod playgrounds;
@@ -177,7 +178,10 @@ impl Plugin for SettlementPlugin {
                     .before(crate::scene::obstacles::ObstacleSystems),
             )
             .init_resource::<kiosks::KioskScreens>()
-            .add_systems(Update, (ads::print_sheet, courts::players::sound))
+            .add_systems(
+                Update,
+                (ads::print_sheet, courts::players::sound, newspapers::print),
+            )
             .add_systems(
                 PostUpdate,
                 (

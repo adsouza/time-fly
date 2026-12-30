@@ -240,6 +240,20 @@ impl Step {
         give: 0.03,
         ..Step::HOOVED
     };
+    /// A camel's: it paces, the legs of a side together, on soft pads that spread flat on the
+    /// sand, and rolls from side to side like a ship.
+    pub const CAMEL: Step = Step {
+        duty: 0.66,
+        lag: 0.05,
+        lift: 0.09,
+        roll: 0.2,
+        fold: 0.55,
+        rock: 0.04,
+        sink: 0.02,
+        give: 0.05,
+        tread: Tread::Pad,
+        ..Step::HOOVED
+    };
     /// An elephant's: long, stiff and level.
     pub const PILLARS: Step = Step {
         duty: 0.7,

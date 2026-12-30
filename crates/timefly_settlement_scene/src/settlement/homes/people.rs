@@ -9,6 +9,7 @@ use timefly_homes::people::{CUTS, Noise, Person, Shape};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
 use timefly_shell::render_origin::RenderOrigin;
+use timefly_shell::scene::NewsPage;
 
 /// How far off (m) they are drawn: nobody sees farther into a room.
 const DRAWN_M: f32 = 45.0;
@@ -21,6 +22,7 @@ pub(super) fn at_home(
 ) -> Looks {
     Looks {
         paint: paints.add(lit(person.light)),
+        words: paints.add(lit(person.light)),
         layers,
         range: VisibilityRange::abrupt(0.0, DRAWN_M),
         hushed_db: 0.0,
@@ -32,6 +34,8 @@ pub(super) fn at_home(
 #[derive(Clone)]
 pub(in crate::settlement) struct Looks {
     pub paint: Handle<PersonMaterial>,
+    /// The same, for the words of what they read: they go on it once they are printed.
+    pub words: Handle<PersonMaterial>,
     pub layers: RenderLayers,
     pub range: VisibilityRange,
     /// How much (dB, at most 0) of the noise of their work the glass before them keeps in.
@@ -128,6 +132,17 @@ pub(in crate::settlement) fn seat(
         }
         drawn.push(entity);
         parts.push((entity, part));
+    }
+    if let Some(words) = &shape.words {
+        let mesh = Mesh3d(meshes.add(words.mesh.clone()));
+        let place = Part::Held.place(person, 0.0);
+        let page = (NewsPage(words.press), MeshMaterial3d(looks.words));
+        let entity = commands
+            .spawn((mesh, place, look, ChildOf(still)))
+            .insert(page)
+            .id();
+        parts.push((entity, Part::Held));
+        drawn.push(entity);
     }
     drawn.push(still);
     if !looks.shaded {

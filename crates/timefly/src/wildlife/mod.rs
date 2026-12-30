@@ -451,9 +451,13 @@ fn populate(
         let Some(herd) = herds.in_tile(centre, half) else {
             continue;
         };
-        // A herd that is met here roams past the tile.
+        // A herd that is met here roams past the tile, and so does a caravan.
+        let seed = survey::tile_seed(tile.key.ix, tile.key.iz);
+        let caravan = || desert::may_have_caravan(&view.grid, centre, seed);
         let mut rect = tile.key.rect();
-        if let Some(home_m) = sightings.herd_in(centre, half) {
+        if let Some(home_m) = (sightings.herd_in(centre, half))
+            .or_else(|| caravan().then_some(timefly_wildlife::roam::MARCH_M))
+        {
             rect.min_m = rect.min_m.map(|m| m - home_m);
             rect.size_m += 2. * home_m;
         }
@@ -494,7 +498,7 @@ fn populate(
         };
         let survey = survey::Survey {
             half,
-            seed: survey::tile_seed(tile.key.ix, tile.key.iz),
+            seed,
             plants: &tile.plants,
             field: field.as_deref(),
             marked,
@@ -506,6 +510,7 @@ fn populate(
         };
         let mut placements = survey::decide(&survey);
         let penned = !survey.penned.is_empty();
+        roaming::march(&mut commands, &setting, &mut placements);
         if !penned {
             roaming::gather(&mut commands, &setting, &mut placements);
         }
@@ -826,7 +831,7 @@ fn animate(
         if let Some([neck, head]) = figure.and_then(|f| f.nod(alert)) {
             let swing = match pose.motion {
                 Motion::Neck => neck,
-                Motion::Head(..) | Motion::Blink(_) | Motion::Ear(..) => head,
+                Motion::Head(..) | Motion::Blink(_) | Motion::Ear(..) | Motion::Chew(_) => head,
                 _ => Swing::REST,
             };
             t.translation += t.rotation * swing.shift * pose.scale;

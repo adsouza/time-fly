@@ -4,11 +4,11 @@
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb};
+use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb, roll};
 
 use super::dress::{dress, folk};
 use super::furs;
-use super::pose::{CHILD, Person, Scene, Shape, Who};
+use super::pose::{CHILD, News, Person, Prop, Scene, Shape, Who};
 use super::{Doing, Perch, To};
 use crate::furnish::Furniture;
 use crate::patch::{Patch, Stand, Surface, Tint, flat};
@@ -24,6 +24,10 @@ const MOST: usize = 3;
 /// there were books in ordinary homes.
 const GAMES_FROM: YearCe = YearCe(1965.0);
 const BOOKS_FROM: YearCe = YearCe(1700.0);
+/// The share of the grown-ups who read that have a newspaper, once there are any, and from when on
+/// some were small.
+const NEWS: f32 = 0.6;
+const TABLOIDS_FROM: YearCe = YearCe(1900.0);
 /// How far (m) before a set someone sits on the floor with a game.
 const NEAR_SET_M: f32 = 1.75;
 /// The nearest that two people are to each other (m).
@@ -81,15 +85,21 @@ pub(crate) fn household(
             continue;
         }
         let who = person(&mut dice, folk, style, chance.doing);
-        let scene = Scene {
+        let mut scene = Scene {
             at: laid(furniture, &chance, who.look),
             to: chance.to,
             doing: chance.doing,
             sees: chance.sees,
             chopsticks: chopsticks(style),
             pot: srgb(style.pot),
+            news: news(style, &who, false),
         };
-        let (one, shape) = Person::new(&who, &scene);
+        let (mut one, mut shape) = Person::new(&who, &scene);
+        // A newspaper takes more room than a book.
+        if one.held == Some(Prop::Newspaper) && !fits(home, furniture, &chance, &one) {
+            scene.news = None;
+            (one, shape) = Person::new(&who, &scene);
+        }
         let near = |(_, other, _): &(Chance, Person, Shape)| {
             let apart = one.solid.centre - other.solid.centre;
             apart.xz().length() < APART_M && apart.y.abs() < 1.5
@@ -230,6 +240,19 @@ fn doings(to: To, faces_set: bool, style: &Style, night: f32) -> Vec<(Doing, f32
         | To::Wheel { .. } => {}
     }
     out
+}
+
+/// The newspaper that `who` would rather read than a book. The big ones are only for home, where
+/// nobody sits right beside the reader.
+pub(super) fn news(style: &Style, who: &Who, abroad: bool) -> Option<News> {
+    let press = style.press.filter(|_| lettered(style))?;
+    let grown = who.look.build != Build::Child;
+    let small = abroad || (style.year >= TABLOIDS_FROM && roll(who.seed, 83) < 0.35);
+    (grown && roll(who.seed, 82) < NEWS).then_some(News {
+        press,
+        year: style.year,
+        tabloid: small,
+    })
 }
 
 /// Whether ordinary homes of its tradition had books by [`BOOKS_FROM`].
@@ -387,13 +410,20 @@ fn volumes(chance: &Chance, one: &Person) -> Vec<[Vec3; 2]> {
             ],
         ],
     };
+    // What they hold open before them.
+    let news = (one.held == Some(Prop::Newspaper)).then(|| {
+        let hands = one.hands(0.0);
+        let [low, high] = [-0.24, 0.27].map(|y| Vec3::Y * y);
+        [hands[0] + low, hands[1] + high + Vec3::X * 0.12]
+    });
+    let own = own.into_iter().chain(news);
     let corners = |[a, b]: [Vec3; 2]| {
         (0..8).map(move |k| {
             let pick = |i: usize| if k >> i & 1 == 0 { a[i] } else { b[i] };
             one.at * Vec3::new(pick(0), pick(1), pick(2))
         })
     };
-    own.into_iter().map(|b| around(corners(b))).collect()
+    own.map(|b| around(corners(b))).collect()
 }
 
 /// The hump of whoever is under the covers.

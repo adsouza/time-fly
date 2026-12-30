@@ -4,7 +4,9 @@ use super::{Figure, Mover, Party, Range, STEP_S, Stood, goes_in_herds, way};
 use crate::cenozoic::{self, Species};
 use crate::limbs::{Limb, limbs};
 use crate::modern::{self, Animal};
-use crate::{BROWSER, HORNED, PLATED, browser, dinosaur, early, grazers, herds, kangaroo, on_foot};
+use crate::{
+    BROWSER, HORNED, PLATED, browser, desert, dinosaur, early, grazers, herds, kangaroo, on_foot,
+};
 use bevy_math::{DVec2, DVec3, Vec3, Vec3Swizzles};
 
 /// The legs of the model of `kind`.
@@ -14,6 +16,7 @@ pub(super) fn legs_of(kind: usize) -> Vec<Limb> {
         HORNED => grazers::horned(),
         PLATED => grazers::plated(),
         k if dinosaur(k).is_some() => dinosaur(k).unwrap(),
+        k if desert::is_camel(k) => desert::camel(k > desert::BASE),
         k if k >= on_foot::BASE => {
             let mut models = on_foot::models().into_iter();
             models.nth(k - on_foot::BASE).unwrap()

@@ -70,6 +70,14 @@ impl Cabin {
         p.clamp(self.low + clear, self.high - clear)
     }
 
+    /// The middles of its doorways on one `side` (1 its right, -1 its left), `out` metres before
+    /// them.
+    pub fn doorways(&self, side: f32, out: f32) -> impl Iterator<Item = Vec3> + use<> {
+        let z = side * (self.side_m + out);
+        let doors = self.doors.iter();
+        doors.map(move |&x| Vec3::new(x, DOOR_M / 2.0, z))
+    }
+
     /// Its floor, roof, ends and sides, with the doors of the side `open` (1 its right, -1 its
     /// left) gone.
     pub fn blocks(&self, open: Option<f32>) -> Vec<Block> {
@@ -128,6 +136,11 @@ mod tests {
             };
             for &door in cabin.doors {
                 assert!(across(&open, door, 2.5), "{stock:?} {door}");
+                assert!(
+                    cabin
+                        .doorways(1.0, 0.1)
+                        .any(|p| free(&open, p) && p.x == door)
+                );
                 assert!(!across(&open, door, -2.5) && !across(&shut, door, 2.5));
                 assert!(!across(&open, door + 1.2, 2.5));
             }

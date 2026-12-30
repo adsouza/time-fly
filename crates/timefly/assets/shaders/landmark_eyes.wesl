@@ -3,7 +3,9 @@
 // steady size on screen, turned to the viewer. The mesh's tag says how strongly each shows. A mine
 // has a black spade for its eye, and the arrow bounces over it, pointing down. A canal to dive into
 // has a blue eye, and its arrow points down at the water. Over a famous wreck a tiny ship floats, over
-// sculpture on the bed a tiny statue stands, and the arrow bounces over it, pointing down.
+// sculpture on the bed a tiny statue stands, and the arrow bounces over it, pointing down. Over a
+// subway stair hangs a train on a plate, and the arrow bounces beneath it, pointing down the stair;
+// in the open door of a train the first arrow stands alone, as large as life.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag};
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
@@ -11,6 +13,7 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 import package::ship::draw_ship;
 import package::spade::draw_spade;
 import package::statue::draw_statue;
+import package::train::draw_train;
 
 struct EyeLook {
     // x: the eye's half width (logical pixels at 720 lines) from afar, and y: near by; z: the
@@ -19,7 +22,14 @@ struct EyeLook {
     // x: the arrow's bounces a second; y: its turns through the spectrum a second; z: how
     // strongly both show, whatever their tags; w: unused.
     pace: vec4<f32>,
+    // As `size`, for the train over a subway stair.
+    train: vec4<f32>,
 }
+
+// Half the width (m) of the arrow in a train's door, and the most it takes (logical pixels at 720
+// lines) as the viewer comes up to it.
+const DOOR_ARROW_M: f32 = 0.3;
+const DOOR_ARROW_PX: f32 = 56.0;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> look: EyeLook;
 
@@ -42,6 +52,8 @@ struct Billboard {
     @location(5) @interpolate(flat) ship: f32,
     // 1 for the statue over sculpture and its arrow.
     @location(6) @interpolate(flat) statue: f32,
+    // 1 for the train over a subway stair and its arrow.
+    @location(7) @interpolate(flat) train: f32,
 }
 
 @vertex
@@ -53,10 +65,13 @@ fn vertex(v: Vertex) -> Billboard {
     let water = f32((tag >> 17u) & 1u);
     let ship = f32((tag >> 18u) & 1u);
     let statue = f32((tag >> 19u) & 1u);
+    let train = f32((tag >> 20u) & 1u);
+    let door = f32((tag >> 21u) & 1u);
     let is_arrow = v.corner.z > 0.5;
-    let shows = look.pace.z * select(eye_shows, eye_shows * arrow_shows, is_arrow);
+    // An arrow in a door has nothing over it.
+    let shows = look.pace.z * select(eye_shows * (1.0 - door), eye_shows * arrow_shows, is_arrow);
     if shows <= 0.002 {
-        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade, water, ship, statue);
+        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade, water, ship, statue, train);
     }
     var p = get_world_from_local(v.instance)[3].xyz;
     let range_m = distance(p, view.world_position);
@@ -64,26 +79,35 @@ fn vertex(v: Vertex) -> Billboard {
     p = mix(p, view.world_position, 0.008);
     let clip = position_world_to_clip(p);
 
-    let grown = 1.0 - smoothstep(look.size.w, look.size.z, range_m);
+    let size = mix(look.size, look.train, train);
+    let grown = 1.0 - smoothstep(size.w, size.z, range_m);
     let viewport = view.viewport.zw;
     let pixel = min(viewport.x, viewport.y) / 720.0;
-    let radius = mix(look.size.x, look.size.y, grown) * pixel;
+    // An arrow in a door is part of the scene, and its size the scene's.
+    let lifelike = DOOR_ARROW_M * view.clip_from_view[1][1] * 0.5 * viewport.y / max(clip.w, 0.01);
+    let radius = mix(
+        mix(size.x, size.y, grown) * pixel,
+        min(lifelike, DOOR_ARROW_PX * pixel),
+        door,
+    );
     // The eye rises as its arrow comes, to leave it room above the ground. A spade stands on its
     // tip, and its arrow comes over it.
     // An arrow over water stands on its tip.
-    // A ship floats, its waterline on the sea. A statue stands on its block.
+    // A ship floats, its waterline on the sea. A statue stands on its block. A train is taller than
+    // an eye, and hangs higher.
     let over = max(max(spade, statue), ship);
-    let lift = mix(2.35 * arrow_shows, mix(1.0, 0.56, ship), over) + 1.2 * water;
+    let lift = mix(2.35 * arrow_shows, mix(1.0, 0.56, ship), over) + 1.2 * water + 1.65 * train;
     var offset = v.corner.xy * radius + vec2<f32>(0.0, radius * lift);
     if is_arrow {
         // Falling and rebounding, like a ball: quick at the foot, slow at the top, just short
         // of the eye, or of the spade's grip, the ship's funnels or the statue's hands.
         let bounce = abs(sin(3.14159265 * globals.time * look.pace.x));
-        let foot = mix(-2.35, mix(2.2, 1.85, ship), over);
-        offset = v.corner.xy * radius * 1.1 + vec2<f32>(0.0, radius * (lift + foot + 0.7 * bounce));
+        let foot = mix(-2.35 - 0.5 * train, mix(2.2, 1.85, ship), over);
+        let high = mix(lift + foot + 0.7 * bounce, 0.6 * bounce - 0.3, door);
+        offset = v.corner.xy * radius * 1.1 + vec2<f32>(0.0, radius * high);
     }
     let at = clip.xy + 2.0 * clip.w * offset / viewport;
-    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade, water, ship, statue);
+    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade, water, ship, statue, train);
 }
 
 // A colour of the spectrum, `turn` of the way round it (linear).
@@ -166,7 +190,7 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
     let border = max(0.12, 1.4 * px);
 
     if in.arrow > 0.5 {
-        let up = 1.0 - 2.0 * max(max(in.spade, in.statue), max(in.ship, in.water));
+        let up = 1.0 - 2.0 * max(max(max(in.spade, in.statue), max(in.ship, in.water)), in.train);
         let a = draw_arrow(p, px, border, spectrum(globals.time * look.pace.y), up);
         return vec4<f32>(a.rgb, in.shows * a.a);
     }
@@ -178,6 +202,11 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
 
     if in.statue > 0.5 {
         let s = draw_statue(p, px);
+        return vec4<f32>(s.rgb, in.shows * s.a);
+    }
+
+    if in.train > 0.5 {
+        let s = draw_train(p, px);
         return vec4<f32>(s.rgb, in.shows * s.a);
     }
 

@@ -14,7 +14,7 @@ pub fn kg(kind: usize, scale: f32) -> Option<f32> {
         k if k < cenozoic::BASE => ancient(Ancient::ALL[k])?,
         k if k < modern::BASE => fossil(cenozoic::ALL[k - cenozoic::BASE])?,
         k if horses::is_horse(k) => living(Animal::IcelandicHorse)?,
-        k if k == desert::BASE || k == desert::BASE + 1 => 500.,
+        k if desert::is_camel(k) => 500.,
         k => living(*modern::ALL.get(k - modern::BASE)?)?,
     };
     // A calf half as long is an eighth as heavy.
