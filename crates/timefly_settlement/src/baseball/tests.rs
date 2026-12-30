@@ -4,7 +4,7 @@ use timefly_core::settlement::city::civic::HomePlate;
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_geom::people::figure::LEG_M;
 use timefly_geom::people::motion::ANKLE_M;
-use timefly_geom::people::{Look, Skins};
+use timefly_geom::people::{Logo, Look, Skins};
 
 const STEP_S: f32 = 1.0 / 60.0;
 
@@ -309,6 +309,45 @@ fn nine_are_in_the_field() {
         })
         .count();
     assert!((95..145).contains(&played), "{played} of 200");
+}
+
+/// In a stadium the one team has Tijara Tides' logo on its shirts and the other Megawatt Mogul's,
+/// once there are such shirts, and either may be in the field.
+#[test]
+fn companies_play_in_stadiums() {
+    let on = |k: i32| Diamond {
+        home: DVec2::new(f64::from(k) * 91.0, 12.0),
+        scale: 0.8,
+        ..full()
+    };
+    let mut in_the_field = [0; 2];
+    for k in 0..20 {
+        assert!(on(k).stadium_game(YearCe(1929.0)).is_none());
+        let game = on(k).stadium_game(YearCe(1974.0)).unwrap();
+        assert_eq!(game.size, 1.0);
+        let logos = |at_bat: bool| {
+            let team = game.players.iter().filter(move |p| match p.who.role {
+                Role::Umpire => false,
+                role => (role == Role::Batter) == at_bat,
+            });
+            team.map(|p| p.who.logo().unwrap()).collect::<Vec<_>>()
+        };
+        let (field, bat) = (logos(false), logos(true));
+        assert_eq!((field.len(), bat.len()), (9, BATTERS));
+        assert!(field.iter().all(|l| *l == field[0]) && bat.iter().all(|l| *l == bat[0]));
+        let tides = usize::from(field[0] == Logo::TijaraTides);
+        let other = [Logo::TijaraTides, Logo::MegawattMogul][tides];
+        assert_eq!(
+            (field[0], bat[0]),
+            ([Logo::MegawattMogul, Logo::TijaraTides][tides], other)
+        );
+        in_the_field[tides] += 1;
+    }
+    assert!(in_the_field.iter().all(|n| *n > 3), "{in_the_field:?}");
+    // The others have none.
+    for player in some().flat_map(|g| g.players) {
+        assert_eq!(player.who.logo(), None);
+    }
 }
 
 /// Every shape has all its parts; there are left-handers, and children on youth fields only.

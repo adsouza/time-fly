@@ -196,6 +196,14 @@ const SIDES: usize = 14;
 /// How far up it the middle of what is printed on a shirt is, and how far (m) off the cloth.
 const PRINT_AT: f32 = 0.68;
 const PRINT_M: f32 = 0.0025;
+
+/// Where a picture is printed: on the chest or on the back, and over how much (m) that is worn on
+/// top of the shirt.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Print {
+    pub back: bool,
+    pub over: f32,
+}
 /// How far up it (0 to 1) each of [`Torso::half`] is.
 const AT: [f32; 4] = [0.0, 0.34, 0.66, 0.86];
 
@@ -300,8 +308,8 @@ impl Torso {
         }
     }
 
-    /// A picture on the chest of what is drawn over the `stretch`, as near to that as a print is.
-    pub fn print(&self, l: &mut Layers, paint: (Surface, Rgb), stretch: [f32; 2]) {
+    /// A picture on what is drawn over the `stretch`, as near to that as a print is.
+    pub fn print(&self, l: &mut Layers, paint: (Surface, Rgb), stretch: [f32; 2], on: Print) {
         let [from, to] = stretch;
         let rows = Self::rows(stretch) as f32;
         let tall = self.neck.distance(self.hips);
@@ -315,20 +323,22 @@ impl Torso {
         shares.extend(own.filter(|s| (low + 0.01..high - 0.01).contains(s)));
         shares.push(low);
         // On the flat faces between the trunk's corners, not on the round they stand for.
+        let over = on.over;
+        let (ahead, middle) = if on.back { (-1.0, 0.5) } else { (1.0, 0.0) };
         let on = |share: f32, z: f32| {
             let row = ((share - from) / (to - from) * rows).clamp(0.0, rows);
             let below = row.floor().min(rows - 1.0);
-            let corner = |k: f32, u: f32| self.ring(from + (to - from) * k / rows, u, 0.0, 1.0);
+            let corner = |k: f32, u: f32| self.ring(from + (to - from) * k / rows, u, over, 1.0);
             let up = |u: f32| corner(below, u).lerp(corner(below + 1.0, u), row - below);
-            let side = up(z.signum() / SIDES as f32);
-            let mid = up(0.0);
-            mid.lerp(side, (z / (side.z - mid.z)).abs()) + Vec3::X * PRINT_M
+            let side = up(middle + ahead * z.signum() / SIDES as f32);
+            let mid = up(middle);
+            mid.lerp(side, (z / (side.z - mid.z)).abs()) + Vec3::X * ahead * PRINT_M
         };
         l.combed(paint, [shares.len() - 1, 4], |across, row| {
             let share = shares[row];
             let down = (high - share) / (high - low);
-            // Its right is the wearer's left.
-            let z = half * (2.0 * across - 1.0);
+            // On the chest its right is the wearer's left.
+            let z = ahead * half * (2.0 * across - 1.0);
             (on(share, z), Vec2::new(1.0 - across, down))
         });
     }
