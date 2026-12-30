@@ -30,6 +30,7 @@ if _PKG not in sys.path:
 import itertools
 
 import numpy as np
+import rail_bridges
 from check_railways import check
 from ohm_testbeds import is_test_feature
 from rail_joins import CLASS, MOUTH, START, WORD, U, V, X, Y, join, mark, smooth, unique
@@ -398,6 +399,7 @@ def bake(modern, history, out):
     if not len(today) or not len(past):
         raise ValueError("missing railway data")
     today = connect(today, modern_mouths(), sites)
+    past = np.concatenate([past, rail_bridges.before(today, past, rail_bridges.read())])
     past = connect(past, mouths, sites)
     stats["modern_edges"], stats["dated_edges"] = len(today), len(past)
     tiles, spots, records = cells(np.concatenate([today, past]))
