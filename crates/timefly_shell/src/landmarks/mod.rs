@@ -40,12 +40,15 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::discoveries::watch::visit_margin_m;
 use timefly_core::flight::underground::Cavity;
+use timefly_core::geo::render_to_geo;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::settlement::skins::peoples_at;
 use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::geometry::bathers::{Bather, Fashion};
 use timefly_landmarks::geometry::caulkers::Caulker;
+use timefly_landmarks::geometry::people::Skins;
 use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
 use timefly_landmarks::wheels::{Motion, Wheel};
@@ -884,10 +887,11 @@ fn spawn_drawn_landmark(
         && !shown.bathers.is_empty()
         && let Some(v) = scene
     {
-        let fashion = Fashion::of(v.grid.spec.snapshot.year().0);
+        let (geo, age) = (render_to_geo(v.grid.spec.center), v.grid.spec.snapshot);
+        let look = (Fashion::of(age.year().0), Skins(peoples_at(geo, age)));
         commands
             .entity(e)
-            .insert(Bathers::new(fashion, &shown.bathers));
+            .insert(Bathers::new(look, &shown.bathers));
     }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
     if let Some(wheel) = Wheel::of(&p.stage.params) {

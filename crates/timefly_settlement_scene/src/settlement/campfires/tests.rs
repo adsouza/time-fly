@@ -144,3 +144,35 @@ fn villages_have_no_campfires() {
     }
     assert_eq!(app.world().resource::<Campfires>().sights().count(), 0);
 }
+
+/// In the dark a fire's light on the ground and on its people comes and goes with the flames.
+#[test]
+fn a_fire_flickers_in_the_dark() {
+    let mut app = plains(-19_000);
+    app.insert_resource(Night(1.0));
+    assert!(run_until(&mut app, |w| camp(w).is_some()), "no camp");
+    let middle = camp(app.world()).unwrap();
+    move_to(&mut app, at(middle, 6.0));
+    let burns = |w: &World| w.resource::<Campfires>().sights().count() > 0;
+    assert!(run_until(&mut app, burns), "no fire");
+    // Each time as strong as the middle flame is tall.
+    let mut seen = Vec::new();
+    for _ in 0..12 {
+        std::thread::sleep(Duration::from_millis(40));
+        app.update();
+        let world = app.world_mut();
+        let now = campfire::glow(world.resource::<Time<Virtual>>().elapsed_secs());
+        let mut all = world.query::<(&Glow, &MeshMaterial3d<StandardMaterial>)>();
+        let (glow, ground) = all.iter(world).next().expect("a glow");
+        let light = glow.light.map(|c| c * now);
+        let people = world.resource::<Assets<PersonMaterial>>();
+        let on_them = people.get(&glow.paint).unwrap().extension.light;
+        assert_eq!([on_them.y, on_them.z, on_them.w], light);
+        let materials = world.resource::<Assets<StandardMaterial>>();
+        let on_it = materials.get(&ground.0).unwrap().base_color.to_linear();
+        assert!((on_it.red - GROUND * light[0]).abs() < 1e-5);
+        seen.push(now);
+    }
+    let [low, high] = [f32::min, f32::max].map(|of| seen.iter().copied().fold(1.0, of));
+    assert!(high - low > 0.05, "{seen:?}");
+}

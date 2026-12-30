@@ -249,7 +249,10 @@ impl Sheet {
                 kind,
                 seed: first + k as u64,
             };
-            let who = one.design(Fashion::of([1950, 1974, 1991, 2026][row % 4]));
+            let who = one.design((
+                Fashion::of([1950, 1974, 1991, 2026][row % 4]),
+                Skins::EVERYONE,
+            ));
             let (shape, pose) = (who.shape(), one.pose(who, t));
             let at = self.cell * Vec2::new(column as f32, -(row as f32));
             let place = Transform::from_translation(at.extend(0.0) + Vec3::Y)

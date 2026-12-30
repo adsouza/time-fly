@@ -7,8 +7,8 @@ use bevy_math::prelude::*;
 use super::design::{Design, Fashion, TRUNK_M};
 use super::{Act, Bather};
 use crate::people::figure::{ARM_M, BONES, Elbow, LEG_M};
-use crate::people::roll;
 use crate::people::swimwear::{HIPS_M, SOLE_M};
+use crate::people::{Skins, roll};
 
 /// How fast (m/s) people swim laps, and breaststroke.
 const CRAWL_MPS: f32 = 1.0;
@@ -80,9 +80,9 @@ impl Default for Hold {
 }
 
 impl Bather {
-    /// Who they are, in the swimsuits of the time.
-    pub fn design(&self, fashion: Fashion) -> Design {
-        Design::new(self.kind, fashion, self.seed)
+    /// Who they are, in the swimsuits of the time and of the peoples about.
+    pub fn design(&self, look: (Fashion, Skins)) -> Design {
+        Design::new(self.kind, look, self.seed)
     }
 
     /// 0 to 1, their own.

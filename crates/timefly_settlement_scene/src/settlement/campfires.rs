@@ -36,7 +36,7 @@ use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds};
-use crate::scene::{PlantView, REGION_SUN_LUX, TERRAIN_LAYER};
+use crate::scene::{PlantView, TERRAIN_LAYER};
 
 /// How far (m) from the fly a camp's fire is lit, and how much farther it burns on.
 const LIT_M: f64 = 170.0;
@@ -47,9 +47,9 @@ const FADE_M: std::ops::Range<f32> = 135.0..160.0;
 const LOOK_AGAIN_M: f64 = 8.0;
 /// The company is lit anew once the night has come this much nearer or gone (0 to 1).
 const DUSK: f32 = 0.15;
-/// What a fire lights those about it with in the dark, and how far (m) it reaches.
+/// What a fire lights those about it with in the dark, and how much of that the ground gives back.
 const FIRELIGHT: [f32; 3] = [1.0, 0.56, 0.27];
-const GLOW_M: f32 = 14.0;
+const GROUND: f32 = 0.5;
 
 pub struct CampfiresPlugin;
 
@@ -287,10 +287,46 @@ fn tend(
 #[derive(Component)]
 struct Tongue(usize);
 
-fn burn(time: Res<Time<Virtual>>, mut flames: Query<(&Tongue, &mut Transform)>) {
+/// The light of a fire in the dark, on the ground it lies on. (A region's camera has no clustered
+/// lights, so no lamp can do this.)
+#[derive(Component)]
+struct Glow {
+    /// How bright it usually is, and what its company is drawn in by it.
+    light: [f32; 3],
+    paint: Handle<PersonMaterial>,
+}
+
+/// Has the flames leap, and their light on the ground and on the people with them.
+fn burn(
+    time: Res<Time<Virtual>>,
+    mut flames: Query<(&Tongue, &mut Transform)>,
+    glows: Query<(&Glow, &MeshMaterial3d<StandardMaterial>)>,
+    mut assets: Drawing,
+) {
     let t = time.elapsed_secs();
     for (tongue, mut at) in &mut flames {
         at.scale = campfire::flicker(tongue.0, t);
+    }
+    let now = campfire::glow(t);
+    for (glow, ground) in &glows {
+        let light = glow.light.map(|c| c * now);
+        if let Some(mut paint) = assets.people.get_mut(&glow.paint) {
+            *paint = lit(light);
+        }
+        if let Some(mut ground) = assets.materials.get_mut(&ground.0) {
+            *ground = shine(light);
+        }
+    }
+}
+
+/// What a fire's `light` on the ground is drawn in: it adds to what is there.
+fn shine(light: [f32; 3]) -> StandardMaterial {
+    let [r, g, b] = light.map(|c| GROUND * c);
+    StandardMaterial {
+        base_color: Color::linear_rgb(r, g, b),
+        unlit: true,
+        alpha_mode: AlphaMode::Add,
+        ..default()
     }
 }
 
@@ -303,6 +339,7 @@ fn draw(
     night: f32,
 ) -> Entity {
     let gain = night_gain(night);
+    let light = FIRELIGHT.map(|c| c * gain);
     let root = commands
         .spawn((
             Name::new("Campfire"),
@@ -316,7 +353,7 @@ fn draw(
         paint: if night < DUSK {
             daylit().0
         } else {
-            assets.people.add(lit(FIRELIGHT.map(|c| c * gain)))
+            assets.people.add(lit(light))
         },
         // Nobody reads here.
         words: Handle::default(),
@@ -352,18 +389,15 @@ fn draw(
         ));
     }
     if night >= DUSK {
-        let [r, g, b] = FIRELIGHT;
         commands.spawn((
-            PointLight {
-                color: Color::linear_rgb(r, g, b),
-                // As bright two metres off as the sun is by day, once the eye is used to the dark.
-                intensity: night * REGION_SUN_LUX / gain * 16.0 * std::f32::consts::PI,
-                range: GLOW_M,
-                ..default()
+            Glow {
+                light,
+                paint: looks.paint.clone(),
             },
-            RenderLayers::layer(TERRAIN_LAYER),
-            Transform::from_xyz(0.0, 0.8, 0.0),
-            ChildOf(root),
+            Mesh3d(assets.meshes.add(fire.shine.clone())),
+            MeshMaterial3d(assets.materials.add(shine(light))),
+            NotShadowCaster,
+            shared.clone(),
         ));
     }
     for one in &fire.people {
