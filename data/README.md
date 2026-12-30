@@ -11,7 +11,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/`, `modern-power/` | 1,227 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
-| [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
+| [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 259 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/`, `railways-web/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
