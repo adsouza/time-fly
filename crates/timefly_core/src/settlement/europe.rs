@@ -162,6 +162,13 @@ pub fn town_family(family: &str) -> bool {
     [GEORGIAN_FAMILY, CANAL_FAMILY, TOWN_FAMILY].contains(&family)
 }
 
+/// The share of France's tall town houses under mansards in `year`, the rest under low roofs
+/// of tile or zinc.
+pub fn boulevard_mansards(year: YearCe) -> f64 {
+    let by = |from: f64, to: f64| ((year.0 - from) / (to - from)).clamp(0.0, 1.0);
+    0.2 + 0.25 * by(1650.0, 1800.0) + 0.4 * by(1850.0, 1880.0)
+}
+
 /// How a house is drawn.
 #[derive(Copy, Clone, Debug, PartialEq)]
 struct Look {
@@ -325,7 +332,7 @@ impl TownHouses {
                 )
             }
             Boulevard => {
-                let mansards = 0.2 + 0.25 * by(1650.0, 1800.0) + 0.4 * by(1850.0, 1880.0);
+                let mansards = boulevard_mansards(year);
                 (
                     weighted(
                         &[(mansards, MansardHouse), (1.0 - mansards, TileHouse)],

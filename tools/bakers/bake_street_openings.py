@@ -12,9 +12,12 @@ each pack's street beside an Overture segment of that name and writes its id und
 The map tiles gather many short streets of one class under a single id. Those are told apart
 piece by piece, and a dated piece is written as its id and its first point (`pieces`).
 
-Two more rules hold in each town. A long wide street without a name is a ramp or a ring road
+Two more rules hold in a town that gives their years. A long wide street without a name is a ramp or a ring road
 (`unnamed_wide`); a short one is a crossing. Of a street mapped as two carriageways, the second came with its widening
 (`second_carriageway`).
+
+A town may have its other streets' years in a table of its own (`opened`): Paris's comes from
+Wikidata by `bake_old_paris.py`.
 
 Where OpenHistoricalMap has dated a town's streets (`openhistoricalmap`), a street the avenues
 do not name opens in the first year that map's streets ran along most of it, if that is after the
@@ -220,6 +223,10 @@ def openings(town, release):
         for name in a["names"]
     }
     years, streets, found = {}, defaultdict(list), set()
+    listed = {}
+    if table := town.get("opened"):
+        opened = json.loads((DATA / table).read_bytes())
+        listed = {name: int(year) for year, names in opened.items() for name in names}
 
     def cut(name, lat):
         found.add(name)
@@ -227,7 +234,7 @@ def openings(town, release):
             south, north = a.get("north_of", -90), a.get("south_of", 90)
             if name in a["names"] and south <= lat < north:
                 return a["year"]
-        return None
+        return listed.get(name)
 
     for id_, width, line, middle, pieces in _streets(town["box"]):
         line = metres(line)
@@ -239,12 +246,15 @@ def openings(town, release):
                 if year := cut(_name_of(metres(piece), segments, tree), start[1] / 1e7):
                     years[(id_, *start)] = year
         if name is None and width >= WIDE_M and line.length > CROSSING_M:
-            years[id_] = town["unnamed_wide"]
+            if "unnamed_wide" in town:
+                years[id_] = town["unnamed_wide"]
         elif id_ not in years and name and width >= CARRIAGEWAY_M:
             streets[name].append((id_, line))
     if lost := {n for a in town["avenues"] for n in a["names"]} - found:
         print(f"{town['id']}: no street in the packs is {', '.join(sorted(lost))}")
     second = set()
+    if "second_carriageway" not in town:
+        streets.clear()
     for name, lines in streets.items():
         for id_ in second_carriageways(lines):
             second.add(id_)
