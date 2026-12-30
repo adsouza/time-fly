@@ -467,7 +467,7 @@ hippo's length deep, near a shore. Where a river is shallower, down to 1.6 m, it
 - **Size, pods and breath**: [Wikipedia](https://en.wikipedia.org/wiki/Hippo). They cannot swim or float: they
   [walk and bound along the bottom](https://math.wcupa.edu/sciences-mathematics/biology/fFish/documents/2009JM%20Hippo.pdf)
   (Coughlin and Fish 2009: about half a metre a second, off the bed for much of a stride). The dance is made of
-  those bounds, and of turns, rolls and bows that no hippo was ever filmed at.
+  those bounds, and of turns, rolls and bows that no hippo was ever filmed at. Each dances freestyle, by itself.
 - **Clear water**: a pod's pool is as clear as a spring, so that the dance can be seen, whatever the river round it. Such
   pools are real at [Mzima Springs](https://en.wikipedia.org/wiki/Mzima_Springs) in Kenya, where hippos were filmed under
   water; most of their rivers are muddy.

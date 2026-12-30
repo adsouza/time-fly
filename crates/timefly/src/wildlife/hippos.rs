@@ -2,7 +2,7 @@
 //! in the water, and how they dance on its bed ([`timefly_core::fauna::hippos`]); this looks for
 //! the pods of the tiles near the camera and draws the ones that are near. From above they rest
 //! with their eyes, ears and backs out of the water. Once the fly is a nymph under the water they
-//! sink to the bed and dance, round the nymph if it is in their ring.
+//! sink to the bed and dance, each by itself.
 use super::aquatic::unseen_tiles;
 use super::attention::{Response, Style};
 use super::street_animals::{Reach, drawn_part, fur_or_feathers, point_at_swatches, put};
@@ -41,7 +41,7 @@ const SINKS_S: f64 = 3.5;
 const CLEAR: f64 = 0.45;
 const CLEAR_M: f64 = 0.5;
 const GIVES_WAY_PER_S: f64 = 2.0;
-/// How far (m) round a pod's ring its water is clear.
+/// How far (m) round a pod its water is clear.
 const CLEAR_WATER_M: f64 = 15.0;
 
 pub(super) fn install(app: &mut App) {

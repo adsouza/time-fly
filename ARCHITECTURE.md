@@ -1149,7 +1149,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Earth at the park's middle, so `Ponds::level_m` raises its ducks with it toward the park's ends.
 - **Hippos** (the shell's `wildlife::hippos`): the core's `fauna::hippos` gives each tile of 240 m at
   most one pod in a pool of a lake or a slow river, and each hippo's pose twice over, as a function
-  of the clock: at rest in the water, and dancing on the bed. The shell draws the first from above.
+  of the clock: at rest in the water, and dancing on the bed, each by itself with moves that its
+  own seed picks. The shell draws the first from above.
   Once the fly is the nymph under the water it eases them into the second, on the bed that `Waters`
   tells, and moves them aside for the nymph. It lists the pods' pools in `application::dive`'s
   `ClearPools`, and the dive's step clears the water's murk there, or the dance would be hidden.
