@@ -216,3 +216,44 @@ fn each_falls_is_marked_at_its_own_brink_of_the_time() {
     let far = geo_to_render(latlon_to_geo(0.0, 0.0));
     assert!(near(far, YearsBp(0.0)).next().is_none());
 }
+
+/// Beside Niagara's Horseshoe the river above stood 11 m deep over the face of its own cliff, in
+/// white scraps (2026-12-30).
+#[test]
+fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
+    use crate::region::falls_ground::FallsGround;
+    for f in all() {
+        for mut p in f.ground(YearsBp(0.0), &basis(f)).expect("its ground") {
+            (p.centre, p.yaw_rad) = ([0.0; 2], 0.0);
+            let columns = p.columns as usize;
+            let own = |k: usize, n: u32| (k as f32 - 0.5 * (n - 1) as f32) * p.step_m;
+            let nodes = p.nodes.clone();
+            let ground = FallsGround::new(vec![p.clone()]);
+            for k in (0..nodes.len() - columns).filter(|k| k % columns < columns - 1) {
+                let cell = [k, k + 1, k + columns, k + columns + 1].map(|k| nodes[k]);
+                let deepest = cell
+                    .iter()
+                    .map(|n| (n[0] - p.base_m, NodeWater::unpack(n[1])))
+                    .filter(|(_, water)| water.speed_mps > 0 && water.shown)
+                    .map(|(height, water)| water.level_m - height)
+                    .fold(f32::NEG_INFINITY, f32::max);
+                if deepest == f32::NEG_INFINITY {
+                    continue;
+                }
+                let (u, v) = (own(k % columns, p.columns), own(k / columns, p.rows));
+                for at in [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]] {
+                    let [x, z] = [u + at[0] * p.step_m, v + at[1] * p.step_m];
+                    let Some(water) = ground.water(x, z) else {
+                        continue;
+                    };
+                    assert!(
+                        water.thickness_m <= deepest.max(0.0) + UNDER_LEVEL_M,
+                        "{}: {} m at {x}, {z} beside water {deepest} m deep",
+                        f.id,
+                        water.thickness_m
+                    );
+                }
+            }
+        }
+    }
+}

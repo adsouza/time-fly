@@ -25,6 +25,9 @@ pub fn falls_bin() -> &'static [u8] {
     crate::packed::packed_bytes!("terrain/falls.bin")
 }
 
+/// See `sink_under_brinks`.
+const UNDER_LEVEL_M: f32 = 3.0;
+
 /// The points down a curtain's column.
 pub const PROFILE_POINTS: usize = 12;
 
@@ -249,6 +252,33 @@ impl<'a> Bytes<'a> {
     }
 }
 
+/// Marks the dry nodes of `p` that lie under a brink the baker left out: more than `UNDER_LEVEL_M`
+/// below the river at a node beside them. Else the river stands over them as deep as the cliff is high.
+fn sink_under_brinks(p: &mut FallsPatch) {
+    let (columns, rows) = (p.columns as usize, p.rows as usize);
+    for k in 0..p.nodes.len() {
+        let river = NodeWater::unpack(p.nodes[k][1]);
+        if !river.shown || river.speed_mps == 0 {
+            continue;
+        }
+        let (i, j) = (k % columns, k / columns);
+        for j in j.saturating_sub(1)..=(j + 1).min(rows - 1) {
+            for i in i.saturating_sub(1)..=(i + 1).min(columns - 1) {
+                let node = &mut p.nodes[j * columns + i];
+                let water = NodeWater::unpack(node[1]);
+                if !water.shown && node[0] - p.base_m < river.level_m - UNDER_LEVEL_M {
+                    node[1] = NodeWater {
+                        speed_mps: 0,
+                        shown: true,
+                        ..water
+                    }
+                    .pack();
+                }
+            }
+        }
+    }
+}
+
 /// Each value foretold by its left, upper and upper-left neighbours.
 pub(crate) fn undo_planar(columns: usize) -> impl Fn(&mut [u16]) {
     move |v| {
@@ -386,6 +416,9 @@ impl Falls {
                     }
                 }
             }
+        }
+        for p in &mut out {
+            sink_under_brinks(p);
         }
         Some(out)
     }
