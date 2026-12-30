@@ -2,7 +2,7 @@
 //! region lays on the park's pad.
 
 use crate::prelude::*;
-use timefly_core::landmarks::park_ground::{ROCK_STEP_M, ROCKS, Rocks, hill_m};
+use timefly_core::landmarks::park_ground::{ROCK_STEP_M, ROCKS, Rocks, hill_m, sides_m};
 use timefly_landmarks_kit::EMBED_M;
 use timefly_landmarks_kit::crag::{SCHIST, crag, rough};
 
@@ -16,6 +16,8 @@ const SOLID_M: f32 = 0.45;
 const WORN: f32 = 0.4;
 /// How much (m) the tops of one box's cells may differ.
 const LEVEL_M: f32 = 0.5;
+/// The rock under Balto, from corner to corner: the statue brings its own.
+const BALTO_S: [[f32; 2]; 2] = [[-1449.0, 262.0], [-1435.0, 290.0]];
 
 /// Draws every rock. Far off they are too small to see.
 pub(super) fn lay(m: &mut Model, lod: Lod) {
@@ -24,7 +26,7 @@ pub(super) fn lay(m: &mut Model, lod: Lod) {
     }
     let rocks = &*ROCKS;
     for at in rocks.cells() {
-        let Some(quad) = quad(rocks, at) else {
+        let Some(quad) = quad(rocks, at).filter(|quad| !balto_s(quad)) else {
             continue;
         };
         if lod == Lod::Full {
@@ -38,9 +40,43 @@ pub(super) fn lay(m: &mut Model, lod: Lod) {
             );
         }
     }
+    sides(m, rocks);
     if lod == Lod::Full {
         solid(m, rocks);
     }
+}
+
+/// The sides of the rocks where the ground of a sight is cut into their hill.
+fn sides(m: &mut Model, rocks: &Rocks) {
+    for at in rocks.cells() {
+        let Some(top) = quad(rocks, at) else {
+            continue;
+        };
+        let mid = 0.25 * top.iter().sum::<Vec3>();
+        let deep = Vec3::Y * sides_m([mid.x, mid.z]);
+        if deep.y == 0.0 {
+            continue;
+        }
+        let [i, j] = at.map(i32::from);
+        for (k, beside) in [[i, j - 1], [i + 1, j], [i, j + 1], [i - 1, j]]
+            .into_iter()
+            .enumerate()
+        {
+            if rocks.is_rock(beside.map(|n| n.max(0) as u16)) {
+                continue;
+            }
+            let [a, b] = [top[k], top[(k + 1) % 4]];
+            let out = (0.5 * (a + b) - mid).with_y(0.0);
+            let grey = SCHIST[usize::from(rough(a) > 0.15)];
+            face(m.part(grey), &[a, b, b - deep, a - deep], out);
+        }
+    }
+}
+
+fn balto_s(quad: &[Vec3; 4]) -> bool {
+    let mid = 0.5 * (quad[0] + quad[2]);
+    let [[x0, z0], [x1, z1]] = BALTO_S;
+    (x0..x1).contains(&mid.x) && (z0..z1).contains(&mid.z)
 }
 
 /// A cell's corners in the park's model, which sinks into the ground as every landmark's.
@@ -85,8 +121,8 @@ fn solid(m: &mut Model, rocks: &Rocks) {
             continue;
         };
         let mid = 0.25 * quad.iter().sum::<Vec3>();
-        let ground = hill_m([mid.x, mid.z]);
-        let stands = mid.y - EMBED_M as f32 - ground > SOLID_M;
+        let ground = hill_m([mid.x, mid.z]) - sides_m([mid.x, mid.z]);
+        let stands = mid.y - EMBED_M as f32 - ground > SOLID_M && !balto_s(&quad);
         if let Some(run) = &mut open
             && stands
             && run.from[0] == at[0]

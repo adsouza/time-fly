@@ -78,6 +78,26 @@ impl Rocks {
     }
 }
 
+/// Where a sight's level ground is cut into the hill under a rock beside it, as corners of the park:
+/// Heckscher Playground, the Blockhouse, the Conservatory Garden and the Loeb Boathouse.
+const CUT: [[[f32; 2]; 2]; 4] = [
+    [[-1946.5, -230.5], [-1713.5, -9.5]],
+    [[1903.5, -226.5], [1996.5, -133.5]],
+    [[1479.5, 259.5], [1770.5, 416.5]],
+    [[-900.5, 103.5], [-753.5, 216.5]],
+];
+/// How far (m) the rocks go down there.
+const CUT_M: f32 = 6.0;
+
+/// How far (m) the sides of a rock go down from the hill at a point of the park, so that none hangs
+/// over the ground of a sight.
+pub fn sides_m([x, z]: [f32; 2]) -> f32 {
+    let cut = CUT
+        .iter()
+        .any(|[a, b]| (a[0]..b[0]).contains(&x) && (a[1]..b[1]).contains(&z));
+    if cut { CUT_M } else { 0.0 }
+}
+
 fn node_m(i: usize, j: usize) -> f32 {
     f32::from(FILE[i * ROWS + j]) / 10.0
 }

@@ -198588,6 +198588,107 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-bethesda-terrace",
+      "rank": 2221,
+      "group": "central-park-sights",
+      "name": "Bethesda Terrace and Fountain",
+      "category": "Fountains",
+      "anchor": [
+        40.773972,
+        -73.970966
+      ],
+      "yaw_deg": 16.3,
+      "footprint": {
+        "rect": [
+          140,
+          58
+        ],
+        "clear_m": [
+          130,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5,
+        "cut_m": 0.1,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1873,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "new"
+          },
+          "caption": "an angel blesses the water beside the Lake",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain (Vaux and Mould's terrace, 1859 to 1864; Emma Stebbins's Angel of the Waters, unveiled in 1873; the Minton tiles)",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "dry"
+          },
+          "caption": "the fountain is dry and the terrace is falling apart",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain (dry and vandalized by the 1970s)",
+            "Builder's estimates: the year the water stopped",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "flowing"
+          },
+          "caption": "the first part of the park to be mended, and the water runs again",
+          "top_m": 13.6,
+          "sources": [
+            "https://www.centralparknyc.org/restoration/bethesda-terrace (the fountain back in 1981; the tiles of the ceiling taken down)",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "tiled"
+          },
+          "caption": "the arcade has its painted tile ceiling back",
+          "top_m": 13.6,
+          "sources": [
+            "https://www.centralparknyc.org/restoration/bethesda-terrace (the 15,876 Minton tiles back in 2007)",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        }
+      ]
     }
   ]
 }

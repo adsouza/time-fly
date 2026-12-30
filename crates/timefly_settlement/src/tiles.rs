@@ -766,6 +766,8 @@ pub struct SettlementSource {
     pub terrace_slopes: Arc<[(DVec2, f64)]>,
     /// The outdoor escalators' flights, which stand in place of their mapped footpaths.
     pub escalators: Arc<[timefly_core::transport::aerial::Footprint]>,
+    /// The ground of Central Park's sights, which lay their own paths.
+    pub paved: Arc<[timefly_core::landmarks::Area]>,
     pub rails: Option<Arc<timefly_core::works::RailClearance>>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
@@ -850,6 +852,7 @@ impl SettlementSource {
             canals::quays(&canals::for_region(canals::shipped_courses(), &grid.spec)).into()
         };
         SettlementSource {
+            paved: crate::roads::sights::paved(&works).into(),
             works: Arc::new(works),
             loaded_walls,
             terrace_slopes,

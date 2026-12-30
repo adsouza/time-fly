@@ -475,6 +475,23 @@ impl Model {
         self.parts = combined;
     }
 
+    /// Shifts each colour that is drawn in a second finish by a shade nobody sees, since the passes
+    /// that go by colour ([`Model::meshes`]) need one for each look.
+    pub fn tell_colours_apart(&mut self) {
+        let mut seen = Vec::<(Look, Look)>::new();
+        for (_, look, _) in &mut self.parts {
+            let was = *look;
+            if let Some((_, now)) = seen.iter().find(|(l, _)| *l == was) {
+                *look = *now;
+                continue;
+            }
+            while seen.iter().any(|(_, l)| l.colour == look.colour) {
+                look.colour[2] = look.colour[2].wrapping_add(1).max(1);
+            }
+            seen.push((was, *look));
+        }
+    }
+
     pub fn collide(&mut self, centre: Vec3, size: Vec3) {
         self.colliders.push(Collider {
             shell: None,

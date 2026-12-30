@@ -35,6 +35,7 @@ pub mod ways;
 pub use grades::{Network, paved_m, sidewalks_to_walls};
 pub(crate) mod escalators;
 pub mod freeway;
+pub(crate) mod sights;
 
 #[derive(Clone, Deserialize)]
 pub struct Road {
@@ -973,6 +974,7 @@ impl Road {
                     vec![(a, b)]
                 };
                 let segments = escalators::beside(self.path, segments, &source.escalators);
+                let segments = sights::outside(segments, &source.paved);
                 for (a, b) in segments {
                     if duplicates(prior, a, b) {
                         continue;

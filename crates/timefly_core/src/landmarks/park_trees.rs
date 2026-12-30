@@ -1,8 +1,14 @@
 //! Parks whose trees are placed one by one rather than scattered: where each stands, in the
 //! park's model space. They come from `tools/bakers/bake_park_trees.py`.
 
-use super::{park_ground, vista_rock};
+use super::table::{self, Entry};
+use super::{park_ground, park_mall, vista_rock};
+use bevy_math::{Rot2, Vec2};
 use serde::Deserialize;
+use std::sync::LazyLock;
+
+/// The scene group of the landmarks that stand in Central Park, each on ground of its own.
+pub const CENTRAL_PARK_SIGHTS: &str = "central-park-sights";
 
 /// A park with a table of its trees.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -42,8 +48,23 @@ impl TreeMap {
             // Half-metres.
             [i16::from_le_bytes([a, b]), i16::from_le_bytes([c, d])].map(|v| f32::from(v) / 2.0)
         });
-        let bare = |at| vista_rock::bare(at) || park_ground::ROCKS.at(at);
-        spots.filter(move |&at| self != Self::CentralPark || !bare(at))
+        let bare = |at| {
+            vista_rock::bare(at)
+                || park_ground::ROCKS.at(at)
+                || SIGHTS.iter().any(|sight| sight.clears(at.into()))
+        };
+        let central = self == Self::CentralPark;
+        let elms = central.then(park_mall::elms).into_iter().flatten();
+        spots.filter(move |&at| !central || !bare(at)).chain(elms)
+    }
+
+    /// How broad the crown of the tree at `at` is next to those of the park's others.
+    pub fn crown(self, at: [f32; 2]) -> f32 {
+        if self == Self::CentralPark && park_mall::is_elm(at) {
+            park_mall::CROWN
+        } else {
+            1.0
+        }
     }
 
     /// How far (m) the hills lift the ground at `at` over the level park.
@@ -60,6 +81,57 @@ impl TreeMap {
             Self::CentralPark => vista_rock::lift_m(at),
             _ => 0.0,
         }
+    }
+}
+
+/// The ground a sight of Central Park keeps clear of trees, in the park's model space.
+struct Sight {
+    centre: Vec2,
+    /// From the park's axes to its own.
+    turn: Rot2,
+    half: Vec2,
+    /// Clear circles (`along, across, radius`) in place of the rectangle.
+    spots: Vec<[f32; 3]>,
+}
+
+static SIGHTS: LazyLock<Vec<Sight>> = LazyLock::new(|| {
+    let entries = &table::shipped().entries;
+    let Some(park) = entries.iter().find(|e| e.id == park_ground::PARK) else {
+        return Vec::new();
+    };
+    // Metres to a degree of latitude, as the table of the trees was laid out.
+    const DEGREE_M: [f64; 2] = [111_195.0, 111_320.0];
+    // Seneca Village went before the first tree was planted.
+    let stands = |e: &&Entry| e.stages.last().is_some_and(|s| s.state.has_footprint());
+    let sights = entries.iter().filter(|e| e.group == CENTRAL_PARK_SIGHTS);
+    let sights = sights.filter(stands);
+    sights
+        .map(|e| {
+            let [north, east] = [
+                (e.anchor[0] - park.anchor[0]) * DEGREE_M[0],
+                (e.anchor[1] - park.anchor[1]) * DEGREE_M[1] * park.anchor[0].to_radians().cos(),
+            ];
+            let yaw = park.yaw_deg.to_radians() as f32;
+            let [length, width] = e.footprint.cleared();
+            let spots = e.footprint.spots_m.iter().flatten();
+            Sight {
+                centre: Rot2::radians(-yaw) * Vec2::new(north as f32, east as f32),
+                turn: Rot2::radians(yaw - e.yaw_deg.to_radians() as f32),
+                half: 0.5 * Vec2::new(length as f32, width as f32),
+                spots: spots.map(|spot| spot.map(|m| m as f32)).collect(),
+            }
+        })
+        .collect()
+});
+
+impl Sight {
+    fn clears(&self, at: Vec2) -> bool {
+        let p = self.turn * (at - self.centre);
+        if self.spots.is_empty() {
+            return p.abs().cmple(self.half).all();
+        }
+        let near = |&[x, z, r]: &[f32; 3]| p.distance_squared(Vec2::new(x, z)) < r * r;
+        self.spots.iter().any(near)
     }
 }
 
@@ -81,15 +153,16 @@ mod tests {
     #[test]
     fn trees_stand_in_their_park_and_off_its_waters_and_meadows() {
         for (id, map, count) in [
-            ("central-park", TreeMap::CentralPark, 17_973),
-            ("el-retiro", TreeMap::ElRetiro, 600),
-            ("hyde-park", TreeMap::HydePark, 2_600),
-            ("lumphini-park", TreeMap::LumphiniPark, 3_600),
-            ("patterson-park-boat-lake", TreeMap::PattersonPark, 200),
-            ("sanfrancisco-palace-lagoon", TreeMap::PalaceLagoon, 79),
+            // Its sights keep some hundreds off.
+            ("central-park", TreeMap::CentralPark, 17_000..17_974),
+            ("el-retiro", TreeMap::ElRetiro, 600..601),
+            ("hyde-park", TreeMap::HydePark, 2_600..2601),
+            ("lumphini-park", TreeMap::LumphiniPark, 3_600..3601),
+            ("patterson-park-boat-lake", TreeMap::PattersonPark, 200..201),
+            ("sanfrancisco-palace-lagoon", TreeMap::PalaceLagoon, 79..80),
         ] {
             let trees: Vec<[f32; 2]> = map.trees().collect();
-            assert_eq!(trees.len(), count, "{id}");
+            assert!(count.contains(&trees.len()), "{id}: {}", trees.len());
             let entry = shipped().entries.iter().find(|e| e.id == id);
             // A water that is gone today has trees where it was.
             let today = entry.unwrap().stages.last().unwrap().params.clone();

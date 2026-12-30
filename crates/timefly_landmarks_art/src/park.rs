@@ -194,6 +194,7 @@ fn planted(
             hill_m: params.trees.map_or(0.0, |map| map.hill_m(p.into())),
             lift_m: params.trees.map_or(0.0, |map| map.lift_m(p.into())),
             crown_r_m: CROWN_M
+                * params.trees.map_or(1.0, |map| map.crown(p.into()))
                 * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0)),
             // Mix index bits into the upper seed bits so `ScatterInstance::shape`
             // (which shifts right by 12) spreads trees across all variants.
@@ -566,7 +567,8 @@ mod tests {
         for t in &tris {
             for pt in t {
                 assert!(pt.x.abs() <= 2050.0 && pt.z.abs() <= 415.0, "{pt:?}");
-                assert!(pt.y >= -SINK_M && pt.y < 45.0, "{pt:?}");
+                let sides = timefly_core::landmarks::park_ground::sides_m([pt.x, pt.z]);
+                assert!(pt.y >= -SINK_M - sides && pt.y < 45.0, "{pt:?}");
             }
         }
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();

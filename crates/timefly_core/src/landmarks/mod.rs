@@ -19,6 +19,7 @@ pub mod narrow_land;
 pub mod oil_rigs;
 pub mod params;
 pub mod park_ground;
+pub mod park_mall;
 pub mod park_trees;
 pub mod pools;
 pub mod stadiums;

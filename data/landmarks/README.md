@@ -1563,6 +1563,15 @@ rock's surveyed ground is [`sites/vista-rock.json`](sites/vista-rock.json), and
 [`vista_rock.rs`](../../crates/timefly_core/src/landmarks/vista_rock.rs) tells the park's trees how high to stand on it
 and which of them to leave out.
 
+**The park's other sights (ranks from 2221)** (owner's request, 2026-12-30) are the group `central-park-sights`, in
+[`world/central_park/`](../../crates/timefly_landmarks_civic/src/world/central_park/mod.rs). The park's trees keep off the ground of each
+([`park_trees.rs`](../../crates/timefly_core/src/landmarks/park_trees.rs)), and so do its mapped footpaths
+([`sights.rs`](../../crates/timefly_settlement/src/roads/sights.rs)), because the models lay their own.
+
+- Bethesda Terrace and Fountain
+  ([`bethesda.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/bethesda.rs)): the arcade is open from
+  the Mall's stair to the plaza. It stands `cut_m` under the park's level, so its plaza lies at the Lake.
+
 ### Ireland
 
 **Castles and the Rock of Cashel (ranks 2170 to 2174)** (owner's request, 2026-12-29) are in

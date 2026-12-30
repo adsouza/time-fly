@@ -3145,3 +3145,8 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The 108 rocks are the ones OpenStreetMap maps, with the survey's shape in steps of 2 m. Each is moved up or down, and tilted a little, to sit on the hills. The small faces on them are made up.
 * The ground is today's at every stop. The hills appear with the park, in 1858; before that the land is level.
 * 23 of the park's 17,996 trees stood on a rock and are left out.
+
+### Central Park's sights
+
+* Owner request, 2026-12-30: "You can build everything you listed as separate commits and merge it all as 1 PR in the end." The places and outlines come from OpenStreetMap, and the heights from the laser survey of 2013 to 2014. What follows is what they don't tell.
+* Bethesda Terrace: the plan and heights are surveyed. The carving, the arcade's inside, the banners and the bronzes' poses are made up from photographs. The year the fountain ran dry (1970) is a guess; it was dry through the 1970s.
