@@ -1593,6 +1593,8 @@ and which of them to leave out.
 - The Conservatory Garden and the Shakespeare Garden with the Swedish Cottage
   ([`gardens.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/gardens.rs)). The Shakespeare Garden is
   part of its model on Vista Rock's slope, at the heights of `vista_rock.rs`.
+- Heckscher Playground ([`playground.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/playground.rs)).
+  Umpire Rock is one of the park's own rocks.
 
 ### Ireland
 

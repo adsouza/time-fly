@@ -199920,6 +199920,86 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-heckscher-playground",
+      "rank": 2239,
+      "group": "central-park-sights",
+      "name": "Heckscher Playground",
+      "category": "parks & attractions",
+      "anchor": [
+        40.768665,
+        -73.9774
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          108,
+          106
+        ],
+        "clear_m": [
+          100,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-heckscher-playground",
+            "phase": "steel"
+          },
+          "caption": "swings and steel slides under Umpire Rock",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/heckscher-playground (1927, the park's first)",
+            "Builder's estimates: where each swing and slide stands",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-heckscher-playground",
+            "phase": "adventure"
+          },
+          "caption": "hills of stone to climb, with bridges and slides",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/heckscher-playground (photographs)",
+            "Builder's estimates: the year, after the park's adventure playgrounds of 1967 to 1973",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-heckscher-playground",
+            "phase": "water"
+          },
+          "caption": "rebuilt, with sprays for the summer",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/heckscher-playground (rebuilt in 2006; photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        }
+      ]
     }
   ]
 }

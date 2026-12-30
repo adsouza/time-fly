@@ -13,6 +13,7 @@ mod gardens;
 mod imagine;
 mod mall;
 mod obelisk;
+mod playground;
 mod ranges;
 mod rink;
 mod stalls;
@@ -47,6 +48,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "conservatory-garden" => gardens::conservatory(s),
         "delacorte-theater" => theater::delacorte(s),
         "gapstow-bridge" => bridges::gapstow(s),
+        "heckscher-playground" => playground::heckscher(s),
         "loeb-boathouse" => about(s, [3.5, -1.5], boathouse::boathouse),
         "naumburg-bandshell" => mall::bandshell(s),
         "shakespeare-garden" => gardens::shakespeare(s),
