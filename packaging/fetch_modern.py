@@ -52,16 +52,28 @@ def fetch(assets):
     survey_packs.fetch(revision(), MODERN, {"": (assets, load_pins())})
 
 
+@traced
+def fetch_exactly(assets):
+    """As `fetch`, and then deletes every other pack, which another version of the map left."""
+    fetch(assets)
+    survey_packs.remove_unpinned(assets, load_pins())
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("assets", type=Path)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--check", action="store_true")
     modes.add_argument("--write-pins", action="store_true")
+    modes.add_argument(
+        "--exact", action="store_true", help="fetch, and delete packs that the pins don't name"
+    )
     args = parser.parse_args()
     if args.write_pins:
         survey_packs.write_pins(PINS, args.assets, paths())
     elif args.check:
         check(args.assets)
+    elif args.exact:
+        fetch_exactly(args.assets)
     else:
         fetch(args.assets)

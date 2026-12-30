@@ -54,6 +54,10 @@ jobs:
   # bindgen, and wasm-opt all run in parallel.
   app:
     runs-on: ubuntu-24.04
+    # To delete a superseded cache. Checkout doesn't keep the token for the code it builds.
+    permissions:
+      contents: read
+      actions: write
     strategy:
       matrix:
         include:
@@ -74,10 +78,13 @@ jobs:
             save_cache: false
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: rustup toolchain install
       # Saved from main only: PR runs restore main's cache instead of storing their own copy.
       # timefly_worker shares pages-webgpu's wasm32 dependency cache without storing a separate one.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: rust
         with:
           shared-key: ${{ matrix.cache_key }}
           save-if: ${{ matrix.save_cache && github.ref == 'refs/heads/main' }}
@@ -88,6 +95,8 @@ jobs:
         env:
           FEATURES: ${{ matrix.features }}
         run: |
+          # GitHub's machines differ: the same step takes a slow one a quarter longer.
+          lscpu | grep 'Model name'
           # shellcheck disable=SC2086 # several words
           cargo build --locked --profile web-release --target wasm32-unknown-unknown -p "${{ matrix.package }}" $FEATURES
           mv "target/wasm32-unknown-unknown/web-release/${{ matrix.package }}.wasm" "$RUNNER_TEMP/${{ matrix.name }}.wasm"
@@ -131,6 +140,13 @@ jobs:
           path: ${{ runner.temp }}/pkg
           retention-days: 7
 
+      # rust-cache saves its new copy when the job ends.
+      - name: Make room for main's new Rust cache
+        if: matrix.save_cache && github.ref == 'refs/heads/main' && steps.rust.outputs.cache-hit != 'true'
+        uses: ./.github/actions/drop-old-caches
+        with:
+          prefix: v0-rust-${{ matrix.cache_key }}-
+
   # Every stop's rivers and lakes, worked out here so that a phone needn't (timefly_worldgen's
   # `ready`): about 4.4 MB a stop. Most changes leave them as they were, so each set is kept under a
   # key of all it is made from (packaging/rivers_key.py), and a build whose key has a set takes that
@@ -140,12 +156,14 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      actions: read
+      actions: write # to delete a superseded cache
     outputs:
       name: ${{ steps.kept.outputs.name }}
       run: ${{ steps.kept.outputs.run || github.run_id }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       # Only main's, or the pull request's own: another branch's or a fork's run could hold anything.
       # One about to expire is made again. If GitHub doesn't answer, so are they.
       - name: Look for these rivers among earlier builds'
@@ -174,6 +192,7 @@ jobs:
         if: steps.kept.outputs.run == ''
       # Saved from main only: PR runs restore main's cache instead of storing their own copy.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: rust
         if: steps.kept.outputs.run == ''
         with:
           key: rivers
@@ -196,6 +215,13 @@ jobs:
           retention-days: 14
           # A re-run of this job finds its first try's.
           overwrite: true
+
+      # rust-cache saves its new copy when the job ends.
+      - name: Make room for main's new Rust cache
+        if: github.ref == 'refs/heads/main' && steps.kept.outputs.run == '' && steps.rust.outputs.cache-hit != 'true'
+        uses: ./.github/actions/drop-old-caches
+        with:
+          prefix: v0-rust-rivers-rivers-
 
   build:
     needs: [app, rivers]

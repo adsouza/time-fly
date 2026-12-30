@@ -57,6 +57,16 @@ def write_pins(manifest, root, paths):
     manifest.write_text("{\n" + ",\n".join(entries) + "\n}\n")
 
 
+@traced
+def remove_unpinned(root, pins):
+    """Deletes the packs beside the pinned ones that no pin names, such as those of a newer bake."""
+    kinds = {(Path(name).parent, Path(name).suffix) for name in pins}
+    for folder, suffix in kinds:
+        for path in (root / folder).glob(f"*{suffix}"):
+            if path.relative_to(root).as_posix() not in pins:
+                path.unlink()
+
+
 def _download(root, commit, folders, targets):
     def git(*args):
         subprocess.run(["git", *args], cwd=root, check=True, timeout=300)
@@ -94,11 +104,27 @@ def download(work, commit, folders, targets):
             sleep(delay)
 
 
+def _differs(path, pin):
+    return path.is_symlink() or not path.is_file() or digest(path.read_bytes()) != pin
+
+
 @traced
 def fetch(commit, folders, targets):
     """Each target maps a repository prefix to (local directory, verified pins).
 
-    `folders` are the repository directories to download, or None for only the pinned files."""
+    Only the files that are missing here or differ from their pins are downloaded: `folders`, the
+    repository directories that hold them all, or just those files if `folders` is None or few of
+    them are out of date."""
+    pinned = sum(len(pins) for _, pins in targets.values())
+    targets = {
+        prefix: (local, {name: pin for name, pin in pins.items() if _differs(local / name, pin)})
+        for prefix, (local, pins) in targets.items()
+    }
+    wanted = sum(len(pins) for _, pins in targets.values())
+    if not wanted:
+        return
+    if wanted * 10 < pinned:
+        folders = None
     with tempfile.TemporaryDirectory() as work:
         root = download(Path(work), commit, folders, targets)
         # Reject an incomplete download before replacing any installed files.

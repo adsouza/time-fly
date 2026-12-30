@@ -1,9 +1,17 @@
 name: Modern surveys
 description: Fetch and verify the pinned present-day packs for offline staging and tests.
+inputs:
+  save:
+    description: 'Keep the packs for later runs, on main only. The job needs `actions: write`.'
+    default: 'false'
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v6
+    # 1.2 GB, with a new key after every bake. So one job saves it (ci.yml's `check`), from main
+    # only, in place of the copy before. Every other run starts from main's copy and downloads
+    # just the packs that differ. A copy for each pull request, and two of main's at a time, had
+    # GitHub evicting the web builds' compiled Bevy (2026-12-30).
+    - uses: actions/cache/restore@v6
       id: cache
       with:
         path: |
@@ -14,8 +22,25 @@ runs:
           crates/timefly/assets/modern-power
           crates/timefly/assets/modern-piers
         key: modern-surveys-${{ hashFiles('data/modern/packs.json', 'data/modern/revision.txt') }}
+        restore-keys: modern-surveys-
     - if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
-      run: python3 packaging/fetch_modern.py crates/timefly/assets
+      run: python3 packaging/fetch_modern.py --exact crates/timefly/assets
     - shell: bash
       run: python3 packaging/fetch_modern.py --check crates/timefly/assets
+    - if: inputs.save == 'true' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/drop-old-caches
+      with:
+        prefix: modern-surveys-
+        keep: ${{ steps.cache.outputs.cache-primary-key }}
+    - if: inputs.save == 'true' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          crates/timefly/assets/modern-buildings
+          crates/timefly/assets/modern-roads
+          crates/timefly/assets/modern-streets
+          crates/timefly/assets/modern-golf
+          crates/timefly/assets/modern-power
+          crates/timefly/assets/modern-piers
+        key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -15,9 +15,8 @@
 # the same tests on every PR and on main; always on x86-64) runs in parallel with `build`
 # (optimized binary, on a runner of the package's own architecture: `dist` on tags and with the
 # `full-opt` input, `release` otherwise; data; .deb); `flatpak` needs `build`, and the tests to
-# pass if they run; `bakes` runs before an ARM64 `build` only. Caches: Rust targets (tests read CI
-# caches, build saves even on failure, never on tags: a tag's cache is visible only to that tag's
-# runs), uv downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
+# pass if they run; `bakes` runs before an ARM64 `build` only. Caches: Rust targets (the tests read
+# CI's; the build keeps none), uv downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
 # tiles and the baked past climate (each keyed on its inputs; when the globe and tiles hit,
 # nothing is fetched; the climate bake range-reads its own source).
 name: linux-package
@@ -127,14 +126,8 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      # Keyed on Cargo.lock, the toolchain file and RUST*/CARGO* env; TIMEFLY_GIT_SHA is not
-      # part of the key and only reruns the timefly build script. One cache per profile: they
-      # share no compiled dependencies.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: ${{ env.PROFILE }}
-          cache-on-failure: true
-          save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      # The compiled dependencies aren't cached. That copy was always evicted before the next
+      # package, days later, and pushed out ones that every merge uses (2026-12-30).
 
       - name: Version
         id: meta

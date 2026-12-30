@@ -9,13 +9,14 @@ runs:
   steps:
     # fetch_tables.py takes any file it finds here by its hash and fetches the rest.
     # Share the superset cache (with source records) so with-records=false does not store a second copy.
+    # Saved from main only: a pull request's own copy would take room from the builds' caches.
     - uses: actions/cache@v6
-      if: inputs.with-records == 'true'
+      if: inputs.with-records == 'true' && github.ref == 'refs/heads/main'
       with:
         path: ~/.cache/time-fly/tables
         key: world-tables-true-${{ hashFiles('data/tables/*.json', 'data/tables/revision.txt') }}
     - uses: actions/cache/restore@v6
-      if: inputs.with-records != 'true'
+      if: inputs.with-records != 'true' || github.ref != 'refs/heads/main'
       with:
         path: ~/.cache/time-fly/tables
         key: world-tables-true-${{ hashFiles('data/tables/*.json', 'data/tables/revision.txt') }}
