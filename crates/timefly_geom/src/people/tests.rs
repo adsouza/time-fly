@@ -3,7 +3,7 @@ use super::*;
 use crate::Builder;
 use std::f32::consts::PI;
 
-const HATS: [Hat; 17] = [
+const HATS: [Hat; 18] = [
     Hat::Bare,
     Hat::Hood,
     Hat::Parka,
@@ -21,6 +21,7 @@ const HATS: [Hat; 17] = [
     Hat::Cloche,
     Hat::Knit,
     Hat::Peak,
+    Hat::Helmet,
 ];
 
 fn corners(mesh: &Mesh) -> Vec<Vec3> {

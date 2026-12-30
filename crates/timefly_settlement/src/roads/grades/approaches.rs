@@ -627,6 +627,7 @@ mod tests {
             kerbs: None,
             one_way: None,
             cycleway: None,
+            style: Style::default(),
         };
         network
             .edges
@@ -656,6 +657,7 @@ mod tests {
             kerbs: None,
             one_way: None,
             cycleway: None,
+            style: Style::default(),
         });
     }
 

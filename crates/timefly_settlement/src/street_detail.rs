@@ -36,6 +36,7 @@ use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 use timefly_geom::Hole;
 
+pub(crate) mod bicycles;
 pub mod bike_racks;
 pub mod dumpsters;
 mod generic;

@@ -53,7 +53,7 @@ const CLOTHES: [Rgb; 8] = [
     [58, 62, 74],
     [212, 122, 62],
 ];
-const HATS: [Hat; 16] = [
+const HATS: [Hat; 17] = [
     Hat::Hood,
     Hat::Parka,
     Hat::Pelt,
@@ -70,6 +70,7 @@ const HATS: [Hat; 16] = [
     Hat::Cloche,
     Hat::Knit,
     Hat::Peak,
+    Hat::Helmet,
 ];
 
 /// What is done at a pool, and by whom.

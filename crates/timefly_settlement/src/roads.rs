@@ -690,7 +690,7 @@ impl Road {
             _ => None,
         };
         (kerbs.any() || kerbs.walked || one_way.is_some())
-            .then_some(grades::Detail::Street(kerbs, one_way))
+            .then_some(grades::Detail::Street(kerbs, one_way, style))
     }
 
     /// Projects one segment: a street's frontage, the ground it reserves, and its edge in the

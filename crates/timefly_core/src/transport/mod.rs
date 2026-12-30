@@ -3,6 +3,7 @@
 //! line is drawn (its bed, supports and the poses of its cars) stays with the shell.
 pub mod aerial;
 pub mod arrivals;
+pub mod bikes;
 pub mod buses;
 pub mod cable;
 pub mod elevated;

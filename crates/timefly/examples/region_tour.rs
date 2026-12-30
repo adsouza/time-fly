@@ -105,7 +105,8 @@
 //!
 //! `--bus=D[,AZ]` does the same for the bus, cab, cart or self-driving car on a street nearest the
 //! region's centre when they first come, `AZ` degrees round from astern (default 60) and
-//! `0.25 D` above the road. `--car=D[,AZ]` does it for the self-driving car on a highway.
+//! `0.25 D` above the road. `--car=D[,AZ]` does it for the self-driving car on a highway, and
+//! `--cyclist=D[,AZ]` for someone on a bicycle.
 //!
 //! `--crane=D[,AZ]` does it for the container dock nearest the region's centre, `AZ` from
 //! straight out over the water. `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
@@ -435,6 +436,7 @@ use timefly::scene::RegionCamera;
 use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::buses::Buses;
+use timefly::settlement::cyclists::Cyclists;
 use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{Doing as AtHome, Fitting, HomeRooms, Role};
 use timefly::settlement::power::PowerDrawn;
@@ -2761,6 +2763,7 @@ fn follow_boat(
 /// What the camera may be beside.
 type Subjects<'w> = (
     Res<'w, Buses>,
+    Res<'w, Cyclists>,
     Res<'w, Trucks>,
     Res<'w, Docks>,
     Res<'w, FarmWork>,
@@ -2770,6 +2773,7 @@ type Subjects<'w> = (
 );
 type Sights<'a> = (
     &'a Buses,
+    &'a Cyclists,
     &'a Trucks,
     &'a Docks,
     &'a FarmWork,
@@ -2780,7 +2784,7 @@ type Sights<'a> = (
 
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
 /// metres from an aircraft that flies by the clock, a little below it and facing it. Or
-/// `--bus=D[,AZ]`, `--car=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or
+/// `--bus=D[,AZ]`, `--car=D[,AZ]`, `--cyclist=D[,AZ]`, `--truck=D[,AZ[,K]]`, `--farm=D[,AZ[,WHAT]]` or
 /// `--wind=D[,AZ[,WHAT]]`, `--solar=D[,AZ[,WHAT]]` or `--power=D[,AZ[,WHAT]]`: from a bus, a car, a
 /// truck, what is on a field, what stands in the wind, some of a solar farm or a pylon, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
@@ -2810,6 +2814,8 @@ enum Craft {
     Truck(Option<u32>, Option<usize>),
     /// The same for the car of this number on a highway.
     Car(Option<u32>),
+    /// The same for the rider of this number.
+    Cyclist(Option<u32>),
     /// The middle crane of the working berth nearest the region's centre, its azimuth from
     /// straight out over the water.
     Crane,
@@ -2873,7 +2879,7 @@ impl AloftFollow {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
         let kinds = [
             "airship", "warplane", "balloon", "bus", "car", "tank", "truck", "crane", "farm",
-            "wind", "solar", "power",
+            "wind", "solar", "power", "cyclist",
         ];
         if !kinds.contains(&kind) {
             return None;
@@ -2890,6 +2896,7 @@ impl AloftFollow {
             "tank" => (Craft::Tank(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
             "car" => (Craft::Car(None), 2, 60.0),
+            "cyclist" => (Craft::Cyclist(None), 2, 60.0),
             "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
                 let livery = id.map(|k| k.parse::<usize>().map_err(|_| ()));
@@ -2921,7 +2928,7 @@ impl AloftFollow {
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
                      --tank=<metres>[,<degrees>[,<ground>]], --bus=<metres>[,<degrees>], \
-                     --car=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
+                     --car=<metres>[,<degrees>], --cyclist=<metres>[,<degrees>], --crane=<metres>[,<degrees>], \
                      --truck=<metres>[,<degrees>[,<livery>]] or \
                      --farm=<metres>[,<degrees>[,<what>]] or \
                      --wind=<metres>[,<degrees>[,<what>]] or \
@@ -2940,7 +2947,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks, docks, farms, wind, solar, power): Sights,
+        (buses, cyclists, trucks, docks, farms, wind, solar, power): Sights,
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -2988,6 +2995,12 @@ impl AloftFollow {
                 let poses = trucks.cars().map(|(id, p)| (id, p.at, p.ahead));
                 let (at, yaw) = on_road(chosen, poses)?;
                 (at, yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Cyclist(chosen) => {
+                let ahead = |way: DVec2| DVec3::new(way.x, 0.0, way.y);
+                let riders = cyclists.riders();
+                let (at, yaw) = on_road(chosen, riders.map(|r| (r.id, r.at, ahead(r.ahead))))?;
+                (at + DVec3::Y * 0.8, yaw + std::f64::consts::PI + azimuth)
             }
             Craft::Truck(chosen, livery) => {
                 let ours = |shown: usize| livery.is_none_or(|k| k == shown);
@@ -3087,19 +3100,20 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks, docks, farms, wind, solar, power): Subjects,
+    (buses, cyclists, trucks, docks, farms, wind, solar, power): Subjects,
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
     let sights = (
-        &*buses, &*trucks, &*docks, &*farms, &*wind, &*solar, &*power,
+        &*buses, &*cyclists, &*trucks, &*docks, &*farms, &*wind, &*solar, &*power,
     );
     let Some((at, out)) = follow.pose(&scene.grid, sights, time.elapsed_secs_f64()) else {
         return;
     };
     let rise = match follow.craft {
+        Craft::Cyclist(_) => 0.15,
         Craft::Bus(_) | Craft::Car(_) | Craft::Tank(_) | Craft::Truck(..) | Craft::Farm(..) => 0.25,
         Craft::Crane => 0.35,
         Craft::Wind(..) | Craft::Power(..) => 0.06,
@@ -5735,6 +5749,8 @@ mod tests {
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
         let car = parse("--car=9,150").unwrap();
         assert_eq!((car.azimuth_deg, car.craft), (150.0, Craft::Car(None)));
+        let rider = parse("--cyclist=4").unwrap();
+        assert_eq!(rider.craft, Craft::Cyclist(None));
         let tank = parse("--tank=20,-60,kubinka").unwrap();
         assert_eq!(tank.craft, Craft::Tank(Some("kubinka".into())));
         let truck = parse("--truck=30,-70,2").unwrap();

@@ -69,7 +69,9 @@ The main components are listed below.
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
    surveyed buildings and roads it reads from the survey packs, street frontages, suburban
    infill, factories, playgrounds, mapped roofs, golf courses and power lines. `tennis` works out the
-   rallies on tennis courts and how the players move, as functions of time. It has no ECS either; the shell's
+   rallies on tennis courts and how the players move, as functions of time. `roads::grades::rides`
+   notes where people ride bicycles as the lanes and paths are drawn, the core's `transport::bikes`
+   moves them there, and `cyclists` has how they pedal. It has no ECS either; the shell's
    `settlement` module streams the tiles, loads the survey packs as assets, and draws the
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
