@@ -10,7 +10,14 @@ pub(super) const YELLOW: Colour = [238, 206, 88];
 const POOL: Colour = [40, 184, 202];
 const DEEP: Colour = [22, 128, 172];
 const SHALLOW: Colour = [122, 208, 220];
-const LANE: Colour = [30, 92, 142];
+const LANE: Colour = [24, 62, 118];
+/// The painted floors under the water, and the water over them: together they are the colour of
+/// the pool as it is drawn from afar.
+const POOL_FLOOR: Colour = [120, 214, 222];
+const DEEP_FLOOR: Colour = [48, 146, 184];
+const SHALLOW_FLOOR: Colour = [176, 226, 230];
+const CLEAR: Colour = [16, 150, 184];
+const CLEAR_DEEP: Colour = [8, 110, 160];
 const BASIN: Colour = [164, 198, 206];
 const BASIN_WALL: Colour = [128, 172, 188];
 const WEEDS: Colour = [98, 118, 66];
@@ -21,6 +28,9 @@ const STAND: Colour = [184, 178, 166];
 /// How far the water lies under the deck (m), and the floor of an empty basin.
 const WATER_M: f32 = 0.25;
 const FLOOR_M: f32 = 1.05;
+/// How far under the deck the floors of a diving pool and of a wading pool are (m).
+const DEEP_M: f32 = 1.75;
+const WADING_M: f32 = 0.55;
 /// A kerb's width (m).
 const KERB_M: f32 = 0.6;
 
@@ -169,6 +179,9 @@ pub(super) fn deck(s: &mut Site, [x0, x1, z0, z1]: [f32; 4], rim: Colour, basins
             kerb(s, rim, ring);
         }
     }
+    if s.full() {
+        crowd::gather(s, [x0, x1, z0, z1], basins, &rings[1..]);
+    }
 }
 
 fn fill(s: &mut Site, what: Fill, ring: &[Vec2]) {
@@ -177,11 +190,20 @@ fn fill(s: &mut Site, what: Fill, ring: &[Vec2]) {
         Fill::Paved(_) | Fill::Turf | Fill::Spray(_) | Fill::Play => CONCRETE,
         _ => BASIN_WALL,
     };
-    sides(s, wall, ring, [level, DECK_M], true);
+    let water = |s: &mut Site, far: Colour, floor: Colour, clear: Colour| {
+        if s.full() {
+            sheet(s, floor, ring, bed(what));
+            s.with_finish(Finish::Pool, |s| sheet(s, clear, ring, level));
+        } else {
+            s.with_finish(Finish::Pond, |s| sheet(s, far, ring, level));
+        }
+    };
+    let foot = if s.full() { bed(what) } else { level };
+    sides(s, wall, ring, [foot, DECK_M], true);
     match what {
-        Fill::Water => pond(s, POOL, ring, level),
-        Fill::Deep => pond(s, DEEP, ring, level),
-        Fill::Wading => pond(s, SHALLOW, ring, level),
+        Fill::Water => water(s, POOL, POOL_FLOOR, CLEAR),
+        Fill::Deep => water(s, DEEP, DEEP_FLOOR, CLEAR_DEEP),
+        Fill::Wading => water(s, SHALLOW, SHALLOW_FLOOR, CLEAR),
         Fill::Dry => sheet(s, BASIN, ring, level),
         Fill::Derelict => {
             sheet(s, [146, 162, 158], ring, level);
@@ -209,8 +231,14 @@ pub(super) fn level(what: Fill) -> f32 {
         }
 }
 
-fn pond(s: &mut Site, c: Colour, ring: &[Vec2], y: f32) {
-    s.with_finish(Finish::Pond, |s| sheet(s, c, ring, y));
+/// How high its floor is: under the water, if it holds any.
+pub(super) fn bed(what: Fill) -> f32 {
+    match what {
+        Fill::Water => DECK_M - FLOOR_M,
+        Fill::Deep => DECK_M - DEEP_M,
+        Fill::Wading => DECK_M - WADING_M,
+        _ => level(what),
+    }
 }
 
 /// A pale rim on the deck round a basin.
@@ -330,19 +358,18 @@ fn play(s: &mut Site, ring: &[Vec2], y: f32) {
     }
 }
 
-/// Dark lines on the water along `x`, `n` of them, for the swimmers to follow.
+/// Dark lines on the floor along `x`, `n` of them, for the swimmers to follow.
 pub(super) fn lanes(s: &mut Site, [x0, x1, z0, z1]: [f32; 4], n: usize) {
     if !s.full() {
         return;
     }
-    let y = DECK_M - WATER_M + 0.03;
-    s.with_finish(Finish::Pond, |s| {
-        for i in 0..n {
-            let z = z0 + (z1 - z0) * (i as f32 + 0.5) / n as f32;
-            let line = Shape::Box([x0 + 2., x1 - 2., z - 0.16, z + 0.16]);
-            sheet(s, LANE, &line.outline(Lod::Full), y);
-        }
-    });
+    let y = bed(Fill::Water) + 0.02;
+    for i in 0..n {
+        let z = z0 + (z1 - z0) * (i as f32 + 0.5) / n as f32;
+        let line = Shape::Box([x0 + 2., x1 - 2., z - 0.16, z + 0.16]);
+        sheet(s, LANE, &line.outline(Lod::Full), y);
+    }
+    crowd::laps(s, [x0, x1, z0, z1], n, false);
 }
 
 /// The same across the pool, along `z`.
@@ -350,25 +377,24 @@ pub(super) fn cross_lanes(s: &mut Site, [x0, x1, z0, z1]: [f32; 4], n: usize) {
     if !s.full() {
         return;
     }
-    let y = DECK_M - WATER_M + 0.03;
-    s.with_finish(Finish::Pond, |s| {
-        for i in 0..n {
-            let x = x0 + (x1 - x0) * (i as f32 + 0.5) / n as f32;
-            let line = Shape::Box([x - 0.16, x + 0.16, z0 + 2., z1 - 2.]);
-            sheet(s, LANE, &line.outline(Lod::Full), y);
-        }
-    });
+    let y = bed(Fill::Water) + 0.02;
+    for i in 0..n {
+        let x = x0 + (x1 - x0) * (i as f32 + 0.5) / n as f32;
+        let line = Shape::Box([x - 0.16, x + 0.16, z0 + 2., z1 - 2.]);
+        sheet(s, LANE, &line.outline(Lod::Full), y);
+    }
+    crowd::laps(s, [x0, x1, z0, z1], n, true);
 }
 
-/// Lifeguards' chairs down both long sides of a pool.
+/// Lifeguards' chairs down both long sides of a pool, with someone on every other one.
 pub(super) fn guards(s: &mut Site, [x0, x1, z0, z1]: [f32; 4]) {
     if !s.full() {
         return;
     }
     let n = ((x1 - x0) / 25.).round().max(1.) as usize;
-    for x in bays(x1 - x0, n) {
+    for (i, x) in bays(x1 - x0, n).enumerate() {
         let x = x + 0.5 * (x0 + x1);
-        for (z, back) in [(z0 - 1.6, -1.), (z1 + 1.6, 1.)] {
+        for (k, (z, back)) in [(z0 - 1.6, -1.), (z1 + 1.6, 1.)].into_iter().enumerate() {
             for (dx, dz) in [(-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5)] {
                 let foot = Vec3::new(x + dx, DECK_M, z + dz);
                 s.rod(WHITE, foot, foot + 1.9 * Vec3::Y, 0.06);
@@ -376,6 +402,7 @@ pub(super) fn guards(s: &mut Site, [x0, x1, z0, z1]: [f32; 4]) {
             s.block(WHITE, [x, z, 1.1, 1.1], DECK_M + 1.8, DECK_M + 1.95);
             let rest = [x, z + 0.5 * back, 1.1, 0.12];
             s.block([214, 92, 40], rest, DECK_M + 1.95, DECK_M + 2.9);
+            crowd::chair(s, [x, z], back, (i + k) % 2 == 0);
         }
     }
 }

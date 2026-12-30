@@ -28,6 +28,20 @@ pub fn material(colour: [u8; 3]) -> PondMaterial {
     }
 }
 
+/// How much of a swimming pool's floor its water hides, looking straight down.
+const CLEAR: f32 = 0.42;
+/// A pool's ripples: shorter, as people keep stirring it up.
+const STIRRED: Vec4 = Vec4::new(0.45, 0.3, 0.08, 0.0);
+
+/// The material of a swimming pool's water of `colour` (sRGB), over whatever is under it.
+pub fn clear(colour: [u8; 3]) -> PondMaterial {
+    let mut water = material(colour);
+    water.base.base_color.set_alpha(CLEAR);
+    water.base.alpha_mode = AlphaMode::Blend;
+    water.extension.look.ripples = STIRRED;
+    water
+}
+
 /// The shader and the material's render plugin.
 pub fn register(app: &mut App) {
     if !timefly_materials::landmarks::register_pond_material(app) {

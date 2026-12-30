@@ -1,4 +1,4 @@
-// A landmark's lake (landmarks/pond.rs): dark deep water under small ripples that drift with a
+// A landmark's lake or swimming pool (landmarks/pond.rs): dark deep water under small ripples that drift with a
 // light breeze and mirror more of the sky the lower one looks over them. Model-space coordinates
 // come in UV_0 (x, y) and UV_1.x (z), as in landmark_surface.wesl.
 
@@ -56,7 +56,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let colour = mix(pbr_input.material.base_color.rgb, look.sky.rgb, mirrored);
 
     pbr_input.N = n;
-    pbr_input.material.base_color = vec4<f32>(colour, pbr_input.material.base_color.a);
+    // Clear water hides what is under it where it mirrors the sky.
+    let hides = mix(pbr_input.material.base_color.a, 1.0, mirrored);
+    pbr_input.material.base_color = vec4<f32>(colour, hides);
     pbr_input.material.emissive = vec4<f32>(colour * look.sky.w, pbr_input.material.emissive.a);
     pbr_input.material.perceptual_roughness = 0.22;
 
