@@ -7,7 +7,7 @@ use crate::paving;
 use crate::prelude::*;
 use serde::Deserialize;
 use timefly_core::{
-    geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
+    geo::{EARTH_RADIUS_KM, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
     terrain::{blended_height_m, blended_surface_m, drawn_ground_m},
 };
 
@@ -15,6 +15,7 @@ use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
+use timefly_core::settlement::city::dated_bridges::dated_bridge;
 use timefly_core::settlement::city::fabric::{self, Surface};
 use timefly_core::settlement::city::paving::{Stone, Walk};
 use timefly_core::settlement::city::replanned::{
@@ -48,6 +49,9 @@ pub struct Road {
     conjectural: u8,
     path: u8,
     points: Vec<[i32; 2]>,
+    /// How high (m) a bridge's deck rises in its middle, where that is above the plain lift.
+    #[serde(default)]
+    rise: f64,
     #[serde(skip)]
     freeway: Option<Box<freeway::Profile>>,
 }
@@ -114,6 +118,7 @@ pub fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
             conjectural: field(18),
             path: field(19),
             points: line,
+            rise: 0.,
             freeway: None,
         });
     }
@@ -462,6 +467,8 @@ struct Segment {
     colour: [u8; 3],
     bounds: [DVec2; 2],
     clearance: Clearance,
+    /// How high (m) a deck that rises in its middle stands at each end.
+    rises: [f64; 2],
     detail: Option<grades::Detail>,
 }
 
@@ -744,6 +751,8 @@ impl Road {
                 edge.detail,
             );
         }
+        network.seed(a, edge.rises[0]);
+        network.seed(b, edge.rises[1]);
         if self.path == STEPPED_PATH && self.crossing == 1 && over_a_broad_canal(source, [a, b]) {
             network.seed(a, BROAD_LIFT_M);
             network.seed(b, BROAD_LIFT_M);
@@ -819,6 +828,27 @@ impl Road {
                 .is_some_and(|(a, b)| over_a_broad_canal(source, [a, b]))
     }
 
+    /// Its length (m).
+    fn length_m(&self) -> f64 {
+        let at =
+            |&[lon, lat]: &[i32; 2]| latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7).0;
+        let pairs = self.points.array_windows::<2>();
+        pairs
+            .map(|[a, b]| at(a).distance(at(b)) * EARTH_RADIUS_KM * 1000.)
+            .sum()
+    }
+
+    /// How high (m) the deck of a bridge `length_m` long stands `along_m` from its start, where it
+    /// rises in its middle: up from the plain lift at its ends, at half the steepest grade.
+    fn rise_at(&self, along_m: f64, length_m: f64) -> f64 {
+        if self.rise <= 0. {
+            return 0.;
+        }
+        let from_end = along_m.min(length_m - along_m).max(0.);
+        self.rise
+            .min(grades::ROAD_LIFT + from_end * grades::GRADE * 0.5)
+    }
+
     /// Whether one of today's bridges stands at the region's date, before the Present: over
     /// water, between two banks built by then. The others are mostly expressways raised over the
     /// city since.
@@ -832,6 +862,11 @@ impl Road {
                 .is_some_and(|p| built_by_then(source, p, BRIDGE_BANK_M).is_some())
         };
         let ends = || Some(local(*self.points.first()?)?.distance(local(*self.points.last()?)?));
+        // A bridge with a known opening year is drawn from its own row ([`historical`]).
+        let dated = |&first: &[i32; 2]| dated_bridge(self.id, first);
+        if self.points.first().is_some_and(dated) {
+            return false;
+        }
         if source.grid.spec.snapshot.date() < CAR_STREETS_FROM_CE
             && ends().is_none_or(|m| m > SHORT_BRIDGE_M)
         {
@@ -949,8 +984,9 @@ impl Road {
             })
         };
         let cycleway = self.cycleway(year);
-        // How far along the way each of its points lies.
+        // How far along the way each of its points lies, and how long it is.
         let mut along_m = 0.;
+        let length_m = if self.rise > 0. { self.length_m() } else { 0. };
         let mapped_stone = self.stone() && street_detail::sidewalks_in(year);
         if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
             return;
@@ -998,6 +1034,7 @@ impl Road {
                         colour,
                         bounds: [lo, hi],
                         clearance,
+                        rises: [a, b].map(|p| self.rise_at(along_m + start.distance(p), length_m)),
                         detail: if cycleway {
                             Some(grades::Detail::Cycleway(grades::cycleways::Cycleway {
                                 one_way: street_detail::way_of_row(self.id)
@@ -1267,6 +1304,37 @@ mod tests {
 
     /// An earth street is laid right up to what stands in it, and on past it.
     #[test]
+    fn a_high_deck_climbs_from_its_ends_to_its_middle() {
+        let mut deck = road_of_metres(2_000., 15.);
+        let length = deck.length_m();
+        assert!((length - 2_000.).abs() < 5., "{length}");
+        assert_eq!(deck.rise_at(0., length), grades::ROAD_LIFT);
+        assert_eq!(deck.rise_at(length, length), grades::ROAD_LIFT);
+        assert_eq!(deck.rise_at(length / 2., length), 15.);
+        let climbing = deck.rise_at(100., length);
+        assert!(climbing > grades::ROAD_LIFT && climbing < 15.);
+        deck.rise = 0.;
+        assert_eq!(deck.rise_at(length / 2., length), 0.);
+    }
+
+    /// A bridge along the equator, `metres` long, whose deck rises `rise` metres.
+    fn road_of_metres(metres: f64, rise: f64) -> Road {
+        Road {
+            id: 1,
+            start: 1900.,
+            end: 2027.,
+            width: 8.,
+            surface: 0,
+            crossing: 1,
+            conjectural: 0,
+            path: 0,
+            points: vec![[0, 0], [(metres / 111_195. * 1e7) as i32, 0]],
+            rise,
+            freeway: None,
+        }
+    }
+
+    #[test]
     fn an_earth_street_closes_round_what_stands_in_it() {
         let source = crate::test_support::flat_source_at(39.4, -76.3, 30.);
         let covered = |mapped: bool| {
@@ -1366,6 +1434,7 @@ mod tests {
             conjectural,
             path,
             points: Vec::new(),
+            rise: 0.,
             freeway: None,
         };
         assert_eq!(road(1, 0, 1).colour(YearCe(2000.)), [153, 136, 105]);
@@ -1421,6 +1490,7 @@ mod tests {
                 conjectural: 0,
                 path: 0,
                 points: vec![at(0.0002), at(0.0012)],
+                rise: 0.,
                 freeway: None,
             };
             let mut survey = Survey::default();
@@ -1488,6 +1558,7 @@ mod tests {
                 conjectural: 0,
                 path,
                 points: vec![at(0.0002), at(0.0012)],
+                rise: 0.,
                 freeway: None,
             }
         };
@@ -1562,6 +1633,7 @@ mod tests {
             conjectural: 0,
             path,
             points: vec![[(lon * 1e7) as i32, (lat * 1e7) as i32]],
+            rise: 0.,
             freeway: None,
         };
         let at = |lat, lon, year| road(lat, lon, 1).lane_on_foot(YearCe(year));
@@ -1609,6 +1681,7 @@ mod tests {
                 conjectural: 0,
                 path: 0,
                 points: vec![at(0.0002), at(0.0002 + metres / 111_200.)],
+                rise: 0.,
                 freeway: None,
             };
             let flat =
@@ -1675,6 +1748,7 @@ mod tests {
                     conjectural: 0,
                     path: 1,
                     points: vec![at(from), at(to)],
+                    rise: 0.,
                     freeway: None,
                 }
             };
@@ -1755,6 +1829,7 @@ mod tests {
                 conjectural: 0,
                 path: 1,
                 points: vec![at(from), at(to)],
+                rise: 0.,
                 freeway: None,
             };
             piece.project(&source, key, &mut survey, &mut network, false, None);
@@ -1818,6 +1893,7 @@ mod tests {
                 conjectural: 0,
                 path: 1,
                 points: vec![at(from), at(to)],
+                rise: 0.,
                 freeway: None,
             };
             piece.project(&source, key, &mut survey, &mut network, false, None);
@@ -2161,6 +2237,7 @@ mod tests {
                 conjectural: 0,
                 path,
                 points: vec![],
+                rise: 0.,
                 freeway: None,
             };
             road.reserve(&mut survey, DVec2::ZERO, DVec2::X * 10., DVec2::Y, year);

@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 /// The key of the piece of street `id` that starts at `first` (longitude and latitude in
 /// ten-millionths of a degree): the map tiles gather many short streets under one id.
-fn key(id: u64, [lon, lat]: [i32; 2]) -> u32 {
+pub(super) fn key(id: u64, [lon, lat]: [i32; 2]) -> u32 {
     let start = u64::from(lon as u32) << 32 | u64::from(lat as u32);
     let mixed = [start, 0x9E37_79B9_7F4A_7C15].iter().fold(id, |h, word| {
         let h = (h ^ word).wrapping_mul(0xBF58_476D_1CE4_E5B9);

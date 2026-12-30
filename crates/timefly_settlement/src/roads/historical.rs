@@ -39,7 +39,11 @@ impl CityRoads {
     fn read(name: &str, json: &str) -> CityRoads {
         let raw: Vec<Road> = serde_json::from_str(json)
             .unwrap_or_else(|e| panic!("data/roads/historical/{name}: {e}"));
-        let roads: Vec<(Bounds, Road)> = raw
+        CityRoads::of(raw)
+    }
+
+    fn of(roads: Vec<Road>) -> CityRoads {
+        let roads: Vec<(Bounds, Road)> = roads
             .into_iter()
             .map(|road| {
                 let bounds = road
@@ -78,14 +82,72 @@ static CITIES: LazyLock<[CityRoads; 2]> = LazyLock::new(|| {
     ]
 });
 
+/// The bridges with a known opening year, each over today's line ([`dated_bridges`]).
+///
+/// [`dated_bridges`]: timefly_core::settlement::city::dated_bridges
+static BRIDGES: LazyLock<Bridges> = LazyLock::new(|| {
+    #[derive(serde::Deserialize)]
+    struct Table {
+        rows: Vec<Road>,
+    }
+    let json = timefly_core::packed::text(timefly_core::settlement::city::dated_bridges::TABLE);
+    let mut table: Table = serde_json::from_str(json).expect("the dated bridges");
+    // Each point is written as its difference from the last.
+    for road in &mut table.rows {
+        let mut at = [0; 2];
+        for p in &mut road.points {
+            at = [at[0] + p[0], at[1] + p[1]];
+            *p = at;
+        }
+    }
+    Bridges::of(table.rows)
+});
+
+/// The bridges' rows by the squares of the map they lie in: a tile looks only at its own.
+struct Bridges {
+    roads: Vec<(Bounds, Road)>,
+    squares: HashMap<[i32; 2], Vec<usize>>,
+}
+
+impl Bridges {
+    /// A square's side, in 1e-7 degrees: 0.1 degrees.
+    const SIDE: i32 = 1_000_000;
+
+    fn squares(b: Bounds) -> impl Iterator<Item = [i32; 2]> {
+        let [w, s, e, n] = b.map(|v| v.div_euclid(Bridges::SIDE));
+        (w..=e).flat_map(move |x| (s..=n).map(move |y| [x, y]))
+    }
+
+    fn of(rows: Vec<Road>) -> Bridges {
+        let CityRoads { roads, .. } = CityRoads::of(rows);
+        let mut squares: HashMap<[i32; 2], Vec<usize>> = HashMap::new();
+        for (k, (bounds, _)) in roads.iter().enumerate() {
+            for square in Bridges::squares(*bounds) {
+                squares.entry(square).or_default().push(k);
+            }
+        }
+        Bridges { roads, squares }
+    }
+
+    /// The rows of `year` that come within `tile`, in the table's order.
+    fn within(&self, tile: Bounds, year: YearCe) -> impl Iterator<Item = &Road> {
+        let near: std::collections::BTreeSet<usize> = Bridges::squares(tile)
+            .filter_map(|square| self.squares.get(&square))
+            .flatten()
+            .copied()
+            .collect();
+        near.into_iter()
+            .map(|k| &self.roads[k])
+            .filter(move |(b, r)| meet(*b, tile) && r.start <= year && year < r.end)
+            .map(|(_, road)| road)
+    }
+}
+
 pub fn routes(
     source: &SettlementSource,
     key: SettlementTileKey,
     year: YearCe,
 ) -> Vec<&'static Road> {
-    if year >= f64::from(timefly_core::deep_time::PRESENT_YEAR_CE) {
-        return Vec::new();
-    }
     let mut out: Vec<&'static Road> = source
         .works
         .landmarks()
@@ -104,6 +166,7 @@ pub fn routes(
         ((lat + dy) * 1e7).ceil() as i32,
     ];
     out.extend(CITIES.iter().flat_map(|city| city.within(tile, year)));
+    out.extend(BRIDGES.within(tile, year));
     out
 }
 
@@ -124,6 +187,55 @@ mod tests {
         assert!(routes(&source, SettlementTileKey { ix: 6, iz: 6 }, YearCe(1930.)).is_empty());
         source.works = Default::default();
         assert!(routes(&source, key, YearCe(1930.)).is_empty());
+    }
+
+    /// The decks drawn round `at` in `year`, by their Wikidata number.
+    fn decks(at: [f64; 2], year: f64) -> Vec<u64> {
+        let source = crate::test_support::flat_source_at(at[0], at[1], 2.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let roads = routes(&source, key, YearCe(year));
+        let mut ids: Vec<u64> = roads
+            .iter()
+            .filter(|r| r.crossing == 1 && r.id >= FIRST_BRIDGE)
+            .map(|r| r.id - FIRST_BRIDGE)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    }
+
+    const FIRST_BRIDGE: u64 = 1_126_000_000_000_000;
+
+    #[test]
+    fn a_bridge_stands_from_the_year_it_opened() {
+        // Saint Petersburg's Trinity Bridge, of 1903.
+        let trinity = [59.9486, 30.3275];
+        assert!(!decks(trinity, 1900.).contains(&TRINITY));
+        for year in [1929., 1950., 1991.] {
+            assert!(decks(trinity, year).contains(&TRINITY), "{year}");
+        }
+        // Today the street packs hold it.
+        assert!(!decks(trinity, 2026.).contains(&TRINITY));
+    }
+
+    const TRINITY: u64 = 2_060_757;
+
+    #[test]
+    fn each_dated_bridge_is_a_line_of_short_steps_with_a_lift_the_game_can_draw() {
+        assert!(BRIDGES.roads.len() > 1_000);
+        // No tile looks through a long list.
+        assert!(BRIDGES.squares.values().all(|rows| rows.len() < 500));
+        for (_, road) in &BRIDGES.roads {
+            let id = road.id;
+            assert!(road.start < road.end && road.end <= 2026., "{id}");
+            assert!(road.points.len() >= 2 && road.crossing <= 1, "{id}");
+            assert!((1. ..=30.).contains(&road.width), "{id}: {}", road.width);
+            assert!((0. ..=45.).contains(&road.rise), "{id}: {}", road.rise);
+            for [a, b] in road.points.array_windows() {
+                let step = a[1].abs_diff(b[1]);
+                assert!(a != b && step < 1_000_000, "{id}: {step}");
+            }
+        }
     }
 
     #[test]

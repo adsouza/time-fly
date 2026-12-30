@@ -23,6 +23,7 @@ pub mod civic;
 pub mod courts;
 pub mod cycle_colours;
 pub mod damascus;
+pub mod dated_bridges;
 pub mod dumpsters;
 pub mod fabric;
 pub mod footprint;

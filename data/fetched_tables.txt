@@ -84,6 +84,7 @@ buildings/modern/playgrounds.bin
 buildings/modern/shop_streets.bin
 streetcars/lines.bin
 aerialways/lines.bin
+roads/bridges.json
 roads/historical/index.json
 roads/modern/index.json
 roads/modern/coverage.bin

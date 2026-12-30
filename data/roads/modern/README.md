@@ -54,6 +54,24 @@ The game draws these in stone at the Present, and before it wherever they stand.
 
 © OpenStreetMap contributors, by way of [Overture Maps](https://overturemaps.org/), ODbL.
 
+## Bridges with a known opening year
+
+Before the Present the game draws today's bridges only where that is a fair guess: over water between built banks from 1960, and up to 80 m long before that. Longer ones of a known year now stand from that year on. [bridges.json](../bridges.json) holds 2,128 of them and [bridges.csv](../bridges.csv) names them.
+
+[bake_dated_bridges.py](../../../tools/bakers/bake_dated_bridges.py) takes every bridge of Wikidata with a place and an opening year that lies within 15 km of a town of 50,000 people, and that carries a road, a street or a path. Railway bridges stay with the [railways](../../railways/). It finds each one's deck in the street packs and follows it from bank to bank, with 120 m of the road at either end. Two carriageways are two decks. A bridge shorter than 80 m stays with the guess, and so does one that the map shows less than a third of. A year is left out when the bridge has a model of its own then, or when OpenHistoricalMap has a dated bridge in its place at that stop of the time slider.
+
+- **Years.** The day of opening counts before the day of building. When Wikidata has one item for a bridge and another for the one before it at the same place, both share today's line and width.
+- **Height.** A deck rises as high as the street packs have it, 45 m at the most.
+- **Look.** Each is a plain deck, like the map's other bridges. Arches, towers and cables need a [landmark model](../../landmarks/).
+
+To add a bridge, give it a place and an opening year on Wikidata, then run the script with an empty cache folder. Run it again whenever street packs with bridges are baked again.
+
+Bridges and years: [Wikidata](https://www.wikidata.org) (CC0), fetched December 30, 2026. Lines © OpenStreetMap contributors, ODbL.
+
+```sh
+uv run --script tools/bakers/bake_dated_bridges.py /tmp/timefly-bridges
+```
+
 ## Modern road frames
 
 The 6,857 TRD1 packs contain 218,830 independently compressed frames. The 24,570,604 clipped lines split into 27,292,375 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.

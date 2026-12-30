@@ -1,0 +1,560 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "scipy>=1.14", "shapely==2.2.0", "zstandard==0.25.0", "osmium==4.4.0", "mapbox-vector-tile==2.3.0", "requests>=2.32"]
+# ///
+"""The world's bridges from the year each opened: `data/roads/bridges.json`.
+
+Before the Present the game draws today's bridges only where that is a fair guess (`roads.rs`,
+`bridged_by_then`). Wikidata knows when many of them opened. This script
+
+1. asks Wikidata for every bridge with a place and an opening year (the answers stay in the cache
+   folder: delete them to ask again),
+2. keeps those that carry a road, a street or a path, within `NEAR_CITY_M` of a town of
+   `CITY_PEOPLE`, and at least `SHORTEST_M` long,
+3. finds each one's deck in the street packs, with `APPROACH_M` of the road at either end, and
+4. writes a row for each deck and each approach, with its years, and the keys of the packs' pieces
+   that the rows stand for, so that the game doesn't draw those twice.
+
+A row is `[id, start, end, width, surface, crossing, conjectural, path, points, rise]`, as the
+game's `Road`. Points are ten-millionths of a degree of longitude and latitude, each as its
+difference from the last. The end is 2026 at the latest, when today's streets take over. `bridges.csv` beside the table names the bridges.
+
+Usage: bake_dated_bridges.py <cache folder>
+
+Bridges and years: Wikidata, CC0. Lines © OpenStreetMap contributors, ODbL 1.0, by way of
+OpenFreeMap and OpenMapTiles.
+"""
+
+import argparse
+import csv
+import json
+import math
+import re
+import struct
+import sys
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import requests
+from scipy.spatial import cKDTree
+import shapely
+import zstandard
+
+import modern_road_codec as codec
+from bake_stone_streets import key as piece_key
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/bake"))
+from timefly_bake.log import traced  # noqa: E402
+
+OUT = ROOT / "data/roads"
+ASSETS = ROOT / "crates/timefly/assets"
+SPARQL = "https://query-next.wikidata.org/sparql"
+EARTH_M = 6_371_000
+DEGREE_M = math.radians(1) * EARTH_M
+
+NEAR_CITY_M = 15_000
+CITY_PEOPLE = 50_000
+SHORTEST_M = 80
+APPROACH_M = 120
+# A bridge of unknown length is followed this far from its middle at the most.
+UNKNOWN_REACH_M = 1_500
+# How near Wikidata's point lies to the deck: a farther one counts if no nearer one is there, and
+# the farthest only for a bridge of 1 km or more.
+NEAR_M = (45, 140, 400)
+# Two decks side by side carry one bridge's two carriageways.
+SIDE_BY_SIDE_M = 40
+# The map's tiles round their points to 0.6 m, so a line cut at a tile's edge meets its other half
+# only so nearly.
+JOINT_M = 1.6
+# The squares, in map units (about 200 m), that say which roads lie near a bridge.
+CELL = 20_000
+# The lift (m) the game gives any bridge (`ROAD_LIFT`), and the most it can (`HALO`).
+PLAIN_LIFT, MOST_LIFT = 6.4, 45.0
+# The stops of the time slider that can draw these.
+STOPS = (1200, 1350, 1450, 1526, 1600, 1655, 1728, 1776, 1820, 1857, 1900, 1929, 1950, 1974, 1991)
+# Row ids start here, above every map id; the rest is the Wikidata number.
+FIRST_ID = 1_126_000_000_000_000
+
+DATED = """SELECT ?b ?d ?at WHERE {
+ ?b wdt:%s ?d ; wdt:P625 ?at ; wdt:P31/wdt:P279* wd:Q12280 . }"""
+DETAILS = """SELECT ?b ?name ?kind ?carries ?length ?clear ?end WHERE { VALUES ?b { %s }
+ OPTIONAL{?b rdfs:label ?name FILTER(LANG(?name)="en")}
+ OPTIONAL{?b wdt:P31 ?kind} OPTIONAL{?b wdt:P2505 ?carries} OPTIONAL{?b wdt:P576 ?end}
+ OPTIONAL{?b p:P2043/psn:P2043/wikibase:quantityAmount ?length}
+ OPTIONAL{?b p:P2793/psn:P2793/wikibase:quantityAmount ?clear} }"""
+# Which of the things that bridges carry are roads, streets or paths (Boston's Route 3).
+CARRIED = """SELECT DISTINCT ?c WHERE { VALUES ?c { %s } VALUES ?way { wd:Q34442 wd:Q79007 wd:Q5004679 }
+ ?c wdt:P31/wdt:P279* ?way . }"""
+
+# Wikidata classes: a bridge for trains alone, unless it says it carries a road or a path.
+RAIL = {"Q1311958", "Q15206795", "Q12042110"}
+OWN = re.compile(r"bridge|pont|viaduct")
+FOOT = {"Q1429218", "Q12570"}
+ROAD_KINDS = {"Q537127", "Q34442", "Q174782", "Q83620", "Q46622"}
+# Found wrong: a year of another bridge or a slip, and two viaducts that carry trains.
+YEARS = {1_868_889: 1971, 1_912_236: 2001, 1_466_700: 1918, 7_431_172: 1897}
+TRAINS = {5_046_667, 7_148_477}
+RAIL_NAME = re.compile(r"\b(rail|railway|railroad|train|metro bridge|eisenbahn\w*|s-bahn|ferroviar\w*|ferrocarril|chemin de fer|aqueduct|pipeline)\b", re.I)
+
+
+def _ask(query, path):
+    """Wikidata's answer to `query`, kept at `path`."""
+    if not path.exists():
+        for _ in range(4):
+            r = requests.post(
+                SPARQL, data={"query": query}, headers={"Accept": "text/csv", "User-Agent": "bridge-years/1.0"}, timeout=90
+            )
+            if r.ok:
+                break
+        r.raise_for_status()
+        path.write_bytes(r.content)
+    with path.open(newline="", encoding="utf-8") as rows:
+        return list(csv.DictReader(rows))
+
+
+def _year_of(date):
+    found = re.match(r"(-?\d{1,4})", date or "")
+    return int(found[1]) if found else None
+
+
+def _unit(lat, lon):
+    """Places on the globe, in metres from its middle."""
+    a, o = np.radians(lat), np.radians(lon)
+    return np.stack([np.cos(a) * np.cos(o), np.cos(a) * np.sin(o), np.sin(a)], -1) * EARTH_M
+
+
+def _towns():
+    """The places of the world's towns."""
+    folder = ROOT / "data/culture/cities"
+    now = json.loads((folder / "world_cities.json").read_bytes())["cities"]
+    old = json.loads((folder / "cities.json").read_bytes())["cities"]
+    at = [(c[1], c[2]) for c in now if max(c[3]) >= CITY_PEOPLE]
+    at += [(c["lat"], c["lon"]) for c in old if c["pop"] and max(p for _, p in c["pop"]) >= CITY_PEOPLE]
+    return cKDTree(_unit(*np.array(at).T))
+
+
+def _number(item):
+    return int(item.rsplit("/Q", 1)[1])
+
+
+def _for_trains(b):
+    """Whether nothing in the kinds of bridge `b` says that it carries more than trains."""
+    kinds = b["kinds"]
+    return not kinds & (ROAD_KINDS | FOOT) and bool(kinds & RAIL or RAIL_NAME.search(b["name"]))
+
+
+@traced
+def bridges(cache):
+    """Wikidata's bridges near a town: name, place, length, years and what they carry."""
+    found = {}
+    # The day it opened counts before the day it was made.
+    for prop in ("P571", "P1619"):
+        for r in _ask(DATED % prop, cache / f"dated-{prop}.csv"):
+            at, year = re.match(r"point\((\S+) (\S+)\)", r["at"], re.I), _year_of(r["d"])
+            if at and year is not None and year < 2026:
+                q = _number(r["b"])
+                old = found.get(q, {})
+                if old.get("by") == prop:
+                    year = min(year, old["start"])
+                found[q] = dict(q=q, lat=float(at[2]), lon=float(at[1]), start=year, by=prop)
+    rows = [found[q] for q in sorted(found)]
+    near, _ = _towns().query(_unit(*np.array([(b["lat"], b["lon"]) for b in rows]).T))
+    rows = [b | dict(name="", length=0.0, end=None, kinds=set(), carries=set()) for b, d in zip(rows, near) if d <= NEAR_CITY_M]
+    found = {b["q"]: b for b in rows}
+
+    def details(k):
+        items = " ".join(f"wd:Q{b['q']}" for b in rows[k : k + 300])
+        return _ask(DETAILS % items, cache / f"details-{k}.csv")
+
+    with ThreadPoolExecutor(3) as pool:
+        for part in pool.map(details, range(0, len(rows), 300)):
+            for r in part:
+                b = found[_number(r["b"])]
+                b["name"] = r["name"]
+                b["kinds"] |= {r[k].rsplit("/", 1)[1] for k in ("kind", "carries") if r[k].startswith("http")}
+                b["carries"] |= {r["carries"].rsplit("/", 1)[1]} if r["carries"].startswith("http") else set()
+                b["length"] = max(b["length"], float(r["length"] or 0))
+                b["end"] = _year_of(r["end"]) or b["end"]
+    carried = sorted({c for b in rows if _for_trains(b) for c in b["carries"]})
+    ways = set()
+    for k in range(0, len(carried), 300):
+        items = " ".join(f"wd:{c}" for c in carried[k : k + 300])
+        ways |= {f"Q{_number(r['c'])}" for r in _ask(CARRIED % items, cache / f"carried-{k}.csv")}
+    for b in rows:
+        kinds = b["kinds"]
+        b["start"] = YEARS.get(b["q"], b["start"])
+        b["foot"] = bool(kinds & FOOT) and not kinds & ROAD_KINDS
+        # A few items give their year as their length.
+        b["length"] = 0.0 if b["length"] and abs(b["length"] - b["start"]) <= 1 else b["length"]
+        b["rail"] = b["q"] in TRAINS or (_for_trains(b) and not b["carries"] & ways)
+    return [b for b in rows if not b["rail"] and not 0 < b["length"] < SHORTEST_M]
+
+
+def _lifts_and_width(profile, width):
+    """A freeway row's highest deck and its width (`freeway.rs`), or none and the row's own."""
+    if profile is None:
+        return 0.0, width
+    flags, heights = profile
+    wide = flags & 32
+    width = (8.5 if wide else 6) if flags & 16 else (15.5 if wide else 12) if flags & 8 else 8.5
+    return max(heights, default=0) / 5, width
+
+
+def _read_pack(path, wanted):
+    """A pack's roads that touch `wanted`: id, width, surface, crossing, path, points and highest
+    lift."""
+    data, unpack, out = path.read_bytes(), zstandard.ZstdDecompressor().decompress, []
+    count = int.from_bytes(data[4:8], "little")
+    at = 8 + 4 * count
+    for i in range(count):
+        size = int.from_bytes(data[8 + 4 * i : 12 + 4 * i], "little")
+        start, at = at, at + size
+        w, s, e, n = (v // CELL for v in struct.unpack_from("<4i", data, start))
+        if not any((x, y) in wanted for x in range(w, e + 1) for y in range(s, n + 1)):
+            continue
+        body = unpack(data[start + 32 : at])
+        profiles = codec.profiles(*codec.split_profiles(body))
+        for n, (way, _, _, width, surface, crossing, _, foot, points) in enumerate(codec.decode(body)):
+            if crossing <= 1:
+                if _touches(points, wanted):
+                    lift, width = _lifts_and_width(profiles.get(n), width)
+                    out.append((way, width, surface, crossing, foot, [tuple(p) for p in points], lift))
+    return out
+
+
+def _within(tree, bounds, more=4_000):
+    """Whether a bridge lies within `more` metres of a box of the map."""
+    w, s, e, n = (v * 1e-7 for v in bounds)
+    middle = _unit((s + n) / 2, (w + e) / 2)
+    return tree.query(middle)[0] < np.linalg.norm(_unit(n, e) - middle) + more
+
+
+def _touches(points, wanted):
+    return any((x // CELL, y // CELL) in wanted for x, y in points)
+
+
+def _pack_roads(args):
+    paths, wanted = args
+    return [r for path in paths for r in _read_pack(path, wanted)]
+
+
+@traced
+def roads_near(found):
+    """The roads of the street packs near the places `found`."""
+    places = _unit(*np.array([(b["lat"], b["lon"]) for b in found]).T)
+    tree = cKDTree(places)
+    index = json.loads((ROOT / "data/roads/modern/index.json").read_bytes())
+    packs = [ASSETS / f"modern-roads/{k}.rds" for k, box in enumerate(index) if _within(tree, box[:4])]
+    wanted = set()
+    for b in found:
+        reach = (min(b["length"], 12_000) or UNKNOWN_REACH_M) / 2 + APPROACH_M + 200
+        dlat = reach / DEGREE_M
+        dlon = dlat / math.cos(math.radians(b["lat"]))
+        west, south, east, north = b["lon"] - dlon, b["lat"] - dlat, b["lon"] + dlon, b["lat"] + dlat
+        x0, y0, x1, y1 = (int(v * 1e7 // CELL) for v in (west, south, east, north))
+        wanted |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+    with ProcessPoolExecutor(4) as pool:
+        jobs = pool.map(_pack_roads, [(packs[i::64], wanted) for i in range(64)])
+        roads = [r for part in jobs for r in part]
+    print(f"{len(roads)} mapped roads near them", flush=True)
+    return roads
+
+
+class Net:
+    """Roads by where they lie and by where they end."""
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.ends = cKDTree(_unit(*(np.array([p for r in rows for p in (r[5][0], r[5][-1])])[:, ::-1] * 1e-7).T))
+        spots, owner = [], []
+        for i, r in enumerate(rows):
+            if r[3] != 1:
+                continue
+            for (x0, y0), (x1, y1) in zip(r[5], r[5][1:]):
+                span = math.hypot((x1 - x0) * math.cos(math.radians(y0 * 1e-7)), y1 - y0) * 1e-7 * DEGREE_M
+                n = max(1, math.ceil(span / 15))
+                for k in range(n + 1):
+                    spots.append((y0 + (y1 - y0) * k / n, x0 + (x1 - x0) * k / n))
+                    owner.append(i)
+        self.decks, self.owner = cKDTree(_unit(*(np.array(spots) * 1e-7).T)), np.array(owner)
+
+    def flat(self, lat, lon):
+        """Map points to metres round a place."""
+        east = DEGREE_M * math.cos(math.radians(lat))
+        return lambda points: (np.asarray(points, float) * 1e-7 - (lon, lat)) * (east, DEGREE_M)
+
+    def decks_at(self, b):
+        """The rows of the bridge's decks nearest its place: one for each carriageway."""
+        at = _unit(b["lat"], b["lon"])
+        flat = self.flat(b["lat"], b["lon"])
+        for reach in NEAR_M[: 3 if b["length"] >= 1_000 else 2]:
+            rows = sorted(set(self.owner[self.decks.query_ball_point(at, reach + SIDE_BY_SIDE_M)].tolist()))
+            if not rows:
+                continue
+            lines = {i: shapely.LineString(flat(self.rows[i][5])) for i in rows}
+            here = shapely.Point(0, 0)
+            away = {i: line.distance(here) for i, line in lines.items()}
+            # A road goes before the footpath mapped beside it, on a bridge not for walkers alone.
+            kind = [i for i in rows if bool(self.rows[i][4]) == b["foot"] and away[i] <= reach]
+            kind = kind or [i for i in rows if away[i] <= reach]
+            if not kind:
+                continue
+            first = min(kind, key=lambda i: (away[i], i))
+            axis = _heading(lines[first])
+            beside = [
+                i for i in rows
+                if bool(self.rows[i][4]) == bool(self.rows[first][4])
+                and away[i] <= away[first] + SIDE_BY_SIDE_M
+                and lines[i].distance(lines[first]) > 2
+                and abs(math.cos(_heading(lines[i]) - axis)) > 0.96
+            ]  # fmt: skip
+            return [first, *sorted(beside, key=lambda i: away[i])]
+        return []
+
+    def onward(self, row, tail, used, taken, decks):
+        """The row that carries on straightest from `tail`, the last two points of a line."""
+        a, b = (np.array(p, float) for p in tail)
+        squeeze = math.cos(math.radians(b[1] * 1e-7))
+        way = (b - a) * (squeeze, 1)
+        best = None
+        for k in self.ends.query_ball_point(_unit(b[1] * 1e-7, b[0] * 1e-7), JOINT_M):
+            i, last = divmod(k, 2)
+            r = self.rows[i]
+            if i in used or i in taken or (r[3] == 1) < decks or bool(r[4]) != bool(row[4]):
+                continue
+            points = r[5][::-1] if last else r[5]
+            on = (np.array(points[1], float) - points[0]) * (squeeze, 1)
+            size = np.linalg.norm(way) * np.linalg.norm(on)
+            turn = float(way @ on / size) if size else -1
+            if turn > 0.8 and (best is None or turn > best[0]):
+                best = turn, i, points
+        return best and best[1:]
+
+    def deck(self, first, reach, taken):
+        """The bridge's deck through row `first`: its points, its rows, and its two approaches."""
+        row = self.rows[first]
+        points, used = list(row[5]), {first}
+        mid = np.array(points[len(points) // 2], float)
+        flat = self.flat(mid[1] * 1e-7, mid[0] * 1e-7)
+        for _ in range(2):
+            points.reverse()
+            while np.linalg.norm(flat(points[-1])) < reach:
+                more = self.onward(row, points[-2:], used, taken, True)
+                if not more:
+                    break
+                used.add(more[0])
+                points += more[1][1:]
+        roads = []
+        for line in (points[::-1], points):
+            road, gone, seen = [line[-1]], 0.0, set(used)
+            tail = line[-2:]
+            while gone < APPROACH_M:
+                more = self.onward(row, tail, seen, taken, False)
+                if not more:
+                    break
+                seen.add(more[0])
+                for p in more[1][1:]:
+                    step = float(np.linalg.norm(flat(p) - flat(road[-1])))
+                    if step == 0:
+                        continue
+                    if gone + step > APPROACH_M:
+                        t = (APPROACH_M - gone) / step
+                        p = tuple(round(a + (b - a) * t) for a, b in zip(road[-1], p))
+                    road.append(p)
+                    gone += step
+                    if gone >= APPROACH_M:
+                        break
+                tail = more[1][-2:]
+            if len(road) > 1:
+                roads.append(road)
+        return points, used, roads
+
+
+def _heading(line):
+    (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+    return math.atan2(y1 - y0, x1 - x0)
+
+
+def _tidy(points, flat, spacing):
+    """The line with its needless points gone and, where it rises, one at least every `spacing`."""
+    line = shapely.LineString(flat(points)).simplify(0.4)
+    kept = [_round_trip(p, points, flat) for p in line.coords]
+    if spacing:
+        out = [kept[0]]
+        for a, b in zip(kept, kept[1:]):
+            n = math.ceil(float(np.linalg.norm(flat(b) - flat(a))) / spacing)
+            out += [tuple(round(p + (q - p) * k / n) for p, q in zip(a, b)) for k in range(1, n)] + [b]
+        kept = out
+    return kept
+
+
+def _round_trip(at, points, flat):
+    """The map point that `flat` put at `at`."""
+    where = np.linalg.norm(flat(points) - at, axis=1)
+    return tuple(int(v) for v in points[int(np.argmin(where))])
+
+
+def _spans(items, covered):
+    """The years a bridge stood there, by the items that say so, without the stops `covered`."""
+    years = sorted((b["start"], b["end"] if b["end"] and b["end"] > b["start"] else 2027) for b in items)
+    joined = []
+    for lo, hi in years:
+        if joined and lo <= joined[-1][1] + 5:
+            joined[-1][1] = max(joined[-1][1], hi)
+        else:
+            joined.append([lo, hi])
+    out = []
+    for lo, hi in joined:
+        for stop in sorted(covered):
+            if lo <= stop < hi:
+                if lo < stop:
+                    out.append((lo, stop))
+                lo = stop + 1
+        if lo < hi:
+            out.append((lo, hi))
+    return out
+
+
+@traced
+def dated_decks():
+    """OpenHistoricalMap's bridges: a point every 15 m of each, with its years."""
+    unpack = zstandard.ZstdDecompressor().decompress
+    spots, years = [], []
+    for path in sorted((ASSETS / "historical-roads").glob("*.rds")):
+        data = path.read_bytes()
+        count = int.from_bytes(data[4:8], "little")
+        at = 8 + 4 * count
+        for i in range(count):
+            size = int.from_bytes(data[8 + 4 * i : 12 + 4 * i], "little")
+            for r in json.loads(unpack(data[at + 32 : at + size])):
+                if r[5] == 1:
+                    for (x0, y0), (x1, y1) in zip(r[8], r[8][1:]):
+                        n = max(1, math.ceil(math.hypot(x1 - x0, y1 - y0) * 1e-7 * DEGREE_M / 15))
+                        spots += [(y0 + (y1 - y0) * k / n, x0 + (x1 - x0) * k / n) for k in range(n + 1)]
+                        years += [(r[1], r[2])] * (n + 1)
+            at += size
+    return cKDTree(_unit(*(np.array(spots) * 1e-7).T)), years
+
+
+def _models():
+    """The bridges with a model of their own: their middles, how near one a deck of the same bridge
+    runs, and the years each model stands."""
+    entries = json.loads((ROOT / "data/landmarks/landmarks.json").read_bytes())["entries"]
+    spots, near, years = [], [], []
+    for e in entries:
+        if not (e["id"].startswith("crossing-") or "bridge" in e["category"].lower() or OWN.search(e["id"])):
+            continue
+        ends = [s["from"] for s in e["stages"][1:]] + [2027]
+        spots.append(e["anchor"][:2])
+        near.append(max(60, min(e["footprint"].get("rect", [0, 0])[1] / 2 + 20, 200)))
+        years.append([(s["from"], end) for s, end in zip(e["stages"], ends) if s["state"] != "gone"])
+    return cKDTree(_unit(*np.array(spots).T)), spots, near, years
+
+
+def _without(years, gone):
+    """The spans of `years` less those of `gone`."""
+    for lo, hi in gone:
+        years = [
+            span
+            for a, b in years
+            for span in ((a, min(b, lo)), (max(a, hi), b))
+            if span[0] < span[1]
+        ]  # fmt: skip
+    return years
+
+
+@traced
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cache", type=Path)
+    args = parser.parse_args()
+    args.cache.mkdir(parents=True, exist_ok=True)
+    found = bridges(args.cache)
+    print(f"{len(found)} dated bridges near towns", flush=True)
+    net = Net(roads_near(found))
+    (own, anchors, reaches, stands), (dated, dated_years) = _models(), dated_decks()
+
+    # Each deck, with every bridge that says it stood there.
+    decks, owner, why = [], {}, Counter()
+    for b in sorted(found, key=lambda b: (-b["length"], b["q"])):
+        reach = b["length"] / 2 * 1.15 + 40 if b["length"] else UNKNOWN_REACH_M
+        firsts = net.decks_at(b)
+        if not firsts:
+            why["no deck on the map"] += 1
+            continue
+        taken = set()
+        for first in firsts:
+            if first in taken:
+                continue
+            if first in owner:
+                decks[owner[first]]["items"].append(b)
+                continue
+            points, used, roads = net.deck(first, reach, owner)
+            taken |= used
+            flat = net.flat(b["lat"], b["lon"])
+            length = shapely.LineString(flat(points)).length
+            if length < max(SHORTEST_M * 0.6, b["length"] * 0.35):
+                why["too little of it on the map"] += 1
+                continue
+            owner |= dict.fromkeys(used, len(decks))
+            decks.append(dict(items=[b], points=points, used=used, roads=roads, length=length, flat=flat))
+
+    held = {b["q"] for d in decks for b in d["items"]}
+    lost = [f"Q{b['q']},{b['length']:.0f},{b['start']},{b['lat']:.4f},{b['lon']:.4f},{b['name']}" for b in found if b["q"] not in held]
+    (args.cache / "lost.csv").write_text("\n".join(lost) + "\n")  # fmt: skip
+
+    out, pieces, names = [], set(), []
+    for d in decks:
+        b = max(d["items"], key=lambda b: (b["end"] is None, b["length"]))
+        first = net.rows[max(d["used"], key=lambda i: len(net.rows[i][5]))]
+        middle = np.array(d["points"][len(d["points"]) // 2])[::-1] * 1e-7
+        line = shapely.LineString(d["flat"](d["points"]))
+        near = dated.query_ball_point(_every_15m(d["points"], line, d["flat"]), 25)
+        seen = Counter(s for k in near for s in STOPS if any(dated_years[i][0] <= s < dated_years[i][1] for i in k))
+        years = _spans(d["items"], {s for s, n in seen.items() if n * 2 >= len(near)})
+        for i in own.query_ball_point(_unit(*middle), d["length"] + 200):
+            if line.distance(shapely.Point(d["flat"]([(anchors[i][1] * 1e7, anchors[i][0] * 1e7)])[0])) < reaches[i]:
+                years = _without(years, stands[i])
+        if not years:
+            why["has its own model"] += 1
+            continue
+        lift = max(net.rows[i][6] for i in d["used"])
+        rise = round(min(lift, MOST_LIFT), 1) if lift > PLAIN_LIFT else 0
+        for lo, hi in years:
+            hi = min(hi, 2026)
+            if lo >= hi:
+                continue
+            for k, (points, crossing) in enumerate([(d["points"], 1), *((r, 0) for r in d["roads"])]):
+                line = _tidy(points, d["flat"], 80 if rise and crossing else 0)
+                steps = [list(line[0])] + [[q[0] - p[0], q[1] - p[1]] for p, q in zip(line, line[1:])]
+                row = [FIRST_ID + b["q"], lo, hi, first[1], first[2], crossing, 0, int(bool(first[4])), steps]
+                out.append(row + [rise] if rise and crossing else row)
+        pieces |= {piece_key(net.rows[i][0], *net.rows[i][5][0]) for i in d["used"] if net.rows[i][3] == 1}
+        names.append([f"Q{b['q']}", b["name"], *(round(float(v), 5) for v in middle), round(d["length"]),
+                      " ".join(f"{lo}-{hi if hi < 2026 else ''}" for lo, hi in years), rise])
+    out.sort(key=lambda r: (r[0], r[1], r[5] == 0, r[8]))
+    keys = sorted(pieces)
+    steps = [b - a for a, b in zip([0, *keys], keys)]
+    table = dict(pieces=steps, rows=out)
+    (OUT / "bridges.json").write_text(json.dumps(table, separators=(",", ":")).replace("],[1126", "],\n[1126") + "\n")
+    with (OUT / "bridges.csv").open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["wikidata", "name", "latitude", "longitude", "length_m", "years", "rise_m"])
+        w.writerows(sorted(names, key=lambda n: int(n[0][1:])))
+    print(f"{len(names)} decks, {len(out)} rows, {len(keys)} pieces; left out: {dict(why)}")
+
+
+def _every_15m(points, line, flat):
+    """Places along a deck, 15 m apart: `line` is `points` in metres."""
+    far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(flat(points), axis=0), axis=1))])
+    at = np.linspace(0, line.length, max(2, math.ceil(line.length / 15)))
+    lon, lat = (np.interp(at, far, axis) * 1e-7 for axis in np.array(points, float).T)
+    return _unit(lat, lon)
+
+
+if __name__ == "__main__":
+    main()
