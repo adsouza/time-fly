@@ -6,6 +6,7 @@
 mod bethesda;
 mod bridges;
 mod figures;
+mod imagine;
 mod mall;
 mod obelisk;
 mod stalls;
@@ -31,6 +32,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "cleopatras-needle" => obelisk::needle(s),
         "gapstow-bridge" => bridges::gapstow(s),
         "naumburg-bandshell" => mall::bandshell(s),
+        "strawberry-fields" => imagine::imagine(s),
         "the-mall" => mall::mall(s),
         _ => return None,
     }

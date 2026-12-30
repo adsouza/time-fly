@@ -1580,6 +1580,7 @@ and which of them to leave out.
   artists and craft sellers are in
   [`stalls.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/stalls.rs).
 - Cleopatra's Needle ([`obelisk.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/obelisk.rs)).
+- Strawberry Fields ([`imagine.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/imagine.rs)).
 
 ### Ireland
 

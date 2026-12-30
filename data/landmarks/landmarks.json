@@ -199124,6 +199124,48 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-strawberry-fields",
+      "rank": 2227,
+      "group": "central-park-sights",
+      "name": "Strawberry Fields",
+      "category": "monuments & memorials",
+      "anchor": [
+        40.775748,
+        -73.975219
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-strawberry-fields"
+          },
+          "caption": "a mosaic that says Imagine, for John Lennon",
+          "top_m": 4.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strawberry_Fields_(memorial) (9 October 1985; the mosaic made in Naples)",
+            "https://www.centralparknyc.org/locations/strawberry-fields (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "Builder's estimates: the number of rays"
+          ]
+        }
+      ]
     }
   ]
 }
