@@ -603,6 +603,37 @@ fn school(design: Design, b: &mut Builder) {
     b.openings = Openings::None;
 }
 
+/// A church part's walls, `wide` and to `top`, with tall round-headed windows.
+fn church_walls(b: &mut Builder, wide: f32, top: f32) {
+    b.openings = Openings::ChurchWindow;
+    b.head = top;
+    b.block([0.; 3], [wide, top, wide], Wall);
+    b.head = 0.;
+    b.openings = Openings::None;
+}
+
+/// A part of a church that is mapped in parts (`building_uses`), as high as it is mapped.
+fn church_part(design: Design, b: &mut Builder) {
+    match design {
+        Design::ChurchWall => church_walls(b, 1., 1.),
+        Design::ChurchHall => {
+            church_walls(b, 0.98, 0.62);
+            b.gable([1., 1.], 0.615, 1.);
+        }
+        Design::ChurchTower => {
+            church_walls(b, 0.94, 0.68);
+            b.block([0., 0.67, 0.], [1., 0.02, 1.], Wall);
+            b.hip([0.88, 0.88], [0.02, 0.02], 0.685, 1., Roof);
+        }
+        Design::ChurchSpire => b.hip([1., 1.], [0.02, 0.02], 0., 1., Roof),
+        Design::ChurchDome => {
+            b.drum(0., 0., 0., 0.3, 0.5, 0.5, Wall);
+            b.dome(0.29, 1., 0.5);
+        }
+        _ => {}
+    }
+}
+
 /// A suburb's civic lot's building (`civic`): a strip mall, a school, a chapel, a filling
 /// station or a hospital; or a mapped building in a cemetery or a park (`building_uses`): a tomb, or
 /// a park's pavilion.
@@ -830,7 +861,7 @@ fn civic(design: Design, b: &mut Builder) {
             b.block([0., 0.90, 0.], [0.98, 0.055, 0.98], Roof);
             b.block([0., 0.95, 0.], [0.86, 0.05, 0.86], Wall);
         }
-        _ => {}
+        _ => church_part(design, b),
     }
 }
 
@@ -893,7 +924,8 @@ pub fn mesh(design: Design) -> Mesh {
         StripMall | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
         | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
         | WaterTower | RoofWaterTower | RoofBadgir | SlabFlats | School | BoardSchool
-        | WoodenSchool | SchoolFront | SchoolWing => civic(design, &mut b),
+        | WoodenSchool | SchoolFront | SchoolWing | ChurchWall | ChurchHall | ChurchTower
+        | ChurchSpire | ChurchDome => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

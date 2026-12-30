@@ -93,7 +93,9 @@ mapped footprints (`data/culture/skylines/`) are drawn with: a brick apartment t
 among the glass ones. Each has a `world_site` model made from its lidar survey and photographs, stands
 on a `pad` and never captions (rank 0, group `city-buildings`,
 `timefly_core::landmarks::city_buildings`). Give its footprint `spots_m` that cover every mapped
-piece of the building and none of its neighbours': the mapped pieces they touch give way.
+piece of the building and none of its neighbours': the mapped pieces they touch give way. A
+mapped building of an older city is tested by the box round it, which for a slanted one reaches
+over its neighbours; `"by_outline": true` in any footprint tests its own outline instead.
 
 `narrow_land.json` holds land narrower than the region terrain's texels (293 m apart), which the
 terrain cannot draw: the Afsluitdijk drew as a line of dots and Roosevelt Island not at all. It

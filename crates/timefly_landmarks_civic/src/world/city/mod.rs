@@ -333,6 +333,7 @@ mod munich;
 mod naples;
 mod natural_history;
 mod new_orleans;
+mod new_york_churches;
 mod new_york_city;
 mod orsay;
 mod palace_of_fine_arts;

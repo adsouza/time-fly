@@ -195514,6 +195514,527 @@
       ]
     },
     {
+      "id": "newyorkcity-trinity-church",
+      "rank": 1689,
+      "group": "newyorkcity-trinity-church",
+      "name": "Trinity Church",
+      "category": "religious sites",
+      "anchor": [40.7079872, -74.0121853],
+      "yaw_deg": 121.6,
+      "footprint": {
+        "rect": [69.0, 46.0],
+        "spots_m": [
+          [-25.5, -3.7, 7],
+          [-17.2, -3.7, 7],
+          [-8.8, -3.7, 7],
+          [-0.5, -3.7, 7],
+          [7.8, -3.7, 7],
+          [16.2, -3.7, 7],
+          [24.5, -3.7, 7],
+          [-21.5, 4.3, 5.5],
+          [-14.3, 4.3, 5.5],
+          [-7.1, 4.3, 5.5],
+          [0.1, 4.3, 5.5],
+          [7.3, 4.3, 5.5],
+          [14.5, 4.3, 5.5],
+          [-21.5, -11.7, 5.5],
+          [-14.3, -11.7, 5.5],
+          [-7.1, -11.7, 5.5],
+          [0.1, -11.7, 5.5],
+          [7.3, -11.7, 5.5],
+          [14.5, -11.7, 5.5],
+          [-25.5, -17.7, 5],
+          [-19.5, -17.7, 5],
+          [-13.5, -17.7, 5],
+          [-7.5, -17.7, 5],
+          [-25.5, 16.3, 6],
+          [-17.5, 16.3, 6],
+          [-9.5, 16.3, 6]
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1790,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-trinity-church",
+            "phase": "second"
+          },
+          "caption": "the second church, with a wooden spire",
+          "top_m": 61.0,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/b1b5abd6-7ad8-4e3c-a7fa-29ccb4d5802c (the National Register's form: the churches of 1790 and 1846, the 281 feet, the vestry and the doors)",
+            "Photographs and prints on Wikimedia Commons, 1839 to 2010 (the fronts and the spire, measured against the outline)",
+            "Builder's estimates: the plan and the back"
+          ]
+        },
+        {
+          "from": 1846,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-trinity-church",
+            "phase": "upjohn"
+          },
+          "caption": "the spire that topped every roof in the city",
+          "top_m": 86.0,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/b1b5abd6-7ad8-4e3c-a7fa-29ccb4d5802c (the National Register's form: the churches of 1790 and 1846, the 281 feet, the vestry and the doors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and prints on Wikimedia Commons, 1839 to 2010 (the fronts and the spire, measured against the outline)"
+          ]
+        },
+        {
+          "from": 1877,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-trinity-church",
+            "phase": "vestry"
+          },
+          "caption": "with a new vestry behind the altar",
+          "top_m": 86.0,
+          "sources": [
+            "https://npgallery.nps.gov/GetAsset/b1b5abd6-7ad8-4e3c-a7fa-29ccb4d5802c (the National Register's form: the churches of 1790 and 1846, the 281 feet, the vestry and the doors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and prints on Wikimedia Commons, 1839 to 2010 (the fronts and the spire, measured against the outline)",
+            "Builder's estimates: the vestry's roof"
+          ]
+        },
+        {
+          "from": 1913,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-trinity-church",
+            "phase": "all-saints"
+          },
+          "caption": "with All Saints' Chapel, black with soot",
+          "top_m": 86.0,
+          "sources": [
+            "https://trinitychurchnyc.org/stories-news/chapel-all-saints (the chapel of 1913)",
+            "https://npgallery.nps.gov/GetAsset/b1b5abd6-7ad8-4e3c-a7fa-29ccb4d5802c (the National Register's form: the churches of 1790 and 1846, the 281 feet, the vestry and the doors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and prints on Wikimedia Commons, 1839 to 2010 (the fronts and the spire, measured against the outline)"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-trinity-church",
+            "phase": "manning"
+          },
+          "caption": "with the Manning Wing on the south side",
+          "top_m": 86.0,
+          "sources": [
+            "https://preserve.org/wtc/trinity_church.html (the wing of 1966)",
+            "https://npgallery.nps.gov/GetAsset/b1b5abd6-7ad8-4e3c-a7fa-29ccb4d5802c (the National Register's form: the churches of 1790 and 1846, the 281 feet, the vestry and the doors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and prints on Wikimedia Commons, 1839 to 2010 (the fronts and the spire, measured against the outline)"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-trinity-church",
+            "phase": "cleaned"
+          },
+          "caption": "its brownstone cleaned of a century's soot",
+          "top_m": 86.0,
+          "sources": [
+            "https://sah-archipedia.org/buildings/NY-01-061-0007 (the cleaning)",
+            "https://npgallery.nps.gov/GetAsset/b1b5abd6-7ad8-4e3c-a7fa-29ccb4d5802c (the National Register's form: the churches of 1790 and 1846, the 281 feet, the vestry and the doors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and prints on Wikimedia Commons, 1839 to 2010 (the fronts and the spire, measured against the outline)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-st-pauls-chapel",
+      "rank": 1690,
+      "group": "newyorkcity-st-pauls-chapel",
+      "name": "St. Paul's Chapel",
+      "category": "religious sites",
+      "anchor": [40.7113232, -74.0092101],
+      "yaw_deg": 123.0,
+      "footprint": {
+        "rect": [48.0, 26.0],
+        "spots_m": [
+          [-17, -5.2, 6.3],
+          [-17, 5.2, 6.3],
+          [-8.5, -5.2, 6.3],
+          [-8.5, 5.2, 6.3],
+          [0, -5.2, 6.3],
+          [0, 5.2, 6.3],
+          [8.5, -5.2, 6.3],
+          [8.5, 5.2, 6.3],
+          [17, -5.2, 6.3],
+          [17, 5.2, 6.3]
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1766,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-st-pauls-chapel",
+            "phase": "chapel"
+          },
+          "caption": "a chapel of stone among fields by the river",
+          "top_m": 21.6,
+          "sources": [
+            "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/66000551_text (the National Register's form: 1766, the porch, and the spire of 1794 to 1796)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and a measured drawing (HABS) on Wikimedia Commons (the walls, the porch and the spire)",
+            "Builder's estimates: the west end before its spire"
+          ]
+        },
+        {
+          "from": 1796,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-st-pauls-chapel",
+            "phase": "spire"
+          },
+          "caption": "with its wooden spire",
+          "top_m": 67.0,
+          "sources": [
+            "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/66000551_text (the National Register's form: 1766, the porch, and the spire of 1794 to 1796)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs and a measured drawing (HABS) on Wikimedia Commons (the walls, the porch and the spire)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-old-st-patricks-cathedral",
+      "rank": 1691,
+      "group": "newyorkcity-old-st-patricks-cathedral",
+      "name": "St. Patrick's Old Cathedral",
+      "category": "religious sites",
+      "anchor": [40.7235808, -73.9951932],
+      "yaw_deg": 108.7,
+      "footprint": {
+        "rect": [51.0, 35.0],
+        "spots_m": [
+          [-18.0, -6, 6],
+          [-9.0, -6, 6],
+          [0.0, -6, 6],
+          [9.0, -6, 6],
+          [18.0, -6, 6],
+          [-18.0, 6, 6],
+          [-9.0, 6, 6],
+          [0.0, 6, 6],
+          [9.0, 6, 6],
+          [18.0, 6, 6],
+          [-5, 14.5, 2.5]
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1815,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-old-st-patricks-cathedral",
+            "phase": "mangin"
+          },
+          "caption": "the city's first Catholic cathedral",
+          "top_m": 24.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Patrick%27s_Old_Cathedral (1815, the fire of 1866 and the new front of 1868)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Builder's estimates: the first front"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-old-st-patricks-cathedral",
+            "phase": "rebuilt"
+          },
+          "caption": "built up again after the fire of 1866",
+          "top_m": 26.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Patrick%27s_Old_Cathedral (1815, the fire of 1866 and the new front of 1868)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs on Wikimedia Commons, 1907 to 2010 (the front on Mulberry Street and the sides)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-riverside-church",
+      "rank": 1692,
+      "group": "newyorkcity-riverside-church",
+      "name": "Riverside Church",
+      "category": "religious sites",
+      "anchor": [40.81197, -73.9628819],
+      "yaw_deg": 29.3,
+      "footprint": {
+        "rect": [95.0, 61.0],
+        "spots_m": [
+          [-32.6, -14.9, 12.6],
+          [-20.2, -14.9, 12.6],
+          [-7.8, -14.9, 12.6],
+          [4.6, -14.9, 12.6],
+          [17.0, -14.9, 12.6],
+          [29.4, -14.9, 12.6],
+          [36.9, -14.9, 8],
+          [-29.1, 2.7, 7.5],
+          [-37.6, 2.7, 6],
+          [-24.7, 14.7, 3.5],
+          [-24.7, 20.7, 3.5],
+          [-24.7, 26.2, 3]
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-riverside-church"
+          },
+          "caption": "a Gothic tower with offices inside and bells on top",
+          "top_m": 119.5,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2037.pdf (the city's landmark report of 2000: the church of 1930, its tower of 392 feet and the parish house of 1959)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs on Wikimedia Commons (the tower's storeys and the nave's bays, measured against the outline)",
+            "Builder's estimates: the front to the river"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-riverside-church-parish-house",
+      "rank": 1692,
+      "group": "newyorkcity-riverside-church",
+      "part_of": "newyorkcity-riverside-church",
+      "name": "Riverside Church parish house",
+      "category": "religious sites",
+      "anchor": [40.8114734, -73.9633577],
+      "yaw_deg": 29.3,
+      "footprint": {
+        "rect": [46.0, 43.5],
+        "spots_m": [
+          [-11.0, -10.0, 11.2],
+          [-11.0, 0.0, 11.2],
+          [-11.0, 10.0, 11.2],
+          [0.0, -10.0, 11.2],
+          [0.0, 0.0, 11.2],
+          [0.0, 10.0, 11.2],
+          [11.0, -10.0, 11.2],
+          [11.0, 0.0, 11.2],
+          [11.0, 10.0, 11.2]
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-riverside-church-parish-house"
+          },
+          "caption": "seven floors added beside the tower",
+          "top_m": 42.5,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2037.pdf (the city's landmark report of 2000: the church of 1930, its tower of 392 feet and the parish house of 1959)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs on Wikimedia Commons (the tower's storeys and the nave's bays, measured against the outline)",
+            "Builder's estimates: the sides that no photograph shows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-cathedral-of-st-john-the-divine",
+      "rank": 1693,
+      "group": "newyorkcity-cathedral-of-st-john-the-divine",
+      "name": "Cathedral of St. John the Divine",
+      "category": "religious sites",
+      "anchor": [40.8037921, -73.961648],
+      "yaw_deg": 118.4,
+      "footprint": {
+        "rect": [183.0, 86.5],
+        "spots_m": [
+          [-78.6, -14.6, 8.5],
+          [-78.6, -0.6, 8.5],
+          [-78.6, 15.4, 8.5],
+          [-78.6, 29.4, 8.5],
+          [-63.6, -3.1, 10.5],
+          [-63.6, 17.9, 10.5],
+          [-52.6, -3.1, 10.5],
+          [-52.6, 17.9, 10.5],
+          [-41.6, -3.1, 10.5],
+          [-41.6, 17.9, 10.5],
+          [-30.6, -3.1, 10.5],
+          [-30.6, 17.9, 10.5],
+          [-19.6, -3.1, 10.5],
+          [-19.6, 17.9, 10.5],
+          [-5.6, 7.4, 18.5],
+          [6.7, 7.4, 18.5],
+          [19.1, 7.4, 18.5],
+          [31.4, 7.4, 18.5],
+          [3.4, -23.6, 12],
+          [21.4, -23.6, 12],
+          [13.4, -34.6, 4],
+          [43.4, 7.4, 17],
+          [53.4, 7.4, 17],
+          [63.4, 7.4, 17],
+          [73.4, 7.4, 17],
+          [83.4, 7.4, 6],
+          [54.4, 34.4, 8],
+          [49.4, 34.4, 7],
+          [54.4, -16.6, 8]
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-cathedral-of-st-john-the-divine",
+            "phase": "choir"
+          },
+          "caption": "the choir and the dome, with no nave yet",
+          "top_m": 50.0,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2585.pdf (the city's landmark report of 2017: the lengths, the ridge of 177 feet, the materials and the dates)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Divine (the years of each part, and the dome's 93 feet)",
+            "https://www.gutenberg.org/ebooks/68112 (a guide to the cathedral of 1920: the choir, the chapels and the dome's 162 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Builder's estimates: the choir's windows, the chapels' heights and the crossing's walls"
+          ]
+        },
+        {
+          "from": 1928,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-cathedral-of-st-john-the-divine",
+            "phase": "rising"
+          },
+          "caption": "the nave's walls going up",
+          "top_m": 50.0,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2585.pdf (the city's landmark report of 2017: the lengths, the ridge of 177 feet, the materials and the dates)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Divine (the years of each part, and the dome's 93 feet)",
+            "https://www.gutenberg.org/ebooks/68112 (a guide to the cathedral of 1920: the choir, the chapels and the dome's 162 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Builder's estimates: how high the walls had risen"
+          ]
+        },
+        {
+          "from": 1941,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-cathedral-of-st-john-the-divine",
+            "phase": "nave"
+          },
+          "caption": "its nave open, its towers still stumps",
+          "top_m": 54.5,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2585.pdf (the city's landmark report of 2017: the lengths, the ridge of 177 feet, the materials and the dates)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Divine (the years of each part, and the dome's 93 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs on Wikimedia Commons (the west front and the nave's sides, measured against the outline)"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-cathedral-of-st-john-the-divine",
+            "phase": "tower"
+          },
+          "caption": "fifty feet of a tower added, and never finished",
+          "top_m": 61.8,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2585.pdf (the city's landmark report of 2017: the lengths, the ridge of 177 feet, the materials and the dates)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Divine (the years of each part, and the dome's 93 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs on Wikimedia Commons (the west front and the nave's sides, measured against the outline)"
+          ]
+        },
+        {
+          "from": 2022,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-cathedral-of-st-john-the-divine",
+            "phase": "copper"
+          },
+          "caption": "under a new copper dome, still unfinished",
+          "top_m": 61.8,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2585.pdf (the city's landmark report of 2017: the lengths, the ridge of 177 feet, the materials and the dates)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Divine (the years of each part, and the dome's 93 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and the heights, through Overture Maps)",
+            "Photographs on Wikimedia Commons (the west front and the nave's sides, measured against the outline)",
+            "Builder's estimates: the copper's colour"
+          ]
+        }
+      ]
+    },
+    {
       "id": "halicarnassus-mausoleum",
       "rank": 2103,
       "group": "halicarnassus-mausoleum",

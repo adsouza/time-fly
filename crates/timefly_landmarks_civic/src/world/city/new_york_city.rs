@@ -150,13 +150,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.oval(GLASS, [0., 0., 98., 32.], 11., 14.);
             s.oculus();
         }
-        _ => return museum(s, name).or_else(|| gantry_plaza::build(s, name)),
+        _ => return grand(s, name).or_else(|| gantry_plaza::build(s, name)),
     }
     Some(())
 }
 
-/// The great museums, each a model of several entries.
-fn museum(s: &mut Site, name: &str) -> Option<()> {
+/// The great museums, each a model of several entries, and the old churches.
+fn grand(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "american-museum-of-natural-history"
         | "roosevelt-memorial"
@@ -165,6 +165,12 @@ fn museum(s: &mut Site, name: &str) -> Option<()> {
         "museum-of-modern-art" | "moma-sculpture-garden" | "moma-towers" => {
             super::moma::build(s, name);
         }
+        "trinity-church"
+        | "st-pauls-chapel"
+        | "old-st-patricks-cathedral"
+        | "riverside-church"
+        | "riverside-church-parish-house"
+        | "cathedral-of-st-john-the-divine" => return super::new_york_churches::build(s, name),
         "metropolitan-museum-of-art"
         | "temple-of-dendur"
         | "met-arms-and-armor"

@@ -2932,6 +2932,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The real mine has 16 floors and 25 miles of tunnels. Here a few chambers lie beside one incline at the real slope of 1 in 1.8.
 * The chambers' sizes, the lights and the nets' heights are guesses.
 
+### Five New York churches (ranks 1689 to 1693)
+
+* The outlines and heights are the city's building survey's and OpenStreetMap's, and the looks are read off photographs and the Landmarks Preservation Commission's reports. The insides aren't modelled.
+* **Trinity Church.** The first church (1698, burnt in 1776) isn't drawn: no picture of it was seen. The second one's plan and back are guesses, and it stands until the third opens in 1846, though it was pulled down in 1839. The roof of the vestry is a guess.
+* **St. Paul's Chapel.** What the west end looked like before the spire of 1796 is a guess: a plain gable.
+* **St. Patrick's Old Cathedral.** The first front (1815, burnt in 1866) is a guess.
+* **Riverside Church.** The river front repeats the east one behind its door. The statues are plain pinnacles. The parish house's sides weren't in the photographs.
+* **St. John the Divine.** The choir's windows, the chapels' heights, the crossing's plain walls and dome and the north transept's roof are guesses, and so is how far the nave had risen in 1928. The tower stands whole from 1991, though work on it stopped in 1992. The fire of 2001 isn't drawn.
+
 ### Acme Koala sign and bottling works, New York (ranks 2094 and 2095)
 
 * The real sign reads "Pepsi:Cola". Here it reads "Acme:Koala", in letters drawn after the real ones (owner's request, 2026-12-28). So the bottle has a koala on its label, and the board that says "Trade Mark, Reg. U.S. Pat. Off." says "Trade Mark, No Refunds".

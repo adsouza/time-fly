@@ -518,6 +518,29 @@ impl Works {
         }) || self.overlaps_support(centre, axis, half)
     }
 
+    /// [`Works::displaces_mapped`] for the outline in the north-south box `[min, max]` that
+    /// `triangles` fill: a landmark that goes by outlines
+    /// ([`by_outline`](landmarks::table::Footprint::by_outline)) leaves a neighbour whose box
+    /// alone reaches it.
+    pub fn displaces_outline(
+        &self,
+        [min, max]: [DVec2; 2],
+        triangles: impl Iterator<Item = [DVec2; 3]> + Clone,
+    ) -> bool {
+        let (centre, half) = ((min + max) * 0.5, (max - min) * 0.5);
+        let on = |l: &Placed| {
+            !landmarks::narrow_land::is_island(l)
+                && (!l.entry.footprint.by_outline
+                    || l.keep_off(0.).into_iter().any(|sq| {
+                        triangles
+                            .clone()
+                            .any(|t| landmarks::triangle_meets_rect(t, sq))
+                    }))
+        };
+        self.overlaps_landmark_where(centre, DVec2::X, half, on)
+            || self.overlaps_support(centre, DVec2::X, half)
+    }
+
     /// The height (m above the sea) of the narrow island at region-local `p`, if one is there.
     pub fn island_ground_m(&self, p: DVec2) -> Option<f32> {
         self.candidates("island_ground_m", p, 0.)

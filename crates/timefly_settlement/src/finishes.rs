@@ -62,6 +62,8 @@ impl Finish {
     pub fn of(d: Design, kit: &str) -> Option<Self> {
         use Design::*;
         Some(match d {
+            // A great church among today's buildings (`building_uses`).
+            ParishChurch if kit == "metro" => Self::Granite,
             TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
             | ParishChurch | MayaHouse | MayaRange | ShopHouse | FalseFront | FrontierHotel
             | Saloon | Livery | HitchingRail | BayHouse | BayPair | SlabFlats | BoardSchool
@@ -90,8 +92,8 @@ impl Finish {
             Chapel | WardHospital => Self::Brick,
             FireStation => Self::CivicBrick,
             FuelStation | Hospital => Self::Marble,
-            Mausoleum | Helipad | PoliceStation | WaterTower => Self::Granite,
-            ParkHouse => Self::Granite,
+            Mausoleum | Helipad | PoliceStation | WaterTower | ParkHouse | ChurchWall
+            | ChurchHall | ChurchTower | ChurchSpire | ChurchDome => Self::Granite,
             Factory => Self::FactoryBrick,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Friary => Self::Friary,

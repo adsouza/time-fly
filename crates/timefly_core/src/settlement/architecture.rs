@@ -130,9 +130,28 @@ designs!(
     WoodenSchool,
     SchoolFront,
     SchoolWing,
+    ChurchWall,
+    ChurchHall,
+    ChurchTower,
+    ChurchSpire,
+    ChurchDome,
 );
 
 impl Design {
+    /// Whether it is a church of today's cities or one part of it (`city::building_uses`).
+    pub fn is_church(self) -> bool {
+        matches!(
+            self,
+            Self::Chapel
+                | Self::ParishChurch
+                | Self::ChurchWall
+                | Self::ChurchHall
+                | Self::ChurchTower
+                | Self::ChurchSpire
+                | Self::ChurchDome
+        )
+    }
+
     // Reserve the low ids for the shared layout roles.
     const FIRST: u16 = 64;
     pub fn form(self) -> FormId {
@@ -175,6 +194,11 @@ impl Design {
                 | Self::WoodenSchool
                 | Self::SchoolFront
                 | Self::SchoolWing
+                | Self::ChurchWall
+                | Self::ChurchHall
+                | Self::ChurchTower
+                | Self::ChurchSpire
+                | Self::ChurchDome
         )
     }
 }

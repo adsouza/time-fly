@@ -22,6 +22,7 @@ Kinds:
   5 Church, 6 Mosque, 7 Temple, 8 Synagogue
   9 FireStation, 10 PoliceStation, 11 WaterTower
   12 School, 13 SchoolFront (preserved from input)
+  14–18 the parts of a church (preserved from input; `bake_metro_church_parts.py`)
 
 Priority merge order (lower wins):
   Tomb (0) < Worship 5..=8 (1) < Station/WaterTower 9..=11 (2) < Hospital 3..=4 (3)
@@ -64,6 +65,7 @@ TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD = 1, 2, 3, 4
 CHURCH, MOSQUE, TEMPLE, SYNAGOGUE = 5, 6, 7, 8
 FIRE_STATION, POLICE_STATION, WATER_TOWER = 9, 10, 11
 SCHOOL, SCHOOL_FRONT = 12, 13
+CHURCH_PARTS = range(14, 19)
 
 PRIORITY = {
     TOMB: 0,
@@ -78,6 +80,7 @@ PRIORITY = {
     HOSPITAL_HELIPAD: 3,
     SCHOOL: 4,
     SCHOOL_FRONT: 4,
+    **dict.fromkeys(CHURCH_PARTS, 1),
     PARK_HOUSE: 5,
 }
 
@@ -484,7 +487,7 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
 
     existing = decode_uses(args.building_uses)
-    kinds = range(1, 14) if args.only else (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD, SCHOOL, SCHOOL_FRONT)
+    kinds = range(1, 19) if args.only else (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD, SCHOOL, SCHOOL_FRONT, *CHURCH_PARTS)
     kept = [(lat, lon, k) for lat, lon, k in existing if k in kinds]
     print(f"Preserved {len(kept)} existing rows from {args.building_uses}", flush=True)
 
@@ -514,7 +517,7 @@ def main():
     data = cem.encode_uses(rows)
     args.building_uses.write_bytes(data)
 
-    counts = {k: sum(1 for *_, kind in rows if kind == k) for k in range(1, 14)}
+    counts = {k: sum(1 for *_, kind in rows if kind == k) for k in range(1, 19)}
     print(f"Wrote {len(rows)} rows {counts}, {len(data):,} bytes -> {args.building_uses}", flush=True)
 
 
