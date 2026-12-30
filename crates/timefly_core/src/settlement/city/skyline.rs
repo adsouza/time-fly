@@ -1446,12 +1446,20 @@ pub fn claims(d: RenderDir, age: YearsBp) -> bool {
 
 /// Whether a city's fabric cell `cell_m` across centred at `d` would reach a plan's buildings
 /// standing at `age` ([`Skyline::claims_cell`]): the city's footprint leaves its houses out of
-/// such a cell ([`super::footprint`]), the plan's own buildings stand there.
+/// such a cell ([`super::footprint`]), the plan's own buildings stand there. A survey claims only
+/// ground it saw whole: a few documented towers stand among the city's houses, which keep off
+/// their outlines one by one. (Each tower took every cell within 70 m of it, so Montreal's 29 of
+/// 1991 stood on a kilometre of grass; renders, 2026-12-30.)
 pub fn claims_fabric(d: RenderDir, age: YearsBp, cell_m: f64) -> bool {
     shipped()
         .iter()
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims_cell(u, v, cell_m)))
-        || survey::claims(d, age, cell_m * std::f64::consts::FRAC_1_SQRT_2)
+        || survey::surveyed_whole(d, age)
+}
+
+/// Whether a surveyed building standing at `age` comes within `margin` (m) of `d`.
+pub fn towers_near(d: RenderDir, age: YearsBp, margin: f64) -> bool {
+    survey::claims(d, age, margin)
 }
 
 /// Open ground farther than this (m) from a region's centre is none of its business.

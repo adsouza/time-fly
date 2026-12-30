@@ -813,15 +813,17 @@ fn port_district(
 }
 
 /// The districts of `fp` laid as garden suburbs in `year`, by their index: those that
-/// [`District::suburban`] says, all those past [`INNER_CITY_M`], and any knot of built-up districts out among them that isn't the
-/// city's centre or close to it ([`INNER_KNOT_DISTRICTS`]). A single district just past the cut-off stood as a square of
+/// [`District::suburban`] says and no tower of a survey stands in, all those past
+/// [`INNER_CITY_M`], and any knot of built-up districts out among them that isn't the city's
+/// centre or close to it ([`INNER_KNOT_DISTRICTS`]). A single district just past the cut-off stood as a square of
 /// terraces a kilometre or two wide in the middle of the houses (Nairobi in 1991, 2026-12-23;
 /// 2,600 such squares round 263 cities at that stop).
 fn suburbs(
     fp: &CityFootprint,
     districts: &[([i32; 2], District)],
-    year: YearCe,
+    age: crate::deep_time::YearsBp,
 ) -> BTreeSet<[i32; 2]> {
+    let year = age.date();
     if !fp.garden_suburbs || !garden_suburbs(fp.style, year, fp.people_per_ha as f32) {
         return BTreeSet::new();
     }
@@ -832,7 +834,12 @@ fn suburbs(
     let (mut suburbs, mut built_up) = (BTreeSet::new(), BTreeSet::new());
     for &(ab, district) in districts {
         let distance = from_centre(ab);
-        if distance > INNER_CITY_M || district.suburban(fp.style, year, distance) {
+        // Office towers stand downtown, however low their district's coreness.
+        let downtown = || {
+            let half_diagonal = district.side_m() * std::f64::consts::FRAC_1_SQRT_2;
+            super::skyline::towers_near(district_centre(fp, ab), age, half_diagonal)
+        };
+        if distance > INNER_CITY_M || (district.suburban(fp.style, year, distance) && !downtown()) {
             suburbs.insert(ab);
         } else {
             built_up.insert(ab);
@@ -876,7 +883,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
         };
         let districts = districts(fp);
         let port = port_district(fp, inputs, basis, &districts);
-        let suburbs = suburbs(fp, &districts, age.date());
+        let suburbs = suburbs(fp, &districts, age);
         for (ab, district) in districts {
             let centre = district_centre(fp, ab);
             let Some((x, z)) = basis.dir_to_local(centre) else {
