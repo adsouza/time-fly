@@ -4741,7 +4741,8 @@ fn rivers_do_not_cross_themselves_in_the_niger_delta() {
 /// stream held at the sea's level ran 1 m under the ground. Its water never drew; only its wet
 /// bank did, a dark band half a kilometre wide from the city to Lake Pontchartrain. Counts the
 /// region's drawn sub-points (past a head's first) whose four nearest texels are all dry; none may
-/// be.
+/// be. The Mississippi's own through the city are a mapped channel, whose water stands apart from
+/// the texels (`a_river_with_mapped_banks_is_drawn_once`).
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn rivers_through_raised_survey_land_keep_their_water() {
@@ -4793,7 +4794,8 @@ fn rivers_through_raised_survey_land_keep_their_water() {
         .filter_map(|p| frame.dir_to_local(RenderDir(p.dir)))
         .filter(|&(x, z)| x.abs() < 20_000.0 && z.abs() < 20_000.0)
         .collect();
-    let grid = generator.finish();
+    let mut grid = generator.finish();
+    timefly_worldgen::generate::finalize_grid(&mut grid, None);
     let f = &grid.inner;
     let n = f.res() as usize;
     let step = f.spacing_m();
@@ -4801,6 +4803,7 @@ fn rivers_through_raised_survey_land_keep_their_water() {
     let (hgt, level) = (f.elevation_m(), f.water_level_m());
     let buried: Vec<_> = points
         .iter()
+        .filter(|&&(x, z)| channel_level_m(&grid, bevy_math::DVec2::new(x, z)).is_none())
         .filter(|&&(x, z)| {
             let (c, r) = (
                 (x / step + half).floor() as usize,
@@ -6457,10 +6460,20 @@ fn new_orleans_draws_its_lakes_and_keeps_the_mississippi() {
                 .map(|&(a, b)| (a - x).hypot(b - z))
                 .fold(f64::INFINITY, f64::min)
         };
-        // The Mississippi off Jackson Square; the stream ran through Mid-City 5 km north.
-        let river = nearest(local(29.9535, -90.059));
+        // The Mississippi off Jackson Square is a mapped channel, whose water is drawn apart from
+        // the region's rivers; the stream ran through Mid-City 5 km north.
+        let points = generator
+            .rivers(FieldKind::Inner)
+            .expect("a pass")
+            .subpoints();
+        let (x, z) = local(29.9535, -90.059);
+        let river = points
+            .iter()
+            .filter_map(|p| frame.dir_to_local(RenderDir(p.dir)))
+            .map(|(a, b)| (a - x).hypot(b - z))
+            .fold(f64::INFINITY, f64::min);
         let stream = nearest(local(30.0, -90.06));
-        if river > 1_500.0 || stream < 3_000.0 {
+        if river > 500.0 || stream < 3_000.0 {
             failed.push(format!(
                 "{ka} ka: the river {river:.0} m from Jackson Square, a stream {stream:.0} m \
                  from Mid-City"
