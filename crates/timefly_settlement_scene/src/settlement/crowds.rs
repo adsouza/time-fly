@@ -838,6 +838,7 @@ mod tests {
             aerial,
             street_blocks,
             platform: distinct_mesh(meshes),
+            chimney: distinct_mesh(meshes),
             foundation: [false, true].map(|_| distinct_mesh(meshes)),
             materials: vec![mat()],
             finishes: vec![mat()],
@@ -876,6 +877,7 @@ mod tests {
             temperate: false,
             band,
             block_offset: [0.0; 3],
+            chimney: None,
         }
     }
 

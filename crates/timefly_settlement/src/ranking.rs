@@ -589,6 +589,7 @@ mod tests {
                     Band::CityBlock,
                 ][i as usize % 6],
                 block_offset: [0.0; 3],
+                chimney: None,
             })
             .collect()
     }
@@ -750,6 +751,7 @@ mod tests {
             band: Band::CityHouse,
             // Parent block centre is at x = 1000 (80 m closer to camera at origin).
             block_offset: [-80.0, 0.0, 0.0],
+            chimney: None,
         };
         let mut ranking = Ranking::of(&[house], anchor);
         let camera = DVec3::ZERO;

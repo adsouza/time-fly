@@ -14,6 +14,7 @@ use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_g
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::Tier;
+use timefly_core::settlement::chimneys::{self, HOUSE_M2, HOUSE_TOP_M};
 use timefly_core::settlement::city::survey::{
     MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
 };
@@ -907,6 +908,7 @@ pub struct Solid {
     facade: Option<Facade>,
     wall: [u8; 3],
     roof: [u8; 3],
+    chimney: Option<crate::chimneys::Mapped>,
 }
 
 impl Solid {
@@ -1467,6 +1469,8 @@ struct Batch<'a> {
     style: timefly_core::settlement::Style,
     kit: timefly_core::settlement::KitId,
     family: &'a crate::kits::KitFamily,
+    /// What its houses' chimneys go by, in the lands that have them.
+    raising: Option<crate::chimneys::Raising<'a>>,
 }
 
 /// Where a row stands: its anchor, solid form and half extents as a point.
@@ -1576,6 +1580,7 @@ impl<'a> Batch<'a> {
             style,
             kit,
             family: source.kits.family(kit),
+            raising: crate::chimneys::Raising::at(source, centre),
         }
     }
 
@@ -1705,6 +1710,7 @@ impl<'a> Batch<'a> {
             temperate: climate == timefly_core::settlement::Climate::Temperate,
             band: crate::tiles::Band::Any,
             block_offset: [0.0; 3],
+            chimney: None,
         }
     }
 
@@ -1794,7 +1800,7 @@ impl<'a> Batch<'a> {
                 raster.triangle(triangle.map(|i| flat[i]), roof, false);
             }
         }
-        Solid {
+        let mut solid = Solid {
             rings,
             triangles,
             base: row.min_height,
@@ -1821,7 +1827,24 @@ impl<'a> Batch<'a> {
             },
             wall,
             roof,
+            chimney: None,
+        };
+        if outline_m2 <= HOUSE_M2 {
+            solid.chimney = self.chimney(&solid, seed);
         }
+        solid
+    }
+
+    /// The chimney of a mapped house of `seed`, where its land and year have them.
+    fn chimney(&self, solid: &Solid, seed: u32) -> Option<crate::chimneys::Mapped> {
+        let raising = self.raising.as_ref()?;
+        let house = solid.form == 0
+            && !solid.point
+            && solid.base == 0.
+            && (2.6..=HOUSE_TOP_M).contains(&solid.top)
+            && solid.facade.is_some();
+        let (ridge, fall) = house.then(|| solid.ridge())??;
+        raising.of_mapped(self.kit, seed, ridge, [solid.top, fall])
     }
 }
 
@@ -2048,6 +2071,7 @@ impl Solid {
             facade,
             wall: if deck { side } else { [138, 134, 128] },
             roof: if deck { top } else { [128, 130, 126] },
+            chimney: None,
         }
     }
 
@@ -2137,6 +2161,57 @@ impl Solid {
         } else {
             d.flat_roof(roof, obstacles);
         }
+        if let Some(chimney) = &self.chimney {
+            chimney.draw(origin, self.ground_m, meshes);
+            obstacles.push(chimney.obstacle(self.ground_m));
+        }
+    }
+
+    /// The middle of its chimney's mouth in the region, and when that smokes.
+    pub fn chimney_mouth(&self) -> Option<(bevy_math::DVec3, chimneys::Smoke)> {
+        let c = self.chimney.as_ref()?;
+        Some((c.mouth(self.ground_m), c.chimney.smoke))
+    }
+
+    /// The ends of its ridge (region-local) and how far (m) its roof falls for each metre from
+    /// it; for a flat roof, of a line along its longest wall through its broadest part.
+    fn ridge(&self) -> Option<([DVec2; 2], f32)> {
+        let ring = self.rings.first()?;
+        if self.pitched() {
+            let mut corners: [DVec2; 4] = ring[..].try_into().ok()?;
+            if corners[0].distance_squared(corners[1]) > corners[1].distance_squared(corners[2]) {
+                corners.rotate_left(1);
+            }
+            let [a, b, c, d] = corners;
+            let mid = corners.iter().sum::<DVec2>() / 4.;
+            let inset = ridge_inset(self.roof_shape);
+            let end = |p: DVec2, q: DVec2| ((p + q) * 0.5).lerp(mid, f64::from(inset));
+            let across = (a.distance(b) + c.distance(d)) as f32 / 4.;
+            return Some(([end(a, b), end(c, d)], self.roof_rise / across.max(0.1)));
+        }
+        let points: Vec<DVec2> = self.rings.iter().flatten().copied().collect();
+        let area = |t: &[usize; 3]| {
+            let [a, b, c] = t.map(|i| points[i]);
+            (b - a).perp_dot(c - a).abs()
+        };
+        let broad = (self.triangles.iter()).max_by(|s, t| area(s).total_cmp(&area(t)))?;
+        let [a, b, c] = broad.map(|i| points[i]);
+        let walls = ring.iter().zip(ring.iter().cycle().skip(1));
+        let long = walls
+            .map(|(p, q)| *q - *p)
+            .max_by(|p, q| p.length_squared().total_cmp(&q.length_squared()))?;
+        let mid = (a + b + c) / 3.;
+        Some(([mid - long / 8., mid + long / 8.], 0.))
+    }
+}
+
+/// How far a pitched roof's ridge ends short of the ends of the house, as a share of the way to
+/// its middle.
+fn ridge_inset(roof_shape: u8) -> f32 {
+    match roof_shape {
+        4 => 1.,
+        3 => 0.4,
+        _ => 0.,
     }
 }
 
@@ -2395,11 +2470,7 @@ impl SolidDraw<'_> {
         if corners[0].distance_squared(corners[1]) > corners[1].distance_squared(corners[2]) {
             corners.rotate_left(1);
         }
-        let inset = match self.solid.roof_shape {
-            4 => 1.,
-            3 => 0.4,
-            _ => 0.,
-        };
+        let inset = ridge_inset(self.solid.roof_shape);
         let ridge =
             |a: Vec2, b: Vec2| self.vec3(((a + b) * 0.5).lerp(self.centre, inset), self.solid.top);
         let [a, b, c, d] = corners;

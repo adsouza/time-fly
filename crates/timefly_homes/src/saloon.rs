@@ -19,7 +19,7 @@ use crate::furnish::{Furniture, Mirror};
 use crate::layout::Role;
 use crate::light::light;
 use crate::patch::{
-    Lamp, Patch, Solid, Stand, Surface as S, Tint, block, flat, mix, shade, tint, turned,
+    Lamp, Patch, Solid, Stand, Surface as S, Tint, block, flat, mix, shade, steady, tint, turned,
 };
 use crate::plan::{Gap, Home, Opening, Room, Run};
 use crate::rooms::room;
@@ -488,6 +488,7 @@ impl Fitting<'_> {
                 at: foot + Vec3::Y * 0.1,
                 colour: [1.0, 0.68, 0.36],
                 power: 0.75,
+                burns: false,
             },
         ));
     }
@@ -675,7 +676,7 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
                 z_of(SALOON_ROOM.1[0]) + 0.07,
             ),
             towards,
-            mesh: mesh(own.iter().map(|p| (p, [p.colour; 4]))),
+            mesh: mesh(own.iter().map(|p| (p, [steady(p.colour); 4]))),
         }
     });
     // From well inside, across the room and out at the street.
@@ -688,7 +689,8 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
     Inside {
         cut: form.clone(),
         meshes: meshes(&all),
-        outside: Some(mesh(sign(seed).iter().map(|p| (p, [p.colour; 4])))),
+        flames: Vec::new(),
+        outside: Some(mesh(sign(seed).iter().map(|p| (p, [steady(p.colour); 4])))),
         mirrors: furniture
             .mirrors
             .iter()
@@ -729,9 +731,10 @@ mod tests {
             year: YearCe(year),
             lat_lon: [38.5, -106.0],
             warmth: Warmth::Mild,
+            flue: None,
         };
         inside(
-            &mesh(sign(5).iter().map(|p| (p, [p.colour; 4]))),
+            &mesh(sign(5).iter().map(|p| (p, [steady(p.colour); 4]))),
             &place,
             seed,
             hour,

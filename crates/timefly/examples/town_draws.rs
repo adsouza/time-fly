@@ -536,6 +536,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         aerial: Default::default(),
         street_blocks: Vec::new(),
         block,
+        chimney: platform.clone(),
         foundation: [platform.clone(), platform.clone()],
         platform,
         block_materials: materials.clone(),
@@ -594,6 +595,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
                 temperate: true,
                 band: Band::Any,
                 block_offset: [0.0; 3],
+                chimney: None,
             });
         }
     }

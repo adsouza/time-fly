@@ -182,6 +182,8 @@ pub struct PlacedBuilding {
     /// non-zero only for `Band::CityHouse` so far-end fade stays synchronized with the block.
     #[serde(default)]
     pub block_offset: [f32; 3],
+    /// Its chimney, where the winters are cold ([`crate::chimneys`]).
+    pub chimney: Option<crate::chimneys::Chimney>,
 }
 
 /// What the platform under a building is, which decides its surface and how far it reaches past
@@ -679,6 +681,7 @@ impl PlacedBuilding {
             .chain(lintel)
             .chain(canopy)
             .chain(platform)
+            .chain(self.chimney_obstacle())
     }
 }
 
@@ -1349,6 +1352,7 @@ impl Placement {
             temperate: self.climate == Climate::Temperate,
             band,
             block_offset: [0.0; 3],
+            chimney: None,
         })
     }
 
@@ -1705,6 +1709,7 @@ fn seat_roof_attachments(
             temperate: host.temperate,
             band: Band::Mapped,
             block_offset: [0.0; 3],
+            chimney: None,
         });
     }
     if let Some(mut tank) = tank {
@@ -1726,6 +1731,7 @@ fn seat_roof_attachments(
             temperate: host.temperate,
             band: Band::CityHouse,
             block_offset: [0.0; 3],
+            chimney: None,
         });
     }
     out
@@ -2676,6 +2682,7 @@ impl TileJob {
                     temperate: placed.temperate,
                     band: Band::CityHouse,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 });
             }
         }
@@ -2733,6 +2740,7 @@ impl TileJob {
                     temperate: placed.temperate,
                     band: Band::CityHouse,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 });
             }
         }
@@ -3046,6 +3054,17 @@ impl TileJob {
         }
     }
 
+    /// Raises the chimneys of the houses, now that all stand as they will.
+    fn raise_chimneys(&mut self, source: &SettlementSource) {
+        let rect = self.key.rect();
+        let middle = DVec2::from(rect.min_m) + rect.size_m / 2.0;
+        if let Some(raising) = crate::chimneys::Raising::at(source, middle) {
+            for b in &mut self.buildings {
+                b.chimney = raising.of_placed(b);
+            }
+        }
+    }
+
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
     /// ([`crate::street_signs`]), the mailboxes and bins near the corners, those of blocks with a
     /// `bare` side too, the climbers up the walls of houses
@@ -3058,6 +3077,7 @@ impl TileJob {
         bare: &[BlockEdge],
     ) {
         use crate::street_detail::{bike_racks, street_bins};
+        self.raise_chimneys(source);
         let ground = PaintedGround(source);
         bike_racks::clear(&mut self.survey, source.rails.as_deref(), &ground, &doors);
         for door in doors {
@@ -4466,6 +4486,7 @@ mod mapped_neighbour_tests {
                 temperate: true,
                 band: Band::Any,
                 block_offset: [0.0; 3],
+                chimney: None,
             };
             let world = crate::meshes::building_transform(&b.building, b.ground_m);
             let blocked = |[x, y, z]: [f32; 3], radius| {
@@ -5517,6 +5538,7 @@ mod stream_tests {
                 temperate: true,
                 band: Band::Mapped,
                 block_offset: [0.0; 3],
+                chimney: None,
             });
         }
         job.stand_rooftop_water_towers(&source, &basis, 0);
@@ -5566,6 +5588,7 @@ mod stream_tests {
                     temperate: true,
                     band: Band::Mapped,
                     block_offset: [0.0; 3],
+                    chimney: None,
                 });
             }
             job.stand_rooftop_water_towers(&source, &basis, 0);
@@ -5609,6 +5632,7 @@ mod stream_tests {
                 temperate: true,
                 band: Band::Mapped,
                 block_offset: [0.0; 3],
+                chimney: None,
             };
             let tank = Building {
                 footprint: timefly_core::settlement::layout::OrientedRect {
@@ -5673,6 +5697,7 @@ mod stream_tests {
                 temperate: false,
                 band: Band::CityHouse,
                 block_offset: [0.0; 3],
+                chimney: None,
             });
         }
         job.stand_rooftop_badgirs(&source, &basis, 0);

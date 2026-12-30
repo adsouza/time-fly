@@ -23,6 +23,7 @@ mod ads;
 mod baseball;
 pub mod buses;
 pub mod campfires;
+mod chimney_smoke;
 mod courts;
 mod crowds;
 pub mod cyclists;
@@ -142,6 +143,7 @@ impl Plugin for SettlementPlugin {
                     kites::fly,
                     playgrounds::draw,
                     playgrounds::spray_water,
+                    chimney_smoke::draw,
                     oilfields::draw,
                     wind::draw,
                     solar::draw,

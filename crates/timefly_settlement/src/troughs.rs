@@ -680,6 +680,7 @@ mod tests {
             temperate: true,
             band: Band::Any,
             block_offset: [0.0; 3],
+            chimney: None,
         }
     }
 

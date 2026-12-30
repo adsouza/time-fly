@@ -12,6 +12,7 @@ pub mod build;
 mod crafts;
 pub mod cut;
 pub mod facade;
+pub mod flames;
 pub mod footprint;
 pub mod furnish;
 mod goods;
