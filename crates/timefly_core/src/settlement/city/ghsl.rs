@@ -60,6 +60,14 @@ pub struct PackedCity {
     runs: Box<[u8]>,
 }
 
+/// How many of `cells` are empty before the first built one: most of a grid is, so a block at a
+/// time.
+fn leading_zeros(cells: &[u8]) -> usize {
+    let (blocks, _) = cells.as_chunks::<64>();
+    let skipped = blocks.iter().take_while(|b| **b == [0; 64]).count() * 64;
+    skipped + cells[skipped..].iter().take_while(|&&v| v == 0).count()
+}
+
 impl PackedCity {
     /// Packs `city`'s grid.
     pub fn pack(city: &ModernCity) -> Self {
@@ -76,7 +84,7 @@ impl PackedCity {
         let mut runs = Vec::new();
         let mut k = 0;
         while k < cells.len() {
-            let zeros = cells[k..].iter().take_while(|&&v| v == 0).count();
+            let zeros = leading_zeros(&cells[k..]);
             if k + zeros == cells.len() {
                 break;
             }
