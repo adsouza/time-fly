@@ -163,12 +163,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.ring(SAND, Vec2::new(0., 0.), [11., 16.5], 13., 16.);
             s.pitched(WHITE, [0., -9., 17., 9.], 21.);
         }
-        "tate-modern" => {
-            s.masonry(BRICK, [0., 0., 153., 81.], 0., 33.);
-            s.masonry(BRICK, [0., 32., 12., 15.], 0., 99.);
-            s.curtain(GLASS, [0., -11., 146., 17.], 33., 40.);
-            s.lean(BRICK, [43., -58., 44., 44.], 0., 64.);
-        }
+        "tate-modern" | "tate-britain" => super::tates::build(s, name),
         "the-gherkin" => {
             s.gherkin();
         }
