@@ -48,7 +48,7 @@ const COMPILED: [Compiled; 4] = [
     compiled!("historical"),
     compiled!("modern"),
     compiled!("osm/history"),
-    // The tiles as they were baked. Pages has them compressed, for the browser.
+    // The tiles as they were baked. `railways-web/` has them compressed, for the browser.
     compiled!("railways"),
 ];
 

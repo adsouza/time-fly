@@ -14,6 +14,8 @@ from timefly_bake.log import traced  # noqa: E402
 
 import argparse
 from pathlib import Path
+import shutil
+import tempfile
 
 import check_railways
 from check_survey_bundles import DATA
@@ -23,6 +25,8 @@ SOURCE = DATA / "railways"
 PINS = SOURCE / "packs.json"
 # The tiles' directory in the data repository.
 REMOTE = "railways"
+# The same tiles as the browser loads them, each one Zstandard frame.
+REMOTE_WEB = "railways-web"
 
 
 @traced
@@ -43,6 +47,22 @@ def fetch(tiles):
 
 
 @traced
+def fetch_web(tiles, target):
+    """Put the browser's copies in the new directory `target`.
+
+    A test in timefly_shell compares each with the raw tile that the pins name."""
+    with tempfile.TemporaryDirectory() as work:
+        root = survey_packs.download(Path(work), survey_packs.revision(SOURCE), [REMOTE_WEB], {})
+        copies = root / REMOTE_WEB
+        found = {path.name for path in copies.iterdir()} if copies.is_dir() else set()
+        if found != {"index.bin", *paths(tiles)}:
+            raise ValueError(f"{REMOTE_WEB}/ does not hold the compiled index's tiles")
+        if (copies / "index.bin").read_bytes() != (tiles / "index.bin").read_bytes():
+            raise ValueError(f"{REMOTE_WEB}/ is of another bake")
+        shutil.copytree(copies, target)
+
+
+@traced
 def check(tiles):
     survey_packs.check(tiles, survey_packs.load_pins(PINS, paths(tiles)))
     check_railways.check(tiles)
@@ -54,9 +74,12 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--check", action="store_true", help="only verify the local tiles")
     modes.add_argument("--write-pins", action="store_true", help="pin the local tiles after a bake")
+    modes.add_argument("--web", type=Path, metavar="TARGET", help="fetch only the browser's copies, into a new directory")
     args = parser.parse_args()
     if args.write_pins:
         survey_packs.write_pins(PINS, args.tiles, paths(args.tiles))
+    elif args.web:
+        fetch_web(args.tiles, args.web)
     elif args.check:
         check(args.tiles)
     else:

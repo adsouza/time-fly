@@ -73,3 +73,38 @@ def test_pins_for_other_tiles_than_the_index_s_are_refused(place):
     (tiles / "index.bin").write_bytes(bytes([1, 1, 0, 1]))
     with pytest.raises(ValueError, match="do not match"):
         fetch_railways.fetch(tiles)
+
+
+def web_copies(tmp_path, monkeypatch, files):
+    """Have the data repository's `railways-web/` hold `files`."""
+    def download(work, commit, folders, targets):
+        assert (commit, folders, targets) == ("0" * 40, ["railways-web"], {})
+        copies = work / "railways-web"
+        copies.mkdir()
+        for name, data in files.items():
+            (copies / name).write_bytes(data)
+        return work
+
+    monkeypatch.setattr(survey_packs, "download", download)
+    return tmp_path / "web"
+
+
+def test_the_browser_s_copies_are_all_fetched(place, tmp_path, monkeypatch):
+    tiles, _ = place
+    files = {"index.bin": bytes([0, 1, 0, 1]), "1.rail": b"1", "3.rail": b"3"}
+    target = web_copies(tmp_path, monkeypatch, files)
+    fetch_railways.fetch_web(tiles, target)
+    assert {path.name: path.read_bytes() for path in target.iterdir()} == files
+
+
+@pytest.mark.parametrize("files", [
+    {},
+    {"index.bin": bytes([0, 1, 0, 1]), "1.rail": b"1"},
+    {"index.bin": bytes([0, 1, 0, 2]), "1.rail": b"1", "3.rail": b"3"},
+])
+def test_the_browser_s_copies_of_another_bake_are_refused(place, tmp_path, monkeypatch, files):
+    tiles, _ = place
+    target = web_copies(tmp_path, monkeypatch, files)
+    with pytest.raises(ValueError, match="railways-web"):
+        fetch_railways.fetch_web(tiles, target)
+    assert not target.exists()
