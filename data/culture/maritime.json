@@ -4321,12 +4321,10 @@
       "type": "birchbark-canoe",
       "culture": "Algonquian and Iroquoian",
       "water": {
-        "kind": "river",
-        "river": "St. Lawrence",
-        "from": [45.5, -73.55],
-        "from_note": "Montreal",
-        "to": [46.81, -71.21],
-        "to_note": "Quebec"
+        "kind": "coast",
+        "name": "The St. Lawrence from Montreal to Quebec",
+        "points": [[45.505, -73.545], [45.58, -73.5], [45.69, -73.45], [45.78, -73.36], [45.87, -73.24], [46.06, -73.1], [46.2, -72.83], [46.34, -72.53], [46.43, -72.34], [46.49, -72.24], [46.59, -72.04], [46.67, -71.88], [46.69, -71.58], [46.745, -71.29], [46.81, -71.19]],
+        "note": "the ship channel, which the game holds as sea from the Lachine Rapids down (straits.json)"
       },
       "era": ["1000 CE", "1900 CE"],
       "traffic_per_100km": 4.0,
@@ -7280,12 +7278,10 @@
       "type": "river-paddle-steamer",
       "culture": "Canadian",
       "water": {
-        "kind": "river",
-        "river": "St. Lawrence",
-        "from": [45.5, -73.55],
-        "from_note": "Montreal",
-        "to": [46.81, -71.21],
-        "to_note": "Quebec"
+        "kind": "coast",
+        "name": "The St. Lawrence from Montreal to Quebec",
+        "points": [[45.505, -73.545], [45.58, -73.5], [45.69, -73.45], [45.78, -73.36], [45.87, -73.24], [46.06, -73.1], [46.2, -72.83], [46.34, -72.53], [46.43, -72.34], [46.49, -72.24], [46.59, -72.04], [46.67, -71.88], [46.69, -71.58], [46.745, -71.29], [46.81, -71.19]],
+        "note": "the ship channel, which the game holds as sea from the Lachine Rapids down (straits.json)"
       },
       "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
@@ -7298,12 +7294,10 @@
       "type": "river-cargo-ship",
       "culture": "Canadian",
       "water": {
-        "kind": "river",
-        "river": "St. Lawrence",
-        "from": [45.5, -73.55],
-        "from_note": "Montreal",
-        "to": [46.81, -71.21],
-        "to_note": "Quebec"
+        "kind": "coast",
+        "name": "The St. Lawrence from Montreal to Quebec",
+        "points": [[45.505, -73.545], [45.58, -73.5], [45.69, -73.45], [45.78, -73.36], [45.87, -73.24], [46.06, -73.1], [46.2, -72.83], [46.34, -72.53], [46.43, -72.34], [46.49, -72.24], [46.59, -72.04], [46.67, -71.88], [46.69, -71.58], [46.745, -71.29], [46.81, -71.19]],
+        "note": "the ship channel, which the game holds as sea from the Lachine Rapids down (straits.json)"
       },
       "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
