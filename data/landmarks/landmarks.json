@@ -200000,6 +200000,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-horse-carriages",
+      "rank": 2240,
+      "group": "central-park-sights",
+      "name": "Horse carriages",
+      "category": "streets, squares & districts",
+      "anchor": [
+        40.765186,
+        -73.974016
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          10,
+          54
+        ],
+        "clear_m": [
+          8,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1863,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-horse-carriages"
+          },
+          "caption": "coachmen wait for passengers by the Plaza",
+          "top_m": 3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carriage_horses_in_New_York_City (rides in the park since the 1860s)",
+            "Builder's estimates: how many wait, their colours, and the exact kerb"
+          ]
+        }
+      ]
     }
   ]
 }

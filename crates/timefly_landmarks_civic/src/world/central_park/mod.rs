@@ -8,6 +8,7 @@ mod bethesda;
 mod boathouse;
 mod bridges;
 mod carousel;
+mod carriages;
 mod figures;
 mod gardens;
 mod imagine;
@@ -49,6 +50,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "delacorte-theater" => theater::delacorte(s),
         "gapstow-bridge" => bridges::gapstow(s),
         "heckscher-playground" => playground::heckscher(s),
+        "horse-carriages" => carriages::carriages(s),
         "loeb-boathouse" => about(s, [3.5, -1.5], boathouse::boathouse),
         "naumburg-bandshell" => mall::bandshell(s),
         "shakespeare-garden" => gardens::shakespeare(s),

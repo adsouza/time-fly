@@ -1595,6 +1595,8 @@ and which of them to leave out.
   part of its model on Vista Rock's slope, at the heights of `vista_rock.rs`.
 - Heckscher Playground ([`playground.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/playground.rs)).
   Umpire Rock is one of the park's own rocks.
+- The horse carriages by Grand Army Plaza
+  ([`carriages.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/carriages.rs)).
 
 ### Ireland
 
