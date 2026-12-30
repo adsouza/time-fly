@@ -155,6 +155,7 @@ lto = "thin"
 # the wasm `name` section (~31 MB), so browser stack traces show function indices, not names.
 # Single codegen unit is required for GitHub Pages' 100 MiB per-file limit: 16 CGUs under thin
 # LTO duplicated ~131k monomorphized functions and added ~16.5 MiB to each wasm (2026-12-26).
+# `timefly_shell` alone is split, below.
 # Build and serve from `crates/timefly` (wasm-server-runner serves `./assets`):
 #   cargo run --profile web-release -p timefly --target wasm32-unknown-unknown
 [profile.web-release]
@@ -170,6 +171,12 @@ codegen-units = 1
 # homes, the menus, the sea floor, the railways' builder and the benchmarks.
 [profile.web-release.package."*"]
 opt-level = "s"
+
+# As one unit the shell took one core over four minutes, the last of them with nothing beside it.
+# In four it takes a minute and a half off the build for half a megabyte; eight were no faster
+# (2026-12-30).
+[profile.web-release.package.timefly_shell]
+codegen-units = 4
 
 [profile.web-release.package.timefly_landmarks]
 opt-level = "s"

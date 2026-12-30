@@ -125,8 +125,10 @@ jobs:
           wasm="$RUNNER_TEMP/pkg/${{ matrix.name }}_bg.wasm"
           # Bevy's generic code comes out many times over, alike but for a constant or the function
           # called. Merging those last takes 8 MB off the game; before `-Os`, which copies some of
-          # them again, it takes 5 (2026-12-29).
-          "$wasm_opt" -Os --merge-similar-functions \
+          # them again, it takes 5 (2026-12-29). `-O2` leaves the file 2 MB larger than `-Os` in
+          # two thirds of the time, and the game no slower that could be measured; `-O1` is quicker
+          # still, but the game's own work took some 5% longer a frame (2026-12-30).
+          "$wasm_opt" -O2 --merge-similar-functions \
             --enable-simd \
             --enable-bulk-memory \
             --enable-nontrapping-float-to-int \
