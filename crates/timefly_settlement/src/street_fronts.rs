@@ -463,8 +463,8 @@ mod tests {
     use std::f64::consts::FRAC_PI_2;
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;
-    use timefly_core::settlement::Style;
     use timefly_core::settlement::architecture::{Design, regional_layout};
+    use timefly_core::settlement::{Layout, Style};
 
     /// Looking a house up by squares finds the one a look at every house does.
     #[test]
@@ -500,16 +500,31 @@ mod tests {
         year: i32,
         streets: &[(DVec2, f64, f64)],
     ) -> (Site, Vec<Building>, Vec<Building>, Survey) {
+        let (site, houses, layout, survey) = fitted_with([lat, lon], year, streets, None);
+        (site, houses, layout.buildings, survey)
+    }
+
+    /// [`fitted`] with `school` in the district, its layout's buildings and grounds in the
+    /// region's frame.
+    fn fitted_with(
+        [lat, lon]: [f64; 2],
+        year: i32,
+        streets: &[(DVec2, f64, f64)],
+        school: Option<Design>,
+    ) -> (Site, Vec<Building>, Layout, Survey) {
         let source = crate::test_support::flat_source_in(lat, lon, 30., CalendarYear(year));
         let basis = source.grid.spec.frame().basis();
         let tile = crate::tiles::SettlementTileKey { ix: 0, iz: 0 }.rect();
         let full =
             |s: &Site| matches!(s.origin, SiteOrigin::Fabric(d) if d.mask.count_ones() == 25);
-        let site = source
+        let mut site = source
             .sites_in(tile)
             .into_iter()
             .find(full)
             .expect("a district");
+        if let SiteOrigin::Fabric(d) = &mut site.origin {
+            d.school = school.map(|design| (design, 1));
+        }
         let carry = SiteCarry::new(&basis, &site).unwrap();
         let centre = DVec2::from(carry.point(&basis, [0.0; 2]).unwrap());
         let mut survey = Survey::default();
@@ -527,12 +542,14 @@ mod tests {
         let year = source.grid.spec.snapshot.date();
         let mut fit = StreetFit::new(site, layout, carry, &survey.streets, &basis, year);
         while !fit.step(&survey, &basis, 24) {}
-        let stand = fit
-            .layout
-            .buildings
-            .iter()
-            .map(|b| carry.building(&basis, b).unwrap())
-            .collect();
+        let mut stand = fit.layout;
+        for b in &mut stand.buildings {
+            *b = carry.building(&basis, b).unwrap();
+        }
+        for g in &mut stand.grounds {
+            g.rect.centre = carry.point(&basis, g.rect.centre).unwrap().into();
+            g.rect.yaw += carry.turn;
+        }
         (site, houses, stand, survey)
     }
 
@@ -543,6 +560,41 @@ mod tests {
             .flat_map(|angle| (-2..=2).map(move |k| (angle, f64::from(k) * apart)))
             .map(|(a, off)| (DVec2::from_angle(a).perp() * off, a, 4.0))
             .collect()
+    }
+
+    /// A district's school takes a lot between today's streets, however they cross its plan, its
+    /// yard off the streets and no house in it.
+    #[test]
+    fn a_school_finds_a_lot_between_the_mapped_streets() {
+        use timefly_core::settlement::city::fabric::schools;
+        use timefly_core::settlement::city::playgrounds::overlaps;
+        for apart in [70.0, 85.0, 100.0] {
+            let school = Some(Design::BoardSchool);
+            let (_, _, stand, survey) = fitted_with([51.5, -0.1], 1900, &grid(apart), school);
+            let is_school = |b: &&Building| schools::is_school(b.form);
+            let built: Vec<_> = stand.buildings.iter().filter(is_school).collect();
+            let [b] = built[..] else {
+                panic!("{apart}: {} schools", built.len());
+            };
+            let near = |c: [f64; 2]| DVec2::from(c).distance(b.footprint.centre.into()) < 0.01;
+            let yard = stand.grounds.iter().find(|g| near(g.rect.centre));
+            let yard = yard.expect("its yard").rect;
+            assert!(
+                !survey.ground.overlaps(&yard),
+                "{apart}: a street in its yard"
+            );
+            for house in stand.buildings.iter().filter(|b| !is_school(b)) {
+                assert!(
+                    !overlaps(&yard, &house.footprint, -0.2),
+                    "{apart}: a house in its yard"
+                );
+            }
+            assert!(
+                stand.buildings.len() > 50,
+                "{apart}: {}",
+                stand.buildings.len()
+            );
+        }
     }
 
     /// Fells Point's rowhouses line its mapped streets as often as the district lays them, and
