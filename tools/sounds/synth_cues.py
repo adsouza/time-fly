@@ -4,8 +4,9 @@
 
 Writes animals/boom_1.ogg (a big flightless bird's low boom: ostriches, emus, terror birds),
 animals/llama_hum_1.ogg (a llama's closed-mouth hum) and ambient/wind.ogg (a seamless 16 s loop
-of gusting wind, the bed under everything) and vehicles/subway_chime.ogg (two falling notes before
-a subway car's doors close). All are deterministic; ffmpeg encodes them
+of gusting wind, the bed under everything), vehicles/subway_chime.ogg (two falling notes before
+a subway car's doors close) and people/dive_splash_1.ogg and _2.ogg (someone going into deep water
+off a springboard, head first and in a ball). All are deterministic; ffmpeg encodes them
 as the other cues are (mono 44.1 kHz Vorbis q2, data/sounds/README.md). Their ledger entries in
 data/sounds/manifest.json point at this script.
 """
@@ -108,6 +109,36 @@ def subway_chime():
     return out
 
 
+def dive_splash(heavy, seed):
+    """Someone goes in: a slap, the hollow plunge of the air they take down, the spray, and its
+    drops as they fall back. `heavy` is how much water is thrown up, 1 for a clean dive."""
+    own = np.random.default_rng(seed)
+    n = int(1.5 * SR)
+    t = np.arange(n) / SR
+    noise = own.standard_normal(n)
+    slap = (noise - lowpass(noise, 300.0)) * np.exp(-t / (0.022 * heavy))
+    # The hole behind them closes with a gulp that rises as it shrinks.
+    late = 0.09 * heavy
+    gone = np.clip(t - late, 0, None)
+    pitch = 95.0 / heavy + 130.0 * (1 - np.exp(-gone / 0.09))
+    gulp = np.sin(2 * np.pi * np.cumsum(pitch) / SR)
+    gulp *= (1 - np.exp(-gone / 0.012)) * np.exp(-gone / (0.06 * heavy))
+    hiss = lowpass(noise, 3800.0) - lowpass(noise, 650.0)
+    rush = hiss * (1 - np.exp(-t / 0.03)) * np.exp(-t / (0.17 * heavy))
+    drops = np.zeros(n)
+    for _ in range(int(70 * heavy)):
+        long = own.uniform(0.006, 0.022)
+        m = int(6 * long * SR)
+        at = int(np.clip(own.normal(0.55 * heavy, 0.2), 0.08, 1.38) * SR)
+        m = min(m, n - at)
+        s = np.arange(m) / SR
+        f = own.uniform(700, 2600) * (1 + 6 * s)
+        blip = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-s / long) * (1 - np.exp(-s / 0.0008))
+        drops[at:at + m] += own.uniform(0.02, 0.1) * blip
+    out = 0.35 * slap + 0.55 * gulp + 1.5 * rush + drops
+    return out * smooth_env(n, 0.002, 0.25)
+
+
 def write(x, path):
     x = x / np.abs(x).max() * 10 ** (-1 / 20)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -124,6 +155,8 @@ def main():
     write(subway_chime(), os.path.join(root, "vehicles/subway_chime.ogg"))
     write(llama_hum(), os.path.join(root, "animals/llama_hum_1.ogg"))
     write(wind(), os.path.join(root, "ambient/wind.ogg"))
+    write(dive_splash(1.0, 21), os.path.join(root, "people/dive_splash_1.ogg"))
+    write(dive_splash(1.35, 22), os.path.join(root, "people/dive_splash_2.ogg"))
 
 
 main()

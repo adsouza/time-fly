@@ -7,6 +7,12 @@ use std::collections::HashSet;
 
 const YEARS: [i32; 5] = [1929, 1950, 1974, 1991, 2026];
 
+/// Off a board this high over the water.
+fn dive(high: f32, start: f32) -> Act {
+    let board = Springboard { high, deck: 0.25 };
+    Act::Dive { board, start }
+}
+
 /// Someone at each thing that is done, of a kind that does it.
 fn everyone() -> Vec<Bather> {
     let acts = [
@@ -29,6 +35,8 @@ fn everyone() -> Vec<Bather> {
         (Act::Sit { high: 0.33 }, Kind::Child),
         (Act::Bask, Kind::Basker),
         (Act::Watch, Kind::Guard),
+        (dive(1.85, 0.0), Kind::Adult),
+        (dive(3.25, 0.4), Kind::Adult),
     ];
     let one = |(act, kind), seed| Bather {
         at: Vec3::new(3.0, 1.55, -4.0),
@@ -86,19 +94,25 @@ fn nothing_jumps() {
     for one in everyone() {
         let who = one.design(crowd(2026));
         let elbow = |t: f32| {
-            let pose = one.pose(who, t);
-            [0, 1].map(|k| Vec3::from(pose.arms[k][1].0.translation))
+            let (place, pose) = (one.place(t), one.pose(who, t));
+            [0, 1].map(|k| Vec3::from((place * pose.arms[k][1].0).translation))
+        };
+        // Whoever falls is fast.
+        let most = if matches!(one.act, Act::Dive { .. }) {
+            10.5
+        } else {
+            4.6
         };
         for k in 0..4_500 {
             let t = k as f32 * DT;
             let (a, b) = (ends(&one, who, t), ends(&one, who, t + DT));
             for (a, b) in a.iter().zip(b) {
                 let mps = a.distance(b) / DT;
-                assert!(mps < 4.6, "{:?} at {t}: {mps} m/s", one.act);
+                assert!(mps < most, "{:?} at {t}: {mps} m/s", one.act);
             }
             for (a, b) in elbow(t).iter().zip(elbow(t + DT)) {
                 let mps = a.distance(b) / DT;
-                assert!(mps < 5.0, "{:?} elbow at {t}: {mps} m/s", one.act);
+                assert!(mps < most + 0.4, "{:?} elbow at {t}: {mps} m/s", one.act);
             }
         }
     }
@@ -141,6 +155,9 @@ fn laps_stay_in_their_lane() {
 #[test]
 fn nobody_drowns() {
     for one in everyone() {
+        if matches!(one.act, Act::Dive { .. }) {
+            continue;
+        }
         let who = one.design(crowd(2026));
         let head = 0.33 * who.size();
         for k in 0..40 {
@@ -239,4 +256,84 @@ fn skins_go_by_the_place() {
     let two = tones(Skins([([0, 20], 1), ([80, 100], 1), ([0, 100], 0)]));
     assert!(two.iter().any(|t| *t < 4) && two.iter().any(|t| *t > 11));
     assert!(two.iter().all(|t| !(4..12).contains(t)), "{two:?}");
+}
+
+/// Ten divers at each height of board that the city's pools have.
+fn divers() -> impl Iterator<Item = (Bather, Springboard)> {
+    [1.65, 1.85, 3.25].into_iter().flat_map(|high| {
+        (0..10).map(move |seed| {
+            let board = Springboard { high, deck: 0.25 };
+            let one = Bather {
+                at: Vec3::ZERO,
+                yaw: 0.0,
+                act: Act::Dive { board, start: 0.0 },
+                kind: Kind::Adult,
+                seed,
+                since: Fashion::Fifties,
+            };
+            (one, board)
+        })
+    })
+}
+
+/// They only fall as fast as anybody does, and never leap from one part of the round to the next.
+#[test]
+fn divers_move_like_people() {
+    const DT: f32 = 0.01;
+    for (one, board) in divers() {
+        let who = one.design(crowd(1950));
+        let fall = (3.2_f32.powi(2) + 2.0 * 9.81 * (board.high + 0.9)).sqrt();
+        let round = board.round_s();
+        assert!((20.0..40.0).contains(&round), "{round} s");
+        for k in 0..(round / DT) as usize + 5 {
+            let t = k as f32 * DT;
+            let near_the_leap = (t - board.splash_s()).abs() < 2.4;
+            let most = if near_the_leap { fall + 5.0 } else { 4.6 };
+            for (n, (a, b)) in ends(&one, who, t)
+                .iter()
+                .zip(ends(&one, who, t + DT))
+                .enumerate()
+            {
+                let mps = a.distance(b) / DT;
+                assert!(mps < most, "{one:?} {n} at {t} of {round}: {mps} m/s");
+            }
+        }
+    }
+}
+
+/// They walk on the deck and on the board, not in them, and go in head or feet first where the
+/// splash is.
+#[test]
+fn divers_stay_on_the_board_until_they_leap() {
+    for (one, board) in divers() {
+        let who = one.design(crowd(1974));
+        let leap = board.splash_s() - 1.0;
+        for k in 0..400 {
+            let t = leap * k as f32 / 400.0;
+            let at = Vec3::from(one.place(t).translation);
+            let floor = if at.x > -dive::BACK_M && at.z.abs() < 0.3 {
+                board.high
+            } else {
+                board.deck
+            };
+            for foot in one.pose(who, t).feet {
+                let sole = (one.place(t) * foot).translation;
+                let over = sole.y - SOLE_M * who.size() - floor;
+                let climbing =
+                    at.y > board.deck + 0.01 && (at.y < board.high - 0.01 || at.x < -dive::BACK_M);
+                assert!(over > -0.03 || climbing, "{one:?} {over} at {t}");
+                assert!(over < 1.0 || climbing, "{one:?} {over} at {t}");
+            }
+        }
+        let t = board.splash_s();
+        let lowest = |t: f32| {
+            let low = ends(&one, who, t).map(|p| p.y);
+            low.into_iter().fold(f32::MAX, f32::min)
+        };
+        assert!(lowest(t - 0.1) > 0.0 && lowest(t + 0.1) < 0.0, "{one:?}");
+        let wet = one.pose(who, t + 0.2).drops;
+        let at = one.place(t + 0.2) * wet.0;
+        assert!((at.x - board.splash_x()).abs() < 0.01 && at.y > 0.1, "{at}");
+        assert!(wet.1 > 1.0 && one.pose(who, t - 0.2).drops.1 == 0.0);
+    }
 }

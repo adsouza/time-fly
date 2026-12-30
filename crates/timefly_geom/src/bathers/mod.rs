@@ -1,15 +1,17 @@
 //! People at a swimming pool: they swim laps, wade, splash each other, float, sit on the edge with
-//! their feet in the water, lie in the sun and keep watch from a high chair.
+//! their feet in the water, dive off a springboard, lie in the sun and keep watch from a high chair.
 //!
 //! What each of them does is a function of time ([`Bather::place`] and [`Bather::pose`]). Who they
 //! are is one of a few dozen [`Design`]s in the swimsuits of the year, so that a crowd shares its
 //! meshes.
 mod design;
+pub mod dive;
 mod moves;
 #[cfg(test)]
 mod tests;
 
-pub use design::{Crowd, Design, Fashion, Kind, Shape, drops};
+pub use design::{Crowd, Design, Fashion, Kind, Shape, drops, spray};
+pub use dive::Springboard;
 pub use moves::Posed;
 
 use bevy_math::prelude::*;
@@ -47,6 +49,9 @@ pub enum Act {
     Float,
     /// On the edge, this high over the water, their feet in it.
     Sit { high: f32 },
+    /// Off the board whose tip is over them, and round to it again, from this share of the way
+    /// round.
+    Dive { board: Springboard, start: f32 },
     /// Lying on a towel.
     Bask,
     /// Up on a lifeguard's chair.
@@ -61,6 +66,9 @@ impl Act {
 
     /// Whether what they do throws up drops.
     pub fn splashes(self) -> bool {
-        matches!(self, Act::Laps { .. } | Act::Splash { .. })
+        matches!(
+            self,
+            Act::Laps { .. } | Act::Splash { .. } | Act::Dive { .. }
+        )
     }
 }

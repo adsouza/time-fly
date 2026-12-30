@@ -136,7 +136,13 @@ fn hamilton_fish(s: &mut Site, phase: &str) -> Option<()> {
         bend(s, [-37., 0.3], [25., 29.], [0.55 * PI, 1.45 * PI], 1.6);
     }
     if dive == Deep {
-        boards(s, &[[-34.6, -6.], [-34.6, 0.], [-34.6, 6.]], WEST, 1.6);
+        boards(
+            s,
+            half,
+            &[[-34.6, -6.], [-34.6, 0.], [-34.6, 6.]],
+            WEST,
+            1.6,
+        );
     }
     // The pavilion by Carrère and Hastings, of 1900.
     let old = Works {
@@ -166,19 +172,23 @@ fn thomas_jefferson(s: &mut Site, phase: &str) -> Option<()> {
         &[("opened", [Water, Deep]), ("rebuilt", [Water, Wading])],
     )?;
     let pool = [-36.5, 38., -15., 15.];
+    let below = Shape::Cut([-62.5, -47., -14.5, 14.5], 4.);
     deck(
         s,
         [-90., 46., -34., 34.],
         rim(phase),
-        &[
-            Basin(Shape::Box(pool), main),
-            Basin(Shape::Cut([-62.5, -47., -14.5, 14.5], 4.), dive),
-        ],
+        &[Basin(Shape::Box(pool), main), Basin(below, dive)],
     );
     swum(s, pool, main, 10);
     if dive == Deep {
-        boards(s, &[[-54.7, -17.], [-57.5, -17.], [-52., -17.]], SOUTH, 1.4);
-        boards(s, &[[-54.7, 17.], [-57.5, 17.]], NORTH, 1.4);
+        boards(
+            s,
+            below,
+            &[[-54.7, -17.], [-57.5, -17.], [-52., -17.]],
+            SOUTH,
+            1.4,
+        );
+        boards(s, below, &[[-54.7, 17.], [-57.5, 17.]], NORTH, 1.4);
     }
     let w = &RED_BRICK;
     hall(s, w, [-87., -72., -20., -6.], 4., &[TALL_LOW]);
@@ -208,13 +218,14 @@ fn astoria(s: &mut Site, phase: &str) -> Option<()> {
         ],
     )?;
     let pool = [-50.5, 50.5, -24., 26.];
+    let below = Shape::Half([-60., 1.], 25., WEST);
     deck(
         s,
         [-94., 97., -46., 62.],
         rim(phase),
         &[
             Basin(Shape::Box(pool), main),
-            Basin(Shape::Half([-60., 1.], 25., WEST), dive),
+            Basin(below, dive),
             Basin(Shape::Half([61., 1.], 25., EAST), wade),
         ],
     );
@@ -224,7 +235,7 @@ fn astoria(s: &mut Site, phase: &str) -> Option<()> {
     }
     diving_tower(s, [-88., 1.]);
     if dive == Deep {
-        boards(s, &[[-57.6, -10.], [-57.6, 12.]], WEST, 3.);
+        boards(s, below, &[[-57.6, -10.], [-57.6, 12.]], WEST, 3.);
     }
     let w = &BUFF_BRICK;
     hall(s, w, [-50., 52., 47., 60.], 5., &[HIGH_LIGHTS]);
@@ -294,13 +305,14 @@ fn lyons(s: &mut Site, phase: &str) -> Option<()> {
         ],
     )?;
     let pool = [-25., 25., -15., 15.];
+    let below = Shape::Box([4.5, 25., 25.5, 54.5]);
     deck(
         s,
         [-52., 32., -44., 67.],
         rim(phase),
         &[
             Basin(Shape::Box(pool), main),
-            Basin(Shape::Box([4.5, 25., 25.5, 54.5]), dive),
+            Basin(below, dive),
             Basin(Shape::Box([-24.5, -4.5, 25.5, 54.5]), wade),
         ],
     );
@@ -309,7 +321,7 @@ fn lyons(s: &mut Site, phase: &str) -> Option<()> {
         guards(s, pool);
     }
     if dive == Deep {
-        boards(s, &[[10., 57.], [15., 57.], [20., 57.]], NORTH, 1.6);
+        boards(s, below, &[[10., 57.], [15., 57.], [20., 57.]], NORTH, 1.6);
     }
     let w = &RED_BRICK;
     hall(s, w, [-37., 16., -42., -27.], 5., &[TALL]);
@@ -323,7 +335,7 @@ fn lyons(s: &mut Site, phase: &str) -> Option<()> {
         [-43., -36.],
         &[(6., crown), (3., crown + 0.8), (0., crown + 1.)],
     );
-    stand(s, STANDS, [-24., 24., 58.5, 65.], SOUTH, 2.);
+    stand(s, STANDS, [-24., 24., 59.6, 65.], SOUTH, 2.);
     steps(s, [-43., -47.], SOUTH, 9.);
     fence(s, &[[24., -43.], [31., -43.], [31., 66.], [-36., 66.]]);
     Some(())
@@ -347,7 +359,13 @@ fn highbridge(s: &mut Site, phase: &str) -> Option<()> {
     );
     cross_lanes(s, [-35., 20., -24.5, 25.5], 14);
     guards(s, pool);
-    boards(s, &[[37., -12.], [37., 0.], [37., 12.]], WEST, 1.2);
+    boards(
+        s,
+        Shape::Box(pool),
+        &[[37., -12.], [37., 0.], [37., 12.]],
+        WEST,
+        1.2,
+    );
     let w = &BUFF_BRICK;
     hall(s, w, [-45., -10., -88., -71.], 5.5, &[TALL]);
     hall(s, w, [8., 42., -88., -71.], 5.5, &[TALL]);
@@ -384,19 +402,20 @@ fn sunset(s: &mut Site, phase: &str) -> Option<()> {
         ],
     )?;
     let pool = [-39., 40., -25., 25.];
+    let below = Shape::Half([-47.5, 0.], 24.5, WEST);
     deck(
         s,
         [-76., 78., -60., 60.],
         rim(phase),
         &[
             Basin(Shape::Box(pool), main),
-            Basin(Shape::Half([-47.5, 0.], 24.5, WEST), dive),
+            Basin(below, dive),
             Basin(Shape::Half([49.5, 0.], 24.5, EAST), wade),
         ],
     );
     swum(s, pool, main, 16);
     if dive == Deep {
-        boards(s, &[[-45., -8.], [-45., 0.], [-45., 8.]], WEST, 1.6);
+        boards(s, below, &[[-45., -8.], [-45., 0.], [-45., 8.]], WEST, 1.6);
     }
     let w = &Works {
         roof: [128, 84, 70],
@@ -445,18 +464,22 @@ fn crotona(s: &mut Site, phase: &str) -> Option<()> {
         ],
     )?;
     let pool = [-50., 50., -18.5, 18.5];
+    let below = Shape::Half([-60., 0.], 24., WEST);
     deck(
         s,
         [-99., 90., -38., 38.],
         rim(phase),
-        &[
-            Basin(Shape::Box(pool), main),
-            Basin(Shape::Half([-60., 0.], 24., WEST), dive),
-        ],
+        &[Basin(Shape::Box(pool), main), Basin(below, dive)],
     );
     swum(s, pool, main, 12);
     if dive == Deep {
-        boards(s, &[[-57.6, -8.], [-57.6, 0.], [-57.6, 8.]], WEST, 1.6);
+        boards(
+            s,
+            below,
+            &[[-57.6, -8.], [-57.6, 0.], [-57.6, 8.]],
+            WEST,
+            1.6,
+        );
     }
     bend(s, [-60., 0.], [28., 37.], [0.5 * PI, 1.5 * PI], 3.6);
     stand(s, STANDS, [-60., 50., -34., -26.], NORTH, 2.8);
@@ -498,13 +521,14 @@ fn mccarren(s: &mut Site, phase: &str) -> Option<()> {
     ]);
     let today = phase == "today";
     let swim = if today { bay } else { Shape::Box(whole) };
+    let below = Shape::Half([60., 1.], 24.5, EAST);
     deck(
         s,
         [-94., 90., -44., 57.],
         rim(phase),
         &[
             Basin(swim, main),
-            Basin(Shape::Half([60., 1.], 24.5, EAST), dive),
+            Basin(below, dive),
             Basin(Shape::Half([-66., 1.], 24.5, WEST), wade),
         ],
     );
@@ -515,7 +539,7 @@ fn mccarren(s: &mut Site, phase: &str) -> Option<()> {
         swum(s, whole, main, 16);
     }
     if dive == Deep {
-        boards(s, &[[57.6, -8.], [57.6, 1.], [57.6, 10.]], EAST, 1.6);
+        boards(s, below, &[[57.6, -8.], [57.6, 1.], [57.6, 10.]], EAST, 1.6);
     }
     let w = &if phase == "empty" {
         // Painted red against the graffiti, its windows boarded.
@@ -565,21 +589,25 @@ fn betsy_head(s: &mut Site, phase: &str) -> Option<()> {
         ],
     )?;
     let pool = [-50., 50., -25., 25.];
+    let below = Shape::Box([59., 75., -26.5, 24.5]);
     deck(
         s,
         [-56., 90., -50., 30.],
         rim(phase),
-        &[
-            Basin(Shape::Box(pool), main),
-            Basin(Shape::Box([59., 75., -26.5, 24.5]), dive),
-        ],
+        &[Basin(Shape::Box(pool), main), Basin(below, dive)],
     );
     if main == Water {
         cross_lanes(s, pool, 20);
         guards(s, pool);
     }
     if dive == Deep {
-        boards(s, &[[56.6, -12.], [56.6, 0.], [56.6, 12.]], EAST, 1.6);
+        boards(
+            s,
+            below,
+            &[[56.6, -12.], [56.6, 0.], [56.6, 12.]],
+            EAST,
+            1.6,
+        );
     }
     let w = &BUFF_BRICK;
     if phase == "opened" {
@@ -658,7 +686,7 @@ fn jackie_robinson(s: &mut Site, phase: &str) -> Option<()> {
     );
     swum(s, pool, main, 9);
     if dive == Deep {
-        boards(s, &[[39.6, -7.], [39.6, 0.], [39.6, 7.]], EAST, 1.6);
+        boards(s, cut, &[[39.6, -7.], [39.6, 0.], [39.6, 7.]], EAST, 1.6);
     }
     let w = &if phase == "today" {
         Works {
@@ -709,18 +737,22 @@ fn red_hook(s: &mut Site, phase: &str) -> Option<()> {
         ],
     )?;
     let pool = [-50., 50., -20., 18.5];
+    let below = Shape::Cut([-22.5, 23., -54.5, -35.], 4.);
     deck(
         s,
         [-68., 68., -72., 49.],
         rim(phase),
-        &[
-            Basin(Shape::Box(pool), main),
-            Basin(Shape::Cut([-22.5, 23., -54.5, -35.], 4.), dive),
-        ],
+        &[Basin(Shape::Box(pool), main), Basin(below, dive)],
     );
     swum(s, pool, main, 12);
     if dive == Deep {
-        boards(s, &[[-10., -57.], [0., -57.], [10., -57.]], SOUTH, 1.6);
+        boards(
+            s,
+            below,
+            &[[-10., -57.], [0., -57.], [10., -57.]],
+            SOUTH,
+            1.6,
+        );
         stand(s, STANDS, [-25., 23., -71., -62.], NORTH, 2.6);
     } else {
         for (i, x) in bays(48., 5).enumerate() {
