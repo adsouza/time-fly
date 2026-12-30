@@ -60,6 +60,7 @@ CARRIERS = [
     "crossing-erasmus",
     "crossing-dom-luis",
     "long-bien-bridge",
+    "edmonton-high-level-bridge",
     "crossing-old-yamuna",
     "veresk-bridge",
 ]

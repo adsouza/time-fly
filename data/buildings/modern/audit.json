@@ -31961,17 +31961,38 @@
         "fitted": 4,
         "wings": 20
       }
+    },
+    "model-edmonton-west": {
+      "first_pack": 4769,
+      "packs": 4,
+      "buildings": 51308,
+      "heights": {
+        "reported": 29617,
+        "floors": 289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 21805,
+        "default": 8,
+        "podium": 3,
+        "part_floors": 1,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 400,
+        "conflicts": 142,
+        "fitted": 114,
+        "wings": 528
+      }
     }
   },
-  "buildings": 61220269,
-  "records": 62270958,
-  "bytes": 538638198,
+  "buildings": 61271577,
+  "records": 62322683,
+  "bytes": 539086765,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 357959,
-    "conflicts": 126471,
-    "fitted": 96029,
-    "wings": 448821
+    "large": 358359,
+    "conflicts": 126613,
+    "fitted": 96143,
+    "wings": 449349
   }
 }
