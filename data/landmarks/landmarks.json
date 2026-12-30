@@ -200044,6 +200044,54 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-blockhouse",
+      "castle": true,
+      "rank": 2241,
+      "group": "central-park-sights",
+      "name": "The Blockhouse",
+      "category": "Historic fortresses",
+      "anchor": [
+        40.798671,
+        -73.956286
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ],
+        "clear_m": [
+          13,
+          13
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1814,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-blockhouse"
+          },
+          "caption": "built in a hurry against the British, who never came",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Blockhouse_No._1 (1814; the upper two feet of its walls are later)",
+            "https://www.centralparknyc.org/locations/blockhouse (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: where the gun ports are"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -3168,3 +3168,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Shakespeare Garden: which flower grows where is made up. The year it is first shown run wild (1960) is a guess.
 * Heckscher Playground: the fence, the building and Umpire Rock are surveyed. The stone hills are drawn from two photographs. Where they stand, and the year they came (1970), are guesses. So is everything in the playground of 1927.
 * Horse carriages: they stand still. How many wait and exactly where are guesses.
+* The Blockhouse: the walls are surveyed. Where the gun ports are is a guess, and so is the flag at the older stops.

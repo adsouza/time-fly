@@ -1597,6 +1597,9 @@ and which of them to leave out.
   Umpire Rock is one of the park's own rocks.
 - The horse carriages by Grand Army Plaza
   ([`carriages.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/carriages.rs)).
+- The Blockhouse of 1814
+  ([`blockhouse.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/blockhouse.rs)). It has the castle
+  icon.
 
 ### Ireland
 
