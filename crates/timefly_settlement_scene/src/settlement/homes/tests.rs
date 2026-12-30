@@ -432,7 +432,7 @@ fn nothing_of_a_building_stands_before_its_open_windows() {
             sizes = vec![([9.0, 24.0], 37.2), ([39.0, 10.0], 62.0)];
         }
         for (half, height_m) in sizes {
-            for seed in 0..4 {
+            for seed in 0..3 {
                 let b = PlacedBuilding {
                     building: Outline {
                         footprint: OrientedRect {

@@ -1,12 +1,14 @@
 //! The newspapers that some read instead of a book.
 
 use bevy_math::Vec3;
-use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::city::books::Print;
 use timefly_core::settlement::city::newspapers::{corners, edition, opens_from_right};
 use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_geom::newspaper::{Newspaper, Piece, Words};
 use timefly_geom::people::{Layers, Rgb, Surface, roll};
+
+use super::Printed;
 
 /// The paper someone reads.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,14 +16,6 @@ pub(in crate::people) struct News {
     pub press: StreetVoice,
     pub year: YearCe,
     pub tabloid: bool,
-}
-
-/// The names and headlines of a paper, on their press's sheet
-/// ([`timefly_core::settlement::city::newspapers`]).
-#[derive(Clone, Debug)]
-pub struct Headlines {
-    pub press: StreetVoice,
-    pub mesh: Mesh,
 }
 
 /// How high the fold is over their hips, and how far before them (m).
@@ -41,7 +35,7 @@ impl News {
 
     /// The paper of the reader with this `seed`, whose hips are there, but for its words, which
     /// are apart.
-    pub fn draw(self, l: &mut Layers, hips: Vec3, seed: u64) -> Headlines {
+    pub fn draw(self, l: &mut Layers, hips: Vec3, seed: u64) -> Printed {
         let held = Newspaper {
             tabloid: self.tabloid,
             spine: hips + Vec3::new(AHEAD_M, UP_M, 0.0),
@@ -72,8 +66,8 @@ impl News {
                 (piece.corners[k], uv[k].into())
             });
         }
-        Headlines {
-            press: self.press,
+        Printed {
+            print: Print::News(self.press),
             mesh: print.mesh(),
         }
     }

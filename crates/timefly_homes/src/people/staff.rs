@@ -7,7 +7,7 @@ use timefly_geom::people::{Baby, Build, Folk, Glasses, Length, Look, Rgb};
 
 use super::babies;
 use super::dress::{Dress, dress, folk, shod};
-use super::household::{chopsticks, lettered, news, srgb, stands};
+use super::household::{book, chopsticks, lettered, news, srgb, stands};
 use super::pose::{Person, Scene, Shape, Who};
 use super::{Doing, Perch, To};
 use crate::furnish::Furniture;
@@ -204,6 +204,7 @@ impl Shop<'_> {
             chopsticks: chopsticks(self.style),
             pot: srgb(self.style.pot),
             news: news(self.style, &who, true),
+            book: book(self.style, &who),
         };
         Person::new(&who, &scene)
     }

@@ -20,7 +20,7 @@ use bevy_math::{Vec2, Vec3};
 use crate::patch::Tint;
 
 pub(crate) use household::household;
-pub use pose::{CUTS, Headlines, Noise, Person, Prop, Shape};
+pub use pose::{CUTS, Noise, Person, Printed, Prop, Shape};
 pub(crate) use staff::staff;
 
 /// Somewhere at a piece of furniture for someone to be, in the piece's axes.

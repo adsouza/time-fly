@@ -143,6 +143,7 @@ fn every_kind_of_car_is_built_to_its_size() {
                 &car.inside,
                 &car.papers,
                 &car.words,
+                &car.covers,
                 &car.riders,
                 &car.shut,
             ] {

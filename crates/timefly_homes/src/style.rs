@@ -6,7 +6,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::geo::latlon_to_geo;
 use timefly_core::region::biome::BiomeClass;
 use timefly_core::settlement::city::newspapers::press;
-use timefly_core::settlement::city::street_signs::StreetVoice;
+use timefly_core::settlement::city::street_signs::{StreetVoice, spoken};
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::facade::{pcg, unit};
@@ -207,6 +207,8 @@ pub struct Style {
     pub tiling: Tiling,
     /// Who prints the newspapers people have there, if they have any yet.
     pub press: Option<StreetVoice>,
+    /// Whose books they read ([`timefly_core::settlement::city::books`]), if anyone writes there.
+    pub shelf: Option<StreetVoice>,
 }
 
 /// A stream of choices from a seed.
@@ -635,6 +637,7 @@ pub fn style(place: &Place, seed: u32) -> Style {
         _ => false,
     };
     let painted = tiled.then(|| parlour(place.lat_lon, place.part, place.year, &mut dice));
+    let at = latlon_to_geo(place.lat_lon[0], place.lat_lon[1]);
     let dado = painted.flatten().map(|s| (s, [0.96; 3])).or(dado);
     Style {
         tradition: t,
@@ -654,10 +657,8 @@ pub fn style(place: &Place, seed: u32) -> Style {
         pot,
         electric: electric(t, place.part, place.year),
         tiling,
-        press: press(
-            latlon_to_geo(place.lat_lon[0], place.lat_lon[1]),
-            place.year,
-        ),
+        press: press(at, place.year),
+        shelf: spoken(at, place.year),
     }
 }
 

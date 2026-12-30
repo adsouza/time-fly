@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
 ADS = {face: ROOT / f"crates/timefly_core/src/ads/{of}.rs" for face, of in (("SC", "zh"), ("KR", "ko"))}
 VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
+BOOKS_DIR = ROOT / "crates/timefly_core/src/settlement/city/books/titles"
 PAPERS_DIR = ROOT / "crates/timefly_core/src/settlement/city/newspapers/words"
 LANDMARKS = ROOT / "data/landmarks/landmarks.json"
 DEST = ROOT / "crates/timefly/fonts"
@@ -124,7 +125,7 @@ VOICES = {
     "JP": ("JAPANESE",),
     "KR": ("KOREAN",),
 }
-VOICE_RE = re.compile(r"const (\w+): (?:Voice|Press) = (?:Voice|Press) \{(.*?)\n\};", re.S)
+VOICE_RE = re.compile(r"const (\w+): (?:Voice|Press|Shelf) = (?:Voice|Press|Shelf) \{(.*?)\n\};", re.S)
 
 LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw", "la")
 
@@ -171,10 +172,11 @@ def main() -> None:
     atkinson_cmap = set(
         TTFont(DEST / "AtkinsonHyperlegibleNext-Bold.subset.ttf").getBestCmap()
     )
-    signs, papers = read_voices(VOICES_DIR), read_voices(PAPERS_DIR)
-    if signs.keys() != papers.keys():
-        raise ValueError(f"signs or papers only: {sorted(signs.keys() ^ papers.keys())}")
-    voices = {name: signs[name] + papers[name] for name in signs}
+    said = [read_voices(folder) for folder in (VOICES_DIR, PAPERS_DIR, BOOKS_DIR)]
+    names = {name for words in said for name in words}
+    if missing := {name for name in names if any(name not in words for words in said)}:
+        raise ValueError(f"no signs, papers or books: {sorted(missing)}")
+    voices = {name: "".join(words[name] for words in said) for name in sorted(names)}
     named = {voice for face in VOICES.values() for voice in face}
     if unknown := named - voices.keys():
         raise ValueError(f"no such voices: {sorted(unknown)}")

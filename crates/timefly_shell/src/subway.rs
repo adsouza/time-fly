@@ -115,8 +115,9 @@ struct Paints {
     plain: Handle<StandardMaterial>,
     glass: Handle<StandardMaterial>,
     ads: Handle<StandardMaterial>,
-    /// The words of the newspapers that are read on the trains.
+    /// The words of the newspapers that are read on the trains, and the covers of the books.
     news: Handle<StandardMaterial>,
+    covers: Handle<StandardMaterial>,
     cars: CarPaints,
 }
 
@@ -410,6 +411,7 @@ fn run_trains(
         glass: &paints.glass,
         ads: &paints.ads,
         news: &paints.news,
+        covers: &paints.covers,
         yard: &mut net.yard,
         era,
         clock_s,
@@ -582,6 +584,7 @@ impl Paints {
                 ..unlit.clone()
             }),
             news: materials.add(unlit.clone()),
+            covers: materials.add(unlit.clone()),
             plain: materials.add(unlit),
             ads: assets.ads.material(materials),
             cars: CarPaints::new(materials),

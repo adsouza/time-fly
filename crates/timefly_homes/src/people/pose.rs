@@ -4,6 +4,7 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
+use timefly_core::settlement::city::books::Print;
 use timefly_geom::people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
 use timefly_geom::people::shape::{ball, cord, lathe};
 use timefly_geom::people::{Baby, Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
@@ -13,11 +14,12 @@ use super::dress::Dress;
 use super::{Doing, To};
 use crate::patch::{Solid, Stand, Tint};
 
+mod book;
 mod joint;
 mod news;
 
+pub(super) use book::Book;
 pub use joint::CUTS;
-pub use news::Headlines;
 pub(super) use news::News;
 
 /// How large a child is of a grown-up, and its head.
@@ -68,6 +70,13 @@ pub enum Noise {
     Snip,
 }
 
+/// What is printed on something to read: where it goes, and the sheet that has it.
+#[derive(Clone, Debug)]
+pub struct Printed {
+    pub print: Print,
+    pub mesh: Mesh,
+}
+
 /// What someone is drawn as, in parts that move, but for the head.
 #[derive(Clone, Debug)]
 pub struct Shape {
@@ -79,8 +88,8 @@ pub struct Shape {
     pub bones: [Mesh; 2],
     /// What they hold.
     pub held: Option<Mesh>,
-    /// The words on that, if it is a newspaper.
-    pub words: Option<Headlines>,
+    /// The words on that, if it is a newspaper, or its cover, if it is a book.
+    pub words: Option<Printed>,
     /// The joint a butcher slices, and one of its [`CUTS`] across it and one along it.
     pub joint: Option<[Mesh; 3]>,
 }
@@ -129,8 +138,9 @@ pub(super) struct Scene {
     pub sees: Option<Vec3>,
     pub chopsticks: bool,
     pub pot: Rgb,
-    /// What they read if it is no book.
+    /// What they read if it is no book, and which book it is otherwise, if it has a cover.
     pub news: Option<News>,
+    pub book: Option<Book>,
 }
 
 /// How someone is folded up: where their hips and neck are, and their legs, over the floor.
@@ -330,13 +340,17 @@ impl Person {
         };
         let held = prop(scene);
         let mut paper = Layers::default();
-        let words = news.map(|news| news.draw(&mut paper, fold.hips, *seed));
+        let words = match held {
+            Some(Prop::Newspaper) => news.map(|news| news.draw(&mut paper, fold.hips, *seed)),
+            Some(Prop::Book) => book::draw(&mut paper, rest, scene.book),
+            _ => None,
+        };
         let shape = Shape {
             still: still.mesh(),
             trunk: about.mesh(),
             bones,
             held: held.map(|p| match p {
-                Prop::Newspaper => paper.mesh(),
+                Prop::Newspaper | Prop::Book => paper.mesh(),
                 p => drawn(p, work, rest),
             }),
             words,
@@ -1105,9 +1119,8 @@ fn drawn(prop: Prop, work: Vec3, rest: [Vec3; 2]) -> Mesh {
                 );
             }
         }
-        Prop::Book => book(&mut l, rest),
-        // Drawn with its words ([`News::draw`]).
-        Prop::Newspaper => {}
+        // Drawn with their words ([`News::draw`], [`book::draw`]).
+        Prop::Book | Prop::Newspaper => {}
         Prop::Scissors => {
             let b = l.on(Surface::Plain, STEEL);
             for side in [-1.0_f32, 1.0] {
@@ -1157,21 +1170,6 @@ fn drawn(prop: Prop, work: Vec3, rest: [Vec3; 2]) -> Mesh {
         }
     }
     l.mesh()
-}
-
-/// An open book between the hands, in their axes: its pages face the reader.
-fn book(l: &mut Layers, rest: [Vec3; 2]) {
-    let mid = rest[0].midpoint(rest[1]) + Vec3::new(0.025, 0.05, 0.0);
-    // Its upper edge away from them.
-    let tilt = Quat::from_rotation_z(-0.62);
-    for side in [-1.0_f32, 1.0] {
-        let turn = tilt * Quat::from_rotation_y(0.22 * side);
-        let half = |x: f32| mid + turn * Vec3::new(x, 0.0, 0.0) + tilt * Vec3::Z * side * 0.066;
-        let page = Vec3::new(0.012, 0.19, 0.13);
-        l.on(Surface::Plain, PAPER).cuboid(half(-0.008), page, turn);
-        let cover = Vec3::new(0.006, 0.205, 0.14);
-        l.of([126, 40, 38]).cuboid(half(0.002), cover, turn);
-    }
 }
 
 /// The box round someone that the fly can't pass.
