@@ -691,7 +691,7 @@ the player's username and hostname go along only if they said so.
 | `ShotRestorePlugin` | `session::snapshot` | Restores captured bug-shot camera/pose state. |
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
-| `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, and ends the game to swap them. |
+| `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, swaps them when the game ends, and ends the game for a restart. |
 | `MapDataPlugin` | `updates::data` | Downloads newer map data for a packaged game's next launch, and deletes from the cache what that replaced. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
@@ -1412,8 +1412,10 @@ The same code builds for both targets. The main differences are:
   archive. At launch the packaged app (`updates`) compares the latest release's commit with the one
   in its own `Info.plist`, and `ui::update_notice` offers the release if they differ, so marking an
   older release as the latest takes players back to it. A click downloads the archive, checks it,
-  unpacks it with macOS's `tar` beside the installed app and ends the game. `main` then swaps the two
-  by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
+  and unpacks it with macOS's `tar` beside the installed app. A running game still reads its app's
+  files, so the two are swapped, by renaming, only when the game's world is torn down, which every
+  quit does (`InstallOnTeardown`). If the player chose to restart, `main` then opens the new one. A
+  failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
   check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
   the address of a server that answers as GitHub's releases do. It may be plain HTTP.
 - **Newer map data.** A packaged game can draw newer surveyed streets, railways, buildings,

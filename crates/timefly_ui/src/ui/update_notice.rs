@@ -1,11 +1,11 @@
-//! The offer of a new version (owner, 2026-12-28) in the Mac app ([`timefly_shell::updates`]): a line in
-//! the HUD's column with what a click does and how big the download is, and `Later`, which hides it
-//! until the next launch. Once taken up it says how far the update is, until the game restarts.
+//! The offer of a new version (owner, 2026-12-28) in the Mac app ([`timefly_shell::updates`]): a
+//! line at the top centre (owner, 2026-12-30) with what a click does and how big the download is,
+//! and `Later`, which hides it until the next launch. Once taken up it says how far the update is,
+//! and then reminds the player to restart, which a click does. `Later` hides that too: the next
+//! start is of the new version anyway.
 use bevy::prelude::*;
 
-use super::altitude::{HudColumn, spawn_altitude};
-use super::position::spawn_position;
-use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
+use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::scene::fonts::FontRole;
 use timefly_shell::updates::{AppUpdate, UpdateStage};
 
@@ -20,11 +20,12 @@ pub fn text(stage: UpdateStage) -> Option<String> {
         UpdateStage::None => return None,
         UpdateStage::Offered { bytes } => {
             let mb = bytes.div_ceil(1_000_000);
-            format!("New version: update and restart ({mb} MB)")
+            format!("New version: download and install ({mb} MB)")
         }
         UpdateStage::Downloading(percent) => format!("Downloading the new version: {percent}%"),
-        UpdateStage::Unpacking => "Unpacking the new version\u{2026}".into(),
-        UpdateStage::Ready => "Restarting\u{2026}".into(),
+        UpdateStage::Unpacking => "Installing the new version\u{2026}".into(),
+        UpdateStage::Ready => "The new version is ready: restart to use it".into(),
+        UpdateStage::Restarting => "Restarting\u{2026}".into(),
         UpdateStage::Failed => "The update did not work: try again".into(),
     })
 }
@@ -36,6 +37,7 @@ pub fn words() -> impl Iterator<Item = String> {
         UpdateStage::Downloading(100),
         UpdateStage::Unpacking,
         UpdateStage::Ready,
+        UpdateStage::Restarting,
         UpdateStage::Failed,
     ]
     .into_iter()
@@ -58,19 +60,12 @@ pub(super) struct UpdateNoticePlugin;
 impl Plugin for UpdateNoticePlugin {
     #[tracing::instrument(name = "UpdateNoticePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            Startup,
-            spawn_notice
-                .after(spawn_altitude)
-                .after(spawn_position)
-                .before(super::minimap::spawn_minimap)
-                .run_if(resource_exists::<AppUpdate>),
-        )
-        .add_systems(Update, show_notice.run_if(resource_exists::<AppUpdate>));
+        app.add_systems(Startup, spawn_notice.run_if(resource_exists::<AppUpdate>))
+            .add_systems(Update, show_notice.run_if(resource_exists::<AppUpdate>));
     }
 }
 
-fn spawn_notice(mut commands: Commands, column: Single<Entity, With<HudColumn>>) {
+fn spawn_notice(mut commands: Commands) {
     let button = |text: &str| {
         (
             Text::new(text),
@@ -84,9 +79,22 @@ fn spawn_notice(mut commands: Commands, column: Single<Entity, With<HudColumn>>)
             },
         )
     };
-    let notice = commands
-        .spawn((
-            Name::new("Update notice"),
+    // As wide as the window, to centre the notice, and out of the pointer's way.
+    let row = (
+        Name::new("Update notice"),
+        GlobalZIndex(3),
+        Node {
+            position_type: PositionType::Absolute,
+            top: px(GUTTER_PX),
+            left: px(0),
+            right: px(0),
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+        Pickable::IGNORE,
+    );
+    commands.spawn(row).with_children(|row| {
+        row.spawn((
             UpdateNotice,
             BlocksCamera,
             Node {
@@ -105,9 +113,8 @@ fn spawn_notice(mut commands: Commands, column: Single<Entity, With<HudColumn>>)
             notice
                 .spawn((LaterButton, button(LATER)))
                 .observe(|_: On<PointerClick>, update: Res<AppUpdate>| update.later());
-        })
-        .id();
-    commands.entity(*column).add_child(notice);
+        });
+    });
 }
 
 type Only<T, A, B> = (With<T>, Without<A>, Without<B>);

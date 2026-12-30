@@ -153,3 +153,31 @@ fn a_list_whose_files_are_here_needs_no_download() {
         Err(DataError::List(ListError::Lacks(_)))
     ));
 }
+
+/// macOS's own quits tear the world down and never come back to `main`.
+#[test]
+fn only_a_crash_or_an_error_is_a_bad_end() {
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store(tmp.path().into());
+    let bad_ends = || store.state().bad_ends;
+    let quit = |exit: Option<AppExit>| {
+        let trial = Trial::of(store.clone());
+        let mut app = App::new();
+        trial.watch(&mut app);
+        app.world_mut().clear_all();
+        if let Some(exit) = exit {
+            trial.ended(&exit);
+        }
+    };
+    let crash = || drop(Trial::of(store.clone()));
+    crash();
+    assert_eq!(bad_ends(), 1);
+    quit(None);
+    assert_eq!(bad_ends(), 0);
+    quit(Some(AppExit::Success));
+    assert_eq!(bad_ends(), 0);
+    quit(Some(AppExit::error()));
+    assert_eq!(bad_ends(), 1);
+    crash();
+    assert_eq!(bad_ends(), 2);
+}

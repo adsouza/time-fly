@@ -310,22 +310,49 @@ pub(crate) fn launch<T, E: std::fmt::Display>(
     Some(tables)
 }
 
-/// A game that runs on newer map data. It counts as a bad end until [`Self::ended`].
-pub struct Trial(Store);
+/// A game that runs on newer map data. It counts as a bad end until its world is torn down, and
+/// again if [`Self::ended`] hears of an error.
+pub struct Trial {
+    store: Store,
+    /// The bad ends in a row, with this one.
+    bad_ends: u32,
+}
+
+/// Records a good end when the `App`'s world is torn down: after a quit from macOS `App::run`
+/// never returns (`diagnostics::EndOnTeardown`).
+#[derive(Resource)]
+struct GoodEndOnTeardown(Store);
+
+impl Drop for GoodEndOnTeardown {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            let _ = self.0.change(|state| state.bad_ends = 0);
+        }
+    }
+}
 
 impl Trial {
     /// None for a game that draws its package's own data.
     pub fn start() -> Option<Self> {
         MapData::in_use().commit()?;
-        let store = Store::here()?;
+        Some(Self::of(Store::here()?))
+    }
+
+    fn of(store: Store) -> Self {
+        let bad_ends = store.state().bad_ends + 1;
         // Logged there. The game can still be played.
-        let _ = store.change(|state| state.bad_ends += 1);
-        Some(Self(store))
+        let _ = store.change(|state| state.bad_ends = bad_ends);
+        Self { store, bad_ends }
+    }
+
+    /// Has `app` record a good end.
+    pub fn watch(&self, app: &mut App) {
+        app.insert_resource(GoodEndOnTeardown(self.store.clone()));
     }
 
     pub fn ended(self, exit: &AppExit) {
-        if exit.is_success() {
-            let _ = self.0.change(|state| state.bad_ends = 0);
+        if exit.is_error() {
+            let _ = self.store.change(|state| state.bad_ends = self.bad_ends);
         }
     }
 }
