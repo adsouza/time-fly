@@ -8,10 +8,11 @@
 Before the Present the game draws today's bridges only where that is a fair guess (`roads.rs`,
 `bridged_by_then`). Wikidata knows when many of them opened. This script
 
-1. asks Wikidata for every bridge with a place and an opening year (the answers stay in the cache
-   folder: delete them to ask again),
-2. keeps those that carry a road, a street or a path, within `NEAR_CITY_M` of a town of
-   `CITY_PEOPLE`, and at least `SHORTEST_M` long,
+1. asks Wikidata for every bridge with a place and an opening year, and for those of
+   `UNDATED_M` or more whose year it doesn't know (the answers stay in the cache folder: delete
+   them to ask again),
+2. keeps those that carry a road, a street or a path, lie by a town (`NEAR_CITY_M`), and are at
+   least `SHORTEST_M` long,
 3. finds each one's deck in the street packs or, outside the mapped streets, in the same map's
    tiles (`bake_metro_roads.py`), with `APPROACH_M` of the road at either end, and
 4. writes a row for each deck and each approach, with its years, and the keys of the packs' pieces
@@ -20,7 +21,8 @@ Before the Present the game draws today's bridges only where that is a fair gues
 A row is `[id, start, end, width, surface, crossing, conjectural, path, points, rise]`, as the
 game's `Road`. Points are ten-millionths of a degree of longitude and latitude, each as its
 difference from the last. The end is 2026 where today's streets take over, and 2027 where no street
-is mapped. `bridges.csv` beside the table names the bridges.
+is mapped. A bridge of no known year stands today only, where no street is mapped: today's streets have
+the others. `bridges.csv` beside the table names the bridges.
 
 Usage: bake_dated_bridges.py <cache folder>
 
@@ -29,6 +31,7 @@ OpenFreeMap and OpenMapTiles.
 """
 
 import argparse
+import copy
 import csv
 import json
 import math
@@ -58,15 +61,25 @@ SPARQL = "https://query-next.wikidata.org/sparql"
 EARTH_M = 6_371_000
 DEGREE_M = math.radians(1) * EARTH_M
 
-NEAR_CITY_M = 15_000
-CITY_PEOPLE = 50_000
+# How near a town a bridge lies: the people of the town, and the distance from its middle.
+NEAR_CITY_M = ((50_000, 15_000), (1_000_000, 30_000), (5_000_000, 45_000))
 SHORTEST_M = 80
 APPROACH_M = 120
 # A bridge of unknown length is followed this far from its middle at the most.
 UNKNOWN_REACH_M = 1_500
+# How far along a very long bridge its roads are looked for.
+LONGEST_M = 30_000
+# A bridge of an unknown year has at least this length, and stands from `TODAY` on.
+UNDATED_M = 300
+TODAY = 2026
+# So long a deck is drawn even where the map shows less than a third of the bridge.
+PLENTY_M = 600
+VERY_LONG_M = 10_000
 # How near Wikidata's point lies to the deck: a farther one counts if no nearer one is there, and
-# the farthest only for a bridge of 1 km or more.
-NEAR_M = (45, 140, 400)
+# the last two only for a bridge of at least so many metres.
+NEAR_M = ((45, 0), (140, 0), (400, 800), (800, VERY_LONG_M))
+# So near the deck of another bridge, one shares it: the bridge before or after it at that place.
+SAME_DECK_M = 140
 # Two decks side by side carry one bridge's two carriageways.
 SIDE_BY_SIDE_M = 40
 # The map's tiles round their points to 0.6 m, so a line cut at a tile's edge meets its other half
@@ -83,6 +96,9 @@ FIRST_ID = 1_126_000_000_000_000
 
 DATED = """SELECT ?b ?d ?at WHERE {
  ?b wdt:%s ?d ; wdt:P625 ?at ; wdt:P31/wdt:P279* wd:Q12280 . }"""
+UNDATED = """SELECT ?b ?at WHERE {
+ ?b p:P2043/psn:P2043/wikibase:quantityAmount ?length ; wdt:P625 ?at ; wdt:P31/wdt:P279* wd:Q12280 .
+ FILTER(?length >= %d) MINUS{?b wdt:P571 ?made} MINUS{?b wdt:P1619 ?opened} MINUS{?b wdt:P576 ?gone} }"""
 DETAILS = """SELECT ?b ?name ?kind ?carries ?length ?clear ?end WHERE { VALUES ?b { %s }
  OPTIONAL{?b rdfs:label ?name FILTER(LANG(?name)="en")}
  OPTIONAL{?b wdt:P31 ?kind} OPTIONAL{?b wdt:P2505 ?carries} OPTIONAL{?b wdt:P576 ?end}
@@ -97,9 +113,12 @@ RAIL = {"Q1311958", "Q15206795", "Q12042110"}
 OWN = re.compile(r"bridge|pont|viaduct")
 FOOT = {"Q1429218", "Q12570"}
 ROAD_KINDS = {"Q537127", "Q34442", "Q174782", "Q83620", "Q46622"}
-# Found wrong: a year of another bridge or a slip, and two viaducts that carry trains.
+# Found wrong: a year of another bridge or a slip, five bridges that carry trains, and some that would
+# get the road of another bridge (Oakland's Cypress Street Viaduct, down in 1989, two covered bridges
+# under the Haggenbrücke, and the bridge of boats at Worms).
 YEARS = {1_868_889: 1971, 1_912_236: 2001, 1_466_700: 1918, 7_431_172: 1897}
-TRAINS = {5_046_667, 7_148_477}
+TRAINS = {5_046_667, 5_120_309, 7_148_477, 137_208_610, 137_209_390}
+ELSEWHERE = {805_987, 29_651_255, 29_651_323, 42_131_774}
 RAIL_NAME = re.compile(r"\b(rail|railway|railroad|train|metro bridge|eisenbahn\w*|s-bahn|ferroviar\w*|ferrocarril|chemin de fer|aqueduct|pipeline)\b", re.I)
 
 
@@ -129,14 +148,18 @@ def _unit(lat, lon):
     return np.stack([np.cos(a) * np.cos(o), np.cos(a) * np.sin(o), np.sin(a)], -1) * EARTH_M
 
 
-def _towns():
-    """The places of the world's towns."""
+def _by_a_town(lat, lon):
+    """Whether each of the places lies by one of the world's towns."""
     folder = ROOT / "data/culture/cities"
     now = json.loads((folder / "world_cities.json").read_bytes())["cities"]
     old = json.loads((folder / "cities.json").read_bytes())["cities"]
-    at = [(c[1], c[2]) for c in now if max(c[3]) >= CITY_PEOPLE]
-    at += [(c["lat"], c["lon"]) for c in old if c["pop"] and max(p for _, p in c["pop"]) >= CITY_PEOPLE]
-    return cKDTree(_unit(*np.array(at).T))
+    towns = [(c[1], c[2], max(c[3])) for c in now]
+    towns += [(c["lat"], c["lon"], max(p for _, p in c["pop"])) for c in old if c["pop"]]
+    by = np.zeros(len(lat), bool)
+    for people, reach in NEAR_CITY_M:
+        tree = cKDTree(_unit(*np.array([(la, lo) for la, lo, n in towns if n >= people]).T))
+        by |= tree.query(_unit(lat, lon))[0] <= reach
+    return by
 
 
 def _number(item):
@@ -163,17 +186,30 @@ def bridges(cache):
                 if old.get("by") == prop:
                     year = min(year, old["start"])
                 found[q] = dict(q=q, lat=float(at[2]), lon=float(at[1]), start=year, by=prop)
-    rows = [found[q] for q in sorted(found)]
-    near, _ = _towns().query(_unit(*np.array([(b["lat"], b["lon"]) for b in rows]).T))
-    rows = [b | dict(name="", length=0.0, clear=0.0, end=None, kinds=set(), carries=set()) for b, d in zip(rows, near) if d <= NEAR_CITY_M]
+    dated = [found[q] for q in sorted(found)]
+    unknown = {}
+    for r in _ask(UNDATED % UNDATED_M, cache / "undated.csv"):
+        at, q = re.match(r"point\((\S+) (\S+)\)", r["at"], re.I), _number(r["b"])
+        if at and q not in found:
+            unknown[q] = dict(q=q, lat=float(at[2]), lon=float(at[1]), start=TODAY)
+    undated = [unknown[q] for q in sorted(unknown)]
+
+    def near_a_town(items):
+        by = _by_a_town(*np.array([(b["lat"], b["lon"]) for b in items]).T)
+        new = dict(name="", length=0.0, clear=0.0, end=None, kinds=set(), carries=set())
+        return [b | copy.deepcopy(new) for b, near in zip(items, by) if near]
+
+    dated, undated = near_a_town(dated), near_a_town(undated)
+    rows = dated + undated
     found = {b["q"]: b for b in rows}
 
-    def details(k):
-        items = " ".join(f"wd:Q{b['q']}" for b in rows[k : k + 300])
-        return _ask(DETAILS % items, cache / f"details-{k}.csv")
+    def details(job):
+        items, name = job
+        return _ask(DETAILS % " ".join(f"wd:Q{b['q']}" for b in items), cache / f"{name}.csv")
 
+    jobs = [(part[k : k + 300], f"{name}-{k}") for part, name in ((dated, "details"), (undated, "undated")) for k in range(0, len(part), 300)]
     with ThreadPoolExecutor(3) as pool:
-        for part in pool.map(details, range(0, len(rows), 300)):
+        for part in pool.map(details, jobs):
             for r in part:
                 b = found[_number(r["b"])]
                 b["name"] = r["name"]
@@ -194,7 +230,7 @@ def bridges(cache):
         # A few items give their year as their length.
         b["length"] = 0.0 if b["length"] and abs(b["length"] - b["start"]) <= 1 else b["length"]
         b["rail"] = b["q"] in TRAINS or (_for_trains(b) and not b["carries"] & ways)
-    return [b for b in rows if not b["rail"] and not 0 < b["length"] < SHORTEST_M]
+    return [b for b in rows if not b["rail"] and b["q"] not in ELSEWHERE and not 0 < b["length"] < SHORTEST_M]
 
 
 def _lifts_and_width(profile, width):
@@ -275,7 +311,7 @@ def roads_near(found, covered, cache):
     packs = [ASSETS / f"modern-roads/{k}.rds" for k, box in enumerate(index) if _within(tree, box[:4])]
     tiles, wanted = set(), set()
     for b in found:
-        reach = (min(b["length"], 12_000) or UNKNOWN_REACH_M) / 2 + APPROACH_M + 200
+        reach = (min(b["length"], LONGEST_M) or UNKNOWN_REACH_M) / 2 + APPROACH_M + 200
         dlat = reach / DEGREE_M
         dlon = dlat / math.cos(math.radians(b["lat"]))
         west, south, east, north = b["lon"] - dlon, b["lat"] - dlat, b["lon"] + dlon, b["lat"] + dlat
@@ -292,6 +328,11 @@ def roads_near(found, covered, cache):
         mapped, more = ([r for part in parts for r in part] for parts in (jobs, more))
     print(f"{len(mapped)} mapped roads near them, {len(more)} in {len(tiles)} more tiles", flush=True)
     return mapped, more
+
+
+def _reach(b):
+    """How far from its middle a bridge's deck is followed."""
+    return b["length"] / 2 * 1.15 + 40 if b["length"] else UNKNOWN_REACH_M
 
 
 class Net:
@@ -321,7 +362,7 @@ class Net:
         """The rows of the bridge's decks nearest its place: one for each carriageway."""
         at = _unit(b["lat"], b["lon"])
         flat = self.flat(b["lat"], b["lon"])
-        for reach in NEAR_M[: 3 if b["length"] >= 1_000 else 2]:
+        for reach in (near for near, least in NEAR_M if b["length"] >= least):
             rows = sorted(set(self.owner[self.decks.query_ball_point(at, reach + SIDE_BY_SIDE_M)].tolist()))
             if not rows:
                 continue
@@ -334,6 +375,9 @@ class Net:
             if not kind:
                 continue
             first = min(kind, key=lambda i: (away[i], i))
+            if b["length"] >= VERY_LONG_M:
+                # Its place can lie by a slip road halfway.
+                first = max(kind, key=lambda i: (shapely.LineString(flat(self.deck(i, _reach(b), {})[0])).length, -i))
             axis = _heading(lines[first])
             beside = [
                 i for i in rows
@@ -515,9 +559,10 @@ def main():
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     found = bridges(args.cache)
-    print(f"{len(found)} dated bridges near towns", flush=True)
+    print(f"{len(found)} bridges near towns", flush=True)
     raw = np.fromfile(ROOT / "data/roads/modern/coverage.bin", "<u4").tolist()
     covered = {(v >> 16, v & 0xFFFF) for v in raw}
+    found = [b for b in found if b["start"] < TODAY or _tile_of(b["lon"], b["lat"]) not in covered]
     rows, more = roads_near(found, covered, args.cache)
     packed = len(rows)
     net = Net(rows + more)
@@ -526,7 +571,7 @@ def main():
     # Each deck, with every bridge that says it stood there.
     decks, owner, why = [], {}, Counter()
     for b in sorted(found, key=lambda b: (-b["length"], b["q"])):
-        reach = b["length"] / 2 * 1.15 + 40 if b["length"] else UNKNOWN_REACH_M
+        reach = _reach(b)
         firsts = net.decks_at(b)
         if not firsts:
             why["no deck on the map"] += 1
@@ -536,13 +581,16 @@ def main():
             if first in taken:
                 continue
             if first in owner:
-                decks[owner[first]]["items"].append(b)
+                # From farther off it is likely another bridge.
+                line = shapely.LineString(net.flat(b["lat"], b["lon"])(net.rows[first][5]))
+                if line.distance(shapely.Point(0, 0)) <= SAME_DECK_M:
+                    decks[owner[first]]["items"].append(b)
                 continue
             points, used, roads = net.deck(first, reach, owner)
             taken |= used
             flat = net.flat(b["lat"], b["lon"])
             length = shapely.LineString(flat(points)).length
-            if length < max(SHORTEST_M * 0.6, b["length"] * 0.35):
+            if length < max(SHORTEST_M * 0.6, min(b["length"] * 0.35, PLENTY_M)):
                 why["too little of it on the map"] += 1
                 continue
             owner |= dict.fromkeys(used, len(decks))
@@ -566,6 +614,8 @@ def main():
         for i in own.query_ball_point(_unit(*middle), d["length"] + 200):
             if line.distance(shapely.Point(d["flat"]([(anchors[i][1] * 1e7, anchors[i][0] * 1e7)])[0])) < reaches[i]:
                 years = _without(years, stands[i])
+        years = [(lo, min(hi, 2027 if outside else 2026)) for lo, hi in years]
+        years = [(lo, hi) for lo, hi in years if lo < hi]
         if not years:
             why["has its own model"] += 1
             continue
@@ -573,17 +623,15 @@ def main():
         # A deck partly in the mapped streets keeps their height, or it would have a step.
         rise = _rise_of(b, d["length"], lift, bool(mapped))
         for lo, hi in years:
-            hi = min(hi, 2027 if outside else 2026)
-            if lo >= hi:
-                continue
             for k, (points, crossing) in enumerate([(d["points"], 1), *((r, 0) for r in d["roads"])]):
                 line = _tidy(points, d["flat"], 80 if rise and crossing else 0)
                 steps = [list(line[0])] + [[q[0] - p[0], q[1] - p[1]] for p, q in zip(line, line[1:])]
                 row = [FIRST_ID + b["q"], lo, hi, first[1], first[2], crossing, 0, int(bool(first[4])), steps]
                 out.append(row + [rise] if rise and crossing else row)
-        pieces |= {piece_key(net.rows[i][0], *net.rows[i][5][0]) for i in mapped if net.rows[i][3] == 1}
+        # A deck of no known year leaves the years before it to the guess.
+        pieces |= set() if years[0][0] == TODAY else {piece_key(net.rows[i][0], *net.rows[i][5][0]) for i in mapped if net.rows[i][3] == 1}
         names.append([f"Q{b['q']}", b["name"], *(round(float(v), 5) for v in middle), round(d["length"]),
-                      " ".join(f"{lo}-{hi if hi < 2026 else ''}" for lo, hi in years), rise,
+                      " ".join("today" if lo == TODAY else f"{lo}-{hi if hi < 2026 else ''}" for lo, hi in years), rise,
                       "" if not outside else "outside the mapped streets"])  # fmt: skip
     out.sort(key=lambda r: (r[0], r[1], r[5] == 0, r[8]))
     keys = sorted(pieces)

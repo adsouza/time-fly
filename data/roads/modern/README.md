@@ -56,15 +56,17 @@ The game draws these in stone at the Present, and before it wherever they stand.
 
 ## Bridges with a known opening year
 
-Before the Present the game draws today's bridges only where that is a fair guess: over water between built banks from 1960, and up to 80 m long before that. Longer ones of a known year now stand from that year on. [bridges.json](../bridges.json) holds 3,749 of them and [bridges.csv](../bridges.csv) names them.
+Before the Present the game draws today's bridges only where that is a fair guess: over water between built banks from 1960, and up to 80 m long before that. Longer ones of a known year now stand from that year on. [bridges.json](../bridges.json) holds 4,201 of them, and 211 of no known year that stand at the Present only. [bridges.csv](../bridges.csv) names them.
 
-[bake_dated_bridges.py](../../../tools/bakers/bake_dated_bridges.py) takes every bridge of Wikidata with a place and an opening year that lies within 15 km of a town of 50,000 people, and that carries a road, a street or a path. Railway bridges stay with the [railways](../../railways/). It finds each one's deck in the street packs and follows it from bank to bank, with 120 m of the road at either end. Two carriageways are two decks. A bridge shorter than 80 m stays with the guess, and so does one that the map shows less than a third of. A year is left out when the bridge has a model of its own then, or when OpenHistoricalMap has a dated bridge in its place at that stop of the time slider.
+[bake_dated_bridges.py](../../../tools/bakers/bake_dated_bridges.py) takes every bridge of Wikidata with a place and an opening year that lies within 15 km of a town of 50,000 people, 30 km of a city of a million or 45 km of one of five million, and that carries a road, a street or a path. Railway bridges stay with the [railways](../../railways/). It finds each one's deck in the street packs and follows it from bank to bank, with 120 m of the road at either end. Two carriageways are two decks. A bridge shorter than 80 m stays with the guess, and so does one that the map shows less than a third of, unless that is 600 m or more. A year is left out when the bridge has a model of its own then, or when OpenHistoricalMap has a dated bridge in its place at that stop of the time slider.
 
-About half the bridges lie outside the mapped street tiles (Nanjing, Quebec, Saratov and Palembang among them). Their lines come from the same OpenFreeMap tiles, and they stand at the Present too, with no other street round them.
+About half the bridges lie outside the mapped street tiles (Nanjing, Quebec, Saratov and Palembang among them). Their lines come from the same OpenFreeMap tiles, and they stand at the Present too, with no other street round them. There a bridge of 300 m or more is drawn even if Wikidata has no opening year for it, at the Present alone (Khabarovsk, the Wakato Bridge in Kitakyushu). Before that nothing says whether it stood.
 
 - **Years.** The day of opening counts before the day of building. When Wikidata has one item for a bridge and another for the one before it at the same place, both share today's line and width.
 - **Height.** A deck on the street packs keeps their height. Outside them a deck rises to the clearance Wikidata gives, or by a guess: 10 m from 400 m of length and 15 m from 1 km. No deck rises more than 45 m.
 - **Look.** Each is a plain deck, like the map's other bridges. Arches, towers and cables need a [landmark model](../../landmarks/).
+
+Some bridges are still missing because the map has no deck near their place: the Vincent Thomas Bridge in Los Angeles, for one, and the Antonivka Road Bridge near Kherson, destroyed in 2022.
 
 To add a bridge, give it a place and an opening year on Wikidata, then run the script with an empty cache folder. Run it again whenever street packs with bridges are baked again.
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bake_dated_bridges import FIRST_ID, MOST_LIFT, Net, _every_15m, _spans, _without
+from bake_dated_bridges import FIRST_ID, MOST_LIFT, TODAY, Net, _every_15m, _spans, _without
 
 DATA = Path(__file__).resolve().parents[2] / "data/roads"
 
@@ -47,6 +47,13 @@ def test_a_bridge_far_from_its_place_has_no_deck():
     assert Net(ROADS).decks_at(far | {"length": 2_000.0}) != []
 
 
+def test_a_very_long_bridge_is_not_taken_for_a_slip_road_by_its_place():
+    roads = [row(1, [(-90, 0), (90, 0)], crossing=1), row(2, [(-3000, 30), (3000, 30)], crossing=1)]
+    place = {"lat": 0.0, "lon": 0.0, "foot": False}
+    assert Net(roads).decks_at(place | {"length": 200.0})[0] == 0
+    assert Net(roads).decks_at(place | {"length": 20_000.0})[0] == 1
+
+
 def test_the_years_leave_out_what_stands_there_already():
     first = {"start": 1900, "end": 1931}
     second = {"start": 1933, "end": None}
@@ -68,11 +75,15 @@ def test_places_along_a_deck_are_close():
 def test_each_row_can_be_drawn():
     table = json.loads((DATA / "bridges.json").read_bytes())
     named = {r["wikidata"] for r in csv.DictReader((DATA / "bridges.csv").open())}
+    today = {r["wikidata"] for r in csv.DictReader((DATA / "bridges.csv").open()) if r["years"] == "today"}
+    # Of an unknown year, so at the Present only: Khabarovsk's bridge and Kitakyushu's Wakato Bridge.
+    assert {"Q996167", "Q7960851"} <= today
     seen = set()
     for way, start, end, width, _, crossing, _, _, points, *rise in table["rows"]:
         assert start < end <= 2027 and width > 0 and crossing in (0, 1)
         assert len(points) >= 2 and all(p != [0, 0] for p in points[1:])
         assert all(0 < r <= MOST_LIFT and crossing == 1 for r in rise)
         seen.add(f"Q{way - FIRST_ID}")
+        assert (start == TODAY) == (f"Q{way - FIRST_ID}" in today)
     assert seen == named
     assert all(step > 0 for step in table["pieces"][1:])
