@@ -36,7 +36,8 @@ struct Site {
     height_m: f64,
     /// A star for most. Rock art of any age has a small blue square, and a mine a black
     /// spade (owner's requests, 2026-12-22 and 2026-12-26). A famous wreck has a tiny ship, a
-    /// boating place a tiny rowing boat, and a great waterfall a blue drop.
+    /// boating place a tiny rowing boat, a great waterfall a blue drop, and a castle a little
+    /// castle.
     glyph: Glyph,
     /// Whether it shows on the globe too, or over its region only.
     on_globe: bool,
@@ -82,7 +83,9 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
             let stage = standing_at(e, age)?;
             let mine = timefly_landmarks::is_mine(&e.id) || timefly_landmarks::is_open_mine(stage);
             // A mine in a city has its spade as well: the city's own marker doesn't tell of it.
-            if !(e.outside_city || mine) {
+            // A castle in a city has its own mark too, but over the region only (owner's request,
+            // 2026-12-29).
+            if !(e.outside_city || mine || e.castle) {
                 return None;
             }
             let [length, width] = e.footprint.rect;
@@ -95,10 +98,12 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                     Glyph::Accent
                 } else if mine {
                     Glyph::Spade
+                } else if e.castle {
+                    Glyph::Castle
                 } else {
                     Glyph::Plain
                 },
-                on_globe: true,
+                on_globe: e.outside_city || mine,
             })
         })
         .collect();
@@ -212,12 +217,14 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
         glyph: Glyph::Droplet,
         on_globe: true,
     }));
-    // The few squares, spades, ships, statues, drops and boats come first: a busy neighbour's star must not hide one at altitude.
+    // The few squares, spades, ships, statues, drops and boats come first, then the castles: a
+    // busy neighbour's star must not hide one at altitude.
     let place = |glyph| match glyph {
         Glyph::Accent => 0,
         Glyph::Spade => 1,
         Glyph::Ship | Glyph::Statue | Glyph::Rowboat | Glyph::Droplet => 2,
-        Glyph::Plain => 3,
+        Glyph::Castle => 3,
+        Glyph::Plain => 4,
     };
     sites.sort_by_key(|s| (place(s.glyph), s.rank));
     sites
@@ -231,7 +238,7 @@ pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
     }))
 }
 
-/// The region's stars, squares, rowing boats and drops. A mine or a wreck has none here: its own spade or ship stands
+/// The region's stars, squares, castles, rowing boats and drops. A mine or a wreck has none here: its own spade or ship stands
 /// over it at every height and leads the way in ([`crate::landmarks::eyes`]).
 pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec<MarkerDot> {
     let basis = grid.spec.frame().basis();
@@ -482,6 +489,37 @@ mod tests {
             mark.centre.xz().length() < 1. && mark.size == 3_840.,
             "{mark:?}"
         );
+    }
+
+    #[test]
+    fn a_castle_marks_each_castle_but_only_over_the_region_inside_a_city() {
+        let all = sites(YearsBp(0.), None);
+        let find = |id: &str| {
+            let entry = table::shipped().entries.iter().find(|e| e.id == id);
+            let anchor = entry.unwrap().anchor;
+            all.iter().find(|s| s.anchor == anchor).unwrap()
+        };
+        let [trim, london] = ["trim-castle", "london-tower-of-london"].map(find);
+        assert_eq!([trim.glyph, london.glyph], [Glyph::Castle; 2]);
+        assert_eq!([trim.on_globe, london.on_globe], [true, false]);
+        let shown = globe(YearsBp(0.), None);
+        let on_globe = |site: &Site| {
+            let point = (site.direction().0 * EARTH_RADIUS_KM).as_vec3();
+            shown.candidates().contains(&point)
+        };
+        assert_eq!([trim, london].map(on_globe), [true, false]);
+        // A palace keeps its star.
+        assert_eq!(find("fontainebleau-palace").glyph, Glyph::Plain);
+        let field = |size| Field::dry(2, size, vec![10.; 4], vec![[0; 4]; 4]);
+        let grid = RegionGrid {
+            spec: RegionSpec::new(london.direction(), YearsBp(0.), 1),
+            inner: field(REGION_SIZE_M),
+            apron: field(REGION_SIZE_M * 8.),
+            boulders: Vec::new(),
+        };
+        let dots = regional(&grid, None);
+        let mark = dots.iter().find(|d| d.glyph == Glyph::Castle).unwrap();
+        assert!(mark.centre.xz().length() < 1.);
     }
 
     #[test]

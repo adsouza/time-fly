@@ -14,6 +14,7 @@ railway and tram connections that supplement the regional maps at individual cro
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
 | `outside_city` | Optional, defaults to false. Mark a standalone destination outside the city on the globe and during descent. Use the main structure of a complex and leave its subsidiary parts unmarked. Only stages with a visible footprint qualify. |
+| `castle` | Optional, defaults to false. A castle, a fort or a citadel, not a palace or a town wall, marked with a little castle in place of the star. One entry of a complex has it. Without `outside_city` the mark shows over the region only, never on the globe |
 | `rank`, `group` | Catalog rank (1 through `MAX_RANK`) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
@@ -1020,6 +1021,11 @@ A mine with no way in (`is_open_mine`: every `open_pit`, and the collieries at Z
 Loos-en-Gohelle) has a black spade too, but never an arrow. The spade hangs over the middle of the
 works and is gone once the fly is among them. Unlike a star, a mine's spade shows on the globe
 even inside a city (without `outside_city`).
+
+A castle, a fort or a citadel (`castle`) is marked with a little castle in place of the star (owner's
+request, 2026-12-29). Outside a city it shows on the globe and over the region. Inside one it shows
+over the region only, because the city's own mark leads there from the globe. It fades out as the
+model comes into view, as a star does.
 
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
 

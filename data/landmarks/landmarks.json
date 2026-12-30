@@ -319,6 +319,7 @@
     },
     {
       "id": "chateau-de-chambord",
+      "castle": true,
       "outside_city": true,
       "rank": 125,
       "group": "chateau-de-chambord",
@@ -2145,6 +2146,7 @@
     },
     {
       "id": "castel-dell-ovo",
+      "castle": true,
       "rank": 132,
       "group": "castel-dell-ovo",
       "name": "Castel dell’Ovo",
@@ -2317,6 +2319,7 @@
     },
     {
       "id": "prague-castle",
+      "castle": true,
       "rank": 133,
       "group": "prague-castle",
       "name": "Prague Castle and St. Vitus Cathedral",
@@ -31738,6 +31741,7 @@
     },
     {
       "id": "agra-fort",
+      "castle": true,
       "rank": 38,
       "group": "agra-fort",
       "name": "Agra Fort",
@@ -40001,6 +40005,7 @@
     },
     {
       "id": "kremlin-dormition",
+      "castle": true,
       "rank": 55,
       "group": "moscow-kremlin",
       "name": "The Kremlin and St Basil’s Cathedral",
@@ -42566,6 +42571,7 @@
     },
     {
       "id": "alhambra-vela",
+      "castle": true,
       "rank": 57,
       "group": "alhambra",
       "name": "Alhambra",
@@ -43051,6 +43057,7 @@
     },
     {
       "id": "himeji",
+      "castle": true,
       "rank": 58,
       "group": "himeji",
       "name": "Himeji Castle",
@@ -46067,6 +46074,7 @@
     },
     {
       "id": "red-fort",
+      "castle": true,
       "rank": 64,
       "group": "delhi-red-fort",
       "name": "Red Fort, Delhi",
@@ -52076,6 +52084,7 @@
     },
     {
       "id": "bourtange",
+      "castle": true,
       "outside_city": true,
       "rank": 78,
       "group": "bourtange",
@@ -56267,6 +56276,7 @@
     },
     {
       "id": "hare-island-fortress",
+      "castle": true,
       "rank": 143,
       "group": "hare-island-fortress",
       "name": "Peter and Paul Fortress",
@@ -57761,6 +57771,7 @@
     },
     {
       "id": "neuschwanstein",
+      "castle": true,
       "outside_city": true,
       "rank": 119,
       "group": "neuschwanstein",
@@ -58410,6 +58421,7 @@
     },
     {
       "id": "goryokaku",
+      "castle": true,
       "rank": 146,
       "group": "goryokaku",
       "name": "Goryōkaku",
@@ -58474,6 +58486,7 @@
     },
     {
       "id": "citadelle-laferriere",
+      "castle": true,
       "outside_city": true,
       "rank": 147,
       "group": "citadelle-laferriere",
@@ -58731,6 +58744,7 @@
     },
     {
       "id": "fort-jesus",
+      "castle": true,
       "rank": 154,
       "group": "fort-jesus",
       "name": "Fort Jesus",
@@ -58764,6 +58778,7 @@
     },
     {
       "id": "mehrangarh",
+      "castle": true,
       "rank": 155,
       "group": "mehrangarh",
       "name": "Mehrangarh Fort",
@@ -58809,6 +58824,7 @@
     },
     {
       "id": "krak-des-chevaliers",
+      "castle": true,
       "outside_city": true,
       "rank": 156,
       "group": "krak-des-chevaliers",
@@ -58843,6 +58859,7 @@
     },
     {
       "id": "suomenlinna",
+      "castle": true,
       "rank": 157,
       "group": "suomenlinna",
       "name": "Suomenlinna",
@@ -58893,6 +58910,7 @@
     },
     {
       "id": "malbork",
+      "castle": true,
       "rank": 158,
       "group": "malbork",
       "name": "Malbork Castle",
@@ -58926,6 +58944,7 @@
     },
     {
       "id": "elmina",
+      "castle": true,
       "rank": 159,
       "group": "elmina",
       "name": "Elmina Castle",
@@ -58973,6 +58992,7 @@
     },
     {
       "id": "san-felipe-barajas",
+      "castle": true,
       "rank": 160,
       "group": "san-felipe-barajas",
       "name": "Castillo San Felipe de Barajas",
@@ -59020,6 +59040,7 @@
     },
     {
       "id": "fort-denison",
+      "castle": true,
       "rank": 161,
       "group": "fort-denison",
       "name": "Fort Denison",
@@ -59054,6 +59075,7 @@
     },
     {
       "id": "fort-santiago",
+      "castle": true,
       "rank": 162,
       "group": "fort-santiago",
       "name": "Fort Santiago",
@@ -59099,6 +59121,7 @@
     },
     {
       "id": "san-marcos",
+      "castle": true,
       "rank": 163,
       "group": "san-marcos",
       "name": "Castillo de San Marcos",
@@ -59131,6 +59154,7 @@
     },
     {
       "id": "bellver",
+      "castle": true,
       "rank": 164,
       "group": "bellver",
       "name": "Bellver Castle",
@@ -59163,6 +59187,7 @@
     },
     {
       "id": "fasil-ghebbi",
+      "castle": true,
       "rank": 165,
       "group": "fasil-ghebbi",
       "name": "Fasil Ghebbi",
@@ -59210,6 +59235,7 @@
     },
     {
       "id": "el-morro",
+      "castle": true,
       "rank": 166,
       "group": "el-morro",
       "name": "El Morro",
@@ -59257,6 +59283,7 @@
     },
     {
       "id": "santa-teresa",
+      "castle": true,
       "outside_city": true,
       "rank": 167,
       "group": "santa-teresa",
@@ -69317,6 +69344,7 @@
     },
     {
       "id": "london-tower-of-london",
+      "castle": true,
       "rank": 417,
       "group": "london-tower-of-london",
       "name": "Tower of London",
@@ -72283,6 +72311,7 @@
     },
     {
       "id": "toronto-casa-loma",
+      "castle": true,
       "rank": 501,
       "group": "toronto-casa-loma",
       "name": "Casa Loma",
@@ -79209,6 +79238,7 @@
     },
     {
       "id": "lisbon-belem-tower",
+      "castle": true,
       "rank": 695,
       "group": "lisbon-belem-tower",
       "name": "Belém Tower",
@@ -79276,6 +79306,7 @@
     },
     {
       "id": "lisbon-castelo-de-sao-jorge",
+      "castle": true,
       "rank": 697,
       "group": "lisbon-castelo-de-sao-jorge",
       "name": "Castelo de São Jorge",
@@ -81331,6 +81362,7 @@
     },
     {
       "id": "copenhagen-kastellet",
+      "castle": true,
       "rank": 759,
       "group": "copenhagen-kastellet",
       "name": "Kastellet",
@@ -81430,6 +81462,7 @@
     },
     {
       "id": "copenhagen-rosenborg-castle",
+      "castle": true,
       "rank": 762,
       "group": "copenhagen-rosenborg-castle",
       "name": "Rosenborg Castle",
@@ -83848,6 +83881,7 @@
     },
     {
       "id": "milan-sforza-castle",
+      "castle": true,
       "rank": 835,
       "group": "milan-sforza-castle",
       "name": "Sforza Castle",
@@ -83959,6 +83993,7 @@
     },
     {
       "id": "naples-castel-nuovo",
+      "castle": true,
       "rank": 837,
       "group": "naples-castel-nuovo",
       "name": "Castel Nuovo",
@@ -85813,6 +85848,7 @@
     },
     {
       "id": "phoenix-tovrea-castle-at-carraro-heights",
+      "castle": true,
       "rank": 893,
       "group": "phoenix-tovrea-castle-at-carraro-heights",
       "name": "Tovrea Castle at Carraro Heights",
@@ -89338,6 +89374,7 @@
     },
     {
       "id": "cairo-citadel",
+      "castle": true,
       "rank": 948,
       "group": "cairo-citadel",
       "name": "Citadel of Saladin and Mosque of Muhammad Ali",
@@ -90537,6 +90574,7 @@
     },
     {
       "id": "istanbul-anadolu-hisari",
+      "castle": true,
       "rank": 970,
       "group": "istanbul-anadolu-hisari",
       "name": "Anadolu Hisarı",
@@ -90575,6 +90613,7 @@
     },
     {
       "id": "istanbul-rumeli-hisari",
+      "castle": true,
       "rank": 971,
       "group": "istanbul-rumeli-hisari",
       "name": "Rumeli Hisarı",
@@ -91531,6 +91570,7 @@
     },
     {
       "id": "citadel-of-damascus",
+      "castle": true,
       "rank": 988,
       "group": "citadel-of-damascus",
       "name": "Citadel of Damascus",
@@ -92073,6 +92113,7 @@
     },
     {
       "id": "real-felipe-fortress",
+      "castle": true,
       "rank": 999,
       "group": "real-felipe-fortress",
       "name": "Fortaleza del Real Felipe",
@@ -92296,6 +92337,7 @@
     },
     {
       "id": "delhi-tughlaqabad-fort",
+      "castle": true,
       "rank": 1003,
       "group": "delhi-tughlaqabad-fort",
       "name": "Tughlaqabad Fort and Tomb of Ghiyasuddin Tughlaq",
@@ -92438,6 +92480,7 @@
     },
     {
       "id": "delhi-purana-qila",
+      "castle": true,
       "rank": 1006,
       "group": "delhi-purana-qila",
       "name": "Purana Qila",
@@ -93528,6 +93571,7 @@
     },
     {
       "id": "co-loa-citadel",
+      "castle": true,
       "rank": 1028,
       "group": "co-loa-citadel",
       "name": "Cổ Loa Citadel",
@@ -93581,6 +93625,7 @@
     },
     {
       "id": "thang-long-imperial-citadel",
+      "castle": true,
       "rank": 1029,
       "group": "thang-long-imperial-citadel",
       "name": "Imperial Citadel of Thăng Long",
@@ -95664,6 +95709,7 @@
     },
     {
       "id": "hattusa-buyukkale",
+      "castle": true,
       "group": "hattusa",
       "rank": 1063,
       "name": "Büyükkale, Royal Citadel of Hattusa",
@@ -98690,6 +98736,7 @@
     },
     {
       "id": "zanzibar-old-fort",
+      "castle": true,
       "group": "stone-town",
       "rank": 1116,
       "name": "Old Fort of Zanzibar",
@@ -98922,6 +98969,7 @@
     },
     {
       "id": "sao-sebastiao",
+      "castle": true,
       "group": "ilha-mocambique",
       "rank": 1120,
       "name": "Fort São Sebastião",
@@ -99442,6 +99490,7 @@
     },
     {
       "id": "lamu-fort",
+      "castle": true,
       "group": "lamu",
       "rank": 1129,
       "name": "Lamu Fort",
@@ -102940,6 +102989,7 @@
     },
     {
       "id": "osaka-castle",
+      "castle": true,
       "rank": 1180,
       "group": "osaka-castle",
       "name": "Osaka Castle",
@@ -103159,6 +103209,7 @@
     },
     {
       "id": "edo-castle",
+      "castle": true,
       "rank": 1181,
       "group": "edo-castle",
       "name": "Edo Castle",
@@ -109089,6 +109140,7 @@
     },
     {
       "id": "susa-french-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1240,
       "group": "susa",
@@ -109753,6 +109805,7 @@
     },
     {
       "id": "bam-citadel",
+      "castle": true,
       "outside_city": true,
       "rank": 1249,
       "group": "bam-citadel",
@@ -110223,6 +110276,7 @@
     },
     {
       "id": "aleppo-citadel",
+      "castle": true,
       "outside_city": true,
       "rank": 1254,
       "group": "aleppo-old-city",
@@ -110711,6 +110765,7 @@
     },
     {
       "id": "erbil-citadel",
+      "castle": true,
       "outside_city": true,
       "rank": 1259,
       "group": "erbil-citadel",
@@ -110817,6 +110872,7 @@
     },
     {
       "id": "byblos-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1260,
       "group": "byblos",
@@ -111214,6 +111270,7 @@
     },
     {
       "id": "beaufort-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1265,
       "group": "beaufort-castle",
@@ -111289,6 +111346,7 @@
     },
     {
       "id": "masada",
+      "castle": true,
       "outside_city": true,
       "rank": 1266,
       "group": "masada",
@@ -111383,6 +111441,7 @@
     },
     {
       "id": "acre-hospitaller-fortress",
+      "castle": true,
       "outside_city": true,
       "rank": 1267,
       "group": "acre",
@@ -120830,6 +120889,7 @@
     },
     {
       "id": "chankillo-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1348,
       "group": "chankillo-fort",
@@ -124206,6 +124266,7 @@
     },
     {
       "id": "lahore-alamgiri-gate",
+      "castle": true,
       "outside_city": true,
       "rank": 1364,
       "group": "lahore-alamgiri-gate",
@@ -124358,6 +124419,7 @@
     },
     {
       "id": "rohtas-sohail-gate",
+      "castle": true,
       "outside_city": true,
       "rank": 1366,
       "group": "rohtas-sohail-gate",
@@ -127150,6 +127212,7 @@
     },
     {
       "id": "sindhudurg-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1396,
       "group": "sindhudurg-fort",
@@ -129662,6 +129725,7 @@
     },
     {
       "id": "galle-fort-land-front",
+      "castle": true,
       "outside_city": true,
       "rank": 1408,
       "group": "galle-fort-land-front",
@@ -134817,6 +134881,7 @@
     },
     {
       "id": "citadel-of-the-ho",
+      "castle": true,
       "outside_city": true,
       "rank": 1428,
       "group": "citadel-of-the-ho",
@@ -153925,6 +153990,7 @@
     },
     {
       "id": "hwaseong-janganmun",
+      "castle": true,
       "outside_city": true,
       "rank": 1488,
       "group": "hwaseong-janganmun",
@@ -163820,6 +163886,7 @@
     },
     {
       "id": "shuri-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1512,
       "group": "shuri-castle",
@@ -167613,6 +167680,7 @@
     },
     {
       "id": "alamut-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1531,
       "group": "alamut-castle",
@@ -173705,6 +173773,7 @@
     },
     {
       "id": "qasr-ibrahim",
+      "castle": true,
       "outside_city": true,
       "rank": 1555,
       "group": "qasr-ibrahim",
@@ -175040,6 +175109,7 @@
     },
     {
       "id": "bahla-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1558,
       "group": "bahla-fort",
@@ -175473,6 +175543,7 @@
     },
     {
       "id": "qalat-al-bahrain",
+      "castle": true,
       "outside_city": true,
       "rank": 1563,
       "group": "qalat-al-bahrain",
@@ -175563,6 +175634,7 @@
     },
     {
       "id": "bu-mahir-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1564,
       "group": "bu-mahir-fort",
@@ -175743,6 +175815,7 @@
     },
     {
       "id": "al-zubarah-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1566,
       "group": "al-zubarah-fort",
@@ -180316,6 +180389,7 @@
     },
     {
       "id": "gjirokastra-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1587,
       "group": "gjirokastra-castle",
@@ -182318,6 +182392,7 @@
     },
     {
       "id": "naryn-kala",
+      "castle": true,
       "outside_city": true,
       "rank": 1605,
       "group": "naryn-kala",
@@ -183777,6 +183852,7 @@
     },
     {
       "id": "cidade-velha-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1619,
       "group": "cidade-velha-fort",
@@ -188913,6 +188989,7 @@
     },
     {
       "id": "provins-tour-cesar",
+      "castle": true,
       "outside_city": true,
       "rank": 1672,
       "group": "provins-tour-cesar",
@@ -189336,6 +189413,7 @@
     },
     {
       "id": "clos-de-vougeot",
+      "castle": true,
       "outside_city": true,
       "rank": 1677,
       "group": "clos-de-vougeot",
@@ -189759,6 +189837,7 @@
     },
     {
       "id": "queribus-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1682,
       "group": "queribus-castle",
@@ -190394,6 +190473,7 @@
     },
     {
       "id": "baltimore-fort-mchenry",
+      "castle": true,
       "rank": 2040,
       "group": "baltimore-fort-mchenry",
       "name": "Fort McHenry",
@@ -194928,6 +195008,7 @@
     },
     {
       "id": "buhen-fortress",
+      "castle": true,
       "outside_city": true,
       "rank": 2120,
       "group": "buhen-fortress",
@@ -195055,6 +195136,7 @@
     },
     {
       "id": "saalburg-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2121,
       "group": "saalburg-fort",
@@ -195147,6 +195229,7 @@
     },
     {
       "id": "jiayuguan-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2122,
       "group": "jiayuguan-fort",
@@ -195471,6 +195554,7 @@
     },
     {
       "id": "fort-sumter",
+      "castle": true,
       "outside_city": true,
       "rank": 2126,
       "group": "fort-sumter",
@@ -196141,6 +196225,7 @@
     },
     {
       "id": "bunratty-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2170,
       "group": "bunratty-castle",
@@ -196348,6 +196433,7 @@
     },
     {
       "id": "blarney-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2172,
       "group": "blarney-castle",
@@ -196463,6 +196549,7 @@
     },
     {
       "id": "trim-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2173,
       "group": "trim-castle",
@@ -196600,6 +196687,7 @@
     },
     {
       "id": "rock-of-cashel",
+      "castle": true,
       "outside_city": true,
       "rank": 2174,
       "group": "rock-of-cashel",

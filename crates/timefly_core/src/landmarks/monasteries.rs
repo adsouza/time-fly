@@ -192,6 +192,7 @@ fn entry(h: &House, at: [f64; 2]) -> Entry {
     Entry {
         id: format!("cistercians-{}", h.row),
         outside_city: false,
+        castle: false,
         rank: GENERIC_RANK,
         group: GROUP.into(),
         name: h.name.clone(),
