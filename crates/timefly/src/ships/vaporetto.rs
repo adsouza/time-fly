@@ -131,8 +131,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     let half = l.half_beam_m;
     let (long, inner) = (l.half_length_m, half - 0.42);
     let mut exhaust = Vec::new();
-    let top_m;
-    if look.steam {
+    let top_m = if look.steam {
         // A long low saloon aft and a short one ahead, an awning over both, the funnel between.
         let saloon = |from: f32, to: f32, windows: usize| Cabin {
             from: from * long,
@@ -182,7 +181,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             Quat::IDENTITY,
         );
         exhaust.push(mouth);
-        top_m = mouth.y;
+        mouth.y
     } else {
         // Two glazed saloons with the open boarding deck between them, one roof over all.
         let cabin = |from: f32, to: f32, foot: f32, height: f32, windows: usize| Cabin {
@@ -248,8 +247,8 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
                 rings.cuboid(at, Vec3::new(0.62, 0.16, 0.3), Quat::IDENTITY);
             }
         }
-        top_m = eaves + 0.65;
-    }
+        eaves + 0.65
+    };
     let mut below = Builder::default();
     l.skin(&mut below);
     let body = [
