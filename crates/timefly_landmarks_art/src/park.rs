@@ -151,7 +151,9 @@ fn rim(b: &mut Builder, ring: &[Vec2], outer: &[Vec2]) {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ParkTree {
     pub local_xz: Vec2,
-    /// How far its foot stands over the level park.
+    /// How far the hills lift the ground it stands on over the level park, and how far a rock lifts
+    /// its foot over that ground.
+    pub hill_m: f32,
     pub lift_m: f32,
     pub crown_r_m: f32,
     pub seed: u32,
@@ -189,6 +191,7 @@ fn planted(
         .filter(|&(_, p)| dry(p, wet) && !params.water_outlines.iter().any(|o| o.wet(p.into())))
         .map(|(k, p)| ParkTree {
             local_xz: p,
+            hill_m: params.trees.map_or(0.0, |map| map.hill_m(p.into())),
             lift_m: params.trees.map_or(0.0, |map| map.lift_m(p.into())),
             crown_r_m: CROWN_M
                 * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0)),
@@ -239,6 +242,9 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
             rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
         }
     }
+    if params.trees == Some(TreeMap::CentralPark) {
+        super::park_rocks::lay(&mut m, lod);
+    }
     // The meadows are clearings on the textured terrain, not raised solid green prisms.
     // At Lod::Full the shell spawns real BroadleafTree scatter pools from `tree_placements`;
     // farther off a few broader crowns stand for them all.
@@ -248,7 +254,7 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         Lod::Far => Some((40, 2.4)),
     } {
         for t in planted(params, &wet, keep) {
-            let foot = Vec3::new(t.local_xz.x, t.lift_m, t.local_xz.y);
+            let foot = Vec3::new(t.local_xz.x, t.hill_m + t.lift_m, t.local_xz.y);
             tree(&mut m, foot, broader * t.crown_r_m, t.seed, lod);
         }
     }
@@ -503,6 +509,7 @@ mod tests {
                 .collect()
         };
         let mut p = params();
+        p.remove("trees");
         p.insert("waters".into(), serde_json::json!([]));
         p.insert(
             "water_outlines".into(),
@@ -559,7 +566,7 @@ mod tests {
         for t in &tris {
             for pt in t {
                 assert!(pt.x.abs() <= 2050.0 && pt.z.abs() <= 415.0, "{pt:?}");
-                assert!(pt.y >= -SINK_M && pt.y < 20.0, "{pt:?}");
+                assert!(pt.y >= -SINK_M && pt.y < 45.0, "{pt:?}");
             }
         }
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();

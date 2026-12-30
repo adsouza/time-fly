@@ -8,6 +8,7 @@ pub mod bathing;
 pub mod beckon;
 pub mod carved;
 pub mod castles;
+pub mod crag;
 pub mod difference_engine;
 pub mod doors;
 pub mod fountains;

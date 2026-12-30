@@ -3135,3 +3135,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The look of the weather station's instruments, and where they stood, are guesses, and so are the weeds and the painted names of 1974.
 * The first wooden tower, taken down in 1872, isn't drawn, because no stop shows it.
 * Nobody can go into the castle, and its flag is today's fifty stars at every stop.
+
+### Central Park's hills and rocks
+
+* Owner request, 2026-12-30: "You can build everything you listed", which began with the park's hills and rock outcrops. The game drew the whole park level.
+* The park still has one level for its lakes and the streets round it, though the real ground falls by some 40 m from end to end. The hills are how high the ground stands over the low ground within 120 m of it, so they have the right shape but not the right height over the sea.
+* Round Bethesda Terrace the hills are measured from the Lake, because the terrace joins the two levels. This fades out between 110 and 260 m from it.
+* The hills fade out at the park's edge and near every water it has had. Real slopes that run down to a shore or to the park's wall are gentler here. The sunken roads across the park are filled in.
+* The 108 rocks are the ones OpenStreetMap maps, with the survey's shape in steps of 2 m. Each is moved up or down, and tilted a little, to sit on the hills. The small faces on them are made up.
+* The ground is today's at every stop. The hills appear with the park, in 1858; before that the land is level.
+* 23 of the park's 17,996 trees stood on a rock and are left out.

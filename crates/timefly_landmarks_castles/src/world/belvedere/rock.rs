@@ -1,8 +1,8 @@
 //! Vista Rock as the lasers measured it, and the tunnel of the 79th Street road.
 use super::*;
 use timefly_core::landmarks::vista_rock::{GROUND, ROAD_X_M, TUNNEL_Z_M, cell};
+use timefly_landmarks_kit::crag::{SCHIST as SCHIST_ROCK, crag, rough};
 
-const BARE: [Colour; 2] = [[136, 130, 124], [116, 110, 106]];
 const LEAF_LITTER: Colour = [102, 108, 60];
 /// How much higher than the ground it is drawn: what the whole landmark sinks by.
 const LIFT: f32 = timefly_landmarks_kit::EMBED_M as f32;
@@ -35,7 +35,13 @@ pub(super) fn ground(s: &mut Site) {
             if c == LEAF_LITTER {
                 soil.push(quad);
             } else if s.full() {
-                crag(s, &quad, [i, j]);
+                let free = [
+                    free(i, j),
+                    free(i + 1, j),
+                    free(i + 1, j + 1),
+                    free(i, j + 1),
+                ];
+                crag(&mut s.m, &quad, free);
             } else {
                 face(s.m.part(c), &quad, Vec3::Y);
             }
@@ -61,17 +67,10 @@ fn tone_of(quad: &[Vec3; 4]) -> Colour {
     let over_pond =
         p.x > 1. + 1.2 * wave && p.x + 1.4 * p.z > -10. + 4. * wave && p.z < 24. + 3. * wave;
     if steep > 1. || over_pond {
-        BARE[usize::from(wave > 0.15)]
+        SCHIST_ROCK[usize::from(wave > 0.15)]
     } else {
         LEAF_LITTER
     }
-}
-
-/// A few waves over the rock, between about -1 and 1.
-fn rough(p: Vec3) -> f32 {
-    let q = p.xz();
-    let wave = |k: f32, a: f32, o: f32| (k * q.dot(Vec2::from_angle(a)) + o).sin();
-    0.4 * wave(0.36, 0.5, 1.) + 0.35 * wave(0.71, 2.1, 2.) + 0.25 * wave(1.9, 3.8, 0.4)
 }
 
 /// The corners of the grid's cell `i`, `j` as they are drawn, or nothing where the park is level.
@@ -102,38 +101,6 @@ fn free(i: usize, j: usize) -> f32 {
     };
     let all = inside && [[0, 0], [1, 0], [0, 1], [1, 1]].into_iter().all(bare);
     f32::from(u8::from(all))
-}
-
-/// One cell of bare rock, broken into smaller faces. They stand out from the measured ground by up
-/// to about half a metre, but not along the edge of the grass.
-fn crag(s: &mut Site, quad: &[Vec3; 4], [i, j]: [usize; 2]) {
-    const N: usize = 3;
-    let free = [
-        free(i, j),
-        free(i + 1, j),
-        free(i + 1, j + 1),
-        free(i, j + 1),
-    ];
-    let at = |u: usize, v: usize| {
-        let [u, v] = [u, v].map(|n| n as f32 / N as f32);
-        let share = [(1. - u) * (1. - v), u * (1. - v), u * v, (1. - u) * v];
-        let p: Vec3 = (0..4).map(|k| quad[k] * share[k]).sum();
-        let free: f32 = (0..4).map(|k| free[k] * share[k]).sum();
-        let shake = |o: f32| {
-            let q = p + Vec3::new(o, 0., 1.7 * o);
-            rough(2.3 * q) + 0.4 * rough(3.7 * q)
-        };
-        p + free * Vec3::new(0.34 * shake(3.), 0.5 * shake(0.), 0.34 * shake(8.))
-    };
-    for u in 0..N {
-        for v in 0..N {
-            let ring = [at(u, v), at(u + 1, v), at(u + 1, v + 1), at(u, v + 1)];
-            let mid = 0.5 * (ring[0] + ring[2]);
-            let c = BARE[usize::from(rough(mid) + 0.5 * rough(3.1 * mid) > 0.15)];
-            face(s.m.part(c), &[ring[0], ring[1], ring[2]], Vec3::Y);
-            face(s.m.part(c), &[ring[0], ring[2], ring[3]], Vec3::Y);
-        }
-    }
 }
 
 /// Boxes under the ground, each as long as the ground stays near one height.

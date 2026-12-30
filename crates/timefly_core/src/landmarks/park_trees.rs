@@ -1,7 +1,7 @@
 //! Parks whose trees are placed one by one rather than scattered: where each stands, in the
 //! park's model space. They come from `tools/bakers/bake_park_trees.py`.
 
-use super::vista_rock;
+use super::{park_ground, vista_rock};
 use serde::Deserialize;
 
 /// A park with a table of its trees.
@@ -42,10 +42,19 @@ impl TreeMap {
             // Half-metres.
             [i16::from_le_bytes([a, b]), i16::from_le_bytes([c, d])].map(|v| f32::from(v) / 2.0)
         });
-        spots.filter(move |&at| self != Self::CentralPark || !vista_rock::bare(at))
+        let bare = |at| vista_rock::bare(at) || park_ground::ROCKS.at(at);
+        spots.filter(move |&at| self != Self::CentralPark || !bare(at))
     }
 
-    /// How far (m) a rock lifts the ground at `at` over the level park.
+    /// How far (m) the hills lift the ground at `at` over the level park.
+    pub fn hill_m(self, at: [f32; 2]) -> f32 {
+        match self {
+            Self::CentralPark => park_ground::hill_m(at),
+            _ => 0.0,
+        }
+    }
+
+    /// How far (m) a landmark's own rock stands over that ground at `at`.
     pub fn lift_m(self, at: [f32; 2]) -> f32 {
         match self {
             Self::CentralPark => vista_rock::lift_m(at),
@@ -72,7 +81,7 @@ mod tests {
     #[test]
     fn trees_stand_in_their_park_and_off_its_waters_and_meadows() {
         for (id, map, count) in [
-            ("central-park", TreeMap::CentralPark, 17_996),
+            ("central-park", TreeMap::CentralPark, 17_973),
             ("el-retiro", TreeMap::ElRetiro, 600),
             ("hyde-park", TreeMap::HydePark, 2_600),
             ("lumphini-park", TreeMap::LumphiniPark, 3_600),

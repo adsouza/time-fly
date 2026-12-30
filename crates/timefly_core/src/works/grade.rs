@@ -12,6 +12,7 @@ use super::{Work, Works};
 use crate::aviation;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::hills::HILLS_MAX_YEARS;
+use crate::landmarks::park_ground;
 use crate::landmarks::table::{RELIEF_REACH_M, Relief};
 use crate::landmarks::{GroundKind, Placed};
 use crate::region::grid::{Field, MAX_GRADED_STEP_M, RegionGrid, RegionSpec};
@@ -37,6 +38,8 @@ const SEA_LEVEL_SLACK_M: f32 = 0.5;
 /// edge the bed of the basin rises to it.
 const UNDER_PAVING_M: f64 = 0.4;
 const QUAY_WALL_M: f64 = 10.0;
+/// The steepest bank round a pad among Central Park's hills.
+const HILL_GRADE: f64 = 1.0 / 3.0;
 /// The widest (m) a shoulder grows to meet the land at [`SHOULDER_GRADE`].
 pub const MAX_SHOULDER_M: f64 = 160.0;
 
@@ -479,6 +482,9 @@ pub fn analytic_pads(
         return Vec::new();
     }
     let mut records = Vec::new();
+    // What is dug into the park's hills comes last, so that no neighbour's bank fills it.
+    let mut dug = Vec::new();
+    let park = works.landmarks().find(|l| l.entry.id == park_ground::PARK);
     for landmark in works.landmarks() {
         let Some(pad) = Pad::of(landmark).filter(|p| !p.grid_graded(step)) else {
             continue;
@@ -499,7 +505,21 @@ pub fn analytic_pads(
         else {
             continue;
         };
-        let shoulder = pad.shoulder_for(f, raised, f64::from(height));
+        // The hills are laid over the field later, under the pads. A cut there is measured from the
+        // park's level, which its waters share.
+        let park = park.filter(|park| park_ground::holds(park, pad.centre));
+        let hill = park.filter(|_| pad.cut_m == 0.0);
+        let height = height
+            + hill.map_or(0.0, |park| {
+                park_ground::under(park, pad.centre, pad.axis, pad.half) as f32
+            });
+        let shoulder = match hill {
+            // Among hills the bank is short and steep, or it would level the hill round the pad.
+            Some(park) => pad.shoulder_over(HILL_GRADE, f64::from(height), |p| {
+                raised_ground(f, raised, p).map(|h| h + park_ground::over(park, p))
+            }),
+            None => pad.shoulder_for(f, raised, f64::from(height)),
+        };
         let base = GroundFeature::pad(
             [pad.centre.x as f32, pad.centre.y as f32],
             [pad.half.x as f32, pad.half.y as f32],
@@ -511,10 +531,13 @@ pub fn analytic_pads(
             emit_sea_basin(&mut records, &pad, base, shoulder);
         } else if landmark.stage.model() == "terraced_water" {
             terraces::grade(&mut records, landmark, base, f, wet);
+        } else if park.is_some() && hill.is_none() {
+            dug.push(base);
         } else {
             records.push(base);
         }
     }
+    records.append(&mut dug);
     records
 }
 
@@ -669,6 +692,11 @@ impl Pad {
     /// ground where the bank ends, up to [`MAX_SHOULDER_M`]. The ground is read twice, at the
     /// table's shoulder and again where the widened bank ends, with the knobs of `raised` on it.
     pub fn shoulder_for(&self, f: &Field, raised: &[GroundFeature], height: f64) -> f64 {
+        self.shoulder_over(SHOULDER_GRADE, height, |p| raised_ground(f, raised, p))
+    }
+
+    /// [`Self::shoulder_for`] no steeper than `grade`, over any `ground`.
+    fn shoulder_over(&self, grade: f64, height: f64, ground: impl Fn(DVec2) -> Option<f32>) -> f64 {
         let mut shoulder = self.shoulder_m;
         if self.walled {
             return shoulder;
@@ -676,9 +704,9 @@ impl Pad {
         for _ in 0..2 {
             let step = self
                 .ring(shoulder)
-                .filter_map(|p| raised_ground(f, raised, p))
+                .filter_map(&ground)
                 .fold(0.0f64, |m, g| m.max((f64::from(g) - height).abs()));
-            shoulder = shoulder.max((step / SHOULDER_GRADE).min(MAX_SHOULDER_M));
+            shoulder = shoulder.max((step / grade).min(MAX_SHOULDER_M));
         }
         shoulder
     }

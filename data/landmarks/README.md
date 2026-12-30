@@ -1548,6 +1548,15 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 
 ### Central Park
 
+**The hills and the bare rock** (owner's request, 2026-12-30) are baked into `central_park_ground.bin` by
+[`bake_park_ground.py`](../../tools/bakers/bake_park_ground.py) from the USGS laser survey.
+[`park_ground.rs`](../../crates/timefly_core/src/landmarks/park_ground.rs) reads it. The region lays the hills over the
+park's level pad while there is a park, as a land patch, the kind San Francisco's hills use, so everything the game puts
+on the ground stands on them. The park's model draws the rocks
+([`park_rocks.rs`](../../crates/timefly_landmarks_art/src/park_rocks.rs)). A landmark inside the park with a `pad` stands
+as high as the hills are, on average, under its `rect`. One with a `cut_m` stands that far under the park's level instead,
+which is where its waters are.
+
 **Belvedere Castle (rank 2220)** (owner's question, 2026-12-30) is in
 [`world/belvedere/`](../../crates/timefly_landmarks_castles/src/world/belvedere/mod.rs), with Vista Rock under it. The
 rock's surveyed ground is [`sites/vista-rock.json`](sites/vista-rock.json), and

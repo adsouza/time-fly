@@ -1,14 +1,17 @@
 //! Lays the surveyed ground of the great waterfalls ([`timefly_core::falls`]) into the regions that
 //! hold them: cliff, river above and river below, over whatever the fields have there.
-//! [`super::city_ground`] lays the hilly cities' ground the same way, before them.
+//! [`super::city_ground`] lays the hilly cities' ground the same way, before them, and Central Park's
+//! hills ([`timefly_core::landmarks::park_ground`]) come last.
 
+use bevy_math::DVec2;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::falls::{self, Falls};
+use timefly_core::landmarks::{self, park_ground};
 use timefly_core::region::BLEND_APRON_TEXELS;
 use timefly_core::region::falls_ground::{FallsGround, FallsPatch};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::terrain::blended_height_m;
+use timefly_core::terrain::{blended_height_m, fields_height_m};
 use timefly_core::work::Checkpoint;
 use timefly_core::works::MAX_GRADED_STEP_M;
 
@@ -44,7 +47,17 @@ pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint)
         patches.extend(laid);
     }
     patches.extend(cities);
+    // Last: a falls is found by its place among the patches (`falls::standing`).
+    patches.extend(park_hills(grid));
     grid.inner.set_falls(FallsGround::new(patches));
+}
+
+/// Central Park's hills over its level pad, while there is a park.
+fn park_hills(grid: &RegionGrid) -> Option<FallsPatch> {
+    let standing = landmarks::for_region_in(landmarks::table::shipped(), &grid.spec);
+    let park = standing.iter().find(|l| l.entry.id == park_ground::PARK)?;
+    let level = |p: DVec2| fields_height_m(grid, p.x, p.y);
+    Some(park_ground::patch(park, level))
 }
 
 /// Whether all of a falls' patches lie in the part of the inner field that is drawn alone.
@@ -146,5 +159,41 @@ mod tests {
     fn no_falls_before_its_river() {
         assert!(laid("niagara", 21_000.0, 170.0).inner.falls().is_empty());
         assert!(!laid("niagara", 11_995.0, 170.0).inner.falls().is_empty());
+    }
+
+    #[test]
+    fn central_park_has_its_hills_while_there_is_a_park() {
+        let park = |year: i32| {
+            let entries = &landmarks::table::shipped().entries;
+            let entry = entries.iter().find(|e| e.id == park_ground::PARK).unwrap();
+            let [lat, lon] = entry.anchor;
+            let spec = RegionSpec::new(
+                geo_to_render(latlon_to_geo(lat, lon)),
+                YearsBp::of_year(year),
+                1,
+            );
+            let flat = vec![20.0; 129 * 129];
+            let field = Field::dry(129, 40_000.0, flat, vec![[0; 4]; 129 * 129]);
+            let mut grid = RegionGrid {
+                spec,
+                inner: field.clone(),
+                apron: field,
+                boulders: Vec::new(),
+            };
+            futures_lite::future::block_on(lay(&mut grid, &mut ()));
+            grid
+        };
+        let grid = park(2026);
+        let standing = landmarks::for_region_in(landmarks::table::shipped(), &grid.spec);
+        let placed = standing.iter().find(|l| l.entry.id == park_ground::PARK);
+        let height = |u: f64, v: f64| {
+            let p = placed.unwrap().point(u, v);
+            blended_height_m(&grid, p.x, p.y)
+        };
+        let blockhouse = park_ground::hill_m([1951.0, -180.0]);
+        assert!((height(1951.0, -180.0) - 20.0 - blockhouse).abs() < 0.1);
+        assert!((height(0.0, 414.0) - 20.0).abs() < 0.1);
+        assert!(grid.inner.falls().patches().iter().all(|p| p.land));
+        assert!(park(1850).inner.falls().is_empty());
     }
 }
