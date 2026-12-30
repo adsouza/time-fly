@@ -42,7 +42,7 @@ import package::terrain_cdlod::{
     detail_relief_gradient, falls_water, field_spot, field_uv, field_water, ground_feature,
     last_feature, normal_between, normal_step, origin_cells, origin_local, strata_datum, strata_rock,
     strata_terrace, strata_wander, strata_wander_gradient, strata_weight, strata_zone,
-    surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, to_local,
+    surveyed_hills, surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, to_local,
     vertex_ecology,
 };
 import package::terrain_table::{patch_cell, terrain_params, terrain_patch};
@@ -3968,7 +3968,10 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     // where the sun stands against the wind). It is bounded so a slip face turned from the sun
     // stays in soft shade. The relief tilts it by its own gradient, unexaggerated (the tilt is
     // minus the rise over run).
-    let base_shading = gradient * look.relief.x - relief_gradient;
+    // A city's surveyed hills are as steep as they are: exaggerated, every street that climbs away
+    // from the sun would lie in deep shade.
+    let bold = mix(look.relief.x, 1.0, surveyed_hills(xz));
+    let base_shading = gradient * bold - relief_gradient;
     let shading = base_shading + bound_dune_tilt(base_shading, painted.dune_gradient);
     // Still water lies flat, whatever the ground it is painted on does.
     let level = shading * (1.0 - painted.water);

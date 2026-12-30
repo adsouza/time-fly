@@ -72,7 +72,7 @@ impl Site<'_> {
             "golden-gate-bridge" => {
                 // Restore the Fort Point approach on the south shore. The
                 // Presidio road was descending into the bay at its last pier.
-                self.bank([-1440., -1330.], [-58., 58.], 47., 124.);
+                self.bank([-1440., -1330.], [-30., 30.], 47., 45.);
                 self.bank([1318., 1440.], [-53., 53.], 53., 129.);
             }
             "hell-gate-bridge" => self.course(&[[0., -160.], [0., 160.]], 109.),
@@ -160,11 +160,13 @@ impl Site<'_> {
                 self.landing(1615., 0., 19., 35., 88.);
             }
             "sanfrancisco-san-franciscooakland-bay-bridge" => {
-                self.landing(-1925., 0., 26., 28., 135.);
+                self.landing(-1925., 0., 26., 22., 30.);
                 // At the east portal the 6.4 m road lift brings the
                 // mapped viaduct to the tunnel floor at 63 m.
-                self.bank([1646., 1710.], [-32., 32.], 56.4, 116.);
-                self.landing(1550., 0., 63., 42., 78.);
+                self.bank([1646., 1710.], [-18., 14.], 56.4, 25.);
+                // The tunnel's own slot through Yerba Buena Island, under the
+                // model's vault. The hill stands 100 m high either side.
+                self.bank([1476., 1644.], [-14., 10.], 62.9, 8.);
             }
             "london-millennium-bridge" => {
                 self.landing(-162.5, 0., 9.8, 8., 29.);

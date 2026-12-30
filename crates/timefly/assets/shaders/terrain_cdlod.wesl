@@ -467,18 +467,20 @@ fn level_relief(xz: vec2<f32>) -> f32 {
     return share;
 }
 
-// The great waterfalls' surveys (`timefly_core::region::falls_ground`, laid out by
-// `FallsGround::rows` from the row the buffer's last row names).
+// The surveys of the great waterfalls and the hilly cities (`timefly_core::region::falls_ground`,
+// laid out by `FallsGround::rows` from the row the buffer's last row names).
 struct FallsPatch {
     // Its centre (region-local m), then the cosine and sine of its yaw.
     place: vec4<f32>,
     // Its half extent along u and v, its nodes' step and its shoulder (m).
     size: vec4<f32>,
-    // Its columns and rows, its first node's row and what its levels count from (m).
+    // Its columns and rows, its first node's row and what its levels count from (m), or
+    // FALLS_LAND_BASE_M on a city's hills, which hold no water.
     nodes: vec4<f32>,
 }
 
-// A point's four nodes, `[height, water]` each (`NodeWater::pack`), and its place among them.
+// A point's four nodes, `[height, water]` each (`NodeWater::pack`; on a city's hills the share of
+// the ground they take), and its place among them.
 struct FallsTaps {
     nodes: array<vec2<f32>, 4>,
     f: vec2<f32>,
@@ -525,6 +527,15 @@ fn falls_height(taps: FallsTaps) -> f32 {
     return four_taps(vec4<f32>(taps.nodes[0].x, taps.nodes[1].x, taps.nodes[2].x, taps.nodes[3].x), taps.f);
 }
 
+fn falls_is_land(p: FallsPatch) -> bool {
+    return p.nodes.w == FALLS_LAND_BASE_M;
+}
+
+// `Taps::share`.
+fn falls_share(taps: FallsTaps) -> f32 {
+    return four_taps(vec4<f32>(taps.nodes[0].y, taps.nodes[1].y, taps.nodes[2].y, taps.nodes[3].y), taps.f);
+}
+
 // `FallsGround::fold`: the ground at xz where the fields' is h high.
 fn falls_fold(xz: vec2<f32>, h: f32) -> f32 {
     let header = u32(last_feature().w);
@@ -534,15 +545,55 @@ fn falls_fold(xz: vec2<f32>, h: f32) -> f32 {
     for (var k = 0u; k < count; k++) {
         let p = falls_patch(header, k);
         let own = falls_own(p, xz);
-        let w = falls_weight(p, own);
-        if w > 0.0 { ground += (falls_height(falls_taps(p, own)) - ground) * w; }
+        var w = falls_weight(p, own);
+        if w <= 0.0 { continue; }
+        let taps = falls_taps(p, own);
+        if falls_is_land(p) { w *= falls_share(taps); }
+        ground += (falls_height(taps) - ground) * w;
     }
     return ground;
 }
 
-// The water of the last survey over xz (`FallsGround::water`).
+// `FallsGround::light_step_m`, 1e9 off the surveys.
+fn falls_light_step(xz: vec2<f32>, coarse: f32) -> f32 {
+    var step = 1e9;
+    let header = u32(last_feature().w);
+    if header == 0u { return step; }
+    let count = u32(ground_feature(header).x);
+    for (var k = 0u; k < count; k++) {
+        let p = falls_patch(header, k);
+        let own = falls_own(p, xz);
+        let w = falls_weight(p, own);
+        if w <= 0.0 { continue; }
+        if falls_is_land(p) {
+            let share = w * falls_share(falls_taps(p, own));
+            step = min(step, coarse + (p.size.z - coarse) * share);
+        } else {
+            step = min(step, FALLS_LIGHT_STEP_M);
+        }
+    }
+    return step;
+}
+
+// How much of the ground at xz is a hilly city's survey.
+fn surveyed_hills(xz: vec2<f32>) -> f32 {
+    var share = 0.0;
+    let header = u32(last_feature().w);
+    if header == 0u { return share; }
+    let count = u32(ground_feature(header).x);
+    for (var k = 0u; k < count; k++) {
+        let p = falls_patch(header, k);
+        if !falls_is_land(p) { continue; }
+        let own = falls_own(p, xz);
+        let w = falls_weight(p, own);
+        if w > 0.0 { share = max(share, w * falls_share(falls_taps(p, own))); }
+    }
+    return share;
+}
+
+// The water of the last falls' survey over xz (`FallsGround::water`).
 struct FallsWater {
-    // Whether a survey lies over xz.
+    // Whether a falls' survey lies over xz.
     found: bool,
     // The surface over the ground (m), negative where there is none, and its flow (m/s, region +x
     // and +z).
@@ -561,7 +612,7 @@ fn falls_water(xz: vec2<f32>) -> FallsWater {
     for (var k = u32(ground_feature(header).x); k > 0u; k--) {
         let p = falls_patch(header, k - 1u);
         let own = falls_own(p, xz);
-        if falls_weight(p, own) <= 0.0 { continue; }
+        if falls_is_land(p) || falls_weight(p, own) <= 0.0 { continue; }
         let taps = falls_taps(p, own);
         let shares = array<f32, 4>(
             (1.0 - taps.f.x) * (1.0 - taps.f.y), taps.f.x * (1.0 - taps.f.y),
@@ -608,6 +659,9 @@ fn falls_water(xz: vec2<f32>) -> FallsWater {
 
 // `RELIEF_RISE_M` in falls_ground.rs, and `NO_WATER_DROP_M`: how far a dry node's water lies under it.
 const FALLS_RELIEF_RISE_M: f32 = 4.0;
+// `LAND_BASE_M` and `FALLS_LIGHT_STEP_M` in falls_ground.rs.
+const FALLS_LAND_BASE_M: f32 = -1.0e6;
+const FALLS_LIGHT_STEP_M: f32 = 8.0;
 // `UNDER_BRINK_M` in falls_ground.rs.
 const UNDER_BRINK_M: f32 = 3.0;
 const NO_WATER_DROP_M: f32 = 64.0;
@@ -1813,8 +1867,9 @@ fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
             step = min(step, select(8.0, clamp(0.4 * shape.z, 1.0, 8.0), shape.w == -9.0));
         }
     }
-    if falls_water(xz).found { step = min(step, 8.0); }
-    return select(texel_step(params, xz), step, step < 1e9);
+    let coarse = texel_step(params, xz);
+    step = min(step, falls_light_step(xz, coarse));
+    return select(coarse, step, step < 1e9);
 }
 
 // `terrain_normal` from the heights `e` metres to its sides (`lit_heights_beside`).

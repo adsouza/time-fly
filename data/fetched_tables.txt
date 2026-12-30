@@ -19,6 +19,7 @@ hydrology/gorges.json
 terrain/fine_relief.bin
 terrain/shore_ground.bin
 terrain/falls.bin
+terrain/city_ground.bin
 vegetation/mangroves.bin
 vegetation/forests.bin
 vegetation/tree_heights.bin

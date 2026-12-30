@@ -20,6 +20,8 @@ use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSelection, FrameSource, Timeline};
 use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 
+#[path = "real_bake_region/city_hills.rs"]
+mod city_hills;
 #[path = "real_bake_region/ferry_ways.rs"]
 mod ferry_ways;
 #[path = "real_bake_region/lighthouse_shores.rs"]
@@ -6068,6 +6070,16 @@ fn region_today(centre: [f64; 3]) -> (timefly_core::region::grid::RegionGrid, Re
         Some(timefly_core::landmarks::canals::shipped_courses()),
     );
     (grid, frame)
+}
+
+/// Tony, 2026-12-30: San Francisco's hills at their real height and shape. Read from a region round
+/// the city and from one with its middle across the bay.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn san_franciscos_hills_stand_at_their_surveyed_heights() {
+    for centre in [[37.76, -122.44], [37.85, -122.25]] {
+        city_hills::check(centre, region_today);
+    }
 }
 
 /// The owner's shots of 2026-12-27: Governors Island, the Battery and San Francisco's Marina had

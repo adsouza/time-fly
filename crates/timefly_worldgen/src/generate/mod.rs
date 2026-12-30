@@ -74,6 +74,7 @@ use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::{Continent, continent_of_key};
 use timefly_core::vegetation::{forests, iceland, mangroves};
 
+mod city_ground;
 mod detail;
 pub mod ecology;
 mod falls;
@@ -2477,6 +2478,8 @@ pub async fn finalize_grid_sliced(
     waterways::grade(grid);
     checkpoint.checkpoint().await;
     surveyed_valleys::grade(grid);
+    // Before the landmarks, whose pads are cut from it.
+    city_ground::lay(grid, checkpoint).await;
     timefly_core::works::grade(grid, &timefly_core::terrain::drawn::field_wet);
     checkpoint.checkpoint().await;
     if let Some(courses) = canal_courses {

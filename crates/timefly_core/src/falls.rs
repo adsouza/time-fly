@@ -70,10 +70,10 @@ pub struct Patch {
     /// The angle of +u from east toward south.
     yaw_deg: f64,
     pub step_m: f32,
-    shoulder_m: f32,
+    pub(crate) shoulder_m: f32,
     pub base_m: f32,
-    columns: u32,
-    rows: u32,
+    pub(crate) columns: u32,
+    pub(crate) rows: u32,
 }
 
 /// The ground and the curtains up to an age: what they change of the phase before.
@@ -187,7 +187,7 @@ fn frame(k: usize) -> Vec<u8> {
 }
 
 /// A frame's bytes, read front to back.
-struct Bytes<'a>(&'a [u8]);
+pub(crate) struct Bytes<'a>(pub(crate) &'a [u8]);
 
 impl<'a> Bytes<'a> {
     fn take(&mut self, n: usize) -> &'a [u8] {
@@ -211,7 +211,7 @@ impl<'a> Bytes<'a> {
     }
 
     /// `n` signed differences of 16 bits, zigzag, their low bytes before their high ones.
-    fn differences(&mut self, n: usize) -> Vec<u16> {
+    pub(crate) fn differences(&mut self, n: usize) -> Vec<u16> {
         let (low, high) = (self.take(n), self.take(n));
         low.iter()
             .zip(high)
@@ -250,7 +250,7 @@ impl<'a> Bytes<'a> {
 }
 
 /// Each value foretold by its left, upper and upper-left neighbours.
-fn undo_planar(columns: usize) -> impl Fn(&mut [u16]) {
+pub(crate) fn undo_planar(columns: usize) -> impl Fn(&mut [u16]) {
     move |v| {
         for k in 0..v.len() {
             let left = if k % columns > 0 { v[k - 1] } else { 0 };
@@ -277,7 +277,7 @@ fn undo_running(v: &mut [u16]) {
 }
 
 impl Patch {
-    fn nodes(&self) -> usize {
+    pub(crate) fn nodes(&self) -> usize {
         self.columns as usize * self.rows as usize
     }
 
@@ -368,6 +368,7 @@ impl Falls {
                 base_m: p.base_m,
                 columns: p.columns,
                 rows: p.rows,
+                land: false,
                 nodes,
             });
         }
