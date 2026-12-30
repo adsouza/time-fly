@@ -712,6 +712,7 @@ pub(super) mod tests {
             sidewalk_m: [walk; 2],
             walked: true,
             cycle: [cycle; 2],
+            cycle_path: false,
             surface: None,
             crossing: None,
             paving: crate::paving::CONCRETE,

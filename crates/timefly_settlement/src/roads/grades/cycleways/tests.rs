@@ -1,6 +1,6 @@
 use super::*;
-use crate::test_support::flat_source_at;
-use timefly_core::deep_time::YearCe;
+use crate::test_support::{flat_source_at, flat_source_in};
+use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::city::street_detail::{Cycle, country_style};
 use timefly_core::transport::bikes::Lane;
 
@@ -253,10 +253,10 @@ fn people_ride_with_the_traffic() {
     assert_eq!(ridden(&street), [(left, false, road), (right, true, road)]);
     street.one_way = Some(false);
     assert_eq!(ridden(&street), [(left, false, road), (right, false, road)]);
-    let street = laned(london, [Cycle::SharedLane, Cycle::None]);
-    assert_eq!(ridden(&street), [(36.2, true, road)]);
+    let street = laned(london, [Cycle::SharedLane; 2]);
+    assert_eq!(ridden(&street), [(36.2, true, road), (43.8, false, road)]);
     // A track is on the ground beside the road.
-    let track = ridden(&laned(berlin, [Cycle::None, Cycle::Track]));
+    let track = ridden(&laned(berlin, [Cycle::BusLane, Cycle::Track]));
     assert!(
         matches!(track[..], [(z, true, Over::Ground(m))] if z > 45.5 && m > ROAD_RISE),
         "{track:?}"
@@ -270,6 +270,53 @@ fn people_ride_with_the_traffic() {
     assert_eq!(ridden(&path).len(), 2);
     path.crossing = 3;
     assert!(ridden(&path).is_empty());
+}
+
+/// Where people ride by the kerbs of a street in `year`: how far across, and whether toward
+/// greater x.
+fn by_the_kerbs(edge: &Edge, year: i32) -> Vec<(f64, bool)> {
+    let source = flat_source_in(0., 0., 10., CalendarYear(year));
+    let ends = Some([Vec::new(), Vec::new()]);
+    let rides = laid(&source, edge, ends).rides;
+    let of = |lane: &Lane| (lane.ends[0].y, lane.ends[1].x > lane.ends[0].x);
+    rides.iter().filter(|lane| lane.street).map(of).collect()
+}
+
+/// Where a street has no lane for them they ride by its kerbs, in the years that people did: with
+/// the traffic, and not beside a cycleway or in an alley.
+#[test]
+fn people_ride_by_the_kerbs_of_other_streets() {
+    let style = |city, country, year| country_style(city, country, YearCe(f64::from(year)));
+    let none = [Cycle::None; 2];
+    let both = [(35.75, false), (44.25, true)];
+    for year in [1900, 1929, 1950, 2026] {
+        let edge = laned(style("Amsterdam", "Netherlands", year), none);
+        assert_eq!(by_the_kerbs(&edge, year), both, "{year}");
+    }
+    let amsterdam = style("Amsterdam", "Netherlands", 1857);
+    assert_eq!(by_the_kerbs(&laned(amsterdam, none), 1857), []);
+    let cairo = |year| by_the_kerbs(&laned(style("Cairo", "Egypt", year), none), year);
+    assert_eq!([cairo(1900).len(), cairo(1929).len()], [0, 2]);
+    let london = laned(style("London", "United Kingdom", 1929), none);
+    assert_eq!(by_the_kerbs(&london, 1929), [(35.75, true), (44.25, false)]);
+
+    let mut street = laned(style("Lagos", "Nigeria", 2026), none);
+    street.one_way = Some(true);
+    assert_eq!(by_the_kerbs(&street, 2026), [(44.25, true)]);
+    street.one_way = None;
+    street.kerbs = street.kerbs.map(|kerbs| street_detail::Kerbs {
+        cycle: [Cycle::Lane, Cycle::None],
+        ..kerbs
+    });
+    assert_eq!(by_the_kerbs(&street, 2026), [(44.25, true)]);
+    street.kerbs = street.kerbs.map(|kerbs| street_detail::Kerbs {
+        cycle_path: true,
+        ..kerbs
+    });
+    assert_eq!(by_the_kerbs(&street, 2026), []);
+    street = laned(style("Lagos", "Nigeria", 2026), none);
+    street.width = 3.0;
+    assert_eq!(by_the_kerbs(&street, 2026), []);
 }
 
 /// A track on a pavement comes down to the street that it crosses.

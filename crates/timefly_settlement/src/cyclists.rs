@@ -1,6 +1,6 @@
-//! People riding bicycles, today ([`timefly_core::transport::bikes`] has where they ride): the
-//! bicycles of the racks ([`crate::street_detail::bike_racks`]) with someone on them, whose legs
-//! turn the cranks.
+//! People riding bicycles ([`timefly_core::transport::bikes`] has where they ride): the bicycles
+//! of the year's racks ([`crate::street_detail::bike_racks`]) with someone on them, dressed as
+//! people were ([`dress`]), whose legs turn the cranks.
 //!
 //! A cyclist heads +x, their right is +z, and the wheels stand on y = 0 with the bicycle's middle
 //! over the origin. All of them come from a few dozen ([`CYCLISTS`]), so that they share meshes.
@@ -8,21 +8,21 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Isometry3d, Quat, Vec3};
 use bevy_mesh::Mesh;
-use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::bike_racks::{Bike, Cycling, bike_in};
-use timefly_geom::people::figure::{
-    ARM_M, BONES, Clothes, Elbow, LEG_M, flat_shoe, leg_bone, reach, trunk,
-};
+use timefly_geom::people::figure::{ARM_M, BONES, Elbow, LEG_M, flat_shoe, leg_bone, reach, trunk};
 use timefly_geom::people::shape::Torso;
-use timefly_geom::people::{Build, Folk, Hat, Head, Headgear, Layers, Look, Rgb, roll};
+use timefly_geom::people::{Head, Layers, Look, Rgb, roll};
 
+use crate::buses::Locals;
 use crate::buses::beasts::rolled;
-use crate::street_detail::bicycles::{self, CRANK_M, PAINT, Ridden, pedals};
+use crate::street_detail::bicycles::{self, CRANK_M, OLD_PAINT, PAINT, Ridden, pedals};
+
+mod dress;
 
 /// How many different cyclists there are where people cycle as much.
 pub const CYCLISTS: u32 = 20;
-/// The year whose bicycles and clothes they have.
-const YEAR: i32 = 2026;
+/// Before then bicycles were nearly all black, with a leather saddle.
+const PAINTED_FROM: i32 = 1950;
 
 /// From the hips up to the foot of the neck (m), and half the way between the hips' joints, of the
 /// usual size.
@@ -43,49 +43,6 @@ const REACH: f32 = 0.93;
 /// The least and the most that people lean ahead (radians).
 const LEAN: [f32; 2] = [0.06, 1.05];
 
-const SHIRTS: [Rgb; 12] = [
-    [236, 236, 232],
-    [52, 60, 84],
-    [198, 62, 54],
-    [92, 132, 168],
-    [226, 188, 74],
-    [74, 104, 84],
-    [44, 44, 48],
-    [214, 132, 92],
-    [150, 96, 132],
-    [128, 134, 140],
-    [70, 158, 160],
-    [226, 214, 190],
-];
-const TROUSERS: [Rgb; 6] = [
-    [58, 78, 112],
-    [44, 52, 74],
-    [46, 46, 50],
-    [150, 132, 102],
-    [84, 88, 94],
-    [58, 78, 112],
-];
-const SHOES: [Rgb; 4] = [[238, 238, 234], [48, 44, 44], [104, 74, 52], [176, 60, 56]];
-/// Of those who ride for sport.
-const JERSEYS: [Rgb; 6] = [
-    [230, 72, 52],
-    [250, 210, 60],
-    [56, 150, 214],
-    [120, 200, 90],
-    [240, 240, 236],
-    [236, 120, 170],
-];
-const LYCRA: Rgb = [34, 34, 40];
-const HELMETS: [Rgb; 7] = [
-    [238, 238, 236],
-    [46, 48, 54],
-    [204, 58, 50],
-    [60, 112, 180],
-    [214, 220, 70],
-    [46, 48, 54],
-    [120, 128, 134],
-];
-
 /// How much people cycle where a lane is as `busy` ([`timefly_core::transport::bikes::Lane`]).
 pub fn cycling(busy: u8) -> Cycling {
     [Cycling::Little, Cycling::Some, Cycling::Much][usize::from(busy).min(2)]
@@ -98,6 +55,7 @@ pub struct Cyclist {
     pub bike: Bike,
     seed: u64,
     cycling: Cycling,
+    locals: Locals,
     frame: bicycles::Shape,
     /// Where the hips are, and how far the trunk leans ahead (radians).
     hips: Vec3,
@@ -145,19 +103,20 @@ pub struct Posed {
 }
 
 impl Cyclist {
-    /// The `k`th of the [`CYCLISTS`] of a place where people cycle as much as `cycling`.
-    pub fn new(k: u32, cycling: Cycling) -> Cyclist {
+    /// The `k`th of the [`CYCLISTS`] among the `locals` of a place where people cycle as much as
+    /// `cycling`.
+    pub fn new(k: u32, cycling: Cycling, locals: &Locals) -> Cyclist {
         let seed = 0xb1ce_0000 + (u64::from(k % CYCLISTS) << 4) + cycling as u64;
-        let year = YearCe(f64::from(YEAR));
         // Each kind of bicycle as often as in the racks.
         let share = f64::from(roll(seed, 61));
-        let bike = bike_in(year, cycling, true, share);
-        let look = Look::new(seed, Folk::everyone(YEAR));
+        let bike = bike_in(locals.year.into(), cycling, true, share);
+        let look = Look::new(seed, locals.folk());
         let mut cyclist = Cyclist {
             look,
             bike,
             seed,
             cycling,
+            locals: *locals,
             frame: bicycles::Shape::of(bike),
             hips: Vec3::ZERO,
             lean: 0.0,
@@ -249,51 +208,19 @@ impl Cyclist {
         }
     }
 
-    fn pick(&self, of: &[Rgb], salt: u64) -> Rgb {
-        of[(roll(self.seed, salt) * of.len() as f32) as usize % of.len()]
-    }
-
-    fn clothes(&self) -> Clothes {
-        if self.is_sporty() {
-            return Clothes {
-                sleeves: 0.4,
-                legs: 0.45,
-                belt: LYCRA,
-                ..Clothes::new(self.pick(&JERSEYS, 62), LYCRA, self.pick(&SHOES, 63))
-            };
+    fn dressed(&self) -> dress::Dressed {
+        dress::Rider {
+            look: &self.look,
+            seed: self.seed,
+            cycling: self.cycling,
+            sporty: self.is_sporty(),
         }
-        let warm = roll(self.seed, 64);
-        Clothes {
-            sleeves: if warm < 0.5 { 0.4 } else { 0.92 },
-            legs: if warm < 0.25 { 0.5 } else { 0.97 },
-            ..Clothes::new(
-                self.pick(&SHIRTS, 62),
-                self.pick(&TROUSERS, 65),
-                self.pick(&SHOES, 63),
-            )
-        }
-    }
-
-    /// Few wear a helmet where everyone cycles, but for sport all do.
-    fn worn(&self) -> Headgear {
-        let helmets = match self.cycling {
-            _ if self.is_sporty() => 1.0,
-            Cycling::Little => 0.7,
-            Cycling::Some => 0.45,
-            Cycling::Much => 0.15,
-        };
-        let r = roll(self.seed, 66);
-        if r < helmets {
-            return Headgear::new(Hat::CycleHelmet, self.pick(&HELMETS, 67));
-        }
-        if self.look.build == Build::Man && roll(self.seed, 68) < 0.15 {
-            return Headgear::new(Hat::Peak, self.pick(&TROUSERS, 67));
-        }
-        Headgear::BARE
+        .dressed(&self.locals)
     }
 
     pub fn shape(&self) -> Shape {
-        let (size, clothes, torso) = (self.size(), self.clothes(), self.torso());
+        let (size, torso) = (self.size(), self.torso());
+        let dress::Dressed { clothes, worn } = self.dressed();
         let dressed = (&clothes, self.look.skin());
         let basket = roll(self.seed, 69)
             < if self.bike == Bike::StepThrough {
@@ -301,8 +228,10 @@ impl Cyclist {
             } else {
                 0.1
             };
-        let paint = self.pick(&PAINT, 70);
-        let bicycle = Ridden::new(self.bike, &self.frame, paint, basket);
+        let old = self.locals.year.get() < PAINTED_FROM;
+        let paints: &[Rgb] = if old { &OLD_PAINT } else { &PAINT };
+        let paint = dress::pick(self.seed, 70, paints);
+        let bicycle = Ridden::new(self.bike, &self.frame, paint, (basket, old));
         let drawn = |draw: &dyn Fn(&mut Layers)| {
             let mut l = Layers::default();
             draw(&mut l);
@@ -326,7 +255,7 @@ impl Cyclist {
                 let down = Vec3::new(BALL_M * size, -SOLE_M * size - PEDAL_M, 0.0);
                 l.append_with(&under, |p| p + down);
             }),
-            head: Head::new(self.look, self.worn(), torso.neck, self.seed),
+            head: Head::new(self.look, worn, torso.neck, self.seed),
         }
     }
 }

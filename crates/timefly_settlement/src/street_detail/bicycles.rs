@@ -20,7 +20,7 @@ pub(super) const WICKER: [u8; 3] = [168, 128, 80];
 pub(super) const BOX_WOOD: [u8; 3] = [178, 138, 92];
 
 /// The paints of bicycles: before the 1950s nearly all black.
-pub(super) const OLD_PAINT: [[u8; 3]; 4] = [[30, 30, 32], [30, 30, 32], [34, 52, 42], [74, 28, 30]];
+pub(crate) const OLD_PAINT: [[u8; 3]; 4] = [[30, 30, 32], [30, 30, 32], [34, 52, 42], [74, 28, 30]];
 pub(crate) const PAINT: [[u8; 3]; 10] = [
     [30, 30, 32],
     [30, 30, 32],
@@ -246,14 +246,15 @@ pub(crate) struct Ridden {
 }
 
 impl Ridden {
-    pub fn new(bike: Bike, shape: &Shape, paint: [u8; 3], basket: bool) -> Ridden {
+    /// With `extras`: a basket on its bars, and a leather saddle.
+    pub fn new(bike: Bike, shape: &Shape, paint: [u8; 3], extras: (bool, bool)) -> Ridden {
         let part = |draw: &dyn Fn(&mut Parts)| {
             let mut parts = Parts::default();
             draw(&mut parts);
             parts
         };
         Ridden {
-            still: still(bike, shape, paint, (basket, false)),
+            still: still(bike, shape, paint, extras),
             wheels: shape
                 .radii
                 .map(|r| part(&|p| wheel(p, Vec3::ZERO, r, shape.tyre))),

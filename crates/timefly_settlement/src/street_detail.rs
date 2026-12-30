@@ -308,6 +308,8 @@ pub struct Kerbs {
     /// Whether people walk along it: on its own sidewalks or on ones mapped as paths beside it.
     pub walked: bool,
     pub cycle: [Cycle; 2],
+    /// Whether a cycleway beside it is mapped as a path of its own.
+    pub cycle_path: bool,
     /// The colour its cycle lanes and tracks are surfaced in, where they are ([`Style::lanes`]),
     /// and the one that carries them across a side street, where there is one.
     pub surface: Option<[u8; 3]>,
@@ -336,6 +338,9 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
             .into_iter()
             .any(|left| side(left) > 0.0 || sides.sidewalk(left) == Sidewalk::Separate),
         cycle: [cycle(true), cycle(false)],
+        cycle_path: [true, false]
+            .into_iter()
+            .any(|left| sides.cycle(left, style.left_hand()) == Cycle::Separate),
         surface: style.lanes().map(lane_paint),
         crossing: style.lane_crossings().map(lane_paint),
         paving: SIDEWALK,
@@ -1970,6 +1975,7 @@ mod tests {
             sidewalk_m: [0.0, 0.0],
             walked: true,
             cycle: [Cycle::Lane, Cycle::SharedLane],
+            cycle_path: false,
             surface: Some(RED_TRACK),
             crossing: None,
             paving: crate::paving::CONCRETE,
@@ -1995,6 +2001,7 @@ mod tests {
             sidewalk_m: [0.0, 0.0],
             walked: true,
             cycle: [Cycle::Lane, Cycle::None],
+            cycle_path: false,
             surface: None,
             crossing: None,
             paving: crate::paving::CONCRETE,
@@ -2023,6 +2030,7 @@ mod tests {
                 sidewalk_m: [2.0, 0.0],
                 walked: true,
                 cycle: [Cycle::Track, Cycle::Track],
+                cycle_path: false,
                 surface,
                 crossing: None,
                 paving: SIDEWALK,
