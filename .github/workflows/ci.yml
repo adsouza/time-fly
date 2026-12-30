@@ -28,9 +28,12 @@
 # (ci-test-lib-incremental-, ci-test-core-incremental-). After a push to main, `prune-caches` deletes the superseded
 # copies of each cache on main, so the repository's 10 GB cache quota holds one of each. The
 # incremental states are 4 GB of it, so `check` and `test` delete main's old copy themselves just
-# before they save the new one. Two sets at once went over the quota for some minutes after each
-# merge, and GitHub evicted other caches (the Mac package's crates, 2026-12-24). If a save fails,
-# the next run builds our crates from scratch.
+# before they save the new one, and so does every job that saves a large cache
+# (.github/actions/drop-old-caches). Two sets at once went over the quota for some minutes after
+# each merge, and GitHub evicted what had gone longest unused: often the web builds' compiled Bevy,
+# which about one build in four then compiled again (2026-12-30). The packages, built once a day or
+# less, keep no compiled crates: theirs were always gone before the next build. All of main's
+# caches together are about 9 GB. If a save fails, the next run builds from scratch.
 #
 # Merge gate: a ruleset on main requires the `ci-passed` check, so a PR can't merge (not even
 # through auto-merge, and with no bypass for admins) until lint, check, test, bench and
@@ -150,8 +153,14 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
+    # To delete a superseded cache. Checkout doesn't keep the token for the code under test.
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/world-tables
 
       # Bevy's native build links these (as in package-tests.yml's test job).
@@ -198,6 +207,7 @@ jobs:
         run: python3 tools/dev/crap.py complexity
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: rust
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-on-failure: true
@@ -214,6 +224,13 @@ jobs:
 
       - name: No trace spans on wasm (ruling R29)
         run: tools/dev/test-check-wasm-spans.sh
+
+      # rust-cache saves its new copy when the job ends.
+      - name: Make room for main's new Rust cache
+        if: github.ref == 'refs/heads/main' && steps.rust.outputs.cache-hit != 'true'
+        uses: ./.github/actions/drop-old-caches
+        with:
+          prefix: v0-rust-lint-
 
   # The timefly crate's test files, binary and test examples (all but the benches), its doc
   # tests and the Tint shader check. The two libs' own unit tests run in `test`, beside it.
@@ -235,6 +252,8 @@ jobs:
       - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
+        with:
+          save: 'true'
 
       - name: Install system packages
         run: |
@@ -246,6 +265,7 @@ jobs:
         run: rustup toolchain install && rustc --version
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: rust
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-on-failure: true
@@ -341,6 +361,13 @@ jobs:
           path: target/ci-test/incremental
           key: ci-test-incremental-${{ github.sha }}
 
+      # rust-cache saves its new copy when the job ends.
+      - name: Make room for main's new Rust cache
+        if: github.ref == 'refs/heads/main' && steps.rust.outputs.cache-hit != 'true'
+        uses: ./.github/actions/drop-old-caches
+        with:
+          prefix: v0-rust-check-
+
   # The libs' own unit tests, split over runners so no runner waits on the whole list. Each shard
   # builds only its own test harness: the timefly lib's (`world` and `lib`, about 2.7 minutes on
   # a 4-vCPU cloud machine, 2026-12-11) or the core's and timefly_flow's (`core`, about 1.9
@@ -419,6 +446,7 @@ jobs:
       # crate, the core's dependencies resolve other features than in `check`'s --workspace build
       # (about 30 crates, from libc to proptest, rebuilt in a 2-minute build on 2026-12-11).
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: rust
         with:
           shared-key: ${{ matrix.group == 'core' && 'test-core' || 'check' }}
           save-if: ${{ matrix.shard == 'core' && github.ref == 'refs/heads/main' }}
@@ -504,6 +532,13 @@ jobs:
         with:
           path: target/ci-test/incremental
           key: ci-test-${{ matrix.group }}-incremental-${{ github.sha }}
+
+      # rust-cache saves its new copy when the job ends.
+      - name: Make room for main's new Rust cache
+        if: matrix.shard == 'core' && github.ref == 'refs/heads/main' && steps.rust.outputs.cache-hit != 'true'
+        uses: ./.github/actions/drop-old-caches
+        with:
+          prefix: v0-rust-test-core-
 
   bench:
     name: bench (${{ matrix.test }})
@@ -662,12 +697,18 @@ jobs:
     needs: [changes, plan-real-data]
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    # To delete a superseded cache. Checkout doesn't keep the token for the code under test.
+    permissions:
+      contents: read
+      actions: write
     strategy:
       fail-fast: false
       matrix:
         suite: ${{ fromJSON(needs.plan-real-data.outputs.suites || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
@@ -814,6 +855,7 @@ jobs:
       # dependencies (core-1 saves their cache on main).
       # Game and combined runners restore the workspace ci-test build from `check`.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: rust
         with:
           shared-key: ${{ startsWith(matrix.suite, 'core') && 'real-data-core' || 'check' }}
           save-if: ${{ matrix.suite == 'core-1' && github.ref == 'refs/heads/main' }}
@@ -847,6 +889,13 @@ jobs:
         env:
           REAL_DATA_SUITE: game
         run: tools/dev/real-data-tests.sh run --profile ci-test
+
+      # rust-cache saves its new copy when the job ends.
+      - name: Make room for main's new Rust cache
+        if: matrix.suite == 'core-1' && github.ref == 'refs/heads/main' && steps.rust.outputs.cache-hit != 'true'
+        uses: ./.github/actions/drop-old-caches
+        with:
+          prefix: v0-rust-real-data-core-
 
   # After a push to main, once every job above has saved what it saves: keeps only the newest
   # cache of each family on main and deletes the rest. A family is a key without its last

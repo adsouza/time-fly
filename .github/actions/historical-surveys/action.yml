@@ -8,9 +8,10 @@ runs:
   using: composite
   steps:
     # Share the superset cache (with intermediate inputs) so with-inputs=false does not store a second copy.
+    # Saved from main only: a pull request's own copy would take room from the builds' caches.
     - uses: actions/cache@v6
       id: cache-full
-      if: inputs.with-inputs == 'true'
+      if: inputs.with-inputs == 'true' && github.ref == 'refs/heads/main'
       with:
         path: |
           crates/timefly/assets/ohm-buildings
@@ -22,7 +23,7 @@ runs:
         key: historical-surveys-true-${{ hashFiles('data/historical/*.json', 'data/historical/revision.txt') }}
     - uses: actions/cache/restore@v6
       id: cache-restore
-      if: inputs.with-inputs != 'true'
+      if: inputs.with-inputs != 'true' || github.ref != 'refs/heads/main'
       with:
         path: |
           crates/timefly/assets/ohm-buildings
