@@ -214,6 +214,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             }],
             share: 0.6,
         },
-        exhaust: None,
+        exhaust: Vec::new(),
+        wheels: None,
     })
 }

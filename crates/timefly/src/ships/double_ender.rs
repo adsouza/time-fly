@@ -887,7 +887,9 @@ fn double_ender(hull: &Hull, look: &Look) -> Craft {
     let mut craft = finished([gloss, matte, metal], &below, heights);
     craft.exhaust = look
         .steam
-        .then(|| Vec3::new(stack_x, roof_m - 0.1 + high, 0.0));
+        .then(|| Vec3::new(stack_x, roof_m - 0.1 + high, 0.0))
+        .into_iter()
+        .collect();
     craft
 }
 
@@ -1010,7 +1012,7 @@ fn twin(hull: &Hull) -> Craft {
         );
     }
     let mut craft = finished([gloss, matte, metal], &below, [eaves, mouth.y, foot.x]);
-    craft.exhaust = Some(mouth);
+    craft.exhaust = vec![mouth];
     craft
 }
 

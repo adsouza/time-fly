@@ -497,6 +497,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             Shelter::Seats => company(&l),
             Shelter::Awning | Shelter::Felze => Company::default(),
         },
-        exhaust: None,
+        exhaust: Vec::new(),
+        wheels: None,
     })
 }

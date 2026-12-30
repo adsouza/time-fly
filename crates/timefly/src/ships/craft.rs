@@ -1,4 +1,5 @@
-//! Small craft of boating places and harbour ferries, modelled whole instead of from a [`super::kits`] kit: their hulls
+//! Small craft of boating places, harbour ferries and the American rivers' steamboats, modelled
+//! whole instead of from a [`super::kits`] kit: their hulls
 //! ([`Lines`]), the people who row them ([`Rower`]) and the parts a boat of one is drawn with
 //! ([`Craft`]). Local `+x` is ahead, `+y` up from the waterline, `+z` to starboard.
 //!
@@ -17,6 +18,7 @@ use super::KitHeights;
 use super::below::painted;
 use super::company::Company;
 use super::crew::{Dress, Hand, Part, Post};
+use super::steamboat::{self, Wheel};
 use super::{
     double_ender, ferry, gondola, houseboat, passenger, rowboat, townboat, trajinera, vaporetto,
 };
@@ -73,8 +75,10 @@ pub struct Craft {
     /// Those it carries.
     pub company: Company,
     pub heights: KitHeights,
-    /// The mouth of its funnel.
-    pub exhaust: Option<Vec3>,
+    /// The mouths of its funnels.
+    pub exhaust: Vec<Vec3>,
+    /// Its paddle wheels, where they turn in sight.
+    pub wheels: Option<Wheel>,
 }
 
 /// The craft of `type_id` with this hull; `None` for a type drawn another way.
@@ -88,6 +92,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         .or_else(|| ferry::craft(type_id, hull))
         .or_else(|| double_ender::craft(type_id, hull))
         .or_else(|| passenger::craft(type_id, hull))
+        .or_else(|| steamboat::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
@@ -108,6 +113,7 @@ pub fn is_motor(type_id: &str) -> bool {
         || houseboat::kind(type_id) == Some(houseboat::Kind::Houseboat)
         || double_ender::is_double_ended(type_id)
         || passenger::look(type_id).is_some()
+        || steamboat::is_steamboat(type_id)
 }
 
 /// A craft's parts by their finish, while it is put together.
@@ -144,7 +150,8 @@ impl Yard {
             crew,
             company: self.company,
             heights,
-            exhaust: None,
+            exhaust: Vec::new(),
+            wheels: None,
         }
     }
 }
@@ -778,7 +785,13 @@ mod tests {
         for (id, hull, c) in crafts() {
             seen += 1;
             assert!(is_craft(id));
-            let all: Vec<Vec3> = c.body.iter().flat_map(|(_, m)| corners(m)).collect();
+            let mut all: Vec<Vec3> = c.body.iter().flat_map(|(_, m)| corners(m)).collect();
+            let turning = c.wheels.as_ref().map_or(0, |w| {
+                let wheel = corners(&w.mesh);
+                let placed = w.axles.iter().flat_map(|at| wheel.iter().map(|p| *p + *at));
+                all.extend(placed);
+                w.axles.len() * triangle_count(&w.mesh)
+            });
             let reach = |f: fn(&Vec3) -> f32| {
                 let v = all.iter().map(f);
                 v.clone().fold(f32::MIN, f32::max) - v.fold(f32::MAX, f32::min)
@@ -805,15 +818,16 @@ mod tests {
                 .sum();
             let most = if hull.length_m < 40.0 { 7_800 } else { 9_000 };
             assert!(
-                triangles + crew < most,
-                "{id}: {triangles} and {crew} triangles"
+                triangles + crew + turning < most,
+                "{id}: {triangles}, {crew} and {turning} triangles"
             );
             let moving: usize = c.crew.iter().map(|limb| limb.motions.len()).sum();
             assert!(c.body.len() + moving <= 16, "{id}: {moving}");
         }
         assert!(seen >= 10, "{seen}");
         for v in &shipped_table().vessels {
-            let modelled = ["boating", "ferries"].contains(&v.water.kind());
+            let modelled = ["boating", "ferries"].contains(&v.water.kind())
+                || steamboat::is_steamboat(&v.type_id);
             assert_eq!(is_craft(&v.type_id), modelled, "{}", v.id);
         }
     }

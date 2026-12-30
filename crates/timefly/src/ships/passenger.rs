@@ -858,7 +858,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         seats,
     } = parts;
     let mut craft = finished([gloss, matte, metal], &float.below, heights);
-    craft.exhaust = mouth;
+    craft.exhaust = mouth.into_iter().collect();
     craft.company = Company::on_benches(seats);
     Some(craft)
 }

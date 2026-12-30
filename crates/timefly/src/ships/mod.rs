@@ -50,6 +50,7 @@ pub mod meshes;
 mod passenger;
 mod rowboat;
 mod slip;
+mod steamboat;
 pub mod submarine;
 pub mod timber;
 mod townboat;
@@ -117,10 +118,12 @@ use crate::spotting::Spottable;
 use crate::textures::PaintImages;
 use crate::water::{Swell, water_pull_m};
 
-/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]) or
-/// is a submarine.
+/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]), or
+/// is a submarine or a steamboat.
 pub fn sails(v: &Vessel, age: YearsBp) -> bool {
-    v.in_era(age) && (kits::kit(&v.type_id).is_some() || submarine::is_submarine(&v.type_id))
+    let id = &v.type_id;
+    v.in_era(age)
+        && (kits::kit(id).is_some() || submarine::is_submarine(id) || steamboat::is_steamboat(id))
 }
 
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
@@ -308,8 +311,8 @@ pub struct KitAssets {
     pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
     /// The oar every thole carries, and the tholes with their sides (−1 port, 1 starboard).
     pub oars: Option<OarAssets>,
-    /// The stern wheel and its axle's centre.
-    pub wheel: Option<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+    /// The paddle wheel, and the middle of each axle that one turns on.
+    pub wheels: Option<(Handle<Mesh>, Handle<StandardMaterial>, Vec<Vec3>)>,
     /// What of it is under the water ([`below`]), and its propeller with where each turns.
     below: Option<BelowAssets>,
     /// A submarine's periscope, which looks round, and where it stands.
@@ -488,7 +491,7 @@ fn submarine_assets(
         slides: Vec::new(),
         sails: Vec::new(),
         oars: None,
-        wheel: None,
+        wheels: None,
         below: Some(BelowAssets {
             hull: meshes.add(below.hull),
             screw: below.screw.map(|(mesh, at)| (meshes.add(mesh), at)),
@@ -522,7 +525,7 @@ fn craft_assets(
         finishes[k.expect("every finish is listed")].clone()
     };
     Some(KitAssets {
-        exhaust: craft.exhaust.into_iter().collect(),
+        exhaust: craft.exhaust,
         body: craft
             .body
             .into_iter()
@@ -531,7 +534,9 @@ fn craft_assets(
         slides: Vec::new(),
         sails: Vec::new(),
         oars: None,
-        wheel: None,
+        wheels: craft
+            .wheels
+            .map(|w| (meshes.add(w.mesh), look(craft::Finish::Matte), w.axles)),
         below: Some(BelowAssets {
             hull: meshes.add(craft.below),
             screw: None,
@@ -664,10 +669,14 @@ pub(crate) fn load_ship_assets(
                     let (mesh, paint, wood) = dressed(oar, oar.part.shape().smooth_mesh(), &kit);
                     (meshes.add(mesh), material(paint, false, wood), pins.clone())
                 }),
-                wheel: geometry.wheel.as_ref().map(|(wheel, centre)| {
+                wheels: geometry.wheel.as_ref().map(|(wheel, centre)| {
                     let shape = wheel.part.shape();
                     let (mesh, paint, wood) = dressed(wheel, shape.smooth_mesh(), &kit);
-                    (meshes.add(mesh), material(paint, false, wood), *centre)
+                    (
+                        meshes.add(mesh),
+                        material(paint, false, wood),
+                        vec![*centre],
+                    )
                 }),
                 sails: geometry
                     .sails
@@ -1090,6 +1099,9 @@ fn stream_ships(
     };
     for (r, shown) in ships.shown.iter().enumerate() {
         let v = &vessels[shown.vessel];
+        if v.is_rare() && longest_of(&ships.shown, shown.vessel) != Some(r) {
+            continue;
+        }
         let people = people_along(&shown.path, density);
         let count = v.count_among(shown.path.length_m(), people);
         info!(
@@ -1120,8 +1132,9 @@ fn stream_ships(
                 let spottable = Spottable::new(find, size_m);
                 commands.entity(root).insert(spottable);
             }
-            if let Some(voice) = kits::kit(&v.type_id).and_then(|k| boat_voice(&k, v.hull.length_m))
-            {
+            let engine = steamboat::is_steamboat(&v.type_id).then(|| engine_voice(v.hull.length_m));
+            let kit = kits::kit(&v.type_id);
+            if let Some(voice) = kit.map_or(engine, |k| boat_voice(&k, v.hull.length_m)) {
                 commands.entity(root).insert((
                     crate::audio::SoundLoop {
                         voice,
@@ -1136,18 +1149,21 @@ fn stream_ships(
     }
 }
 
+/// Which of the `shown` routes is the longest of this vessel's.
+fn longest_of(shown: &[ShownRoute], vessel: usize) -> Option<usize> {
+    let of = shown.iter().enumerate().filter(|(_, s)| s.vessel == vessel);
+    of.max_by(|(_, a), (_, b)| a.path.length_m().total_cmp(&b.path.length_m()))
+        .map(|(r, _)| r)
+}
+
 /// How a boat sounds under way: steamers and motor ships by their engines (the longer, the
 /// deeper), paddle steamers churning, rowed boats by their oars, sailing ships by their creaking
 /// timbers and rigging. Small canoes and rafts are silent.
 pub fn boat_voice(kit: &kits::VesselKit, length_m: f64) -> Option<crate::audio::Voice> {
     use crate::audio::{Cue, Voice};
-    let deep = ((40.0 / length_m.max(5.0)).sqrt() as f32).clamp(0.6, 1.4);
+    let deep = depth_of_voice(length_m);
     Some(if !kit.funnels.is_empty() || kit.paddle_wheel.is_some() {
-        if length_m < 25.0 {
-            Voice::pitched(Cue::BoatMotor, deep)
-        } else {
-            Voice::pitched(Cue::ShipEngine, deep)
-        }
+        engine_voice(length_m)
     } else if kit.oars.is_some() {
         Voice::of(Cue::Oars)
     } else if !kit.masts.is_empty() {
@@ -1160,12 +1176,28 @@ pub fn boat_voice(kit: &kits::VesselKit, length_m: f64) -> Option<crate::audio::
     })
 }
 
+/// How a boat's sound is pitched for its length.
+fn depth_of_voice(length_m: f64) -> f32 {
+    ((40.0 / length_m.max(5.0)).sqrt() as f32).clamp(0.6, 1.4)
+}
+
+/// The engines of a boat this long.
+fn engine_voice(length_m: f64) -> crate::audio::Voice {
+    use crate::audio::{Cue, Voice};
+    let cue = if length_m < 25.0 {
+        Cue::BoatMotor
+    } else {
+        Cue::ShipEngine
+    };
+    Voice::pitched(cue, depth_of_voice(length_m))
+}
+
 /// The sail's entity, a child of its boat.
 #[derive(Component, Copy, Clone, Debug)]
 pub struct ShipSail;
 
 /// A part that moves while its boat is under way, a child of its boat: an oar at its thole
-/// (on its side, −1 port or 1 starboard), the stern wheel at its axle, a propeller on its shaft,
+/// (on its side, −1 port or 1 starboard), a paddle wheel at its axle, a propeller on its shaft,
 /// a periscope on its foot, or someone rowing on theirs.
 #[derive(Component, Copy, Clone, Debug)]
 pub enum ShipStroke {
@@ -1192,7 +1224,7 @@ pub const OAR_STROKE_S: f32 = 2.3;
 /// of the water on the way forward (radians).
 const OAR_SWEEP: f32 = 0.38;
 const OAR_LIFT: f32 = 0.16;
-/// A stern wheel's turn rate (radians a second): about 20 turns a minute.
+/// A paddle wheel's turn rate (radians a second): about 20 turns a minute.
 const WHEEL_RATE: f32 = 2.1;
 /// A propeller's (radians a second): about 75 turns a minute, a big ship's.
 const SCREW_RATE: f32 = 7.9;
@@ -1451,9 +1483,11 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: R
                     ));
                 }
             }
-            for (mesh, material, axle) in kit.iter().flat_map(|k| &k.wheel) {
-                let stroke = ShipStroke::Wheel { axle: *axle };
-                b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
+            for (mesh, material, axles) in kit.iter().flat_map(|k| &k.wheels) {
+                for &axle in axles {
+                    let stroke = ShipStroke::Wheel { axle };
+                    b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
+                }
             }
             for (mesh, material, foot) in kit.iter().flat_map(|k| &k.scope) {
                 let stroke = ShipStroke::Scope { foot: *foot };

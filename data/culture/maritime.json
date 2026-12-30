@@ -369,6 +369,69 @@
       ]
     },
     {
+      "id": "sidewheel-packet",
+      "name": "Side-wheel packet",
+      "era": ["1817 CE", "1940 CE"],
+      "hull": { "length_m": 84.0, "beam_m": 18.5, "draft_m": 1.6 },
+      "speed_mps": 4.5,
+      "look": "A long white boat with galleries round two tiers of cabins, a paddle wheel on each side in a tall round box with a rising sun on it, two tall black stacks with crowns, a pilothouse on the roof, and cotton on its guards.",
+      "calls": [
+        "size: the St. Paul's length; the beam with its guards and paddle boxes and the draft are calls",
+        "speed: a call, about 9 knots, between the speeds down and up the river"
+      ],
+      "citations": [
+        "Schiffman, H. The steamer St. Paul, a side-wheel packet of 1883 rebuilt at Dubuque in 1903: 276.6 by 37 ft, 6.4 ft deep. https://www.sas.upenn.edu/~haroldfs/family/schiffman/momsmems/stpaul.html",
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "sternwheel-packet",
+      "name": "Stern-wheel packet",
+      "era": ["1850 CE", "1959 CE"],
+      "hull": { "length_m": 66.0, "beam_m": 11.5, "draft_m": 1.3 },
+      "speed_mps": 4.0,
+      "look": "A long, narrow, shallow white boat with galleries round two tiers of cabins, one wide red paddle wheel across its stern, two black stacks with crowns, and a landing stage hung over its bow.",
+      "calls": [
+        "size: a call, for a middling packet that could go up to St. Paul",
+        "speed: a call, 4 m/s",
+        "era: a call: few before 1850, and most of the river's boats after the Civil War"
+      ],
+      "citations": [
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "showboat",
+      "name": "Showboat",
+      "era": ["1831 CE", "1943 CE"],
+      "hull": { "length_m": 88.0, "beam_m": 13.7, "draft_m": 1.2 },
+      "speed_mps": 2.5,
+      "look": "A white theatre two storeys high on a flat red barge, with galleries, pennants along its roof and FLOATING THEATRE in red letters, and a small stern-wheel towboat behind that pushes it.",
+      "calls": [
+        "size: the Goldenrod's barge, 61 m by 13.7 m, and a call of 27 m for its towboat",
+        "speed: a call, about 5 knots"
+      ],
+      "citations": [
+        "Wikipedia, Showboat: Chapman's Floating Theatre of 1831, no engines of their own, pushed by a small towboat. https://en.wikipedia.org/wiki/Showboat",
+        "Wikipedia, Goldenrod (showboat): 200 by 45 ft, 1909. https://en.wikipedia.org/wiki/Goldenrod_(showboat)"
+      ]
+    },
+    {
+      "id": "steamboat-natchez",
+      "name": "Steamboat Natchez",
+      "era": ["1975 CE", "present"],
+      "hull": { "length_m": 80.8, "beam_m": 14.0, "draft_m": 2.0 },
+      "speed_mps": 5.0,
+      "look": "A white steamboat with red edges to its three decks, NATCHEZ on boards at its rail, two black stacks with crowns, a red paddle wheel across its stern, two landing stages at its bow and a steam organ on its roof.",
+      "calls": [
+        "speed: a call, about 10 knots, between 14 knots down the river and 6 up it"
+      ],
+      "citations": [
+        "Wikipedia, Natchez (boat), the ninth. https://en.wikipedia.org/wiki/Natchez_(boat)#Natchez_IX",
+        "Professional Mariner, Crew ever alert as La. steamboat paddles its way across the Mississippi: 265 ft, 6.5 ft draft, seven miles down to Chalmette and back. https://professionalmariner.com/crew-ever-alert-as-la-steamboat-paddles-its-way-across-the-mississippi/"
+      ]
+    },
+    {
       "id": "river-cargo-ship",
       "name": "River cargo ship",
       "era": ["1960 CE", "present"],
@@ -3501,8 +3564,8 @@
       ]
     },
     {
-      "id": "mississippi-steamboat",
-      "type": "river-paddle-steamer",
+      "id": "mississippi-early-sidewheeler",
+      "type": "sidewheel-packet",
       "culture": "American",
       "water": {
         "kind": "river",
@@ -3512,10 +3575,135 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1820 CE", "1959 CE"],
-      "traffic_per_100km": 1.0,
+      "era": ["1817 CE", "1822 CE"],
+      "traffic_per_100km": 0.4,
+      "calls": [
+        "traffic: a call, for the 17 steamboats of the western rivers in 1817 and those built soon after"
+      ],
       "citations": [
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)",
+        "Encyclopedia.com, Steamboats: 17 western steamboats in 1817, 727 in 1855. https://www.encyclopedia.com/history/united-states-and-canada/us-history/steamboats"
+      ]
+    },
+    {
+      "id": "mississippi-sidewheeler",
+      "type": "sidewheel-packet",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [44.944, -93.09],
+        "from_note": "St. Paul, the head of navigation",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1823 CE", "1880 CE"],
+      "traffic_per_100km": 1.0,
+      "calls": [
+        "traffic: a call: side-wheelers were most of the river's boats until the Civil War, stern-wheelers after it"
+      ],
+      "citations": [
+        "National Park Service, River of History, chapter 4: the first steamboat at St. Paul in 1823, 41 arrivals in 1844, about a thousand in 1857. https://home.nps.gov/miss/learn/historyculture/river-of-history-chapter-4.htm",
         "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "mississippi-late-sidewheeler",
+      "type": "sidewheel-packet",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [44.944, -93.09],
+        "from_note": "St. Paul, the head of navigation",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1881 CE", "1940 CE"],
+      "traffic_per_100km": 0.25,
+      "calls": [
+        "traffic: a call: side-wheelers were most of the river's boats until the Civil War, stern-wheelers after it"
+      ],
+      "citations": [
+        "Schiffman, H. The steamer St. Paul, a side-wheel packet of 1883 rebuilt at Dubuque in 1903: 276.6 by 37 ft, 6.4 ft deep. https://www.sas.upenn.edu/~haroldfs/family/schiffman/momsmems/stpaul.html",
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "mississippi-early-sternwheeler",
+      "type": "sternwheel-packet",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [44.944, -93.09],
+        "from_note": "St. Paul, the head of navigation",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1850 CE", "1880 CE"],
+      "traffic_per_100km": 0.4,
+      "calls": [
+        "traffic: a call: side-wheelers were most of the river's boats until the Civil War, stern-wheelers after it"
+      ],
+      "citations": [
+        "National Park Service, River of History, chapter 4: the first steamboat at St. Paul in 1823, 41 arrivals in 1844, about a thousand in 1857. https://home.nps.gov/miss/learn/historyculture/river-of-history-chapter-4.htm",
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "mississippi-steamboat",
+      "type": "sternwheel-packet",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [44.944, -93.09],
+        "from_note": "St. Paul, the head of navigation",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1881 CE", "1959 CE"],
+      "traffic_per_100km": 0.8,
+      "calls": [
+        "traffic: a call: side-wheelers were most of the river's boats until the Civil War, stern-wheelers after it"
+      ],
+      "citations": [
+        "National Park Service, River of History, chapter 4: the first steamboat at St. Paul in 1823, 41 arrivals in 1844, about a thousand in 1857. https://home.nps.gov/miss/learn/historyculture/river-of-history-chapter-4.htm",
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "mississippi-showboat",
+      "type": "showboat",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [44.944, -93.09],
+        "from_note": "St. Paul, the head of navigation",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1831 CE", "1943 CE"],
+      "traffic_per_100km": 0.1,
+      "calls": [
+        "traffic: a call: at most one or two in sight of any stretch of the river"
+      ],
+      "citations": [
+        "Wikipedia, Showboat: Chapman's Floating Theatre of 1831, no engines of their own, pushed by a small towboat. https://en.wikipedia.org/wiki/Showboat",
+        "Wikipedia, Goldenrod (showboat): 200 by 45 ft, 1909. https://en.wikipedia.org/wiki/Goldenrod_(showboat)"
+      ]
+    },
+    {
+      "id": "steamboat-natchez",
+      "type": "steamboat-natchez",
+      "culture": "American",
+      "water": { "kind": "ferries", "networks": ["steamboat-natchez"] },
+      "era": ["1975 CE", "present"],
+      "citations": [
+        "Wikipedia, Natchez (boat), the ninth. https://en.wikipedia.org/wiki/Natchez_(boat)#Natchez_IX",
+        "Professional Mariner, Crew ever alert as La. steamboat paddles its way across the Mississippi: 265 ft, 6.5 ft draft, seven miles down to Chalmette and back. https://professionalmariner.com/crew-ever-alert-as-la-steamboat-paddles-its-way-across-the-mississippi/"
       ]
     },
     {

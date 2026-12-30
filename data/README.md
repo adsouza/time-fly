@@ -105,6 +105,7 @@ bundle check without `--remote-osm`.
 | New York's ferries | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (routes, stops, piers) and USDA NAIP aerial photographs (landings, public domain); see [Harbor ferries](#harbor-ferries) | ODbL 1.0, separate database ([`culture/ferries.json`](culture/ferries.json)) | [Ferry bake](../tools/bakers/bake_ferries.py) |
 | New York's double-ended ferries | Lines read off maps of 1855 and the 1890s (public domain) and lists of ferries; slips fitted to the game's own shore; see [Double-ended ferries](#double-ended-ferries) | The project's own ([`culture/double_enders.json`](culture/double_enders.json)) | [Double-ender bake](../tools/bakers/bake_double_enders.py) |
 | Ferries of the world's other harbors | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (today's terminals, by way of Overture Maps), operators' pages and articles cited in the table; landings fitted to the game's own shore; see [World ferries](#world-ferries) | ODbL 1.0, separate databases ([`ports/ferry_harbours.json`](ports/ferry_harbours.json), [`culture/world_ferries.json`](culture/world_ferries.json)) | [World ferry bake](../tools/bakers/bake_world_ferries.py) |
+| The Steamboat Natchez's harbor cruise at New Orleans | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (the river's banks, by way of Overture Maps) and the operator's description of the cruise; see [River cruises](#river-cruises) | ODbL 1.0, separate database ([`culture/river_cruises.json`](culture/river_cruises.json)) | By hand |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | San Francisco's hills (region terrain) | [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) 1/3 arc-second, tile n38w123, bare-earth heights in metres NAVD 88, read 2026-12-30 and sampled at 24 m; see [Surveyed city ground](#surveyed-city-ground) | Public domain | [City ground bake](../tools/bakers/bake_city_ground.py), compiled in ([`terrain/city_ground.bin`](terrain/city_ground.bin)) |
@@ -2382,7 +2383,17 @@ harbors it does only those.
   livery. Car ferries sail with closed or empty decks.
 - **How often** boats sail is rounded from today's timetables, and a guess for earlier dates.
 - **Left out:** lines longer than a region holds (Buenos Aires to Montevideo), harbors whose water
-  the game doesn't draw where it is (New Orleans, Barreiro across from Lisbon), islands it doesn't draw (Georges Island in Boston, Cheung Chau) and passengers.
+  the game doesn't draw where it is (Barreiro across from Lisbon), New Orleans, islands it doesn't draw (Georges Island in Boston, Cheung Chau) and passengers.
+
+### River cruises
+
+[`culture/river_cruises.json`](culture/river_cruises.json) holds boats that go out and back to one quay,
+in the form of the ferry tables. Its one line is the Steamboat Natchez (1975 to Present) at New Orleans.
+She lies along the Toulouse Street wharf with her bow down the river, goes down to the refinery at
+Chalmette, turns, passes the wharf on her way up nearly to the Crescent City Connection, turns again and
+comes in from mid-river: 23 km, every hour and a half. The course is laid by hand along the middle of the mapped
+river in [`hydrology/surveyed_reaches.json`](hydrology/surveyed_reaches.json) and keeps to the right.
+After a change to it or to the river, run `the_natchez_sails_on_drawn_water`.
 
 ## Railway tracks
 
@@ -2478,6 +2489,11 @@ same way, but keep their corners. Other tracks without trains stay as they were,
 those by landmark models that fit their own rails to
 these (`exact_sites`). Where the source has a longer gap, or a line
 really ends, trains stop, stand for a while and go back.
+
+The main lines' tracks are chords of up to a kilometre and more. By a wide river whose banks are mapped
+(`hydrology/gorges.json`), the game leads a chord that cuts across a bend round it on its own bank
+(`timefly_core::hydrology::bankside`), or the riverfront railway of New Orleans crosses the Mississippi and back.
+
 
 The rails on columns run 6 m above the ground, an estimate from the 14 feet
 (4.3 m) of clear height above the pavement in New York's
@@ -3143,6 +3159,13 @@ hand-run script (`canyon.py`, `gen_gorge.py` in the 2026-12-11 Hoover thread's s
 banks](https://www.openstreetmap.org/relation/18574811), which give the widths, at least 13 m where the boats go and
 7 m elsewhere. Floors follow the lowest Copernicus GLO-30 heights along it, smoothed by hand to fall downstream. The
 still water that boats are let out on is one level, 221 m. Its valley has a box in `terrain/fine_relief.bin`.
+
+`new-orleans-mississippi` (2026-12-30) is the river from Carrollton to Meraux, cut bank to bank every
+250 m through [OpenStreetMap's river](https://www.openstreetmap.org/copyright) (Overture 2026-12-16.0). Its middle is
+also a reach of `surveyed_reaches.json`: Natural Earth's line cuts off the bend at Algiers Point. The
+river falls from 0.95 m to 0.6 m, just under the ground that the game draws for the delta (1 m).
+The real one stands higher, behind levees that the game doesn't draw. A river winds as it likes again
+only 3 km past a surveyed reach (`surveyed_reaches::winding`), so that it meets the reach's ends.
 
 `gdw-N` (2026-12-11, [`tools/bakers/bake_dam_gorges.py`](../tools/bakers/bake_dam_gorges.py)): a gorge
 at each dam of the reservoir table where the 1′ terrain draws the ground at the dam at least

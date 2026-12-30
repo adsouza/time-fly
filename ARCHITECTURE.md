@@ -533,7 +533,8 @@ so a place and an age always give the same answer on every region that covers it
   on a timetable in which no two meet: those with one bow (New York's small ones, `ferries.json`) bow
   first to their berths and back off them, and double-enders (the Staten Island Ferry and the steam
   ferries of 1820 to 1950, `double_enders.json`) either end first in and out of their slips.
-  `world_ferries.json` has both, in 39 more harbours and straits. A submarine's draft is the depth of its keel with the periscope up, so its
+  `world_ferries.json` has both, in 39 more harbours and straits, and `river_cruises.json` a boat that lies
+  along a quay, sails a round and comes back to it (the Steamboat Natchez). A submarine's draft is the depth of its keel with the periscope up, so its
   lanes keep to water that hides it.
 
 ### Nature, works and landforms
@@ -927,6 +928,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   survey covers the building stream's outer ring, tile diagonal and site reach.
   Surveyed tracks bypass mountain grading. Their encoded endpoint rises interpolate
   above drawn ground, including where the radius or an airfield clips the edge.
+  Other tracks are chords; one that cuts across the bend of a mapped river is led round it on its own bank
+  (`timefly_core::hydrology::bankside`).
   The survey bake matches urban rail bridges to conventional track by position
   and heading. Split edges keep the original train service. `railways/urban.rs`
   draws steel girders, masonry arches, concrete spans, narrow monorail guideways
@@ -1208,7 +1211,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Wooden hulls carry their planks along the sheer, and spars their grain (`ships::timber`).
   Settlements at water moor the craft of the nearest route (`ships::harbour`). The boats of
   boating places (`ships::boating`) have rowers whose oars and bodies keep one stroke
-  (`ships::craft`, with a module for each kind). It also runs harbour ferries, with the floating
+  (`ships::craft`, with a module for each kind). The Mississippi's packets, its showboat and the
+  Natchez (`ships::steamboat`) turn their paddle wheels as they go. It also runs harbour ferries, with the floating
   landings (`ships::landing`) or the slips and ferry houses (`ships::slip`) they call at. Submarines
   (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
   shape from the air, and their whole hull to the nymph under the water. A date or region

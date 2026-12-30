@@ -41,9 +41,9 @@ use timefly_core::work::Checkpoint;
 
 use super::harbour::Moored;
 use super::{
-    BoatPose, Rig, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, craft, cruise_pier,
-    double_ender, dropped, fit_slides, inside, kit_heights, landing, over_water, range_to,
-    spawn_hull, spawn_wake, wake_placement, wake_size,
+    BoatPose, Rig, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, WHEEL_RATE, craft,
+    cruise_pier, double_ender, dropped, fit_slides, inside, kit_heights, landing, over_water,
+    range_to, spawn_hull, spawn_wake, steamboat, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -557,7 +557,8 @@ const LANDING_RANGE_M: f32 = 6_000.0;
 
 fn voice(v: &Vessel) -> crate::audio::Voice {
     use crate::audio::{Cue, Voice};
-    Voice::of(if double_ender::is_double_ended(&v.type_id) {
+    let ship = double_ender::is_double_ended(&v.type_id) || steamboat::is_steamboat(&v.type_id);
+    Voice::of(if ship {
         Cue::ShipEngine
     } else if craft::is_motor(&v.type_id) {
         Cue::BoatMotor
@@ -784,14 +785,19 @@ pub fn pose_boating(
             )
             .with_scale(Vec3::splat(scale));
         *visibility = Visibility::Inherited;
+        let way = (speed / v.speed_mps) as f32;
         if camera.is_none_or(|c| c.distance(at) < STROKE_RANGE_M) {
             for child in children.iter() {
-                if let Ok((stroke, mut t)) = strokes.get_mut(child) {
-                    *t = stroke.pose(beat);
+                match strokes.get_mut(child) {
+                    // It turns as the boat goes: astern as it backs off, not at all at a berth.
+                    Ok((ShipStroke::Wheel { .. }, mut t)) => {
+                        t.rotate_local_z(-WHEEL_RATE * way * time.delta_secs());
+                    }
+                    Ok((stroke, mut t)) => *t = stroke.pose(beat),
+                    Err(_) => {}
                 }
             }
         }
-        let way = (speed / v.speed_mps) as f32;
         for child in children.iter() {
             if let Ok(mut smoke) = smoke.get_mut(child) {
                 smoke.way = way;
