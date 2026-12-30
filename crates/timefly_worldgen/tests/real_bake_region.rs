@@ -6289,12 +6289,14 @@ fn governors_island_stands_above_harbour_swash() {
 #[ignore = "reads the real bake; run in release"]
 fn new_yorks_courts_are_level() {
     use timefly_core::region::level_ground::LevelGround;
-    use timefly_core::settlement::city::{courts, level_courts};
+    use timefly_core::settlement::city::{civic::Marks, courts, level_courts};
     use timefly_core::terrain::{LodSettings, drawn_ground_m};
     let (mut grid, frame) =
         region_today(geo_to_render(latlon_to_geo(40.7961, -73.9776)).0.to_array());
     let settings = LodSettings::region();
-    let courts = courts::region_courts(courts::shipped(), &frame.basis(), 140_000.0);
+    let mut courts = courts::region_courts(courts::shipped(), &frame.basis(), 140_000.0);
+    // A pool is dug out in its middle.
+    courts.retain(|g| matches!(g.marks, Some(Marks::Courts(c)) if c.layout.water_m().is_none()));
     // How far (m) the ground drawn under each court climbs.
     let climbs = |grid: &timefly_core::region::grid::RegionGrid| -> Vec<f32> {
         courts

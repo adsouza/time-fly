@@ -3,15 +3,42 @@ use std::f32::consts::TAU;
 
 use bevy_math::prelude::*;
 
-use crate::geometry::bathers::{Act, Bather, Fashion, Kind};
-use crate::geometry::people::roll;
-use crate::parts::within;
-use crate::world::radial;
+use crate::bathers::{Act, Bather, Fashion, Kind};
+use crate::people::roll;
 
 /// The water is shared out in squares this large (m), so that nobody swims into anybody.
 const CELL_M: f32 = 5.6;
 /// How far from the middle of theirs people get (m).
 pub const REACH_M: f32 = 2.5;
+
+/// A towel's length and breadth (m).
+const TOWEL_M: [f32; 2] = [1.95, 0.85];
+const TOWELS: [[u8; 3]; 6] = [
+    [214, 78, 70],
+    [66, 132, 190],
+    [240, 196, 84],
+    [98, 168, 116],
+    [226, 132, 164],
+    [240, 236, 224],
+];
+
+/// The `i`th of `n` directions spread evenly round a turn.
+pub fn radial(i: usize, n: usize) -> Vec2 {
+    Vec2::from_angle(TAU * i as f32 / n as f32)
+}
+
+/// Whether `p` lies inside `ring`.
+pub fn within(ring: &[Vec2], p: Vec2) -> bool {
+    let n = ring.len();
+    let mut inside = false;
+    for i in 0..n {
+        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
+        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
+            inside = !inside;
+        }
+    }
+    inside
+}
 
 /// What people come to a water for.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -199,6 +226,98 @@ impl Bath {
             }
         }
     }
+}
+
+/// People on towels a few metres from the water `pool`, their feet toward it: about `most`, where
+/// they are `on_deck` and out of every one of the `waters`. `y` is how high they lie.
+pub fn lounge(
+    out: &mut Vec<Bather>,
+    on_deck: impl Fn(Vec2) -> bool,
+    pool: &[Vec2],
+    waters: &[Vec<Vec2>],
+    (y, most, since): (f32, usize, Fashion),
+) {
+    let mut left = most;
+    let clear = |p: Vec2| {
+        let dry = |ring: &Vec<Vec2>| (0..8).all(|k| !within(ring, p + 1.9 * radial(k, 8)));
+        on_deck(p) && waters.iter().all(dry)
+    };
+    for Spot { p, along, inward } in round_the_edge(pool, 5.) {
+        let r = |salt| roll(seed(p), salt);
+        if left == 0 || r(321) > 0.42 {
+            continue;
+        }
+        let p = p - (3.2 + 2.2 * r(322)) * inward;
+        let way = inward.rotate(Vec2::from_angle(0.5 * (r(323) - 0.5)));
+        for beside in [0., 1.25].into_iter().take(1 + usize::from(r(324) < 0.6)) {
+            let p = p + beside * along;
+            if clear(p) {
+                left = left.saturating_sub(1);
+                out.push(someone(p, y, way, (Act::Bask, Kind::Basker), since));
+            }
+        }
+    }
+}
+
+/// Swimmers in the first third of the `n` lanes of the water `[x0, x1, z0, z1]`, `level` high,
+/// which run along `x`, or along `z` if they go `across`: whoever was there makes way.
+pub fn laps(
+    out: &mut Vec<Bather>,
+    [x0, x1, z0, z1]: [f32; 4],
+    (n, across): (usize, bool),
+    level: f32,
+    since: Fashion,
+) {
+    let taken = (n / 3).max(2);
+    let share = taken as f32 / n as f32;
+    let (long, way) = if across {
+        (z1 - z0, Vec2::Y)
+    } else {
+        (x1 - x0, Vec2::X)
+    };
+    let far = if across {
+        [x0 + share * (x1 - x0), z1]
+    } else {
+        [x1, z0 + share * (z1 - z0)]
+    };
+    out.retain(|one| {
+        let lane = |v: f32, [a, b]: [f32; 2]| v > a - REACH_M && v < b + REACH_M;
+        !(one.act.swims() && lane(one.at.x, [x0, far[0]]) && lane(one.at.z, [z0, far[1]]))
+    });
+    for i in 0..taken {
+        let u = (i as f32 + 0.5) / n as f32;
+        let p = if across {
+            Vec2::new(x0 + (x1 - x0) * u, 0.5 * (z0 + z1))
+        } else {
+            Vec2::new(0.5 * (x0 + x1), z0 + (z1 - z0) * u)
+        };
+        let own = roll(seed(p), 331);
+        for k in 0..if long > 40. { 2 } else { 1 } {
+            let act = Act::Laps {
+                long: long - 2.8,
+                start: (own + 0.4 * k as f32).fract(),
+            };
+            let mut one = someone(p, level, way, (act, Kind::Swimmer), since);
+            one.seed += k;
+            out.push(one);
+        }
+    }
+}
+
+/// The towel `one` lies on: its stripes, each a colour (sRGB) and a level quad.
+pub fn towel(one: &Bather) -> impl Iterator<Item = ([u8; 3], [Vec3; 4])> {
+    const STRIPES: usize = 6;
+    let pick = |salt| (roll(one.seed, salt) * 5.99) as usize;
+    let (first, second) = (pick(341), pick(342));
+    let second = if first == second { 5 - first } else { second };
+    let (at, turn) = (one.at, Quat::from_rotation_y(one.yaw));
+    let [long, broad] = TOWEL_M;
+    (0..STRIPES).map(move |k| {
+        let x = |k: usize| long * (k as f32 / STRIPES as f32 - 0.5);
+        let corners = [(k, -0.5), (k + 1, -0.5), (k + 1, 0.5), (k, 0.5)];
+        let quad = corners.map(|(k, z)| at + turn * Vec3::new(x(k), 0., z * broad));
+        (TOWELS[[first, second][k % 2]], quad)
+    })
 }
 
 #[cfg(test)]

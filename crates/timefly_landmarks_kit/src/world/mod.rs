@@ -6,6 +6,8 @@ pub use crate::parts::{face, prism, prism_colliders, wire};
 pub use crate::prelude::*;
 pub use std::f32::consts::{PI, TAU};
 
+pub use crate::geometry::bathing::radial;
+
 pub mod anatolia;
 pub mod east_asia;
 pub mod facade;
@@ -115,9 +117,6 @@ macro_rules! finished {
 
 pub fn point(p: Vec2, y: f32) -> Vec3 {
     Vec3::new(p.x, y, p.y)
-}
-pub fn radial(i: usize, n: usize) -> Vec2 {
-    Vec2::from_angle(TAU * i as f32 / n as f32)
 }
 
 impl Site<'_> {

@@ -4,7 +4,6 @@
 //! (`timefly_landmarks_{frangistan,west_asia,africa,south_asia,east_asia,southeast_asia,americas,art,engineering,civic}`).
 
 pub mod aircraft;
-pub mod bathing;
 pub mod beckon;
 pub mod carved;
 pub mod castles;
@@ -42,6 +41,7 @@ macro_rules! typed {
 
 pub use timefly_core::deep_time::CalendarYear;
 pub use timefly_geom as geometry;
+pub use timefly_geom::bathing;
 pub use timefly_geom::sculpt;
 
 use bevy_math::DVec3;

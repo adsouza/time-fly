@@ -845,7 +845,8 @@ mod tests {
                 format!("    vec2<f32>({length:?}, {width:?}),\n")
             })
             .collect();
-        assert!(src.contains(&format!("const COURT_M = array<vec2<f32>, 6>(\n{sizes});")));
+        assert!(src.contains(&format!("const COURT_M = array<vec2<f32>, 8>(\n{sizes});")));
+        assert!(src.contains(&format!("const POOL_DECK_M: f32 = {:?};", courts::DECK_M)));
         assert!(src.contains(&format!(
             "{:.1} * (cell.x / size - full.x)",
             0.5 - courts::START_SHARE

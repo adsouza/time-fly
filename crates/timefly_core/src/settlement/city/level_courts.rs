@@ -4,7 +4,8 @@
 //! bank round it down or up to the land ([`LevelGround`]).
 //!
 //! Blocks less than [`JOINED_M`] apart at nearly the same height share one level, as a park's rows
-//! do; otherwise a bank ends where the next block begins, so every court stays flat.
+//! do; otherwise a bank ends where the next block begins, so every court stays flat. Under a pool
+//! the level ground is dug out ([`pit`]), so that people can stand in its water.
 
 use std::collections::HashMap;
 
@@ -12,6 +13,8 @@ use crate::deep_time::CalendarYear;
 use crate::region::grid::{MAX_GRADED_STEP_M, RegionGrid};
 use crate::region::ground_feature::GroundFeature;
 use crate::region::level_ground::LevelGround;
+use crate::settlement::city::civic::{Ground, Marks};
+use crate::settlement::city::courts::{DECK_M, FREEBOARD_M};
 use crate::settlement::layout::OrientedRect;
 use crate::settlement::sites::drawn_water;
 use crate::terrain::blended_height_m;
@@ -27,6 +30,10 @@ const BANK_M: [f64; 2] = [1.0, 16.0];
 /// Blocks nearer than this (m), and less than [`JOINED_STEP_M`] apart in height, share a level.
 const JOINED_M: f64 = 2.5;
 const JOINED_STEP_M: f64 = 1.5;
+/// How far (m) a pool's pit reaches under its floor and past its walls: the walls and the deck,
+/// which are built, hide where it ends.
+const UNDER_M: f64 = 0.3;
+const PAST_M: f64 = 0.3;
 /// The blocks are looked up by cells of this side (m), wider than any reaches.
 const CELL_M: f64 = 256.0;
 
@@ -38,12 +45,9 @@ pub fn lay(grid: &mut RegionGrid) {
         return;
     }
     let basis = grid.spec.frame().basis();
-    let rects: Vec<OrientedRect> =
-        super::courts::region_courts(super::courts::shipped(), &basis, grid.inner.size_m / 2.0)
-            .into_iter()
-            .map(|g| g.rect)
-            .collect();
-    let pads = levelled(&rects, |[x, z]| {
+    let grounds =
+        super::courts::region_courts(super::courts::shipped(), &basis, grid.inner.size_m / 2.0);
+    let pads = levelled(&grounds, |[x, z]| {
         drawn_water(grid, x, z)
             .is_none()
             .then(|| f64::from(blended_height_m(grid, x, z)))
@@ -54,20 +58,24 @@ pub fn lay(grid: &mut RegionGrid) {
 /// One block and the ground under it.
 struct Block {
     rect: OrientedRect,
+    /// How deep (m) the water is, if it is a pool.
+    water_m: Option<f64>,
     mean_m: f64,
     /// The lowest and highest ground (m) at its edge and middle.
     span_m: [f64; 2],
 }
 
-/// The level grounds of `rects`, over the land `ground` tells (`None` under water). A block that
-/// touches water keeps the land's own ground.
-fn levelled(
-    rects: &[OrientedRect],
-    ground: impl Fn([f64; 2]) -> Option<f64>,
-) -> Vec<GroundFeature> {
-    let blocks: Vec<Block> = rects.iter().filter_map(|r| Block::of(r, &ground)).collect();
+/// The level grounds of `grounds`, over the land `ground` tells (`None` under water), then the
+/// pools' pits. A block of courts that touches water keeps the land's own ground; a pool only has to
+/// have its middle on land, as those by the sea stand on ground made for them.
+fn levelled(grounds: &[Ground], ground: impl Fn([f64; 2]) -> Option<f64>) -> Vec<GroundFeature> {
+    let blocks: Vec<Block> = grounds
+        .iter()
+        .filter_map(|g| Block::of(g, &ground))
+        .collect();
     let near = neighbours(&blocks);
     let levels = shared_levels(&blocks, &near);
+    let pits = blocks.iter().zip(&levels).filter_map(|(b, &l)| pit(b, l));
     blocks
         .iter()
         .enumerate()
@@ -93,25 +101,49 @@ fn levelled(
                 bank as f32,
             )
         })
+        .chain(pits)
         .collect()
 }
 
+/// What is dug out under a pool whose deck lies at `level`.
+fn pit(b: &Block, level: f64) -> Option<GroundFeature> {
+    let floor = level - FREEBOARD_M - b.water_m? - UNDER_M;
+    Some(GroundFeature::level(
+        b.rect.centre.map(|v| v as f32),
+        b.rect.half.map(|v| (v - DECK_M + PAST_M) as f32),
+        -b.rect.yaw as f32,
+        floor as f32,
+        1.0,
+    ))
+}
+
 impl Block {
-    fn of(rect: &OrientedRect, ground: impl Fn([f64; 2]) -> Option<f64>) -> Option<Block> {
+    fn of(g: &Ground, ground: impl Fn([f64; 2]) -> Option<f64>) -> Option<Block> {
+        let rect = &g.rect;
+        let water_m = match g.marks {
+            Some(Marks::Courts(courts)) => courts.layout.water_m(),
+            _ => None,
+        };
         let (s, c) = rect.yaw.sin_cos();
-        let mut heights = [0.0; 9];
-        for (k, h) in heights.iter_mut().enumerate() {
+        // Its middle first.
+        let mut heights = Vec::with_capacity(9);
+        for k in [4, 0, 1, 2, 3, 5, 6, 7, 8] {
             let u = (k % 3) as f64 - 1.0;
             let v = (k / 3) as f64 - 1.0;
             let (u, v) = (u * rect.half[0], v * rect.half[1]);
-            *h = ground([
+            let there = ground([
                 rect.centre[0] + u * c + v * s,
                 rect.centre[1] - u * s + v * c,
-            ])?;
+            ]);
+            if there.is_none() && (k == 4 || water_m.is_none()) {
+                return None;
+            }
+            heights.extend(there);
         }
         Some(Block {
             rect: *rect,
-            mean_m: heights.iter().sum::<f64>() / 9.0,
+            water_m,
+            mean_m: heights.iter().sum::<f64>() / heights.len() as f64,
             span_m: [
                 heights.iter().copied().fold(f64::INFINITY, f64::min),
                 heights.iter().copied().fold(f64::NEG_INFINITY, f64::max),
@@ -208,13 +240,29 @@ fn shared_levels(blocks: &[Block], near: &[Vec<(usize, f64)>]) -> Vec<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settlement::city::courts::{Courts, Layout, Look};
+    use crate::settlement::city::fabric::Surface;
 
-    fn block(x: f64, z: f64, yaw: f64) -> OrientedRect {
-        OrientedRect {
-            centre: [x, z],
-            half: [18.0, 17.0],
-            yaw,
+    fn laid(layout: Layout, x: f64, z: f64, yaw: f64) -> Ground {
+        Ground {
+            rect: OrientedRect {
+                centre: [x, z],
+                half: [18.0, 17.0],
+                yaw,
+            },
+            surface: Surface::Concrete,
+            verge_m: 0.0,
+            marks: Some(Marks::Courts(Courts {
+                layout,
+                look: Look::Concrete,
+                count: [1, 1],
+                fenced: false,
+            })),
         }
+    }
+
+    fn block(x: f64, z: f64, yaw: f64) -> Ground {
+        laid(Layout::Tennis, x, z, yaw)
     }
 
     /// The land climbs a metre in ten to the east.
@@ -237,7 +285,7 @@ mod tests {
     fn a_court_on_a_slope_is_level() {
         let court = block(100.0, 50.0, 0.4);
         let pads = levelled(&[court], slope);
-        for [x, z] in court.corners().into_iter().chain([court.centre]) {
+        for [x, z] in court.rect.corners().into_iter().chain([court.rect.centre]) {
             assert!((drawn(&pads, [x, z]) - 30.0).abs() < 1e-3, "{x} {z}");
         }
         assert!((drawn(&pads, [150.0, 50.0]) - 35.0).abs() < 1e-3);
@@ -256,7 +304,7 @@ mod tests {
         let pads = levelled(&apart, slope);
         assert!(pads[1].elevation_m > pads[0].elevation_m + 3.0);
         for (court, pad) in apart.iter().zip(&pads) {
-            for c in court.corners() {
+            for c in court.rect.corners() {
                 assert!((drawn(&pads, c) - f64::from(pad.elevation_m)).abs() < 1e-3);
             }
         }
@@ -268,5 +316,23 @@ mod tests {
         let wet = |[x, z]: [f64; 2]| (x > 0.0).then(|| slope([x, z]).unwrap());
         assert!(levelled(&[block(10.0, 0.0, 0.0)], wet).is_empty());
         assert_eq!(levelled(&[block(30.0, 0.0, 0.0)], wet).len(), 1);
+    }
+
+    /// A pool is dug out under its water, inside a level deck, also where a corner is in a lake.
+    #[test]
+    fn a_pool_is_dug_out() {
+        let pool = laid(Layout::Pool, 0.0, 0.0, 0.4);
+        let shore = |[x, z]: [f64; 2]| (x > -1.0).then(|| slope([x, z]).unwrap());
+        for pads in [levelled(&[pool], slope), levelled(&[pool], shore)] {
+            let deck = drawn(&pads, pool.rect.corners()[0]);
+            assert!((19.9..21.5).contains(&deck), "{deck}");
+            for c in pool.rect.corners() {
+                assert!((drawn(&pads, c) - deck).abs() < 1e-3);
+            }
+            let deep = deck - drawn(&pads, [0.0, 0.0]);
+            assert!((deep - 1.8).abs() < 1e-3, "{deep}");
+        }
+        let wet = |[x, z]: [f64; 2]| (x > 1.0).then(|| slope([x, z]).unwrap());
+        assert!(levelled(&[pool], wet).is_empty());
     }
 }

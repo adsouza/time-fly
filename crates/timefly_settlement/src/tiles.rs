@@ -41,6 +41,7 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::civic::{Ground, Marks};
+use timefly_core::settlement::city::courts::Courts;
 use timefly_core::settlement::city::playgrounds::Playground;
 use timefly_core::settlement::city::street_rows::{
     GAPS_OPEN_FROM, SURVEYED_REACH_M, SURVEYED_SHARE, moved_lots, street_rows,
@@ -3717,7 +3718,12 @@ impl TileJob {
             return;
         };
         let blocks = &self.survey.blocks;
-        if blocks.overlaps_outline(core) {
+        let mut middle = *core;
+        if courts.layout.water_m().is_some() {
+            // Changing rooms are often mapped, or drawn, a little over the edge.
+            middle.half = middle.half.map(|h| h * MAPPED_PLAYGROUND_CORE);
+        }
+        if blocks.overlaps_outline(&middle) || !dug_out(source, g.rect, courts) {
             return;
         }
         let reach = |r: &OrientedRect| r.half[0].hypot(r.half[1]);
@@ -4009,6 +4015,17 @@ impl TileJob {
             oil_pads: self.oil_pads,
         }
     }
+}
+
+/// Whether the ground under a pool on `rect` is dug out for its water: by the shore, or beside a
+/// landmark, it may not be. True of courts.
+fn dug_out(source: &SettlementSource, rect: OrientedRect, courts: Courts) -> bool {
+    let Some(deep) = courts.layout.water_m() else {
+        return true;
+    };
+    let ground = |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
+    let floor = f64::from(ground(rect.centre)) + deep;
+    (rect.corners().into_iter()).all(|c| f64::from(ground(c)) > floor)
 }
 
 /// A city's buildings on its citadel mound stand on the mound's top.
@@ -5283,6 +5300,8 @@ mod stream_tests {
         assert_eq!(p.park, plaza.rect);
     }
 
+    use timefly_core::region::{ground_feature::GroundFeature, level_ground::LevelGround};
+
     /// Mapped courts are painted and have their nets and fences, but for a block with a mapped
     /// building on it, which is painted alone.
     #[test]
@@ -5346,6 +5365,42 @@ mod stream_tests {
             job.diamonds,
             [crate::baseball::Diamond::new(&open).unwrap()]
         );
+    }
+
+    /// A pool stands where its ground is dug out, also with a building over its edge.
+    #[test]
+    fn a_pool_stands_where_it_is_dug_out() {
+        use timefly_core::settlement::city::courts::{Courts, Layout as Game, Look};
+        let pool = Ground {
+            rect: OrientedRect {
+                centre: [1_000., 1_000.],
+                half: [27.5, 13.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Concrete,
+            verge_m: 0.,
+            marks: Some(Marks::Courts(Courts {
+                layout: Game::Pool,
+                look: Look::Concrete,
+                count: [1, 1],
+                fenced: false,
+            })),
+        };
+        let pit =
+            |deep: f32| GroundFeature::level([1_000., 1_000.], [25.3, 10.8], -0.3, 30. - deep, 1.);
+        for (deep, side, stands) in [(1.8, 7., true), (0.5, 7., false), (1.8, 2., false)] {
+            let mut source = crate::test_support::flat_source_at(0., 0., 30.);
+            let grid = Arc::get_mut(&mut source.grid).unwrap();
+            grid.inner
+                .set_level_ground(LevelGround::new(vec![pit(deep)]));
+            assert!(source.mapped_grounds.set(vec![pool]).is_ok());
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+            let rooms = [[-9., side], [9., side], [9., 20.], [-9., 20.]]
+                .map(|p| DVec2::from(crate::playgrounds::at(&pool.rect, p)));
+            Arc::make_mut(&mut job.survey.blocks).insert_outline(&rooms);
+            job.seat_mapped_grounds(&source);
+            assert_eq!(job.courts.len() == 1, stands, "{deep} {side}");
+        }
     }
 
     #[test]

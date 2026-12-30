@@ -1958,7 +1958,11 @@ fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
         rect.min_m[0] + rect.size_m / 2.0,
         rect.min_m[1] + rect.size_m / 2.0,
     );
-    look_from(&mut app, &grid, centre.x, centre.y);
+    // Shown out in the Atlantic: placing Manhattan's made-up buildings takes 10 s, and the survey's
+    // replace them below.
+    let mut empty = (*grid).clone();
+    empty.spec.center = geo_to_render(latlon_to_geo(45.0, -35.0));
+    look_from(&mut app, &Arc::new(empty), centre.x, centre.y);
     settle(&mut app, 60);
     {
         let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
