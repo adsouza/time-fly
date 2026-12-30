@@ -3079,3 +3079,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Nobody can go into the hall, and its doors and panels are guesses.
 * The lagoon has today's shores from the start, low banks of earth, and a depth of 1.2 m, all guesses for 1915. Its small second island isn't drawn. Its water lies 0.25 m under the paving; the survey has it 1.2 m under. The small fountain in the south arm is drawn at the Present only.
 * The trees stand where the laser survey found their crowns, at every stop. The redwoods and cypresses along the hall were planted in 1968, and grow from 1974 to the Present. Their heights are the survey's for the Present and guesses before.
+
+### Toronto's neighborhoods (ranks 2180 to 2184)
+
+* Crescent Town's five towers have their published heights. The heights of its low blocks, the shops over the road and the walkway are counted from their floors. The square's planting and the pattern of its paving are made up.
+* Four white blocks of seven floors at Crescent Town are drawn as ordinary mapped buildings.
+* Nothing found says where the barns and the house of Dentonia Park stood. They are drawn on the site of the towers. The house was built in 1914; the game shows it from 1933, when the school moved in.
+* The carpet works grew over some 25 years. The game draws the whole plant from 1899.
+* No year was found for the Hinde and Dauch paper works, or for Irwin Toy's move into it. 1912 and 1965 are guesses.
+* The Inglis works are drawn from 1903 with the sheds that stand today. Their stack, and the paper works' one, are guesses.
+* The heights in Liberty Village are counted from floors in photographs, apart from the lofts' new floors, which are estimates.
+* The Central Prison itself isn't drawn. Its chapel stands alone from the start, with a stub of the prison's wall until 1920.

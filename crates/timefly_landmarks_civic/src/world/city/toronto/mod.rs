@@ -1,5 +1,16 @@
+//! Toronto: its towers and halls, and the neighborhoods people know it by.
+mod crescent_town;
+mod fronts;
+mod liberty;
+#[cfg(test)]
+mod tests;
+
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
+    if neighborhood(s, name).is_some() {
+        s.m.batch_flat_parts();
+        return Some(());
+    }
     match name {
         "50-absolute-world" => {
             s.twist();
@@ -70,6 +81,23 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "toronto-sign" => {
             s.torontosign();
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+/// What stands for a neighborhood, by its landmark's name.
+fn neighborhood(s: &mut Site, name: &str) -> Option<()> {
+    let phase = s.phase.unwrap_or_default();
+    match name {
+        "crescent-town" if !phase.is_empty() => crescent_town::farm(s, phase == "school"),
+        "crescent-town" => crescent_town::massey_square(s),
+        "crescent-place" => crescent_town::crescent_place(s),
+        "crescent-town-walkway" => crescent_town::walkway(s),
+        "carpet-factory" => liberty::carpet_factory(s),
+        "toy-factory" => liberty::toy_factory(s, phase == "lofts"),
+        "inglis-works" => liberty::inglis_works(s, phase == "market"),
+        "central-prison-chapel" => liberty::prison_chapel(s, phase == "alone"),
         _ => return None,
     }
     Some(())

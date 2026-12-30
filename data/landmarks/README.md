@@ -1553,3 +1553,16 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
   same file as the Ratty).
 - The Rock of Cashel: a round tower, Cormac's Chapel, and a cathedral that gains towers and loses its roof. The rock
   is part of the model, because the ground here is too smooth for it.
+
+### Toronto's neighborhoods
+
+**Crescent Town and Liberty Village (ranks 2180 to 2184)** (owner's request, 2026-12-30) are in
+[`world/city/toronto/`](../../crates/timefly_landmarks_civic/src/world/city/toronto/mod.rs):
+
+- Crescent Town: Massey Square, with Crescent Place and the walkway to Victoria Park station as its parts. Before the
+  towers it is the Masseys' Dentonia Park farm, and then Crescent School.
+- Liberty Village: the Toronto Carpet Factory, the paper works that became the Toy Factory lofts, the John Inglis works
+  that became Liberty Market, and the chapel of the Central Prison.
+
+An entry clears mapped houses only from the spots where its models stand (`spots_m`), so the streets, trees and houses
+between them stay.
