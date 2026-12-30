@@ -5,6 +5,8 @@
 //! under the skylight, each on the outer wall below the ribbon windows and tipped back with it, as
 //! on the easel Wright had in mind. Each has a frame, a title plate on the frame's lower rail and
 //! a lamp of its own.
+//!
+//! Eight of the modern ones were made for the Tates and hang there too (Tony, 2026-12-30).
 
 use std::f32::consts::TAU;
 
@@ -21,7 +23,7 @@ type Canvas = (&'static str, f32);
 
 /// The show, by the year of the original.
 #[rustfmt::skip]
-pub const SHOW: [Canvas; 40] = [
+pub const SHOW: [Canvas; 48] = [
     ("parody-arnolfini", 0.711),
     ("parody-ermine", 0.743),
     ("parody-vitruvian", 0.769),
@@ -52,20 +54,28 @@ pub const SHOW: [Canvas; 40] = [
     ("parody-sunflowers", 0.792),
     ("parody-bandaged-ear", 0.822),
     ("parody-starry-night", 1.264),
+    ("tate-surprised", 1.240),
     ("parody-card-players", 1.256),
     ("parody-scream", 0.806),
     ("parody-chat-noir", 0.693),
     ("parody-adele", 0.808),
     ("parody-kiss", 0.789),
     ("parody-dance", 1.495),
+    ("tate-blue-horse", 0.758),
+    ("tate-discs", 1.000),
+    ("tate-sunblind", 0.702),
     ("parody-malevich", 1.000),
+    ("tate-architectonic", 0.750),
+    ("tate-red-wedge", 1.249),
+    ("tate-hebuterne", 0.649),
+    ("tate-senecio", 0.951),
     ("parody-kandinsky", 1.000),
     ("parody-mondrian", 1.000),
     ("parody-american-gothic", 0.829),
 ];
 
 /// The first picture whose original is modern enough to go without a gilt frame.
-const MODERN: &str = "parody-malevich";
+const MODERN: &str = "tate-blue-horse";
 
 /// The share of each picture file's height that is the painting. Its title fills the rest.
 pub const TITLE_FROM: f32 = 0.92;
