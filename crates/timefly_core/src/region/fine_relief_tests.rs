@@ -243,7 +243,7 @@ const LOW_FALLS: [&str; 14] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 90);
+    assert_eq!(r.boxes.len(), 91);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -256,10 +256,12 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         let ridge = matches!(b.id.as_str(), "meintjieskop" | "queribus") && highest > 150;
         // Or a gentle slope that eight locks stand on, where a few metres count.
         let slope = b.id == "fonserannes" && highest > 30;
+        // Or a river's valley through a city on the plain, 50 m under its streets.
+        let valley = b.id == "edmonton" && deepest < -50;
         let gorge = LOW_FALLS.contains(&b.id.as_str()) && deepest < -40;
         let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 80;
         assert!(
-            deepest < least || ridge || slope || gorge || hills,
+            deepest < least || ridge || slope || valley || gorge || hills,
             "{}: deepest {deepest} m, highest {highest} m",
             b.id
         );
@@ -272,6 +274,16 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
             assert_eq!(r.residual_m(lat, lon), 0.0, "{} at {lat}, {lon}", b.id);
         }
     }
+}
+
+/// The North Saskatchewan runs far under Edmonton's downtown, whose edge drops to its flats.
+#[test]
+fn the_edmonton_box_cuts_the_river_valley_under_the_city() {
+    let r = shipped();
+    let river = r.residual_m(53.5310, -113.5107);
+    let downtown = r.residual_m(53.5430, -113.4950);
+    assert!(river < -30.0, "under the High Level Bridge: {river} m");
+    assert!(downtown > 5.0, "Jasper Avenue: {downtown} m");
 }
 
 /// The hills Barcelona's outdoor escalators climb stand up from the plain again.

@@ -21,7 +21,7 @@
   "industry/solar_osm.bin": {"bytes": 3693618, "sha256": "864cb8da926149749644904be0fe4aad6d5e391d96b74232b22e9f52c86224c5"},
   "industry/wind.bin": {"bytes": 2490279, "sha256": "9613b25dfc62c26c02879a47921c3f4dfaff77c0e693306709aebaf4472d895a"},
   "landuse/ohm/polygons.bin": {"bytes": 9699953, "sha256": "29d688a844cd7a99cc7aed42697e53f12cb1a97f816afab55f05cb4844f63129"},
-  "terrain/fine_relief.bin": {"bytes": 3560339, "sha256": "6c59a02cc16904ff8a54d20dd1c0ff63ea7659a8d0f8072ce19b94726f0f8987"},
+  "terrain/fine_relief.bin": {"bytes": 3589189, "sha256": "36ee50529f44a44e7bf608d4af3f9c53ad866d322b7cb06e9f008a1ae6f5e2e4"},
   "terrain/shore_ground.bin": {"bytes": 2802519, "sha256": "3937f406782655efb128805eba0ae8f9d9c08b8ba2c5ad812f63a7274d0ed621"},
   "vegetation/forests.bin": {"bytes": 21815525, "sha256": "e5451d59d8ad6a0f98a2d80538bba6db803ad7d754bbffbdc50f11d8cc8d2ffe"},
   "vegetation/mangroves.bin": {"bytes": 1129411, "sha256": "d75499162fb61c3ba77677da91f321412e75b6cba970f1eeac733dbe9deccb6f"},
