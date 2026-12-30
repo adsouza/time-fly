@@ -1579,6 +1579,7 @@ and which of them to leave out.
   ([`park_mall.rs`](../../crates/timefly_core/src/landmarks/park_mall.rs)) with broader crowns than the rest. Today's
   artists and craft sellers are in
   [`stalls.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/stalls.rs).
+- Cleopatra's Needle ([`obelisk.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/obelisk.rs)).
 
 ### Ireland
 

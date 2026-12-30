@@ -199082,6 +199082,48 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park-cleopatras-needle",
+      "rank": 2226,
+      "group": "central-park-sights",
+      "name": "Cleopatra's Needle",
+      "category": "monuments & public art",
+      "anchor": [
+        40.779616,
+        -73.965398
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1881,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-cleopatras-needle"
+          },
+          "caption": "the oldest thing outdoors in the city, from Heliopolis by way of Alexandria",
+          "top_m": 25.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cleopatra's_Needle_(New_York_City) (raised here on 22 January 1881; 21 m tall, on bronze crabs)",
+            "https://www.centralparknyc.org/locations/obelisk (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: which signs are cut where"
+          ]
+        }
+      ]
     }
   ]
 }

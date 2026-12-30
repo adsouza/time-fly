@@ -7,6 +7,7 @@ mod bethesda;
 mod bridges;
 mod figures;
 mod mall;
+mod obelisk;
 mod stalls;
 mod stonework;
 
@@ -27,6 +28,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id.strip_prefix("central-park-")? {
         "bethesda-terrace" => bethesda::terrace(s),
         "bow-bridge" => bridges::bow(s),
+        "cleopatras-needle" => obelisk::needle(s),
         "gapstow-bridge" => bridges::gapstow(s),
         "naumburg-bandshell" => mall::bandshell(s),
         "the-mall" => mall::mall(s),
