@@ -1056,6 +1056,13 @@ each only from the year its original was painted. The models are in
 [`world/city/tates/`](../../crates/timefly_landmarks_civic/src/world/city/tates/mod.rs). The
 Turbine Hall's floor lies under the street, so Tate Modern's pad is cut 4.3 m deep with walls.
 
+**The Museum of Modern Art's paintings (rank 2176)** (owner's request, 2026-12-30) are the fourth.
+It hangs 18 of the parodies above, by the modern painters in its own collection, and six of its own
+(`moma-*`), drawn from nothing after works it really holds. The model is in
+[`world/city/moma/`](../../crates/timefly_landmarks_civic/src/world/city/moma/mod.rs). The sculpture
+garden and the two towers over the museum are entries of their own that are part of it. Each stage
+clears its own ground (`spots_m`), so its neighbors stay up until the museum takes their lots.
+
 ## University of Waterloo (rank 1179)
 
 The campus is five adjoining sites on one grid, 26.6° off north like its first buildings: the core

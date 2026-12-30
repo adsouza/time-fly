@@ -4,6 +4,12 @@ use crate::interiors::{deco_box, solid_box, wall};
 use crate::world::facade::Wall;
 pub(super) use crate::world::limbs::{Stand, limb, tube};
 
+pub(super) const GILT: Colour = [186, 146, 74];
+pub(super) const EBONY: Colour = [40, 37, 35];
+const BENCH: Colour = [92, 66, 44];
+/// The bronze of [`strider`].
+const STRIDER: Colour = [122, 88, 50];
+
 pub(super) fn v(x: f32, y: f32, z: f32) -> Vec3 {
     Vec3::new(x, y, z)
 }
@@ -193,4 +199,126 @@ pub(super) fn statue(s: &mut Site, c: Colour, at: Vec3, yaw: f32, high: f32) {
         limb(b, &st, &joints, &[0.03, 0.024, 0.017], n);
     }
     s.m.collide(at + Vec3::Y * high / 2., v(0.35, 1., 0.35) * high);
+}
+
+/// A picture on a gallery's wall: what [`Canvas`] says, and the year of the original.
+pub(super) type Work = (&'static str, f32, i32);
+
+/// A lamp of a warm `strength` at `at` in `room`.
+pub(super) fn lamp(s: &mut Site, strength: f32, at: Vec3, reach: f32, room: [Vec3; 2]) {
+    let warm = Vec3::new(1., 0.9, 0.74) * strength;
+    s.m.light_in(warm, at, reach, room);
+}
+
+/// Pale daylight from a skylight at `at`.
+pub(super) fn daylight(s: &mut Site, strength: f32, at: Vec3, reach: f32, room: [Vec3; 2]) {
+    let day = Vec3::new(0.92, 0.96, 1.) * strength;
+    s.m.light_in(day, at, reach, room);
+}
+
+/// Hangs `works` in a row on `side` between `from` and `to` along it, evenly, their middles at
+/// `y`. None is over `most` tall, nor wider than its share of the wall.
+pub(super) fn row(
+    s: &mut Site,
+    frame: Colour,
+    side: Wall,
+    [from, to]: [f32; 2],
+    y: f32,
+    most: f32,
+    works: &[Work],
+) {
+    let share = (to - from) / works.len().max(1) as f32;
+    for (k, &(name, shape, _)) in works.iter().enumerate() {
+        let high = most.min((share - 0.9) / (shape * 0.92 + 0.12));
+        let u = from + share * (k as f32 + 0.5);
+        framed(s, frame, side, (name, shape), [u, y], high);
+    }
+}
+
+/// A long seat with nothing to lean on, `long` along `x` and `wide` along `z`.
+pub(super) fn bench(s: &mut Site, [x, z]: [f32; 2], y: f32, [long, wide]: [f32; 2]) {
+    let half = v(long / 2., 0., wide / 2.);
+    let at = v(x, y, z);
+    solid_box(
+        &mut s.m,
+        BENCH,
+        at - half + Vec3::Y * 0.34,
+        at + half + Vec3::Y * 0.46,
+    );
+    let foot = half * 0.7;
+    deco_box(&mut s.m, EBONY, at - foot, at + foot + Vec3::Y * 0.34);
+}
+
+/// A moulding round the walls of the block at `at`, from `y[0]` to `y[1]`, which stands `proud` of
+/// them. Unlike [`Site::course`] it leaves the inside free, for a block with rooms in it.
+pub(super) fn moulding(s: &mut Site, c: Colour, [x, z, w, d]: [f32; 4], y: [f32; 2], proud: f32) {
+    const DEEP: f32 = 0.2;
+    let (a, b) = (w / 2. + proud, d / 2. + proud);
+    let thick = proud + DEEP;
+    for side in [-1., 1.] {
+        let (dx, dz) = (side * (a - thick / 2.), side * (b - thick / 2.));
+        for [cx, cz, w, d] in [
+            [x, z + dz, 2. * a, thick],
+            [x + dx, z, thick, 2. * (b - thick)],
+        ] {
+            let half = v(w / 2., 0., d / 2.);
+            let at = v(cx, 0., cz);
+            deco_box(
+                &mut s.m,
+                c,
+                at - half + Vec3::Y * y[0],
+                at + half + Vec3::Y * y[1],
+            );
+        }
+    }
+}
+
+/// A bronze of a dragonfly in a hurry, walking upright, its wings blown to flames behind it.
+pub(super) fn strider(s: &mut Site, at: Vec3) {
+    solid_box(
+        &mut s.m,
+        EBONY,
+        at - v(1.3, 0.05, 0.8),
+        at + v(1.3, 0.9, 0.8),
+    );
+    let st = Stand::new(at + Vec3::Y * 0.9, PI, 1.15);
+    let n = s.steps(10, 6, 0);
+    let b = s.m.part(STRIDER);
+    let trunk = [
+        (v(-0.15, 1.05, 0.), 0.2, 0.2),
+        (v(0.05, 1.5, 0.), 0.3, 0.34),
+        (v(0.15, 1.9, 0.), 0.32, 0.3),
+        (v(0.18, 2.15, 0.), 0.12, 0.12),
+    ];
+    tube(b, &st, &trunk, n);
+    for z in [-0.15, 0.15] {
+        let eye = [
+            (v(0.06, 2.3, z), 0.08, 0.1),
+            (v(0.2, 2.34, z), 0.2, 0.22),
+            (v(0.38, 2.28, z), 0.06, 0.08),
+        ];
+        tube(b, &st, &eye, n);
+    }
+    for (step, z) in [(0.62, -0.16), (-0.66, 0.16)] {
+        let leg = [
+            v(-0.1, 1.15, z),
+            v(0.45 * step + 0.12, 0.65, z),
+            v(step, 0., z),
+        ];
+        limb(b, &st, &leg, &[0.2, 0.15, 0.09], n);
+        // The calf trails back in a fin.
+        let fin = [v(0.45 * step + 0.05, 0.7, z), v(step - 0.42, 0.42, z)];
+        limb(b, &st, &fin, &[0.13, 0.02], n);
+    }
+    for (y, z) in [(1.75, -0.3), (1.75, 0.3), (1.35, -0.26), (1.35, 0.26)] {
+        let wing = [
+            v(0.02, y, z),
+            v(-0.5, y + 0.22, 1.7 * z),
+            v(-1.05, y - 0.05, 1.3 * z),
+        ];
+        limb(b, &st, &wing, &[0.1, 0.17, 0.02], n);
+    }
+    let tail = [v(-0.15, 1.1, 0.), v(-0.6, 0.75, 0.), v(-1., 0.8, 0.)];
+    limb(b, &st, &tail, &[0.17, 0.11, 0.03], n);
+    s.m.collide(at + Vec3::Y * 2.2, v(1.6, 2.6, 0.9));
 }
