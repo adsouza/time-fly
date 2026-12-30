@@ -2394,7 +2394,8 @@ only nearby tiles. The original RailGlobe and OHM snapshots were fetched Decembe
   [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Protomaps.
   Include ordinary rail, narrow gauge and disused tracks. Geometry is generalized
   for zoom 10. Individual sidings, parallel tracks, tunnels and precise alignments
-  are not reliably represented. No construction dates are inferred.
+  are not reliably represented. No construction dates are inferred, except
+  [from bridges](#railway-lines-from-bridges).
 - The present-day [urban survey](railways/survey.zlib) is also ODbL 1.0, from
   [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
   Detailed ways replace the generalized tracks in [eight city windows](railways/boxes.json).
@@ -2529,8 +2530,8 @@ aggregate SHA-256 and compiled index before installing any tiles. Use
 update must review the new digest, index, counts and attribution together.
 
 The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
-The bake yielded 604 occupied 5-degree tiles, 5,739,205 modern edges and
-4,802,505 historical edges from 186,138 dated ways. Tile IDs count east from
+The bake yielded 604 occupied 5-degree tiles, 5,185,971 modern edges and
+4,832,079 historical edges, most of them from 186,138 dated ways. Tile IDs count east from
 180 W, then north from 90 S. Each decoded tile starts with 2,501 little-endian u32
 byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the
@@ -2601,6 +2602,28 @@ the tracked occupancy index if the set of tiles changes. Pin the new tiles with
 `python3 packaging/fetch_railways.py crates/timefly/assets/railways --write-pins`,
 [publish them](https://github.com/adsouza/time-fly-data/tree/main/railways#publishing-a-new-bake)
 and put their commit in [`revision.txt`](railways/revision.txt).
+
+### Railway lines from bridges
+
+OpenHistoricalMap has no dated track over a third to half of the railway bridges that stood at a
+time. A bridge of a known year is proof of a line there. So [the bake](../tools/bakers/rail_bridges.py)
+lays today's line over it from its opening year on, wherever the bridge stood without a track
+and today's map has one there. That helps 979 of the 2,802 bridges in
+[`railways/bridges.csv`](railways/bridges.csv), Quebec's Cap-Rouge trestle (1908) among them. In 1929, 308 of
+2,079 still have no track (777 before), and in 1991, 503 of 2,518 (1,175 before).
+
+- **Which bridges.** Every railway bridge and viaduct, metro bridge and road-rail bridge of
+  [Wikidata](https://www.wikidata.org) (CC0) with a place and an opening year from 1825 on,
+  fetched December 30, 2026. Where there is no opening day, the day it was made counts.
+- **How far.** 10 km to either side of the bridge, along the straightest track at each junction,
+  or to where a dated track within 60 m takes over. The length is a guess: the real line went on,
+  but no source here says to where in which year.
+- **Which years.** From the bridge's opening to the present, without the years that have a dated
+  track. A bridge that replaced an older one says nothing about the years before it.
+- **Not covered.** Bridges whose line is gone from today's map, and those without a known year.
+
+To add a bridge, give it a place and an opening year on Wikidata, fetch the table again with
+`uv run --script tools/bakers/rail_bridges.py`, and bake the tiles.
 
 ## New York subway stations
 

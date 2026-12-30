@@ -35,6 +35,9 @@ pub enum Lettering {
     Highway(StreetVoice, HighwayPaint),
 }
 
+/// The corners in a texture of all of it.
+pub(crate) const WHOLE: ([f32; 2], [f32; 2]) = ([0.0; 2], [1.0; 2]);
+
 /// Faces that share a texture, in one mesh.
 #[derive(Default)]
 pub(crate) struct Faces {
@@ -80,11 +83,22 @@ impl Faces {
 
     /// A lettered rectangle of `size` (m) round `middle`, facing `rot`'s x axis.
     fn plate(&mut self, middle: Vec3, rot: Quat, size: [f32; 2], (atlas, cell): (Atlas, u8)) {
+        self.board(middle, rot, size, atlas.uv(cell));
+    }
+
+    /// The same with the texture between `uv`'s two corners.
+    pub(crate) fn board(
+        &mut self,
+        middle: Vec3,
+        rot: Quat,
+        size: [f32; 2],
+        uv: ([f32; 2], [f32; 2]),
+    ) {
         let [w, h] = size.map(|m| m * 0.5);
         // The reader's left is the plate's +z.
         let at = |y: f32, z: f32| middle + rot * Vec3::new(0.0, y, z);
         let corners = [at(h, w), at(h, -w), at(-h, -w), at(-h, w)];
-        self.quad(corners, rot * Vec3::X, atlas.uv(cell));
+        self.quad(corners, rot * Vec3::X, uv);
     }
 }
 

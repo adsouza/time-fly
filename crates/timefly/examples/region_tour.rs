@@ -147,6 +147,9 @@
 //! `--climber=D[,AZ[,K]]` does the same for the `K`th nearest rose or bougainvillea up a house's
 //! wall, `AZ` degrees round from the way out of the wall (default 25).
 //!
+//! `--transformer=D[,AZ[,K]]` does the same for the `K`th nearest transformer on a street's
+//! utility pole, `AZ` degrees round from the way one of its logos faces (default 25).
+//!
 //! `--duck=D[,AZ[,K[,T]]]` does the same for the `K`th nearest party of ducks (`K` may name a
 //! kind instead, `Mallard`, or `Ducklings` or `Bank` for the nearest with some), `AZ` degrees round
 //! from the way its first duck faces (default 60), and holds them as they are at `T` seconds
@@ -3259,7 +3262,7 @@ impl Flotilla {
     }
 }
 
-/// What `--flock`, `--dumpster`, `--climber`, `--kiosk`, `--duck` and `--squirrel` look for.
+/// What `--flock`, `--dumpster`, `--climber`, `--kiosk`, `--transformer`, `--duck` and `--squirrel` look for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Quarry {
     Flock(Option<WireBird>),
@@ -3269,6 +3272,8 @@ enum Quarry {
     Climber(usize),
     /// The nearest LinkNYC kiosk with screens but so many.
     Kiosk(usize),
+    /// The nearest transformer on a street's pole but so many.
+    Transformer(usize),
     /// A party of ducks, and the time (s) it is held at.
     Ducks(Flotilla, f64),
     /// The nearest pod of hippos but so many, and the time (s) it is held at.
@@ -3306,12 +3311,13 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 9] = [
+    const FLAGS: [&str; 10] = [
         "--person=",
         "--flock=",
         "--dumpster=",
         "--climber=",
         "--kiosk=",
+        "--transformer=",
         "--duck=",
         "--hippo=",
         "--monkey=",
@@ -3326,7 +3332,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
              --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], \
-             --kiosk=<metres>[,<degrees>[,<k>]], \
+             --kiosk=<metres>[,<degrees>[,<k>]], --transformer=<metres>[,<degrees>[,<k>]], \
              --person=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
              kind>[,<s>]]] or --hippo, --monkey or \
              --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
@@ -3355,6 +3361,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
         "--climber" => (3, 25.0, nth().map(Quarry::Climber)),
         "--kiosk" => (3, 25.0, nth().map(Quarry::Kiosk)),
+        "--transformer" => (3, 25.0, nth().map(Quarry::Transformer)),
         "--person" => (3, 30.0, nth().map(Quarry::Person)),
         "--duck" => {
             let which = Flotilla::named(raw.get(2).copied().unwrap_or("0"));
@@ -3392,6 +3399,19 @@ fn nearest_sight(seen: impl Iterator<Item = QuarrySight>, k: usize) -> Option<Qu
         info!(found = seen.len(), "region tour quarry");
     }
     seen.into_iter().nth(k)
+}
+
+/// The transformers on the streets' poles, each as one of its logos faces.
+fn hung(survey: &timefly_settlement::survey::Survey) -> impl Iterator<Item = QuarrySight> {
+    use timefly_settlement::street_detail::transformers;
+    use timefly_settlement::survey::CHUNK_M;
+    survey.chunks.iter().flat_map(|(&(cx, cz), chunk)| {
+        let origin = (DVec2::new(cx.into(), cz.into()) + 0.5) * CHUNK_M;
+        transformers(&chunk.street, origin).map(move |(middle, [facing, _])| {
+            let at = middle.as_dvec3() + DVec3::new(origin.x, 0.0, origin.y);
+            (at, Quat::from_rotation_y(facing) * Vec3::X, 0.05)
+        })
+    })
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -3480,6 +3500,10 @@ fn follow_flock(
                     _ => None,
                 });
                 nearest_sight(kiosks, k)
+            }
+            Quarry::Transformer(k) => {
+                let tiles = settled.into_iter().flat_map(|(tiles, _)| tiles.shown());
+                nearest_sight(tiles.flat_map(|(_, tile)| hung(&tile.layout.survey)), k)
             }
             Quarry::Ducks(which, t) => {
                 commands.insert_resource(timefly::HoldDucks(t));
@@ -5866,6 +5890,8 @@ mod tests {
         assert_eq!(flock("--climber=6"), rose);
         let third = (5.0, 40.0, Quarry::Kiosk(2));
         assert_eq!(flock("--kiosk=5,40,2"), third);
+        let first = (3.0, 25.0, Quarry::Transformer(0));
+        assert_eq!(flock("--transformer=3"), first);
         let second = (3.0, 30.0, Quarry::Person(1));
         assert_eq!(flock("--person=3,30,1"), second);
         let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));

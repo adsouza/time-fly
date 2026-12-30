@@ -30,7 +30,7 @@ use timefly_settlement::paving::Laid;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
     ALCOVE_DARK, BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, laid, model,
-    shopfront_signs_meshes, signals,
+    shopfront_signs_meshes, signals, transformer_logos,
 };
 use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
 use timefly_settlement::survey::CHUNK_M;
@@ -452,11 +452,12 @@ fn build(
     let signs = sign_faces(pieces, centre)
         .into_iter()
         .map(|(lettering, mesh)| (Texture::Signs(lettering), mesh));
-    for (texture, mesh) in shop_signs.chain(signs) {
+    let logos = transformer_logos(pieces, centre).map(|mesh| (Texture::Logo, mesh));
+    for (texture, mesh) in shop_signs.chain(signs).chain(logos) {
         let material = drawn
             .sign_materials
             .entry(texture)
-            .or_insert_with(|| sign_material(materials, images.add(texture.image())))
+            .or_insert_with(|| texture.material(materials, images))
             .clone();
         commands.spawn((
             Mesh3d(meshes.add(lower(mesh))),
@@ -500,29 +501,33 @@ fn street_height(pieces: &[Piece]) -> f32 {
         .map_or(0.0, |(low, high)| (low + high) * 0.5)
 }
 
-/// The texture of a kind of lettered sign.
+/// The texture of a kind of lettered sign, or of the power company's logo.
 #[derive(Copy, Clone, PartialEq, Eq, Hash)]
 enum Texture {
     Shops(SignLanguage),
     Signs(Lettering),
+    Logo,
 }
 
 impl Texture {
-    fn image(self) -> Image {
-        match self {
+    fn material(
+        self,
+        materials: &mut Assets<StandardMaterial>,
+        images: &mut Assets<Image>,
+    ) -> Handle<StandardMaterial> {
+        let image = match self {
             Self::Shops(lang) => super::shop_signs::build_sign_atlas(lang),
             Self::Signs(lettering) => super::street_signs::build_atlas(lettering),
-        }
+            Self::Logo => return super::logo::material(materials, images),
+        };
+        materials.add(sign_look(images.add(image)))
     }
 }
 
 /// What a lettered sign is drawn in. Its light in the shade takes its own colours too: a plain
 /// grey one hid the letters on every wall turned from the sun.
-fn sign_material(
-    materials: &mut Assets<StandardMaterial>,
-    texture: Handle<Image>,
-) -> Handle<StandardMaterial> {
-    materials.add(StandardMaterial {
+pub(super) fn sign_look(texture: Handle<Image>) -> StandardMaterial {
+    StandardMaterial {
         base_color: Color::WHITE,
         base_color_texture: Some(texture.clone()),
         emissive: crate::scene::shade_floor_emissive(Color::WHITE),
@@ -530,7 +535,7 @@ fn sign_material(
         perceptual_roughness: 0.78,
         reflectance: 0.2,
         ..default()
-    })
+    }
 }
 
 #[cfg(test)]
@@ -541,10 +546,8 @@ mod tests {
 
     #[test]
     fn a_signs_letters_show_in_the_shade() {
-        let mut materials = Assets::<StandardMaterial>::default();
         let texture = Assets::<Image>::default().add(Image::default());
-        let sign = sign_material(&mut materials, texture.clone());
-        let sign = materials.get(&sign).expect("the material");
+        let sign = sign_look(texture.clone());
         assert_eq!(sign.emissive_texture, Some(texture));
         assert_eq!(sign.base_color_texture, sign.emissive_texture);
     }

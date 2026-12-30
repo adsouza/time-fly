@@ -155,8 +155,8 @@ pub fn low_altitude_max_look_pitch_deg(agl_m: f64) -> f64 {
 
 /// The baseline look-down pitch (degrees in `[0°, 90°]`) for level and ascending forward
 /// cruising (and level reversing) at `agl_m`: `0°` directly behind at and below
-/// [`CHASE_LEVEL_BEHIND_MAX_AGL_M`] (10 km), `90°` directly overhead at and above
-/// [`CHASE_OVERHEAD_MIN_AGL_M`] (25 km), and smoothly blended with `smoothstep` between them in
+/// [`CHASE_LEVEL_BEHIND_MAX_AGL_M`] (100 m), `90°` directly overhead at and above
+/// [`CHASE_OVERHEAD_MIN_AGL_M`] (800 m), and smoothly blended with `smoothstep` between them in
 /// both directions.
 pub fn level_look_pitch_deg(agl_m: f64) -> f64 {
     if !agl_m.is_finite() {
@@ -178,8 +178,8 @@ pub fn level_look_pitch_deg(agl_m: f64) -> f64 {
 ///   `None` (hold angle).
 /// - Cruising forward (`forward > 0`), level or ascending (`vertical >= -EPS`), or reversing at
 ///   constant altitude (`forward < 0 && |vertical| <= EPS`):
-///   `Some(level_look_pitch_deg(agl_m))` (`0°` behind at and below 10 km, smoothly swinging to
-///   `90°` overhead between 10 km and 25 km, `90°` overhead at and above 25 km).
+///   `Some(level_look_pitch_deg(agl_m))` (`0°` behind at and below 100 m, smoothly swinging to
+///   `90°` overhead between 100 m and 800 m, `90°` overhead at and above 800 m).
 /// - Cruising forward (`forward > 0`), descending (`vertical < -EPS`):
 ///   `(-vertical).atan2(forward).to_degrees()`, capped by [`low_altitude_max_look_pitch_deg`]
 ///   below 25 m AGL so it smoothly levels out to `0°` by 10 m AGL.
@@ -370,33 +370,36 @@ mod tests {
 
     #[test]
     fn motion_look_pitch_covers_all_flight_directions() {
-        let low = 2_000.0;
+        let low = 80.0;
+        let mid = 0.5 * (CHASE_LEVEL_BEHIND_MAX_AGL_M + CHASE_OVERHEAD_MIN_AGL_M);
         // Hovering and near-zero motion hold the last angle at any altitude.
-        for agl in [50.0, low, 17_500.0, 30_000.0] {
+        for agl in [50.0, low, mid, 30_000.0] {
             assert_eq!(motion_look_pitch_deg(agl, 0.0, 0.0), None);
             assert_eq!(motion_look_pitch_deg(agl, 1e-5, -1e-5), None);
             assert_eq!(motion_look_pitch_deg(agl, f64::NAN, 1.0), None);
             assert_eq!(motion_look_pitch_deg(agl, 1.0, f64::INFINITY), None);
         }
 
-        // Cruising forward (level or ascending) and level reversing: 0° at and below 10 km,
-        // smoothly swinging to 90° between 10 km and 25 km, 90° at and above 25 km.
+        // Cruising forward (level or ascending) and level reversing: 0° at and below 100 m,
+        // smoothly swinging to 90° between 100 m and 800 m, 90° at and above 800 m.
         for agl in [0.0, 50.0, low, CHASE_LEVEL_BEHIND_MAX_AGL_M] {
             assert_eq!(motion_look_pitch_deg(agl, 10.0, 0.0), Some(0.0), "{agl}");
             assert_eq!(motion_look_pitch_deg(agl, 10.0, 10.0), Some(0.0), "{agl}");
             assert_eq!(motion_look_pitch_deg(agl, -10.0, 0.0), Some(0.0), "{agl}");
         }
         assert!(
-            (motion_look_pitch_deg(17_500.0, 10.0, 0.0).unwrap() - 45.0).abs() < 1e-9,
-            "midpoint of 10 km..25 km"
+            (motion_look_pitch_deg(mid, 10.0, 0.0).unwrap() - 45.0).abs() < 1e-9,
+            "midpoint of 100 m..800 m"
         );
         assert!(
-            (motion_look_pitch_deg(17_500.0, 10.0, 10.0).unwrap() - 45.0).abs() < 1e-9,
+            (motion_look_pitch_deg(mid, 10.0, 10.0).unwrap() - 45.0).abs() < 1e-9,
             "midpoint while cruising + ascending"
         );
         let mut prev = 0.0;
         for step in 0..=150 {
-            let agl = CHASE_LEVEL_BEHIND_MAX_AGL_M + f64::from(step) * 100.0;
+            let agl = CHASE_LEVEL_BEHIND_MAX_AGL_M
+                + (CHASE_OVERHEAD_MIN_AGL_M - CHASE_LEVEL_BEHIND_MAX_AGL_M) * f64::from(step)
+                    / 150.0;
             let pitch = motion_look_pitch_deg(agl, 10.0, 0.0).unwrap();
             assert!(
                 pitch >= prev - 1e-12 && pitch <= 90.0 + 1e-12,
@@ -407,7 +410,7 @@ mod tests {
             prev = pitch;
         }
         assert!((prev - 90.0).abs() < 1e-9);
-        for agl in [CHASE_OVERHEAD_MIN_AGL_M, 60_000.0, 300_000.0] {
+        for agl in [CHASE_OVERHEAD_MIN_AGL_M, 2_000.0, 17_500.0, 300_000.0] {
             assert_eq!(motion_look_pitch_deg(agl, 10.0, 0.0), Some(90.0), "{agl}");
             assert_eq!(motion_look_pitch_deg(agl, 10.0, 10.0), Some(90.0), "{agl}");
             assert_eq!(motion_look_pitch_deg(agl, -10.0, 0.0), Some(90.0), "{agl}");
@@ -419,8 +422,8 @@ mod tests {
             CHASE_LOW_OVERHEAD_MIN_AGL_M,
             50.0,
             low,
+            mid,
             17_500.0,
-            30_000.0,
             200_000.0,
         ] {
             // Cruising forward and descending: along velocity direction.
