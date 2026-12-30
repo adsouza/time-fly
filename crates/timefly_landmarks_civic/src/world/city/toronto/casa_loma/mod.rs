@@ -22,6 +22,8 @@ use super::super::galleries::*;
 use super::*;
 use crate::interiors::{deco_box, solid_box};
 use dress::*;
+// Its own, not the galleries'.
+use dress::{daylight, lamp};
 
 /// Credit Valley sandstone, the cast stone round the windows and on the battlements, red tiles.
 const SANDSTONE: Colour = [142, 138, 130];
