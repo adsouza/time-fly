@@ -24,7 +24,7 @@ A new group of building windows goes after the old cities in `MODEL_FILES`, so t
 
 ## Metro downtowns
 
-Street packs 9224–9520 (18.7 MB) hold the 1,767 tiles that the 56 [metro downtown surveys](../../buildings/modern/README.md#metro-downtowns) add, for 62,228 tiles in all. Packs 9584–9590 (0.29 MB) hold the 14 tiles that the square round [Betsy Head Pool](../../buildings/modern/README.md#brownsville-and-east-new-york) adds, made the same way, and packs 9591–9611 (1.04 MB) the 43 tiles of [Riyadh, Surabaya and Bengaluru](../../buildings/modern/README.md#riyadh-surabaya-and-bengaluru), for 62,285. Packs 9613–9627 (1.00 MB) hold the 264 tiles round six [military bases](../../buildings/modern/README.md#military-bases), made the same way, for 62,549. Packs 9631–9639 (0.61 MB) hold the 235 tiles round four [Irish castles](../../buildings/modern/README.md#irish-castles), made the same way, for 62,784. Packs 9640–9645 hold the 50 tiles round [West Edmonton Mall](../../buildings/modern/README.md#west-edmonton), made the same way, for 62,834. Their signals, crossings and bus stops come from the infrastructure of Overture's `2026-11-18.0` base theme. No Overpass server answered, so they have no sidewalk, cycleway or one-way tags: a wide enough urban street gets the untagged rule's sidewalk, and no cycle lanes are drawn. The road and rail clearances were solved within 20 km of each square and spliced into the shipped tables up to 1.5 km outside it.
+Street packs 9224–9520 (18.7 MB) hold the 1,767 tiles that the 56 [metro downtown surveys](../../buildings/modern/README.md#metro-downtowns) add, for 62,228 tiles in all. Packs 9584–9590 (0.29 MB) hold the 14 tiles that the square round [Betsy Head Pool](../../buildings/modern/README.md#brownsville-and-east-new-york) adds, made the same way, and packs 9591–9611 (1.04 MB) the 43 tiles of [Riyadh, Surabaya and Bengaluru](../../buildings/modern/README.md#riyadh-surabaya-and-bengaluru), for 62,285. Packs 9613–9627 (1.00 MB) hold the 264 tiles round six [military bases](../../buildings/modern/README.md#military-bases), made the same way, for 62,549. Packs 9631–9639 (0.61 MB) hold the 235 tiles round four [Irish castles](../../buildings/modern/README.md#irish-castles), made the same way, for 62,784. Packs 9640–9645 hold the 50 tiles round [West Edmonton Mall](../../buildings/modern/README.md#west-edmonton), made the same way, for 62,834. Packs 9646–9651 hold the 35 tiles round [LaSalle and Kahnawake](../../buildings/modern/README.md#lasalle-and-kahnawake), made the same way, for 62,869. Their signals, crossings and bus stops come from the infrastructure of Overture's `2026-11-18.0` base theme. No Overpass server answered, so they have no sidewalk, cycleway or one-way tags: a wide enough urban street gets the untagged rule's sidewalk, and no cycle lanes are drawn. The road and rail clearances were solved within 20 km of each square and spliced into the shipped tables up to 1.5 km outside it.
 
 Santander had only its streets until its buildings were surveyed. Its row says `every_way` now, and the alleys, footpaths and steps of its four tiles are in street packs 9222–9223, so that the packs already published keep their bytes. A new bake of the streets puts them with the rest.
 
@@ -53,6 +53,28 @@ The map tiles say only whether a street is paved. [stone-streets.bin](stone-stre
 The game draws these in stone at the Present, and before it wherever they stand. What stone, and what the pavements beside them are laid with, goes by country, city and age: [paving.rs](../../../crates/timefly_core/src/settlement/city/paving.rs) has the rules and sources.
 
 © OpenStreetMap contributors, by way of [Overture Maps](https://overturemaps.org/), ODbL.
+
+## Bridges with a known opening year
+
+Before the Present the game draws today's bridges only where that is a fair guess: over water between built banks from 1960, and up to 80 m long before that. Longer ones of a known year now stand from that year on. [bridges.json](../bridges.json) holds 4,201 of them, and 211 of no known year that stand at the Present only. [bridges.csv](../bridges.csv) names them.
+
+[bake_dated_bridges.py](../../../tools/bakers/bake_dated_bridges.py) takes every bridge of Wikidata with a place and an opening year that lies within 15 km of a town of 50,000 people, 30 km of a city of a million or 45 km of one of five million, and that carries a road, a street or a path. Railway bridges stay with the [railways](../../railways/). It finds each one's deck in the street packs and follows it from bank to bank, with 120 m of the road at either end. Two carriageways are two decks. A bridge shorter than 80 m stays with the guess, and so does one that the map shows less than a third of, unless that is 600 m or more. A year is left out when the bridge has a model of its own then, or when OpenHistoricalMap has a dated bridge in its place at that stop of the time slider.
+
+About half the bridges lie outside the mapped street tiles (Nanjing, Quebec, Saratov and Palembang among them). Their lines come from the same OpenFreeMap tiles, and they stand at the Present too, with no other street round them. There a bridge of 300 m or more is drawn even if Wikidata has no opening year for it, at the Present alone (Khabarovsk, the Wakato Bridge in Kitakyushu). Before that nothing says whether it stood.
+
+- **Years.** The day of opening counts before the day of building. When Wikidata has one item for a bridge and another for the one before it at the same place, both share today's line and width.
+- **Height.** A deck on the street packs keeps their height. Outside them a deck rises to the clearance Wikidata gives, or by a guess: 10 m from 400 m of length and 15 m from 1 km. No deck rises more than 45 m.
+- **Look.** Each is a plain deck, like the map's other bridges. Arches, towers and cables need a [landmark model](../../landmarks/).
+
+Some bridges are still missing because the map has no deck near their place: the Vincent Thomas Bridge in Los Angeles, for one, and the Antonivka Road Bridge near Kherson, destroyed in 2022.
+
+To add a bridge, give it a place and an opening year on Wikidata, then run the script with an empty cache folder. Run it again whenever street packs with bridges are baked again.
+
+Bridges, years and clearances: [Wikidata](https://www.wikidata.org) (CC0), fetched December 30, 2026. Lines © OpenStreetMap contributors, ODbL.
+
+```sh
+uv run --script tools/bakers/bake_dated_bridges.py /tmp/timefly-bridges
+```
 
 ## Modern road frames
 

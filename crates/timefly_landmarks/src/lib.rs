@@ -103,6 +103,9 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
                 "crossing-maputo" => [[-1536., 6.], [1426., -425.]],
                 "crossing-erasmus" => [[-401., 0.], [401., 0.]],
                 "crossing-sea-cliff" => [[-224., 0.], [224., 0.]],
+                "crossing-montreal-jacques-cartier" => [[-1555., -163.], [1555., -165.]],
+                "crossing-montreal-champlain" => [[-1810., 0.], [1810., 10.]],
+                "crossing-montreal-mercier" => [[-1235., -93.], [1232., 236.]],
                 "crossing-jk" => [[-600., 0.], [600., 0.]],
                 _ => [[-reach, 0.], [reach, 0.]],
             };

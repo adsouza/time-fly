@@ -996,7 +996,8 @@ impl Inputs {
     }
 
     /// Resolve the sparse reconstructions last. Both OHM and dated
-    /// OSM take priority, including when no other road frame loaded.
+    /// OSM take priority, including when no other road frame loaded. At the Present these are the
+    /// bridges outside today's street tiles, which draw the rest.
     fn finish_roads(
         &mut self,
         source: &SettlementSource,
@@ -1005,8 +1006,9 @@ impl Inputs {
     ) {
         if !self.approaches.is_empty() {
             let prior = survey.ground.clone();
+            let present = source.grid.spec.snapshot.date() == YearCe::PRESENT;
             for road in self.approaches.drain(..) {
-                road.project(source, key, survey, &mut self.roads, false, Some(&prior));
+                road.project(source, key, survey, &mut self.roads, present, Some(&prior));
             }
         }
         self.roads.step(source, key, survey);
