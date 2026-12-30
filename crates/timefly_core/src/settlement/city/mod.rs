@@ -17,6 +17,7 @@
 pub mod alexandria;
 pub mod badgir;
 pub mod bike_racks;
+pub mod books;
 pub mod building_uses;
 pub mod cairo;
 pub mod civic;

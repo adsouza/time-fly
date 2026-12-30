@@ -71,6 +71,16 @@ pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     quad_height_m(grid, x_m, z_m, detail::FINEST_QUAD_M)
 }
 
+/// The fields' own ground, with none of the shapes laid over it.
+pub fn fields_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
+    let hi = sample_clamped(&grid.inner, x_m, z_m);
+    let s = blend_weight(grid, x_m, z_m);
+    if s <= 0.0 {
+        return hi;
+    }
+    hi + (sample_clamped(&grid.apron, x_m, z_m) - hi) * s
+}
+
 /// [`blended_height_m`] as quads `quad_m` wide draw it: only the banks of rivers narrower than a
 /// quad or two differ ([`river_bank`]).
 pub fn quad_height_m(grid: &RegionGrid, x_m: f64, z_m: f64, quad_m: f32) -> f32 {

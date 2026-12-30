@@ -1553,6 +1553,63 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 - Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
   beside it, and a few older ones made for the museum.
 
+### Central Park
+
+**The hills and the bare rock** (owner's request, 2026-12-30) are baked into `central_park_ground.bin` by
+[`bake_park_ground.py`](../../tools/bakers/bake_park_ground.py) from the USGS laser survey.
+[`park_ground.rs`](../../crates/timefly_core/src/landmarks/park_ground.rs) reads it. The region lays the hills over the
+park's level pad while there is a park, as a land patch, the kind San Francisco's hills use, so everything the game puts
+on the ground stands on them. The park's model draws the rocks
+([`park_rocks.rs`](../../crates/timefly_landmarks_art/src/park_rocks.rs)). A landmark inside the park with a `pad` stands
+as high as the hills are, on average, under its `rect`. One with a `cut_m` stands that far under the park's level instead,
+which is where its waters are.
+
+**Belvedere Castle (rank 2220)** (owner's question, 2026-12-30) is in
+[`world/belvedere/`](../../crates/timefly_landmarks_castles/src/world/belvedere/mod.rs), with Vista Rock under it. The
+rock's surveyed ground is [`sites/vista-rock.json`](sites/vista-rock.json), and
+[`vista_rock.rs`](../../crates/timefly_core/src/landmarks/vista_rock.rs) tells the park's trees how high to stand on it
+and which of them to leave out.
+
+**The park's other sights (ranks from 2221)** (owner's request, 2026-12-30) are the group `central-park-sights`, in
+[`world/central_park/`](../../crates/timefly_landmarks_civic/src/world/central_park/mod.rs). The park's trees keep off the ground of each
+([`park_trees.rs`](../../crates/timefly_core/src/landmarks/park_trees.rs)), and so do its mapped footpaths
+([`sights.rs`](../../crates/timefly_settlement/src/roads/sights.rs)), because the models lay their own.
+
+- Bethesda Terrace and Fountain
+  ([`bethesda.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/bethesda.rs)): the arcade is open from
+  the Mall's stair to the plaza. It stands `cut_m` under the park's level, so its plaza lies at the Lake.
+- Bow Bridge and Gapstow Bridge
+  ([`bridges.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/bridges.rs)): only a metre of the bed
+  under the middle is their own pad (`clear_m`). Their models carry banks down to the hills at both ends.
+- The Mall and the Naumburg Bandshell
+  ([`mall.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/mall.rs)). The elms are trees of the park
+  ([`park_mall.rs`](../../crates/timefly_core/src/landmarks/park_mall.rs)) with broader crowns than the rest. Today's
+  artists and craft sellers are in
+  [`stalls.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/stalls.rs).
+- Cleopatra's Needle ([`obelisk.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/obelisk.rs)).
+- Strawberry Fields ([`imagine.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/imagine.rs)).
+- Alice in Wonderland and Balto
+  ([`statues.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/statues.rs)).
+- The Carousel ([`carousel.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/carousel.rs)).
+- Wollman Rink ([`rink.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/rink.rs)).
+- The Delacorte Theater ([`theater.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/theater.rs)).
+- The Loeb Boathouse ([`boathouse.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/boathouse.rs)).
+- Tavern on the Green ([`tavern.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/tavern.rs)).
+- The Arsenal ([`arsenal.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/arsenal.rs)) and the zoo
+  ([`zoo.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/zoo.rs)), with the Delacorte Clock.
+- The Conservatory Garden and the Shakespeare Garden with the Swedish Cottage
+  ([`gardens.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/gardens.rs)). The Shakespeare Garden is
+  part of its model on Vista Rock's slope, at the heights of `vista_rock.rs`.
+- Heckscher Playground ([`playground.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/playground.rs)).
+  Umpire Rock is one of the park's own rocks.
+- The horse carriages by Grand Army Plaza
+  ([`carriages.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/carriages.rs)).
+- The Blockhouse of 1814
+  ([`blockhouse.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/blockhouse.rs)). It has the castle
+  icon.
+- Seneca Village ([`village.rs`](../../crates/timefly_landmarks_civic/src/world/central_park/village.rs)), which is
+  gone from 1858, before the park is laid out.
+
 ### Ireland
 
 **Castles and the Rock of Cashel (ranks 2170 to 2174)** (owner's request, 2026-12-29) are in

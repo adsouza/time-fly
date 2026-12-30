@@ -24,7 +24,10 @@ fn architecture_stages_fit_their_sites() {
         }
         tested.insert(e.rank);
         assert!(standing_at(e, (e.stages[0].from - 1).age()).is_none());
-        let [l, w] = e.footprint.rect.map(|v| v as f32);
+        // Vista Rock goes on past its footprint, over ground that the park levels: a footprint as
+        // large as the rock would fill in the pond at its foot.
+        let past = if e.id == "belvedere-castle" { 31. } else { 0. };
+        let [l, w] = e.footprint.rect.map(|v| v as f32 + 2. * past);
         let mine = super::mouth(&e.id).is_some();
         for stage in &e.stages {
             if !stage.state.has_footprint() {
@@ -76,7 +79,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1627);
+    assert_eq!(tested.len(), 1650);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {

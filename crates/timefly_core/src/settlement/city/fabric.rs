@@ -836,7 +836,40 @@ const GAP_FACTOR: u32 = 10;
 /// the density its own outline had then ([`super::footprint::density_per_ha`]). Montreal's Plateau
 /// and Rosemont stood as detached houses on lawns in 1991, and the city looked smaller than in
 /// 1929 (Tony, 2026-12-30).
-fn before_suburbs(fp: &CityFootprint, districts: &[([i32; 2], District)]) -> BTreeSet<[i32; 2]> {
+///
+/// Found once a footprint and kept with it: each tile of a region asks for all of them, and
+/// walking a big city's cells again made Lower Manhattan's tiles take three times as long.
+fn before_suburbs<'a>(
+    fp: &'a CityFootprint,
+    districts: &[([i32; 2], District)],
+) -> &'a BTreeSet<[i32; 2]> {
+    fp.before_suburbs
+        .0
+        .get_or_init(|| find_before_suburbs(fp, districts))
+}
+
+/// What [`before_suburbs`] found of a footprint. A copy starts without it, as its cells may be
+/// changed.
+#[derive(Debug, Default)]
+pub struct BeforeSuburbs(std::sync::OnceLock<BTreeSet<[i32; 2]>>);
+
+impl Clone for BeforeSuburbs {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+/// It follows from the footprint's other fields.
+impl PartialEq for BeforeSuburbs {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+fn find_before_suburbs(
+    fp: &CityFootprint,
+    districts: &[([i32; 2], District)],
+) -> BTreeSet<[i32; 2]> {
     let point = render_to_geo(RenderDir(fp.frame.center)).0;
     let near = (SAME_CITY_KM / crate::geo::EARTH_RADIUS_KM).cos();
     let people = crate::settlement::recorded::shipped_cities()

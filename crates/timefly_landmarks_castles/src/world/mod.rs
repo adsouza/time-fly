@@ -23,6 +23,7 @@ use std::ops::{Deref, DerefMut};
 mod alamut;
 mod beaufort;
 mod belem;
+mod belvedere;
 mod forts;
 mod france;
 mod garrisons;
@@ -438,6 +439,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| gulf_forts::build(s, id))
         .or_else(|| garrisons::build(s, id))
         .or_else(|| ireland::build(s, id))
+        .or_else(|| belvedere::build(s, id))
 }
 
 pub fn build_direct(

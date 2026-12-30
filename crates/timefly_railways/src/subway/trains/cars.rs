@@ -2,6 +2,8 @@
 //! lit inside with its seats, poles and cards, and what hangs under the floor.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::deep_time::CalendarYear;
+use timefly_core::settlement::city::books::{Binding, Print};
 use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_core::transport::subway::City;
 use timefly_core::transport::subway::trains::{FLOOR_M, Stock};
@@ -57,6 +59,11 @@ pub fn fleet(stock: Stock, era: Era) -> Fleet {
 /// Who prints the newspapers that people read on the trains of `stock`.
 pub fn press(stock: Stock) -> StreetVoice {
     riders::press(Shape::of(stock).city())
+}
+
+/// The sheet of the covers of the books that people read on the trains of `stock` in `year`.
+pub fn covers(stock: Stock, year: CalendarYear) -> Print {
+    Print::Covers(press(stock), Binding::of(year.into()))
 }
 
 /// The signs of a train on `route`, on the cars that have any: the letters of the city's own
@@ -317,6 +324,7 @@ impl Works {
             ads: ads.mesh(),
             papers: readers.papers.mesh(),
             words: readers.words.mesh(),
+            covers: readers.covers.mesh(),
             riders: readers.bodies.mesh(),
             heads: readers.heads,
             shut: leaves(&[1.0, -1.0]),

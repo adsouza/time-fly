@@ -1525,10 +1525,12 @@ pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {
 /// rock.
 pub fn beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
     // A coast that records no ground is painted as sand.
-    beach(grid, x, z, SAND_M) && {
-        let ground = shore_ground(grid, x, z);
-        ground.sand >= ground.shingle + ground.rock
-    }
+    beach(grid, x, z, SAND_M) && mostly_sand(grid, x, z)
+}
+
+fn mostly_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let ground = shore_ground(grid, x, z);
+    ground.sand >= ground.shingle + ground.rock
 }
 
 /// Low, gently sloping shingle of the sea's shore, for close-up pebbles.
@@ -1554,12 +1556,18 @@ const SHINGLE_M: [f32; 2] = [-0.6, 4.0];
 
 /// A gently sloping strip of the sea's shore, between the heights `low` and `top` (m). Require a majority
 /// coastal footprint so the scatter stays inside the terrain paint's shore band.
-fn beach(grid: &RegionGrid, x: f64, z: f64, [low, top]: [f32; 2]) -> bool {
+fn beach(grid: &RegionGrid, x: f64, z: f64, band: [f32; 2]) -> bool {
+    shore_share(grid, x, z) >= 0.251 && gentle_shore(grid, x, z, band)
+}
+
+/// How much of the ground round local `(x, z)` its texels take for the sea's shore, up to a half.
+fn shore_share(grid: &RegionGrid, x: f64, z: f64) -> f32 {
+    blended_byte(grid, x, z, |f, i| f.surface()[i][3] & SURFACE_SHORE)
+}
+
+fn gentle_shore(grid: &RegionGrid, x: f64, z: f64, [low, top]: [f32; 2]) -> bool {
     let h = blended_height_m(grid, x, z);
-    if !(low..top).contains(&h)
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][3] & SURFACE_SHORE) < 0.251
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.01
-    {
+    if !(low..top).contains(&h) || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.01 {
         return false;
     }
     let water = blended_water(grid, x, z);
@@ -1573,7 +1581,20 @@ fn beach(grid: &RegionGrid, x: f64, z: f64, [low, top]: [f32; 2]) -> bool {
 
 /// Dry, ice-free, non-mangrove sandy sea beach outside the swash zone and polar biomes.
 pub fn dry_beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
-    if !beach_sand(grid, x, z) || swash_crest_m(grid, x, z) > 0.0 {
+    beach_sand(grid, x, z) && dry_and_open(grid, x, z)
+}
+
+/// [`dry_beach_sand`] as far as any texel of the shore reaches: a narrow beach before a town can
+/// have most of its texels inland or at sea.
+pub fn sandy_waterfront(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    shore_share(grid, x, z) > 0.0
+        && gentle_shore(grid, x, z, SAND_M)
+        && mostly_sand(grid, x, z)
+        && dry_and_open(grid, x, z)
+}
+
+fn dry_and_open(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    if swash_crest_m(grid, x, z) > 0.0 {
         return false;
     }
     if blended_byte(grid, x, z, |f, i| {
@@ -1582,11 +1603,16 @@ pub fn dry_beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
     {
         return false;
     }
-    let (f, i) = pick_texel(grid, x, z, 0);
     !matches!(
-        BiomeClass::from_u8(f.surface()[i][0]),
+        biome_at(grid, x, z),
         Some(BiomeClass::Tundra | BiomeClass::IceCap)
     )
+}
+
+/// The biome of the ground at local `(x, z)`.
+pub fn biome_at(grid: &RegionGrid, x: f64, z: f64) -> Option<BiomeClass> {
+    let (f, i) = pick_texel(grid, x, z, 0);
+    BiomeClass::from_u8(f.surface()[i][0])
 }
 
 #[cfg(any(test, feature = "test-tables"))]

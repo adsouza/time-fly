@@ -106,6 +106,11 @@ const DRAWN_FROM_SURVEYS: [&str; 26] = [
     "w198840796",
 ];
 
+/// The two halves of the old Receiving Reservoir in Central Park, which the park's own model digs to
+/// its mapped shore. Here they fell on two or three texels, which flooded the lawns, the 79th Street
+/// road and Vista Rock's foot round them.
+const DUG_BY_THE_PARK: [&str; 2] = ["w198423038", "w198423039"];
+
 const LIMIT: f64 = REGION_SIZE_M / 2.0 + 2000.;
 impl Frame {
     fn meets(&self, lat: f64, lon: f64, year: YearCe) -> bool {
@@ -166,7 +171,9 @@ fn clip(a: DVec2, b: DVec2) -> Option<(DVec2, DVec2)> {
 impl Waterways {
     fn insert(&mut self, row: Row, spec: &RegionSpec) {
         let Row(id, kind, start, end, width, form, coords, level, boat_denied) = row;
-        let left_out = BRIDGE_MAINS.iter().chain(&DRAWN_FROM_SURVEYS);
+        let left_out = (BRIDGE_MAINS.iter())
+            .chain(&DRAWN_FROM_SURVEYS)
+            .chain(&DUG_BY_THE_PARK);
         if !(start..end).contains(&spec.snapshot.date()) || left_out.into_iter().any(|o| *o == id) {
             return;
         }
@@ -368,6 +375,15 @@ mod tests {
         let spec = at(40.8424, -73.9334, 2026.);
         let near = |p: &canals::Piece| p.points.iter().any(|p| p.length() < 1000.);
         assert!(!for_region(&spec).canals.iter().any(near));
+    }
+
+    #[test]
+    fn central_parks_old_reservoir_is_left_to_the_parks_own_model() {
+        let spec = at(40.7808, -73.9675, 1900.);
+        let water = for_region(&spec);
+        let over = |p: &Pool| p.reservoir && p.rings.iter().flatten().any(|p| p.length() < 300.);
+        assert!(!water.pools.iter().any(over));
+        assert!(!crate::landmarks::pools::for_region(&spec).is_empty());
     }
 
     #[test]

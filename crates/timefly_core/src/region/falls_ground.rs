@@ -15,9 +15,9 @@
 //! whatever the texels hold.
 //!
 //! **Hilly cities.** A patch of [`FallsPatch::land`] holds a city's hills
-//! ([`crate::city_ground`]) and no water. Each of its nodes has the share of the ground it takes in
-//! place of a water: all of it inland, none on the shore and the lakes, where the ground and the
-//! water stay the fields' own.
+//! ([`crate::city_ground`]), or Central Park's ([`crate::landmarks::park_ground`]), and no water.
+//! Each of its nodes has the share of the ground it takes in place of a water: all of it inland,
+//! none on the shore and the lakes, where the ground and the water stay the fields' own.
 
 use super::grid::NO_WATER_DROP_M;
 use super::grid_codec::{GridDecodeError, Reader, Writer};

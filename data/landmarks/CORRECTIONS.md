@@ -3140,6 +3140,55 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The garden lies at the street's level, where the real one is sunk two feet. The gate is Hector Guimard's of about 1900, which has stood there since 1958. The cloaked writer is after Rodin's Balzac and the bather after Maillol's The River, both as dragonflies. The museum's later sculptures are by artists too recent to parody, so none is drawn.
 * All pictures are the game's parodies, each of an original of 1930 or before, so all hang from the first stage on. Six are after works the museum holds, and so is Starry Flight. The others are after painters it holds, not always after its own works. Only artists who died over 70 years ago are parodied.
 
+### Belvedere Castle, New York (rank 2220)
+
+* Owner report, 2026-12-30: "Is belvedere castle in central Park properly depicted?" It wasn't there at all, and the ground under it was level.
+* Vista Rock is part of the model, because the game levels all of Central Park. Its shape is the USGS laser survey's of 2013 to 2014, in steps of 2 m. It fades out at its edges to meet the level park, so its outer slopes are gentler or steeper than the real ones. The park's trees stand on it, but for four that would stand in the castle, on its steps or in the road.
+* The rock runs on 31 m past the entry's `rect`, to the north. A `rect` over all of it would fill in Turtle Pond.
+* The rock's shape is today's at every stop.
+* The tunnel of the 79th Street road is there, 40 m long. Its arch and the walls at its mouths are guesses, and the road in it is a plain one.
+* The Receiving Reservoir of 1842 to 1931 came right up to the rock. It is drawn as the two basins OpenHistoricalMap maps; the old rectangle would have cut into the castle. Their depth (5 m) and stone edge are a guess.
+* The heights come from the laser survey, and the outline from the city's survey of its buildings. The windows, the turrets and the tower's gables follow photographs of all sides.
+* The years between which things changed are partly guesses. The wooden pavilions were up by 1871 and rotted "by the turn of the century"; an old photograph shows the terrace without them. They are gone from 1899 here. The tower lost its pointed roof for the weather station in 1919. The castle stands empty from 1962 here; the sources say "the early 1960s".
+* The look of the weather station's instruments, and where they stood, are guesses, and so are the weeds and the painted names of 1974.
+* The first wooden tower, taken down in 1872, isn't drawn, because no stop shows it.
+* Nobody can go into the castle, and its flag is today's fifty stars at every stop.
+
+### Central Park's hills and rocks
+
+* Owner request, 2026-12-30: "You can build everything you listed", which began with the park's hills and rock outcrops. The game drew the whole park level.
+* The park still has one level for its lakes and the streets round it, though the real ground falls by some 40 m from end to end. The hills are how high the ground stands over the low ground within 120 m of it, so they have the right shape but not the right height over the sea.
+* Round Bethesda Terrace the hills are measured from the Lake, because the terrace joins the two levels. This fades out between 110 and 260 m from it.
+* The hills fade out at the park's edge and near every water it has had. Real slopes that run down to a shore or to the park's wall are gentler here. The sunken roads across the park are filled in.
+* The 108 rocks are the ones OpenStreetMap maps, with the survey's shape in steps of 2 m. Each is moved up or down, and tilted a little, to sit on the hills. The small faces on them are made up.
+* The ground is today's at every stop. The hills appear with the park, in 1858; before that the land is level.
+* 23 of the park's 17,996 trees stood on a rock and are left out.
+
+### Central Park's sights
+
+* Owner request, 2026-12-30: "You can build everything you listed as separate commits and merge it all as 1 PR in the end." The places and outlines come from OpenStreetMap, and the heights from the laser survey of 2013 to 2014. What follows is what they don't tell.
+* Bethesda Terrace: the plan and heights are surveyed. The carving, the arcade's inside, the banners and the bronzes' poses are made up from photographs. The year the fountain ran dry (1970) is a guess; it was dry through the 1970s.
+* Bow Bridge: the year its urns went (1925) is a guess; they were gone by the 1920s. The pattern of its railing is simpler than the real one.
+* Gapstow Bridge: the wooden bridge of 1874 is drawn from its description, and the vines on the stone one are made up.
+* The Mall: the elms stand in even rows on the four lines the survey shows, though real ones have gaps. They have the same size at every stop, also in 1900 when they were some 40 years old. The bandstand's colours, the bronzes' poses and the lamps' places are made up. The artists' and craft stalls stand there from the stage of 2020 only: sales of art without a licence are free since the Bery case of 1996, and no source was found for stalls at the stop of 1991. Where each stands, its goods and its customers are made up, but they keep to the city's rules for size and for distance from monuments.
+* Naumburg Bandshell: how dark its stone was from 1970 to 2021 is a guess.
+* Cleopatra's Needle: its signs are cut in the right columns, but they are not the real text. It is not drawn in Alexandria, where it stood before 1880.
+* Strawberry Fields: only the round place with the mosaic is drawn. The mosaic has fewer rays than the real one.
+* Alice and Balto: the bronzes are simple shapes in the poses of the real ones. The shape of Balto's rock is made up.
+* Carousel: one pavilion stands for the three of 1871, 1912 and 1924, and its look is made up.
+* Wollman Rink: the house of the rebuilding of 1986 also stands for the first one of 1950. It has ice in summer too, though the real one becomes a pickleball court.
+* Delacorte Theater: the set on its stage is made up, and changes every summer in life.
+* Loeb Boathouse: Vaux's boathouse of 1874 is put at the same spot, which is a guess, and stands at 1950 though it may have gone earlier.
+* Tavern on the Green: the roofs and walls follow the survey. The Crystal Room's shape is made up from descriptions.
+* The Arsenal: its walls are surveyed. Its windows and crenels are made up.
+* Central Park Zoo: the menagerie of 1864 is wholly a guess. The houses of 1934 stand in the right places round the pool, but their fronts are made up. The clock has six animals of simple shape.
+* Conservatory Garden: the beds and hedges follow the map. The glass houses of 1899 have a made-up plan. The crabapples and tulips bloom at the same time and all year. The Untermyer fountain stands from 1937, though it came in 1947.
+* Shakespeare Garden: which flower grows where is made up. The year it is first shown run wild (1960) is a guess.
+* Heckscher Playground: the fence, the building and Umpire Rock are surveyed. The stone hills are drawn from two photographs. Where they stand, and the year they came (1970), are guesses. So is everything in the playground of 1927.
+* Horse carriages: they stand still. How many wait and exactly where are guesses.
+* The Blockhouse: the walls are surveyed. Where the gun ports are is a guess, and so is the flag at the older stops.
+* Seneca Village: the number of houses, the churches and the lanes follow the plan of 1856 and the written record. Every house is made up. Its ground is level, because the hills come with the park.
+
 ### Montreal's bridges (ranks 2250 to 2257)
 
 * Every line and the river piers come from OpenStreetMap through Overture. The heights between the recorded clearances, the depths of girders and trusses and the piers' shapes are guesses.

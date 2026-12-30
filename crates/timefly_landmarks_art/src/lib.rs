@@ -22,6 +22,7 @@ pub mod landscapes;
 pub mod moai;
 pub mod monuments;
 pub mod park;
+mod park_rocks;
 pub mod redeemer;
 pub mod semuc;
 pub mod shells;
