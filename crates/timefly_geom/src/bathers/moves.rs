@@ -4,7 +4,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy_math::prelude::*;
 
-use super::design::{Design, Fashion, TRUNK_M};
+use super::design::{Crowd, Design, TRUNK_M};
 use super::{Act, Bather};
 use crate::people::figure::{ARM_M, BONES, Elbow, LEG_M};
 use crate::people::roll;
@@ -80,9 +80,9 @@ impl Default for Hold {
 }
 
 impl Bather {
-    /// Who they are, in the swimsuits of the time.
-    pub fn design(&self, fashion: Fashion) -> Design {
-        Design::new(self.kind, fashion, self.seed)
+    /// Who they are of `crowd`, in the swimsuits of the time.
+    pub fn design(&self, crowd: Crowd) -> Design {
+        Design::new(self.kind, crowd, self.seed)
     }
 
     /// 0 to 1, their own.

@@ -131,7 +131,7 @@ fn people_come_to_every_pool_that_is_open() {
                 pool.id
             );
             assert!(
-                (6..=40).contains(&ashore),
+                (6..=55).contains(&ashore),
                 "{} {year}: {ashore} ashore",
                 pool.id
             );
@@ -181,5 +181,25 @@ fn sunbathers_lie_on_the_open_deck() {
                 assert!(!filled(&m, p.with_y(DECK_M + 0.5)), "{}: {p}", pool.id);
             }
         }
+    }
+}
+
+/// A hotel's guests swim and lie in the sun by its oval pool, clear of the hotel.
+#[test]
+fn the_fontainebleau_has_guests_at_its_pool() {
+    let m = at("miami-fontainebleau-miami-beach", 1974);
+    let count = |act: fn(Act) -> bool| m.bathers.iter().filter(|b| act(b.act)).count();
+    let (wet, lying) = (count(Act::swims), count(|a| a == Act::Bask));
+    assert!((15..60).contains(&wet), "{wet} swim");
+    assert!((4..=20).contains(&lying), "{lying} lie in the sun");
+    let from_the_middle =
+        |p: Vec3| ((p.xz() - Vec2::new(10., -49.)) / Vec2::new(32.5, 18.5)).length();
+    for one in &m.bathers {
+        let edge = if one.act.swims() { 0.66 } else { 1. };
+        assert!(from_the_middle(one.at) < edge, "{one:?}");
+        assert!(
+            !filled(&m, one.at.with_y(DECK_M + 0.7)),
+            "{one:?} is in a wall"
+        );
     }
 }

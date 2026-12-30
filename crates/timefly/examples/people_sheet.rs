@@ -36,7 +36,7 @@ use timefly_core::deep_time::{YearCe, YearsBp};
 use timefly_core::geo::latlon_to_geo;
 use timefly_core::settlement::skins::peoples_at;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::bathers::{Act, Bather, Fashion, Kind};
+use timefly_geom::bathers::{Act, Bather, Crowd, Fashion, Kind};
 use timefly_geom::people::figure::{self, BONES, Clothes, Pose};
 use timefly_geom::people::{Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, Skins, roll};
 use timefly_homes::people::campfire::campfire;
@@ -248,8 +248,12 @@ impl Sheet {
                 act,
                 kind,
                 seed: first + k as u64,
+                since: Fashion::Fifties,
             };
-            let who = one.design(Fashion::of([1950, 1974, 1991, 2026][row % 4]));
+            let who = one.design(Crowd {
+                fashion: Fashion::of([1950, 1974, 1991, 2026][row % 4]),
+                skins: Skins::EVERYONE,
+            });
             let (shape, pose) = (who.shape(), one.pose(who, t));
             let at = self.cell * Vec2::new(column as f32, -(row as f32));
             let place = Transform::from_translation(at.extend(0.0) + Vec3::Y)

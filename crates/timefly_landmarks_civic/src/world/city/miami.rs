@@ -1,3 +1,4 @@
+use super::super::ny_pools::basins;
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
     match name {
@@ -18,7 +19,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.drum(WHITE, [0., 0., 136., 28.], 0., 51.);
             s.masonry(WHITE, [43., 22., 79., 27.], 0., 36.);
             s.drum(GLASS, [-61., -27., 53., 42.], 0., 102.);
-            s.pool(WATER, [0., 46., 65., 43.], 0., 1.);
+            // Between the hotel and the beach.
+            basins::oval(s, [10., -49., 65., 37.]);
         }
         "formula-1-pit-building" => {
             s.curtain(TILE, [0., 0., 232., 22.], 0., 13.);

@@ -4,7 +4,9 @@
 use super::models::{Lod, Model};
 use super::parts::face;
 use super::watercourse::{End, Reach, SPRAY, vent};
+use crate::geometry::bathers::Fashion;
 use crate::prelude::*;
+use timefly_landmarks_kit::bathing::{Bath, Water};
 
 type Tint = [u8; 3];
 // Along, centre across, half-width, water height, basins to next section.
@@ -567,6 +569,9 @@ pub fn build(id: &str, lod: Lod) -> Option<Model> {
         let next = run.rows[i + 1].3;
         for j in 0..run.rows[i].4 {
             pool(&mut m, id, &run, [i, j], [length, width]);
+            if id == "pamukkale" && lod == Lod::Full && !is_dry(i, j) && (i + j) % 3 != 1 {
+                paddlers(&mut m, &run, [i, j]);
+            }
         }
         run.spillway(&mut m, i, width);
         for side in [-1., 1.] {
@@ -599,6 +604,34 @@ pub fn build(id: &str, lod: Lod) -> Option<Model> {
     Some(m)
 }
 
+/// Whether a pool of Pamukkale's holds no water.
+fn is_dry(i: usize, j: usize) -> bool {
+    (i + 3 * j).is_multiple_of(7)
+}
+
+/// Visitors stand in the warm shallows of pool `j` of row `i` and sit on its rim.
+fn paddlers(m: &mut Model, run: &Run, [i, j]: [usize; 2]) {
+    let bath = Bath {
+        water: Water::Soak,
+        level: run.rows[i].3,
+        deep: 0.4,
+        since: Fashion::Seventies,
+    };
+    let (left, right) = (run.split(i, j), run.split(i, j + 1));
+    let across = |v: f32| left + (right - left) * v;
+    let ring: Vec<Vec2> = (0..4)
+        .flat_map(|side| {
+            (0..5).map(move |k| {
+                let t = k as f32 / 5.;
+                [[t, 0.], [1., t], [1. - t, 1.], [0., 1. - t]][side]
+            })
+        })
+        .map(|[u, v]| run.edge(i, u, across(v)))
+        .collect();
+    bath.mill_in(&mut m.bathers, &ring, 0.8);
+    bath.perch(&mut m.bathers, &ring, 0.2, 1);
+}
+
 /// Pool `j` of row `i`, its floor in `length` by `width` cells: concentric rounded contours
 /// with an off-centre deep shelf, tinted by depth, the rim where it is dry or at its edge and
 /// open water at the run's inlet and outlet.
@@ -613,7 +646,7 @@ fn pool(m: &mut Model, id: &str, run: &Run, [i, j]: [usize; 2], [length, width]:
     } else {
         0.5 + (phase * 1.31).cos()
     };
-    let dry = id == "pamukkale" && (i + 3 * j) % 7 == 0;
+    let dry = id == "pamukkale" && is_dry(i, j);
     let across = |v: f32| left + (right - left) * v;
     let surface = |u: f32, k: usize| {
         if u == 0. || u == 1. {
@@ -908,5 +941,21 @@ mod tests {
             }
         }
         assert_eq!(count, 6);
+    }
+
+    #[test]
+    fn visitors_paddle_at_pamukkale_alone() {
+        let count = |id| build(id, Lod::Full).unwrap().bathers.len();
+        let there = count("pamukkale");
+        assert!((15..90).contains(&there), "{there} bathers");
+        for id in [
+            "millpu",
+            "huanglong",
+            "plitvice",
+            "pink-terrace",
+            "white-terrace",
+        ] {
+            assert_eq!(count(id), 0, "{id}");
+        }
     }
 }

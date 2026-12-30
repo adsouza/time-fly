@@ -6,10 +6,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_geom::bathers::{Bather, Design, Fashion, Posed, Shape, drops};
-use timefly_geom::people::Head;
+use timefly_core::{geo::render_to_geo, region::grid::RegionGrid, settlement::skins::peoples_at};
+use timefly_geom::bathers::{Act, Bather, Crowd, Design, Fashion, Posed, Shape, drops};
 use timefly_geom::people::figure::BONES;
+use timefly_geom::people::{Head, Skins};
 
 use crate::audio::{Carried, Cue, SoundLoop, Voice};
 use crate::people::{daylit, head_on};
@@ -20,30 +22,49 @@ use crate::scene::{RegionCamera, TERRAIN_LAYER};
 const COME_M: f32 = 190.0;
 const GO_M: f32 = 215.0;
 const DRAWN_M: f32 = 185.0;
+/// How loud a pool is with this many people in the water or more (dB).
+const LOUD_DB: f32 = -6.0;
+const CROWD: f32 = 35.0;
+/// The most designs whose meshes are kept for whoever comes next.
+const MOST_KEPT: usize = 120;
 /// The most people who come in a frame.
 const NEW_A_FRAME: usize = 6;
 
 /// The people at the pools of this entity, in its own space.
 #[derive(Component)]
 pub struct Bathers {
-    /// What they wear.
-    fashion: Fashion,
+    crowd: Crowd,
     all: Vec<(Bather, Option<Entity>)>,
 }
 
 impl Bathers {
-    pub fn new(fashion: Fashion, all: &[Bather]) -> Self {
+    pub fn new(crowd: Crowd, all: &[Bather]) -> Self {
         Bathers {
-            fashion,
-            all: all.iter().map(|one| (*one, None)).collect(),
+            crowd,
+            all: (all.iter().filter(|one| one.since <= crowd.fashion))
+                .map(|one| (*one, None))
+                .collect(),
         }
     }
 
-    /// The middle of those in the water.
-    fn heard_from(&self) -> Option<Vec3> {
-        let wet = self.all.iter().map(|b| b.0).filter(|b| b.act.swims());
-        let (sum, n) = wet.fold((Vec3::ZERO, 0.0), |(sum, n), b| (sum + b.at, n + 1.0));
-        (n > 0.0).then(|| sum / n)
+    /// `all` of them at local `p` of `grid`, as its people are at that place and date.
+    pub fn at(grid: &RegionGrid, p: DVec2, all: &[Bather]) -> Self {
+        let snapshot = grid.spec.snapshot;
+        let place = render_to_geo(grid.spec.frame().local_to_dir(p.x, p.y));
+        let crowd = Crowd {
+            fashion: Fashion::of(snapshot.year().0),
+            skins: Skins(peoples_at(place, snapshot)),
+        };
+        Bathers::new(crowd, all)
+    }
+
+    /// The middle of those in the water, and how loud they are (dB): the fewer, the quieter.
+    /// Only children at play are heard.
+    fn heard_from(&self) -> Option<(Vec3, f32)> {
+        let wet = || self.all.iter().map(|b| b.0).filter(|b| b.act.swims());
+        let (sum, n) = wet().fold((Vec3::ZERO, 0.0), |(sum, n), b| (sum + b.at, n + 1.0));
+        let play = wet().any(|b| matches!(b.act, Act::Splash { .. }));
+        play.then(|| (sum / n, LOUD_DB + 10.0 * (n / CROWD).min(1.0).log10()))
     }
 }
 
@@ -109,12 +130,12 @@ impl Plugin for BathersPlugin {
 /// Lets a pool that was put up since the last frame be heard.
 fn open(mut commands: Commands, new: Query<(Entity, &Bathers), Added<Bathers>>) {
     for (pool, bathers) in &new {
-        let Some(middle) = bathers.heard_from() else {
+        let Some((middle, loud)) = bathers.heard_from() else {
             continue;
         };
         commands.spawn((
             SoundLoop {
-                voice: Voice::of(Cue::PoolCrowd).at(-6.0),
+                voice: Voice::of(Cue::PoolCrowd).at(loud),
                 at_m: bevy::math::DVec3::INFINITY,
             },
             Carried,
@@ -141,7 +162,7 @@ fn come_and_go(
     for (pool, mut bathers, place) in &mut pools {
         let eye = place.affine().inverse().transform_point3(eye);
         // Only what changes is marked as changed.
-        let Bathers { fashion, all } = bathers.bypass_change_detection();
+        let Bathers { crowd, all } = bathers.bypass_change_detection();
         for (one, there) in all {
             let far = one.at.distance(eye);
             match *there {
@@ -156,7 +177,7 @@ fn come_and_go(
                         &mut meshes,
                         &mut kit,
                         pool,
-                        (*one, one.design(*fashion)),
+                        (*one, one.design(*crowd)),
                     ));
                 }
                 _ => {}
@@ -178,6 +199,10 @@ fn arrive(
         VisibilityRange::abrupt(0.0, DRAWN_M),
     );
     let people = &mut kit.people;
+    if people.len() > MOST_KEPT {
+        // Those who are there hold on to their own.
+        people.clear();
+    }
     let shape = people
         .entry(who)
         .or_insert_with(|| Arc::new(who.shape().map(|mesh| meshes.add(mesh))));
@@ -255,6 +280,13 @@ mod tests {
     use crate::people::Face;
     use timefly_geom::bathers::{Act, Kind};
 
+    fn crowd(fashion: Fashion) -> Crowd {
+        Crowd {
+            fashion,
+            skins: Skins::EVERYONE,
+        }
+    }
+
     fn one(x: f32, act: Act, kind: Kind) -> Bather {
         Bather {
             at: Vec3::new(x, 0.0, 0.0),
@@ -262,6 +294,7 @@ mod tests {
             act,
             kind,
             seed: 7,
+            since: Fashion::Fifties,
         }
     }
 
@@ -282,11 +315,11 @@ mod tests {
         };
         let all = [
             one(0.0, laps, Kind::Swimmer),
-            one(12.0, Act::Float, Kind::Adult),
+            one(12.0, Act::Splash { deep: 1.0 }, Kind::Child),
             one(30.0, Act::Bask, Kind::Basker),
         ];
         app.world_mut().spawn((
-            Bathers::new(Fashion::Fifties, &all),
+            Bathers::new(crowd(Fashion::Fifties), &all),
             Transform::default(),
             Visibility::default(),
         ));
@@ -320,6 +353,26 @@ mod tests {
         assert_eq!(heads(&mut app), 0);
     }
 
+    /// Some waters had no visitors in an earlier age.
+    #[test]
+    fn nobody_comes_before_their_time() {
+        let mut early = one(0.0, Act::Splash { deep: 1.0 }, Kind::Child);
+        early.since = Fashion::Seventies;
+        let there = |fashion| Bathers::new(crowd(fashion), &[early]).all.len();
+        assert_eq!([there(Fashion::Fifties), there(Fashion::Now)], [0, 1]);
+        // A child alone is far quieter than a crowd.
+        let (_, loud) = Bathers::new(crowd(Fashion::Now), &[early])
+            .heard_from()
+            .unwrap();
+        assert!((-25.0..-15.0).contains(&loud), "{loud} dB");
+        let still = one(0.0, Act::Float, Kind::Adult);
+        assert!(
+            Bathers::new(crowd(Fashion::Now), &[still])
+                .heard_from()
+                .is_none()
+        );
+    }
+
     /// A lap swimmer gets on, and only those in the water are heard.
     #[test]
     fn they_swim_and_are_heard() {
@@ -331,7 +384,7 @@ mod tests {
         let mut swimmers = world.query::<(&Present, &Transform)>();
         let at = |world: &World, swimmers: &mut QueryState<(&Present, &Transform)>| {
             let mut all = swimmers.iter(world);
-            all.find(|(p, _)| p.one.act.splashes())
+            all.find(|(p, _)| p.one.kind == Kind::Swimmer)
                 .unwrap()
                 .1
                 .translation

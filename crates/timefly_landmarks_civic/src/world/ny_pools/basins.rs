@@ -184,6 +184,35 @@ pub(super) fn deck(s: &mut Site, [x0, x1, z0, z1]: [f32; 4], rim: Colour, basins
     }
 }
 
+/// A hotel's pool in an oval deck `[x, z, width, depth]`, with people in it and round it.
+pub(in crate::world) fn oval(s: &mut Site, [x, z, w, d]: [f32; 4]) {
+    let n = s.steps(40, 20, 12);
+    let ring = |share: f32| -> Vec<Vec2> {
+        let half = 0.5 * share * Vec2::new(w, d);
+        (0..n)
+            .map(|i| Vec2::new(x, z) + radial(i, n) * half)
+            .collect()
+    };
+    let rings = [ring(1.), ring(0.66)];
+    sides(s, CONCRETE, &rings[0], [0., DECK_M], false);
+    let part = s.m.part(CONCRETE);
+    for quad in bands(&rings) {
+        face(part, &quad.map(|p| point(p, DECK_M)), Vec3::Y);
+    }
+    prism_colliders(&mut s.m, &rings[0], 0., DECK_M);
+    let pool = &rings[1..];
+    fill(s, Fill::Water, &pool[0]);
+    if s.near() {
+        kerb(s, BASIN_WALL, &pool[0]);
+    }
+    if s.full() {
+        crowd::bathe(s, Fill::Water, &pool[0]);
+        let on_deck = |p: Vec2| (0..8).all(|k| within(&rings[0], p + 1.3 * radial(k, 8)));
+        crowd::lounge(s, on_deck, &pool[0], pool);
+        crowd::settle(s);
+    }
+}
+
 fn fill(s: &mut Site, what: Fill, ring: &[Vec2]) {
     let level = level(what);
     let wall = match what {

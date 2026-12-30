@@ -44,7 +44,7 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
-use timefly_landmarks::geometry::bathers::{Bather, Fashion};
+use timefly_landmarks::geometry::bathers::Bather;
 use timefly_landmarks::geometry::caulkers::Caulker;
 use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
@@ -884,10 +884,8 @@ fn spawn_drawn_landmark(
         && !shown.bathers.is_empty()
         && let Some(v) = scene
     {
-        let fashion = Fashion::of(v.grid.spec.snapshot.year().0);
-        commands
-            .entity(e)
-            .insert(Bathers::new(fashion, &shown.bathers));
+        let bathers = Bathers::at(&v.grid, p.centre, &shown.bathers);
+        commands.entity(e).insert(bathers);
     }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
     if let Some(wheel) = Wheel::of(&p.stage.params) {

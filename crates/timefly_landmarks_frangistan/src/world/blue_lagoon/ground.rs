@@ -1,9 +1,13 @@
 //! Lava, silica and milky water on one 5 m lattice. Its triangles are cut along the shoreline,
 //! the edge of the white silica and the water's own depth bands, so all three run smoothly.
 use super::*;
+use crate::geometry::bathers::Fashion;
+use timefly_landmarks_kit::bathing::{Bath, Water};
 
 /// The water's height in the model: clear of the ground drawn under the site.
 pub(super) const WATER_M: f32 = 0.75;
+/// How deep it is where people stand in it.
+const DEEP_M: f32 = 1.25;
 const STEP_M: f32 = 5.;
 /// How far a corner may stray, in steps.
 const SHAKE: f32 = 0.62;
@@ -162,6 +166,33 @@ impl Land {
     }
     pub(super) fn wet(&self, p: Vec2) -> bool {
         self.round(p).iter().map(|(c, w)| c.shore * w).sum::<f32>() <= 0.
+    }
+
+    /// Whether there is water of `kind` all round `p`, or any if none is asked for.
+    fn is_open(&self, p: Vec2, kind: Option<u8>) -> bool {
+        self.round(p).iter().all(|(c, _)| c.shore <= 0.)
+            && kind.is_none_or(|kind| self.kind_at(p) == kind)
+    }
+    fn kind_at(&self, p: Vec2) -> u8 {
+        let q = ((p + self.size / 2.) / STEP_M).round().max(Vec2::ZERO);
+        let (i, j) = (
+            (q.x as usize).min(self.cols - 1),
+            (q.y as usize).min(self.rows - 1),
+        );
+        self.kinds[j * self.cols + i]
+    }
+
+    /// Bathers in the milky water within `reach` m of `c`: about this many groups.
+    pub(super) fn bathers(&self, s: &mut Site, c: Vec2, reach: f32, kind: Option<u8>, groups: f32) {
+        let bath = Bath {
+            water: Water::Soak,
+            level: WATER_M,
+            deep: DEEP_M,
+            since: Fashion::Seventies,
+        };
+        let open = |p: Vec2| p.distance(c) < reach && self.is_open(p, kind);
+        let ends = [c - reach, c + reach];
+        bath.mill(&mut s.m.bathers, ends, open, groups);
     }
 
     pub(super) fn draw(&self, s: &mut Site) {

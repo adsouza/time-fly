@@ -13,6 +13,8 @@ use std::sync::LazyLock;
 
 /// The phase drawn as the place is now; the other is the 1980s'.
 const TODAY: &str = "today";
+/// The bath house of 1987 (m from the site's middle).
+const OLD_BATHS: Vec2 = Vec2::new(-108., -50.);
 
 #[derive(Deserialize)]
 struct Survey {
@@ -51,6 +53,14 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         }
     } else if id == "svartsengi" {
         works::bath_house(s, &land);
+    }
+    if s.full() {
+        match (id, today) {
+            // Off the bath house beside the plant, and in the spa's own lagoon.
+            ("svartsengi", false) => land.bathers(s, OLD_BATHS, 70., None, 14.),
+            ("blue-lagoon", true) => land.bathers(s, Vec2::ZERO, 370., Some(b'b'), 48.),
+            _ => {}
+        }
     }
     Some(())
 }

@@ -1,7 +1,9 @@
 use super::*;
 use crate::people::figure::{BONES, Bone};
 use crate::people::swimwear::SOLE_M;
+use crate::people::{Skins, TONE_COUNT};
 use bevy_math::{Isometry3d, Vec3};
+use std::collections::HashSet;
 
 const YEARS: [i32; 4] = [1950, 1974, 1991, 2026];
 
@@ -33,10 +35,18 @@ fn everyone() -> Vec<Bather> {
         act,
         kind,
         seed,
+        since: Fashion::Fifties,
     };
     let all = acts.into_iter().enumerate();
     all.flat_map(|(k, how)| (0..6).map(move |n| one(how, (10 * k + n) as u64)))
         .collect()
+}
+
+fn crowd(year: i32) -> Crowd {
+    Crowd {
+        fashion: Fashion::of(year),
+        skins: Skins::EVERYONE,
+    }
 }
 
 /// Where someone's hands and ankles are, and their neck.
@@ -52,7 +62,7 @@ fn ends(one: &Bather, who: Design, t: f32) -> [Vec3; 5] {
 #[test]
 fn limbs_keep_their_length() {
     for one in everyone() {
-        let who = one.design(Fashion::Now);
+        let who = one.design(crowd(2026));
         for k in 0..60 {
             let pose = one.pose(who, 0.11 * k as f32);
             for (_, long) in (pose.arms.iter().chain(&pose.legs)).flatten() {
@@ -73,7 +83,7 @@ fn limbs_keep_their_length() {
 fn nothing_jumps() {
     const DT: f32 = 0.01;
     for one in everyone() {
-        let who = one.design(Fashion::Now);
+        let who = one.design(crowd(2026));
         let elbow = |t: f32| {
             let pose = one.pose(who, t);
             [0, 1].map(|k| Vec3::from(pose.arms[k][1].0.translation))
@@ -105,6 +115,7 @@ fn laps_stay_in_their_lane() {
         },
         kind: Kind::Swimmer,
         seed: 3,
+        since: Fashion::Fifties,
     };
     let (mut lo, mut hi) = (Vec3::MAX, Vec3::MIN);
     for k in 0..600 {
@@ -129,7 +140,7 @@ fn laps_stay_in_their_lane() {
 #[test]
 fn nobody_drowns() {
     for one in everyone() {
-        let who = one.design(Fashion::Now);
+        let who = one.design(crowd(2026));
         let head = 0.33 * who.size();
         for k in 0..40 {
             let t = 0.17 * k as f32;
@@ -166,7 +177,7 @@ fn everybody_wears_a_swimsuit() {
                 let who = Design {
                     kind,
                     k,
-                    fashion: Fashion::of(year),
+                    crowd: crowd(year),
                 };
                 let suit = who.suit();
                 let covers = suit.covers();
@@ -187,7 +198,7 @@ fn suits_follow_the_fashion() {
     let who = |year, k| Design {
         kind: Kind::Adult,
         k,
-        fashion: Fashion::of(year),
+        crowd: crowd(year),
     };
     let suits = |year| (0..14).map(|k| who(year, k).suit()).collect::<Vec<_>>();
     for pair in YEARS.windows(2) {
@@ -197,4 +208,31 @@ fn suits_follow_the_fashion() {
         }
     }
     assert_eq!(BONES, [Bone::Upper, Bone::Fore]);
+}
+
+/// They are of the peoples of their place, from the lightest to the darkest of them.
+#[test]
+fn skins_go_by_the_place() {
+    let tones = |skins| -> HashSet<u8> {
+        let at = |k| Design {
+            kind: Kind::Adult,
+            crowd: Crowd {
+                skins,
+                ..crowd(1950)
+            },
+            k,
+        };
+        (0..Kind::Adult.count())
+            .map(|k| at(k).look().tone)
+            .collect()
+    };
+    let all = tones(Skins::EVERYONE);
+    assert!(all.len() > 9 && all.iter().any(|t| *t < 2), "{all:?}");
+    assert!(all.iter().any(|t| *t >= TONE_COUNT - 2), "{all:?}");
+    let few = tones(Skins::of([70, 100]));
+    assert!(few.len() > 2 && few.iter().all(|t| *t >= 10), "{few:?}");
+    // Two peoples, and nobody between them.
+    let two = tones(Skins([([0, 20], 1), ([80, 100], 1), ([0, 100], 0)]));
+    assert!(two.iter().any(|t| *t < 4) && two.iter().any(|t| *t > 11));
+    assert!(two.iter().all(|t| !(4..12).contains(t)), "{two:?}");
 }
