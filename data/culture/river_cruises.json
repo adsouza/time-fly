@@ -21,8 +21,8 @@
    "id": "new-orleans-natchez",
    "network": "steamboat-natchez",
    "name": "Steamboat Natchez harbor cruise, the French Quarter to Chalmette and back",
-   "headway_s": 7200,
-   "start_s": 0,
+   "headway_s": 5400,
+   "start_s": 520,
    "layover_s": 0,
    "calls": [
     {

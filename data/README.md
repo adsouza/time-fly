@@ -2390,7 +2390,7 @@ harbors it does only those.
 in the form of the ferry tables. Its one line is the Steamboat Natchez (1975 to Present) at New Orleans.
 She lies along the Toulouse Street wharf with her bow down the river, goes down to the refinery at
 Chalmette, turns, passes the wharf on her way up nearly to the Crescent City Connection, turns again and
-comes in from mid-river: 23 km, every two hours. The course is laid by hand along the middle of the mapped
+comes in from mid-river: 23 km, every hour and a half. The course is laid by hand along the middle of the mapped
 river in [`hydrology/surveyed_reaches.json`](hydrology/surveyed_reaches.json) and keeps to the right.
 After a change to it or to the river, run `the_natchez_sails_on_drawn_water`.
 

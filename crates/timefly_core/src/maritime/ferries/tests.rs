@@ -552,3 +552,18 @@ fn ferry_houses_keep_their_ground() {
         }
     }
 }
+
+/// A player who flies to New Orleans finds the Natchez on the river, most of the time: the game's
+/// clock starts with her about to leave, and she lies at the wharf less than a quarter of it.
+#[test]
+fn the_natchez_leaves_soon_and_is_mostly_under_way() {
+    let lines: Vec<Line> = harbours(2026).into_iter().flat_map(|h| h.lines).collect();
+    let natchez = lines.iter().find(|l| l.route.id == "new-orleans-natchez");
+    let natchez = natchez.expect("she sails at Present");
+    let lap_s = natchez.round.lap_s as usize;
+    let moves = |t: &usize| sailing(natchez, *t as f64).1.abs() > 0.05;
+    let leaves_s = (0..lap_s).find(moves).unwrap();
+    assert!((60..300).contains(&leaves_s), "leaves at {leaves_s} s");
+    let under_way = (0..lap_s).filter(moves).count();
+    assert!(4 * under_way > 3 * lap_s, "{under_way} of {lap_s} s");
+}
