@@ -18585,10 +18585,9 @@
             "half_m": [2050.0, 415.0],
             "seed": 1858,
             "trees": "central_park",
-            "waters": [
-              [-169.0, 0.0, 557.0, 255.0, 0.0, 1.0]
-            ],
             "water_outlines": [
+              {"name": "Receiving Reservoir, south basin", "depth_m": 5.0, "banks": "quay", "rim": true, "ring": [[-212.0, -106.5], [-214.0, 92.5], [-419.0, 95.5], [-419.0, -76.5], [-403.0, -83.5], [-403.0, -107.5]]},
+              {"name": "Receiving Reservoir, north basin", "depth_m": 5.0, "banks": "quay", "rim": true, "ring": [[91.0, -117.5], [93.0, 105.5], [-190.0, 105.5], [-188.0, -115.5]]},
               {
                 "name": "The Pond",
                 "depth_m": 1.5,
@@ -198851,6 +198850,1710 @@
             "OpenStreetMap contributors, via Overture Maps (ODbL): the bends",
             "USGS 3D Elevation Program (public domain): the slope",
             "Builder's estimate: the year of the hydrangeas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belvedere-castle",
+      "castle": true,
+      "rank": 2220,
+      "group": "belvedere-castle",
+      "name": "Belvedere Castle",
+      "category": "Historic fortresses",
+      "anchor": [
+        40.779175,
+        -73.969195
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          87,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "folly"
+          },
+          "caption": "a castle built for the view and nothing else",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the pavilions of 1871 look like today's"
+          ]
+        },
+        {
+          "from": 1899,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "bare"
+          },
+          "caption": "its wooden pavilions have rotted away",
+          "top_m": 34.8,
+          "sources": [
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the year the last pavilion went"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "weather"
+          },
+          "caption": "the city's weather is measured on its roof",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: where each instrument stood on the tower"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "derelict"
+          },
+          "caption": "boarded up, with everybody's name on it",
+          "top_m": 28.0,
+          "sources": [
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://www.archives.nyc/blog/2021/7/30/the-belvedere-castle-in-central-park (the city's own drawings and photographs)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the year; the weeds, the paint and the fallen stones"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "restored"
+          },
+          "caption": "open again, pavilions and all",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/articles/belvedere-history (the stone building of 1869 to 1871, the painted wooden pavilions in place of a second one, and how they rotted; the weather station; the years of neglect)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the posts and braces of the pavilions"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "belvedere-castle",
+            "phase": "today"
+          },
+          "caption": "the wooden tower is back after 147 years",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belvedere_Castle (begun in 1867, finished in stone and wood by 1872; Vaux and Mould; the weather station of 1919; closed in the 1960s, open again in 1983 and in 2019)",
+            "https://www.centralparknyc.org/restoration/belvedere-castle (2019: the wooden tower again, clear windows, bluestone paving)",
+            "https://commons.wikimedia.org/wiki/Category:Belvedere_Castle (photographs of every side, and stereographs from before 1900)",
+            "https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue (the city's survey of its buildings: the outline; building 1083837)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the shape of Vista Rock and every height)",
+            "Builder's estimates: the posts and braces of the pavilions and their tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-bethesda-terrace",
+      "rank": 2221,
+      "group": "central-park-sights",
+      "name": "Bethesda Terrace and Fountain",
+      "category": "Fountains",
+      "anchor": [
+        40.773972,
+        -73.970966
+      ],
+      "yaw_deg": 16.3,
+      "footprint": {
+        "rect": [
+          140,
+          58
+        ],
+        "clear_m": [
+          130,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5,
+        "cut_m": 0.1,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1873,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "new"
+          },
+          "caption": "an angel blesses the water beside the Lake",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain (Vaux and Mould's terrace, 1859 to 1864; Emma Stebbins's Angel of the Waters, unveiled in 1873; the Minton tiles)",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "dry"
+          },
+          "caption": "the fountain is dry and the terrace is falling apart",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain (dry and vandalized by the 1970s)",
+            "Builder's estimates: the year the water stopped",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "flowing"
+          },
+          "caption": "the first part of the park to be mended, and the water runs again",
+          "top_m": 13.6,
+          "sources": [
+            "https://www.centralparknyc.org/restoration/bethesda-terrace (the fountain back in 1981; the tiles of the ceiling taken down)",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bethesda-terrace",
+            "phase": "tiled"
+          },
+          "caption": "the arcade has its painted tile ceiling back",
+          "top_m": 13.6,
+          "sources": [
+            "https://www.centralparknyc.org/restoration/bethesda-terrace (the 15,876 Minton tiles back in 2007)",
+            "https://www.centralparknyc.org/locations/bethesda-terrace (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the carving, the inside of the arcade, and the banners"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-bow-bridge",
+      "rank": 2222,
+      "group": "central-park-sights",
+      "name": "Bow Bridge",
+      "category": "bridges",
+      "anchor": [
+        40.775764,
+        -73.971782
+      ],
+      "yaw_deg": 331.2,
+      "footprint": {
+        "rect": [
+          64,
+          20
+        ],
+        "clear_m": [
+          1,
+          1
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            -22,
+            0,
+            8
+          ],
+          [
+            22,
+            0,
+            8
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0.5,
+        "cut_m": 2.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "new"
+          },
+          "caption": "an iron bow across the Lake to the Ramble",
+          "top_m": 7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bow_Bridge_(Central_Park) (Vaux and Mould, 1859 to 1862; cast iron; eight urns)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "bare"
+          },
+          "caption": "the urns on its piers are gone",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bow_Bridge_(Central_Park) (the urns were lost by the 1920s)",
+            "Builder's estimates: the year",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "restored"
+          },
+          "caption": "mended with new iron",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bow_Bridge_(Central_Park) (the restoration of 1974)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-bow-bridge",
+            "phase": "urns"
+          },
+          "caption": "its eight great urns are back",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/bow-bridge (the copies of the urns, 2008)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the pattern of the railing, and the depth of the water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-gapstow-bridge",
+      "rank": 2223,
+      "group": "central-park-sights",
+      "name": "Gapstow Bridge",
+      "category": "bridges",
+      "anchor": [
+        40.766915,
+        -73.973837
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          56,
+          24
+        ],
+        "clear_m": [
+          1,
+          1
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            -19,
+            0,
+            8
+          ],
+          [
+            19,
+            0,
+            8
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0.5,
+        "cut_m": 1.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-gapstow-bridge",
+            "phase": "timber"
+          },
+          "caption": "a wooden bridge over the neck of the Pond",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gapstow_Bridge (Jacob Wrey Mould's bridge of wood and cast iron, 1874)",
+            "https://www.centralparknyc.org/locations/gapstow-bridge (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the look of the wooden bridge, and the vines"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-gapstow-bridge",
+            "phase": "stone"
+          },
+          "caption": "schist from the park itself in one low arch",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gapstow_Bridge (Howard and Caudwell's bridge of 1896, of Manhattan schist)",
+            "https://www.centralparknyc.org/locations/gapstow-bridge (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the look of the wooden bridge, and the vines"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-the-mall",
+      "rank": 2224,
+      "group": "central-park-sights",
+      "name": "The Mall",
+      "category": "streets, squares & districts",
+      "anchor": [
+        40.771582,
+        -73.971894
+      ],
+      "yaw_deg": 16.3,
+      "footprint": {
+        "rect": [
+          434,
+          76
+        ],
+        "clear_m": [
+          414,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "bandstand"
+          },
+          "caption": "a straight walk under young elms to a painted bandstand",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Mall (the walk, 1858 to 1862, and Jacob Wrey Mould's bandstand)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "bandstand-poets"
+          },
+          "caption": "writers in bronze line the foot of the walk",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Mall (Shakespeare, 1872; Scott, 1872; Halleck, 1877; Burns, 1880; the Indian Hunter, 1869)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "bandstand-columbus"
+          },
+          "caption": "the elms meet over the walk",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Columbus_Monument_(Central_Park) (1894)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 1923,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "poets"
+          },
+          "caption": "a cathedral of elms",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (the bandstand gave way to it)",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-the-mall",
+            "phase": "pioneers"
+          },
+          "caption": "three women have joined the poets, and artists sell their work",
+          "top_m": 6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Women's_Rights_Pioneers_Monument (26 August 2020)",
+            "https://static.nycgovparks.org/images/pagefiles/57/expressive-matter-faq.pdf (the rules for artists' tables: 8 by 3 feet, and 50 feet from a monument)",
+            "https://www.tripadvisor.com/Attraction_Review-g60763-d532126-Reviews-The_Mall-New_York_City_New_York.html (visitors of 2021 to 2024 find the walk lined with vendors)",
+            "Builder's estimates: where each stall stands and what it sells",
+            "https://www.centralparknyc.org/locations/mall-literary-walk (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the bandstand's colours, the bronzes' poses, and the lamps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-naumburg-bandshell",
+      "rank": 2225,
+      "group": "central-park-sights",
+      "name": "Naumburg Bandshell",
+      "category": "performance & entertainment",
+      "anchor": [
+        40.772676,
+        -73.971014
+      ],
+      "yaw_deg": 16.3,
+      "footprint": {
+        "rect": [
+          19,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-naumburg-bandshell",
+            "phase": "new"
+          },
+          "caption": "free concerts under a half dome of limestone",
+          "top_m": 15,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (William G. Tachau, 1923)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the coffers and the columns, from photographs"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-naumburg-bandshell",
+            "phase": "neglected"
+          },
+          "caption": "the shell is dark with soot",
+          "top_m": 15,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (the plans to pull it down, stopped in court in 1993)",
+            "Builder's estimates: how dark, and the year",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the coffers and the columns, from photographs"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-naumburg-bandshell",
+            "phase": "new"
+          },
+          "caption": "clean, and with its concerts again",
+          "top_m": 15,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Bandshell (the restoration of 2021)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the coffers and the columns, from photographs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-cleopatras-needle",
+      "rank": 2226,
+      "group": "central-park-sights",
+      "name": "Cleopatra's Needle",
+      "category": "monuments & public art",
+      "anchor": [
+        40.779616,
+        -73.965398
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1881,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-cleopatras-needle"
+          },
+          "caption": "the oldest thing outdoors in the city, from Heliopolis by way of Alexandria",
+          "top_m": 25.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cleopatra's_Needle_(New_York_City) (raised here on 22 January 1881; 21 m tall, on bronze crabs)",
+            "https://www.centralparknyc.org/locations/obelisk (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: which signs are cut where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-strawberry-fields",
+      "rank": 2227,
+      "group": "central-park-sights",
+      "name": "Strawberry Fields",
+      "category": "monuments & memorials",
+      "anchor": [
+        40.775748,
+        -73.975219
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-strawberry-fields"
+          },
+          "caption": "a mosaic that says Imagine, for John Lennon",
+          "top_m": 4.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strawberry_Fields_(memorial) (9 October 1985; the mosaic made in Naples)",
+            "https://www.centralparknyc.org/locations/strawberry-fields (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "Builder's estimates: the number of rays"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-alice-in-wonderland",
+      "rank": 2228,
+      "group": "central-park-sights",
+      "name": "Alice in Wonderland",
+      "category": "monuments & public art",
+      "anchor": [
+        40.775037,
+        -73.966528
+      ],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-alice-in-wonderland"
+          },
+          "caption": "a tea party for children to climb on",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alice_in_Wonderland_(statue) (José de Creeft, 1959)",
+            "https://www.centralparknyc.org/locations/alice-wonderland (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the poses of the smaller figures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-balto",
+      "rank": 2229,
+      "group": "central-park-sights",
+      "name": "Balto",
+      "category": "monuments & public art",
+      "anchor": [
+        40.76996,
+        -73.971014
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          12,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-balto"
+          },
+          "caption": "the sled dog who brought the medicine to Nome",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Statue_of_Balto (Frederick G. R. Roth, December 1925)",
+            "https://www.centralparknyc.org/locations/balto (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the shape of the rock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-carousel",
+      "rank": 2230,
+      "group": "central-park-sights",
+      "name": "The Carousel",
+      "category": "parks & attractions",
+      "anchor": [
+        40.769936,
+        -73.97525
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          32,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-carousel",
+            "phase": "pavilion"
+          },
+          "caption": "a mule and a horse under the floor turn it",
+          "top_m": 9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Carousel (the first, 1871; the animals under the floor; those of 1912 and 1924)",
+            "Builder's estimates: the look of the pavilions, which burned in 1924 and 1950",
+            "https://www.centralparknyc.org/locations/carousel (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-carousel",
+            "phase": "house"
+          },
+          "caption": "horses from Coney Island in a new brick house",
+          "top_m": 11,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Carousel (Stein and Goldstein's carousel of 1908, brought here in 1951; 57 horses)",
+            "https://www.centralparknyc.org/locations/carousel (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-wollman-rink",
+      "rank": 2231,
+      "group": "central-park-sights",
+      "name": "Wollman Rink",
+      "category": "sports & racing",
+      "anchor": [
+        40.767879,
+        -73.974502
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          96,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-wollman-rink"
+          },
+          "caption": "skating under the lights of the hotels",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wollman_Rink (opened 21 December 1950; rebuilt 1980 to 1986)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the house and the lamps before 1986"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-delacorte-theater",
+      "rank": 2232,
+      "group": "central-park-sights",
+      "name": "Delacorte Theater",
+      "category": "performance & entertainment",
+      "anchor": [
+        40.780275,
+        -73.968817
+      ],
+      "yaw_deg": 346.9,
+      "footprint": {
+        "rect": [
+          66,
+          73
+        ],
+        "clear_m": [
+          62,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-delacorte-theater",
+            "phase": "first"
+          },
+          "caption": "free Shakespeare under the stars",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delacorte_Theater (18 June 1962; about 1,800 seats)",
+            "https://www.centralparknyc.org/locations/delacorte-theater (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the set on the stage"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-delacorte-theater",
+            "phase": "timber"
+          },
+          "caption": "behind new walls of redwood from old water tanks",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delacorte_Theater (the renovation finished in August 2025)",
+            "https://www.centralparknyc.org/locations/delacorte-theater (photographs)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the set on the stage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-loeb-boathouse",
+      "rank": 2233,
+      "group": "central-park-sights",
+      "name": "Loeb Boathouse",
+      "category": "hotels, dining & retail",
+      "anchor": [
+        40.775327,
+        -73.968751
+      ],
+      "yaw_deg": 347,
+      "footprint": {
+        "rect": [
+          112,
+          36
+        ],
+        "clear_m": [
+          61,
+          33
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "cut_m": 0.1
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-loeb-boathouse",
+            "phase": "vaux"
+          },
+          "caption": "row boats for hire, from two floors of painted timber",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Loeb_Boathouse (Calvert Vaux's boathouse of 1874)",
+            "Builder's estimates: where it stood along this shore",
+            "https://www.centralparknyc.org/locations/loeb-boathouse (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the furniture"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-loeb-boathouse",
+            "phase": "loeb"
+          },
+          "caption": "lunch over the water, and row boats",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Loeb_Boathouse (1954)",
+            "https://www.centralparknyc.org/locations/loeb-boathouse (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the furniture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-tavern-on-the-green",
+      "rank": 2234,
+      "group": "central-park-sights",
+      "name": "Tavern on the Green",
+      "category": "hotels, dining & retail",
+      "anchor": [
+        40.772174,
+        -73.977628
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          66,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "sheepfold"
+          },
+          "caption": "the fold of the sheep that graze the Sheep Meadow",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (Jacob Wrey Mould's sheepfold, 1870)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "tavern"
+          },
+          "caption": "the sheep have gone to Brooklyn and the fold is a restaurant",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (20 October 1934)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "crystal"
+          },
+          "caption": "a glass room full of chandeliers fills the yard",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (Warner LeRoy's Crystal Room, 1976 to 2009)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-tavern-on-the-green",
+            "phase": "restored"
+          },
+          "caption": "open again without its additions",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tavern_on_the_Green (reopened 24 April 2014)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the yard and its tables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-arsenal",
+      "rank": 2235,
+      "group": "central-park-sights",
+      "name": "The Arsenal",
+      "category": "Historic buildings",
+      "anchor": [
+        40.767635,
+        -73.971303
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          66,
+          26
+        ],
+        "clear_m": [
+          64,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-arsenal",
+            "phase": "stucco"
+          },
+          "caption": "an armoury with turrets, older than the park",
+          "top_m": 25.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arsenal_(Central_Park) (Martin E. Thompson, 1847 to 1851; under stucco until 1934)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the windows and the crenels"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-arsenal",
+            "phase": "brick"
+          },
+          "caption": "the office of the city parks, in bare brick again",
+          "top_m": 25.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arsenal_(Central_Park) (the parks department from 1934)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the windows and the crenels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-zoo",
+      "rank": 2236,
+      "group": "central-park-sights",
+      "name": "Central Park Zoo",
+      "category": "parks & attractions",
+      "anchor": [
+        40.767857,
+        -73.971832
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          152,
+          150
+        ],
+        "clear_m": [
+          124,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "menagerie"
+          },
+          "caption": "animals given to the park, in wooden sheds behind the Arsenal",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Zoo (the menagerie, chartered in 1864)",
+            "Builder's estimates: every shed and yard",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "new"
+          },
+          "caption": "brick houses round a pool of sea lions",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Zoo (Aymar Embury II's zoo, 2 December 1934)",
+            "Builder's estimates: the houses' looks beyond their places round the pool",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "clock"
+          },
+          "caption": "bronze animals dance on the clock on the hour",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delacorte_Clock (1965)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-zoo",
+            "phase": "present"
+          },
+          "caption": "three climates round the same pool, and no more cages",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park_Zoo (Kevin Roche's zoo, 8 August 1988)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-conservatory-garden",
+      "rank": 2237,
+      "group": "central-park-sights",
+      "name": "Conservatory Garden",
+      "category": "parks & attractions",
+      "anchor": [
+        40.793712,
+        -73.952438
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          200,
+          104
+        ],
+        "clear_m": [
+          190,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-conservatory-garden",
+            "phase": "glass"
+          },
+          "caption": "palms and orchids under glass",
+          "top_m": 15,
+          "sources": [
+            "https://www.centralparknyc.org/locations/conservatory-garden (the glass conservatory of 1899)",
+            "Builder's estimates: the glass houses' plan and looks",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: what is planted where; the crabapples and tulips are in bloom together"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-conservatory-garden",
+            "phase": "garden"
+          },
+          "caption": "three formal gardens where the glass houses were",
+          "top_m": 6.4,
+          "sources": [
+            "https://www.centralparknyc.org/locations/conservatory-garden (1937; photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: what is planted where; the crabapples and tulips are in bloom together"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-shakespeare-garden",
+      "rank": 2238,
+      "group": "central-park-sights",
+      "name": "Shakespeare Garden",
+      "category": "parks & attractions",
+      "anchor": [
+        40.779793,
+        -73.969968
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          64,
+          104
+        ],
+        "clear_m": [
+          1,
+          1
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            -1,
+            -37,
+            12
+          ],
+          [
+            8,
+            16,
+            16
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0.5
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1877,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "cottage"
+          },
+          "caption": "a Swedish schoolhouse from the fair in Philadelphia",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Swedish_Cottage_Marionette_Theatre (the Swedish schoolhouse of 1876, here since 1877)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        },
+        {
+          "from": 1916,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "garden"
+          },
+          "caption": "the flowers of the plays, three hundred years after him",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.centralparknyc.org/locations/shakespeare-garden (planted in 1912, named on 23 April 1916)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "overgrown"
+          },
+          "caption": "the garden has run wild",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.centralparknyc.org/locations/shakespeare-garden (volunteers began to mend it in 1975)",
+            "Builder's estimates: the year",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-shakespeare-garden",
+            "phase": "restored"
+          },
+          "caption": "flowers of the plays between rustic fences",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.centralparknyc.org/locations/shakespeare-garden (the restoration of 1987; photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: the cottage's carving, and the beds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-heckscher-playground",
+      "rank": 2239,
+      "group": "central-park-sights",
+      "name": "Heckscher Playground",
+      "category": "parks & attractions",
+      "anchor": [
+        40.768665,
+        -73.9774
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          108,
+          106
+        ],
+        "clear_m": [
+          100,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-heckscher-playground",
+            "phase": "steel"
+          },
+          "caption": "swings and steel slides under Umpire Rock",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/heckscher-playground (1927, the park's first)",
+            "Builder's estimates: where each swing and slide stands",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-heckscher-playground",
+            "phase": "adventure"
+          },
+          "caption": "hills of stone to climb, with bridges and slides",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/heckscher-playground (photographs)",
+            "Builder's estimates: the year, after the park's adventure playgrounds of 1967 to 1973",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-heckscher-playground",
+            "phase": "water"
+          },
+          "caption": "rebuilt, with sprays for the summer",
+          "top_m": 7,
+          "sources": [
+            "https://www.centralparknyc.org/locations/heckscher-playground (rebuilt in 2006; photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-horse-carriages",
+      "rank": 2240,
+      "group": "central-park-sights",
+      "name": "Horse carriages",
+      "category": "streets, squares & districts",
+      "anchor": [
+        40.765186,
+        -73.974016
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          10,
+          54
+        ],
+        "clear_m": [
+          8,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1863,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-horse-carriages"
+          },
+          "caption": "coachmen wait for passengers by the Plaza",
+          "top_m": 3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carriage_horses_in_New_York_City (rides in the park since the 1860s)",
+            "Builder's estimates: how many wait, their colours, and the exact kerb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-blockhouse",
+      "castle": true,
+      "rank": 2241,
+      "group": "central-park-sights",
+      "name": "The Blockhouse",
+      "category": "Historic fortresses",
+      "anchor": [
+        40.798671,
+        -73.956286
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ],
+        "clear_m": [
+          13,
+          13
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1814,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-blockhouse"
+          },
+          "caption": "built in a hurry against the British, who never came",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Blockhouse_No._1 (1814; the upper two feet of its walls are later)",
+            "https://www.centralparknyc.org/locations/blockhouse (photographs)",
+            "https://overturemaps.org (OpenStreetMap's outlines)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: every height, and the places of what no map outlines)",
+            "Builder's estimates: where the gun ports are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-park-seneca-village",
+      "rank": 2242,
+      "group": "central-park-sights",
+      "name": "Seneca Village",
+      "category": "Vernacular architecture",
+      "anchor": [
+        40.783459,
+        -73.968562
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          370,
+          220
+        ],
+        "clear_m": [
+          352,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1825,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-seneca-village"
+          },
+          "caption": "free Black New Yorkers own the land, the houses and three churches",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seneca_Village (1825 to 1857; about 225 people, some 50 houses, three churches, a school)",
+            "https://www.centralparknyc.org/locations/seneca-village-site (Viele's map of 1856)",
+            "Builder's estimates: each house, from the plan of 1856 and descriptions"
+          ]
+        },
+        {
+          "from": 1858,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "central-park-seneca-village"
+          },
+          "caption": "taken by the city and pulled down for the park",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seneca_Village (the last people had to go in 1857)",
+            "Builder's estimates: each house, from the plan of 1856 and descriptions"
           ]
         }
       ]

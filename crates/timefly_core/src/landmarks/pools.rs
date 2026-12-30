@@ -364,11 +364,15 @@ mod tests {
     fn it_is_there_from_the_parks_first_years_on() {
         assert!(for_region(&park(1800)).is_empty());
         let pools = for_region(&park(1929));
-        // All but Turtle Pond, which came with the Great Lawn.
-        assert_eq!(pools.len(), 6);
+        // All but Turtle Pond, which came with the Great Lawn, and the two basins of the old
+        // Receiving Reservoir, which the lawn took the place of.
+        assert_eq!(pools.len(), 8);
+        let old = |p: &Pool| p.of.1.starts_with("Receiving Reservoir");
+        assert_eq!(pools.iter().filter(|p| old(p)).count(), 2);
         for (year, there) in [(1800, false), (1929, true), (2025, true)] {
             let age = year_bp(year);
             for pool in &pools {
+                let there = there && !(old(pool) && year == 2025);
                 assert_eq!(pool.stands(age), there, "{year}: {:?}", pool.of);
             }
         }
