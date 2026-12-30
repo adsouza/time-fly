@@ -196,6 +196,22 @@ pub struct Outline {
     pub islands: Vec<Vec<[f32; 2]>>,
 }
 
+impl Outline {
+    /// Whether `at` is in the water, and not on an island in it.
+    pub fn wet(&self, at: [f32; 2]) -> bool {
+        within(&self.ring, at) && !self.islands.iter().any(|island| within(island, at))
+    }
+}
+
+/// Whether a point lies in a ring of points.
+fn within(ring: &[[f32; 2]], [x, z]: [f32; 2]) -> bool {
+    (0..ring.len()).fold(false, |inside, i| {
+        let ([ax, az], [bx, bz]) = (ring[i], ring[(i + 1) % ring.len()]);
+        let crosses = (az > z) != (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
+        inside != crosses
+    })
+}
+
 /// The shore of a park's dug water ([`crate::landmarks::pools`]).
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]

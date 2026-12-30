@@ -3,6 +3,7 @@ use bevy_math::DVec2;
 use std::{cell::RefCell, sync::LazyLock};
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::params::phases::ChannelWorks;
+use timefly_core::landmarks::park_trees::CENTRAL_PARK_SIGHTS;
 use timefly_core::landmarks::{self, Placed, surveyed_mound::surface};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
@@ -33,7 +34,10 @@ pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
             return h - EMBED_M;
         }
     }
-    let points: Vec<(f64, f64)> = if graded {
+    let points: Vec<(f64, f64)> = if p.entry.group == CENTRAL_PARK_SIGHTS && !graded {
+        // Its pad is flat, but the hills round it and the sights beside it go lower.
+        vec![(0.0, 0.0)]
+    } else if graded {
         let (ia, iw) = ((a - step).max(0.0), (w - step).max(0.0));
         (0..5)
             .flat_map(|i| (0..5).map(move |j| (i, j)))
@@ -203,5 +207,29 @@ mod tests {
                 prop_assert!(seated <= g - EMBED_M + 1e-4, "{seated} > {} at ({u},{v})", g - EMBED_M);
             }
         }
+    }
+
+    #[test]
+    fn a_sight_of_central_park_is_not_sunk_by_the_one_beside_it() {
+        let find = |id: &str| {
+            let mut entries = landmarks::table::shipped().entries.iter();
+            entries.find(|e| e.id == id).unwrap()
+        };
+        let [lat, lon] = find("central-park").anchor;
+        let centre = timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(lat, lon));
+        let mut grid = tilted_grid(20.0, 0.0, 0.0);
+        grid.inner = Field::dry(33, 9_600.0, vec![20.0; 33 * 33], vec![[0; 4]; 33 * 33]);
+        grid.spec = RegionSpec::new(centre, YearsBp::of_year(2026), 1);
+        timefly_core::works::grade(&mut grid, &|_, _| false);
+        let standing = landmarks::for_region_in(landmarks::table::shipped(), &grid.spec);
+        let find = |id: &str| standing.iter().find(|l| l.entry.id == id).unwrap();
+        // Bethesda Terrace is dug into the end of the Mall.
+        let mall = find("central-park-the-mall");
+        let end = mall.point(mall.half.x, 0.0);
+        let settings = LodSettings::region();
+        let ground = |x, z| f64::from(drawn_ground_m(&grid, &settings, x, z, 0));
+        let level = ground(mall.centre.x, mall.centre.y);
+        assert!(ground(end.x, end.y) < level - 0.05);
+        assert!((seat_m(&grid, &settings, mall) - (level - EMBED_M)).abs() < 1e-6);
     }
 }

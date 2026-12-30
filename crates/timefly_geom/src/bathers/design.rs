@@ -15,6 +15,8 @@ pub(super) const TRUNK_M: f32 = 0.51;
 /// How swimsuits are cut in a year.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Fashion {
+    /// Dark wool with short legs, on men and women.
+    Twenties,
     /// Skirted suits, bathing caps and high trunks.
     Fifties,
     /// Bikinis and briefs.
@@ -28,7 +30,8 @@ pub enum Fashion {
 impl Fashion {
     pub fn of(year: i32) -> Self {
         match year {
-            ..1965 => Fashion::Fifties,
+            ..1940 => Fashion::Twenties,
+            1940..1965 => Fashion::Fifties,
             1965..1985 => Fashion::Seventies,
             1985..2005 => Fashion::Nineties,
             _ => Fashion::Now,
@@ -38,6 +41,7 @@ impl Fashion {
     /// A year in the midst of it.
     fn year(self) -> i32 {
         match self {
+            Fashion::Twenties => 1929,
             Fashion::Fifties => 1950,
             Fashion::Seventies => 1974,
             Fashion::Nineties => 1991,
@@ -118,6 +122,16 @@ const RED: Rgb = [204, 44, 46];
 /// The lifeguards' orange.
 const ORANGE: Rgb = [238, 84, 36];
 
+/// Wool.
+const TWENTIES: [Rgb; 7] = [
+    BLACK,
+    NAVY,
+    [112, 32, 40],
+    [44, 78, 62],
+    BLACK,
+    [78, 62, 54],
+    [52, 74, 112],
+];
 const FIFTIES: [Rgb; 7] = [
     NAVY,
     RED,
@@ -242,7 +256,7 @@ impl Design {
         let capped = match (self.kind, self.crowd.fashion) {
             (Kind::Swimmer, _) => 0.75,
             // The rule for women at the city's pools of the time.
-            (Kind::Adult, Fashion::Fifties) if self.is_female() => 0.75,
+            (Kind::Adult, Fashion::Twenties | Fashion::Fifties) if self.is_female() => 0.75,
             _ => 0.0,
         };
         let shaded = match (self.kind, self.crowd.fashion) {
@@ -261,6 +275,7 @@ impl Design {
     pub fn suit(self) -> Swimsuit {
         if self.kind == Kind::Guard {
             let cut = match (self.is_female(), self.crowd.fashion) {
+                (_, Fashion::Twenties) => Cut::Skirted,
                 (true, _) => Cut::OnePiece,
                 (false, Fashion::Fifties) => Cut::HighTrunks,
                 (false, _) => Cut::Trunks,
@@ -271,6 +286,7 @@ impl Design {
             };
         }
         let colours = match self.crowd.fashion {
+            Fashion::Twenties => TWENTIES,
             Fashion::Fifties => FIFTIES,
             Fashion::Seventies => SEVENTIES,
             Fashion::Nineties => NINETIES,
@@ -282,13 +298,17 @@ impl Design {
             ..suit
         };
         match self.crowd.fashion {
+            Fashion::Twenties if self.roll(209) < 0.4 => Swimsuit {
+                stripes: Some(WHITE),
+                ..suit
+            },
             Fashion::Fifties | Fashion::Now if self.is_female() && self.roll(209) < 0.35 => {
                 Swimsuit {
                     stripes: Some(WHITE),
                     ..suit
                 }
             }
-            Fashion::Fifties => Swimsuit {
+            Fashion::Twenties | Fashion::Fifties => Swimsuit {
                 trim: WHITE,
                 ..suit
             },
@@ -300,12 +320,13 @@ impl Design {
     fn cut(self) -> Cut {
         let r = self.roll(210);
         let two_piece = match (self.kind, self.crowd.fashion) {
-            (Kind::Child | Kind::Swimmer, _) | (_, Fashion::Fifties) => 0.0,
+            (Kind::Child | Kind::Swimmer, _) | (_, Fashion::Twenties | Fashion::Fifties) => 0.0,
             (_, Fashion::Seventies) => 0.7,
             (_, Fashion::Nineties) => 0.35,
             (_, Fashion::Now) => 0.5,
         };
         match (self.is_female(), self.crowd.fashion, self.kind) {
+            (_, Fashion::Twenties, _) => Cut::Skirted,
             (true, ..) if r < two_piece => Cut::Bikini,
             (true, Fashion::Fifties, Kind::Adult | Kind::Basker) => Cut::Skirted,
             (true, ..) => Cut::OnePiece,

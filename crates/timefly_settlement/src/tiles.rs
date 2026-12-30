@@ -43,7 +43,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::civic::{Ground, Marks};
 use timefly_core::settlement::city::playgrounds::Playground;
 use timefly_core::settlement::city::street_rows::{
-    GAPS_OPEN_FROM, SURVEYED_REACH_M, SURVEYED_SHARE, moved_lots, street_rows,
+    GAPS_OPEN_FROM, SURVEYED_REACH_M, gaps_known, moved_lots, street_rows,
 };
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
@@ -767,6 +767,8 @@ pub struct SettlementSource {
     pub terrace_slopes: Arc<[(DVec2, f64)]>,
     /// The outdoor escalators' flights, which stand in place of their mapped footpaths.
     pub escalators: Arc<[timefly_core::transport::aerial::Footprint]>,
+    /// The ground of Central Park's sights, which lay their own paths.
+    pub paved: Arc<[timefly_core::landmarks::Area]>,
     pub rails: Option<Arc<timefly_core::works::RailClearance>>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
@@ -851,6 +853,7 @@ impl SettlementSource {
             canals::quays(&canals::for_region(canals::shipped_courses(), &grid.spec)).into()
         };
         SettlementSource {
+            paved: crate::roads::sights::paved(&works).into(),
             works: Arc::new(works),
             loaded_walls,
             terrace_slopes,
@@ -2085,6 +2088,14 @@ impl TileJob {
         let end = (fit.next + LOTS_PER_STEP).min(fit.lots.len());
         let gaps_open = source.grid.spec.snapshot.year() >= GAPS_OPEN_FROM;
         let skyline = source.mapped_skyline.read().unwrap();
+        let site = self.sites.last().map(|(site, _)| site);
+        let survey_knows = |lot: &Building, placed: &timefly_core::settlement::OrientedRect| {
+            let mapped = self.survey.blocks.share_round(placed, SURVEYED_REACH_M);
+            let planned = site.map_or(0.0, |site| {
+                skyline::cover_round(site, &lot.footprint, SURVEYED_REACH_M)
+            });
+            gaps_known(mapped, planned)
+        };
         for i in fit.next..end {
             let lot = fit.lots[i];
             let Some(placed) = fit.carry.building(basis, &lot) else {
@@ -2105,13 +2116,7 @@ impl TileJob {
                 continue;
             }
             // The survey knows the gaps of a block it has mapped.
-            if gaps_open
-                && self
-                    .survey
-                    .blocks
-                    .share_round(&placed.footprint, SURVEYED_REACH_M)
-                    >= SURVEYED_SHARE
-            {
+            if gaps_open && survey_knows(&lot, &placed.footprint) {
                 continue;
             }
             // A block with a real house on it keeps its place, and its houses' size.
@@ -5859,15 +5864,29 @@ mod stream_tests {
             job.finish().buildings
         };
         let lots = laid(1900, &[]);
+        // Where the plan has most of the ground built over.
+        let plan = skyline::shipped().iter().find(|s| s.id == "manhattan");
+        let plan = plan.expect("Manhattan's plan");
+        let frame = timefly_core::region::frame::RegionFrame {
+            center: timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(
+                40.7484, -73.9857,
+            )),
+        }
+        .basis();
+        let planned = |f: &timefly_core::settlement::OrientedRect| {
+            let [u, v] = plan.uv(frame.local_to_dir(f.centre[0], f.centre[1]))?;
+            plan.cell(u, v).map(|c| c.cover)
+        };
         let lot = lots
             .iter()
-            .map(|b| &b.building)
-            .find(|b| {
+            .map(|b| b.building)
+            .filter(|b| {
                 b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
                     && b.footprint.half[0] > 40.0
             })
-            .expect("a whole lot in Midtown")
-            .footprint;
+            .map(|b| b.footprint)
+            .max_by(|a, b| planned(a).partial_cmp(&planned(b)).unwrap())
+            .expect("a whole lot in Midtown");
         // One real house in the middle of the lot's north side.
         let (s, c) = lot.yaw.sin_cos();
         let v = 10.0 - lot.half[1];
@@ -5902,16 +5921,28 @@ mod stream_tests {
         // 2026-12-28).
         let long = front(&on_lot(&laid(1950, &[real])));
         assert!(long > 3.0 * lot.half[0], "{long} m of houses in 1950");
-        // Among well mapped streets open ground is as often a housing estate's lawn.
-        let across = |side: f64| {
-            let v = side * (lot.half[1] + 25.0);
+        let beside = |across: [f64; 2], half: [f64; 2]| {
+            let [u, v] = across;
             timefly_core::settlement::OrientedRect {
-                centre: [lot.centre[0] + v * s, lot.centre[1] + v * c],
-                half: [lot.half[0], 14.0],
+                centre: [lot.centre[0] + u * c + v * s, lot.centre[1] - u * s + v * c],
+                half,
                 yaw: lot.yaw,
             }
         };
-        let mapped = [real, across(-1.0), across(1.0)];
+        let [hu, hv] = lot.half;
+        // Nor does the one big block still standing today of all those round it (Midtown's lots
+        // lay empty, Tony's report, 2026-12-30).
+        let big = beside([0.0, -hv - 25.0], [0.7 * hu, 14.0]);
+        let long = front(&on_lot(&laid(1950, &[real, big])));
+        assert!(
+            long > 3.0 * lot.half[0],
+            "{long} m of houses beside a big block"
+        );
+        // Among well mapped streets open ground is as often a housing estate's lawn.
+        let [west, east] =
+            [-1.0, 1.0].map(|side| beside([side * (hu + 22.0), 0.0], [16.0, hv + 38.0]));
+        let [north, south] = [-1.0, 1.0].map(|side| beside([0.0, side * (hv + 25.0)], [hu, 14.0]));
+        let mapped = [real, north, south, west, east];
         assert!(on_lot(&laid(1950, &mapped)).is_empty());
     }
 

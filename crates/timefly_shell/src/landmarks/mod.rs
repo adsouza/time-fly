@@ -693,8 +693,9 @@ fn park_trees_of(
         .into_iter()
         .map(|t| {
             let at = placed.point(f64::from(t.local_xz.x), f64::from(t.local_xz.y));
-            let y =
+            let ground =
                 timefly_core::terrain::drawn_ground_m(&scene.grid, &scene.settings, at.x, at.y, 0);
+            let y = ground + t.lift_m;
             ParkTreeInstance {
                 offset_m: Vec3::new((at.x - anchor.x) as f32, y, (at.y - anchor.z) as f32),
                 height_m: 3.0 + 1.6 * t.crown_r_m,

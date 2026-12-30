@@ -5,7 +5,7 @@ use crate::people::{Skins, TONE_COUNT};
 use bevy_math::{Isometry3d, Vec3};
 use std::collections::HashSet;
 
-const YEARS: [i32; 4] = [1950, 1974, 1991, 2026];
+const YEARS: [i32; 5] = [1929, 1950, 1974, 1991, 2026];
 
 /// Someone at each thing that is done, of a kind that does it.
 fn everyone() -> Vec<Bather> {
@@ -21,6 +21,7 @@ fn everyone() -> Vec<Bather> {
         (Act::Tread, Kind::Adult),
         (Act::Stand { deep: 0.8 }, Kind::Adult),
         (Act::Stand { deep: 0.4 }, Kind::Child),
+        (Act::Stand { deep: 0.0 }, Kind::Adult),
         (Act::Splash { deep: 0.8 }, Kind::Child),
         (Act::Splash { deep: 0.4 }, Kind::Child),
         (Act::Float, Kind::Adult),
@@ -172,7 +173,7 @@ fn everybody_wears_a_swimsuit() {
             Kind::Basker,
             Kind::Guard,
         ] {
-            let mut female = 0;
+            let mut chests = 0;
             for k in 0..kind.count() {
                 let who = Design {
                     kind,
@@ -185,9 +186,12 @@ fn everybody_wears_a_swimsuit() {
                 let chest = covers.iter().any(|[low, high]| *low < 0.6 && *high > 0.7);
                 let look = who.look();
                 assert!(chest || look.build != Build::Woman, "{who:?}");
-                female += usize::from(chest);
+                // In the wool of the twenties, men are too.
+                chests += usize::from(chest);
             }
-            assert_eq!(female, usize::from(kind.count()) / 2, "{kind:?} {year}");
+            let all = usize::from(kind.count());
+            let expected = if year < 1940 { all } else { all / 2 };
+            assert_eq!(chests, expected, "{kind:?} {year}");
         }
     }
 }
