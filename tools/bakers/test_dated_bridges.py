@@ -2,11 +2,12 @@
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 
-from bake_dated_bridges import FIRST_ID, MOST_LIFT, TODAY, Net, _every_15m, _spans, _without
+from bake_dated_bridges import FIRST_ID, MOST_LIFT, TODAY, Net, _every_15m, _sort, _spans, _spans_as_far, _without
 
 DATA = Path(__file__).resolve().parents[2] / "data/roads"
 
@@ -54,6 +55,48 @@ def test_a_very_long_bridge_is_not_taken_for_a_slip_road_by_its_place():
     assert Net(roads).decks_at(place | {"length": 20_000.0})[0] == 1
 
 
+def sorted_out(q, name, kinds, carries=(), ways=None):
+    """Whether a bridge was made for trains alone, and whether only a path crosses it."""
+    b = {"q": q, "name": name, "kinds": set(kinds.split()), "carries": set(carries)}
+    _sort(b, ways or {})
+    return b["rail"], b["foot"]
+
+
+def test_kinds_of_bridges_as_wikidata_has_them():
+    # Railway bridges: Müngsten, Delair and the trestle at Cap-Rouge.
+    assert sorted_out(257_027, "Müngsten Bridge", "Q1210334 Q158438") == (True, True)
+    assert sorted_out(1_183_845, "Delair Bridge", "Q1210334 Q1898246") == (True, True)
+    assert sorted_out(3_536_163, "", "Q39486269") == (True, True)
+    # Roads and trains, by its kind, by what it carries, and by hand (the Huey P. Long Bridge).
+    assert sorted_out(1, "", "Q1210334 Q6636777") == (False, False)
+    assert sorted_out(1, "", "Q1210334", ["Q7"], {"Q7": {"Q34442"}}) == (False, False)
+    assert sorted_out(579_088, "Huey P. Long Bridge", "Q1210334") == (False, False)
+    # A path over a railway bridge, a footbridge, and bridges that say nothing about their use.
+    assert sorted_out(1, "", "Q1210334", ["Q7"], {"Q7": {"Q5004679"}}) == (False, True)
+    assert sorted_out(1, "", "Q1068842 Q12570") == (False, True)
+    assert sorted_out(44_440, "Golden Gate Bridge", "Q12570 Q12042110") == (False, False)
+
+
+def test_a_railway_bridge_never_takes_the_road_beside_it():
+    trains = {"lat": 0.0, "lon": 0.0, "length": 300.0, "foot": True, "rail": True}
+    # Its place is on the road's deck, but only the path over it counts.
+    assert Net(ROADS).decks_at(trains) == [5]
+    assert Net(ROADS[:5]).decks_at(trains) == []
+    assert Net([row(1, [(-150, 40), (150, 40)], crossing=1, foot=1)]).decks_at(trains) == []
+
+
+def test_the_table_has_road_bridges_with_their_own_years():
+    with (DATA / "bridges.csv").open(newline="", encoding="utf-8") as rows:
+        years = {r["wikidata"]: int(re.match(r"-?\d+", r["years"])[0]) for r in csv.DictReader(rows) if r["years"] != "today"}
+    # The bridges at Quebec, Nanjing and St. Louis carry roads and trains.
+    assert (years["Q1427489"], years["Q3082765"], years["Q1239907"]) == (1917, 1968, 1874)
+    # Müngsten, Delair and Cap-Rouge carry trains alone. The Betsy Ross Bridge stands beside Delair's.
+    assert not {"Q257027", "Q1183845", "Q3536163"} & years.keys()
+    assert years["Q3396470"] == 1976
+    # Sydney Harbour's has its own model. A street under its approach is older.
+    assert "Q54495" not in years
+
+
 def test_the_years_leave_out_what_stands_there_already():
     first = {"start": 1900, "end": 1931}
     second = {"start": 1933, "end": None}
@@ -61,6 +104,14 @@ def test_the_years_leave_out_what_stands_there_already():
     assert _spans([{"start": 1900, "end": None}], {1929}) == [(1900, 1929), (1930, 2027)]
     assert _without([(1900, 2027)], [(1930, 1950), (1950, 1960)]) == [(1900, 1930), (1960, 2027)]
     assert _without([(1900, 1950)], [(1880, 2027)]) == []
+
+
+def test_a_short_bridge_at_the_end_of_a_long_one_is_not_the_one_before_it():
+    deck = {"points": [(0, 0), (1000 * 90, 0)], "length": 1000.0, "flat": lambda p: np.asarray(p, float) / 90}
+    at = lambda x, length: {"lat": 0.0, "lon": x * 90e-7, "length": length}  # noqa: E731
+    assert _spans_as_far(at(480, 0.0), deck) and _spans_as_far(at(300, 200.0), deck)
+    assert not _spans_as_far(at(60, 0.0), deck) and not _spans_as_far(at(900, 200.0), deck)
+    assert _spans_as_far(at(60, 900.0), deck)
 
 
 def test_places_along_a_deck_are_close():

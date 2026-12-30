@@ -104,21 +104,58 @@ DETAILS = """SELECT ?b ?name ?kind ?carries ?length ?clear ?end WHERE { VALUES ?
  OPTIONAL{?b wdt:P31 ?kind} OPTIONAL{?b wdt:P2505 ?carries} OPTIONAL{?b wdt:P576 ?end}
  OPTIONAL{?b p:P2043/psn:P2043/wikibase:quantityAmount ?length}
  OPTIONAL{?b p:P2793/psn:P2793/wikibase:quantityAmount ?clear} }"""
-# Which of the things that bridges carry are roads, streets or paths (Boston's Route 3).
-CARRIED = """SELECT DISTINCT ?c WHERE { VALUES ?c { %s } VALUES ?way { wd:Q34442 wd:Q79007 wd:Q5004679 }
- ?c wdt:P31/wdt:P279* ?way . }"""
+# Which of the things that bridges carry are roads or paths (Boston's Route 3), or kinds of them.
+CARRIED = """SELECT DISTINCT ?c ?way WHERE { VALUES ?c { %s } VALUES ?way { wd:Q34442 wd:Q79007 wd:Q5004679 }
+ ?c %s ?way . }"""
+NAMES = """SELECT ?b ?name WHERE { VALUES ?b { %s } ?b rdfs:label ?name FILTER(LANG(?name)="en") }"""
 
-# Wikidata classes: a bridge for trains alone, unless it says it carries a road or a path.
-RAIL = {"Q1311958", "Q15206795", "Q12042110"}
-OWN = re.compile(r"bridge|pont|viaduct")
-FOOT = {"Q1429218", "Q12570"}
-ROAD_KINDS = {"Q537127", "Q34442", "Q174782", "Q83620", "Q46622"}
-# Found wrong: a year of another bridge or a slip, five bridges that carry trains, and some that would
-# get the road of another bridge (Oakland's Cypress Street Viaduct, down in 1989, two covered bridges
-# under the Haggenbrücke, and the bridge of boats at Worms).
+# Wikidata's classes and their names there, which `_check_classes` compares: a wrong number looks
+# like any other. Bridges for trains or water alone, unless they say that they carry a road or a path.
+RAIL = {
+    "Q1210334": "railway bridge",
+    "Q39486269": "railway viaduct",
+    "Q108893042": "high-speed railway bridge",
+    "Q109274653": "high-speed railway viaduct",
+    "Q136005637": "abandoned railway bridge",
+    "Q4291972": "metro bridge",
+    "Q18615527": "tram bridge",
+    "Q7197275": "pipeline bridge",
+    "Q1030403": "navigable aqueduct",
+    "Q18870689": "aqueduct",
+}
+FOOT = {
+    "Q1068842": "footbridge",
+    "Q40531603": "railway footbridge",
+    "Q131436863": "covered footbridge",
+    "Q105501780": "pedestrian and bicycle bridge",
+    "Q2502622": "bicycle bridge",
+    "Q116281018": "rail trail bridge",
+}
+ROAD_KINDS = {
+    "Q537127": "road bridge",
+    "Q43514341": "highway bridge",
+    "Q136004523": "motorway river bridge",
+    "Q6636777": "road-rail bridge",
+}
+ROADS = {"Q34442": "road", "Q79007": "street"}
+PATHS = {"Q5004679": "path"}
+# Found wrong: a year of another bridge or a slip, five bridges that
+# carry trains, and some that would get the road of another bridge (Oakland's Cypress Street Viaduct,
+# down in 1989, two covered bridges under the Haggenbrücke, and the bridge of boats at Worms).
 YEARS = {1_868_889: 1971, 1_912_236: 2001, 1_466_700: 1918, 7_431_172: 1897}
 TRAINS = {5_046_667, 5_120_309, 7_148_477, 137_208_610, 137_209_390}
 ELSEWHERE = {805_987, 29_651_255, 29_651_323, 42_131_774}
+# Railway or tram bridges that a road shares, though Wikidata does not say so: the Huey P. Long, Galveston,
+# Strawberry Mansion, Grosse Ile, Rama VI, Chulalongkorn, Nanchang and Futago bridges, Paris's Pont de
+# Bercy and Pont National, the Ponts de Bezons, Wilson and de la Villeneuve, Prague's Mánes and Dvorce
+# bridges, Seville's Delicias, Stockholm's Fredriksdalsbron, Kansas City's Rock Island and a street in Boston.
+SHARED = {
+    579_088, 5_519_420, 7_622_457, 7_976_136, 1_538_802, 16_258_271, 15_935_720, 11_430_750, 1_513_866, 2_307_685,
+    3_396_868, 3_396_789, 105_942_514, 12_039_154, 12_038_733, 3_397_332, 185_341, 7_354_501, 141_604_568,
+}  # fmt: skip
+OWN = re.compile(r"bridge|pont|viaduct")
+# A path this close to the place of a railway bridge runs over it: many carry one now that the trains are gone.
+OVER_IT_M = 25
 RAIL_NAME = re.compile(r"\b(rail|railway|railroad|train|metro bridge|eisenbahn\w*|s-bahn|ferroviar\w*|ferrocarril|chemin de fer|aqueduct|pipeline)\b", re.I)
 
 
@@ -169,12 +206,33 @@ def _number(item):
 def _for_trains(b):
     """Whether nothing in the kinds of bridge `b` says that it carries more than trains."""
     kinds = b["kinds"]
-    return not kinds & (ROAD_KINDS | FOOT) and bool(kinds & RAIL or RAIL_NAME.search(b["name"]))
+    return not kinds & (ROAD_KINDS.keys() | FOOT.keys()) and bool(kinds & RAIL.keys() or RAIL_NAME.search(b["name"]))
+
+
+def _check_classes(cache):
+    """Stop if one of the classes above is not what its name says."""
+    ours = RAIL | FOOT | ROAD_KINDS | ROADS | PATHS
+    items = " ".join(f"wd:{c}" for c in ours)
+    theirs = {f"Q{_number(r['b'])}": r["name"] for r in _ask(NAMES % items, cache / "classes.csv")}
+    if wrong := {c: theirs.get(c) for c, name in ours.items() if theirs.get(c) != name}:
+        raise ValueError(f"Wikidata has other names for these classes: {wrong}")
+
+
+def _sort(b, ways):
+    """Say whether bridge `b` was made for trains alone, and whether only a path crosses it. `ways` has
+    what of the things that bridges carry is a road or a path."""
+    kinds = b["kinds"]
+    carried = {way for c in b["carries"] for way in ways.get(c, ())}
+    trains = _for_trains(b)
+    b["rail"] = trains and not carried and b["q"] not in SHARED
+    roads = kinds & ROAD_KINDS.keys() or carried & ROADS.keys()
+    b["foot"] = b["rail"] or not roads and bool(kinds & FOOT.keys() or (trains and carried))
 
 
 @traced
 def bridges(cache):
     """Wikidata's bridges near a town: name, place, length, years and what they carry."""
+    _check_classes(cache)
     found = {}
     # The day it opened counts before the day it was made.
     for prop in ("P571", "P1619"):
@@ -213,24 +271,24 @@ def bridges(cache):
             for r in part:
                 b = found[_number(r["b"])]
                 b["name"] = r["name"]
-                b["kinds"] |= {r[k].rsplit("/", 1)[1] for k in ("kind", "carries") if r[k].startswith("http")}
+                b["kinds"] |= {r["kind"].rsplit("/", 1)[1]} if r["kind"].startswith("http") else set()
                 b["carries"] |= {r["carries"].rsplit("/", 1)[1]} if r["carries"].startswith("http") else set()
                 b["length"] = max(b["length"], float(r["length"] or 0))
                 b["clear"] = max(b["clear"], float(r["clear"] or 0))
                 b["end"] = _year_of(r["end"]) or b["end"]
-    carried = sorted({c for b in rows if _for_trains(b) for c in b["carries"]})
-    ways = set()
+    carried = sorted({c for b in rows if _for_trains(b) or b["kinds"] & FOOT.keys() for c in b["carries"]})
+    ways = {}
     for k in range(0, len(carried), 300):
         items = " ".join(f"wd:{c}" for c in carried[k : k + 300])
-        ways |= {f"Q{_number(r['c'])}" for r in _ask(CARRIED % items, cache / f"carried-{k}.csv")}
+        for name, by in (("carried", "wdt:P31/wdt:P279*"), ("carried-kinds", "wdt:P279*")):
+            for r in _ask(CARRIED % (items, by), cache / f"{name}-{k}.csv"):
+                ways.setdefault(f"Q{_number(r['c'])}", set()).add(f"Q{_number(r['way'])}")
     for b in rows:
-        kinds = b["kinds"]
         b["start"] = YEARS.get(b["q"], b["start"])
-        b["foot"] = bool(kinds & FOOT) and not kinds & ROAD_KINDS
         # A few items give their year as their length.
         b["length"] = 0.0 if b["length"] and abs(b["length"] - b["start"]) <= 1 else b["length"]
-        b["rail"] = b["q"] in TRAINS or (_for_trains(b) and not b["carries"] & ways)
-    return [b for b in rows if not b["rail"] and b["q"] not in ELSEWHERE and not 0 < b["length"] < SHORTEST_M]
+        _sort(b, ways)
+    return [b for b in rows if b["q"] not in TRAINS | ELSEWHERE and not 0 < b["length"] < SHORTEST_M]
 
 
 def _lifts_and_width(profile, width):
@@ -371,7 +429,10 @@ class Net:
             away = {i: line.distance(here) for i, line in lines.items()}
             # A road goes before the footpath mapped beside it, on a bridge not for walkers alone.
             kind = [i for i in rows if bool(self.rows[i][4]) == b["foot"] and away[i] <= reach]
-            kind = kind or [i for i in rows if away[i] <= reach]
+            if b.get("rail"):
+                kind = [i for i in kind if away[i] <= OVER_IT_M]
+            else:
+                kind = kind or [i for i in rows if away[i] <= reach]
             if not kind:
                 continue
             first = min(kind, key=lambda i: (away[i], i))
@@ -470,6 +531,16 @@ def _round_trip(at, points, flat):
     """The map point that `flat` put at `at`."""
     where = np.linalg.norm(flat(points) - at, axis=1)
     return tuple(int(v) for v in points[int(np.argmin(where))])
+
+
+def _spans_as_far(b, deck):
+    """Whether bridge `b`, whose place is by a deck, can be the one before it there. A short one by
+    its end crosses something else (Argyle Street's, under the way to Sydney Harbour's bridge)."""
+    if b["length"] >= deck["length"] / 2:
+        return True
+    line = shapely.LineString(deck["flat"](deck["points"]))
+    place = shapely.Point(deck["flat"]([(b["lon"] * 1e7, b["lat"] * 1e7)])[0])
+    return abs(line.project(place) - line.length / 2) <= max(line.length / 4, SAME_DECK_M / 2)
 
 
 def _spans(items, covered):
@@ -583,8 +654,9 @@ def main():
             if first in owner:
                 # From farther off it is likely another bridge.
                 line = shapely.LineString(net.flat(b["lat"], b["lon"])(net.rows[first][5]))
-                if line.distance(shapely.Point(0, 0)) <= SAME_DECK_M:
-                    decks[owner[first]]["items"].append(b)
+                deck = decks[owner[first]]
+                if line.distance(shapely.Point(0, 0)) <= SAME_DECK_M and _spans_as_far(b, deck):
+                    deck["items"].append(b)
                 continue
             points, used, roads = net.deck(first, reach, owner)
             taken |= used
