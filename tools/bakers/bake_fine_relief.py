@@ -215,6 +215,10 @@ BOXES = [
     # Edmonton: the valley of the North Saskatchewan, 50 m deep and a kilometre wide through the city,
     # with the ravines of Whitemud and Mill Creeks.
     ("edmonton", "Edmonton", 53.38, -113.76, 53.70, -113.26, None),
+    # The Churchill from Jacopie Lake over Churchill Falls and down its canyon in Labrador.
+    ("churchill-falls", "Churchill Falls and Bowdoin Canyon", 53.36, -64.50, 53.70, -63.60,
+     _lane(4000, 7000, [(53.650, -64.372), (53.594, -64.308), (53.550, -64.281), (53.523, -64.172),
+                        (53.507, -63.940), (53.478, -63.760), (53.406, -63.601)])),
 ]
 
 
@@ -231,8 +235,8 @@ def _falls_boxes():
         else:
             leap = max(row["leaps"], key=lambda leap: leap["drop"])
             brink = leap["lat"], leap["lon"]
-        if any(math.dist(brink, b) < 0.06 for b in brinks):
-            continue  # another's box holds it
+        if any(math.dist(brink, b) < 0.06 for b in brinks) or any(b[0] == row["id"] for b in BOXES):
+            continue  # another's box holds it, or one of its own above
         brinks.append(brink)
         lat, lon = round(brink[0], 2), round(brink[1], 2)
         wide = round(0.1 / math.cos(math.radians(lat)), 2)

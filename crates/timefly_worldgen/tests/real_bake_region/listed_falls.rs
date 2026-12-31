@@ -2,14 +2,19 @@
 //! (`data/terrain/listed_falls.json`, `timefly_core::falls::made`).
 
 use serde::Deserialize;
-use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::deep_time::YearsBp;
+use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, blended_water};
 
 const LISTED: &str = include_str!("../../../../data/terrain/listed_falls.json");
 /// The falls whose river the game doesn't draw at the Present: they have only their own stream.
-const NO_RIVER: [&str; 1] = ["casca-danta"];
+const NO_RIVER: [&str; 2] = ["casca-danta", "churchill-falls"];
+/// The falls whose river a power station has taken since.
+const TAKEN: &str = "churchill-falls";
+/// The level (m) of the station's reservoir, the West Forebay, 4 km from the falls and over them.
+const FOREBAY_M: f32 = 444.0;
 
 #[derive(Deserialize)]
 struct Listed {
@@ -27,18 +32,55 @@ struct Leap {
 
 type Region = (RegionGrid, RegionFrame);
 
+fn listed() -> Vec<Listed> {
+    serde_json::from_str(LISTED).expect("the table")
+}
+
+/// The middle of a region round a falls.
+fn centre(falls: &Listed) -> [f64; 3] {
+    let [lat, lon] = falls.leaps[falls.leaps.len() - 1].at;
+    geo_to_render(latlon_to_geo(lat, lon)).0.to_array()
+}
+
 /// The river comes to each listed falls at its lip and leaves at its foot, without a break, and the
 /// region's own river carries it on past the patch.
 pub fn check(region: impl Fn([f64; 3]) -> Region) {
-    let listed: Vec<Listed> = serde_json::from_str(LISTED).expect("the table");
-    for falls in &listed {
-        let [lat, lon] = falls.leaps[falls.leaps.len() - 1].at;
-        let centre = geo_to_render(latlon_to_geo(lat, lon)).0.to_array();
-        check_one(falls, &region(centre));
+    for falls in &listed() {
+        let region = region(centre(falls));
+        check_one(falls, &region, !NO_RIVER.contains(&falls.id.as_str()));
+        if falls.id == TAKEN {
+            check_no_forebay(falls, &region);
+        }
     }
 }
 
-fn check_one(falls: &Listed, (grid, frame): &Region) {
+/// The same of the falls a power station has since taken the river from, in a `year` before it: the
+/// whole river, and no reservoir.
+pub fn check_before(year: i32, region: impl Fn([f64; 3], f64) -> Region) {
+    let listed = listed();
+    let falls = listed.iter().find(|f| f.id == TAKEN).expect("in the table");
+    let region = region(centre(falls), YearsBp::of_year(year).0);
+    check_one(falls, &region, true);
+    check_no_forebay(falls, &region);
+    let standing = timefly_core::falls::standing(&region.0);
+    let flow = |s: &timefly_core::falls::Standing| (s.falls.id == TAKEN).then_some(s.flow_m3s);
+    assert!(standing.iter().find_map(flow).expect("it stands") > 500.0);
+}
+
+/// No water stands at the reservoir's level within 3 km of the falls, over the gorge below them.
+fn check_no_forebay(falls: &Listed, (grid, frame): &Region) {
+    let at = centre(falls);
+    let (x, z) = (frame.dir_to_local(RenderDir(bevy_math::DVec3::from_array(at)))).expect("near");
+    let steps = || (-30..=30).map(|k| f64::from(k) * 100.0);
+    let drowned = steps()
+        .flat_map(|dx| steps().map(move |dz| (x + dx, z + dz)))
+        .map(|(x, z)| blended_water(grid, x, z))
+        .filter(|w| w.thickness_m > 0.0 && (w.level_m - FOREBAY_M).abs() < 6.0)
+        .count();
+    assert_eq!(drowned, 0, "the forebay stands over the gorge");
+}
+
+fn check_one(falls: &Listed, (grid, frame): &Region, river: bool) {
     let id = &falls.id;
     let local = |[lat, lon]: [f64; 2]| {
         let (x, z) = (frame.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))).expect("near");
@@ -69,7 +111,12 @@ fn check_one(falls: &Listed, (grid, frame): &Region) {
             let hit = line
                 .iter()
                 .filter(|p| (low..high).contains(&apart(**p, at)));
-            let levels: Vec<f32> = hit.filter_map(|p| level(*p, 2)).collect();
+            // At the place itself too: a trickle is as narrow as the steps to its sides, and comes
+            // down steeply to its lip.
+            let levels: Vec<f32> = hit
+                .flat_map(|p| [level(*p, 2), level(*p, 0)])
+                .flatten()
+                .collect();
             assert!(
                 levels.iter().any(|l| (l - want).abs() < 4.0),
                 "{id}: no river at {want} m by the brink: {levels:?}"
@@ -88,7 +135,7 @@ fn check_one(falls: &Listed, (grid, frame): &Region) {
             "{id}: a cliff from {low} to {high} m"
         );
     }
-    if NO_RIVER.contains(&id.as_str()) {
+    if !river {
         return;
     }
     // Past the patch's upper end the river is the region's own: it stands no lower than the lip.

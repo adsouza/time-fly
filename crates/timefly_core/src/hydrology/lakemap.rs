@@ -383,6 +383,11 @@ pub mod reservoir_shores {
     /// How far (m) a lake's drawn level may stand from its reservoir's table level for the
     /// reservoir's shore to hold: the era's terrain shift moves it a little.
     pub const LEVEL_TOL_M: f32 = 5.0;
+    /// How far (m) from its shore the bank of a perched reservoir stands over its water, wide enough
+    /// for a texel of a region's inner field to lie on it, and over what length past that the
+    /// terrain takes over ([`perched_bank`]).
+    const BANK_M: f64 = 450.0;
+    const BANK_FALLS_M: f64 = 450.0;
 
     #[derive(serde::Deserialize)]
     struct Table {
@@ -399,6 +404,10 @@ pub mod reservoir_shores {
     #[derive(serde::Deserialize)]
     struct Shore {
         id: String,
+        /// Whether the reservoir stands over the country round it, held up by dikes: its box
+        /// covers all that its nodes reach, and past its bank there is none of its water.
+        #[serde(default)]
+        perched: bool,
     }
 
     /// One box: its reservoir's id (1-based, as [`super::ReservoirLakes::reservoir_at`]) and
@@ -406,35 +415,38 @@ pub mod reservoir_shores {
     pub struct ShoreBox {
         pub reservoir: u16,
         pub level_m: f32,
+        pub perched: bool,
         pub shore: Harbour,
     }
 
     /// The boxes with their reservoirs, checked against the table's ids in order.
     pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, ReadError> {
         let table: Table = serde_json::from_str(json)?;
-        let want: Vec<(&str, u16, f32)> = table
+        let want: Vec<(&Shore, u16, f32)> = table
             .reservoirs
             .iter()
             .enumerate()
             .flat_map(|(k, r)| {
                 let id = u16::try_from(k + 1).expect("under 65,535 reservoirs");
-                r.shores.iter().map(move |s| (s.id.as_str(), id, r.level_m))
+                r.shores.iter().map(move |s| (s, id, r.level_m))
             })
             .collect();
         let boxes = parse_boxes(bytes, MAGIC);
         let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
-        if got != want.iter().map(|w| w.0).collect::<Vec<_>>() {
+        let listed: Vec<&str> = want.iter().map(|w| w.0.id.as_str()).collect();
+        if got != listed {
             return Err(Fault::Mismatch(format!(
-                "shore boxes {got:?} against the table's {want:?}"
+                "shore boxes {got:?} against the table's {listed:?}"
             ))
             .into());
         }
         Ok(boxes
             .into_iter()
             .zip(want)
-            .map(|((_, shore), (_, reservoir, level_m))| ShoreBox {
+            .map(|((_, shore), (row, reservoir, level_m))| ShoreBox {
                 reservoir,
                 level_m,
+                perched: row.perched,
                 shore,
             })
             .collect())
@@ -461,6 +473,20 @@ pub mod reservoir_shores {
             .iter()
             .filter(move |b| b.shore.holds(lat, lon))
             .map(|b| (b.reservoir, b.level_m))
+    }
+
+    /// How much of a perched reservoir's bank stands at a point, for a lake at about `level_m`: 1 in
+    /// its water and on the bank round it, then falling away to 0, where the ground is the terrain's
+    /// and the lake is not, however near its nodes lie. The West Forebay's, 10 km apart, spread it
+    /// over the gorge of Churchill Falls, 160 m deep and 4 km away. `None` off every such box.
+    pub fn perched_bank(lat: f64, lon: f64, level_m: f32) -> Option<f64> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        let held = |b: &&ShoreBox| {
+            b.perched && (b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon)
+        };
+        let (off_m, _) = all().iter().find(held)?.shore.at(lat, lon)?;
+        let t = ((off_m - BANK_M) / BANK_FALLS_M).clamp(0.0, 1.0);
+        Some(1.0 - t * t * (3.0 - 2.0 * t))
     }
 
     /// The distance (m, positive on land) to the surveyed shore of a reservoir whose level
@@ -1315,6 +1341,33 @@ mod tests {
         let (d, _) = shore_m(23.96, 32.876, 171.0).expect("the High Dam box");
         assert!(d < 0.0, "{d}");
         assert!(shore_m(23.9709, 32.876, 171.0).unwrap().0 > 0.0);
+    }
+
+    /// The West Forebay stands on its dikes over the gorge of Churchill Falls: its bank holds in its
+    /// water and beside it, and is gone at the falls, in the gorge and for a lake at another level.
+    #[test]
+    fn a_perched_reservoir_ends_at_its_bank() {
+        use reservoir_shores::{perched_bank, shore_m};
+        let level_m = 444.0;
+        let (wet, falls, gorge) = ((53.60, -64.0), (53.5944, -64.3078), (53.53, -64.15));
+        assert!(shore_m(wet.0, wet.1, level_m).unwrap().0 < 0.0);
+        assert_eq!(perched_bank(wet.0, wet.1, level_m), Some(1.0));
+        for (lat, lon) in [falls, gorge] {
+            assert!(shore_m(lat, lon, level_m).unwrap().0 > 900.0);
+            assert_eq!(perched_bank(lat, lon, level_m), Some(0.0));
+        }
+        assert_eq!(perched_bank(wet.0, wet.1, 420.0), None, "another level");
+        assert_eq!(
+            perched_bank(22.337467, 31.625537, 171.0),
+            None,
+            "Lake Nasser"
+        );
+        // Across the bank the share only falls, and by no more than a few hundredths in 20 m.
+        let shares: Vec<f64> = (0..400)
+            .filter_map(|k| perched_bank(53.60 + f64::from(k) * 0.0002, -64.0, level_m))
+            .collect();
+        assert!(shares.iter().any(|s| (0.2..0.8).contains(s)));
+        assert!(shares.windows(2).all(|w| (w[0] - w[1]).abs() < 0.15));
     }
 
     /// The nodes the pass can make a reservoir's lake: every node centre on the outline, and

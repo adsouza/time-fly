@@ -1,4 +1,5 @@
 use super::*;
+use crate::region::falls_ground::FallsGround;
 use crate::region::frame::RegionFrame;
 
 fn basis(f: &Falls) -> FrameBasis {
@@ -115,6 +116,7 @@ fn the_great_falls_are_there_with_their_cited_drops() {
         ("grand-falls", 56.0),
         ("kongou", 30.0),
         ("kiubo", 27.0),
+        ("churchill-falls", 75.0),
     ];
     // A sheet's foot may stand in the scree or the pool, a few metres down.
     let others = cited.map(|(id, drop)| (id, 0.93 * drop, 1.07 * drop + 3.0));
@@ -275,7 +277,6 @@ fn each_falls_is_marked_at_its_own_brink_of_the_time() {
 /// white scraps (2026-12-30).
 #[test]
 fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
-    use crate::region::falls_ground::FallsGround;
     for f in all() {
         for mut p in laid(f, YearsBp(0.0)).expect("its ground") {
             (p.centre, p.yaw_rad) = ([0.0; 2], 0.0);
@@ -351,7 +352,6 @@ fn every_sheet_goes_down_into_what_is_drawn_under_it() {
 /// the falling water.
 #[test]
 fn the_river_below_reaches_the_sheets_that_fall_into_it() {
-    use crate::region::falls_ground::FallsGround;
     for id in [
         "victoria",
         "kaieteur",
@@ -406,10 +406,9 @@ fn a_listed_falls_names_what_its_row_lacks() {
 
 #[test]
 fn a_listed_falls_stream_runs_unbroken_down_a_slope() {
-    use crate::region::falls_ground::FallsGround;
-    for f in all().iter().filter(|f| f.made.is_some()) {
+    for f in all().iter().filter(|f| !f.made.is_empty()) {
         let patches = laid(f, YearsBp(0.0)).expect("its ground");
-        let (p, made) = (patches[0].clone(), f.made.as_ref().expect("made"));
+        let (p, made) = (patches[0].clone(), &f.made[0]);
         let ground = FallsGround::new(patches);
         let brinks: Vec<_> = made::brinks(YearsBp(0.0)).collect();
         assert!(
@@ -422,5 +421,59 @@ fn a_listed_falls_stream_runs_unbroken_down_a_slope() {
             let water = ground.water(x, z).map_or(-1.0, |w| w.thickness_m);
             assert!(water > 0.0, "{}: a gap in its river at {u}, {v}", f.id);
         }
+    }
+}
+
+/// Churchill Falls (75 m) carries the whole river until 1970 and a stream since: the same cliff,
+/// with less water and a narrower sheet.
+#[test]
+fn churchill_falls_is_full_until_1970_and_a_trickle_since() {
+    let f = falls("churchill-falls");
+    let at = |year: i32| {
+        let age = YearsBp::of_year(year);
+        let sheets = f.curtains(age);
+        assert_eq!(sheets.len(), 1, "{year}");
+        let ends = [0, sheets[0].columns.len() - 1].map(|k| sheets[0].columns[k].point(1));
+        let wide = (ends[0][0] - ends[1][0]).hypot(ends[0][2] - ends[1][2]);
+        assert!(laid(f, age).is_some(), "{year}");
+        (f.flow_at(age), wide, sheets[0].columns[0].drop_m())
+    };
+    let (full, left) = (at(1970), at(1971));
+    assert_eq!(full, at(1500));
+    assert_eq!(left, at(crate::deep_time::PRESENT_YEAR_CE));
+    assert!(full.0 > 500.0 && left.0 < 20.0, "{full:?} {left:?}");
+    assert!(full.1 > 4.0 * left.1, "{full:?} {left:?}");
+    assert!((full.2 - left.2).abs() < 2.0, "{full:?} {left:?}");
+    // Every other falls runs today as it always did.
+    for f in all().iter().filter(|f| f.id != "churchill-falls") {
+        assert_eq!(f.flow_at(YearsBp(0.0)), f.flow_m3s, "{}", f.id);
+    }
+}
+
+/// The country round Churchill Falls comes from its row, not from the region, whose texels the river
+/// has cut into a broad valley: 350 m to each side of the river below, the walls stand over the lip's
+/// level again.
+#[test]
+fn churchill_falls_stands_in_its_own_canyon() {
+    let f = falls("churchill-falls");
+    for year in [1950, 2026] {
+        let age = YearsBp::of_year(year);
+        let patch = laid(f, age).expect("its ground").remove(0);
+        let ground = |lat: f64, lon: f64| {
+            let (x, z) = RegionFrame {
+                center: geo_to_render(latlon_to_geo(f.lat, f.lon)),
+            }
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .expect("near");
+            FallsGround::new(vec![patch.clone()]).fold(x as f32, z as f32, 0.0)
+        };
+        // Bowdoin Canyon where it turns north-east, 600 m on, and the plateau on both sides.
+        let (river, north, south) = (
+            ground(53.5966, -64.2963),
+            ground(53.5995, -64.2975),
+            ground(53.5930, -64.2975),
+        );
+        assert!(river < 300.0, "{year}: {river}");
+        assert!(north > 370.0 && south > 370.0, "{year}: {north} {south}");
     }
 }

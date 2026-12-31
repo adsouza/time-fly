@@ -12,11 +12,17 @@
 //! what lay over the middle of the drop goes up to the lip, the rest down to scree. Below, the river
 //! runs in a gorge no wider than its scree and walls need, where the ground round it is higher.
 //! A brink runs from node to node, so that the cliff is one cell of the patch and stands upright.
+//!
+//! In a canyon narrower than the region's texels the river cuts them into a broad valley, so the row
+//! gives the country round the falls too (`ground`), and the walls are the survey's.
+//!
+//! A falls whose river a power station has taken runs on as a stream from that year on (`later`):
+//! the same cliff, with another width of water and another flow.
 
 use serde::Deserialize;
 
 use super::{Column, Curtain, Falls, PROFILE_POINTS, Patch, Phase};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::EARTH_RADIUS_KM;
 use crate::region::falls_ground::{FallsPatch, NodeWater};
 use crate::region::noise::gradient_noise2;
@@ -35,15 +41,17 @@ pub struct Brink {
 
 /// The brinks of the listed falls that run at an age.
 pub fn brinks(age: YearsBp) -> impl Iterator<Item = Brink> {
-    let running = super::all().iter().filter(move |f| age.0 <= f.to_age_years);
-    running.filter_map(|f| f.made.as_ref()).flat_map(|made| {
-        made.leaps.iter().map(|l| Brink {
-            lat: l.latlon[0],
-            lon: l.latlon[1],
-            lip_m: f64::from(l.lip_m),
-            foot_m: f64::from(l.foot_m),
+    let running = super::all().iter();
+    running
+        .filter_map(move |f| f.made_at(age))
+        .flat_map(|made| {
+            made.leaps.iter().map(|l| Brink {
+                lat: l.latlon[0],
+                lon: l.latlon[1],
+                lip_m: f64::from(l.lip_m),
+                foot_m: f64::from(l.foot_m),
+            })
         })
-    })
 }
 
 /// The ring round the tallest leap at which the table gives today's heights, from north clockwise
@@ -131,11 +139,60 @@ struct Row {
     to_age_years: f64,
     flow_m3s: f32,
     width_m: f32,
+    later: Option<Later>,
+    ground: Option<Survey>,
     sources: String,
     around_m: [f32; ROUND],
     /// From upstream down.
     leaps: Vec<RowLeap>,
     line: Vec<[f64; 2]>,
+}
+
+/// What is left of a river since a year (CE).
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Later {
+    year: CalendarYear,
+    flow_m3s: f32,
+    width_m: f32,
+}
+
+/// Today's heights (m) round a falls, row by row from its south-west corner.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Survey {
+    south_west: [f64; 2],
+    /// Between rows and between columns (degrees).
+    step_deg: [f64; 2],
+    columns: usize,
+    heights_m: Vec<i16>,
+}
+
+impl Survey {
+    fn check(&self) -> Result<(), Fault> {
+        let whole = self.columns > 1 && self.heights_m.len().is_multiple_of(self.columns);
+        if !whole
+            || self.heights_m.len() < 2 * self.columns
+            || self.step_deg.iter().any(|&d| d <= 0.0)
+        {
+            return Err(Fault::rule("a ground without its rows"));
+        }
+        Ok(())
+    }
+
+    /// The height at a place (latitude and longitude), or at the survey's edge nearest to it.
+    fn height_m(&self, at: [f64; 2]) -> f32 {
+        let last = [self.heights_m.len() / self.columns - 1, self.columns - 1];
+        let [(j, fj), (i, fi)] = [0, 1].map(|k| {
+            let steps = (at[k] - self.south_west[k]) / self.step_deg[k];
+            let steps = steps.clamp(0.0, last[k] as f64);
+            let low = (steps as usize).min(last[k] - 1);
+            (low, (steps - low as f64) as f32)
+        });
+        let read = |j: usize, i: usize| f32::from(self.heights_m[j * self.columns + i]);
+        let row = |j: usize| mix(read(j, i), read(j, i + 1), fi);
+        mix(row(j), row(j + 1), fj)
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -151,9 +208,11 @@ impl Row {
         if self.leaps.is_empty() || self.line.len() < 2 {
             return Err(Fault::rule("a falls without a leap or a river"));
         }
-        if self.width_m < 2.0 || self.leaps.iter().any(|l| l.drop_m < 5.0) {
+        let later = self.later.map_or(f32::INFINITY, |l| l.width_m);
+        if self.width_m.min(later) < 2.0 || self.leaps.iter().any(|l| l.drop_m < 5.0) {
             return Err(Fault::rule("a falls without a width or a drop"));
         }
+        self.ground.as_ref().map_or(Ok(()), Survey::check)?;
         let foot = |l: &RowLeap| l.lip_m - l.drop_m;
         if self
             .leaps
@@ -183,10 +242,13 @@ pub(super) fn parse(json: &str) -> Result<Vec<Falls>, ReadError> {
 }
 
 /// A listed falls' leaps and its river, in the axes of its patch.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct Made {
+    pub(super) flow_m3s: f32,
     width_m: f32,
     around_m: [f32; ROUND],
+    /// Today's heights at its patch's nodes, where its row gives them; else they are the region's.
+    ground_m: Vec<f32>,
     leaps: Vec<Leap>,
     /// The river's line, [`STATION_M`] apart.
     line: Vec<[f32; 2]>,
@@ -195,7 +257,7 @@ pub(super) struct Made {
     step_m: f32,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Leap {
     at: [f32; 2],
     latlon: [f64; 2],
@@ -315,13 +377,40 @@ fn falls_of(row: Row) -> Falls {
         columns,
         rows,
     };
+    let half = [columns, rows].map(|n| 0.5 * (n - 1) as f32 * step_m);
+    let ground_m = row.ground.as_ref().map_or_else(Vec::new, |survey| {
+        coarse(columns as usize, rows as usize, |i, j| {
+            let at = [i, j].map(|n| n as f32 * step_m);
+            let [u, v] = [0, 1].map(|k| at[k] - half[k] + middle[k]);
+            let (x, z) = (u * cos - v * sin, u * sin + v * cos);
+            survey.height_m([lat - f64::from(z) / per_degree, lon + f64::from(x) / east])
+        })
+    });
     let made = Made {
+        ground_m,
+        flow_m3s: row.flow_m3s,
         width_m: row.width_m,
         around_m: row.around_m,
-        half_u_m: 0.5 * (columns - 1) as f32 * step_m,
+        half_u_m: half[0],
         step_m,
         leaps,
         line,
+    };
+    let since = row.later.map(|l| {
+        let left = Made {
+            flow_m3s: l.flow_m3s,
+            width_m: l.width_m,
+            ..made.clone()
+        };
+        (YearsBp::of_year(l.year.0).0, left)
+    });
+    let runs: Vec<(f64, Made)> = (since.into_iter())
+        .chain([(row.to_age_years, made)])
+        .collect();
+    let phase = |&(to_age_years, _): &(f64, Made)| Phase {
+        to_age_years,
+        changes: Vec::new(),
+        curtains: Vec::new(),
     };
     Falls {
         id: row.id,
@@ -332,15 +421,11 @@ fn falls_of(row: Row) -> Falls {
         flow_m3s: row.flow_m3s,
         sources: row.sources,
         patches: vec![patch],
-        phases: vec![Phase {
-            to_age_years: row.to_age_years,
-            changes: Vec::new(),
-            curtains: Vec::new(),
-        }],
+        phases: runs.iter().map(phase).collect(),
         ground: 0,
         curtains: 0,
         changes: None,
-        made: Some(made),
+        made: runs.into_iter().map(|(_, made)| made).collect(),
     }
 }
 
@@ -448,10 +533,17 @@ impl Made {
         moved_m: f32,
     ) -> FallsPatch {
         let river = self.river(&patch, land, moved_m);
-        let heights = coarse(&patch, |at| land.height_m(at));
-        // Dry ground lies far under every level, so that a shore falls between the two.
-        let waters = coarse(&patch, |at| land.lake_m(at).unwrap_or(DRY_M));
         let (columns, rows) = (patch.columns as usize, patch.rows as usize);
+        let heights = if self.ground_m.is_empty() {
+            let read = |i, j| land.height_m(patch.node_at(i, j)) - moved_m;
+            &coarse(columns, rows, read)
+        } else {
+            &self.ground_m
+        };
+        // Dry ground lies far under every level, so that a shore falls between the two.
+        let waters = coarse(columns, rows, |i, j| {
+            land.lake_m(patch.node_at(i, j)).unwrap_or(DRY_M)
+        });
         let half_v = 0.5 * (rows - 1) as f32 * self.step_m;
         let mut nodes = Vec::with_capacity(columns * rows);
         for j in 0..rows {
@@ -471,7 +563,7 @@ impl Made {
                     at: [u, v],
                 };
                 let k = j * columns + i;
-                let (height, water) = node.shape(heights[k] - moved_m, waters[k] - moved_m);
+                let (height, water) = node.shape(heights[k], waters[k] - moved_m);
                 let water = NodeWater {
                     level_m: water.level_m - patch.base_m,
                     ..water
@@ -576,14 +668,14 @@ impl Made {
     }
 }
 
-/// What the land holds at a patch's nodes, read at every fourth: its own texels lie far wider apart.
-fn coarse(patch: &FallsPatch, land: impl Fn([f32; 2]) -> f32) -> Vec<f32> {
+/// What the land holds at a patch's nodes (column and row), read at every fourth: its own texels lie
+/// far wider apart.
+fn coarse(columns: usize, rows: usize, land: impl Fn(usize, usize) -> f32) -> Vec<f32> {
     const EVERY: usize = 4;
-    let (columns, rows) = (patch.columns as usize, patch.rows as usize);
     let wide = (columns - 1).div_ceil(EVERY) + 1;
     let tall = (rows - 1).div_ceil(EVERY) + 1;
     let read: Vec<f32> = (0..wide * tall)
-        .map(|k| land(patch.node_at(k % wide * EVERY, k / wide * EVERY)))
+        .map(|k| land(k % wide * EVERY, k / wide * EVERY))
         .collect();
     let part = |i: usize| (i / EVERY, (i % EVERY) as f32 / EVERY as f32);
     let mut out = Vec::with_capacity(columns * rows);

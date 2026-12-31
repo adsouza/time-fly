@@ -275,7 +275,7 @@ impl<'a> Placed<'a> {
             at_m: (sum / f64::max(n, 1.0)).round(),
             patches,
             curtains: &standing.curtains,
-            flow_m3s: standing.falls.flow_m3s,
+            flow_m3s: standing.flow_m3s,
         }
     }
 

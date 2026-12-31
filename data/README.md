@@ -112,7 +112,7 @@ bundle check without `--remote-osm`.
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
 | Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad, Gjirokastër, Xochimilco, Takachiho, Edmonton and great waterfall terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, Xochimilco and Takachiho, read 2026-12-28, the country round 38 great waterfalls, read 2026-12-29, and Edmonton's river valley, read 2026-12-30; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | 37 great waterfalls (Niagara, Victoria, Iguazu, Angel, Kaieteur, Yosemite, Gullfoss and the 30 of [falls.json](../tools/bakers/falls/falls.json)) | Ground: USGS 3D Elevation Program 1/3 arc-second (Niagara, Yosemite, Yellowstone, Shoshone, Multnomah), [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (the broad rivers above Niagara, Victoria and Iguazu, and every falls not named here; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), [ArcticDEM v4.1](https://www.pgc.umn.edu/data/arcticdem/) 2 m (Gullfoss, Dettifoss, Goðafoss, Skógafoss, Seljalandsfoss, Vøringsfossen and Virginia Falls; Polar Geospatial Center). Rivers, islands and the edges: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Overture Maps 2026-12-16.0; see [Great waterfalls](#great-waterfalls) | USGS: public domain; Copernicus DEM licence; ArcticDEM CC BY 4.0; ODbL 1.0, separate database ([`terrain/falls.bin`](terrain/falls.bin)) | [Waterfall bake](../tools/bakers/falls/export.py), compiled in |
-| 10 more waterfalls (Casca d'Anta, Ruacana, Cornet, Shivanasamudra, Paulo Afonso, Twin Falls, Zongo, Grand Falls, Kongou and Kiubo), which the game makes for itself | Brinks and river lines: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) by way of [Overture Maps](https://overturemaps.org); levels: [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); heights and flows: Wikipedia and Wikidata, named per falls in [listed.json](../tools/bakers/falls/listed.json); see [Listed falls](#listed-falls) | ODbL 1.0, separate database ([`terrain/listed_falls.json`](terrain/listed_falls.json)) | [Listed falls bake](../tools/bakers/falls/listed.py), compiled in |
+| 11 more waterfalls (Casca d'Anta, Ruacana, Cornet, Shivanasamudra, Paulo Afonso, Churchill Falls, Twin Falls, Zongo, Grand Falls, Kongou and Kiubo), which the game makes for itself | Brinks and river lines: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) by way of [Overture Maps](https://overturemaps.org); levels: [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); heights and flows: Wikipedia and Wikidata, named per falls in [listed.json](../tools/bakers/falls/listed.json); see [Listed falls](#listed-falls) | ODbL 1.0, separate database ([`terrain/listed_falls.json`](terrain/listed_falls.json)) | [Listed falls bake](../tools/bakers/falls/listed.py), compiled in |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City sizes from 1950 (which cities the globe names first) | Natural Earth 1:10m populated places 5.1.2, whose series from 1950 are the United Nations' World Urbanization Prospects; see [City sizes from 1950](#city-sizes-from-1950-natural-earth) | Public domain | [World city bake](../tools/bakers/bake_world_cities.py) |
@@ -1341,8 +1341,11 @@ shore from Copernicus GLO-30 instead: `uv run timefly-bake reservoir-shores --de
 --out ../../data/hydrology/reservoir_shores.bin` reads the GLO-30 tiles the boxes touch (from
 `copernicus-dem-30m.s3.amazonaws.com`), takes the cells at exactly the table level as water (the
 DEM flattens it), and stores a signed distance to the shore at one arc-second in the harbour
-shores' layout (magic `TFR1`). The two boxes, Abu Simbel and the High Dam's neck, occupy 45,218
-bytes. The 367 outlines occupy 40,180 bytes.
+shores' layout (magic `TFR1`). A box may keep every few arc-seconds instead (`cell_arcsec`). A
+reservoir marked `perched` stands over the country round it, held up by dikes: past the bank round its
+shore (450 m, then 450 m of slope) there is none of its water, however near the water pass's nodes lie. The
+West Forebay above Churchill Falls is one (2026-12-31): its nodes, 10 km apart, had spread it over the
+gorge. Its box, 71 by 40 km at 6 arc-seconds, holds the whole reservoir. All the boxes occupy 79,444 bytes. The 367 outlines occupy 40,180 bytes.
 
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).
@@ -1569,12 +1572,15 @@ The country round each falls is a box of `fine_relief.bin`.
 
 ### Listed falls
 
-`terrain/listed_falls.json` (10 KB) lists falls that have no surveyed ground of their own. For each it
+`terrain/listed_falls.json` (28 KB) lists falls that have no surveyed ground of their own. For each it
 holds only where its brinks are, their levels and drops, the river's width and flow, its mapped line for
 about 2 km, and 16 heights round it. `timefly_core::falls::made` makes the rest as a region loads, from the
 region's own ground and river: it stands the slope up as a cliff at each brink, leads the river to
 the lip and on from a level pool, and hangs the sheets. In a region the river generator holds the river at the
-lip's level above a brink and at the foot's below it (`generate/rivers/ledges.rs`).
+lip's level above a brink and at the foot's below it (`generate/rivers/ledges.rs`), and brings it down
+evenly to the lip from the last place the water pass knows. A row marked `canyon` also gives the surveyed
+heights round its falls, 40 m apart (`ground`, 16 KB): a river cuts the region's 293 m texels into a broad
+valley, which hid Bowdoin Canyon.
 
 To add one, add a row to `tools/bakers/falls/listed.json` and run
 
@@ -1592,7 +1598,10 @@ tables too: run the examples `hybrid_terrain DIR --relief-patch` (timefly_core) 
 - Shivanasamudra is the western branch (Gaganachukki) alone, and Kongou one of its many channels.
 - The game draws no river at Casca d'Anta at the Present, so its stream begins and ends with the falls'
   own ground.
-- Churchill Falls (75 m) is left out: the game has a lake lying over it.
+- Churchill Falls (75 m) carries the whole river until 1970. Since 1971 the power station takes it, and the
+  row's `later` leaves 6 m³/s in a sheet 8 m wide (owner, 2026-12-31). Until then the river itself comes that
+  way (`rivers_past.json`); at the Present the falls have only their own stream. The station's reservoir, the West
+  Forebay, stands 4 km off and stays on its own bank (`perched`, in `reservoir_lakes.json`).
 
 ## Surveyed city ground
 
@@ -1753,6 +1762,13 @@ the St. Bernard course, 1475 BCE–325 CE, from today's river below New Orleans 
 Loutre past Violet into Lake Borgne (Louisiana Geological Survey, Heinrich 2005); and the
 Lafourche course, 326–1000 CE, down Bayou Lafourche past Thibodaux and Golden Meadow to the
 Gulf (its waypoints are today's Bayou Lafourche, joined straight).
+The Churchill (owner, 2026-12-31) came over Churchill Falls until 1970, from Lobstick Lake through Jacopie
+Lake and down Bowdoin Canyon, where today's table has only the branch south of them. It is a detour from its
+own `"head"`: it leaves nothing, and today's course above where it rejoins (the mouth of the Unknown River)
+runs dry meanwhile. Its line is the river as mapped today (OpenStreetMap via Overture, release
+2026-12-16.0), and starts at 5000 BCE, once the last ice had left. Down the canyon it is a reach of
+`surveyed_reaches.json` marked `"canyon"`: the walls stand in `fine_relief.bin` already, so the river cuts no
+wide valley of its own there.
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth

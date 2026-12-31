@@ -69,7 +69,8 @@ pub struct Falls {
     pub lon: f64,
     /// The river has fallen here since this long ago.
     pub to_age_years: f64,
-    /// The river's cited mean flow over the brink (m³/s); a seasonal river's, in its flood.
+    /// The river's cited mean flow over the brink (m³/s) before anyone took it away
+    /// ([`Self::flow_at`]); a seasonal river's, in its flood.
     pub flow_m3s: f32,
     pub sources: String,
     pub patches: Vec<Patch>,
@@ -79,9 +80,9 @@ pub struct Falls {
     curtains: usize,
     #[serde(default)]
     changes: Option<usize>,
-    /// What a listed falls is made from ([`made`]), in place of the frames.
+    /// What a listed falls is made from in each of its phases ([`made`]), in place of the frames.
     #[serde(skip)]
-    made: Option<Made>,
+    made: Vec<Made>,
 }
 
 /// One raster's frame: a centre, a turn, and its nodes' step and number.
@@ -529,6 +530,16 @@ impl Falls {
         self.phases.iter().position(|p| age.0 <= p.to_age_years)
     }
 
+    /// What a listed falls is made from at an age: `None` for any other, or before it fell.
+    fn made_at(&self, age: YearsBp) -> Option<&Made> {
+        self.made.get(self.phase(age)?)
+    }
+
+    /// The river's mean flow over the brink (m³/s) at an age: a power station may have taken it.
+    pub fn flow_at(&self, age: YearsBp) -> f32 {
+        self.made_at(age).map_or(self.flow_m3s, |m| m.flow_m3s)
+    }
+
     /// Its ground at an age, laid out in a region: `None` before the river fell here or where the
     /// region doesn't reach it. `moved_m` is how far the region's ground stands over today's there,
     /// of the places and heights it is given.
@@ -539,8 +550,8 @@ impl Falls {
         land: &impl Land,
         moved_m: impl Fn(&[([f32; 2], f32)]) -> f32,
     ) -> Option<Vec<FallsPatch>> {
-        if let Some(made) = &self.made {
-            self.phase(age)?;
+        self.phase(age)?;
+        if let Some(made) = self.made_at(age) {
             let around: Vec<([f32; 2], f32)> = (made.around(self.lat, self.lon))
                 .filter_map(|([lat, lon], h)| {
                     let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))?;
@@ -633,7 +644,7 @@ impl Falls {
         let Some(phase) = self.phase(age) else {
             return Vec::new();
         };
-        if let Some(made) = &self.made {
+        if let Some(made) = self.made.get(phase) {
             return made.curtains(&self.patches[0]);
         }
         let step = table().height_step_m;
@@ -728,6 +739,8 @@ impl Site {
 #[derive(Debug)]
 pub struct Standing {
     pub falls: &'static Falls,
+    /// How much water falls there (m³/s).
+    pub flow_m3s: f32,
     /// Its sheets, `patch` counting among the region's own patches.
     pub curtains: Vec<Curtain>,
 }
@@ -753,7 +766,11 @@ pub fn standing(grid: &RegionGrid) -> Vec<Standing> {
             c.patch += first;
             c.land(&laid[c.patch]);
         }
-        out.push(Standing { falls, curtains });
+        out.push(Standing {
+            falls,
+            flow_m3s: falls.flow_at(grid.spec.snapshot),
+            curtains,
+        });
         first += falls.patches.len();
     }
     out

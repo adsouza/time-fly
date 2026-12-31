@@ -18,7 +18,11 @@ less half a cell, in units of STEP_M, clamped to +-127.
 
 Tiles are GLO-30 COGs named as on ``copernicus-dem-30m.s3.amazonaws.com``
 (``Copernicus_DSM_COG_10_N22_00_E031_00_DEM.tif``): 3600 rows of pixels whose centres lie on
-whole arc-seconds, the first row on the tile's northern edge.
+whole arc-seconds, the first row on the tile's northern edge. North of 50 degrees a row holds
+fewer pixels (2400 to 60 degrees north), wider apart: each arc-second takes the nearest.
+
+A box with ``cell_arcsec`` keeps every that many arc-seconds of its shore: a whole reservoir's, for
+one marked ``perched`` (the West Forebay, held up by dikes over the gorge of Churchill Falls).
 
 Layout of ``reservoir_shores.bin`` (little-endian), the harbour shores' (``harbours.bin``) with
 its own magic: b"TFR1", u32 box count, then per box in the table's order: u8 id length, the id
@@ -80,7 +84,8 @@ def read_box(dem_dir, box) -> np.ndarray:
         for lon in range(math.floor(w / 3600), math.floor(e / 3600) + 1):
             path = Path(dem_dir) / tile_name(lat, lon)
             tile = tifffile.imread(path)
-            if tile.shape != (3600, 3600):
+            rows, cols = tile.shape
+            if rows != 3600 or not 0 < cols <= 3600:
                 raise ValueError(f"{path.name}: shape {tile.shape}")
             # Row r's centre lies at lat + 1 - r/3600; column c's at lon + c/3600.
             top = (lat + 1) * 3600
@@ -91,9 +96,9 @@ def read_box(dem_dir, box) -> np.ndarray:
                 c0, c1 = max(w, lon * 3600), min(e, lon * 3600 + 3599)
                 if c0 > c1:
                     continue
-                out[j - s, c0 - w : c1 - w + 1] = tile[
-                    r, c0 - lon * 3600 : c1 - lon * 3600 + 1
-                ]
+                at = np.arange(c0 - lon * 3600, c1 - lon * 3600 + 1)
+                nearest = np.minimum((at * cols + 1800) // 3600, cols - 1)
+                out[j - s, c0 - w : c1 - w + 1] = tile[r, nearest]
     if np.isnan(out).any():
         raise ValueError(f"box {box}: tiles missing")
     return out
@@ -187,15 +192,15 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE) -> dict:
     summary = {}
     for r, s in boxes:
         west, south, _east, north = s["box"]
-        step = CELL_DEG
+        every = s.get("cell_arcsec", 1)
+        step = every * CELL_DEG
         if "outline_file" in s:
             path = Path(table_path).parent / s["outline_file"]
             outline = json.loads(path.read_text(encoding="utf-8"))[s["id"]]
-            step *= s.get("cell_arcsec", 1)
             water = outline_mask(outline, s["box"], step)
         else:
             dem = read_box(dem_dir, s["box"])
-            water = water_mask(dem, s.get("mask_level_m", r["level_m"]))
+            water = water_mask(dem, s.get("mask_level_m", r["level_m"]))[::every, ::every]
         share = float(water.mean())
         if not 0.0 < share < 1.0:
             raise ValueError(f"{s['id']}: water share {share}")

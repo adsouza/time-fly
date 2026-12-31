@@ -58,6 +58,7 @@ use tracing::instrument;
 
 use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::hydrology::climate::RegionClimate;
+use timefly_core::hydrology::lakemap::reservoir_shores;
 use timefly_core::hydrology::params::{
     APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, RIVER_MIN_DISCHARGE_M3S,
     SUBPOINT_M,
@@ -1877,6 +1878,14 @@ impl<F: CoarseField> Sampler<'_, F> {
         }
     }
 
+    /// [`lake_level`](Self::lake_level) at a texel: none past a perched reservoir's bank.
+    fn lake_level_at(&self, at: &TexelAt, hydro: &EraHydrology, l: u16) -> Option<f32> {
+        let (lat, lon) = at.lat_lon;
+        self.lake_level(hydro, l).filter(|&level_m| {
+            reservoir_shores::perched_bank(lat, lon, level_m).is_none_or(|b| b > 0.0)
+        })
+    }
+
     /// The most a land texel may stand (m) beside water the survey cuts into the DEM's land
     /// (`surveyed_sea` in [`texel`](Self::texel)): it rises from the surveyed line at
     /// [`SURVEY_RAMP`] and steepens without bound by [`SURVEY_RAMP_M`]. `None` where no such
@@ -2045,7 +2054,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         let dir = at.dir;
         let (harbour_lakes, surveyed) = self.harbour_water(at, hydro);
         carved.lake = hydro
-            .lake_tap_at_levels(dir, |l| self.lake_level(hydro, l))
+            .lake_tap_at_levels(dir, |l| self.lake_level_at(at, hydro, l))
             .filter(|_| !harbour_lakes);
         let correction = self.sea_correction(at, hydro, surveyed, carved.coarse.ice);
         carved.sea = self.reaches_sea(at, hydro, correction.unwrap_or(at.below_sea), surveyed);
@@ -2184,7 +2193,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         harbour_lakes: bool,
         carved: &mut Carved,
     ) -> f64 {
-        let level = |l: u16| self.lake_level(hydro, l);
+        let level = |l: u16| self.lake_level_at(at, hydro, l);
         let mut h1 = water::lake_bed_m(at.h0, carved.lake.as_ref());
         // The lake whose cells, spread or dam hold the texel.
         let mut own = carved.lake;
@@ -2231,7 +2240,14 @@ impl<F: CoarseField> Sampler<'_, F> {
             carved.lake = Some(tap);
         }
         match carved.lake {
-            Some(tap) if boxed => water::reservoir_shore_m(at.dir, land_m, h1, &tap, at.year),
+            Some(tap) if boxed => {
+                // Where a perched reservoir's bank falls away the lake has raised its last ground.
+                let (lat, lon) = at.lat_lon;
+                carved.lake = carved.lake.filter(|t| {
+                    reservoir_shores::perched_bank(lat, lon, t.level_m).is_none_or(|b| b >= 1.0)
+                });
+                water::reservoir_shore_m(at.dir, land_m, h1, &tap, at.year)
+            }
             _ => h1,
         }
     }
@@ -2251,7 +2267,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             (at.dir, at.lat_lon),
             (at.h0, bed_m),
             own,
-            |l| self.lake_level(hydro, l),
+            |l| self.lake_level_at(at, hydro, l),
             || {
                 self.field
                     .coast_shift_m(at.dir, self.sea_level_anomaly_m)

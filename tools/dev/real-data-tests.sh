@@ -29,6 +29,7 @@ RUN=(
   "timefly_worldgen real_bake_region dry_snowline_on_the_real_bake"
   "timefly_worldgen real_bake_region grand_canyon_relief"
   "timefly_worldgen real_bake_region listed_falls_stand_in_their_rivers"
+  "timefly_worldgen real_bake_region churchill_falls_stands_in_its_river_before_the_power_station"
   "timefly_worldgen real_bake_region san_franciscos_hills_stand_at_their_surveyed_heights"
   "timefly_worldgen real_bake_region desert_band_share"
   "timefly_worldgen real_bake_region todays_lakes_on_the_real_overview"
@@ -152,6 +153,7 @@ MANUAL=(
 DEFAULT_COST=10
 COST=(
   "listed_falls_stand_in_their_rivers 60"
+  "churchill_falls_stands_in_its_river_before_the_power_station 30"
   "lakes_are_drawn_along_their_mapped_shores 40"
   "shores_are_rock_shingle_or_sand_on_the_real_bake 83"
   "metro_chronology_places_districts_at_the_occupied_site_elsewhere 113"
