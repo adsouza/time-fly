@@ -204008,6 +204008,785 @@
       ]
     },
     {
+      "id": "bremen-town-hall",
+      "rank": 1727,
+      "group": "bremen-town-hall",
+      "name": "Bremen Town Hall",
+      "category": "Historic buildings",
+      "anchor": [
+        53.075954,
+        8.807572
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          54,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1410,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bremen-town-hall",
+            "phase": "gothic"
+          },
+          "caption": "a brick box with teeth round the top, and a stone giant to guard it. He's got pointy knees",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bremen_City_Hall (built from 1405 to 1410, 41.5 m by 15.8 m; square windows of 1595 and 1596; the new front of 1608 to 1612)",
+            "https://en.wikipedia.org/wiki/Bremen_Roland (of 1404)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the colours; the first arcade"
+          ]
+        },
+        {
+          "from": 1612,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bremen-town-hall",
+            "phase": "now"
+          },
+          "caption": "somebody's glued a fancy new face on the front. The giant's pretending not to notice",
+          "top_m": 28.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bremen_City_Hall (built from 1405 to 1410, 41.5 m by 15.8 m; square windows of 1595 and 1596; the new front of 1608 to 1612)",
+            "https://en.wikipedia.org/wiki/Bremen_Roland (of 1404)",
+            "https://whc.unesco.org/en/list/1087",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys of the gables; the number of statues"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luebeck-holstentor",
+      "rank": 1728,
+      "group": "luebeck-holstentor",
+      "name": "Holsten Gate, Lübeck",
+      "category": "Historic buildings",
+      "anchor": [
+        53.866336,
+        10.679404
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          52,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1478,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "luebeck-holstentor",
+            "phase": "new"
+          },
+          "caption": "two fat towers leaning on each other like they've had a very big lunch",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holsten_Gate (1464 to 1478; two belts of clay tiles; the outer gate from 1585 to 1853; mended by 1871)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gable toward the field, which is lost"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "luebeck-holstentor",
+            "phase": "outer"
+          },
+          "caption": "they built a gate for the gate. You can't be too careful",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holsten_Gate (1464 to 1478; two belts of clay tiles; the outer gate from 1585 to 1853; mended by 1871)",
+            "Builder's estimates: the outer gate's size and shape"
+          ]
+        },
+        {
+          "from": 1853,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "luebeck-holstentor",
+            "phase": "alone"
+          },
+          "caption": "the front gate's been knocked down for a railway, and they nearly took this one too",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holsten_Gate (1464 to 1478; two belts of clay tiles; the outer gate from 1585 to 1853; mended by 1871)",
+            "Builder's estimates: how it looked before it was mended"
+          ]
+        },
+        {
+          "from": 1871,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "luebeck-holstentor",
+            "phase": "now"
+          },
+          "caption": "it won by one vote. It's still leaning, but now it's got gold letters",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holsten_Gate (1464 to 1478; two belts of clay tiles; the outer gate from 1585 to 1853; mended by 1871)",
+            "https://whc.unesco.org/en/list/272",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the letters, drawn as plain marks; the lions' place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stralsund-town-hall",
+      "rank": 1729,
+      "group": "stralsund-town-hall",
+      "name": "Old Market, Stralsund",
+      "category": "Historic buildings",
+      "anchor": [
+        54.315417,
+        13.091065
+      ],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [
+          134,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stralsund-town-hall",
+            "phase": "brick"
+          },
+          "caption": "the top half of the front is just for show. There's nothing behind it but wind",
+          "top_m": 104.0,
+          "sources": [
+            "https://www.whitemad.pl/en/stralsund-town-hall-one-of-the-most-important-brick-gothic-monuments-in-europe/ (the front of about 1400, six bays; plastered in the 18th century; cleared in 1881 and 1882)",
+            "https://en.wikipedia.org/wiki/St._Nicholas_Church,_Stralsund (the fire of 1662; the south tower's cap of 1667)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the church's spires; the year within the end of the 14th century"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stralsund-town-hall",
+            "phase": "stucco"
+          },
+          "caption": "one tower's got a curly hat and one's got a lid. And they've iced the front like a cake",
+          "top_m": 103.0,
+          "sources": [
+            "https://www.whitemad.pl/en/stralsund-town-hall-one-of-the-most-important-brick-gothic-monuments-in-europe/ (the front of about 1400, six bays; plastered in the 18th century; cleared in 1881 and 1882)",
+            "https://en.wikipedia.org/wiki/St._Nicholas_Church,_Stralsund (the fire of 1662; the south tower's cap of 1667)",
+            "Builder's estimates: the year; the plaster's colour"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "stralsund-town-hall",
+            "phase": "now"
+          },
+          "caption": "they've scraped the icing off. Stars! There were stars under it",
+          "top_m": 103.0,
+          "sources": [
+            "https://www.whitemad.pl/en/stralsund-town-hall-one-of-the-most-important-brick-gothic-monuments-in-europe/ (the front of about 1400, six bays; plastered in the 18th century; cleared in 1881 and 1882)",
+            "https://en.wikipedia.org/wiki/St._Nicholas_Church,_Stralsund (the fire of 1662; the south tower's cap of 1667)",
+            "https://whc.unesco.org/en/list/1067",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of small arches; the shields' colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hildesheim-st-michael",
+      "rank": 1730,
+      "group": "hildesheim-st-michael",
+      "name": "St Michael's, Hildesheim",
+      "category": "Religious buildings",
+      "anchor": [
+        52.152857,
+        9.943393
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          92,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1033,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hildesheim-st-michael",
+            "phase": "bernward"
+          },
+          "caption": "two of everything! You could turn it round and nobody would know",
+          "top_m": 35.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Michael%27s_Church,_Hildesheim (74.75 m long; a nave 8.6 m wide and 16.7 m high; transepts of 40 m by 11.38 m; finished in 1031 or 1033; bombed in March 1945; built again from 1950 to 1957)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights; the roofs"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "hildesheim-st-michael",
+            "phase": "ruined"
+          },
+          "caption": "it burned for days. But somebody took the ceiling down first and hid it. Clever",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Michael%27s_Church,_Hildesheim (74.75 m long; a nave 8.6 m wide and 16.7 m high; transepts of 40 m by 11.38 m; finished in 1031 or 1033; bombed in March 1945; built again from 1950 to 1957)",
+            "Builder's estimates: which walls stood, and how high"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hildesheim-st-michael",
+            "phase": "now"
+          },
+          "caption": "the ceiling's back where it goes. Thirteen hundred boards, and I counted some of them",
+          "top_m": 35.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Michael%27s_Church,_Hildesheim (74.75 m long; a nave 8.6 m wide and 16.7 m high; transepts of 40 m by 11.38 m; finished in 1031 or 1033; bombed in March 1945; built again from 1950 to 1957)",
+            "https://whc.unesco.org/en/list/187",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the ceiling's pictures, simpler than the real ones; the south windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chilehaus",
+      "rank": 1731,
+      "group": "chilehaus",
+      "name": "Chilehaus, Hamburg",
+      "category": "Historic buildings",
+      "anchor": [
+        53.548301,
+        10.001923
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chilehaus",
+            "phase": "now"
+          },
+          "caption": "a ship made of bricks, stuck in a street. It must've been a very high tide",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chilehaus (1922 to 1924; ten floors; 4.8 million dark bricks)",
+            "https://vielfaltdermoderne.de/en/chilehaus-2/ (the upper floors that step back; the condor; the arcades)",
+            "https://whc.unesco.org/en/list/1467",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the height of each floor; the number of windows; the condor's size"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schwerin-castle",
+      "rank": 1732,
+      "group": "schwerin-castle",
+      "name": "Schwerin Castle",
+      "category": "Castles",
+      "anchor": [
+        53.624506,
+        11.418658
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          108,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1563,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "schwerin-castle",
+            "phase": "island"
+          },
+          "caption": "a duke's house with its own lake all the way round. Nobody drops in by accident",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.landtag-mv.de/fileadmin/user_upload/Schlossflyer_2025_Englisch.pdf (Parr's work from 1557; the chapel of 1563)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' heights; the old towers and the number of gables"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "schwerin-castle",
+            "phase": "now"
+          },
+          "caption": "fifteen towers and a gold hat. I'm not sure he knew when to stop",
+          "top_m": 75.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Schwerin_Castle (rebuilt from 1845 to 1857)",
+            "https://www.landtag-mv.de/fileadmin/user_upload/Schlossflyer_2025_Englisch.pdf (Parr's work from 1557; the chapel of 1563)",
+            "https://www.landtag-mv.de/fileadmin/media/Dokumente/Schlossgeschichten/Von_Tuermen_und_Tuermchen.pdf (fifteen towers, the main one about 75 m; the golden dome with Saint Michael; Niklot between two round towers)",
+            "https://whc.unesco.org/en/list/1705",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but for the main tower; the plan of the roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hedeby",
+      "outside_city": true,
+      "rank": 1733,
+      "group": "hedeby",
+      "name": "Hedeby",
+      "category": "Ancient sites",
+      "anchor": [
+        54.491244,
+        9.567032
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hedeby",
+            "phase": "town"
+          },
+          "caption": "it smells of fish and tar, and you can buy anything. Even a comb",
+          "top_m": 7.0,
+          "sources": [
+            "https://haithabu-danewerk.de/en/semicircular-rampart/ (the rampart of the later 10th century; the houses that stand in the middle of the old town)",
+            "https://haithabu.de/en/about-the-viking-museum-haithabu (seven houses and a landing stage, after what was dug up)",
+            "Builder's estimates: the year; the houses' places, but for those dug up"
+          ]
+        },
+        {
+          "from": 1066,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "hedeby",
+            "phase": "burnt"
+          },
+          "caption": "it's all burned down. I don't think anyone's coming back",
+          "top_m": 3.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hedeby (sacked in 1066)",
+            "Builder's estimates: how the ruins lay"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hedeby",
+            "phase": "now"
+          },
+          "caption": "seven houses, just where they were before. The thatch is lovely and warm",
+          "top_m": 8.0,
+          "sources": [
+            "https://haithabu.de/en/about-the-viking-museum-haithabu (seven houses and a landing stage, after what was dug up)",
+            "https://haithabu-danewerk.de/en/semicircular-rampart/ (the rampart of the later 10th century; the houses that stand in the middle of the old town)",
+            "https://whc.unesco.org/en/list/1553",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corvey-westwork",
+      "rank": 1734,
+      "group": "corvey-westwork",
+      "name": "Corvey Abbey",
+      "category": "Religious buildings",
+      "anchor": [
+        51.778693,
+        9.410055
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          102,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 885,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "corvey-westwork",
+            "phase": "three"
+          },
+          "caption": "a church that thinks it's a castle. There's a throne upstairs, facing the wrong way",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Princely_Abbey_of_Corvey (the west front of 873 to 885; two towers instead of three from 1146 to 1158; the church built again from 1667; the abbey finished by 1722)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the middle tower's shape; the heights; the houses of the first abbey"
+          ]
+        },
+        {
+          "from": 1158,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "corvey-westwork",
+            "phase": "twin"
+          },
+          "caption": "the fat tower's gone, and the thin ones have grown. That seems fair",
+          "top_m": 57.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Princely_Abbey_of_Corvey (the west front of 873 to 885; two towers instead of three from 1146 to 1158; the church built again from 1667; the abbey finished by 1722)",
+            "Builder's estimates: the towers' height"
+          ]
+        },
+        {
+          "from": 1722,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "corvey-westwork",
+            "phase": "now"
+          },
+          "caption": "a lot of white palace, for people who said they wouldn't have anything",
+          "top_m": 57.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Princely_Abbey_of_Corvey (the west front of 873 to 885; two towers instead of three from 1146 to 1158; the church built again from 1667; the abbey finished by 1722)",
+            "https://whc.unesco.org/en/list/1447",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of windows; the corner towers' caps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quedlinburg-castle-church",
+      "outside_city": true,
+      "rank": 1735,
+      "group": "quedlinburg-castle-church",
+      "name": "Castle Hill, Quedlinburg",
+      "category": "Religious buildings",
+      "anchor": [
+        51.786069,
+        11.136904
+      ],
+      "yaw_deg": 107,
+      "footprint": {
+        "rect": [
+          138,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1129,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "quedlinburg-castle-church",
+            "phase": "ottonian"
+          },
+          "caption": "a king's asleep under the floor. The ladies upstairs are in charge now",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quedlinburg_Abbey (the church consecrated in 1129; the choir of about 1320; the west towers of 1863 to 1882)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the west front, which wasn't finished; the first houses; the heights"
+          ]
+        },
+        {
+          "from": 1320,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "quedlinburg-castle-church",
+            "phase": "gothic"
+          },
+          "caption": "the end's been rebuilt with tall windows, so there's somewhere sunny to sit",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quedlinburg_Abbey (the church consecrated in 1129; the choir of about 1320; the west towers of 1863 to 1882)",
+            "Builder's estimates: the choir's shape; the palace, which grew over many years"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "quedlinburg-castle-church",
+            "phase": "points"
+          },
+          "caption": "two new towers with very sharp hats. I'm not landing on those",
+          "top_m": 50.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quedlinburg_Abbey (the church consecrated in 1129; the choir of about 1320; the west towers of 1863 to 1882)",
+            "https://www.ancient-history-sites.com/sites/stiftskirche-st-servatius/ (the pointed roofs hit by shells in April 1945; low roofs from 1946 to 1948)",
+            "Builder's estimates: the points' height"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "quedlinburg-castle-church",
+            "phase": "now"
+          },
+          "caption": "the sharp hats got shot off. The new ones are much better for sitting on",
+          "top_m": 37.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/stiftskirche-st-servatius/ (the pointed roofs hit by shells in April 1945; low roofs from 1946 to 1948)",
+            "https://whc.unesco.org/en/list/535",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the caps' height; the palace's gables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rammelsberg-ore-plant",
+      "outside_city": true,
+      "rank": 1736,
+      "group": "rammelsberg-ore-plant",
+      "name": "Rammelsberg Ore Mill, Goslar",
+      "category": "Engineering landmarks",
+      "anchor": [
+        51.890246,
+        10.420218
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          106,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rammelsberg-ore-plant",
+            "phase": "work"
+          },
+          "caption": "rocks go in at the top and roll down the stairs. It's the noisiest hill I've ever met",
+          "top_m": 62.5,
+          "sources": [
+            "https://www.rammelsberg.de/en/museum/ore-dressing-plant (in use from 1936 to 1988; the sloping lift; the frame over the roof)",
+            "https://erih.net/i-want-to-go-there/site/world-heritage-site-rammelsberg-museum-and-visitors-mine (mined from about 968 to 1988; the mill by Schupp and Kremmer)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the steps; the windows; the colours"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rammelsberg-ore-plant",
+            "phase": "now"
+          },
+          "caption": "it's gone quiet. A thousand years of digging, and then everybody went home for tea",
+          "top_m": 62.5,
+          "sources": [
+            "https://www.rammelsberg.de/en/museum/ore-dressing-plant (in use from 1936 to 1988; the sloping lift; the frame over the roof)",
+            "https://erih.net/i-want-to-go-there/site/world-heritage-site-rammelsberg-museum-and-visitors-mine (mined from about 968 to 1988; the mill by Schupp and Kremmer)",
+            "https://whc.unesco.org/en/list/623",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lift's car"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fagus-factory",
+      "rank": 1737,
+      "group": "fagus-factory",
+      "name": "Fagus Factory, Alfeld",
+      "category": "Engineering landmarks",
+      "anchor": [
+        51.984166,
+        9.81191
+      ],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [
+          126,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fagus-factory",
+            "phase": "first"
+          },
+          "caption": "a factory with no corners! I flew round it twice to see what's holding it up",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fagus_Factory (begun in 1911; made longer from 1913; finished in 1925; a dark base 40 cm high, yellow brick, corners without posts, a store of four floors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how long the first part was; the heights"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fagus-factory",
+            "phase": "now"
+          },
+          "caption": "it makes wooden feet. Hundreds and hundreds of feet, all in a glass box",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fagus_Factory (begun in 1911; made longer from 1913; finished in 1925; a dark base 40 cm high, yellow brick, corners without posts, a store of four floors)",
+            "https://whc.unesco.org/en/list/1368",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which side the glass front is on; the chimney's height; the roofs' shape"
+          ]
+        }
+      ]
+    },
+    {
       "id": "newyorkcity-riverbank-state-park",
       "rank": 2258,
       "group": "newyorkcity-riverbank-state-park",

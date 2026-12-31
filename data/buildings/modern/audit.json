@@ -32483,17 +32483,203 @@
         "fitted": 3,
         "wings": 8
       }
+    },
+    "model-luebeck": {
+      "first_pack": 4829,
+      "packs": 4,
+      "buildings": 58540,
+      "heights": {
+        "reported": 19207,
+        "floors": 12346,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27116,
+        "default": 17,
+        "part_height": 1715,
+        "podium": 19,
+        "part_floors": 47
+      },
+      "street_fits": {
+        "large": 310,
+        "conflicts": 101,
+        "fitted": 79,
+        "wings": 301
+      }
+    },
+    "model-stralsund": {
+      "first_pack": 4833,
+      "packs": 1,
+      "buildings": 15869,
+      "heights": {
+        "reported": 7955,
+        "floors": 820,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7129,
+        "default": 19,
+        "part_height": 94,
+        "podium": 3,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 75,
+        "conflicts": 18,
+        "fitted": 12,
+        "wings": 81
+      }
+    },
+    "model-hildesheim": {
+      "first_pack": 4834,
+      "packs": 2,
+      "buildings": 24344,
+      "heights": {
+        "reported": 12990,
+        "floors": 2491,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9050,
+        "default": 20,
+        "part_height": 224,
+        "part_floors": 18,
+        "podium": 14
+      },
+      "street_fits": {
+        "large": 212,
+        "conflicts": 84,
+        "fitted": 64,
+        "wings": 313
+      }
+    },
+    "model-schwerin": {
+      "first_pack": 4836,
+      "packs": 2,
+      "buildings": 20724,
+      "heights": {
+        "reported": 12615,
+        "floors": 2752,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5250,
+        "default": 12,
+        "podium": 103,
+        "part_height": 693,
+        "part_floors": 62
+      },
+      "street_fits": {
+        "large": 81,
+        "conflicts": 37,
+        "fitted": 28,
+        "wings": 104
+      }
+    },
+    "model-hedeby": {
+      "first_pack": 4838,
+      "packs": 1,
+      "buildings": 14238,
+      "heights": {
+        "reported": 4896,
+        "floors": 635,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8684,
+        "default": 45,
+        "part_floors": 21,
+        "part_height": 84,
+        "podium": 3
+      },
+      "street_fits": {
+        "large": 56,
+        "conflicts": 15,
+        "fitted": 13,
+        "wings": 53
+      }
+    },
+    "model-corvey": {
+      "first_pack": 4839,
+      "packs": 1,
+      "buildings": 13667,
+      "heights": {
+        "reported": 6049,
+        "floors": 312,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7299,
+        "default": 56,
+        "part_height": 21,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 88,
+        "conflicts": 17,
+        "fitted": 14,
+        "wings": 69
+      }
+    },
+    "model-quedlinburg": {
+      "first_pack": 4840,
+      "packs": 1,
+      "buildings": 11563,
+      "heights": {
+        "reported": 3028,
+        "floors": 298,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8247,
+        "default": 24,
+        "part_height": 45
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 13,
+        "fitted": 10,
+        "wings": 52
+      }
+    },
+    "model-goslar": {
+      "first_pack": 4841,
+      "packs": 1,
+      "buildings": 13439,
+      "heights": {
+        "reported": 4944,
+        "floors": 321,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8147,
+        "default": 57,
+        "part_height": 86,
+        "part_floors": 35,
+        "podium": 7
+      },
+      "street_fits": {
+        "large": 100,
+        "conflicts": 23,
+        "fitted": 17,
+        "wings": 77
+      }
+    },
+    "model-alfeld": {
+      "first_pack": 4842,
+      "packs": 1,
+      "buildings": 11647,
+      "heights": {
+        "reported": 6526,
+        "floors": 289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4871,
+        "default": 7,
+        "podium": 2,
+        "part_floors": 10,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 51,
+        "conflicts": 15,
+        "fitted": 13,
+        "wings": 64
+      }
     }
   },
-  "buildings": 61989246,
-  "records": 63045249,
-  "bytes": 545208281,
+  "buildings": 62173277,
+  "records": 63233088,
+  "bytes": 546857158,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 361777,
-    "conflicts": 127595,
-    "fitted": 96929,
-    "wings": 453097
+    "large": 362785,
+    "conflicts": 127918,
+    "fitted": 97179,
+    "wings": 454211
   }
 }

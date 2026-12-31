@@ -790,6 +790,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1724 | Messel Pit, 49.914228, 8.754814 | At 1900 to 1950 three rows of ovens with chimneys. At 1974 a shelter and a deck. Today long concrete walls side by side, and a plate with a small horse. |
 | 1725 | Trinkhalle, Baden-Baden, 48.761768, 8.236708 | From 1857 a long hall of sixteen columns with fourteen pictures on its back wall. |
 | 1726 | Hohle Fels, Swabian Jura, 48.378997, 9.753877 | From the first date a cave in a wooded rock: a tunnel, then a high hall. From 1900 a dig in the tunnel, with a small ivory figure and a flute. |
+| 1727 | Bremen Town Hall, 53.075954, 8.807572 | At 1526 a brick hall with a steep roof, small corner towers and a stone giant before it. From 1776 a pale carved front with one big gable, two small ones and an arcade. |
+| 1728 | Holsten Gate, Lübeck, 53.866336, 10.679404 | At 1526 two fat brick towers with pointed roofs and a stepped gable between them. At 1776 a second gate before it. At 1857 alone. From 1900 gold letters over the arch and two lions. |
+| 1729 | Old Market, Stralsund, 54.315417, 13.091065 | At 1526 a brick screen with six points and round holes, and a church with two tall spires behind it. At 1776 the screen is white and only one tower has a cap. From 1900 brick again. |
+| 1730 | St Michael's, Hildesheim, 52.152857, 9.943393 | From 1200 a white church with two square and four round towers. At 1950 roofless and black inside. From 1974 whole again. |
+| 1731 | Chilehaus, Hamburg, 53.548301, 10.001923 | From 1929 a long dark brick building that comes to a sharp point in the east, with three upper floors that step back. |
+| 1732 | Schwerin Castle, 53.624506, 11.418658 | At 1776 a red castle round a court on an island. From 1857 many round towers, a gold dome and a horseman in an arch. |
+| 1733 | Hedeby, 54.491244, 9.567032 | At 1026 thatched houses, plank roads and a boat. At 1200 black posts. Today seven houses. |
+| 1734 | Corvey Abbey, 51.778693, 9.410055 | At 1026 a church front with three towers. From 1200 two pointed towers. From 1776 a long white abbey beside it. |
+| 1735 | Castle Hill, Quedlinburg, 51.786069, 11.136904 | From 1200 a church on a walled hill. At 1526 a tall choir on the east. From 1900 two very pointed towers. From 1950 the towers have low roofs. |
+| 1736 | Rammelsberg Ore Mill, Goslar, 51.890246, 10.420218 | From 1950 a big works that climbs the hill in steps, with a sloping lift. Today no smoke. |
+| 1737 | Fagus Factory, Alfeld, 51.984166, 9.81191 | From 1929 a long glass front between yellow posts, with glass at its corners and a chimney. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

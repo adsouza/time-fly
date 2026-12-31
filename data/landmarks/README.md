@@ -1501,6 +1501,11 @@ Mathildenhöhe, the Messel Pit, the Trinkhalle of Baden-Baden and the Hohle Fels
 [rock art](../../crates/timefly_landmarks_art/src/world/rock_art/mod.rs). The fly can go into St George's to see its
 painted walls, and into the cave.
 
+**Northern Germany (ranks 1727 to 1737)** is the forty-seventh group: the town hall and Roland of Bremen, the Holsten Gate,
+the Old Market of Stralsund, St Michael's at Hildesheim, the Chilehaus, Schwerin Castle, Hedeby, Corvey, the castle hill
+of Quedlinburg, the ore mill at the Rammelsberg and the Fagus Factory. The models are in
+[`world/hansa/`](../../crates/timefly_landmarks_frangistan/src/world/hansa/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
 (owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of

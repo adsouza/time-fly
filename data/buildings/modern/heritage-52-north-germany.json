@@ -1,0 +1,11 @@
+[
+ {"id": "luebeck", "center": [53.8663, 10.6798], "half_width_m": 5000, "sheds": true, "models": ["luebeck-holstentor"]},
+ {"id": "stralsund", "center": [54.3154, 13.0911], "half_width_m": 5000, "sheds": true, "models": ["stralsund-town-hall"]},
+ {"id": "hildesheim", "center": [52.1528, 9.9437], "half_width_m": 5000, "sheds": true, "models": ["hildesheim-st-michael"]},
+ {"id": "schwerin", "center": [53.6245, 11.4187], "half_width_m": 5000, "sheds": true, "models": ["schwerin-castle"]},
+ {"id": "hedeby", "center": [54.4913, 9.5670], "half_width_m": 5000, "sheds": true, "models": ["hedeby"]},
+ {"id": "corvey", "center": [51.7787, 9.4100], "half_width_m": 5000, "sheds": true, "models": ["corvey-westwork"]},
+ {"id": "quedlinburg", "center": [51.7861, 11.1369], "half_width_m": 5000, "sheds": true, "models": ["quedlinburg-castle-church"]},
+ {"id": "goslar", "center": [51.8902, 10.4202], "half_width_m": 5000, "sheds": true, "models": ["rammelsberg-ore-plant"]},
+ {"id": "alfeld", "center": [51.9842, 9.8119], "half_width_m": 5000, "sheds": true, "models": ["fagus-factory"]}
+]
