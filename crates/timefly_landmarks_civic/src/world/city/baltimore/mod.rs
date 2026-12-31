@@ -10,10 +10,12 @@ mod douglass;
 mod fort_mchenry;
 mod marine_railway;
 mod maritime;
+mod mount_vernon;
 mod peabody;
 mod pratt;
 mod roundhouse;
 mod science;
+mod shell;
 mod shipwrights;
 mod st_michael;
 #[cfg(test)]
@@ -43,17 +45,26 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "seven-foot-knoll" => towers::seven_foot_knoll(s),
         "city-hall" => uptown::city_hall(s),
         "washington-monument" => uptown::washington_monument(s),
-        "basilica" => uptown::basilica(s)?,
+        "basilica" | "mount-vernon-church" | "st-michael-ukrainian" => church(s, name)?,
         "peabody-library" => peabody::institute(s)?,
         "pratt-library" => pratt::central(s),
         "pratt-library-annex" => pratt::annex(s),
         "science-center" => science::center(s)?,
         "dinosaur-halls" => science::dinosaur_halls(s),
-        "st-michael-ukrainian" => st_michael::draw(s),
         "maritime-park" | "marine-railway" => shipyard(s, name)?,
         _ => return None,
     }
     s.m.batch_flat_parts();
+    Some(())
+}
+
+/// The town's churches.
+fn church(s: &mut Site, name: &str) -> Option<()> {
+    match name {
+        "basilica" => uptown::basilica(s)?,
+        "mount-vernon-church" => mount_vernon::draw(s)?,
+        _ => st_michael::draw(s),
+    }
     Some(())
 }
 

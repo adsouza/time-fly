@@ -3374,6 +3374,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Most trees are placed by guess: OpenStreetMap maps 29 of the 200.
 * The ducks are mallards, black ducks and wood ducks. The shovelers and ring-necked ducks that come in winter aren't modelled.
 
+### Mount Vernon Place United Methodist Church, Baltimore (rank 2059)
+
+* No height is published, only that the city had the steeple kept lower than the Washington Monument beside it (54.5 m). The heights are worked out from the survey photographs of 2003 against the mapped outline: they are good to about a meter, and the spire's to about two.
+* The inside follows photographs. How many bays and pews it has, the steps to the galleries (which aren't modelled) and the colors of its glass are partly guesses. It is drawn the same from 1872 on, but for the cross of 1956 over the pulpit: how it was painted before 1932 was not found.
+* The transept at the back is closed to the fly. It holds the smaller church upstairs and the chapel.
+* The carved faces over the west windows aren't modelled, and neither are the flowing lines of the rose window's stone: its lights stand in plain rings.
+* The congregation sold the church in July 2025, and its new owners call it Mount Vernon Place Church. It keeps the name it is known by. Since before 2020 the main hall has been shut, with damaged plaster: it is drawn whole.
+* Asbury House, next door, is only a plain surveyed house.
+
 ### Thonis-Heracleion (rank 2060)
 
 * Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).

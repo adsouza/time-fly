@@ -299,6 +299,7 @@ mod berlin;
 mod boston;
 pub(super) mod brick_apartments;
 mod chicago;
+mod church_parts;
 mod classical;
 mod copenhagen;
 mod dallas;

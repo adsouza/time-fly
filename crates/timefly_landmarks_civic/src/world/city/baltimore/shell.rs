@@ -1,6 +1,15 @@
 //! Curved and pierced walls: thin upright shells along any line in plan, whose heads and
 //! openings follow their own curves.
 use super::*;
+use crate::models::Collider;
+
+fn v(x: f32, y: f32, z: f32) -> Vec3 {
+    Vec3::new(x, y, z)
+}
+
+fn v2(x: f32, y: f32) -> Vec2 {
+    Vec2::new(x, y)
+}
 
 /// The outline of a round-headed opening `wide` across and `high` to its crown, standing on the
 /// panel's own origin.

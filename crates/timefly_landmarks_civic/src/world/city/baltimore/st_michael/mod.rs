@@ -7,16 +7,14 @@
 mod domes;
 mod icons;
 mod inside;
-mod shell;
 #[cfg(test)]
 mod tests;
 
+use super::shell::{self, arched, ring, screen};
 use super::*;
 use crate::interiors::{deco_box, solid_box, wall};
-use crate::models::Collider;
 use crate::ornament::Panel;
 use crate::parts::{lathe_sides, prism, round_colliders};
-use shell::{arched, ring, screen};
 
 const STUCCO: Colour = [203, 191, 168];
 const TRIM: Colour = [220, 211, 193];
