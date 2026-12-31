@@ -30,6 +30,7 @@ mod horn;
 mod limpopo;
 mod maghreb;
 mod medieval;
+mod moons;
 mod royal_tombs;
 mod savanna;
 mod thebes;
@@ -54,6 +55,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| historic::build(s, id))
         .or_else(|| medieval::build(s, id))
         .or_else(|| horn::build(s, id))
+        .or_else(|| moons::build(s, id))
         .or_else(|| limpopo::build(s, id))
         .or_else(|| maghreb::build(s, id))
         .or_else(|| savanna::build(s, id))

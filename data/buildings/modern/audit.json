@@ -34812,17 +34812,161 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-tengboche": {
+      "first_pack": 5034,
+      "packs": 1,
+      "buildings": 1037,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 1032,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lake-louise": {
+      "first_pack": 5035,
+      "packs": 1,
+      "buildings": 201,
+      "heights": {
+        "reported": 97,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 94,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-waterton": {
+      "first_pack": 5036,
+      "packs": 1,
+      "buildings": 316,
+      "heights": {
+        "reported": 69,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 239,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hemkund": {
+      "first_pack": 5037,
+      "packs": 1,
+      "buildings": 143,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 143,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-yuksom": {
+      "first_pack": 5038,
+      "packs": 1,
+      "buildings": 3478,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3473,
+        "ghsl_2018": 4,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kinabalu": {
+      "first_pack": 5039,
+      "packs": 1,
+      "buildings": 166,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 163,
+        "ghsl_2018": 0,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-rwenzori": {
+      "first_pack": 5040,
+      "packs": 1,
+      "buildings": 14,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 14,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-milford-sound": {
+      "first_pack": 5041,
+      "packs": 1,
+      "buildings": 52,
+      "heights": {
+        "reported": 0,
+        "floors": 16,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 36
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63966401,
-  "records": 65033399,
-  "bytes": 562504036,
+  "buildings": 63971808,
+  "records": 65038812,
+  "bytes": 562553233,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367895,
-    "conflicts": 129751,
-    "fitted": 98601,
-    "wings": 460578
+    "large": 367902,
+    "conflicts": 129753,
+    "fitted": 98602,
+    "wings": 460585
   }
 }

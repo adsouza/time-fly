@@ -215368,6 +215368,652 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tengboche-monastery",
+      "outside_city": true,
+      "rank": 2011,
+      "group": "tengboche-monastery",
+      "name": "Tengboche Monastery, Sagarmatha",
+      "category": "Religious buildings",
+      "anchor": [
+        27.8358,
+        86.7642
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          124,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tengboche-monastery",
+            "phase": "new"
+          },
+          "caption": "they've built a monastery with Everest at the end of the garden. The monks don't look at it much. They say it'll still be there after lunch",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tengboche_Monastery (built in 1916; the earthquake of 1934; the fire of 19 January 1989; blessed again in 1993; the court, and the Buddha two floors high)",
+            "https://whc.unesco.org/en/list/120",
+            "Builder's estimates: the look of the first hall and of the monks' rooms"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tengboche-monastery",
+            "phase": "again"
+          },
+          "caption": "the ground shook and it all fell down, so they've put it back where it was. Nobody said let's try somewhere flat. There isn't anywhere flat",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tengboche_Monastery (built in 1916; the earthquake of 1934; the fire of 19 January 1989; blessed again in 1993; the court, and the Buddha two floors high)",
+            "Builder's estimates: the year when the new one was ready; that it looked like the first"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tengboche-monastery",
+            "phase": "burnt"
+          },
+          "caption": "they'd only had electricity for a bit, and it burnt the place down. The walls are all black. People have come up from every village to help carry the stones",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tengboche_Monastery (built in 1916; the earthquake of 1934; the fire of 19 January 1989; blessed again in 1993; the court, and the Buddha two floors high)",
+            "Builder's estimates: how much still stood"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tengboche-monastery",
+            "phase": "now"
+          },
+          "caption": "it's new again, and there's a Buddha in it so tall that his head's upstairs. The yaks outside are carrying other people's luggage up to look at the mountain",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tengboche_Monastery (built in 1916; the earthquake of 1934; the fire of 19 January 1989; blessed again in 1993; the court, and the Buddha two floors high)",
+            "Builder's estimates: the lodges, the flags, the tents and the yaks; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chateau-lake-louise",
+      "outside_city": true,
+      "rank": 2012,
+      "group": "chateau-lake-louise",
+      "name": "The Chateau, Lake Louise",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.41788,
+        -116.21563
+      ],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [
+          228,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "chateau-lake-louise",
+            "phase": "chalet"
+          },
+          "caption": "it's one log cabin next to a lake. The lake's the colour of toothpaste. They've put in two bedrooms, in case it catches on",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chateau_Lake_Louise (the chalet of 1890; the painted wing of 1913; the fire of 3 July 1924; the brick wing of 1925; the Mount Temple Wing of 2004)",
+            "Builder's estimates: the cabin's place, size and look; the tents"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chateau-lake-louise",
+            "phase": "brick"
+          },
+          "caption": "it caught on. Then half of it burnt down, and they made the new half out of brick and never said wood again. There's a room just for looking at the lake and having a scone",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chateau_Lake_Louise (the chalet of 1890; the painted wing of 1913; the fire of 3 July 1924; the brick wing of 1925; the Mount Temple Wing of 2004)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights, the roofs and the windows; the garden"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chateau-lake-louise",
+            "phase": "now"
+          },
+          "caption": "it's got so big that it has to bend. Everybody comes out the front, stops talking, and then goes and queues for a red canoe",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chateau_Lake_Louise (the chalet of 1890; the painted wing of 1913; the fire of 3 July 1924; the brick wing of 1925; the Mount Temple Wing of 2004)",
+            "https://whc.unesco.org/en/list/304",
+            "Builder's estimates: the canoes and their shed; the new wing's bearing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prince-of-wales-hotel",
+      "outside_city": true,
+      "rank": 2013,
+      "group": "prince-of-wales-hotel",
+      "name": "The Prince of Wales Hotel, Waterton",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        49.0584,
+        -113.9041
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          140,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "prince-of-wales-hotel",
+            "phase": "new"
+          },
+          "caption": "it's seven floors of wood on a hill where the wind never stops. It blew it sideways while they were still building it. They pushed most of it back",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Prince_of_Wales_Hotel (seven floors, 37 m, all of timber; open on 25 July 1927)",
+            "https://www.pursuit.com/stories/inside-the-opening-of-the-prince-of-wales/ (the storm while it was built; the 90 rooms; the summers when it was shut in the war)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours, and where each window is"
+          ]
+        },
+        {
+          "from": 1946,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "prince-of-wales-hotel",
+            "phase": "now"
+          },
+          "caption": "it was shut for the war and now it's open again. The sheep had got used to having it. When it's windy the chandelier swings, and everybody looks at it and then at their soup",
+          "top_m": 37.0,
+          "sources": [
+            "https://www.pursuit.com/stories/inside-the-opening-of-the-prince-of-wales/ (the storm while it was built; the 90 rooms; the summers when it was shut in the war)",
+            "https://whc.unesco.org/en/list/354",
+            "Builder's estimates: the year when it opened again; the path, the flag and the sheep; the soup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hemkund-sahib",
+      "outside_city": true,
+      "rank": 2014,
+      "group": "hemkund-sahib",
+      "name": "Hemkund Sahib, Valley of Flowers",
+      "category": "Religious buildings",
+      "anchor": [
+        30.6993,
+        79.6153
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          148,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "hemkund-sahib",
+            "phase": "lake"
+          },
+          "caption": "there's a lake up here that's ice for most of the year. It gets a few weeks of being a lake, and all the flowers come out at once so as not to miss it",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gurdwara_Hemkund_Sahib (4,572 m up; the first temple of 1936; the present one from the middle of the 1960s; the months of snow)",
+            "Builder's estimates: the lake's edge then; the small temple beside it, and the year"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hemkund-sahib",
+            "phase": "hut"
+          },
+          "caption": "somebody's climbed all the way up here and built a room. It's three steps long and three steps wide. It's got a holy book in it and that's all it needs",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gurdwara_Hemkund_Sahib (4,572 m up; the first temple of 1936; the present one from the middle of the 1960s; the months of snow)",
+            "https://eos.learnpunjabi.org/ (the hut of 1936, about 3 m each way)",
+            "Builder's estimates: the hut's look and place"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hemkund-sahib",
+            "phase": "star"
+          },
+          "caption": "it's a star now, with a roof that the snow slides off. People walk up for two days, and then they get in the lake. I put one foot in. I've still got five",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gurdwara_Hemkund_Sahib (4,572 m up; the first temple of 1936; the present one from the middle of the 1960s; the months of snow)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/335",
+            "Builder's estimates: the year; the roof's shape, the windows and the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "norbugang-throne",
+      "outside_city": true,
+      "rank": 2015,
+      "group": "norbugang-throne",
+      "name": "The Throne of Norbugang, Yuksom",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.37004,
+        88.21709
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          80,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1642,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "norbugang-throne",
+            "phase": "crowned"
+          },
+          "caption": "three monks came from three sides and met here, and they said, well, we need a king. So they went and found a man called Phuntsog. He'd been doing something else that morning",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Norbugang_Chorten (the four seats; the three lamas, and the king they made in 1642; the tree)",
+            "Builder's estimates: the seats' sizes; the flags; how big the tree was"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "norbugang-throne",
+            "phase": "asleep"
+          },
+          "caption": "the king's moved, so nobody sits here any more. The moss has had a go. It's done the whole throne, one seat at a time",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Norbugang_Chorten (the four seats; the three lamas, and the king they made in 1642; the tree)",
+            "Builder's estimates: the moss, the leaves and the year"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "norbugang-throne",
+            "phase": "flags"
+          },
+          "caption": "somebody's painted it white and put up flags. The tree's enormous. It was here for the whole thing, and it's the only one who still comes",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Norbugang_Chorten (the four seats; the three lamas, and the king they made in 1642; the tree)",
+            "https://whc.unesco.org/en/list/1513",
+            "Builder's estimates: the year; the prayer wheel and the flags; the tree's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "donkeys-ears",
+      "outside_city": true,
+      "rank": 2016,
+      "group": "donkeys-ears",
+      "name": "The Donkey's Ears, Kinabalu",
+      "category": "Natural landmarks",
+      "anchor": [
+        6.06979,
+        116.56589
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          248,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 3985,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "donkeys-ears",
+            "phase": "quiet"
+          },
+          "caption": "it's bald on top, because ice sat on it for ages. It's got two ears sticking up. I said something quietly, to see, and I think one moved",
+          "top_m": 96.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Mount_Kinabalu (Hugh Low and Lemaing in March 1851, and what Low wrote; John Whitehead in 1888; the park of 1964; the earthquake of 5 June 2015 and the people it killed)",
+            "Builder's estimates: the shapes and heights; the year"
+          ]
+        },
+        {
+          "from": 1851,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "donkeys-ears",
+            "phase": "low"
+          },
+          "caption": "Hugh Low and Lemaing have climbed up to here, and Low's written down that the top can only be got to by winged animals. Finally! Somebody's written about me",
+          "top_m": 96.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Mount_Kinabalu (Hugh Low and Lemaing in March 1851, and what Low wrote; John Whitehead in 1888; the park of 1964; the earthquake of 5 June 2015 and the people it killed)",
+            "Builder's estimates: that they stood at this place"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "donkeys-ears",
+            "phase": "ropes"
+          },
+          "caption": "there's a white rope over the rock to hold on to in the dark. Everybody goes up at night, to be there before the sun. The sun's never once been late, but they don't like to risk it",
+          "top_m": 96.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Mount_Kinabalu (Hugh Low and Lemaing in March 1851, and what Low wrote; John Whitehead in 1888; the park of 1964; the earthquake of 5 June 2015 and the people it killed)",
+            "https://whc.unesco.org/en/list/1012",
+            "Builder's estimates: the rope's place and year; the climbers"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "donkeys-ears",
+            "phase": "broken"
+          },
+          "caption": "there was an earthquake in June and it broke one of the ears. Eighteen people on the mountain died. The guides went up and brought everybody else down. It's very quiet, and I'm being quiet too",
+          "top_m": 96.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Mount_Kinabalu (Hugh Low and Lemaing in March 1851, and what Low wrote; John Whitehead in 1888; the park of 1964; the earthquake of 5 June 2015 and the people it killed)",
+            "Builder's estimates: which ear it was, and how much of it is left; the climbers at later dates"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "margherita-peak",
+      "outside_city": true,
+      "rank": 2017,
+      "group": "margherita-peak",
+      "name": "Margherita Peak, Rwenzori",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.38561,
+        29.87295
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          328,
+          252
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 4975,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "margherita-peak",
+            "phase": "deep"
+          },
+          "caption": "it's nearly on the equator and it's got a glacier on. Down there it's bananas. I've flown up and down twice to make sure, and I had to put my legs away",
+          "top_m": 129.6,
+          "sources": [
+            "https://e360.yale.edu/features/rwenzoris-mount-stanley-africa-glaciers-climate-change (how much ice there was in 1906 and in 2003; more than 80% of it gone)",
+            "Builder's estimates: the shapes, and how thick the ice was; the year"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "margherita-peak",
+            "phase": "duke"
+          },
+          "caption": "a duke's come from Italy with three people who know how to do it. They tied themselves together, went up into a cloud and called it Margherita, after the queen. It wasn't the pizza. I asked",
+          "top_m": 130.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Stanley (Margherita, 5,109 m; first climbed in 1906 by the Duke of the Abruzzi, Petigax, Ollier and Brocherel)",
+            "Builder's estimates: the climbers' way; the flag"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "margherita-peak",
+            "phase": "less"
+          },
+          "caption": "the ice doesn't come down as far as it did. There's bare rock where it was, very smooth, as if it's just got out of the bath",
+          "top_m": 130.6,
+          "sources": [
+            "https://e360.yale.edu/features/rwenzoris-mount-stanley-africa-glaciers-climate-change (how much ice there was in 1906 and in 2003; more than 80% of it gone)",
+            "Builder's estimates: how much was left at this date, and the year"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "margherita-peak",
+            "phase": "little"
+          },
+          "caption": "there's only a bit of ice left at the top. The ladder's for the part where you used to walk up the snow. If you want to see it you'd better not hang about",
+          "top_m": 129.6,
+          "sources": [
+            "https://e360.yale.edu/features/rwenzoris-mount-stanley-africa-glaciers-climate-change (how much ice there was in 1906 and in 2003; more than 80% of it gone)",
+            "https://whc.unesco.org/en/list/684",
+            "Builder's estimates: how much is left; the ladder and the sign; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bowen-falls",
+      "outside_city": true,
+      "rank": 2018,
+      "group": "bowen-falls",
+      "name": "Hineteawa / Bowen Falls, Milford Sound",
+      "category": "Natural landmarks",
+      "anchor": [
+        -44.6655,
+        167.9236
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          240,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bowen-falls",
+            "phase": "quiet"
+          },
+          "caption": "the river gets to the edge, and it jumps, and there's a bowl in the rock that throws it out again. It lands in the sea with its arms up. It rains two days out of three here, so it never gets tired",
+          "top_m": 194.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bowen_Falls (162 m; Hineteawa; named in 1871 after Diamantina Bowen; the town's light and water)",
+            "Builder's estimates: the bowl, its height and the cliff's shape; the rain; the year"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bowen-falls",
+            "phase": "canoe"
+          },
+          "caption": "people have come round by sea to look for green stone. They call it Hineteawa. They've stopped paddling to look at it, and the canoe's going round slowly by itself",
+          "top_m": 194.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bowen_Falls (162 m; Hineteawa; named in 1871 after Diamantina Bowen; the town's light and water)",
+            "https://whc.unesco.org/en/list/551",
+            "Builder's estimates: the canoe, and the year"
+          ]
+        },
+        {
+          "from": 1877,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bowen-falls",
+            "phase": "hermit"
+          },
+          "caption": "a man called Donald's moved in, with a dog. He's built three huts and he says it's a city. When a ship comes in he puts his hands in his pockets and goes and hides",
+          "top_m": 194.4,
+          "sources": [
+            "https://www.milford-sound.co.nz/about/milford-sound-history (Donald Sutherland from 1877 to 1919; the tunnel begun in 1935 and open in 1954)",
+            "Builder's estimates: the huts' places; the dog; the hiding"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bowen-falls",
+            "phase": "boats"
+          },
+          "caption": "there's a tunnel through the mountain now, so everybody's here. The boat goes right in under the water, and they all scream, and then they ask if it can do it again. It lights the kettle too",
+          "top_m": 194.4,
+          "sources": [
+            "https://www.milford-sound.co.nz/about/milford-sound-history (Donald Sutherland from 1877 to 1919; the tunnel begun in 1935 and open in 1954)",
+            "https://en.wikipedia.org/wiki/Bowen_Falls (162 m; Hineteawa; named in 1871 after Diamantina Bowen; the town's light and water)",
+            "Builder's estimates: the boats and their look; that they go in under this one"
+          ]
+        }
+      ]
     }
   ]
 }

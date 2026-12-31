@@ -1,0 +1,8 @@
+[{"id": "tengboche", "center": [27.8362, 86.764], "half_width_m": 5000, "sheds": true, "models": ["tengboche-monastery"]},
+ {"id": "lake-louise", "center": [51.4178, -116.2172], "half_width_m": 5000, "sheds": true, "models": ["chateau-lake-louise"]},
+ {"id": "waterton", "center": [49.0589, -113.9036], "half_width_m": 5000, "sheds": true, "models": ["prince-of-wales-hotel"]},
+ {"id": "hemkund", "center": [30.7002, 79.616], "half_width_m": 5000, "sheds": true, "models": ["hemkund-sahib"]},
+ {"id": "yuksom", "center": [27.3733, 88.2208], "half_width_m": 5000, "sheds": true, "models": ["norbugang-throne"]},
+ {"id": "kinabalu", "center": [6.0751, 116.5586], "half_width_m": 5000, "sheds": true, "models": ["donkeys-ears"]},
+ {"id": "rwenzori", "center": [0.3859, 29.8717], "half_width_m": 5000, "sheds": true, "models": ["margherita-peak"]},
+ {"id": "milford-sound", "center": [-44.63, 167.88], "half_width_m": 5000, "sheds": true, "models": ["bowen-falls"]}]
