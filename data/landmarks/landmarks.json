@@ -213814,6 +213814,907 @@
           ]
         }
       ]
+    },
+    {
+      "id": "uluru",
+      "outside_city": true,
+      "rank": 1984,
+      "group": "uluru",
+      "name": "Uluru",
+      "category": "Natural landmarks",
+      "anchor": [
+        -25.34486,
+        131.03252
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          3644,
+          2014
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 515,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "uluru",
+            "phase": "quiet"
+          },
+          "caption": "it's one stone. Just one! I flew round it and it took all day. The Anangu live here, and they know what everything on it means, and some of it isn't for telling, so I didn't ask",
+          "top_m": 348.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Uluru (348 m above the plain and 9.4 km round; the waterfalls after rain)",
+            "Builder's estimates: the outline, which is only roughly right; the folds; the year"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uluru",
+            "phase": "chain"
+          },
+          "caption": "visitors have put a chain up the side, so they can climb it. The Anangu have asked them not to. It's gone very quiet at the bottom and very loud at the top",
+          "top_m": 348.0,
+          "sources": [
+            "https://uluru.gov.au/discover/history/uluru-climb-closure/ (the climb: the chain of 1964, the handback of 26 October 1985, and the end of climbing on 26 October 2019)",
+            "Builder's estimates: where the chain runs, only roughly"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uluru",
+            "phase": "shut"
+          },
+          "caption": "they've taken the chain away. It took thirty-four years of asking nicely. When it rains there are waterfalls all down it, and you see them much better from here",
+          "top_m": 348.0,
+          "sources": [
+            "https://uluru.gov.au/discover/history/uluru-climb-closure/ (the climb: the chain of 1964, the handback of 26 October 1985, and the end of climbing on 26 October 2019)",
+            "https://en.wikipedia.org/wiki/Uluru (348 m above the plain and 9.4 km round; the waterfalls after rain)",
+            "https://whc.unesco.org/en/list/447"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bungle-bungle-domes",
+      "outside_city": true,
+      "rank": 1985,
+      "group": "bungle-bungle-domes",
+      "name": "The Bungle Bungles, Purnululu",
+      "category": "Natural landmarks",
+      "anchor": [
+        -17.4866,
+        128.3753
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          504,
+          396
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bungle-bungle-domes",
+            "phase": "quiet"
+          },
+          "caption": "they're beehives, only they're as big as churches, and there's nobody in. The grey stripes are alive. They're very, very small and they're holding it all together",
+          "top_m": 115.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Purnululu_National_Park (the bands of orange and grey, and what makes them; the Gija and the Jaru; the park of 1987)",
+            "Builder's estimates: where each dome stands and how tall it is; the year"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bungle-bungle-domes",
+            "phase": "park"
+          },
+          "caption": "somebody flew over in 1983 with a camera, and everybody said why didn't you tell us, and the Gija and the Jaru said you didn't ask",
+          "top_m": 129.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Purnululu_National_Park (the bands of orange and grey, and what makes them; the Gija and the Jaru; the park of 1987)",
+            "https://www.exploroz.com/places/56587/wa+cathedral-gorge (the place)",
+            "https://whc.unesco.org/en/list/1094",
+            "Builder's estimates: the helicopter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lena-pillars",
+      "outside_city": true,
+      "rank": 1986,
+      "group": "lena-pillars",
+      "name": "The Lena Pillars",
+      "category": "Natural landmarks",
+      "anchor": [
+        61.14611,
+        127.58472
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          958,
+          356
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lena-pillars",
+            "phase": "quiet"
+          },
+          "caption": "it's the bottom of the sea, standing up. There are things stuck in it that had far too many legs. It's minus fifty here in winter and the river goes hard",
+          "top_m": 204.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lena_Pillars (150 to 300 m high; Cambrian limestone; the boats from Yakutsk)",
+            "Builder's estimates: the shape of each pillar; how long the row is, which is much longer in real life; the year"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lena-pillars",
+            "phase": "raft"
+          },
+          "caption": "some people have come up the river with cows. Cows! They've got little coats for them. The cows look at the rocks and the rocks look at the cows",
+          "top_m": 204.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lena_Pillars (150 to 300 m high; Cambrian limestone; the boats from Yakutsk)",
+            "Builder's estimates: the camp, the boats and the year; the cows aren't drawn"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lena-pillars",
+            "phase": "boats"
+          },
+          "caption": "there's a white boat that comes in the night while everyone's asleep, so that you wake up and look out and there they are. There's a stair up the back with a lot of sitting down on it",
+          "top_m": 204.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lena_Pillars (150 to 300 m high; Cambrian limestone; the boats from Yakutsk)",
+            "https://whc.unesco.org/en/list/1299",
+            "Builder's estimates: the boat; the stair"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "puerto-princesa-river-mouth",
+      "outside_city": true,
+      "rank": 1987,
+      "group": "puerto-princesa-river-mouth",
+      "name": "The River Under the Mountain, Puerto Princesa",
+      "category": "Natural landmarks",
+      "anchor": [
+        10.19894,
+        118.92568
+      ],
+      "yaw_deg": 312,
+      "footprint": {
+        "rect": [
+          262,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1.2,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-princesa-river-mouth",
+            "phase": "quiet"
+          },
+          "caption": "there's a whole river in that mountain and this is where it lets it out. The tide goes in and has a look and comes back. I went in too. I came back faster",
+          "top_m": 99.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerto_Princesa_Subterranean_River_National_Park (the park of 1971; 8.2 km of river, and the sea and the tide in it)",
+            "Builder's estimates: the shapes of the hills and the pool; the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-princesa-river-mouth",
+            "phase": "canoe"
+          },
+          "caption": "two people have come to the door in a boat. They've said good morning, in case, and they haven't gone in. I think that's sensible. It's very dark and it's breathing",
+          "top_m": 99.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerto_Princesa_Subterranean_River_National_Park (the park of 1971; 8.2 km of river, and the sea and the tide in it)",
+            "Builder's estimates: the boat, the people and the year"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-princesa-river-mouth",
+            "phase": "boats"
+          },
+          "caption": "you go in with a lamp and a hat, and they say keep your mouth shut when you look up. I didn't see why. Now I see why",
+          "top_m": 99.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerto_Princesa_Subterranean_River_National_Park (the park of 1971; 8.2 km of river, and the sea and the tide in it)",
+            "https://whc.unesco.org/en/list/652",
+            "Builder's estimates: the landing; how many boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mulu-deer-cave",
+      "outside_city": true,
+      "rank": 1988,
+      "group": "mulu-deer-cave",
+      "name": "Deer Cave, Mulu",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.026881,
+        114.828149
+      ],
+      "yaw_deg": 150,
+      "footprint": {
+        "rect": [
+          360,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mulu-deer-cave",
+            "phase": "deer"
+          },
+          "caption": "there are deer in the front room, licking the walls, because the walls are salty. There are three million bats upstairs. The deer never look up",
+          "top_m": 192.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deer_Cave (the size of the door; three million bats; the sambar and the salt; the surveys of 1961 and 1978; open in 1984 or 1985)",
+            "Builder's estimates: the hill's shape and the trees; the year"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mulu-deer-cave",
+            "phase": "lamp"
+          },
+          "caption": "somebody's come with a tape measure. It isn't long enough. He's writing down big",
+          "top_m": 192.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deer_Cave (the size of the door; three million bats; the sambar and the salt; the surveys of 1961 and 1978; open in 1984 or 1985)",
+            "Builder's estimates: the lamp and how many people came"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mulu-deer-cave",
+            "phase": "benches"
+          },
+          "caption": "at tea time all the bats go out at once, in a long ribbon, and everybody sits on a bench with their hat on. They eat thirty tons of flies. I'm sitting this one out",
+          "top_m": 192.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deer_Cave (the size of the door; three million bats; the sambar and the salt; the surveys of 1961 and 1978; open in 1984 or 1985)",
+            "https://www.showcaves.com/english/my/showcaves/Deer.html (the two doors, the guano and the bats' dinner)",
+            "https://whc.unesco.org/en/list/1013",
+            "Builder's estimates: the benches' and the path's places; that ribbon, which is a few hundred bats here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seongsan-ilchulbong",
+      "outside_city": true,
+      "rank": 1989,
+      "group": "seongsan-ilchulbong",
+      "name": "Seongsan Ilchulbong",
+      "category": "Natural landmarks",
+      "anchor": [
+        33.4585,
+        126.942
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          872,
+          810
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4700,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "seongsan-ilchulbong",
+            "phase": "steam"
+          },
+          "caption": "the sea's boiling! Something's coming up. It's got no manners at all and it's spitting",
+          "top_m": 364.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seongsan_Ilchulbong (182 m high and 600 m across; 6,700 years old; the horse ranches; the 18 caves of 1945; the bamboo and the people in the crater)",
+            "Builder's estimates: the steam; the bare crater's colours"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "seongsan-ilchulbong",
+            "phase": "horses"
+          },
+          "caption": "it's stopped being a volcano and it's started being a field. There's sand that's joined it on to the island. Somebody's put horses in, and they can't get out, so it's a very good field",
+          "top_m": 182.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seongsan_Ilchulbong (182 m high and 600 m across; 6,700 years old; the horse ranches; the 18 caves of 1945; the bamboo and the people in the crater)",
+            "Builder's estimates: when horses were first kept inside, and how many; when the sand joined it on"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "seongsan-ilchulbong",
+            "phase": "holes"
+          },
+          "caption": "some sailors made eighteen caves at the bottom, for little boats that weren't meant to come home. Then the war finished. Nobody had to go. People are growing bamboo upstairs",
+          "top_m": 182.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seongsan_Ilchulbong (182 m high and 600 m across; 6,700 years old; the horse ranches; the 18 caves of 1945; the bamboo and the people in the crater)",
+            "Builder's estimates: where each cave is; the rows of bamboo"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "seongsan-ilchulbong",
+            "phase": "stairs"
+          },
+          "caption": "everyone gets up when it's still dark, and climbs six hundred stairs, and stands there, and the sun comes up exactly like it was going to anyway, and they clap",
+          "top_m": 182.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seongsan_Ilchulbong (182 m high and 600 m across; 6,700 years old; the horse ranches; the 18 caves of 1945; the bamboo and the people in the crater)",
+            "https://whc.unesco.org/en/list/1264",
+            "Builder's estimates: the stairs' way up and their number; the crowd"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-tsingy",
+      "outside_city": true,
+      "rank": 1990,
+      "group": "grand-tsingy",
+      "name": "The Grand Tsingy, Bemaraha",
+      "category": "Natural landmarks",
+      "anchor": [
+        -19.017582,
+        44.77451
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          200,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "grand-tsingy",
+            "phase": "quiet"
+          },
+          "caption": "it's all points. There isn't anywhere to land that isn't a point. Tsingy means on tiptoe. The white lemurs jump from one to the next and they don't even look down",
+          "top_m": 77.2,
+          "sources": [
+            "https://www.showcaves.com/english/other/karst/Bemaraha.html (the reserve of 1927 and the park of 1997; the hanging bridges)",
+            "Builder's estimates: where each point stands; how high they are here; the year"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "grand-tsingy",
+            "phase": "bridge"
+          },
+          "caption": "they've hung a bridge over the crack. It's for one person at a time. There's always somebody in the middle who's just remembered something",
+          "top_m": 77.2,
+          "sources": [
+            "https://www.360cities.net/image/madagascar-tsingy-bridge (the bridge, one person at a time over a crack about 60 m deep; its place)",
+            "https://www.showcaves.com/english/other/karst/Bemaraha.html (the reserve of 1927 and the park of 1997; the hanging bridges)",
+            "https://whc.unesco.org/en/list/494",
+            "Builder's estimates: the year of the bridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talampaya-canyon",
+      "outside_city": true,
+      "rank": 1991,
+      "group": "talampaya-canyon",
+      "name": "Talampaya Canyon",
+      "category": "Natural landmarks",
+      "anchor": [
+        -29.7846,
+        -67.9932
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          428,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "talampaya-canyon",
+            "phase": "carvers"
+          },
+          "caption": "somebody's sitting by the way in, making a picture on a stone with another stone. It's a guanaco. The guanaco's come to see if it's like",
+          "top_m": 190.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Talampaya_National_Park (the walls, 143 m high; the carvings at the canyon's door; the reserve of 1975 and the park of 1997)",
+            "https://www.argentina.gob.ar/node/284109 (the Monk, the carvings' place and the rides by bicycle)",
+            "Builder's estimates: the people, the year and which stones; the walls' shape; the carvings themselves aren't drawn"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "talampaya-canyon",
+            "phase": "guanacos"
+          },
+          "caption": "if you say something in here it says it back. I said hello. It took it a moment to think of that",
+          "top_m": 190.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Talampaya_National_Park (the walls, 143 m high; the carvings at the canyon's door; the reserve of 1975 and the park of 1997)",
+            "Builder's estimates: the year when nobody came; the animals"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "talampaya-canyon",
+            "phase": "park"
+          },
+          "caption": "people go up it on bicycles as far as a rock called the Monk. He's been standing there with his hood up since before there were any",
+          "top_m": 190.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Talampaya_National_Park (the walls, 143 m high; the carvings at the canyon's door; the reserve of 1975 and the park of 1997)",
+            "https://www.argentina.gob.ar/node/284109 (the Monk, the carvings' place and the rides by bicycle)",
+            "https://whc.unesco.org/en/list/966",
+            "Builder's estimates: the Monk's exact height and place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rabbitkettle-tufa-mound",
+      "outside_city": true,
+      "rank": 1992,
+      "group": "rabbitkettle-tufa-mound",
+      "name": "The North Mound, Rabbitkettle",
+      "category": "Natural landmarks",
+      "anchor": [
+        61.9425,
+        -127.1811
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          148,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "rabbitkettle-tufa-mound",
+            "phase": "young"
+          },
+          "caption": "warm water's coming out of the ground and leaving a bit of stone behind each time. It isn't in a hurry. I said how long will it be, and it went blip",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rabbitkettle_Hot_Springs (20 m high and 70 m across; 10,000 years; the terraces; the tobacco; the bare feet)",
+            "Builder's estimates: how big it was then; the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rabbitkettle-tufa-mound",
+            "phase": "tobacco"
+          },
+          "caption": "it's grown. The Dene call it the kettle, and they leave a bit of tobacco when they go by, to be polite. It's polite back. It's warm all winter",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rabbitkettle_Hot_Springs (20 m high and 70 m across; 10,000 years; the terraces; the tobacco; the bare feet)",
+            "Builder's estimates: the tent and the year"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rabbitkettle-tufa-mound",
+            "phase": "barefoot"
+          },
+          "caption": "you're allowed up it if you take your shoes off, because it's only thin. There's a row of boots at the bottom. One of them's got a mouse in",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rabbitkettle_Hot_Springs (20 m high and 70 m across; 10,000 years; the terraces; the tobacco; the bare feet)",
+            "https://hotspringsofbc.ca/?p=4748 (the place)",
+            "https://whc.unesco.org/en/list/24",
+            "Builder's estimates: the shape of the steps; the mouse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lobster-cove-head-lighthouse",
+      "outside_city": true,
+      "rank": 1993,
+      "group": "lobster-cove-head-lighthouse",
+      "name": "Lobster Cove Head Lighthouse",
+      "category": "Engineering landmarks",
+      "anchor": [
+        49.6029,
+        -57.95568
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          82,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lobster-cove-head-lighthouse",
+            "phase": "lit"
+          },
+          "caption": "it came on a ship in pieces and they've bolted it together. There's a little covered way from the house, so you can go to work in your slippers",
+          "top_m": 11.8,
+          "sources": [
+            "https://www.lighthousefriends.com/light.asp?ID=1272 (the iron tower ordered in 1893 and lit in 1898; the house and the covered way; the Young family from 1902 to 1970; automatic since 1969)",
+            "Builder's estimates: the tower's exact size; the colours"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lobster-cove-head-lighthouse",
+            "phase": "family"
+          },
+          "caption": "a family called Young's moved in. They're going to stay for sixty-eight years. Somebody's got to go up every night, and it's washing day as well",
+          "top_m": 11.8,
+          "sources": [
+            "https://www.lighthousefriends.com/light.asp?ID=1272 (the iron tower ordered in 1893 and lit in 1898; the house and the covered way; the Young family from 1902 to 1970; automatic since 1969)",
+            "Builder's estimates: the washing"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lobster-cove-head-lighthouse",
+            "phase": "museum"
+          },
+          "caption": "it does itself now. They all still come and look at it in case it stops. There are two red chairs, and you're allowed to sit in them and not do anything",
+          "top_m": 11.8,
+          "sources": [
+            "https://www.lighthousefriends.com/light.asp?ID=1272 (the iron tower ordered in 1893 and lit in 1898; the house and the covered way; the Young family from 1902 to 1970; automatic since 1969)",
+            "https://whc.unesco.org/en/list/419",
+            "Builder's estimates: the year; the chairs' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carlsbad-natural-entrance",
+      "outside_city": true,
+      "rank": 1994,
+      "group": "carlsbad-natural-entrance",
+      "name": "Carlsbad Caverns' Natural Entrance",
+      "category": "Natural landmarks",
+      "anchor": [
+        32.177108,
+        -104.440988
+      ],
+      "yaw_deg": 251,
+      "footprint": {
+        "rect": [
+          152,
+          124
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "carlsbad-natural-entrance",
+            "phase": "bats"
+          },
+          "caption": "at bedtime there's smoke coming out of the ground. It isn't smoke. It's everybody going out for tea",
+          "top_m": 57.1,
+          "sources": [
+            "https://www.nps.gov/cave/learn/upload/caverns-chronology.pdf (the guano bucket; the stairs of 1925; the lift of 1932; the amphitheatre of 1963)",
+            "https://waymarking.com/waymarks/wmR6T0_Bat_Flight_Amphitheatre_at_Natural_Entrance_Carlsbad_Caverns (the bats and the place)",
+            "Builder's estimates: the hole's exact shape; the bushes; the year"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carlsbad-natural-entrance",
+            "phase": "stairs"
+          },
+          "caption": "there are stairs now. Before that you went down in a bucket, two at a time, and all week it'd been used for bat droppings. They've left the bucket up. Nobody's asked for a go",
+          "top_m": 57.1,
+          "sources": [
+            "https://www.nps.gov/cave/learn/upload/caverns-chronology.pdf (the guano bucket; the stairs of 1925; the lift of 1932; the amphitheatre of 1963)",
+            "Builder's estimates: where the bucket hung, which was over another hole near by; the stairs' turns"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carlsbad-natural-entrance",
+            "phase": "seats"
+          },
+          "caption": "they've made stone seats for watching the bats. You've got to be quiet and turn everything off. Five hundred people, and nobody even coughs, and then it starts",
+          "top_m": 57.1,
+          "sources": [
+            "https://www.nps.gov/cave/learn/upload/caverns-chronology.pdf (the guano bucket; the stairs of 1925; the lift of 1932; the amphitheatre of 1963)",
+            "https://waymarking.com/waymarks/wmR6T0_Bat_Flight_Amphitheatre_at_Natural_Entrance_Carlsbad_Caverns (the bats and the place)",
+            "https://whc.unesco.org/en/list/721",
+            "Builder's estimates: the seats' rows and how many people"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mammoth-cave-entrance",
+      "outside_city": true,
+      "rank": 1995,
+      "group": "mammoth-cave-entrance",
+      "name": "Mammoth Cave's Historic Entrance",
+      "category": "Natural landmarks",
+      "anchor": [
+        37.187294,
+        -86.103452
+      ],
+      "yaw_deg": 265,
+      "footprint": {
+        "rect": [
+          116,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mammoth-cave-entrance",
+            "phase": "torches"
+          },
+          "caption": "they've got no shoes on and they're carrying burning reeds, and they're going in for miles. They're after some white stuff that grows on the walls. It breathes out at you, this cave. It's cold, and it smells of stones",
+          "top_m": 19.3,
+          "sources": [
+            "https://www.nps.gov/places/mammoth-cave-historic-entrance.htm (the 65 steps; the people of 4,000 to 5,000 years ago; the saltpetre; tours since 1816)",
+            "Builder's estimates: the hollow's shape; the year"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mammoth-cave-entrance",
+            "phase": "saltpetre"
+          },
+          "caption": "they're getting gunpowder out of the dirt. The seventy men who dig it don't get paid, because somebody says they own them. The cave's hundreds of miles long and it hasn't got a way out for them",
+          "top_m": 19.3,
+          "sources": [
+            "https://www.nps.gov/places/mammoth-cave-historic-entrance.htm (the 65 steps; the people of 4,000 to 5,000 years ago; the saltpetre; tours since 1816)",
+            "https://www.nps.gov/maca/learn/historyculture/timeline.htm (the enslaved men who dug the saltpetre from 1812 to 1814; Stephen Bishop, a guide from 1838; the park of 1941)",
+            "Builder's estimates: the tubs and pipes, which were inside the cave as well"
+          ]
+        },
+        {
+          "from": 1838,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mammoth-cave-entrance",
+            "phase": "bishop"
+          },
+          "caption": "the one in front with the lamp is Stephen Bishop. Somebody says they own him. He knows more about this cave than anybody ever has. He went over the Bottomless Pit on a stick. The people behind him get to go home",
+          "top_m": 19.3,
+          "sources": [
+            "https://www.nps.gov/maca/learn/historyculture/timeline.htm (the enslaved men who dug the saltpetre from 1812 to 1814; Stephen Bishop, a guide from 1838; the park of 1941)",
+            "Builder's estimates: the inn and the visitors"
+          ]
+        },
+        {
+          "from": 1941,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mammoth-cave-entrance",
+            "phase": "tours"
+          },
+          "caption": "it's everybody's now. They've measured four hundred and twenty miles of it, and they keep finding more. It's the longest one there is, and it hasn't finished",
+          "top_m": 19.3,
+          "sources": [
+            "https://www.nps.gov/places/mammoth-cave-historic-entrance.htm (the 65 steps; the people of 4,000 to 5,000 years ago; the saltpetre; tours since 1816)",
+            "https://en.wikipedia.org/wiki/Mammoth_Cave_National_Park (the park of 1941; the length)",
+            "https://whc.unesco.org/en/list/150",
+            "Builder's estimates: the rails and the sign"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,12 @@
+[{"id": "uluru", "center": [-25.345, 131.0325], "half_width_m": 5000, "sheds": true, "models": ["uluru"]},
+ {"id": "purnululu", "center": [-17.4895, 128.3735], "half_width_m": 5000, "sheds": true, "models": ["bungle-bungle-domes"]},
+ {"id": "lena-pillars", "center": [61.1461, 127.5847], "half_width_m": 5000, "sheds": true, "models": ["lena-pillars"]},
+ {"id": "puerto-princesa-river", "center": [10.1989, 118.9257], "half_width_m": 5000, "sheds": true, "models": ["puerto-princesa-river-mouth"]},
+ {"id": "gunung-mulu", "center": [4.0215, 114.8245], "half_width_m": 5000, "sheds": true, "models": ["mulu-deer-cave"]},
+ {"id": "seongsan", "center": [33.4585, 126.942], "half_width_m": 5000, "sheds": true, "models": ["seongsan-ilchulbong"]},
+ {"id": "bemaraha", "center": [-19.0176, 44.7745], "half_width_m": 5000, "sheds": true, "models": ["grand-tsingy"]},
+ {"id": "talampaya", "center": [-29.7846, -67.9932], "half_width_m": 5000, "sheds": true, "models": ["talampaya-canyon"]},
+ {"id": "rabbitkettle", "center": [61.9425, -127.1811], "half_width_m": 5000, "sheds": true, "models": ["rabbitkettle-tufa-mound"]},
+ {"id": "rocky-harbour", "center": [49.6028, -57.9559], "half_width_m": 5000, "sheds": true, "models": ["lobster-cove-head-lighthouse"]},
+ {"id": "carlsbad-caverns", "center": [32.175, -104.4456], "half_width_m": 5000, "sheds": true, "models": ["carlsbad-natural-entrance"]},
+ {"id": "mammoth-cave", "center": [37.1873, -86.1035], "half_width_m": 5000, "sheds": true, "models": ["mammoth-cave-entrance"]}]

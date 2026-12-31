@@ -136,6 +136,7 @@ use std::sync::LazyLock;
 /// North America's built places: 1952–1962.
 /// Pacific and Australian places: 1963–1972.
 /// Waterfalls, canyons and ice: 1973–1983.
+/// Rocks, cliffs and caves: 1984–1995.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
