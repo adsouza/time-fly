@@ -2,7 +2,7 @@
 //! firms' own names in Korean are the shop signs' (`shopfronts/translations/ko.rs`).
 
 #[rustfmt::skip]
-pub(super) const LINES: [(&str, &str); 80] = [
+pub(super) const LINES: [(&str, &str); 81] = [
     ("Bodega Nights", "깜빡한 것, 다 있습니다."),
     ("Cat-on-the-Counter Deli", "고양이가 먼저 먹어 봤습니다."),
     ("First National Bank of Nowhere", "돈은 어디에? 묻지 마세요."),
@@ -71,7 +71,8 @@ pub(super) const LINES: [(&str, &str); 80] = [
     ("Kale Yeah", "맛있어요. 정말로. 괜찮아요."),
     ("Florist Gump", "어떤 꽃이 나올지 아무도 모릅니다."),
     ("Matcha Made in Heaven", "부러워서 초록색."),
-    ("PEPPY KOALA", "모든 소포를 껴안습니다. 안 놓습니다."),
+    ("PEPPY KOALA", "유칼립투스를 끊었더니 잠이 깼습니다."),
+    ("PEPPY KOALA", "코알라도 깨웁니다. 사람은 오죽할까요."),
     ("sahara", "다 도착합니다. 모래도 조금."),
     ("congo", "도착은 합니다. 굽이굽이."),
     ("SLOW BOAT LINES", "우리는 도착합니다. 손님은요?"),
