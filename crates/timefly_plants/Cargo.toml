@@ -13,6 +13,7 @@ timefly_settlement_scene = { path = "../timefly_settlement_scene" }
 timefly_materials = { path = "../timefly_materials" }
 timefly_core = { path = "../timefly_core" }
 timefly_geom = { path = "../timefly_geom" }
+timefly_people = { path = "../timefly_people" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_railways = { path = "../timefly_railways" }
 bevy = { version = "0.20", default-features = false, features = [

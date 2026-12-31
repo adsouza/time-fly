@@ -10,8 +10,9 @@ use super::below::painted;
 use super::company::{Berth, Company};
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, Sculler, linear};
 use super::crew::Dress;
-use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear, Logo, Skins};
+use timefly_core::deep_time::CalendarYear;
+use timefly_people::figure::Clothes;
+use timefly_people::{Folk, Hat, Headgear, Logo, Skins};
 
 /// How a type of rowing boat looks.
 #[derive(Clone, Copy, Debug)]
@@ -47,7 +48,7 @@ pub fn look(type_id: &str) -> Option<Look> {
         worn: Headgear::BARE,
         folk: Folk {
             skin: Skins::of(skin),
-            ..Folk::everyone(2026)
+            ..Folk::everyone(CalendarYear::PRESENT)
         },
     };
     Some(match type_id {
@@ -66,7 +67,7 @@ pub fn look(type_id: &str) -> Option<Look> {
                 worn: Headgear::new(Hat::Boater, STRAW).banded(NAVY),
                 folk: Folk {
                     skin: Skins::of([0, 24]),
-                    ..Folk::everyone(1900)
+                    ..Folk::everyone(CalendarYear(1900))
                 },
             },
         },

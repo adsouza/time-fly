@@ -10,8 +10,9 @@ use super::KitHeights;
 use super::company::Berth;
 use super::craft::{Craft, FLOOR_M, Lines, RowerAt, Yard};
 use super::crew::Dress;
-use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear, Skins};
+use timefly_core::deep_time::CalendarYear;
+use timefly_people::figure::Clothes;
+use timefly_people::{Folk, Hat, Headgear, Skins};
 
 /// The kinds of boat here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -237,7 +238,7 @@ fn awning(base: Lines) -> Craft {
         worn: Headgear::new(Hat::Cone, STRAW),
         folk: Folk {
             skin: Skins::of([0, 40]),
-            ..Folk::everyone(1991)
+            ..Folk::everyone(CalendarYear(1991))
         },
     };
     let heights = KitHeights {
@@ -294,7 +295,7 @@ fn sampan(base: Lines) -> Craft {
         worn: Headgear::new(Hat::Cone, STRAW),
         folk: Folk {
             skin: Skins::of([15, 60]),
-            ..Folk::everyone(2026).women(0.8)
+            ..Folk::everyone(CalendarYear::PRESENT).women(0.8)
         },
     };
     let heights = KitHeights {

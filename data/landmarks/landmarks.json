@@ -203042,6 +203042,972 @@
       ]
     },
     {
+      "id": "aachen-cathedral",
+      "rank": 1715,
+      "group": "aachen-cathedral",
+      "name": "Aachen Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        50.774731,
+        6.083843
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          130,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 805,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aachen-cathedral",
+            "phase": "chapel"
+          },
+          "caption": "an emperor's chapel with eight sides. He sat upstairs, so I will too",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aachen_Cathedral (the chapel of 796 to 805; the choir of 1355 to 1414, 32 m high; the cap of 1664; the west tower of 1884)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof; the court before it; the first choir"
+          ]
+        },
+        {
+          "from": 1414,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aachen-cathedral",
+            "phase": "choir"
+          },
+          "caption": "they've built a greenhouse for saints on the end. Nice and warm, all that glass",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aachen_Cathedral (the chapel of 796 to 805; the choir of 1355 to 1414, 32 m high; the cap of 1664; the west tower of 1884)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the chapels' shapes; the choir's roof"
+          ]
+        },
+        {
+          "from": 1664,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aachen-cathedral",
+            "phase": "cap"
+          },
+          "caption": "the old roof burned, so it's got a new hat with pleats in it",
+          "top_m": 57.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aachen_Cathedral (the chapel of 796 to 805; the choir of 1355 to 1414, 32 m high; the cap of 1664; the west tower of 1884)",
+            "Builder's estimates: the cap's height and curve"
+          ]
+        },
+        {
+          "from": 1884,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aachen-cathedral",
+            "phase": "now"
+          },
+          "caption": "finally a tower! Only took them a thousand years",
+          "top_m": 74.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aachen_Cathedral (the chapel of 796 to 805; the choir of 1355 to 1414, 32 m high; the cap of 1664; the west tower of 1884)",
+            "https://whc.unesco.org/en/list/3",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's storeys"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speyer-cathedral",
+      "rank": 1716,
+      "group": "speyer-cathedral",
+      "name": "Speyer Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        49.317224,
+        8.4424
+      ],
+      "yaw_deg": 94.4,
+      "footprint": {
+        "rect": [
+          142,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1106,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "speyer-cathedral",
+            "phase": "salian"
+          },
+          "caption": "the longest church there is, for an emperor who wanted to be sure. He's in the cellar now",
+          "top_m": 71.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/168 (consecrated in 1061; vaulted at the end of the 11th century; burnt in 1689; the nave built again by 1778; the west front of 1854 to 1858)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the west front, drawn from the later one"
+          ]
+        },
+        {
+          "from": 1689,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "speyer-cathedral",
+            "phase": "burnt"
+          },
+          "caption": "soldiers burned it and tried to blow it up. Half of it said no",
+          "top_m": 71.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/168 (consecrated in 1061; vaulted at the end of the 11th century; burnt in 1689; the nave built again by 1778; the west front of 1854 to 1858)",
+            "Builder's estimates: which walls were left, and how high"
+          ]
+        },
+        {
+          "from": 1778,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "speyer-cathedral",
+            "phase": "baroque"
+          },
+          "caption": "the holes are all filled in again. Only the front's still short",
+          "top_m": 71.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/168 (consecrated in 1061; vaulted at the end of the 11th century; burnt in 1689; the nave built again by 1778; the west front of 1854 to 1858)",
+            "Builder's estimates: the low front's shape"
+          ]
+        },
+        {
+          "from": 1858,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "speyer-cathedral",
+            "phase": "now"
+          },
+          "caption": "six pointy hats and a stripy front. It looks finished! It's never looked finished before",
+          "top_m": 71.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/168 (consecrated in 1061; vaulted at the end of the 11th century; burnt in 1689; the nave built again by 1778; the west front of 1854 to 1858)",
+            "https://whc.unesco.org/en/list/168",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of small arches; the bands of stone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worms-synagogue",
+      "rank": 1717,
+      "group": "worms-synagogue",
+      "name": "Worms Synagogue",
+      "category": "Religious buildings",
+      "anchor": [
+        49.633637,
+        8.366324
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          66,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1213,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "worms-synagogue",
+            "phase": "first"
+          },
+          "caption": "one hall for the men and one next door for the women. The bath is down a lot of stairs",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Worms_Synagogue (1034, 1175, the bath of 1186, the women's hall of 1213; laid in ruins in 1938; built again in 1961)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and windows"
+          ]
+        },
+        {
+          "from": 1624,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "worms-synagogue",
+            "phase": "old"
+          },
+          "caption": "there's a tiny school stuck on the end with a round back. The smartest corner in town",
+          "top_m": 15.4,
+          "sources": [
+            "https://www.sacred-destinations.com/germany/worms-synagogue (Rashi's chapel of 1624, built again in 1855; the museum of 1982)",
+            "https://en.wikipedia.org/wiki/Worms_Synagogue (1034, 1175, the bath of 1186, the women's hall of 1213; laid in ruins in 1938; built again in 1961)",
+            "Builder's estimates: the porch; the heights"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "worms-synagogue",
+            "phase": "ruined"
+          },
+          "caption": "people came at night and burned it down. The stones are still here. Somebody's going to need them",
+          "top_m": 5.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Worms_Synagogue (1034, 1175, the bath of 1186, the women's hall of 1213; laid in ruins in 1938; built again in 1961)",
+            "Builder's estimates: how the ruins lay"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "worms-synagogue",
+            "phase": "rebuilt"
+          },
+          "caption": "they found the old stones and put them back where they went. It took a lot of looking",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Worms_Synagogue (1034, 1175, the bath of 1186, the women's hall of 1213; laid in ruins in 1938; built again in 1961)",
+            "https://www.sacred-destinations.com/germany/worms-synagogue (Rashi's chapel of 1624, built again in 1855; the museum of 1982)",
+            "https://whc.unesco.org/en/list/1636",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the house beside it, which opened as a museum in 1982"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lorsch-gate-hall",
+      "rank": 1718,
+      "group": "lorsch-gate-hall",
+      "name": "King's Hall, Lorsch",
+      "category": "Historic buildings",
+      "anchor": [
+        49.653952,
+        8.568905
+      ],
+      "yaw_deg": 107,
+      "footprint": {
+        "rect": [
+          212,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 876,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lorsch-gate-hall",
+            "phase": "abbey"
+          },
+          "caption": "a gate in a checked shirt. The big church behind it gets all the attention",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.kloster-lorsch.de/ (the King's Hall of the late 9th century; the steep roof of about 1380; a chapel in the late 17th century; put back in 1935)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the late 9th century; the church's whole shape; the low roof"
+          ]
+        },
+        {
+          "from": 1380,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lorsch-gate-hall",
+            "phase": "steep"
+          },
+          "caption": "it's got a tall new roof. It looks like it's wearing its big brother's hat",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.kloster-lorsch.de/ (the King's Hall of the late 9th century; the steep roof of about 1380; a chapel in the late 17th century; put back in 1935)",
+            "Builder's estimates: the roof's height; the church"
+          ]
+        },
+        {
+          "from": 1690,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lorsch-gate-hall",
+            "phase": "chapel"
+          },
+          "caption": "the church is gone, but nobody could bring themselves to pull down the pretty bit",
+          "top_m": 21.0,
+          "sources": [
+            "https://www.kloster-lorsch.de/ (the King's Hall of the late 9th century; the steep roof of about 1380; a chapel in the late 17th century; put back in 1935)",
+            "Builder's estimates: the year within the late 17th century; the little bell tower"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lorsch-gate-hall",
+            "phase": "now"
+          },
+          "caption": "it doesn't go anywhere any more. It's just very good at being a gate",
+          "top_m": 17.4,
+          "sources": [
+            "https://www.kloster-lorsch.de/ (the King's Hall of the late 9th century; the steep roof of about 1380; a chapel in the late 17th century; put back in 1935)",
+            "https://whc.unesco.org/en/list/515",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of coloured stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marksburg",
+      "outside_city": true,
+      "rank": 1719,
+      "group": "marksburg",
+      "name": "Marksburg, Braubach",
+      "category": "Castles",
+      "anchor": [
+        50.2719,
+        7.6491
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          84,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          50.2719,
+          7.6491
+        ],
+        "rect": [
+          92,
+          82
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1239,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "marksburg",
+            "phase": "keep"
+          },
+          "caption": "a tower with a smaller tower on its head, in case the first one wasn't high enough",
+          "top_m": 39.0,
+          "sources": [
+            "https://www.deutsche-burgen.org/modelle/marksburg/marksburg_bau_en.htm (the keep of 1239, 39 m with the round tower on it; the chapel tower of 1372; the great hall of about 1435; the small battery of about 1711)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' height; the first hall's shape"
+          ]
+        },
+        {
+          "from": 1372,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "marksburg",
+            "phase": "chapel"
+          },
+          "caption": "there's a chapel at the end now, five floors of it. God gets the view",
+          "top_m": 39.0,
+          "sources": [
+            "https://www.deutsche-burgen.org/modelle/marksburg/marksburg_bau_en.htm (the keep of 1239, 39 m with the round tower on it; the chapel tower of 1372; the great hall of about 1435; the small battery of about 1711)",
+            "Builder's estimates: the chapel tower's height"
+          ]
+        },
+        {
+          "from": 1435,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "marksburg",
+            "phase": "hall"
+          },
+          "caption": "a big warm hall for dinner, and round towers all about in case dinner is interrupted",
+          "top_m": 39.0,
+          "sources": [
+            "https://www.deutsche-burgen.org/modelle/marksburg/marksburg_bau_en.htm (the keep of 1239, 39 m with the round tower on it; the chapel tower of 1372; the great hall of about 1435; the small battery of about 1711)",
+            "https://en.wikipedia.org/wiki/Marksburg (the bastions and round towers from 1429 on)",
+            "Builder's estimates: the ring of walls, simpler than the real one; the gate house"
+          ]
+        },
+        {
+          "from": 1711,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "marksburg",
+            "phase": "guns"
+          },
+          "caption": "guns pointing at the river. Everybody else's castle got knocked down. Not this one",
+          "top_m": 39.0,
+          "sources": [
+            "https://www.deutsche-burgen.org/modelle/marksburg/marksburg_bau_en.htm (the keep of 1239, 39 m with the round tower on it; the chapel tower of 1372; the great hall of about 1435; the small battery of about 1711)",
+            "https://en.wikipedia.org/wiki/Marksburg (the bastions and round towers from 1429 on)",
+            "https://whc.unesco.org/en/list/1066",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the great battery's shape and date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "augustusburg-bruehl",
+      "rank": 1720,
+      "group": "augustusburg-bruehl",
+      "name": "Augustusburg Palace, Brühl",
+      "category": "Palaces and royal courts",
+      "anchor": [
+        50.8286,
+        6.9085
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          150,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1768,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "augustusburg-bruehl",
+            "phase": "laid-out"
+          },
+          "caption": "an archbishop's summer house. The bushes have been to the hairdresser",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Augustusburg_and_Falkenlust_Palaces (begun in 1725; the garden by Dominique Girard)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year it was finished; the heights; the flower beds' pattern, simpler than the real one"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "augustusburg-bruehl",
+            "phase": "now"
+          },
+          "caption": "the trees grew up and the archbishop moved out. The bushes are still being combed",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Augustusburg_and_Falkenlust_Palaces (begun in 1725; the garden by Dominique Girard)",
+            "https://whc.unesco.org/en/list/288",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year by which the limes were tall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maulbronn-abbey",
+      "rank": 1721,
+      "group": "maulbronn-abbey",
+      "name": "Maulbronn Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        49.000946,
+        8.812973
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          226,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1178,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maulbronn-abbey",
+            "phase": "friars"
+          },
+          "caption": "quiet men in white built all this and then didn't say a word about it",
+          "top_m": 42.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maulbronn_Abbey (founded in 1147; the church of 1178; the porch of 1210 to 1220; the fountain house of the 14th century; its timber top of about 1611)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the cloister, which came a little later; the houses of the yard"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maulbronn-abbey",
+            "phase": "gothic"
+          },
+          "caption": "there's a little house just for washing your hands. It has nine sides and three bowls",
+          "top_m": 42.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maulbronn_Abbey (founded in 1147; the church of 1178; the porch of 1210 to 1220; the fountain house of the 14th century; its timber top of about 1611)",
+            "Builder's estimates: the year; the bowls' shapes; the great window's tracery"
+          ]
+        },
+        {
+          "from": 1611,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maulbronn-abbey",
+            "phase": "school"
+          },
+          "caption": "it's a school now. The hand-washing house got an upstairs",
+          "top_m": 42.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maulbronn_Abbey (founded in 1147; the church of 1178; the porch of 1210 to 1220; the fountain house of the 14th century; its timber top of about 1611)",
+            "https://whc.unesco.org/en/list/546",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the timber of the yard's houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reichenau-st-george",
+      "outside_city": true,
+      "rank": 1722,
+      "group": "reichenau-st-george",
+      "name": "St George's, Reichenau",
+      "category": "Religious buildings",
+      "anchor": [
+        47.689249,
+        9.082062
+      ],
+      "yaw_deg": 112.5,
+      "footprint": {
+        "rect": [
+          72,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          47.689249,
+          9.082062
+        ],
+        "rect": [
+          80,
+          46
+        ],
+        "yaw_deg": 112.5,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 896,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "reichenau-st-george",
+            "phase": "abbot"
+          },
+          "caption": "a small church on an island full of vegetables. Go in and look up",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_George_(Reichenau) (the end of the 9th century; the wall paintings of the 10th: eight miracles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the width of the nave, made wider for the fly; the pictures, there from the start though they came in the next century"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "reichenau-st-george",
+            "phase": "now"
+          },
+          "caption": "somebody painted eight miracles on the walls and they're still going",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_George_(Reichenau) (the end of the 9th century; the wall paintings of the 10th: eight miracles)",
+            "https://whc.unesco.org/en/list/974",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the churchyard wall; the pictures, redrawn simply"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mathildenhoehe",
+      "rank": 1723,
+      "group": "mathildenhoehe",
+      "name": "Mathildenhöhe, Darmstadt",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        49.8766,
+        8.6676
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          184,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mathildenhoehe",
+            "phase": "chapel"
+          },
+          "caption": "a church from Russia. They brought the ground from there too, so it wouldn't be homesick",
+          "top_m": 25.3,
+          "sources": [
+            "https://www.mathildenhoehe-darmstadt.de/en/mathildenhoehe/gebaeude-objekte/ (the chapel of 1899, the Ernst Ludwig House of 1901, the tower and halls of 1908, the lily basin and the plane grove's figures of 1914)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours of its tiles; the heights"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mathildenhoehe",
+            "phase": "colony"
+          },
+          "caption": "artists live here, so the tower's a hand. It's waving at a wedding",
+          "top_m": 47.6,
+          "sources": [
+            "https://www.mathildenhoehe-darmstadt.de/en/mathildenhoehe/gebaeude-objekte/ (the chapel of 1899, the Ernst Ludwig House of 1901, the tower and halls of 1908, the lily basin and the plane grove's figures of 1914)",
+            "https://www.mathildenhoehe.de/ (the wedding tower, almost 50 m high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' heights; the walk of posts"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mathildenhoehe",
+            "phase": "now"
+          },
+          "caption": "a pond for lilies and a wood in rows. The tower's still got its hand up. Nobody's called on it",
+          "top_m": 47.6,
+          "sources": [
+            "https://www.mathildenhoehe-darmstadt.de/en/mathildenhoehe/gebaeude-objekte/ (the chapel of 1899, the Ernst Ludwig House of 1901, the tower and halls of 1908, the lily basin and the plane grove's figures of 1914)",
+            "https://www.mathildenhoehe.de/ (the wedding tower, almost 50 m high)",
+            "https://whc.unesco.org/en/list/1614",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the figures under the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messel-pit",
+      "outside_city": true,
+      "rank": 1724,
+      "group": "messel-pit",
+      "name": "Messel Pit",
+      "category": "Nature",
+      "anchor": [
+        49.914228,
+        8.754814
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          112,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          49.914228,
+          8.754814
+        ],
+        "rect": [
+          120,
+          116
+        ],
+        "yaw_deg": 270,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1884,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "messel-pit",
+            "phase": "works"
+          },
+          "caption": "they cook the rock until oil comes out. It smells like a very old lunch",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Messel_Pit (dug from 1859 to 1971; about 60 m deep; 47 million years old; bought by the state in 1991)",
+            "Builder's estimates: the year; the whole of the works, drawn from others of the time"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "messel-pit",
+            "phase": "saved"
+          },
+          "caption": "they stopped digging, and now they want to fill it with rubbish. There's a tiny horse in there!",
+          "top_m": 4.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Messel_Pit (dug from 1859 to 1971; about 60 m deep; 47 million years old; bought by the state in 1991)",
+            "Builder's estimates: the shelter and the deck"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "messel-pit",
+            "phase": "now"
+          },
+          "caption": "no rubbish! They kept the hole. It's full of bats and little horses, 47 million years old",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Messel_Pit (dug from 1859 to 1971; about 60 m deep; 47 million years old; bought by the state in 1991)",
+            "https://www.german-architects.com/en/projects/view/messel-visitor-information-center (built from 2008 to 2010, in layers like the shale)",
+            "https://whc.unesco.org/en/list/720",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' number and heights; the plate with the horse, larger than life"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baden-baden-trinkhalle",
+      "rank": 1725,
+      "group": "baden-baden-trinkhalle",
+      "name": "Trinkhalle, Baden-Baden",
+      "category": "Historic buildings",
+      "anchor": [
+        48.761768,
+        8.236708
+      ],
+      "yaw_deg": 349.4,
+      "footprint": {
+        "rect": [
+          94,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1842,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baden-baden-trinkhalle",
+            "phase": "now"
+          },
+          "caption": "you walk up and down with a glass of warm water that tastes of eggs. It's meant to help",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinkhalle_(Baden-Baden) (1839 to 1842; an open hall 90 m long with fourteen pictures and sixteen columns)",
+            "https://whc.unesco.org/en/list/1613",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the pictures, redrawn simply; the spring room's windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hohle-fels",
+      "outside_city": true,
+      "rank": 1726,
+      "group": "hohle-fels",
+      "name": "Hohle Fels, Swabian Jura",
+      "category": "Art",
+      "anchor": [
+        48.378997,
+        9.753877
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          118,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          48.378997,
+          9.753877
+        ],
+        "rect": [
+          126,
+          120
+        ],
+        "yaw_deg": 225,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hohle-fels",
+            "phase": "cave"
+          },
+          "caption": "a big empty cave. It wasn't always empty, but nobody remembers that now",
+          "top_m": 34.5,
+          "sources": [
+            "https://www.showcaves.com/english/de/caves/HohlerFels.html (the hall, 23 m high)",
+            "Builder's estimates: the year, the first one shown; the rock's shape; the hearth"
+          ]
+        },
+        {
+          "from": 1870,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hohle-fels",
+            "phase": "dig"
+          },
+          "caption": "somebody lost a flute in here 40,000 years ago. They've finally found it",
+          "top_m": 34.5,
+          "sources": [
+            "https://www.showcaves.com/english/de/caves/HohlerFels.html (the hall, 23 m high)",
+            "https://www.geopark-alb.de/ (the hall of 500 square metres; the figure and the flute, about 40,000 years old)",
+            "https://whc.unesco.org/en/list/1527",
+            "Builder's estimates: the dig's look; the figure and the flute, larger than they are; both were found in 2008"
+          ]
+        }
+      ]
+    },
+    {
       "id": "newyorkcity-riverbank-state-park",
       "rank": 2258,
       "group": "newyorkcity-riverbank-state-park",

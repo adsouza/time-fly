@@ -14,6 +14,7 @@ timefly_settlement = { path = "../timefly_settlement" }
 timefly_core = { path = "../timefly_core" }
 timefly_wording = { path = "../timefly_wording" }
 timefly_geom = { path = "../timefly_geom" }
+timefly_people = { path = "../timefly_people" }
 timefly_homes = { path = "../timefly_homes" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_railways = { path = "../timefly_railways" }

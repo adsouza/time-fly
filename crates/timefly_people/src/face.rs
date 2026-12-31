@@ -125,12 +125,12 @@ fn eye(l: &mut Layers, skull: &Skull, side: f32, look: &Look) {
     );
 }
 
-fn nose(b: &mut crate::Builder, skull: &Skull, look: &Look) {
+fn nose(b: &mut timefly_geom::Builder, skull: &Skull, look: &Look) {
     let s = f32::from(look.nose_size) / 100.0;
     let foot = skull.face(NOSE_M, 0.0, 0.0);
     let bridge = skull.face(EYES_M - 0.004, 0.0, -0.004);
     let on = |x: f32, y: f32| foot + Vec3::new(x, y, 0.0) * s;
-    let round = |b: &mut crate::Builder, at: Vec3, x: f32, y: f32, z: f32| {
+    let round = |b: &mut timefly_geom::Builder, at: Vec3, x: f32, y: f32, z: f32| {
         ball(b, at, Vec3::new(x, y, z) * s, [5, 9]);
     };
     match look.nose {

@@ -6,20 +6,32 @@ use bevy_color::{Luminance, Mix};
 use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
-pub mod bathers;
-pub mod bathing;
-pub mod caulkers;
 pub mod lettering;
-pub mod newspaper;
-pub mod people;
 mod pierce;
 pub mod sculpt;
 mod scutes;
-pub mod swings;
 mod textured;
 pub use pierce::Hole;
 pub use scutes::{Scute, scutes};
 pub use textured::textured;
+
+/// The `i`th of `n` directions spread evenly round a turn.
+pub fn radial(i: usize, n: usize) -> Vec2 {
+    Vec2::from_angle(std::f32::consts::TAU * i as f32 / n as f32)
+}
+
+/// Whether `p` lies inside `ring`.
+pub fn within(ring: &[Vec2], p: Vec2) -> bool {
+    let n = ring.len();
+    let mut inside = false;
+    for i in 0..n {
+        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
+        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
+            inside = !inside;
+        }
+    }
+    inside
+}
 
 /// Sides of a regular prism.
 const PRISM_SIDES: usize = 6;

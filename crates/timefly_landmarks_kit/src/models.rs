@@ -21,9 +21,9 @@ use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
 use crate::stadium::{BallField, Infield};
-use timefly_geom::bathers::Bather;
-use timefly_geom::caulkers::Caulker;
-use timefly_geom::swings::Swing;
+use timefly_people::bathers::Bather;
+use timefly_people::caulkers::Caulker;
+use timefly_people::swings::Swing;
 
 /// A level of detail (plan D5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -221,11 +221,11 @@ pub struct Model {
     pub paintings: Vec<Painting>,
     /// Its dancing jets of water ([`crate::fountains`]), drawn apart from the parts.
     pub jets: Vec<Jet>,
-    /// The seats of its swings, which move ([`timefly_geom::swings`]), drawn apart from the parts.
+    /// The seats of its swings, which move ([`timefly_people::swings`]), drawn apart from the parts.
     pub swings: Vec<Swing>,
-    /// The people at work on a ship in it ([`timefly_geom::caulkers`]), drawn apart from the parts.
+    /// The people at work on a ship in it ([`timefly_people::caulkers`]), drawn apart from the parts.
     pub crew: Vec<Caulker>,
-    /// The people at its swimming pools ([`timefly_geom::bathers`]), drawn apart from the parts.
+    /// The people at its swimming pools ([`timefly_people::bathers`]), drawn apart from the parts.
     pub bathers: Vec<Bather>,
     /// Its ball fields that can be seen ([`crate::stadium`]), on which teams play who are drawn
     /// apart from the parts.

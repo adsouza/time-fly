@@ -179,6 +179,11 @@ impl ClearPools {
     }
 }
 
+/// How the river round the nymph runs, toward region +x and +z (m/s), as it is drawn; zero in still
+/// water and in the air. It carries the nymph along.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct RiverFlow(pub Vec2);
+
 /// The water of a region the nymph can swim in, near the fly.
 pub struct Waters<'a> {
     grid: &'a RegionGrid,

@@ -7,7 +7,7 @@ use crate::sitters::{Dress, GOWNS, carried, casual, pick};
 use std::f32::consts::{FRAC_PI_2, PI};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::buses::carts::Garb;
-use timefly_geom::people::{Build, Figure, Headgear, Look, roll};
+use timefly_people::{Build, Figure, Headgear, Look, roll};
 
 /// Somewhere to sit, in the axes of what it is on.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -133,7 +133,7 @@ mod tests {
 
     use super::*;
     use timefly_core::transport::buses::trikes::Hue;
-    use timefly_geom::people::{HEAD_M, Skins};
+    use timefly_people::{HEAD_M, Skins};
 
     fn rode() -> impl Iterator<Item = Kind> {
         Kind::every().filter(|k| !seats(*k).is_empty())

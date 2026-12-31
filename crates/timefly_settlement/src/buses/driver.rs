@@ -7,8 +7,8 @@ use timefly_core::geo::GeoDir;
 use timefly_core::settlement::skins::peoples_at;
 use timefly_core::transport::buses::carts::Garb;
 use timefly_core::transport::buses::trikes::Trike;
-use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Figure, Folk, Hat, Headgear, Look, Rgb, Skins};
+use timefly_people::figure::Clothes;
+use timefly_people::{Figure, Folk, Hat, Headgear, Look, Rgb, Skins};
 
 use super::lands::garb_at;
 use crate::sitters::{Dress, Sits, seated};
@@ -141,7 +141,7 @@ impl Locals {
     pub(crate) fn folk(&self) -> Folk {
         Folk {
             skin: self.skins,
-            ..Folk::everyone(self.year.get())
+            ..Folk::everyone(self.year)
         }
     }
 }
@@ -219,7 +219,7 @@ mod tests {
     /// The heads of the drivers of three-wheelers are under their roofs.
     #[test]
     fn a_three_wheelers_driver_fits_under_its_roof() {
-        use timefly_geom::people::HEAD_M;
+        use timefly_people::HEAD_M;
         for trike in Trike::ALL {
             let kind = Kind::Trike(trike, Hue::Any);
             for who in 0..DRIVERS {

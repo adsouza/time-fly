@@ -25,8 +25,8 @@
 //! [`region_chase_pose`] puts the eye opposite the view ray at `chase_distance_m` (close behind
 //! low down, about 1 m at grass height, M3's distance from 118 m up), looking
 //! [`chase_look_pitch_deg`] below the horizontal from `0°` (directly behind pointing straight
-//! ahead) to `90°` (directly overhead looking straight down), driven smoothly by the fly's
-//! motion in its vertical heading plane. It is lifted clear of the
+//! ahead) to `90°` (directly overhead looking straight down), set smoothly by its height
+//! above the ground while the fly moves forward, back, up or down. It is lifted clear of the
 //! ground. The smoothing works in the fly's frame: the eye's and the
 //! target's offsets from the fly (and the camera's up vector) glide with [`critically_damped`]
 //! smoothing ([`CHASE_SMOOTHING_S`]) and are added to the fly's current position, so the camera

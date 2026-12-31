@@ -2892,6 +2892,63 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Only the foundations of the castle are known, so its shape is a guess. So are the walls' shapes and the number of gun slots.
 * 1874 is a year within the sixteen that the pulling down took. The tunnels can't be entered.
 
+### Aachen Cathedral (rank 1715)
+
+* The first roof, the court before it and the first choir are guesses. So are the shapes of the chapels round it and the height of the cap of 1664.
+* The inside of the octagon isn't modelled.
+
+### Speyer Cathedral (rank 1716)
+
+* The west front of 1106 is drawn from the one of 1858, without its stripes. The low front of 1778 and the ruins of 1689 are guesses.
+* The crypt with the emperors' graves isn't modelled.
+
+### Worms Synagogue (rank 1717)
+
+* The heights and windows are guesses, and so is how the ruins lay.
+* The synagogue stands for the ShUM sites. Those of Speyer and Mainz and the old graveyard aren't modelled. The stair to the bath can't be entered.
+
+### King's Hall, Lorsch (rank 1718)
+
+* 876 and 1690 are years within the periods the sources give. The shape of the abbey's church is a guess, for only a piece of it stands.
+* The coloured stones are fewer than the real ones.
+
+### Marksburg, Braubach (rank 1719)
+
+* One castle stands for the whole valley from Bingen to Koblenz. Its ring of outer walls is simpler than the real one.
+* The great battery is drawn from 1711, the date of the small one.
+
+### Augustusburg Palace, Brühl (rank 1720)
+
+* The pattern of the beds is simpler than the real one, and the water in the pools is still. The staircase inside and the lodge of Falkenlust aren't modelled.
+
+### Maulbronn Monastery (rank 1721)
+
+* The cloister stands from 1178, though it came a little later. 1350 is a year within the time of the fountain house.
+* The yard has four houses where the real one has about twenty.
+
+### St George's, Reichenau (rank 1722)
+
+* The nave is wider than the real one, so that the fly can go in. The pictures are simple redrawings of the eight miracles.
+* They're there from the start, though they came in the tenth century. The island's other two churches aren't modelled.
+
+### Mathildenhöhe, Darmstadt (rank 1723)
+
+* The heights of the halls are guesses, and most of the artists' own houses aren't modelled.
+
+### Messel Pit (rank 1724)
+
+* The works of 1884 are drawn from others of the time. The pit itself is only as deep as the height map has it, on every date.
+* The plate with the horse is larger than life.
+
+### Trinkhalle, Baden-Baden (rank 1725)
+
+* One hall stands for the eleven Great Spa Towns. The fourteen pictures are simple and don't follow the real ones.
+
+### Hohle Fels, Swabian Jura (rank 1726)
+
+* The rock is a guess and stands over the real hill. The figure and the flute are larger than they are, and really in a museum.
+* One cave stands for the six.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

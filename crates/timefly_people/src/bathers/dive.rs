@@ -7,7 +7,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use bevy_math::prelude::*;
 
 use super::moves::{Hold, SIDES, both, crawl, ease};
-use crate::people::swimwear::{HIPS_M, SOLE_M};
+use crate::swimwear::{HIPS_M, SOLE_M};
 
 /// A springboard over the water.
 #[derive(Clone, Copy, Debug, PartialEq)]

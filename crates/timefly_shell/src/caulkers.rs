@@ -1,10 +1,10 @@
-//! The people at work on a ship hauled out in a yard ([`timefly_geom::caulkers`]): whatever has
+//! The people at work on a ship hauled out in a yard ([`timefly_people::caulkers`]): whatever has
 //! some carries [`Crew`], and each is drawn as one of the game's [`people`](crate::people), their
 //! mallet swinging.
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
-use timefly_geom::caulkers::{Art, Caulker};
+use timefly_people::caulkers::{Art, Caulker};
 
 use crate::people::{daylit, spawn_person};
 use crate::scene::TERRAIN_LAYER;
@@ -83,7 +83,7 @@ fn strike(
 mod tests {
     use super::*;
     use crate::people::Face;
-    use timefly_geom::caulkers::{Era, Task};
+    use timefly_people::caulkers::{Era, Task};
 
     /// Everyone in a yard has a head, and only those who caulk a mallet; they go when it does.
     #[test]

@@ -1,11 +1,18 @@
 use super::*;
-use crate::people::figure::{BONES, Bone};
-use crate::people::swimwear::SOLE_M;
-use crate::people::{Skins, TONE_COUNT};
+use crate::figure::{BONES, Bone};
+use crate::swimwear::SOLE_M;
+use crate::{Skins, TONE_COUNT};
 use bevy_math::{Isometry3d, Vec3};
 use std::collections::HashSet;
+use timefly_core::deep_time::CalendarYear;
 
-const YEARS: [i32; 5] = [1929, 1950, 1974, 1991, 2026];
+const YEARS: [CalendarYear; 5] = [
+    CalendarYear(1929),
+    CalendarYear(1950),
+    CalendarYear(1974),
+    CalendarYear(1991),
+    CalendarYear::PRESENT,
+];
 
 /// Off a board this high over the water.
 fn dive(high: f32, start: f32) -> Act {
@@ -51,7 +58,7 @@ fn everyone() -> Vec<Bather> {
         .collect()
 }
 
-fn crowd(year: i32) -> Crowd {
+fn crowd(year: CalendarYear) -> Crowd {
     Crowd {
         fashion: Fashion::of(year),
         skins: Skins::EVERYONE,
@@ -71,7 +78,7 @@ fn ends(one: &Bather, who: Design, t: f32) -> [Vec3; 5] {
 #[test]
 fn limbs_keep_their_length() {
     for one in everyone() {
-        let who = one.design(crowd(2026));
+        let who = one.design(crowd(CalendarYear::PRESENT));
         for k in 0..60 {
             let pose = one.pose(who, 0.11 * k as f32);
             for (_, long) in (pose.arms.iter().chain(&pose.legs)).flatten() {
@@ -92,7 +99,7 @@ fn limbs_keep_their_length() {
 fn nothing_jumps() {
     const DT: f32 = 0.01;
     for one in everyone() {
-        let who = one.design(crowd(2026));
+        let who = one.design(crowd(CalendarYear::PRESENT));
         let elbow = |t: f32| {
             let (place, pose) = (one.place(t), one.pose(who, t));
             [0, 1].map(|k| Vec3::from((place * pose.arms[k][1].0).translation))
@@ -158,7 +165,7 @@ fn nobody_drowns() {
         if matches!(one.act, Act::Dive { .. }) {
             continue;
         }
-        let who = one.design(crowd(2026));
+        let who = one.design(crowd(CalendarYear::PRESENT));
         let head = 0.33 * who.size();
         for k in 0..40 {
             let t = 0.17 * k as f32;
@@ -181,7 +188,7 @@ fn nobody_drowns() {
 /// about the hips, in every year.
 #[test]
 fn everybody_wears_a_swimsuit() {
-    use crate::people::Build;
+    use crate::Build;
     for year in YEARS {
         for kind in [
             Kind::Swimmer,
@@ -207,7 +214,11 @@ fn everybody_wears_a_swimsuit() {
                 chests += usize::from(chest);
             }
             let all = usize::from(kind.count());
-            let expected = if year < 1940 { all } else { all / 2 };
+            let expected = if year < CalendarYear(1940) {
+                all
+            } else {
+                all / 2
+            };
             assert_eq!(chests, expected, "{kind:?} {year}");
         }
     }
@@ -239,7 +250,7 @@ fn skins_go_by_the_place() {
             kind: Kind::Adult,
             crowd: Crowd {
                 skins,
-                ..crowd(1950)
+                ..crowd(CalendarYear(1950))
             },
             k,
         };
@@ -281,7 +292,7 @@ fn divers() -> impl Iterator<Item = (Bather, Springboard)> {
 fn divers_move_like_people() {
     const DT: f32 = 0.01;
     for (one, board) in divers() {
-        let who = one.design(crowd(1950));
+        let who = one.design(crowd(CalendarYear(1950)));
         let fall = (3.2_f32.powi(2) + 2.0 * 9.81 * (board.high + 0.9)).sqrt();
         let round = board.round_s();
         assert!((20.0..40.0).contains(&round), "{round} s");
@@ -306,7 +317,7 @@ fn divers_move_like_people() {
 #[test]
 fn divers_stay_on_the_board_until_they_leap() {
     for (one, board) in divers() {
-        let who = one.design(crowd(1974));
+        let who = one.design(crowd(CalendarYear(1974)));
         let leap = board.splash_s() - 1.0;
         for k in 0..400 {
             let t = leap * k as f32 / 400.0;

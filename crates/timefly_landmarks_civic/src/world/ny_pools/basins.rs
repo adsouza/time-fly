@@ -1,8 +1,8 @@
 //! The deck and what is sunk in it: the pools, full, drained, or put to another use, with their
 //! kerbs, lanes and diving boards, and the stands round them.
 use super::*;
-use crate::geometry::bathers::dive;
 use timefly_landmarks_kit::parts::{triangulate, within};
+use timefly_people::bathers::dive;
 
 const CONCRETE: Colour = [196, 190, 178];
 pub(super) const KERB: Colour = [226, 224, 216];

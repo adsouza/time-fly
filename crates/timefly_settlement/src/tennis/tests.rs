@@ -2,9 +2,9 @@ use super::*;
 use bevy_math::Isometry3d;
 use timefly_core::settlement::city::courts::{Courts, Look};
 use timefly_core::settlement::layout::OrientedRect;
-use timefly_geom::people::Skins;
-use timefly_geom::people::figure::LEG_M;
-use timefly_geom::people::motion::ANKLE_M;
+use timefly_people::Skins;
+use timefly_people::figure::LEG_M;
+use timefly_people::motion::ANKLE_M;
 
 const STEP_S: f32 = 1.0 / 60.0;
 

@@ -20,8 +20,8 @@ use timefly_core::transport::arrivals;
 use timefly_core::transport::stock::Car as Engine;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
 use timefly_core::transport::subway::{Station, stations};
-use timefly_geom::people::Head;
 use timefly_landmarks::beckon::Sign;
+use timefly_people::Head;
 use timefly_railways::subway::trains::{
     Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, covers, fleet, press, signs, slide_m,
 };

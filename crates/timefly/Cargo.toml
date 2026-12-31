@@ -86,6 +86,7 @@ bevy = { version = "0.20", default-features = false, features = [
 timefly_core = { path = "../timefly_core" }
 timefly_worldgen = { path = "../timefly_worldgen" }
 timefly_geom = { path = "../timefly_geom" }
+timefly_people = { path = "../timefly_people" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_railways = { path = "../timefly_railways" }
 timefly_wildlife = { path = "../timefly_wildlife" }

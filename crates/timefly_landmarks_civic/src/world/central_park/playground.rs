@@ -6,8 +6,8 @@
 use super::figures::person;
 use super::ranges::Range;
 use super::*;
-use timefly_geom::people::Skins;
-use timefly_geom::swings::{Seat, Swing, Wardrobe};
+use timefly_people::Skins;
+use timefly_people::swings::{Seat, Swing, Wardrobe};
 
 const ASPHALT: Colour = [122, 120, 118];
 const EARTH: Colour = [168, 146, 112];

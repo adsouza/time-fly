@@ -1,7 +1,7 @@
 //! Letters the newspapers' names and headlines ([`timefly_wording::newspapers`]): a
 //! sheet for each press.
 
-use timefly_geom::newspaper;
+use timefly_people::newspaper;
 use timefly_wording::newspapers::{NAME_BAND, SHEET, name_cell, text};
 use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 use timefly_wording::street_signs::StreetVoice;

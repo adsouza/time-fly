@@ -45,11 +45,11 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
-use timefly_landmarks::geometry::bathers::Bather;
-use timefly_landmarks::geometry::caulkers::Caulker;
-use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
 use timefly_landmarks::wheels::{Motion, Wheel};
+use timefly_people::bathers::Bather;
+use timefly_people::caulkers::Caulker;
+use timefly_people::swings::Swing;
 
 use self::ball_grounds::{BallGround, BallGrounds};
 use self::eyes::{Beckon, Beckons};

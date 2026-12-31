@@ -146,7 +146,7 @@ impl Swimsuit {
     }
 }
 
-fn bare(l: &mut Layers, skin: Rgb) -> &mut crate::Builder {
+fn bare(l: &mut Layers, skin: Rgb) -> &mut timefly_geom::Builder {
     l.on(Surface::Skin, skin)
 }
 

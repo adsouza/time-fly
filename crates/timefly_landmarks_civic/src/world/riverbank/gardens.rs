@@ -2,8 +2,8 @@
 //! feet of soil, the vegetable garden, the greenhouse, the pools' deck, the playgrounds, the loop
 //! where the bus turns and the amphitheatre by the water.
 use super::*;
-use timefly_geom::people::Skins;
-use timefly_geom::swings::{Seat, Swing, Wardrobe};
+use timefly_people::Skins;
+use timefly_people::swings::{Seat, Swing, Wardrobe};
 
 const LAWN: Colour = [96, 134, 72];
 const BEDS: Colour = [116, 92, 66];

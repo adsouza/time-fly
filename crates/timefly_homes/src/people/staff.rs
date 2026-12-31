@@ -3,7 +3,7 @@
 
 use bevy_math::{Vec3, Vec3Swizzles};
 use timefly_core::deep_time::YearCe;
-use timefly_geom::people::{Baby, Build, Folk, Glasses, Length, Look, Rgb};
+use timefly_people::{Baby, Build, Folk, Glasses, Length, Look, Rgb};
 
 use super::babies;
 use super::dress::{Dress, dress, folk, shod};
@@ -251,7 +251,7 @@ impl Shop<'_> {
                 | Doing::Throw
         );
         if doing == Doing::Groomed {
-            dress.worn = timefly_geom::people::Headgear::BARE;
+            dress.worn = timefly_people::Headgear::BARE;
         }
         if !works {
             return;

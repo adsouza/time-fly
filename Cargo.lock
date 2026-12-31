@@ -5826,6 +5826,7 @@ dependencies = [
  "timefly_homes",
  "timefly_landmarks",
  "timefly_materials",
+ "timefly_people",
  "timefly_plants",
  "timefly_railways",
  "timefly_score",
@@ -5913,6 +5914,7 @@ dependencies = [
  "proptest",
  "timefly_core",
  "timefly_geom",
+ "timefly_people",
  "timefly_settlement",
  "timefly_texgen",
  "timefly_wording",
@@ -5991,6 +5993,7 @@ dependencies = [
  "timefly_core",
  "timefly_geom",
  "timefly_landmarks_kit",
+ "timefly_people",
 ]
 
 [[package]]
@@ -6034,6 +6037,7 @@ dependencies = [
  "timefly_core",
  "timefly_geom",
  "timefly_landmarks_kit",
+ "timefly_people",
 ]
 
 [[package]]
@@ -6079,6 +6083,7 @@ dependencies = [
  "timefly_core",
  "timefly_geom",
  "timefly_landmarks_kit",
+ "timefly_people",
 ]
 
 [[package]]
@@ -6093,6 +6098,7 @@ dependencies = [
  "serde_json",
  "timefly_core",
  "timefly_geom",
+ "timefly_people",
 ]
 
 [[package]]
@@ -6195,6 +6201,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "timefly_people"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+]
+
+[[package]]
 name = "timefly_plants"
 version = "0.1.0"
 dependencies = [
@@ -6205,6 +6223,7 @@ dependencies = [
  "timefly_geom",
  "timefly_landmarks",
  "timefly_materials",
+ "timefly_people",
  "timefly_railways",
  "timefly_settlement_scene",
  "timefly_shell",
@@ -6224,6 +6243,7 @@ dependencies = [
  "ruzstd",
  "timefly_core",
  "timefly_geom",
+ "timefly_people",
  "timefly_wording",
 ]
 
@@ -6253,6 +6273,7 @@ dependencies = [
  "serde_json",
  "timefly_core",
  "timefly_geom",
+ "timefly_people",
  "timefly_texgen",
  "timefly_wording",
 ]
@@ -6275,6 +6296,7 @@ dependencies = [
  "timefly_homes",
  "timefly_landmarks",
  "timefly_materials",
+ "timefly_people",
  "timefly_railways",
  "timefly_settlement",
  "timefly_shell",
@@ -6319,6 +6341,7 @@ dependencies = [
  "timefly_geom",
  "timefly_landmarks",
  "timefly_materials",
+ "timefly_people",
  "timefly_railways",
  "timefly_score",
  "timefly_settlement",

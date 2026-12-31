@@ -4,7 +4,7 @@
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::people::{Build, Folk, Glasses, HEAD_M, Look, Rgb, roll};
+use timefly_people::{Build, Folk, Glasses, HEAD_M, Look, Rgb, roll};
 
 use super::babies;
 use super::dress::{dress, folk};
@@ -148,7 +148,7 @@ fn person(dice: &mut Dice, folk: Folk, style: &Style, doing: Doing) -> Who {
     };
     let mut dress = dress(&look, style, dice);
     if doing.in_bed() {
-        dress.worn = timefly_geom::people::Headgear::BARE;
+        dress.worn = timefly_people::Headgear::BARE;
         dress.skirt = None;
         if !furs::worn_in(style) {
             dress.clothes.sleeves = 0.9;

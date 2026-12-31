@@ -25,6 +25,7 @@ mod ennedi;
 mod figures;
 mod game_pass;
 mod gobustan;
+mod hohle_fels;
 mod huashan;
 mod lascaux;
 mod lindosa;
@@ -46,8 +47,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "boqueirao-da-pedra-furada" => capivara::pedra_furada(s),
         "cerro-azul-lindosa" => lindosa::cerro_azul(s),
         "cerro-pintado" => pintado::dome(s),
-        "chauvet-cave" => chauvet::chauvet(s),
-        "cosquer" => cosquer::cosquer(s),
         "cueva-de-las-manos" => pinturas::cueva_de_las_manos(s),
         "cueva-pintada" => baja::cueva_pintada(s),
         "dabous-giraffes" => dabous::giraffes(s),
@@ -58,7 +57,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "huashan" => huashan::cliff(s),
         "jebel-misma-camels" => engraved::misma(s),
         "laas-geel" => painted::laas_geel(s),
-        "lascaux" => lascaux::lascaux(s),
         "manda-gueli" => ennedi::manda_gueli(s),
         "naquane" => camonica::naquane(s),
         "pusharo-petroglyphs" => pusharo::wall(s),
@@ -69,7 +67,23 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "twyfelfontein" => twyfel::lion_man(s),
         "uan-muhuggiag" => acacus::uan_muhuggiag(s),
         "vitlycke-carvings" => engraved::vitlycke(s),
-        _ => return arabian::build(s, id).or_else(|| southern::build(s, id)),
+        _ => {
+            return ice_age(s, id)
+                .or_else(|| arabian::build(s, id))
+                .or_else(|| southern::build(s, id));
+        }
+    }
+    Some(())
+}
+
+/// The painted and lived-in caves of Ice Age Europe.
+fn ice_age(s: &mut Site, id: &str) -> Option<()> {
+    match id {
+        "chauvet-cave" => chauvet::chauvet(s),
+        "cosquer" => cosquer::cosquer(s),
+        "hohle-fels" => hohle_fels::hohle_fels(s),
+        "lascaux" => lascaux::lascaux(s),
+        _ => return None,
     }
     Some(())
 }

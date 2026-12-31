@@ -4,10 +4,11 @@
 
 use bevy_math::Vec3;
 use bevy_mesh::Mesh;
-use timefly_geom::people::figure::{BONES, Bone, Clothes, SHIRT, bone, flat_shoe, leg_bone, trunk};
-use timefly_geom::people::motion::{self, TRUNK_M};
-use timefly_geom::people::shape::{Print, Torso, ball, cord};
-use timefly_geom::people::{
+use timefly_core::deep_time::CalendarYear;
+use timefly_people::figure::{BONES, Bone, Clothes, SHIRT, bone, flat_shoe, leg_bone, trunk};
+use timefly_people::motion::{self, TRUNK_M};
+use timefly_people::shape::{Print, Torso, ball, cord};
+use timefly_people::{
     Folk, Hat, Head, Headgear, Layers, Logo, Look, Rgb, Skins, Surface, mix, roll,
 };
 
@@ -133,7 +134,7 @@ pub(super) fn companies(seed: u64) -> [usize; 2] {
 fn look(seed: u64, child: bool, skin: Skins) -> Look {
     let folk = Folk {
         skin,
-        ..Folk::everyone(2026)
+        ..Folk::everyone(CalendarYear::PRESENT)
     };
     if child {
         Look::child(seed + 7, folk)

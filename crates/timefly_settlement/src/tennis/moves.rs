@@ -8,9 +8,7 @@
 //! All in the player's own frame ([`super`]).
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3, Vec4};
-use timefly_geom::people::motion::{
-    self, Build, Foot, Stance, Steps, TALL_M, eased, eased_all, turned,
-};
+use timefly_people::motion::{self, Build, Foot, Stance, Steps, TALL_M, eased, eased_all, turned};
 
 use super::kit::{Player, SWEET_M};
 use super::rally::Shot;

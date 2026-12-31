@@ -79,7 +79,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1677);
+    assert_eq!(tested.len(), 1689);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {

@@ -3,11 +3,12 @@ use std::f32::consts::TAU;
 
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
+use timefly_core::deep_time::CalendarYear;
 
-use crate::people::figure::BONES;
-use crate::people::shape::{Torso, ball};
-use crate::people::swimwear::{Cut, Swimsuit, bare_foot};
-use crate::people::{
+use crate::figure::BONES;
+use crate::shape::{Torso, ball};
+use crate::swimwear::{Cut, Swimsuit, bare_foot};
+use crate::{
     Build, Folk, Glasses, Hat, Head, Headgear, Layers, Length, Look, Rgb, Skins, Surface, roll,
 };
 
@@ -30,24 +31,28 @@ pub enum Fashion {
 }
 
 impl Fashion {
-    pub fn of(year: i32) -> Self {
-        match year {
-            ..1940 => Fashion::Twenties,
-            1940..1965 => Fashion::Fifties,
-            1965..1985 => Fashion::Seventies,
-            1985..2005 => Fashion::Nineties,
-            _ => Fashion::Now,
+    pub fn of(year: CalendarYear) -> Self {
+        if year < CalendarYear(1940) {
+            Fashion::Twenties
+        } else if year < CalendarYear(1965) {
+            Fashion::Fifties
+        } else if year < CalendarYear(1985) {
+            Fashion::Seventies
+        } else if year < CalendarYear(2005) {
+            Fashion::Nineties
+        } else {
+            Fashion::Now
         }
     }
 
     /// A year in the midst of it.
-    fn year(self) -> i32 {
+    fn year(self) -> CalendarYear {
         match self {
-            Fashion::Twenties => 1929,
-            Fashion::Fifties => 1950,
-            Fashion::Seventies => 1974,
-            Fashion::Nineties => 1991,
-            Fashion::Now => 2026,
+            Fashion::Twenties => CalendarYear(1929),
+            Fashion::Fifties => CalendarYear(1950),
+            Fashion::Seventies => CalendarYear(1974),
+            Fashion::Nineties => CalendarYear(1991),
+            Fashion::Now => CalendarYear::PRESENT,
         }
     }
 }

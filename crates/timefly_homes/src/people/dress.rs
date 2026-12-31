@@ -1,10 +1,10 @@
 //! What people wear indoors, by how the room is furnished and when, and whom they are picked from.
 //! Hides and furs are apart ([`furs`]).
 
-use timefly_core::deep_time::YearCe;
+use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::skins::peoples;
-use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Build, Folk, Hat, Headgear, Look, Rgb, Skins, mix};
+use timefly_people::figure::Clothes;
+use timefly_people::{Build, Folk, Hat, Headgear, Look, Rgb, Skins, mix};
 use timefly_settlement::sitters::logos;
 
 use super::furs;
@@ -28,7 +28,7 @@ pub(super) fn folk(style: &Style) -> Folk {
     let YearCe(year) = style.year;
     Folk {
         skin: Skins(peoples(style.part, style.lat_lon, style.year)),
-        ..Folk::everyone(year as i32)
+        ..Folk::everyone(CalendarYear(year as i32))
     }
 }
 
