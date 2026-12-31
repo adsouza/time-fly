@@ -1,7 +1,7 @@
 use super::super::tests::{at, at_lod};
 use super::basins::{Fill, bands, level};
 use super::*;
-use crate::geometry::bathers::{Act, Bather};
+use crate::geometry::bathers::{Act, Bather, dive};
 use bevy_mesh::Mesh;
 
 /// A pool of the landmark in the model's own frame, from the plan's.
@@ -27,14 +27,8 @@ fn corners(mesh: &Mesh) -> Vec<[Vec3; 3]> {
 
 /// How many square metres of water the model shows.
 fn water(m: &Model) -> f32 {
-    let ponds = m
-        .looks()
-        .into_iter()
-        .filter(|(l, _)| matches!(l.finish, Finish::Pond | Finish::Pool));
-    ponds
-        .flat_map(|(_, mesh)| corners(&mesh))
-        .map(|[a, b, c]| 0.5 * (b - a).cross(c - a).length())
-        .sum()
+    let area = |[a, b, c]: [Vec3; 3]| 0.5 * (b - a).cross(c - a).length();
+    ponds(m).into_iter().map(area).sum()
 }
 
 #[test]
@@ -148,6 +142,8 @@ fn swimmers_keep_clear_of_each_other() {
         ("newyorkcity-mccarren-park-pool", 2026),
         ("newyorkcity-jackie-robinson-pool", 1974),
         ("newyorkcity-crotona-pool", 1950),
+        ("newyorkcity-thomas-jefferson-pool", 1974),
+        ("newyorkcity-hamilton-fish-pool", 1974),
     ] {
         let m = at(id, year);
         for t in (0..30).map(|k| 4.3 * k as f32) {
@@ -157,7 +153,8 @@ fn swimmers_keep_clear_of_each_other() {
                     let pair = [m.bathers[i].act, m.bathers[k].act];
                     assert!(a.distance(*b) > 0.7, "{id}: {pair:?} at {a} and {b}");
                 }
-                if m.bathers[i].act.swims() {
+                let dives = matches!(m.bathers[i].act, Act::Dive { .. });
+                if m.bathers[i].act.swims() && !dives {
                     // Over the water, with some to spare.
                     let under = placed(id, a.x, DECK_M + 0.05, a.z);
                     let y = m.bathers[i].at.y;
@@ -202,4 +199,70 @@ fn the_fontainebleau_has_guests_at_its_pool() {
             "{one:?} is in a wall"
         );
     }
+}
+
+/// Two people take turns at every springboard over a diving pool in 1950 and 1974. They land and
+/// get out in its water, and walk round to the ladder on the open deck.
+#[test]
+fn people_dive_off_the_springboards() {
+    for pool in plans::POOLS {
+        for year in [1950, 1974] {
+            let m = at(pool.id, year);
+            let divers = m
+                .bathers
+                .iter()
+                .filter(|b| matches!(b.act, Act::Dive { .. }));
+            let divers: Vec<_> = divers.collect();
+            let ponds = ponds(&m);
+            assert!((4..=10).contains(&divers.len()), "{} {year}", pool.id);
+            for one in divers {
+                let Act::Dive { board, .. } = one.act else {
+                    continue;
+                };
+                for k in 0..120 {
+                    let t = board.round_s() * k as f32 / 120.;
+                    let p = Vec3::from(one.place(t).translation);
+                    let from = p - one.at;
+                    let ahead = from.dot(Quat::from_rotation_y(one.yaw) * Vec3::X);
+                    let (id, floor) = (pool.id, p.with_y(DECK_M - 0.05));
+                    // The deck is solid over the water too: what is over it is not.
+                    assert!(filled(&m, floor), "{id}: {p}");
+                    let chest = p.with_y(p.y.max(DECK_M) + 1.);
+                    assert!(!filled(&m, chest), "{id} {year}: {p} is in a wall");
+                    let wet = is_under(&ponds, p);
+                    let out = ahead < -dive::EDGE_M;
+                    assert!(
+                        wet != out || (ahead + dive::EDGE_M).abs() < 0.1,
+                        "{id} {year}: {p}"
+                    );
+                }
+            }
+        }
+    }
+    let today = at("newyorkcity-highbridge-pool", 2026);
+    assert!(
+        !today
+            .bathers
+            .iter()
+            .any(|b| matches!(b.act, Act::Dive { .. }))
+    );
+}
+
+/// The faces of the water that the model shows.
+fn ponds(m: &Model) -> Vec<[Vec3; 3]> {
+    let ponds = m.looks().into_iter();
+    let ponds = ponds.filter(|(l, _)| matches!(l.finish, Finish::Pond | Finish::Pool));
+    ponds.flat_map(|(_, mesh)| corners(&mesh)).collect()
+}
+
+/// Whether one of the faces `of` lies under or over `p`.
+fn is_under(of: &[[Vec3; 3]], p: Vec3) -> bool {
+    of.iter().any(|t| {
+        let side = |k: usize| {
+            let (a, b) = (t[k].xz(), t[(k + 1) % 3].xz());
+            (b - a).perp_dot(p.xz() - a)
+        };
+        let all = [side(0), side(1), side(2)];
+        all.iter().all(|s| *s >= 0.) || all.iter().all(|s| *s <= 0.)
+    })
 }

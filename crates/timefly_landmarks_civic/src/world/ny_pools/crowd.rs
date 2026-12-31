@@ -1,8 +1,10 @@
 //! Who is at a pool on a summer's day: swimmers in a third of the lanes, people in the rest of the
-//! water, on its edge and on their towels, and lifeguards on their chairs.
+//! water, on its edge and on their towels, divers at the springboards, and lifeguards on their
+//! chairs.
 use super::basins::{Basin, Fill, bed, level};
 use super::*;
-use crate::geometry::bathers::{Act, Bather, Fashion, Kind};
+use crate::geometry::bathers::{Act, Bather, Fashion, Kind, Springboard, dive};
+use crate::geometry::people::roll;
 use timefly_landmarks_kit::bathing::{self, Bath, Water, someone};
 
 /// How many people a deck's towels and one basin's edges have room for.
@@ -70,6 +72,42 @@ pub(super) fn laps(s: &mut Site, water: [f32; 4], n: usize, across: bool) {
         level,
         Fashion::Fifties,
     );
+}
+
+/// Two who take turns at the springboard whose tip is at `tip`, `high` over the deck, and points
+/// along `way`. Whoever was where they land, get out or walk makes room.
+pub(super) fn divers(s: &mut Site, tip: Vec2, way: Vec2, high: f32) {
+    let level = level(Fill::Deep);
+    let deck = DECK_M - level;
+    let board = Springboard {
+        high: high + deck,
+        deck,
+    };
+    let [near, far] = [Vec2::new(-6.2, -0.6), Vec2::new(5.8, dive::ASIDE_M + 0.6)];
+    s.m.bathers.retain(|one| {
+        let room = match one.act {
+            Act::Laps { .. } | Act::Watch | Act::Dive { .. } => return true,
+            Act::Round { radius } => radius + 0.5,
+            Act::Bask => 1.2,
+            _ => 0.6,
+        };
+        let from = one.at.xz() - tip;
+        let there = Vec2::new(from.dot(way), from.dot(way.perp()));
+        there.distance(there.clamp(near, far)) > room
+    });
+    let first = roll(bathing::seed(tip), 351);
+    for turn in [0., 0.5] {
+        let start = (first + turn).fract();
+        let mut one = someone(
+            tip,
+            level,
+            way,
+            (Act::Dive { board, start }, Kind::Adult),
+            Fashion::Fifties,
+        );
+        one.seed += (4. * turn) as u64;
+        s.m.bathers.push(one);
+    }
 }
 
 /// A lifeguard's chair at `p` whose back is toward `back` along `z`, with someone on it if it is

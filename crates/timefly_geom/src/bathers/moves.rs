@@ -38,27 +38,28 @@ pub struct Posed {
 }
 
 /// A hold: what the arms and legs do about a trunk.
-struct Hold {
-    hips: Vec3,
-    turn: Quat,
-    neck: Quat,
-    hands: [Vec3; 2],
-    elbows: [Vec3; 2],
-    ankles: [Vec3; 2],
-    knees: [Vec3; 2],
-    feet: [Quat; 2],
-    drops: (Vec3, f32),
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Hold {
+    pub(super) hips: Vec3,
+    pub(super) turn: Quat,
+    pub(super) neck: Quat,
+    pub(super) hands: [Vec3; 2],
+    pub(super) elbows: [Vec3; 2],
+    pub(super) ankles: [Vec3; 2],
+    pub(super) knees: [Vec3; 2],
+    pub(super) feet: [Quat; 2],
+    pub(super) drops: (Vec3, f32),
 }
 
-const SIDES: [f32; 2] = [-1.0, 1.0];
+pub(super) const SIDES: [f32; 2] = [-1.0, 1.0];
 
 /// The same for both sides, mirrored.
-fn both(at: Vec3) -> [Vec3; 2] {
+pub(super) fn both(at: Vec3) -> [Vec3; 2] {
     SIDES.map(|side| at * Vec3::new(1.0, 1.0, side))
 }
 
 /// From 0 to 1 as `x` goes from `a` to `b`.
-fn ease(a: f32, b: f32, x: f32) -> f32 {
+pub(super) fn ease(a: f32, b: f32, x: f32) -> f32 {
     let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -141,8 +142,20 @@ impl Bather {
                 };
                 (drift * far, 0.45 * lazy(6, 19.0))
             }
+            Act::Dive { board, start } => board.path(t + start * board.round_s()),
             Act::Splash { .. } | Act::Sit { .. } | Act::Bask | Act::Watch => (Vec3::ZERO, 0.0),
         }
+    }
+
+    /// Where someone breaks the water who dives in after `from` and by `to` (s), about where they
+    /// are at rest turned as they are.
+    pub fn plunges(&self, from: f32, to: f32) -> Option<Vec3> {
+        let Act::Dive { board, start } = self.act else {
+            return None;
+        };
+        let round = |t: f32| ((t - board.splash_s()) / board.round_s() + start).floor();
+        let turn = Quat::from_rotation_y(self.yaw);
+        (round(to) > round(from)).then(|| self.at + turn * Vec3::X * board.splash_x())
     }
 
     /// How they hold themselves at `t` (s), as `who` of the [`Design`]s they are.
@@ -152,17 +165,21 @@ impl Bather {
 
     fn hold(&self, size: f32, t: f32) -> Hold {
         // Everyone at their own moment.
-        let t = t + 20.0 * self.own(7);
+        let own = t + 20.0 * self.own(7);
         match self.act {
-            Act::Laps { .. } => crawl(t),
-            Act::Round { .. } => breaststroke(t),
-            Act::Tread => tread(t),
-            Act::Stand { deep } => self.stand(deep / size, t),
-            Act::Splash { deep } => throw(deep / size, t),
-            Act::Float => float(t),
-            Act::Sit { high } => self.sit(high / size, t),
+            Act::Laps { .. } => crawl(own),
+            Act::Round { .. } => breaststroke(own),
+            Act::Tread => tread(own),
+            Act::Stand { deep } => self.stand(deep / size, own),
+            Act::Splash { deep } => throw(deep / size, own),
+            Act::Float => float(own),
+            Act::Sit { high } => self.sit(high / size, own),
             Act::Bask => self.bask(),
-            Act::Watch => watch(t),
+            Act::Watch => watch(own),
+            // Where they are says what they do there.
+            Act::Dive { board, start } => {
+                board.hold(self.own(13), size, t + start * board.round_s())
+            }
         }
     }
 
@@ -270,7 +287,7 @@ impl Bather {
 
 /// Front crawl: an arm over the water while the other pulls under it, and every other stroke a
 /// breath to the right.
-fn crawl(t: f32) -> Hold {
+pub(super) fn crawl(t: f32) -> Hold {
     let c = TAU * t / CRAWL_S;
     let hips = Vec3::new(-0.25, -0.1, 0.0);
     let turn = Quat::from_rotation_x(0.36 * c.sin()) * Quat::from_rotation_z(-FRAC_PI_2 + 0.1);
