@@ -379,7 +379,8 @@ jobs:
   #          On a runner of their own they no longer share its cores with the other 1,460 tests.
   #   lib:   the rest of the timefly lib and the feature crates' (timefly_geom, timefly_people,
   #          timefly_materials, timefly_railways, timefly_wildlife, timefly_settlement,
-  #          timefly_homes, timefly_texgen, timefly_score), which were part of it until they
+  #          timefly_homes, timefly_ships, timefly_underwater_models, timefly_texgen,
+  #          timefly_score), which were part of it until they
   #          moved out.
   #          Then the railway coverage check and the survey checks, on the test binaries it built.
   #   landmarks: timefly_landmarks's, which build every landmark at every stage and took 264 s of
@@ -410,7 +411,7 @@ jobs:
             group: lib
             save: true
           - shard: lib
-            packages: -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_transport -p timefly_landforms -p timefly_bench -p timefly_geom -p timefly_people -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_homes -p timefly_texgen -p timefly_score --lib
+            packages: -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_transport -p timefly_landforms -p timefly_bench -p timefly_geom -p timefly_people -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_homes -p timefly_ships -p timefly_underwater_models -p timefly_texgen -p timefly_score --lib
             filter: "--skip world_consistency::"
             group: lib
             save: false

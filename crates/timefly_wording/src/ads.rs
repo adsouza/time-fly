@@ -111,7 +111,8 @@ const fn carrier(name: &'static str, picture: Picture, line: &'static str) -> Ad
 /// Containers came ashore in the first ports in 1956, and web shops' trucks later still.
 const CARRIERS_FROM: CalendarYear = CalendarYear(1970);
 
-pub const ADS: [Ad; 80] = [
+/// A firm with more than one line has an ad for each, and they hang together ([`sheet`]).
+pub const ADS: [Ad; 81] = [
     shop(
         "Bodega Nights",
         Picture::Cat,
@@ -401,9 +402,14 @@ pub const ADS: [Ad; 80] = [
         "Green with envy, or just green.",
     ),
     carrier(
-        "ACME KOALA",
+        "PEPPY KOALA",
         Picture::Koala,
-        "Hugs every parcel. Won't let go.",
+        "No eucalyptus. That's why she's awake.",
+    ),
+    carrier(
+        "PEPPY KOALA",
+        Picture::Koala,
+        "Wakes up koalas. Imagine what it does to you.",
     ),
     carrier(
         "sahara",
@@ -472,6 +478,17 @@ impl Ad {
         }
     }
 
+    /// The firm's ads, in the table's order.
+    fn of_firm(&self) -> impl Iterator<Item = &'static Ad> {
+        let firm = self.firm;
+        ADS.iter().filter(move |ad| ad.firm == firm)
+    }
+
+    /// Which of its firm's ads this is, from 0.
+    fn nth(&self) -> usize {
+        self.of_firm().take_while(|ad| *ad != self).count()
+    }
+
     /// The firm's name and what the ad says, as they are printed in `city`.
     pub fn words(&self, city: City) -> [&'static str; 2] {
         let lines: &[(&str, &'static str)] = match city {
@@ -481,7 +498,8 @@ impl Ad {
             City::Paris => &fr::LINES,
         };
         let shop = self.shop().map(|(id, _)| shop_name(id, language(city)));
-        let line = lines.iter().find(|(name, _)| *name == self.name());
+        let mut own = lines.iter().filter(|(name, _)| *name == self.name());
+        let line = own.nth(self.nth());
         [
             shop.unwrap_or(self.name()),
             line.map_or(self.line, |(_, line)| line),
@@ -534,10 +552,12 @@ pub fn uv(place: usize) -> [[f32; 2]; 2] {
 }
 
 /// The ads that hang in `city` in `year`, in their places: those of the time first, and the
-/// others taking turns from year to year. Where there are too few, some hang in two places.
+/// others taking turns from year to year. A firm's further ads hang wherever its first one does.
+/// Where there are too few, some hang in two places.
 pub fn sheet(year: CalendarYear, city: City) -> Vec<&'static Ad> {
     let region = region(city);
-    let mut found: Vec<_> = ADS.iter().filter(|ad| ad.runs(year, region)).collect();
+    let firsts = ADS.iter().filter(|ad| ad.nth() == 0);
+    let mut found: Vec<_> = firsts.filter(|ad| ad.runs(year, region)).collect();
     let turn = |k: usize| {
         (k as u32 ^ year.get() as u32)
             .wrapping_mul(0x9e37_79b1)
@@ -550,6 +570,9 @@ pub fn sheet(year: CalendarYear, city: City) -> Vec<&'static Ad> {
     let of_time = shuffled.iter().filter(|a| a.dated()).take(PLACES * 2 / 3);
     let others = shuffled.iter().filter(|a| !a.dated());
     found = of_time.chain(others).copied().take(PLACES).collect();
+    let further: Vec<_> = found.iter().flat_map(|ad| ad.of_firm().skip(1)).collect();
+    found.truncate(PLACES - further.len());
+    found.extend(further);
     found.sort_by_key(|ad| turn(ad.line.len() * 31 + ad.name().len()));
     found.iter().copied().cycle().take(PLACES).collect()
 }
@@ -565,9 +588,10 @@ mod tests {
         for (k, ad) in ADS.iter().enumerate() {
             assert!(ad.shop().is_some() || ad.carrier().is_some(), "{ad:?}");
             assert!((4..=50).contains(&ad.line.len()), "{}", ad.line);
-            assert!(ADS[..k].iter().all(|a| a.name() != ad.name()), "{ad:?}");
+            assert!(ADS[..k].iter().all(|a| a.line != ad.line), "{ad:?}");
         }
-        let carriers = ADS.iter().filter(|a| a.carrier().is_some());
+        let firsts = ADS.iter().filter(|a| a.nth() == 0);
+        let carriers = firsts.filter(|a| a.carrier().is_some());
         assert_eq!(carriers.count(), LIVERIES.len());
     }
 
@@ -591,6 +615,25 @@ mod tests {
             ads.iter().filter(|a| a.carrier().is_some()).count()
         };
         assert!(trucks(1950) == 0 && trucks(2026) >= 4);
+    }
+
+    #[test]
+    fn a_firms_two_lines_hang_together_in_every_language() {
+        let mut sheets = 0;
+        for city in [City::NewYork, City::Paris, City::Beijing, City::Seoul] {
+            for year in 1970..=2026 {
+                let ads = sheet(CalendarYear(year), city);
+                let koalas = ads.iter().filter(|a| a.name() == "PEPPY KOALA");
+                let lines: Vec<_> = koalas.map(|a| a.words(city)[1]).collect();
+                if let [first, second, ..] = lines[..] {
+                    assert_ne!(first, second, "{city:?} {year}");
+                    sheets += 1;
+                } else {
+                    assert!(lines.is_empty(), "{city:?} {year}: {lines:?}");
+                }
+            }
+        }
+        assert!(sheets > 50, "{sheets}");
     }
 
     #[test]

@@ -20,8 +20,9 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::shore_walk::{CRAB, ShoreWalk, WalkPose, drawn_spot, seek, stroll};
 use timefly_core::spatial::seed_unit;
 use timefly_core::vegetation::place::beach_sand;
+use timefly_underwater_models::animal_models::coats;
+use timefly_underwater_models::parts::Limb;
 
-use super::animal_models::{Limb, coats};
 use super::animals::{Menagerie, coat_material};
 use super::submerged::SubmergedMaterial;
 use crate::plants::PlantTiles;

@@ -41,6 +41,8 @@ SHELL_FORBIDDEN_DEPS = (
     "timefly_settlement_scene",
     "timefly_bench",
     "timefly_wildlife",
+    "timefly_ships",
+    "timefly_underwater_models",
 )
 # Shared procedural mesh primitives: pure, no ECS, no domain dependencies.
 GEOM = ROOT / "timefly_geom"
@@ -110,6 +112,21 @@ SETTLEMENT_MEMOS = {
 HOMES = ROOT / "timefly_homes"
 HOMES_DEPS = (
     "timefly_core", "timefly_wording", "timefly_settlement", "timefly_texgen", "timefly_geom", "timefly_people", "bevy_math", "bevy_mesh", "bevy_asset",
+)
+# The boats' models, and those under the water: pure builders from the core's tables. The game's
+# `ships` module and `timefly_underwater` spawn and move them; the crates never touch the ECS.
+SHIPS = ROOT / "timefly_ships"
+SHIPS_DEPS = (
+    "timefly_core", "timefly_geom", "timefly_people", "timefly_settlement", "timefly_texgen",
+    "bevy_asset", "bevy_color", "bevy_math", "bevy_mesh", "bevy_transform",
+)
+SHIPS_MEMOS = {
+    "ice.rs": "deterministic memo of the floes in a region's cells, dropped with its chart",
+}
+UNDERWATER_MODELS = ROOT / "timefly_underwater_models"
+UNDERWATER_MODELS_DEPS = (
+    "timefly_core", "timefly_geom", "timefly_wildlife",
+    "bevy_asset", "bevy_color", "bevy_math", "bevy_mesh", "bevy_transform",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
@@ -469,7 +486,6 @@ KNOTS = {
     "timefly_settlement": 27,
     "timefly_settlement_scene/settlement": 6,
     "timefly_ui/ui": 14,
-    "timefly_underwater/underwater": 12,
 }
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.
 WORKER_SHELL = {
@@ -1111,6 +1127,7 @@ def violations(
         ("timefly_railways", RAILWAYS_DEPS),
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_homes", HOMES_DEPS),
+        ("timefly_ships", SHIPS_DEPS), ("timefly_underwater_models", UNDERWATER_MODELS_DEPS),
         ("timefly_score", SCORE_DEPS),
         ("timefly_wording", WORDING_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
@@ -1168,8 +1185,10 @@ def violations(
     geom_roots = [geom_root] if geom_root and (geom_root / "src").exists() else []
     railways_roots = [railways_root] if railways_root and (railways_root / "src").exists() else []
     homes_roots = [HOMES] if (HOMES / "src").exists() else []
+    ships_roots = [SHIPS] if (SHIPS / "src").exists() else []
+    underwater_models_roots = [UNDERWATER_MODELS] if (UNDERWATER_MODELS / "src").exists() else []
     feature_roots = (
-        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *geom_roots, *people_roots, *railways_roots,
+        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *ships_roots, *underwater_models_roots, *geom_roots, *people_roots, *railways_roots,
     )
     context_edges_used = set()
     resources, writers = {}, {}
@@ -1203,6 +1222,8 @@ def violations(
                     memos = LANDMARK_MEMOS
                 elif crate in settlement_roots:
                     memos = SETTLEMENT_MEMOS
+                elif crate in ships_roots:
+                    memos = SHIPS_MEMOS
                 else:
                     memos = {}
                 if relative.as_posix() not in memos:
@@ -1270,6 +1291,12 @@ def violations(
             if crate in homes_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_homes/{relative} uses the ECS ({found.strip()}); spawn in the settlement scene's homes"
+            if crate in ships_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_ships/{relative} uses the ECS ({found.strip()}); spawn in the game's ships"
+            if crate in underwater_models_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_underwater_models/{relative} uses the ECS ({found.strip()}); spawn in timefly_underwater"
             if crate in geom_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_geom/{relative} uses the ECS ({found.strip()}); keep geometry pure"

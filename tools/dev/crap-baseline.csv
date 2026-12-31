@@ -2,7 +2,7 @@ key,cc,crap
 crates/timefly_transport/src/airports.rs::aircraft,72,72.0
 crates/timefly_shell/src/audio/cues.rs::Cue::files,41,41.0
 crates/timefly_railways/src/traffic/models/trams.rs::Paint::tram,58,58.0
-crates/timefly/src/ships/kits.rs::kit,47,47.0
+crates/timefly_ships/src/kits.rs::kit,47,47.0
 crates/timefly_core/src/aviation/fleet.rs::Model::airframe,55,55.0
 crates/timefly_core/src/landmarks/params/mod.rs::Params::model,90,90.0
 crates/timefly_core/src/vegetation/mix.rs::shrubs,65,65.0

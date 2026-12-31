@@ -1,0 +1,14 @@
+[
+ {"id": "potsdam", "center": [52.4038, 13.0384], "half_width_m": 5000, "sheds": true, "models": ["sanssouci"]},
+ {"id": "britz", "center": [52.4482, 13.4484], "half_width_m": 5000, "sheds": true, "models": ["hufeisensiedlung"]},
+ {"id": "weimar", "center": [50.976, 11.3367], "half_width_m": 5000, "sheds": true, "models": ["goethe-garden-house"]},
+ {"id": "dessau", "center": [51.8393, 12.2274], "half_width_m": 5000, "sheds": true, "models": ["bauhaus-dessau"]},
+ {"id": "wittenberg", "center": [51.8661, 12.6379], "half_width_m": 5000, "sheds": true, "models": ["wittenberg-castle-church"]},
+ {"id": "eisenach", "center": [50.9661, 10.3063], "half_width_m": 5000, "sheds": true, "models": ["wartburg"]},
+ {"id": "naumburg", "center": [51.1546, 11.804], "half_width_m": 5000, "sheds": true, "models": ["naumburg-cathedral"]},
+ {"id": "erfurt", "center": [50.9786, 11.0293], "half_width_m": 5000, "sheds": true, "models": ["erfurt-old-synagogue"]},
+ {"id": "woerlitz", "center": [51.8423, 12.4304], "half_width_m": 5000, "sheds": true, "models": ["woerlitz-stein"]},
+ {"id": "bad-muskau", "center": [51.5477, 14.7231], "half_width_m": 5000, "sheds": true, "models": ["muskau-new-castle"]},
+ {"id": "annaberg", "center": [50.5817, 12.9953], "half_width_m": 5000, "sheds": true, "models": ["frohnau-hammer"]},
+ {"id": "herrnhut", "center": [51.0161, 14.7451], "half_width_m": 5000, "sheds": true, "models": ["herrnhut-church-hall"]}
+]

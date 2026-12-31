@@ -126,7 +126,7 @@ there: a tower on land, a rock or a pier in the sea.
 ## Shipwrecks
 
 `wrecks.json` lists the famous wrecks the nymph can dive to, by the year they sank.
-`timefly_core::landmarks::wrecks` reads it, and `timefly`'s `underwater/wrecks/` has a model for each.
+`timefly_core::landmarks::wrecks` reads it, and `timefly_underwater_models::wrecks` has a model for each.
 Only wrecks within the nymph's 50 m are here: no *Titanic* and no *Andrea Doria* (owner's ruling,
 2026-12-24).
 
@@ -137,7 +137,7 @@ drawn, and `bow_deg` the bearing of its longest wall. Their beds are laid only o
 Six are sculptures put down for divers (`Ship::is_art`): Christ of the Abyss, the two figures of
 Christ of the Deep, Ocean Atlas, and two galleries of the Museo Subacuático de Arte. The first stage is the year each was placed, the bow is
 the way it faces, and the length and beam are the ground it covers. They have a tiny statue for their
-mark, caption *placed in* the year, and count as public art. `underwater/wrecks/art/` has their models.
+mark, caption *placed in* the year, and count as public art. `timefly_underwater_models::wrecks::art` has their models.
 
 | Field | Meaning |
 |---|---|
@@ -1506,10 +1506,16 @@ the Old Market of Stralsund, St Michael's at Hildesheim, the Chilehaus, Schwerin
 of Quedlinburg, the ore mill at the Rammelsberg and the Fagus Factory. The models are in
 [`world/hansa/`](../../crates/timefly_landmarks_frangistan/src/world/hansa/mod.rs).
 
+**Central and eastern Germany (ranks 1738 to 1749)** is the forty-eighth group: Sanssouci, the Horseshoe Estate,
+Goethe's garden house, the Bauhaus at Dessau, the Castle Church of Wittenberg, the Wartburg, Naumburg Cathedral, the Old
+Synagogue of Erfurt, the volcano at Wörlitz, the New Castle of Bad Muskau, the Frohnau hammer mill and the church hall of
+Herrnhut. The models are in
+[`world/elbe/`](../../crates/timefly_landmarks_frangistan/src/world/elbe/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
-plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
-(owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of
-the real logo. The models are in
+plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
+(owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
+the style of the real logo. The models are in
 [`world/city/gantry_plaza/`](../../crates/timefly_landmarks_civic/src/world/city/gantry_plaza/mod.rs).
 
 **Lumphini Park in Bangkok (rank 2110)** is there for its water monitors (owner's request, 2026-12-28). It is a `park`
@@ -1581,6 +1587,19 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
   shows only its shape under a sheet. That and the round thing under a sheet in Hangar 18 are jokes.
 - Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
   beside it, and a few older ones made for the museum.
+
+### Riverbank State Park
+
+**The park on the North River sewage plant (rank 2258)** (owner's request, 2026-12-31) is in
+[`world/riverbank/`](../../crates/timefly_landmarks_civic/src/world/riverbank/mod.rs): the platform going up in the
+Hudson from 1972, the plant from 1986, the park on its roof from 1993 and the Totally Kid Carousel from 1997. The
+carousel's 36 beasts are the table `ALL` in
+[`critters.rs`](../../crates/timefly_landmarks_civic/src/world/riverbank/critters.rs).
+
+The plant stands in the river, so the piece `north-river-plant` of
+[`made_land.json`](../hydrology/made_land.json) keeps the terrain water there at every stop. The roof is 19 to 22 m over
+it. [`roof_park.rs`](../../crates/timefly_core/src/landmarks/roof_park.rs) holds its outline and height for the model and
+for the streets: ways mapped on the roof are left out, and the bridges from 138th and 145th Street end at its height.
 
 ### Central Park
 

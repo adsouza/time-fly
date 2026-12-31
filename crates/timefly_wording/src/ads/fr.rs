@@ -3,7 +3,7 @@
 
 /// Each ad's line in French, by the ad's name.
 #[rustfmt::skip]
-pub(super) const LINES: [(&str, &str); 80] = [
+pub(super) const LINES: [(&str, &str); 81] = [
     ("Bodega Nights", "Tout ce que vous avez oublié. Toujours ouvert."),
     ("Cat-on-the-Counter Deli", "Le chat a approuvé votre sandwich."),
     ("First National Bank of Nowhere", "L'argent ne fait pas le bonheur. Déposez-le ici."),
@@ -72,7 +72,8 @@ pub(super) const LINES: [(&str, &str); 80] = [
     ("Kale Yeah", "C'est bon. Si, si. C'est bon."),
     ("Florist Gump", "On ne sait jamais sur quel bouquet on va tomber."),
     ("Matcha Made in Heaven", "Vert de jalousie, ou vert tout court."),
-    ("ACME KOALA", "Embrasse chaque colis. Ne lâche rien."),
+    ("PEPPY KOALA", "Zéro eucalyptus. Voilà pourquoi elle est réveillée."),
+    ("PEPPY KOALA", "Ça réveille les koalas. Imaginez sur vous."),
     ("sahara", "Tout arrive. Avec un peu de sable."),
     ("congo", "Ça arrivera. Ça serpente."),
     ("SLOW BOAT LINES", "Nous y serons. Et vous ?"),

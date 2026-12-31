@@ -3001,6 +3001,62 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * How long the first building of 1911 was is a guess. The halls behind the glass front are simpler than the real ones.
 
+### Sanssouci, Potsdam (rank 1738)
+
+* It stands for all the palaces and parks of Potsdam and Berlin. The hill and its terraces are the model's own, and so is the size of the pool.
+* There are fewer carved giants and glass niches than the real ones, and the windmill isn't modelled.
+
+### Horseshoe Estate, Berlin (rank 1739)
+
+* It stands for all six estates. The row is flat, though the real ground dips to the pond, and which walls are blue is simpler than the real pattern.
+
+### Goethe's Garden House, Weimar (rank 1740)
+
+* It stands for the whole of Classical Weimar. How the vineyard cottage looked before Goethe is a guess, and so are the beds and the place of the Stone of Good Luck.
+
+### Bauhaus, Dessau (rank 1741)
+
+* It stands for all the Bauhaus buildings of Weimar, Dessau and Bernau. The letters down the wall are only marks.
+* How much burned in 1945 is a guess.
+
+### Castle Church, Wittenberg (rank 1742)
+
+* It stands for the Luther sites of Wittenberg and Eisleben. The first church's tower cap, the castle's heights and what stood after 1760 are guesses.
+* The words on the door and round the tower are only marks. The fly can't go in.
+
+### Wartburg, Eisenach (rank 1743)
+
+* The rock's sides are the model's own, for the height map has the ridge too smooth. The houses by the gate are in the first stage already, though they are later.
+* The years when much of the castle was falling down, before 1838, have no stage.
+
+### Naumburg Cathedral (rank 1744)
+
+* The towers' heights before 1894 are guesses. The founders' statues are inside and aren't modelled.
+
+### Old Synagogue, Erfurt (rank 1745)
+
+* It stands for the whole of Jewish-medieval Erfurt; the ritual bath and the stone house aren't modelled.
+* The older building of about 1094 has no stage. The houses that hid it until the 1990s aren't modelled either.
+
+### Volcano at Wörlitz (rank 1746)
+
+* The island stands for the whole garden realm of Dessau-Wörlitz; the palace and the other gardens aren't modelled.
+* The fire is lit only about once a year. Here it always burns, for a cold volcano would look like a heap of stones.
+
+### New Castle, Bad Muskau (rank 1747)
+
+* The castle stands for the whole park on both sides of the Neisse. The colour before 1945 is a guess.
+* The lake round it isn't modelled.
+
+### Frohnau Hammer Mill (rank 1748)
+
+* The mill stands for the whole mining region on both sides of the border. One long wall is left open, to show the hammers; the real one is closed.
+
+### Church Hall, Herrnhut (rank 1749)
+
+* The hall stands for the German one of the Moravian settlements. What stood of it in 1945 is a guess, and so is the shape of its roof before.
+* The burial ground on the hill isn't modelled. The fly can't go in.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.
@@ -3149,9 +3205,9 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * **Riverside Church.** The river front repeats the east one behind its door. The statues are plain pinnacles. The parish house's sides weren't in the photographs.
 * **St. John the Divine.** The choir's windows, the chapels' heights, the crossing's plain walls and dome and the north transept's roof are guesses, and so is how far the nave had risen in 1928. The tower stands whole from 1991, though work on it stopped in 1992. The fire of 2001 isn't drawn.
 
-### Acme Koala sign and bottling works, New York (ranks 2094 and 2095)
+### Peppy Koala sign and bottling works, New York (ranks 2094 and 2095)
 
-* The real sign reads "Pepsi:Cola". Here it reads "Acme:Koala", in letters drawn after the real ones (owner's request, 2026-12-28). So the bottle has a koala on its label, and the board that says "Trade Mark, Reg. U.S. Pat. Off." says "Trade Mark, No Refunds".
+* The real sign reads "Pepsi:Cola". Here it reads "Peppy:Koala", in letters drawn after the real ones (owner's request, 2026-12-28; the name since 2026-12-31, "Acme:Koala" before). The two ids keep the old name, as players' records of visits are saved under them. So the bottle has a koala on its label, and the board that says "Trade Mark, Reg. U.S. Pat. Off." says "Trade Mark, No Refunds".
 * The new bottle came in "the 1970s": 1975 stands for that. The older bottle's shape is a guess.
 * Until the mid-1940s the sign was 60 by 120 feet and also read "5c", with a blue edge. The game doesn't stop in those years, so it isn't modelled.
 * The bottling plant's two halls are squared up from an aerial photograph of 1996. Their heights, walls and windows are guesses. The newer halls north of them, along Anable Basin, aren't modelled.
@@ -3190,6 +3246,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Highbridge's deck is really 60 m above the Harlem River (the 2013-14 lidar). The game's coarse terrain is 20 m high there, so the pool stands at 20 m.
 * The High Bridge beside it carried the Croton Aqueduct's pipes from 1848. OpenHistoricalMap has them as a canal (way 198423847), which cut a flooded channel under the bridge and over the pool. It is left out of the canals.
 * Windows, diving boards, lifeguards' chairs, fences and McCarren's weeds are guesses. Highbridge's water tower isn't drawn.
+
+### Riverbank State Park, New York (rank 2258)
+
+* Owner request, 2026-12-31: "Yes. Be sure to include the Totally Kid Carousel." The game drew the park as a beach at the river's level, with made-up flats on it before the plant was there.
+* The outlines come from OpenStreetMap and an aerial photograph of 2025, and the heights from the laser survey of 2013 to 2014. What follows is what they don't tell.
+* The platform: a photograph of about 1973 shows cranes, pile heads, open basins and yellow forms. How far the work had come at the stop of 1974, and where each crane, barge and row of piles stands, are guesses. The real piles are far more than the ones drawn.
+* The plant at the stop of 1991: the park was being built on its roof. Which halls had their frames up is a guess, and so are the heaps of soil. Its smaller machines and its inside are not drawn.
+* The plant has its real roof, but its walls' arches are evenly spaced, and their depth is painted on.
+* The halls' windows, the machines on their roofs, the playgrounds' towers, the vegetable garden's rows and the restaurant's front are made up from photographs. The lawns and walks are simpler than the real ones, and each tree's place is made up.
+* The Totally Kid Carousel: the number of beasts (36), a different child's drawing for each, the drawing over it and the name in the floor under it are as written. Only some of the beasts are named anywhere: the yellow horse with spiders, the spider on its web, the deer with teeth, the octopus, the chihuahua, the elephant and a few more. The rest, all their colours, their order and the small pictures are made up. The names in the floor can't be read. The ride stands still.
+* People walk, run and play all year, and the pool is open all year.
 
 ### Mausoleum at Halicarnassus (rank 2103)
 

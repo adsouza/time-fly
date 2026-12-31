@@ -1,7 +1,7 @@
 //! Sea ice and icebergs at a region's snapshot: which grid cells hold a floe or a berg, how big,
 //! and how it turns. Recent ages use stylised pack and discharge pulses; older icehouses use
 //! reconstructed coastlines and a stage-scale temperature proxy ([`ancient`]). The shell draws
-//! the floes (`boulders::ice`) and steers ships round them (`ships::ice`).
+//! the floes (`boulders::ice`) and steers ships round them (`timefly_ships::ice`).
 
 pub mod ancient;
 mod phanda;

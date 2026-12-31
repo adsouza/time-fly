@@ -1,0 +1,25 @@
+[package]
+name = "timefly_ships"
+version = "0.1.0"
+edition = "2024"
+
+# The boats' models: pure builders from the core's vessels to coloured meshes, with their crews,
+# landings and piers. No ECS: the game's `ships` module spawns, sails and sounds them. Bevy's math,
+# mesh, colour and asset crates only (already in the tree under `bevy`).
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
+timefly_people = { path = "../timefly_people" }
+timefly_settlement = { path = "../timefly_settlement" }
+timefly_texgen = { path = "../timefly_texgen" }
+bevy_asset = "0.20"
+bevy_color = "0.20"
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+# `Transform` for the poses of oars and those who row them.
+bevy_transform = { version = "0.20", default-features = false }
+
+[dev-dependencies]
+# Supply fixtures only for tests, as in the shell.
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+futures-lite = "2"

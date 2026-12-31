@@ -1,0 +1,22 @@
+[package]
+name = "timefly_underwater_models"
+version = "0.1.0"
+edition = "2024"
+
+# What a nymph sees under the water, as models: the animals, what grows on the bed, the famous
+# wrecks and what was lost in the canals. Pure: no ECS. `timefly_underwater` puts them there and
+# moves them. Bevy's math, mesh, colour and asset crates only (already in the tree under `bevy`).
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
+timefly_wildlife = { path = "../timefly_wildlife" }
+bevy_asset = "0.20"
+bevy_color = "0.20"
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+# `Transform` for a model's limbs and where a wreck's parts stand.
+bevy_transform = { version = "0.20", default-features = false }
+
+[dev-dependencies]
+# Supply fixtures only for tests, as in the shell.
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }

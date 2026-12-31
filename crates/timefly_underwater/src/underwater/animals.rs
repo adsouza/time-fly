@@ -14,20 +14,18 @@ use timefly_core::fauna::swimmers::{
     COLONY_REACH_M, HOME_M, Shoal, SwimPose, Swimmer, homes_round, shoals,
 };
 use timefly_core::region::grid::RegionSpec;
+use timefly_underwater_models::animal_models::{coats, model, scales};
+use timefly_underwater_models::parts::Limb;
+use timefly_underwater_models::{comb_jelly, electric_eel, firefly_squid, manta};
 
-use super::animal_models::{Limb, coats, model, scales};
-use super::comb_jelly;
-use super::electric_eel;
-use super::firefly_squid;
 use super::growth::{HabitatHere, holds_on};
 use super::looked_into::LookedInto;
-use super::manta;
 use super::submerged::{SubmergedMaterial, clear_material, submerged_material};
 use crate::application::dive::Waters;
 use crate::application::flight::FlyEye;
 use crate::application::view::{BedHere, Canals, DrawnRegion};
 use crate::render_origin::RenderOrigin;
-use crate::scene::TERRAIN_LAYER;
+use crate::scene::{TERRAIN_LAYER, full_sun_illumination};
 use crate::spotting::Spottable;
 use crate::wildlife_bridge::Colonies;
 
@@ -103,7 +101,7 @@ fn squid_haze(
     materials: &mut Assets<SubmergedMaterial>,
 ) -> (Handle<Mesh>, Handle<SubmergedMaterial>) {
     let mut material = clear_material(1.0);
-    material.extension.look.glow = firefly_squid::GLOW.into();
+    material.extension.look.glow = firefly_squid::GLOW.over(full_sun_illumination());
     let mesh = firefly_squid::squid_haze(Swimmer::FireflySquid.long_m());
     (meshes.add(mesh), materials.add(material))
 }
@@ -125,9 +123,9 @@ pub(super) fn coat_material(kind: Swimmer) -> SubmergedMaterial {
     match kind {
         Swimmer::ElectricEel => look.wave = electric_eel::wave(kind.long_m()).into(),
         Swimmer::MantaRay => look.flap = manta::flap(kind.long_m()).into(),
-        Swimmer::FireflySquid => look.glow = firefly_squid::GLOW.into(),
+        Swimmer::FireflySquid => look.glow = firefly_squid::GLOW.over(full_sun_illumination()),
         Swimmer::CombJelly => {
-            look.glow = comb_jelly::GLOW.into();
+            look.glow = comb_jelly::GLOW.over(full_sun_illumination());
         }
         _ => {}
     }
@@ -312,7 +310,9 @@ pub(super) fn swim_about(
         let pose = animal.shoal.pose(animal.member, t, eye, bed);
         if let Some((mut tag, eye)) = tag.zip(eye) {
             let away_m = pose.at.distance(eye);
-            comb_jelly::flash(&mut tag, away_m, time.elapsed_secs_wrapped());
+            if let Some(lit) = comb_jelly::flash(tag.value, away_m, time.elapsed_secs_wrapped()) {
+                tag.value = lit;
+            }
         }
         let size = (animal.age_s / COME_S).clamp(0.02, 1.0);
         *transform = placed(animal.shoal.kind, &pose, origin.to_render(pose.at), size);
