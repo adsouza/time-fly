@@ -35,6 +35,10 @@
 //! on the line between them (and eases it back out), and the result is lifted again to
 //! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
 //! The near plane follows the eye's distance to the fly and its height ([`region_near_m`]).
+//! While the fly's landing ring ([`LandingSpot`], found after the step) would be off the screen, the
+//! camera makes room for it ([`timefly_core::flight::landing::landing_rig`], eased over
+//! [`LANDING_ROOM_EASE_S`]): the fly moves up or down the screen, then the eye pulls back, then the
+//! view tilts forward (owner, 2026-12-31). [`FlyState`]'s own pitch stays as it is.
 //! Under a roof the view tilts on up to [`INDOOR_MAX_PITCH_DEG`], the eye swinging
 //! on down below the fly. The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
 //! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
@@ -55,7 +59,8 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, INDOOR_FAR_M,
-    INDOOR_NEAREST_M, critically_damped, region_chase_pose, region_chase_pose_among, region_near_m,
+    INDOOR_NEAREST_M, LANDING_ROOM_EASE_S, critically_damped, region_chase_pose,
+    region_chase_pose_among, region_near_m,
 };
 pub use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
 pub use landing::LandingSpot;
