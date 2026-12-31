@@ -30,7 +30,8 @@ pub(super) fn draw(s: &mut Site) {
             Vec3::new(0., EAVES_M - 0.6, 4.5),
             10.,
             [
-                Vec3::new(-EAVES_R_M, LAWN_M, -EAVES_R_M),
+                // The paving outside keeps the daylight alone.
+                Vec3::new(-EAVES_R_M, LAWN_M + 0.12, -EAVES_R_M),
                 Vec3::new(EAVES_R_M, EAVES_M, EAVES_R_M),
             ],
         );
