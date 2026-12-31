@@ -40,7 +40,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// A number from 0 to 1 that looks picked by nobody.
-fn odd(i: usize) -> f32 {
+pub(super) fn odd(i: usize) -> f32 {
     let mut h = (i as u32 + 7).wrapping_mul(0x9E37_79B9);
     for by in [0x85EB_CA6B, 0xC2B2_AE35_u32] {
         h = (h ^ (h >> 15)).wrapping_mul(by);
@@ -49,7 +49,7 @@ fn odd(i: usize) -> f32 {
 }
 
 /// A shoreline with a wobble, `half` across each way.
-fn shore(half: [f32; 2], seed: usize) -> Vec<Vec2> {
+pub(super) fn shore(half: [f32; 2], seed: usize) -> Vec<Vec2> {
     (0..22)
         .map(|i| {
             let v = Vec2::from_angle(TAU * (i as f32 + 0.37) / 22.);

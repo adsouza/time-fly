@@ -3425,6 +3425,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * This is a small part of the cave, and its shape is a guess. So are where the Dancer's Leg hangs, the paintings, the trees and the path, and the years 9000 and 1000 BCE.
 
+### Uluru (rank 1984)
+
+* The outline is only roughly right, and so are the folds in it. No sacred place is named or marked, because the Anangu ask for that. The year 8000 BCE is a guess.
+
+### The Bungle Bungles, Purnululu (rank 1985)
+
+* Where each dome stands and how tall it is are guesses, and so is the year 3000 BCE.
+
+### The Lena Pillars (rank 1986)
+
+* The real row is some 40 km long; this is 940 m of it. The shape of each pillar, the camp of 1300, the boat and the stair are guesses.
+
+### The River Under the Mountain, Puerto Princesa (rank 1987)
+
+* The hills' shapes, the pool, the boats and the landing are guesses, and so are the years 4000 BCE and 1200. Only the first few metres of the river are there.
+
+### Deer Cave, Mulu (rank 1988)
+
+* The door is a little smaller than the real one, and the hall is much shorter. The hill, the trees and the places of the path and benches are guesses.
+
+### Seongsan Ilchulbong (rank 1989)
+
+* The rim's points, the caves' places, the rows of bamboo, the stairs' way up and their number are guesses. So is the year when the sand joined it to the island.
+
+### The Grand Tsingy, Bemaraha (rank 1990)
+
+* Where each point stands is a guess, and so are their height here and the year of the bridge (1998).
+
+### Talampaya Canyon (rank 1991)
+
+* This is 420 m of the canyon, with the Monk moved to its end so that it's in the same view. The walls' shape and the years 500 and 1300 are guesses. The carvings aren't drawn.
+
+### The North Mound, Rabbitkettle (rank 1992)
+
+* The steps' shape and how big the mound was in 6000 BCE are guesses, and so is the tent of 1200.
+
+### Lobster Cove Head Lighthouse (rank 1993)
+
+* The tower's exact size, the colours, the washing and the year of the museum (1973) are guesses.
+
+### Carlsbad Caverns' Natural Entrance (rank 1994)
+
+* The hole's shape, the bushes, the stairs' turns and the rows of seats are guesses. The bucket hung over another hole near by.
+
+### Mammoth Cave's Historic Entrance (rank 1995)
+
+* The hollow's shape, the tubs and pipes, the inn, the rails and the sign are guesses. The saltpetre works were mostly inside the cave.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

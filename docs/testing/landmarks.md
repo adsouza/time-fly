@@ -905,6 +905,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1981 | Petit Piton, 13.833972, -61.063918 | A steep green mountain in the sea at every stop. At 1900 a flag on top. At 2026 a yellow rope. |
 | 1982 | Gros Piton, 13.81, -61.0656 | A wide green mountain in the sea at every stop. At 1820 two huts halfway up. At 2026 people and a flag on top. |
 | 1983 | The Janelão Cave, Peruaçu, -15.1167, -44.2414 | From 9000 BCE a cave with a hole in its roof, and people by a wall with stripes. From 1000 BCE nobody. At 2026 a path with rails. |
+| 1984 | Uluru, -25.34486, 131.03252 | One long red rock at every stop. At 1974 and 1991 posts of a chain on its west end and people waiting. At 2026 no chain, and people walking round. |
+| 1985 | The Bungle Bungles, Purnululu, -17.4866, 128.3753 | Striped domes at every stop. From 1991 people and a red helicopter. |
+| 1986 | The Lena Pillars, 61.14611, 127.58472 | A row of tall pillars by a river. From 1350 a tent and two canoes. At 2026 a white boat and a stair. |
+| 1987 | The River Under the Mountain, Puerto Princesa, 10.19894, 118.92568 | Steep green hills with a dark door and a pool. From 1200 one canoe. At 2026 four boats full of people. |
+| 1988 | Deer Cave, Mulu, 4.026881, 114.828149 | A huge arch with bats coming out at every stop. Before 1974 deer inside. At 1974 people with a lamp. From 1991 benches and a path. |
+| 1989 | Seongsan Ilchulbong, 33.4585, 126.942 | A bowl in the sea. From 1350 joined to the land, with horses in it. From 1950 dark holes at its foot and rows of bamboo. At 2026 stairs full of people. |
+| 1990 | The Grand Tsingy, Bemaraha, -19.017582, 44.77451 | A field of grey needles with a crack. At 2026 a hanging bridge. |
+| 1991 | Talampaya Canyon, -29.7846, -67.9932 | Two red walls with a tall thin rock between them. From 1026 people by stones. From 1350 guanacos. At 2026 bicycles. |
+| 1992 | The North Mound, Rabbitkettle, 61.9425, -127.1811 | A small stepped mound before 1200, then a big one. From 1200 a tent. From 1991 a row of boots. |
+| 1993 | Lobster Cove Head Lighthouse, 49.6029, -57.95568 | At 1900 a white tower with a grey rail. At 1929 to 1950 a red rail and washing. From 1974 two red chairs. |
+| 1994 | Carlsbad Caverns' Natural Entrance, 32.177108, -104.440988 | A dark hole with bats. At 1929 and 1950 a bucket on a hoist and wooden stairs. From 1974 a fan of stone seats full of people. |
+| 1995 | Mammoth Cave's Historic Entrance, 37.187294, -86.103452 | A dark hollow in a wood. At 1820 square tubs. At 1857 a log inn and people with a lamp. From 1950 rails and a sign. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

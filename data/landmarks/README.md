@@ -1584,6 +1584,13 @@ two Pitons of Saint Lucia and the Janelão cave at Peruaçu. The falls themselve
 models are in
 [`world/spray/`](../../crates/timefly_landmarks_americas/src/world/spray/mod.rs).
 
+**Rocks, cliffs and caves (ranks 1984 to 1995)** is the fifty-eighth group: Uluru, the Bungle Bungles, the Lena
+Pillars, the river mouth at Puerto Princesa, Deer Cave at Mulu, Seongsan Ilchulbong, the Grand Tsingy, Talampaya
+Canyon, the North Mound at Rabbitkettle, the lighthouse at Lobster Cove Head in Gros Morne, and the front doors of
+Carlsbad Caverns and Mammoth Cave. The ones in the Americas are in `world/hollows/` of `timefly_landmarks_americas`.
+The models are in
+[`world/crags/`](../../crates/timefly_landmarks_southeast_asia/src/world/crags/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

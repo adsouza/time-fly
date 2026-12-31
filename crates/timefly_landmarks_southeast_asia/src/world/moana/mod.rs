@@ -17,10 +17,10 @@ const SAND: Colour = [226, 212, 178];
 const CORAL: Colour = [222, 214, 194];
 const BASALT: Colour = [88, 86, 88];
 const THATCH: Colour = [176, 150, 104];
-const OAK: Colour = [112, 88, 66];
+pub(super) const OAK: Colour = [112, 88, 66];
 const TURF: Colour = [112, 142, 78];
 const LIME: Colour = [236, 230, 216];
-const LEAF: Colour = [78, 118, 64];
+pub(super) const LEAF: Colour = [78, 118, 64];
 /// The top of any flat thing that lies on a pad, clear of the pad.
 const LOW: f32 = 0.64;
 
@@ -42,12 +42,12 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     Some(())
 }
 
-fn tone(c: Colour, by: i32) -> Colour {
+pub(super) fn tone(c: Colour, by: i32) -> Colour {
     c.map(|v| (v as i32 + by).clamp(0, 255) as u8)
 }
 
 /// A number from 0 to 1 that looks picked by nobody.
-fn odd(i: usize) -> f32 {
+pub(super) fn odd(i: usize) -> f32 {
     let mut h = (i as u32 + 7).wrapping_mul(0x9E37_79B9);
     for by in [0x85EB_CA6B, 0xC2B2_AE35_u32] {
         h = (h ^ (h >> 15)).wrapping_mul(by);
@@ -60,7 +60,7 @@ fn pane(s: &mut Site, c: Colour, at: Vec3, out: Vec2, size: [f32; 2]) {
 }
 
 /// A few people. Only near by, since nobody can see a person from there anyway.
-fn folk(s: &mut Site, all: &[(f32, f32)], lo: f32) {
+pub(super) fn folk(s: &mut Site, all: &[(f32, f32)], lo: f32) {
     const COATS: [Colour; 5] = [
         [226, 214, 186],
         [182, 84, 62],
@@ -81,7 +81,7 @@ fn folk(s: &mut Site, all: &[(f32, f32)], lo: f32) {
 }
 
 /// A coconut palm.
-fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
+pub(super) fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
     let lean = Vec2::from_angle(5. * p.x) * 0.12 * h;
     s.beam([168, 152, 130], point(p, lo), point(p + lean, lo + h), 0.42);
     let n = s.steps(9, 6, 4);
@@ -110,7 +110,7 @@ fn hut(s: &mut Site, [x, z, l, w]: [f32; 4], lo: f32, high: f32) {
 }
 
 /// A canoe `l` long along x, with a float beside it if it's going anywhere.
-fn canoe(s: &mut Site, l: f32, lo: f32, float: bool) {
+pub(super) fn canoe(s: &mut Site, l: f32, lo: f32, float: bool) {
     let ring = |k: f32| -> Vec<Vec2> {
         [
             (-1., 0.),
@@ -144,7 +144,7 @@ fn canoe(s: &mut Site, l: f32, lo: f32, float: bool) {
 }
 
 /// An island's flat top, a ring of many corners `[l, w]` half across, that bulges here and there.
-fn shore([l, w]: [f32; 2], k: f32) -> Vec<Vec2> {
+pub(super) fn shore([l, w]: [f32; 2], k: f32) -> Vec<Vec2> {
     (0..20)
         .map(|i| {
             let a = TAU * i as f32 / 20. + 0.05;
