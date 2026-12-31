@@ -30,7 +30,7 @@
       gap: 1rem;
       box-sizing: border-box;
       padding: 1.5rem;
-      overflow-y: auto;
+      overflow: hidden auto;
       background: #101c28;
     }
     #startup > * { flex: none; }
@@ -54,6 +54,25 @@
     }
     #startup-tips { margin-top: 1.25rem; line-height: 1.4; color: #c9d6e0; }
     #startup-tips ul { margin: 0; padding-left: 1.25rem; }
+    /* Each step has its moment alone in large type, then the list stays. All have the same place:
+       one leaves it to the left as the next comes in from the right. The compositor moves them, so
+       it goes on while the page is held up. */
+    #startup-steps { display: grid; --away: 100vw; }
+    #startup-steps > * { grid-area: 1 / 1; }
+    #startup-steps > .startup-step {
+      font-size: 1.5em;
+      line-height: 1.3;
+      text-wrap: balance;
+      /* 5 s to the next one, which takes 0.7 s to arrive. */
+      animation: startup-step 5.7s calc(var(--turn) * 5s) both;
+    }
+    #startup-steps.in-turn > ul { animation: startup-list 0.7s calc(var(--turns) * 5s) both; }
+    @keyframes startup-step {
+      from { transform: translateX(var(--away)); }
+      12.28%, 87.72% { transform: none; }
+      to { transform: translateX(calc(-1 * var(--away))); }
+    }
+    @keyframes startup-list { from { transform: translateX(var(--away)); } }
     #startup-tips li + li { margin-top: 0.25rem; }
     #startup-tips b { color: #fff; }
     #startup kbd {
@@ -87,6 +106,8 @@
       #startup #startup-ready { grid-column: 1 / -1; font-size: 1.125rem; }
       #startup img { width: 100%; }
       #startup-tips { margin-top: 0.75rem; }
+      /* Not across the picture. */
+      #startup-steps { --away: 100%; overflow-x: clip; }
       #startup #startup-music { margin-top: 0.5rem; }
     }
     .startup-meter { position: relative; overflow: hidden; border-radius: 0.25rem; }
@@ -106,6 +127,10 @@
     @keyframes startup-sweep { to { transform: translateX(300%); } }
     @media (prefers-reduced-motion: reduce) {
       .startup-meter:has(progress:indeterminate)::after { animation: none; transform: translateX(150%); }
+      #startup-steps > .startup-step { animation-name: startup-step-fade; }
+      #startup-steps.in-turn > ul { animation-name: startup-list-fade; }
+      @keyframes startup-step-fade { from, to { opacity: 0; } 12.28%, 87.72% { opacity: 1; } }
+      @keyframes startup-list-fade { from { opacity: 0; } }
     }
   </style>
 </head>
@@ -123,18 +148,20 @@
            (crates/timefly_ui/src/ui/key_strip/hints.rs). -->
       <div id="startup-tips">
         <p>Once you see the globe:</p>
-        <ul class="for-mouse">
-          <li><b>Fly</b> with the arrow keys or the <kbd>W</kbd>/<kbd>A</kbd>/<kbd>S</kbd>/<kbd>D</kbd> keys.</li>
-          <li><b>Turn</b> by dragging with the right mouse button, or hold <kbd id="startup-alt">Alt</kbd> and press <kbd>←</kbd> or <kbd>→</kbd>.</li>
-          <li><b>Visit</b> a place by double-clicking it. Once you’re there, hold <kbd>Q</kbd> to descend.</li>
-          <li><b>Travel in time</b> with the slider at the bottom.</li>
-        </ul>
-        <ul class="for-touch">
-          <li><b>Fly</b> by swiping down.</li>
-          <li><b>Turn</b> by swiping left or right.</li>
-          <li><b>Visit</b> a place by double-tapping it.</li>
-          <li><b>Travel in time</b> with the slider at the bottom.</li>
-        </ul>
+        <div id="startup-steps">
+          <ul class="for-mouse">
+            <li><b>Fly</b> with the arrow keys or the <kbd>W</kbd>/<kbd>A</kbd>/<kbd>S</kbd>/<kbd>D</kbd> keys.</li>
+            <li><b>Turn</b> by dragging with the right mouse button, or hold <kbd class="alt-key">Alt</kbd> and press <kbd>←</kbd> or <kbd>→</kbd>.</li>
+            <li><b>Visit</b> a place by double-clicking it. Once you’re there, hold <kbd>Q</kbd> to descend.</li>
+            <li><b>Travel in time</b> with the slider at the bottom.</li>
+          </ul>
+          <ul class="for-touch">
+            <li><b>Fly</b> by swiping down.</li>
+            <li><b>Turn</b> by swiping left or right.</li>
+            <li><b>Visit</b> a place by double-tapping it.</li>
+            <li><b>Travel in time</b> with the slider at the bottom.</li>
+          </ul>
+        </div>
       </div>
       <p id="startup-music">♪ <span class="for-touch">Tap</span><span class="for-mouse">Click</span> for music</p>
     </div>
@@ -145,7 +172,22 @@
     }
     logTimeFlyStartup("HTML first script", performance.now());
     if (navigator.platform.startsWith("Mac")) {
-      document.getElementById("startup-alt").textContent = "Option";
+      document.querySelector("#startup-steps .alt-key").textContent = "Option";
+    }
+    {
+      const steps = document.getElementById("startup-steps");
+      const list = [...steps.children].find(each => getComputedStyle(each).display !== "none");
+      [...list.children].forEach((item, turn) => {
+        const step = document.createElement("div");
+        step.className = "startup-step";
+        // Read out from the list, once.
+        step.ariaHidden = "true";
+        step.style.setProperty("--turn", turn);
+        step.append(...item.cloneNode(true).childNodes);
+        steps.append(step);
+      });
+      steps.style.setProperty("--turns", list.children.length);
+      steps.classList.add("in-turn");
     }
   </script>
   <script>
