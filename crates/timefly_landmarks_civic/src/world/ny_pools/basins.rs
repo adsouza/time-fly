@@ -1,6 +1,7 @@
 //! The deck and what is sunk in it: the pools, full, drained, or put to another use, with their
 //! kerbs, lanes and diving boards, and the stands round them.
 use super::*;
+use crate::geometry::bathers::dive;
 use timefly_landmarks_kit::parts::{triangulate, within};
 
 const CONCRETE: Colour = [196, 190, 178];
@@ -436,28 +437,60 @@ pub(super) fn guards(s: &mut Site, [x0, x1, z0, z1]: [f32; 4]) {
     }
 }
 
-/// Springboards on a stand each: where the board's foot is, the way it points, and its height.
-pub(super) fn boards(s: &mut Site, foot: &[[f32; 2]], way: [f32; 2], high: f32) {
+/// Springboards over a diving pool, on a stand each: a place on the way of each, the way they
+/// point, and their height over the deck. In summer people dive off them.
+pub(super) fn boards(s: &mut Site, pool: Shape, on: &[[f32; 2]], way: [f32; 2], high: f32) {
     if !s.near() {
         return;
     }
     let way = Vec2::from(way);
     let y = DECK_M + high;
-    for p in foot.iter().map(|p| Vec2::from(*p)) {
-        s.strip(WHITE, [p - 2.2 * way, p + 2.6 * way], [y - 0.12, y], 0.6);
-        for back in [-2., 0.] {
-            for side in [-0.5, 0.5] {
-                let q = p + way * back + way.perp() * side;
+    let ring = pool.outline(Lod::Full);
+    for p in on.iter().map(|p| Vec2::from(*p)) {
+        let Some(edge) = reached(&ring, p, way) else {
+            continue;
+        };
+        let tip = edge + way * dive::EDGE_M;
+        let at = |x: f32, z: f32| tip + way * x + way.perp() * z;
+        s.strip(WHITE, [at(-dive::BACK_M, 0.), tip], [y - 0.12, y], 0.6);
+        for x in [0.2 - dive::BACK_M, -0.7 - dive::EDGE_M] {
+            for z in [-0.5, 0.5] {
+                let q = at(x, z);
                 s.rod(METAL, point(q, DECK_M), point(q, y + 0.9), 0.07);
             }
         }
         // The ladder leans on the back of the stand.
-        for side in [-0.3, 0.3] {
-            let q = p + way.perp() * side;
-            let (a, b) = (q - way * 3.3, q - way * 2.2);
-            s.rod(METAL, point(a, DECK_M), point(b, y + 0.8), 0.06);
+        let top = high + dive::RAIL_M;
+        let rail = |up: f32, side: f32| {
+            let x = -dive::LADDER_M + (dive::LADDER_M - dive::BACK_M) * up / top;
+            point(at(x, side * 0.5 * dive::RAILS_M), DECK_M + up)
+        };
+        for side in [-1., 1.] {
+            s.rod(METAL, rail(0., side), rail(top, side), 0.06);
+        }
+        if !s.full() {
+            continue;
+        }
+        for k in 1..=(high / dive::RUNG_M).round() as usize {
+            let up = dive::RUNG_M * k as f32;
+            s.rod(METAL, rail(up, -1.), rail(up, 1.), 0.04);
+        }
+        // Nobody may dive at the city's pools any more.
+        if s.phase != Some("today") {
+            crowd::divers(s, tip, way, high);
         }
     }
+}
+
+/// Where someone who goes from `p` along `way` first crosses `ring`.
+fn reached(ring: &[Vec2], p: Vec2, way: Vec2) -> Option<Vec2> {
+    let sides = ring.iter().zip(ring.iter().cycle().skip(1));
+    let far = sides.filter_map(|(&a, &b)| {
+        let (u, v) = (way.perp_dot(a - p), way.perp_dot(b - p));
+        let far = way.dot(a.lerp(b, u / (u - v)) - p);
+        ((u > 0.) != (v > 0.) && far > 0.).then_some(far)
+    });
+    far.min_by(f32::total_cmp).map(|far| p + way * far)
 }
 
 /// Straight tiers of seats over `[x0, x1, z0, z1]`, rising toward `back`, `top` high.

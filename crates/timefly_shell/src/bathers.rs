@@ -9,12 +9,13 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_core::{geo::render_to_geo, region::grid::RegionGrid, settlement::skins::peoples_at};
-use timefly_geom::bathers::{Act, Bather, Crowd, Design, Fashion, Posed, Shape, drops};
+use timefly_geom::bathers::{Act, Bather, Crowd, Design, Fashion, Posed, Shape, drops, spray};
 use timefly_geom::people::figure::BONES;
 use timefly_geom::people::{Head, Skins};
 
-use crate::audio::{Carried, Cue, SoundLoop, Voice};
+use crate::audio::{Carried, Cue, SoundAt, SoundLoop, Voice, play_at};
 use crate::people::{daylit, head_on};
+use crate::render_origin::RenderOrigin;
 use crate::scene::{RegionCamera, TERRAIN_LAYER};
 
 /// Within how far (m) of the camera people are there, past how far they are gone, and how far off
@@ -25,6 +26,8 @@ const DRAWN_M: f32 = 185.0;
 /// How loud a pool is with this many people in the water or more (dB).
 const LOUD_DB: f32 = -6.0;
 const CROWD: f32 = 35.0;
+/// How loud a dive is (dB).
+const SPLASH_DB: f32 = -4.0;
 /// The most designs whose meshes are kept for whoever comes next.
 const MOST_KEPT: usize = 120;
 /// The most people who come in a frame.
@@ -108,11 +111,12 @@ impl Part {
     }
 }
 
-/// The meshes of those who have been seen, and the drops'.
+/// The meshes of those who have been seen, and of the water they throw up.
 #[derive(Default)]
 struct Kit {
     people: HashMap<Design, Arc<Shape<Handle<Mesh>>>>,
     drops: Option<Handle<Mesh>>,
+    spray: Option<Handle<Mesh>>,
 }
 
 pub struct BathersPlugin;
@@ -122,7 +126,10 @@ impl Plugin for BathersPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Update, (open, come_and_go)).add_systems(
             PostUpdate,
-            swim.before(bevy::transform::TransformSystems::Propagate),
+            (
+                swim.before(bevy::transform::TransformSystems::Propagate),
+                plunge,
+            ),
         );
     }
 }
@@ -231,8 +238,12 @@ fn arrive(
         add(root, Part::Foot(side), Some(&shape.foot));
     }
     if one.act.splashes() {
-        let drops = kit.drops.get_or_insert_with(|| meshes.add(drops()));
-        add(root, Part::Drops, Some(drops));
+        let water = if matches!(one.act, Act::Dive { .. }) {
+            kit.spray.get_or_insert_with(|| meshes.add(spray()))
+        } else {
+            kit.drops.get_or_insert_with(|| meshes.add(drops()))
+        };
+        add(root, Part::Drops, Some(water));
     }
     let head = Head {
         neck: Vec3::ZERO,
@@ -270,6 +281,31 @@ fn swim(
             if let Ok(mut place) = places.get_mut(*entity) {
                 place.set_if_neq(part.place(&pose, *neck));
             }
+        }
+    }
+}
+
+/// Makes the splash of whoever goes into the water, also behind the eye.
+fn plunge(
+    mut commands: Commands,
+    time: Res<Time<Virtual>>,
+    origin: Option<Res<RenderOrigin>>,
+    present: Query<(&Present, &ChildOf)>,
+    pools: Query<(&GlobalTransform, &InheritedVisibility)>,
+) {
+    let (now, step) = (time.elapsed_secs(), time.delta_secs());
+    let origin = origin.as_deref().copied().unwrap_or_default();
+    for (there, pool) in &present {
+        let Some(at) = there.one.plunges(now - step, now) else {
+            continue;
+        };
+        let Ok((pool, shown)) = pools.get(pool.parent()) else {
+            continue;
+        };
+        if shown.get() {
+            let voice = Voice::of(Cue::DiveSplash).at(SPLASH_DB);
+            let at_m = origin.to_local(pool.transform_point(at));
+            play_at(&mut commands, SoundAt { voice, at_m });
         }
     }
 }
@@ -402,5 +438,37 @@ mod tests {
             .map(|t| t.translation)
             .collect();
         assert_eq!(loops, [Vec3::X * 6.0]);
+    }
+
+    /// Whoever dives is heard as they break the water, once a round, where they do.
+    #[test]
+    fn dives_are_heard() {
+        let board = timefly_geom::bathers::Springboard {
+            high: 1.85,
+            deck: 0.25,
+        };
+        let mut app = pool(60.0);
+        app.add_message::<SoundAt>();
+        let act = Act::Dive { board, start: 0.6 };
+        let diver = one(4.0, act, Kind::Adult);
+        app.world_mut().spawn((
+            Bathers::new(crowd(Fashion::Fifties), &[diver]),
+            Transform::from_xyz(0.0, 3.0, 0.0),
+            // Nothing here works out what is hidden.
+            InheritedVisibility::VISIBLE,
+            Visibility::default(),
+        ));
+        let mut heard = Vec::new();
+        for _ in 0..(20.0 * board.round_s()) as usize {
+            app.update();
+            let mut sounds = app.world_mut().resource_mut::<Messages<SoundAt>>();
+            heard.extend(sounds.drain());
+        }
+        assert_eq!(heard.len(), 2, "{heard:?}");
+        for sound in heard {
+            assert_eq!(sound.voice.cue, Cue::DiveSplash);
+            let x = f64::from(4.0 + board.splash_x());
+            assert!(sound.at_m.distance(bevy::math::DVec3::new(x, 3.0, 0.0)) < 0.01);
+        }
     }
 }

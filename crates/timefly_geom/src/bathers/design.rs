@@ -1,4 +1,6 @@
 //! Who is at the pool, and what they wear there.
+use std::f32::consts::TAU;
+
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
 
@@ -376,12 +378,35 @@ impl Design {
 
 /// A burst of drops of water, about a third of a metre across.
 pub fn drops() -> Mesh {
+    burst(22, 0.009, |r| {
+        Vec3::new(2.0 * r(1) - 1.0, 1.6 * r(2) - 0.8, 2.6 * r(3) - 1.3) * 0.2
+    })
+}
+
+/// The finer, denser water that a dive throws up, about as large before it grows: a crown, wider
+/// toward its top, round a jet.
+pub fn spray() -> Mesh {
+    burst(240, 0.0058, |r| {
+        let up = r(1).powf(1.4);
+        let jet = r(2) < 0.35;
+        let out = if jet {
+            0.05 * r(3)
+        } else {
+            0.07 + 0.13 * up + 0.05 * r(3)
+        };
+        let (s, c) = (TAU * r(5)).sin_cos();
+        let high = if jet { 0.42 * up } else { 0.26 * up };
+        Vec3::new(out * c, high - 0.05, out * s)
+    })
+}
+
+/// `n` drops at least this large (m), each where `at` puts it by its own numbers from 0 to 1.
+fn burst(n: u64, least: f32, at: impl Fn(&dyn Fn(u64) -> f32) -> Vec3) -> Mesh {
     let mut l = Layers::default();
     let water = l.on(Surface::Plain, [226, 240, 246]);
-    for k in 0..22_u64 {
-        let r = |salt| 2.0 * roll(k, salt) - 1.0;
-        let at = Vec3::new(r(1), 0.8 * r(2), 1.3 * r(3)) * 0.2;
-        ball(water, at, Vec3::splat(0.009 + 0.012 * roll(k, 4)), [3, 5]);
+    for k in 0..n {
+        let size = least * (1.0 + 1.35 * roll(k, 4));
+        ball(water, at(&|salt| roll(k, salt)), Vec3::splat(size), [3, 5]);
     }
     l.mesh()
 }

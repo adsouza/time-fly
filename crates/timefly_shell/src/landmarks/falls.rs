@@ -14,6 +14,9 @@ const FALL_MS: [f32; 2] = [7.0, 10.0];
 /// A fine strand's width (m), and how many times longer it is.
 const STRAND_M: f32 = 0.45;
 const STRETCH: f32 = 9.0;
+/// How far (m) the strands stand out, and the size (m) of the froth that breaks them up.
+const RELIEF_M: f32 = 0.06;
+const FROTH_M: f32 = 0.22;
 /// What of the water's colour (linear) is left between the strands: dark, and greener than white
 /// water.
 const GAPS: Vec3 = Vec3::new(0.24, 0.38, 0.40);
@@ -26,6 +29,7 @@ pub fn material(colour: [u8; 3]) -> FallsMaterial {
             look: FallsLook {
                 strands: Vec4::new(FALL_MS[0], FALL_MS[1], STRAND_M, STRETCH),
                 gaps: GAPS.extend(BOULDER_SHADE_FLOOR * full_sun_illumination()),
+                splash: Vec4::new(0.0, RELIEF_M, FROTH_M, 0.0),
             },
         },
     }
@@ -53,7 +57,7 @@ mod tests {
     #[test]
     fn the_shader_reads_the_look_it_is_given() {
         let wesl = include_str!("../../../timefly/assets/shaders/falling_water.wesl");
-        for field in ["strands", "gaps"] {
+        for field in ["strands", "gaps", "splash"] {
             let field = format!("{field}: vec4<f32>,");
             assert!(wesl.contains(&field), "falling_water.wesl lacks `{field}`");
         }

@@ -3128,7 +3128,7 @@ impl TileJob {
 
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
     /// ([`crate::street_signs`]), the mailboxes and bins near the corners, those of blocks with a
-    /// `bare` side too, the climbers up the walls of houses
+    /// `bare` side too, the hydrants along the kerbs, the climbers up the walls of houses
     /// ([`crate::climbers`]), and the street trees between them all.
     fn seat_signs(
         &mut self,
@@ -3159,6 +3159,7 @@ impl TileJob {
             source,
             &ground,
         );
+        crate::street_detail::hydrants::put_out(&mut self.survey, source, &rect);
         crate::street_detail::dumpsters::put_out(
             &mut self.survey,
             gen_edges,

@@ -24,6 +24,8 @@ pub struct MistLook {
     /// x: the main bow's strength against the sun's light; y: the second one's; z: the share of
     /// the sky's light the mist gives back; w: how near the eye (m) a puff has thinned to half.
     pub bow: Vec4,
+    /// x: 1 for splashes, which fly up and fall back as clouds of drops, 0 for mist, which drifts.
+    pub splash: Vec4,
 }
 
 /// Puffs of spray that rise from a fall's foot.
