@@ -125,7 +125,9 @@ mod tests {
     use bevy::render::storage::ShaderBuffer;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::deep_time::YearsBp;
+    use timefly_core::flight::chase::height_look_pitch_deg;
     use timefly_core::flight::landing::MARK_MAX_ALPHA;
+    use timefly_core::flight::speed::vertical_speed_multiple;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
@@ -134,7 +136,7 @@ mod tests {
 
     use super::*;
     use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent, Throttles};
-    use crate::fly_camera::{FlyCameraPlugin, FlyState, MIN_PITCH_DEG};
+    use crate::fly_camera::{FlyCameraPlugin, FlyState};
     use crate::navigation::NavPhase;
     use crate::navigation::Navigation;
     use crate::region::ActiveRegion;
@@ -342,23 +344,45 @@ mod tests {
         (below(centre(&ring)), below(fly), look)
     }
 
+    /// [`seen_after`] a second of coming down from `agl_m` as fast as the controls take the fly,
+    /// flying `cruise` times its speed ahead, with a tilt of the player's own or not.
+    fn coming_down(agl_m: f64, cruise: f32, own_tilt: bool) -> (f64, f64, f64) {
+        let climb = -vertical_speed_multiple(agl_m) as f32;
+        let mut app = app(agl_m, (0.0, 30_000.0), (cruise, climb));
+        app.world_mut().resource_mut::<FlyState>().pitch =
+            -(height_look_pitch_deg(agl_m).to_radians() as f32);
+        app.add_systems(
+            Update,
+            (move |mut intent: ResMut<FlightIntent>| intent.keep_tilt = own_tilt)
+                .after(FlightInputSystems::Gather)
+                .before(FlySystems::Step),
+        );
+        seen_after(&mut app, 60)
+    }
+
     #[test]
-    fn high_up_a_descent_is_seen_from_overhead_with_the_ring_where_it_leads() {
-        for (cruise, climb) in [(0.0, -1.0), (2.0, -2.0), (2.0, -0.5)] {
-            let mut a = app(20_000.0, (0.0, 30_000.0), (cruise, climb));
-            // As a dive from the globe leaves it.
-            a.world_mut().resource_mut::<FlyState>().pitch = MIN_PITCH_DEG.to_radians();
-            let (ring, fly, look) = seen_after(&mut a, 60);
-            let agl = a.world().resource::<FlyState>().pos_m.y;
-            let what = format!("cruise {cruise}, climb {climb}, at {agl} m");
-            assert!((look - 90.0).abs() < 0.5, "{what}: looks {look}°");
-            assert!(fly.abs() < 0.5, "{what}: fly {fly}° off centre");
-            if cruise == 0.0 {
-                assert!(ring.abs() < 0.5, "{what}: ring {ring}° off centre");
-            } else {
-                assert!(ring < -10.0, "{what}: ring {ring}°, not up the view");
+    fn the_ring_stays_on_the_screen_whatever_the_height_and_speed() {
+        for agl in [40.0, 90.0, 300.0, 450.0, 800.0, 2_000.0, 20_000.0] {
+            for cruise in [0.0, 1.0, 2.0, 4.0] {
+                let (ring, fly, look) = coming_down(agl, cruise, false);
+                let what = format!("{agl} m, cruise {cruise}, looking {look}° down");
+                // Half the view is 30° high; the camera's glide lags a little behind the rule.
+                assert!((-25.0..19.0).contains(&ring), "{what}: ring {ring}°");
+                assert!(fly.abs() < 14.0, "{what}: fly {fly}°");
+                if cruise == 0.0 && agl > 1_000.0 {
+                    assert!(ring.abs() < 0.5 && fly.abs() < 0.5 && look > 89.5, "{what}");
+                }
             }
         }
+    }
+
+    #[test]
+    fn a_tilt_of_the_players_own_is_not_moved_for_the_ring() {
+        let (ring, _, look) = coming_down(2_000.0, 1.0, true);
+        assert!(look > 89.5, "{look}");
+        assert!((-25.0..0.0).contains(&ring), "{ring}");
+        let (_, _, forward) = coming_down(2_000.0, 1.0, false);
+        assert!(forward < 80.0, "{forward}");
     }
 
     #[test]

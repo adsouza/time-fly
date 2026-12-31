@@ -29,8 +29,7 @@ use crate::flight_input::FlightIntent;
 use crate::region::ActiveRegion;
 
 /// Below this share of its full strength the fading ring no longer shows to the eye, so there
-/// is no spot: the ring goes and the chase eye returns (about 10 m up) rather than
-/// holding its place for an invisible ring until 5 m.
+/// is no spot, and the chase eye is back in its own place (about 10 m up, [`LandingSpot::room`]).
 pub const SHOWN_SHARE: f32 = 0.1;
 
 /// This frame's landing spot (region-local metres, on the drawn surface) and how strongly it
@@ -39,6 +38,19 @@ pub const SHOWN_SHARE: f32 = 0.1;
 pub struct LandingSpot {
     pub spot: Option<DVec3>,
     pub alpha: f32,
+    /// Whether the player holds a tilt of the view of their own, which making room for the ring
+    /// then leaves alone.
+    pub own_tilt: bool,
+}
+
+impl LandingSpot {
+    /// How much of the room for the ring the camera makes (0 to 1): all of it from half the ring's
+    /// full strength up, and less as it fades out below that, near the ground.
+    pub(super) fn room(&self) -> f64 {
+        let strength = f64::from(self.alpha / MARK_MAX_ALPHA);
+        let gone = f64::from(SHOWN_SHARE);
+        ((strength - gone) / (0.5 - gone)).clamp(0.0, 1.0)
+    }
 }
 
 /// Writes [`LandingSpot`] from the fly as its step left it.
@@ -82,6 +94,7 @@ pub(super) fn find_landing_spot(
         Some(LandingSpot {
             spot: Some(spot),
             alpha,
+            own_tilt: intent.as_ref().is_some_and(|i| i.keep_tilt),
         })
     })()
     .unwrap_or_default();
