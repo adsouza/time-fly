@@ -2,9 +2,9 @@ use super::*;
 use timefly_core::settlement::city::Surface;
 use timefly_core::settlement::city::civic::HomePlate;
 use timefly_core::settlement::layout::OrientedRect;
-use timefly_geom::people::figure::LEG_M;
-use timefly_geom::people::motion::ANKLE_M;
-use timefly_geom::people::{Logo, Look, Skins};
+use timefly_people::figure::LEG_M;
+use timefly_people::motion::ANKLE_M;
+use timefly_people::{Logo, Look, Skins};
 
 const STEP_S: f32 = 1.0 / 60.0;
 

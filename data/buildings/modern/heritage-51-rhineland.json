@@ -1,0 +1,13 @@
+[
+ {"id": "aachen", "center": [50.7747, 6.0839], "half_width_m": 5000, "sheds": true, "models": ["aachen-cathedral"]},
+ {"id": "speyer", "center": [49.3172, 8.4424], "half_width_m": 5000, "sheds": true, "models": ["speyer-cathedral"]},
+ {"id": "worms", "center": [49.6337, 8.3664], "half_width_m": 5000, "sheds": true, "models": ["worms-synagogue"]},
+ {"id": "lorsch", "center": [49.6537, 8.5686], "half_width_m": 5000, "sheds": true, "models": ["lorsch-gate-hall"]},
+ {"id": "braubach", "center": [50.2719, 7.6500], "half_width_m": 5000, "sheds": true, "models": ["marksburg"]},
+ {"id": "bruehl", "center": [50.8286, 6.9085], "half_width_m": 5000, "sheds": true, "models": ["augustusburg-bruehl"]},
+ {"id": "maulbronn", "center": [49.0010, 8.8130], "half_width_m": 5000, "sheds": true, "models": ["maulbronn-abbey"]},
+ {"id": "reichenau", "center": [47.6892, 9.0826], "half_width_m": 5000, "sheds": true, "models": ["reichenau-st-george"]},
+ {"id": "darmstadt", "center": [49.8955, 8.7110], "half_width_m": 5000, "sheds": true, "models": ["mathildenhoehe", "messel-pit"]},
+ {"id": "baden-baden", "center": [48.7630, 8.2382], "half_width_m": 5000, "sheds": true, "models": ["baden-baden-trinkhalle"]},
+ {"id": "schelklingen", "center": [48.3792, 9.7556], "half_width_m": 5000, "sheds": true, "models": ["hohle-fels"]}
+]

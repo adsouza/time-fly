@@ -74,7 +74,7 @@ pub use timefly_materials::underwater::{
 };
 
 use self::current::Current;
-use crate::application::dive::{DiveState, WaterHere};
+use crate::application::dive::{DiveState, RiverFlow, WaterHere};
 use crate::application::schedule::FlySystems;
 use crate::application::view::{BedHere, BedObstacles};
 use crate::night::{Night, air_light};
@@ -306,12 +306,14 @@ pub(crate) fn add_underwater_systems(app: &mut App) {
     app.init_resource::<BedHere>()
         .init_resource::<BedObstacles>()
         .init_resource::<Current>()
+        .init_resource::<RiverFlow>()
         .init_resource::<growth::HabitatHere>()
         .init_resource::<looked_into::LookedInto>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
         (
             current::run_current,
+            current::tell_river,
             flood_view,
             draw_parts,
             bed::read_bed,

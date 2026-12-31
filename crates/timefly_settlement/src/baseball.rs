@@ -19,8 +19,8 @@ use std::f32::consts::FRAC_1_SQRT_2;
 use bevy_math::{DVec2, Isometry3d, Vec2, Vec3};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::civic::{BALL_FULL_SIZE, Ground, Marks};
-use timefly_geom::people::motion::{Posed, smooth, throw};
-use timefly_geom::people::roll;
+use timefly_people::motion::{Posed, smooth, throw};
+use timefly_people::roll;
 
 use crate::sitters::logos;
 

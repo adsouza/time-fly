@@ -32258,17 +32258,242 @@
         "fitted": 14,
         "wings": 68
       }
+    },
+    "model-aachen": {
+      "first_pack": 4811,
+      "packs": 1,
+      "buildings": 4790,
+      "heights": {
+        "reported": 1338,
+        "floors": 213,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3225,
+        "default": 17,
+        "part_height": 2,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-speyer": {
+      "first_pack": 4812,
+      "packs": 2,
+      "buildings": 27192,
+      "heights": {
+        "reported": 9451,
+        "floors": 2771,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14857,
+        "default": 13,
+        "part_height": 380,
+        "podium": 55,
+        "part_floors": 100
+      },
+      "street_fits": {
+        "large": 131,
+        "conflicts": 38,
+        "fitted": 34,
+        "wings": 127
+      }
+    },
+    "model-worms": {
+      "first_pack": 4814,
+      "packs": 2,
+      "buildings": 26777,
+      "heights": {
+        "reported": 9484,
+        "floors": 1160,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16159,
+        "default": 7,
+        "part_height": 31,
+        "podium": 5,
+        "part_floors": 24
+      },
+      "street_fits": {
+        "large": 129,
+        "conflicts": 13,
+        "fitted": 11,
+        "wings": 56
+      }
+    },
+    "model-lorsch": {
+      "first_pack": 4816,
+      "packs": 2,
+      "buildings": 22957,
+      "heights": {
+        "reported": 10897,
+        "floors": 2444,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9694,
+        "default": 21,
+        "part_height": 3,
+        "podium": 1,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 146,
+        "conflicts": 34,
+        "fitted": 30,
+        "wings": 132
+      }
+    },
+    "model-braubach": {
+      "first_pack": 4818,
+      "packs": 1,
+      "buildings": 12579,
+      "heights": {
+        "reported": 4964,
+        "floors": 92,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7504,
+        "default": 48
+      },
+      "street_fits": {
+        "large": 33,
+        "conflicts": 10,
+        "fitted": 10,
+        "wings": 39
+      }
+    },
+    "model-bruehl": {
+      "first_pack": 4819,
+      "packs": 3,
+      "buildings": 37729,
+      "heights": {
+        "reported": 9209,
+        "floors": 1019,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27412,
+        "default": 19,
+        "podium": 134,
+        "part_height": 362,
+        "part_floors": 10
+      },
+      "street_fits": {
+        "large": 186,
+        "conflicts": 43,
+        "fitted": 29,
+        "wings": 128
+      }
+    },
+    "model-maulbronn": {
+      "first_pack": 4822,
+      "packs": 1,
+      "buildings": 13405,
+      "heights": {
+        "reported": 4878,
+        "floors": 30,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8510,
+        "default": 24,
+        "podium": 2,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 47,
+        "conflicts": 15,
+        "fitted": 13,
+        "wings": 52
+      }
+    },
+    "model-reichenau": {
+      "first_pack": 4823,
+      "packs": 1,
+      "buildings": 10564,
+      "heights": {
+        "reported": 5910,
+        "floors": 1179,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3545,
+        "default": 27,
+        "podium": 6,
+        "part_floors": 30,
+        "part_height": 18
+      },
+      "street_fits": {
+        "large": 104,
+        "conflicts": 39,
+        "fitted": 36,
+        "wings": 146
+      }
+    },
+    "model-darmstadt": {
+      "first_pack": 4824,
+      "packs": 2,
+      "buildings": 24772,
+      "heights": {
+        "reported": 10751,
+        "floors": 4426,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9602,
+        "default": 8,
+        "podium": 87,
+        "part_height": 213,
+        "part_floors": 37
+      },
+      "street_fits": {
+        "large": 145,
+        "conflicts": 43,
+        "fitted": 30,
+        "wings": 143
+      }
+    },
+    "model-baden-baden": {
+      "first_pack": 4826,
+      "packs": 2,
+      "buildings": 16513,
+      "heights": {
+        "reported": 7668,
+        "floors": 1210,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7654,
+        "default": 29,
+        "part_height": 52,
+        "podium": 7,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 58,
+        "conflicts": 25,
+        "fitted": 19,
+        "wings": 97
+      }
+    },
+    "model-schelklingen": {
+      "first_pack": 4828,
+      "packs": 1,
+      "buildings": 7783,
+      "heights": {
+        "reported": 3156,
+        "floors": 27,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4551,
+        "default": 47,
+        "podium": 7,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 8
+      }
     }
   },
-  "buildings": 61784185,
-  "records": 62838411,
-  "bytes": 543392676,
+  "buildings": 61989246,
+  "records": 63045249,
+  "bytes": 545208281,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 360769,
-    "conflicts": 127330,
-    "fitted": 96713,
-    "wings": 452164
+    "large": 361777,
+    "conflicts": 127595,
+    "fitted": 96929,
+    "wings": 453097
   }
 }

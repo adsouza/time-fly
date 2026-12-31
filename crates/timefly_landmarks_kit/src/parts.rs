@@ -4,7 +4,7 @@
 use crate::prelude::*;
 
 use crate::geometry::Builder;
-pub use crate::geometry::bathing::within;
+pub use crate::geometry::within;
 use timefly_core::flight::obstacles::ShellPiece;
 
 /// A hash of `k` under `seed` in `[0, 1)`.

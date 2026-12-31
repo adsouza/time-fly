@@ -38,6 +38,7 @@ const SITES: &[(&str, &[&str])] = &[
     ("lascaux", &["painted", "choked", "shown", "closed"]),
     ("cosquer", &["painted", "sealed", "flooded"]),
     ("chauvet-cave", &["painted", "sealed", "found"]),
+    ("hohle-fels", &["cave", "dig"]),
 ];
 
 fn site(id: &str, phase: &str, lod: Lod) -> Model {

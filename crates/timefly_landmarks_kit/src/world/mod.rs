@@ -6,7 +6,7 @@ pub use crate::parts::{face, prism, prism_colliders, wire};
 pub use crate::prelude::*;
 pub use std::f32::consts::{PI, TAU};
 
-pub use crate::geometry::bathing::radial;
+pub use crate::geometry::radial;
 
 pub mod anatolia;
 pub mod east_asia;

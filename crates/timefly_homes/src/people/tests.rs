@@ -7,8 +7,8 @@ use bevy_math::{Vec3, Vec3Swizzles};
 use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::people::figure::BONES;
-use timefly_geom::people::{Baby, Build, SHUT};
+use timefly_people::figure::BONES;
+use timefly_people::{Baby, Build, SHUT};
 use timefly_wording::books::{Binding, Print};
 use timefly_wording::newspapers::opens_from_right;
 

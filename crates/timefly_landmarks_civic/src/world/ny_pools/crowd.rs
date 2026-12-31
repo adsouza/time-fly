@@ -3,9 +3,9 @@
 //! chairs.
 use super::basins::{Basin, Fill, bed, level};
 use super::*;
-use crate::geometry::bathers::{Act, Bather, Fashion, Kind, Springboard, dive};
-use crate::geometry::people::roll;
 use timefly_landmarks_kit::bathing::{self, Bath, Water, someone};
+use timefly_people::bathers::{Act, Bather, Fashion, Kind, Springboard, dive};
+use timefly_people::roll;
 
 /// How many people a deck's towels and one basin's edges have room for.
 const TOWELS: usize = 14;

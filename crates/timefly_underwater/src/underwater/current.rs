@@ -5,17 +5,15 @@
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_core::flight::dive::{Water, downstream};
+use timefly_core::flight::dive::{DRIFT_MPS, Water, downstream};
 
 use super::EYE_WRAP_M;
-use crate::application::dive::{DiveState, Waters};
+use crate::application::dive::{DiveState, RiverFlow, Waters};
 use crate::application::flight::FlyEye;
 use crate::application::view::DrawnRegion;
 use crate::terrain::TerrainScene;
 use crate::terrain::brisk::BRISK_FLOW_MPS;
 
-/// A river too slow to be brisk flows about this fast (m/s).
-const SLOW_FLOW_MPS: f32 = 0.2;
 /// The river is read afresh once the nymph has swum this far (m)...
 const READ_EVERY_M: f64 = 2.0;
 /// ...and the water turns to what it says in about this long (s).
@@ -61,7 +59,7 @@ pub(super) fn river_flow(waters: &Waters, terrain: Option<&TerrainScene>, p: DVe
     let kept = terrain.and_then(|t| t.brisk.flow_mps(&t.grid.inner, p.x, p.y));
     kept.map(Vec2::from_array).unwrap_or_else(|| {
         let way = downstream(p, |q| waters.river_level_m(q)).unwrap_or_default();
-        way.as_vec2() * SLOW_FLOW_MPS
+        (way * DRIFT_MPS).as_vec2()
     })
 }
 
@@ -110,6 +108,11 @@ pub(super) fn run_current(
     let mut next = *current;
     next.run(flow, time.delta_secs());
     current.set_if_neq(next);
+}
+
+/// Tells the swimming what carries the nymph: the river that is drawn.
+pub(super) fn tell_river(current: Res<Current>, mut river: ResMut<RiverFlow>) {
+    river.set_if_neq(RiverFlow(current.flow_mps));
 }
 
 #[cfg(test)]

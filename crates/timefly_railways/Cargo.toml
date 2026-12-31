@@ -10,6 +10,7 @@ edition = "2024"
 timefly_core = { path = "../timefly_core" }
 timefly_wording = { path = "../timefly_wording" }
 timefly_geom = { path = "../timefly_geom" }
+timefly_people = { path = "../timefly_people" }
 bevy_asset = "0.20"
 bevy_math = "0.20"
 bevy_mesh = "0.20"

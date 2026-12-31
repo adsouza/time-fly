@@ -7,9 +7,9 @@ use bevy::prelude::*;
 use timefly_core::geo::render_to_geo;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::skins::peoples_at;
-use timefly_geom::people::figure::BONES;
-use timefly_geom::people::motion::Posed;
-use timefly_geom::people::{Head, Skins};
+use timefly_people::figure::BONES;
+use timefly_people::motion::Posed;
+use timefly_people::{Head, Skins};
 use timefly_shell::people::{daylit, head_on};
 
 use crate::scene::TERRAIN_LAYER;

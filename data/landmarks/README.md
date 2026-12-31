@@ -1494,6 +1494,13 @@ Fort Pampus, Eise Eisinga's planetarium and the Bock of Luxembourg. The models a
 Kinderdijk aren't part of the model: they come from the table of windmills. The fly can go into Eisinga's living room
 and look up at the planets.
 
+**The Rhineland (ranks 1715 to 1726)** is the forty-sixth group: the cathedrals of Aachen and Speyer, the synagogue of
+Worms, the King's Hall at Lorsch, the Marksburg, Augustusburg at Brühl, Maulbronn, St George's on the Reichenau, the
+Mathildenhöhe, the Messel Pit, the Trinkhalle of Baden-Baden and the Hohle Fels. The models are in
+[`world/rhine/`](../../crates/timefly_landmarks_frangistan/src/world/rhine/mod.rs); the cave is with the
+[rock art](../../crates/timefly_landmarks_art/src/world/rock_art/mod.rs). The fly can go into St George's to see its
+painted walls, and into the cave.
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
 (owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of

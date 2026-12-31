@@ -2,8 +2,8 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use timefly_geom::people::roll;
 use timefly_geom::{Builder, painted_mesh, taper, vertex_colour};
+use timefly_people::roll;
 
 type Rgb = [u8; 3];
 

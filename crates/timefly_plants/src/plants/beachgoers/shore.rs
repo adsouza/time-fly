@@ -15,8 +15,8 @@ use timefly_core::vegetation::{
     lattice::TileRect,
     place::{biome_at, sandy_waterfront},
 };
-use timefly_geom::bathers::{Act, Bather, Fashion, Kind};
-use timefly_geom::people::roll;
+use timefly_people::bathers::{Act, Bather, Fashion, Kind};
+use timefly_people::roll;
 
 use super::props::{Prop, What};
 use crate::plants::{solids, tiles::PlantTiles};

@@ -67,7 +67,7 @@ const COBBLES: Colour = [150, 146, 138];
 const LEAVES: [Colour; 2] = [[84, 116, 62], [104, 132, 74]];
 
 /// A broad tree on a bare trunk, `high` metres tall, at `p`.
-fn tree(s: &mut Site, p: Vec2, high: f32, i: usize) {
+pub(super) fn tree(s: &mut Site, p: Vec2, high: f32, i: usize) {
     let r = 0.32 * high;
     s.post(
         OAK,
@@ -107,7 +107,7 @@ fn tracery(s: &mut Site, stone: Colour, at: Vec3, out: Vec2, [wide, high]: [f32;
 impl Site<'_> {
     /// A window with straight sides and a flat top: its colour, the middle of its foot on the wall, which
     /// way the wall looks, and how wide and high it is.
-    fn square_pane(&mut self, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2]) {
+    pub(super) fn square_pane(&mut self, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2]) {
         let a = at + point(out * 0.02, 0.);
         let across = point(out.perp(), 0.) * 0.5 * wide;
         let up = Vec3::Y * high;

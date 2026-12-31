@@ -14,6 +14,7 @@ timefly_wording = { path = "../timefly_wording" }
 timefly_texgen = { path = "../timefly_texgen" }
 # Survey buildings and playgrounds build with the shared geometry crate.
 timefly_geom = { path = "../timefly_geom" }
+timefly_people = { path = "../timefly_people" }
 bevy_math = { version = "0.20", features = ["serialize"] }
 bevy_mesh = "0.20"
 # `RenderAssetUsages` for `Mesh::new`.

@@ -4,8 +4,8 @@
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
-use timefly_geom::people::figure::{BONES, Bone};
 use timefly_homes::people::{CUTS, Noise, Person, Shape};
+use timefly_people::figure::{BONES, Bone};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};
 use timefly_shell::people::{PersonMaterial, head_on, lit};
 use timefly_shell::render_origin::RenderOrigin;

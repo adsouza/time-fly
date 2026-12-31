@@ -5,7 +5,7 @@
 
 use bevy_math::{Vec2, Vec3};
 
-use crate::people::Rgb;
+use crate::Rgb;
 
 /// The paper itself: what is behind the words, too.
 pub const SHEET: Rgb = [0xe6, 0xe1, 0xd2];

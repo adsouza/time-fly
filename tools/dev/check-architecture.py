@@ -39,6 +39,10 @@ SHELL_FORBIDDEN_DEPS = (
 # Shared procedural mesh primitives: pure, no ECS, no domain dependencies.
 GEOM = ROOT / "timefly_geom"
 GEOM_DEPS = ("bevy_asset", "bevy_color", "bevy_math", "bevy_mesh")
+# The game's people as meshes: looks by place and year, bodies, poses, swimsuits. The shell's `people`
+# draws them; the crate itself never touches the ECS.
+PEOPLE = ROOT / "timefly_people"
+PEOPLE_DEPS = ("timefly_core", "timefly_geom", "bevy_asset", "bevy_color", "bevy_math", "bevy_mesh")
 # Bevy PBR and UI material structs and their MaterialPlugin registrations: no timefly_* domain
 # dependencies, so MaterialPlugin<M> monomorphizations compile and cache outside the shell.
 MATERIALS = ROOT / "timefly_materials"
@@ -68,7 +72,7 @@ LANDMARK_WORLD_CRATES = (
     "timefly_landmarks_engineering",
     "timefly_landmarks_civic",
 )
-LANDMARK_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_color", "serde", "serde_json")
+LANDMARK_DEPS = ("timefly_core", "timefly_geom", "timefly_people", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_color", "serde", "serde_json")
 LANDMARK_ALL_DEPS = LANDMARK_DEPS + ("timefly_landmarks_kit",) + LANDMARK_WORLD_CRATES
 LANDMARK_WORLD_DEPS = LANDMARK_DEPS + ("timefly_landmarks_kit",)
 LANDMARK_MEMOS = {
@@ -77,7 +81,7 @@ LANDMARK_MEMOS = {
 # Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths,
 # and train motion math. The shell's `railways` module spawns meshes and runs traffic.
 RAILWAYS = ROOT / "timefly_railways"
-RAILWAYS_DEPS = ("timefly_core", "timefly_wording", "timefly_geom", "bevy_asset", "bevy_math", "bevy_mesh", "bevy_transform", "ruzstd")
+RAILWAYS_DEPS = ("timefly_core", "timefly_wording", "timefly_geom", "timefly_people", "bevy_asset", "bevy_math", "bevy_mesh", "bevy_transform", "ruzstd")
 # The animal models and the shrub-tile survey: pure builders and decisions from the core's fauna.
 # The shell's `wildlife` module spawns, animates and sounds them; the crate never touches the ECS.
 WILDLIFE = ROOT / "timefly_wildlife"
@@ -88,7 +92,7 @@ WILDLIFE_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy
 # the crate never touches the ECS.
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
-    "timefly_core", "timefly_wording", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
+    "timefly_core", "timefly_wording", "timefly_texgen", "timefly_geom", "timefly_people", "bevy_math", "bevy_mesh", "bevy_asset",
     "bevy_transform", "serde", "serde_json", "postcard", "ruzstd",
 )
 SETTLEMENT_MEMOS = {
@@ -99,7 +103,7 @@ SETTLEMENT_MEMOS = {
 # mesh. The settlement scene's `homes` module spawns them; the crate never touches the ECS.
 HOMES = ROOT / "timefly_homes"
 HOMES_DEPS = (
-    "timefly_core", "timefly_wording", "timefly_settlement", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
+    "timefly_core", "timefly_wording", "timefly_settlement", "timefly_texgen", "timefly_geom", "timefly_people", "bevy_math", "bevy_mesh", "bevy_asset",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
@@ -490,8 +494,8 @@ RAW_YEARS = re.compile(
     r"|\bPRESENT_YEAR_CE(?:\s+as\s+f64)?\s*-"
     r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
 )
-# The geometry crate knows nothing of the core, so its people take a plain year.
-RAW_YEAR_FILES = ("deep_time.rs", "people/baby.rs", "people/look.rs", "bathers/design.rs")
+# Where the types themselves are made from plain numbers.
+RAW_YEAR_FILES = ("deep_time.rs",)
 
 # A date with a fraction is a `YearCe` (or a whole `CalendarYear`) in every crate, never a bare
 # scalar. Spans of years (`lead_years`, `step_years`) are plain numbers.
@@ -1054,7 +1058,7 @@ def impurities(label, source, allowed=()):
 def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
-    geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
+    geom_root=GEOM, people_root=PEOPLE, railways_root=RAILWAYS, texgen_root=TEXGEN,
     score_root=SCORE, wording_root=WORDING, worker_root=WORKER, materials_root=MATERIALS, shell_roots=None,
 ):
     if shell_roots is None:
@@ -1092,7 +1096,7 @@ def violations(
         if dep["kind"] != "dev" and dep["name"] not in WILDLIFE_DEPS:
             yield f"animal models cannot depend on {dep['name']}"
     for crate, allowed in (
-        ("timefly_geom", GEOM_DEPS), ("timefly_materials", MATERIALS_DEPS),
+        ("timefly_geom", GEOM_DEPS), ("timefly_people", PEOPLE_DEPS), ("timefly_materials", MATERIALS_DEPS),
         ("timefly_railways", RAILWAYS_DEPS),
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_homes", HOMES_DEPS),
@@ -1149,11 +1153,12 @@ def violations(
     ]
     wildlife_roots = [wildlife_root] if wildlife_root and (wildlife_root / "src").exists() else []
     settlement_roots = [settlement_root] if settlement_root and (settlement_root / "src").exists() else []
+    people_roots = [people_root] if people_root and (people_root / "src").exists() else []
     geom_roots = [geom_root] if geom_root and (geom_root / "src").exists() else []
     railways_roots = [railways_root] if railways_root and (railways_root / "src").exists() else []
     homes_roots = [HOMES] if (HOMES / "src").exists() else []
     feature_roots = (
-        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *geom_roots, *railways_roots,
+        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *geom_roots, *people_roots, *railways_roots,
     )
     context_edges_used = set()
     resources, writers = {}, {}
@@ -1257,6 +1262,9 @@ def violations(
             if crate in geom_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_geom/{relative} uses the ECS ({found.strip()}); keep geometry pure"
+            if crate in people_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_people/{relative} uses the ECS ({found.strip()}); spawn in the shell's people"
             if crate in railways_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_railways/{relative} uses the ECS ({found.strip()}); spawn in the shell's railways"

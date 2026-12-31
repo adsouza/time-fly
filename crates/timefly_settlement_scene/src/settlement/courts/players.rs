@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_geom::people::Skins;
+use timefly_people::Skins;
 use timefly_settlement::courts::PlacedCourts;
 use timefly_settlement::tennis::{self, Noise, Player, Rally, Shape, facing, rallies};
 use timefly_shell::audio::{Cue, SoundAt, Voice, play_at};

@@ -1,4 +1,4 @@
-//! The people at a swimming pool ([`timefly_geom::bathers`]): whatever has a pool with people in
+//! The people at a swimming pool ([`timefly_people::bathers`]): whatever has a pool with people in
 //! it carries [`Bathers`]. Those near the camera are there, each an entity whose children are what
 //! moves of them, and the pool is heard from further off.
 
@@ -9,9 +9,9 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_core::{geo::render_to_geo, region::grid::RegionGrid, settlement::skins::peoples_at};
-use timefly_geom::bathers::{Act, Bather, Crowd, Design, Fashion, Posed, Shape, drops, spray};
-use timefly_geom::people::figure::BONES;
-use timefly_geom::people::{Head, Skins};
+use timefly_people::bathers::{Act, Bather, Crowd, Design, Fashion, Posed, Shape, drops, spray};
+use timefly_people::figure::BONES;
+use timefly_people::{Head, Skins};
 
 use crate::audio::{Carried, Cue, SoundAt, SoundLoop, Voice, play_at};
 use crate::people::{daylit, head_on};
@@ -55,7 +55,7 @@ impl Bathers {
         let snapshot = grid.spec.snapshot;
         let place = render_to_geo(grid.spec.frame().local_to_dir(p.x, p.y));
         let crowd = Crowd {
-            fashion: Fashion::of(snapshot.year().0),
+            fashion: Fashion::of(snapshot.year()),
             skins: Skins(peoples_at(place, snapshot)),
         };
         Bathers::new(crowd, all)
@@ -314,7 +314,7 @@ fn plunge(
 mod tests {
     use super::*;
     use crate::people::Face;
-    use timefly_geom::bathers::{Act, Kind};
+    use timefly_people::bathers::{Act, Kind};
 
     fn crowd(fashion: Fashion) -> Crowd {
         Crowd {
@@ -443,7 +443,7 @@ mod tests {
     /// Whoever dives is heard as they break the water, once a round, where they do.
     #[test]
     fn dives_are_heard() {
-        let board = timefly_geom::bathers::Springboard {
+        let board = timefly_people::bathers::Springboard {
             high: 1.85,
             deck: 0.25,
         };

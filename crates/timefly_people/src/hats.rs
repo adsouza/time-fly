@@ -9,7 +9,7 @@ use super::look::Look;
 use super::paint::{Layers, Rgb, Surface, mix};
 use super::shape::{ball, cord, lathe};
 use super::skull::{Skull, high};
-use crate::Builder;
+use timefly_geom::Builder;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Hat {

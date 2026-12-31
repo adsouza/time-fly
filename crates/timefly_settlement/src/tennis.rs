@@ -13,7 +13,7 @@
 
 use bevy_math::{DVec2, Quat, Vec2, Vec3};
 use timefly_core::settlement::city::courts::Layout;
-use timefly_geom::people::roll;
+use timefly_people::roll;
 
 use crate::courts::PlacedCourts;
 

@@ -3,9 +3,9 @@
 use super::models::{Lod, Model};
 use super::parts::face;
 use super::watercourse::{End, Reach};
-use crate::geometry::bathers::Fashion;
 use crate::prelude::*;
 use timefly_landmarks_kit::bathing::{Bath, Water};
+use timefly_people::bathers::Fashion;
 
 // Approximate cross sections along the SW–NE axis. Metres along, left and
 // right banks, crest above the seat. Adjacent pools share their curved lip.

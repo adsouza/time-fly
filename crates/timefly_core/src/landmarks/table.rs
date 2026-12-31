@@ -124,6 +124,7 @@ use std::sync::LazyLock;
 /// Montreal's bridges: 2250–2257.
 /// Belgium: 1694–1705.
 /// The Netherlands and Luxembourg: 1706–1714.
+/// The Rhineland: 1715–1726.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

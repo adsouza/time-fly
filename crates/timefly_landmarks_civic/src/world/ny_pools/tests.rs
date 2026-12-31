@@ -1,8 +1,8 @@
 use super::super::tests::{at, at_lod};
 use super::basins::{Fill, bands, level};
 use super::*;
-use crate::geometry::bathers::{Act, Bather, dive};
 use bevy_mesh::Mesh;
+use timefly_people::bathers::{Act, Bather, dive};
 
 /// A pool of the landmark in the model's own frame, from the plan's.
 fn placed(id: &str, x: f32, y: f32, z: f32) -> Vec3 {

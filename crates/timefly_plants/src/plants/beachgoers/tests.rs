@@ -5,7 +5,7 @@ use timefly_core::region::{biome::BiomeClass, grid::SURFACE_SHORE};
 use timefly_core::terrain::{LodSettings, blended_height_m, drawn_ground_m};
 use timefly_core::vegetation::continent::Continent;
 use timefly_core::vegetation::place::fixtures::grid_with;
-use timefly_geom::bathers::{Act, Bather};
+use timefly_people::bathers::{Act, Bather};
 
 use super::props::What;
 use super::shore::Party;

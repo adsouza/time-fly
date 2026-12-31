@@ -16,7 +16,7 @@ use timefly_core::flight::obstacles::{Obstacle, clear_height_m};
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::bathing::bathed_in;
-use timefly_geom::bathers::Act;
+use timefly_people::bathers::Act;
 use timefly_settlement::courts::{
     BUILT_PER_FRAME, KEEP_M, MESH_CELLS, Netting, Part, PlacedCourts, SEEN_M, SPAWN_M, model,
     obstacles,

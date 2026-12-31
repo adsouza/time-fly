@@ -3,7 +3,8 @@
 //! done. A view tilted by touch stays as it is until the fly has stopped, and while the phone
 //! steers ([`super::tilt`]) the view is the phone's. Mouse and keys leave it to the camera.
 //!
-//! Near the ground ([`super::low`]) the camera of a moving fly always looks straight ahead.
+//! Near the ground ([`super::low`]) a moving fly's camera always takes its own angle, straight
+//! ahead.
 
 use bevy::prelude::*;
 

@@ -5,9 +5,9 @@
 
 use timefly_core::settlement::city::courts::{DECK_M, FREEBOARD_M, Layout};
 use timefly_geom::Builder;
-use timefly_geom::bathers::{Act, Bather, Fashion, Kind};
-use timefly_geom::bathing::{Bath, Water, laps, round_the_edge, seed, someone, towel};
-use timefly_geom::people::roll;
+use timefly_people::bathers::{Act, Bather, Fashion, Kind};
+use timefly_people::bathing::{Bath, Water, laps, round_the_edge, seed, someone, towel};
+use timefly_people::roll;
 
 use crate::courts::{Parts, PlacedCourts};
 use crate::playgrounds::Colour;

@@ -7,7 +7,7 @@
 //! wharf. Heights are over the water.
 use super::shipwrights::*;
 use super::*;
-use timefly_geom::caulkers::{Caulker, Era, Task};
+use timefly_people::caulkers::{Caulker, Era, Task};
 
 const TARRED: Colour = [70, 62, 54];
 const COBBLES: Colour = [134, 126, 114];

@@ -778,6 +778,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1712 | Fort Pampus, 52.364813, 5.068956 | At 1900 and 1929 an oval fort in a ditch, with four guns in two turrets. At 1950 and 1974 bare, with empty turrets. Today a pavilion and solar panels. |
 | 1713 | Eisinga Planetarium, Franeker, 53.187491, 5.543727 | From 1857 a brick house with a gable on a canal. Go in: the ceiling is blue, with rings and small gold balls. |
 | 1714 | The Bock, Luxembourg, 49.611851, 6.137317 | From 1200 a small castle on a tongue of rock. At 1776 and 1857 walls and turrets, with rows of holes in the rock. From 1900 only ruins and the holes. |
+| 1715 | Aachen Cathedral, 50.774731, 6.083843 | From 1200 an eight-sided chapel with a pointed roof and a court. At 1526 a tall choir of glass on the east. At 1776 a pleated cap. From 1900 a tower on the west. |
+| 1716 | Speyer Cathedral, 49.317224, 8.4424 | From 1200 a long red church with six towers. At 1776 the western half is broken walls. At 1857 whole, with a low front. From 1900 all six towers again, and stripes. |
+| 1717 | Worms Synagogue, 49.633637, 8.366324 | At 1350 two plain halls side by side. From 1776 a small round-ended school on the west. At 1950 only heaps and the feet of walls. From 1974 built again. |
+| 1718 | King's Hall, Lorsch, 49.653952, 8.568905 | From 1200 a small checked gate with a low roof, and a big church behind it. At 1526 a steep roof. From 1776 only a piece of the church is left. |
+| 1719 | Marksburg, Braubach, 50.2719, 7.6491 | At 1350 a keep with a thinner tower on it, inside a wall. At 1526 a chapel tower, a hall and an outer ring with round towers. From 1776 a battery toward the river. |
+| 1720 | Augustusburg Palace, Brühl, 50.8286, 6.9085 | From 1776 a yellow palace with three wings and a garden with four round pools. The trees are taller from 1857. |
+| 1721 | Maulbronn Monastery, 49.000946, 8.812973 | From 1200 a long church with one thin spire and a cloister on the north. At 1526 a nine-sided well house. From 1776 a half-timbered top on it. |
+| 1722 | St George's, Reichenau, 47.689249, 9.082062 | From 1200 a small white church with a square tower. Go in by the west door: eight painted scenes, four on each side. |
+| 1723 | Mathildenhöhe, Darmstadt, 49.8766, 8.6676 | At 1900 a small church with gold domes. From 1929 a dark brick tower with five round fingers, white halls and a lily pool. |
+| 1724 | Messel Pit, 49.914228, 8.754814 | At 1900 to 1950 three rows of ovens with chimneys. At 1974 a shelter and a deck. Today long concrete walls side by side, and a plate with a small horse. |
+| 1725 | Trinkhalle, Baden-Baden, 48.761768, 8.236708 | From 1857 a long hall of sixteen columns with fourteen pictures on its back wall. |
+| 1726 | Hohle Fels, Swabian Jura, 48.378997, 9.753877 | From the first date a cave in a wooded rock: a tunnel, then a high hall. From 1900 a dig in the tunnel, with a small ivory figure and a flute. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

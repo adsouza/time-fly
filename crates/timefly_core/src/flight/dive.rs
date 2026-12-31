@@ -13,6 +13,8 @@
 //! swim in and a sudden change of level (a dam, a waterfall) are walls: it slides along them and
 //! can never leave the water sideways. A shore is the way out: a nymph that swims on into a beach
 //! or a bank ([`bar_ahead`]) comes up as if it had pushed at the surface.
+//! A river carries it along ([`carry`]), a fast one faster than it can swim; along the bed, where
+//! the water runs slower, it always makes way against it.
 //! The waves on a shore draw its water down and back: the shell offers for swimming only water that
 //! stays deep enough at their lowest, so the nymph is never under where the bed lies bare.
 
@@ -54,6 +56,9 @@ pub const TIGHTEST: f64 = 0.4;
 pub const NYMPH_RADIUS_M: f64 = 0.08;
 /// A change of water level steeper than this over one substep (m) is a fall or a dam: a wall.
 pub const LEVEL_STEP_M: f64 = 0.4;
+/// Water that drops this steeply (m per m) pours over a brink: a wall too, however slowly a river
+/// carries the nymph up to it.
+const POURS: f64 = 0.5;
 
 /// The nymph's speed (m/s) at a control's 1×, averaged over a stroke...
 pub const SWIM_MPS: f64 = 1.2;
@@ -69,8 +74,12 @@ const GLIDE_END: f64 = 0.2;
 pub const SWIM_EASE_S: f64 = 0.22;
 /// The longest substep (m): short enough that a thin pier or bank is never stepped through.
 pub const SWIM_SUBSTEP_M: f64 = 0.1;
-/// A big river carries the nymph downstream at this speed (m/s).
+/// A river too slow to have a pace of its own told runs at this speed (m/s).
 pub const DRIFT_MPS: f64 = 0.25;
+/// The share of a river's speed left at the nymph's lowest over the bed, whose stones slow it...
+const BED_CARRY: f64 = 0.35;
+/// ...and how far (m) over that it is whole, or at the nymph's highest where that is less.
+const SHELTER_M: f64 = 1.2;
 
 /// Water is looked for ([`nearest_water`]) in rings this far (m) apart...
 const SEEK_STEP_M: f64 = 25.0;
@@ -371,6 +380,15 @@ pub fn nearest_water(from: DVec2, limit_m: f64, divable: impl Fn(DVec2) -> bool)
     Some(best.1)
 }
 
+/// How fast (m/s) a river that runs at `flow` carries the nymph at the height `y_m` in the water
+/// `w`: with the water, but slower down by the bed.
+pub fn carry(flow: DVec2, y_m: f64, w: &Column) -> DVec2 {
+    let (floor_m, ceiling_m) = (w.floor_m(), w.ceiling_m());
+    let whole_m = (ceiling_m - floor_m).clamp(1e-3, SHELTER_M);
+    let up = ((y_m - floor_m) / whole_m).clamp(0.0, 1.0);
+    flow * (BED_CARRY + (1.0 - BED_CARRY) * up)
+}
+
 /// One frame of swimming from `pos` for `dt_s`: the stroke and the speed step toward `wish`
 /// ([`swim_wish`]), the river adds `drift` (m/s), and the nymph moves in substeps, each kept in
 /// the water ([`Column`]s from `water`) and out of `obstacles`.
@@ -418,6 +436,12 @@ pub fn swim(
     )
 }
 
+/// Whether a waterfall or a dam lies between two places `apart_m` from each other, where the water
+/// stands at `from_m` and `to_m`. The nymph may leave falling water by the way up.
+fn is_fall(from_m: f64, to_m: f64, apart_m: f64) -> bool {
+    (to_m - from_m).abs() > LEVEL_STEP_M || from_m - to_m > POURS * apart_m + 1e-3
+}
+
 /// One substep: the whole of it, or the part along either axis, or none, whichever first ends
 /// in the water and clear of everything.
 fn substep(
@@ -442,7 +466,8 @@ fn substep(
             }
         }
         let column = water(next.xz()).filter(Column::swimmable)?;
-        if level_here.is_some_and(|l| (column.level_m - l).abs() > LEVEL_STEP_M) {
+        let apart_m = next.xz().distance(at.xz());
+        if level_here.is_some_and(|l| is_fall(l, column.level_m, apart_m)) {
             return None;
         }
         next.y = next.y.clamp(column.floor_m(), column.ceiling_m());
@@ -486,7 +511,7 @@ pub fn bar_ahead(at: DVec2, wish: DVec3, water: impl Fn(DVec2) -> Option<Column>
             let Some(next) = water(p).filter(Column::swimmable) else {
                 return Some(Bar::Shore);
             };
-            if (next.level_m - level).abs() > LEVEL_STEP_M {
+            if is_fall(level, next.level_m, SWIM_SUBSTEP_M) {
                 return Some(Bar::Fall);
             }
             level = next.level_m;
@@ -799,7 +824,8 @@ mod tests {
                     let mut at = DVec3::new(3.0, 97.0, -2.0);
                     let mut motion = Swim::default();
                     for _ in 0..(40.0 / dt) as u32 {
-                        let drift = DVec2::new(DRIFT_MPS, 0.0);
+                        // The fastest of rivers can't push it out.
+                        let drift = DVec2::new(7.0, 0.0);
                         (at, motion) = swim(at, motion, wish, drift, dt, &water, &[]);
                         let c = water(at.xz()).expect("in the water");
                         assert!(c.swimmable(), "{at} at yaw {yaw}");
@@ -976,6 +1002,38 @@ mod tests {
         let at = 18.0 + 6.0 * share;
         assert!(water(DVec2::X * at).unwrap().depth_m() >= 0.6);
         assert!(share < 0.4);
+    }
+
+    #[test]
+    fn a_fast_river_carries_the_nymph_and_the_bed_shelters_it() {
+        // The fastest there is, 3 m deep.
+        let flow = DVec2::new(7.0, 0.0);
+        let deep = Column {
+            bed_m: 97.0,
+            level_m: 100.0,
+        };
+        let swum = |wish: DVec3, y: f64| {
+            let (mut at, mut motion) = (DVec3::new(0.0, y, 0.0), Swim::default());
+            for _ in 0..600 {
+                let drift = carry(flow, at.y, &deep);
+                (at, motion) = swim(at, motion, wish, drift, DT, |_| Some(deep), &[]);
+            }
+            at
+        };
+        let rest = swum(DVec3::ZERO, 99.0);
+        assert!((rest.x - 70.0).abs() < 1e-6 && rest.y == 99.0, "{rest}");
+        // Against it as hard as it can: swept back in the open water, and on along the bed.
+        let against = DVec3::new(-SWIM_MAX_MULTIPLE * SWIM_MPS, 0.0, 0.0);
+        assert!(swum(against, 99.0).x > 30.0);
+        assert!(swum(against, deep.floor_m()).x < -3.0);
+        // However shallow, it runs whole at the surface, and still water carries nothing.
+        let brook = Column {
+            bed_m: 99.6,
+            level_m: 100.0,
+        };
+        assert_eq!(carry(flow, brook.ceiling_m(), &brook), flow);
+        assert!(carry(flow, brook.floor_m(), &brook).x < 3.0);
+        assert_eq!(carry(DVec2::ZERO, 99.0, &deep), DVec2::ZERO);
     }
 
     #[test]

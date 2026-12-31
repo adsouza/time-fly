@@ -1,6 +1,7 @@
 //! How someone looks: a pick from each feature's own set of options, made one by one, so that they
 //! mix every way.
 use super::paint::{Rgb, mix};
+use timefly_core::deep_time::CalendarYear;
 
 /// Skin from pale yellow to dark chocolate, evenly graded by eye.
 const TONES: [Rgb; 9] = [
@@ -167,14 +168,14 @@ impl Skins {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Folk {
     pub skin: Skins,
-    pub year: i32,
+    pub year: CalendarYear,
     /// How many of them are women, 0 to 1.
     pub women: f32,
 }
 
 impl Folk {
     /// The people of a great city, or of anywhere with people from all over.
-    pub fn everyone(year: i32) -> Self {
+    pub fn everyone(year: CalendarYear) -> Self {
         Folk {
             skin: Skins::EVERYONE,
             year,
@@ -265,7 +266,7 @@ impl Look {
             lids: between(11, [0.0, 3.0]),
             brows: between(12, [0.0, 3.0]),
             glasses: glasses(r(13), r(14), folk.year),
-            frame: if folk.year < 1900 {
+            frame: if folk.year < CalendarYear(1900) {
                 0
             } else {
                 between(15, [0.0, FRAMES.len() as f32 - 1.0])
@@ -375,18 +376,28 @@ fn beard(roll: f32, any: bool) -> Beard {
 
 /// Spectacles were first made in Italy about 1290. Their frames were round for six centuries; the
 /// others came in the 20th.
-fn glasses(any: f32, which: f32, year: i32) -> Glasses {
-    let worn = match year {
-        ..1300 => 0.0,
-        1300..1750 => 0.05,
-        1750..1900 => 0.16,
-        1900..1930 => 0.25,
-        _ => 0.42,
+fn glasses(any: f32, which: f32, year: CalendarYear) -> Glasses {
+    let worn = if year < CalendarYear(1300) {
+        0.0
+    } else if year < CalendarYear(1750) {
+        0.05
+    } else if year < CalendarYear(1900) {
+        0.16
+    } else if year < CalendarYear(1930) {
+        0.25
+    } else {
+        0.42
     };
     if any >= worn {
         return Glasses::None;
     }
-    let from = |year_from: i32, weight: f32| if year >= year_from { weight } else { 0.0 };
+    let from = |start: i32, weight: f32| {
+        if year >= CalendarYear(start) {
+            weight
+        } else {
+            0.0
+        }
+    };
     pick(
         which,
         &[
@@ -411,7 +422,7 @@ mod tests {
     /// Every option turns up beside every other.
     #[test]
     fn features_mix_every_way() {
-        let folk = Folk::everyone(2026);
+        let folk = Folk::everyone(CalendarYear::PRESENT);
         let hair: HashSet<_> = crowd(folk).map(|l| (l.curl, l.length)).collect();
         assert_eq!(hair.len(), 4 * 8);
         let faces: HashSet<_> = crowd(folk).map(|l| (l.nose, l.beard)).collect();
@@ -428,7 +439,7 @@ mod tests {
     #[test]
     fn there_are_men_and_women() {
         let women = |folk| crowd(folk).filter(|l| l.build == Build::Woman).count();
-        let folk = Folk::everyone(2026);
+        let folk = Folk::everyone(CalendarYear::PRESENT);
         assert!((1_850..2_150).contains(&women(folk)));
         assert_eq!([0.0, 1.0].map(|w| women(folk.women(w))), [0, 4000]);
         assert!(crowd(folk.women(1.0)).all(|l| l.beard == Beard::None));
@@ -440,7 +451,7 @@ mod tests {
     /// Skin goes from pale yellow to dark chocolate without a step back, and hair is black.
     #[test]
     fn skin_darkens_all_along_the_scale() {
-        let look = Look::new(1, Folk::everyone(2026));
+        let look = Look::new(1, Folk::everyone(CalendarYear::PRESENT));
         let light = |tone| {
             let [r, g, b] = Look { tone, ..look }.skin().map(u32::from);
             assert!(r >= g && g > b, "{tone}");
@@ -454,8 +465,10 @@ mod tests {
 
     #[test]
     fn nobody_wears_glasses_before_there_were_any() {
-        assert!(crowd(Folk::everyone(1200)).all(|l| l.glasses == Glasses::None));
-        let old: HashSet<_> = crowd(Folk::everyone(1776)).map(|l| l.glasses).collect();
+        assert!(crowd(Folk::everyone(CalendarYear(1200))).all(|l| l.glasses == Glasses::None));
+        let old: HashSet<_> = crowd(Folk::everyone(CalendarYear(1776)))
+            .map(|l| l.glasses)
+            .collect();
         assert_eq!(old, HashSet::from([Glasses::None, Glasses::Round]));
     }
 
@@ -463,7 +476,7 @@ mod tests {
     fn a_folk_keeps_to_its_skins_and_children_have_no_beards() {
         let folk = Folk {
             skin: Skins::of([25, 50]),
-            ..Folk::everyone(1900)
+            ..Folk::everyone(CalendarYear(1900))
         };
         assert!(crowd(folk).all(|l| (4..=8).contains(&l.tone)));
         // Of a land that two peoples share, some are each's, and a family is one's.
