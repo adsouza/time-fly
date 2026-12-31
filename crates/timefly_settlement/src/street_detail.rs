@@ -40,6 +40,7 @@ pub(crate) mod bicycles;
 pub mod bike_racks;
 pub mod dumpsters;
 mod generic;
+pub mod hydrants;
 pub mod link_kiosks;
 pub mod mailboxes;
 pub(crate) mod shop_props;
@@ -225,6 +226,8 @@ pub enum Piece {
     StreetBin(street_bins::StreetBin),
     /// A mailbox at the kerb ([`mailboxes`]).
     Mailbox(mailboxes::Mailbox),
+    /// A fire hydrant by the kerb ([`hydrants`]).
+    Hydrant(hydrants::Hydrant),
     /// An open dumpster behind a building ([`dumpsters`]).
     Dumpster(dumpsters::Dumpster),
     /// A LinkNYC kiosk ([`link_kiosks`]).
@@ -278,6 +281,7 @@ impl Piece {
             | Piece::Flag { at }
             | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::Mailbox(mailboxes::Mailbox { at, .. })
+            | Piece::Hydrant(hydrants::Hydrant { at, .. })
             | Piece::Dumpster(dumpsters::Dumpster { at, .. })
             | Piece::LinkKiosk(link_kiosks::LinkKiosk { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
@@ -1391,6 +1395,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::Fence { ends } => generic::fence_model(&mut out, ends.map(|p| p - o)),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
+            Piece::Hydrant(hydrant) => hydrants::hydrant_model(&mut out, hydrant, hydrant.at - o),
             Piece::Dumpster(d) => dumpsters::dumpster_model(&mut out, d, d.at - o),
             Piece::LinkKiosk(kiosk) => link_kiosks::kiosk_model(&mut out, kiosk, kiosk.at - o),
             Piece::BikeRack { .. } => {}

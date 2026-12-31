@@ -1230,8 +1230,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   their streets in a year, how many of them, with what and behind which railing: a few recorded
   ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
   streets as they are laid (`Row`) and plants them once the lamps, signs, awnings, racks,
-  mailboxes and bins are out, evenly from corner to corner. The railings are drawn with the
-  street detail. The trees join the plant tiles over them (`plants::street_trees`), so they
+  mailboxes, bins and hydrants are out, evenly from corner to corner. The railings are drawn with
+  the street detail. The trees join the plant tiles over them (`plants::street_trees`), so they
   thin, sway and stand in the fly's way like any other.
 - **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
   the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
@@ -1245,6 +1245,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
   a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
   house. They go out before the bins and join their chunk's shops too.
+- **Fire hydrants** (`street_detail::hydrants`): not on the maps either. The core's `city::hydrants`
+  tells which design and paint a city's or a country's have in a year, from 1803 on, and how much
+  of a city has them above the ground; a country that keeps them under lids has none. They use the
+  mailboxes' squares, at 85 m, along the kerbs that street trees use (`Row::kerb_points`), and go
+  out after the bins and before the trees, so nothing that stood there before has moved.
 - **LinkNYC kiosks** (`street_detail::link_kiosks`): the core's `city::link_kiosks` holds the
   city's own list of Manhattan's 1,227, at the Present only. Each goes to the kerb nearest its
   listed place, and along that kerb until nothing is in its way, before the mailboxes and bins
