@@ -10,6 +10,7 @@ edition = "2024"
 # Bevy's math, mesh, asset and transform crates only (already in the tree under `bevy`).
 [dependencies]
 timefly_core = { path = "../timefly_core" }
+timefly_wording = { path = "../timefly_wording" }
 timefly_texgen = { path = "../timefly_texgen" }
 # Survey buildings and playgrounds build with the shared geometry crate.
 timefly_geom = { path = "../timefly_geom" }

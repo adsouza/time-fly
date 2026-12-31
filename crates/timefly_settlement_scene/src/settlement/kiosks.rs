@@ -1,6 +1,6 @@
 //! What the LinkNYC kiosks' screens show ([`timefly_settlement::street_detail::link_kiosks`]):
 //! ads for the game's companies in turn with a tourist board's posters of landmarks the fly has
-//! not been to ([`timefly_core::ads::posters`]).
+//! not been to ([`timefly_wording::ads::posters`]).
 //!
 //! The screens go in [`SETS`] sets, each a material of its own. All of them show one long row of
 //! pictures, every set at its own place in it, and go on to the next every [`SHOWN_S`] s, so that
@@ -19,12 +19,12 @@ use bevy::math::DVec2;
 use bevy::platform::cell::SyncCell;
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, block_on, poll_once};
-use timefly_core::ads::kiosks::kiosk_ad;
-use timefly_core::ads::posters;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::discoveries::{Find, Tally};
 use timefly_settlement::street_detail::link_kiosks::{SCREEN_M, Screen};
 use timefly_settlement::street_detail::{FADE_M, Piece};
+use timefly_wording::ads::kiosks::kiosk_ad;
+use timefly_wording::ads::posters;
 
 use crate::scene::TERRAIN_LAYER;
 use timefly_shell::discoveries::Discoveries;

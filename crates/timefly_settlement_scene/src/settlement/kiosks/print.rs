@@ -2,10 +2,11 @@
 //! board's poster of a landmark.
 
 use bevy::prelude::*;
-use timefly_core::ads::kiosks::KioskAd;
-use timefly_core::ads::posters::Poster;
 use timefly_core::landmarks::types::LandmarkType;
-use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_W, SignLanguage};
+use timefly_core::settlement::city::sign_language::SignLanguage;
+use timefly_wording::ads::kiosks::KioskAd;
+use timefly_wording::ads::posters::Poster;
+use timefly_wording::shopfronts::SHOP_ATLAS_W;
 
 use super::super::ads::pictures;
 use super::super::shop_signs::{SignRenderer, put_px};
@@ -90,7 +91,7 @@ impl Sheet {
     }
 
     /// Dots of `side` texels in the picture's shape, its top left at `at`.
-    fn dots(&mut self, picture: timefly_core::ads::Picture, at: [u32; 2], side: u32, ink: Rgb) {
+    fn dots(&mut self, picture: timefly_wording::ads::Picture, at: [u32; 2], side: u32, ink: Rgb) {
         let rows = pictures::dots(picture);
         for (row, bits) in rows.into_iter().enumerate() {
             for column in (0..pictures::DOTS).filter(|c| bits >> (pictures::DOTS - 1 - c) & 1 == 1)
@@ -289,7 +290,7 @@ pub(super) async fn poster(poster: &Poster) -> Image {
         None => {
             let side = 16;
             let left = (W - side * pictures::DOTS) / 2;
-            let fly = timefly_core::ads::Picture::Fly;
+            let fly = timefly_wording::ads::Picture::Fly;
             sheet.dots(fly, [left, 236], side, inks.dark);
         }
     }
@@ -338,9 +339,9 @@ mod tests {
     use super::*;
     use bevy::tasks::{block_on, poll_once};
     use parley::PositionedLayoutItem;
-    use timefly_core::ads::kiosks::kiosk_ads;
-    use timefly_core::ads::posters;
     use timefly_core::deep_time::CalendarYear;
+    use timefly_wording::ads::kiosks::kiosk_ads;
+    use timefly_wording::ads::posters;
 
     /// Checks that `text` goes into `room` whole, at a word a time, with a glyph for each letter.
     fn check(renderer: &mut SignRenderer, text: &str, room: Room, sizes: &[f32]) {

@@ -142,13 +142,13 @@ mod tests {
     use super::*;
     use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
     use timefly_core::settlement::city::mailboxes::{MailPaint, MailboxDesign};
-    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
     use timefly_core::settlement::city::street_bins::{Bin, BinPaint};
     use timefly_core::settlement::city::street_detail::Style;
     use timefly_settlement::street_detail::bike_racks::RackKind;
     use timefly_settlement::street_detail::mailboxes::Mailbox;
     use timefly_settlement::street_detail::signals;
     use timefly_settlement::street_detail::street_bins::StreetBin;
+    use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
 
     #[test]
     fn what_stands_in_a_stairs_way_is_left_out() {

@@ -5,7 +5,7 @@
 //! [`Town`]: timefly_core::transport::buses::Town
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{GeoDir, geo_to_latlon};
-use timefly_core::settlement::city::shopfronts::nearest_city;
+use timefly_core::settlement::city::sign_language::nearest_city;
 use timefly_core::settlement::city::street_detail::country_style;
 use timefly_core::transport::buses::cars::{self, MOST_ROBOTAXIS};
 use timefly_core::transport::buses::carts::{self, Garb};

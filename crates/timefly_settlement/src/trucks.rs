@@ -6,7 +6,7 @@ use crate::prelude::*;
 use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::GeoDir;
-use timefly_core::settlement::city::shopfronts::nearest_city;
+use timefly_core::settlement::city::sign_language::nearest_city;
 use timefly_core::settlement::city::street_detail::country_style;
 use timefly_core::transport::trucks::liveries::{ATLAS, SIDE, origin};
 use timefly_core::transport::trucks::{Manners, Tractor};

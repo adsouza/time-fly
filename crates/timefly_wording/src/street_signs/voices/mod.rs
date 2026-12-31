@@ -10,7 +10,7 @@ mod slavic;
 mod west_asia_africa;
 
 use super::{AFTER_EXIT, ANY_ROAD, MANY_LANES, MESSAGES, PAIRS, TWO_LANES, YONDERS};
-use crate::settlement::city::shopfronts::SignLanguage;
+use timefly_core::settlement::city::sign_language::SignLanguage;
 
 /// One voice's names and messages.
 pub(super) struct Voice {

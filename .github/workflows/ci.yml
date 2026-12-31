@@ -385,7 +385,7 @@ jobs:
   #   landmarks: timefly_landmarks's, which build every landmark at every stage and took 264 s of
   #          `lib`'s 972 (2026-12-23). They need the same dependencies as `core`, so they read its
   #          caches and save none.
-  #   core:  timefly_core's, timefly_worldgen's, timefly_flow's and timefly_worker's unit tests and
+  #   core:  timefly_core's, timefly_wording's, timefly_worldgen's, timefly_flow's and timefly_worker's unit tests and
   #          test files. A new workspace
   #          package's tests need adding here or in `check`.
   # Each cache group keeps its own incremental state (ci-test-<group>-incremental-<sha>, a
@@ -420,7 +420,7 @@ jobs:
             group: core
             save: false
           - shard: core
-            packages: -p timefly_core -p timefly_worldgen -p timefly_flow -p timefly_worker --lib --tests
+            packages: -p timefly_core -p timefly_wording -p timefly_worldgen -p timefly_flow -p timefly_worker --lib --tests
             filter: ""
             group: core
             save: true

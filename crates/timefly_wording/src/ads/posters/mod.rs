@@ -9,13 +9,13 @@ mod lines;
 
 use std::sync::LazyLock;
 
-use crate::deep_time::{CalendarYear, YearCe};
-use crate::discoveries::Find;
-use crate::geo::latlon_to_geo;
-use crate::landmarks::standing_at;
-use crate::landmarks::table::{Entry, Stage, State, shipped};
-use crate::landmarks::types::LandmarkType;
-use crate::settlement::city::nearest_city_km;
+use timefly_core::deep_time::{CalendarYear, YearCe};
+use timefly_core::discoveries::Find;
+use timefly_core::geo::latlon_to_geo;
+use timefly_core::landmarks::standing_at;
+use timefly_core::landmarks::table::{Entry, Stage, State, shipped};
+use timefly_core::landmarks::types::LandmarkType;
+use timefly_core::settlement::city::nearest_city_km;
 
 /// A landmark's poster.
 #[derive(Clone, Debug)]

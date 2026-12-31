@@ -5915,6 +5915,7 @@ dependencies = [
  "timefly_geom",
  "timefly_settlement",
  "timefly_texgen",
+ "timefly_wording",
 ]
 
 [[package]]
@@ -6223,6 +6224,7 @@ dependencies = [
  "ruzstd",
  "timefly_core",
  "timefly_geom",
+ "timefly_wording",
 ]
 
 [[package]]
@@ -6252,6 +6254,7 @@ dependencies = [
  "timefly_core",
  "timefly_geom",
  "timefly_texgen",
+ "timefly_wording",
 ]
 
 [[package]]
@@ -6276,6 +6279,7 @@ dependencies = [
  "timefly_settlement",
  "timefly_shell",
  "timefly_texgen",
+ "timefly_wording",
  "tracing",
  "wasm-bindgen",
  "web-sys",
@@ -6319,6 +6323,7 @@ dependencies = [
  "timefly_score",
  "timefly_settlement",
  "timefly_texgen",
+ "timefly_wording",
  "timefly_worker",
  "timefly_worldgen",
  "tracing",
@@ -6393,6 +6398,14 @@ dependencies = [
  "proptest",
  "timefly_core",
  "timefly_geom",
+]
+
+[[package]]
+name = "timefly_wording"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "timefly_core",
 ]
 
 [[package]]

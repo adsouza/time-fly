@@ -33,7 +33,6 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use timefly_core::ads::City;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Room;
 use timefly_core::region::grid::RegionGrid;
@@ -42,6 +41,7 @@ use timefly_core::transport::subway::{self as stations, Station};
 use timefly_railways::subway::{
     Era, Interior, Plan, Street, herringbone_texture, interior, street, tile_texture,
 };
+use timefly_wording::ads::City;
 
 use self::raised::Elevated;
 use self::ride::{Lines, Ride};

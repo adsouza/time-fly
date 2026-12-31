@@ -3061,7 +3061,7 @@ impl TileJob {
     ) -> Vec<crate::street_detail::ShopWall> {
         let mut walls = Vec::new();
         let year = source.grid.spec.snapshot.date();
-        if year < timefly_core::settlement::city::shopfronts::SHOPFRONTS_FROM_CE {
+        if year < timefly_core::settlement::city::sign_language::SHOPFRONTS_FROM_CE {
             return walls;
         }
         let rect = self.key.rect();

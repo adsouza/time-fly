@@ -3,10 +3,10 @@
 
 use bevy_math::{Vec2, Vec3};
 use timefly_core::deep_time::CalendarYear;
-use timefly_core::settlement::city::books::{Binding, Print};
-use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_core::transport::subway::City;
 use timefly_core::transport::subway::trains::{FLOOR_M, Stock};
+use timefly_wording::books::{Binding, Print};
+use timefly_wording::street_signs::StreetVoice;
 
 use super::super::letters::{self, Board};
 use super::super::paint::{ALL, Colour, Faces, Paint, STANDING, dim, rgb};

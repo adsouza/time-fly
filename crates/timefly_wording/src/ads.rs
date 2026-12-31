@@ -10,11 +10,13 @@ mod ko;
 pub mod posters;
 mod zh;
 
-use crate::deep_time::{CalendarYear, YearCe};
-use crate::settlement::city::{
-    SHOPS, ShopEntry, ShopRegions, SignLanguage, shop_name, shop_runs_in,
+use timefly_core::deep_time::{CalendarYear, YearCe};
+use timefly_core::settlement::city::sign_language::SignLanguage;
+use timefly_core::transport::trucks::liveries::{LIVERIES, Livery};
+
+use crate::shopfronts::{
+    SHOPS, ShopEntry, ShopRegions, active_in_region as shop_runs_in, shop_name,
 };
-use crate::transport::trucks::liveries::{LIVERIES, Livery};
 
 /// What an ad has a picture of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,25 +56,24 @@ pub enum Picture {
 }
 
 /// The cities whose people the ads are for.
-pub use crate::transport::subway::City;
+pub use timefly_core::transport::subway::City;
 
-impl City {
-    /// The language of its ads.
-    pub fn language(self) -> SignLanguage {
-        match self {
-            City::NewYork => SignLanguage::English,
-            City::Beijing | City::Shanghai => SignLanguage::ChineseSimplified,
-            City::Seoul => SignLanguage::Korean,
-            City::Paris => SignLanguage::French,
-        }
+/// The language of the ads in `city`.
+pub fn language(city: City) -> SignLanguage {
+    match city {
+        City::NewYork => SignLanguage::English,
+        City::Beijing | City::Shanghai => SignLanguage::ChineseSimplified,
+        City::Seoul => SignLanguage::Korean,
+        City::Paris => SignLanguage::French,
     }
+}
 
-    fn region(self) -> ShopRegions {
-        match self {
-            City::NewYork => ShopRegions::NORTH_AMERICA,
-            City::Beijing | City::Shanghai | City::Seoul => ShopRegions::EAST_ASIA,
-            City::Paris => ShopRegions::FRANGISTAN,
-        }
+/// The region whose shops advertise in `city`.
+fn region(city: City) -> ShopRegions {
+    match city {
+        City::NewYork => ShopRegions::NORTH_AMERICA,
+        City::Beijing | City::Shanghai | City::Seoul => ShopRegions::EAST_ASIA,
+        City::Paris => ShopRegions::FRANGISTAN,
     }
 }
 
@@ -479,7 +480,7 @@ impl Ad {
             City::Seoul => &ko::LINES,
             City::Paris => &fr::LINES,
         };
-        let shop = self.shop().map(|(id, _)| shop_name(id, city.language()));
+        let shop = self.shop().map(|(id, _)| shop_name(id, language(city)));
         let line = lines.iter().find(|(name, _)| *name == self.name());
         [
             shop.unwrap_or(self.name()),
@@ -535,7 +536,7 @@ pub fn uv(place: usize) -> [[f32; 2]; 2] {
 /// The ads that hang in `city` in `year`, in their places: those of the time first, and the
 /// others taking turns from year to year. Where there are too few, some hang in two places.
 pub fn sheet(year: CalendarYear, city: City) -> Vec<&'static Ad> {
-    let region = city.region();
+    let region = region(city);
     let mut found: Vec<_> = ADS.iter().filter(|ad| ad.runs(year, region)).collect();
     let turn = |k: usize| {
         (k as u32 ^ year.get() as u32)

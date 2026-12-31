@@ -2,7 +2,7 @@
 //! year's sheet of them ([`ads`]).
 
 use bevy_math::{Vec2, Vec3};
-use timefly_core::ads;
+use timefly_wording::ads;
 
 use super::letters::Board;
 use super::paint::{Colour, Paint, dim};

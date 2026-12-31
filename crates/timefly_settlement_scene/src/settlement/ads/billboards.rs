@@ -6,8 +6,8 @@ use bevy::light::NotShadowCaster;
 use bevy::math::Affine2;
 use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
-use timefly_core::ads::{self, City, SHEET};
 use timefly_settlement::billboards::{Billboard, DEEP_M, RIM_M};
+use timefly_wording::ads::{self, City, SHEET};
 
 use super::super::SettlementTiles;
 use crate::scene::{AdSheet, TERRAIN_LAYER};

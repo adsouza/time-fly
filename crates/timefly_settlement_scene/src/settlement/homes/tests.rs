@@ -265,7 +265,7 @@ fn a_shop_in_a_mapped_hall_opens() {
 }
 
 fn shop_in_a_mapped_house(windows: bool) {
-    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
+    use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
     let (mut app, key) = mapped_house();
     let out = DVec2::new(3.0, -12.0).normalize();
     let mid = DVec2::new(36.0, 15.5) + out * 0.04;

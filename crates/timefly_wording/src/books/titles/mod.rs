@@ -1,5 +1,5 @@
-//! The words of each press ([`Press`]): jokes of its own region, not translations of the English
-//! ones, though everyone has heard of the talking dog.
+//! The titles on each region's shelf ([`Shelf`]): spoofs of its own classics, by its own authors,
+//! not translations of the English ones.
 
 mod east_asia;
 mod english;
@@ -9,11 +9,11 @@ mod romance;
 mod slavic;
 mod west_asia_africa;
 
-use super::Press;
-use crate::settlement::city::street_signs::StreetVoice;
+use super::Shelf;
+use crate::street_signs::StreetVoice;
 
-/// Every press, in the voices' order.
-const PRESSES: [(StreetVoice, &Press); 40] = [
+/// Every shelf, in the voices' order.
+const SHELVES: [(StreetVoice, &Shelf); 40] = [
     (StreetVoice::AmericanEnglish, &english::AMERICAN),
     (StreetVoice::BritishEnglish, &english::BRITISH),
     (StreetVoice::AntipodeanEnglish, &english::ANTIPODEAN),
@@ -62,9 +62,9 @@ const PRESSES: [(StreetVoice, &Press); 40] = [
     (StreetVoice::Indonesian, &east_asia::INDONESIAN),
 ];
 
-/// What `voice`'s papers say.
-pub(super) fn of(voice: StreetVoice) -> &'static Press {
-    PRESSES[voice as usize].1
+/// The books of those who speak with `voice`.
+pub(super) fn of(voice: StreetVoice) -> &'static Shelf {
+    SHELVES[voice as usize].1
 }
 
 #[cfg(test)]
@@ -73,6 +73,6 @@ mod tests {
 
     #[test]
     fn the_table_is_in_the_voices_order() {
-        assert!(StreetVoice::all().eq(PRESSES.iter().map(|(voice, _)| *voice)));
+        assert!(StreetVoice::all().eq(SHELVES.iter().map(|(voice, _)| *voice)));
     }
 }

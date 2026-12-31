@@ -3,10 +3,10 @@
 # dependencies = ["fonttools==4.54.1"]
 # ///
 """Build Noto Sans Bold font subsets covering every commercial streetfront shop sign across all
-supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`), every
-street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`), every
-newspaper's headlines (`crates/timefly_core/src/settlement/city/newspapers/words/`), what the
-advertisements say in Chinese and Korean (`crates/timefly_core/src/ads/`) and the landmarks' names
+supported languages (`crates/timefly_wording/src/shopfronts/translations/`), every
+street and highway sign (`crates/timefly_wording/src/street_signs/voices/`), every
+newspaper's headlines (`crates/timefly_wording/src/newspapers/words/`), what the
+advertisements say in Chinese and Korean (`crates/timefly_wording/src/ads/`) and the landmarks' names
 on New York's street kiosks (`data/landmarks/landmarks.json`).
 
 Re-running with the same pins writes byte-identical files (no timestamps; `recalcTimestamp` off):
@@ -31,11 +31,11 @@ from fontTools.ttLib import TTFont
 from fetch_and_subset import rename_family
 
 ROOT = Path(__file__).resolve().parents[2]
-TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
-ADS = {face: ROOT / f"crates/timefly_core/src/ads/{of}.rs" for face, of in (("SC", "zh"), ("KR", "ko"))}
-VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
-BOOKS_DIR = ROOT / "crates/timefly_core/src/settlement/city/books/titles"
-PAPERS_DIR = ROOT / "crates/timefly_core/src/settlement/city/newspapers/words"
+TRANS_DIR = ROOT / "crates/timefly_wording/src/shopfronts/translations"
+ADS = {face: ROOT / f"crates/timefly_wording/src/ads/{of}.rs" for face, of in (("SC", "zh"), ("KR", "ko"))}
+VOICES_DIR = ROOT / "crates/timefly_wording/src/street_signs/voices"
+BOOKS_DIR = ROOT / "crates/timefly_wording/src/books/titles"
+PAPERS_DIR = ROOT / "crates/timefly_wording/src/newspapers/words"
 LANDMARKS = ROOT / "data/landmarks/landmarks.json"
 DEST = ROOT / "crates/timefly/fonts"
 

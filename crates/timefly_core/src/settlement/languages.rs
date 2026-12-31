@@ -223,7 +223,7 @@ pub fn street_language(geo: GeoDir, age: YearsBp) -> Option<LanguageGroup> {
 const AUSTRALIA: [std::ops::RangeInclusive<f64>; 2] = [-45.0..=-9.5, 112.0..=155.0];
 
 /// Whether `geo` lies in Australia, or within the outline's coastal slack of it.
-pub(crate) fn in_australia(geo: GeoDir) -> bool {
+pub fn in_australia(geo: GeoDir) -> bool {
     // Every shop front asks, and the regions' outlines take long to search.
     let (lat, lon) = geo_to_latlon(geo);
     if !AUSTRALIA[0].contains(&lat) || !AUSTRALIA[1].contains(&lon) {

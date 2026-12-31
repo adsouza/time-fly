@@ -3,9 +3,9 @@
 use super::*;
 use std::time::Duration;
 use timefly_core::deep_time::YearCe;
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SHOPS, ShopEra};
 use timefly_settlement::reach::TileDetail;
 use timefly_settlement::street_detail::model;
+use timefly_wording::shopfronts::{PharmacyEmblem, SHOPS, ShopEra};
 
 use crate::settlement::tiles::{SettlementTileKey, ShownTile, TileLayout};
 
@@ -25,9 +25,8 @@ fn front(shop_id: u16, at: Vec3, facing: f32, width: f32) -> Piece {
 }
 
 fn baker() -> u16 {
-    let bakes = |s: &timefly_core::settlement::city::shopfronts::ShopEntry| {
-        Trade::of(s.prop) == Some(Trade::Baker)
-    };
+    let bakes =
+        |s: &timefly_wording::shopfronts::ShopEntry| Trade::of(s.prop) == Some(Trade::Baker);
     SHOPS.iter().position(bakes).unwrap() as u16
 }
 

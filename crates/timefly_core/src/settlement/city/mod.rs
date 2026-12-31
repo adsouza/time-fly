@@ -17,7 +17,6 @@
 pub mod alexandria;
 pub mod badgir;
 pub mod bike_racks;
-pub mod books;
 pub mod building_uses;
 pub mod cairo;
 pub mod civic;
@@ -37,14 +36,13 @@ pub mod link_kiosks;
 pub mod mailboxes;
 pub mod mapped_grounds;
 pub mod mapped_playgrounds;
-pub mod newspapers;
 pub mod paving;
 pub mod perimeter;
 pub mod play_statues;
 pub mod playgrounds;
 pub mod replanned;
 pub mod shop_streets;
-pub mod shopfronts;
+pub mod sign_language;
 pub mod skyline;
 pub mod slab_flats;
 pub mod spray_showers;
@@ -53,7 +51,6 @@ pub mod stone_streets;
 pub mod street_bins;
 pub mod street_detail;
 pub mod street_rows;
-pub mod street_signs;
 pub mod street_trees;
 pub mod survey;
 pub mod venice;
@@ -83,10 +80,7 @@ pub(in crate::settlement) use footprint::cell_centre;
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay, lay_sliced};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
-pub use shopfronts::{
-    SHOPS, ShopEntry, ShopRegions, SignLanguage, active_in_region as shop_runs_in, nearest_city_km,
-    shop_name,
-};
+pub use sign_language::nearest_city_km;
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};
 pub use squirrels::Squirrel;

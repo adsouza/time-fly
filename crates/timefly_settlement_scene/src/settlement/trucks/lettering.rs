@@ -1,7 +1,8 @@
 //! The company names on the containers ([`LIVERIES`]): every side of every livery on one texture.
 use bevy::prelude::*;
-use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W, SignLanguage};
+use timefly_core::settlement::city::sign_language::SignLanguage;
 use timefly_core::transport::trucks::liveries::{ATLAS, LIVERIES, Livery, SIDE, origin};
+use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 
 use crate::settlement::shop_signs::{SignRenderer, put_px};
 use crate::settlement::street_signs::with_smaller_copies;

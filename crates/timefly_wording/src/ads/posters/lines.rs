@@ -1,7 +1,7 @@
 //! What the posters say: a tourist board's words for each country, for the landmarks people know,
 //! and for the rest by their type. All made up here; none is a real board's slogan.
 
-use crate::landmarks::types::LandmarkType::{self, *};
+use timefly_core::landmarks::types::LandmarkType::{self, *};
 
 /// A country as the recorded cities have it, as a poster prints it, and what its board says.
 pub(super) const COUNTRIES: &[(&str, &str, &str)] = &[

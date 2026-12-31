@@ -1,6 +1,6 @@
 use bevy_math::Vec3;
 use bevy_mesh::VertexAttributeValues;
-use timefly_core::settlement::city::shopfronts::SHOPS;
+use timefly_wording::shopfronts::SHOPS;
 
 use super::*;
 use crate::patch::Surface;
@@ -157,8 +157,8 @@ fn a_pear_stands_in_every_electronics_window_of_1991() {
 /// whole and the right way up, and never two of the same side by side.
 #[test]
 fn bookshops_lay_out_the_books_of_their_region() {
-    use timefly_core::settlement::city::books::{Binding, Print, SHEET};
-    use timefly_core::settlement::city::street_signs::StreetVoice as V;
+    use timefly_wording::books::{Binding, Print, SHEET};
+    use timefly_wording::street_signs::StreetVoice as V;
     let places = [
         (WorldPart::NorthernEurope, [51.5, -0.1], V::BritishEnglish),
         (WorldPart::JapanKorea, [35.7, 139.7], V::Japanese),
@@ -188,7 +188,7 @@ fn bookshops_lay_out_the_books_of_their_region() {
                     .map(|(at, uv)| {
                         let cell = (uv[3][0] * f32::from(SHEET.cols as u16)).round() as u8;
                         assert_eq!(uv, {
-                            let [a, b, c, d] = timefly_core::settlement::city::books::corners(cell);
+                            let [a, b, c, d] = timefly_wording::books::corners(cell);
                             [d, c, b, a]
                         });
                         (at, cell)

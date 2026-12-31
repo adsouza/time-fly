@@ -648,9 +648,9 @@ mod tests {
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;
     use timefly_core::settlement::Building;
-    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
     use timefly_core::settlement::layout::{FORM_HOUSE, FormId, MATERIAL_REED};
     use timefly_core::settlement::troughs::Make;
+    use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
 
     /// In the Cotswolds, half way up a row of squares.
     const COTSWOLDS: (f64, f64) = (51.8296, -1.8);

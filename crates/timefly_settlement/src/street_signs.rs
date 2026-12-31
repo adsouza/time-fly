@@ -1,5 +1,5 @@
 //! Street signs at the corners, signs over the highways, and the awnings over tall buildings'
-//! doors ([`timefly_core::settlement::city::street_signs`] tells what the signs say and how they
+//! doors ([`timefly_wording::street_signs`] tells what the signs say and how they
 //! look).
 //!
 //! A tile's streets are named as its roads are laid ([`names`]) and their crossings noted in the
@@ -16,7 +16,7 @@ pub(crate) mod seat;
 pub mod walls;
 
 use bevy_math::{DVec2, Vec3};
-use timefly_core::settlement::city::street_signs::{HighwayPaint, StreetPaint, StreetVoice};
+use timefly_wording::street_signs::{HighwayPaint, StreetPaint, StreetVoice};
 
 use crate::street_detail::Piece;
 

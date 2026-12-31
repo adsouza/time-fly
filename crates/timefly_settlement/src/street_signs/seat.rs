@@ -5,7 +5,7 @@ use timefly_core::cell_map::CellMap;
 use timefly_core::geo::{GeoDir, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::OrientedRect;
-use timefly_core::settlement::city::street_signs::{highway_signs, street_signs};
+use timefly_wording::street_signs::{highway_signs, street_signs};
 
 use super::canopies::{self, Canopy};
 use super::walls::{Wall, WallEnd, WallEnds, each_outline};

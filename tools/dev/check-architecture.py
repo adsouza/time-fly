@@ -77,7 +77,7 @@ LANDMARK_MEMOS = {
 # Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths,
 # and train motion math. The shell's `railways` module spawns meshes and runs traffic.
 RAILWAYS = ROOT / "timefly_railways"
-RAILWAYS_DEPS = ("timefly_core", "timefly_geom", "bevy_asset", "bevy_math", "bevy_mesh", "bevy_transform", "ruzstd")
+RAILWAYS_DEPS = ("timefly_core", "timefly_wording", "timefly_geom", "bevy_asset", "bevy_math", "bevy_mesh", "bevy_transform", "ruzstd")
 # The animal models and the shrub-tile survey: pure builders and decisions from the core's fauna.
 # The shell's `wildlife` module spawns, animates and sounds them; the crate never touches the ECS.
 WILDLIFE = ROOT / "timefly_wildlife"
@@ -88,7 +88,7 @@ WILDLIFE_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy
 # the crate never touches the ECS.
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
-    "timefly_core", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
+    "timefly_core", "timefly_wording", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
     "bevy_transform", "serde", "serde_json", "postcard", "ruzstd",
 )
 SETTLEMENT_MEMOS = {
@@ -99,7 +99,7 @@ SETTLEMENT_MEMOS = {
 # mesh. The settlement scene's `homes` module spawns them; the crate never touches the ECS.
 HOMES = ROOT / "timefly_homes"
 HOMES_DEPS = (
-    "timefly_core", "timefly_settlement", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
+    "timefly_core", "timefly_wording", "timefly_settlement", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
@@ -109,6 +109,10 @@ TEXGEN_DEPS = ()
 SCORE = ROOT / "timefly_score"
 WORKER = ROOT / "timefly_worker"
 SCORE_DEPS = ("midly", "serde", "serde_json")
+# The words that towns show: shop names, street signs, book covers, newspapers and ads. The core
+# keeps the rule for the language that a place's signs are in; nothing in the core reads a word.
+WORDING = ROOT / "timefly_wording"
+WORDING_DEPS = ("timefly_core", "serde")
 # Region generation: the one place that puts the core's contexts together into a region's grid.
 # Pure, like the core (no state but its memos, no logs); it reads the core and nothing reads it
 # but the shell and the worker.
@@ -156,7 +160,6 @@ CONTEXTS = {
     "hydrology": SHARED | {"cube", "formats", "lookup", "packed", "region", "surface", "table_read", "work"},
     "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"cell_map", "packed", "region", "sha256"},
-    "ads": {"deep_time", "discoveries", "geo", "landmarks", "settlement", "transport"},
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
     "discoveries": SHARED | {"aviation", "falls", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
@@ -200,7 +203,6 @@ OWNS = {
     "hydrology": "the continental water pass: routing, rivers, lakes",
     "terrain": "region terrain geometry, detail relief and the drawn ground",
     "transport": "dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock",
-    "ads": "the advertisements of the game's shops and carriers, the sheet they are printed on, and tourist boards' posters of the landmarks",
     "spatial": "the shared settlement and plant lattice",
     "shore_walk": "the walk of an animal down the bank into the water and back",
     "landuse": "population, cropland, grazing and built-up shares; arrival; field crops",
@@ -1053,7 +1055,7 @@ def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
     geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
-    score_root=SCORE, worker_root=WORKER, materials_root=MATERIALS, shell_roots=None,
+    score_root=SCORE, wording_root=WORDING, worker_root=WORKER, materials_root=MATERIALS, shell_roots=None,
 ):
     if shell_roots is None:
         shell_roots = tuple(r for r in SHELL_CRATES if (r / "src").exists()) if app_root == APP else (app_root,)
@@ -1095,6 +1097,7 @@ def violations(
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_homes", HOMES_DEPS),
         ("timefly_score", SCORE_DEPS),
+        ("timefly_wording", WORDING_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
         ("timefly_worker", {"timefly_core", "timefly_settlement", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
     ):
@@ -1131,7 +1134,7 @@ def violations(
         shell_modules -= {"lib", "main", "tests"}
         for module in sorted(shell_modules - SHELL_LAYERS):
             yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
-    pure_roots = [root for root in (core_root, flow_root, worldgen_root, texgen_root, score_root)
+    pure_roots = [root for root in (core_root, flow_root, worldgen_root, texgen_root, score_root, wording_root)
                   if root and (root / "src").exists()]
     shell_imports = {}
     seams_used = set()

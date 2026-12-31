@@ -56,6 +56,7 @@ bevy = { version = "0.20", default-features = false, features = [
     "ui_picking",
 ] }
 timefly_core = { path = "../timefly_core" }
+timefly_wording = { path = "../timefly_wording" }
 timefly_worldgen = { path = "../timefly_worldgen" }
 timefly_geom = { path = "../timefly_geom" }
 timefly_landmarks = { path = "../timefly_landmarks" }

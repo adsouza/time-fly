@@ -8,6 +8,7 @@ edition = "2024"
 # settlement dependencies: the shell's `railways` module spawns meshes and runs traffic.
 [dependencies]
 timefly_core = { path = "../timefly_core" }
+timefly_wording = { path = "../timefly_wording" }
 timefly_geom = { path = "../timefly_geom" }
 bevy_asset = "0.20"
 bevy_math = "0.20"

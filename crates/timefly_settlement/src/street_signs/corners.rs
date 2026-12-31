@@ -3,7 +3,7 @@
 use bevy_math::{DVec2, Vec3};
 use timefly_core::cell_map::CellMap;
 use timefly_core::settlement::city::street_detail::Cycle;
-use timefly_core::settlement::city::street_signs::{Mount, StreetSigns, yonder_cell};
+use timefly_wording::street_signs::{Mount, StreetSigns, yonder_cell};
 
 use super::names::Names;
 use super::walls::{WallEnd, WallEnds};
@@ -345,7 +345,7 @@ impl<G: Ground> Site<'_, G> {
 mod tests {
     use super::super::walls::Outline;
     use super::*;
-    use timefly_core::settlement::city::street_signs::{StreetPaint, StreetVoice};
+    use timefly_wording::street_signs::{StreetPaint, StreetVoice};
 
     struct Flat;
     impl Ground for Flat {

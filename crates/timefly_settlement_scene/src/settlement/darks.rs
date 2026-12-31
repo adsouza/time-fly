@@ -100,7 +100,7 @@ pub(super) fn darken(
 mod tests {
     use super::*;
     use bevy::mesh::VertexAttributeValues;
-    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
+    use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
 
     fn front(at: Vec3, era: ShopEra) -> Piece {
         Piece::Shopfront {

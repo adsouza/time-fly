@@ -4,7 +4,7 @@
 
 use bevy_math::DVec2;
 use timefly_core::cell_map::CellMap;
-use timefly_core::settlement::city::street_signs::{PAIRS, name_cell};
+use timefly_wording::street_signs::{PAIRS, name_cell};
 
 use crate::street_detail::Street;
 

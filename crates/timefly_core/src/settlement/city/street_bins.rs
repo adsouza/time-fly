@@ -12,7 +12,7 @@
 
 use crate::deep_time::YearCe;
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
-use crate::settlement::city::shopfronts::sign_place;
+use crate::settlement::city::sign_language::sign_place;
 
 /// The year (CE) from which litter bins stand at the corners of the cities that led.
 pub const BINS_FROM_CE: YearCe = YearCe(1900.0);

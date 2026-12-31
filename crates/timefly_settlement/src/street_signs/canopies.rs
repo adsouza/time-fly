@@ -7,8 +7,8 @@ use std::collections::HashMap;
 use bevy_math::{DVec2, Quat, Vec3};
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::GeoDir;
-use timefly_core::settlement::city::street_signs::has_canvas_canopies;
 use timefly_geom::Builder;
+use timefly_wording::street_signs::has_canvas_canopies;
 
 use super::dice;
 use super::walls::{Outline, Wall};
@@ -241,7 +241,8 @@ pub(crate) fn canopy_model(out: &mut HashMap<[u8; 3], Builder>, c: &Canopy, o: V
 mod tests {
     use super::*;
     use timefly_core::geo::latlon_to_geo;
-    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
+    use timefly_core::settlement::city::sign_language::SignLanguage;
+    use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
 
     struct Flat;
     impl Ground for Flat {
