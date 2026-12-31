@@ -43,6 +43,17 @@
       "bbox": [20.6, 40.88, 20.84, 41.2],
       "seeds": [[20.72, 41.05]],
       "kept_land": [[20.788763, 41.111127, 130]]
+    },
+    {
+      "id": "schwerin",
+      "name": "Schwerin's lakes, round the castle on its island between the Burgsee and the Schweriner See",
+      "lake": "Schweriner See",
+      "level_m": 34.0,
+      "level_slack_m": 7,
+      "lake_at": [53.72, 11.47],
+      "bbox": [11.36, 53.57, 11.6, 53.82],
+      "seeds": [[11.45, 53.62], [11.47, 53.72], [11.41337, 53.62303]],
+      "kept_land": [[11.418658, 53.624506, 130]]
     }
   ]
 }

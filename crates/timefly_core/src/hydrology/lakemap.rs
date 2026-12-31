@@ -849,7 +849,10 @@ mod tests {
     fn lake_shores_hold_their_lakes_at_the_lake_maps_level() {
         let map = shipped_lake_map();
         let ids: Vec<&str> = lake_shores::all().iter().map(|b| b.id.as_str()).collect();
-        assert_eq!(ids, ["thousand-islands", "toronto", "lake-ohrid"]);
+        assert_eq!(
+            ids,
+            ["thousand-islands", "toronto", "lake-ohrid", "schwerin"]
+        );
         for b in lake_shores::all() {
             assert!((map.level(b.lake) - b.level_m).abs() < 0.5, "{}", b.id);
         }
@@ -869,6 +872,15 @@ mod tests {
         assert!(shore(41.111127, 20.788763) > 60.0);
         // The bay below it is still the lake.
         assert!(shore(41.1080, 20.7880) < 0.0);
+    }
+
+    /// Schwerin's castle stands on its island, with the Burgsee west of it and the big lake east.
+    #[test]
+    fn schwerin_castle_has_water_on_both_sides() {
+        let shore = |lat, lon| lake_shores::shore_m(lat, lon, 34.0, TODAY).unwrap().0;
+        assert!(shore(53.624506, 11.418658) > 60.0);
+        assert!(shore(53.6230, 11.4134) < 0.0);
+        assert!(shore(53.6245, 11.4235) < 0.0);
     }
 
     /// Land pieces (4-connected) of a box's shore at `year_ce` on a region's 293 m grid over

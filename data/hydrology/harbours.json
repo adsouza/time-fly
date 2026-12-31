@@ -80,6 +80,7 @@
     {"id": "sorel", "name": "The St. Lawrence from Verchères to Sorel", "bbox": [-73.5, 45.76, -72.95, 46.1], "seeds": [[-73.24, 45.87], [-73.1, 46.06]], "min_water_m": 130, "river_bank": [-73.5, 45.76, -72.95, 46.1]},
     {"id": "lac-saint-pierre", "name": "Lac Saint-Pierre and Sorel's islands, on the St. Lawrence", "bbox": [-73.02, 46.03, -72.45, 46.4], "seeds": [[-72.83, 46.2]], "min_water_m": 130, "river_bank": [-73.02, 46.03, -72.45, 46.4]},
     {"id": "trois-rivieres", "name": "The St. Lawrence from Trois-Rivières to Portneuf", "bbox": [-72.6, 46.28, -71.75, 46.72], "seeds": [[-72.24, 46.49], [-71.88, 46.67]], "min_water_m": 130, "river_bank": [-72.6, 46.28, -71.75, 46.72]},
-    {"id": "quebec", "name": "The St. Lawrence from Neuville past Québec to the Île d'Orléans", "bbox": [-71.85, 46.56, -70.8, 47.0], "seeds": [[-71.58, 46.69], [-71.19, 46.81]], "min_water_m": 130, "river_bank": [-71.85, 46.56, -70.8, 47.0]}
+    {"id": "quebec", "name": "The St. Lawrence from Neuville past Québec to the Île d'Orléans", "bbox": [-71.85, 46.56, -70.8, 47.0], "seeds": [[-71.58, 46.69], [-71.19, 46.81]], "min_water_m": 130, "river_bank": [-71.85, 46.56, -70.8, 47.0]},
+    {"id": "schlei", "name": "The Schlei, the long narrow arm of the Baltic from Schleimünde to Schleswig, with the Haddebyer Noor, Hedeby's harbour", "bbox": [9.5, 54.46, 10.1, 54.72], "seeds": [[9.58, 54.505], [9.5745, 54.488]]}
   ]
 }

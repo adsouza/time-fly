@@ -18,6 +18,7 @@ use std::ops::{Deref, DerefMut};
 mod blue_lagoon;
 mod france;
 mod greek;
+mod hansa;
 mod italy;
 mod knossos;
 mod lowlands;
@@ -355,6 +356,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| france::build(s, id))
         .or_else(|| lowlands::build(s, id))
         .or_else(|| rhine::build(s, id))
+        .or_else(|| hansa::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

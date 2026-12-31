@@ -1610,6 +1610,21 @@ mod harbour_tests {
         }
     }
 
+    /// Hedeby stood on the Haddebyer Noor, an arm of the Schlei, which runs 40 km in from the Baltic.
+    #[test]
+    fn the_schlei_reaches_hedeby() {
+        let water =
+            |lat: f64, lon: f64| surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), TODAY_CE);
+        for (place, lat, lon) in [
+            ("the Haddebyer Noor", 54.4915, 9.5735),
+            ("the Schlei off Schleswig", 54.5050, 9.5800),
+            ("the Schlei's mouth", 54.7000, 10.0200),
+        ] {
+            assert!(water(lat, lon), "{place}");
+        }
+        assert!(!water(54.491244, 9.567032), "Hedeby");
+    }
+
     /// The St. Lawrence round Montreal and Laval lies between its own banks, without the canals
     /// dug beside it, and Ile Notre-Dame is river before Expo 67 (2026-12-30: none of it was
     /// drawn).
