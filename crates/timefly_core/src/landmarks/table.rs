@@ -130,6 +130,7 @@ use std::sync::LazyLock;
 /// Colonial Mexico: 1892–1901.
 /// Cuba and the Spanish Caribbean: 1902–1911.
 /// The British and Dutch Caribbean: 1912–1920.
+/// Andean colonial cities: 1921–1930.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

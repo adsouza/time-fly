@@ -14,6 +14,7 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod anahuac;
+mod andean;
 mod andes;
 mod antillas;
 mod caral;
@@ -37,6 +38,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| virreinal::build(s, id))
         .or_else(|| antillas::build(s, id))
         .or_else(|| carib::build(s, id))
+        .or_else(|| andean::build(s, id))
         .or_else(|| historic::build(s, id))
 }
 

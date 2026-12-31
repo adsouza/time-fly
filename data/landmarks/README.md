@@ -1543,6 +1543,12 @@ Dockyard, Brimstone Hill, Port Royal, St Peter's in Bermuda, the Handelskade in 
 Paramaribo, the synagogue of Jodensavanne and San Clemente in Coro, which lies on the coast behind Curaçao. The models are in
 [`world/carib/`](../../crates/timefly_landmarks_americas/src/world/carib/mod.rs).
 
+**Andean colonial cities (ranks 1921 to 1930)** is the fifty-second group: La Compañía in Quito, the cathedrals of
+Cuenca, Arequipa and Sucre, Santa Bárbara in Mompox, a coffee farm near Salento, the Ascensor Concepción in
+Valparaíso, the wooden church of Castro, the stairs of Sewell and the theatre of Humberstone, a town that made
+saltpetre. The models are in
+[`world/andean/`](../../crates/timefly_landmarks_americas/src/world/andean/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

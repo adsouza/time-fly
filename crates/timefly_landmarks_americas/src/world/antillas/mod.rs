@@ -14,6 +14,8 @@ mod portobelo;
 mod santo_domingo;
 mod vinales;
 
+pub(super) use portobelo::mule;
+
 pub(super) const CORAL_STONE: Colour = [212, 192, 156];
 pub(super) const OLD_WALL: Colour = [178, 166, 142];
 pub(super) const TILES: Colour = [180, 98, 70];

@@ -14,6 +14,8 @@ mod port_royal;
 mod savanne;
 mod willemstad;
 
+pub(super) use dockyard::boat;
+
 /// Bricks that came over in ships as ballast.
 const BRICK: Colour = [168, 98, 76];
 const CORAL: Colour = [222, 208, 176];

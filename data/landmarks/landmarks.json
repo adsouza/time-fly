@@ -208498,6 +208498,797 @@
           ]
         }
       ]
+    },
+    {
+      "id": "quito-compania",
+      "outside_city": true,
+      "rank": 1921,
+      "group": "quito-compania",
+      "name": "La Compañía, Quito",
+      "category": "Religious buildings",
+      "anchor": [
+        -0.220758,
+        -78.513868
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          102,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1613,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "quito-compania",
+            "phase": "first"
+          },
+          "caption": "the far half's done, so they've moved in. The front half's still sticks. They say it won't be long",
+          "top_m": 12.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_La_Compañía,_Quito (begun in 1605 and used from 1613; 160 years of work; the front of 1722 to 1765, of grey andesite with six twisted columns; the bell tower, once the tallest in the town, felled by the quake of 1859 and taken down for good after that of 1868; gold leaf inside)",
+            "Builder's estimates: how much stood by then; what it looked like; the poles"
+          ]
+        },
+        {
+          "from": 1765,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "quito-compania",
+            "phase": "front"
+          },
+          "caption": "it was long. It took 160 years. The whole front's cut out of one grey stone, with columns twisted up like barley sugar, and inside everything's gold. I went in and I couldn't find a wall that wasn't",
+          "top_m": 49.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_La_Compañía,_Quito (begun in 1605 and used from 1613; 160 years of work; the front of 1722 to 1765, of grey andesite with six twisted columns; the bell tower, once the tallest in the town, felled by the quake of 1859 and taken down for good after that of 1868; gold leaf inside)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the tower stood and what it looked like; the side chapels' domes; the carving, which is much finer"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "quito-compania",
+            "phase": "stump"
+          },
+          "caption": "the bell tower was the tallest thing in the town. An earthquake knocked it down, so they built it again, and another earthquake came to look at it. Now they've stopped having one",
+          "top_m": 29.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_La_Compañía,_Quito (begun in 1605 and used from 1613; 160 years of work; the front of 1722 to 1765, of grey andesite with six twisted columns; the bell tower, once the tallest in the town, felled by the quake of 1859 and taken down for good after that of 1868; gold leaf inside)",
+            "https://whc.unesco.org/en/list/2",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the tower is left; the heights but the dome's"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuenca-new-cathedral",
+      "outside_city": true,
+      "rank": 1922,
+      "group": "cuenca-new-cathedral",
+      "name": "New Cathedral, Cuenca",
+      "category": "Religious buildings",
+      "anchor": [
+        -2.897388,
+        -79.005413
+      ],
+      "yaw_deg": 281,
+      "footprint": {
+        "rect": [
+          128,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1885,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cuenca-new-cathedral",
+            "phase": "works"
+          },
+          "caption": "there are 10,000 people here, and they're building a church for 9,000 of them. The other thousand will have to wait outside",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_Cathedral_of_Cuenca (begun in 1885, done in 1975; the towers cut short because of a mistake in the sums; room for 9,000 of the town's 10,000 people at the time; blue and white tiles from Czechoslovakia; six domes)",
+            "Builder's estimates: how much stood at any time before 1975; the poles; the heaps of bricks"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cuenca-new-cathedral",
+            "phase": "blue"
+          },
+          "caption": "it's got three big blue domes and lots of small ones. The towers were meant to be much taller, but somebody got their sums wrong, and if they'd gone on it would've all fallen in. So that's where it stops",
+          "top_m": 48.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_Cathedral_of_Cuenca (begun in 1885, done in 1975; the towers cut short because of a mistake in the sums; room for 9,000 of the town's 10,000 people at the time; blue and white tiles from Czechoslovakia; six domes)",
+            "https://whc.unesco.org/en/list/863",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the domes' places but the three in the middle; the heights; the front, which has more on it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arequipa-cathedral",
+      "outside_city": true,
+      "rank": 1923,
+      "group": "arequipa-cathedral",
+      "name": "Cathedral of Arequipa",
+      "category": "Religious buildings",
+      "anchor": [
+        -16.398149,
+        -71.536653
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          114,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1656,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arequipa-cathedral",
+            "phase": "small"
+          },
+          "caption": "this is about the fifth go. There was an earthquake, and then a volcano, and then more earthquakes. It's made out of the volcano, which I think is them getting their own back",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Arequipa (done in 1656; the fire of 1844; the towers felled in 1868 and built again taller; seventy columns, three doors and two side arches; the left tower down again in 2001; white sillar, which is volcanic stone)",
+            "Builder's estimates: which way it stood; its size and towers"
+          ]
+        },
+        {
+          "from": 1847,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "arequipa-cathedral",
+            "phase": "low"
+          },
+          "caption": "it wasn't even an earthquake this time. It was a fire. So they've turned it sideways, and now it's one whole side of the square, with seventy columns",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Arequipa (done in 1656; the fire of 1844; the towers felled in 1868 and built again taller; seventy columns, three doors and two side arches; the left tower down again in 2001; white sillar, which is volcanic stone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the first towers' height; whether the old one stood the other way"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arequipa-cathedral",
+            "phase": "quake"
+          },
+          "caption": "there it goes again",
+          "top_m": 20.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Arequipa (done in 1656; the fire of 1844; the towers felled in 1868 and built again taller; seventy columns, three doors and two side arches; the left tower down again in 2001; white sillar, which is volcanic stone)",
+            "Builder's estimates: how much fell and where it lay"
+          ]
+        },
+        {
+          "from": 1885,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "arequipa-cathedral",
+            "phase": "now"
+          },
+          "caption": "the towers are back, and they've made them taller. In 2001 one came down again and they just picked up the pieces. I don't think anybody here even runs any more",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Arequipa (done in 1656; the fire of 1844; the towers felled in 1868 and built again taller; seventy columns, three doors and two side arches; the left tower down again in 2001; white sillar, which is volcanic stone)",
+            "https://whc.unesco.org/en/list/1016",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the clock, which is much later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sucre-cathedral",
+      "outside_city": true,
+      "rank": 1924,
+      "group": "sucre-cathedral",
+      "name": "Cathedral of Sucre",
+      "category": "Religious buildings",
+      "anchor": [
+        -19.048638,
+        -65.260069
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          86,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1559,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sucre-cathedral",
+            "phase": "one"
+          },
+          "caption": "it's for a town with a mountain of silver down the road. They've got plenty of money and no hurry",
+          "top_m": 26.8,
+          "sources": [
+            "https://correodelsur.com/ecos/20220724/catedral-primada-de-sucre.html (built from 1559 to 1712; the tower of three stone floors; the clock ordered from London in 1765, set up in 1772 by one account and in 1786 by another)",
+            "Builder's estimates: how much stood by then; the stump of the tower"
+          ]
+        },
+        {
+          "from": 1712,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sucre-cathedral",
+            "phase": "done"
+          },
+          "caption": "it only took them 153 years. There are twelve stone people on the corners of the tower. They were the first ones up there, so they've got the view",
+          "top_m": 37.6,
+          "sources": [
+            "https://correodelsur.com/ecos/20220724/catedral-primada-de-sucre.html (built from 1559 to 1712; the tower of three stone floors; the clock ordered from London in 1765, set up in 1772 by one account and in 1786 by another)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the statues' number and places; the heights; the door's carving"
+          ]
+        },
+        {
+          "from": 1772,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sucre-cathedral",
+            "phase": "clock"
+          },
+          "caption": "it's got a clock. It came from London on a ship and then up the Andes on a mule, and it still knew what time it was. It was wrong, but it knew",
+          "top_m": 37.6,
+          "sources": [
+            "https://correodelsur.com/ecos/20220724/catedral-primada-de-sucre.html (built from 1559 to 1712; the tower of three stone floors; the clock ordered from London in 1765, set up in 1772 by one account and in 1786 by another)",
+            "Builder's estimates: where the dials are; the rail along the square"
+          ]
+        },
+        {
+          "from": 1825,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sucre-cathedral",
+            "phase": "free"
+          },
+          "caption": "they've stopped being Spanish. They signed it across the square and everybody's come out to shout. It's the first time I've seen people happy about paperwork",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sucre (the independence of 1825; named Sucre in 1839; its older names)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the flag; the crowd"
+          ]
+        },
+        {
+          "from": 1839,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sucre-cathedral",
+            "phase": "now"
+          },
+          "caption": "this town's had four names and it's used three of them up. Everything's got to be painted white, every year. If I land on it I stick",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sucre (the independence of 1825; named Sucre in 1839; its older names)",
+            "https://whc.unesco.org/en/list/566",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the domes and roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mompox-santa-barbara",
+      "outside_city": true,
+      "rank": 1925,
+      "group": "mompox-santa-barbara",
+      "name": "Santa Bárbara, Mompox",
+      "category": "Religious buildings",
+      "anchor": [
+        9.236486,
+        -74.420545
+      ],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [
+          86,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1613,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mompox-santa-barbara",
+            "phase": "mud"
+          },
+          "caption": "it's mud and straw, so it's a house, but it's got a cross on, so it's a church",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mompox (Santa Bárbara of 1613, built again by 1733; the eight-sided tower with a balcony; the river that moved away)",
+            "Builder's estimates: its size and place; the huts; the canoe"
+          ]
+        },
+        {
+          "from": 1733,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mompox-santa-barbara",
+            "phase": "gold"
+          },
+          "caption": "the tower's got a balcony round it, for shouting at boats. There are lions on it with very big eyes. All the boats used to stop here, and then the river changed its mind and went another way, and that's why nobody's ever knocked it down",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mompox (Santa Bárbara of 1613, built again by 1733; the eight-sided tower with a balcony; the river that moved away)",
+            "https://whc.unesco.org/en/list/742",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which side the tower stands; the colours; the lions' number and places; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salento-coffee-farm",
+      "outside_city": true,
+      "rank": 1926,
+      "group": "salento-coffee-farm",
+      "name": "Coffee Farm, Salento",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        4.641177,
+        -75.575858
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          104,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1842,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "salento-coffee-farm",
+            "phase": "axes"
+          },
+          "caption": "there was a forest here, and then some people came with axes and nineteen children each. Now there's a hole in it with a hut in",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Salento,_Quindío (founded on 5 January 1842; the houses of bamboo and mud)",
+            "Builder's estimates: it isn't one real farm; the hut; how many children"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "salento-coffee-farm",
+            "phase": "mules"
+          },
+          "caption": "they've planted coffee. It has to get dry, and it rains every day after lunch, so the roof of that little house slides off like a drawer. When it gets dark they run and push it back",
+          "top_m": 15.0,
+          "sources": [
+            "https://elquindiano.com/noticia/203088/la-casa-helda/ (the drying house whose roof runs on rollers; its name from the makers of the zinc sheets, in Colombia from about 1910)",
+            "https://en.wikipedia.org/wiki/Salento,_Quindío (founded on 5 January 1842; the houses of bamboo and mud)",
+            "https://whc.unesco.org/en/list/1121",
+            "Builder's estimates: the year; the house; the rows; it isn't one real farm"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "salento-coffee-farm",
+            "phase": "now"
+          },
+          "caption": "they still do the thing with the roof. I sat on the coffee while it was drying and I didn't sleep for two days, and two days is quite a lot of me",
+          "top_m": 15.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/1121",
+            "https://elquindiano.com/noticia/203088/la-casa-helda/ (the drying house whose roof runs on rollers; its name from the makers of the zinc sheets, in Colombia from about 1910)",
+            "Builder's estimates: it isn't one real farm; the colours; the bamboo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valparaiso-ascensor-concepcion",
+      "outside_city": true,
+      "rank": 1927,
+      "group": "valparaiso-ascensor-concepcion",
+      "name": "Ascensor Concepción, Valparaíso",
+      "category": "Engineering",
+      "anchor": [
+        -33.041878,
+        -71.626407
+      ],
+      "yaw_deg": 158,
+      "footprint": {
+        "rect": [
+          130,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1883,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "valparaiso-ascensor-concepcion",
+            "phase": "water"
+          },
+          "caption": "the hill's too steep for a street, so they've got two boxes on one rope. They fill up the top one with water and it goes down, and the bottom one hasn't got a choice. People wouldn't go in it at first. They had to be shown somebody not dying",
+          "top_m": 55.5,
+          "sources": [
+            "https://ascensoresvalparaiso.org/ascensores/concepcion (built from 1880 to 1883; worked by the weight of water until 1899)",
+            "https://en.wikipedia.org/wiki/Valparaíso_funiculars (the lifts, their lengths and slopes)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hill's shape; the first cars and houses; whether people were scared"
+          ]
+        },
+        {
+          "from": 1899,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "valparaiso-ascensor-concepcion",
+            "phase": "motor"
+          },
+          "caption": "there's a motor now, so nobody has to carry the water. All the houses are made of tin off the ships, and they're painted with what was left over from the ships. That's why your neighbour's purple",
+          "top_m": 55.5,
+          "sources": [
+            "https://ascensoresvalparaiso.org/ascensores/concepcion (built from 1880 to 1883; worked by the weight of water until 1899)",
+            "https://en.wikipedia.org/wiki/Valparaíso_funiculars (the lifts, their lengths and slopes)",
+            "https://whc.unesco.org/en/list/959",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cars' and the houses' looks and places; the hill's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castro-san-francisco",
+      "outside_city": true,
+      "rank": 1928,
+      "group": "castro-san-francisco",
+      "name": "San Francisco, Castro",
+      "category": "Religious buildings",
+      "anchor": [
+        -42.480126,
+        -73.763829
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          82,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "castro-san-francisco",
+            "phase": "burnt"
+          },
+          "caption": "it was wood, and somebody had candles",
+          "top_m": 4.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_San_Francisco,_Castro (the church before it burned in 1902; built from 1910 to 1912; Eduardo Provasoli; towers of 42 m and a dome of 32 m; native woods under sheets of galvanized iron)",
+            "Builder's estimates: the size of the old one; the candles"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "castro-san-francisco",
+            "phase": "new"
+          },
+          "caption": "the architect's Italian, so he drew it in stone. There isn't any stone here. So the carpenters built the whole thing out of trees, the arches and everything, and put tin on it because of the rain",
+          "top_m": 41.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_San_Francisco,_Castro (the church before it burned in 1902; built from 1910 to 1912; Eduardo Provasoli; towers of 42 m and a dome of 32 m; native woods under sheets of galvanized iron)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: that the tin wasn't painted at first; which way it faces; the windows"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "castro-san-francisco",
+            "phase": "now"
+          },
+          "caption": "it's yellow and purple. From inside it's like being in a boat that's upside down, and I think that's the only other thing they knew how to make",
+          "top_m": 41.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_San_Francisco,_Castro (the church before it burned in 1902; built from 1910 to 1912; Eduardo Provasoli; towers of 42 m and a dome of 32 m; native woods under sheets of galvanized iron)",
+            "https://whc.unesco.org/en/list/971",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: when it got these colours, which have changed more than once; the windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sewell-staircase",
+      "outside_city": true,
+      "rank": 1929,
+      "group": "sewell-staircase",
+      "name": "Sewell",
+      "category": "streets, squares & districts",
+      "anchor": [
+        -34.08346,
+        -70.383488
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          142,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1906,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sewell-staircase",
+            "phase": "begun"
+          },
+          "caption": "some people from America found a mountain full of copper. There's nowhere flat to put anything. They've put it there anyway, and everything comes up on mules",
+          "top_m": 58.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sewell,_Chile (1906; no streets for cars, only stairs; 16,000 people in 1960; the slope that came down in 1944; the smoke of 1945; people moved out in the 1960s and 1970s; houses pulled down until the end of the 1980s; about 50 left; yellow, red and blue)",
+            "Builder's estimates: the huts; the mules' road; the mountain's shape, which is much bigger"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sewell-staircase",
+            "phase": "full"
+          },
+          "caption": "it's a town with no streets. There isn't one flat bit to put one on, so it's all stairs, and you can't push a pram. Everybody works in the same hole. In 1944 a bit of the mountain came down on them, and the year after it was smoke, and they still didn't leave",
+          "top_m": 65.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sewell,_Chile (1906; no streets for cars, only stairs; 16,000 people in 1960; the slope that came down in 1944; the smoke of 1945; people moved out in the 1960s and 1970s; houses pulled down until the end of the 1980s; about 50 left; yellow, red and blue)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which block stands where, their height and colours; the chimneys"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sewell-staircase",
+            "phase": "gone"
+          },
+          "caption": "they've sent everybody down to live in the valley, where it's flat. They're pulling the houses down now. The stairs don't go to anything",
+          "top_m": 64.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sewell,_Chile (1906; no streets for cars, only stairs; 16,000 people in 1960; the slope that came down in 1944; the smoke of 1945; people moved out in the 1960s and 1970s; houses pulled down until the end of the 1980s; about 50 left; yellow, red and blue)",
+            "Builder's estimates: which blocks went; the colours"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sewell-staircase",
+            "phase": "saved"
+          },
+          "caption": "somebody said stop, so they stopped. About fifty houses are left, and they've had a coat of paint. They still dig copper underneath. You can feel it in your feet",
+          "top_m": 64.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sewell,_Chile (1906; no streets for cars, only stairs; 16,000 people in 1960; the slope that came down in 1944; the smoke of 1945; people moved out in the 1960s and 1970s; houses pulled down until the end of the 1980s; about 50 left; yellow, red and blue)",
+            "https://whc.unesco.org/en/list/1214",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which blocks are left; their height and colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "humberstone-theatre",
+      "outside_city": true,
+      "rank": 1930,
+      "group": "humberstone-theatre",
+      "name": "Humberstone",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -20.208426,
+        -69.795436
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          118,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "humberstone-theatre",
+            "phase": "camp"
+          },
+          "caption": "people dig white stuff out of the desert and send it to Europe on ships. You can put it on your cabbages or you can make bombs with it. The houses are tin, and it's about a hundred degrees in there",
+          "top_m": 4.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Humberstone_and_Santa_Laura_Saltpeter_Works (La Palma of 1872, in Peru then; named Humberstone in 1934; about 3,700 people; Oregon pine; left in 1960; in danger from 2005 to 2019)",
+            "Builder's estimates: the huts, the heaps and the mules"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "humberstone-theatre",
+            "phase": "new"
+          },
+          "caption": "it's got a new name and a theatre and a square with trees. They've got to bring the water for the trees. They even bring people from Santiago to do plays",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Humberstone_and_Santa_Laura_Saltpeter_Works (La Palma of 1872, in Peru then; named Humberstone in 1934; about 3,700 people; Oregon pine; left in 1960; in danger from 2005 to 2019)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the theatre's front; the bandstand; the heights and colours; the plays"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "humberstone-theatre",
+            "phase": "empty"
+          },
+          "caption": "somebody in Germany found out how to make the white stuff out of air. So that was that. They've all gone, and they left the chairs in rows",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Humberstone_and_Santa_Laura_Saltpeter_Works (La Palma of 1872, in Peru then; named Humberstone in 1934; about 3,700 people; Oregon pine; left in 1960; in danger from 2005 to 2019)",
+            "Builder's estimates: how much roof was gone; the dead trees"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "humberstone-theatre",
+            "phase": "kept"
+          },
+          "caption": "it never rains, so nothing's rotted. It just goes the same colour as everything else. They've mended the roof, and it isn't on the list of things that are falling down any more",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Humberstone_and_Santa_Laura_Saltpeter_Works (La Palma of 1872, in Peru then; named Humberstone in 1934; about 3,700 people; Oregon pine; left in 1960; in danger from 2005 to 2019)",
+            "https://whc.unesco.org/en/list/1178",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which trees grow; the colours"
+          ]
+        }
+      ]
     }
   ]
 }

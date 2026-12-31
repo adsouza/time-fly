@@ -33411,17 +33411,166 @@
         "fitted": 4,
         "wings": 17
       }
+    },
+    "model-cuenca-ecuador": {
+      "first_pack": 4929,
+      "packs": 7,
+      "buildings": 101192,
+      "heights": {
+        "reported": 18896,
+        "floors": 2114,
+        "open_buildings_2023": 80265,
+        "ghsl_2018": 168,
+        "default": 0,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 197,
+        "conflicts": 107,
+        "fitted": 79,
+        "wings": 331
+      }
+    },
+    "model-sucre": {
+      "first_pack": 4936,
+      "packs": 4,
+      "buildings": 62693,
+      "heights": {
+        "reported": 48,
+        "floors": 241,
+        "open_buildings_2023": 62397,
+        "ghsl_2018": 46,
+        "default": 1,
+        "podium": 2,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 46,
+        "conflicts": 13,
+        "fitted": 10,
+        "wings": 52
+      }
+    },
+    "model-mompox": {
+      "first_pack": 4940,
+      "packs": 1,
+      "buildings": 8646,
+      "heights": {
+        "reported": 31,
+        "floors": 0,
+        "open_buildings_2023": 8590,
+        "ghsl_2018": 24,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-salento": {
+      "first_pack": 4941,
+      "packs": 1,
+      "buildings": 2523,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 2500,
+        "ghsl_2018": 20,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-valparaiso": {
+      "first_pack": 4942,
+      "packs": 4,
+      "buildings": 53958,
+      "heights": {
+        "reported": 398,
+        "floors": 919,
+        "open_buildings_2023": 52633,
+        "ghsl_2018": 62,
+        "default": 0,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 46,
+        "conflicts": 26,
+        "fitted": 19,
+        "wings": 75
+      }
+    },
+    "model-castro": {
+      "first_pack": 4946,
+      "packs": 2,
+      "buildings": 18545,
+      "heights": {
+        "reported": 2,
+        "floors": 75,
+        "open_buildings_2023": 18477,
+        "ghsl_2018": 19,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 36
+      }
+    },
+    "model-sewell": {
+      "first_pack": 4948,
+      "packs": 1,
+      "buildings": 407,
+      "heights": {
+        "reported": 0,
+        "floors": 22,
+        "open_buildings_2023": 375,
+        "ghsl_2018": 8,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-humberstone": {
+      "first_pack": 4949,
+      "packs": 1,
+      "buildings": 610,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 610,
+        "ghsl_2018": 6,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 8
+      }
     }
   },
-  "buildings": 63203743,
-  "records": 64268515,
-  "bytes": 555805533,
+  "buildings": 63452317,
+  "records": 64517488,
+  "bytes": 557994578,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 366047,
-    "conflicts": 129161,
-    "fitted": 98122,
-    "wings": 458319
+    "large": 366373,
+    "conflicts": 129318,
+    "fitted": 98240,
+    "wings": 458830
   }
 }
