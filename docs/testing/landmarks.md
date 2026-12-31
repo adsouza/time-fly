@@ -757,6 +757,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1686 | Slag Heaps of Loos-en-Gohelle, 50.444416, 2.780379 | In 1900 a frame with wheels and two chimneys. In 1929 a taller steel frame. In 1974 two dark hills and a concrete tower. From 1991 the hills are twice as high as the tower, with small trees. |
 | 1687 | La Couvertoirade, 43.912348, 3.317049 | From 1200 a tall plain castle and a few houses. From 1450 a wall with round towers and two square gates that the fly can go through. From 1900 the castle is lower. |
 | 1688 | Chauvet Cave, 44.388113, 4.416073 | At 21,975 BCE a cave in a cliff with lions, rhinos and horses in black. Later stops have big rocks before the mouth, with a gap over them. From 2026 a steel walk inside. |
+| 1694 | Grand-Place, Brussels, 50.846655, 4.352429 | From 1526 a white Town Hall with a tall thin tower, not in its middle, and wooden houses round a square. From 1728 tall stone houses with gold on them. From 1900 the King's House opposite has a small tower. |
+| 1695 | Belfry of Bruges, 51.207962, 3.225082 | At 1350 and 1450 a square brick tower with a pointed top over low halls. From 1526 eight more sides and a spire. From 1776 no spire. |
+| 1696 | Tournai Cathedral, 50.606464, 3.388875 | From 1200 five towers in a bunch over a long low church. From 1350 the end behind them is as long again and taller. Fly in at the front. |
+| 1697 | Belfry of Ghent, 51.05369, 3.725018 | From 1450 a square tower with a wooden top, a gold dragon and a short hall beside it. At 1857 and 1900 a thin iron spire. From 1929 a stone one, and the hall is longer. |
+| 1698 | Beguinage, Bruges, 51.201319, 3.222843 | From 1350 a few thatched houses round a lawn. From 1655 white houses with red roofs, tall trees and a brick church. |
+| 1699 | Plantin-Moretus House, Antwerp, 51.218499, 4.398006 | At 1600 a row of small houses in front of a garden. From 1655 a closed court with hedges, and presses behind the arches. From 1776 one long pale front. |
+| 1700 | Victor Horta's House, Brussels, 50.824191, 4.355392 | From 1929 two narrow stone fronts in a row, with curled iron balconies. |
+| 1701 | Stoclet Palace, Brussels, 50.8352, 4.4161 | From 1929 a white house with dark edges and a stepped tower with a green ball at the top. |
+| 1702 | Boat Lift Number 1, Canal du Centre, 50.487518, 4.175851 | From 1900 two long iron baths on two thick posts, one up and one down, with a barge in each. Today rust and white boats. The upper canal comes in on a bridge. |
+| 1703 | Grand-Hornu, 50.435222, 3.838904 | At 1857 to 1950 a square court and a great oval with chimneys. At 1974 and 1991 the oval has lost most roofs and trees grow in it. Today it is a lawn with roofs all round. |
+| 1704 | Flint Mines of Spiennes, 50.419823, 3.982845 | From 3860 BCE white heaps with ropes over holes, and a cut that leads down a slope into the chalk. Black flints lie in rows in the walls. Today a wooden dome stands beside the cut. |
+| 1705 | Colony of Wortel, 51.402798, 4.824328 | At 1857 small equal farms along two roads that cross. From 1900 a great closed square of red brick, a big farm, and rows of tall trees. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

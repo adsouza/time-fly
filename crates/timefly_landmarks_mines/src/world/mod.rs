@@ -36,6 +36,7 @@ mod qanat;
 mod sado;
 mod salt_cathedral;
 mod sawahlunto;
+mod spiennes;
 mod st_elijah;
 mod turda;
 mod wieliczka;
@@ -400,6 +401,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| khewra::build(s, id))
         .or_else(|| iwami_ginzan::build(s, id))
         .or_else(|| pommery::build(s, id))
+        .or_else(|| spiennes::build(s, id))
         .or_else(|| qanat::build(s, id))
 }
 
@@ -430,6 +432,7 @@ pub fn mouth(site: &str) -> Option<crate::Mouth> {
         khewra::ID => Some(khewra::mouth()),
         iwami_ginzan::ID => Some(iwami_ginzan::mouth()),
         pommery::ID => Some(pommery::mouth()),
+        spiennes::ID => Some(spiennes::mouth()),
         qanat::ID => Some(qanat::mouth()),
         _ => None,
     }

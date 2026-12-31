@@ -4,38 +4,38 @@
     "links": 23037,
     "packs": 641
   },
-  "frames": 288851,
+  "frames": 289877,
   "freeway_rows_by_layer": {
-    "0": 642729,
-    "1": 104503,
-    "2": 28193,
-    "3": 8527,
+    "0": 646789,
+    "1": 104872,
+    "2": 28197,
+    "3": 8531,
     "4": 1622,
     "5": 308,
     "6": 11,
     "7": 10
   },
   "lines": {
-    "bridleway": 5330,
-    "busway": 18081,
-    "cycleway": 317473,
-    "footway": 8720575,
-    "minor": 10086748,
-    "motorway": 250527,
-    "path": 968701,
-    "pedestrian": 200135,
-    "primary": 664131,
-    "raceway": 2940,
-    "secondary": 746763,
-    "service": 6937228,
-    "steps": 496254,
-    "tertiary": 821727,
-    "track": 467392,
-    "trunk": 268033
+    "bridleway": 5430,
+    "busway": 18107,
+    "cycleway": 321460,
+    "footway": 8737015,
+    "minor": 10106891,
+    "motorway": 252283,
+    "path": 977345,
+    "pedestrian": 200688,
+    "primary": 665731,
+    "raceway": 2963,
+    "secondary": 748057,
+    "service": 6957683,
+    "steps": 497380,
+    "tertiary": 824513,
+    "track": 476138,
+    "trunk": 269468
   },
   "parking_aisle_records_left_out": 1182892,
   "source": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14",
-  "tiles": 62869,
+  "tiles": 63252,
   "ways_between_packs": [
     {
       "first": 9521,
@@ -422,6 +422,37 @@
         "4553-6611",
         "4554-6610",
         "4554-6611"
+      ]
+    },
+    {
+      "first": 9682,
+      "freeways_solved_again": [],
+      "lines": {
+        "cycleway": 1214,
+        "footway": 4417,
+        "path": 2200,
+        "service": 3165,
+        "steps": 504,
+        "track": 119
+      },
+      "packs": 4,
+      "tiles": [
+        "8360-5479",
+        "8360-5480",
+        "8360-5481",
+        "8360-5482",
+        "8361-5479",
+        "8361-5480",
+        "8361-5481",
+        "8361-5482",
+        "8362-5479",
+        "8362-5480",
+        "8362-5481",
+        "8362-5482",
+        "8363-5479",
+        "8363-5480",
+        "8363-5481",
+        "8363-5482"
       ]
     }
   ]
