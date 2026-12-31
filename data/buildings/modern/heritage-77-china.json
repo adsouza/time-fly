@@ -1,0 +1,9 @@
+[{"id": "wulingyuan", "center": [29.3515, 110.4615], "half_width_m": 5000, "sheds": true, "models": ["bailong-elevator"]},
+ {"id": "huangshan", "center": [30.1246, 118.1703], "half_width_m": 5000, "sheds": true, "models": ["huangshan-welcoming-pine"]},
+ {"id": "jianglangshan", "center": [28.5297, 118.5653], "half_width_m": 5000, "sheds": true, "models": ["jianglang-peaks"]},
+ {"id": "shilin", "center": [24.817, 103.325], "half_width_m": 5000, "sheds": true, "models": ["shilin-stone-forest"]},
+ {"id": "sanqingshan", "center": [28.8956, 118.0658], "half_width_m": 5000, "sheds": true, "models": ["sanqingshan-python"]},
+ {"id": "wuyishan", "center": [27.65, 117.96], "half_width_m": 5000, "sheds": true, "models": ["wuyi-jade-maiden"]},
+ {"id": "lushan", "center": [29.5197, 116.0056], "half_width_m": 5000, "sheds": true, "models": ["lushan-guanyin-bridge"]},
+ {"id": "jiuzhaigou", "center": [33.2521, 104.2438], "half_width_m": 5000, "sheds": true, "models": ["nuorilang-falls"]},
+ {"id": "fanjingshan", "center": [27.915, 108.69], "half_width_m": 5000, "sheds": true, "models": ["fanjingshan-golden-summit"]}]

@@ -214715,6 +214715,659 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bailong-elevator",
+      "outside_city": true,
+      "rank": 2002,
+      "group": "bailong-elevator",
+      "name": "The Bailong Elevator, Wulingyuan",
+      "category": "Engineering landmarks",
+      "anchor": [
+        29.351324,
+        110.461335
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          452,
+          268
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bailong-elevator",
+            "phase": "quiet"
+          },
+          "caption": "the mountains here are all legs. They're so thin at the bottom that you want to say something, and then you think, well, they've managed so far",
+          "top_m": 335.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bailong_Elevator (326 m; 154 m inside the rock and 172 m of steel outside it; begun in October 1999, open in 2002; shut for ten months in 2002 and 2003)",
+            "Builder's estimates: where the pillars stand and how high they are; the year"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bailong-elevator",
+            "phase": "lift"
+          },
+          "caption": "there's a lift up the side of a mountain. The first half's in the dark, so that when it comes out everybody says oh at the same time. The mountain didn't ask for it. I always race it, and I've never once won",
+          "top_m": 336.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bailong_Elevator (326 m; 154 m inside the rock and 172 m of steel outside it; begun in October 1999, open in 2002; shut for ten months in 2002 and 2003)",
+            "https://whc.unesco.org/en/list/640",
+            "Builder's estimates: the frames, the cars and the halls at both ends"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huangshan-welcoming-pine",
+      "outside_city": true,
+      "rank": 2003,
+      "group": "huangshan-welcoming-pine",
+      "name": "The Welcoming Pine, Huangshan",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.12459,
+        118.17035
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          96,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "huangshan-welcoming-pine",
+            "phase": "young"
+          },
+          "caption": "it's a very small tree and it's growing out of a crack in a rock. There's no earth. I asked what it's living on and it didn't want to go into it",
+          "top_m": 57.9,
+          "sources": [
+            "https://www.komoot.com/highlight/5772123 (the pine's place, its age and its two long arms)",
+            "Builder's estimates: its size then; the rocks' shapes; the year"
+          ]
+        },
+        {
+          "from": 1620,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "huangshan-welcoming-pine",
+            "phase": "monks"
+          },
+          "caption": "two monks live next door now. The tree's put an arm out, as if it's saying come in, it's open. It's never been shut",
+          "top_m": 57.9,
+          "sources": [
+            "https://www.komoot.com/highlight/5772123 (the pine's place, its age and its two long arms)",
+            "Builder's estimates: the little hall, the monks and the year"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "huangshan-welcoming-pine",
+            "phase": "guard"
+          },
+          "caption": "the tree's got somebody whose whole job is the tree. They write down how it is, all day long. It's fine. It's always fine. They write down fine",
+          "top_m": 57.9,
+          "sources": [
+            "https://www.komoot.com/highlight/5772123 (the pine's place, its age and its two long arms)",
+            "https://whc.unesco.org/en/list/547",
+            "Builder's estimates: the year; the rail; that there's a keeper is well known, but the page doesn't say it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jianglang-peaks",
+      "outside_city": true,
+      "rank": 2004,
+      "group": "jianglang-peaks",
+      "name": "Mount Jianglang",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.530179,
+        118.565107
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          656,
+          500
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jianglang-peaks",
+            "phase": "quiet"
+          },
+          "caption": "people say they're three brothers. The gap in the middle's so thin that the sky in it's just a line. If you shout up it, it shouts back in somebody else's voice",
+          "top_m": 351.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Jianglang (the three peaks' names; the wingsuit flight of September 2013)",
+            "Builder's estimates: the three shapes and heights over the hill, and the gap; the year"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jianglang-peaks",
+            "phase": "temple"
+          },
+          "caption": "there's a temple underneath. Everybody in it is very calm for people with that over them",
+          "top_m": 351.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Jianglang (the three peaks' names; the wingsuit flight of September 2013)",
+            "Builder's estimates: the temple, its place and its year"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jianglang-peaks",
+            "phase": "wings"
+          },
+          "caption": "somebody in a suit with wings jumped out of a helicopter to fly through the gap. He's done it! I do it nine times a day, and nobody's ever brought a helicopter",
+          "top_m": 351.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Jianglang (the three peaks' names; the wingsuit flight of September 2013)",
+            "https://whc.unesco.org/en/list/1335",
+            "Builder's estimates: the path up the crack; which gap it was"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shilin-stone-forest",
+      "outside_city": true,
+      "rank": 2005,
+      "group": "shilin-stone-forest",
+      "name": "The Stone Forest, Shilin",
+      "category": "Natural landmarks",
+      "anchor": [
+        24.818,
+        103.3237
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          200,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "shilin-stone-forest",
+            "phase": "quiet"
+          },
+          "caption": "it's a forest, only somebody's told it to stand still. It was the bottom of the sea once. I found a shell in a tree. It wasn't a tree",
+          "top_m": 31.8,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Stone_Forest (the limestone; Ashima; the torch festival)",
+            "Builder's estimates: where each stone stands; the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shilin-stone-forest",
+            "phase": "sani"
+          },
+          "caption": "the Sani have lit a big fire and they're dancing round it. One of the stones is a girl called Ashima, and if you call her name she answers. She says Ashima",
+          "top_m": 31.8,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Stone_Forest (the limestone; Ashima; the torch festival)",
+            "Builder's estimates: the fire's place and the year"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shilin-stone-forest",
+            "phase": "pavilion"
+          },
+          "caption": "they've put a little roof on the tallest stone, so that people can sit up there and look at all the other stones",
+          "top_m": 39.1,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Stone_Forest (the limestone; Ashima; the torch festival)",
+            "https://whc.unesco.org/en/list/1248",
+            "Builder's estimates: the pavilion's year, shape and place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sanqingshan-python",
+      "outside_city": true,
+      "rank": 2006,
+      "group": "sanqingshan-python",
+      "name": "The Python, Mount Sanqingshan",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.90882,
+        118.06465
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          302,
+          244
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sanqingshan-python",
+            "phase": "quiet"
+          },
+          "caption": "it's a snake as tall as a church. It's coming out of the ground to see what the noise was. It's been at it for ages and it's only got as far as its neck",
+          "top_m": 156.1,
+          "sources": [
+            "https://www.eastchinatrip.com/?p=191000 (the Python, 128 m high; the plank walk, almost 4 km long)",
+            "Builder's estimates: the shape, and the peaks round it; the year"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanqingshan-python",
+            "phase": "monks"
+          },
+          "caption": "there's a little stone temple, and the people in it never go in a hurry. They've got the right mountain for it",
+          "top_m": 156.1,
+          "sources": [
+            "https://www.eastchinatrip.com/?p=191000 (the Python, 128 m high; the plank walk, almost 4 km long)",
+            "Builder's estimates: the temple, its place and its year"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanqingshan-python",
+            "phase": "walk"
+          },
+          "caption": "they've stuck a path on the outside of the cliff. It's planks. There's a gap between the planks, and the gap's got a mile in it. I'm all right. I'm just saying it for everyone else",
+          "top_m": 156.1,
+          "sources": [
+            "https://www.eastchinatrip.com/?p=191000 (the Python, 128 m high; the plank walk, almost 4 km long)",
+            "https://whc.unesco.org/en/list/1292",
+            "Builder's estimates: the year; where the path runs, which is moved nearer here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuyi-jade-maiden",
+      "outside_city": true,
+      "rank": 2007,
+      "group": "wuyi-jade-maiden",
+      "name": "The Jade Maiden, Wuyi",
+      "category": "Natural landmarks",
+      "anchor": [
+        27.64388,
+        117.95145
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          232,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1800,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "wuyi-jade-maiden",
+            "phase": "coffins"
+          },
+          "caption": "they've put people who died in boats, and they've put the boats up in a crack in the cliff. I don't know how they got them up there. I've had a good look at them, and they're facing out",
+          "top_m": 116.4,
+          "sources": [
+            "https://factsanddetails.com/china/cat15/sub96/entry-6489.html (the peak; the rafts and their poles; the boat coffins, more than 3,800 years old; Zhu Xi)",
+            "Builder's estimates: which crack it was; the raft; the peak's height and shape"
+          ]
+        },
+        {
+          "from": 1184,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wuyi-jade-maiden",
+            "phase": "songs"
+          },
+          "caption": "there's a teacher called Zhu Xi who's written a song for every bend in the river. There are nine bends. He's on a raft doing number two, and nobody's allowed to talk",
+          "top_m": 116.4,
+          "sources": [
+            "https://factsanddetails.com/china/cat15/sub96/entry-6489.html (the peak; the rafts and their poles; the boat coffins, more than 3,800 years old; Zhu Xi)",
+            "Builder's estimates: the year; the house; that he was on this bend"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wuyi-jade-maiden",
+            "phase": "rafts"
+          },
+          "caption": "everybody comes down on bamboo, six to a raft, and a person with a pole tells them what every hill looks like. This one's a lady. That one's a frog. They're all hills, I've checked",
+          "top_m": 116.4,
+          "sources": [
+            "https://factsanddetails.com/china/cat15/sub96/entry-6489.html (the peak; the rafts and their poles; the boat coffins, more than 3,800 years old; Zhu Xi)",
+            "https://whc.unesco.org/en/list/911",
+            "Builder's estimates: the rafts' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lushan-guanyin-bridge",
+      "outside_city": true,
+      "rank": 2008,
+      "group": "lushan-guanyin-bridge",
+      "name": "Guanyin Bridge, Lushan",
+      "category": "Engineering landmarks",
+      "anchor": [
+        29.521467,
+        116.001642
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          92,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lushan-guanyin-bridge",
+            "phase": "new"
+          },
+          "caption": "it's a hundred and seven stones, and every one's got a hook on it that goes into the next one. So nobody can leave. They've cut the date in the bottom, for later",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Guanyin_Bridge (1014, cut in its own stones; 24.45 m long, 4.94 m wide, 10.7 m high, an arch of 10.33 m; 107 blocks)",
+            "Builder's estimates: the blocks' sizes; the banks"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lushan-guanyin-bridge",
+            "phase": "poets"
+          },
+          "caption": "people come and drink from the spring and write a poem about it, and then they've got to have a sit down. There's a little roof for the sit down",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Guanyin_Bridge (1014, cut in its own stones; 24.45 m long, 4.94 m wide, 10.7 m high, an arch of 10.33 m; 107 blocks)",
+            "Builder's estimates: the pavilion and its year; the spring"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lushan-guanyin-bridge",
+            "phase": "old"
+          },
+          "caption": "it's a thousand years old and it's still holding on. Everyone who comes has a little jump on it, to see. I've seen it look at them",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Guanyin_Bridge (1014, cut in its own stones; 24.45 m long, 4.94 m wide, 10.7 m high, an arch of 10.33 m; 107 blocks)",
+            "https://whc.unesco.org/en/list/778",
+            "Builder's estimates: the visitors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nuorilang-falls",
+      "outside_city": true,
+      "rank": 2009,
+      "group": "nuorilang-falls",
+      "name": "Nuorilang Waterfall, Jiuzhaigou",
+      "category": "Natural landmarks",
+      "anchor": [
+        33.251835,
+        104.24384
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          312,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nuorilang-falls",
+            "phase": "quiet"
+          },
+          "caption": "the water's made this step by itself, out of bits it brought with it. It did it so it'd have something to jump off. I know just how it feels",
+          "top_m": 40.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nuorilang_Waterfall (24.5 m high; the earthquake of 2017, and how it had mended by August 2019)",
+            "https://aroundus.com/p/174811338-nuo-ri-lang-pu-bu (the place; 270 m wide)",
+            "Builder's estimates: the edge's shape and where it's dry; the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nuorilang-falls",
+            "phase": "mill"
+          },
+          "caption": "there are little houses standing in the stream with wheels in them, and the wheels have got prayers in. So the river says them all night and everyone else can go to bed",
+          "top_m": 40.9,
+          "sources": [
+            "https://whc.unesco.org/en/list/637",
+            "Builder's estimates: the prayer mills' and flags' places and the year"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nuorilang-falls",
+            "phase": "mended"
+          },
+          "caption": "there was an earthquake, and a piece of it fell off and all the water went out through the hole. They mended the hole, ever so gently, with the same sort of stuff. And the water came back! It must have been waiting round the corner",
+          "top_m": 40.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nuorilang_Waterfall (24.5 m high; the earthquake of 2017, and how it had mended by August 2019)",
+            "https://aroundus.com/p/174811338-nuo-ri-lang-pu-bu (the place; 270 m wide)",
+            "Builder's estimates: the walk's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fanjingshan-golden-summit",
+      "outside_city": true,
+      "rank": 2010,
+      "group": "fanjingshan-golden-summit",
+      "name": "The Golden Summit, Fanjingshan",
+      "category": "Religious buildings",
+      "anchor": [
+        27.90997,
+        108.69175
+      ],
+      "yaw_deg": 16,
+      "footprint": {
+        "rect": [
+          250,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "fanjingshan-golden-summit",
+            "phase": "quiet"
+          },
+          "caption": "it's a rock like a thumb, and somebody's split it down the middle. It's all flat bits in a pile. I sat on the top bit very, very carefully",
+          "top_m": 94.0,
+          "sources": [
+            "https://www.amusingplanet.com/2019/04/the-temples-of-mount-fanjing.html?m=0 (the rock, nearly 100 m high)",
+            "Builder's estimates: the rock's shape; the year"
+          ]
+        },
+        {
+          "from": 1410,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fanjingshan-golden-summit",
+            "phase": "halls"
+          },
+          "caption": "there's a temple on each half. One's for now and one's for later, and there's a bridge in between that takes about four steps. They carried every bit of it up there on their backs",
+          "top_m": 101.0,
+          "sources": [
+            "https://www.chinadiscovery.com/guizhou/fanjingshan/fanjingshan-temple.html (the two halls, 5.4 by 5.55 m; the Yongle years; the iron tiles, the chains and the bridge)",
+            "Builder's estimates: the year within the Yongle years; the halls' look"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fanjingshan-golden-summit",
+            "phase": "now"
+          },
+          "caption": "it's all been built again, with an iron roof, since the other sort kept leaving. You've got to hold on to a chain and go up sideways. And when you get to the top there's a sign that says please don't stay long",
+          "top_m": 101.0,
+          "sources": [
+            "https://www.chinadiscovery.com/guizhou/fanjingshan/fanjingshan-temple.html (the two halls, 5.4 by 5.55 m; the Yongle years; the iron tiles, the chains and the bridge)",
+            "https://www.amusingplanet.com/2019/04/the-temples-of-mount-fanjing.html?m=0 (the rock, nearly 100 m high)",
+            "https://whc.unesco.org/en/list/1559",
+            "Builder's estimates: that this is the year these two halls were rebuilt; the sign; the ribbons"
+          ]
+        }
+      ]
     }
   ]
 }

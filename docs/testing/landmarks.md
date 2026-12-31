@@ -662,6 +662,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1592 | Studenica Monastery, 43.486537, 20.531653 | From 1200 a white church with a red dome inside a round wall. From 1350 a small second church. From 1776 longer lodgings. |
 | 1593 | Gračanica Monastery, 42.598456, 21.193446 | From 1350 a church of striped stone and brick with five domes. From 1450 a lower porch in front. |
 | 2001 | Grand Mosque of Bursa, 40.18392, 29.061882 | From 1450 a long stone mosque with four rows of five grey domes, one of them pale glass, and two minarets. At 1857 most of the domes are gone. From 1900 they are back. |
+| 2002 | The Bailong Elevator, Wulingyuan, 29.351324, 110.461335 | Tall thin pillars at every stop. At 2026 three steel frames with glass cars on the cliff. |
+| 2003 | The Welcoming Pine, Huangshan, 30.12459, 118.17035 | From 1350 a small pine on a rock. From 1655 a bigger one and a small hall. From 1991 a rail and a crowd. |
+| 2004 | Mount Jianglang, 28.530179, 118.565107 | Three red pillars on a green hill at every stop. From 1026 a temple below. At 2026 a red figure in the air. |
+| 2005 | The Stone Forest, Shilin, 24.818, 103.3237 | Grey stones at every stop. From 1526 a fire with a ring of people. From 1974 a pavilion on the tallest stone. |
+| 2006 | The Python, Mount Sanqingshan, 28.90882, 118.06465 | A tall bent pillar at every stop. From 1450 a grey stone temple. At 2026 a plank walk on the cliff at its side instead. |
+| 2007 | The Jade Maiden, Wuyi, 27.64388, 117.95145 | A tall rock with trees on its head, by a river. Before 1200 dark holes with boats in them. From 1200 one raft and a hall. At 2026 five rafts. |
+| 2008 | Guanyin Bridge, Lushan, 29.521467, 116.001642 | From 1026 a stone arch between two banks. From 1526 a small pavilion beside it. |
+| 2009 | Nuorilang Waterfall, Jiuzhaigou, 33.251835, 104.24384 | A wide low waterfall at every stop. From 1526 wooden mills and flags. At 2026 a plank walk with people. |
+| 2010 | The Golden Summit, Fanjingshan, 27.90997, 108.69175 | A split rock at every stop. From 1450 a hall on each half and a bridge. From 1900 red ribbons and people. |
 | 1594 | Svetitskhoveli Cathedral, 41.842446, 44.72101 | At 520 to 940 a plain long church. At 1200 and 1350 a great church with a very tall pointed dome. At 1450 to 1655 no dome. From 1728 a shorter dome, and from 1820 a wall with eight towers. |
 | 1595 | Jvari Monastery, 41.838402, 44.733382 | At 640 to 1200 a stone church with an eight-sided dome on a hill over two rivers, and a small one beside it. From 1350 the small one is broken. |
 | 1596 | Gelati Monastery, 42.29466, 42.768046 | At 1200 one big church with a green roof and a long school. From 1350 three more small buildings. From 1776 to 1991 the school has no roof. |

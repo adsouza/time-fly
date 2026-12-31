@@ -1591,6 +1591,12 @@ Carlsbad Caverns and Mammoth Cave. The ones in the Americas are in `world/hollow
 The models are in
 [`world/crags/`](../../crates/timefly_landmarks_southeast_asia/src/world/crags/mod.rs).
 
+**China's mountains (ranks 2002 to 2010)** is the fifty-ninth group: The Bailong Elevator at Wulingyuan, the Welcoming
+Pine on Huangshan, Mount Jianglang's three peaks, the Stone Forest at Shilin, the Python on Sanqingshan, the Jade
+Maiden at Wuyi, Guanyin Bridge at the foot of Lushan, Nuorilang Waterfall at Jiuzhaigou and the Golden Summit of
+Fanjingshan. They stand where the open map puts them. The models are in
+[`world/misty/`](../../crates/timefly_landmarks_east_asia/src/world/china/misty/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

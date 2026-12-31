@@ -2271,6 +2271,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The earthquake's two last domes and the broken minarets stand in guessed places.
 * The green mosque, the bazaar inns and Cumalıkızık village aren't modelled yet.
 
+### The Bailong Elevator, Wulingyuan (rank 2002)
+
+* Where the pillars stand and how high they are are guesses, and so are the frames, the cars and the halls. The 326 m, and the 154 m of it inside the rock, are real.
+
+### The Welcoming Pine, Huangshan (rank 2003)
+
+* The pine's height at each date, the rocks and the monks' hall (1620) are guesses. So is the year of its keeper (1981).
+
+### Mount Jianglang (rank 2004)
+
+* The peaks' heights over the hill, their shapes and the gap are guesses. So are the temple's place and year (900), and which gap was flown through.
+
+### The Stone Forest, Shilin (rank 2005)
+
+* Where each stone stands is a guess. So are the years 1500 and 1955, and the pavilion's shape.
+
+### The Python, Mount Sanqingshan (rank 2006)
+
+* The shape is a guess; the 128 m are real. The plank walk is moved nearer to the Python than it is. The years 1450 and 2008 are guesses.
+
+### The Jade Maiden, Wuyi (rank 2007)
+
+* The peak's height (112 m) and shape are guesses, and so is the crack with the boat coffins, which are in several cliffs along the river.
+
+### Guanyin Bridge, Lushan (rank 2008)
+
+* The banks, the pavilion and its year (1500) are guesses. The length, width, height and span are real.
+
+### Nuorilang Waterfall, Jiuzhaigou (rank 2009)
+
+* The edge's shape, where it is dry, the prayer mills and the walk are guesses. The gap that the earthquake of 2017 made isn't drawn, because it falls between two dates of the game.
+
+### The Golden Summit, Fanjingshan (rank 2010)
+
+* The rock's shape and the halls' look are guesses. That the halls were rebuilt in 1896 is one too: that is the year when the mountain's temples were rebuilt for the fifth time.
+
 ### Safranbolu (rank 1583)
 
 * The houses round the mosque are typical ones in guessed places, not the real houses.
