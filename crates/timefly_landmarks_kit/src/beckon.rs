@@ -161,8 +161,8 @@ impl Beckoner {
             ways,
             over: over(full),
             lamps: full.lamps.clone(),
-            // Only a mine has rooms where daylight dies away.
-            sign: if full.dusk.is_some() {
+            // Only a mine and a tomb have rooms where daylight dies away.
+            sign: if full.dusk.is_some() && !full.tomb {
                 Sign::Spade
             } else {
                 Sign::Eye

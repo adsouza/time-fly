@@ -65,9 +65,14 @@ pub(super) fn abbey(p: &Monastery, lod: Lod) -> Option<Model> {
     sacred::abbey(p, lod)
 }
 
-/// The mouth of the mine at `site` in model space, if it is one.
+/// The mouth of the mine or the tomb at `site` in model space, if it is one.
 pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
-    mines::mouth(site)
+    mines::mouth(site).or_else(|| africa::mouth(site))
+}
+
+/// Whether `site` is a mine with a way in.
+pub(super) fn is_mine(site: &str) -> bool {
+    mines::mouth(site).is_some()
 }
 
 /// Whether the mapped railway edge from `a` to `b` (latitude, longitude) lies in a mine, across its

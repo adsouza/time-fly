@@ -3414,6 +3414,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The Totally Kid Carousel: the number of beasts (36), a different child's drawing for each, the drawing over it and the name in the floor under it are as written. Only some of the beasts are named anywhere: the yellow horse with spiders, the spider on its web, the deer with teeth, the octopus, the chihuahua, the elephant and a few more. The rest, all their colours, their order and the small pictures are made up. The names in the floor can't be read. The ride stands still.
 * People walk, run and play all year, and the pool is open all year.
 
+### Tomb of Nefertari, Valley of the Queens (rank 2259)
+
+* The rooms' sizes and what is painted where follow the Getty Conservation Institute's *House of Eternity*. The ceilings' heights and the slope of both stairs are guesses.
+* It starts in 1255 BCE, about when she died. It is gone from 1070 BCE, a stand-in for an undated robbery.
+* The pictures are drawn anew. Each shows who stands on that wall and in what order, but poses, dress and colors are simplified. The columns of signs are her names and set phrases, repeated.
+* Eight drawings serve the sixteen faces of the pillars, so some faces are alike that differ in the tomb.
+* The bare patches of 1904 are scattered at random, most of them low, where the salt did most harm.
+* The court before the door, the heaps, the lamps, the queen's goods and the boards of today are guesses. Every room is lit, so that the pictures can be seen.
+* The hills round the valley are 160 rounded knobs fitted to the Copernicus 30 m survey, raised to stand on the game's own ground, which is some 50 m too high there. The game's coarse map drew the valley nearly flat.
+* OpenStreetMap maps the whole valley as a cemetery. The game paints a cemetery as a lawn with rows of headstones, so it leaves that one out.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
