@@ -813,6 +813,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1747 | New Castle, Bad Muskau, 51.547656, 14.723061 | From 1655 a plain yellow castle on three sides of a court. From 1900 many carved gables. From 1950 bare walls. Today raspberry red. |
 | 1748 | Frohnau Hammer Mill, 50.581661, 12.995339 | From 1728 a mill with a water wheel, three hammers and a half-timbered house beside it. From 1929 a garden with trees. |
 | 1749 | Church Hall, Herrnhut, 51.016092, 14.74505 | From 1776 a big white hall with a small bell turret and two side wings. At 1950 bare walls. |
+| 1750 | Würzburg Residence, 49.792798, 9.938752 | At 1776 a wide sand-coloured palace with four courts and an iron fence across the front. From 1900 a fountain instead of the fence. At 1950 walls without roofs. From 1974 slate roofs again. |
+| 1751 | Old Town Hall, Bamberg, 49.891573, 10.88684 | From 1526 a hall and a gate tower on an island in the river, white with red timbers. From 1776 painted, with a timber house over the water in front. |
+| 1752 | Stone Bridge, Regensburg, 49.022631, 12.097133 | At 1200 a long bridge of many arches. At 1350 three towers. At 1655 a wooden part in it. At 1820 one tower. At 1950 planks over two gaps. From 1974 whole. |
+| 1753 | Margravial Opera House, Bayreuth, 49.944339, 11.578674 | From 1776 a stone front with four tall columns and eight figures on the roof, and a long slate roof behind. |
+| 1754 | Wieskirche, Steingaden, 47.680581, 10.900534 | From 1776 an oval white church with a red roof and a green-capped tower, alone in the meadows. |
+| 1755 | Water Towers, Augsburg, 48.359926, 10.903383 | At 1450 a wooden tower by a gate, with a trough on posts. At 1526 two towers. At 1655 three. From 1820 taller ones with rails round their tops, and a brick bridge of double arches. |
+| 1756 | Hercules, Kassel, 51.316103, 9.393207 | From 1728 a green giant on a pyramid on an eight-sided castle, and stairs of falling water down the hill. |
+| 1757 | Völklingen Ironworks, 49.24899, 6.843947 | At 1900 two small furnaces with smoke. From 1929 six in a row, with eighteen tall stoves and chimneys, all smoking. From 1991 no smoke. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

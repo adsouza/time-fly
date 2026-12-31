@@ -1512,6 +1512,11 @@ Synagogue of Erfurt, the volcano at Wörlitz, the New Castle of Bad Muskau, the 
 Herrnhut. The models are in
 [`world/elbe/`](../../crates/timefly_landmarks_frangistan/src/world/elbe/mod.rs).
 
+**Southern Germany and the Saar (ranks 1750 to 1757)** is the forty-ninth group: the Würzburg Residence, the Old Town Hall
+of Bamberg, the Stone Bridge of Regensburg, the Margravial Opera House at Bayreuth, the Wieskirche, the water towers of
+Augsburg, the Hercules at Kassel and the Völklingen Ironworks. The models are in
+[`world/danube/`](../../crates/timefly_landmarks_frangistan/src/world/danube/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
 (owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of
