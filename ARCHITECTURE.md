@@ -779,8 +779,8 @@ argv and the query string into one `LaunchArgs`.
 The page counts how it is played in GoatCounter (`packaging/web/usage.js`), on the published site
 only and each thing once a visit: the page is opened, the globe is up (`showGlobe` in
 `web_startup.js`), the player's first input, the minutes they have played, and, from the game
-(`usage`), their first dive, each date they fly in a region at, and each landmark and animal the
-tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
+(`usage`), their first dive, each date they fly in a region at, and each landmark and kind of
+animal, vehicle and natural phenomenon the tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
 The packaged desktop game (`TIMEFLY_COUNT_USAGE` at build time) sends the same counts itself
 (`usage::native`), and only after the player has answered `ui::count_question` at the first launch;
 the player's username and hostname go along only if they said so.
