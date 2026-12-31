@@ -8,13 +8,13 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec2;
 use timefly_core::flight::chase::orbit_elevation_deg;
 use timefly_core::flight::dive::{
-    Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, Swap, Swim, TIGHTEST, Water,
-    downstream, nearest_water, swim, swim_wish, wet_share,
+    Column, Dive, DiveInputs, SURFACE_CLEARANCE_M, Swap, Swim, TIGHTEST, Water, carry,
+    nearest_water, swim, swim_wish, wet_share,
 };
 
 use super::chase::look_up_rig;
 use super::*;
-use crate::application::dive::{Barred, ClearPools, DiveState, WaterHere, Waters};
+use crate::application::dive::{Barred, ClearPools, DiveState, RiverFlow, WaterHere, Waters};
 use crate::application::flight::look_step;
 use crate::application::placement::FlyPlacements;
 use crate::application::view::{BedObstacles, Canals, CloudDensity, IceFloes};
@@ -46,31 +46,12 @@ const ON_WATER_SLACK_M: f64 = 0.06;
 const HOVER_MAX: f32 = 0.05;
 /// The nymph this close (m) under its ceiling is at the surface.
 const AT_SURFACE_M: f64 = 0.04;
-/// The river's way is read again after this much swimming (m).
-const DRIFT_EVERY_M: f64 = 6.0;
 
 /// After a journey through time the nymph's water is looked for this far (m) from the middle of
 /// its new region...
 const ARRIVE_WITHIN_M: f64 = 140_000.0;
 /// ...and this far from where it was put if sea ice turns out to cover that.
 const CLEAR_OF_ICE_WITHIN_M: f64 = 3_000.0;
-
-/// The current that carries the nymph, read again now and then.
-#[derive(Clone, Copy, Debug, Default)]
-pub(super) struct Drift {
-    read_at: Option<DVec2>,
-    way: DVec2,
-}
-
-impl Drift {
-    fn mps(&mut self, waters: &Waters, p: DVec2) -> DVec2 {
-        if self.read_at.is_none_or(|at| at.distance(p) > DRIFT_EVERY_M) {
-            self.read_at = Some(p);
-            self.way = downstream(p, |q| waters.river_level_m(q)).unwrap_or_default();
-        }
-        self.way * DRIFT_MPS
-    }
-}
 
 /// What the dive reads of the world and what it may change besides the fly.
 #[derive(SystemParam)]
@@ -83,6 +64,7 @@ pub(super) struct DiveWorld<'w> {
     floes: Option<Res<'w, IceFloes>>,
     canals: Option<Res<'w, Canals>>,
     clear: Option<Res<'w, ClearPools>>,
+    river: Option<Res<'w, RiverFlow>>,
     placements: Option<Res<'w, FlyPlacements>>,
     limits: ResMut<'w, ThrottleLimits>,
     cloud: Option<ResMut<'w, CloudDensity>>,
@@ -184,14 +166,12 @@ pub(super) fn step_dive(
     mut world: DiveWorld,
     mut state: ResMut<DiveState>,
     mut fly: ResMut<FlyState>,
-    mut drift: Local<Drift>,
     mut placed: Local<u32>,
 ) {
     let placements = world.placements.as_deref().map_or(0, |p| p.count());
     let moved = std::mem::replace(&mut *placed, placements) != placements;
     let phase = world.nav.as_ref().map(|n| n.phase);
     if state.submerged() && matches!(phase, Some(NavPhase::ChangingSnapshot { .. })) {
-        *drift = Drift::default();
         travel(&mut world, &mut state, &mut fly, moved);
         return;
     }
@@ -205,7 +185,6 @@ pub(super) fn step_dive(
     let waters = Waters::new(&region.grid, world.floes.as_deref(), p.xz())
         .with_canals(world.canals.as_deref());
     if moved {
-        *drift = Drift::default();
         state.set_if_neq(put_under(&waters, p).unwrap_or_default());
         return;
     }
@@ -248,7 +227,6 @@ pub(super) fn step_dive(
     };
     match swap {
         Some(Swap::ToWater) => {
-            *drift = Drift::default();
             next.swim = Swim::default();
             if let Some(w) = here {
                 fly.pos_m.y = (w.ceiling_m() - SWAP_PAST_M).max(w.floor_m());
@@ -289,17 +267,27 @@ pub(super) fn step_dive(
         let near = world.near.as_deref().map_or(&[][..], |n| &n.0);
         let on_bed = world.on_bed.as_deref().map_or(&[][..], |n| &n.0);
         let obstacles = [near, on_bed].concat();
+        let river = (world.river.as_ref()).map_or(DVec2::ZERO, |r| r.0.as_dvec2());
+        let carried = waters
+            .column(from.xz())
+            .filter(|_| !dive.closing())
+            .map_or(DVec2::ZERO, |w| carry(river, from.y, &w));
         let (at, motion) = swim(
             from,
             next.swim,
             wish,
-            drift.mps(&waters, from.xz()),
+            carried,
             dt_s,
             |q| waters.swum(q),
             &obstacles,
         );
         next.swim = motion;
-        next.barred = waters.barred(at.xz(), wish);
+        // A river that holds it at a brink is told of too; only its own swimming takes it ashore.
+        let swept = || {
+            let bar = waters.barred(at.xz(), DVec3::new(carried.x, 0.0, carried.y));
+            bar.filter(|b| *b == Barred::Fall)
+        };
+        next.barred = waters.barred(at.xz(), wish).or_else(swept);
         let swum = FlyState {
             pos_m: at,
             yaw,
