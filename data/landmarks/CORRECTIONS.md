@@ -3057,6 +3057,86 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The hall stands for the German one of the Moravian settlements. What stood of it in 1945 is a guess, and so is the shape of its roof before.
 * The burial ground on the hill isn't modelled. The fly can't go in.
 
+### Puebla Cathedral (rank 1892)
+
+* The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.
+
+### Basilica of Guanajuato (rank 1893)
+
+* The colours, the heights and the year 1779 for the clock and the carved tower together are guesses. The carving is only blocks.
+
+### Morelia Cathedral (rank 1894)
+
+* At 1660 it's drawn some decades further on than it can have been. The towers' floors and the heights but the towers' are guesses. The fence and the trees are drawn from 1744, but came later.
+
+### Zacatecas Cathedral (rank 1895)
+
+* The carving's pattern isn't the real one: it's blocks, figures and a round window. The dome was put up again later, and it's drawn at both dates as it is now. The heights are guesses.
+
+### Aqueduct of Querétaro (rank 1896)
+
+* It's drawn straight, though both ends bend. All 74 arches are the same width. The game's ground is smoother than the real valley, so the piers' heights differ. The story of the nun is only a story.
+
+### Land Gate, Campeche (rank 1897)
+
+* Only the wall by the gate and one corner fort are drawn, not all 2,560 m. The heights, the guns, the watch boxes and which part near here was pulled down are guesses.
+
+### Plaza Zaragoza, Tlacotalpan (rank 1898)
+
+* The two churches stand on their mapped outlines. Their colours and heights, the bandstand's spot and date, the palms and the houses with leaf roofs are guesses.
+
+### Parroquia, San Miguel de Allende (rank 1899)
+
+* What the front of 1709 looked like is a guess. So are the heights and how many floors each pink tower has. The front took from 1880 to 1890, and it's drawn at the end of that.
+
+### Mission of Jalpan (rank 1900)
+
+* It stands for all five missions of the Sierra Gorda. The carving's pattern, the colours, the heights and the yard's wall are guesses, and so is how faded it was. The mending took from the 1980s to 2002, and it's drawn as done in 1991.
+
+### Friary of Huejotzingo (rank 1901)
+
+* It stands for all the monasteries round Popocatépetl. The yard is drawn larger than what's left of it, with a guess at where the gate and the corner chapels stood. The walls' colours and the heights are guesses too.
+
+### Manaca Iznaga (rank 1902)
+
+* It stands for Trinidad and the Valley of the Sugar Mills. Books give 1816, 1820 and 1830 for the tower. Where the house, the slaves' huts and the boiling house stood, and their size, are guesses. When the bell came down is one too.
+
+### Morro of Santiago de Cuba (rank 1903)
+
+* The rock is a plain round headland, not the real cliff, and it's part of the model. There are three terraces below the top, and their size is a guess. How much stood in 1638 and how much fell in 1662 are guesses. The mending took most of the 1960s, and it's drawn at 1961.
+
+### Parque José Martí, Cienfuegos (rank 1904)
+
+* The cathedral, the theatre, the arch and Ferrer's palace stand on their mapped places, but their heights and colours are guesses. The statue is drawn from 1902 and came in 1906. The first bandstand's looks are a guess.
+
+### San Juan de Dios, Camagüey (rank 1905)
+
+* Which end the church is at is a guess. So are the first front, the tower's height and the arches of the yard. The clay jars stand where there was room.
+
+### Cafetal La Isabelica (rank 1906)
+
+* It stands for 171 coffee farms. The year 1810 is a guess, and so are the number and size of the drying floors and where the slaves' huts stood. Why the house has a ditch isn't known; what the fly says is the fly's idea.
+
+### Mogote, Viñales (rank 1907)
+
+* The hill has about the right height but not the real shape, and which way the painting faces is a guess. The painting is much simpler than the real one. It was painted from 1961 on and took four years.
+
+### Cathedral of Santo Domingo (rank 1908)
+
+* The chapels along the sides are drawn from the start, but most came later. How far the bell tower got by 1547 is a guess. The story of the guards is only a story. The heights but the vault's are guesses.
+
+### El Morro, San Juan (rank 1909)
+
+* The outline is the mapped one. How it's cut into three big steps is a guess, since the real fort has six floors. The rock and the grass slope are part of the model. How much stood in 1539 is a guess. The first lighthouse's looks are one too.
+
+### Customs House, Portobelo (rank 1910)
+
+* Books give 1630 to 1638 for it. How much was left after 1882 is a guess. The colours have changed more than once. It was mended again from 2020 to 2023, which isn't a stage of its own.
+
+### San Lorenzo, Chagres (rank 1911)
+
+* It stands for the whole road across the isthmus. The wooden fort is drawn on the later one's outline. Which walls are from the 1680s and which came after 1740 isn't told apart. The years 1686 and 1821 are guesses. The cliff is only as high as the game's ground.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

@@ -1,0 +1,9 @@
+[{"id": "guanajuato", "center": [21.0165, -101.2534], "half_width_m": 5000, "sheds": true, "models": ["guanajuato-basilica"]},
+ {"id": "morelia", "center": [19.7023, -101.1923], "half_width_m": 5000, "sheds": true, "models": ["morelia-cathedral"]},
+ {"id": "zacatecas", "center": [22.7756, -102.5721], "half_width_m": 5000, "sheds": true, "models": ["zacatecas-cathedral"]},
+ {"id": "queretaro", "center": [20.5954, -100.3741], "half_width_m": 5000, "sheds": true, "models": ["queretaro-aqueduct"]},
+ {"id": "campeche", "center": [19.8414, -90.536], "half_width_m": 5000, "sheds": true, "models": ["campeche-land-gate"]},
+ {"id": "tlacotalpan", "center": [18.6123, -95.6613], "half_width_m": 5000, "sheds": true, "models": ["tlacotalpan-churches"]},
+ {"id": "san-miguel", "center": [20.9134, -100.7438], "half_width_m": 5000, "sheds": true, "models": ["san-miguel-parroquia"]},
+ {"id": "jalpan", "center": [21.2167, -99.4739], "half_width_m": 5000, "sheds": true, "models": ["jalpan-mission"]},
+ {"id": "huejotzingo", "center": [19.1588, -98.4047], "half_width_m": 5000, "sheds": true, "models": ["huejotzingo-friary"]}]

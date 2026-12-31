@@ -813,6 +813,26 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1747 | New Castle, Bad Muskau, 51.547656, 14.723061 | From 1655 a plain yellow castle on three sides of a court. From 1900 many carved gables. From 1950 bare walls. Today raspberry red. |
 | 1748 | Frohnau Hammer Mill, 50.581661, 12.995339 | From 1728 a mill with a water wheel, three hammers and a half-timbered house beside it. From 1929 a garden with trees. |
 | 1749 | Church Hall, Herrnhut, 51.016092, 14.74505 | From 1776 a big white hall with a small bell turret and two side wings. At 1950 bare walls. |
+| 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
+| 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
+| 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |
+| 1895 | Zacatecas Cathedral, 22.775583, -102.572146 | From 1776 a pink church with one tower and a front with carving all over it. From 1929 two towers and a clock. |
+| 1896 | Aqueduct of Querétaro, 20.595387, -100.374136 | From 1776 a very long line of tall pink arches with water along the top. |
+| 1897 | Land Gate, Campeche, 19.841363, -90.536032 | From 1776 a wall with teeth, a white gatehouse with a bell, and a pointed fort at the end. From 1900 the wall stops short on one side. |
+| 1898 | Plaza Zaragoza, Tlacotalpan, 18.612275, -95.661327 | At 1820 one coral-coloured church, palms and huts. From 1857 a white and blue church too, and a bandstand in a white square. |
+| 1899 | Parroquia, San Miguel de Allende, 20.913352, -100.743762 | At 1728 a plain church with one tower. At 1776 to 1857 two. From 1900 a pink front with pointed arches and a spire in the middle. |
+| 1900 | Mission of Jalpan, 21.216704, -99.473923 | From 1776 an ochre and yellow church with a crowded front and a yard, faded at first. From 1991 bright, with a clock. |
+| 1901 | Friary of Huejotzingo, 19.158812, -98.404725 | From 1600 a white church like a fort, a huge yard with a chapel in each corner, and a crowd. From 2026 red walls and trees. |
+| 1902 | Manaca Iznaga, 21.8517, -79.898494 | From 1820 a tall thin tower in seven steps, a house with arches, a row of huts and sugar cane. From 1900 the tower, the house and palms. |
+| 1903 | Morro of Santiago de Cuba, 19.968519, -75.870188 | At 1655 a fort on a headland with one terrace below it. At 1728 to 1950 three terraces down the cliff with guns. From 1974 the same with a flag and visitors. |
+| 1904 | Parque José Martí, Cienfuegos, 22.145993, -80.453058 | From 1900 a long garden with palms and a church with two unequal towers. At 1929 and later also a white arch, a statue, a red bandstand and a house with a blue tower. |
+| 1905 | San Juan de Dios, Camagüey, 21.375997, -77.917645 | At 1776 and 1820 a yellow hospital round a yard with a small bell wall. From 1857 a tower over the church door. Fat clay jars. |
+| 1906 | Cafetal La Isabelica, 20.005708, -75.617899 | At 1820 and 1857 a stone house with a bridge, and drying floors with red and brown coffee. At 1900 to 1950 burnt walls. From 1974 the house again, and empty floors. |
+| 1907 | Mogote, Viñales, 22.6194, -83.7433 | From 1820 a hill with straight sides, red fields and pointed barns. From 1974 a painting with two dinosaurs and a snail on it. |
+| 1908 | Cathedral of Santo Domingo, 18.472995, -69.883972 | From 1600 a long gold-coloured church with two arches side by side in front and a stump for a tower. At 1600 tents and a flag. From 1900 a statue and trees in the square. |
+| 1909 | El Morro, San Juan, 18.470864, -66.124286 | At 1600 to 1776 one round tower and a row of guns. At 1820 a fort in three big steps. From 1857 a thin lighthouse on it. From 1929 a square brick one, and kites over the grass. |
+| 1910 | Customs House, Portobelo, 9.554016, -79.655822 | At 1655 to 1857 a white house on arches, heaps of silver, tents and mules. At 1900 to 1991 bare walls with trees. From 2026 a pink house and three guns. |
+| 1911 | San Lorenzo, Chagres, 9.322611, -80.002575 | At 1655 a fort of posts with leaf roofs. At 1728 to 1820 stone walls, a ditch and a bridge. From 1857 the same walls grey and broken. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

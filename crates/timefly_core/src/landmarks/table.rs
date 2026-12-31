@@ -127,6 +127,8 @@ use std::sync::LazyLock;
 /// The Rhineland: 1715–1726.
 /// Northern Germany: 1727–1737.
 /// Central and eastern Germany: 1738–1749.
+/// Colonial Mexico: 1892–1901.
+/// Cuba and the Spanish Caribbean: 1902–1911.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
