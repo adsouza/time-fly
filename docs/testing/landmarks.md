@@ -894,6 +894,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1970 | Eel Traps, Budj Bim, -38.066968, 141.827362 | From 4600 BCE two ponds, two channels with baskets and round houses. At 1974 and 1991 dry ground with sheep and a fence. At 2026 the water is back. |
 | 1971 | Murujuga, -20.586, 116.8 | From 5000 BCE red heaps of blocks and small fires. Only at 2026 a raised path. |
 | 1972 | The Beach, Bikini Atoll, 11.624718, 165.546826 | At 1900 and 1929 thatched houses, a church and canoes. At 1950 posts and a bare floor. At 1974 rows of new houses and palms. At 1991 the houses are empty. At 2026 a long house, a boat and a few people. |
+| 1973 | The Big Tree, Victoria Falls, -17.91233, 25.84117 | At 1026 to 1450 a small fat tree. From 1526 a bigger one with elephants. From 1857 a wagon and tents. From 1974 a fence. |
+| 1974 | The Walk to the Devil's Throat, Iguazú, -25.69579, -54.437777 | At 1974 a pale walkway on legs. At 1991 broken pieces and rowing boats. At 2026 a steel walkway with a big balcony. |
+| 1975 | Hotel das Cataratas, -25.684108, -54.43865 | At 1974 a pink hotel with one wing. From 1991 with two wings and a pool. |
+| 1976 | Jimmie Angel's Plane, Auyán-tepui, 5.94, -62.545 | At 1526 to 1929 rocks and red plants. At 1950 a silver plane with its nose down. From 1974 two ruts. |
+| 1977 | Yosemite Valley Chapel, 37.74101, -119.59162 | From 1929 a brown chapel with a point, and planks beside it. From 1974 it stands higher and the planks are gone. |
+| 1978 | The Three Sisters, Katoomba, -33.73562, 150.31469 | From 8000 BCE three pillars at the end of a cliff. From 1950 a small bridge, a look-out and people. |
+| 1979 | Perito Moreno's Ice Bridge, -50.469, -73.033 | From 1929 to 1974 a wall of ice with a tunnel by the shore. At 1991 a gap and loose ice. At 2026 the tunnel again, and three balconies. |
+| 1980 | Sermermiut, Ilulissat Icefjord, 69.2035, -51.123 | From 2300 BCE three tents. From 600 BCE two tents and a bear. From 1200 turf houses, dogs and kayaks. At 1857 bumps. At 2026 a path of planks. |
+| 1981 | Petit Piton, 13.833972, -61.063918 | A steep green mountain in the sea at every stop. At 1900 a flag on top. At 2026 a yellow rope. |
+| 1982 | Gros Piton, 13.81, -61.0656 | A wide green mountain in the sea at every stop. At 1820 two huts halfway up. At 2026 people and a flag on top. |
+| 1983 | The Janelão Cave, Peruaçu, -15.1167, -44.2414 | From 9000 BCE a cave with a hole in its roof, and people by a wall with stripes. From 1000 BCE nobody. At 2026 a path with rails. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

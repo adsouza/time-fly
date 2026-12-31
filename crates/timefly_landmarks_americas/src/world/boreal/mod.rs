@@ -39,7 +39,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// A fir: a thin trunk and three skirts.
-fn fir(s: &mut Site, p: Vec2, lo: f32, h: f32) {
+pub(super) fn fir(s: &mut Site, p: Vec2, lo: f32, h: f32) {
     let c = [48, 82, 62];
     let r = 0.2 * h;
     s.post(OAK, p, &[(0.05 * h, lo), (0.04 * h, lo + 0.3 * h)], 5);

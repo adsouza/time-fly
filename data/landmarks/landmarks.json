@@ -212956,6 +212956,864 @@
           ]
         }
       ]
+    },
+    {
+      "id": "victoria-falls-big-tree",
+      "outside_city": true,
+      "rank": 1973,
+      "group": "victoria-falls-big-tree",
+      "name": "The Big Tree, Victoria Falls",
+      "category": "Natural landmarks",
+      "anchor": [
+        -17.91233,
+        25.84117
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          58,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "victoria-falls-big-tree",
+            "phase": "young"
+          },
+          "caption": "it's a fat little tree and nobody's looking at it. It's got a big day coming in about eight hundred years",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Tree_at_Victoria_Falls (24 m tall and 22.4 m round; perhaps 2,000 years old, or three trees grown together; the fence against people who carve their names)",
+            "Builder's estimates: how old and how big it was; nobody can count its rings"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "victoria-falls-big-tree",
+            "phase": "grown"
+          },
+          "caption": "it's full of water, like a bottle, and the elephants know. One of them's having a scratch",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Tree_at_Victoria_Falls (24 m tall and 22.4 m round; perhaps 2,000 years old, or three trees grown together; the fence against people who carve their names)",
+            "Builder's estimates: its size then; the elephants; the year"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "victoria-falls-big-tree",
+            "phase": "camp"
+          },
+          "caption": "people have come in a wagon to see the waterfall, and they've stopped under here, because it's the only thing for miles you can say meet me by",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Tree_at_Victoria_Falls (24 m tall and 22.4 m round; perhaps 2,000 years old, or three trees grown together; the fence against people who carve their names)",
+            "https://zambezitraveller.blogspot.com/2014/04/the-victoria-falls-big-tree.html (the camps of Chapman, Baines, Westbeach and Holub; Baines's painting of 1863; the fence)",
+            "Builder's estimates: the wagon and the tents"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "victoria-falls-big-tree",
+            "phase": "fence"
+          },
+          "caption": "they've put a fence round it, because people kept writing their names on it. So the tree's in a cage and the people aren't",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Tree_at_Victoria_Falls (24 m tall and 22.4 m round; perhaps 2,000 years old, or three trees grown together; the fence against people who carve their names)",
+            "https://zambezitraveller.blogspot.com/2014/04/the-victoria-falls-big-tree.html (the camps of Chapman, Baines, Westbeach and Holub; Baines's painting of 1863; the fence)",
+            "Builder's estimates: the year of the fence and its shape; the sign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iguazu-walkway",
+      "outside_city": true,
+      "rank": 1974,
+      "group": "iguazu-walkway",
+      "name": "The Walk to the Devil's Throat, Iguazú",
+      "category": "Natural landmarks",
+      "anchor": [
+        -25.69579,
+        -54.437777
+      ],
+      "yaw_deg": 232,
+      "footprint": {
+        "rect": [
+          102,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "iguazu-walkway",
+            "phase": "concrete"
+          },
+          "caption": "you can walk right up to the edge. The river's ever so calm. It hasn't been told",
+          "top_m": 3.8,
+          "sources": [
+            "https://iguazufalls.com/travel-guide/the-biggest-floods-in-the-history-of-iguazu-falls/ (the floods of 1983 and 1992, and what they did to the old walkway)",
+            "Builder's estimates: the year, the look and the size of the old walkway"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "iguazu-walkway",
+            "phase": "swept"
+          },
+          "caption": "the river took the walk away. It didn't want it. So now you go in a rowing boat, with a man who's rowing the other way as hard as he can",
+          "top_m": 3.5,
+          "sources": [
+            "https://iguazufalls.com/travel-guide/the-biggest-floods-in-the-history-of-iguazu-falls/ (the floods of 1983 and 1992, and what they did to the old walkway)",
+            "Builder's estimates: which pieces are left; the boats and where they go"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "iguazu-walkway",
+            "phase": "steel"
+          },
+          "caption": "it's made of holes now, so the river can go through instead of taking it home. The river's taken it home three times since. They keep a spare",
+          "top_m": 3.6,
+          "sources": [
+            "https://iguazufalls.com/travel-guide/the-construction-of-the-walkways-at-iguazu-falls-engineering-at-the-edge-of-the-water/ (the steel walkways of 1997 to 2001; the floods of 2014, 2022 and 2023; open again on 13 July 2024)",
+            "https://whc.unesco.org/en/list/303",
+            "Builder's estimates: the length, which is much more in real life; the balcony's shape; the butterflies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hotel-das-cataratas",
+      "outside_city": true,
+      "rank": 1975,
+      "group": "hotel-das-cataratas",
+      "name": "Hotel das Cataratas",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -25.684108,
+        -54.43865
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          174,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hotel-das-cataratas",
+            "phase": "alone"
+          },
+          "caption": "it's pink, and it's the only hotel in the whole forest, so it's always the best one",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belmond_Hotel_das_Cataratas (opened in 1958; wings added in 1971 and 1982; two floors in the Portuguese colonial style; the only hotel in the park)",
+            "Builder's estimates: the tower, the arches, the windows and the heights"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hotel-das-cataratas",
+            "phase": "one-wing"
+          },
+          "caption": "it's grown a wing. Just the one. You can't do much with one",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belmond_Hotel_das_Cataratas (opened in 1958; wings added in 1971 and 1982; two floors in the Portuguese colonial style; the only hotel in the park)",
+            "Builder's estimates: which wing came first; how long it is"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hotel-das-cataratas",
+            "phase": "two-wings"
+          },
+          "caption": "two wings! There's a small stripy animal on the lawn that's learnt to open bags. It's got a whole family and they've all learnt",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belmond_Hotel_das_Cataratas (opened in 1958; wings added in 1971 and 1982; two floors in the Portuguese colonial style; the only hotel in the park)",
+            "https://whc.unesco.org/en/list/355",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' shape; the pool; the coatis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jimmie-angels-plane",
+      "outside_city": true,
+      "rank": 1976,
+      "group": "jimmie-angels-plane",
+      "name": "Jimmie Angel's Plane, Auyán-tepui",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        5.94,
+        -62.545
+      ],
+      "yaw_deg": 35,
+      "footprint": {
+        "rect": [
+          94,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jimmie-angels-plane",
+            "phase": "before"
+          },
+          "caption": "nothing's been up here for ages, except plants that eat flies. They've got a lid and a smell, and I got quite close before I read the shape of it",
+          "top_m": 4.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/701",
+            "Builder's estimates: the rocks, the pools and the plants; the year"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jimmie-angels-plane",
+            "phase": "stuck"
+          },
+          "caption": "he was looking for gold, and it looked like a field. It isn't a field. The plane's fine, it's only that its nose is in. They've written ALL OK on the wing and gone home on foot, and it takes them eleven days",
+          "top_m": 5.2,
+          "sources": [
+            "https://jimmieangel.org/landing-el-rio-caroni-1937-on-auyantepui/ (9 October 1937; four people; the nose in the mud up to the propeller shaft; the ALL OK on the wing; eleven days' walk to Kamarata; taken off by the air force in 1970, and now at Ciudad Bolívar's airport)",
+            "Builder's estimates: which way it points; the plane's exact size; the tail's height"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jimmie-angels-plane",
+            "phase": "alone"
+          },
+          "caption": "nobody's come back for it. There's moss on the wheels. I've sat in the driver's seat. It's a very good plane, for a place that size",
+          "top_m": 5.2,
+          "sources": [
+            "https://jimmieangel.org/landing-el-rio-caroni-1937-on-auyantepui/ (9 October 1937; four people; the nose in the mud up to the propeller shaft; the ALL OK on the wing; eleven days' walk to Kamarata; taken off by the air force in 1970, and now at Ciudad Bolívar's airport)",
+            "Builder's estimates: the moss"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "moved",
+          "model": "world_site",
+          "params": {
+            "site": "jimmie-angels-plane",
+            "phase": "after"
+          },
+          "caption": "some soldiers came with a helicopter and took it away in bits, and now it lives outside an airport and watches the other ones go",
+          "sources": [
+            "https://jimmieangel.org/landing-el-rio-caroni-1937-on-auyantepui/ (9 October 1937; four people; the nose in the mud up to the propeller shaft; the ALL OK on the wing; eleven days' walk to Kamarata; taken off by the air force in 1970, and now at Ciudad Bolívar's airport)",
+            "Builder's estimates: the marks that are left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yosemite-valley-chapel",
+      "outside_city": true,
+      "rank": 1977,
+      "group": "yosemite-valley-chapel",
+      "name": "Yosemite Valley Chapel",
+      "category": "Religious buildings",
+      "anchor": [
+        37.74101,
+        -119.59162
+      ],
+      "yaw_deg": 133,
+      "footprint": {
+        "rect": [
+          56,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yosemite-valley-chapel",
+            "phase": "moved"
+          },
+          "caption": "the village went somewhere else, so they took the church to bits and brought it after them. There are four bits over. Nobody's saying anything",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yosemite_Valley_Chapel (built in 1879 by Charles Geddes's design; moved here in 1901; about 250 seats; set higher in 1965 after the flood of 1964; the flood of 1997)",
+            "Builder's estimates: the colours, the windows and the height of the point; the planks"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "yosemite-valley-chapel",
+            "phase": "raised"
+          },
+          "caption": "the river came in without knocking, so they've put it up on more stones. In 1997 the river came again and got in anyway",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yosemite_Valley_Chapel (built in 1879 by Charles Geddes's design; moved here in 1901; about 250 seats; set higher in 1965 after the flood of 1964; the flood of 1997)",
+            "https://whc.unesco.org/en/list/308",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the stones are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three-sisters",
+      "outside_city": true,
+      "rank": 1978,
+      "group": "three-sisters",
+      "name": "The Three Sisters, Katoomba",
+      "category": "Natural landmarks",
+      "anchor": [
+        -33.73562,
+        150.31469
+      ],
+      "yaw_deg": 195,
+      "footprint": {
+        "rect": [
+          482,
+          294
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 8,
+        "height_m": 700,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "three-sisters",
+            "phase": "quiet"
+          },
+          "caption": "it used to be all one cliff. The rain's been at it, and these are the three bits it hasn't got round to. The Gundungurra have a story about them, and it isn't the one on the tea towel",
+          "top_m": 238.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Three_Sisters_(Australia) (922, 918 and 906 m above the sea; the Gundungurra, whose land it is; the well-known legend, which may be a schoolgirl's, and isn't told here)",
+            "Builder's estimates: the shapes and widths; the end of the plateau behind; the year"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "three-sisters",
+            "phase": "bridge"
+          },
+          "caption": "somebody cut eight hundred steps down the cliff. It took them eighteen years, because for sixteen of them they'd stopped. Going down's lovely. Then there's only one way back",
+          "top_m": 238.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Three_Sisters_(Australia) (922, 918 and 906 m above the sea; the Gundungurra, whose land it is; the well-known legend, which may be a schoolgirl's, and isn't told here)",
+            "https://infobluemountains.net.au/history/giant.htm (the Giant Stairway: thought of in 1914, begun in 1916, given up, and begun again in 1932; more than 800 steps)",
+            "https://whc.unesco.org/en/list/917",
+            "Builder's estimates: the little bridge, which is bigger than the real one; the look-out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perito-moreno-ice-bridge",
+      "outside_city": true,
+      "rank": 1979,
+      "group": "perito-moreno-ice-bridge",
+      "name": "Perito Moreno's Ice Bridge",
+      "category": "Natural landmarks",
+      "anchor": [
+        -50.469,
+        -73.033
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          302,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 190,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "perito-moreno-ice-bridge",
+            "phase": "touching"
+          },
+          "caption": "the ice has walked right across the lake and it's leaning on the other side. Half the lake can't get out. In 1939 the navy tried to blow it up, and it went on leaning, and then one day when nobody was asking it fell over by itself",
+          "top_m": 74.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Perito_Moreno_Glacier (a front 74 m high; the ice dam and its breaks from 1917 to 2019; the navy's explosives of 1939, which didn't work; no dam from 1988 to 2004)",
+            "Builder's estimates: the shapes of the ice and of the shore; the arch's size"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "perito-moreno-ice-bridge",
+            "phase": "open"
+          },
+          "caption": "there's a gap. It's been open for ages, and everyone's saying that's that, then. The ice isn't saying anything. It's just doing about two metres a day",
+          "top_m": 74.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Perito_Moreno_Glacier (a front 74 m high; the ice dam and its breaks from 1917 to 2019; the navy's explosives of 1939, which didn't work; no dam from 1988 to 2004)",
+            "https://whc.unesco.org/en/list/145 (the glaciers)",
+            "Builder's estimates: how wide the gap is; the loose ice"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "perito-moreno-ice-bridge",
+            "phase": "walkways"
+          },
+          "caption": "it's back. The lake's made a hole under it, and people sit here all day with a camera waiting for the roof to come down. One time it waited till it was dark and they'd all gone to bed",
+          "top_m": 74.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Perito_Moreno_Glacier (a front 74 m high; the ice dam and its breaks from 1917 to 2019; the navy's explosives of 1939, which didn't work; no dam from 1988 to 2004)",
+            "Builder's estimates: the balconies' places; the arch, which comes and goes from year to year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sermermiut",
+      "outside_city": true,
+      "rank": 1980,
+      "group": "sermermiut",
+      "name": "Sermermiut, Ilulissat Icefjord",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        69.2035,
+        -51.123
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          224,
+          196
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1.2,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sermermiut",
+            "phase": "saqqaq"
+          },
+          "caption": "it's the best place there is. The ice comes past and it brings its own dinner with it. They've just moved in and they're never going to leave",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sermermiut (Saqqaq, Early Dorset and Thule people; empty since 1850)",
+            "https://eng.geus.dk/explore-geology/learning-about-geology/explore-ilulissat-icefjord/the-land-of-the-%E2%80%98icefjord-people%E2%80%99 (the peoples who lived by the icefjord)",
+            "Builder's estimates: the tents; the year"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sermermiut",
+            "phase": "dorset"
+          },
+          "caption": "those ones left, and these are different ones. It's still the best place there is. There's a bear who thinks so too",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sermermiut (Saqqaq, Early Dorset and Thule people; empty since 1850)",
+            "https://eng.geus.dk/explore-geology/learning-about-geology/explore-ilulissat-icefjord/the-land-of-the-%E2%80%98icefjord-people%E2%80%99 (the peoples who lived by the icefjord)",
+            "Builder's estimates: the tents; the bear"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sermermiut",
+            "phase": "thule"
+          },
+          "caption": "these ones have got dogs, and boats made of skin, and a front door that's longer than the house. You crawl up it and the cold can't follow you, because cold can't do stairs",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sermermiut (Saqqaq, Early Dorset and Thule people; empty since 1850)",
+            "https://eng.geus.dk/explore-geology/learning-about-geology/explore-ilulissat-icefjord/the-land-of-the-%E2%80%98icefjord-people%E2%80%99 (the peoples who lived by the icefjord)",
+            "Builder's estimates: how many houses, where they stand and how they look; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sermermiut",
+            "phase": "left"
+          },
+          "caption": "the last one's moved round the corner, where there's a shop. There are six bumps. The icebergs are still going past, and nobody's told them",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sermermiut (Saqqaq, Early Dorset and Thule people; empty since 1850)",
+            "Builder's estimates: how the bumps look"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sermermiut",
+            "phase": "boardwalk"
+          },
+          "caption": "there's a path of planks, so nobody treads on a four-thousand-year-old kitchen. Everybody walks to the end of it and then they all go quiet",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sermermiut (Saqqaq, Early Dorset and Thule people; empty since 1850)",
+            "https://whc.unesco.org/en/list/1149",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the path runs; the icebergs, which are never the same ones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petit-piton",
+      "outside_city": true,
+      "rank": 1981,
+      "group": "petit-piton",
+      "name": "Petit Piton",
+      "category": "Natural landmarks",
+      "anchor": [
+        13.833972,
+        -61.063918
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          1050,
+          856
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "petit-piton",
+            "phase": "alone"
+          },
+          "caption": "it's the inside of a volcano. The outside's gone. It's as if you ate a whole apple and the core stood up",
+          "top_m": 743.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pitons_(Saint_Lucia) (743 and 798 m; volcanic plugs; the first climb of Petit Piton, by Abdome Deligny in 1878)",
+            "https://peakvisor.com/peak/petit-piton.html (the place of the top)",
+            "Builder's estimates: the shape and how wide it is; the trees; the year"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "petit-piton",
+            "phase": "climbed"
+          },
+          "caption": "a man called Abdome's got to the top. There's room for him and there's room for his flag",
+          "top_m": 748.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pitons_(Saint_Lucia) (743 and 798 m; volcanic plugs; the first climb of Petit Piton, by Abdome Deligny in 1878)",
+            "Builder's estimates: the flag"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "petit-piton",
+            "phase": "listed"
+          },
+          "caption": "there's a rope most of the way. Nobody's sure who tied it, so you hold on to it and think about something else",
+          "top_m": 745.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pitons_(Saint_Lucia) (743 and 798 m; volcanic plugs; the first climb of Petit Piton, by Abdome Deligny in 1878)",
+            "https://stlucia.org/en/blog/pitons-in-saint-lucia-why-theyre-unesco-listed/ (the ropes, and that you need to be good at it)",
+            "https://whc.unesco.org/en/list/1161",
+            "Builder's estimates: where the rope runs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gros-piton",
+      "outside_city": true,
+      "rank": 1982,
+      "group": "gros-piton",
+      "name": "Gros Piton",
+      "category": "Natural landmarks",
+      "anchor": [
+        13.81,
+        -61.0656
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          1580,
+          1350
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gros-piton",
+            "phase": "alone"
+          },
+          "caption": "it's taller than the other one, but it's wider too, so people say the other one. It doesn't mind. It's got more room for parrots",
+          "top_m": 798.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pitons_(Saint_Lucia) (743 and 798 m; volcanic plugs; the first climb of Petit Piton, by Abdome Deligny in 1878)",
+            "Builder's estimates: the shape and how wide it is; the trees; the year"
+          ]
+        },
+        {
+          "from": 1795,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gros-piton",
+            "phase": "hiding"
+          },
+          "caption": "some people were being made to work for nothing, so they stopped, and came up here where nobody could get them. You can see everybody's ship from here, and they can't see you",
+          "top_m": 798.0,
+          "sources": [
+            "https://pma.govt.lc/en/pma/history-archaeology (the revolts of June 1791; the Brigands at the foot of Gros Piton, in Fond Gens Libres, the Valley of the Free People; their camp and the battle of 18 April 1795)",
+            "Builder's estimates: the huts and where they were"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gros-piton",
+            "phase": "listed"
+          },
+          "caption": "the path starts at a village that's called the Valley of the Free People, because it is, and because they were. Somebody from there has to take you up. They don't get lost",
+          "top_m": 803.0,
+          "sources": [
+            "https://pma.govt.lc/en/pma/history-archaeology (the revolts of June 1791; the Brigands at the foot of Gros Piton, in Fond Gens Libres, the Valley of the Free People; their camp and the battle of 18 April 1795)",
+            "https://whc.unesco.org/en/list/1161",
+            "Builder's estimates: the people at the top; the flag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "janelao-cave",
+      "outside_city": true,
+      "rank": 1983,
+      "group": "janelao-cave",
+      "name": "The Janelão Cave, Peruaçu",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.1167,
+        -44.2414
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          192,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "janelao-cave",
+            "phase": "painters"
+          },
+          "caption": "it's a hundred metres high, and they've all stopped by the front door, and somebody's doing stripes. I went right to the back and there was a wood in there. Indoors!",
+          "top_m": 116.9,
+          "sources": [
+            "https://showcaves.com/english/br/showcaves/Janelao.html (4,740 m long; a door about 100 m high; the 28 m stalactite called the Dancer's Leg; the skylights and the woods under them; open since July 2014)",
+            "https://en.wikipedia.org/wiki/Gruta_do_Janel%C3%A3o (the river inside; the paintings nearby)",
+            "Builder's estimates: the gallery's length, which is only a small part of the real one; its shape; the paintings and who's looking; the year"
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "janelao-cave",
+            "phase": "quiet"
+          },
+          "caption": "nobody's in. There's one drip. It lands about every nine seconds, and it's making something, and I waited, but it isn't finished",
+          "top_m": 116.9,
+          "sources": [
+            "https://showcaves.com/english/br/showcaves/Janelao.html (4,740 m long; a door about 100 m high; the 28 m stalactite called the Dancer's Leg; the skylights and the woods under them; open since July 2014)",
+            "Builder's estimates: the year; the trees under the hole"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "janelao-cave",
+            "phase": "stairs"
+          },
+          "caption": "you can come in now, but you've got to wear a hat. That long thing hanging down is called the Dancer's Leg. It's the longest one in the world, and it's stopped just short of doing a step",
+          "top_m": 116.9,
+          "sources": [
+            "https://showcaves.com/english/br/showcaves/Janelao.html (4,740 m long; a door about 100 m high; the 28 m stalactite called the Dancer's Leg; the skylights and the woods under them; open since July 2014)",
+            "https://whc.unesco.org/en/list/1747",
+            "Builder's estimates: the path; where the long one hangs"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -3381,6 +3381,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The strip of island is part of the model, and it's drawn much smaller than the real one. The houses, the church, the palms and the years 1900 and 1997 are guesses. The bomb tests are left out of the picture on purpose.
 
+### The Big Tree, Victoria Falls (rank 1973)
+
+* The tree's age and its size in 1000 and 1500 are guesses, since nobody can count its rings. So are the year of the fence (1970) and its shape.
+
+### The Walk to the Devil's Throat, Iguazú (rank 1974)
+
+* The real walk is about a kilometre long; this is its last 96 m. The old walkway's look and year (1965), what the flood left and the balcony's shape are guesses.
+
+### Hotel das Cataratas (rank 1975)
+
+* The tower, arches, windows, heights, wings' shapes and the pool are guesses. Which wing came first is one too.
+
+### Jimmie Angel's Plane, Auyán-tepui (rank 1976)
+
+* Where on the mountain it stood is only roughly known. Which way it pointed, its exact size and the marks it left are guesses.
+
+### Yosemite Valley Chapel (rank 1977)
+
+* The colours, the windows, the steeple's height and how high the stones are since 1965 are guesses. From 1879 to 1901 the chapel stood somewhere else in the valley, and it isn't drawn there.
+
+### The Three Sisters, Katoomba (rank 1978)
+
+* The shapes and widths are guesses, and so is the end of the plateau behind them. The bridge is bigger than the real one. The legend that's usually told isn't told, because it may be a schoolgirl's; the Gundungurra have their own.
+
+### Perito Moreno's Ice Bridge (rank 1979)
+
+* The shapes of the ice and the shore, the arch and the balconies are guesses. In real life the arch comes and goes every few years; here it's there at 1929 to 1974 and at 2026, and there's a gap at 1991.
+
+### Sermermiut, Ilulissat Icefjord (rank 1980)
+
+* The land is part of the model, because the map has sea here. Where the tents, houses and the path stand, and the years 2300 BCE, 600 BCE and 1200, are guesses.
+
+### Petit Piton (rank 1981)
+
+* The shape, how wide it is at each height, the trees and the rope are guesses. The two heights and the places are real, and the map's own ground is almost flat here.
+
+### Gros Piton (rank 1982)
+
+* The shape and the trees are guesses. So are the huts of 1795 and where they stood.
+
+### The Janelão Cave, Peruaçu (rank 1983)
+
+* This is a small part of the cave, and its shape is a guess. So are where the Dancer's Leg hangs, the paintings, the trees and the path, and the years 9000 and 1000 BCE.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.
