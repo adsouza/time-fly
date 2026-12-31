@@ -123,6 +123,7 @@ use std::sync::LazyLock;
 /// Belvedere Castle in Central Park: 2220. The park's other sights: 2221–2242.
 /// Montreal's bridges: 2250–2257.
 /// Belgium: 1694–1705.
+/// The Netherlands and Luxembourg: 1706–1714.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

@@ -6,18 +6,27 @@ use super::france_range::{Range, Top, Walls};
 
 use super::*;
 
+mod beemster;
 mod beguinage;
+mod bock;
 mod bruges;
+mod eisinga;
 mod gables;
 mod ghent;
 mod hornu;
 mod horta;
+mod kinderdijk;
 mod lifts;
+mod nelle;
+mod pampus;
 mod plantin;
+mod schokland;
+mod schroder;
 mod square;
 mod stoclet;
 mod tournai;
 mod wortel;
+mod wouda;
 
 use gables::{Gable, House};
 
@@ -34,6 +43,15 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "canal-du-centre-lift" => lifts::lift(s),
         "grand-hornu" => hornu::works(s),
         "wortel-colony" => wortel::colony(s),
+        "kinderdijk-pumping-stations" => kinderdijk::head(s),
+        "van-nelle-factory" => nelle::factory(s),
+        "rietveld-schroder-house" => schroder::house(s),
+        "wouda-pumping-station" => wouda::station(s),
+        "beemster-unicorn-farm" => beemster::farm(s),
+        "schokland-island" => schokland::island(s),
+        "fort-pampus" => pampus::fort(s),
+        "eisinga-planetarium" => eisinga::house(s),
+        "luxembourg-bock" => bock::rock(s),
         _ => return None,
     }
     s.m.one_finish_a_colour();
@@ -84,4 +102,16 @@ fn tracery(s: &mut Site, stone: Colour, at: Vec3, out: Vec2, [wide, high]: [f32;
         base + y + across * 0.48 * wide,
         r,
     );
+}
+
+impl Site<'_> {
+    /// A window with straight sides and a flat top: its colour, the middle of its foot on the wall, which
+    /// way the wall looks, and how wide and high it is.
+    fn square_pane(&mut self, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2]) {
+        let a = at + point(out * 0.02, 0.);
+        let across = point(out.perp(), 0.) * 0.5 * wide;
+        let up = Vec3::Y * high;
+        let quad = [a - across, a + across, a + across + up, a - across + up];
+        face(self.m.part(c), &quad, point(out, 0.));
+    }
 }

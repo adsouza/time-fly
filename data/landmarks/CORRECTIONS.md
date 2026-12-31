@@ -2850,6 +2850,48 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The crossroads, the great square and the farm lie as on the map. The first farms are fewer than the real ones, and the fields are guesses.
 * The three other colonies on the list aren't modelled.
 
+### Mill Network at Kinderdijk (rank 1706)
+
+* The sluices' shape and the second steam house are guesses. The two basins are short pieces of the real ones.
+* The screws stand from 1972, though the station that has them came in 1995. They don't turn.
+
+### Van Nelle Factory, Rotterdam (rank 1707)
+
+* The height of each floor and the number and slope of the glass bridges are guesses.
+
+### Rietveld Schröder House, Utrecht (rank 1708)
+
+* The heights, the lengths of the coloured lines and the back are guesses.
+* The inside, with its sliding walls, isn't modelled.
+
+### Wouda Pumping Station, Lemmer (rank 1709)
+
+* The heights, the windows and the basins are guesses.
+
+### De Eenhoorn, Beemster (rank 1710)
+
+* One farm stands for the whole polder. Its heights, windows, ditches and trees are guesses, and so are the year and the shape of the new shed.
+
+### Middelbuurt, Schokland (rank 1711)
+
+* The houses of the 1830s are fewer than the real ones, and their places are guesses. So are the mound's height and the fence of piles.
+* The island's other two mounds aren't modelled.
+
+### Fort Pampus (rank 1712)
+
+* The bank's height, the storeys and the length of the guns are guesses. So is 2011, a year within the repairs.
+* The other forts and the dikes of the Dutch Water Defence Lines aren't modelled.
+
+### Eisinga Planetarium, Franeker (rank 1713)
+
+* The room is higher and wider than the real one, so that the fly can go in. The planets stand still.
+* The sizes of the rings are not to scale.
+
+### The Bock, Luxembourg (rank 1714)
+
+* Only the foundations of the castle are known, so its shape is a guess. So are the walls' shapes and the number of gun slots.
+* 1874 is a year within the sixteen that the pulling down took. The tunnels can't be entered.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

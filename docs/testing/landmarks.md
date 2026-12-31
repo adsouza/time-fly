@@ -769,6 +769,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1703 | Grand-Hornu, 50.435222, 3.838904 | At 1857 to 1950 a square court and a great oval with chimneys. At 1974 and 1991 the oval has lost most roofs and trees grow in it. Today it is a lawn with roofs all round. |
 | 1704 | Flint Mines of Spiennes, 50.419823, 3.982845 | From 3860 BCE white heaps with ropes over holes, and a cut that leads down a slope into the chalk. Black flints lie in rows in the walls. Today a wooden dome stands beside the cut. |
 | 1705 | Colony of Wortel, 51.402798, 4.824328 | At 1857 small equal farms along two roads that cross. From 1900 a great closed square of red brick, a big farm, and rows of tall trees. |
+| 1706 | Mill Network at Kinderdijk, 51.888265, 4.638022 | At 1776 and 1857 low sluices in a dike. At 1900 two brick steam houses with chimneys. From 1974 three blue screws. Windmills stand along the water behind. |
+| 1707 | Van Nelle Factory, Rotterdam, 51.923725, 4.432837 | From 1950 a long white and glass factory in three heights, with glass bridges that slope across the road. |
+| 1708 | Rietveld Schröder House, Utrecht, 52.085333, 5.147564 | From 1929 a small white and grey house of loose planes with red, blue and yellow lines, at the end of a brick row. |
+| 1709 | Wouda Pumping Station, Lemmer, 52.846226, 5.679967 | From 1929 a long brick hall with tall windows, a lower boiler house and one high chimney. |
+| 1710 | De Eenhoorn, Beemster, 52.533305, 4.902942 | From 1776 one great pyramid of thatch with a brick gable on the front. From 1974 a long shed behind it. |
+| 1711 | Middelbuurt, Schokland, 52.637265, 5.774074 | At 1857 wooden houses and a church on a mound with water round it. At 1900 only the church and a few houses. From 1950 fields all round. |
+| 1712 | Fort Pampus, 52.364813, 5.068956 | At 1900 and 1929 an oval fort in a ditch, with four guns in two turrets. At 1950 and 1974 bare, with empty turrets. Today a pavilion and solar panels. |
+| 1713 | Eisinga Planetarium, Franeker, 53.187491, 5.543727 | From 1857 a brick house with a gable on a canal. Go in: the ceiling is blue, with rings and small gold balls. |
+| 1714 | The Bock, Luxembourg, 49.611851, 6.137317 | From 1200 a small castle on a tongue of rock. At 1776 and 1857 walls and turrets, with rows of holes in the rock. From 1900 only ruins and the holes. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |
