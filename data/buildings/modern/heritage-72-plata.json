@@ -1,0 +1,8 @@
+[{"id": "sao-miguel-missoes", "center": [-28.5488, -54.5558], "half_width_m": 5000, "sheds": true, "models": ["sao-miguel-missoes"]},
+ {"id": "trinidad-paraguay", "center": [-27.1328, -55.7022], "half_width_m": 5000, "sheds": true, "models": ["trinidad-parana"]},
+ {"id": "concepcion-chiquitos", "center": [-16.1358, -62.0262], "half_width_m": 5000, "sheds": true, "models": ["concepcion-chiquitos"]},
+ {"id": "cordoba-old-town", "center": [-31.4185, -64.1877], "half_width_m": 5000, "sheds": true, "models": ["cordoba-compania"]},
+ {"id": "colonia-del-sacramento", "center": [-34.4718, -57.852], "half_width_m": 5000, "sheds": true, "models": ["colonia-porton"]},
+ {"id": "fray-bentos", "center": [-33.1178, -58.3336], "half_width_m": 5000, "sheds": true, "models": ["fray-bentos-anglo"]},
+ {"id": "atlantida-uruguay", "center": [-34.744, -55.762], "half_width_m": 5000, "sheds": true, "models": ["atlantida-cristo-obrero"]},
+ {"id": "paraty", "center": [-23.22, -44.713], "half_width_m": 5000, "sheds": true, "models": ["paraty-santa-rita"]}]

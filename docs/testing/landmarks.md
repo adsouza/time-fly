@@ -864,6 +864,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1940 | Valongo Wharf, Rio de Janeiro, -22.897161, -43.187488 | No stop shows the wharf at work. From 2026 old paving in a pit with a rail round it, and a column. |
 | 1941 | Teatro Amazonas, Manaus, -3.130269, -60.023398 | At 1900 to 1950 pink, with a dome in green, yellow and blue. At 1974 it's grey. From 1991 it's pink again. |
 | 1942 | Sítio Burle Marx, Rio de Janeiro, -23.023192, -43.545124 | At 1728 to 1929 a white chapel and bushes. At 1950 and 1974 a house and small plants in blobs. From 1991 the beds are full, and there are stones in the pond. |
+| 1943 | São Miguel das Missões, -28.548079, -54.555624 | At 1776 a white church with a porch and a tower. At 1820 and 1857 roofless red walls. At 1900 and 1929 trees grow in it and the porch is gone. From 1950 it's tidy. |
+| 1944 | Trinidad, Paraguay, -27.132037, -55.702003 | At 1776 a church with a red dome. At 1820 to 1974 broken walls with trees in. From 1991 the blocks lie in heaps. The angels are inside, at the far end. |
+| 1945 | Mission of Concepción, -16.135575, -62.022927 | At 1776 and 1820 a big low roof on carved posts, with a wooden bell tower and people playing. At 1857 to 1974 it's brown and propped up. From 1991 it's bright again. |
+| 1946 | La Compañía, Córdoba, -31.417892, -64.186776 | At 1655 low walls with wooden ribs. From 1728 a bare stone church with two pointed towers. At 1776 to 1991 its door is barred. From 2026 people sit outside. |
+| 1947 | City Gate, Colonia del Sacramento, -34.473014, -57.850496 | At 1776 a long wall with a gate, a drawbridge and guns. At 1820 to 1950 stones in the grass. From 1974 the gate's back. |
+| 1948 | Anglo Works, Fray Bentos, -33.117018, -58.33242 | At 1900 brick sheds, a chimney and cows. At 1929 to 1974 a big white cold store too. At 1991 it's brown and the smoke has stopped. From 2026 there are people and one cow. |
+| 1949 | Cristo Obrero, Atlántida, -34.743938, -55.766359 | At 1974 and 1991 a wavy brick church with a tower full of holes. From 2026 the trees are bigger. |
+| 1950 | ESMA Museum and Site of Memory, -34.536655, -58.465278 | No stop before 2026 shows it. From 2026 a white building with red roofs and a wall of glass with faces. |
+| 1951 | Santa Rita, Paraty, -23.220543, -44.713221 | At 1728 to 1857 a white church with red doors, and mules. At 1900 to 1974 weeds and an old boat. From 1991 the sea is in the street. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

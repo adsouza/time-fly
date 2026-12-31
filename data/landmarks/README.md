@@ -1560,6 +1560,11 @@ Cora Coralina's house in Goiás, São Francisco Square in São Cristóvão, São
 Rio, the Teatro Amazonas in Manaus and Burle Marx's garden. The models are in
 [`world/brasil/`](../../crates/timefly_landmarks_americas/src/world/brasil/mod.rs).
 
+**The Jesuit missions and the River Plate (ranks 1943 to 1951)** is the fifty-fourth group: The Jesuit churches of São
+Miguel, Trinidad and Concepción, La Compañía in Córdoba, the city gate of Colonia, the Anglo works in Fray Bentos,
+Cristo Obrero in Atlántida, the ESMA museum in Buenos Aires and Santa Rita in Paraty. The models are in
+[`world/plata/`](../../crates/timefly_landmarks_americas/src/world/plata/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
