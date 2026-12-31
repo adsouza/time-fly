@@ -33894,17 +33894,212 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-quebec-old-town": {
+      "first_pack": 4982,
+      "packs": 3,
+      "buildings": 38430,
+      "heights": {
+        "reported": 22543,
+        "floors": 2790,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13650,
+        "default": 8,
+        "part_floors": 40,
+        "podium": 8,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 407,
+        "conflicts": 154,
+        "fitted": 136,
+        "wings": 710
+      }
+    },
+    "model-lunenburg-nova-scotia": {
+      "first_pack": 4985,
+      "packs": 1,
+      "buildings": 2757,
+      "heights": {
+        "reported": 1269,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1480,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lanse-aux-meadows": {
+      "first_pack": 4986,
+      "packs": 1,
+      "buildings": 187,
+      "heights": {
+        "reported": 58,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 117,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-red-bay-labrador": {
+      "first_pack": 4987,
+      "packs": 1,
+      "buildings": 208,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 109,
+        "default": 98
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-grand-pre": {
+      "first_pack": 4988,
+      "packs": 1,
+      "buildings": 2530,
+      "heights": {
+        "reported": 596,
+        "floors": 289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1631,
+        "default": 18
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-sgang-gwaay": {
+      "first_pack": 4989,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-head-smashed-in": {
+      "first_pack": 4989,
+      "packs": 1,
+      "buildings": 67,
+      "heights": {
+        "reported": 3,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 52,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-dawson-city": {
+      "first_pack": 4990,
+      "packs": 1,
+      "buildings": 992,
+      "heights": {
+        "reported": 397,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 548,
+        "default": 47
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-writing-on-stone": {
+      "first_pack": 4991,
+      "packs": 1,
+      "buildings": 45,
+      "heights": {
+        "reported": 5,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 35,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-san-antonio-missions": {
+      "first_pack": 4992,
+      "packs": 1,
+      "buildings": 10925,
+      "heights": {
+        "reported": 10892,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 129,
+        "default": 43
+      },
+      "street_fits": {
+        "large": 125,
+        "conflicts": 37,
+        "fitted": 30,
+        "wings": 169
+      }
+    },
+    "model-mound-city-ohio": {
+      "first_pack": 4993,
+      "packs": 1,
+      "buildings": 12535,
+      "heights": {
+        "reported": 10800,
+        "floors": 8,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1777,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 22,
+        "fitted": 17,
+        "wings": 84
+      }
     }
   },
-  "buildings": 63846273,
-  "records": 64912323,
-  "bytes": 561435091,
+  "buildings": 63914949,
+  "records": 64981821,
+  "bytes": 562053848,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367017,
-    "conflicts": 129502,
-    "fitted": 98392,
-    "wings": 459500
+    "large": 367664,
+    "conflicts": 129718,
+    "fitted": 98576,
+    "wings": 460468
   }
 }

@@ -3297,6 +3297,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The years 1870 and 1976 are guesses. So are the mules, the garden, the weeds and how far the sea comes up the street.
 
+### Château Frontenac, Québec (rank 1952)
+
+* The size, look and place of the governor's house of 1786 are guesses. So are the windows, dormers and lamps of the hotel, and all the roofs' heights.
+
+### St John's, Lunenburg (rank 1953)
+
+* The side aisles came in 1892, but they're drawn from 1870. The heights, the windows of 1754 and the trim are guesses. The fire of 2001 falls between two stops.
+
+### L'Anse aux Meadows (rank 1954)
+
+* Which house stood where is a guess, and all three stages stand on the ground where today's copies are, a little north of the real ones. The boats, the fence and the year 1050 are guesses.
+
+### Whaling Station, Red Bay (rank 1955)
+
+* Where on Saddle Island this stood is a guess. So are the ovens' and roofs' size, the ships, the graves, the path and the years 1550 and 1620.
+
+### Grand-Pré, Nova Scotia (rank 1956)
+
+* Nobody knows what the first church looked like, so it's a guess, and so are the houses and haystacks. Which way today's church faces and where the statue and the cross stand are guesses too.
+
+### SGang Gwaay, Haida Gwaii (rank 1957)
+
+* The number, size and places of the houses and poles are guesses. What's carved on the poles is left out on purpose. The year 1820, how far the poles lean today and the line of shells are guesses.
+
+### Head-Smashed-In Buffalo Jump (rank 1958)
+
+* The cliff is part of the model and its shape is a guess. So are 3500 BCE as the start, the tents, the lanes, and the museum's terraces and windows.
+
+### Dawson City Riverfront (rank 1959)
+
+* The fishing place was really just over the mouth of the Klondike River, not here. The racks, tents, shops and boats are guesses, and so are the years 1700 and 1920.
+
+### Áísínai'pi, Writing-on-Stone (rank 1960)
+
+* Which stones stand where is a guess. What's carved on the walls is left out on purpose. The police huts were really on the other side of the river. The oldest carvings may be about 3,000 years old; most are much younger.
+
+### Mission San José, San Antonio (rank 1961)
+
+* The painting's pattern and how far it went are guesses. So are the heights, how much stood in 1768, how much fell, and the arches of the friars' house.
+
+### Mound City, Ohio (rank 1962)
+
+* The wall's exact place on the map is a guess. So are the mounds' order, sizes and places, which houses stood when, the trees, and the years 100, 450 and 1860. The army camp falls between two stops.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

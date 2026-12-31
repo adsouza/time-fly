@@ -211216,6 +211216,922 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chateau-frontenac",
+      "outside_city": true,
+      "rank": 1952,
+      "group": "chateau-frontenac",
+      "name": "Château Frontenac, Québec",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        46.811856,
+        -71.205425
+      ],
+      "yaw_deg": 69,
+      "footprint": {
+        "rect": [
+          172,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1786,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chateau-frontenac",
+            "phase": "haldimand"
+          },
+          "caption": "the governor's got a new house. It's long and it's plain and it's only for parties. If you're French you're asked, and if you're English you're asked, and then everybody stands on a different side",
+          "top_m": 17.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Château_Frontenac (the Château Haldimand of the 1780s; the railway's hotel, opened on 18 December 1893; Bruce Price; the tower of 1924 by William Maxwell; about 80 m high; 610 rooms)",
+            "Builder's estimates: the house's size, look and place; the parties"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chateau-frontenac",
+            "phase": "horseshoe"
+          },
+          "caption": "a railway built this. It isn't a castle, it's a hotel, but if you'd come all that way on a train you'd want it to be a castle. The roof's so steep that the snow never stops to look",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Château_Frontenac (the Château Haldimand of the 1780s; the railway's hotel, opened on 18 December 1893; Bruce Price; the tower of 1924 by William Maxwell; about 80 m high; 610 rooms)",
+            "Builder's estimates: how much of it stood at first; the heights and the windows"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chateau-frontenac",
+            "phase": "tower"
+          },
+          "caption": "they've put the middle in. It's thirty years late. It's got six hundred rooms, and somebody's sleeping in every one of them, and they've all left a biscuit",
+          "top_m": 79.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Château_Frontenac (the Château Haldimand of the 1780s; the railway's hotel, opened on 18 December 1893; Bruce Price; the tower of 1924 by William Maxwell; about 80 m high; 610 rooms)",
+            "https://whc.unesco.org/en/list/300",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows, dormers and lamps; the roofs' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lunenburg-st-johns",
+      "outside_city": true,
+      "rank": 1953,
+      "group": "lunenburg-st-johns",
+      "name": "St John's, Lunenburg",
+      "category": "Religious buildings",
+      "anchor": [
+        44.378122,
+        -64.311134
+      ],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [
+          50,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1754,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lunenburg-st-johns",
+            "phase": "meeting"
+          },
+          "caption": "the wood came from Boston. It was a church there too, but they'd got a stone one, so they took the old one to bits and posted it. There's no fire in it. You can see what everybody's singing",
+          "top_m": 12.3,
+          "sources": [
+            "https://sites.rootsweb.com/~nslssgs/sjhist.htm (the meeting house of 1754; no heating for sixty years; the tower of 1840; moved, stretched and made Gothic in 1870; widened in 1892)",
+            "https://en.wikipedia.org/wiki/St._John%27s_Anglican_Church_(Lunenburg) (the frame that came from King's Chapel in Boston; the fire of 1 November 2001; opened again on 12 June 2005; the painted stars)",
+            "Builder's estimates: the windows and the colours"
+          ]
+        },
+        {
+          "from": 1840,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lunenburg-st-johns",
+            "phase": "tower"
+          },
+          "caption": "the schoolteacher's drawn them a tower. It's got points on the corners, so now it looks like a box and a crown",
+          "top_m": 22.0,
+          "sources": [
+            "https://sites.rootsweb.com/~nslssgs/sjhist.htm (the meeting house of 1754; no heating for sixty years; the tower of 1840; moved, stretched and made Gothic in 1870; widened in 1892)",
+            "Builder's estimates: the tower's height"
+          ]
+        },
+        {
+          "from": 1870,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lunenburg-st-johns",
+            "phase": "gothic"
+          },
+          "caption": "they cut it in half and pushed the tower down the road a bit, and then filled in the middle. So it's the same church, if you don't count the new parts",
+          "top_m": 22.0,
+          "sources": [
+            "https://sites.rootsweb.com/~nslssgs/sjhist.htm (the meeting house of 1754; no heating for sixty years; the tower of 1840; moved, stretched and made Gothic in 1870; widened in 1892)",
+            "Builder's estimates: the side aisles, which came in 1892; the heights"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lunenburg-st-johns",
+            "phase": "gothic"
+          },
+          "caption": "it burned, one night in 2001, and they've built it again out of the same kind of wood by the same kind of people. There are stars painted on the ceiling. Somebody counted back, and it's what was up there on the first Christmas",
+          "top_m": 22.0,
+          "sources": [
+            "https://sites.rootsweb.com/~nslssgs/sjhist.htm (the meeting house of 1754; no heating for sixty years; the tower of 1840; moved, stretched and made Gothic in 1870; widened in 1892)",
+            "https://en.wikipedia.org/wiki/St._John%27s_Anglican_Church_(Lunenburg) (the frame that came from King's Chapel in Boston; the fire of 1 November 2001; opened again on 12 June 2005; the painted stars)",
+            "https://www.ap.smu.ca/~turner/stjohns.html (the stars of the painted ceiling)",
+            "https://whc.unesco.org/en/list/741",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and trim"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lanse-aux-meadows",
+      "outside_city": true,
+      "rank": 1954,
+      "group": "lanse-aux-meadows",
+      "name": "L'Anse aux Meadows",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.596372,
+        -55.533384
+      ],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [
+          118,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1021,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lanse-aux-meadows",
+            "phase": "halls"
+          },
+          "caption": "they're from Greenland, and before that they're from Iceland, and before that they're from Norway. They keep going a bit further. The houses are made of grass. I asked if they're staying and they had a meeting about it",
+          "top_m": 9.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/L%27Anse_aux_Meadows (1021, from tree rings; eight buildings of turf, three of them halls, the biggest 28.8 m long; the forge; the mounds shown to Helge Ingstad in 1960; Anne Stine Ingstad's digs of 1961 to 1968; the copies)",
+            "Builder's estimates: which house stands where; the boats; the meeting"
+          ]
+        },
+        {
+          "from": 1050,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lanse-aux-meadows",
+            "phase": "humps"
+          },
+          "caption": "they went home. There's just some lumps. Nobody's told anybody",
+          "top_m": 0.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/L%27Anse_aux_Meadows (1021, from tree rings; eight buildings of turf, three of them halls, the biggest 28.8 m long; the forge; the mounds shown to Helge Ingstad in 1960; Anne Stine Ingstad's digs of 1961 to 1968; the copies)",
+            "Builder's estimates: the year; how the lumps look"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lanse-aux-meadows",
+            "phase": "replicas"
+          },
+          "caption": "a man came and asked if there were any old lumps round here, and a fisherman said yes, those. It took them seven summers. They found a pin and a hundred nails. So these are new ones to go in, and there's a person inside being a Viking until five o'clock",
+          "top_m": 9.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/L%27Anse_aux_Meadows (1021, from tree rings; eight buildings of turf, three of them halls, the biggest 28.8 m long; the forge; the mounds shown to Helge Ingstad in 1960; Anne Stine Ingstad's digs of 1961 to 1968; the copies)",
+            "https://whc.unesco.org/en/list/4",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the copies; the fence; who's inside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-bay-whalers",
+      "outside_city": true,
+      "rank": 1955,
+      "group": "red-bay-whalers",
+      "name": "Whaling Station, Red Bay",
+      "category": "Industrial heritage",
+      "anchor": [
+        51.725638,
+        -56.428901
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          132,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 7,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "red-bay-whalers",
+            "phase": "ovens"
+          },
+          "caption": "it's a whole summer of boiling whales. It goes in barrels, and the barrels go home, and then it's lamps. So somebody in Spain's reading a book by the light of a whale. They brought their own roof, with the tiles on",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/document/152605 (about fifteen buildings with ovens; roofs of tiles from home; five places where barrels were put together; a thousand men and a dozen ships in a summer; dying out in the early 17th century)",
+            "https://thecanadianencyclopedia.ca/en/article/red-bay-archaeological-site (copper cauldrons, with fires fed on scraps of whale; the San Juan, lost in December 1565 with a thousand casks; more than 140 people in the graveyard; over by the 1580s)",
+            "Builder's estimates: where on the island this is; the ovens' and roofs' size; the boats and ships; the year"
+          ]
+        },
+        {
+          "from": 1620,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "red-bay-whalers",
+            "phase": "gone"
+          },
+          "caption": "the whales have worked it out",
+          "top_m": 3.1,
+          "sources": [
+            "https://whc.unesco.org/document/152605 (about fifteen buildings with ovens; roofs of tiles from home; five places where barrels were put together; a thousand men and a dozen ships in a summer; dying out in the early 17th century)",
+            "https://thecanadianencyclopedia.ca/en/article/red-bay-archaeological-site (copper cauldrons, with fires fed on scraps of whale; the San Juan, lost in December 1565 with a thousand casks; more than 140 people in the graveyard; over by the 1580s)",
+            "Builder's estimates: the year; how much was left; where the graves are"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "red-bay-whalers",
+            "phase": "now"
+          },
+          "caption": "there was a lady who read old letters in Spain, for years, and one of them said there was a ship here. So they went and looked, and there was a ship here. It's still down there. They put it back and covered it up, so it doesn't mind",
+          "top_m": 4.2,
+          "sources": [
+            "https://thecanadianencyclopedia.ca/en/article/red-bay-archaeological-site (copper cauldrons, with fires fed on scraps of whale; the San Juan, lost in December 1565 with a thousand casks; more than 140 people in the graveyard; over by the 1580s)",
+            "https://en.wikipedia.org/wiki/Red_Bay,_Newfoundland_and_Labrador (Selma Barkham and the old papers in Spain)",
+            "https://whc.unesco.org/en/list/1412",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the path; the little boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-pre",
+      "outside_city": true,
+      "rank": 1956,
+      "group": "grand-pre",
+      "name": "Grand-Pré, Nova Scotia",
+      "category": "Religious buildings",
+      "anchor": [
+        45.109896,
+        -64.312247
+      ],
+      "yaw_deg": 344,
+      "footprint": {
+        "rect": [
+          132,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grand-pre",
+            "phase": "village"
+          },
+          "caption": "all that flat bit used to be the sea. They've put a wall round it, with little doors in that let the water out and don't let it in. So the best field in the country's got a tide mark on it",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand-Pré_National_Historic_Site (the men called to the church on 5 September 1755; about 12,000 people sent away in all; the old willows; the stone cross; the statue of 1920; the church of 1922)",
+            "Builder's estimates: the church's and houses' look and places; the haystacks; the year"
+          ]
+        },
+        {
+          "from": 1755,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "grand-pre",
+            "phase": "burnt"
+          },
+          "caption": "soldiers told the men to come to the church, and shut the door, and read out a paper. Then everybody was put on ships. The cows came home at milking time and nobody was there. It's just the willows now",
+          "top_m": 11.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand-Pré_National_Historic_Site (the men called to the church on 5 September 1755; about 12,000 people sent away in all; the old willows; the stone cross; the statue of 1920; the church of 1922)",
+            "Builder's estimates: what was left standing; the cows"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grand-pre",
+            "phase": "memory"
+          },
+          "caption": "their great-great-grandchildren built this. It isn't what the old church looked like, because nobody knows what the old church looked like. The lady's made up as well. But people come a long way and stand here, and they aren't making that up",
+          "top_m": 24.0,
+          "sources": [
+            "https://parks.canada.ca/lhn-nhs/ns/grandpre/culture/eglise-church (René Fréchet's church of 1922; nobody knows what the first one looked like)",
+            "https://en.wikipedia.org/wiki/Grand-Pré_National_Historic_Site (the men called to the church on 5 September 1755; about 12,000 people sent away in all; the old willows; the stone cross; the statue of 1920; the church of 1922)",
+            "https://whc.unesco.org/en/list/1404",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which way the front faces; the statue's and cross's places; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sgang-gwaay",
+      "outside_city": true,
+      "rank": 1957,
+      "group": "sgang-gwaay",
+      "name": "SGang Gwaay, Haida Gwaii",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        52.098005,
+        -131.217008
+      ],
+      "yaw_deg": 200,
+      "footprint": {
+        "rect": [
+          176,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 6,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1820,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sgang-gwaay",
+            "phase": "village"
+          },
+          "caption": "every pole's about somebody. Some of them have got somebody in, at the top, in a box, so that they can still see the sea. I'm not going to say who's carved on them, because it isn't my family",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ninstints (Kunghit Haida; the smallpox of 1862; everyone gone to Skidegate by 1878)",
+            "https://whc.unesco.org/document/117317 (the row of houses behind the poles; poles that held the dead; the chiefs' decision of 1995 that the poles should go back to the earth)",
+            "Builder's estimates: the houses' and poles' number, size and places; the year; what's carved, which isn't drawn"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sgang-gwaay",
+            "phase": "empty"
+          },
+          "caption": "there was an illness, and it came on a boat. There were three hundred people and then there were thirty. The thirty have gone to live with their cousins",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ninstints (Kunghit Haida; the smallpox of 1862; everyone gone to Skidegate by 1878)",
+            "https://www.thecanadianencyclopedia.ca/en/article/anthony-island (300 people and then 30)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sgang-gwaay",
+            "phase": "watched"
+          },
+          "caption": "there are people here all summer who look after it. They haven't mended the poles, and they aren't going to. They're allowed to fall over when they want to",
+          "top_m": 25.9,
+          "sources": [
+            "https://whc.unesco.org/document/117317 (the row of houses behind the poles; poles that held the dead; the chiefs' decision of 1995 that the poles should go back to the earth)",
+            "https://whc.unesco.org/en/list/157",
+            "Builder's estimates: which poles still stand; how far they lean; the line of shells"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "head-smashed-in",
+      "outside_city": true,
+      "rank": 1958,
+      "group": "head-smashed-in",
+      "name": "Head-Smashed-In Buffalo Jump",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        49.705285,
+        -113.653278
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "head-smashed-in",
+            "phase": "jump"
+          },
+          "caption": "you dress up as a wolf, and somebody else dresses up as a baby buffalo that's lost. The buffalo all go and help the baby. Then you jump up. They can run faster than anything and they can't read a cliff",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Head-Smashed-In_Buffalo_Jump (used for about 5,500 years; the cliff of 10 or 11 m; 12 m of bones; hundreds of stone heaps along the lanes; the runners dressed as wolves; the young man; the centre of 1987)",
+            "Builder's estimates: the start; the tents, the lanes and the herd"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "head-smashed-in",
+            "phase": "quiet"
+          },
+          "caption": "there aren't any buffalo. There were thirty million, and then some people came with trains",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Head-Smashed-In_Buffalo_Jump (used for about 5,500 years; the cliff of 10 or 11 m; 12 m of bones; hundreds of stone heaps along the lanes; the runners dressed as wolves; the young man; the centre of 1987)",
+            "Builder's estimates: the year; the thirty million, a common guess"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "head-smashed-in",
+            "phase": "centre"
+          },
+          "caption": "there was a boy who stood underneath because he wanted to see them come over. That's who it's named after. They've built a museum inside the hill, and you come out at the top. There's a rail",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Head-Smashed-In_Buffalo_Jump (used for about 5,500 years; the cliff of 10 or 11 m; 12 m of bones; hundreds of stone heaps along the lanes; the runners dressed as wolves; the young man; the centre of 1987)",
+            "https://whc.unesco.org/en/list/158",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the terraces and windows; the cliff's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dawson-riverfront",
+      "outside_city": true,
+      "rank": 1959,
+      "group": "dawson-riverfront",
+      "name": "Dawson City Riverfront",
+      "category": "streets, squares & districts",
+      "anchor": [
+        64.063142,
+        -139.435003
+      ],
+      "yaw_deg": 212,
+      "footprint": {
+        "rect": [
+          98,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dawson-riverfront",
+            "phase": "fish"
+          },
+          "caption": "it's all salmon. They come up the river to go home, two thousand kilometres, and then there's a net. You hang them up in rows till they go stiff. It's the reddest thing there is, and in winter you can eat it",
+          "top_m": 6.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tr%27och%C3%ABk (a Hän fishing place for hundreds of years; Chief Isaac; the move to Moosehide)",
+            "Builder's estimates: the racks and houses; the year; that it stands here, when the real fishing place is just over the other river"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dawson-riverfront",
+            "phase": "rush"
+          },
+          "caption": "somebody found some gold and told everybody. There are thirty thousand people here, and it took most of them a year to walk, and all the gold had been taken by the time they set off. They're quite cheerful. The people with the salmon have moved down the river",
+          "top_m": 7.2,
+          "sources": [
+            "https://www.thecanadianencyclopedia.ca/en/article/tr-ondek-klondike (the gold rush of 1896 to 1899; 30,000 people and then fewer than 5,000)",
+            "https://en.wikipedia.org/wiki/Tr%27och%C3%ABk (a Hän fishing place for hundreds of years; Chief Isaac; the move to Moosehide)",
+            "Builder's estimates: the tents, shops and boats"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dawson-riverfront",
+            "phase": "quiet"
+          },
+          "caption": "there was gold somewhere else. The houses are leaning because the ground's ice, and if you light the stove the floor goes",
+          "top_m": 7.2,
+          "sources": [
+            "https://www.thecanadianencyclopedia.ca/en/article/tr-ondek-klondike (the gold rush of 1896 to 1899; 30,000 people and then fewer than 5,000)",
+            "Builder's estimates: the year; which shops were left; how they lean"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dawson-riverfront",
+            "phase": "keno"
+          },
+          "caption": "she's the last one. They sailed her here to be a museum, and there was a bridge in the way that nobody had measured, so they lay the chimney down and took off the top. There was this much room. That's about five of me, standing on each other",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/SS_Keno (1922; 42.9 m; 2 to 3 feet of water; the last trip, in August 1960; the bridge at Carmacks with 28 cm to spare)",
+            "https://whc.unesco.org/en/list/1564",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rooms, windows and wheel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writing-on-stone",
+      "outside_city": true,
+      "rank": 1960,
+      "group": "writing-on-stone",
+      "name": "Áísínai'pi, Writing-on-Stone",
+      "category": "Natural landmarks",
+      "anchor": [
+        49.085709,
+        -111.616726
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          130,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "writing-on-stone",
+            "phase": "stones"
+          },
+          "caption": "the stones have hats on. People come here to ask them things, and they draw on the wall what happened. I'm not going to tell you what it says. It's got somebody's name on",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Writing-on-Stone_Provincial_Park (sandstone about 84 million years old; the hoodoos as homes of spirits; Áísínai'pi, 'it is pictured'; the police camp of 1887, shut in 1918, burnt, and built again in 1973 to 1975)",
+            "https://whc.unesco.org/en/list/1597 (the oldest carvings may be about 3,000 years old; most are from the last thousand)",
+            "Builder's estimates: which stones stand where; the cliff's shape"
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "writing-on-stone",
+            "phase": "police"
+          },
+          "caption": "there's a hut for the police now. They've come to stop people stealing horses. Nobody's stolen a horse all year, so they've painted the hut",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Writing-on-Stone_Provincial_Park (sandstone about 84 million years old; the hoodoos as homes of spirits; Áísínai'pi, 'it is pictured'; the police camp of 1887, shut in 1918, burnt, and built again in 1973 to 1975)",
+            "Builder's estimates: where the huts are, really over the river; the year; the painting"
+          ]
+        },
+        {
+          "from": 1918,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "writing-on-stone",
+            "phase": "burnt"
+          },
+          "caption": "they shut the hut and then somebody burned it down. The stones didn't say who",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Writing-on-Stone_Provincial_Park (sandstone about 84 million years old; the hoodoos as homes of spirits; Áísínai'pi, 'it is pictured'; the police camp of 1887, shut in 1918, burnt, and built again in 1973 to 1975)",
+            "Builder's estimates: how much was left"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "writing-on-stone",
+            "phase": "now"
+          },
+          "caption": "they've built the hut again. Most of the drawings are only for if you go with somebody who knows them. I went with somebody. I'm still not telling you",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Writing-on-Stone_Provincial_Park (sandstone about 84 million years old; the hoodoos as homes of spirits; Áísínai'pi, 'it is pictured'; the police camp of 1887, shut in 1918, burnt, and built again in 1973 to 1975)",
+            "https://whc.unesco.org/en/list/1597",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the huts are, really over the river; which stones stand where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mission-san-jose",
+      "outside_city": true,
+      "rank": 1961,
+      "group": "mission-san-jose",
+      "name": "Mission San José, San Antonio",
+      "category": "Religious buildings",
+      "anchor": [
+        29.362336,
+        -98.479821
+      ],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [
+          72,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1768,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mission-san-jose",
+            "phase": "begun"
+          },
+          "caption": "three hundred people live in the wall. It's got rooms in it all the way round, with a door each. The church is the bit in the middle, and it's up to somebody's shoulder",
+          "top_m": 7.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mission_San_José_(Texas) (begun in 1768)",
+            "https://www.nps.gov/saan/historyculture/sanjosehistory1.htm (done by 1782; the window of about 1775; the church mended by 1937)",
+            "Builder's estimates: how much stood; the poles"
+          ]
+        },
+        {
+          "from": 1782,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mission-san-jose",
+            "phase": "painted"
+          },
+          "caption": "they've painted the whole outside, in squares, like a tablecloth. There's a window called Rosa. Some people say she was the carver's girlfriend and her ship sank, and some people say it's just a window",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.nps.gov/saan/historyculture/sanjosehistory1.htm (done by 1782; the window of about 1775; the church mended by 1937)",
+            "https://sah-archipedia.org/node/48582 (the vaults fallen in the 19th century; the tower, vaults and dome built again from 1928; the patch of painted plaster)",
+            "Builder's estimates: the painting's pattern and how far it went; the heights"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mission-san-jose",
+            "phase": "fallen"
+          },
+          "caption": "the wall fell down in the middle of the night, and then the roof thought about it for a bit. There's a tree in the church. People still come on Sundays and stand round it",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.nps.gov/articles/000/the-camposanto-at-mission-san-jose.htm (part of the north wall down in the 1860s, and the dome in the 1870s)",
+            "https://sah-archipedia.org/node/48582 (the vaults fallen in the 19th century; the tower, vaults and dome built again from 1928; the patch of painted plaster)",
+            "Builder's estimates: the year; how much fell; the tree"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mission-san-jose",
+            "phase": "mended"
+          },
+          "caption": "it's got a roof again. The tablecloth's all washed off, except for one bit by the door that's about as big as a tablecloth",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.nps.gov/saan/historyculture/sanjosehistory1.htm (done by 1782; the window of about 1775; the church mended by 1937)",
+            "https://sah-archipedia.org/node/48582 (the vaults fallen in the 19th century; the tower, vaults and dome built again from 1928; the patch of painted plaster)",
+            "https://whc.unesco.org/en/list/1466",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches of the friars' house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mound-city",
+      "outside_city": true,
+      "rank": 1962,
+      "group": "mound-city",
+      "name": "Mound City, Ohio",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.377484,
+        -83.005105
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          258,
+          258
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mound-city",
+            "phase": "building"
+          },
+          "caption": "you build a house. Then when somebody dies you burn the house down, and carry a hill here in baskets, and put it on top. There's a bird made of copper in that one, and it's come from a lake a thousand kilometres away. The copper has. The bird's never been anywhere",
+          "top_m": 11.4,
+          "sources": [
+            "https://www.nps.gov/hocu/learn/historyculture/mound-city-group.htm (25 mounds up to 5.45 m high; the wall, 260 m across and 1.2 m high, with two gateways; the houses under the mounds; A.D. 1 to 400; put back in the 1920s; one mound left as posts)",
+            "Builder's estimates: the year; which houses stood when; the mounds' order and exact places; the copper's distance"
+          ]
+        },
+        {
+          "from": 450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mound-city",
+            "phase": "wood"
+          },
+          "caption": "they stopped, and nobody's sure why. There are trees on all of them now. It's very quiet and it's very round",
+          "top_m": 20.0,
+          "sources": [
+            "https://www.nps.gov/hocu/learn/historyculture/mound-city-group.htm (25 mounds up to 5.45 m high; the wall, 260 m across and 1.2 m high, with two gateways; the houses under the mounds; A.D. 1 to 400; put back in the 1920s; one mound left as posts)",
+            "Builder's estimates: the year; the trees"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mound-city",
+            "phase": "ploughed"
+          },
+          "caption": "it's a farm. He goes over the hills with the plough, because it's quicker than going round, and every year they're a bit less hills",
+          "top_m": 2.3,
+          "sources": [
+            "https://home.nps.gov/articles/before-camp-sherman.htm (ploughed for years; an army camp on top from 1917)",
+            "Builder's estimates: the year; how low they were"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mound-city",
+            "phase": "mended"
+          },
+          "caption": "the army came and put a whole town of huts on it, and then the war was over so they took them off again. And then somebody carried all the hills back. They looked at an old map to see where. One of them they've left out, so you can see the house",
+          "top_m": 5.4,
+          "sources": [
+            "https://www.nps.gov/hocu/learn/historyculture/mound-city-group.htm (25 mounds up to 5.45 m high; the wall, 260 m across and 1.2 m high, with two gateways; the houses under the mounds; A.D. 1 to 400; put back in the 1920s; one mound left as posts)",
+            "https://home.nps.gov/articles/before-camp-sherman.htm (ploughed for years; an army camp on top from 1917)",
+            "https://whc.unesco.org/en/list/1689",
+            "Builder's estimates: the wall's exact place on the map; the mounds' exact places"
+          ]
+        }
+      ]
     }
   ]
 }

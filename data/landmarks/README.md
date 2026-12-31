@@ -1565,6 +1565,12 @@ Miguel, Trinidad and Concepción, La Compañía in Córdoba, the city gate of Co
 Cristo Obrero in Atlántida, the ESMA museum in Buenos Aires and Santa Rita in Paraty. The models are in
 [`world/plata/`](../../crates/timefly_landmarks_americas/src/world/plata/mod.rs).
 
+**North America's built places (ranks 1952 to 1962)** is the fifty-fifth group: The Château Frontenac in Québec, St
+John's in Lunenburg, the turf halls of L'Anse aux Meadows, the whaling station of Red Bay, Grand-Pré, the Haida
+village of SGang Gwaay, Head-Smashed-In Buffalo Jump, the riverfront of Dawson City, Áísínai'pi or Writing-on-Stone,
+Mission San José in San Antonio and Mound City in Ohio. The models are in
+[`world/boreal/`](../../crates/timefly_landmarks_americas/src/world/boreal/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

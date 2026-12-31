@@ -873,6 +873,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1949 | Cristo Obrero, Atlántida, -34.743938, -55.766359 | At 1974 and 1991 a wavy brick church with a tower full of holes. From 2026 the trees are bigger. |
 | 1950 | ESMA Museum and Site of Memory, -34.536655, -58.465278 | No stop before 2026 shows it. From 2026 a white building with red roofs and a wall of glass with faces. |
 | 1951 | Santa Rita, Paraty, -23.220543, -44.713221 | At 1728 to 1857 a white church with red doors, and mules. At 1900 to 1974 weeds and an old boat. From 1991 the sea is in the street. |
+| 1952 | Château Frontenac, Québec, 46.811856, -71.205425 | At 1820 and 1857 a long plain house. At 1900 a brick horseshoe with green roofs and a round tower. From 1929 a very tall tower in the middle. |
+| 1953 | St John's, Lunenburg, 44.378122, -64.311134 | At 1776 and 1820 a plain white box. At 1857 it has a tower with points. From 1900 it's black and white with pointed windows. |
+| 1954 | L'Anse aux Meadows, 51.596372, -55.533384 | At 1026 three turf halls with smoke, and two boats. At 1200 to 1974 low bumps in the grass. From 1991 one hall and two huts inside a fence. |
+| 1955 | Whaling Station, Red Bay, 51.725638, -56.428901 | At 1600 two rows of smoking ovens under tiled roofs, barrels and a ship. At 1655 to 1974 burnt stones, tiles and graves. From 1991 a path of planks. |
+| 1956 | Grand-Pré, Nova Scotia, 45.109896, -64.312247 | At 1728 a church, houses and haystacks. At 1776 to 1900 burnt walls, chimneys and willows. From 1929 a stone church with a point, and a statue with flowers round it. |
+| 1957 | SGang Gwaay, Haida Gwaii, 52.098005, -131.217008 | At 1820 and 1857 seven houses, poles and canoes. At 1900 to 1974 grey beams and leaning poles. From 1991 moss, a line of shells and two people. |
+| 1958 | Head-Smashed-In Buffalo Jump, 49.705285, -113.653278 | From 3500 BCE to 1820 buffalo running at the edge and tents below. At 1857 to 1974 only the stone heaps. From 1991 a museum in steps in the hill. |
+| 1959 | Dawson City Riverfront, 64.063142, -139.435003 | At 1728 to 1857 racks of red fish. At 1900 tents, shops and a crowd. At 1929 and 1950 four leaning shops. From 1974 a white ship with a red wheel. |
+| 1960 | Áísínai'pi, Writing-on-Stone, 49.085709, -111.616726 | From 1000 BCE stones with hats on under a cliff. At 1900 police huts and a flag. At 1929 to 1974 burnt walls. From 1991 the huts are back. |
+| 1961 | Mission San José, San Antonio, 29.362336, -98.479821 | At 1776 low walls. At 1820 and 1857 a church with a painted tower. At 1900 and 1929 no roof. From 1950 the roof and dome are back. |
+| 1962 | Mound City, Ohio, 39.377484, -83.005105 | At the stops from 100 to 450 CE mounds, and houses still to be covered. Until 1857 trees grow on them. At 1900 they're low, in a ploughed field. From 1929 they're green and round again. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |
