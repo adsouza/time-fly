@@ -11,14 +11,15 @@ use crate::street_signs::{Atlas, StreetVoice, spoken};
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::GeoDir;
 
-/// The headlines of each press.
-pub const HEADLINES: usize = 10;
+/// The headlines of each press; the last four tell of a dragonfly, the player's, that comes from
+/// nowhere or vanishes before people's eyes (Tony, 2026-12-31).
+pub const HEADLINES: usize = 14;
 
 /// A press's sheet: a cell for each headline, then one for the name of its broadsheet and one for
 /// that of its tabloid.
 pub const SHEET: Atlas = Atlas {
     cols: 4,
-    rows: 3,
+    rows: 4,
     cell: [512, 192],
 };
 const _: () = assert!(SHEET.cells() == HEADLINES + 2);
@@ -205,11 +206,11 @@ mod tests {
         let voice = StreetVoice::AmericanEnglish;
         assert_eq!(text(voice, name_cell(false)), "THE DAILY FLY");
         assert_eq!(text(voice, name_cell(true)), "BUZZ");
-        assert_eq!(SHEET.size(), [2048, 576]);
-        assert_eq!(corners(5)[0], [0.25, 1.0 / 3.0]);
+        assert_eq!(SHEET.size(), [2048, 768]);
+        assert_eq!(corners(5)[0], [0.25, 0.25]);
         // The middle half of the last row.
         let [a, _, c, _] = corners(name_cell(true));
         let near = |v: f32, want: f32| (v - want).abs() < 1e-6;
-        assert!(near(a[1], 0.75) && near(c[1], 11.0 / 12.0) && near(c[0], 1.0));
+        assert!(near(a[1], 13.0 / 16.0) && near(c[1], 15.0 / 16.0) && near(c[0], 1.0));
     }
 }
