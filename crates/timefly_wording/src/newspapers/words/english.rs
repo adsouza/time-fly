@@ -17,6 +17,13 @@ pub(super) const AMERICAN: Press = Press {
         (1920, "Rat Rents Studio, Already Has Roommates"),
         (1887, "Groundhog Sees Own Shadow, Sues"),
         (0, "Experts Agree: Monday Is Contagious"),
+        (0, "Man Sees Dragonfly Vanish, Blames Breakfast"),
+        (0, "Whole Town Sees Dragonfly Vanish; Sheriff Blinked"),
+        (0, "Farmer: Dragonfly Was Here, Then It Wasn't"),
+        (
+            1845,
+            "Dragonfly Appears in Thin Air; Florida Man Not Involved",
+        ),
     ],
 };
 
@@ -34,6 +41,10 @@ pub(super) const BRITISH: Press = Press {
         (1820, "Man Says Sorry to Lamp Post; Post Forgives Him"),
         (1845, "Talking Dog Would Rather Not Say"),
         (1870, "Rain Stops Play; Players Relieved"),
+        (0, "Dragonfly Appears From Nowhere, Fails to Queue"),
+        (0, "Woman Sees Dragonfly Vanish, Puts Kettle On"),
+        (0, "Dragonfly Vanishes Mid-Sermon; Vicar Carries On"),
+        (0, "Vanishing Dragonfly: Witness Had Only Had Tea"),
     ],
 };
 
@@ -51,6 +62,10 @@ pub(super) const ANTIPODEAN: Press = Press {
         (1950, "Parrot Steals Passport, Flies Anyway"),
         (0, "Wombat Digs Shortcut to England"),
         (0, "Crocodile Returns Hat, Not Owner"),
+        (0, "Dragonfly Vanishes; Sheep Saw Nothing"),
+        (0, "Dragonfly Appears Out of Nowhere, Which Is Miles Away"),
+        (0, "Bloke Swears Dragonfly Vanished, Swears Again"),
+        (0, "Dragonfly Pops Out of Thin Air, Startles Spider"),
     ],
 };
 
@@ -68,5 +83,9 @@ pub(super) const WORLD: Press = Press {
         (0, "Mosquito Found Inside Net, Blames Map"),
         (0, "Great Rice Feud Ends in Second Helpings"),
         (0, "Ghost Moves Out: Neighbours Too Loud"),
+        (0, "Dragonfly Vanishes in Market; Fish Seller Suspected"),
+        (0, "Dragonfly Appears From Nowhere; Aunties Already Knew"),
+        (0, "Uncle Saw Dragonfly Vanish, Tells It Longer Each Day"),
+        (0, "Dragonfly Gone in a Blink; Village Stops Blinking"),
     ],
 };

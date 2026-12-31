@@ -105,16 +105,22 @@ WALL_REACH_M = 2.5
 
 
 @traced
-def sport_of(tags, lat, lon):
-    """`TENNIS`, `BASKETBALL`, `HANDBALL` (one-wall) or `TEAM_HANDBALL`, or None."""
-    if (
+def on_the_ground(tags):
+    """Whether a pitch lies in the open on the ground: not indoors, on a roof, covered or below."""
+    return not (
         tags.get("indoor") in ("yes", "room", "building")
         or tags.get("location") in ("indoor", "roof", "rooftop", "underground")
         or "building" in tags
         or tags.get("covered") == "yes"
         or tags.get("level", "0").split(";")[0] not in ("0", "")
         or tags.get("layer", "0") not in ("0", "")
-    ):
+    )
+
+
+@traced
+def sport_of(tags, lat, lon):
+    """`TENNIS`, `BASKETBALL`, `HANDBALL` (one-wall) or `TEAM_HANDBALL`, or None."""
+    if not on_the_ground(tags):
         return None
     sports = [s.strip() for s in tags.get("sport", "").split(";")]
     turf = tags.get("surface") in ("grass", "sand", "dirt", "earth", "ground")

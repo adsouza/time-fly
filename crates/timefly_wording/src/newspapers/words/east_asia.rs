@@ -17,6 +17,10 @@ pub(super) const CHINESE_SIMPLIFIED: Press = Press {
         (0, "豆腐砸伤石头"),       // Tofu injures rock
         (0, "公鸡睡过头\n太阳迟到"), // Rooster oversleeps, the sun is late
         (0, "会说话的狗：\n无可奉告"), // Talking dog: No comment
+        (0, "蜻蜓凭空出现\n大爷擦了擦眼镜"), // Dragonfly appears out of thin air, old man wipes his glasses
+        (0, "蜻蜓当众消失\n警方只找到风"),   // Dragonfly vanishes in public, police find only wind
+        (0, "眨了一下眼\n蜻蜓不见了"),       // One blink, and the dragonfly is gone
+        (0, "蜻蜓点水\n水还在蜻蜓没了"), // Dragonfly touches the water (a saying): water still there, dragonfly gone
     ],
 };
 
@@ -34,6 +38,10 @@ pub(super) const CHINESE_TRADITIONAL: Press = Press {
         (0, "月餅太硬\n月亮缺角"), // Mooncake too hard, the moon is chipped
         (0, "公雞睡過頭\n太陽遲到"), // Rooster oversleeps, the sun is late
         (0, "會說話的狗：\n無可奉告"), // Talking dog: No comment
+        (0, "蜻蜓憑空出現\n貓咪假裝沒看到"), // Dragonfly appears out of thin air, cat pretends not to have seen
+        (0, "蜻蜓瞬間消失\n魔術師否認"),     // Dragonfly vanishes in an instant, magician denies it
+        (0, "全村看見蜻蜓消失\n只有村長眨眼"), // Whole village sees dragonfly vanish, only the headman blinked
+        (0, "蜻蜓忽然不見\n鬼說不是他"),       // Dragonfly suddenly gone, ghost says it was not him
     ],
 };
 
@@ -51,6 +59,10 @@ pub(super) const JAPANESE: Press = Press {
         (0, "うなぎ\nつかんだ人を離さず"),    // Eel will not let go of the man who grabbed it
         (0, "鬼\n豆まきの豆を完食"),          // Demon eats all the beans thrown to drive him out
         (0, "しゃべる犬\n「何も言えない」"),  // Talking dog: I can't say anything
+        (0, "トンボ忽然と消える\n忍者は関与を否定"), // Dragonfly suddenly vanishes, ninja deny involvement
+        (0, "トンボ空中から出現\n猫だけ気づく"), // Dragonfly appears out of midair, only the cat notices
+        (0, "目の前でトンボ消失\nタヌキに疑い"), // Dragonfly vanishes before their eyes, raccoon dog suspected
+        (0, "トンボ消える\n回した指だけ残る"), // Dragonfly vanishes, only the twirled finger is left (twirling one is said to catch it)
     ],
 };
 
@@ -68,6 +80,10 @@ pub(super) const KOREAN: Press = Press {
         (0, "닭이 늦잠\n해도 지각"),        // Rooster oversleeps, the sun is late too
         (0, "떡 하나 줬더니\n호랑이가 둘"), // Gave a tiger a rice cake, now there are two (a folk tale)
         (0, "말하는 개\n“할 말 없다”"),     // Talking dog: Nothing to say
+        (0, "잠자리 불쑥 나타나\n호랑이도 깜짝"), // Dragonfly pops up, even the tiger jumps
+        (0, "눈앞에서 사라진 잠자리\n도깨비 “난 아냐”"), // Dragonfly vanishes before their eyes, goblin: Not me
+        (0, "눈 깜빡하니\n잠자리가 없다"),               // One blink, and the dragonfly is gone
+        (0, "잠자리 사라져\n온 동네 잠 설쳐"), // Dragonfly (or bed) vanishes, whole neighborhood sleeps badly
     ],
 };
 
@@ -85,6 +101,10 @@ pub(super) const THAI: Press = Press {
         (0, "ไก่ตื่นสาย\nพระอาทิตย์รอ"),    // Rooster wakes late, the sun waits
         (0, "จระเข้ยิ้ม\nหมอฟันวิ่งหนี"),     // Crocodile smiles, dentist runs away
         (0, "หมาพูดได้\nแต่ไม่อยากพูด"),    // Dog can talk, but does not want to
+        (0, "แมลงปอโผล่จากอากาศ\nแมวยังไม่ตื่น"), // Dragonfly pops out of the air, cat still asleep
+        (0, "แมลงปอหายต่อหน้า\nผีบอกไม่เกี่ยว"), // Dragonfly vanishes before their faces, ghost says it had no part in it
+        (0, "กะพริบตาทีเดียว\nแมลงปอหายไปแล้ว"), // One blink, and the dragonfly is gone
+        (0, "ช้างเห็นแมลงปอหาย\nช้างไม่เคยลืม"), // Elephant saw the dragonfly vanish, elephants never forget
     ],
 };
 
@@ -102,6 +122,10 @@ pub(super) const VIETNAMESE: Press = Press {
         (0, "Cá cắn câu rồi kéo luôn người câu"), // Fish takes the hook, then the angler too
         (0, "Vịt lạc đường, vào nhà dân hỏi thăm"), // Lost duck goes into a house to ask the way
         (0, "Chó biết nói: «Không bình luận»"),  // Talking dog: No comment
+        (0, "Chuồn chuồn chuồn mất ngay trước mắt"), // Dragonfly slips away right before their eyes (its name sounds like slip, slip)
+        (0, "Chuồn chuồn biến mất, chẳng ai biết có mưa không"), // Dragonfly vanishes, nobody knows if it will rain (a saying tells by how high they fly)
+        (0, "Chuồn chuồn bỗng hiện ra, trâu giật mình"), // Dragonfly suddenly appears, buffalo startled
+        (0, "Cả chợ thấy chuồn chuồn biến mất, trừ con mèo"), // Whole market sees dragonfly vanish, except the cat
     ],
 };
 
@@ -119,5 +143,9 @@ pub(super) const INDONESIAN: Press = Press {
         (0, "Kucing tidur di warung, diangkat jadi bos"), // Cat sleeps in the food stall, is made boss
         (0, "Hujan turun begitu jemuran digantung"), // Rain falls as soon as the laundry is hung
         (0, "Anjing yang bisa bicara memilih diam"), // The dog that can talk chooses silence
+        (0, "Capung muncul entah dari mana, minta kopi"), // Dragonfly appears from who knows where, asks for coffee
+        (0, "Capung lenyap di depan mata; hantu membantah"), // Dragonfly vanishes before their eyes; ghost denies it
+        (0, "Sekampung lihat capung hilang, kecuali yang berkedip"), // Whole village saw dragonfly vanish, except those who blinked
+        (0, "Kancil bersumpah capung hilang; buaya tak percaya"), // Mouse-deer swears the dragonfly vanished; crocodile does not believe it
     ],
 };

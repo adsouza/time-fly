@@ -450,6 +450,20 @@ const BALL_FOUL_CLAY_M: f32 = 1.4;
 const BALL_PATH_M: f32 = 0.9;
 const BALL_YOUTH: f32 = 0.667;
 const BALL_HOME_IN_M: vec2<f32> = vec2<f32>(6.0, 3.5);
+// Soccer and cricket fields (`civic::SPORT_FIELD` and the bits above it, on a pitch; courts use the
+// same bits for their looks): their lines' width and the touchlines' distance in from the rect (m);
+// a wicket's direction, in 1/256 of a half turn; the least half width (m) of a cricket ground with a
+// boundary, not a strip alone, and of one with the inner ring; the strip's rolled clay and the
+// closer-mown square round it.
+const SPORT_FIELD: u32 = 4194304u;
+const SPORT_CRICKET: u32 = 8388608u;
+const WICKET_SHIFT: u32 = 24u;
+const FIELD_LINE_M: f32 = 0.12;
+const FIELD_LINE_IN_M: f32 = 0.3;
+const CRICKET_OVAL_M: f32 = 16.0;
+const CRICKET_RING_M: f32 = 55.0;
+const CRICKET_STRIP: vec3<f32> = vec3<f32>(0.50, 0.42, 0.25);
+const CRICKET_SQUARE: vec3<f32> = vec3<f32>(0.29, 0.42, 0.15);
 const LOT_CONCRETE: vec3<f32> = vec3<f32>(0.44, 0.43, 0.40);
 // Courts (`city::courts`: `COURT` and the bits round it, on concrete): a full-size court's length and
 // width (m) by its layout (`Layout::standard_m`), and the colours inside its lines and round them
@@ -1330,7 +1344,7 @@ struct SettlementLand {
     // The paved rect's own axes at xz (OrientedRect::to_local; m): a cemetery's rows run
     // along its first. A ball field's run in from the corner at home plate.
     paved_uv: vec2<f32>,
-    // The paved rect's half extents (m) along those axes, of a block of courts.
+    // The paved rect's half extents (m) along those axes.
     paved_half: vec2<f32>,
     // A ringed temple city's rings (cells.w 4) over xz: 1 inside its square, and its temple
     // (centre x, z) with the city's axes (cos, sin of its turn).
@@ -1340,6 +1354,15 @@ struct SettlementLand {
     // from its middle, across it) with its half length and half width.
     bazaar: f32,
     bazaar_at: vec4<f32>,
+}
+
+// Whether a paved rect's code is a soccer or cricket field's, and whether it is a ball field's.
+fn is_sport_field(code: u32) -> bool {
+    return (code & (COURT | SPORT_FIELD)) == SPORT_FIELD;
+}
+
+fn is_ball_field(code: u32) -> bool {
+    return (code & (COURT | BALL_FIELD)) == BALL_FIELD && ((code >> 4u) & 0xfu) == 12u;
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -1399,7 +1422,7 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         // OrientedRect::to_local.
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
         let out = abs(uv) - rect.morph.zw;
-        let dist = max(out.x, out.y);
+        var dist = max(out.x, out.y);
         // A plain clearing has no lane (cells.z 0); a district's cells.z is its street code, and
         // no field's strip width has the bits 3 (a denormal).
         if rect.cells.z == 0u || rect.cells.w == 3u {
@@ -1425,6 +1448,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     land.ring = vec4<f32>(rect.morph.xy, c, s);
                 }
             } else if rect.cells.w == 3u {
+                let sport = is_sport_field(rect.cells.z);
+                if sport && (rect.cells.z & SPORT_CRICKET) != 0u && min(rect.morph.z, rect.morph.w) >= CRICKET_OVAL_M {
+                    // A cricket ground is the oval in its rect.
+                    let at = length(uv / rect.morph.zw);
+                    dist = at * (at - 1.0) / max(length(uv / (rect.morph.zw * rect.morph.zw)), 1e-5);
+                }
                 // Districts tile the city edge to edge: no wobble, the nearer edge wins. A rect
                 // laid over its district (a green street, STREET_OVER) wins wherever it reaches,
                 // and no district takes its ground back.
@@ -1433,15 +1462,22 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                 let held = (land.street_code & STREET_OVER) != 0u && land.paved >= 1.0;
                 // Courts keep their lines where a playground or a lawn is mapped over them.
                 let courts = (land.street_code & COURT) != 0u && (rect.cells.z & COURT) == 0u;
-                if (over && dist <= 0.0 && !courts)
+                // A soccer or cricket field keeps its lines under all but courts, a ball field
+                // and a smaller such field, and never covers a ball field's infield.
+                let larger = rect.morph.z * rect.morph.w >= land.paved_half.x * land.paved_half.y;
+                let fields = held && select(
+                    is_sport_field(land.street_code) && (rect.cells.z & (COURT | BALL_FIELD)) == 0u,
+                    is_ball_field(land.street_code) || (is_sport_field(land.street_code) && larger),
+                    sport,
+                );
+                if (over && dist <= 0.0 && !courts && !fields)
                     || (!held && (fade > land.paved || (fade >= 1.0 && -dist > land.paved_inside_m))) {
                     land.paved = fade;
                     land.street_code = rect.cells.z;
                     land.paved_inside_m = -dist;
                     land.paved_uv = uv;
-                    if (rect.cells.z & COURT) != 0u {
-                        land.paved_half = rect.morph.zw;
-                    } else if (rect.cells.z & BALL_FIELD) != 0u {
+                    land.paved_half = rect.morph.zw;
+                    if (rect.cells.z & (COURT | BALL_FIELD)) == BALL_FIELD {
                         // Its paint starts at home plate's corner.
                         let end = vec2<bool>((rect.cells.z & BALL_FAR_END) != 0u, (rect.cells.z & BALL_RIGHT) != 0u);
                         land.paved_uv = rect.morph.zw - uv * select(vec2<f32>(-1.0), vec2<f32>(1.0), end);
@@ -2004,9 +2040,9 @@ fn park_lawn(patches: f32) -> vec3<f32> {
 // each with its stones where the pixel is small enough to see them.
 fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: vec2<f32>, half_m: vec2<f32>, footprint: f32) -> vec3<f32> {
     let main_m = f32((code >> 8u) & 0xffu);
-    // A ball field's surround is the turf it is played on.
-    let ball = (code & BALL_FIELD) != 0u && ((code >> 4u) & 0xfu) == 12u;
-    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m && !ball);
+    // The surround of a ball field, or a soccer or cricket field, is the turf it is played on.
+    let turf = is_ball_field(code) || is_sport_field(code);
+    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m && !turf);
     // The surface's own patches: one brush, at its scale and seed.
     var patch_m = PLANTING_SCALE_M;
     var patch_seed = 0x9ee7u;
@@ -2061,12 +2097,20 @@ fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: ve
         }
         case 12u: {
             // A ball field lies on its park's lawn, with no edge of its own.
-            if ball {
+            if is_ball_field(code) {
                 colour = ball_field(park_lawn(patches), uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
                 break;
             }
-            // A playing field: turf mown in rounds, its white line in from its surround.
             let into = inside_m - 0.5 * main_m;
+            if is_sport_field(code) {
+                if (code & SPORT_CRICKET) != 0u {
+                    colour = cricket_field(uv, half_m - 0.5 * main_m, code, into, footprint);
+                } else {
+                    colour = soccer_field(uv, half_m - 0.5 * main_m, footprint);
+                }
+                break;
+            }
+            // A playing field: turf mown in rounds, its white line in from its surround.
             let round = smoothstep(0.35, 0.65, abs(fract(into / PITCH_MOWN_M) - 0.5) * 2.0);
             colour = mix(PITCH_TURF, PITCH_TURF_PALE, mix(0.5, round, octave_weight(footprint, PITCH_MOWN_M)));
             let off = abs(into - PITCH_LINE_IN_M);
@@ -2151,6 +2195,78 @@ fn ball_field(turf: vec3<f32>, corner: vec2<f32>, full_size: bool, footprint: f3
     let along = vec2<f32>(rubber.x - rubber.y, rubber.x + rubber.y) * 0.7071;
     let slab = edge_cover(max(abs(along.x) - 0.31, abs(along.y) - 0.1), f) * min(1.0, 0.2 / max(f, 1e-3));
     white = max(white, max(bag, slab));
+    return mix(colour, PITCH_LINE, white);
+}
+
+// A field's turf, mown in stripes across `along` (m from its middle).
+fn striped_turf(along: f32, footprint: f32) -> vec3<f32> {
+    let stripe = smoothstep(0.45, 0.55, abs(fract(0.5 * along / PITCH_MOWN_M) - 0.5) * 2.0);
+    return mix(PITCH_TURF, PITCH_TURF_PALE, mix(0.5, stripe, octave_weight(footprint, PITCH_MOWN_M)));
+}
+
+// A soccer field at `uv` (m) from its middle, its goals at the ends of its first axis, filling a rect
+// of `half_m` half extents. One of 90 by 45 m or more has the Laws of the Game's own measures, a
+// smaller one those of a 100 by 64 m field at its own size (as youth fields have); one too small for
+// penalty areas has futsal's lines. `a` is the distance in from the goal line, `y` off the long
+// axis, `d` to the nearest line's middle and `spot` to the nearest mark's.
+fn soccer_field(uv: vec2<f32>, half_m: vec2<f32>, footprint: f32) -> vec3<f32> {
+    let whole = 2.0 * half_m;
+    let small = whole.x < 45.0 || whole.y < 27.0;
+    let full = whole.x >= 90.0 && whole.y >= 45.0;
+    let share = whole / select(vec2<f32>(100.0, 64.0), vec2<f32>(40.0, 20.0), small);
+    let size = select(min(1.0, min(share.x, share.y)), 1.0, full);
+    let q = abs(uv) / size;
+    let h = (half_m - FIELD_LINE_IN_M) / size;
+    let f = footprint / size;
+    let a = h.x - q.x;
+    let y = q.y;
+    let out = max(-a, y - h.y);
+    var d = min(min(abs(out), q.x), abs(length(q) - select(9.15, 3.0, small)));
+    if small {
+        d = min(d, abs(length(vec2<f32>(a, max(y - 1.5, 0.0))) - 6.0));
+    } else {
+        d = min(d, min(abs(max(a - 16.5, y - 20.16)), abs(max(a - 5.5, y - 9.16))));
+        d = min(d, abs(length(vec2<f32>(a, y - h.y)) - 1.0));
+        d = min(d, max(16.5 - a, abs(length(vec2<f32>(a - 11.0, y)) - 9.15)));
+    }
+    let spot = min(length(q), length(vec2<f32>(a - select(11.0, 6.0, small), y)));
+    let line = FIELD_LINE_M / size;
+    let dot_m = 1.2 * line;
+    let white = max(aa_line(d, line, f), edge_cover(spot - dot_m, f) * min(1.0, 2.0 * dot_m / max(f, 1e-3)));
+    return mix(striped_turf(uv.x, footprint), PITCH_LINE, white * edge_cover(out - 0.5 * line, f));
+}
+
+// A cricket ground at `uv` (m) from its middle, `into` in from its edge: the boundary line, the inner
+// ring of a full-size one, the mown square and, down its wicket's direction, the pitch with its
+// creases, by the Laws of Cricket. A rect too small for a boundary is a pitch alone. `x` is the
+// distance along the pitch from its middle, `y` off its long axis.
+fn cricket_field(uv: vec2<f32>, half_m: vec2<f32>, code: u32, into: f32, footprint: f32) -> vec3<f32> {
+    let turn = f32(code >> WICKET_SHIFT) * 3.14159265 / 256.0;
+    let axis = vec2<f32>(cos(turn), sin(turn));
+    let along = vec2<f32>(dot(uv, axis), dot(uv, vec2<f32>(-axis.y, axis.x)));
+    let least = min(half_m.x, half_m.y);
+    let oval = least >= CRICKET_OVAL_M;
+    let size = clamp(select(half_m.x / 12.0, least / 40.0, oval), 0.5, 1.0);
+    let q = abs(along) / size;
+    let f = footprint / size;
+    let x = q.x;
+    let y = q.y;
+    var colour = striped_turf(along.y, footprint);
+    var white = 0.0;
+    if oval {
+        colour = mix(colour, CRICKET_SQUARE, edge_cover(max(x - 12.5, y - 11.0), f));
+        var edge = abs(into - 1.0);
+        if least >= CRICKET_RING_M {
+            edge = min(edge, abs(length(vec2<f32>(max(x - 10.06, 0.0), y)) - 27.43));
+        }
+        white = aa_line(edge, FIELD_LINE_M, footprint);
+    }
+    colour = mix(colour, CRICKET_STRIP, edge_cover(max(x - 11.4, y - 1.525), f));
+    // The bowling crease, the popping crease and the return creases.
+    var d = max(abs(x - 10.06), y - 1.32);
+    d = min(d, max(abs(x - 8.84), y - 1.83));
+    d = min(d, max(abs(y - 1.32), abs(x - 10.06) - 1.22));
+    white = max(white, aa_line(d, 0.08, f));
     return mix(colour, PITCH_LINE, white);
 }
 

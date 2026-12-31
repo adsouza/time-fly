@@ -16,6 +16,10 @@ pub(super) const GERMAN: Press = Press {
         (0, "Schlossgespenst kündigt: zu viel Kehrwoche"), // Castle ghost gives notice: too much sweeping duty
         (0, "Wolf zahlt Großmutter Schadenersatz"),        // Wolf pays grandmother damages
         (0, "Sprechender Hund: «Kein Kommentar»"),         // Talking dog: No comment
+        (0, "Libelle erscheint aus dem Nichts, ohne Termin"), // Dragonfly appears from nowhere, without an appointment
+        (0, "Libelle verschwindet vor aller Augen: Formular fehlt"), // Dragonfly vanishes before all eyes: form missing
+        (0, "Zeuge: «Eben war die Libelle noch da»"), // Witness: The dragonfly was here a moment ago
+        (0, "Libelle löst sich in Luft auf; Luft unverändert"), // Dragonfly dissolves into air; air unchanged
     ],
 };
 
@@ -33,6 +37,10 @@ pub(super) const DUTCH: Press = Press {
         (0, "Buurman leent ladder en komt niet meer beneden"), // Neighbor borrows ladder, never comes down
         (1850, "Gast neemt twee koekjes: familie verbijsterd"), // Guest takes two cookies: family stunned
         (0, "Pratende hond heeft niets te zeggen"),             // Talking dog has nothing to say
+        (0, "Libel verschijnt uit het niets en wil koffie"), // Dragonfly appears from nowhere and wants coffee
+        (1880, "Libel verdwijnt voor zijn ogen; fiets staat er nog"), // Dragonfly vanishes before his eyes; bicycle still there
+        (0, "Hele dorp zag libel verdwijnen; koe keek net weg"), // Whole village saw dragonfly vanish; cow had just looked away
+        (0, "«Doe gewoon», zegt vrouw tegen verdwijnende libel"), // Just act normal, says woman to vanishing dragonfly
     ],
 };
 
@@ -50,6 +58,10 @@ pub(super) const SWEDISH: Press = Press {
         (1900, "Tomten begär övertid"),              // Santa asks for overtime pay
         (1890, "Ko på rymmen skickade vykort"),      // Runaway cow sent a postcard
         (0, "Talande hund: «Ingen frågade mig»"),    // Talking dog: Nobody asked me
+        (0, "Trollslända dök upp ur tomma intet och fick kaffe"), // Dragonfly appeared from nowhere and was given coffee
+        (0, "Trollslända försvann; trollen nekar till allt"), // Dragonfly (a troll's spindle) vanished; the trolls deny everything
+        (0, "Såg trollslända gå upp i rök, sa inget till någon"), // Saw dragonfly go up in smoke, told nobody
+        (0, "Trollsländan borta på en blinkning; älgen vittnar"), // The dragonfly gone in a blink; the moose will testify
     ],
 };
 
@@ -67,6 +79,10 @@ pub(super) const DANISH: Press = Press {
         (1925, "Måge stjal pølsen og bad om sennep"), // Seagull stole the sausage and asked for mustard
         (0, "Grim ælling vandt skønhedskonkurrence"), // Ugly duckling won beauty contest
         (0, "Talende hund ønsker ikke at udtale sig"), // Talking dog does not wish to comment
+        (0, "Guldsmed forsvandt i luften; smykkerne er her endnu"), // Dragonfly (or goldsmith) vanished into the air; the jewels are still here
+        (0, "Guldsmed dukkede op af den blå luft; måge blev bleg"), // Dragonfly appeared out of the blue; seagull turned pale
+        (0, "Så guldsmed forsvinde: «Nå», sagde manden"), // Saw dragonfly vanish: Oh well, said the man
+        (0, "Guldsmed væk på et øjeblik; vinden nægter alt"), // Dragonfly gone in a moment; the wind denies everything
     ],
 };
 
@@ -84,5 +100,9 @@ pub(super) const NORWEGIAN: Press = Press {
         (0, "Geit på taket nekter å komme ned"),     // Goat on the roof refuses to come down
         (0, "Det regnet ikke i Bergen i går"),       // It did not rain in Bergen yesterday
         (0, "Snakkende hund: «Ingen kommentar»"),    // Talking dog: No comment
+        (0, "Øyenstikker dukket opp fra intet, uten ski"), // Dragonfly appeared from nowhere, without skis
+        (0, "Øyenstikker forsvant rett foran øynene på geita"), // Dragonfly vanished right before the goat's eyes
+        (0, "Så øyenstikker forsvinne på tur; gikk videre"), // Saw dragonfly vanish on a hike; walked on
+        (0, "Øyenstikkeren var større før den forsvant"), // The dragonfly was bigger before it vanished
     ],
 };

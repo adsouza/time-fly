@@ -813,6 +813,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1747 | New Castle, Bad Muskau, 51.547656, 14.723061 | From 1655 a plain yellow castle on three sides of a court. From 1900 many carved gables. From 1950 bare walls. Today raspberry red. |
 | 1748 | Frohnau Hammer Mill, 50.581661, 12.995339 | From 1728 a mill with a water wheel, three hammers and a half-timbered house beside it. From 1929 a garden with trees. |
 | 1749 | Church Hall, Herrnhut, 51.016092, 14.74505 | From 1776 a big white hall with a small bell turret and two side wings. At 1950 bare walls. |
+| 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
+| 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
+| 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |
+| 1895 | Zacatecas Cathedral, 22.775583, -102.572146 | From 1776 a pink church with one tower and a front with carving all over it. From 1929 two towers and a clock. |
+| 1896 | Aqueduct of Querétaro, 20.595387, -100.374136 | From 1776 a very long line of tall pink arches with water along the top. |
+| 1897 | Land Gate, Campeche, 19.841363, -90.536032 | From 1776 a wall with teeth, a white gatehouse with a bell, and a pointed fort at the end. From 1900 the wall stops short on one side. |
+| 1898 | Plaza Zaragoza, Tlacotalpan, 18.612275, -95.661327 | At 1820 one coral-coloured church, palms and huts. From 1857 a white and blue church too, and a bandstand in a white square. |
+| 1899 | Parroquia, San Miguel de Allende, 20.913352, -100.743762 | At 1728 a plain church with one tower. At 1776 to 1857 two. From 1900 a pink front with pointed arches and a spire in the middle. |
+| 1900 | Mission of Jalpan, 21.216704, -99.473923 | From 1776 an ochre and yellow church with a crowded front and a yard, faded at first. From 1991 bright, with a clock. |
+| 1901 | Friary of Huejotzingo, 19.158812, -98.404725 | From 1600 a white church like a fort, a huge yard with a chapel in each corner, and a crowd. From 2026 red walls and trees. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |
