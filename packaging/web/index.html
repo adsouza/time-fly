@@ -23,24 +23,71 @@
       position: fixed;
       inset: 0;
       z-index: 1;
-      display: grid;
-      align-content: center;
-      justify-items: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
       gap: 1rem;
+      box-sizing: border-box;
       padding: 1.5rem;
+      overflow-y: auto;
       background: #101c28;
     }
-    #startup img { width: min(100%, 60rem); height: min(63vh, 34rem); object-fit: contain; }
+    #startup > * { flex: none; }
+    /* The picture makes way for the words in a low window. */
+    #startup img {
+      flex: 0 1 auto;
+      min-height: 5rem;
+      width: min(100%, 60rem, 126vh);
+      aspect-ratio: 2;
+      object-fit: contain;
+    }
     #startup-status { white-space: pre-line; font-variant-numeric: tabular-nums; }
-    #startup > div { width: min(100%, 20rem); }
+    #startup > div { width: min(100%, 24rem); }
     #startup p { margin: 0 0 0.5rem; }
+    #startup #startup-ready {
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 600;
+      text-align: center;
+      text-wrap: balance;
+    }
+    #startup-tips { margin-top: 1.25rem; line-height: 1.4; color: #c9d6e0; }
+    #startup-tips ul { margin: 0; padding-left: 1.25rem; }
+    #startup-tips li + li { margin-top: 0.25rem; }
+    #startup-tips b { color: #fff; }
+    #startup kbd {
+      padding: 0 0.3em;
+      border: 1px solid #5b7387;
+      border-radius: 0.25rem;
+      font: inherit;
+      font-size: 0.875em;
+    }
     #startup code { user-select: all; -webkit-user-select: all; }
     /* Keeps its place while hidden, so that nothing moves as it comes and goes. */
     #startup #startup-music { visibility: hidden; margin: 1rem 0 0; text-align: center; color: #87c8f5; }
     .for-touch { display: none; }
     @media (pointer: coarse) {
       .for-touch { display: inline; }
+      ul.for-touch { display: block; }
       .for-mouse { display: none; }
+    }
+    /* A phone held sideways has room for the words only beside the picture. */
+    @media (max-height: 30rem) and (min-width: 35rem) {
+      #startup {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-content: safe center;
+        align-items: center;
+        justify-items: center;
+        gap: 0.5rem 1.5rem;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.875rem;
+      }
+      #startup #startup-ready { grid-column: 1 / -1; font-size: 1.125rem; }
+      #startup img { width: 100%; }
+      #startup-tips { margin-top: 0.75rem; }
+      #startup #startup-music { margin-top: 0.5rem; }
     }
     .startup-meter { position: relative; overflow: hidden; border-radius: 0.25rem; }
     .startup-meter progress { display: block; width: 100%; height: 0.5rem; accent-color: #87c8f5; }
@@ -64,6 +111,7 @@
 </head>
 <body>
   <div id="startup">
+    <p id="startup-ready">You’ll see a 3D globe when the game is ready to play.</p>
     <img src="./social-preview.jpg" alt="Time Fly" fetchpriority="high">
     <div>
       <p id="startup-status" role="status">Loading Time Fly…</p>
@@ -71,6 +119,21 @@
         <progress aria-labelledby="startup-status"></progress>
       </div>
       <p id="startup-gpu" hidden>To see why, paste <code></code> into the address bar.</p>
+      <!-- The first steps only, in the words of the README and the game's own hints
+           (crates/timefly_ui/src/ui/key_strip/hints.rs). -->
+      <div id="startup-tips">
+        <p>Once you see the globe:</p>
+        <ul class="for-mouse">
+          <li><b>Fly</b> with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys.</li>
+          <li><b>Visit</b> a place by double-clicking it. Once you’re there, hold <kbd>Q</kbd> to come down.</li>
+          <li><b>Travel in time</b> with the slider at the bottom.</li>
+        </ul>
+        <ul class="for-touch">
+          <li><b>Fly</b> by swiping down. Swipe left or right to turn.</li>
+          <li><b>Visit</b> a place by double-tapping it.</li>
+          <li><b>Travel in time</b> with the slider at the bottom.</li>
+        </ul>
+      </div>
       <p id="startup-music">♪ <span class="for-touch">Tap</span><span class="for-mouse">Click</span> for music</p>
     </div>
   </div>
@@ -196,6 +259,9 @@
         music?.end();
         advance(undefined, message);
         progress.parentElement?.remove();
+        // No globe is coming.
+        document.getElementById("startup-ready")?.remove();
+        document.getElementById("startup-tips")?.remove();
       },
     };
 
