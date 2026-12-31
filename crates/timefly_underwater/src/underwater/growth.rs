@@ -17,10 +17,10 @@ use timefly_core::landmarks::wrecks::footprints;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::region::tidal_rivers;
 use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths};
+use timefly_underwater_models::growth_models::{Shapes, Stand, Trunk};
 
 use super::bed::{TileFloor, bed_view, cells, ground_round, in_sight_of_bed, rise};
 use super::current::{Current, is_brisk, river_flow};
-use super::growth_models::{Shapes, Stand, Trunk};
 use super::looked_into::LookedInto;
 use super::submerged::{SubmergedMaterial, growth_material};
 use super::wrecks::SunkenWreck;

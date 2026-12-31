@@ -10,7 +10,7 @@ another.
 ```mermaid
 flowchart TB
     subgraph game["The game: crates on the Bevy engine"]
-        app["<b>timefly</b><br/>puts the plugins together; ships, moving animals, voxel rock"]
+        app["<b>timefly</b><br/>puts the plugins together; sailing ships, moving animals, voxel rock"]
         bench["<b>bench</b><br/>speed tests, offscreen captures"]
         underwater["<b>underwater</b><br/>sea bed, wrecks, nymph mode"]
         transport["<b>transport</b><br/>subway, airfields, airships, ropeways, tanks"]
@@ -24,7 +24,9 @@ flowchart TB
 
     subgraph pure["Pure crates"]
         wildlife["<b>wildlife</b><br/>animal models and where they stand"]
+        undermodels["<b>underwater_models</b><br/>sea animals, bed growth, wrecks"]
         homes["<b>homes</b><br/>rooms behind open windows"]
+        ships["<b>ships</b><br/>boat models, their crews and landings"]
         worker["<b>worker</b><br/>web only: makes regions off the page"]
         landmarks["<b>landmarks</b><br/>14 crates of builders on landmarks_kit"]
         railways["<b>railways</b><br/>tracks, bridges, train motion"]
@@ -38,7 +40,7 @@ flowchart TB
     subgraph base["Foundations: use no other crate here"]
         core["<b>core</b><br/>the world as functions of place and date: plates, sea level, rivers, plants, towns, culture, boats, flight"]
         geom["<b>geom</b><br/>shared meshes, for every crate that builds models"]
-        texgen["<b>texgen</b><br/>texture pixels, for towns, homes and the shell"]
+        texgen["<b>texgen</b><br/>texture pixels, for towns, homes, boats and the shell"]
         score["<b>score</b><br/>music and sampler"]
     end
 
@@ -54,14 +56,16 @@ flowchart TB
 
     app --> bench & underwater & ui & transport & landforms
     bench & underwater --> plants
-    underwater --> wildlife
+    underwater --> undermodels --> wildlife
+    ships --> settlement
     ui & plants --> scene
     scene & transport & landforms --> shell
     scene ---> homes
     shell --> materials
     shell ---> landmarks & railways & flow & settlement & worldgen & score
+    app ----> ships
     homes --> settlement
-    scene ~~~ worker
+    ships ~~~ worker ~~~ homes
     worker ---> settlement & worldgen
     railways & settlement --> wording & people
     landmarks --> people
@@ -76,7 +80,7 @@ flowchart TB
     classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
     classDef plain fill:#e6e6e6,stroke:#7a7a7a,color:#222222
     class app,bench,underwater,transport,landforms,ui,plants,scene,shell,materials engine
-    class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,people,core,geom,texgen,score clean
+    class wildlife,ships,undermodels,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,people,core,geom,texgen,score clean
     class sources,bake,files,tables plain
 ```
 
@@ -213,6 +217,17 @@ The main components are listed below.
    shell that they fill in (`scene::obstacles::{SubwayObstacles, AirportObstacles}`,
    `application::view::Underground`). A new feature that only needs the shell goes in a crate like
    these, not in the shell. Their tests stand it on the shell's `terrain::testkit` ground.
+17. **`timefly_ships`** (Rust) builds the boats' models from the core's vessel table: the kits that
+   most are put together from (`kits`, `meshes`), the craft modelled whole (`fleet`, with a module
+   for each kind), submarines, cruise ships, who works and rides in them, and the landings, ferry
+   slips and piers they call at. It also tells how high a boat stands (`pose`) and which lanes the
+   floes leave open (`ice`). It has no ECS; the game's `ships` module traces the routes, spawns the
+   boats and moves and sounds them. A new vessel's model goes here.
+18. **`timefly_underwater_models`** (Rust) does the same for what a nymph sees under the water:
+   every swimmer (`animal_models`), what grows on the bed (`growth_models`), the famous wrecks,
+   sunken towns and sculptures (`wrecks`), and what was lost in the canals (`finds`). `shading` is
+   what the material makes a model do: wave, flap and glow. `timefly_underwater` puts them in the
+   water and moves them.
 
 ```
 data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
@@ -236,6 +251,8 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_landmarks (landmark models)
                                          timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
+                                         timefly_ships (boat models)
+                                         timefly_underwater_models (sea animals, bed growth, wrecks)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
                                          timefly_homes (the insides of homes)
                                          timefly_score (the game's music)
@@ -259,6 +276,8 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_landmarks_{frangistan,west_asia,central_asia,africa,south_asia,east_asia,southeast_asia,americas}/` | Regional landmark builders — typed generators and `WorldSite` builders for sites not in a thematic crate; no ECS. |
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
+| `crates/timefly_ships/` | The boats' models: kits, whole craft, submarines, cruise ships, crews and passengers, landings and piers; no ECS. |
+| `crates/timefly_underwater_models/` | The models under the water: swimmers, bed growth, wrecks, sunken towns, sculptures and lost things; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_homes/` | The insides of homes: room layouts, furniture by place and year, open windows and what is solid; no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
@@ -1118,12 +1137,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   so nothing has to be simulated for the docks out of sight. The region's ground is levelled under
   the yard and dredged before the quay (`works::grade`). Models: `timefly_settlement::docks`; the
   trucks and their companies are the highways'.
-- **Cruise ports** (`ships/cruise_pier.rs`): ships of the made-up line Ocean Circus at piers of
+- **Cruise ports** (`timefly_ships::cruise_pier`): ships of the made-up line Ocean Circus at piers of
   their own, from the year each [port](data/ports/README.md) is known to have had them.
   `timefly_core::transport::cruise_berths` says which ship lies at a berth at a date, and where its
   pier and causeway go; `works::grade` dredges the water there. The piers stand with the ferries'
-  landings (`ships/boating.rs`) and their ships are moored ones. `ships/cruise.rs` has the five
-  designs, at sea as well, and `ships/water_slides.rs` the slides on top of the two largest at the
+  landings (`ships/boating.rs`) and their ships are moored ones. `timefly_ships::cruise` has the five
+  designs, at sea as well, and `water_slides` the slides on top of the two largest at the
   Present. Every cargo ship has the name of another made-up company, Tijara Tides,
   on its sides (`timefly_geom::lettering`).
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
@@ -1337,13 +1356,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   age gets a route; the part entering the region is traced along every stretch of the drawn
   river the hull fits (`maritime::drawn::trace_all`) and on out through its estuary, offshore
   along the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.
-  Wooden hulls carry their planks along the sheer, and spars their grain (`ships::timber`).
+  Wooden hulls carry their planks along the sheer, and spars their grain (`timefly_ships::timber`).
   Settlements at water moor the craft of the nearest route (`ships::harbour`). The boats of
   boating places (`ships::boating`) have rowers whose oars and bodies keep one stroke
-  (`ships::craft`, with a module for each kind). The Mississippi's packets, its showboat and the
-  Natchez (`ships::steamboat`) turn their paddle wheels as they go. It also runs harbour ferries, with the floating
-  landings (`ships::landing`) or the slips and ferry houses (`ships::slip`) they call at. Submarines
-  (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
+  (`timefly_ships::craft`, with a module for each kind). The Mississippi's packets, its showboat and the
+  Natchez (`timefly_ships::steamboat`) turn their paddle wheels as they go. It also runs harbour ferries, with the floating
+  landings (`timefly_ships::landing`) or the slips and ferry houses (`timefly_ships::slip`) they call at. Submarines
+  (`timefly_ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
   shape from the air, and their whole hull to the nymph under the water. A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that
   settlements and boats always follow the grid on screen.

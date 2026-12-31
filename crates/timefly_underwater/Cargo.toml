@@ -7,10 +7,10 @@ edition = "2024"
 [dependencies]
 timefly_shell = { path = "../timefly_shell" }
 timefly_plants = { path = "../timefly_plants" }
+timefly_underwater_models = { path = "../timefly_underwater_models" }
 timefly_materials = { path = "../timefly_materials" }
 timefly_wildlife = { path = "../timefly_wildlife" }
 timefly_core = { path = "../timefly_core" }
-timefly_geom = { path = "../timefly_geom" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 bevy = { version = "0.20", default-features = false, features = [
     "async_executor", "bevy_asset", "bevy_log", "bevy_state", "reflect_auto_register",

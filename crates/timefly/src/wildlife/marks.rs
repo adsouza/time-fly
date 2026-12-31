@@ -17,12 +17,13 @@ use super::*;
 use crate::application::dive::DiveState;
 use crate::night::Night;
 use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
-use crate::ships::submarine::{FEATHER_M, is_submarine};
-use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
+use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose};
 use std::sync::Arc;
 use timefly_core::fauna::haulouts::Herd;
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::region::grid::RegionGrid;
+use timefly_ships::kits;
+use timefly_ships::submarine::{FEATHER_M, is_submarine};
 
 /// An animal's size on the ground, as its blob ends: half its length and half its width (m). A
 /// body longer than it is wide is a dash.

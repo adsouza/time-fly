@@ -126,7 +126,7 @@ there: a tower on land, a rock or a pier in the sea.
 ## Shipwrecks
 
 `wrecks.json` lists the famous wrecks the nymph can dive to, by the year they sank.
-`timefly_core::landmarks::wrecks` reads it, and `timefly`'s `underwater/wrecks/` has a model for each.
+`timefly_core::landmarks::wrecks` reads it, and `timefly_underwater_models::wrecks` has a model for each.
 Only wrecks within the nymph's 50 m are here: no *Titanic* and no *Andrea Doria* (owner's ruling,
 2026-12-24).
 
@@ -137,7 +137,7 @@ drawn, and `bow_deg` the bearing of its longest wall. Their beds are laid only o
 Six are sculptures put down for divers (`Ship::is_art`): Christ of the Abyss, the two figures of
 Christ of the Deep, Ocean Atlas, and two galleries of the Museo Subacuático de Arte. The first stage is the year each was placed, the bow is
 the way it faces, and the length and beam are the ground it covers. They have a tiny statue for their
-mark, caption *placed in* the year, and count as public art. `underwater/wrecks/art/` has their models.
+mark, caption *placed in* the year, and count as public art. `timefly_underwater_models::wrecks::art` has their models.
 
 | Field | Meaning |
 |---|---|
