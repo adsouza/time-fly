@@ -1,7 +1,7 @@
 //! What people bring to a beach: towels, umbrellas and bags.
 use std::f32::consts::TAU;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_geom::{Builder, painted_mesh, taper, vertex_colour};
 use timefly_people::roll;
 
@@ -31,7 +31,7 @@ const PANELS: usize = 8;
 
 /// Something on the sand, about its square's middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Prop {
+pub struct Prop {
     pub what: What,
     pub at: Vec3,
     /// From lying along `x` on level ground.
@@ -40,7 +40,7 @@ pub(super) struct Prop {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum What {
+pub enum What {
     Towel,
     Umbrella,
     Bag,
@@ -144,7 +144,7 @@ fn bag(main: Rgb, second: Rgb) -> Vec<(Builder, Rgb)> {
 }
 
 /// All of `props` in one.
-pub(super) fn mesh(props: &[Prop]) -> Option<Mesh> {
+pub fn mesh(props: &[Prop]) -> Option<Mesh> {
     let (mut positions, mut normals, mut colours) = (vec![], vec![], vec![]);
     for (shape, colour) in props.iter().flat_map(Prop::parts) {
         let colour = vertex_colour(colour);

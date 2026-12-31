@@ -43,6 +43,7 @@ SHELL_FORBIDDEN_DEPS = (
     "timefly_wildlife",
     "timefly_ships",
     "timefly_underwater_models",
+    "timefly_plant_models",
 )
 # Shared procedural mesh primitives: pure, no ECS, no domain dependencies.
 GEOM = ROOT / "timefly_geom"
@@ -127,6 +128,13 @@ UNDERWATER_MODELS = ROOT / "timefly_underwater_models"
 UNDERWATER_MODELS_DEPS = (
     "timefly_core", "timefly_geom", "timefly_wildlife",
     "bevy_asset", "bevy_color", "bevy_math", "bevy_mesh", "bevy_transform",
+)
+# The plants' models, the plant shader's steps in Rust, and the beaches' small things. `timefly_plants`
+# places and draws them; the crate never touches the ECS.
+PLANT_MODELS = ROOT / "timefly_plant_models"
+PLANT_MODELS_DEPS = (
+    "timefly_core", "timefly_geom", "timefly_people",
+    "bevy_asset", "bevy_color", "bevy_math", "bevy_mesh",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
@@ -1128,6 +1136,7 @@ def violations(
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_homes", HOMES_DEPS),
         ("timefly_ships", SHIPS_DEPS), ("timefly_underwater_models", UNDERWATER_MODELS_DEPS),
+        ("timefly_plant_models", PLANT_MODELS_DEPS),
         ("timefly_score", SCORE_DEPS),
         ("timefly_wording", WORDING_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
@@ -1187,8 +1196,9 @@ def violations(
     homes_roots = [HOMES] if (HOMES / "src").exists() else []
     ships_roots = [SHIPS] if (SHIPS / "src").exists() else []
     underwater_models_roots = [UNDERWATER_MODELS] if (UNDERWATER_MODELS / "src").exists() else []
+    plant_models_roots = [PLANT_MODELS] if (PLANT_MODELS / "src").exists() else []
     feature_roots = (
-        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *ships_roots, *underwater_models_roots, *geom_roots, *people_roots, *railways_roots,
+        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *ships_roots, *underwater_models_roots, *plant_models_roots, *geom_roots, *people_roots, *railways_roots,
     )
     context_edges_used = set()
     resources, writers = {}, {}
@@ -1297,6 +1307,9 @@ def violations(
             if crate in underwater_models_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_underwater_models/{relative} uses the ECS ({found.strip()}); spawn in timefly_underwater"
+            if crate in plant_models_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_plant_models/{relative} uses the ECS ({found.strip()}); spawn in timefly_plants"
             if crate in geom_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_geom/{relative} uses the ECS ({found.strip()}); keep geometry pure"

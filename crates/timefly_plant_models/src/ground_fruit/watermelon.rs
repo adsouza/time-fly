@@ -90,7 +90,7 @@ fn leaf(b: &mut Builder, at: Vec3, dir: Vec3, size: f32) {
     }
 }
 
-pub(super) fn mesh() -> Mesh {
+pub fn mesh() -> Mesh {
     let [
         mut pale,
         mut dark,

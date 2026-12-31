@@ -1,6 +1,5 @@
 //! People on the beaches of towns on a warm day: on towels and under umbrellas on the sand, and in
 //! the sea as deep as each likes.
-mod props;
 mod shore;
 
 use std::collections::HashMap;
@@ -17,6 +16,7 @@ use timefly_core::{deep_time::CalendarYear, region::grid::RegionGrid};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantView, TERRAIN_LAYER, shade_floor_emissive};
 use crate::settlement::SettlementTiles;
+use timefly_plant_models::beach::things;
 use timefly_shell::bathers::Bathers;
 
 use super::tiles::PlantTiles;
@@ -133,7 +133,7 @@ fn people(
                 Visibility::Inherited,
                 Bathers::at(&v.grid, party.at.xz(), &party.bathers),
             ));
-            if let Some(mesh) = props::mesh(&party.props) {
+            if let Some(mesh) = things::mesh(&party.props) {
                 beach.insert((
                     Mesh3d(meshes.add(mesh)),
                     MeshMaterial3d(cloth.0.clone()),

@@ -1,7 +1,7 @@
 //! Buttress roots: the tall plank-like fins round the foot of many rainforest giants (kapoks,
 //! tualangs, figs, dipterocarps), which brace a tree whose roots run shallow. One table for each
 //! mesh variant of a [`ButtressTree`](super::kinds::PlantKind::ButtressTree), read by the mesh
-//! builder (`plants::meshes`) and by the fly's colliders (`scene::obstacles`), so the fly stops
+//! builder (`timefly_plant_models::meshes`) and by the fly's colliders (`scene::obstacles`), so the fly stops
 //! at the planks it sees and can slip between them.
 //!
 //! Real ones stand up to about 9 m tall, one to seven round a tree and most often three to five.

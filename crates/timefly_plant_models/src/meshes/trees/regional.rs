@@ -12,11 +12,7 @@ pub(in super::super) fn builder(kind: PlantKind) -> fn(usize, PlantLod) -> Plant
     }
 }
 
-pub(in crate::plants::meshes) fn woodland(
-    kind: PlantKind,
-    v: usize,
-    lod: PlantLod,
-) -> PlantVariantMeshes {
+pub(in crate::meshes) fn woodland(kind: PlantKind, v: usize, lod: PlantLod) -> PlantVariantMeshes {
     use PlantKind::*;
     let mut rng = Rng::new(kind, v);
     let turn = rng.range(0., TAU);
@@ -159,7 +155,7 @@ pub(super) fn vines(b: &mut PlantBuilder, l: &Broadleaf, v: usize) {
 /// A mangrove: a short trunk standing on a skirt of arching stilt roots over the tidal mud,
 /// under a broad, low, dense dome of leaves, so a forest of them closes into one dark canopy
 /// seen from above and shows its roots at the water's edge.
-pub(in crate::plants::meshes) fn mangrove(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+pub(in crate::meshes) fn mangrove(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::Mangrove, v);
     let turn = rng.range(0., TAU);
     // Where the roots join the trunk, the fork, the crown's centre and half extents.
@@ -249,7 +245,7 @@ pub(in crate::plants::meshes) fn mangrove(v: usize, lod: PlantLod) -> PlantVaria
 /// tips and shortening toward the top, each tufted with soft needles: a narrow, open cone you
 /// see the trunk and the sky through, in the needles' pale green
 /// ([`PlantBuilder::larch_needles`]), not an evergreen's dense dark skirts.
-pub(in crate::plants::meshes) fn larch(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+pub(in crate::meshes) fn larch(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::Larch, v);
     let turn = rng.range(0., TAU);
     // The lowest bough, the crown's widest reach (at that bough), the whorls.
@@ -375,7 +371,7 @@ pub(super) fn buttress_layout(v: usize) -> Broadleaf {
 /// A rainforest giant (kapok, tualang, strangler fig): plank-like buttress roots
 /// ([`buttresses`]) sweeping up into a tall bare trunk, and a broad crown held above its
 /// neighbours'. From far off its foot is only a wider trunk.
-pub(in crate::plants::meshes) fn buttress_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+pub(in crate::meshes) fn buttress_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = buttress_layout(v);
     let (crown, extent) = envelope(&l.lobes);
     if lod == PlantLod::Low {

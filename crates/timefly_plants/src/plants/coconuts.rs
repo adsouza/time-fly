@@ -21,10 +21,10 @@ use timefly_core::{
         place::{Plant, beach_sand},
     },
 };
-use timefly_landmarks::geometry::{Builder, oval};
+use timefly_plant_models::coconut;
 
 const RANGE: f64 = 38.;
-const RADIUS: f64 = 0.143;
+const RADIUS: f64 = coconut::RADIUS_M as f64;
 const G: f64 = 9.81;
 
 pub(super) fn install(app: &mut App) {
@@ -49,15 +49,9 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let mut b = Builder::default();
-    oval(&mut b, Vec3::ZERO, Vec3::new(0.148, RADIUS as f32, 0.144));
-    for i in 0..6 {
-        let radial = Quat::from_rotation_y(i as f32 * std::f32::consts::FRAC_PI_3) * Vec3::X;
-        oval(&mut b, radial * 0.097, Vec3::new(0.057, 0.122, 0.057));
-    }
     let color = Color::srgb_u8(148, 94, 42);
     commands.insert_resource(Husk(
-        meshes.add(b.mesh()),
+        meshes.add(coconut::mesh()),
         materials.add(StandardMaterial {
             base_color: color,
             emissive: shade_floor_emissive(color),

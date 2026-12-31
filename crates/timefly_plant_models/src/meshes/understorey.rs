@@ -4,14 +4,14 @@
 
 use std::f32::consts::TAU;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
 use super::low;
-use crate::plants::material::{LEAF_CANOPY, PlantPart};
-use crate::scene::PlantLod;
+use crate::look::{LEAF_CANOPY, PlantPart};
+use timefly_core::vegetation::kinds::PlantLod;
 
 /// Sway rising with height from nothing at the ground: `top` at the top.
 fn rising(top: f32) -> impl Fn(Vec3) -> f32 + Copy {

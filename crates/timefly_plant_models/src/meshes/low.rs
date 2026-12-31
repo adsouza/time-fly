@@ -3,10 +3,10 @@
 
 use std::f32::consts::PI;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 
 use super::build::{PlantBuilder, Tube, heading};
-use crate::plants::material::PlantPart;
+use crate::look::PlantPart;
 
 /// A three-sided trunk from the ground to `top` (6 triangles, open at the top: a crown or a
 /// frond rosette covers it).

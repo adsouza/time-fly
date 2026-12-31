@@ -7,9 +7,9 @@ use timefly_core::vegetation::continent::Continent;
 use timefly_core::vegetation::place::fixtures::grid_with;
 use timefly_people::bathers::{Act, Bather};
 
-use super::props::What;
 use super::shore::Party;
 use super::*;
+use timefly_plant_models::beach::things::What;
 
 /// A beach that falls to the sea along `x`, its waterline at 0.
 fn beach(lat: f64, lon: f64, biome: BiomeClass) -> RegionGrid {
@@ -96,7 +96,7 @@ fn towels_lie_on_the_sand() {
             assert!((-0.03..0.07).contains(&over), "{over} m over the sand");
         }
     }
-    assert!(parties.iter().any(|p| props::mesh(&p.props).is_some()));
+    assert!(parties.iter().any(|p| things::mesh(&p.props).is_some()));
 }
 
 /// More come the nearer a town is, and nobody where there is none, where it is cold, or where the

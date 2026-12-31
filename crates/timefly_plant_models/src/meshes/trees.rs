@@ -8,14 +8,14 @@ pub(super) mod regional;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::OnceLock;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::{PLANT_VARIANTS, PlantKind};
 
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
 use super::low;
-use crate::plants::material::{LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, PlantPart};
-use crate::scene::PlantLod;
+use crate::look::{LEAF_CANOPY, LEAF_CHERRY, LEAF_JACARANDA, PlantPart};
+use timefly_core::vegetation::kinds::PlantLod;
 
 /// Bark's sway on a tree: none at the base, rising with the square of the height (a trunk
 /// bends near its top), `top` at the top.
@@ -664,7 +664,7 @@ fn palm_layout(v: usize) -> Crowned {
 
 /// Fruit hangs on the outside of the curved coconut palm, clear of its
 /// bowed trunk. Royal and date palms have different crowns and no coconuts.
-pub(crate) fn coconut_socket(variant: usize, height: f32) -> Option<(Vec3, f32)> {
+pub fn coconut_socket(variant: usize, height: f32) -> Option<(Vec3, f32)> {
     if variant != 0 {
         return None;
     }
@@ -1228,7 +1228,7 @@ pub struct Climb {
 }
 
 impl Climb {
-    /// How much the wind moves the wood at `p` ([`crate::plants::material::sway_offset`]'s
+    /// How much the wind moves the wood at `p` ([`crate::look::sway_offset`]'s
     /// weight).
     pub fn sway(p: Vec3) -> f32 {
         bark_sway(BROADLEAF_SWAY)(p)

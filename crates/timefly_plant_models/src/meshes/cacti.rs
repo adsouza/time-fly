@@ -3,15 +3,15 @@
 
 use std::f32::consts::{PI, TAU};
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, heading};
 use super::round::Round;
 use super::{fruit_leaves, low};
-use crate::plants::material::{LEAF_CANOPY, PlantPart};
-use crate::scene::PlantLod;
+use crate::look::{LEAF_CANOPY, PlantPart};
+use timefly_core::vegetation::kinds::PlantLod;
 
 /// Colours (linear): the pads' blue green and the new ones', and both plants' fruit.
 const PAD: [f32; 3] = [0.105, 0.2, 0.085];

@@ -18,10 +18,10 @@ use timefly_core::vegetation::{
 use timefly_people::bathers::{Act, Bather, Fashion, Kind};
 use timefly_people::roll;
 
-use super::props::{Prop, What};
 use crate::plants::{solids, tiles::PlantTiles};
 use crate::scene::PlantView;
 use crate::settlement::SettlementTiles;
+use timefly_plant_models::beach::things::{Prop, What};
 
 /// Beaches are peopled in squares this large (m).
 pub(super) const CELL_M: f64 = 48.0;
