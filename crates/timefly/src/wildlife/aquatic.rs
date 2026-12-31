@@ -1,7 +1,7 @@
 //! A fixed pool on the same water surface, clock and snapshot as ships.
 //! Wildlife is decorative. No route, vessel or moving obstacle is created.
-use super::{marks, monitor, roaming, scales, walkers};
-use crate::audio::{Footfall, Tread};
+use super::{marks, monitor, roaming, scales, voices, walkers};
+use crate::audio::{Footfall, SoundAt, Tread};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::plants::PlantTiles;
 use crate::render_origin::RenderOrigin;
@@ -33,6 +33,7 @@ use timefly_texgen::scales::scale_texture;
 
 pub(crate) fn install(app: &mut App) {
     app.add_message::<Footfall>()
+        .add_message::<SoundAt>()
         .init_resource::<SeaSightings>()
         .init_resource::<crate::scene::RegionAssetTurn>()
         .add_systems(
@@ -274,6 +275,14 @@ fn footfalls(
     };
     let down = (0..4).filter(|&k| comes_down(k, was, walk));
     down.map(fall).collect()
+}
+
+/// The phrase of song that `e`, posed `p` now, starts between two moments (s), if it does.
+fn song(e: &Encounter, p: &Pose, before: f64, now: f64) -> Option<SoundAt> {
+    e.sings(before, now).then(|| SoundAt {
+        voice: voices::of_whale(e.seed),
+        at_m: DVec3::new(p.position.x, p.surface + p.height, p.position.y),
+    })
 }
 
 /// A body being built in two pieces split at the tail's joint: what lies ahead of it and the
@@ -1246,7 +1255,11 @@ fn animate(
     hydro: Option<Res<HydroCache>>,
     (view, tiles): (Option<Res<PlantView>>, Option<Res<PlantTiles>>),
     origin: Option<Res<RenderOrigin>>,
-    (mut school, mut steps): (Local<School>, MessageWriter<Footfall>),
+    (mut school, mut steps, mut calls): (
+        Local<School>,
+        MessageWriter<Footfall>,
+        MessageWriter<SoundAt>,
+    ),
     mut slots: Query<(
         &Slot,
         &mut Transform,
@@ -1271,11 +1284,13 @@ fn animate(
     });
     if let Some((v, grid)) = active {
         let depth_m = |p: DVec2| drawn_spot(grid, &v.settings, p).depth_m();
+        let before_s = elapsed - time.delta_secs_f64();
         for (e, pose) in school.encounters.iter().zip(poses.iter().flatten()) {
+            calls.write_batch(song(e, &pose.1, before_s, elapsed));
             if pose.1.walk.is_none() {
                 continue;
             }
-            let before = school.pose(e, Some(grid.as_ref()), elapsed - time.delta_secs_f64());
+            let before = school.pose(e, Some(grid.as_ref()), before_s);
             steps.write_batch(footfalls(e.animal, &before, &pose.1, depth_m));
         }
     }
@@ -1635,6 +1650,32 @@ mod tests {
             foam.scale.x
         });
         assert!(widths.is_sorted_by(|a, b| a < b), "{widths:?}");
+    }
+
+    /// A whale's song comes from the whale, down in its dive, and no other sea animal sings.
+    #[test]
+    fn a_whale_sings_from_where_it_swims() {
+        let sung = |animal| -> Vec<SoundAt> {
+            let e = Encounter {
+                member: 0,
+                animal,
+                centre: DVec2::new(40., -70.),
+                seed: 11,
+                raised_m: 0.,
+            };
+            let at = |i: u32| f64::from(i) / 30.;
+            (1..30 * 48)
+                .filter_map(|i| {
+                    let call = song(&e, &e.pose(at(i)), at(i - 1), at(i))?;
+                    let away = call.at_m.xz().distance(e.centre);
+                    assert!(away < 32. && call.at_m.y < -2., "{call:?}");
+                    Some(call)
+                })
+                .collect()
+        };
+        assert_eq!(sung(Animal::Whale).len(), 2);
+        assert!(sung(Animal::Dolphin).is_empty());
+        assert!(sung(Animal::Basilosaurus).is_empty());
     }
 
     #[test]

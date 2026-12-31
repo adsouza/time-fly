@@ -39,6 +39,11 @@ loudest call (the cut moved back to the quiet before it), high-passed at 60 Hz, 
 RMS of -18 dBFS over the louder half with peaks under -1 dBFS, and encoded as below. Each entry's
 `edits` gives the cut.
 
+The whale's song (`animals/whale_*.ogg`) is NOAA Fisheries' own recording of a humpback, a US
+federal work. Its page also has recordings lent by others (Cornell, the Alfred Wegener Institute,
+Fisheries and Oceans Canada and more), which are not public domain: the PDF of citations linked
+there says whose each is. It is high-passed at 40 Hz, not 60, to keep the deepest groans.
+
 From the downloaded original (or Freesound's high-quality preview of a CC0 sound): trim, fade the
 ends, mix to mono, normalise to about −16 LUFS (one-shots peak at −1 dBFS), and encode with
 `ffmpeg -i in.wav -ac 1 -ar 44100 -c:a libvorbis -q:a 2 out.ogg`. Loops are cut at zero

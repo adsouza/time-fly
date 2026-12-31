@@ -147,6 +147,11 @@ pub(super) fn of_squirrel(squirrel: Squirrel) -> Voice {
     }
 }
 
+/// The voice of a whale (aquatic.rs): each its own, a little higher or lower than the next.
+pub(super) fn of_whale(seed: u32) -> Voice {
+    Voice::pitched(Cue::Whale, 0.92 + 0.16 * (seed % 17) as f32 / 16.)
+}
+
 fn fossil(species: Species) -> Option<Voice> {
     use Cue::*;
     use Species::*;

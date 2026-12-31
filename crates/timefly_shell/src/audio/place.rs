@@ -15,7 +15,9 @@ use std::time::Duration;
 
 use super::cues::{Cue, Voice};
 use super::mix;
+use super::underwater::InWater;
 use super::{Effects, PlacedLoops};
+use crate::application::dive::DiveState;
 use crate::render_origin::RenderOrigin;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
@@ -83,6 +85,15 @@ impl Listener {
     pub(super) fn hears(&self, voice: Voice, at_m: DVec3) -> Option<(f32, f32)> {
         let (db, pan) = self.hears_to(voice.reach_m(), at_m)?;
         Some((db + voice.level_db, pan))
+    }
+
+    /// The same for a one-shot, which carries `through_water` metres where it is given.
+    fn hears_one_shot(&self, sound: &SoundAt, through_water: Option<f32>) -> Option<(f32, f32)> {
+        let Some(reach_m) = through_water else {
+            return self.hears(sound.voice, sound.at_m);
+        };
+        let (db, pan) = self.hears_to(reach_m, sound.at_m)?;
+        Some((db + sound.voice.level_db, pan))
     }
 
     /// The same for anything at `at_m` that carries `reach_m`, at its level close by.
@@ -158,6 +169,13 @@ impl CueBank {
     }
 }
 
+/// How far (m) `voice` carries to a listener in the water with it: `None` unless the nymph is
+/// `submerged` and the call is made there.
+fn in_water_reach_m(voice: Voice, submerged: bool) -> Option<f32> {
+    voice.cue.reach_in_water_m().filter(|_| submerged)
+}
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn play_one_shots(
     mut requests: MessageReader<SoundAt>,
     view: Option<Res<PlantView>>,
@@ -165,22 +183,30 @@ pub(super) fn play_one_shots(
     time: Res<Time<Real>>,
     sources: Res<Assets<AudioSource>>,
     mut bank: ResMut<CueBank>,
+    dive: Option<Res<DiveState>>,
     effects: Res<AudioChannel<Effects>>,
+    in_water: Res<AudioChannel<InWater>>,
 ) {
     let Some(ear) = listener(view, camera) else {
         requests.clear();
         return;
     };
+    let submerged = dive.is_some_and(|d| d.submerged());
     let now = time.elapsed_secs_f64();
     for request in requests.read() {
-        let Some((db, pan)) = ear.hears(request.voice, request.at_m) else {
+        let through_water = in_water_reach_m(request.voice, submerged);
+        let Some((db, pan)) = ear.hears_one_shot(request, through_water) else {
             continue;
         };
         let Some(sound) = bank.next(request.voice.cue, now, &sources) else {
             continue;
         };
-        effects
-            .play(sound)
+        // The sounds of the air are muffled under the water; a whale's call is made in it.
+        let mut playing = match through_water {
+            Some(_) => in_water.play(sound),
+            None => effects.play(sound),
+        };
+        playing
             .with_volume(db)
             .with_panning(pan)
             .with_playback_rate(f64::from(request.voice.rate));
@@ -310,6 +336,33 @@ mod tests {
         assert!(ear.hears(owl, DVec3::new(0.0, 0.0, 500.0)).is_none());
         let quiet = ear.hears(owl.at(-6.0), DVec3::new(10.0, 0.0, 0.0)).unwrap();
         assert!((near.0 - quiet.0 - 6.0).abs() < 1e-4);
+    }
+
+    /// A whale half a kilometre off is heard by the nymph, not by the fly over the sea; an owl's
+    /// hoot carries no farther for the nymph being under.
+    #[test]
+    fn a_whale_is_heard_farther_off_under_the_water() {
+        let ear = Listener::at(DVec3::ZERO);
+        let heard = |cue, away_m, submerged| {
+            let voice = Voice::of(cue);
+            let at_m = DVec3::X * away_m;
+            let reach = in_water_reach_m(voice, submerged);
+            ear.hears_one_shot(&SoundAt { voice, at_m }, reach)
+        };
+        assert!(heard(Cue::Whale, 500.0, false).is_none());
+        assert!(heard(Cue::Whale, 500.0, true).is_some());
+        assert!(heard(Cue::Whale, 1500.0, true).is_none());
+        let (over, under) = (
+            heard(Cue::Whale, 100.0, false).unwrap(),
+            heard(Cue::Whale, 100.0, true).unwrap(),
+        );
+        assert!(under.0 > over.0);
+        for away_m in [20.0, 100.0] {
+            assert_eq!(
+                heard(Cue::Owl, away_m, true),
+                heard(Cue::Owl, away_m, false)
+            );
+        }
     }
 
     #[test]

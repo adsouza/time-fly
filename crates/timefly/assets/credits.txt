@@ -460,6 +460,9 @@ Animal calls, from Freesound (freesound.org), CC0 1.0 unless noted:
   "Songbirds - House Sparrow; Several Sparrows Chirping" by TheKingOfGeeks360
   "Spitting.wav" by ErikH2000
 
+Whale song, a work of the US government, in the public domain:
+  "Humpback Whale", NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch
+
 Vehicles, from Freesound (freesound.org), CC0 1.0 unless noted:
   "11-3 Tram bell" by 16HPanskaWillheimova_Sara
   "Bi-plane flyby.wav" by itinerantmonk108
