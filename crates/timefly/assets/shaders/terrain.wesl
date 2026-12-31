@@ -964,7 +964,14 @@ fn ground_heights(params: TerrainParams, xz: vec2<f32>) -> GroundHeights {
 struct RiverNear {
     water: FieldWater,
     inner: f32,
+    // How much of its bed and wet bank shows: none on a falls' survey, away from the survey's own
+    // river, which may run beside the field's.
+    bed: f32,
 }
+
+// How far (m) over a falls' river the field's bed and bank give out, as shares of
+// FALLS_RELIEF_RISE_M.
+const FALLS_BED_RISE = vec2<f32>(0.3, 0.6);
 
 fn river_near(params: TerrainParams, render_xz: vec2<f32>) -> RiverNear {
     var out: RiverNear;
@@ -974,6 +981,9 @@ fn river_near(params: TerrainParams, render_xz: vec2<f32>) -> RiverNear {
     if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {
         out.water = field_water(inner_water, params.inner, field_spot(params.inner, origin, render_xz));
         out.inner = inner;
+        let falls = falls_water(xz);
+        out.bed = 1.0
+            - f32(falls.found) * smoothstep(FALLS_BED_RISE.x, FALLS_BED_RISE.y, falls.relief);
     }
     return out;
 }
@@ -1002,7 +1012,7 @@ fn wet_bank_at(near: RiverNear) -> f32 {
     let river = 1.0 - smoothstep(
         WET_BANK_STANDING.x * TAP_RIBBON_NONE_M, WET_BANK_STANDING.y * TAP_RIBBON_NONE_M, ribbon,
     );
-    return bank * river * smoothstep(0.05, 0.35, water.river) * inner;
+    return bank * river * smoothstep(0.05, 0.35, water.river) * inner * near.bed;
 }
 
 // A river's bank at xz (`footprint` m a pixel): x how much of its gallery strip xz lies in
@@ -1073,7 +1083,7 @@ fn bank_face_at(near: RiverNear, footprint: f32, ragged: f32) -> BankFace {
     let blur = 0.18 + 0.5 * footprint / width;
     let shown = min(1.0, 2.0 * width / max(footprint, 1e-3));
     out.cover = (1.0 - smoothstep(0.95 - blur, 0.95 + blur, up)) * shown
-        * (1.0 - smoothstep(0.0, 0.5, water.standing)) * inner;
+        * (1.0 - smoothstep(0.0, 0.5, water.standing)) * inner * near.bed;
     let speed = length(water.flow);
     let brisk = smoothstep(BANK_BRISK_MPS.x, BANK_BRISK_MPS.y, speed);
     let big = clamp((half_width - 15.0) / 100.0, 0.0, 1.0);
@@ -1083,7 +1093,7 @@ fn bank_face_at(near: RiverNear, footprint: f32, ragged: f32) -> BankFace {
     if speed > 1e-3 && inside > -width {
         // Left of the way it flows the offset is positive.
         let away = vec2<f32>(water.flow.y, -water.flow.x) / speed * sign(water.a.w);
-        out.climb = away * BANK_SLOPE * BANK_SHADING * inner * shown;
+        out.climb = away * BANK_SLOPE * BANK_SHADING * inner * shown * near.bed;
     }
     return out;
 }
@@ -1114,7 +1124,7 @@ fn stream_line_at(near: RiverNear, pixel_dx: vec2<f32>, pixel_dy: vec2<f32>, foo
     let p = max(across_span_m(water.flow, pixel_dx, pixel_dy, footprint), 1e-3);
     let offset = water.a.w;
     let covered = min(half_width, offset + 0.5 * p) - max(-half_width, offset - 0.5 * p);
-    return clamp(covered / p, 0.0, 1.0) * inner;
+    return clamp(covered / p, 0.0, 1.0) * inner * near.bed;
 }
 
 // One land-use texel as shares (0..1), unknown (255) as none.

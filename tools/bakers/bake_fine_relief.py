@@ -219,11 +219,22 @@ BOXES = [
 
 
 def _falls_boxes():
-    """The country round each falls of the falls baker's table, about 11 km each way."""
-    table = Path(__file__).resolve().parent / "falls" / "falls.json"
-    for row in json.loads(table.read_text(encoding="utf-8")):
-        brink = max(row["leaps"], key=lambda leap: leap["drop"])
-        lat, lon = round(brink["lat"], 2), round(brink["lon"], 2)
+    """The country round each falls of the falls baker's tables, about 11 km each way."""
+    here = Path(__file__).resolve()
+    rows = json.loads((here.parent / "falls" / "falls.json").read_text(encoding="utf-8"))
+    listed = here.parents[2] / "data" / "terrain" / "listed_falls.json"
+    rows += json.loads(listed.read_text(encoding="utf-8"))
+    brinks = []
+    for row in rows:
+        if "around_m" in row:
+            brink = max(row["leaps"], key=lambda leap: leap["drop_m"])["at"]
+        else:
+            leap = max(row["leaps"], key=lambda leap: leap["drop"])
+            brink = leap["lat"], leap["lon"]
+        if any(math.dist(brink, b) < 0.06 for b in brinks):
+            continue  # another's box holds it
+        brinks.append(brink)
+        lat, lon = round(brink[0], 2), round(brink[1], 2)
         wide = round(0.1 / math.cos(math.radians(lat)), 2)
         edges = lat - 0.1, lon - wide, lat + 0.1, lon + wide
         yield (row["id"], row["name"], *(round(e, 2) for e in edges), None)

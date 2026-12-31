@@ -14,7 +14,7 @@ use timefly_core::{
     terrain::curvature_drop_m,
 };
 use timefly_materials::landmarks::{FallsExtension, FallsLook, FallsMaterial};
-use timefly_materials::waterfalls::{MIST_SHADER, MistLook, MistMaterial};
+use timefly_materials::waterfalls::{MIST_SHADER, MistLook, MistMaterial, SHEET_FORWARD};
 
 use crate::application::flight::FlyEye;
 use crate::audio::{Cue, SoundLoop, Voice};
@@ -218,6 +218,7 @@ fn sheet_material(tears: f32) -> FallsMaterial {
         base: StandardMaterial {
             cull_mode: None,
             double_sided: true,
+            depth_bias: SHEET_FORWARD as f32,
             ..crate::landmarks::material(WHITE_WATER)
         },
         extension: FallsExtension {
@@ -614,6 +615,14 @@ mod tests {
         // Bevy's clock starts over every hour.
         assert_eq!(3600.0 % PUFF_S, 0.0);
         assert!((3600.0 / SPLASH_S).fract() < 1e-3);
+    }
+
+    /// The ground's quads are up to 3% of their distance wide, and a depth bias moves a triangle by
+    /// half of its whole share at least.
+    #[test]
+    fn a_sheet_is_drawn_before_the_ground_that_spans_its_cliffs_foot() {
+        let share = sheet_material(1.0).base.depth_bias / 2f32.powi(23);
+        assert!((0.03..=0.05).contains(&share), "{share}");
     }
 
     #[test]

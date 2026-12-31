@@ -992,6 +992,11 @@ fn apply_white(lit: vec3<f32>, albedo: vec3<f32>) -> vec3<f32> {
     return vec3<f32>(0.95, 0.93, 0.80) * share;
 }
 
+// How far (m) off its level the mesh may draw a falls' river, and how much more per metre from the
+// eye, where the mesh is coarser.
+const FALLS_CLIMB_M: f32 = 0.8;
+const FALLS_CLIMB_FAR: f32 = 0.003;
+
 @fragment
 fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain_params();
@@ -1029,6 +1034,13 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         }
     } else if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0
         || (river && 2.0 * w.half_width < across_span_m(w.flow, pixel_dx, pixel_dy, footprint)) {
+        discard;
+    }
+    // Between a vertex on a brink and one on the pool below the mesh stands on edge, and the pixels
+    // of either river that lay on it showed as wedges on the rock (Grand Falls, 2026-12-31).
+    let from_eye = render_xz - params.camera.xz;
+    let off_level = abs(in.world_position.y + dot(from_eye, from_eye) / (2.0 * params.lattice.z) - w.level);
+    if !drop && off_level > FALLS_CLIMB_M + FALLS_CLIMB_FAR * length(from_eye) && falls_water(xz).found {
         discard;
     }
     // How much of the river look applies: all of it on a river, none on standing water, ramped
