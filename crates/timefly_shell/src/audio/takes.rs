@@ -173,7 +173,7 @@ pub(super) fn run(
 }
 
 /// How long (s) a train's recordings run: when it stands in the arrivals, and when an express is
-/// beside the hearer. What times a train by them is `crate::subway::trains`.
+/// beside the hearer. What times a train by them is `timefly_transport::subway::trains`.
 pub const ARRIVE_S: f64 = 21.0;
 pub const ARRIVE_OLD_S: f64 = 20.8;
 pub const PASS_AT_S: f64 = 7.6;

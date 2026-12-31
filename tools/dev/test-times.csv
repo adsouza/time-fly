@@ -29,6 +29,7 @@ timefly_core,spatial::tests::lattice_cells_cross_cube_face_seams,9
 timefly_homes,build_tests::balcony_doors_lead_into_flats,27
 timefly_homes,build_tests::every_open_window_leads_to_every_other,7
 timefly_homes,shop::tests::every_food_shops_room_holds_its_goods,12
+timefly_landforms,volcano::tests::each_burst_booms_at_any_frame_rate,18
 timefly_landmarks,beckon_tests::a_spade_beckons_into_the_mines_and_an_eye_into_every_building,9
 timefly_landmarks,beckon_tests::every_enterable_building_beckons_from_the_open_before_an_entrance,8
 timefly_landmarks,beckon_tests::the_eye_rises_over_a_ramp_only,8
@@ -97,10 +98,9 @@ timefly_shell,landmarks::tests::mine::the_fly_goes_in_past_the_mosque_and_over_t
 timefly_shell,landmarks::tests::mine::the_fly_goes_in_past_the_swords_to_the_great_crystals,13
 timefly_shell,landmarks::tests::mine::the_fly_goes_through_a_slot_of_ore_and_down_to_the_next,8
 timefly_shell,landmarks::tests::mine::the_fly_goes_through_the_opal_mine_and_into_the_home,9
-timefly_shell,subway::ride::tests::a_ride_goes_from_station_to_station_under_the_ground_and_over_it,22
-timefly_shell,subway::ride::tests::a_ride_goes_to_coney_island_and_back,27
-timefly_shell,subway::ride::tests::a_shuttle_goes_back_and_forth,8
-timefly_shell,volcano::tests::each_burst_booms_at_any_frame_rate,18
+timefly_transport,subway::ride::tests::a_ride_goes_from_station_to_station_under_the_ground_and_over_it,22
+timefly_transport,subway::ride::tests::a_ride_goes_to_coney_island_and_back,27
+timefly_transport,subway::ride::tests::a_shuttle_goes_back_and_forth,8
 timefly_ui,ui::key_strip::tests::hud_rows::a_position_on_two_lines_has_no_empty_room_beside_it,11
 timefly_ui,ui::key_strip::tests::hud_rows::held_sideways_the_middle_of_the_screen_is_clear,11
 timefly_ui,ui::key_strip::tests::hud_rows::held_sideways_the_position_goes_beside_the_compass_and_then_the_compass_goes,20

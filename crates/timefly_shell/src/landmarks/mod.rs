@@ -1180,7 +1180,7 @@ mod tests {
         assert!(!afloat(stage("roosevelt-island")));
     }
     use crate::fly_camera::FlyState;
-    use crate::terrain::tests::scene::{region, scene_app};
+    use crate::terrain::testkit::{region, scene_app};
     use bevy::math::DVec2;
 
     /// A headless app in a flat region round `id`'s anchor, with the landmark systems; the

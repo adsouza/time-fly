@@ -623,7 +623,7 @@ mod tests {
     use super::*;
     use crate::fly_camera::FlyState;
     use crate::landmarks::eyes::Beckon;
-    use crate::terrain::tests::scene::{region, scene_app};
+    use crate::terrain::testkit::{region, scene_app};
     use timefly_landmarks::beckon::Sign;
 
     fn run_until(app: &mut App, done: impl Fn(&World) -> bool) -> bool {

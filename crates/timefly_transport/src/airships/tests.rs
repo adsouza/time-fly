@@ -115,7 +115,7 @@ fn bigger_airships_drone_lower_and_electric_ones_only_hum() {
 #[test]
 fn sync_draws_an_airship_near_the_fly_and_drops_it_on_leaving() {
     use crate::fly_camera::FlyState;
-    use crate::terrain::tests::scene::{region, scene_app};
+    use crate::terrain::testkit::{region, scene_app};
     let grid = region(47.65, 9.48, 1929, |_, _| 400.);
     let mut app = scene_app(&grid);
     app.init_resource::<FlyState>().add_systems(Update, sync);

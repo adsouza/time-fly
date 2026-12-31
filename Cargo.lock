@@ -5824,6 +5824,7 @@ dependencies = [
  "timefly_flow",
  "timefly_geom",
  "timefly_homes",
+ "timefly_landforms",
  "timefly_landmarks",
  "timefly_materials",
  "timefly_people",
@@ -5834,6 +5835,7 @@ dependencies = [
  "timefly_settlement_scene",
  "timefly_shell",
  "timefly_texgen",
+ "timefly_transport",
  "timefly_ui",
  "timefly_underwater",
  "timefly_wildlife",
@@ -5918,6 +5920,17 @@ dependencies = [
  "timefly_settlement",
  "timefly_texgen",
  "timefly_wording",
+]
+
+[[package]]
+name = "timefly_landforms"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "timefly_core",
+ "timefly_materials",
+ "timefly_shell",
+ "tracing",
 ]
 
 [[package]]
@@ -6338,7 +6351,6 @@ dependencies = [
  "thiserror 2.0.21",
  "timefly_core",
  "timefly_flow",
- "timefly_geom",
  "timefly_landmarks",
  "timefly_materials",
  "timefly_people",
@@ -6364,6 +6376,22 @@ name = "timefly_texgen"
 version = "0.1.0"
 dependencies = [
  "proptest",
+]
+
+[[package]]
+name = "timefly_transport"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_kira_audio",
+ "timefly_core",
+ "timefly_landmarks",
+ "timefly_people",
+ "timefly_railways",
+ "timefly_settlement",
+ "timefly_shell",
+ "timefly_wording",
+ "tracing",
 ]
 
 [[package]]

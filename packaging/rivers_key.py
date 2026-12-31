@@ -91,6 +91,8 @@ CRATE_ROOTS = {
         "timefly_ui",
         "timefly_plants",
         "timefly_underwater",
+        "timefly_transport",
+        "timefly_landforms",
         "timefly_bench",
     ),
 }

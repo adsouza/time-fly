@@ -22,8 +22,12 @@ SETTLEMENT_SCENE = ROOT / "timefly_settlement_scene"
 UI = ROOT / "timefly_ui"
 PLANTS = ROOT / "timefly_plants"
 UNDERWATER = ROOT / "timefly_underwater"
+# What carries people about, and the moving parts of the land: plugins on the shell that nothing but
+# the game imports.
+TRANSPORT = ROOT / "timefly_transport"
+LANDFORMS = ROOT / "timefly_landforms"
 BENCH = ROOT / "timefly_bench"
-SHELL_CRATES = (SHELL, SETTLEMENT_SCENE, UI, PLANTS, UNDERWATER, BENCH, APP)
+SHELL_CRATES = (SHELL, SETTLEMENT_SCENE, UI, PLANTS, UNDERWATER, TRANSPORT, LANDFORMS, BENCH, APP)
 SHELL_CRATE_NAMES = tuple(p.name for p in SHELL_CRATES)
 SHELL_PREFIX_RE = "|".join(("crate", "super", *SHELL_CRATE_NAMES))
 SHELL_IMPORT_RE = re.compile(rf"\b(?:{'|'.join(('crate', *SHELL_CRATE_NAMES))})::(\w+)")
@@ -32,6 +36,8 @@ SHELL_FORBIDDEN_DEPS = (
     "timefly_ui",
     "timefly_plants",
     "timefly_underwater",
+    "timefly_transport",
+    "timefly_landforms",
     "timefly_settlement_scene",
     "timefly_bench",
     "timefly_wildlife",
@@ -1072,6 +1078,11 @@ def violations(
         for dep in shell_pkg["dependencies"]:
             if dep["kind"] != "dev" and dep["name"] in SHELL_FORBIDDEN_DEPS:
                 yield f"timefly_shell cannot depend on {dep['name']}"
+    # A stand-alone feature stays one: nothing but the game puts it in.
+    for package in metadata["packages"]:
+        for dep in package["dependencies"]:
+            if dep["name"] in (TRANSPORT.name, LANDFORMS.name) and package["name"] != "timefly":
+                yield f"{package['name']} cannot depend on {dep['name']}; only the game puts it in"
     flow = next(p for p in metadata["packages"] if p["name"] == "timefly_flow")
     # Flow holds pure application decisions: the core's domain and math, never Bevy's ECS or
     # the shell.

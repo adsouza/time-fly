@@ -45,6 +45,8 @@ pub mod overlays;
 mod patch_upload;
 mod plain_material;
 pub mod render_scale;
+#[cfg(any(test, feature = "test-support"))]
+pub mod testkit;
 pub mod view;
 
 use std::sync::Arc;

@@ -189,7 +189,7 @@ fn fingerprint<'a>(
 type OtherObstacles<'w> = (
     Res<'w, mobile::Mobile>,
     Option<Res<'w, MovingObstacles>>,
-    Option<Res<'w, crate::airports::AirportObstacles>>,
+    Option<Res<'w, crate::scene::obstacles::AirportObstacles>>,
     Option<Res<'w, RockObstacles>>,
     Option<Res<'w, crate::scene::obstacles::LandmarkObstacles>>,
     Option<Res<'w, BoxObstacles>>,

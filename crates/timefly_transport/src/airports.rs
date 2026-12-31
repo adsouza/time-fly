@@ -1,7 +1,7 @@
 //! Local airfields. Meshes use +X along the runway, +Z towards the apron.
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
-use crate::scene::TERRAIN_LAYER;
+use crate::scene::{TERRAIN_LAYER, obstacles::AirportObstacles};
 use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
@@ -25,9 +25,6 @@ use timefly_core::{
     terrain::curvature_drop_m,
 };
 use timefly_landmarks::geometry::{Builder, coloured_mesh, oval, profile};
-
-#[derive(Resource, Default)]
-pub struct AirportObstacles(pub Vec<Obstacle>);
 
 pub struct AirportsPlugin;
 impl Plugin for AirportsPlugin {
@@ -1084,7 +1081,7 @@ mod tests {
     #[test]
     fn sync_draws_the_field_round_the_fly_and_drops_it_on_leaving() {
         use crate::fly_camera::FlyState;
-        use crate::terrain::tests::scene::{region, scene_app};
+        use crate::terrain::testkit::{region, scene_app};
         let grid = region(51.47, -0.4543, 2026, |_, _| 25.);
         let mut app = scene_app(&grid);
         app.init_resource::<AirportObstacles>()

@@ -533,7 +533,7 @@ mod tests {
     #[test]
     fn sync_draws_near_pieces_and_far_cells_round_the_fly() {
         use crate::fly_camera::FlyState;
-        use crate::terrain::tests::scene::{region, scene_app};
+        use crate::terrain::testkit::{region, scene_app};
         let path = format!(
             "{}/../timefly/assets/{WALL_PATH}",
             env!("CARGO_MANIFEST_DIR")

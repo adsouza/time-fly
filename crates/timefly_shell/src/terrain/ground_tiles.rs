@@ -536,7 +536,7 @@ mod tests {
 
     /// A flat region with a running camera over it, which looks down.
     pub(super) fn app_over_ground() -> App {
-        use crate::terrain::tests::scene::{region, scene_app};
+        use crate::terrain::testkit::{region, scene_app};
         let mut app = scene_app(&region(10.0, 20.0, 2026, |_, _| 50.0));
         app.init_resource::<GroundTiles>()
             .init_resource::<GroundChanges>()
