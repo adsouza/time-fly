@@ -4104,6 +4104,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The place and the direction of the walls are the mapped ones. The rooms' places, the number of domes and the tower's exact shape are simplified.
 
+### Atlas Cove, Heard Island (rank 2323)
+
+* There's no clear satellite picture of the cove, so the shore's shape is a guess, and so is each hut's place. The great crowds of king penguins aren't at this cove.
+
+### Lusitania Bay, Macquarie Island (rank 2324)
+
+* The digesters are real and still stand there. How many there were, the sheds and the shore's shape are guesses. The last year of the works is given as 1918, 1919 or 1920.
+
+### The Loneliest Tree, Campbell Island (rank 2325)
+
+* The tree is said to have been planted by Lord Ranfurly in 1907 or before; a study of its rings says after 1910. Its height at each date, the hut and the bushes are guesses.
+
+### Port-Jeanne-d'Arc, Kerguelen (rank 2326)
+
+* The station's place and dates are real. How the tanks and houses stood, and which had fallen by 1950, are guesses. Nothing of the whaling itself is shown.
+
+### The Weather Station, Gough Island (rank 2327)
+
+* The station's place is real. Its buildings' look, the crane and the cliff's height are guesses.
+
+### Ball's Pyramid, Lord Howe Island (rank 2328)
+
+* Its height, length and width are real. The ledges, the way the climbers went and the place of the one bush are guesses.
+
+### North Beach, Henderson Island (rank 2329)
+
+* The village stood on this beach, but its houses' look and the years 1200 and 1600 are round numbers. The plastic was counted on the east beach.
+
+### Ushakovskoye, Wrangel Island (rank 2330)
+
+* That mammoths lived on until about 2000 BC is real; that they came to this shore is a guess. The houses are where houses were, but their shapes are guesses. The last person living here died in 2003, killed by a bear. The caption doesn't say so.
+
+### Puerto Pirámides, Península Valdés (rank 2331)
+
+* The cliffs' height and shape and the houses are guesses. The salt railway ran from 1901 to 1920, between two of the dates the game stops at, so it isn't shown.
+
+### The Five Lakes, Shiretoko (rank 2332)
+
+* Only the first lake is drawn. The farm's place, its years and the exact way of the raised path are guesses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
