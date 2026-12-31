@@ -671,6 +671,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2008 | Guanyin Bridge, Lushan, 29.521467, 116.001642 | From 1026 a stone arch between two banks. From 1526 a small pavilion beside it. |
 | 2009 | Nuorilang Waterfall, Jiuzhaigou, 33.251835, 104.24384 | A wide low waterfall at every stop. From 1526 wooden mills and flags. At 2026 a plank walk with people. |
 | 2010 | The Golden Summit, Fanjingshan, 27.90997, 108.69175 | A split rock at every stop. From 1450 a hall on each half and a bridge. From 1900 red ribbons and people. |
+| 2011 | Tengboche Monastery, Sagarmatha, 27.8358, 86.7642 | From 1929 a white monastery round a court. At 1991 black walls without roofs. At 2026 a gold roof, flags, tents and yaks. |
+| 2012 | The Chateau, Lake Louise, 51.41788, -116.21563 | At 1900 one log cabin by a pale green lake. From 1929 a long brick hotel. At 2026 one more wing at an angle, and red canoes. |
+| 2013 | The Prince of Wales Hotel, Waterton, 49.0584, -113.9041 | From 1929 a tall brown timber hotel with a green roof. From 1950 a flag and a sheep in front of it. |
+| 2014 | Hemkund Sahib, Valley of Flowers, 30.6993, 79.6153 | A lake and a small temple at every stop. At 1950 a tiny hut. From 1974 a six-pointed building. |
+| 2015 | The Throne of Norbugang, Yuksom, 27.37004, 88.21709 | At 1655 people in front of four white seats. From 1776 the seats are green and nobody's there. From 1974 white again, with flags. A tall tree behind from 1776. |
+| 2016 | The Donkey's Ears, Kinabalu, 6.06979, 116.56589 | Two tall rocks on a bald top until 1991. At 1857 people below them. From 1974 a white rope. At 2026 one rock is broken off. |
+| 2017 | Margherita Peak, Rwenzori, 0.38561, 29.87295 | A rock peak with thick ice until 1950, less ice at 1974 and 1991, and a small patch at 2026. From 1929 four people on the ice. |
+| 2018 | Hineteawa / Bowen Falls, Milford Sound, -44.6655, 167.9236 | A waterfall in two parts at every stop. From 1350 a canoe. At 1900 to 1950 three huts. From 1974 boats. |
 | 1594 | Svetitskhoveli Cathedral, 41.842446, 44.72101 | At 520 to 940 a plain long church. At 1200 and 1350 a great church with a very tall pointed dome. At 1450 to 1655 no dome. From 1728 a shorter dome, and from 1820 a wall with eight towers. |
 | 1595 | Jvari Monastery, 41.838402, 44.733382 | At 640 to 1200 a stone church with an eight-sided dome on a hill over two rivers, and a small one beside it. From 1350 the small one is broken. |
 | 1596 | Gelati Monastery, 42.29466, 42.768046 | At 1200 one big church with a green roof and a long school. From 1350 three more small buildings. From 1776 to 1991 the school has no roof. |

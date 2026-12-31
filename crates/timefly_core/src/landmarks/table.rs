@@ -138,6 +138,7 @@ use std::sync::LazyLock;
 /// Waterfalls, canyons and ice: 1973–1983.
 /// Rocks, cliffs and caves: 1984–1995.
 /// China's mountains: 2002–2010.
+/// Mountains and glaciers: 2011–2018.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

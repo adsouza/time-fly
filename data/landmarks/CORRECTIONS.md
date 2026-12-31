@@ -2307,6 +2307,38 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The rock's shape and the halls' look are guesses. That the halls were rebuilt in 1896 is one too: that is the year when the mountain's temples were rebuilt for the fifth time.
 
+### Tengboche Monastery, Sagarmatha (rank 2011)
+
+* The first hall's look and the year when it was built again after the earthquake of 1934 (1935) are guesses. So are the lodges, the tents and the yaks.
+
+### The Chateau, Lake Louise (rank 2012)
+
+* The cabin's place and look, the towers' heights and the canoes are guesses. The painted wing of 1913 and the fire of 3 July 1924 fall between two dates of the game, so they aren't drawn.
+
+### The Prince of Wales Hotel, Waterton (rank 2013)
+
+* The colours and the windows' places are guesses, and so is the year when it opened again after the war (1946).
+
+### Hemkund Sahib, Valley of Flowers (rank 2014)
+
+* The hut's look and place, the star's roof and its year (1967) are guesses. So is the lake's edge.
+
+### The Throne of Norbugang, Yuksom (rank 2015)
+
+* The seats' sizes, the tree's height, and the years 1750 and 1965 are guesses.
+
+### The Donkey's Ears, Kinabalu (rank 2016)
+
+* The shapes are guesses, and so is which ear broke in the earthquake of 5 June 2015 and how much of it is left. Low and Lemaing may have stood somewhere else on the plateau. The year of the rope is that of the park (1964).
+
+### Margherita Peak, Rwenzori (rank 2017)
+
+* How much ice there was at each date is a guess between the measured years 1906 and 2003. So are the ladder and the sign.
+
+### Hineteawa / Bowen Falls, Milford Sound (rank 2018)
+
+* The bowl, the cliff's shape, the canoe and its year (1300), the huts' places and the boats are guesses.
+
 ### Safranbolu (rank 1583)
 
 * The houses round the mosque are typical ones in guessed places, not the real houses.

@@ -15,6 +15,7 @@ pub use timefly_landmarks_kit::world::{
 
 mod chitwan;
 mod delhi;
+mod himal;
 mod historic;
 mod indus;
 mod kaas;
@@ -58,6 +59,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
     delhi::build(s, id)
         .or_else(|| yogini::build(s, id))
         .or_else(|| indus::build(s, id))
+        .or_else(|| himal::build(s, id))
         .or_else(|| stupas::build(s, id))
         .or_else(|| mandirs::build(s, id))
         .or_else(|| rajput::build(s, id))
