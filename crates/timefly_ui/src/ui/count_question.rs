@@ -49,8 +49,9 @@ pub fn question(player: &str) -> String {
     format!(
         "May Time Fly count how it is played?\n\n\
          It would tell its maker, through GoatCounter, that the game was started, for how long it is \
-         played, and which years, landmarks and animals you come across. As every website does, GoatCounter sees \
-         your internet address, and works out your country from it.\n\n\
+         played, and which years, landmarks, animals, vehicles and natural phenomena you come across. \
+         As every website does, GoatCounter sees your internet address, and works out your country \
+         from it.\n\n\
          If you share your name, it also tells that {player} played: your username and this \
          computer\u{2019}s name.\n\n\
          You can change your answer later: \u{201c}count\u{201d} in the game\u{2019}s settings.json."

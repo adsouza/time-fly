@@ -1,7 +1,8 @@
 // Counts how much the web game is played, in GoatCounter (owner, 2026-12-28): how many people open
 // the page, wait until the globe is up, start to play, dive into a region, fly in each of its
-// years, come across each landmark and animal, and play for so many minutes. The desktop packages count
-// the same things themselves, once the player agrees (`crates/timefly_shell/src/usage/native.rs`).
+// years, come across each kind of animal, vehicle and natural phenomenon and each landmark, and play
+// for so many minutes. The desktop packages count the same things themselves, once the player agrees
+// (`crates/timefly_shell/src/usage/native.rs`).
 //
 // GoatCounter keeps no cookies. Its own script sends the page's address along, which here can hold
 // a shared view, and with it the exact place somebody is looking at. So this sends the counts
@@ -9,7 +10,7 @@
 // address.
 
 const ENDPOINT = "https://okamuza.goatcounter.com/count";
-// It takes 4 counts a second from one address, and a herd by a landmark can bring more.
+// It takes 4 counts a second from one address, and a busy harbour or a herd by a landmark can bring more.
 const APART_MS = 400;
 // Only the published game: no local page, no test and nobody's own copy of the site.
 const HOSTS = ["tf.adsouza.net", "adsouza.github.io"];
