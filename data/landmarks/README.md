@@ -1571,6 +1571,12 @@ village of SGang Gwaay, Head-Smashed-In Buffalo Jump, the riverfront of Dawson C
 Mission San José in San Antonio and Mound City in Ohio. The models are in
 [`world/boreal/`](../../crates/timefly_landmarks_americas/src/world/boreal/mod.rs).
 
+**Pacific and Australian places (ranks 1963 to 1972)** is the fifty-sixth group: The tomb of Nandauwas at Nan Madol,
+the court of Taputapuātea on Ra'iātea, the Sacred Heart church in Levuka, Roi Mata's island of Eretoka, the gardens of
+Kuk Swamp, the me'ae Iipona at Puamau, the penitentiary at Port Arthur, the eel traps of Budj Bim, the rock heaps of
+Murujuga and the beach of Bikini. The models are in
+[`world/moana/`](../../crates/timefly_landmarks_southeast_asia/src/world/moana/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

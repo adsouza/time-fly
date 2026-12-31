@@ -884,6 +884,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1960 | Áísínai'pi, Writing-on-Stone, 49.085709, -111.616726 | From 1000 BCE stones with hats on under a cliff. At 1900 police huts and a flag. At 1929 to 1974 burnt walls. From 1991 the huts are back. |
 | 1961 | Mission San José, San Antonio, 29.362336, -98.479821 | At 1776 low walls. At 1820 and 1857 a church with a painted tower. At 1900 and 1929 no roof. From 1950 the roof and dome are back. |
 | 1962 | Mound City, Ohio, 39.377484, -83.005105 | At the stops from 100 to 450 CE mounds, and houses still to be covered. Until 1857 trees grow on them. At 1900 they're low, in a ploughed field. From 1929 they're green and round again. |
+| 1963 | Nandauwas, Nan Madol, 6.842774, 158.332503 | At 1200 to 1600 high black walls in two rings, a tomb and canoes. At 1655 to 1974 palms and bushes, and lower walls. From 1991 fewer trees and one boat. |
+| 1964 | Taputapuātea, Ra'iātea, -16.835814, -151.358625 | At 1026 a small wall of pale slabs. At 1600 to 1776 a long one, tall boards and canoes with sails. At 1820 to 1991 trees and fallen slabs. At 2026 the slabs stand and there are palms. |
+| 1965 | Sacred Heart, Levuka, -17.682685, 178.834209 | At 1857 no church. At 1900 a wooden church, a stone tower with clocks and a house. At 1929 no house. From 1950 the cross on the tower is red. |
+| 1966 | Eretoka, Roi Mata's Island, -17.639783, 168.15374 | At 1600 a crowd in a clearing and five canoes. From 1655 two dark stones, white bits of coral and no people. |
+| 1967 | Kuk Swamp, -5.7836, 144.3317 | From 7000 BCE single plants in holes with posts. From 4900 BCE round mounds with bananas. From 2000 BCE square beds and straight ditches. From 1991 three houses too. |
+| 1968 | Me'ae Iipona, Puamau, -9.7721, -138.8863 | At 1776 to 1857 five stone people, boards and houses. At 1900 to 1974 bushes and a green floor. From 1991 two of them have a roof. |
+| 1969 | The Penitentiary, Port Arthur, -43.147966, 147.850175 | At 1857 a red block with four rows of windows, a clock tower and people in yellow. From 1900 red walls without a roof. From 1991 steel props inside. |
+| 1970 | Eel Traps, Budj Bim, -38.066968, 141.827362 | From 4600 BCE two ponds, two channels with baskets and round houses. At 1974 and 1991 dry ground with sheep and a fence. At 2026 the water is back. |
+| 1971 | Murujuga, -20.586, 116.8 | From 5000 BCE red heaps of blocks and small fires. Only at 2026 a raised path. |
+| 1972 | The Beach, Bikini Atoll, 11.624718, 165.546826 | At 1900 and 1929 thatched houses, a church and canoes. At 1950 posts and a bare floor. At 1974 rows of new houses and palms. At 1991 the houses are empty. At 2026 a long house, a boat and a few people. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

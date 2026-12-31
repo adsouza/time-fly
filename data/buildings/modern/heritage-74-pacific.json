@@ -1,0 +1,10 @@
+[{"id": "nan-madol", "center": [6.8428, 158.3325], "half_width_m": 5000, "sheds": true, "models": ["nandauwas"]},
+ {"id": "taputapuatea", "center": [-16.8358, -151.3586], "half_width_m": 5000, "sheds": true, "models": ["taputapuatea"]},
+ {"id": "levuka", "center": [-17.6827, 178.8342], "half_width_m": 5000, "sheds": true, "models": ["levuka-sacred-heart"]},
+ {"id": "eretoka", "center": [-17.6398, 168.1537], "half_width_m": 5000, "sheds": true, "models": ["eretoka"]},
+ {"id": "kuk-swamp", "center": [-5.7836, 144.3317], "half_width_m": 5000, "sheds": true, "models": ["kuk-swamp"]},
+ {"id": "puamau", "center": [-9.7721, -138.8863], "half_width_m": 5000, "sheds": true, "models": ["meae-iipona"]},
+ {"id": "port-arthur-tasmania", "center": [-43.148, 147.8502], "half_width_m": 5000, "sheds": true, "models": ["port-arthur-penitentiary"]},
+ {"id": "budj-bim", "center": [-38.067, 141.8274], "half_width_m": 5000, "sheds": true, "models": ["budj-bim-eel-traps"]},
+ {"id": "murujuga", "center": [-20.586, 116.8], "half_width_m": 5000, "sheds": true, "models": ["murujuga"]},
+ {"id": "bikini-atoll", "center": [11.6247, 165.5468], "half_width_m": 5000, "sheds": true, "models": ["bikini-beach"]}]

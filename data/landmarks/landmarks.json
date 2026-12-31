@@ -212132,6 +212132,830 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nandauwas",
+      "outside_city": true,
+      "rank": 1963,
+      "group": "nandauwas",
+      "name": "Nandauwas, Nan Madol",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        6.842774,
+        158.332503
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          108,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nandauwas",
+            "phase": "kings"
+          },
+          "caption": "it's made of stone logs. They grew like that, in a volcano. Two brothers did it, and a dragon flew the heavy ones over, and nobody's got a better idea. The king lives next door and there's nothing to drink, so somebody's got to row over with his water",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nan_Madol (great stones from about 1180; 92 islets; Nandauwas, with walls of 5.5 to 7.5 m round the tomb of the first Saudeleur; food and water brought by boat; Isokelekel, about 1628; Olisihpa, Olosohpa and the dragon)",
+            "Builder's estimates: the inner wall, the tomb and the gate; the courses of stone; the canoes; the year"
+          ]
+        },
+        {
+          "from": 1628,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nandauwas",
+            "phase": "left"
+          },
+          "caption": "a man came with some friends in canoes, and now there isn't that king any more. The new one had to fetch his own water. He moved",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nan_Madol (great stones from about 1180; 92 islets; Nandauwas, with walls of 5.5 to 7.5 m round the tomb of the first Saudeleur; food and water brought by boat; Isokelekel, about 1628; Olisihpa, Olosohpa and the dragon)",
+            "Builder's estimates: how fast the trees came; how much fell"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nandauwas",
+            "phase": "green"
+          },
+          "caption": "they've cut some of the trees back. It didn't fall down. It's just stones lying on stones, and none of them has thought of anywhere else to go",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nan_Madol (great stones from about 1180; 92 islets; Nandauwas, with walls of 5.5 to 7.5 m round the tomb of the first Saudeleur; food and water brought by boat; Isokelekel, about 1628; Olisihpa, Olosohpa and the dragon)",
+            "https://whc.unesco.org/en/list/1503",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which trees are left; the little boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taputapuatea",
+      "outside_city": true,
+      "rank": 1964,
+      "group": "taputapuatea",
+      "name": "Taputapuātea, Ra'iātea",
+      "category": "Religious buildings",
+      "anchor": [
+        -16.835814,
+        -151.358625
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          150,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 6,
+        "height_m": 1.2,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taputapuatea",
+            "phase": "first"
+          },
+          "caption": "it's a floor. You wouldn't think you could be holy with just a floor, but everyone's gone very quiet",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taputapuatea_marae (about 1000; built again at least twice from the 14th to the 18th century; the court of 44 by 60 m; the ahu at its east end; a stone taken from here for every new marae; the drum; left early in the 19th century; put back in 1994)",
+            "Builder's estimates: the first court's stones; the canoe"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taputapuatea",
+            "phase": "gathering"
+          },
+          "caption": "canoes have come from islands you can't see from here, and they weren't lost. When they go home they'll each take a stone, and build another one of these round it. So this is where the inside of all the others is from",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taputapuatea_marae (about 1000; built again at least twice from the 14th to the 18th century; the court of 44 by 60 m; the ahu at its east end; a stone taken from here for every new marae; the drum; left early in the 19th century; put back in 1994)",
+            "Builder's estimates: the boards, the houses and the canoes; the slabs' heights; the year"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "taputapuatea",
+            "phase": "left"
+          },
+          "caption": "somebody else's god came on a ship. It's got very leafy",
+          "top_m": 11.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taputapuatea_marae (about 1000; built again at least twice from the 14th to the 18th century; the court of 44 by 60 m; the ahu at its east end; a stone taken from here for every new marae; the drum; left early in the 19th century; put back in 1994)",
+            "Builder's estimates: which slabs fell; the trees"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "taputapuatea",
+            "phase": "mended"
+          },
+          "caption": "they stood the slabs up again. Next year canoes came in from all over the ocean, to say hello to where they're from",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taputapuatea_marae (about 1000; built again at least twice from the 14th to the 18th century; the court of 44 by 60 m; the ahu at its east end; a stone taken from here for every new marae; the drum; left early in the 19th century; put back in 1994)",
+            "https://en.wikipedia.org/wiki/Hokulea (the gathering of canoes here in March 1995)",
+            "https://whc.unesco.org/en/list/1529",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palms; the slabs' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "levuka-sacred-heart",
+      "outside_city": true,
+      "rank": 1965,
+      "group": "levuka-sacred-heart",
+      "name": "Sacred Heart, Levuka",
+      "category": "Religious buildings",
+      "anchor": [
+        -17.682685,
+        178.834209
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          46,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1858,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "levuka-sacred-heart",
+            "phase": "wood"
+          },
+          "caption": "the priests have built a church out of boards. The sailors have built fifty places to have a drink. It's a short street",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacred_Heart_Church,_Levuka (1858; the wooden church of 60 by 24 feet in the shape of a cross; the stone tower, 24 m high and 4 m square; the clock that strikes twice; the presbytery lost in the storm of 1905; the neon cross that ships steer by)",
+            "https://en.wikipedia.org/wiki/Levuka (the traders' town from about 1820)",
+            "Builder's estimates: the first roof; the windows and colours; how many places there were for a drink"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "levuka-sacred-heart",
+            "phase": "tower"
+          },
+          "caption": "it's got a clock now, and the clock does every hour twice, a minute apart. The first one's to tell you that you're late and the second one's to say never mind",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacred_Heart_Church,_Levuka (1858; the wooden church of 60 by 24 feet in the shape of a cross; the stone tower, 24 m high and 4 m square; the clock that strikes twice; the presbytery lost in the storm of 1905; the neon cross that ships steer by)",
+            "Builder's estimates: the tower's year; its windows and spire; the priests' house"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "levuka-sacred-heart",
+            "phase": "storm"
+          },
+          "caption": "there was a wind. The priests' house went to look for it",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacred_Heart_Church,_Levuka (1858; the wooden church of 60 by 24 feet in the shape of a cross; the stone tower, 24 m high and 4 m square; the clock that strikes twice; the presbytery lost in the storm of 1905; the neon cross that ships steer by)",
+            "Builder's estimates: what else the storm did"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "levuka-sacred-heart",
+            "phase": "neon"
+          },
+          "caption": "the cross lights up red. There's a gap in the reef, and if you steer your ship straight at the church you go through it. It's the only church I know where you're supposed to",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacred_Heart_Church,_Levuka (1858; the wooden church of 60 by 24 feet in the shape of a cross; the stone tower, 24 m high and 4 m square; the clock that strikes twice; the presbytery lost in the storm of 1905; the neon cross that ships steer by)",
+            "https://whc.unesco.org/en/list/1399",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the neon; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eretoka",
+      "outside_city": true,
+      "rank": 1966,
+      "group": "eretoka",
+      "name": "Eretoka, Roi Mata's Island",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -17.639783,
+        168.15374
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          230,
+          184
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 8,
+        "height_m": 1.2,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eretoka",
+            "phase": "farewell"
+          },
+          "caption": "there'd been a lot of fighting, and Roi Mata was the one who stopped it. So when he died a lot of people came here with him, all dressed up",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chief_Roi_Mata%27s_Domain (the last Roi Mata, about 1600; over 25 people buried with him; the name nobody used again; José Garanger's find of 1967)",
+            "https://whc.unesco.org/en/list/1280 (the end of the wars; the burial on the island)",
+            "Builder's estimates: the canoes, the clearing and the stones; which end of the island it's at"
+          ]
+        },
+        {
+          "from": 1620,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eretoka",
+            "phase": "quiet"
+          },
+          "caption": "nobody lives here now, and nobody's allowed to. For four hundred years they told each other where he was, and then a man with a trowel came and asked, and they said there. And he was",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chief_Roi_Mata%27s_Domain (the last Roi Mata, about 1600; over 25 people buried with him; the name nobody used again; José Garanger's find of 1967)",
+            "https://whc.unesco.org/en/list/1280",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the island's size, which is much smaller here than the real one; the trees; the stones; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuk-swamp",
+      "outside_city": true,
+      "rank": 1967,
+      "group": "kuk-swamp",
+      "name": "Kuk Swamp",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -5.7836,
+        144.3317
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          106,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kuk-swamp",
+            "phase": "pits"
+          },
+          "caption": "somebody's put a plant in a hole, on purpose, and now they're standing there watching it. It's the slowest thing I've ever seen anybody do. I think it's going to catch on",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kuk_Swamp (ditches about 9,000 years old; bananas planted between 6,950 and 6,550 years ago; taro; the digging sticks; the Kawelka)",
+            "Builder's estimates: where the holes and posts are; which plants"
+          ]
+        },
+        {
+          "from": -4900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kuk-swamp",
+            "phase": "mounds"
+          },
+          "caption": "everything's got its own little hill, so its feet don't get wet. There are bananas! They put them there! They didn't even have to",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kuk_Swamp (ditches about 9,000 years old; bananas planted between 6,950 and 6,550 years ago; taro; the digging sticks; the Kawelka)",
+            "https://whc.unesco.org/en/list/887 (mounds from 7,000 to 6,400 years ago; ditches dug with wooden tools from about 4,000 years ago until now)",
+            "Builder's estimates: the size of the mounds and their rows"
+          ]
+        },
+        {
+          "from": -2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kuk-swamp",
+            "phase": "ditches"
+          },
+          "caption": "they dug these with sticks. All the ditches are straight, and all the corners are square, and there's no one for a thousand miles who could've shown them how",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kuk_Swamp (ditches about 9,000 years old; bananas planted between 6,950 and 6,550 years ago; taro; the digging sticks; the Kawelka)",
+            "https://whc.unesco.org/en/list/887 (mounds from 7,000 to 6,400 years ago; ditches dug with wooden tools from about 4,000 years ago until now)",
+            "Builder's estimates: the ditches' spacing; what's planted where"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kuk-swamp",
+            "phase": "kawelka"
+          },
+          "caption": "the Kawelka are growing taro and sugar cane and bananas here. It's the same garden. It's just been open for nine thousand years",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kuk_Swamp (ditches about 9,000 years old; bananas planted between 6,950 and 6,550 years ago; taro; the digging sticks; the Kawelka)",
+            "https://whc.unesco.org/en/list/887",
+            "Builder's estimates: the houses; the beds; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meae-iipona",
+      "outside_city": true,
+      "rank": 1968,
+      "group": "meae-iipona",
+      "name": "Me'ae Iipona, Puamau",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -9.7721,
+        -138.8863
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          60,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "meae-iipona",
+            "phase": "chiefs"
+          },
+          "caption": "he's called Takaii, and he was the strongest chief there was. He's got his hands on his tummy. They all have. I think it was a really good party",
+          "top_m": 13.8,
+          "sources": [
+            "https://www.lonelyplanet.com/points-of-interest/iipona/1434607 (five great tiki; Takaii, 2.67 m; Fau Poe, 1.8 m; Maki Taua Pepe, lying down; put back in 1991)",
+            "https://wondermondo.com/meae-iipona (the place; the Naiki and their chief; the festival of 1991)",
+            "Builder's estimates: the year; the houses, the boards and the terraces' size; where each tiki stood"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "meae-iipona",
+            "phase": "forest"
+          },
+          "caption": "a lot of people got ill, all at once, off the ships. There's nobody to cut the leaves back. He's still got his hands on his tummy",
+          "top_m": 13.8,
+          "sources": [
+            "https://wondermondo.com/meae-iipona (the place; the Naiki and their chief; the festival of 1991)",
+            "https://en.wikipedia.org/wiki/Marquesas_Islands (the people lost to sickness in the 19th century)",
+            "Builder's estimates: the year; how much fell"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "meae-iipona",
+            "phase": "mended"
+          },
+          "caption": "there was going to be a festival, so they stood everybody up again and gave the best two an umbrella each",
+          "top_m": 13.8,
+          "sources": [
+            "https://www.lonelyplanet.com/points-of-interest/iipona/1434607 (five great tiki; Takaii, 2.67 m; Fau Poe, 1.8 m; Maki Taua Pepe, lying down; put back in 1991)",
+            "https://wondermondo.com/meae-iipona (the place; the Naiki and their chief; the festival of 1991)",
+            "https://whc.unesco.org/en/list/1707",
+            "Builder's estimates: the two roofs; the trees; which way it all faces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "port-arthur-penitentiary",
+      "outside_city": true,
+      "rank": 1969,
+      "group": "port-arthur-penitentiary",
+      "name": "The Penitentiary, Port Arthur",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -43.147966,
+        147.850175
+      ],
+      "yaw_deg": 305,
+      "footprint": {
+        "rect": [
+          98,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1844,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "port-arthur-penitentiary",
+            "phase": "mill"
+          },
+          "caption": "it's for making flour. There's a big wheel for the stream to push, only there isn't much stream, so there's another wheel and it's for people. They walk up it all day and they're still at the bottom",
+          "top_m": 19.2,
+          "sources": [
+            "https://portarthur.org.au/the-penitentiary/ (the mill's first turn on 3 March 1844; a treadwheel for 36 men; a water wheel 35 feet across; made into a prison from 1854 to 1857, with 136 cells and beds for 348; shut in 1877; the fire of 1897)",
+            "Builder's estimates: the wings, the wheel's place and the windows"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "port-arthur-penitentiary",
+            "phase": "beds"
+          },
+          "caption": "they've taken the mill out and put beds in. If you've been bad you're downstairs, by yourself, with a door. If you've been quite good you're upstairs with three hundred and forty-seven other people, and somebody snores",
+          "top_m": 19.2,
+          "sources": [
+            "https://portarthur.org.au/the-penitentiary/ (the mill's first turn on 3 March 1844; a treadwheel for 36 men; a water wheel 35 feet across; made into a prison from 1854 to 1857, with 136 cells and beds for 348; shut in 1877; the fire of 1897)",
+            "Builder's estimates: the clock tower's look; the roofs; the yellow suits"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "port-arthur-penitentiary",
+            "phase": "burnt"
+          },
+          "caption": "it was shut, and people had started coming to have picnics at it, and then the hill caught fire and so did this. The beds are all gone. You can fly in at any window",
+          "top_m": 14.5,
+          "sources": [
+            "https://portarthur.org.au/the-penitentiary/ (the mill's first turn on 3 March 1844; a treadwheel for 36 men; a water wheel 35 feet across; made into a prison from 1854 to 1857, with 136 cells and beds for 348; shut in 1877; the fire of 1897)",
+            "https://en.wikipedia.org/wiki/Port_Arthur,_Tasmania (the fires of 1895 and 1897; money to mend it from 1979)",
+            "Builder's estimates: which walls lost their tops"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "port-arthur-penitentiary",
+            "phase": "walls"
+          },
+          "caption": "they've propped it up so it stays exactly this broken. I counted the windows, and then I went through all of them",
+          "top_m": 14.5,
+          "sources": [
+            "https://portarthur.org.au/the-penitentiary/ (the mill's first turn on 3 March 1844; a treadwheel for 36 men; a water wheel 35 feet across; made into a prison from 1854 to 1857, with 136 cells and beds for 348; shut in 1877; the fire of 1897)",
+            "https://en.wikipedia.org/wiki/Port_Arthur,_Tasmania (the fires of 1895 and 1897; money to mend it from 1979)",
+            "https://whc.unesco.org/en/list/1306",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the steel props; the cells' walls; how the tops run"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "budj-bim-eel-traps",
+      "outside_city": true,
+      "rank": 1970,
+      "group": "budj-bim-eel-traps",
+      "name": "Eel Traps, Budj Bim",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -38.066968,
+        141.827362
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          106,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "budj-bim-eel-traps",
+            "phase": "eels"
+          },
+          "caption": "the volcano left a lot of rocks about, so they moved them till the water went where they wanted. The eels go where the water goes, and the last bit's a basket. An eel came past and I told it, but it said it knew a short cut",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Budj_Bim_heritage_areas (weirs, dams and channels at least 6,600 years old; eels caught in woven traps and smoked in hollow trees; the footings of stone houses; the Kerrup-Jmara, whose lake it is)",
+            "Builder's estimates: where the walls, ponds and houses stand; the houses' roofs; the year"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "budj-bim-eel-traps",
+            "phase": "drained"
+          },
+          "caption": "they've let all the water out, for sheep. The sheep are standing in the lake. The walls are still here, and they're still pointing at where the eels were",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Budj_Bim_heritage_areas (weirs, dams and channels at least 6,600 years old; eels caught in woven traps and smoked in hollow trees; the footings of stone houses; the Kerrup-Jmara, whose lake it is)",
+            "https://en.wikipedia.org/wiki/Lake_Condah (drained by 1954; the water back in 2010)",
+            "Builder's estimates: the fence; which stones were moved"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "budj-bim-eel-traps",
+            "phase": "looked-after"
+          },
+          "caption": "the Gunditjmara got their lake back, and they filled it in. I mean they filled it up. And the eels came! Nobody sent them a letter",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Budj_Bim_heritage_areas (weirs, dams and channels at least 6,600 years old; eels caught in woven traps and smoked in hollow trees; the footings of stone houses; the Kerrup-Jmara, whose lake it is)",
+            "https://en.wikipedia.org/wiki/Lake_Condah (drained by 1954; the water back in 2010)",
+            "https://whc.unesco.org/en/list/1577",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the path; which channels run"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "murujuga",
+      "outside_city": true,
+      "rank": 1971,
+      "group": "murujuga",
+      "name": "Murujuga",
+      "category": "Natural landmarks",
+      "anchor": [
+        -20.586,
+        116.8
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          126,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "murujuga",
+            "phase": "fires"
+          },
+          "caption": "nobody piled these up. They were one big rock, and it's been so long that it's come to bits where it stood. There's writing on it, sort of, and there's more of it than anyone's counted. I asked what it said, and she said it's not my turn to know",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Murujuga (about a million carvings, some perhaps more than 45,000 years old; rock 2.7 billion years old; the five peoples who look after it; on the World Heritage List since July 2025)",
+            "Builder's estimates: the shapes of the heaps; the camp; the year"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "murujuga",
+            "phase": "listed"
+          },
+          "caption": "there's a path so you don't step on anybody. Some of the pictures are of animals that there aren't any more, so it's the only place they can still come to. I'm not showing you which ones",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Murujuga (about a million carvings, some perhaps more than 45,000 years old; rock 2.7 billion years old; the five peoples who look after it; on the World Heritage List since July 2025)",
+            "https://whc.unesco.org/en/list/1709",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the path; the shapes of the heaps; no carving is drawn, because some aren't for everyone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bikini-beach",
+      "outside_city": true,
+      "rank": 1972,
+      "group": "bikini-beach",
+      "name": "The Beach, Bikini Atoll",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.624718,
+        165.546826
+      ],
+      "yaw_deg": 131,
+      "footprint": {
+        "rect": [
+          194,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 8,
+        "height_m": 1.2,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bikini-beach",
+            "phase": "village"
+          },
+          "caption": "there's a church and some canoes, and everybody knows everybody, because there's only about a hundred and sixty of everybody",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bikini_Atoll (167 people moved off in 1946; about 100 back from 1972; away again in September 1978; four to six caretakers now)",
+            "Builder's estimates: the houses, the church and the canoes; the year"
+          ]
+        },
+        {
+          "from": 1946,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bikini-beach",
+            "phase": "bare"
+          },
+          "caption": "a man in a hat came and asked if he could borrow the island. He said it was for the good of everyone. So they packed up and got on the boat. He didn't say what he wanted it for",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bikini_Atoll (167 people moved off in 1946; about 100 back from 1972; away again in September 1978; four to six caretakers now)",
+            "https://www.bikiniatoll.com/history.html (Commodore Wyatt's question of February 1946, and the people's answer)",
+            "Builder's estimates: what was left standing; the palms"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bikini-beach",
+            "phase": "back"
+          },
+          "caption": "they said it was all right now, so some people came back, and there are new houses, and somebody's planted palm trees in lines",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bikini_Atoll (167 people moved off in 1946; about 100 back from 1972; away again in September 1978; four to six caretakers now)",
+            "Builder's estimates: the houses' look and number; the rows"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bikini-beach",
+            "phase": "gone"
+          },
+          "caption": "it wasn't all right. It was in the coconuts",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bikini_Atoll (167 people moved off in 1946; about 100 back from 1972; away again in September 1978; four to six caretakers now)",
+            "Builder's estimates: how the houses looked; the weeds"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bikini-beach",
+            "phase": "caretakers"
+          },
+          "caption": "the sharks are doing very well. There are five people here, and they look after it, in case",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bikini_Atoll (167 people moved off in 1946; about 100 back from 1972; away again in September 1978; four to six caretakers now)",
+            "https://whc.unesco.org/en/list/1339",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the long house and the boat; how many people you can see"
+          ]
+        }
+      ]
     }
   ]
 }

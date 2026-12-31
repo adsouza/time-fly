@@ -134,6 +134,7 @@ use std::sync::LazyLock;
 /// Brazil's towns: 1931–1942.
 /// The Jesuit missions and the River Plate: 1943–1951.
 /// North America's built places: 1952–1962.
+/// Pacific and Australian places: 1963–1972.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

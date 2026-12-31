@@ -3341,6 +3341,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The wall's exact place on the map is a guess. So are the mounds' order, sizes and places, which houses stood when, the trees, and the years 100, 450 and 1860. The army camp falls between two stops.
 
+### Nandauwas, Nan Madol (rank 1963)
+
+* The inner wall, the tomb's size, the courses of stone and the canoes are guesses. How fast the trees came and how much fell are guesses too.
+
+### Taputapuātea, Ra'iātea (rank 1964)
+
+* The land under the court is part of the model, because the map is too coarse to have it, and its shape is a guess. So are the first court, the boards, the houses, the canoes and the slabs' heights.
+
+### Sacred Heart, Levuka (rank 1965)
+
+* The first roof, the colours, the windows, the year of the tower (1898) and the year of the neon cross (1950) are guesses.
+
+### Eretoka, Roi Mata's Island (rank 1966)
+
+* The island is drawn much smaller than it is, and its shape is only roughly a hat. Where the grave is, the stones, the canoes and the clearing are guesses.
+
+### Kuk Swamp (rank 1967)
+
+* Where the holes, mounds, ditches and beds lie is a guess, and so is what grows in which. The years mark ranges of centuries.
+
+### Me'ae Iipona, Puamau (rank 1968)
+
+* The terraces' size, which way they face, where each tiki stood in 1750 and the houses are guesses. So are the years 1750 and 1860.
+
+### The Penitentiary, Port Arthur (rank 1969)
+
+* The main block is drawn shorter than the plans say, to fit the ruin on the map. The wings, the clock tower, the wheel's place and which walls lost their tops are guesses. What happened here in 1996 is left out on purpose.
+
+### Eel Traps, Budj Bim (rank 1970)
+
+* Where the ponds, channels and houses are, the roofs, the year 4600 BCE, the fence and the path are guesses.
+
+### Murujuga (rank 1971)
+
+* The heaps' shapes, the camp, the year 5000 BCE and the path are guesses. No carving is drawn, because some of them aren't for everyone to see.
+
+### The Beach, Bikini Atoll (rank 1972)
+
+* The strip of island is part of the model, and it's drawn much smaller than the real one. The houses, the church, the palms and the years 1900 and 1997 are guesses. The bomb tests are left out of the picture on purpose.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.
