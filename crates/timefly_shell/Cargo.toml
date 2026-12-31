@@ -91,6 +91,10 @@ fd-lock = "4"
 gethostname = "1"
 opener = { version = "0.9", features = ["reveal"] }
 rfd = "0.18"
+# Unused here: the game crate's `naga` feature (its tests/shader_compile.rs says why), so that a
+# test build of the shell without the game crate resolves the same Bevy as one with it, and CI's
+# `test (shell)` job reads the Bevy that `check` compiled (.github/workflows/ci.yml).
+naga = { version = "30.0.2", default-features = false, features = ["glsl-out"] }
 
 [target.'cfg(all(unix, not(target_arch = "wasm32")))'.dependencies]
 libc = "0.2"

@@ -369,26 +369,30 @@ jobs:
         with:
           prefix: v0-rust-check-
 
-  # The libs' own unit tests, split over runners so no runner waits on the whole list. Each shard
-  # builds only its own test harness: the timefly lib's (`world` and `lib`, about 2.7 minutes on
-  # a 4-vCPU cloud machine, 2026-12-11) or the core's and timefly_flow's (`core`, about 1.9
-  # minutes, never building the timefly crate). `check`'s build is about 2.7 minutes too, where
-  # all four used to take about 6 side by side.
-  #   world: the timefly lib's world_consistency tests, whose worlds settle against wall-clock
-  #          limits; consistent_world_farmland alone took 122 s on a 4-vCPU machine (2026-12-11).
-  #          On a runner of their own they no longer share its cores with the other 1,460 tests.
-  #   lib:   the rest of the timefly lib and the feature crates' (timefly_geom, timefly_people,
-  #          timefly_materials, timefly_railways, timefly_wildlife, timefly_settlement,
-  #          timefly_homes, timefly_ships, timefly_underwater_models, timefly_texgen,
-  #          timefly_score), which were part of it until they
-  #          moved out.
-  #          Then the railway coverage check and the survey checks, on the test binaries it built.
-  #   landmarks: timefly_landmarks's, which build every landmark at every stage and took 264 s of
-  #          `lib`'s 972 (2026-12-23). They need the same dependencies as `core`, so they read its
-  #          caches and save none.
-  #   core:  timefly_core's, timefly_wording's, timefly_worldgen's, timefly_flow's and timefly_worker's unit tests and
-  #          test files. A new workspace
-  #          package's tests need adding here or in `check`.
+  # The libs' own unit tests, split over four runners so that each takes about as long as the
+  # others (12 to 13 minutes). Until 2026-12-31 `lib` had 18 crates and took a median of 21
+  # minutes, where `world` and `core` took 8. Two shards build Bevy's app and two don't:
+  #   world: the timefly lib and the crates just below it (HUD, plants, underwater, landforms).
+  #          The timefly lib's world_consistency tests settle against wall-clock limits, so they
+  #          run first, without the other tests beside them.
+  #          timefly_landforms is here because its tests turn on the shell's `test-support`, as
+  #          `lib`'s do: with it both shards compile the same shell, and `lib` can read the
+  #          incremental state that this shard saves.
+  #   lib:   the shell, and the towns and transport on top of it. It leaves out the
+  #          timefly crate, which takes about 2.5 minutes to build after all the others. Without
+  #          that crate Cargo picks fewer of Bevy's features and compiles Bevy again, so
+  #          `--features` names the ones that the timefly crate turns on, and timefly_shell
+  #          has its naga feature. Then the railway coverage check and the download check, on the
+  #          test binaries it built.
+  #   landmarks: timefly_landmarks's, which build every landmark at every stage. They need the
+  #          same dependencies as `core`, so they read its caches and save none.
+  #   core:  the crates that need neither Bevy's app nor the landmarks, with the core's test
+  #          files, then the survey checks. timefly_score is in `lib`: it needs kira, whose glam
+  #          features would make `landmarks` compile its part of Bevy again.
+  # A new workspace package's tests need adding here or in `check`. To see whether a list still
+  # reads its cache, compare the units of `cargo test --no-run -Z unstable-options --unit-graph`
+  # with those of the job that saves it. To even the shards out again, move crates between
+  # `world` and `lib`, or between `landmarks` and `core`.
   # Each cache group keeps its own incremental state (ci-test-<group>-incremental-<sha>, a
   # prefix `check`'s restore key doesn't match), saved from main by one shard.
   test:
@@ -406,13 +410,13 @@ jobs:
       matrix:
         include:
           - shard: world
-            packages: -p timefly --lib
-            filter: "world_consistency::"
+            packages: -p timefly -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_landforms -p timefly_bench --lib
+            filter: "--skip world_consistency::"
             group: lib
             save: true
           - shard: lib
-            packages: -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_transport -p timefly_landforms -p timefly_bench -p timefly_geom -p timefly_people -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_homes -p timefly_ships -p timefly_underwater_models -p timefly_texgen -p timefly_score --lib
-            filter: "--skip world_consistency::"
+            packages: -p timefly_shell -p timefly_settlement_scene -p timefly_transport -p timefly_materials -p timefly_score --lib --features timefly_shell/system-spans,timefly_shell/webgpu
+            filter: ""
             group: lib
             save: false
           - shard: landmarks
@@ -421,7 +425,7 @@ jobs:
             group: core
             save: false
           - shard: core
-            packages: -p timefly_core -p timefly_wording -p timefly_worldgen -p timefly_flow -p timefly_worker --lib --tests
+            packages: -p timefly_core -p timefly_wording -p timefly_worldgen -p timefly_flow -p timefly_worker -p timefly_geom -p timefly_people -p timefly_homes -p timefly_ships -p timefly_underwater_models -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen --lib --tests
             filter: ""
             group: core
             save: true
@@ -432,7 +436,7 @@ jobs:
       - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
-        if: matrix.group == 'lib'
+        if: matrix.shard != 'landmarks'
 
       - name: Install system packages
         run: |
@@ -468,6 +472,11 @@ jobs:
       - name: Build (${{ matrix.packages }})
         run: cargo test --locked --profile ci-test ${{ matrix.packages }} --no-run
 
+      - name: World consistency tests
+        if: matrix.shard == 'world'
+        run: |
+          cargo test --locked --profile ci-test ${{ matrix.packages }} -- world_consistency::
+
       - name: Tests (${{ matrix.shard }})
         run: cargo test --locked --profile ci-test ${{ matrix.packages }} -- ${{ matrix.filter }}
 
@@ -498,25 +507,46 @@ jobs:
             railways::tests::shipped_network_spans_six_continents_and_both_eras | tee "$RUNNER_TEMP/railway-result"
           test "$(grep -c '^test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/railway-result")" -eq 1
 
-      - name: Check survey downloads, offline replay and historical dates
+      - name: Check survey downloads and offline replay
         if: matrix.shard == 'lib' && needs.changes.outputs.surveys == 'true'
         run: |
           set -o pipefail
-          run_survey_test() {
-            cargo test --locked --profile ci-test ${{ matrix.packages }} -- --ignored --exact "$1" | tee "$RUNNER_TEMP/survey-result"
-            test "$(grep -c '^test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result")" -eq 1
-          }
-          run_survey_test downloads::tests::buildings_then_offline
+          cargo test --locked --profile ci-test ${{ matrix.packages }} -- --ignored --exact \
+            downloads::tests::buildings_then_offline | tee "$RUNNER_TEMP/survey-result"
+          test "$(grep -c '^test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result")" -eq 1
+
+      # In `core`, whose timefly_settlement has the test.
+      - name: Check the survey bundles and historical dates
+        if: matrix.shard == 'core' && needs.changes.outputs.surveys == 'true'
+        run: |
+          set -o pipefail
           python3 packaging/fetch_osm_history.py crates/timefly/assets
           python3 packaging/check_survey_bundles.py crates/timefly/assets
-          run_survey_test survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
+          cargo test --locked --profile ci-test ${{ matrix.packages }} -- --ignored --exact \
+            survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals | tee "$RUNNER_TEMP/survey-result"
+          test "$(grep -c '^test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result")" -eq 1
 
       - name: Save incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           find target/ci-test/incremental -mindepth 1 -maxdepth 1 -type d \
             ! -newer "$RUNNER_TEMP/incremental-start" -print -exec rm -rf {} +
-          du -sh target/ci-test/incremental
+          # The 10 GB quota was 98 % full on 2026-12-31, so the smaller crates' state is left out:
+          # their test builds' (the ones without a metadata.rmeta), and all of it for the crates
+          # that no other job in this group builds.
+          cd target/ci-test/incremental
+          if [[ $SHARD == core ]]; then
+            rm -rf timefly_{homes,ships,underwater_models,railways,wildlife}-*
+            smaller=(timefly_{geom,people,settlement,texgen}-*)
+          else
+            smaller=(timefly_{ui,plants,underwater,landforms,bench}-*)
+          fi
+          for dir in "${smaller[@]}"; do
+            if ! compgen -G "$dir/s-*/metadata.rmeta" >/dev/null; then rm -rf "$dir"; fi
+          done
+          du -sh .
 
       - name: Delete main's old incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'

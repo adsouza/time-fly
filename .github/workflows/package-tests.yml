@@ -45,8 +45,8 @@ jobs:
   # 30-minute limit on 2026-12-24: 17 minutes of building, then the libs' tests.
   #   files: the binaries and the test files and test examples outside `core`'s packages (all the
   #          timefly crate's today), and the doc tests.
-  #   world: the timefly lib's world_consistency tests.
-  #   lib:   the rest of the timefly lib and every other lib without a shard of its own.
+  #   world: the timefly lib and the crates just below it.
+  #   lib:   every lib without a shard of its own, but for the timefly crate's.
   # `files` and `lib` take their lists from cargo metadata, so a new test file or crate runs here
   # without a workflow edit.
   test:
@@ -104,7 +104,10 @@ jobs:
           TEST_PAIRED: shader_compile:test
           TEST_SERIAL: region_loading:test
         run: |
-          core=(timefly_core timefly_wording timefly_worldgen timefly_flow timefly_worker)
+          core=(timefly_core timefly_wording timefly_worldgen timefly_flow timefly_worker
+            timefly_geom timefly_people timefly_homes timefly_ships timefly_underwater_models timefly_railways timefly_wildlife
+            timefly_settlement timefly_texgen)
+          world=(timefly timefly_ui timefly_plants timefly_underwater timefly_landforms timefly_bench)
           benches=(journey_bench region_bench)
           metadata() { cargo metadata --locked --no-deps --format-version 1 | jq -r "$@"; }
           run_tests() {
@@ -125,15 +128,18 @@ jobs:
               run_tests --workspace --doc
               ;;
             world)
-              run_tests -p timefly --lib -- world_consistency::
+              run_tests "${world[@]/#/--package=}" --lib -- world_consistency::
+              run_tests "${world[@]/#/--package=}" --lib -- --skip world_consistency::
               ;;
             lib)
-              packages=$(metadata --arg skip "${core[*]} timefly_landmarks" '
-                .packages[] | select(.name | IN($skip | splits(" ")) | not) | "-p \(.name)"')
-              run_tests $packages --lib -- --skip world_consistency::
+              packages=$(metadata --arg skip "${core[*]} ${world[*]}" '
+                .packages[] | select(.name | IN($skip | splits(" ")) or startswith("timefly_landmarks") | not) | "-p \(.name)"')
+              # The features are those the timefly crate turns on (ci.yml's `test` job says why).
+              run_tests $packages --lib --features timefly_shell/system-spans,timefly_shell/webgpu
               ;;
             landmarks)
-              run_tests -p timefly_landmarks --lib
+              packages=$(metadata '.packages[] | select(.name | startswith("timefly_landmarks")) | "-p \(.name)"')
+              run_tests $packages --lib
               ;;
             core)
               run_tests "${core[@]/#/--package=}" --lib --tests
