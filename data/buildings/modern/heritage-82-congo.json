@@ -1,0 +1,12 @@
+[{"id": "salonga", "center": [-2.7836, 20.3493], "half_width_m": 5000, "sheds": true, "models": ["salonga-bonobos"]},
+ {"id": "epulu", "center": [1.4039, 28.5735], "half_width_m": 5000, "sheds": true, "models": ["epulu-okapis"]},
+ {"id": "gangala", "center": [3.68, 29.135], "half_width_m": 5000, "sheds": true, "models": ["gangala-na-bodio"]},
+ {"id": "tshivanga", "center": [-2.315, 28.758], "half_width_m": 5000, "sheds": true, "models": ["kahuzi-casimir"]},
+ {"id": "odzala", "center": [0.7, 14.95], "half_width_m": 5000, "sheds": true, "models": ["odzala-bai"]},
+ {"id": "bouamir", "center": [3.189, 12.812], "half_width_m": 5000, "sheds": true, "models": ["dja-bouamir"]},
+ {"id": "dzanga", "center": [2.963, 16.365], "half_width_m": 5000, "sheds": true, "models": ["dzanga-bai"]},
+ {"id": "lope", "center": [-0.1, 11.6], "half_width_m": 5000, "sheds": true, "models": ["lope-mandrills"]},
+ {"id": "kongou", "center": [0.29, 12.58], "half_width_m": 5000, "sheds": true, "models": ["ivindo-kongou-falls"]},
+ {"id": "tai", "center": [5.85, -7.33], "half_width_m": 5000, "sheds": true, "models": ["tai-nut-crackers"]},
+ {"id": "nimba", "center": [7.62, -8.41], "half_width_m": 5000, "sheds": true, "models": ["mount-nimba"]},
+ {"id": "tiwai", "center": [7.5442, -11.3489], "half_width_m": 5000, "sheds": true, "models": ["tiwai-island"]}]
