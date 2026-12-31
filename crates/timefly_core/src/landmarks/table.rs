@@ -137,6 +137,7 @@ use std::sync::LazyLock;
 /// Pacific and Australian places: 1963–1972.
 /// Waterfalls, canyons and ice: 1973–1983.
 /// Rocks, cliffs and caves: 1984–1995.
+/// China's mountains: 2002–2010.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

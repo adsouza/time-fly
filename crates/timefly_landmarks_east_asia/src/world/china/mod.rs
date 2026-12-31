@@ -17,6 +17,7 @@ mod halls;
 mod leifeng;
 mod liangzhu;
 mod longmen;
+mod misty;
 mod mogao;
 mod peking_man;
 mod putuo;
@@ -49,7 +50,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "tomb-of-the-general" => general::tomb(s),
         "peking-man-cave" => peking_man::dragon_bone_hill(s),
         "leifeng-pagoda" => leifeng::pagoda(s),
-        _ => south::build(s, id)?,
+        _ => misty::build(s, id).or_else(|| south::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())
