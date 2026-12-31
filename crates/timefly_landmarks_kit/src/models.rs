@@ -458,6 +458,9 @@ impl Model {
         for one in &mut self.infields {
             one.y += y;
         }
+        for one in &mut self.bathers {
+            one.at.y += y;
+        }
     }
 
     /// Batch flat, matching materials before converting a compound's parts into GPU meshes.

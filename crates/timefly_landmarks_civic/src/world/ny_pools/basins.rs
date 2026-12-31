@@ -117,7 +117,7 @@ pub(super) struct Basin(pub Shape, pub Fill);
 
 /// The ground inside `rings[0]` and outside the rest, in bands along `x` between the levels of
 /// their corners: each a trapezium.
-pub(super) fn bands(rings: &[Vec<Vec2>]) -> Vec<[Vec2; 4]> {
+pub(in crate::world) fn bands(rings: &[Vec<Vec2>]) -> Vec<[Vec2; 4]> {
     let mut levels: Vec<f32> = rings.iter().flatten().map(|p| p.y).collect();
     levels.sort_by(f32::total_cmp);
     levels.dedup_by(|a, b| (*a - *b).abs() < 1e-3);

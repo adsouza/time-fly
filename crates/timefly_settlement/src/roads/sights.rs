@@ -1,8 +1,9 @@
 //! Central Park's sights lay their own paths: the map's ways are left out where one stands, or they
-//! would lie over its paving and make a second bridge beside Bow Bridge.
+//! would lie over its paving and make a second bridge beside Bow Bridge. So does Riverbank State
+//! Park, which lies on a roof, and its bridges climb to that ([`onto_roof`]).
 use bevy_math::DVec2;
 use timefly_core::{
-    landmarks::{Area, park_trees::CENTRAL_PARK_SIGHTS},
+    landmarks::{Area, park_trees::CENTRAL_PARK_SIGHTS, roof_park},
     works::Works,
 };
 
@@ -27,7 +28,14 @@ pub(crate) fn paved(works: &Works) -> Vec<Area> {
                 half: 0.5 * DVec2::new(long, wide),
             }
         })
+        .chain(works.landmarks().flat_map(roof_park::decks))
         .collect()
+}
+
+/// How high over the water the park's roof is where a bridge comes in on it at `p`.
+pub(super) fn onto_roof(works: &Works, p: DVec2) -> Option<f64> {
+    let roof = works.landmarks().find_map(|l| roof_park::roof_m(l, p));
+    roof.map(f64::from)
 }
 
 /// The part of the way from `a` to `b` inside `area`, as shares of it.
@@ -74,6 +82,31 @@ pub(super) fn outside(segments: Vec<(DVec2, DVec2)>, paved: &[Area]) -> Vec<(DVe
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::{flat_source_in, road_obstacles};
+    use bevy_math::DVec3;
+    use timefly_core::deep_time::CalendarYear;
+
+    /// 145th Street's bridge ends at Riverbank State Park's lawns, not on the river under them.
+    #[test]
+    fn a_bridge_meets_the_park_on_the_roof() {
+        let row = "[1,1993,2027,9,1,1,0,0,[[-739541596,408272896],[-739523575,408273564]]]";
+        let top = |year| {
+            let source = flat_source_in(40.828196, -73.955183, 2., CalendarYear(year));
+            let site = source.works.landmarks();
+            let mut parks = site.filter(|l| l.entry.id == roof_park::PARK);
+            let edge = parks.next().unwrap().point(264., 130.);
+            let deck = road_obstacles(&source, 0, &[row]);
+            (0..300)
+                .map(|k| 0.1 * f64::from(k))
+                .filter(|y| {
+                    let p = DVec3::new(edge.x, *y, edge.y);
+                    deck.iter().any(|o| o.holds(p, 0.05))
+                })
+                .fold(0., f64::max)
+        };
+        let lawn = f64::from(roof_park::LAWN_M);
+        assert!((top(2026) - lawn).abs() < 0.6, "{}", top(2026));
+    }
 
     #[test]
     fn a_way_stops_at_a_sights_ground_and_goes_on_behind_it() {

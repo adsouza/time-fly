@@ -9,8 +9,11 @@ pub(super) mod basins;
 mod crowd;
 mod halls;
 mod plans;
+mod roof;
 #[cfg(test)]
 mod tests;
+
+pub(super) use roof::{RoofPool, on_roof};
 
 use super::*;
 

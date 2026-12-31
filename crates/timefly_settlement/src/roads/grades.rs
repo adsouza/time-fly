@@ -35,6 +35,13 @@ const STEPPED_QUAY_M: f32 = 1.25;
 const ROAD_RISE: f32 = 0.23;
 const PATH_ROAD_RISE: f32 = 0.19;
 
+/// How far a bridge is lifted over the ground or the water at `p` for its surface to be `y` high.
+pub fn lift_to(source: &SettlementSource, p: DVec2, y: f64) -> f64 {
+    let ground = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+    let under = ground.max(blended_surface_m(&source.grid, p.x, p.y));
+    y - f64::from(under + ROAD_RISE)
+}
+
 #[derive(Clone, Default)]
 pub struct Network {
     nodes: CellMap<I64Vec2, Node>,
@@ -1233,11 +1240,12 @@ impl Drawn<'_> {
     ) -> bool {
         let lift = self.rise(mid);
         let on_building_landmark = self.edge.crossing == 1
-            && self
-                .source
-                .works
-                .landmarks()
-                .any(|p| p.contains(mid, 0.) && !super::is_bridge_landmark(p));
+            && self.source.works.landmarks().any(|p| {
+                // The ways on a roof end at its edge, and its bridges run on beside it.
+                p.contains(mid, 0.)
+                    && !super::is_bridge_landmark(p)
+                    && p.entry.id != timefly_core::landmarks::roof_park::PARK
+            });
         let path_on_pier =
             self.edge.path && self.edge.crossing == 0 && pier_decks.near(mid.x, mid.y, 0.);
         path_on_pier

@@ -203040,6 +203040,197 @@
           ]
         }
       ]
+    },
+    {
+      "id": "newyorkcity-riverbank-state-park",
+      "rank": 2258,
+      "group": "newyorkcity-riverbank-state-park",
+      "name": "Riverbank State Park",
+      "category": "parks & attractions",
+      "anchor": [
+        40.825709,
+        -73.956746
+      ],
+      "yaw_deg": 26.8,
+      "footprint": {
+        "rect": [
+          672,
+          264
+        ],
+        "spots_m": [
+          [
+            -264,
+            -60,
+            47
+          ],
+          [
+            -170,
+            -60,
+            47
+          ],
+          [
+            -76,
+            -60,
+            47
+          ],
+          [
+            18,
+            -60,
+            47
+          ],
+          [
+            112,
+            -60,
+            47
+          ],
+          [
+            -264,
+            33,
+            47
+          ],
+          [
+            -170,
+            33,
+            47
+          ],
+          [
+            -76,
+            33,
+            47
+          ],
+          [
+            18,
+            33,
+            47
+          ],
+          [
+            112,
+            33,
+            47
+          ],
+          [
+            205,
+            -31,
+            47
+          ],
+          [
+            205,
+            40,
+            47
+          ],
+          [
+            249,
+            87,
+            46
+          ],
+          [
+            160,
+            90,
+            30
+          ],
+          [
+            100,
+            90,
+            24
+          ],
+          [
+            55,
+            90,
+            22
+          ],
+          [
+            -323,
+            42,
+            12
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-riverbank-state-park",
+            "phase": "platform"
+          },
+          "caption": "a platform on caissons, begun for a sewage plant",
+          "top_m": 44,
+          "sources": [
+            "https://www.nyc.gov/html/dep/flash/harbors/txt/wpcpPlantnr.html (28 acres of reinforced concrete on 2,300 caissons; the platform finished in 1978, preliminary treatment from March 1986, secondary from April 1991)",
+            "https://www.yonkerscontractingco.com/north-river (the platform built from 1972 to 1978)",
+            "https://commons.wikimedia.org/wiki/File:CONSTRUCTION_ON_THE_NORTH_RIVER_SEWAGE_TREATMENT_PLANT_IN_MANHATTAN,_NEW_YORK._TREATMENT_PLANTS_IN_MOST_OF_THE_31..._-_NARA_-_555796.jpg (EPA, about 1973: the cranes, the pile heads, the open basins and the stacked forms)",
+            "Builder's estimates: how much of the platform was laid by 1974, and where each crane stood"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-riverbank-state-park",
+            "phase": "works"
+          },
+          "caption": "treats the West Side's sewage behind concrete arches",
+          "top_m": 51.8,
+          "sources": [
+            "https://www.nyc.gov/html/dep/flash/harbors/txt/wpcpPlantnr.html (28 acres of reinforced concrete on 2,300 caissons; the platform finished in 1978, preliminary treatment from March 1986, secondary from April 1991)",
+            "Photographs by Jim.henderson on Wikimedia Commons, from New Jersey: https://commons.wikimedia.org/wiki/File:No_River_sludge_boat_jeh.jpg and https://commons.wikimedia.org/wiki/File:Riverbank_State_Park_jeh.JPG (the arches, the stack, the halls' roofs, the sludge boat)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines, fields and courts, through Overture Maps 2026-11-18.0)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the heights of the roof, the halls, the stack and the carousel's pavilion)",
+            "Builder's estimates: how far the park's halls had come by 1991"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-riverbank-state-park",
+            "phase": "park"
+          },
+          "caption": "a state park on the sewage plant's roof",
+          "top_m": 51.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riverbank_State_Park (opened on 27 May 1993; the pools, the rink, the track, the courts and the carousel)",
+            "https://www.dattner.com/ (Dattner Architects' own page: steel-framed halls in metal panels and brick tile, pyramids of glass fiber at their corners)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines, fields and courts, through Overture Maps 2026-11-18.0)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the heights of the roof, the halls, the stack and the carousel's pavilion)",
+            "USDA NAIP orthophoto of 2025 (public domain, via Microsoft Planetary Computer): the paths, the trees and what stands where",
+            "Photographs by Jim.henderson on Wikimedia Commons, from New Jersey: https://commons.wikimedia.org/wiki/File:No_River_sludge_boat_jeh.jpg and https://commons.wikimedia.org/wiki/File:Riverbank_State_Park_jeh.JPG (the arches, the stack, the halls' roofs, the sludge boat)",
+            "Builder's estimates: colors and furniture, the grandstands and the plants"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-riverbank-state-park",
+            "phase": "carousel"
+          },
+          "caption": "the Totally Kid Carousel joins the park on the roof",
+          "top_m": 51.8,
+          "sources": [
+            "https://www.timeout.com/new-york-kids/attractions/totally-kid-carousel (36 figures by Milo Mottola from local children's drawings, each drawing posted above its figure; since 1997, overhauled in 2009)",
+            "https://ididnthavemyglasseson.com/tag/carousel (steel, wood and fiberglass; the child's signature in the floor under each figure)",
+            "https://en.wikipedia.org/wiki/Riverbank_State_Park (opened on 27 May 1993; the pools, the rink, the track, the courts and the carousel)",
+            "https://www.dattner.com/ (Dattner Architects' own page: steel-framed halls in metal panels and brick tile, pyramids of glass fiber at their corners)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines, fields and courts, through Overture Maps 2026-11-18.0)",
+            "https://www.usgs.gov/3d-elevation-program (the laser survey of New York City of 2013 to 2014: the heights of the roof, the halls, the stack and the carousel's pavilion)",
+            "USDA NAIP orthophoto of 2025 (public domain, via Microsoft Planetary Computer): the paths, the trees and what stands where",
+            "Photographs by Jim.henderson on Wikimedia Commons, from New Jersey: https://commons.wikimedia.org/wiki/File:No_River_sludge_boat_jeh.jpg and https://commons.wikimedia.org/wiki/File:Riverbank_State_Park_jeh.JPG (the arches, the stack, the halls' roofs, the sludge boat)",
+            "Builder's estimates: the figures not described anywhere, every figure's exact shape and colors, the drawings, and the pavilion's roof"
+          ]
+        }
+      ]
     }
   ]
 }
