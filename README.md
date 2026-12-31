@@ -46,7 +46,7 @@ Then start Time Fly from Spotlight or Finder like any other app. When there is a
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). The small tab at the right edge of the screen puts it away and brings it back. Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
 - `Backspace` climbs out of a region back to the globe. On the way to a saved or shared place, or to your own location, `Backspace` or `Esc` calls the flight off.
-- `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
+- `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass. While it shows, and the view is from straight above the dragonfly, the cities below are named too.
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up, of the ambient sound and the sound effects alike.
 - `Cmd` (on a Mac) or `Ctrl` with `+`/`=`, `-`, and `0` scale the HUD up, scale it down, or reset it to 100%, and the game remembers your choice.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, in the clouds and on the web page's loading screen, off or on; the other sounds keep playing.

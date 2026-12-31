@@ -213,7 +213,12 @@ impl CityNames {
                     } else {
                         Name::Survey(i)
                     };
-                    (record.lon, record.lat, name)
+                    // A recorded city is drawn where our table has it, up to kilometres from there.
+                    if year < WORLD_FROM_CE {
+                        (city.lon, city.lat, name)
+                    } else {
+                        (record.lon, record.lat, name)
+                    }
                 }
                 None => (city.lon, city.lat, Name::Table(city.name.to_owned())),
             };
