@@ -6,10 +6,11 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Quat, Vec3};
 use bevy_mesh::Mesh;
-use timefly_geom::people::figure::{BONES, Clothes, bone, flat_shoe, leg_bone, trunk};
-use timefly_geom::people::motion::TRUNK_M;
-use timefly_geom::people::shape::{Torso, ball, cord};
-use timefly_geom::people::{
+use timefly_core::deep_time::CalendarYear;
+use timefly_people::figure::{BONES, Clothes, bone, flat_shoe, leg_bone, trunk};
+use timefly_people::motion::TRUNK_M;
+use timefly_people::shape::{Torso, ball, cord};
+use timefly_people::{
     Build, Folk, Hat, Head, Headgear, Layers, Look, Rgb, Skins, Surface, mix, roll,
 };
 
@@ -98,7 +99,7 @@ impl<M> Shape<M> {
 fn look(seed: u64, skin: Skins) -> Look {
     let folk = Folk {
         skin,
-        ..Folk::everyone(2026)
+        ..Folk::everyone(CalendarYear::PRESENT)
     };
     Look::new(seed, folk)
 }

@@ -1,8 +1,8 @@
 //! Lava, silica and milky water on one 5 m lattice. Its triangles are cut along the shoreline,
 //! the edge of the white silica and the water's own depth bands, so all three run smoothly.
 use super::*;
-use crate::geometry::bathers::Fashion;
 use timefly_landmarks_kit::bathing::{Bath, Water};
+use timefly_people::bathers::Fashion;
 
 /// The water's height in the model: clear of the ground drawn under the site.
 pub(super) const WATER_M: f32 = 0.75;

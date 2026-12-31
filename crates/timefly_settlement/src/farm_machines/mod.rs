@@ -10,9 +10,9 @@ use std::f32::consts::TAU;
 use timefly_core::deep_time::{CalendarYear, YearsBp};
 use timefly_core::geo::latlon_to_geo;
 use timefly_core::settlement::skins::peoples_at;
-use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{Figure, Folk, HEAD_M, Hat, Head, Headgear, Look, Skins};
 use timefly_geom::{Builder, taper, vertex_colour};
+use timefly_people::figure::{self, Clothes, Pose};
+use timefly_people::{Figure, Folk, HEAD_M, Hat, Head, Headgear, Look, Skins};
 
 pub mod bales;
 mod combine;
@@ -97,7 +97,7 @@ impl Driver {
                 latlon_to_geo(lat, lon),
                 YearsBp::of_year(year.get()),
             )),
-            ..Folk::everyone(year.get()).women(0.3)
+            ..Folk::everyone(year).women(0.3)
         };
         // Those out in the sun wear straw with a wide brim.
         let worn = if lat.abs() < 40. {

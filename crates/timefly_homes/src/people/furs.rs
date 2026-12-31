@@ -8,8 +8,8 @@
 //! dress", Science Advances 10, eadp2887).
 
 use timefly_core::deep_time::YearCe;
-use timefly_geom::people::figure::{Clothes, FUR};
-use timefly_geom::people::{Build, Hat, Headgear, Look, Rgb, Surface};
+use timefly_people::figure::{Clothes, FUR};
+use timefly_people::{Build, Hat, Headgear, Look, Rgb, Surface};
 
 use super::dress::Dress;
 use crate::style::{Dice, Style, Tradition, Warmth};

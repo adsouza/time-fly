@@ -216,7 +216,10 @@ pub fn shoe(l: &mut Layers, ankle: Vec3, shin: Vec3, size: f32, colour: Rgb) {
     // lies across, as with crossed legs.
     let lean = down.x.atan2(down.z.abs() - down.y).clamp(-0.7, 0.7);
     let turn = Quat::from_rotation_z(lean);
-    let (mut upper, mut sole) = (crate::Builder::default(), crate::Builder::default());
+    let (mut upper, mut sole) = (
+        timefly_geom::Builder::default(),
+        timefly_geom::Builder::default(),
+    );
     ball(
         &mut upper,
         Vec3::new(0.045, -0.02, 0.0),
@@ -335,7 +338,7 @@ pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Cloth
 /// A shoe on level ground, about the ankle, its toe along `+x`, and the sock in it.
 pub fn flat_shoe(l: &mut Layers, size: f32, shoe_colour: Rgb, sock: Rgb) {
     let ring = Vec3::Y * 0.09 * size;
-    crate::taper(l.of(sock), ring, Vec3::ZERO, 0.052 * size, 0.05 * size);
+    timefly_geom::taper(l.of(sock), ring, Vec3::ZERO, 0.052 * size, 0.05 * size);
     shoe(l, Vec3::ZERO, Vec3::Y, size, shoe_colour);
 }
 

@@ -2,8 +2,8 @@
 //! clears the net, bounces once inside the lines and comes up to where the other player strikes it.
 
 use bevy_math::Vec3;
-use timefly_geom::people::motion::throw;
-use timefly_geom::people::roll;
+use timefly_people::motion::throw;
+use timefly_people::roll;
 
 use super::{BASELINE_M, facing};
 

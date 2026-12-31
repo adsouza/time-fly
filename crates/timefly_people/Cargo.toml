@@ -1,0 +1,14 @@
+[package]
+name = "timefly_people"
+version = "0.1.0"
+edition = "2024"
+
+# The game's people: their looks by place and year, bodies, poses, babies, swimsuits and hats, as
+# meshes. Pure: no ECS.
+[dependencies]
+bevy_asset = "0.20"
+bevy_color = "0.20"
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }

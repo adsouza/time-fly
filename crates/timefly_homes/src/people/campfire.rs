@@ -7,8 +7,8 @@ use std::f32::consts::TAU;
 use bevy_math::{Isometry3d, Quat, Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
-use timefly_geom::people::shape::{ball, cord};
-use timefly_geom::people::{Folk, Glasses, Layers, Look, Rgb, Surface, mix};
+use timefly_people::shape::{ball, cord};
+use timefly_people::{Folk, Glasses, Layers, Look, Rgb, Surface, mix};
 
 use super::babies;
 use super::dress::{dress, folk};
@@ -390,7 +390,7 @@ pub(super) mod tests {
     use super::*;
     use bevy_mesh::VertexAttributeValues;
     use timefly_core::settlement::world_parts::WorldPart;
-    use timefly_geom::people::{Build, Hat};
+    use timefly_people::{Build, Hat};
 
     const KNEES_M: f32 = 0.45;
 

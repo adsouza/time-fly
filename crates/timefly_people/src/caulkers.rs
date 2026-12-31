@@ -2,17 +2,18 @@
 //! into the seams between her planks with a mallet and an iron, those who roll the oakum for them,
 //! and those who melt the pitch that seals it.
 //!
-//! A [`Caulker`] is the [`people`](crate::people)'s own figure in a pose of the trade. The mallet
+//! A [`Caulker`] is the [`people`](crate)'s own figure in a pose of the trade. The mallet
 //! is apart from the body, and [`Caulker::mallet`] swings it.
 
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
+use timefly_core::deep_time::CalendarYear;
 
-use crate::people::figure::{self, Clothes, Pose};
-use crate::people::{
+use crate::figure::{self, Clothes, Pose};
+use crate::{
     Curl, Figure, Folk, Gaze, Hat, Head, Headgear, Layers, Length, Look, Mind, Rgb, Skins, roll,
 };
-use crate::taper;
+use timefly_geom::taper;
 
 /// What someone in the yard is doing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -83,8 +84,8 @@ impl Caulker {
     fn look(&self) -> Look {
         // The year sets the spectacles.
         let (women, year) = match self.era {
-            Era::Sail => (0.0, 1857),
-            Era::Today => (0.4, 2026),
+            Era::Sail => (0.0, CalendarYear(1857)),
+            Era::Today => (0.4, CalendarYear::PRESENT),
         };
         // The trade in Baltimore was its Black shipwrights'.
         let folk = Folk {
@@ -316,7 +317,7 @@ fn oakum(l: &mut Layers, [left, right]: [Vec3; 2]) {
     taper(strand, left, mid, 0.02, 0.026);
     taper(strand, mid, right, 0.026, 0.02);
     taper(strand, right, Vec3::new(0.34, 0.03, 0.42), 0.018, 0.018);
-    crate::oval(
+    timefly_geom::oval(
         strand,
         Vec3::new(0.3, 0.05, 0.52),
         Vec3::new(0.24, 0.1, 0.2),
@@ -397,15 +398,11 @@ mod tests {
     #[test]
     fn the_trade_is_black_baltimores_and_women_join_it() {
         let crew = |era| (0..200).map(move |seed| one(Task::Caulk, era, seed).look());
-        let women = |era| {
-            crew(era)
-                .filter(|l| l.build == crate::people::Build::Woman)
-                .count()
-        };
+        let women = |era| crew(era).filter(|l| l.build == crate::Build::Woman).count();
         assert_eq!(women(Era::Sail), 0);
         assert!(women(Era::Today) > 50);
         for look in crew(Era::Sail).chain(crew(Era::Today)) {
-            assert!(f32::from(look.tone) >= 0.65 * f32::from(crate::people::TONE_COUNT - 1));
+            assert!(f32::from(look.tone) >= 0.65 * f32::from(crate::TONE_COUNT - 1));
         }
     }
 }

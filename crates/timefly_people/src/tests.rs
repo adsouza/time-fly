@@ -1,7 +1,8 @@
 use super::shape::{Print, Torso};
 use super::*;
-use crate::Builder;
 use std::f32::consts::PI;
+use timefly_core::deep_time::CalendarYear;
+use timefly_geom::Builder;
 
 const HATS: [Hat; 18] = [
     Hat::Bare,
@@ -40,7 +41,7 @@ fn triangles(mesh: &Mesh) -> usize {
 fn crowd() -> impl Iterator<Item = (Look, Headgear)> {
     (0..450u64).map(|seed| {
         let hat = HATS[seed as usize % HATS.len()];
-        let look = Look::new(seed, Folk::everyone(2026));
+        let look = Look::new(seed, Folk::everyone(CalendarYear::PRESENT));
         (look, Headgear::new(hat, [120, 90, 60]))
     })
 }
@@ -106,7 +107,7 @@ fn long_hair_is_longer() {
     let base = Look {
         curl: Curl::Straight,
         beard: Beard::None,
-        ..Look::new(1, Folk::everyone(1200))
+        ..Look::new(1, Folk::everyone(CalendarYear(1200)))
     };
     let low = |length| {
         let mut l = Layers::default();
@@ -156,7 +157,7 @@ fn faces_look_out() {
             assert!(beard > 1e-6, "{beard} {look:?}");
         }
     }
-    let look = Look::new(1, Folk::everyone(2026));
+    let look = Look::new(1, Folk::everyone(CalendarYear::PRESENT));
     for hat in HATS.into_iter().skip(3) {
         let mut l = Layers::default();
         hats::draw(&mut l, Headgear::new(hat, [9; 3]), &look);

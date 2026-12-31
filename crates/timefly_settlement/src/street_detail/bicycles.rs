@@ -9,7 +9,7 @@ use std::f32::consts::TAU;
 use bevy_math::{Quat, Vec2, Vec3};
 use timefly_core::settlement::city::bike_racks::Bike;
 use timefly_geom::Builder;
-use timefly_geom::people::{Layers, Surface};
+use timefly_people::{Layers, Surface};
 
 pub(super) const BLACK_STEEL: [u8; 3] = [38, 40, 42];
 pub(super) const TYRE: [u8; 3] = [30, 30, 31];

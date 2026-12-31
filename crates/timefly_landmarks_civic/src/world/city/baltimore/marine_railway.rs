@@ -7,7 +7,7 @@
 //! toward Point Street. Heights are over the water.
 use super::shipwrights::*;
 use super::*;
-use timefly_geom::caulkers::Era;
+use timefly_people::caulkers::Era;
 
 /// The wharf's top, clear of the land that the game draws under its inland side.
 const WHARF: f32 = 2.7;

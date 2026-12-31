@@ -6,9 +6,9 @@ use std::collections::HashMap;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
-use timefly_geom::people::figure::{self, Bone, Clothes, LEG_M, Pose};
-use timefly_geom::people::shape::Torso;
-use timefly_geom::people::{Folk, Head, Headgear, Layers, Look};
+use timefly_people::figure::{self, Bone, Clothes, LEG_M, Pose};
+use timefly_people::shape::Torso;
+use timefly_people::{Folk, Head, Headgear, Layers, Look};
 
 use super::craft::{Motion, What};
 use super::{ShipAssets, ShipStroke};

@@ -8,8 +8,14 @@
 //! What a person does is their own model's to pose: [`figure`] puts a body together from where its
 //! hips, hands and feet are, and [`head`] is the head. Both are [`Layers`]: surfaces in colours, whose
 //! textures the shell lays on. People face along `x`, their right to `z`.
+//!
+//! Some companies have a model of their own: bathers ([`bathers`], [`bathing`]), the caulkers of
+//! ships ([`caulkers`]) and children on swings ([`swings`]).
 mod baby;
+pub mod bathers;
+pub mod bathing;
 mod beard;
+pub mod caulkers;
 mod face;
 pub mod figure;
 pub mod gaze;
@@ -18,11 +24,13 @@ mod hair;
 mod hats;
 mod look;
 pub mod motion;
+pub mod newspaper;
 mod paint;
 mod pelt;
 pub mod shape;
 mod skull;
 pub mod swimwear;
+pub mod swings;
 #[cfg(test)]
 mod tests;
 

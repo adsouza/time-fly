@@ -1,4 +1,4 @@
-//! The game's people as they are drawn ([`timefly_geom::people`]): their one material, with the
+//! The game's people as they are drawn ([`timefly_people`]): their one material, with the
 //! textures of their skin, hair and clothes, and their heads, which turn toward the fly.
 //!
 //! Whatever has someone in it draws their body in [`daylit`] or [`lamplit`] paint, and gives the
@@ -9,8 +9,8 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::transform::TransformSystems;
-use timefly_geom::people::{Gaze, Head, Headgear, Look};
 pub use timefly_materials::people::{Glass, PEOPLE_SHADER, PersonExtension, PersonMaterial};
+use timefly_people::{Gaze, Head, Headgear, Look};
 use timefly_texgen::logos::logo_layers;
 use timefly_texgen::people::people_layers;
 use timefly_texgen::{linear_mip, mip_chain};
@@ -251,10 +251,11 @@ mod tests {
     use bevy::asset::AssetPlugin;
     use bevy::math::DVec3;
     use std::time::Duration;
-    use timefly_geom::people::{Folk, Mind};
+    use timefly_core::deep_time::CalendarYear;
+    use timefly_people::{Folk, Mind};
 
     fn head(seed: u64) -> Head {
-        let look = Look::new(seed, Folk::everyone(2026));
+        let look = Look::new(seed, Folk::everyone(CalendarYear::PRESENT));
         Head {
             mind: Mind {
                 rest: Gaze::default(),
@@ -345,7 +346,7 @@ mod tests {
     /// The shader's layers are the texture's, in the geometry's codes.
     #[test]
     fn every_surface_has_its_layer() {
-        use timefly_geom::people::Surface as Worn;
+        use timefly_people::Surface as Worn;
         use timefly_texgen::people::Surface as Drawn;
         let worn = [
             (Worn::Skin, Drawn::Skin),

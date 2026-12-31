@@ -1,4 +1,4 @@
-//! Playground swings in motion ([`timefly_geom::swings`]): whatever has swings hung in it, a city's
+//! Playground swings in motion ([`timefly_people::swings`]): whatever has swings hung in it, a city's
 //! playground or a landmark, carries [`Swings`], and each seat is drawn as its child with the
 //! child on it. Few designs of seat and child exist, so the swings share their meshes.
 
@@ -7,9 +7,9 @@ use std::sync::Arc;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::prelude::*;
-use timefly_geom::people::figure::{BONES, Bone};
-use timefly_geom::people::{Head, Mind};
-use timefly_geom::swings::{Design, Rider, Swing};
+use timefly_people::figure::{BONES, Bone};
+use timefly_people::swings::{Design, Rider, Swing};
+use timefly_people::{Head, Mind};
 
 use crate::people::{daylit, head_on};
 use crate::scene::TERRAIN_LAYER;
@@ -169,8 +169,8 @@ fn swing(
 mod tests {
     use super::*;
     use crate::people::Face;
-    use timefly_geom::people::Skins;
-    use timefly_geom::swings::{Seat, Wardrobe};
+    use timefly_people::Skins;
+    use timefly_people::swings::{Seat, Wardrobe};
 
     fn one(seed: u64) -> Swing {
         Swing {

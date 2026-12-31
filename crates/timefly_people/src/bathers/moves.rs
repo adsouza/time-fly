@@ -6,9 +6,9 @@ use bevy_math::prelude::*;
 
 use super::design::{Crowd, Design, TRUNK_M};
 use super::{Act, Bather};
-use crate::people::figure::{ARM_M, BONES, Elbow, LEG_M};
-use crate::people::roll;
-use crate::people::swimwear::{HIPS_M, SOLE_M};
+use crate::figure::{ARM_M, BONES, Elbow, LEG_M};
+use crate::roll;
+use crate::swimwear::{HIPS_M, SOLE_M};
 
 /// How fast (m/s) people swim laps, and breaststroke.
 const CRAWL_MPS: f32 = 1.0;

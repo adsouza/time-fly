@@ -42,8 +42,8 @@ macro_rules! typed {
 
 pub use timefly_core::deep_time::CalendarYear;
 pub use timefly_geom as geometry;
-pub use timefly_geom::bathing;
 pub use timefly_geom::sculpt;
+pub use timefly_people::bathing;
 
 use bevy_math::DVec3;
 

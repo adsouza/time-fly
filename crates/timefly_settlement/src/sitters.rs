@@ -1,11 +1,11 @@
 //! Those who sit and are carried, on the road and on the water: how they sit, and what they wear.
 use crate::prelude::*;
 use timefly_core::deep_time::YearCe;
-use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{
+use timefly_geom::taper;
+use timefly_people::figure::{self, Clothes, Pose};
+use timefly_people::{
     Baby, Build, Figure, Folk, HEAD_M, Hat, Head, Headgear, Logo, Look, Rgb, Room, roll,
 };
-use timefly_geom::taper;
 
 /// What someone wears.
 pub struct Dress {
@@ -190,27 +190,28 @@ pub fn carried(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_geom::people::figure::Pose;
+    use timefly_core::deep_time::CalendarYear;
+    use timefly_people::figure::Pose;
 
     /// Of those who are carried a few have a baby with them, and in the past only one not born yet:
     /// their seats' backs are where a sling would be.
     #[test]
     fn a_few_passengers_have_babies() {
-        for year in [1857, 1974, 2026] {
+        for year in [1857, 1974, 2026].map(CalendarYear) {
             let folk = Folk::everyone(year);
             let with: Vec<Baby> = (0..400)
                 .filter_map(|who| baby(&Look::new(who, folk), folk, who))
                 .collect();
-            assert!((4..60).contains(&with.len()), "{year} {}", with.len());
+            assert!((4..60).contains(&with.len()), "{year:?} {}", with.len());
             let seen = with.iter().any(|b| *b != Baby::Expected);
-            assert_eq!(seen, year == 2026, "{year}");
+            assert_eq!(seen, year == CalendarYear::PRESENT, "{year:?}");
         }
     }
 
     /// Their hands reach the baby before them.
     #[test]
     fn hands_reach_the_baby() {
-        let look = Look::new(1, Folk::everyone(2026));
+        let look = Look::new(1, Folk::everyone(CalendarYear::PRESENT));
         let hands = Baby::front(&look, 1).held().unwrap();
         let pose = Pose {
             hips: Vec3::ZERO,

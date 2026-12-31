@@ -3,8 +3,8 @@
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::settlement::city::bike_racks::Cycling;
 use timefly_core::transport::buses::carts::Garb;
-use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Build, Hat, Headgear, Look, Rgb, roll};
+use timefly_people::figure::Clothes;
+use timefly_people::{Build, Hat, Headgear, Look, Rgb, roll};
 
 use crate::buses::Locals;
 

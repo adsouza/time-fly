@@ -5,7 +5,7 @@ use bevy_math::prelude::*;
 
 use super::look::Build;
 use super::paint::{Layers, Rgb, Surface, mix};
-use crate::Builder;
+use timefly_geom::Builder;
 
 /// A ball or an egg with `rings` from top to bottom.
 pub fn ball(b: &mut Builder, centre: Vec3, radii: Vec3, [rings, sides]: [usize; 2]) {

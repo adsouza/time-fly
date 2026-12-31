@@ -4,6 +4,7 @@
 use std::f32::consts::{PI, TAU};
 
 use bevy_math::prelude::*;
+use timefly_core::deep_time::CalendarYear;
 
 use super::look::{Beard, Build, Folk, Glasses, Length, Look, Nose, SHUT, TONE_COUNT, roll};
 use super::paint::{Layers, Rgb, Surface, mix};
@@ -12,7 +13,7 @@ use super::{Hat, Headgear, dressed};
 
 /// The first year of the present, as the logos on shirts have it: from then on babies are carried
 /// before the chest.
-pub const CARRIERS_FROM: i32 = 2005;
+pub const CARRIERS_FROM: CalendarYear = CalendarYear(2005);
 /// The share of grown-ups with a carrier, of women with a sling and of women with child.
 const CARRIERS: f32 = 0.09;
 const SLINGS: f32 = 0.22;
@@ -356,11 +357,11 @@ impl<'a> Against<'a> {
     }
 
     /// An egg whose middle is so far off the clothes, up from the hips and to the right.
-    fn egg(&self, b: &mut crate::Builder, [off, up, right]: [f32; 3], half: [f32; 3]) {
+    fn egg(&self, b: &mut timefly_geom::Builder, [off, up, right]: [f32; 3], half: [f32; 3]) {
         let size = self.frame.torso.size;
         let middle = self.frame.on(self.way, off, up, right);
         let middle = middle + self.frame.turn * Vec3::X * self.way * self.bulk;
-        let mut part = crate::Builder::default();
+        let mut part = timefly_geom::Builder::default();
         ball(&mut part, Vec3::ZERO, Vec3::from(half) * size, [9, 14]);
         b.append_with(&part, |p| middle + self.frame.turn * p);
     }
@@ -450,7 +451,7 @@ mod tests {
         back: true,
     };
 
-    fn crowd(year: i32) -> Vec<(Look, Option<Baby>)> {
+    fn crowd(year: CalendarYear) -> Vec<(Look, Option<Baby>)> {
         let folk = Folk::everyone(year);
         let one = |seed| {
             let look = Look::new(seed, folk);
@@ -468,7 +469,7 @@ mod tests {
 
     #[test]
     fn a_few_men_and_women_have_carriers_in_the_present_and_nobody_a_sling() {
-        let now = crowd(2026);
+        let now = crowd(CalendarYear::PRESENT);
         for build in [Build::Man, Build::Woman] {
             let carry = share(&now, build, |b| matches!(b, Baby::Front(_)));
             assert!((0.04..0.12).contains(&carry), "{build:?} {carry}");
@@ -482,7 +483,7 @@ mod tests {
     #[test]
     fn only_women_have_slings_and_only_in_the_past() {
         for year in [-20_000, 960, 1857, 1991] {
-            let then = crowd(year);
+            let then = crowd(CalendarYear(year));
             assert!(!then.iter().any(|(_, b)| matches!(b, Some(Baby::Front(_)))));
             assert_eq!(share(&then, Build::Man, |_| true), 0.0);
             let sling = share(&then, Build::Woman, |b| matches!(b, Baby::Back(_)));
@@ -492,7 +493,7 @@ mod tests {
 
     #[test]
     fn children_and_those_with_no_room_have_none() {
-        let folk = Folk::everyone(2026);
+        let folk = Folk::everyone(CalendarYear::PRESENT);
         let none = Room {
             belly: false,
             chest: false,
@@ -541,7 +542,7 @@ mod tests {
     #[test]
     fn babies_are_where_they_are_carried() {
         for seed in 0..60 {
-            let look = Look::new(seed, Folk::everyone(2026));
+            let look = Look::new(seed, Folk::everyone(CalendarYear::PRESENT));
             let [low, high] = reach(&trunk(&look, None));
             let [f_low, f_high] = reach(&trunk(&look, Some(Baby::front(&look, seed))));
             assert!(f_high.x > high.x + 0.08 && f_high.x < 0.4, "{f_high}");
@@ -558,7 +559,7 @@ mod tests {
 
     #[test]
     fn a_baby_that_is_expected_makes_the_belly_round() {
-        let folk = Folk::everyone(1857).women(1.0);
+        let folk = Folk::everyone(CalendarYear(1857)).women(1.0);
         let look = Look::new(3, folk);
         let front = |baby, from: f32, to: f32| {
             let all = trunk(&look, baby);
