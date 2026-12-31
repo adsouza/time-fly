@@ -114,7 +114,7 @@ impl Stairs {
             | Piece::SewerLid { .. }
             | Piece::StreetBin(_)
             | Piece::StreetSign(_) => self.near(piece.anchor(), 0.2),
-            Piece::Mailbox(_) => self.near(piece.anchor(), 0.3),
+            Piece::Mailbox(_) | Piece::Hydrant(_) => self.near(piece.anchor(), 0.3),
             Piece::Dumpster(_) => self.near(piece.anchor(), 1.1),
             Piece::LinkKiosk(_) => self.near(piece.anchor(), 0.6),
             // Every kind is named, so that a new one has to be thought about here. These are cut

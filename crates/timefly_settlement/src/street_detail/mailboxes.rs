@@ -257,22 +257,33 @@ const SIDES: usize = 16;
 
 /// A round solid on the y axis through `rings` (radius, height) from the foot up, closed on top.
 fn turned(b: &mut Builder, rings: &[(f32, f32)]) {
+    lathe(b, SIDES, rings, |p| p);
+}
+
+/// A round solid `sides` flat on the y axis through `rings` (radius, height) from the foot up,
+/// closed on top, each point `put` where it belongs.
+pub(super) fn lathe(
+    b: &mut Builder,
+    sides: usize,
+    rings: &[(f32, f32)],
+    put: impl Fn(Vec3) -> Vec3,
+) {
     for pair in rings.windows(2) {
-        b.sheet(1, SIDES, |s, t| {
+        b.sheet(1, sides, |s, t| {
             let [(r0, y0), (r1, y1)] = [pair[0], pair[1]];
             let r = r0 + (r1 - r0) * t;
             let a = TAU * s;
-            Vec3::new(r * a.cos(), y0 + (y1 - y0) * t, -r * a.sin())
+            put(Vec3::new(r * a.cos(), y0 + (y1 - y0) * t, -r * a.sin()))
         });
     }
     let &(r, y) = rings.last().expect("a solid has rings");
-    let mut points = vec![Vec3::Y * y];
-    points.extend((0..SIDES).map(|i| {
-        let a = TAU * i as f32 / SIDES as f32;
-        Vec3::new(r * a.cos(), y, -r * a.sin())
+    let mut points = vec![put(Vec3::Y * y)];
+    points.extend((0..sides).map(|i| {
+        let a = TAU * i as f32 / sides as f32;
+        put(Vec3::new(r * a.cos(), y, -r * a.sin()))
     }));
-    let faces: Vec<[usize; 3]> = (0..SIDES)
-        .map(|i| [0, i + 1, (i + 1) % SIDES + 1])
+    let faces: Vec<[usize; 3]> = (0..sides)
+        .map(|i| [0, i + 1, (i + 1) % sides + 1])
         .collect();
     b.add(&points, &faces);
 }

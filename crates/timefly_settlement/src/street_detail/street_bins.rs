@@ -86,6 +86,7 @@ impl Obstacle {
             }
             Piece::BikeRack { ends, kind } => Some(Self(ends.map(flat), kind.lay.depth_m() * 0.5)),
             Piece::Mailbox(mailbox) => round(mailbox.at, 0.3),
+            Piece::Hydrant(hydrant) => round(hydrant.at, 0.3),
             Piece::LinkKiosk(kiosk) => {
                 let (ends, reach) = kiosk.line();
                 Some(Self(ends.map(flat), f64::from(reach)))

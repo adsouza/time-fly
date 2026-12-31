@@ -3262,7 +3262,7 @@ impl Flotilla {
     }
 }
 
-/// What `--flock`, `--dumpster`, `--climber`, `--kiosk`, `--transformer`, `--duck` and `--squirrel` look for.
+/// What `--flock`, `--dumpster`, `--climber`, `--kiosk`, `--hydrant`, `--transformer`, `--duck` and `--squirrel` look for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Quarry {
     Flock(Option<WireBird>),
@@ -3272,6 +3272,8 @@ enum Quarry {
     Climber(usize),
     /// The nearest LinkNYC kiosk with screens but so many.
     Kiosk(usize),
+    /// The nearest fire hydrant but so many.
+    Hydrant(usize),
     /// The nearest transformer on a street's pole but so many.
     Transformer(usize),
     /// A party of ducks, and the time (s) it is held at.
@@ -3288,7 +3290,7 @@ enum Quarry {
 
 /// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
 /// the region's centre, `AZ` degrees round from where its first bird faces, facing it; and
-/// `--dumpster`, `--climber`, `--kiosk` (from before one of its screens) and `--squirrel` likewise.
+/// `--dumpster`, `--climber`, `--kiosk` (from before one of its screens), `--hydrant` and `--squirrel` likewise.
 #[derive(Resource, Clone)]
 struct FlockFollow {
     distance_m: f64,
@@ -3311,12 +3313,13 @@ impl FlockFollow {
 
 /// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
 fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
-    const FLAGS: [&str; 10] = [
+    const FLAGS: [&str; 11] = [
         "--person=",
         "--flock=",
         "--dumpster=",
         "--climber=",
         "--kiosk=",
+        "--hydrant=",
         "--transformer=",
         "--duck=",
         "--hippo=",
@@ -3332,7 +3335,8 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         format!(
             "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
              --dumpster=<metres>[,<degrees>[,<k>]], --climber=<metres>[,<degrees>[,<k>]], \
-             --kiosk=<metres>[,<degrees>[,<k>]], --transformer=<metres>[,<degrees>[,<k>]], \
+             --kiosk=<metres>[,<degrees>[,<k>]], --hydrant=<metres>[,<degrees>[,<k>]], \
+             --transformer=<metres>[,<degrees>[,<k>]], \
              --person=<metres>[,<degrees>[,<k>]], --duck=<metres>[,<degrees>[,<k or \
              kind>[,<s>]]] or --hippo, --monkey or \
              --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
@@ -3361,6 +3365,7 @@ fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>,
         "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
         "--climber" => (3, 25.0, nth().map(Quarry::Climber)),
         "--kiosk" => (3, 25.0, nth().map(Quarry::Kiosk)),
+        "--hydrant" => (3, 25.0, nth().map(Quarry::Hydrant)),
         "--transformer" => (3, 25.0, nth().map(Quarry::Transformer)),
         "--person" => (3, 30.0, nth().map(Quarry::Person)),
         "--duck" => {
@@ -3500,6 +3505,15 @@ fn follow_flock(
                     _ => None,
                 });
                 nearest_sight(kiosks, k)
+            }
+            Quarry::Hydrant(k) => {
+                let hydrants = chunks.flat_map(|c| &c.street).filter_map(|p| match p {
+                    Piece::Hydrant(h) => {
+                        Some((h.at.as_dvec3() + DVec3::Y * 0.45, facing(h.facing), 0.25))
+                    }
+                    _ => None,
+                });
+                nearest_sight(hydrants, k)
             }
             Quarry::Transformer(k) => {
                 let tiles = settled.into_iter().flat_map(|(tiles, _)| tiles.shown());
@@ -5890,6 +5904,8 @@ mod tests {
         assert_eq!(flock("--climber=6"), rose);
         let third = (5.0, 40.0, Quarry::Kiosk(2));
         assert_eq!(flock("--kiosk=5,40,2"), third);
+        let plug = (2.0, 25.0, Quarry::Hydrant(1));
+        assert_eq!(flock("--hydrant=2,25,1"), plug);
         let first = (3.0, 25.0, Quarry::Transformer(0));
         assert_eq!(flock("--transformer=3"), first);
         let second = (3.0, 30.0, Quarry::Person(1));
