@@ -389,6 +389,7 @@ pub fn entry(r: &Row, left: u8, sources: &[String]) -> Entry {
             rect: r.style.rect(towers),
             clear_m: None,
             spots_m: None,
+            by_outline: false,
         },
         // The model stands on the sea or on the drawn land, whichever it finds.
         ground: Ground {

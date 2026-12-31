@@ -204,6 +204,7 @@ fn entry(h: &House, at: [f64; 2]) -> Entry {
             rect: PRECINCT_M,
             clear_m: None,
             spots_m: None,
+            by_outline: false,
         },
         ground: Ground {
             kind: GroundKind::Pad,

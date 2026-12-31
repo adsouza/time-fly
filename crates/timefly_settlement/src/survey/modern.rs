@@ -95,7 +95,13 @@ fn building(
     let half = [length, width].map(|v| f64::from(v) * 0.1);
     let height_m = f32::from(height) * 0.1;
     let base_m = f32::from(base & !PART) * 0.1;
-    if skyline::is_sliver_rect(half, height_m, base_m) {
+    // A church's spire is as thin as the slips of glass that a mapped tower's outline is cut into.
+    let sliver = if used.is_some_and(BuildingUse::is_church_part) {
+        half[0].min(half[1]) < 0.4
+    } else {
+        skyline::is_sliver_rect(half, height_m, base_m)
+    };
+    if sliver {
         return None;
     }
     if key.distance_m(DVec2::new(x, z)) > SURVEY_REACH_M + half[0] + half[1] {
@@ -423,6 +429,50 @@ mod tests {
             .is_none()
         );
         assert!(building(&ROW, &basis, SettlementTileKey { ix: 2, iz: 0 }).is_none());
+    }
+
+    /// The parts of a church that stand on others keep their roofs: a spire on a tower.
+    #[test]
+    fn a_churchs_raised_part_keeps_its_form() {
+        use timefly_core::settlement::architecture::Design;
+        let &([lat, lon], _) = building_uses::shipped()
+            .iter()
+            .find(|(_, k)| *k == BuildingUse::ChurchSpire)
+            .unwrap();
+        let basis = RegionFrame {
+            center: geo_to_render(latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7)),
+        }
+        .basis();
+        let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+        let row = Wing {
+            lat,
+            lon,
+            base: PART | 40,
+            ..ROW
+        };
+        let (b, _) = building(&row, &basis, key).unwrap();
+        assert_eq!(b.form, Design::ChurchSpire.form());
+        assert_eq!(b.height_m, f32::from(ROW.height) * 0.1);
+        // Park Street Church's in Boston is three metres wide and 66 m tall.
+        let thin = Wing {
+            length: 15,
+            width: 15,
+            height: 660,
+            base: PART,
+            ..row
+        };
+        assert!(building(&thin, &basis, key).is_some());
+        assert!(
+            building(
+                &Wing {
+                    lat: ROW.lat,
+                    ..thin
+                },
+                &basis,
+                key
+            )
+            .is_none()
+        );
     }
 
     /// A mapped school's building takes classroom windows on its own shape; one that is a part

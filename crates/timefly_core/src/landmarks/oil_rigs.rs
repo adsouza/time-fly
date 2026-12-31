@@ -204,6 +204,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             rect: footprint_m(r.style, r.size),
             clear_m: None,
             spots_m: None,
+            by_outline: false,
         },
         ground,
         tier: 2,

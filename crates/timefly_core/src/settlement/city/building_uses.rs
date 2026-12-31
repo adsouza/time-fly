@@ -24,6 +24,11 @@
 //!   walled as its country's buildings are and lit by broad banks of classroom windows. The
 //!   bulkiest of each school has the entrance. No row says how a school really looks, so nothing
 //!   else is added. Every other use wins over a school's but a park's.
+//! - **Churches mapped in parts** (Tony, 2026-12-30: "Yes" to "fixing the split-up and too-short
+//!   churches in every city"; `tools/bakers/bake_metro_church_parts.py`): Trinity on Broadway or
+//!   Grace Cathedral in San Francisco stand in the survey as their parts alone. Each part keeps
+//!   its shape and height, in stone, with church windows and the roof it is mapped with: a gable,
+//!   a spire or a dome.
 
 use std::sync::OnceLock;
 
@@ -71,9 +76,24 @@ pub enum BuildingUse {
     School = 12,
     /// The bulkiest building of a school, which has its entrance ([`Design::SchoolFront`]).
     SchoolFront = 13,
+    /// A part of a church that is flat on top or under a higher part ([`Design::ChurchWall`]).
+    ChurchWall = 14,
+    /// A part of a church under a gable ([`Design::ChurchHall`]).
+    ChurchHall = 15,
+    /// A church's tower and its spire ([`Design::ChurchTower`]).
+    ChurchTower = 16,
+    /// A spire on another part ([`Design::ChurchSpire`]).
+    ChurchSpire = 17,
+    /// A dome on its low drum ([`Design::ChurchDome`]).
+    ChurchDome = 18,
 }
 
 impl BuildingUse {
+    /// Whether it is one part of a church that is mapped in parts.
+    pub fn is_church_part(self) -> bool {
+        (Self::ChurchWall as u8..=Self::ChurchDome as u8).contains(&(self as u8))
+    }
+
     fn from_byte(b: u8) -> Option<BuildingUse> {
         match b {
             1 => Some(BuildingUse::Tomb),
@@ -89,6 +109,11 @@ impl BuildingUse {
             11 => Some(BuildingUse::WaterTower),
             12 => Some(BuildingUse::School),
             13 => Some(BuildingUse::SchoolFront),
+            14 => Some(BuildingUse::ChurchWall),
+            15 => Some(BuildingUse::ChurchHall),
+            16 => Some(BuildingUse::ChurchTower),
+            17 => Some(BuildingUse::ChurchSpire),
+            18 => Some(BuildingUse::ChurchDome),
             _ => None,
         }
     }
@@ -104,8 +129,13 @@ impl BuildingUse {
             BuildingUse::Hospital
             | BuildingUse::HospitalHelipad
             | BuildingUse::School
-            | BuildingUse::SchoolFront => surveyed_m,
-            BuildingUse::Church => surveyed_m.clamp(14.0, 48.0),
+            | BuildingUse::SchoolFront
+            | BuildingUse::ChurchWall
+            | BuildingUse::ChurchHall
+            | BuildingUse::ChurchTower
+            | BuildingUse::ChurchSpire
+            | BuildingUse::ChurchDome => surveyed_m,
+            BuildingUse::Church => surveyed_m.clamp(14.0, CHAPEL_M),
             BuildingUse::Mosque => surveyed_m.clamp(14.0, 45.0),
             BuildingUse::Temple => surveyed_m.clamp(10.0, 38.0),
             BuildingUse::Synagogue => surveyed_m.clamp(11.0, 26.0),
@@ -141,7 +171,15 @@ pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
             restyle_school(b, kind, variety::mapped_wall(lat, lon));
             return;
         }
-        BuildingUse::Church => Design::Chapel,
+        BuildingUse::Church => {
+            restyle_church(b);
+            return;
+        }
+        BuildingUse::ChurchWall => Design::ChurchWall,
+        BuildingUse::ChurchHall => Design::ChurchHall,
+        BuildingUse::ChurchTower => Design::ChurchTower,
+        BuildingUse::ChurchSpire => Design::ChurchSpire,
+        BuildingUse::ChurchDome => Design::ChurchDome,
         BuildingUse::Mosque => Design::Mosque,
         BuildingUse::Temple => super::worship::temple_design(lat, lon),
         BuildingUse::Synagogue => Design::Synagogue,
@@ -149,9 +187,8 @@ pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
         BuildingUse::PoliceStation => Design::PoliceStation,
         BuildingUse::WaterTower => Design::WaterTower,
     };
-    if design == Design::Chapel && b.footprint.half[0] > b.footprint.half[1] {
-        b.footprint.half.swap(0, 1);
-        b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+    if design == Design::ChurchHall && b.footprint.half[0] > b.footprint.half[1] {
+        quarter_turn(b);
     } else if kind == BuildingUse::WaterTower {
         let r = b.footprint.half[0].min(b.footprint.half[1]).clamp(4.0, 8.0);
         b.footprint.half = [r, r];
@@ -159,6 +196,46 @@ pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
     b.form = design.form();
     b.material = MATERIAL_REED;
     b.height_m = kind.height_m(b.height_m);
+}
+
+/// Turns `b` a quarter on the same ground.
+fn quarter_turn(b: &mut Building) {
+    b.footprint.half.swap(0, 1);
+    b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+}
+
+/// The tallest a [`Design::Chapel`] is drawn (m): its nave is a third of its steeple's height, so
+/// a higher one would be a barn.
+const CHAPEL_M: f32 = 48.0;
+/// No church is taller (m; Ulm Minster's 161.5).
+const TALLEST_CHURCH_M: f32 = 165.0;
+/// A tower standing alone is no longer than this (m), and at least twice as tall as long.
+const LONE_TOWER_M: f32 = 16.0;
+
+/// Draws the surveyed `b` as a church of its mapped height: a chapel up to [`CHAPEL_M`], a great
+/// church with a tower and a spire ([`Design::ParishChurch`]) above it, and a slim one as a tower
+/// alone. A church many times as tall as it is long has the height of the skyscraper over it (St.
+/// Peter's, under New York's Citigroup Center: 284 m), so it stands as tall as its length.
+fn restyle_church(b: &mut Building) {
+    let long = 2.0 * b.footprint.half[0].max(b.footprint.half[1]) as f32;
+    let tall = b.height_m;
+    let design = if long <= LONE_TOWER_M && (2.0 * long..=TALLEST_CHURCH_M).contains(&tall) {
+        Design::ChurchTower
+    } else if (CHAPEL_M..=TALLEST_CHURCH_M.min(2.4 * long)).contains(&tall) {
+        if b.footprint.half[0] < b.footprint.half[1] {
+            quarter_turn(b);
+        }
+        Design::ParishChurch
+    } else {
+        if b.footprint.half[0] > b.footprint.half[1] {
+            quarter_turn(b);
+        }
+        let likely = if tall > CHAPEL_M { long } else { tall };
+        b.height_m = BuildingUse::Church.height_m(likely);
+        Design::Chapel
+    };
+    b.form = design.form();
+    b.material = MATERIAL_REED;
 }
 
 /// Draws the surveyed `b` as a school building faced with `wall`, its entrance on a long side.
@@ -169,8 +246,7 @@ fn restyle_school(b: &mut Building, kind: BuildingUse, wall: MaterialId) {
     b.material = wall;
     b.form = if kind == BuildingUse::SchoolFront {
         if b.footprint.half[0] < b.footprint.half[1] {
-            b.footprint.half.swap(0, 1);
-            b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+            quarter_turn(b);
         }
         Design::SchoolFront.form()
     } else {
@@ -327,6 +403,27 @@ mod tests {
         assert!(wings > 20 && fronts > 50, "{wings} {fronts}");
         assert!(within(51.45, 51.56, -0.25, 0.05, BuildingUse::SchoolFront) > 50);
         assert!(within(35.62, 35.75, 139.65, 139.85, BuildingUse::SchoolFront) > 50);
+        // The parts of Grace Cathedral and of Christ Church in Philadelphia, from
+        // `tools/bakers/bake_metro_church_parts.py`.
+        assert!(
+            within(
+                37.7914,
+                37.7922,
+                -122.4138,
+                -122.4128,
+                BuildingUse::ChurchHall
+            ) > 0
+        );
+        assert!(
+            within(
+                39.9507,
+                39.9511,
+                -75.1441,
+                -75.1435,
+                BuildingUse::ChurchTower
+            ) > 0
+        );
+        assert!(within(35.0, 70.0, -10.0, 45.0, BuildingUse::ChurchDome) > 500);
         assert!(
             rows.iter()
                 .filter(|(_, k)| *k == BuildingUse::PoliceStation)
@@ -382,6 +479,76 @@ mod tests {
         let mut chennai = base;
         restyle(&mut chennai, BuildingUse::Temple, 13.08, 80.27);
         assert_eq!(chennai.form, Design::Vimana.form());
+    }
+
+    /// A church stands as tall as it is mapped, unless that is the height of what stands over it.
+    #[test]
+    fn a_tall_church_keeps_its_height_and_a_skyscrapers_does_not_become_one() {
+        let church = |half: [f64; 2], height_m: f32| {
+            let mut b = Building {
+                footprint: OrientedRect {
+                    centre: [0.0, 0.0],
+                    half,
+                    yaw: 0.25,
+                },
+                height_m,
+                form: crate::settlement::layout::FORM_HOUSE,
+                material: crate::settlement::layout::MATERIAL_BAKED_BRICK,
+            };
+            restyle(&mut b, BuildingUse::Church, 40.73, -73.96);
+            (
+                Design::from_form(b.form).unwrap(),
+                b.height_m,
+                b.footprint.half,
+            )
+        };
+        // Berlin's cathedral, and a church surveyed with its short side first.
+        let berlin = church([38.6, 33.0], 98.0);
+        assert_eq!(berlin, (Design::ParishChurch, 98.0, [38.6, 33.0]));
+        let turned = church([12.0, 20.0], 60.0);
+        assert_eq!(turned, (Design::ParishChurch, 60.0, [20.0, 12.0]));
+        // A bell tower on its own.
+        assert_eq!(church([3.3, 3.3], 83.0).0, Design::ChurchTower);
+        assert_eq!(church([3.3, 3.3], 83.0).1, 83.0);
+        // St. Peter's in New York and a church among Los Angeles's towers.
+        assert_eq!(church([19.9, 12.8], 283.8).0, Design::Chapel);
+        assert!((church([19.9, 12.8], 283.8).1 - 39.8).abs() < 1e-3);
+        assert_eq!(church([34.3, 19.0], 212.7).1, 48.0);
+        assert_eq!(church([20.0, 10.0], 30.0).1, 30.0);
+    }
+
+    /// The parts of a church keep their shapes and heights under the roofs they are mapped with.
+    #[test]
+    fn a_churchs_parts_keep_their_shapes() {
+        let base = Building {
+            footprint: OrientedRect {
+                centre: [5.0, -3.0],
+                half: [20.0, 7.0],
+                yaw: 0.4,
+            },
+            height_m: 25.0,
+            form: crate::settlement::layout::FORM_HOUSE,
+            material: MATERIAL_MONUMENT,
+        };
+        for (kind, design) in [
+            (BuildingUse::ChurchWall, Design::ChurchWall),
+            (BuildingUse::ChurchHall, Design::ChurchHall),
+            (BuildingUse::ChurchTower, Design::ChurchTower),
+            (BuildingUse::ChurchSpire, Design::ChurchSpire),
+            (BuildingUse::ChurchDome, Design::ChurchDome),
+        ] {
+            let mut b = base;
+            restyle(&mut b, kind, 40.7, -74.0);
+            assert_eq!((b.form, b.height_m), (design.form(), 25.0));
+            // The hall's ridge runs along it.
+            assert_eq!(
+                b.footprint.half[0] < b.footprint.half[1],
+                design == Design::ChurchHall
+            );
+            for p in b.footprint.corners() {
+                assert!(base.footprint.contains(p[0], p[1], 1e-6));
+            }
+        }
     }
 
     /// A school keeps its shape and height (a tower its glass), walled as its country's buildings
