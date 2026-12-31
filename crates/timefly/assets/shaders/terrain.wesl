@@ -1055,7 +1055,7 @@ struct BankFace {
 }
 
 // A brisk river leaves sand and gravel on its banks, a slow one sand and mud, and mud the more
-// the bigger it is (`timefly_core::flight::bed::bed_ground`).
+// the bigger it is (`timefly_core::water::bed::bed_ground`).
 const BANK_MUD: vec3<f32> = vec3<f32>(0.215, 0.168, 0.112);
 const BANK_SAND: vec3<f32> = vec3<f32>(0.36, 0.29, 0.185);
 const BANK_GRAVEL: vec3<f32> = vec3<f32>(0.25, 0.232, 0.20);

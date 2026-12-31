@@ -10,7 +10,7 @@ use timefly_geom::Builder;
 use timefly_people::shape::ball;
 use timefly_people::{Layers, Surface, roll};
 
-use super::{BLOW_S, Person, STEEL, STRUCK, smooth};
+use super::{BLOW_S, Person, STEEL, STRUCK, smooth_f32};
 
 /// How many blows it takes to slice a side.
 pub(super) const BLOWS: f32 = 7.0;
@@ -60,7 +60,7 @@ pub(super) fn leans(own: f32) -> f32 {
     if side == 0 || rests < 0.0 {
         return 0.0;
     }
-    smooth(rests / 0.9) * smooth((RESTS[1] - 0.6 - rests) / 0.9)
+    smooth_f32(rests / 0.9) * smooth_f32((RESTS[1] - 0.6 - rests) / 0.9)
 }
 
 /// Where the `k`th cut of a side goes through it, to the right of its middle (m).
@@ -112,16 +112,16 @@ impl Person {
         if rests < 0.0 {
             // On to the next while the blade is up.
             let k = beat.floor();
-            let k = (k - 1.0 + smooth((beat - k - 0.2) / 0.35)).max(0.0);
+            let k = (k - 1.0 + smooth_f32((beat - k - 0.2) / 0.35)).max(0.0);
             let (at, turn) = (under(side, k), blade * quarter(side as f32));
             return whole(at, turn, at + blade * grip(side));
         }
         if side == 0 {
             let part = rests / RESTS[0];
-            let round = smooth((part - 0.15) / 0.5);
+            let round = smooth_f32((part - 0.15) / 0.5);
             let at = under(0, BLOWS - 1.0).lerp(under(1, 0.0), round);
             // It goes a quarter round with the joint, lets go, and takes the new near end.
-            let back = smooth((part - 0.68) / 0.32);
+            let back = smooth_f32((part - 0.68) / 0.32);
             let held = quarter(round * (1.0 - back)) * grip(0).lerp(grip(1), back);
             let hand = at + blade * held + 0.05 * arch(back);
             return whole(at, blade * quarter(round), hand);
@@ -130,22 +130,22 @@ impl Person {
         let lying = quarter(1.0);
         let over = Vec3::new(-0.04, 0.055, -0.02);
         if rests < TRAYED {
-            let way = smooth((rests - 0.25) / (TRAYED - 0.25));
+            let way = smooth_f32((rests - 0.25) / (TRAYED - 0.25));
             let at = under(1, BLOWS - 1.0).lerp(tray, way) + 0.05 * arch(way);
-            let held = (blade * grip(1)).lerp(over, smooth(rests / 0.3));
+            let held = (blade * grip(1)).lerp(over, smooth_f32(rests / 0.3));
             return Moved {
                 at,
                 turn: (blade * lying).slerp(lying, way),
-                size: 1.0 - 0.5 * smooth((way - 0.6) / 0.4),
+                size: 1.0 - 0.5 * smooth_f32((way - 0.6) / 0.4),
                 hand: at + held,
             };
         }
         if rests < TAKEN {
-            let way = smooth((rests - TRAYED) / (TAKEN - TRAYED));
+            let way = smooth_f32((rests - TRAYED) / (TAKEN - TRAYED));
             let hand = (tray + over).lerp(pile + lying * grip(0), way) + 0.06 * arch(way);
             return whole(pile, lying, hand);
         }
-        let way = smooth((rests - TAKEN) / 1.3);
+        let way = smooth_f32((rests - TAKEN) / 1.3);
         let at = pile.lerp(under(0, 0.0), way) + 0.04 * arch(way);
         let turn = lying.slerp(blade, way);
         whole(at, turn, at + turn * grip(0))

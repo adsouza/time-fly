@@ -461,10 +461,7 @@ fn the_platforms_have_clocks_today() {
     }
     println!("{clocks} platforms with clocks, {without} without");
     assert!(without * 20 < clocks);
-    let basis = RegionFrame {
-        center: geo_to_render(latlon_to_geo(40.7, -74.0)),
-    }
-    .basis();
+    let basis = RegionFrame::at(40.7, -74.0).basis();
     let (station, _) = PLANS[0];
     let then = Era {
         year: CalendarYear(1991),

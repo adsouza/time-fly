@@ -51,35 +51,6 @@ const GOLD: Colour = [212, 172, 74];
 const HONEY: Colour = [208, 170, 112];
 
 impl Site<'_> {
-    /// Upright teeth from `a` to `b` on a wall's top, each `size` wide, high and thick.
-    pub(super) fn merlons(
-        &mut self,
-        c: Colour,
-        [a, b]: [Vec2; 2],
-        y: f32,
-        gap: f32,
-        size: [f32; 3],
-    ) {
-        let way = (b - a).normalize();
-        let long = a.distance(b);
-        let n = ((long / gap) as usize).max(1);
-        if !self.near() {
-            self.strip(c, [a, b], [y, y + 0.6 * size[1]], size[2]);
-            return;
-        }
-        for i in 0..n {
-            let p = a.lerp(b, (i as f32 + 0.5) / n as f32);
-            let half = way * 0.5 * size[0];
-            self.strip(c, [p - half, p + half], [y, y + size[1]], size[2]);
-        }
-    }
-
-    /// A straight wall of any bearing.
-    pub(super) fn strip(&mut self, c: Colour, [a, b]: [Vec2; 2], y: [f32; 2], thick: f32) {
-        let side = (b - a).normalize().perp() * 0.5 * thick;
-        self.polygon(c, &[a + side, b + side, b - side, a - side], y[0], y[1]);
-    }
-
     /// A domed kiosk on posts, `r` out to them and `h` up to its eaves.
     fn chhatri(&mut self, [stone, roof]: [Colour; 2], p: Vec2, lo: f32, r: f32, h: f32) {
         let n = self.steps(8, 4, 4);

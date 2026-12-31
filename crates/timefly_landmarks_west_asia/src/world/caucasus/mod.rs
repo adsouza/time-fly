@@ -8,6 +8,7 @@ use super::*;
 use crate::world::masonry::gulf::{each_side, rampart};
 use crate::world::masonry::maghreb::{WAYS, hillside};
 use crate::world::masonry::rumelia::{hip, saddle};
+pub(super) use timefly_landmarks_kit::world::masonry::caucasus::Lie;
 
 mod derbent;
 mod derbent_lie;
@@ -163,25 +164,4 @@ fn belfry(s: &mut Site, [wall, roof]: [Colour; 2], p: Vec2, [r, lo, hi, tip]: [f
         sides,
     );
     s.post(roof, p, &[(1.2 * r, hi), (0., tip)], sides);
-}
-
-/// Ground heights over a model's `half` measured from its base, on a lattice, read bilinearly. The
-/// rows run along `z`.
-pub(super) struct Lie {
-    pub(super) half: [f32; 2],
-    pub(super) cell: f32,
-    pub(super) decimetres: &'static [i16],
-}
-
-impl Lie {
-    pub(super) fn at(&self, p: Vec2) -> f32 {
-        let n = self.half.map(|h| (2. * h / self.cell).round() as usize + 1);
-        let u = ((p.x + self.half[0]) / self.cell).clamp(0., n[0] as f32 - 1.001);
-        let v = ((p.y + self.half[1]) / self.cell).clamp(0., n[1] as f32 - 1.001);
-        let (i, k) = (u as usize, v as usize);
-        let get = |i: usize, k: usize| 0.1 * f32::from(self.decimetres[k * n[0] + i]);
-        let (f, g) = (u.fract(), v.fract());
-        let row = |k: usize| get(i, k) * (1. - f) + get(i + 1, k) * f;
-        row(k) * (1. - g) + row(k + 1) * g
-    }
 }

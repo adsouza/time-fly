@@ -21,6 +21,7 @@ pub mod strata;
 pub mod swash;
 pub mod swell;
 
+use crate::ease::smoothstep;
 pub use cdlod::{
     FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches, select_patches_into,
 };
@@ -677,12 +678,6 @@ pub fn terrain_gradient(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
     let south = lit_height_m(grid, x_m, z_m + e);
     let e2 = 2.0 * e as f32;
     [(east - west) / e2, (south - north) / e2]
-}
-
-/// `t = clamp((x − e0) / (e1 − e0), 0, 1)`, then `t² (3 − 2t)`: WGSL's `smoothstep`.
-fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// Bilinear height at local `(x, z)` metres with the texel coordinate clamped to the field:

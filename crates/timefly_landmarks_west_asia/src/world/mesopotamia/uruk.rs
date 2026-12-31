@@ -1,6 +1,7 @@
 //! Historic Uruk monuments (ranks 1051–1053):
 //! Anu Ziggurat & White Temple / Bit Resh, Eanna Precinct & Ziggurat, and Irigal Sanctuary.
 use super::*;
+use timefly_landmarks_kit::world::masonry::court_walls;
 
 const MUD_BRICK: Colour = [192, 160, 116];
 const MUD_DARK: Colour = [146, 116, 80];
@@ -20,15 +21,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
-}
-
-fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
-    let hl = l * 0.5 - t * 0.5;
-    let hw = w * 0.5 - t * 0.5;
-    s.block(c, [x, z - hw, l, t], y0, y0 + h);
-    s.block(c, [x, z + hw, l, t], y0, y0 + h);
-    s.block(c, [x - hl, z, t, w], y0, y0 + h);
-    s.block(c, [x + hl, z, t, w], y0, y0 + h);
 }
 
 fn anu_ziggurat(s: &mut Site) {

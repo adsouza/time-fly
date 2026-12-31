@@ -6,11 +6,13 @@
 //! `data/ecology/README.md`. A party has its home in a tile fixed on the ground ([`party`]) and
 //! wanders round it. Where a duck is depends on nothing but the clock ([`Party::pose`]).
 
+use crate::ease::smooth;
+use crate::hash::unit;
 use bevy_math::{DVec2, DVec3, IVec2};
 use serde::Deserialize;
 
 use super::ranges::{RANGES, Spot};
-use crate::flight::dive::Water;
+use crate::water::Water;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
 pub enum Duck {
@@ -172,18 +174,6 @@ pub struct Pose {
     pub tip: f64,
     /// How far (0 to 1) its bill is tucked into its back.
     pub tucked: f64,
-}
-
-fn unit(seed: u32, k: u32) -> f64 {
-    let mut h = seed.wrapping_add(k.wrapping_add(1).wrapping_mul(0x9e37_79b9));
-    h = (h ^ (h >> 16)).wrapping_mul(0x85eb_ca6b);
-    h = (h ^ (h >> 13)).wrapping_mul(0xc2b2_ae35);
-    f64::from(h ^ (h >> 16)) / f64::from(u32::MAX)
-}
-
-fn ease(t: f64) -> f64 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 fn round(ways: u32) -> impl Iterator<Item = DVec2> + Clone {
@@ -388,8 +378,8 @@ impl Party {
     fn way(&self, t: f64) -> (f64, f64) {
         let spells = t / SPELL_S + 40.0 * unit(self.seed, 5);
         let part = spells.fract();
-        let gone = spells.floor() + ease(part / GOING);
-        let under_way = ease(part / 0.08) * (1.0 - ease((part - GOING + 0.08) / 0.08));
+        let gone = spells.floor() + smooth(part / GOING);
+        let under_way = smooth(part / 0.08) * (1.0 - smooth((part - GOING + 0.08) / 0.08));
         (gone * LEG_M / self.roam_m, under_way)
     }
 
@@ -444,7 +434,7 @@ impl Party {
         let turns = t / DABBLE_S + 13.0 * self.members[i].own;
         let hungry = unit(self.seed ^ i as u32, 100 + turns.floor() as u32) < 0.6;
         let part = turns.fract();
-        let up = ease(part / 0.09) * (1.0 - ease((part - TIPPED) / 0.09));
+        let up = smooth(part / 0.09) * (1.0 - smooth((part - TIPPED) / 0.09));
         if hungry { up } else { 0.0 }
     }
 }

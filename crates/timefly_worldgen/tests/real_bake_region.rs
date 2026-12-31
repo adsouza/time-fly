@@ -1941,9 +1941,9 @@ fn venice_stands_low_over_its_lagoon() {
 #[ignore = "needs the real bake and tiles under assets/"]
 fn venices_canals_open_on_the_lagoon() {
     use bevy_math::DVec2;
-    use timefly_core::flight::dive::ROOMY_DEPTH_M;
     use timefly_core::landmarks::canals;
     use timefly_core::terrain::drawn::sounding;
+    use timefly_core::water::ROOMY_DEPTH_M;
     use timefly_worldgen::generate::{RegionPrep, finalize_grid};
     let (lat, lon) = (45.4372, 12.3320);
     with_real_region(lat, lon, YearsBp(0.0).myr(), |hydro, field, spec| {

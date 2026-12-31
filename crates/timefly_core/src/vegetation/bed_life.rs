@@ -16,13 +16,13 @@
 use bevy_math::{DVec2, IVec2};
 
 use crate::deep_time::YearsBp;
-use crate::flight::bed::BedMix;
-use crate::flight::dive::Water;
 use crate::maritime::sea_ice::global_temperature_c;
 use crate::ranges::any;
 use crate::region::biome::BiomeClass;
 use crate::region::noise::gradient_noise2;
 use crate::vegetation::cultivated::PLANTS;
+use crate::water::Water;
+use crate::water::bed::BedMix;
 
 /// Something that grows, or lies dead, on the bed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

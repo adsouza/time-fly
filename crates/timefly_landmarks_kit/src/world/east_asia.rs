@@ -3,6 +3,7 @@
 use super::greek::order::spread;
 use super::japan_roof::{self as roof, Cover};
 use super::*;
+pub use timefly_core::ease::smoothstep_f32 as eased;
 
 const LIME: Colour = [226, 218, 200];
 const GREY_TILE: Colour = [96, 98, 96];
@@ -28,12 +29,6 @@ pub struct Style {
     /// The gable's face and its boards.
     pub gable: Colour,
     pub trim: Colour,
-}
-
-/// 0 at `a`, 1 at `b`, with no corner at either.
-pub fn eased(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
 }
 
 /// `n` openings `wide` across in the wall from `a` to `b` that looks to the right of the way

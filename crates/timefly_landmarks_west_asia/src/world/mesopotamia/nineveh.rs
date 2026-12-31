@@ -2,6 +2,7 @@
 //! Southwest Palace of Sennacherib, North Palace of Ashurbanipal,
 //! Nebi Yunus & Ekal Masharti Arsenal, and Nergal Gate of Nineveh.
 use super::*;
+use timefly_landmarks_kit::world::masonry::court_walls;
 
 const LIMESTONE: Colour = [212, 204, 186];
 const MUD_BRICK: Colour = [190, 158, 116];
@@ -24,15 +25,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
-}
-
-fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
-    let hl = l * 0.5 - t * 0.5;
-    let hw = w * 0.5 - t * 0.5;
-    s.block(c, [x, z - hw, l, t], y0, y0 + h);
-    s.block(c, [x, z + hw, l, t], y0, y0 + h);
-    s.block(c, [x - hl, z, t, w], y0, y0 + h);
-    s.block(c, [x + hl, z, t, w], y0, y0 + h);
 }
 
 fn sennacherib_palace(s: &mut Site) {

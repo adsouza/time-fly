@@ -1,25 +1,9 @@
 use super::*;
 use crate::models::Lod;
+use timefly_landmarks_kit::test_models::stopped;
 
 fn model(site: &str, phase: &str) -> Model {
     crate::world::build(site, Some(phase), None, Lod::Full).unwrap()
-}
-
-/// Whether `p` is inside something solid.
-fn blocked(m: &Model, p: Vec3) -> bool {
-    m.colliders.iter().any(|c| {
-        let d = p - c.centre;
-        let flat = Vec2::from_angle(c.yaw).rotate(d.xz());
-        flat.x.abs() <= c.half.x && d.y.abs() <= c.half.y && flat.y.abs() <= c.half.z
-    })
-}
-
-/// The first point, a third of a metre apart from `a` to `b`, that lies in something solid.
-fn stopped(m: &Model, a: Vec3, b: Vec3) -> Option<Vec3> {
-    let n = (3. * (b - a).length()).ceil() as usize;
-    (0..=n)
-        .map(|i| a.lerp(b, i as f32 / n as f32))
-        .find(|p| blocked(m, *p))
 }
 
 #[test]

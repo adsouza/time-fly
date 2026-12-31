@@ -120,13 +120,13 @@ impl Bus {
 mod tests {
     use super::super::tests::Unlit;
     use super::super::{Fleet, World};
+    use crate::region::frame::RegionFrame;
     use crate::transport::bikes::{Heights, Lane, Lanes, Over, Riders};
     use crate::transport::buses::Network;
     use crate::transport::buses::cars::Car;
     use crate::transport::buses::carts::Cart;
     use crate::transport::buses::kinds::{Kind, Mix};
     use crate::transport::buses::laid::Way;
-    use crate::transport::buses::tests::frame;
     use bevy_math::DVec2;
 
     struct Flat;
@@ -173,7 +173,7 @@ mod tests {
     /// something, and how far out of its lane anything went.
     fn shared(half_m: f64, mix: Mix) -> ([f64; 2], f64, f64) {
         const DT: f64 = 0.05;
-        let basis = frame(48.0, 11.0);
+        let basis = RegionFrame::at(48.0, 11.0).basis();
         let (ways, kerbs) = blocks(half_m);
         let net = Network::laid(&ways, &basis, (DVec2::ZERO, 1e4), false);
         let world = World {

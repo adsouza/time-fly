@@ -2,6 +2,7 @@
 //! Luxor Temple, the Avenue of Sphinxes, Medinet Habu, the Ramesseum, the Malkata palace of
 //! Amenhotep III, and the walled workmen's village of Deir el-Medina.
 use super::*;
+use timefly_landmarks_kit::world::masonry::court_walls;
 
 const SANDSTONE: Colour = [206, 178, 132];
 const SANDSTONE_DARK: Colour = [168, 140, 100];
@@ -23,15 +24,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
-}
-
-fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
-    let hl = l * 0.5 - t * 0.5;
-    let hw = w * 0.5 - t * 0.5;
-    s.block(c, [x, z - hw, l, t], y0, y0 + h);
-    s.block(c, [x, z + hw, l, t], y0, y0 + h);
-    s.block(c, [x - hl, z, t, w], y0, y0 + h);
-    s.block(c, [x + hl, z, t, w], y0, y0 + h);
 }
 
 /// A battered pylon across the axis at `x`, its two towers either side of the doorway.

@@ -180,7 +180,8 @@ fn stand(ms: &Massif, heads: &[Head], [x, y]: [f32; 2], rough: f32, top: f32) ->
     for h in heads.iter().filter(|h| h.carved > 0.0) {
         let (dx, dy) = ((x - h.x) / h.size, (y - h.chin) / h.size);
         let ears = h.ears_z(ms) - ms.face_z(x, y);
-        let near = 1.0 - smoothstep(0.85, 1.7, Vec2::new(dx / 0.5, (dy - 0.42) / 0.66).length());
+        let near =
+            1.0 - smoothstep_f32(0.85, 1.7, Vec2::new(dx / 0.5, (dy - 0.42) / 0.66).length());
         out = out.max(rough + (ears - 0.05 * h.size - rough) * near);
         // Under the chin, the uncut rock slopes away from the throat, or from the coat's hem.
         let (hem, reach, half) = if h.dressed() {
@@ -188,14 +189,15 @@ fn stand(ms: &Massif, heads: &[Head], [x, y]: [f32; 2], rough: f32, top: f32) ->
         } else {
             (0.02, 0.2, 0.36)
         };
-        let below = 1.0 - smoothstep(0.6, 1.5, dx.abs() / half);
-        let down = smoothstep(hem + 0.12, hem - 0.04, dy) * (1.0 - smoothstep(hem, hem - 1.7, dy));
+        let below = 1.0 - smoothstep_f32(0.6, 1.5, dx.abs() / half);
+        let down =
+            smoothstep_f32(hem + 0.12, hem - 0.04, dy) * (1.0 - smoothstep_f32(hem, hem - 1.7, dy));
         out = out.max(rough + (ears + reach * h.size - 0.5 * rough) * below * down);
     }
     let edge = (EDGE_X - x.abs())
         .min(y - FOOT_Y)
         .min(2.0 + 2.0 * (top - y));
-    out - 5.0 * (1.0 - smoothstep(0.0, 6.0, edge))
+    out - 5.0 * (1.0 - smoothstep_f32(0.0, 6.0, edge))
 }
 
 /// The broken rock's reach along the face and its foot's height.

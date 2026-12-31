@@ -367,7 +367,6 @@ impl Dispatcher {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
     #[test]
     fn steam_chuffs_and_whistles_diesels_and_electrics_sound_horns_trams_ring() {
@@ -444,9 +443,7 @@ mod tests {
             origin: DVec3::ZERO,
             eye: Vec3::Y * 5.,
             year: CalendarYear(2026),
-            frame: timefly_core::region::frame::RegionFrame {
-                center: geo_to_render(latlon_to_geo(41.88, -87.63)),
-            },
+            frame: timefly_core::region::frame::RegionFrame::at(41.88, -87.63),
             time: &time,
         };
         let mut tick = |world: &mut World,

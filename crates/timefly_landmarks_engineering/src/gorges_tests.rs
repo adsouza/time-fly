@@ -2,6 +2,8 @@ use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
 use timefly_core::landmarks::table::{Entry, GroundKind, shipped};
+use timefly_landmarks_kit::test_models::hits;
+use timefly_landmarks_kit::test_models::top;
 
 /// [`super::gravity_dam`] from JSON params, `None` where they don't parse.
 fn gravity_dam(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -21,19 +23,6 @@ fn entry(id: &str) -> &'static Entry {
         .iter()
         .find(|e| e.id == id)
         .unwrap_or_else(|| panic!("the {id} entry"))
-}
-
-fn top(m: &Model) -> f32 {
-    m.triangles()
-        .flatten()
-        .map(|p| p.y)
-        .fold(f32::MIN, f32::max)
-}
-
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
 }
 
 fn inside(m: &Model, e: &Entry) -> bool {

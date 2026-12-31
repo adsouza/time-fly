@@ -259,10 +259,7 @@ mod tests {
         // A region at 60° N: 140 km east of the centre, the frame's north is turned from true
         // north by about (d/R)·tan(lat) ≈ 2.2° (memory: local-frame vectors are not region
         // axes); the bearing is the true one.
-        let frame = RegionFrame {
-            center: geo_to_render(latlon_to_geo(60.0, 10.0)),
-        }
-        .basis();
+        let frame = RegionFrame::at(60.0, 10.0).basis();
         let centre = region_bearing_deg(&frame, 0.0, 0.0, 0.0);
         assert!(circular_gap(centre, 0.0) < 1e-6, "{centre}");
         // Yaw positive turns west: a quarter turn faces west.

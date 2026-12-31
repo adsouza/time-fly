@@ -20,7 +20,6 @@ use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 use timefly_core::fauna::ducks::{Land as Shores, Party, Pose, TILE_M, Wet, gives_way, party};
 use timefly_core::fauna::ranges::Spot;
-use timefly_core::flight::dive::Water;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::landmarks::pools::{self, Pool, SURFACE_M};
 use timefly_core::landmarks::{for_region_in, table};
@@ -28,6 +27,7 @@ use timefly_core::maritime::shipped_vessels;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, blended_height_m, curvature_drop_m};
 use timefly_core::vegetation::continent::continent_of_present;
+use timefly_core::water::Water;
 use timefly_landmarks::park::WATER_Y;
 use timefly_wildlife::ducks::{Plumage, Stroke, model, paddling, tucked};
 
@@ -653,7 +653,7 @@ mod tests {
             park: true,
             quay: false,
         };
-        let bed = timefly_core::flight::dive::Column {
+        let bed = timefly_core::water::Column {
             bed_m: 14.4,
             level_m: 15.9,
         };

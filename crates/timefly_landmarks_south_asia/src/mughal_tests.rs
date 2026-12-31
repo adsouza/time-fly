@@ -1,6 +1,7 @@
 use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
+use timefly_landmarks_kit::test_models::top;
 
 /// [`super::mughal`] from JSON params, `None` where they don't parse.
 fn mughal(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -18,13 +19,6 @@ fn entry() -> &'static timefly_core::landmarks::table::Entry {
 
 fn params() -> Map<String, Value> {
     entry().stages[0].json()
-}
-
-fn top(m: &Model) -> f32 {
-    m.triangles()
-        .flatten()
-        .map(|p| p.y)
-        .fold(f32::MIN, f32::max)
 }
 
 fn hits(m: &Model, p: Vec3) -> bool {

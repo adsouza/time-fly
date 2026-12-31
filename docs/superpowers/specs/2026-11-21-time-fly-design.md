@@ -411,7 +411,9 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 |---|---|---|
 | `cell_map` | fast hash maps keyed by grid cells and other whole numbers | – |
 | `deep_time` | game age (`YearsBp`), slider scale, snapshots, reference year, labels | – |
+| `ease` | smooth steps from 0 to 1 | – |
 | `geo` | geographic and render frames | – |
+| `hash` | the hashes that place and vary things | – |
 | `lookup` | the limit on what one lookup may examine | – |
 | `render_scale` | the region view's dynamic render scale controller | – |
 | `sha256` | naming a bake revision | – |
@@ -425,25 +427,26 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
 | `formats` | readers for the bake's binary formats | geodynamics |
 | `globe` | globe sampling: rotations, endpoints, the visible surface | cube, formats, geo, geodynamics, surface |
-| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, formats, geodynamics, globe, packed, surface, table_read |
+| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, ease, formats, geodynamics, globe, packed, surface, table_read |
 | `aviation` | dated landing areas and movement windows | shared, packed, region |
 | `falls` | the great waterfalls: surveyed ground, rivers and falling water, by date | shared, packed, region, table_read |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, lookup, packed, region, surface, table_read, work |
-| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region, table_read |
-| `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, packed, region, sha256 |
+| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, hash, packed, region, table_read |
+| `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, ease, packed, region, sha256 |
+| `water` | what those who swim meet: depth and room, the kind of water, sight and daylight in it, the bed | ease, region |
 | `city_ground` | the surveyed ground of hilly cities | falls, packed, region, table_read |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, falls, globe, hydrology, landmarks, packed, region |
-| `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
+| `terrain` | region terrain geometry, detail relief and the drawn ground | ease, geo, hydrology, region |
 | `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, packed, region, transport |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
 | `shore_walk` | the walk of an animal down the bank into the water and back | region, terrain |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
-| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, landmarks, packed, region, shore_walk, spatial, terrain, work |
+| `maritime` | watercraft, their routes, sea life and sea ice | shared, ease, hash, hydrology, landmarks, packed, region, shore_walk, spatial, terrain, work |
 | `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, lookup, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
-| `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
-| `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel |
-| `fauna` | which land animal turns up at a place and date | shared, flight, ranges, region, table_read, terrain, vegetation |
+| `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, ease, globe, region, voxel, water |
+| `vegetation` | what grows where and when, cultivated plants included | shared, cube, ease, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel, water |
+| `fauna` | which land animal turns up at a place and date | shared, ease, hash, ranges, region, table_read, terrain, vegetation, water |
 | `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, falls, fauna, landmarks, maritime, region, settlement, transport, voxel |
 <!-- /contexts -->
 

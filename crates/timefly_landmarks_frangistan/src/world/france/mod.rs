@@ -73,18 +73,6 @@ impl Site<'_> {
         }
     }
 
-    /// A small round pane of glass.
-    pub(in crate::world) fn medal(&mut self, c: Colour, at: Vec3, out: Vec2, r: f32) {
-        let across = point(out.perp(), 0.);
-        let line: Vec<_> = (0..8)
-            .map(|i| {
-                let v = radial(i, 8) * r;
-                at + across * v.x + Vec3::Y * v.y
-            })
-            .collect();
-        face(self.m.part(c), &line, point(out, 0.));
-    }
-
     /// A round window of radius `r`: glass in rings of stone.
     pub(in crate::world) fn round_window(
         &mut self,
@@ -211,16 +199,6 @@ impl Site<'_> {
                 Vec3::new(x, lo + 0.5 * tall, 0.),
                 Vec3::new(thick, tall, 2. * half * t),
             );
-        }
-    }
-
-    /// A pointed roof with `n` sides over `p`, in steps so that its boxes stay close to it.
-    pub(in crate::world) fn steep(&mut self, c: Colour, p: Vec2, [r, lo, hi]: [f32; 3], n: usize) {
-        let k = self.steps(5, 3, 2);
-        for i in 0..k {
-            let at = |i: usize| i as f32 / k as f32;
-            let foot = |t: f32| (r * (1. - t), lo + (hi - lo) * t);
-            self.post(c, p, &[foot(at(i)), foot(at(i + 1))], n);
         }
     }
 

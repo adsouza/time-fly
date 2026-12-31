@@ -2,6 +2,7 @@
 //! sling on the back (Tony, 2026-12-30: carriers only in the present, on men and women; slings on
 //! women in the past). They are drawn with the trunk of whoever has them, and move with it.
 use std::f32::consts::{PI, TAU};
+use timefly_core::ease::smooth_f32;
 
 use bevy_math::prelude::*;
 use timefly_core::deep_time::CalendarYear;
@@ -310,9 +311,9 @@ fn back(l: &mut Layers, frame: &Frame, bulk: f32, infant: &Infant) {
     let wrap = |u: f32, row: usize, more: f32| {
         let [share, push] = WRAP[row];
         let behind = -(TAU * u).cos();
-        let out = push * smooth((behind + 0.05) / 0.75);
+        let out = push * smooth_f32((behind + 0.05) / 0.75);
         // Lower before than behind.
-        let share = share - 0.12 * smooth(0.5 - 0.7 * behind) * (share - 0.3) / 0.5;
+        let share = share - 0.12 * smooth_f32(0.5 - 0.7 * behind) * (share - 0.3) / 0.5;
         let on = torso.off(share, u, bulk + (0.012 + more) * size);
         on - frame.turn * Vec3::X * out * size
     };
@@ -336,12 +337,6 @@ fn back(l: &mut Layers, frame: &Frame, bulk: f32, infant: &Infant) {
     limbs(l, frame, (-1.0, bulk), infant);
     let at = frame.on(-1.0, 0.08 + bulk / size, seat + 0.212, 0.0);
     face(l, frame, at, infant.side * 1.15, infant);
-}
-
-/// From 0 to 1, slow at both ends.
-fn smooth(x: f32) -> f32 {
-    let x = x.clamp(0.0, 1.0);
-    x * x * (3.0 - 2.0 * x)
 }
 
 /// What is against the chest or the back.

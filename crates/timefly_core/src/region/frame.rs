@@ -4,8 +4,7 @@
 //! Local axes: `+x` is east, `-z` is north (`+y` is up, not used here). Distances from the centre
 //! are exact; the inverse is exact too.
 
-use crate::geo::EARTH_RADIUS_KM;
-use crate::geo::RenderDir;
+use crate::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_render, latlon_to_geo};
 use bevy_math::DVec3;
 
 /// Earth's radius in metres: the sphere the frame projects onto.
@@ -21,6 +20,13 @@ pub struct RegionFrame {
 }
 
 impl RegionFrame {
+    /// The frame of a region centred at `lat`, `lon` (degrees).
+    pub fn at(lat: f64, lon: f64) -> Self {
+        Self {
+            center: geo_to_render(latlon_to_geo(lat, lon)),
+        }
+    }
+
     /// Unit vectors `(north, east)` tangent to the sphere at the centre. At a pole, "north" points
     /// toward longitude 0 (render +Z); east is `north x centre`, so the frame stays right-handed.
     pub fn north_east(&self) -> (DVec3, DVec3) {
@@ -120,7 +126,6 @@ impl FrameBasis {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::{geo_to_render, latlon_to_geo};
     use crate::region::APRON_SIZE_M;
     use bevy_math::DVec3;
     use proptest::prelude::*;
@@ -132,12 +137,6 @@ mod tests {
         )
     }
 
-    fn frame_at(lat: f64, lon: f64) -> RegionFrame {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-    }
-
     proptest! {
         #[test]
         fn frame_round_trips(
@@ -145,7 +144,7 @@ mod tests {
             x in -APRON_SIZE_M / 2.0..=APRON_SIZE_M / 2.0,
             z in -APRON_SIZE_M / 2.0..=APRON_SIZE_M / 2.0,
         ) {
-            let f = frame_at(lat, lon);
+            let f = RegionFrame::at(lat, lon);
             let d = f.local_to_dir(x, z);
             prop_assert!((d.0.length() - 1.0).abs() < 1e-12);
             let (bx, bz) = f.dir_to_local(d).expect("within the apron");
@@ -160,7 +159,7 @@ mod tests {
 
         #[test]
         fn minus_z_points_north((lat, lon) in centre_strategy()) {
-            let f = frame_at(lat, lon);
+            let f = RegionFrame::at(lat, lon);
             let (n, e) = f.north_east();
             prop_assert!((n.length() - 1.0).abs() < 1e-12 && (e.length() - 1.0).abs() < 1e-12);
             prop_assert!(n.dot(e).abs() < 1e-12 && n.dot(f.center.0).abs() < 1e-12);
@@ -178,7 +177,7 @@ mod tests {
 
     #[test]
     fn at_the_equator_axes_are_east_and_north() {
-        let (n, e) = frame_at(0.0, 0.0).north_east();
+        let (n, e) = RegionFrame::at(0.0, 0.0).north_east();
         assert!((e - DVec3::X).length() < 1e-12);
         assert!((n - DVec3::Y).length() < 1e-12);
     }
@@ -186,7 +185,7 @@ mod tests {
     #[test]
     fn at_a_pole_north_points_to_longitude_zero() {
         for lat in [90.0, -90.0] {
-            let (n, e) = frame_at(lat, 123.0).north_east();
+            let (n, e) = RegionFrame::at(lat, 123.0).north_east();
             assert!((n - DVec3::Z).length() < 1e-12, "lat {lat}: {n:?}");
             assert!(e.dot(DVec3::Y).abs() < 1e-12);
         }
@@ -194,7 +193,7 @@ mod tests {
 
     #[test]
     fn the_square_outline_runs_clockwise_from_the_north_west_corner_along_the_edge() {
-        let f = frame_at(35.0, -120.0);
+        let f = RegionFrame::at(35.0, -120.0);
         let size = 300_000.0;
         let ring = f.square_outline(size, 4);
         assert_eq!(ring.len(), 16);
@@ -225,14 +224,14 @@ mod tests {
 
     #[test]
     fn a_square_outline_needs_at_least_its_corners() {
-        let f = frame_at(-10.0, 50.0);
+        let f = RegionFrame::at(-10.0, 50.0);
         assert_eq!(f.square_outline(1000.0, 0), f.square_outline(1000.0, 1));
         assert_eq!(f.square_outline(1000.0, 1).len(), 4);
     }
 
     #[test]
     fn the_antipode_has_no_local_position() {
-        let f = frame_at(20.0, 30.0);
+        let f = RegionFrame::at(20.0, 30.0);
         assert!(f.dir_to_local(RenderDir(-f.center.0)).is_none());
         assert_eq!(f.dir_to_local(f.center), Some((0.0, 0.0)));
     }

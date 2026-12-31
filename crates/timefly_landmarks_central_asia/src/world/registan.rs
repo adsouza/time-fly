@@ -2,6 +2,7 @@
 use super::*;
 use castles::GOLD;
 use tilya_kori::{GALLERY_Z, OUT};
+pub(super) use timefly_landmarks_kit::world::masonry::mosques_kit::niches;
 
 const LAPIS: Colour = [33, 66, 122];
 const CYAN: Colour = [37, 158, 173];
@@ -10,38 +11,6 @@ const GLAZE: Colour = [122, 206, 196];
 
 /// The middle of the gilded mosque from the middle of Tilya-Kori's front, over the west range.
 const MOSQUE: [f32; 2] = [-34.4, -40.];
-
-/// Recessed pointed arches painted onto a vertical wall. Keep the relief out
-/// of the collision mesh, especially along the two-storey loggias.
-pub(super) fn niches(s: &mut Site, start: Vec2, end: Vec2, normal: Vec2, count: usize) {
-    let pitch = (end - start) / count as f32;
-    let n = if s.full() { 2 } else { 1 };
-    for i in 0..count {
-        let c = start + pitch * (i as f32 + 0.5);
-        for level in 0..n {
-            let base = 1.3 + level as f32 * 5.15;
-            let h = 10. / n as f32;
-            for (size, offset, col) in [(1., 0.05, CYAN), (0.8, 0.09, LAPIS), (0.55, 0.13, DARK)] {
-                let wall = |x: f32, y: f32| {
-                    point(
-                        c + pitch * (x * size) + normal * offset,
-                        base + y * h * size,
-                    )
-                };
-                let panel = [
-                    wall(-0.46, 0.),
-                    wall(0.46, 0.),
-                    wall(0.46, 0.56),
-                    wall(0.33, 0.78),
-                    wall(0., 0.97),
-                    wall(-0.33, 0.78),
-                    wall(-0.46, 0.56),
-                ];
-                face(s.m.part(col), &panel, point(normal, 0.));
-            }
-        }
-    }
-}
 
 fn portal(s: &mut Site, [x, z]: [f32; 2], h: f32, solar: bool) {
     // Two solid piers and a pointed arch leave a passage through the iwan.

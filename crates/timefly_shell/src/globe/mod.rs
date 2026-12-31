@@ -55,6 +55,7 @@ use crate::region::tiles::TileCache;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::FLY_LAYER;
 use crate::scene::fullscreen_triangle;
+use crate::terrain::grid_mesh;
 use crate::time::GlobeTime;
 use material::{
     AtmosphereMaterial, CompositeMaterial, OceanMaterial, PlateMaterial, RecentGlobeMaterial,
@@ -734,7 +735,7 @@ fn assemble_globe(
     let patch_mesh = queue_scene_asset(
         &mut scene,
         &meshes,
-        patches::patch_grid_mesh(timefly_core::globe::lod::GLOBE_PATCH_QUADS),
+        grid_mesh(timefly_core::globe::lod::GLOBE_PATCH_QUADS),
     );
     let shell = queue_scene_asset(
         &mut scene,

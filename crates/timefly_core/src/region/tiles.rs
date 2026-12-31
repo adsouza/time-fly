@@ -461,12 +461,6 @@ pub(crate) mod tests {
     use super::fixtures::{overview_from, tile_from};
     use super::*;
 
-    fn frame_at(lat: f64, lon: f64) -> RegionFrame {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-    }
-
     #[test]
     fn tile_indices_cover_the_map() {
         assert_eq!(tile_of(90.0, -180.0), (0, 0));
@@ -552,7 +546,7 @@ pub(crate) mod tests {
             // The inner field through `needed_for`; the apron-sized square through the same
             // covering rule (the apron itself reads only the overview).
             for size in [crate::region::REGION_SIZE_M, crate::region::APRON_SIZE_M] {
-                let frame = frame_at(lat, lon);
+                let frame = RegionFrame::at(lat, lon);
                 let needed = TileSet::covering(&frame, size, TILE_MARGIN_M, DQuat::IDENTITY);
                 if size == crate::region::REGION_SIZE_M {
                     assert_eq!(needed, TileSet::needed_for(&frame));
@@ -574,7 +568,7 @@ pub(crate) mod tests {
             }
         }
         // A mid-latitude inner field spans at most two tiles per axis.
-        assert!(TileSet::needed_for(&frame_at(37.0, -122.0)).len() <= 4);
+        assert!(TileSet::needed_for(&RegionFrame::at(37.0, -122.0)).len() <= 4);
     }
 
     #[test]
@@ -584,13 +578,13 @@ pub(crate) mod tests {
             let lat = 80.0 + f64::from(k) * 0.125;
             for lon in [-180.0, -97.0, 0.0, 33.0, 179.9] {
                 for sign in [1.0, -1.0] {
-                    let n = TileSet::needed_for(&frame_at(sign * lat, lon)).len();
+                    let n = TileSet::needed_for(&RegionFrame::at(sign * lat, lon)).len();
                     worst = worst.max(n);
                 }
             }
         }
         assert!(worst <= 80, "{worst} tiles");
-        assert_eq!(TileSet::needed_for(&frame_at(90.0, 0.0)).len(), 72);
+        assert_eq!(TileSet::needed_for(&RegionFrame::at(90.0, 0.0)).len(), 72);
     }
 
     #[test]
@@ -675,7 +669,7 @@ pub(crate) mod tests {
         );
         assert_eq!(set.lookup(12.0, 7.0, SourceLevel::Tiles), Some((300.0, 9)));
         // Missing inner tiles are what makes a region fall back.
-        let needed = TileSet::needed_for(&frame_at(7.0, 7.0));
+        let needed = TileSet::needed_for(&RegionFrame::at(7.0, 7.0));
         assert!(
             set.missing(&needed).is_empty(),
             "{:?}",
@@ -688,7 +682,7 @@ pub(crate) mod tests {
     fn rotated_coverage_follows_the_rotation() {
         // Reads carried 3 degrees east by a rotation about the pole land in the tiles 3 degrees
         // east, and every carried point of the square is covered.
-        let frame = frame_at(-31.0, 116.0);
+        let frame = RegionFrame::at(-31.0, 116.0);
         let q = DQuat::from_rotation_y(3f64.to_radians());
         let needed = TileSet::needed_for_rotated(&frame, q);
         let half = REGION_SIZE_M / 2.0 + TILE_MARGIN_M * 0.99;
@@ -711,7 +705,7 @@ pub(crate) mod tests {
         assert_ne!(needed, TileSet::needed_for(&frame));
         // A rotation that carries the field over a pole still takes whole rows only.
         let polar = TileSet::needed_for_rotated(
-            &frame_at(60.0, 0.0),
+            &RegionFrame::at(60.0, 0.0),
             DQuat::from_rotation_x(-30f64.to_radians()),
         );
         assert!(polar.len() <= 80, "{}", polar.len());

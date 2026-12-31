@@ -45,7 +45,7 @@ impl Relief {
             return None;
         }
         let sea = self.floor_m.max(-1. - self.fall * out);
-        let keep = ramp(self.reach_m * 0.6, self.reach_m, out);
+        let keep = smoothstep(self.reach_m * 0.6, self.reach_m, out);
         Some(sea + (original - sea) * keep)
     }
 }

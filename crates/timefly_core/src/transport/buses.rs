@@ -345,13 +345,6 @@ pub(crate) mod tests {
     use super::*;
     use crate::region::frame::RegionFrame;
 
-    pub(crate) fn frame(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
-
     /// A made-up network of streets 9 m wide about (51.5, 0): each street's ends, whether it
     /// runs both ways, and its points in metres east and south.
     pub(crate) fn made_up(streets: &[(u32, u32, bool, &[[f64; 2]])]) -> Network {
@@ -430,7 +423,7 @@ pub(crate) mod tests {
         let net = Town::London.streets();
         let near = net.near(51.513, -0.1, 500.0);
         assert!((20..1_000).contains(&near.len()), "{}", near.len());
-        let basis = frame(51.513, -0.1);
+        let basis = RegionFrame::at(51.513, -0.1).basis();
         // Every street with a point within reach is among them.
         for run in runs(net).filter(|r| !r.back) {
             let path = net.path(run, &basis).unwrap();
@@ -451,7 +444,7 @@ pub(crate) mod tests {
         let run = net.leaving[0][0];
         let back = net.turned(run).unwrap();
         assert_eq!((net.end(run), net.end(back)), (1, 0));
-        let basis = frame(51.5, 0.0);
+        let basis = RegionFrame::at(51.5, 0.0).basis();
         let mut path = net.path(run, &basis).unwrap();
         path.reverse();
         assert_eq!(net.path(back, &basis).unwrap(), path);

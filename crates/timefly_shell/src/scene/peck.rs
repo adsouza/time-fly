@@ -3,6 +3,7 @@
 //! long it stands between bouts and when its bouts come, and each bout takes its own number of
 //! jabs, so a yard of hens never pecks in step and no bird repeats itself exactly.
 use std::f32::consts::PI;
+use timefly_core::ease::smooth_f32;
 
 /// How long the head takes to dip from standing to the hover just above the ground (s).
 const LOWER_S: f32 = 0.22;
@@ -29,12 +30,6 @@ pub(crate) fn interval(phase: f32) -> f32 {
     EVERY_S + SPREAD_S * hash(phase)
 }
 
-/// Eased 0..1 over `u` in 0..1.
-fn ease(u: f32) -> f32 {
-    let u = u.clamp(0., 1.);
-    u * u * (3. - 2. * u)
-}
-
 /// How far the head of the bird with `phase` is down at `clock` (s): 0 standing, 1 with the
 /// beak at the ground.
 pub fn peck(clock: f32, phase: f32) -> f32 {
@@ -48,13 +43,13 @@ pub fn peck(clock: f32, phase: f32) -> f32 {
     let jabs = jabs.min(MOST_JABS);
     let pecking = jabs as f32 * JAB_S;
     if t < LOWER_S {
-        HOVER * ease(t / LOWER_S)
+        HOVER * smooth_f32(t / LOWER_S)
     } else if t < LOWER_S + pecking {
         // A quick jab down to the ground and back up to the hover.
         let u = ((t - LOWER_S) / JAB_S).fract();
         HOVER + (1. - HOVER) * (u * PI).sin().powf(0.7)
     } else if t < LOWER_S + pecking + RAISE_S {
-        HOVER * (1. - ease((t - LOWER_S - pecking) / RAISE_S))
+        HOVER * (1. - smooth_f32((t - LOWER_S - pecking) / RAISE_S))
     } else {
         0.
     }

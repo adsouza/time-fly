@@ -128,13 +128,6 @@ mod tests {
     use crate::region::frame::RegionFrame;
     use crate::settlement::city::mapped_playgrounds::{region_playgrounds, shipped as playgrounds};
 
-    fn frame_at(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
-
     #[test]
     fn the_citys_map_reads_back_and_lies_in_the_city() {
         let rows = shipped();
@@ -156,7 +149,7 @@ mod tests {
     #[test]
     fn a_mapped_playground_has_the_shower_that_stands_in_it() {
         let share = |lat, lon, reach_m, year| {
-            let basis = frame_at(lat, lon);
+            let basis = RegionFrame::at(lat, lon).basis();
             let near = region_playgrounds(playgrounds(), &basis, reach_m);
             let mut with = 0;
             for p in &near {

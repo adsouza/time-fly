@@ -2,6 +2,7 @@
 //! eyes, fins and paint they share.
 
 use std::f32::consts::TAU;
+pub(super) use timefly_core::ease::smoothstep_f32 as smooth;
 
 use bevy_mesh::VertexAttributeValues;
 use timefly_geom::Builder;
@@ -88,11 +89,6 @@ pub(super) fn along(sections: &[[f32; 4]], t: f32) -> [f32; 3] {
 pub(super) fn bump(x: f32) -> f32 {
     let t = (1.0 - x * x).max(0.0);
     t * t
-}
-
-pub(super) fn smooth(from: f32, to: f32, x: f32) -> f32 {
-    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// Dark above, pale below, as nearly everything that swims is.

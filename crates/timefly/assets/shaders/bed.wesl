@@ -1,5 +1,5 @@
 // The bed under the nymph, close by: rippled sand, soft mud, gravel and bare rock, by the rules of
-// `timefly_core::flight::bed` (`BedGround::mix`, mirrored here). The region's own ground paint knows
+// `timefly_core::water::bed` (`BedGround::mix`, mirrored here). The region's own ground paint knows
 // nothing of what lies under water; only its hue shows through.
 //
 // Every pattern is laid on the terrain's lattice of finest cells (0.286 m) and repeats in whole
@@ -7,7 +7,7 @@
 
 import package::noise::{gradient_noise2, gradient_noise2_grad, hash3};
 
-// `flight::bed::BedGround`, as `TerrainParams` carries it.
+// `water::bed::BedGround`, as `TerrainParams` carries it.
 struct BedGround {
     // rgb: mud, sand and gravel at the water's edge; w: the way the ripples run (radians).
     shallow: vec4<f32>,
@@ -57,7 +57,7 @@ fn bed_noise(at: BedPoint, k: u32, seed: u32) -> f32 {
     return gradient_noise2(at.cell >> vec2<u32>(k), inside / f32(side), seed);
 }
 
-// How coarse this patch of the bed is, -1 to 1 (`flight::bed::patch`).
+// How coarse this patch of the bed is, -1 to 1 (`water::bed::patch`).
 fn bed_patch(at: BedPoint) -> f32 {
     return clamp(1.3 * bed_noise(at, 5u, PATCH_SEED) + 0.5 * bed_noise(at, 3u, PATCH_SEED + 1u), -1.0, 1.0);
 }

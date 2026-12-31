@@ -2,6 +2,7 @@
 //! first palace to the Neopalatial rebuilding, its ruin and Evans's concrete restorations, the
 //! Little Palace, and the Theatral Area at the head of the Royal Road.
 use super::*;
+use timefly_landmarks_kit::world::masonry::court_walls;
 
 const ASHLAR: Colour = [214, 202, 176];
 const GYPSUM: Colour = [228, 222, 206];
@@ -20,15 +21,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
-}
-
-fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
-    let hl = l * 0.5 - t * 0.5;
-    let hw = w * 0.5 - t * 0.5;
-    s.block(c, [x, z - hw, l, t], y0, y0 + h);
-    s.block(c, [x, z + hw, l, t], y0, y0 + h);
-    s.block(c, [x - hl, z, t, w], y0, y0 + h);
-    s.block(c, [x + hl, z, t, w], y0, y0 + h);
 }
 
 /// A wing of flat-roofed rooms stepping in height: `n` blocks along its z extent.

@@ -145,20 +145,6 @@ fn pagoda(s: &mut Site) {
     s.post(GILDED, o, &tip, s.steps(14, 9, 6));
 }
 
-impl Site<'_> {
-    /// A narrow roof round all four sides of a storey `half` across, its eaves at `y`.
-    pub(super) fn cliff_free_eaves(&mut self, p: Vec2, half: Vec2, y: f32) {
-        let out = 1.7;
-        self.taper(
-            GREY_TILE,
-            [p.x, p.y, 2. * (half.x + out), 2. * (half.y + out)],
-            y,
-            y + 1.1,
-            [2. * half.x, 2. * half.y],
-        );
-    }
-}
-
 /// Foguang. `+z` is where its great hall looks, west down the valley; `+x` runs south.
 pub(super) fn foguang(s: &mut Site) {
     const HIGH: f32 = 12.6;

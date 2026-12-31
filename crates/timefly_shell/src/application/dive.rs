@@ -4,7 +4,7 @@
 
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly_core::flight::dive::{Bar, Column, Dive, Murk, Swim, Water, bar_ahead, daylight, murk};
+use timefly_core::flight::dive::{Bar, Dive, Swim, bar_ahead};
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
@@ -14,6 +14,7 @@ use timefly_core::terrain::{
     GORGE_RIBBON_M, LodSettings, WaterSample, blended_height_m, blended_water,
 };
 use timefly_core::vegetation::bed_life::lifeless;
+use timefly_core::water::{Column, Murk, Water, daylight, murk};
 
 use super::flight::drawn_floor_m;
 use super::view::{Canals, IceFloes};

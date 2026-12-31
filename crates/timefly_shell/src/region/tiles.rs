@@ -273,7 +273,6 @@ impl TileCache {
 #[cfg(test)]
 mod tests {
     use timefly_core::formats::{DType, GridKind};
-    use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
 
     use super::*;
@@ -309,12 +308,6 @@ mod tests {
             height: n,
             data: vec![0; (n * n * 4) as usize],
         })
-    }
-
-    fn frame(lat: f64, lon: f64) -> RegionFrame {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
     }
 
     #[test]
@@ -358,7 +351,7 @@ mod tests {
                     -180.0 + 37.0 * f64::from(k),
                 ),
             };
-            let needed = TileSet::needed_for(&frame(lat, lon));
+            let needed = TileSet::needed_for(&RegionFrame::at(lat, lon));
             for &key in &needed {
                 if !cache.contains(key) {
                     cache.insert(key, grid.clone(), &needed).unwrap();

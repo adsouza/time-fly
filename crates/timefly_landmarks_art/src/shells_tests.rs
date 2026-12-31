@@ -2,6 +2,7 @@ use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
 use timefly_core::deep_time::CalendarYear;
+use timefly_landmarks_kit::test_models::hits;
 
 /// [`super::shell_house`] from JSON params, `None` where they don't parse.
 fn shell_house(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -35,12 +36,6 @@ fn bounds(m: &Model) -> (Vec3, Vec3) {
         (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)),
         |(a, b), p| (a.min(p), b.max(p)),
     )
-}
-
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
 }
 
 #[test]

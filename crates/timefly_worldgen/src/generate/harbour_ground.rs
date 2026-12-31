@@ -12,6 +12,7 @@
 //! a work raised out of the water, and in eras whose sea stood elsewhere.
 
 use std::collections::BTreeMap;
+use timefly_core::ease::smoothstep;
 
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
@@ -153,11 +154,6 @@ fn follows_survey(field: &Field, idx: [usize; 4], land_m: [f64; 4]) -> bool {
             m > -1.0 && (m < NODE_M || level < h && h >= LOW_GROUND_M)
         }
     })
-}
-
-fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// The ground's height (m) `land_m` from the shore, `drawn` as the texels draw it. `ground` and

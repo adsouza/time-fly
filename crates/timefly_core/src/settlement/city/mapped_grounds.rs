@@ -224,15 +224,7 @@ mod tests {
     use super::super::fabric::STREET_OVER;
     use super::super::mapped_playgrounds::DEGREE_M;
     use super::*;
-    use crate::geo::{geo_to_render, latlon_to_geo};
     use crate::region::frame::RegionFrame;
-
-    fn frame_at(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
 
     fn table(rows: &[(f64, f64, u16, u16, u16, u8)]) -> Vec<u8> {
         let mut body = Vec::new();
@@ -267,7 +259,7 @@ mod tests {
         .unwrap();
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0].kind, Kind::Pitch);
-        let near = region_grounds(&rows, &frame_at(lat, lon), 5_000.0);
+        let near = region_grounds(&rows, &RegionFrame::at(lat, lon).basis(), 5_000.0);
         assert_eq!(near.len(), 1, "the far row is left out");
         let g = near[0];
         let [x, z] = g.rect.centre;
@@ -297,7 +289,7 @@ mod tests {
     fn the_shipped_table_has_londons_grounds() {
         let rows = shipped();
         assert!(rows.len() > 10_000, "{}", rows.len());
-        let london = region_grounds(rows, &frame_at(51.51, -0.09), 3_000.0);
+        let london = region_grounds(rows, &RegionFrame::at(51.51, -0.09).basis(), 3_000.0);
         for kind in [Surface::Asphalt, Surface::Pitch] {
             assert!(
                 london.iter().filter(|g| g.surface == kind).count() > 5,
@@ -318,7 +310,7 @@ mod tests {
     #[test]
     fn central_parks_ball_fields_have_home_plates() {
         let rows = shipped();
-        let park = region_grounds(rows, &frame_at(40.7815, -73.9665), 1_500.0);
+        let park = region_grounds(rows, &RegionFrame::at(40.7815, -73.9665).basis(), 1_500.0);
         let fields: Vec<_> = park.iter().filter(|g| g.is_ball_field()).collect();
         assert!(fields.len() >= 20, "{}", fields.len());
         for g in fields {
@@ -350,7 +342,7 @@ mod tests {
             ("Waterloo", 43.4653, -80.5223, 700.0, true),
             ("Conestoga Mall", 43.498, -80.526, 1_000.0, false),
         ] {
-            let near = region_grounds(rows, &frame_at(lat, lon), reach);
+            let near = region_grounds(rows, &RegionFrame::at(lat, lon).basis(), reach);
             let count = |s: Surface| near.iter().filter(|g| g.surface == s).count();
             let (plazas, car_parks) = (count(Surface::Plaza), count(Surface::Asphalt));
             assert!(plazas + car_parks > 50, "{name}: {plazas} and {car_parks}");

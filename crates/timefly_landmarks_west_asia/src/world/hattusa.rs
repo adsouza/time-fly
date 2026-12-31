@@ -2,6 +2,7 @@
 //! of the Lower City, the Lion Gate, the Yerkapı rampart with the Sphinx Gate, and the
 //! temple quarter of the Upper City.
 use super::*;
+use timefly_landmarks_kit::world::masonry::court_walls;
 
 const LIMESTONE: Colour = [190, 180, 160];
 const STONE_GREY: Colour = [146, 138, 122];
@@ -21,15 +22,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
-}
-
-fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
-    let hl = l * 0.5 - t * 0.5;
-    let hw = w * 0.5 - t * 0.5;
-    s.block(c, [x, z - hw, l, t], y0, y0 + h);
-    s.block(c, [x, z + hw, l, t], y0, y0 + h);
-    s.block(c, [x - hl, z, t, w], y0, y0 + h);
-    s.block(c, [x + hl, z, t, w], y0, y0 + h);
 }
 
 /// A Hittite casemate wall: a stone socle under a mud-brick curtain, with towers every few

@@ -43,6 +43,7 @@
 //! term is linear in the noise, whose mean over a texel is about zero, so the texel's mean colour
 //! is kept (within 1%); the canopy floor's shade in forest is the one deliberate darkening.
 
+pub(super) use crate::ease::smoothstep_f32;
 use crate::region::noise::gradient_noise2;
 
 /// How far from drawn water (m) detail relief fades in: the ecology field's water-fade byte is
@@ -83,13 +84,6 @@ pub fn cell_octave_noise(cell: [u32; 2], offset_cells: [f32; 2], shift: u32, see
     let index = cell.map(|c| (c >> shift) as i32);
     let fraction = [0, 1].map(|a| ((cell[a] & mask) as f32 + offset_cells[a]) * inv);
     gradient_noise2(index, fraction, seed)
-}
-
-/// WGSL's `smoothstep(e0, e1, x)` in f32, step for step: `t = clamp((x − e0) / (e1 − e0), 0, 1)`,
-/// then `t × t × (3 − 2t)`.
-pub(super) fn smoothstep_f32(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// Octave `k`'s weight for quads `lod_quad_m` wide: `1 − smoothstep(c/4, c/2, lod_quad_m)`

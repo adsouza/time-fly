@@ -484,9 +484,7 @@ mod tests {
             (YearsBp(0.), 43.9, 5.9),
             (YearsBp(3_000.), 43., 12.6),
         ] {
-            let frame = RegionFrame {
-                center: geo_to_render(latlon_to_geo(lat, lon)),
-            };
+            let frame = RegionFrame::at(lat, lon);
             let painted = painted(&frame, age, 8);
             assert!(!painted.is_empty(), "({lat}, {lon})");
             for (i, j) in (0..81).map(|k| (k % 9 - 4, k / 9 - 4)) {

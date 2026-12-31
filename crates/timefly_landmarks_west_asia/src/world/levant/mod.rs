@@ -11,6 +11,7 @@ use super::greek::theatre::{Seats, Theatre, Tier};
 use super::greek::{ASHLAR, BRONZE, CLAY_TILE, EARTH, MARBLE, PATCH, RUBBLE, SCRUB, TIMBER, WORN};
 use super::persia::{LEAF, MUD, PLASTER};
 use super::*;
+pub(super) use timefly_landmarks_kit::world::levant::reach;
 
 pub(super) mod acre;
 mod aleppo;
@@ -80,23 +81,6 @@ fn wider(outline: &[Vec2], d: f32) -> Vec<Vec2> {
 /// The honey-coloured limestone of the desert cities.
 pub(super) const HONEY: Colour = [216, 188, 142];
 pub(super) const HONEY_WORN: Colour = [192, 162, 118];
-
-/// How far out from the origin `outline` lies toward `way`.
-pub(super) fn reach(outline: &[Vec2], way: Vec2) -> f32 {
-    let mut far = 0_f32;
-    for (i, &a) in outline.iter().enumerate() {
-        let edge = outline[(i + 1) % outline.len()] - a;
-        let across = way.perp_dot(edge);
-        if across.abs() < 1e-6 {
-            continue;
-        }
-        let (along, out) = (a.perp_dot(way) / across, a.perp_dot(edge) / across);
-        if (0. ..=1.).contains(&along) && out > 0. {
-            far = far.max(out);
-        }
-    }
-    far
-}
 
 impl Site<'_> {
     /// A hill with a flat top, from the outline of its `foot` on the ground up to that of its

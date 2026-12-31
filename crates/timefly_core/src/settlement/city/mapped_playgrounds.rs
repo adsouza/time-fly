@@ -175,13 +175,6 @@ mod tests {
     use super::*;
     use crate::region::frame::RegionFrame;
 
-    fn frame_at(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
-
     fn table(rows: &[(f64, f64, u16, u16, u16)]) -> Vec<u8> {
         let mut body = Vec::new();
         for &(lat, lon, a, b, bearing) in rows {
@@ -214,7 +207,7 @@ mod tests {
         .unwrap();
         assert_eq!(rows.len(), 2);
         assert!((rows[1].half[0] - 15.0).abs() < 1e-9);
-        let near = region_playgrounds(&rows, &frame_at(lat, lon), 5_000.0);
+        let near = region_playgrounds(&rows, &RegionFrame::at(lat, lon).basis(), 5_000.0);
         assert_eq!(near.len(), 1, "the far row is left out");
         let p = near[0];
         let [x, z] = p.park.centre;
@@ -253,7 +246,7 @@ mod tests {
     fn the_shipped_table_has_londons_playgrounds() {
         let rows = shipped();
         assert!(rows.len() > 10_000, "{}", rows.len());
-        let london = region_playgrounds(rows, &frame_at(51.51, -0.09), 3_000.0);
+        let london = region_playgrounds(rows, &RegionFrame::at(51.51, -0.09).basis(), 3_000.0);
         assert!(london.len() > 50, "{}", london.len());
         assert!(
             rows.iter()

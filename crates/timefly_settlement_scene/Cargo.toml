@@ -43,5 +43,6 @@ js-sys = "0.3"
 web-sys = { version = "0.3", features = ["Performance", "Window"] }
 
 [dev-dependencies]
+timefly_shell = { path = "../timefly_shell", features = ["test-support"] }
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
 timefly_settlement = { path = "../timefly_settlement", features = ["test-support"] }

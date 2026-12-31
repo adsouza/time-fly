@@ -396,7 +396,8 @@ mod tests {
 
     #[test]
     fn under_the_water_only_what_the_murk_lets_through_counts() {
-        use timefly_core::flight::dive::{Column, Dive, Water};
+        use timefly_core::flight::dive::Dive;
+        use timefly_core::water::{Column, Water};
         let mut app = app();
         // The eye is 2 m down in a lake, where one sees 12 m.
         let lake = Column {

@@ -45,8 +45,6 @@ mod finds;
 mod growth;
 mod looked_into;
 mod plunge;
-#[cfg(test)]
-pub(crate) mod scene_tests;
 pub mod submerged;
 mod wrecks;
 
@@ -57,7 +55,7 @@ use bevy::math::DVec3;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
-use timefly_core::flight::dive::MAX_DEPTH_M;
+use timefly_core::water::MAX_DEPTH_M;
 pub use timefly_materials::underwater::{
     UNDERWATER_SHADER, UnderParams, UnderwaterMaterial, UnderwaterPart,
 };

@@ -1,6 +1,7 @@
 //! How people at a pool move. Holds are in units of the person's own size, about the place they are
 //! at: `x` ahead, `y` up from the water, or from what they lie or sit on.
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
+pub(super) use timefly_core::ease::smoothstep_f32 as ease;
 
 use bevy_math::prelude::*;
 
@@ -56,12 +57,6 @@ pub(super) const SIDES: [f32; 2] = [-1.0, 1.0];
 /// The same for both sides, mirrored.
 pub(super) fn both(at: Vec3) -> [Vec3; 2] {
     SIDES.map(|side| at * Vec3::new(1.0, 1.0, side))
-}
-
-/// From 0 to 1 as `x` goes from `a` to `b`.
-pub(super) fn ease(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 impl Default for Hold {

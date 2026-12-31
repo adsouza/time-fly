@@ -1,5 +1,6 @@
 use serde_json::json;
 use timefly_core::landmarks::table::{GroundKind, shipped};
+use timefly_landmarks_kit::test_models::top;
 
 use super::*;
 use serde_json::{Map, Value};
@@ -24,13 +25,6 @@ fn vertices(m: &Model, colour: [u8; 3]) -> usize {
         .filter(|(c, _)| *c == colour)
         .map(|(_, mesh)| mesh.count_vertices())
         .sum()
-}
-
-fn top(m: &Model) -> f32 {
-    m.triangles()
-        .flatten()
-        .map(|p| p.y)
-        .fold(f32::MIN, f32::max)
 }
 
 #[test]

@@ -1,6 +1,7 @@
 //! Hair: one moulded piece over the skull, as a toy's is, with its own hem all round, that hangs
 //! where it is long.
 use std::f32::consts::{PI, TAU};
+pub use timefly_core::ease::smoothstep_f32 as ease;
 
 use bevy_math::prelude::*;
 
@@ -13,12 +14,6 @@ const COLS: usize = 28;
 /// Rows down the skull, down what hangs from it, and back up inside.
 const ON: usize = 7;
 const HANG: usize = 5;
-
-/// 0 at `a`, 1 at `b`, smoothly.
-pub fn ease(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// The surface of hair with `curl`.
 pub fn hair_surface(curl: Curl) -> Surface {

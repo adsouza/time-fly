@@ -2,6 +2,7 @@
 //! and how they lie there. Pure rules; whoever draws rocks tells where they are, and the shell
 //! sets the turtles on them. A tidal river's boulders have them too ([`boulder_baskers`]).
 
+use crate::hash::unit_f32;
 use bevy_math::{DVec2, Vec2};
 
 use crate::geo::{geo_to_latlon, render_to_geo};
@@ -30,30 +31,21 @@ pub struct Basker {
     pub seed: u32,
 }
 
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed ^ k.wrapping_mul(0x9e37_79b9);
-    for m in [0x2c1b_3c6d_u32, 0x297a_2d39] {
-        h ^= h >> 15;
-        h = h.wrapping_mul(m);
-    }
-    (h ^ (h >> 16)) as f32 / u32::MAX as f32
-}
-
 /// The turtles on a rock `half_m` in half-width, its open water lying along `toward` (a unit
 /// vector). They lie side by side.
 pub fn baskers(half_m: f32, toward: Vec2, seed: u32) -> Vec<Basker> {
-    if half_m < BASKING_HALF_M || unit(seed, 5) >= BASKED_SHARE {
+    if half_m < BASKING_HALF_M || unit_f32(seed, 5) >= BASKED_SHARE {
         return Vec::new();
     }
-    let count = (1 + (unit(seed, 6) * BASKERS_MOST as f32) as u32).min(BASKERS_MOST);
+    let count = (1 + (unit_f32(seed, 6) * BASKERS_MOST as f32) as u32).min(BASKERS_MOST);
     (0..count)
         .map(|k| {
             let own = seed ^ (k + 1).wrapping_mul(0xc2b2_ae3d);
             let across = (k as f32 - 0.5 * (count - 1) as f32) * 0.5 * half_m;
             Basker {
                 at: toward.perp() * across + toward * 0.1 * half_m,
-                yaw: (-toward.y).atan2(toward.x) + 1.1 * (unit(own, 1) - 0.5),
-                long_m: LONG_M[0] + (LONG_M[1] - LONG_M[0]) * unit(own, 2),
+                yaw: (-toward.y).atan2(toward.x) + 1.1 * (unit_f32(own, 1) - 0.5),
+                long_m: LONG_M[0] + (LONG_M[1] - LONG_M[0]) * unit_f32(own, 2),
                 seed: own,
             }
         })

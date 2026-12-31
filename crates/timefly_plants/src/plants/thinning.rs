@@ -25,6 +25,7 @@
 //!   the way at the class's range, so thinning forest melts into the paint without a colour step.
 
 use bevy::math::Vec4;
+use timefly_core::ease::smoothstep_f32;
 use timefly_core::region::biome::{BiomeClass, dryness};
 use timefly_core::vegetation::kinds::SizeClass;
 use timefly_core::vegetation::params::{RIPARIAN_GAIN, shrub_per_ha, tree_per_ha};
@@ -43,12 +44,6 @@ pub const THIN_BAND: f32 = 0.12;
 /// The thinning start is sized so the class's densest table draws at most this share of the
 /// cap at its range.
 pub const THIN_CAP_SHARE: f64 = 0.9;
-
-/// `smoothstep(e0, e1, x)` as WGSL computes it.
-fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// An instance's thinning fraction `u` in (0, 1), from its 24-bit seed (`plants.wesl`'s
 /// `thin_unit`).
@@ -75,9 +70,9 @@ pub fn plant_fade(seed: u32, distance_m: f32, thin: Vec4) -> f32 {
     let mut f = 1.0;
     if thin.x > 0.0 {
         let t = thin.x / thin_unit(seed).sqrt();
-        f = 1.0 - smoothstep(t * (1.0 - thin.y), t * (1.0 + thin.y), distance_m);
+        f = 1.0 - smoothstep_f32(t * (1.0 - thin.y), t * (1.0 + thin.y), distance_m);
     }
-    f * (1.0 - smoothstep(thin.z * (1.0 - thin.w), thin.z, distance_m))
+    f * (1.0 - smoothstep_f32(thin.z * (1.0 - thin.w), thin.z, distance_m))
 }
 
 /// The farthest an instance of `seed` shows at all under thinning from `start_m` (m; infinite

@@ -635,13 +635,7 @@ mod tests {
         m.triangles().map(|[a, b, c]| a.dot(b.cross(c)) / 6.0).sum()
     }
 
-    fn top(m: &Model) -> f32 {
-        m.triangles()
-            .flatten()
-            .map(|p| p.y)
-            .fold(f32::MIN, f32::max)
-    }
-
+    use timefly_landmarks_kit::test_models::top;
     fn has_colour(m: &Model, colour: Colour) -> bool {
         m.meshes().iter().any(|(c, _)| *c == colour)
     }

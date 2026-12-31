@@ -2,10 +2,7 @@ use super::*;
 use crate::region::frame::RegionFrame;
 
 fn basis(f: &Falls) -> FrameBasis {
-    RegionFrame {
-        center: geo_to_render(latlon_to_geo(f.lat, f.lon)),
-    }
-    .basis()
+    RegionFrame::at(f.lat, f.lon).basis()
 }
 
 /// Country a coarse survey blurred: a slope 500 m long down each falls, and no river.
@@ -212,10 +209,7 @@ fn a_patch_keeps_its_north_beside_a_regions_middle() {
     let own = f.patches[0].place(&basis(f)).expect("near");
     assert!(own.1.abs() < 1e-3);
     // Two degrees to the west the meridians lean 1.8 degrees at 64 N.
-    let beside = RegionFrame {
-        center: geo_to_render(latlon_to_geo(f.lat, f.lon - 2.0)),
-    }
-    .basis();
+    let beside = RegionFrame::at(f.lat, f.lon - 2.0).basis();
     let (_, yaw) = f.patches[0].place(&beside).expect("near");
     assert!(
         (yaw.to_degrees().abs() - 1.8).abs() < 0.05,

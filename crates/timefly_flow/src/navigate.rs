@@ -63,6 +63,7 @@
 
 use bevy_math::{DVec2, DVec3, Vec2};
 use timefly_core::deep_time::{StopCatalog, YearsBp};
+use timefly_core::ease::smooth_f32;
 use timefly_core::flight::altitudes::{
     APPROACH_ALTITUDE_KM, APPROACH_LEAD_S, APPROACH_MAX_ALTITUDE_KM, CLOUD_CLEAR_S, CLOUD_GATHER_S,
     CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M, LIFT_LEAD_M, REGION_CLOUD_BASE_M,
@@ -238,16 +239,10 @@ pub fn fade_alpha(t: f32) -> f32 {
     tri * tri * (3.0 - 2.0 * tri)
 }
 
-/// Smoothstep of `t` clamped to [0, 1]: exactly 0 at 0 and exactly 1 at 1.
-fn ease01(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// The cloud's own density while gathering for a climb, `elapsed_s` in: 0 to exactly 1 at
 /// [`CLOUD_GATHER_S`].
 pub fn gather_density(elapsed_s: f32) -> f32 {
-    ease01(elapsed_s / CLOUD_GATHER_S as f32)
+    smooth_f32(elapsed_s / CLOUD_GATHER_S as f32)
 }
 
 /// How far into the gather ([`gather_density`]) the cloud is already `density`: a climb starts
@@ -273,21 +268,21 @@ pub fn gather_elapsed_for(density: f32) -> f32 {
 /// The cloud's own density while emerging, `elapsed_s` in: exactly 1 at the swap, 0 at
 /// [`EMERGE_S`].
 pub fn emerge_density(elapsed_s: f32) -> f32 {
-    1.0 - ease01(elapsed_s / EMERGE_S as f32)
+    1.0 - smooth_f32(elapsed_s / EMERGE_S as f32)
 }
 
 /// The height (m above sea level) the fly emerging into a region follows, `elapsed_s` after the
 /// swap: from [`REGION_CLOUD_BASE_M`] down to [`REGION_EMERGE_TO_M`] over [`EMERGE_S`], eased.
 pub fn emerge_height_m(elapsed_s: f32) -> f32 {
     let (from, to) = (REGION_CLOUD_BASE_M as f32, REGION_EMERGE_TO_M as f32);
-    from + (to - from) * ease01(elapsed_s / EMERGE_S as f32)
+    from + (to - from) * smooth_f32(elapsed_s / EMERGE_S as f32)
 }
 
 /// The altitude (km) the fly emerging over the globe follows, `elapsed_s` after the swap: from
 /// [`DIVE_ALTITUDE_KM`] up to [`CLOUD_TOP_KM`] over [`EMERGE_S`], eased.
 pub fn emerge_altitude_km(elapsed_s: f32) -> f64 {
     DIVE_ALTITUDE_KM
-        + (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(ease01(elapsed_s / EMERGE_S as f32))
+        + (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(smooth_f32(elapsed_s / EMERGE_S as f32))
 }
 
 /// The world a fly emerges into.
@@ -548,9 +543,9 @@ impl NavPhase {
                 ..
             } => {
                 if swapped || turned_back {
-                    1.0 - ease01(elapsed_s / CLOUD_CLEAR_S as f32)
+                    1.0 - smooth_f32(elapsed_s / CLOUD_CLEAR_S as f32)
                 } else {
-                    ease01(lift)
+                    smooth_f32(lift)
                 }
             }
             NavPhase::Globe | NavPhase::Diving { .. } | NavPhase::Flying => 0.0,
@@ -1007,7 +1002,7 @@ fn lift_toward(lift: f32, target: f32, dt_s: f32) -> f32 {
 /// over the ground now): up to [`HOP_ALTITUDE_M`] by full cover, never down.
 fn lift_height_m(base: f32, lift: f32) -> f32 {
     let top = base.max(HOP_ALTITUDE_M as f32);
-    let e = ease01(lift);
+    let e = smooth_f32(lift);
     if e >= 1.0 {
         top
     } else {
@@ -1538,7 +1533,7 @@ impl Hop {
             elapsed_s
         };
         let failed = failed || elapsed_s >= HOLD_MAX_S;
-        let opaque = ease01(next_lift) == 1.0 && i.shown_density == 1.0;
+        let opaque = smooth_f32(next_lift) == 1.0 && i.shown_density == 1.0;
         let ready = self.ready(region, i);
         let ended = |swapped: bool, turned_back: bool| NavPhase::Hopping {
             centre,

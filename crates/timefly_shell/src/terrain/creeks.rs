@@ -5,6 +5,7 @@
 //! over its first [`CREEK_SHELTER_M`] from the open water, and a short cove keeps its surf.
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
+use timefly_core::ease::smoothstep;
 use timefly_core::region::grid::{Field, RIVER_NONE};
 
 /// Sea channels up to about this half-width (m) are creeks: the current eases out between
@@ -16,11 +17,6 @@ pub const CREEK_SHELTER_M: [f64; 2] = [500., 2000.];
 /// Fields with texels coarser than this (m), the apron's, draw no creeks: a texel is already
 /// wider than a creek, and the apron is too far off to see the swash.
 pub const CREEK_MAX_TEXEL_M: f64 = 400.;
-
-fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
-    let t = ((x - a) / (b - a)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
-}
 
 /// Standing sea at a texel: its water at the sea's level (every era's heights put the sea at
 /// 0 m), over ground below it, and no river.

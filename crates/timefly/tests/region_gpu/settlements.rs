@@ -5,6 +5,7 @@
 use super::white_water::{wesl_const, wesl_fn};
 use super::*;
 use bevy::math::{DVec2, Vec2};
+use timefly_core::ease::smoothstep_f32;
 use timefly_settlement::mapped_roofs::{RoofPages, append_atlas};
 use timefly_settlement::tiles::city_block_seed;
 
@@ -240,11 +241,6 @@ fn finish_tint_cpu(seed: u32, roof: bool) -> Vec3 {
     light * (Vec3::ONE + warmth * Vec3::new(0.13, 0.0, -0.17))
 }
 
-fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 fn city_roofs_cpu(p: Vec2, half: Vec2, seed: u32, roof: Vec3, pixel: f32) -> Vec3 {
     let city_yard = Vec3::new(0.05, 0.06, 0.03);
     let city_court = 0.2_f32;
@@ -283,7 +279,7 @@ fn city_roofs_cpu(p: Vec2, half: Vec2, seed: u32, roof: Vec3, pixel: f32) -> Vec
             2u32
         };
         let edge = (0.5 * pixel).max(0.01);
-        let yard = smoothstep(depth - edge, depth + edge, e);
+        let yard = smoothstep_f32(depth - edge, depth + edge, e);
         let open = (2.0 * half - 2.0 * depth).max(Vec2::ZERO);
         let yard_share = open.x * open.y / (4.0 * half.x * half.y).max(1.0);
         let id = (along / front).floor() as i32;
@@ -293,11 +289,11 @@ fn city_roofs_cpu(p: Vec2, half: Vec2, seed: u32, roof: Vec3, pixel: f32) -> Vec
         (finish_tint_cpu(house, true) * slope, yard, yard_share)
     };
     let small = front.min(depth);
-    let seen = 1.0 - smoothstep(0.15 * small, 0.6 * small, pixel);
+    let seen = 1.0 - smoothstep_f32(0.15 * small, 0.6 * small, pixel);
     let garden_seen = if packed {
         seen
     } else {
-        1.0 - smoothstep(0.5 * depth, 1.5 * depth, pixel)
+        1.0 - smoothstep_f32(0.5 * depth, 1.5 * depth, pixel)
     };
     let courtyard = yard_share + garden_seen * (yard - yard_share);
     roof.lerp(roof * tint, seen).lerp(city_yard, courtyard)

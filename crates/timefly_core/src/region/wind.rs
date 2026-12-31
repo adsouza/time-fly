@@ -5,12 +5,8 @@
 //! number of crests around a parallel so it wraps at the date line.
 
 use super::frame::RegionFrame;
+use crate::ease::smoothstep;
 use bevy_math::{DVec2, DVec3};
-
-fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// The wind's bearing (degrees clockwise from north) the wind blows toward at a latitude.
 fn bearing_deg(lat_deg: f64) -> f64 {
@@ -68,29 +64,23 @@ pub fn dune_wave(frame: &RegionFrame, belt: usize, spacing_m: f64, turn_rad: f64
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::{geo_to_render, latlon_to_geo};
-
-    fn frame_at(lat: f64, lon: f64) -> RegionFrame {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-    }
 
     #[test]
     fn dune_phases_agree_across_region_centres_and_the_date_line() {
-        let point = frame_at(28.04, 179.98).center.0;
+        let point = RegionFrame::at(28.04, 179.98).center.0;
         for belt in 0..6 {
             for (spacing, turn) in [(1000., 0.), (200., 0.35)] {
-                let phases = [frame_at(28., 179.85), frame_at(28.1, -179.97)].map(|frame| {
-                    let [east, north, origin, _] = dune_wave(&frame, belt, spacing, turn);
-                    let c = frame.center.0;
-                    let lon = (point.x.atan2(point.z) - c.x.atan2(c.z) + std::f64::consts::PI)
-                        .rem_euclid(std::f64::consts::TAU)
-                        - std::f64::consts::PI;
-                    f64::from(origin)
-                        + lon * f64::from(east)
-                        + (point.y.asin() - c.y.asin()) * f64::from(north)
-                });
+                let phases =
+                    [RegionFrame::at(28., 179.85), RegionFrame::at(28.1, -179.97)].map(|frame| {
+                        let [east, north, origin, _] = dune_wave(&frame, belt, spacing, turn);
+                        let c = frame.center.0;
+                        let lon = (point.x.atan2(point.z) - c.x.atan2(c.z) + std::f64::consts::PI)
+                            .rem_euclid(std::f64::consts::TAU)
+                            - std::f64::consts::PI;
+                        f64::from(origin)
+                            + lon * f64::from(east)
+                            + (point.y.asin() - c.y.asin()) * f64::from(north)
+                    });
                 let difference = phases[0] - phases[1];
                 assert!((difference - difference.round()).abs() < 0.0001);
             }
@@ -138,7 +128,7 @@ mod tests {
     #[test]
     fn wind_axis_is_tangent_and_unit() {
         for (lat, lon) in [(0.0, 0.0), (45.0, 10.0), (89.0, 0.0), (36.1, -179.9)] {
-            let f = frame_at(lat, lon);
+            let f = RegionFrame::at(lat, lon);
             let (local, axis) = wind_axis(&f);
             assert!((axis.length() - 1.0).abs() < 1e-12, "({lat},{lon}) len");
             assert!(axis.dot(f.center.0).abs() < 1e-12, "({lat},{lon}) tangent");

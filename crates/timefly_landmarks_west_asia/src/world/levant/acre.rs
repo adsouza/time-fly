@@ -1,5 +1,6 @@
 //! Acre: the Hospitallers' fortress, under the Ottoman citadel, and al-Jazzar's mosque.
 use super::*;
+pub(in crate::world) use timefly_landmarks_kit::world::levant::acre::palm;
 
 const KURKAR: Colour = [204, 178, 130];
 const KURKAR_WORN: Colour = [178, 154, 112];
@@ -373,26 +374,4 @@ fn minaret(s: &mut Site, c: Colour) {
     s.post(LIMED, p, &line, n);
     s.post(LIMED, p, &[(0.95, 30.4), (0.9, 34.6)], n);
     s.post(c, p, &[(1.15, 34.6), (0., 40.)], n);
-}
-
-/// A date palm: a bare stem under a head of long leaves.
-pub(in crate::world) fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
-    let foot = point(p, lo);
-    let head = foot + Vec3::new(0.3, h, 0.2);
-    s.beam(TIMBER, foot, head, 0.17);
-    let n = s.steps(11, 7, 5);
-    for i in 0..n {
-        let way = radial(i, n);
-        let (mid, tip) = (head + point(way * 1.4, 0.7), head + point(way * 2.9, -0.9));
-        let side = point(way.perp(), 0.) * 0.34;
-        for up in [Vec3::Y, Vec3::NEG_Y] {
-            face(
-                s.m.part(LEAF),
-                &[head - side, head + side, mid + side, mid - side],
-                up,
-            );
-            face(s.m.part(LEAF), &[mid - side, mid + side, tip], up);
-        }
-    }
-    s.m.collide(head, Vec3::new(2.6, 1.2, 2.6));
 }

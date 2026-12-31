@@ -5,6 +5,7 @@ use super::*;
 use crate::world::levant_kit::acre::palm;
 use crate::world::masonry::arabia::{DUST, GYPSUM, pane, ring, worn_wall};
 use crate::world::masonry::gulf::{each_side, rampart};
+pub(super) use timefly_landmarks_kit::world::masonry::maghreb::hillside;
 
 mod algiers;
 mod gates;
@@ -44,39 +45,6 @@ const OCHRE: Colour = [196, 152, 104];
 const LIMEWASH: Colour = [236, 232, 220];
 const GLAZE: Colour = [54, 118, 88];
 const BLUE: Colour = [54, 112, 176];
-
-/// The skin of a hill whose height over the pad is `f`, in squares `cell` wide over `half` each way,
-/// darker where it is steep, and solid underneath.
-pub(super) fn hillside(
-    s: &mut Site,
-    [flat, steep]: [Colour; 2],
-    half: Vec2,
-    cell: f32,
-    f: &dyn Fn(Vec2) -> f32,
-) {
-    let cell = cell * s.steps(4, 6, 10) as f32 * 0.25;
-    let n = (2. * half / cell).ceil();
-    let step = 2. * half / n;
-    let at = |i: usize, k: usize| {
-        let p = Vec2::new(i as f32, k as f32) * step - half;
-        point(p, f(p))
-    };
-    for i in 0..n.x as usize {
-        for k in 0..n.y as usize {
-            let quad = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)];
-            if quad.iter().all(|p| p.y <= 0.01) {
-                continue;
-            }
-            let up = (quad[1] - quad[0])
-                .cross(quad[3] - quad[0])
-                .normalize_or_zero();
-            let c = if up.y.abs() < 0.78 { steep } else { flat };
-            face(s.m.part(c), &quad[..3], Vec3::Y);
-            face(s.m.part(c), &[quad[0], quad[2], quad[3]], Vec3::Y);
-        }
-    }
-    s.heap(half, 6., f);
-}
 
 /// A net of diamonds in low relief over a wall that looks along `out`: `[wide, high]` from `at`, the
 /// middle of its foot. The masons of the Almohads covered their minarets with it.

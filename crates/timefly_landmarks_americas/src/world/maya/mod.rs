@@ -6,6 +6,7 @@ use super::greek::{EARTH, TIMBER};
 use super::italy::GRASS;
 use super::levant_kit::nativity::pitched;
 use super::*;
+pub(super) use timefly_landmarks_kit::world::maya::Plan;
 
 mod antigua;
 mod calakmul;
@@ -48,27 +49,6 @@ const THATCH: Colour = [172, 144, 94];
 /// A hill of ruins under the forest.
 const OVERGROWN: Colour = [92, 116, 66];
 const LIMEWASH: Colour = [236, 232, 220];
-
-/// Where a model's middle lies on its survey, and the bearing of its `+x` (degrees).
-pub(super) struct Plan {
-    pub(super) mid: Vec2,
-    pub(super) yaw: f32,
-}
-
-impl Plan {
-    /// A place `e` metres east and `n` north on the survey.
-    pub(super) fn at(&self, e: f32, n: f32) -> Vec2 {
-        let (sin, cos) = self.yaw.to_radians().sin_cos();
-        let d = Vec2::new(e, n) - self.mid;
-        Vec2::new(d.x * sin + d.y * cos, d.x * cos - d.y * sin)
-    }
-
-    /// An oblong between two easts and two norths, for a model whose `+x` runs east.
-    pub(super) fn span(&self, [e0, e1]: [f32; 2], [n0, n1]: [f32; 2]) -> [f32; 4] {
-        let p = self.at(0.5 * (e0 + e1), 0.5 * (n0 + n1));
-        [p.x, p.y, e1 - e0, n1 - n0]
-    }
-}
 
 /// Which side of a building something is on.
 #[derive(Clone, Copy, PartialEq)]

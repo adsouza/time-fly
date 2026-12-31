@@ -22,6 +22,7 @@
 //! coarse vertices and the paint's light read the field as it was. Mirrored by `river_banked` in
 //! `terrain_cdlod.wesl`, from the same four numbers a texel ([`BankTap`]).
 
+use crate::ease::smoothstep_f32;
 use crate::region::grid::{Field, RIBBON_NONE_M, decode_river};
 
 use super::{CROSSING_REACH_TEXELS, DRY_BELOW_M, TapTexel, WaterSample, bilerp};
@@ -114,11 +115,6 @@ pub fn on_bank(water: &WaterSample, share: f32) -> bool {
         && water.ribbon_m > -share * bank_width_m(water.half_width_m)
 }
 
-fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// The ground `h` at a point of a field with its bank (module docs), drawn with quads `quad_m`
 /// wide: from the point's four taps `t` (in [`super::taps`]' order), its bilinear weights and the
 /// texels' spacing.
@@ -129,7 +125,7 @@ pub fn banked_m(h: f32, t: &[BankTap; 4], fu: f32, fv: f32, spacing_m: f32, quad
         return h;
     }
     let standing = bilerp(t.map(|x| f32::from(x.standing())), fu, fv);
-    let keep = 1.0 - smoothstep(0.0, 0.5, standing);
+    let keep = 1.0 - smoothstep_f32(0.0, 0.5, standing);
     if keep <= 0.0 {
         return h;
     }
@@ -149,7 +145,7 @@ pub fn banked_m(h: f32, t: &[BankTap; 4], fu: f32, fv: f32, spacing_m: f32, quad
         (width, width - bilerp(offsets, fu, fv).abs())
     };
     let half_width = half_width.max(0.01);
-    let coarse = smoothstep(COARSE_QUADS[0], COARSE_QUADS[1], quad_m / half_width);
+    let coarse = smoothstep_f32(COARSE_QUADS[0], COARSE_QUADS[1], quad_m / half_width);
     let sunk = SUNK_M + SUNK_PER_QUAD * quad_m;
     let rise = bank_rise_m(half_width);
     let rise = rise - (rise + sunk) * coarse;
@@ -162,7 +158,7 @@ pub fn banked_m(h: f32, t: &[BankTap; 4], fu: f32, fv: f32, spacing_m: f32, quad
         level - (depth * (inside / shelf).min(1.0)).max((-rise).min(depth))
     } else {
         let bank = level + rise.min(-BANK_SLOPE * inside);
-        let far = 1.0 - smoothstep(spacing_m, 2.0 * spacing_m, -inside);
+        let far = 1.0 - smoothstep_f32(spacing_m, 2.0 * spacing_m, -inside);
         h + (h.max(bank) - h) * far
     };
     h + (shaped - h) * keep

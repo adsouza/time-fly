@@ -1,16 +1,11 @@
 //! Cloud-layer density and the altitude-dependent globe exaggeration.
 
 use super::altitudes::*;
+pub(crate) use crate::ease::smoothstep;
 use crate::globe::ELEVATION_EXAGGERATION;
 
 /// The altitude where relief reaches its close-up exaggeration.
 const GLOBE_EXAGGERATION_NEAR_KM: f64 = CLOUD_TOP_KM;
-
-/// Hermite smoothstep: 0 at/below `e0`, 1 at/above `e1`. Also valid for `e0 > e1` (falling edge).
-pub(crate) fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// Globe cloud density: 0 at `CLOUD_TOP_KM` and above, 1 at `DIVE_ALTITUDE_KM` and below.
 pub fn globe_density(altitude_km: f64) -> f32 {
