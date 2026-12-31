@@ -22,7 +22,7 @@ use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowFocused};
 
-use timefly_core::flight::altitudes::CHASE_LOW_BEHIND_MAX_AGL_M;
+use timefly_core::flight::altitudes::TOUCH_LOW_AGL_M;
 
 use crate::application::dive::DiveState;
 use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
@@ -146,6 +146,12 @@ pub struct FlightIntent {
 }
 
 impl FlightIntent {
+    /// Whether the wheel's dolly alone moves the fly. It goes where the view looks, so the view keeps
+    /// its angle: turned by height, it would look ahead by 100 m and the wheel could go no lower.
+    fn only_zooms(&self) -> bool {
+        self.scroll_dolly && self.scroll_lines != 0.0 && self.movement.move_local == Vec3::ZERO
+    }
+
     /// `(scroll_forward, scroll_climb)` in multiples of the current height-scaled speed for a view
     /// looking `look_down_deg` below the horizontal (negative looks up). When [`Self::scroll_dolly`]
     /// is set, scrolling up moves forward along the look ray (`+cos` horizontal, `−sin` vertical);
@@ -541,13 +547,14 @@ fn gather_intent(
         state.destination = None;
         state.climbing.arrived();
     }
-    intent.keep_tilt = state.own_tilt.step(&frame, &intent, *limits);
+    intent.keep_tilt = state.own_tilt.step(&frame, &intent, *limits) || intent.only_zooms();
     *output = intent;
 }
 
-/// Whether the fly is so low over a region that the camera of a moving one looks straight ahead.
+/// Whether the fly is so low over a region that pinching and spreading do nothing and a tilt made
+/// by touch ends.
 fn low(f: &Frame, limits: ThrottleLimits) -> bool {
-    f.view == FlightView::Region && f64::from(limits.agl_m) < CHASE_LOW_BEHIND_MAX_AGL_M
+    f.view == FlightView::Region && f64::from(limits.agl_m) < TOUCH_LOW_AGL_M
 }
 
 /// Mouse drag and motion readings extracted by [`read_mouse_drag`].

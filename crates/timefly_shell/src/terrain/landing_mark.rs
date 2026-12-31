@@ -134,7 +134,7 @@ mod tests {
 
     use super::*;
     use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent, Throttles};
-    use crate::fly_camera::{FlyCameraPlugin, FlyState};
+    use crate::fly_camera::{FlyCameraPlugin, FlyState, MIN_PITCH_DEG};
     use crate::navigation::NavPhase;
     use crate::navigation::Navigation;
     use crate::region::ActiveRegion;
@@ -343,18 +343,21 @@ mod tests {
     }
 
     #[test]
-    fn descending_aligns_the_camera_along_the_path_so_the_ring_and_fly_stay_centred() {
+    fn high_up_a_descent_is_seen_from_overhead_with_the_ring_where_it_leads() {
         for (cruise, climb) in [(0.0, -1.0), (2.0, -2.0), (2.0, -0.5)] {
             let mut a = app(20_000.0, (0.0, 30_000.0), (cruise, climb));
-            let (ring, fly, look) = seen_after(&mut a, 180);
-            let want_look = (-f64::from(climb)).atan2(f64::from(cruise)).to_degrees();
-            let what = format!("cruise {cruise}, climb {climb}");
-            assert!(
-                (look - want_look).abs() < 0.5,
-                "{what}: looks {look}° vs {want_look}°"
-            );
+            // As a dive from the globe leaves it.
+            a.world_mut().resource_mut::<FlyState>().pitch = MIN_PITCH_DEG.to_radians();
+            let (ring, fly, look) = seen_after(&mut a, 60);
+            let agl = a.world().resource::<FlyState>().pos_m.y;
+            let what = format!("cruise {cruise}, climb {climb}, at {agl} m");
+            assert!((look - 90.0).abs() < 0.5, "{what}: looks {look}°");
             assert!(fly.abs() < 0.5, "{what}: fly {fly}° off centre");
-            assert!(ring.abs() < 0.5, "{what}: ring {ring}° off centre");
+            if cruise == 0.0 {
+                assert!(ring.abs() < 0.5, "{what}: ring {ring}° off centre");
+            } else {
+                assert!(ring < -10.0, "{what}: ring {ring}°, not up the view");
+            }
         }
     }
 
