@@ -43,7 +43,7 @@ fn spread(made: &Made) -> [Vec3; 2] {
 
 #[test]
 fn every_wreck_has_a_model_of_its_size_that_lies_on_the_bed_in_the_nymphs_reach() {
-    use timefly_core::flight::dive::MAX_DEPTH_M;
+    use timefly_core::water::MAX_DEPTH_M;
     let mut heavy = Vec::new();
     for (wreck, state) in states() {
         let name = &wreck.name;

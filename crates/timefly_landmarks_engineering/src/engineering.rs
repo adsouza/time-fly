@@ -1,46 +1,19 @@
 //! Radio reflectors, Kansai terminal, and reclaimed shores.
 
 use crate::models::{Lod, Model};
-use crate::parts::{battered, face, lathe, slab, solid, wire};
+use crate::parts::{battered, face, lathe, slab, wire};
 use crate::prelude::*;
 use std::f32::consts::TAU;
 use timefly_core::landmarks::params::modern::Reflector;
 use timefly_core::landmarks::params::sites::ReclaimedShores;
+use timefly_landmarks_kit::parts::collide_platform;
+use timefly_landmarks_kit::parts::cuboid;
+use timefly_landmarks_kit::parts::resolution;
+use timefly_landmarks_kit::parts::ring_point;
 
 const METAL: [u8; 3] = [184, 194, 199];
 const STEEL: [u8; 3] = [96, 106, 112];
 const TRIM: [u8; 3] = [195, 187, 169];
-
-fn ring_point(r: f32, y: f32, a: f32) -> Vec3 {
-    Vec3::new(r * a.cos(), y, r * a.sin())
-}
-
-fn resolution(lod: Lod, full: usize, mid: usize, far: usize) -> usize {
-    match lod {
-        Lod::Full => full,
-        Lod::Mid => mid,
-        Lod::Far => far,
-    }
-}
-
-#[allow(clippy::too_many_arguments)] // Three position axes and the measured dimensions.
-fn cuboid(
-    m: &mut Model,
-    col: [u8; 3],
-    x: f32,
-    z: f32,
-    bottom: f32,
-    top: f32,
-    length: f32,
-    width: f32,
-) {
-    solid(
-        m,
-        col,
-        Vec3::new(x, (bottom + top) / 2., z),
-        Vec3::new(length, top - bottom, width),
-    );
-}
 
 /// The concave reflector, support towers and receiver suspension. Arecibo's failed
 /// suspension tore a swath of aluminium panels out as the platform fell in 2020.
@@ -231,32 +204,6 @@ pub fn terminal(lod: Lod) -> Option<Model> {
     ];
     slab(m.part(METAL), -158., 158., &roof);
     Some(m)
-}
-
-/// Cover a horizontal surface using the even-odd intersection rule across its
-/// rings. This preserves open channels and the hollow centre of a mine apron.
-fn collide_platform(m: &mut Model, rings: &[&[Vec2]], y: f32, spacing: f32) {
-    let outer = rings[0];
-    let min = outer.iter().map(|p| p.x).fold(f32::INFINITY, f32::min);
-    let max = outer.iter().map(|p| p.x).fold(f32::NEG_INFINITY, f32::max);
-    let strips = ((max - min) / spacing).ceil().max(1.);
-    let dx = (max - min) / strips;
-    for i in 0..strips as usize {
-        let x = min + (i as f32 + 0.5) * dx;
-        let mut zs = Vec::new();
-        for ring in rings {
-            for j in 0..ring.len() {
-                let (a, b) = (ring[j], ring[(j + 1) % ring.len()]);
-                if (a.x > x) != (b.x > x) {
-                    zs.push(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
-                }
-            }
-        }
-        zs.sort_by(f32::total_cmp);
-        for &[a, b] in zs.as_chunks::<2>().0 {
-            m.collide(Vec3::new(x, y - 2., (a + b) / 2.), Vec3::new(dx, 4., b - a));
-        }
-    }
 }
 
 pub fn shores(p: &ReclaimedShores, _lod: Lod) -> Option<Model> {

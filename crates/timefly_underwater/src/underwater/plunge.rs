@@ -5,6 +5,7 @@
 
 use bevy::math::{DVec2, DVec3, Vec3Swizzles};
 use bevy::prelude::*;
+use timefly_core::ease::smoothstep_f32;
 
 use timefly_core::flight::plunge::{seek, strength};
 use timefly_core::landmarks::wrecks::{Wreck, lying, place as wreck_place};
@@ -110,10 +111,10 @@ fn lead(wreck: &Wreck, middle: DVec2, eye: DVec3, sight_m: f64) -> Beckon {
     let away = DVec3::new(at.x, bed_m + WRECK_MIDST_M.min(-0.5 * bed_m), at.y) - eye;
     let away_m = away.length();
     let sights = ((away_m - wreck.beam_m / 2.0) / sight_m) as f32;
-    let calls = 1.0 - smoothstep(WRECK_CALLS_M[1], WRECK_CALLS_M[0], away_m as f32);
+    let calls = 1.0 - smoothstep_f32(WRECK_CALLS_M[1], WRECK_CALLS_M[0], away_m as f32);
     Beckon {
         at: eye + away.normalize_or_zero() * away_m.min(HELD_OUT_M),
-        shows: calls * smoothstep(WRECK_SEEN[0], WRECK_SEEN[1], sights),
+        shows: calls * smoothstep_f32(WRECK_SEEN[0], WRECK_SEEN[1], sights),
         arrow: 1.0,
         sign: sign_of(wreck),
     }
@@ -173,16 +174,11 @@ pub(super) fn show_wrecks(
         Beckon {
             at: at - DVec3::Y * drop_m,
             shows: 1.0,
-            arrow: 1.0 - smoothstep(WRECK_ARROW_M[1], WRECK_ARROW_M[0], t),
+            arrow: 1.0 - smoothstep_f32(WRECK_ARROW_M[1], WRECK_ARROW_M[0], t),
             sign: sign_of(wreck),
         }
     });
     signs.0 = now.collect();
-}
-
-fn smoothstep(from: f32, to: f32, x: f32) -> f32 {
-    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 #[cfg(test)]
@@ -191,18 +187,19 @@ mod tests {
 
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::flight::dive::{Column, Dive, Water};
+    use timefly_core::flight::dive::Dive;
     use timefly_core::landmarks::canals::{State, for_region, shipped_courses};
     use timefly_core::landmarks::wrecks::Ship;
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::terrain::LodSettings;
+    use timefly_core::water::{Column, Water};
 
     use super::*;
     use crate::application::dive::WaterHere;
     use crate::application::flight::FlyState;
     use crate::region::ActiveRegion;
     use crate::region::canals::trace_channels;
-    use crate::underwater::scene_tests::region;
+    use timefly_shell::terrain::testkit::region;
 
     #[test]
     fn a_blue_eye_stands_over_amsterdams_canal_while_the_fly_is_near() {

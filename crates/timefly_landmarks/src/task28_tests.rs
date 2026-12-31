@@ -2,6 +2,7 @@ use super::models::{Lod, Model, build};
 use crate::Seat;
 use bevy_math::Vec3;
 use timefly_core::landmarks::table::{Entry, shipped};
+use timefly_landmarks_kit::test_models::hits;
 
 fn sites() -> impl Iterator<Item = &'static Entry> {
     shipped()
@@ -20,12 +21,6 @@ fn at(id: &str, year: i32) -> Model {
         .find(|s| s.from.chronology() <= year)
         .unwrap();
     build(&stage.params, &Seat::default(), Lod::Full).unwrap()
-}
-
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.)
 }
 
 #[test]

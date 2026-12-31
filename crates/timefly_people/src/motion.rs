@@ -5,6 +5,7 @@
 //! next ([`eased`]). Their feet are planted: each stays where it was put until its next step
 //! ([`Steps`]), and a heel comes up when the leg would be too short.
 use std::f32::consts::PI;
+pub use timefly_core::ease::smooth_f32 as smooth;
 
 use bevy_math::Isometry3d;
 use bevy_math::prelude::*;
@@ -170,12 +171,6 @@ pub struct Foot {
     pub at: Vec3,
     pub turn: f32,
     pub toe: f32,
-}
-
-/// From 0 to 1, slow at both ends.
-pub fn smooth(x: f32) -> f32 {
-    let x = x.clamp(0.0, 1.0);
-    x * x * (3.0 - 2.0 * x)
 }
 
 /// How much of a run is behind them, a `share` of its time in: they pick up speed over the first

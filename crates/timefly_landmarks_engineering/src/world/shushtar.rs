@@ -233,14 +233,7 @@ fn dam(s: &mut Site) {
 mod tests {
     use super::*;
 
-    fn blocked(m: &Model, p: Vec3) -> bool {
-        m.colliders.iter().any(|c| {
-            let d = p - c.centre;
-            let flat = Vec2::from_angle(c.yaw).rotate(d.xz());
-            flat.x.abs() <= c.half.x && d.y.abs() <= c.half.y && flat.y.abs() <= c.half.z
-        })
-    }
-
+    use timefly_landmarks_kit::test_models::blocked;
     #[test]
     fn the_weir_loses_its_middle_and_keeps_its_ends() {
         let [whole, broken] = ["bridge", "broken"].map(|p| {

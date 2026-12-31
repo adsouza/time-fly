@@ -1,6 +1,6 @@
 //! Lake masks use a common site frame even when the seed is outside the
 //! requested region. Reuse by active feature set, never by arbitrary age.
-use super::{YearsBp, ramp};
+use super::{YearsBp, smoothstep};
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, VecDeque},
@@ -79,7 +79,7 @@ impl Landform {
     fn bed(&self, x: f64, z: f64, h: f64) -> f64 {
         let d = self.distance(x, z);
         if self.kind == Shape::Dike {
-            return h + self.rim_m * (1. - ramp(0., self.radius_m, d));
+            return h + self.rim_m * (1. - smoothstep(0., self.radius_m, d));
         }
         if d >= self.extent_m {
             return h;
@@ -90,12 +90,12 @@ impl Landform {
             } else {
                 0.32
             };
-            return self.rim_m - self.depth_m * (1. - ramp(wall, 1., d / self.radius_m));
+            return self.rim_m - self.depth_m * (1. - smoothstep(wall, 1., d / self.radius_m));
         }
         let f = (d - self.radius_m) / (self.extent_m - self.radius_m);
         let weight = match self.kind {
             Shape::Dome => (1. - f * f).sqrt(),
-            Shape::Column => 1. - ramp(0., 1., f),
+            Shape::Column => 1. - smoothstep(0., 1., f),
             _ => 1. - f,
         };
         self.rim_m * weight + h * (1. - weight)

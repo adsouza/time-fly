@@ -6,6 +6,8 @@ use super::falls::Fall;
 use super::greek::TIMBER;
 use super::greek::order::spread;
 use super::*;
+use timefly_landmarks_kit::world::rain_forest::eased;
+use timefly_landmarks_kit::world::rain_forest::waves;
 
 mod cascades;
 mod glade;
@@ -37,19 +39,6 @@ const WATER: Colour = [70, 122, 118];
 const DARK: Colour = [46, 40, 36];
 /// The top of the ground each model lays, clear of the pad it stands on.
 const LOW: f32 = 0.66;
-
-/// Slow waves with no straight lines in them, between -1 and 1.
-fn waves(p: Vec2) -> f32 {
-    0.5 * (0.9 * p.x + 1.3 * (0.6 * p.y).sin()).sin()
-        + 0.3 * (1.7 * p.y - 0.8 * p.x + 0.7).sin()
-        + 0.2 * (2.9 * p.x + 2.3 * p.y).sin()
-}
-
-/// 0 at `a`, 1 at `b`, with no corner at either.
-fn eased(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
-}
 
 impl Site<'_> {
     /// Forest trees `[low, high]` tall over `half`, where `lo` gives them ground. The highest

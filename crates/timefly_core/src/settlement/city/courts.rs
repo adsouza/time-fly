@@ -276,15 +276,7 @@ pub fn region_courts(rows: &[MappedCourts], basis: &FrameBasis, reach_m: f64) ->
 mod tests {
     use super::super::fabric::STREET_OVER;
     use super::*;
-    use crate::geo::{geo_to_render, latlon_to_geo};
     use crate::region::frame::RegionFrame;
-
-    fn frame_at(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
 
     fn table(rows: &[(f64, f64, u16, u8, u8)]) -> Vec<u8> {
         let mut body = Vec::new();
@@ -308,7 +300,7 @@ mod tests {
     /// How many courts of `layout` within `reach_m` of a place have each look.
     fn looks_near(lat: f64, lon: f64, reach_m: f64, layout: Layout) -> [usize; 8] {
         let mut out = [0; 8];
-        for g in region_courts(shipped(), &frame_at(lat, lon), reach_m) {
+        for g in region_courts(shipped(), &RegionFrame::at(lat, lon).basis(), reach_m) {
             if let Some(Marks::Courts(c)) = g.marks
                 && c.layout == layout
             {
@@ -327,7 +319,7 @@ mod tests {
             (40.0, -74.0, 16384, 0x73, 0x39),
         ]))
         .unwrap();
-        let near = region_courts(&rows, &frame_at(40.0, -74.0), 5_000.0);
+        let near = region_courts(&rows, &RegionFrame::at(40.0, -74.0).basis(), 5_000.0);
         assert_eq!(near.len(), 1, "the far row is left out");
         let g = near[0];
         let courts = Courts {
@@ -391,7 +383,7 @@ mod tests {
         assert_eq!(park.iter().sum::<usize>(), 30, "{park:?}");
         let riverside = looks_near(40.7969, -73.9770, 150.0, Layout::Tennis);
         assert_eq!(riverside[Look::RedClay as usize], 10, "{riverside:?}");
-        let cage = region_courts(shipped(), &frame_at(40.7312, -74.0010), 30.0);
+        let cage = region_courts(shipped(), &RegionFrame::at(40.7312, -74.0010).basis(), 30.0);
         assert!(cage.iter().any(|g| matches!(
             g.marks,
             Some(Marks::Courts(Courts {

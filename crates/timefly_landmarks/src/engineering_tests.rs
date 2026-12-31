@@ -2,10 +2,7 @@ use crate::models::{Lod, build};
 use crate::prelude::*;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
-
-fn ring_point(r: f32, y: f32, a: f32) -> Vec3 {
-    Vec3::new(r * a.cos(), y, r * a.sin())
-}
+use timefly_landmarks_kit::parts::ring_point;
 
 fn check_stages(ranks: &[u32]) {
     for rank in ranks {

@@ -1,6 +1,7 @@
 //! Historic Mari (Tell Hariri) monuments (ranks 1077–1078): the Great Royal Palace, from its
 //! Early Dynastic core to Zimri-Lim's palace burnt by Hammurabi, and the Ishtar temple.
 use super::*;
+use timefly_landmarks_kit::world::masonry::court_walls;
 
 const MUD_BRICK: Colour = [164, 132, 96];
 const MUD_DARK: Colour = [126, 100, 72];
@@ -16,15 +17,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
-}
-
-fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
-    let hl = l * 0.5 - t * 0.5;
-    let hw = w * 0.5 - t * 0.5;
-    s.block(c, [x, z - hw, l, t], y0, y0 + h);
-    s.block(c, [x, z + hw, l, t], y0, y0 + h);
-    s.block(c, [x - hl, z, t, w], y0, y0 + h);
-    s.block(c, [x + hl, z, t, w], y0, y0 + h);
 }
 
 /// Flat-roofed room blocks filling a strip, `n` of them along its length.

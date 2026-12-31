@@ -503,7 +503,7 @@ impl Site<'_> {
         }
     }
 
-    fn girder(&mut self, c: Colour, w: f32, a: Vec3, b: Vec3, bottom: [f32; 2]) {
+    pub fn girder(&mut self, c: Colour, w: f32, a: Vec3, b: Vec3, bottom: [f32; 2]) {
         let section = |p: Vec3, y: f32| {
             let z = Vec3::Z * (w * 0.5);
             let q = Vec3::new(p.x, y, p.z);
@@ -530,7 +530,8 @@ impl Site<'_> {
         let half = (centre - min).max(max - centre);
         self.m.collide(centre, 2. * half + Vec3::Z * w);
     }
-    fn voussoirs(&mut self, c: Colour, w: f32, n: usize, at: impl Fn(f32) -> (Vec3, f32)) {
+
+    pub fn voussoirs(&mut self, c: Colour, w: f32, n: usize, at: impl Fn(f32) -> (Vec3, f32)) {
         for i in 0..n {
             let [(a, h), (b, k)] = [i, i + 1].map(|j| at(j as f32 / n as f32));
             self.girder(c, w, a, b, [h, k]);

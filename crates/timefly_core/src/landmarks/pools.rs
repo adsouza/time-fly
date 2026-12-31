@@ -6,6 +6,7 @@
 //! ([`rocks`]), where turtles sun themselves ([`crate::fauna::basking`]), or from low banks of
 //! earth ([`bank_m`]), where Lumphini Park's water monitors walk in and out.
 
+use crate::hash::unit_f32;
 use bevy_math::{DVec2, Vec2};
 
 use super::params::Params;
@@ -274,15 +275,6 @@ pub struct Rock {
     pub seed: u32,
 }
 
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed ^ k.wrapping_mul(0x9e37_79b9);
-    for m in [0x2c1b_3c6d_u32, 0x297a_2d39] {
-        h ^= h >> 15;
-        h = h.wrapping_mul(m);
-    }
-    (h ^ (h >> 16)) as f32 / u32::MAX as f32
-}
-
 fn between([a, b]: [f32; 2], t: f32) -> f32 {
     a + (b - a) * t
 }
@@ -312,18 +304,18 @@ pub fn rocks(outline: &Outline) -> Vec<Rock> {
         let way = (b - a) / long.max(1e-6);
         while ahead < long {
             let seed = (out.len() as u32 + 1).wrapping_mul(0x85eb_ca6b);
-            let half_m = between(ROCK_HALF_M, unit(seed, 0).powf(1.6));
-            let in_m = between(ROCK_IN_M, unit(seed, 1));
+            let half_m = between(ROCK_HALF_M, unit_f32(seed, 0).powf(1.6));
+            let in_m = between(ROCK_IN_M, unit_f32(seed, 1));
             out.push(Rock {
                 at: a + way * ahead + way.perp() * side * in_m,
                 half_m,
-                top_m: between(ROCK_SHOWS_M, unit(seed, 2)) * half_m.sqrt(),
+                top_m: between(ROCK_SHOWS_M, unit_f32(seed, 2)) * half_m.sqrt(),
                 foot_m: SHORE_SLOPE as f32 * (in_m + 1.2 * half_m).max(0.0) + 0.4,
                 toward: way.perp() * side,
-                yaw: std::f32::consts::TAU * unit(seed, 3),
+                yaw: std::f32::consts::TAU * unit_f32(seed, 3),
                 seed,
             });
-            ahead += ROCK_EVERY_M * (0.6 + 0.8 * unit(seed, 4));
+            ahead += ROCK_EVERY_M * (0.6 + 0.8 * unit_f32(seed, 4));
         }
         ahead -= long;
     }

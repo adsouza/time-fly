@@ -383,10 +383,7 @@ mod tests {
 
     #[test]
     fn bearings_follow_true_north_and_heights_choose_solid_forms() {
-        let basis = RegionFrame {
-            center: geo_to_render(latlon_to_geo(43.64, -79.39)),
-        }
-        .basis();
+        let basis = RegionFrame::at(43.64, -79.39).basis();
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let north = building(&ROW, &basis, key).unwrap().0;
         assert_eq!(north.footprint.half, [15., 8.]);
@@ -439,10 +436,7 @@ mod tests {
             .iter()
             .find(|(_, k)| *k == BuildingUse::ChurchSpire)
             .unwrap();
-        let basis = RegionFrame {
-            center: geo_to_render(latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7)),
-        }
-        .basis();
+        let basis = RegionFrame::at(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7).basis();
         let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
         let row = Wing {
             lat,
@@ -488,10 +482,7 @@ mod tests {
                 .iter()
                 .find(|(_, k)| *k == kind)
                 .unwrap();
-            let basis = RegionFrame {
-                center: geo_to_render(latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7)),
-            }
-            .basis();
+            let basis = RegionFrame::at(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7).basis();
             let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
             let row = Wing { lat, lon, ..ROW };
             let (b, used) = building(&row, &basis, key).unwrap();
@@ -514,10 +505,7 @@ mod tests {
             .iter()
             .find(|(_, k)| *k == BuildingUse::HospitalHelipad)
             .unwrap();
-        let basis = RegionFrame {
-            center: geo_to_render(latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7)),
-        }
-        .basis();
+        let basis = RegionFrame::at(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7).basis();
         let row = Wing {
             lat,
             lon,
@@ -550,10 +538,7 @@ mod tests {
     fn manhattan_rows_carry_rooftop_water_tanks_and_tokyo_rows_do_not() {
         use timefly_core::settlement::architecture::Design;
         let run = |lat: f64, lon: f64, count: i32| {
-            let basis = RegionFrame {
-                center: geo_to_render(latlon_to_geo(lat, lon)),
-            }
-            .basis();
+            let basis = RegionFrame::at(lat, lon).basis();
             let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
             let rows: Vec<Wing> = (0..count)
                 .map(|i| Wing {
@@ -628,10 +613,7 @@ mod tests {
         use timefly_core::settlement::layout::{FORM_HOUSE, MATERIAL_MUD_BRICK};
         let core_lat = 31.9005;
         let core_lon = 54.3685;
-        let basis = RegionFrame {
-            center: geo_to_render(latlon_to_geo(core_lat, core_lon)),
-        }
-        .basis();
+        let basis = RegionFrame::at(core_lat, core_lon).basis();
         let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
         let core_row = Wing {
             lat: (core_lat * 1e7) as i32,
@@ -683,10 +665,7 @@ mod tests {
         use timefly_core::settlement::layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK};
         let core_lat = 30.0457;
         let core_lon = 31.2627;
-        let basis = RegionFrame {
-            center: geo_to_render(latlon_to_geo(core_lat, core_lon)),
-        }
-        .basis();
+        let basis = RegionFrame::at(core_lat, core_lon).basis();
         let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
         let core_row = Wing {
             lat: (core_lat * 1e7) as i32,
@@ -718,10 +697,7 @@ mod tests {
             FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK,
         };
         let check = |lat: f64, lon: f64, expected_mat| {
-            let basis = RegionFrame {
-                center: geo_to_render(latlon_to_geo(lat, lon)),
-            }
-            .basis();
+            let basis = RegionFrame::at(lat, lon).basis();
             let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
             let row = Wing {
                 lat: (lat * 1e7) as i32,

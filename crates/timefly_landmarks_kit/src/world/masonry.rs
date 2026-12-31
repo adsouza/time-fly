@@ -227,6 +227,16 @@ pub fn pishtak(s: &mut Site, [x, z]: [f32; 2], [w, d, h]: [f32; 3], front: f32, 
     }
 }
 
+/// Four walls `t` thick and `h` high round the court `[x, z, l, w]`, on `y0`.
+pub fn court_walls(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], y0: f32, h: f32, t: f32) {
+    let hl = l * 0.5 - t * 0.5;
+    let hw = w * 0.5 - t * 0.5;
+    s.block(c, [x, z - hw, l, t], y0, y0 + h);
+    s.block(c, [x, z + hw, l, t], y0, y0 + h);
+    s.block(c, [x - hl, z, t, w], y0, y0 + h);
+    s.block(c, [x + hl, z, t, w], y0, y0 + h);
+}
+
 pub mod mosques_kit {
     use super::*;
     const CYAN: Colour = [37, 158, 173];

@@ -62,6 +62,7 @@
 pub mod ice;
 
 use std::sync::Arc;
+use timefly_core::ease::smoothstep_f32;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::PrimitiveTopology;
@@ -488,8 +489,8 @@ pub fn field_fade(
     let cy = (camera.y - ground_m).max(0.0);
     let metric = ((dx * dx + cy * cy) + dz * dz).sqrt();
     let along = (dx * dx + dz * dz).sqrt();
-    let seat = 1.0 - smooth(end * (1.0 - field.x), end, metric);
-    seat * (1.0 - smooth(field.y * (1.0 - field.z), field.y, along))
+    let seat = 1.0 - smoothstep_f32(end * (1.0 - field.x), end, metric);
+    seat * (1.0 - smoothstep_f32(field.y * (1.0 - field.z), field.y, along))
 }
 
 /// The drops of spray a collar's mesh holds, [`SPRAY_BURST`] to a burst.
@@ -535,12 +536,6 @@ fn foam_collar_quad() -> [Vec3; 4] {
     ]
 }
 
-/// `smoothstep(e0, e1, x)` as WGSL computes it.
-fn smooth(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// The still pulses: `collar_shape` at these draws its full extent.
 pub const COLLAR_STILL: Vec3 = Vec3::ONE;
 
@@ -559,7 +554,7 @@ pub const COLLAR_STILL: Vec3 = Vec3::ONE;
 /// - A rock just under: a boil 1.5 radii round, 1 radius downstream of it, and a short trail,
 ///   both blooming with `bloom`.
 pub fn collar_shape(p: Vec2, w: f32, wake: f32, pulses: Vec3) -> f32 {
-    let step = smooth;
+    let step = smoothstep_f32;
     let rho = p.length();
     let up = (-p.y / rho.max(1e-3)).clamp(0.0, 1.0);
     let breaks = w > 0.0 && wake > 0.0;
@@ -660,8 +655,8 @@ pub fn wake_lace(p: Vec2, w: f32, wake: f32, foam: f32) -> f32 {
     }
     let inner_arm = 0.8 * w + 0.3 + 0.35 * p.y - (0.6 + 0.25 * p.y);
     let core = (inner_arm - p.x.abs()).clamp(0.0, 1.0);
-    let tail = smooth(0.1, 0.6, p.y / wake);
-    1.0 + (smooth(-0.42, 0.18, foam) - 1.0) * core * tail
+    let tail = smoothstep_f32(0.1, 0.6, p.y / wake);
+    1.0 + (smoothstep_f32(-0.42, 0.18, foam) - 1.0) * core * tail
 }
 
 /// The share of a pixel a collar covers (0 to 1) where its shape is `shape` and its foam

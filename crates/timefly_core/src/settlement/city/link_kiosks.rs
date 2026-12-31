@@ -60,9 +60,7 @@ mod tests {
 
     #[test]
     fn the_kiosks_stand_apart_in_manhattan_from_the_end_of_2015_on() {
-        let times_square = RegionFrame {
-            center: geo_to_render(latlon_to_geo(40.758, -73.9855)),
-        };
+        let times_square = RegionFrame::at(40.758, -73.9855);
         let basis = times_square.basis();
         let count = |year| link_kiosks(&basis, CalendarYear(year)).count();
         assert_eq!([1991, 2014].map(count), [0, 0]);

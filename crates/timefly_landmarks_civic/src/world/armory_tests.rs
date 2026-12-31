@@ -1,6 +1,7 @@
 use super::*;
 use timefly_core::landmarks::armories;
 use timefly_core::landmarks::params::Params;
+use timefly_landmarks_kit::test_models::blocked;
 
 const LODS: [Lod; 3] = [Lod::Full, Lod::Mid, Lod::Far];
 
@@ -12,14 +13,6 @@ fn shipped() -> Vec<(String, Armory)> {
     };
     let rows = armories::parse(armories::shipped_text()).unwrap();
     rows.iter().map(armory).collect()
-}
-
-fn blocked(m: &Model, p: Vec3) -> bool {
-    m.colliders.iter().any(|c| {
-        let d = p - c.centre;
-        let flat = Vec2::from_angle(c.yaw).rotate(d.xz());
-        flat.x.abs() <= c.half.x && d.y.abs() <= c.half.y && flat.y.abs() <= c.half.z
-    })
 }
 
 #[test]

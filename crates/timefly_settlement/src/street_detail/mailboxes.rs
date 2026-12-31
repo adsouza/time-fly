@@ -507,13 +507,6 @@ mod tests {
         share: 1.0,
     };
 
-    fn basis(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
-
     /// The crossings of a grid of streets 90 m apart, `n` each way round `middle`.
     fn town(middle: DVec2, n: i32) -> Vec<DVec2> {
         (-n..=n)
@@ -548,7 +541,7 @@ mod tests {
 
     #[test]
     fn a_square_of_the_city_has_one_at_a_kerb_past_the_bins() {
-        let basis = basis(51.5, -0.1);
+        let basis = RegionFrame::at(51.5, -0.1).basis();
         let town = town(DVec2::ZERO, 6);
         let boxes = put(&basis, &town, &|_| true, LOOK);
         // Some 1,080 m a side: 24 squares and those its edges cut.
@@ -573,7 +566,10 @@ mod tests {
 
     #[test]
     fn they_stand_in_the_same_places_in_a_region_dived_into_elsewhere() {
-        let (here, there) = (basis(51.5, -0.1), basis(51.52, -0.13));
+        let (here, there) = (
+            RegionFrame::at(51.5, -0.1).basis(),
+            RegionFrame::at(51.52, -0.13).basis(),
+        );
         let streets = town(DVec2::ZERO, 4);
         let boxes = put(&here, &streets, &|_| true, LOOK);
         // The same crossings, in the other region's frame.
@@ -592,7 +588,7 @@ mod tests {
 
     #[test]
     fn a_square_on_a_tiles_edge_is_one_tiles_alone() {
-        let basis = basis(40.7, -74.0);
+        let basis = RegionFrame::at(40.7, -74.0).basis();
         let town = town(DVec2::ZERO, 5);
         let whole = put(&basis, &town, &|_| true, LOOK).len();
         let (west, east): (Vec<DVec2>, Vec<DVec2>) = town.iter().partition(|p| p.x < 10.0);
@@ -606,7 +602,7 @@ mod tests {
 
     #[test]
     fn a_district_that_reaches_past_its_tile_has_them_there_too() {
-        let basis = basis(40.7, -74.0);
+        let basis = RegionFrame::at(40.7, -74.0).basis();
         // Streets 90 m apart: no aim is over 64 m from a crossing.
         let town = town(DVec2::ZERO, 5);
         let whole = put(&basis, &town, &|_| true, LOOK);
@@ -621,7 +617,7 @@ mod tests {
 
     #[test]
     fn one_for_other_mail_stands_beside_the_usual_one() {
-        let basis = basis(25.04, 121.56);
+        let basis = RegionFrame::at(25.04, 121.56).basis();
         let look = Mailboxes {
             second: Some(MailPaint::Green),
             ..LOOK
@@ -640,7 +636,7 @@ mod tests {
 
     #[test]
     fn where_lanes_have_no_kerbs_it_stands_against_a_corner_house() {
-        let basis = basis(35.67, 139.76);
+        let basis = RegionFrame::at(35.67, 139.76).basis();
         // Houses along lanes that run west to east.
         let house = |a: DVec2| WallEnd {
             at: a,

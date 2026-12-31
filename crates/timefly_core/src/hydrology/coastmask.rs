@@ -2211,10 +2211,7 @@ mod harbour_tests {
             ("Thames", (51.5008, -0.1216), (51.5055, -0.0754)),
             ("Harlem River", (40.8045, -73.9295), (40.8282, -73.9338)),
         ] {
-            let frame = RegionFrame {
-                center: geo_to_render(latlon_to_geo(to.0, to.1)),
-            }
-            .basis();
+            let frame = RegionFrame::at(to.0, to.1).basis();
             let node = |(lat, lon): (f64, f64)| {
                 let dir = geo_to_render(latlon_to_geo(lat, lon));
                 let (x, z) = frame.dir_to_local(dir).unwrap();
@@ -2248,10 +2245,7 @@ mod harbour_tests {
         use crate::region::frame::RegionFrame;
         use std::collections::VecDeque;
         let texel = 300_000.0 / 1024.0;
-        let frame = RegionFrame {
-            center: geo_to_render(latlon_to_geo(15.500, 73.811)),
-        }
-        .basis();
+        let frame = RegionFrame::at(15.500, 73.811).basis();
         let local = |lat: f64, lon: f64| {
             frame
                 .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))

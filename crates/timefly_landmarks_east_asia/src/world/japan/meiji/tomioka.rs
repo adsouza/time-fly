@@ -62,7 +62,7 @@ fn framed(s: &mut Site, at: [f32; 4], top: f32) {
     if !s.near() {
         return;
     }
-    for wall in Site::sides(at) {
+    for wall in sides(at) {
         let long = (wall[1] - wall[0]).length();
         let n = (long / 3.7).round() as usize;
         let way = (wall[1] - wall[0]) / long;
@@ -86,7 +86,7 @@ fn warehouse(s: &mut Site, at: [f32; 4], side: f32) {
     s.tiled([x, z, l + 2., w + 2.], top, 4.2);
     if s.near() {
         for (lo, hi) in [(LOW + 1.8, LOW + 4.4), (LOW + 7., LOW + 9.4)] {
-            for wall in Site::sides(at) {
+            for wall in sides(at) {
                 let n = ((wall[1] - wall[0]).length() / 3.7).round() as usize;
                 s.openings_in(SHUTTER, wall, n, 1.9, [lo, hi]);
                 s.lifted(PANE, wall, n, 1., [lo + 0.1, hi - 0.1]);
@@ -126,7 +126,7 @@ fn reeling(s: &mut Site) {
     let top = LOW + 7.6;
     framed(s, at, top);
     if s.near() {
-        for wall in Site::sides(at) {
+        for wall in sides(at) {
             let n = ((wall[1] - wall[0]).length() / 3.7).round() as usize;
             s.openings_in(WHITE, wall, n, 3.1, [LOW + 1.4, LOW + 6.6]);
             s.lifted(PANE, wall, 2 * n, 1.36, [LOW + 1.6, LOW + 4.4]);

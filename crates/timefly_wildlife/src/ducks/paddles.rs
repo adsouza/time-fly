@@ -2,6 +2,7 @@
 //! wide, and come forward again with the toes folded together.
 
 use std::f32::consts::TAU;
+use timefly_core::ease::smooth_f32;
 
 use bevy_math::prelude::*;
 use bevy_transform::components::Transform;
@@ -62,11 +63,6 @@ pub(super) fn foot() -> [Builder; 2] {
     [toes, web]
 }
 
-fn ease(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// How a leg is at a moment of its stroke. Its angles are radians forward from straight down.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Stroke {
@@ -82,16 +78,16 @@ impl Stroke {
         let part = part.rem_euclid(1.0);
         let (shank, foot, spread) = if part < PUSH {
             // The web stands across the water and is pushed back through it.
-            let back = ease(part / PUSH);
+            let back = smooth_f32(part / PUSH);
             (0.65 - 1.45 * back, 0.45 - 0.95 * back, 1.0)
         } else {
             // The foot trails, folded, behind the leg that comes forward.
             let on = (part - PUSH) / (1.0 - PUSH);
             let trails = (on * TAU / 2.0).sin();
-            let folded = ease(on / 0.2) * (1.0 - ease((on - 0.8) / 0.2));
+            let folded = smooth_f32(on / 0.2) * (1.0 - smooth_f32((on - 0.8) / 0.2));
             (
-                -0.8 + 1.45 * ease(on),
-                -0.5 + 0.95 * ease(on) - 1.25 * trails,
+                -0.8 + 1.45 * smooth_f32(on),
+                -0.5 + 0.95 * smooth_f32(on) - 1.25 * trails,
                 1.0 - 0.68 * folded,
             )
         };

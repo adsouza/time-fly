@@ -150,21 +150,10 @@ pub fn supports(spec: &RegionSpec, surveyed: Surveyed) -> Vec<Footprint> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        geo::{geo_to_render, latlon_to_geo},
-        region::frame::RegionFrame,
-        settlement::city::in_building_window,
-    };
-
-    fn frame(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
+    use crate::{region::frame::RegionFrame, settlement::city::in_building_window};
 
     fn running_near(lat: f64, lon: f64, year: CalendarYear) -> usize {
-        let basis = frame(lat, lon);
+        let basis = RegionFrame::at(lat, lon).basis();
         running(year, in_building_window)
             .filter(|e| e.flights(&basis, DVec2::ZERO, RANGE).is_some())
             .count()
@@ -186,7 +175,7 @@ mod tests {
             }
             let degrees = |b: &[u8]| f64::from(i32::from_le_bytes(b.try_into().unwrap())) * 1e-7;
             let foot = e.points[0];
-            let basis = frame(degrees(&foot[..4]), degrees(&foot[4..]));
+            let basis = RegionFrame::at(degrees(&foot[..4]), degrees(&foot[4..])).basis();
             let flights = e.flights(&basis, DVec2::ZERO, 1.).unwrap();
             flightless += usize::from(flights.is_empty());
             for [a, b] in flights {

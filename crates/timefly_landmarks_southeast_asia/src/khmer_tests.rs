@@ -1,6 +1,7 @@
 use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
+use timefly_landmarks_kit::test_models::hits;
 
 /// [`super::khmer_temple`] from JSON params, `None` where they don't parse.
 fn khmer_temple(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -18,12 +19,6 @@ fn entry() -> &'static timefly_core::landmarks::table::Entry {
 
 fn params() -> Map<String, Value> {
     entry().stages[0].json()
-}
-
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
 }
 
 #[test]

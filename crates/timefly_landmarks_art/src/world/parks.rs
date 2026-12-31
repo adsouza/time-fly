@@ -1,5 +1,6 @@
 //! Selected gardens and park features, measured around each focal point.
 use super::*;
+pub(super) use timefly_landmarks_kit::world::parks::grove;
 const LEAF: Colour = [50, 107, 68];
 const LIME: Colour = [144, 173, 79];
 const BARK: Colour = [105, 76, 48];
@@ -11,26 +12,6 @@ fn lawn(s: &mut Site, x: f32, z: f32, a: f32, b: f32) {
         .map(|i| Vec2::new(x, z) + radial(i, n) * Vec2::new(a, b))
         .collect();
     s.polygon(GRASS, &outline, 0., 0.72);
-}
-pub(super) fn grove(s: &mut Site, n: usize, at: impl Fn(f32) -> [f32; 2], y: f32, h: f32) {
-    for i in 0..n {
-        let [x, z] = at(i as f32 / n as f32);
-        let a = h * (0.8 + 0.1 * (i * 7 % 5) as f32);
-        if s.near() {
-            s.block(BARK, [x, z, 0.085 * a, 0.085 * a], y, y + a * 0.55);
-        }
-        let r = a * 0.36;
-        s.roundel(
-            [LEAF, LIME, [64, 126, 64]][i % 3],
-            [x, z],
-            &[
-                (r * 0.5, y + a * 0.28),
-                (r, y + a * 0.56),
-                (r * 0.78, y + a * 0.84),
-                (0., y + a),
-            ],
-        );
-    }
 }
 pub(super) fn gardens_by_the_bay(s: &mut Site) {
     lawn(s, 0., 0., 104., 85.);

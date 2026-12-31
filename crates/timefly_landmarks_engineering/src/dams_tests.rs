@@ -2,6 +2,7 @@ use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
 use timefly_core::deep_time::CalendarYear;
+use timefly_landmarks_kit::test_models::hits;
 
 /// [`super::dam`] from JSON params, `None` where they don't parse.
 fn dam(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -24,12 +25,6 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .find(|s| s.from == CalendarYear(year))
         .expect("a stage from that year")
         .json()
-}
-
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
 }
 
 fn bounds(m: &Model) -> (Vec3, Vec3) {

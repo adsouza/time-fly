@@ -59,7 +59,7 @@ const MATCH_STEP_KM: f64 = 5.0;
 const MATCH_FAR_KM: f64 = 12.0;
 
 /// Water this deep (m) or deeper holds the nymph with room all round it
-/// (`flight::dive::ROOMY_DEPTH_M`, which the shell checks it against). It can dive into shallower
+/// (`water::ROOMY_DEPTH_M`, which the shell checks it against). It can dive into shallower
 /// rivers, which are not in the table.
 pub const HOLDS_NYMPH_M: f64 = 1.5;
 

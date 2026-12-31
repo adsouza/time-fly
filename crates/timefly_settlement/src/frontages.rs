@@ -1482,14 +1482,8 @@ mod tests {
     }
     #[test]
     fn mapped_brownstone_keeps_its_extent_and_turns_its_short_side_to_the_street() {
-        use timefly_core::{
-            geo::{geo_to_render, latlon_to_geo},
-            region::frame::RegionFrame,
-        };
-        let basis = RegionFrame {
-            center: geo_to_render(latlon_to_geo(40.667, -73.981)),
-        }
-        .basis();
+        use timefly_core::region::frame::RegionFrame;
+        let basis = RegionFrame::at(40.667, -73.981).basis();
         let mut streets = StreetFrontages::default();
         let lot = OrientedRect {
             centre: [0., 0.],

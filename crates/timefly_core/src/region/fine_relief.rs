@@ -28,6 +28,7 @@
 //!   on all see the canyon. The ridged-steps bake adds it to the 60″ ground too, so the course
 //!   floors that seat the pass's rivers lie on the canyon's bed.
 
+use crate::ease::smoothstep;
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::table_read::{Fault, ReadError, inflated};
 use bevy_math::DVec3;
@@ -138,11 +139,6 @@ fn decode(frame: &[u8], n: usize) -> Result<Vec<i16>, Fault> {
         .iter()
         .map(|&c| i16::from_le_bytes(c))
         .collect())
-}
-
-fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// The decoded boxes.

@@ -10,6 +10,7 @@ use super::aquatic::FOOT_OUT_M;
 use bevy::color::Mix;
 use bevy::prelude::*;
 use std::f32::consts::{PI, TAU};
+use timefly_core::ease::smoothstep_f32;
 use timefly_core::maritime::wildlife::Animal;
 use timefly_core::shore_walk::WalkPose;
 use timefly_landmarks::geometry::{Builder, loft_between, oval, section_through, taper, textured};
@@ -223,11 +224,6 @@ impl Paint {
 const BLACK: Srgba = Srgba::rgb(0.055, 0.048, 0.042);
 const PINK: Srgba = Srgba::rgb(0.55, 0.36, 0.42);
 
-fn ramp(from: f32, to: f32, x: f32) -> f32 {
-    let t = ((x - from) / (to - from)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
-}
-
 /// A number from 0 to 1 for a pair of whole ones.
 fn chance(a: i32, b: i32) -> f32 {
     let h = (a as u32).wrapping_mul(0x9e37_79b9) ^ (b as u32).wrapping_mul(0x85eb_ca6b);
@@ -245,7 +241,7 @@ fn spots([u, v]: [f32; 2], size: [f32; 2], r: f32) -> f32 {
     let du = u - (row + 0.5 + 0.2 * (id(0) - 0.5)) * size[0];
     let dv = v - (file + 0.5 - shift + 0.2 * (id(1) - 0.5)) * size[1];
     let r = r * (0.75 + 0.5 * id(2));
-    1. - ramp(0.65 * r, 1.25 * r, du.hypot(dv))
+    1. - smoothstep_f32(0.65 * r, 1.25 * r, du.hypot(dv))
 }
 
 /// The colour of its body and tail at `p`.
@@ -256,19 +252,20 @@ fn paint(coat: &Paint, p: Vec3) -> LinearRgba {
         return BLACK.into();
     }
     let [turn, down] = round(p);
-    let belly = ramp(0.66, 0.80, turn);
+    let belly = smoothstep_f32(0.66, 0.80, turn);
     let colour = if p.x < JOINTS[0] + 0.06 {
         // Rings down the tail, the pale ones narrower.
         let ring = (0.5 + 0.5 * (TAU * p.x / 0.088).cos()).powi(3);
-        let ring = ramp(0.25, 0.6, ring) * (0.85 - 0.35 * ramp(-0.9, -1.35, p.x));
+        let ring =
+            smoothstep_f32(0.25, 0.6, ring) * (0.85 - 0.35 * smoothstep_f32(-0.9, -1.35, p.x));
         dark.mix(&yellow, ring).mix(&pale, 0.5 * belly)
     } else if p.x < 0.30 {
         let spot = |r| spots([p.x, down], coat.rows, r);
         let ring = spot(coat.spot_m) - 0.8 * spot(coat.hollow * coat.spot_m);
         let back = dark.mix(&yellow, 0.9 * ring);
         // Dark bars come down the flanks over the pale belly.
-        let bar = ramp(0.55, 0.8, 0.5 + 0.5 * (TAU * p.x / coat.rows[0]).cos())
-            * (1. - ramp(coat.bars_to - 0.08, coat.bars_to + 0.09, turn));
+        let bar = smoothstep_f32(0.55, 0.8, 0.5 + 0.5 * (TAU * p.x / coat.rows[0]).cos())
+            * (1. - smoothstep_f32(coat.bars_to - 0.08, coat.bars_to + 0.09, turn));
         back.mix(&pale, belly * (1. - 0.8 * bar))
     } else {
         face(coat, p, turn, down)
@@ -281,25 +278,30 @@ fn paint(coat: &Paint, p: Vec3) -> LinearRgba {
 fn face(coat: &Paint, p: Vec3, turn: f32, down: f32) -> Srgba {
     let (dark, yellow, pale) = (coat.dark, coat.yellow, coat.pale);
     let speckle = spots([p.x, down], [0.022, 0.019], 0.0052);
-    let top = dark.mix(&coat.head, ramp(0.36, 0.46, p.x));
-    let mut colour = top.mix(&yellow, 0.75 * speckle * (1. - ramp(0.47, 0.52, p.x)));
-    let along = ramp(0.33, 0.38, p.x) * (1. - ramp(0.505, 0.52, p.x));
+    let top = dark.mix(&coat.head, smoothstep_f32(0.36, 0.46, p.x));
+    let mut colour = top.mix(
+        &yellow,
+        0.75 * speckle * (1. - smoothstep_f32(0.47, 0.52, p.x)),
+    );
+    let along = smoothstep_f32(0.33, 0.38, p.x) * (1. - smoothstep_f32(0.505, 0.52, p.x));
     let stripe = |from: f32, to: f32| {
         let edge = 0.03;
         coat.mask
             * along
-            * ramp(from - edge, from + edge, turn)
-            * (1. - ramp(to - edge, to + edge, turn))
+            * smoothstep_f32(from - edge, from + edge, turn)
+            * (1. - smoothstep_f32(to - edge, to + edge, turn))
     };
     colour = colour
         .mix(&BLACK, stripe(0.36, 0.52))
         .mix(&yellow, 0.85 * stripe(0.52, 0.64));
-    let lid = 1. - ramp(0.012, 0.024, Vec3::new(p.x, p.y, p.z.abs()).distance(EYE));
+    let lid = 1. - smoothstep_f32(0.012, 0.024, Vec3::new(p.x, p.y, p.z.abs()).distance(EYE));
     colour = colour.mix(&yellow, 0.7 * lid);
-    let snout = ramp(0.535, 0.555, p.x);
-    let band = ramp(0.45, 0.75, 0.5 + 0.5 * (TAU * (p.x - 0.571) / 0.034).cos());
+    let snout = smoothstep_f32(0.535, 0.555, p.x);
+    let band = smoothstep_f32(0.45, 0.75, 0.5 + 0.5 * (TAU * (p.x - 0.571) / 0.034).cos());
     let nose = coat.head.mix(&pale, 0.6).mix(&dark, 0.9 * coat.mask * band);
-    colour.mix(&nose, snout).mix(&pale, ramp(0.62, 0.72, turn))
+    colour
+        .mix(&nose, snout)
+        .mix(&pale, smoothstep_f32(0.62, 0.72, turn))
 }
 
 /// The colour of leg `k` at `p` from its root: dark with small yellow spots, black claws.
@@ -307,8 +309,9 @@ fn paint_leg(coat: &Paint, k: usize, p: Vec3) -> LinearRgba {
     let out = p.z.abs();
     let foot = Vec2::new(p.x, out - FOOT_OUT_M).length();
     let speckle = spots([out, p.x + p.y], [0.025, 0.024], coat.leg_spot_m);
-    let claw = ramp(0.080, 0.088, foot) * f32::from(p.y + LEG_ROOTS[k].y < GROUND_M + 0.02);
-    let fade = 1. - ramp(FOOT_OUT_M - 0.03, FOOT_OUT_M, out);
+    let claw =
+        smoothstep_f32(0.080, 0.088, foot) * f32::from(p.y + LEG_ROOTS[k].y < GROUND_M + 0.02);
+    let fade = 1. - smoothstep_f32(FOOT_OUT_M - 0.03, FOOT_OUT_M, out);
     let colour = coat.dark.mix(&coat.yellow, 0.8 * speckle * fade);
     colour.mix(&BLACK, claw).into()
 }

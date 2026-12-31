@@ -9,6 +9,7 @@ use crate::bitten::SITES;
 use crate::limbs::{Bone, Footing, Limb, Swing};
 use bevy_math::{DVec2, DVec3, Quat, Vec3};
 use std::f64::consts::{PI, TAU};
+pub(super) use timefly_core::ease::smooth;
 
 /// The height (m) of the ground at a place.
 pub type Ground<'a> = dyn Fn(DVec2) -> f64 + 'a;
@@ -484,11 +485,6 @@ impl Figure {
             .find(|(l, _)| l == limb)
             .map_or(Swing::REST, |(_, bones)| bones[bone as usize])
     }
-}
-
-pub(super) fn smooth(t: f64) -> f64 {
-    let t = t.clamp(0., 1.);
-    t * t * (3. - 2. * t)
 }
 
 /// Where the foot of `limb` rests under a body at `at` that faces `heading`.

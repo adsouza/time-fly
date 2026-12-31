@@ -4,7 +4,6 @@
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::dive::Water;
 use timefly_core::flight::years_here::YearsHere;
 use timefly_core::geo::RenderDir;
 use timefly_core::hydrology::open_sea::{SeaMap, shipped_sea};
@@ -13,6 +12,7 @@ use timefly_core::hydrology::same_water::{
 };
 use timefly_core::landmarks::canals::{holds_water, reach_at};
 use timefly_core::region::grid::RegionSpec;
+use timefly_core::water::Water;
 
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::view::{Canals, DrawnRegion, OpenYears};
@@ -20,7 +20,7 @@ use crate::fly_camera::FlyState;
 
 // The tables hold the rivers that are this deep, with room all round the nymph. It dives into
 // smaller ones too ([`in_no_table`]).
-const _: () = assert!(HOLDS_NYMPH_M == timefly_core::flight::dive::ROOMY_DEPTH_M);
+const _: () = assert!(HOLDS_NYMPH_M == timefly_core::water::ROOMY_DEPTH_M);
 
 /// The water is looked up afresh once the nymph has swum this far (m).
 const READ_EVERY_M: f64 = 400.0;
@@ -162,10 +162,11 @@ impl Below<'_> {
 #[cfg(test)]
 mod tests {
     use bevy::ecs::system::RunSystemOnce;
-    use timefly_core::flight::dive::{Column, Dive};
+    use timefly_core::flight::dive::Dive;
     use timefly_core::landmarks::canals::{State, for_region, shipped_courses};
     use timefly_core::landmarks::channels::Channels;
     use timefly_core::terrain::LodSettings;
+    use timefly_core::water::Column;
 
     use super::*;
     use crate::application::dive::WaterHere;

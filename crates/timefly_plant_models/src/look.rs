@@ -5,6 +5,7 @@
 
 use bevy_asset::RenderAssetUsages;
 use bevy_mesh::{Indices, MeshVertexAttribute, PrimitiveTopology};
+use timefly_core::ease::smoothstep_f32;
 
 use crate::prelude::*;
 
@@ -183,16 +184,10 @@ pub fn sway_offset(t_s: f32, seed: u32, weight: f32, amplitude: f32) -> Vec2 {
     Vec2::new(turn.cos(), turn.sin()) * (weight * weight * amplitude * s)
 }
 
-/// `smoothstep(e0, e1, x)` as WGSL computes it.
-fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// How much of foliage shows at `distance_m` from the camera: 0 within the first of
 /// [`FOLIAGE_FADE_M`], 1 past the second, smooth between.
 pub fn foliage_fade(distance_m: f32) -> f32 {
-    smoothstep(FOLIAGE_FADE_M[0], FOLIAGE_FADE_M[1], distance_m)
+    smoothstep_f32(FOLIAGE_FADE_M[0], FOLIAGE_FADE_M[1], distance_m)
 }
 
 /// The near fade band `fade` (`xy`: gone at or nearer than `x` m, whole from `y`; `zw` the
@@ -227,7 +222,7 @@ pub fn view_capsule_fade(p: Vec3, eye: Vec3, fly: Vec3, radius: Vec2, short_m: f
         return 1.0;
     }
     let d = (p - (eye + dir * t.max(0.0))).length();
-    smoothstep(radius.x, radius.y, d)
+    smoothstep_f32(radius.x, radius.y, d)
 }
 
 /// Interleaved gradient noise at the pixel `xy` (fragment coordinates): a dither in [0, 1),
@@ -245,7 +240,7 @@ pub fn card_coverage(uv: Vec2, seed: u32) -> f32 {
     let a = p.y.atan2(p.x);
     let turn = (seed & 255) as f32 / 256.0 * std::f32::consts::TAU;
     let lobes = 0.8 + 0.12 * (5.0 * a + turn).sin() + 0.06 * (9.0 * a + 2.3 * turn).sin();
-    1.0 - smoothstep(0.7 * lobes, lobes, p.length())
+    1.0 - smoothstep_f32(0.7 * lobes, lobes, p.length())
 }
 
 /// How much of a foliage fragment shows before its dither: the card's silhouette on leaf cards
@@ -264,7 +259,7 @@ pub fn foliage_coverage(
     capsule: Vec4,
 ) -> f32 {
     let shape = if card { card_coverage(uv, seed) } else { 1.0 };
-    let near = smoothstep(fade.x, fade.y, (p - eye).length());
+    let near = smoothstep_f32(fade.x, fade.y, (p - eye).length());
     let line = view_capsule_fade(p, eye, capsule.xyz(), fade.zw(), capsule.w);
     shape * near * line * thin_fade
 }
@@ -300,7 +295,7 @@ pub fn plant_samples(
 /// The share of its colour bark, rock or grass shows at mesh height `y` (0 at the base, 1 at
 /// the top): `mix(BASE_SHADE, 1, smoothstep(0, BASE_SHADE_HEIGHT, y))`.
 pub fn base_shade(y: f32) -> f32 {
-    let t = smoothstep(0.0, BASE_SHADE_HEIGHT, y);
+    let t = smoothstep_f32(0.0, BASE_SHADE_HEIGHT, y);
     BASE_SHADE + (1.0 - BASE_SHADE) * t
 }
 

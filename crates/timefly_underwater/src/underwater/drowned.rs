@@ -151,7 +151,8 @@ mod tests {
 
     #[test]
     fn things_change_under_water_and_change_back() {
-        use timefly_core::flight::dive::{Column, Dive, Water};
+        use timefly_core::flight::dive::Dive;
+        use timefly_core::water::{Column, Water};
 
         use crate::application::dive::WaterHere;
 

@@ -1,6 +1,6 @@
 //! The bed round the nymph: what it is made of ([`BedHere`], which the ground's paint reads) and
 //! the pebbles, cobbles and shells that lie on it, laid in tiles as the nymph comes near. The
-//! rules are the core's ([`timefly_core::flight::bed`]).
+//! rules are the core's ([`timefly_core::water::bed`]).
 
 use std::collections::HashMap;
 
@@ -10,13 +10,14 @@ use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3, IVec2};
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use timefly_core::flight::bed::{
-    BedGround, BedStone, StoneSize, bed_ground, patch, stones, tiles_round,
-};
-use timefly_core::flight::dive::{Water, downstream};
+use timefly_core::flight::dive::downstream;
 use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::terrain::LodSettings;
+use timefly_core::water::Water;
+use timefly_core::water::bed::{
+    BedGround, BedStone, StoneSize, bed_ground, patch, stones, tiles_round,
+};
 
 use super::current::is_brisk;
 use super::submerged::{SubmergedMaterial, submerged_material};

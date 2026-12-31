@@ -38,10 +38,7 @@ fn footprint(half: u32, built: impl Fn(u32, u32) -> bool) -> CityFootprint {
         people: 50_000.0,
         people_per_ha: 200.0,
         style: Style::Medieval,
-        frame: crate::region::frame::RegionFrame {
-            center: geo_to_render(latlon_to_geo(0.0, 0.0)),
-        }
-        .basis(),
+        frame: crate::region::frame::RegionFrame::at(0.0, 0.0).basis(),
         seed: 1,
         cell_m: CELL_M,
         half,

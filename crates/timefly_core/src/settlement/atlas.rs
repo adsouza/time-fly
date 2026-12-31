@@ -88,10 +88,7 @@ const TRACED_CELL_M: f64 = 100.0;
 impl From<Traced> for Survey {
     fn from(raw: Traced) -> Self {
         let [lat, lon] = raw.at;
-        let frame = RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis();
+        let frame = RegionFrame::at(lat, lon).basis();
         let reach_m = std::iter::once(&raw.core)
             .chain(&raw.suburbs)
             .flatten()

@@ -9,6 +9,7 @@
 //!
 //! In the berth's axes ([`super`]); a container's place is the middle of its underside.
 
+use crate::ease::smooth_f32;
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use bevy_math::{Vec2, Vec3};
@@ -88,11 +89,6 @@ pub struct Rig {
     pub trailer: Spot,
 }
 
-fn ease(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// How far (0 to 1) something has gone `t` seconds after it set off, when it takes `whole`
 /// seconds and `RAMP` of them to get up to speed, and to slow down.
 fn driven(t: f32, whole: f32) -> f32 {
@@ -141,15 +137,15 @@ impl Swing {
         };
         let across = |a: Vec3, b: Vec3, share: f32| a.lerp(b, share).with_y(self.travel);
         match t {
-            t if t < LIFT => dip(from, down, ease(t / DOWN)),
-            t if t < UP => dip(from, down, 1.0 - ease((t - LIFT) / (UP - LIFT))),
-            t if t < OVER => across(from, truck, ease((t - UP) / (OVER - UP))),
-            t if t < FREE => dip(truck, load, ease((t - OVER) / (LANDED - OVER))),
-            t if t < CLEAR => dip(truck, load, 1.0 - ease((t - FREE) / (CLEAR - FREE))),
+            t if t < LIFT => dip(from, down, smooth_f32(t / DOWN)),
+            t if t < UP => dip(from, down, 1.0 - smooth_f32((t - LIFT) / (UP - LIFT))),
+            t if t < OVER => across(from, truck, smooth_f32((t - UP) / (OVER - UP))),
+            t if t < FREE => dip(truck, load, smooth_f32((t - OVER) / (LANDED - OVER))),
+            t if t < CLEAR => dip(truck, load, 1.0 - smooth_f32((t - FREE) / (CLEAR - FREE))),
             t => across(
                 truck,
                 self.next,
-                ease((t - CLEAR) / (BEAT_S as f32 - CLEAR)),
+                smooth_f32((t - CLEAR) / (BEAT_S as f32 - CLEAR)),
             ),
         }
     }

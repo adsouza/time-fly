@@ -85,7 +85,7 @@ mod tests {
     #[test]
     fn the_nymph_swims_from_a_rio_into_the_grand_canal() {
         use crate::application::dive::Waters;
-        use timefly_core::flight::dive::Water;
+        use timefly_core::water::Water;
 
         let mut grid = crate::terrain::testkit::region(45.4372, 12.3320, 2026, |_, _| 1.25);
         timefly_core::landmarks::canals::grade(std::sync::Arc::make_mut(&mut grid), courses());

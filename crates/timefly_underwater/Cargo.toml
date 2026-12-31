@@ -25,5 +25,6 @@ bytemuck = { version = "1.19", features = ["derive"] }
 tracing = "0.1"
 
 [dev-dependencies]
+timefly_shell = { path = "../timefly_shell", features = ["test-support"] }
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
 timefly_wildlife = { path = "../timefly_wildlife", features = ["test-support"] }

@@ -73,26 +73,6 @@ impl Site<'_> {
         }
     }
 
-    /// A wall from one point to another.
-    pub(in crate::world) fn walling(
-        &mut self,
-        c: Colour,
-        [a, b]: [Vec2; 2],
-        thick: f32,
-        [lo, hi]: [f32; 2],
-    ) {
-        let way = (b - a).normalize_or_zero();
-        let side = way.perp() * 0.5 * thick;
-        let end = way * 0.5 * thick;
-        let ring = [
-            a - end - side,
-            b + end - side,
-            b + end + side,
-            a - end + side,
-        ];
-        self.polygon(c, &ring, lo, hi);
-    }
-
     /// A humped stone bridge from `a` to `b`, `wide` across, over `arches` of which the middle
     /// one is the widest. Its ends stand on `lo`; its back is `rise` higher.
     fn humped_bridge(

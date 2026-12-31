@@ -4070,8 +4070,9 @@ mod chase {
     use crate::application::dive::{Barred, DiveState, RiverFlow};
     use crate::application::view::{CloudDensity, IceFloes, add_cloud_density};
     use crate::navigation::NavPhase;
-    use timefly_core::flight::dive::{Dive, MAX_DEPTH_M};
+    use timefly_core::flight::dive::Dive;
     use timefly_core::terrain::swell::SWELL_TALLEST_M;
+    use timefly_core::water::MAX_DEPTH_M;
 
     /// A sea `depth_m` deep over the whole region, its surface at zero.
     fn sea(depth_m: f32) -> Arc<RegionGrid> {

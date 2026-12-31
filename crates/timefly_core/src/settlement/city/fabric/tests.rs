@@ -869,10 +869,7 @@ fn vijayanagars_field_holds_a_rect_for_each_bazaar_street() {
     use super::temple_town::{BAZAAR_CLEAR_M, BAZAAR_STREETS, COLONNADE_M, colonnades};
     use crate::settlement::field::{SettlementField, SiteCarry};
     let city = vijayanagar();
-    let basis = RegionFrame {
-        center: geo_to_render(latlon_to_geo(15.30, 76.50)),
-    }
-    .basis();
+    let basis = RegionFrame::at(15.30, 76.50).basis();
     let field = SettlementField::new(&basis, &city);
     let rects = field.bazaars();
     assert_eq!(rects.len(), BAZAAR_STREETS.len());

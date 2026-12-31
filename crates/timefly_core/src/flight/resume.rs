@@ -11,6 +11,7 @@
 //! rest, through the cloud to [`DIVE_ALTITUDE_KM`] where the region swaps in under full cover,
 //! takes [`RESUME_FINISH_S`].
 
+use crate::ease::smooth;
 use bevy_math::DVec3;
 
 use super::altitudes::{CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EXPECTED_GEN_S_NATIVE, EXPECTED_GEN_S_WEB};
@@ -64,7 +65,7 @@ pub fn hold_progress(from: GlobeFlight, to: GlobeFlight) -> f64 {
     let (mut a, mut b) = (0.0_f64, 1.0_f64);
     for _ in 0..60 {
         let m = 0.5 * (a + b);
-        if ease01(m) < share {
+        if smooth(m) < share {
             a = m;
         } else {
             b = m;
@@ -126,11 +127,6 @@ pub fn descent_target(dir: DVec3, heading: DVec3) -> GlobeFlight {
     }
 }
 
-fn ease01(t: f64) -> f64 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// The globe's fly `progress` of the way from `from` to `to`: it swings round over the great
 /// circle to `to.dir` by [`RESUME_TURN_SHARE`] of the way, and descends evenly in the logarithm
 /// of its altitude (a steady zoom), both eased. Exactly `to` at 1.
@@ -138,7 +134,7 @@ pub fn descent_pose(from: GlobeFlight, to: GlobeFlight, progress: f64) -> GlobeF
     if progress >= 1.0 {
         return to;
     }
-    let turn = ease01(progress / RESUME_TURN_SHARE);
+    let turn = smooth(progress / RESUME_TURN_SHARE);
     let (a, b) = (from.dir.normalize(), to.dir.normalize());
     let angle = a.angle_between(b);
     let dir = if angle < 1e-9 {
@@ -170,7 +166,7 @@ pub fn descent_pose(from: GlobeFlight, to: GlobeFlight, progress: f64) -> GlobeF
     GlobeFlight {
         dir,
         heading,
-        altitude_km: (hi + (lo - hi) * ease01(progress)).exp(),
+        altitude_km: (hi + (lo - hi) * smooth(progress)).exp(),
     }
 }
 

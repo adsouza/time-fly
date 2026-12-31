@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use timefly_landmarks_kit::test_models::top;
 
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
@@ -31,13 +32,6 @@ fn local_to_model(lx: f32, y: f32, lz: f32) -> Vec3 {
         y,
         DOME_ORIGIN.y + lx * sin + lz * cos,
     )
-}
-
-fn top(m: &Model) -> f32 {
-    m.triangles()
-        .flatten()
-        .map(|p| p.y)
-        .fold(f32::MIN, f32::max)
 }
 
 /// The highest point within `r` m of `(x, z)` across the ground.

@@ -52,7 +52,6 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::render::storage::ShaderBuffer;
 use bytemuck::{Pod, Zeroable};
-use timefly_core::flight::bed::BedGround;
 use timefly_core::geo::RenderDir;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::region::biome::{
@@ -65,6 +64,7 @@ use timefly_core::terrain::river_bank::BankTap;
 use timefly_core::terrain::river_floor::{river_floor_levels, river_surface_levels, shore_levels};
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
+use timefly_core::water::bed::BedGround;
 pub use timefly_materials::terrain::{
     BLOOMS, FLOWER_FIELDS, GROUND_SHADER, GroundPaint, MOUTHS, TERRAIN_PREPASS_SHADER,
     TerrainExtension, TerrainLook, TerrainMaterial, drop_uvs,

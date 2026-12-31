@@ -8,9 +8,9 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec2;
 use timefly_core::flight::chase::orbit_elevation_deg;
 use timefly_core::flight::dive::{
-    Column, Dive, DiveInputs, SURFACE_CLEARANCE_M, Swap, Swim, TIGHTEST, Water, carry,
-    nearest_water, swim, swim_wish, wet_share,
+    Dive, DiveInputs, Swap, Swim, carry, nearest_water, swim, swim_wish, wet_share,
 };
+use timefly_core::water::{Column, SURFACE_CLEARANCE_M, TIGHTEST, Water};
 
 use super::chase::look_up_rig;
 use super::*;

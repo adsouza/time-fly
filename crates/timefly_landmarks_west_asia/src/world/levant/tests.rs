@@ -1,5 +1,6 @@
 use super::*;
 use crate::models::Lod;
+use timefly_landmarks_kit::test_models::blocked;
 
 fn model(site: &str, phase: &str) -> Model {
     crate::world::build(site, Some(phase), None, Lod::Full).unwrap()
@@ -7,15 +8,6 @@ fn model(site: &str, phase: &str) -> Model {
 
 fn top(m: &Model) -> f32 {
     m.triangles().flatten().map(|p| p.y).fold(0., f32::max)
-}
-
-/// Whether `p` is inside something solid.
-fn blocked(m: &Model, p: Vec3) -> bool {
-    m.colliders.iter().any(|c| {
-        let d = p - c.centre;
-        let flat = Vec2::from_angle(c.yaw).rotate(d.xz());
-        flat.x.abs() <= c.half.x && d.y.abs() <= c.half.y && flat.y.abs() <= c.half.z
-    })
 }
 
 #[test]

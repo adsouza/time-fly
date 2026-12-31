@@ -678,3 +678,63 @@ pub fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<crate::
         }
     }
 }
+
+/// The point at `a` round a ring of radius `r`, `y` up.
+pub fn ring_point(r: f32, y: f32, a: f32) -> Vec3 {
+    Vec3::new(r * a.cos(), y, r * a.sin())
+}
+
+/// How finely to divide something at each level of detail.
+pub fn resolution(lod: super::models::Lod, full: usize, mid: usize, far: usize) -> usize {
+    match lod {
+        super::models::Lod::Full => full,
+        super::models::Lod::Mid => mid,
+        super::models::Lod::Far => far,
+    }
+}
+
+/// A solid box round `(x, z)`, from `bottom` to `top`.
+#[allow(clippy::too_many_arguments)] // Three position axes and the measured dimensions.
+pub fn cuboid(
+    m: &mut super::models::Model,
+    col: [u8; 3],
+    x: f32,
+    z: f32,
+    bottom: f32,
+    top: f32,
+    length: f32,
+    width: f32,
+) {
+    solid(
+        m,
+        col,
+        Vec3::new(x, (bottom + top) / 2., z),
+        Vec3::new(length, top - bottom, width),
+    );
+}
+
+/// Cover a horizontal surface using the even-odd intersection rule across its
+/// rings. This preserves open channels and the hollow centre of a mine apron.
+pub fn collide_platform(m: &mut super::models::Model, rings: &[&[Vec2]], y: f32, spacing: f32) {
+    let outer = rings[0];
+    let min = outer.iter().map(|p| p.x).fold(f32::INFINITY, f32::min);
+    let max = outer.iter().map(|p| p.x).fold(f32::NEG_INFINITY, f32::max);
+    let strips = ((max - min) / spacing).ceil().max(1.);
+    let dx = (max - min) / strips;
+    for i in 0..strips as usize {
+        let x = min + (i as f32 + 0.5) * dx;
+        let mut zs = Vec::new();
+        for ring in rings {
+            for j in 0..ring.len() {
+                let (a, b) = (ring[j], ring[(j + 1) % ring.len()]);
+                if (a.x > x) != (b.x > x) {
+                    zs.push(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+                }
+            }
+        }
+        zs.sort_by(f32::total_cmp);
+        for &[a, b] in zs.as_chunks::<2>().0 {
+            m.collide(Vec3::new(x, y - 2., (a + b) / 2.), Vec3::new(dx, 4., b - a));
+        }
+    }
+}

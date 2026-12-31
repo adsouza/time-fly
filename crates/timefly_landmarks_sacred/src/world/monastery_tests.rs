@@ -1,4 +1,5 @@
 use super::*;
+use timefly_landmarks_kit::test_models::blocked;
 
 use timefly_core::landmarks::params::Params;
 
@@ -9,14 +10,6 @@ fn abbey(state: MonasteryState, seed: u32, apse: bool, cloister_north: bool) -> 
         apse,
         cloister_north,
         seed,
-    })
-}
-
-fn blocked(m: &Model, p: Vec3) -> bool {
-    m.colliders.iter().any(|c| {
-        let d = p - c.centre;
-        let flat = Vec2::from_angle(c.yaw).rotate(d.xz());
-        flat.x.abs() <= c.half.x && d.y.abs() <= c.half.y && flat.y.abs() <= c.half.z
     })
 }
 

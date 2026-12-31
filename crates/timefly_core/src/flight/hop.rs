@@ -352,14 +352,11 @@ pub fn velocity_at_edges(pos_m: Vec2, measured_mps: Vec2, wish_mps: Vec2) -> Vec
 mod tests {
     use super::*;
     use crate::flight::altitudes::{EXPECTED_GEN_S_NATIVE, EXPECTED_GEN_S_WEB};
-    use crate::geo::{geo_to_render, latlon_to_geo};
 
     const GEN_S: f32 = EXPECTED_GEN_S_NATIVE as f32;
 
     fn alps() -> RegionFrame {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(46.5, 10.0)),
-        }
+        RegionFrame::at(46.5, 10.0)
     }
 
     /// Unit vectors along each outward direction: east, west, south (+z), north (−z).
@@ -471,9 +468,7 @@ mod tests {
     #[test]
     fn a_hop_lands_well_inside_its_neighbour() {
         for (lat, lon) in [(0.0, 0.0), (46.5, 10.0), (-80.0, 100.0), (88.5, -30.0)] {
-            let frame = RegionFrame {
-                center: geo_to_render(latlon_to_geo(lat, lon)),
-            };
+            let frame = RegionFrame::at(lat, lon);
             let made: MadeRegions = [
                 Vec2::new(-245_000.0, 30_000.0),
                 Vec2::new(60_000.0, 220_000.0),

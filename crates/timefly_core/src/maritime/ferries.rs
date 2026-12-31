@@ -20,6 +20,7 @@
 //! `tools/bakers/bake_ferries.py`, `bake_double_enders.py` and `bake_world_ferries.py` write the
 //! tables; those times come from the test `rewrite_the_ferry_times`.
 
+use crate::ease::smooth;
 use bevy_math::DVec2;
 
 use super::rounds::{Pose, Round};
@@ -409,11 +410,6 @@ fn along(points: &[DVec2], k: usize) -> DVec2 {
     (points[b] - points[a]).normalize_or(DVec2::X)
 }
 
-fn ease(t: f64) -> f64 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// The course from `from` by `then` straight in to a boat's place `to`.
 fn course(from: DVec2, then: &[DVec2], to: &Pose, goes: &Handling) -> Vec<DVec2> {
     let mut points = vec![from];
@@ -425,13 +421,13 @@ fn course(from: DVec2, then: &[DVec2], to: &Pose, goes: &Handling) -> Vec<DVec2>
     let [begins, whole] = goes.lane_from_m;
     // A short way never gets all the way over; it turns back gently halfway.
     let halfway = (last / 2) as f64 * step_m;
-    let lane_m = goes.lane_m * ease((halfway - begins) / (whole - begins));
+    let lane_m = goes.lane_m * smooth((halfway - begins) / (whole - begins));
     let whole = whole.min(halfway).max(begins + step_m);
     let in_lane = (0..=last)
         .map(|k| {
             let left_m = k.min(last - k) as f64 * step_m;
             let right = along(&middle, k).perp();
-            middle[k] + right * lane_m * ease((left_m - begins) / (whole - begins))
+            middle[k] + right * lane_m * smooth((left_m - begins) / (whole - begins))
         })
         .collect::<Vec<_>>();
     stepped(&in_lane, step_m)
@@ -503,12 +499,12 @@ fn passage(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) ->
     let swing = from.heading.angle_to(along(&course, 0));
     let turn_s = (1.5 * swing.abs() / goes.turn_rad_s).max(1.0).ceil();
     let backing = (0..back_s as usize).map(|s| Pose {
-        at_m: from.at_m - from.heading * back_m * ease(s as f64 / back_s),
+        at_m: from.at_m - from.heading * back_m * smooth(s as f64 / back_s),
         heading: from.heading,
     });
     let turning = (0..turn_s as usize).map(|s| Pose {
         at_m: off,
-        heading: DVec2::from_angle(swing * ease(s as f64 / turn_s)).rotate(from.heading),
+        heading: DVec2::from_angle(swing * smooth(s as f64 / turn_s)).rotate(from.heading),
     });
     let sailing = sailed(&course, to, speed_mps, &goes);
     backing.chain(turning).chain(sailing).collect()
@@ -533,7 +529,7 @@ fn along_quays(
     let shift = |a: Pose, b: Pose| {
         let long_s = (a.at_m.distance(b.at_m) / ASIDE_MPS).ceil().max(1.0);
         (0..long_s as usize).map(move |s| Pose {
-            at_m: a.at_m.lerp(b.at_m, ease(s as f64 / long_s)),
+            at_m: a.at_m.lerp(b.at_m, smooth(s as f64 / long_s)),
             ..a
         })
     };
@@ -542,7 +538,7 @@ fn along_quays(
     let swing = off.heading.angle_to(along(&course, 0));
     let turn_s = (1.5 * swing.abs() / goes.turn_rad_s).max(1.0).ceil();
     let turning = (0..turn_s as usize).map(|s| Pose {
-        heading: DVec2::from_angle(swing * ease(s as f64 / turn_s)).rotate(off.heading),
+        heading: DVec2::from_angle(swing * smooth(s as f64 / turn_s)).rotate(off.heading),
         ..off
     });
     let sailing = sailed(&course, near, speed_mps, &goes);

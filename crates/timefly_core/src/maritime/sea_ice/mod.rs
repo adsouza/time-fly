@@ -8,6 +8,7 @@ mod phanda;
 
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
+pub use crate::hash::mix as hash;
 use crate::maritime::lanes::standing_depth_at;
 use crate::region::frame::FrameBasis;
 use crate::region::grid::RegionGrid;
@@ -41,13 +42,6 @@ pub struct Floe {
 /// its youngest and its oldest beyond its end).
 pub fn global_temperature_c(age: YearsBp) -> f64 {
     phanda::temperature(age.myr())
-}
-
-/// A deterministic integer hash.
-pub fn hash(mut n: u32) -> u32 {
-    n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
-    n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
-    n ^ (n >> 16)
 }
 
 // Stylised probabilities per cell. Broad discharge pulses, not measured densities.

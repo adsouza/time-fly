@@ -150,18 +150,11 @@ pub fn supports(spec: &RegionSpec) -> Vec<Footprint> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::{geo_to_render, latlon_to_geo};
+    use crate::geo::latlon_to_geo;
     use crate::region::frame::RegionFrame;
 
     fn line(id: u32) -> Line {
         lines().find(|l| l.id == id).unwrap()
-    }
-
-    fn frame(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
     }
 
     #[test]
@@ -225,8 +218,15 @@ mod tests {
                     !l.runs(CalendarYear(year - 1)) && l.runs(CalendarYear(year)),
                     "{id}"
                 );
-                assert!(l.nearby(&frame(lat, lon), DVec2::ZERO).is_some(), "{id}");
-                assert!(l.nearby(&frame(0., 0.), DVec2::ZERO).is_none());
+                assert!(
+                    l.nearby(&RegionFrame::at(lat, lon).basis(), DVec2::ZERO)
+                        .is_some(),
+                    "{id}"
+                );
+                assert!(
+                    l.nearby(&RegionFrame::at(0., 0.).basis(), DVec2::ZERO)
+                        .is_none()
+                );
             }
         }
     }

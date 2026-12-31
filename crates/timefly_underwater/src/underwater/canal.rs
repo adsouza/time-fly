@@ -528,15 +528,16 @@ mod tests {
     #[test]
     fn a_channel_is_dug_round_the_nymph_and_goes_when_it_surfaces() {
         use bevy::ecs::system::RunSystemOnce;
-        use timefly_core::flight::dive::{Column, Dive, Water};
+        use timefly_core::flight::dive::Dive;
         use timefly_core::landmarks::canals::{State, for_region, shipped_courses};
         use timefly_core::landmarks::channels::Channels;
         use timefly_core::terrain::LodSettings;
+        use timefly_core::water::{Column, Water};
 
         use crate::application::dive::WaterHere;
         use crate::application::flight::FlyState;
 
-        let grid = crate::underwater::scene_tests::region(52.3745, 4.8845, 2026, |_, _| 1.0);
+        let grid = timefly_shell::terrain::testkit::region(52.3745, 4.8845, 2026, |_, _| 1.0);
         let pieces = for_region(shipped_courses(), &grid.spec);
         let channels = Channels::new(&pieces);
         let at = pieces

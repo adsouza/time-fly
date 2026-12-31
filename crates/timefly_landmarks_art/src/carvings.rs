@@ -17,6 +17,7 @@
 //! is the face's foot.
 
 use crate::prelude::*;
+use timefly_core::ease::smoothstep_f32;
 use timefly_core::landmarks::params::monuments::{
     CliffNiches, Facing, Figure as CoreFigure, Robe, SummitHeads,
 };
@@ -657,11 +658,6 @@ const TALUS_BEHIND: f32 = 8.0;
 /// The forest's upper edge (m over the base), wandering 25 m either way.
 const TREELINE_M: f32 = 45.0;
 
-fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 impl Massif {
     /// Bumps in `[-1, 1]`.
     fn bumps(&self, x: f32, z: f32) -> f32 {
@@ -714,7 +710,7 @@ impl Massif {
             .recesses
             .iter()
             .map(|&(hx, half, depth)| {
-                depth * (1.0 - smoothstep(0.6 * half, 1.6 * half, (x - hx).abs()))
+                depth * (1.0 - smoothstep_f32(0.6 * half, 1.6 * half, (x - hx).abs()))
             })
             .fold(0.0, f32::max);
         out * out / (2.0 * BEND_M) - recess
@@ -955,7 +951,7 @@ fn column(ms: &Massif, x: f32, counts: (usize, usize, usize)) -> Vec<f32> {
     let lo = -ms.back;
     let n = n_front + n_face + n_back;
     let even = (0..=n).map(|i| ms.front + (lo - ms.front) * i as f32 / n as f32);
-    let w = 1.0 - smoothstep(ms.face_half + 20.0, ms.face_half + 110.0, x.abs());
+    let w = 1.0 - smoothstep_f32(ms.face_half + 20.0, ms.face_half + 110.0, x.abs());
     if w <= 0.0 {
         return even.collect();
     }

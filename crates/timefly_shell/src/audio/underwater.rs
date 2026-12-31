@@ -10,7 +10,8 @@ use bevy_kira_audio::prelude::{
     AudioChannel, AudioControl, AudioInstance, AudioSource, AudioTween, FilterBuilder,
     FilterHandle, FilterMode, Mix,
 };
-use timefly_core::flight::dive::{Dive, MAX_DEPTH_M};
+use timefly_core::flight::dive::Dive;
+use timefly_core::water::MAX_DEPTH_M;
 
 use super::gestures::{self, GestureBank};
 use super::synth::{self, Gesture};
@@ -216,7 +217,7 @@ mod tests {
     fn the_filters_follow_the_depth_and_let_go_in_the_air() {
         use bevy::ecs::system::RunSystemOnce;
         use bevy_kira_audio::prelude::AudioEffect;
-        use timefly_core::flight::dive::{Column, Water};
+        use timefly_core::water::{Column, Water};
 
         let mut world = World::new();
         let filters = std::array::from_fn(|_| open_air().build_effect().1);

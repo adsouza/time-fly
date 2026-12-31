@@ -11,6 +11,7 @@ use bevy::{
     light::NotShadowCaster,
     prelude::*,
 };
+use timefly_core::hash::mix;
 use timefly_core::{
     discoveries::Find,
     region::grid::RegionGrid,
@@ -1057,12 +1058,6 @@ pub(super) fn pens(
         .enumerate()
         .filter_map(|(i, b)| Some((i, pen_animal(grid, b)?)))
         .collect()
-}
-
-fn mix(mut n: u32) -> u32 {
-    n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
-    n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
-    n ^ (n >> 16)
 }
 
 /// Where an animal stands in its pen: its place (x, z in metres from the pen's centre, along its

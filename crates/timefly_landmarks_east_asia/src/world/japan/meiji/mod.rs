@@ -1,6 +1,7 @@
 //! Japan at work: a silk mill, farmhouses with silkworms in the roof, a church built for sailors,
 //! and the hall that was left standing under the first atomic bomb.
 use super::*;
+use timefly_landmarks_kit::world::east_asia::sides;
 
 mod gassho;
 mod hiroshima;
@@ -39,16 +40,9 @@ impl Site<'_> {
         }
     }
 
-    /// The four walls of `[x, z, l, w]`, each to the right of the way from its first corner.
-    fn sides([x, z, l, w]: [f32; 4]) -> [[Vec2; 2]; 4] {
-        let at = |u: f32, v: f32| Vec2::new(x + 0.5 * u * l, z + 0.5 * v * w);
-        let (a, b, c, d) = (at(-1., -1.), at(1., -1.), at(1., 1.), at(-1., 1.));
-        [[a, b], [b, c], [c, d], [d, a]]
-    }
-
     /// Windows `wide` across, about `gap` apart, on all four walls of a house.
     fn glazed(&mut self, c: Colour, at: [f32; 4], gap: f32, wide: f32, y: [f32; 2]) {
-        for wall in Self::sides(at) {
+        for wall in sides(at) {
             let n = ((wall[1] - wall[0]).length() / gap).round().max(1.) as usize;
             self.openings_in(c, wall, n, wide, y);
         }

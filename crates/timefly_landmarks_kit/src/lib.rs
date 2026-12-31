@@ -27,6 +27,9 @@ pub mod tanks;
 #[cfg(feature = "test-support")]
 #[path = "test_json_tests.rs"]
 pub mod test_json;
+#[cfg(feature = "test-support")]
+#[path = "test_models_tests.rs"]
+pub mod test_models;
 pub mod world;
 
 /// `params` as its variant `$v`, for tests: panics, naming the model, where it is another.

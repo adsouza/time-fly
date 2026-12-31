@@ -1,6 +1,7 @@
 //! Detail noise and the coastline rule (design spec §5.3).
 
 use bevy_math::DVec3;
+pub(super) use timefly_core::ease::smoothstep;
 
 use timefly_core::deep_time::YearsBp;
 use timefly_core::region::coarse::LatticeKey;
@@ -51,11 +52,6 @@ pub(super) fn paleo_height(center: f64, detail: f64, corners: [f64; 4]) -> f64 {
     let lo = low.min(1.0) + detail.min(0.0) * smoothstep(0.0, 1.0, -low);
     let hi = high.max(-1.0) + detail.max(0.0) * smoothstep(0.0, 1.0, high);
     (center + detail).clamp(lo, hi)
-}
-
-pub(super) fn smoothstep(edge0: f64, edge1: f64, x: f64) -> f64 {
-    let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// Detail octaves for a field: from the source spacing down to twice the texel (none when the
