@@ -72,11 +72,14 @@ impl Ledges {
     }
 
     /// `bed` at `m` on `river`, whose water stands `under_m` below its bed, held over the lips
-    /// downstream of it and under the feet upstream.
+    /// downstream of it and under the feet upstream. From the node over a brink it comes down
+    /// evenly to the lip: on the way to the next node, in the gorge below, it would be under the lip
+    /// kilometres before it, in a trench (the Churchill's, 40 m deep, 2026-12-31).
     pub(super) fn hold(&self, path: &PassPath, river: u32, m: f64, bed: f64, under_m: f64) -> f64 {
         self.0.iter().fold(bed, |bed, ledge| {
             if is_above(ledge, path, river, m) {
-                bed.max(ledge.lip_m + under_m)
+                let lip = ledge.lip_m + under_m;
+                bed.max(lip + self.run_in_m(ledge, path, river, m, lip))
             } else if ledge.river == river || ledge.below.contains(&river) {
                 let foot = ledge.foot_m + under_m;
                 bed.clamp(foot - RUN_OUT_GRADE * (ledge.m - m).max(0.0), foot)
@@ -85,6 +88,26 @@ impl Ledges {
             }
         })
     }
+}
+
+impl Ledges {
+    /// How far (m) over a brink's `lip` its river still stands at `m`, coming down from the node
+    /// over it: nothing on another river, or where a brink before it breaks the way.
+    fn run_in_m(&self, ledge: &Ledge, path: &PassPath, river: u32, m: f64, lip: f64) -> f64 {
+        let first = |l: &Ledge| l.river != river || l.m <= ledge.m;
+        if ledge.river != river || !self.0.iter().all(first) {
+            return 0.0;
+        }
+        let from = f64::from(path.node(river).bed_m) - lip;
+        let node = path.m_down(river) + path.len(river);
+        run_in(from, m - ledge.m, node - ledge.m)
+    }
+}
+
+/// How far (m) over a lip a bed stands `off_m` before it, that stood `from_m` over it `over_m`
+/// before.
+fn run_in(from_m: f64, off_m: f64, over_m: f64) -> f64 {
+    from_m.max(0.0) * (off_m / over_m.max(1.0)).clamp(0.0, 1.0)
 }
 
 /// Whether the river at `m` on `river` still has the ledge before it.
@@ -116,6 +139,15 @@ fn nearest_on(course: &[DVec3], at: DVec3) -> Option<(f64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_river_comes_down_evenly_to_a_lip() {
+        assert_eq!(run_in(80.0, 6_000.0, 6_000.0), 80.0, "at the node");
+        assert_eq!(run_in(80.0, 1_500.0, 6_000.0), 20.0, "on the way");
+        assert_eq!(run_in(80.0, 0.0, 6_000.0), 0.0, "at the lip");
+        assert_eq!(run_in(-5.0, 3_000.0, 6_000.0), 0.0, "from under it");
+        assert_eq!(run_in(80.0, 0.0, 0.0), 0.0, "at the node itself");
+    }
 
     #[test]
     fn the_nearest_place_on_a_course_counts_its_steps() {

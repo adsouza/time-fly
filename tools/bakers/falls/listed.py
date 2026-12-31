@@ -22,6 +22,7 @@ RAPID, FALL = 0.02, 0.08  # a river steeper than these runs to its brink, or fal
 ROUND_M, ROUND = 900.0, 16  # `ROUND_M` and `ROUND` in made.rs
 UP_M, LEAST_M = 900.0, 1100.0  # how much of the river the game reworks...
 LEAD_M = 700.0  # ...and how much more of its line it follows out of the patch (`LEAD_M` in made.rs)
+GROUND_M, BESIDE_M = 40.0, 600.0  # how far apart a canyon's heights lie, and how far they go on beside the river
 DOWN_M = 2500.0  # a pool lies no lower than its river does this far on
 
 
@@ -89,6 +90,22 @@ def around(p, ground, leap):
 
 
 @traced
+def country(p, ground, river):
+    """Today's heights over the river's reworked line and past the patch that the game lays there."""
+    P = np.array([p.uv(lo, la) for la, lo in river])
+    far = np.r_[0, np.hypot(*np.diff(P, axis=0).T)].cumsum()
+    P = P[(far > LEAD_M - 50) & (far < far[-1] - LEAD_M + 50)]
+    (west, north), (east, south) = P.min(0) - BESIDE_M, P.max(0) + BESIDE_M
+    (lon, lat), (lon2, lat2) = p.inv.transform(west, -south), p.inv.transform(east, -north)
+    rows, columns = int((south - north) / GROUND_M) + 1, int((east - west) / GROUND_M) + 1
+    lats, lons = np.linspace(lat, lat2, rows), np.linspace(lon, lon2, columns)
+    at = np.array([p.uv(b, a) for a in lats for b in lons])
+    h = sample(p, nd.uniform_filter(ground, 3), at)
+    step = [round((lat2 - lat) / (rows - 1), 8), round((lon2 - lon) / (columns - 1), 8)]
+    return dict(south_west=[round(lat, 5), round(lon, 5)], step_deg=step, columns=columns, heights_m=[round(float(m)) for m in h])
+
+
+@traced
 def line(p, P, q, L):
     """The river's line from UP_M above the first leap to where its valley has come down to the last one's pool."""
     first, last = (int(np.argmin(np.hypot(*(P - np.array(p.uv(l["at"][1], l["at"][0]))).T))) for l in (L[0], L[-1]))
@@ -104,10 +121,13 @@ def listed(row):
     p, P, ground, q = course(row)
     L = leaps(row, p, P, q)
     main = max(L, key=lambda leap: leap["drop_m"])
+    later = {"later": row["later"]} if "later" in row else {}  # what a dam or a power station leaves of it
+    river = line(p, P, q, L)
+    canyon = {"ground": country(p, ground, river)} if row.get("canyon") else {}
     return dict(
-        id=row["id"], name=row["name"], to_age_years=row["to_age_years"], flow_m3s=row["flow_m3s"], width_m=row["width"],
+        id=row["id"], name=row["name"], to_age_years=row["to_age_years"], flow_m3s=row["flow_m3s"], width_m=row["width"], **later,
         sources=f"Height: {row['height']}. Estimated: {row['guess']}. Levels: Copernicus DEM GLO-30.",
-        around_m=around(p, ground, main), leaps=L, line=line(p, P, q, L),
+        around_m=around(p, ground, main), leaps=L, line=river, **canyon,
     )
 
 

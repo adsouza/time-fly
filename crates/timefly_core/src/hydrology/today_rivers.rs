@@ -801,6 +801,10 @@ pub struct PastRiver {
     /// where it leaves runs dry (`"mouth"`, false when absent), as the Yellow River's lower
     /// course to the Bohai did while the river ran to the Yellow Sea.
     pub mouth: bool,
+    /// Whether a detour runs from its own head: it leaves nothing, and today's course above
+    /// where it rejoins runs dry (`"head"`, false when absent), as the Churchill came down over
+    /// its falls until 1971, where today's course is the branch south of them.
+    pub head: bool,
     /// Today's courses of other names that run dry during a detour's span: channels of the
     /// course it bypasses that the river cut later (`"dries"`, none when absent).
     pub dries: Vec<String>,
@@ -820,8 +824,9 @@ fn piece_key(r: &TodayRiver) -> Option<PieceKey> {
 /// How a detour fits one table of today's courses ([`PastRiver::resolve`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct DetourPlan {
-    /// The piece the detour leaves, and its point the course runs to before the detour.
-    pub leaves: (PieceKey, usize),
+    /// The piece the detour leaves, and its point the course runs to before the detour; no
+    /// point for a detour from its own head, which takes the start of the piece it rejoins.
+    pub leaves: (PieceKey, Option<usize>),
     /// The pieces downstream of it that the detour bypasses, left out whole.
     pub bypassed: Vec<PieceKey>,
     /// The piece the detour rejoins (the leaving piece itself where one piece holds both ends),
@@ -893,7 +898,8 @@ impl PastRiver {
     /// piece is the one of the leaving piece's name that starts within [`PIECE_JOIN_DEG`] of
     /// where the last ended, until the piece holding its last point; the pieces between are
     /// bypassed. A detour to its [`mouth`](Self::mouth) rejoins nothing and bypasses every piece
-    /// downstream of the one it leaves. Errors where its ends lie on no piece or the pieces do
+    /// downstream of the one it leaves; one from its [`head`](Self::head) leaves nothing and
+    /// takes the place of its last point's piece down to there. Errors where its ends lie on no piece or the pieces do
     /// not chain to the last.
     pub fn resolve(&self, table: &[TodayRiver]) -> Result<Option<DetourPlan>, ReadError> {
         let pts = &self.river.points;
@@ -905,17 +911,28 @@ impl PastRiver {
         }
         let name = &self.river.name;
         let broken = |what: String| Fault::Mismatch(what).at(format_args!("detour {name}"));
+        let key = |r: &TodayRiver| piece_key(r).expect("a course has points");
+        let rejoined = || {
+            detour_end(table, name, last, |k, _| k > 0)
+                .ok_or_else(|| broken("no piece holds its last point".into()))
+        };
+        if self.head {
+            let (piece, to) = rejoined()?;
+            return Ok(Some(DetourPlan {
+                leaves: (key(piece), None),
+                bypassed: Vec::new(),
+                rejoins: Some((key(piece), to)),
+            }));
+        }
         let (leaves, from) = detour_end(table, name, first, |k, n| k + 1 < n)
             .ok_or_else(|| broken("no piece holds its first point".into()))?;
-        let key = |r: &TodayRiver| piece_key(r).expect("a course has points");
         let rejoin = if self.mouth {
             None
         } else {
-            let to = detour_end(table, name, last, |k, _| k > 0)
-                .ok_or_else(|| broken("no piece holds its last point".into()))?;
+            let to = rejoined()?;
             if std::ptr::eq(to.0, leaves) && to.1 > from {
                 return Ok(Some(DetourPlan {
-                    leaves: (key(leaves), from),
+                    leaves: (key(leaves), Some(from)),
                     bypassed: Vec::new(),
                     rejoins: Some((key(leaves), to.1)),
                 }));
@@ -939,7 +956,7 @@ impl PastRiver {
             match (next, rejoin) {
                 (Some(next), Some((to, k))) if std::ptr::eq(*next, to) => {
                     return Ok(Some(DetourPlan {
-                        leaves: (key(leaves), from),
+                        leaves: (key(leaves), Some(from)),
                         bypassed,
                         rejoins: Some((key(to), k)),
                     }));
@@ -950,7 +967,7 @@ impl PastRiver {
                 }
                 (None, None) => {
                     return Ok(Some(DetourPlan {
-                        leaves: (key(leaves), from),
+                        leaves: (key(leaves), Some(from)),
                         bypassed,
                         rejoins: None,
                     }));
@@ -984,7 +1001,8 @@ impl PastRiver {
         };
         let pts = &self.river.points;
         if key == plan.leaves.0 {
-            let mut out = course.points[..=plan.leaves.1].to_vec();
+            let before = plan.leaves.1.map_or(0, |from| from + 1);
+            let mut out = course.points[..before].to_vec();
             join(&mut out, pts);
             if let Some((_, to)) = plan.rejoins.filter(|r| r.0 == key) {
                 join(&mut out, &course.points[to..]);
@@ -1006,11 +1024,11 @@ fn bce_to_bp(bce: f64) -> YearsBp {
 }
 
 /// Parses `{ "comment", "rivers": [{ "name", "scalerank", "bce": [from, to], "detour": bool,
-/// "mouth": bool, "dries": [name, …], "points": [[lat, lon], …], … }] }`: each course as in
+/// "mouth": bool, "head": bool, "dries": [name, …], "points": [[lat, lon], …], … }] }`: each course as in
 /// today's table, with the calendar years (BCE, `from` the older; a CE year is negative) it
 /// ran, whether it is a detour of today's course (`"detour"`, false when absent), and for a
-/// detour whether it runs to its own mouth (`"mouth"`, false when absent) and the names of
-/// today's courses that run dry meanwhile (`"dries"`, none when absent); a whole course may
+/// detour whether it runs to its own mouth (`"mouth"`, false when absent) or from its own head
+/// (`"head"`, the same) and the names of today's courses that run dry meanwhile (`"dries"`, none when absent); a whole course may
 /// give the share of its parent's water it took (`"share"`, in (0, 1)).
 pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, ReadError> {
     let v: Value = serde_json::from_str(json)?;
@@ -1032,16 +1050,21 @@ fn past_river_from(r: &Value) -> Result<PastRiver, Fault> {
         Value::Bool(b) => Ok(*b),
         _ => Err(Fault::Missing(key)),
     };
-    let (detour, mouth) = (flag("detour")?, flag("mouth")?);
+    let (detour, mouth, head) = (flag("detour")?, flag("mouth")?, flag("head")?);
     let dries = match &r["dries"] {
         Value::Null => Some(Vec::new()),
         Value::Array(a) => a.iter().map(|n| n.as_str().map(str::to_owned)).collect(),
         _ => None,
     }
     .ok_or(Fault::Missing("dries"))?;
-    if !detour && (mouth || !dries.is_empty()) {
+    if !detour && (mouth || head || !dries.is_empty()) {
         return Err(Fault::rule(
-            "only a detour runs to a mouth or dries other courses",
+            "only a detour runs to a mouth, from a head or dries other courses",
+        ));
+    }
+    if mouth && head {
+        return Err(Fault::rule(
+            "a detour with a head and a mouth is a whole course",
         ));
     }
     let share = match &r["share"] {
@@ -1060,6 +1083,7 @@ fn past_river_from(r: &Value) -> Result<PastRiver, Fault> {
         span,
         detour,
         mouth,
+        head,
         dries,
         share,
     })
@@ -2610,7 +2634,8 @@ mod tests {
                 "Mississippi",
                 "Mississippi",
                 "Mississippi",
-                "Shatt al Hillah"
+                "Shatt al Hillah",
+                "Churchill"
             ]
         );
         for hybrid in [false, true] {
@@ -2673,28 +2698,28 @@ mod tests {
             let mut burn = TodayBurn::new(Vec::new(), age);
             std::iter::from_fn(move || burn.next_shipped()).collect::<Vec<_>>()
         };
-        for age in [0.0, 100.0, 169.0] {
-            assert_eq!(courses(YearsBp(age)), shipped_today_rivers());
+        assert_eq!(courses(YearsBp(0.0)), shipped_today_rivers());
+        let changed = |now: &[TodayRiver], from: &[TodayRiver]| -> Vec<String> {
+            assert_eq!(now.len(), from.len());
+            let pairs = now.iter().zip(from).filter(|(a, b)| a != b);
+            pairs.map(|(a, _)| a.name.clone()).collect()
+        };
+        // The Churchill ran over its falls until 1971.
+        for age in [100.0, 169.0] {
+            let modern = courses(YearsBp(age));
+            assert_eq!(changed(&modern, shipped_today_rivers()), ["Churchill"]);
         }
         // In 1776 the Yellow River still ran to the Yellow Sea, the Brahmaputra east of the
         // Madhupur Tract and the Tista south from Jalpaiguri: the hybrid's one course of each
         // turns there, the rest is today's.
         let modern = courses(YearsBp(250.0));
-        assert_eq!(modern.len(), shipped_today_rivers().len());
-        let changed = modern
-            .iter()
-            .zip(shipped_today_rivers())
-            .filter(|(a, b)| a != b)
-            .count();
-        assert_eq!(changed, 3);
+        assert_eq!(changed(&modern, shipped_today_rivers()).len(), 4);
         assert_eq!(modern, era_courses(YearsBp(250.0)));
         let baseline = historical_rivers();
-        assert_eq!(courses(bce_to_bp(-1000.0)), baseline, "1001 CE");
-        assert_eq!(
-            courses(bce_to_bp(-1126.0)),
-            baseline,
-            "1127 CE, before the span"
-        );
+        // 1001 CE, and 1127 CE, before the Yellow River's span.
+        for bce in [-1000.0, -1126.0] {
+            assert_eq!(changed(&courses(bce_to_bp(bce)), baseline), ["Churchill"]);
+        }
         let hash = crate::hydrology::ridged::table_hash(past_table_json());
         assert_eq!(
             crate::hydrology::ridged::historical_ridged_steps().table_hash,
@@ -2728,6 +2753,7 @@ mod tests {
             changed,
             [
                 "Atshan",
+                "Churchill",
                 "Euphrates",
                 "Hindiyah Channel",
                 "Indus",
@@ -2737,6 +2763,58 @@ mod tests {
             ]
         );
         assert_eq!(harappan, era_courses(bce_to_bp(2260.0)));
+    }
+
+    /// Until 1970 the Churchill comes down from its own head over the falls (53.594 N, 64.308 W)
+    /// and takes today's course from the mouth of the southern branch, which has no course of its
+    /// own then; from 1971 on it is today's alone.
+    #[test]
+    fn the_churchill_ran_over_its_falls_until_1970() {
+        let churchill = |year: i32| -> TodayRiver {
+            // Labrador's, down to Goose Bay: Manitoba has a Churchill too.
+            let at_falls = |r: &TodayRiver| {
+                r.name == "Churchill" && r.points.last().is_some_and(|p| p.1 > -61.0)
+            };
+            let courses = era_courses(YearsBp::of_year(year));
+            let mut found: Vec<_> = courses.into_iter().filter(at_falls).collect();
+            assert_eq!(found.len(), 1, "{year}");
+            found.remove(0)
+        };
+        let by = |r: &TodayRiver, at: (f64, f64)| r.points.iter().any(|&p| patch_km(at, p) < 0.5);
+        let (falls, south, below) = ((53.594, -64.308), (53.495, -64.54), (53.52328, -64.17241));
+        let (old, new) = (churchill(1970), churchill(1971));
+        assert!(by(&old, falls) && !by(&old, south) && by(&old, below));
+        assert!(!by(&new, falls) && by(&new, south) && by(&new, below));
+        assert_eq!(old.points.last(), new.points.last());
+        let from = |r: &TodayRiver| {
+            let k = r
+                .points
+                .iter()
+                .position(|p| *p == below)
+                .expect("the meeting");
+            r.points[k..].to_vec()
+        };
+        assert_eq!(from(&old), from(&new));
+    }
+
+    /// A detour from its own head is one, and has no mouth of its own.
+    #[test]
+    fn only_a_detour_that_rejoins_has_a_head() {
+        let row = |flags: &str| {
+            format!(
+                r#"{{"rivers": [{{"name": "A", "scalerank": 6, "bce": [10, 5], {flags}
+                "points": [[1.0, 1.0], [2.0, 2.0]]}}]}}"#
+            )
+        };
+        assert!(parse_past_rivers(&row(r#""detour": true, "head": true,"#)).unwrap()[0].head);
+        assert!(!parse_past_rivers(&row(r#""detour": true,"#)).unwrap()[0].head);
+        for wrong in [
+            r#""head": true,"#,
+            r#""detour": true, "head": true, "mouth": true,"#,
+            r#""detour": true, "head": 1,"#,
+        ] {
+            assert!(parse_past_rivers(&row(wrong)).is_err(), "{wrong}");
+        }
     }
 
     /// Sumer's Euphrates (3500-1720 BCE) leaves today's first piece of the river above Sippar
@@ -3324,7 +3402,7 @@ mod tests {
         let p = parse_past_rivers(json).unwrap().remove(0);
         assert!(p.mouth);
         let plan = p.resolve(&named).unwrap().unwrap();
-        assert_eq!(plan.leaves, ([(0.0, 0.0), (0.0, 2.0)], 1));
+        assert_eq!(plan.leaves, ([(0.0, 0.0), (0.0, 2.0)], Some(1)));
         assert_eq!(plan.rejoins, None);
         let got: Vec<Option<Vec<(f64, f64)>>> = named
             .iter()
@@ -3351,7 +3429,7 @@ mod tests {
             river("", &[(1.0, 1.0), (0.03, 1.0)]),
         ];
         let plan = p.resolve(&unnamed).unwrap().unwrap();
-        assert_eq!(plan.leaves.1, 1);
+        assert_eq!(plan.leaves.1, Some(1));
         assert_eq!(
             p.detoured(&plan, &unnamed[0]).unwrap().points,
             [

@@ -18,5 +18,8 @@
   {"id": "kongou", "name": "Kongou Falls", "at": [[0.2879, 12.5731]], "drops": [56], "width": 300, "flow_m3s": 900, "to_age_years": 26000,
    "height": "56 m and 900 m3/s, Wikipedia, 'List of waterfalls by flow rate'", "guess": "width of the one channel drawn, of the many between the islands"},
   {"id": "kiubo", "name": "Kiubo Falls", "at": [[-9.5164, 27.0384]], "drops": [60], "width": 200, "flow_m3s": 100, "to_age_years": 26000,
-   "height": "60 m, Wikidata; the radar survey has 38 m, which is drawn", "guess": "width and flow"}
+   "height": "60 m, Wikidata; the radar survey has 38 m, which is drawn", "guess": "width and flow"},
+  {"id": "churchill-falls", "name": "Churchill Falls", "at": [[53.5944, -64.3078]], "drops": [75], "width": 70, "flow_m3s": 1000, "to_age_years": 7000, "on_reach": "churchill-falls",
+   "canyon": true, "later": {"year": 1971, "flow_m3s": 6, "width_m": 8},
+   "height": "75 m, and 6 m3/s since the Churchill Falls power station took the river, Wikipedia, 'Churchill Falls'", "guess": "width from the map, and flow before 1971: the station's mean is 1,388 m3/s, part of it from other rivers"}
 ]

@@ -17,7 +17,8 @@
 //! shore (reservoir_water, reservoir_shore_m; a reservoir's or a natural lake's shore box
 //!         over surveyed water in the year gives lake = the nearby lake at its level, unless a higher lake's tap is there;
 //!         then, with a lake, the
-//!         box's survey raises its land over L and sinks its water under it, by the box weight)
+//!         box's survey raises its land over L and sinks its water under it, by the box weight;
+//!         a perched reservoir, held up by dikes, ends at its bank, and past it is no lake)
 //!         a lake of the lake map takes its shore from its outline (outlined_lake): one slope
 //!         through the lake's level at the shore, water over it on the lake's side and no lake
 //!         on its land, whatever its cells hold
@@ -122,7 +123,8 @@ pub(super) fn shore_box_holds(lat: f64, lon: f64) -> bool {
 /// on the survey's land, at least [`RESERVOIR_SHORE_RISE_M`] above the lake, rising by
 /// [`RESERVOIR_SHORE_SLOPE`] of the distance from the shore up to [`RESERVOIR_SHORE_MAX_M`];
 /// in its water, at least a metre under the lake, deepening by the same slope up to
-/// [`DATA_LAKE_MAX_DEPTH_M`]. Blended in by the box's weight. The lake's tap stays: its water
+/// [`DATA_LAKE_MAX_DEPTH_M`]. A perched reservoir's land is raised on its bank alone
+/// ([`reservoir_shores::perched_bank`]). Blended in by the box's weight. The lake's tap stays: its water
 /// shows only where it stands above the ground.
 pub(super) fn reservoir_shore_m(
     dir: RenderDir,
@@ -138,7 +140,11 @@ pub(super) fn reservoir_shore_m(
     let level = f64::from(lake.level_m);
     let surveyed = if d >= 0.0 {
         let rise = (d * RESERVOIR_SHORE_SLOPE).min(RESERVOIR_SHORE_MAX_M);
-        h0.max(level + RESERVOIR_SHORE_RISE_M + rise)
+        let raised = h0.max(level + RESERVOIR_SHORE_RISE_M + rise);
+        match reservoir_shores::perched_bank(lat, lon, lake.level_m) {
+            Some(share) => h0 + share * (raised - h0),
+            None => raised,
+        }
     } else {
         h1.min(level - 1.0 - (-d * RESERVOIR_SHORE_SLOPE).min(DATA_LAKE_MAX_DEPTH_M))
     };
@@ -364,7 +370,7 @@ fn lake_at_level(
 }
 
 /// A lake's tap where a reservoir's or a natural lake's shore box holds surveyed water in
-/// `year_ce` (box weight over a half), for a texel no lake reaches, on a lake's dam, or under a
+/// `year_ce` (box weight over a half) or a perched reservoir's bank, for a texel no lake reaches, on a lake's dam, or under a
 /// lower lake's tap (the caller keeps the higher): the nearest lake
 /// within [`RESERVOIR_WATER_REACH_SPACINGS`] lattice spacings whose level matches a box's
 /// (ties: the lower index), else the lake on one of the box's reservoir's own nodes
@@ -392,7 +398,8 @@ pub(super) fn reservoir_water(
         let Some((fine, weight)) = fine_shore_m(lat, lon, level_m, year) else {
             return;
         };
-        if fine >= 0.0 || weight <= 0.5 {
+        let banked = reservoir_shores::perched_bank(lat, lon, level_m).is_some_and(|b| b > 0.0);
+        if (fine >= 0.0 && !banked) || weight <= 0.5 {
             return;
         }
         if best.is_none_or(|(bd, b)| d < bd || (d == bd && id < b.lake)) {

@@ -205,7 +205,8 @@
 //!   lerps between them, so a river ran in a trench as deep as its falls for kilometres above them.
 //!   At a listed falls ([`timefly_core::falls::made`]) on a segment's course the level stands
 //!   no lower than the lip upstream and no higher than the foot downstream ([`ledges`]), within
-//!   a few segments along the graph, and runs on from the foot no steeper than a rapid. Neither
+//!   a few segments along the graph, comes down evenly to the lip from the node over it, and runs
+//!   on from the foot no steeper than a rapid. Neither
 //!   bound rises downstream, so the river still never does.
 //! Speed (2026-12-21): rapid = smoothstep(RAPID_SLOPE, slope(500 m)); where it is 0 the speed is
 //!   Manning's on slope(H), H = clamp(SPEED_SLOPE_HALF_PER_WIDTH·w, 500 m,
@@ -238,6 +239,9 @@
 //!   cut(d) = level − depth·(1 − (2d / w_eff)²) in the channel (d ≤ w_eff / 2), else
 //!     bank = level + BANK_FREEBOARD_M + VALLEY_WALL_SLOPE·(d − w_eff / 2), blended to h by
 //!     smoothstep(V / 2, V, d); fade = 1 − that blend.
+//!     In a canyon the ground holds already ([`surveyed_reaches::in_canyon`]) the bed is as wide,
+//!     but V = w_eff/2 + CANYON_TEXELS·texel and the bank rises by CANYON_WALL_SLOPE: the walls
+//!     stay the survey's, whatever the river carries.
 //!   h' = min(h, min cut). The hit is the candidate with the largest ribbon w/2 − d (ties:
 //!   lower river, then lower k). Outside every channel, where h' is above the receiving water,
 //!   add max(0, hit.level + freeboard − h') × fade. In a channel on land above the receiving
@@ -404,6 +408,22 @@ fn width_m(q_m3s: f32) -> f64 {
 fn valley_half_width_m(w: f64, texel_m: f64) -> f64 {
     let w_eff = w.max(CHANNEL_MIN_TEXELS * texel_m);
     (VALLEY_HALF_WIDTH_PER_WIDTH * w).max(w_eff / 2.0 + VALLEY_TEXELS * texel_m)
+}
+
+/// How far (texels) past the channel's edge a river in a surveyed canyon cuts into its walls, and
+/// how steeply they rise from it. By the plain rule the Churchill cut Bowdoin Canyon twice as wide
+/// as it is, and filled out again in the year a power station took its water (2026-12-31).
+const CANYON_TEXELS: f64 = 1.0;
+const CANYON_WALL_SLOPE: f64 = 1.5;
+
+/// A channel's valley half-width at a texel size, and how steeply its banks rise.
+fn valley(w: f64, texel_m: f64, canyon: bool) -> (f64, f64) {
+    if canyon {
+        let w_eff = w.max(CHANNEL_MIN_TEXELS * texel_m);
+        (w_eff / 2.0 + CANYON_TEXELS * texel_m, CANYON_WALL_SLOPE)
+    } else {
+        (valley_half_width_m(w, texel_m), VALLEY_WALL_SLOPE)
+    }
 }
 
 /// The width a channel is carved into the texels (m): at least CHANNEL_MIN_TEXELS texels, so
@@ -3503,6 +3523,8 @@ struct SubSeg {
     b: [f64; 2],
     /// A mapped channel draws its water ([`channels`]): it shapes the ground alone.
     channel: bool,
+    /// It runs in a canyon the ground holds ([`surveyed_reaches::in_canyon`]).
+    canyon: bool,
 }
 
 /// A region's refined rivers, queried texel by texel.
@@ -3601,6 +3623,7 @@ impl RegionRivers {
                     a: [la.0, la.1],
                     b: [lb.0, lb.1],
                     channel: seg.channel.contains(&j),
+                    canyon: surveyed_reaches::in_canyon(a.dir),
                 });
             }
         }
@@ -3759,7 +3782,7 @@ impl RegionRivers {
             let (a, b) = self.pair(ss.seg as usize, ss.j);
             let (d, u, travel) = arc_distance(p, a.dir, b.dir);
             let w = 2.0 * f64::from(a.half_width_m);
-            let v = valley_half_width_m(w, texel_m);
+            let (v, wall_slope) = valley(w, texel_m, ss.canyon);
             if d > v {
                 continue;
             }
@@ -3773,7 +3796,7 @@ impl RegionRivers {
                 channel_bed = channel_bed.min(bed);
                 bed
             } else {
-                let bank = level + BANK_FREEBOARD_M + VALLEY_WALL_SLOPE * (d - w_eff / 2.0);
+                let bank = level + BANK_FREEBOARD_M + wall_slope * (d - w_eff / 2.0);
                 bank + (h_m - bank) * blend
             };
             carved = carved.min(cut);
@@ -3904,6 +3927,27 @@ mod tests {
             (a + 2..flat.len() - 1)
                 .any(|b| crossing_at(flat[a], flat[a + 1], flat[b], flat[b + 1]).is_some())
         })
+    }
+
+    /// In a surveyed canyon a river is as wide as anywhere, but digs less far into the walls,
+    /// whatever it carries: three texels across instead of eight.
+    #[test]
+    fn a_river_keeps_a_surveyed_canyons_walls() {
+        let texel_m = 293.0;
+        for w in [20.0, 150.0, 400.0] {
+            let ((plain, bank), (canyon, wall)) =
+                (valley(w, texel_m, false), valley(w, texel_m, true));
+            assert_eq!(plain, valley_half_width_m(w, texel_m));
+            assert!(
+                canyon <= 0.51 * plain && wall > 3.0 * bank,
+                "{w}: {canyon} {plain}"
+            );
+            // Its bed still spans two texels, so that the water shows.
+            assert!(
+                canyon >= w.max(2.0 * texel_m) / 2.0 + texel_m,
+                "{w}: {canyon}"
+            );
+        }
     }
 
     #[test]

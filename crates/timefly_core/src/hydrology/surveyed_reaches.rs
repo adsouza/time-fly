@@ -73,6 +73,10 @@ pub struct Reach {
     /// says otherwise, for a course mapped only partway to its mouth (the Qinhuai at Nanjing).
     #[serde(default = "splice_reach_m")]
     pub splice_reach_m: f64,
+    /// Whether it runs in a canyon whose walls the ground itself holds, from a fine relief box
+    /// ([`crate::region::fine_relief`]): the river cuts no valley of its own there ([`in_canyon`]).
+    #[serde(default)]
+    pub canyon: bool,
 }
 
 fn splice_reach_m() -> f64 {
@@ -134,7 +138,7 @@ impl Reach {
     }
 }
 
-/// Parses `{ "comment", "reaches": [{ "id", "name", "bbox", "source", "splice_reach_m"?,
+/// Parses `{ "comment", "reaches": [{ "id", "name", "bbox", "source", "splice_reach_m"?, "canyon"?,
 /// "points" }] }`.
 pub fn parse(json: &str) -> Result<Vec<Reach>, ReadError> {
     let t: Table = serde_json::from_str(json)?;
@@ -206,6 +210,7 @@ fn reaches_of(gorge: &Gorge) -> Vec<Reach> {
                 source: gorge.source.clone(),
                 points,
                 splice_reach_m: GORGE_SPLICE_REACH_M,
+                canyon: false,
             }
         })
         .collect()
@@ -218,6 +223,13 @@ fn reaches_of(gorge: &Gorge) -> Vec<Reach> {
 pub fn holds(d: DVec3) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d)));
     all().any(|r| r.near_line(lat, lon, HOLD_M))
+}
+
+/// Whether render direction `d` lies within [`HOLD_M`] of a reach marked as a canyon.
+pub fn in_canyon(d: DVec3) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d)));
+    let mut canyons = shipped().iter().filter(|r| r.canyon);
+    canyons.any(|r| r.near_line(lat, lon, HOLD_M))
 }
 
 /// How far (m) past [`HOLD_M`] from a reach a river winds as freely as anywhere.
@@ -332,6 +344,7 @@ mod tests {
             source: "test".into(),
             points: vec![[48.0, 2.1], [48.1, 2.15], [48.2, 2.1]],
             splice_reach_m: SPLICE_REACH_M,
+            canyon: false,
         }
     }
 
@@ -363,6 +376,23 @@ mod tests {
         assert_eq!(winds(38.6246, -90.1802), 0.0);
         assert!((0.2..0.8).contains(&winds(38.6903, -90.1863)));
         assert_eq!(winds(35.15, -90.07), 1.0);
+    }
+
+    /// Bowdoin Canyon under Churchill Falls is marked as one, from the brink down; the river over
+    /// the falls, and Paris, are not. Each canyon's ground has its box of fine relief.
+    #[test]
+    fn a_canyon_is_held_by_the_ground() {
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon)).0;
+        assert!(in_canyon(at(53.59271, -64.27310)) || in_canyon(at(53.5591, -64.2736)));
+        assert!(!in_canyon(at(53.6224, -64.3535)), "over the falls");
+        assert!(!in_canyon(at(48.8590, 2.2925)), "Paris");
+        let relief = crate::region::fine_relief::shipped();
+        for r in shipped().iter().filter(|r| r.canyon) {
+            // The Unknown River's reach starts on the plateau, short of its gorge.
+            let held = |&&[lat, lon]: &&[f64; 2]| relief.boxes.iter().any(|b| b.holds(lat, lon));
+            let share = r.points.iter().filter(held).count() as f64 / r.points.len() as f64;
+            assert!(share > 0.8, "{}: {share}", r.id);
+        }
     }
 
     #[test]

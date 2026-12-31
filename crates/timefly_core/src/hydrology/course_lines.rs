@@ -407,8 +407,8 @@ mod tests {
     }
 
     /// At Harappa's age the lines follow the era's courses: the old Ravi's bed by Harappa, the
-    /// Hakra, the Nile's Pelusiac and Canopic branches, the Tigris's Gharraf branch and the
-    /// Mississippi's Teche course; today's lines and the present day's have none of them.
+    /// Hakra, the Nile's Pelusiac and Canopic branches, the Tigris's Gharraf branch, the
+    /// Mississippi's Teche course and the Churchill over its falls; today's lines and the present day's have none of them.
     #[test]
     fn the_eras_lines_follow_its_past_courses() {
         use crate::hydrology::today_rivers::past_rivers_at;
@@ -420,7 +420,7 @@ mod tests {
             shipped_course_lines()
         ));
         let mut past: Vec<_> = past_rivers_at(age).collect();
-        assert_eq!(past.len(), 9);
+        assert_eq!(past.len(), 10);
         for p in past.drain(..) {
             let pts = &p.river.points;
             let (a, b) = (pts[2], pts[pts.len() - 3]);
@@ -438,19 +438,24 @@ mod tests {
     }
 
     /// In 1776 the modern hybrid's lines follow the Yellow River's course to the Yellow Sea
-    /// past Xuzhou; from 1857 they are today's.
+    /// past Xuzhou; from 1857 they are today's there, and from 1971 everywhere.
     #[test]
     fn the_hybrids_lines_follow_its_past_courses() {
         let lines = course_lines_at(YearsBp(250.0));
         assert!(!std::ptr::eq(&*lines, shipped_course_lines()));
         assert!(std::ptr::eq(
-            &*course_lines_at(YearsBp(169.0)),
+            &*course_lines_at(YearsBp::of_year(1971)),
             shipped_course_lines()
         ));
         // Two points of the bed, above and below Xuzhou.
         let (a, b) = (dir(34.361, 116.964), dir(34.2, 117.316));
         assert!(lines.between(a, b).is_some());
-        assert!(shipped_course_lines().between(a, b).is_none());
+        for later in [
+            course_lines_at(YearsBp(169.0)),
+            course_lines_at(YearsBp(0.0)),
+        ] {
+            assert!(later.between(a, b).is_none());
+        }
     }
 
     /// The era lines kept are the last two asked for: one asked for again is kept, not built,

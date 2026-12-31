@@ -6044,35 +6044,43 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
 /// The finished region today round `centre`, one of the owner's bug shots', with the
 /// game's own seed, water and climate.
 fn region_today(centre: [f64; 3]) -> (timefly_core::region::grid::RegionGrid, RegionFrame) {
+    region_ago(centre, 0.0)
+}
+
+/// [`region_today`] so many years ago, few enough for today's climate grid.
+fn region_ago(
+    centre: [f64; 3],
+    years: f64,
+) -> (timefly_core::region::grid::RegionGrid, RegionFrame) {
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_worldgen::generate::{RegionPrep, finalize_grid, river_tile_margin_m};
 
-    let years = YearsBp(0.0);
-    let h = past_pass(0.0, true);
+    let age = years / 1e6;
+    let h = past_pass(years / 1000.0, true);
     let climate = baked_region_climate(0.0);
     let globe = data().join("globe");
     let b = bake(&globe);
     let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
-    for i in frames_needed(&b.timeline, 0.0) {
+    for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
     let centre = RenderDir(bevy_math::DVec3::from_array(centre).normalize());
     let frame = RegionFrame { center: centre };
     let empty = TileSet::new();
-    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0.0, |i| {
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
     .unwrap();
     let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
     let tiles = probe_tiles().load(&needed);
-    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0.0, |i| {
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
     .unwrap();
     let spec = RegionSpec {
         seed: 2132672514,
-        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, 0.0),
-        ..RegionSpec::new(centre, years, 0)
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
+        ..RegionSpec::new(centre, YearsBp(years), 0)
     };
     let mut grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
         .finish()
@@ -7167,9 +7175,16 @@ fn lakes_are_drawn_along_their_mapped_shores() {
     }
 }
 
-/// The ten listed falls (2026-12-31), which a region makes from its own ground and river.
+/// The listed falls (2026-12-31), which a region makes from its own ground and river.
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn listed_falls_stand_in_their_rivers() {
     listed_falls::check(region_today);
+}
+
+/// Churchill Falls in 1950, before the power station: the whole river comes over it.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn churchill_falls_stands_in_its_river_before_the_power_station() {
+    listed_falls::check_before(1950, region_ago);
 }
