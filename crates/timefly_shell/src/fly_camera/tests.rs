@@ -4034,7 +4034,7 @@ mod chase {
 
     // Diving under the water and swimming there ([`super::super::swim`]).
 
-    use crate::application::dive::{Barred, DiveState};
+    use crate::application::dive::{Barred, DiveState, RiverFlow};
     use crate::application::view::{CloudDensity, IceFloes, add_cloud_density};
     use crate::navigation::NavPhase;
     use timefly_core::flight::dive::{Dive, MAX_DEPTH_M};
@@ -4575,6 +4575,56 @@ mod chase {
         assert_eq!(lift_over_swell_m(&deep, at(5.0)), 0.0);
         assert_eq!(lift_over_swell_m(&deep, at(-0.4)), 0.0);
         assert_eq!(lift_over_swell_m(&sea(1.0), at(0.5)), 0.0);
+    }
+
+    #[test]
+    fn a_river_carries_a_nymph_that_only_looks_on() {
+        let mut app = dive_app(&sea(30.0));
+        hold(&mut app, DOWN, 3.0);
+        assert!(app.world().resource::<DiveState>().submerged());
+        let rested = |app: &mut App| {
+            let from = app.world().resource::<FlyState>().pos_m;
+            hold(app, Hold::default(), 4.0);
+            app.world().resource::<FlyState>().pos_m - from
+        };
+        assert!(rested(&mut app).length() < 0.5);
+        app.insert_resource(RiverFlow(Vec2::new(3.0, -1.0)));
+        let moved = rested(&mut app);
+        assert!((moved.x - 12.0).abs() < 0.2, "{moved}");
+        assert!((moved.z + 4.0).abs() < 0.2, "{moved}");
+    }
+
+    /// The current sweeps it to the brink of a waterfall and holds it there, and says so.
+    #[test]
+    fn a_river_holds_the_nymph_at_its_fall() {
+        use crate::application::dive::Waters;
+        use crate::application::placement::FlyPlacements;
+        use timefly_core::region::falls_ground::test_falls;
+
+        let mut grid = grid(|_, _| 100.0);
+        Arc::get_mut(&mut grid)
+            .unwrap()
+            .inner
+            .set_falls(test_falls(0.0, 0.0));
+        let waters = Waters::new(&grid, None, bevy::math::DVec2::ZERO);
+        let level = |p| waters.swum(p).map(|w| w.level_m);
+        // On the river's middle line, above the brink that lies across the middle of the falls.
+        let falls = &grid.inner.falls().patches()[0];
+        let [x, _, z] = falls.local([-60.0, 0.0, 0.0]);
+        let from = bevy::math::DVec2::new(x.into(), z.into());
+        let flow = 5.0 * Vec2::from_array(falls.turned([1.0, 0.0]));
+        let top = level(from).unwrap();
+        let mut app = dive_app(&grid);
+        let y = waters.column(from).unwrap().ceiling_m() - 0.2;
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(from.x, y, from.y);
+        app.insert_resource(FlyPlacements::fixture(1))
+            .insert_resource(RiverFlow(flow));
+        hold(&mut app, Hold::default(), 90.0);
+        let state = *app.world().resource::<DiveState>();
+        let at = app.world().resource::<FlyState>().pos_m.xz();
+        assert!(at.distance(from) > 3.0, "{from} {at}");
+        assert_eq!(state.barred, Some(Barred::Fall));
+        assert!(state.submerged() && (level(at).unwrap() - top).abs() < 2.0);
     }
 
     /// A link shared from under the water opens there, not in the air on the sea floor.

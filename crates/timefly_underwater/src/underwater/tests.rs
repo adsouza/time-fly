@@ -454,6 +454,49 @@ fn the_bed_is_laid_round_the_nymph() {
     assert_eq!(app.world().resource::<BedHere>().0, None);
 }
 
+/// The river the nymph sees run past is the one that carries it, and none does in the air.
+#[test]
+fn the_river_round_the_nymph_is_the_one_that_carries_it() {
+    use crate::application::dive::RiverFlow;
+    use crate::application::flight::FlyState;
+    use crate::application::view::DrawnRegion;
+    use timefly_core::region::grid::encode_river;
+    use timefly_core::terrain::LodSettings;
+
+    let mut grid = region();
+    let fields = Arc::get_mut(&mut grid).unwrap();
+    for field in [&mut fields.inner, &mut fields.apron] {
+        field.river_mut().fill(encode_river(60.0, 3.0, 1.0, 0.0));
+    }
+    let mut app = app();
+    let world = app.world_mut();
+    let camera = world.spawn_empty().id();
+    world.insert_resource(DrawnRegion {
+        grid,
+        camera,
+        settings: LodSettings::region(),
+        holds_cloud: false,
+    });
+    world.insert_resource(FlyState {
+        pos_m: DVec3::new(0.0, -5.0, 0.0),
+        ..default()
+    });
+    *world.resource_mut::<DiveState>() = DiveState {
+        dive: Dive::Under { held_s: 0.0 },
+        water: Some(at_depth(Water::River { half_width_m: 50.0 }, 5.0)),
+        ..default()
+    };
+    app.update();
+    let world = app.world_mut();
+    let carries = world.resource::<RiverFlow>().0;
+    // Region +z is south.
+    assert!(carries.abs_diff_eq(Vec2::new(3.0, -1.0), 0.01), "{carries}");
+    assert_eq!(carries, world.resource::<Current>().flow_mps);
+    *world.resource_mut::<DiveState>() = DiveState::default();
+    app.update();
+    assert_eq!(app.world().resource::<RiverFlow>().0, Vec2::ZERO);
+}
+
 /// `bed.wesl` and `daylight.wesl` keep to the core's rules and the region's sun.
 #[test]
 fn the_bed_shader_mirrors_the_rules() {
