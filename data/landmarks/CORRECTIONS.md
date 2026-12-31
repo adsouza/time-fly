@@ -2949,6 +2949,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The rock is a guess and stands over the real hill. The figure and the flute are larger than they are, and really in a museum.
 * One cave stands for the six.
 
+### Bremen Town Hall (rank 1727)
+
+* The first arcade, the heights and the colours are guesses, and there are fewer statues on the gables than there should be.
+* The Roland stands in front of the hall for both of them. His shield has no writing on it.
+
+### Holsten Gate, Lübeck (rank 1728)
+
+* The gate toward the field had a gable of its own that nobody drew well. Its shape is a guess, and so is the size of the outer gate.
+* One gate stands for the whole old town, whose houses come from the survey. The towers don't lean.
+
+### Old Market, Stralsund (rank 1729)
+
+* The town hall and St Nicholas stand for both towns of the site, Stralsund and Wismar.
+* 1400 and 1750 are years within the periods the sources give. The spires that burnt in 1662 are guesses.
+
+### St Michael's, Hildesheim (rank 1730)
+
+* The church stands for both of the site's churches; the cathedral isn't modelled.
+* The painted ceiling is far simpler than the real one, and which walls stood in 1945 is a guess. The fly can't go in.
+
+### Chilehaus, Hamburg (rank 1731)
+
+* It stands for the whole office quarter. The windows are fewer than 2,800, and the condor is larger than life.
+
+### Schwerin Castle (rank 1732)
+
+* It stands for the whole residence, theatre and all. The castle of 1563 is drawn from what is left of it.
+* The bridge and the gardens on the lake aren't modelled.
+
+### Hedeby (rank 1733)
+
+* The town is a small piece of the real one, and its houses' places are guesses but for the seven that were dug up and built again.
+* The rampart and the Danevirke aren't modelled. The harbour's water isn't either: the boat lies on the ground.
+
+### Corvey Abbey (rank 1734)
+
+* The front of 885 had something tall in its middle. Its shape here is a guess.
+* The hall upstairs, with its painted Odysseus, can't be entered.
+
+### Castle Hill, Quedlinburg (rank 1735)
+
+* The hill's walls are the model's own, for the height map has the rock too smooth. The first west front is a guess, for it wasn't finished until the 19th century.
+* The timbered houses of the town come from the survey, without their timbers.
+
+### Rammelsberg Ore Mill, Goslar (rank 1736)
+
+* The mill stands for the mine, the old town of Goslar and the ponds of the Upper Harz. Its steps are fewer than the real ones, and its hillside is the model's own.
+
+### Fagus Factory, Alfeld (rank 1737)
+
+* How long the first building of 1911 was is a guess. The halls behind the glass front are simpler than the real ones.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

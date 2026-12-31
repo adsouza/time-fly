@@ -123,7 +123,8 @@ def dem_at(dem_dir, lats, lons):
             in_y = (ys >= lat * 3600) & (ys < (lat + 1) * 3600)
             in_x = (xs >= lon * 3600) & (xs < (lon + 1) * 3600)
             ty = ((lat + 1) * 3600 - ys[in_y]) * DEM_PER_ARCSEC
-            tx = (xs[in_x] - lon * 3600) * DEM_PER_ARCSEC
+            # Tiles from 50 degrees on hold fewer columns to a degree.
+            tx = (xs[in_x] - lon * 3600) * tile.shape[1] // 3600
             ty = np.clip(ty, 0, tile.shape[0] - 1)
             tx = np.clip(tx, 0, tile.shape[1] - 1)
             out[np.ix_(np.flatnonzero(in_y), np.flatnonzero(in_x))] = tile[np.ix_(ty, tx)]
