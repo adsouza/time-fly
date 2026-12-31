@@ -3425,6 +3425,16 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The hills round the valley are 160 rounded knobs fitted to the Copernicus 30 m survey, raised to stand on the game's own ground, which is some 50 m too high there. The game's coarse map drew the valley nearly flat.
 * OpenStreetMap maps the whole valley as a cemetery. The game paints a cemetery as a lawn with rows of headstones, so it leaves that one out.
 
+### Tomb of Tutankhamun, Valley of the Kings (rank 2260)
+
+* The rooms' sizes, the sixteen steps and the way the tomb faces follow the Theban Mapping Project. How steep the stairs and the corridor are is a guess.
+* It is open from 1323 BCE, when he was buried, though the real door was walled up at once. It is gone from 1145 BCE, about when workmen built their huts over it. No stop of the slider falls between the two.
+* From 1922 to 1932 it is shown as Carter first saw it. The clearing took ten years, so at the 1929 stop most of the goods were in truth already in Cairo.
+* Some 60 things stand for the more than 5,000. The four gold shrines that filled the painted room, one inside another, are left out so that there is room to fly round the coffin. The painted wall between the antechamber and that room is left out too, as Carter had to take it down.
+* The pictures are drawn anew after who stands where on each wall. The signs beside them are set phrases, not the texts. The brown spots of mold on the walls are left out.
+* The court before the door, the lamps, today's boards and rail, and where each thing lies in its room are guesses.
+* The hills are fitted as those round Nefertari's tomb are.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

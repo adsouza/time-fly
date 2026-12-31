@@ -21,6 +21,7 @@ const SMALL_M: f32 = 2.2;
 /// How deep the middle of the burial hall lies under its floor.
 const SUNK_M: f32 = 0.4;
 
+const SKIN: Skin = [PLASTER, NIGHT_BLUE];
 const DOOR_WOOD: Colour = [122, 82, 48];
 const GRANITE: Colour = [176, 116, 98];
 const GOLD: Colour = [214, 170, 74];
@@ -144,10 +145,7 @@ enum Age {
     Shown,
 }
 
-pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
-    if id != ID {
-        return None;
-    }
+pub(super) fn build(s: &mut Site) -> Option<()> {
     let age = match s.phase? {
         "new" => Age::New,
         "found" => Age::Found,
@@ -159,15 +157,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     if !s.full() {
         return Some(());
     }
-    let gate = [[-0.825, 0.825, landing().hi.y]];
-    s.0.m
-        .hang_doors(DOOR_WOOD, false, &gate, [FRONT_X + 0.4, 1.], FLOOR_M);
-    s.0.m.dusk = Some(Dusk {
-        mouth: Vec3::X * (START_X + 0.6),
-        inward: Vec3::X,
-        fade_m: 2.4,
-    });
-    s.0.m.tomb = true;
+    dress(s, DOOR_WOOD, &landing());
     rooms(s);
     mine().collide(&mut s.0.m);
     for [lo, hi] in pillars() {
@@ -186,12 +176,13 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 
 /// The rock's faces: the two levels, and the ways down to them.
 fn rooms(s: &mut Site) {
-    way_down(s, &landing(), 0, &[]);
-    way_down(s, &steps(), 18, &[(19.3, first_door())]);
+    way_down(s, &landing(), 0, SKIN, &[]);
+    way_down(s, &steps(), 18, SKIN, &[(19.3, first_door())]);
     way_down(
         s,
         &descent(),
         18,
+        SKIN,
         &[(26.3, second_door()), (33.8, hall_door())],
     );
     let mut up = vec![first_door(), antechamber(), side_room(), second_door()];
@@ -202,7 +193,7 @@ fn rooms(s: &mut Site) {
         Vec3::new(19.3, UPPER_M - 0.5, -3.5),
         Vec3::new(26.3, UPPER_M + UPPER_HIGH_M + 0.5, 9.6),
     ];
-    hew(s, block, &up);
+    hew(s, block, &up, SKIN);
     // The burial hall is the ways between its pillars, along it and across it.
     let h = hall();
     let mut low: Vec<Hall> = [[h.lo.z, -0.85], [0.15, 2.35], [3.35, h.hi.z]]
@@ -224,7 +215,7 @@ fn rooms(s: &mut Site) {
         Vec3::new(33.8, LOWER_M - 1., -6.65),
         Vec3::new(48.8, LOWER_M + HALL_HIGH_M + 0.5, 9.15),
     ];
-    hew(s, block, &low);
+    hew(s, block, &low, SKIN);
     // Two low steps down to where the coffin stood, at each end.
     for (x, step) in [(37.4, 0.3), (42.3, 0.3)] {
         s.block(

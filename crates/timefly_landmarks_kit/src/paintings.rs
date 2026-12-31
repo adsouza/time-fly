@@ -15,7 +15,7 @@ use super::models::Model;
 
 /// Every picture the models hang: the files `landmarks/paintings/<name>.fresco.jpg` of the
 /// shell's assets, each with its source and licence in `data/landmarks/paintings.json`.
-pub const PICTURES: [&str; 110] = [
+pub const PICTURES: [&str; 114] = [
     "sistine-ceiling",
     "sistine-judgment",
     "sistine-moses-1",
@@ -126,6 +126,10 @@ pub const PICTURES: [&str; 110] = [
     "nefertari-praise",
     "nefertari-bench",
     "nefertari-stars",
+    "tutankhamun-north",
+    "tutankhamun-south",
+    "tutankhamun-east",
+    "tutankhamun-west",
 ];
 
 /// How far (m) a painting stands out from its wall, to win the depth test against it.

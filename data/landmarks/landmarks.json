@@ -51391,6 +51391,291 @@
       ]
     },
     {
+      "id": "tutankhamun-tomb",
+      "outside_city": true,
+      "group": "tutankhamun-tomb",
+      "rank": 2260,
+      "name": "Tomb of Tutankhamun",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.740194,
+        32.601389
+      ],
+      "yaw_deg": 271.7,
+      "footprint": {
+        "rect": [
+          18,
+          15
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 30
+      },
+      "relief": {
+        "knobs_m": [
+          [0, 0, 100, 1100],
+          [-500, -400, 479.9, 350],
+          [-200, -525, 372.5, 350],
+          [-1075, 625, 440.4, 350],
+          [-825, -300, 387.7, 270],
+          [-1100, -75, 394.1, 270],
+          [-400, -50, 347.4, 350],
+          [125, -300, 316.8, 270],
+          [1050, -25, 259.6, 350],
+          [675, 125, 286.9, 200],
+          [-675, -425, 465.7, 150],
+          [650, 325, 273.2, 350],
+          [-775, 700, 366.6, 200],
+          [-675, -75, 329.5, 200],
+          [-1100, 400, 406.1, 200],
+          [-1000, -250, 401.2, 110],
+          [-400, -650, 365.6, 80],
+          [950, 225, 252.9, 350],
+          [-775, -425, 465.0, 60],
+          [-625, -500, 483.5, 80],
+          [-350, -550, 414.8, 150],
+          [750, -25, 252.7, 150],
+          [-200, 200, 292.1, 270],
+          [275, -75, 258.2, 110],
+          [-300, -725, 325.5, 80],
+          [-650, -200, 378.4, 110],
+          [-1100, 50, 395.7, 150],
+          [500, -850, 211.0, 270],
+          [1000, 750, 235.1, 270],
+          [-175, -800, 270.6, 80],
+          [200, 1025, 289.5, 200],
+          [300, 25, 249.7, 150],
+          [-125, -225, 271.3, 150],
+          [-1075, -225, 396.9, 80],
+          [650, 625, 252.0, 200],
+          [-975, -300, 421.5, 60],
+          [-850, -375, 425.0, 60],
+          [50, 475, 272.0, 150],
+          [-925, 300, 302.0, 150],
+          [500, 75, 246.9, 110],
+          [25, -400, 323.5, 110],
+          [-500, -575, 407.7, 80],
+          [-700, -475, 496.4, 45],
+          [225, -175, 291.1, 110],
+          [-600, 150, 292.3, 150],
+          [-575, -550, 440.2, 45],
+          [25, -875, 214.3, 110],
+          [-800, -400, 445.0, 60],
+          [-225, -275, 311.6, 110],
+          [-225, -750, 293.1, 80],
+          [-400, -200, 374.7, 110],
+          [-625, 575, 295.1, 110],
+          [-925, -325, 402.4, 60],
+          [-450, -625, 376.9, 60],
+          [1000, 500, 220.3, 200],
+          [-100, -850, 219.1, 110],
+          [750, 1100, 240.2, 150],
+          [-550, -200, 377.7, 110],
+          [300, -475, 221.5, 80],
+          [-325, -675, 342.7, 80],
+          [825, 700, 236.5, 150],
+          [225, -275, 316.2, 80],
+          [-725, -450, 474.5, 60],
+          [-25, 375, 265.4, 110],
+          [-700, -300, 400.9, 110],
+          [-625, 825, 301.1, 110],
+          [-550, -500, 468.2, 110],
+          [-900, 50, 285.7, 110],
+          [725, 50, 284.6, 80],
+          [575, 75, 276.1, 80],
+          [650, -750, 200.4, 150],
+          [25, 1100, 287.0, 110],
+          [575, 775, 239.5, 110],
+          [-750, 525, 297.7, 110],
+          [125, 350, 247.0, 80],
+          [375, 1100, 257.4, 270],
+          [-875, 650, 385.1, 80],
+          [-1100, 200, 306.3, 60],
+          [275, -375, 266.7, 60],
+          [-375, -700, 325.3, 45],
+          [-300, 350, 280.1, 80],
+          [-75, -775, 238.0, 80],
+          [-775, -350, 414.4, 80],
+          [-425, 200, 290.0, 80],
+          [0, -175, 270.0, 60],
+          [850, 550, 219.3, 150],
+          [-875, -350, 416.3, 60],
+          [-250, -775, 304.5, 45],
+          [625, 1075, 241.3, 80],
+          [650, 50, 283.1, 80],
+          [400, 125, 220.1, 150],
+          [0, -500, 298.8, 80],
+          [-1100, 500, 432.1, 80],
+          [-575, -450, 487.2, 80],
+          [400, 325, 240.1, 110],
+          [-500, 825, 284.1, 80],
+          [275, 850, 253.0, 60],
+          [-1000, 950, 309.3, 80],
+          [850, -75, 237.9, 60],
+          [-125, 1100, 286.5, 60],
+          [-125, -750, 265.6, 60],
+          [-275, -300, 332.9, 60],
+          [-1100, -25, 418.6, 45],
+          [-1050, -250, 405.1, 45],
+          [-275, -200, 309.8, 80],
+          [250, -325, 299.3, 45],
+          [-450, -550, 415.8, 60],
+          [350, 250, 230.6, 45],
+          [-1100, 150, 339.1, 45],
+          [-250, -700, 317.7, 60],
+          [175, 100, 224.0, 60],
+          [325, -550, 196.9, 45],
+          [-775, 425, 275.3, 60],
+          [-1000, -300, 425.3, 45],
+          [275, -450, 234.5, 45],
+          [-850, -25, 270.2, 45],
+          [-675, -475, 492.6, 60],
+          [-250, 100, 306.4, 80],
+          [-925, -275, 389.4, 45],
+          [-675, 600, 310.8, 60],
+          [-1050, 0, 402.0, 45],
+          [-375, 150, 304.4, 60],
+          [-200, -175, 280.6, 45],
+          [25, -200, 284.0, 60],
+          [-750, 575, 319.2, 45],
+          [-75, -725, 261.0, 45],
+          [-975, 425, 372.7, 45],
+          [175, -50, 220.6, 110],
+          [-1050, 175, 279.7, 60],
+          [-925, 975, 302.8, 80],
+          [350, 400, 231.5, 45],
+          [150, 300, 241.0, 45],
+          [-1100, 600, 455.2, 45],
+          [-625, -275, 396.0, 80],
+          [-725, 75, 270.0, 60],
+          [-25, -300, 284.4, 60],
+          [-1000, 0, 366.0, 45],
+          [1100, -775, 148.4, 110],
+          [-850, 850, 307.1, 80],
+          [50, 550, 270.1, 45],
+          [-200, 1100, 279.6, 45],
+          [-600, 50, 305.0, 80],
+          [-450, -225, 384.1, 80],
+          [-975, 350, 331.4, 45],
+          [100, -450, 277.7, 45],
+          [-275, -650, 348.2, 45],
+          [575, 1050, 245.0, 45],
+          [225, 850, 251.5, 45],
+          [-1100, 825, 370.8, 45],
+          [-75, 1100, 280.6, 45],
+          [200, 150, 222.6, 60],
+          [100, 1100, 285.6, 60],
+          [-450, 775, 277.1, 60],
+          [-725, -350, 424.3, 45],
+          [-875, 725, 367.3, 45],
+          [75, -500, 252.1, 45],
+          [-700, 825, 310.8, 45],
+          [-1100, 250, 307.1, 45],
+          [-600, 675, 281.8, 60],
+          [800, 25, 253.3, 110]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (the hills round the valley, moved up to stand on the game's own ground; knobs fitted with matching pursuit; the first lies under the valley floor and raises nothing, so the floor between the hills is shaded by its own slope and not by theirs)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.740194,
+          32.601389
+        ],
+        "rect": [
+          560,
+          460
+        ],
+        "yaw_deg": 271.7,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare floor of the valley round the tomb"
+        ]
+      },
+      "stages": [
+        {
+          "from": -1323,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tutankhamun-tomb",
+            "phase": "full"
+          },
+          "caption": "a small tomb, packed to the ceiling, for a king of about eighteen",
+          "top_m": 3.8,
+          "sources": [
+            "https://thebanmappingproject.com/tombs/kv-62-tutankhamen (the plan, every room's size, the sixteen steps and the way the tomb faces)",
+            "http://www.griffith.ox.ac.uk/gri/4tutgal3.html (Harry Burton's photographs of the painted walls: who stands where)",
+            "Builder's estimates: the court and the door; the steepness of the stairs and the corridor; the goods, a few for the more than 5,000; the wall between two rooms is left out, and so are the four gold shrines"
+          ]
+        },
+        {
+          "from": -1145,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "tutankhamun-tomb",
+            "phase": "full"
+          },
+          "caption": "lost under the huts of workmen who were digging another king's tomb",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Tutankhamun (the entrance buried by debris and workmen's huts from the tomb of Ramesses VI)",
+            "Builder's estimate: the year"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tutankhamun-tomb",
+            "phase": "full"
+          },
+          "caption": "Carter looks in by candlelight and sees wonderful things",
+          "top_m": 3.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Tutankhamun (the first step found on 4 November 1922; the clearance took until 1930 and the last goods left in 1932)"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tutankhamun-tomb",
+            "phase": "cleared"
+          },
+          "caption": "the treasure has gone to Cairo. The king stayed",
+          "top_m": 3.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Tutankhamun (the last goods sent to Cairo in February 1932)"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tutankhamun-tomb",
+            "phase": "shown"
+          },
+          "caption": "the king has moved to a glass case by the door",
+          "top_m": 3.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Tutankhamun (the mummy put in a climate-controlled glass case in the antechamber in 2007)",
+            "Builder's estimates: the boards, the rail and the lamps"
+          ]
+        }
+      ]
+    },
+    {
       "id": "borobudur",
       "outside_city": true,
       "rank": 75,
