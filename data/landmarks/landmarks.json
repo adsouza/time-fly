@@ -205962,6 +205962,673 @@
           ]
         }
       ]
+    },
+    {
+      "id": "puebla-cathedral",
+      "outside_city": true,
+      "rank": 1892,
+      "group": "puebla-cathedral",
+      "name": "Puebla Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        19.04288,
+        -98.198371
+      ],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [
+          146,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1649,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "puebla-cathedral",
+            "phase": "bare"
+          },
+          "caption": "the bishop said that was enough waiting and opened it. It'd been going for 74 years and it hasn't got any towers",
+          "top_m": 45.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puebla_Cathedral (begun in 1575; opened on 18 April 1649, unfinished; the north tower of 1678 has all the bells; the south tower from 1731 to 1768; about 70 m; 97.67 by 51 m; the fence from 1878)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the front was up; the colour of the tiles; the heights"
+          ]
+        },
+        {
+          "from": 1678,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puebla-cathedral",
+            "phase": "one"
+          },
+          "caption": "one tower. All the bells went in this one",
+          "top_m": 65.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puebla_Cathedral (begun in 1575; opened on 18 April 1649, unfinished; the north tower of 1678 has all the bells; the south tower from 1731 to 1768; about 70 m; 97.67 by 51 m; the fence from 1878)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the tower's floors"
+          ]
+        },
+        {
+          "from": 1768,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puebla-cathedral",
+            "phase": "two"
+          },
+          "caption": "the other tower, ninety years later, to match. There's never been a bell in it. They've got ten in the old one, and people say that angels put the biggest up there",
+          "top_m": 65.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puebla_Cathedral (begun in 1575; opened on 18 April 1649, unfinished; the north tower of 1678 has all the bells; the south tower from 1731 to 1768; about 70 m; 97.67 by 51 m; the fence from 1878)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the towers' floors"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puebla-cathedral",
+            "phase": "fence"
+          },
+          "caption": "a fence with statues all along it. Each bit was paid for by somebody, and it's got their name on",
+          "top_m": 65.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puebla_Cathedral (begun in 1575; opened on 18 April 1649, unfinished; the north tower of 1678 has all the bells; the south tower from 1731 to 1768; about 70 m; 97.67 by 51 m; the fence from 1878)",
+            "https://whc.unesco.org/en/list/416",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the statues' number and shapes; the fence's line; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guanajuato-basilica",
+      "outside_city": true,
+      "rank": 1893,
+      "group": "guanajuato-basilica",
+      "name": "Basilica of Guanajuato",
+      "category": "Religious buildings",
+      "anchor": [
+        21.016514,
+        -101.253376
+      ],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [
+          84,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1696,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "guanajuato-basilica",
+            "phase": "plain"
+          },
+          "caption": "it's for a wooden Virgin who came over from Spain and waited 139 years for her church. The town's got silver under it, so she gets to sit on some",
+          "top_m": 36.1,
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=199990 (1671 to 1696; the statue of the Virgin given in 1557; a basilica since 1957)",
+            "https://www.mexicodesconocido.com.mx/ (the bell tower of three floors, the carved one on the right, the clock of the 18th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the heights; how far the towers had got"
+          ]
+        },
+        {
+          "from": 1779,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "guanajuato-basilica",
+            "phase": "clock"
+          },
+          "caption": "a carved tower on one side and a clock on the other. Now it doesn't match, and it's better",
+          "top_m": 46.1,
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=199990 (1671 to 1696; the statue of the Virgin given in 1557; a basilica since 1957)",
+            "https://www.mexicodesconocido.com.mx/ (the bell tower of three floors, the carved one on the right, the clock of the 18th century)",
+            "https://whc.unesco.org/en/list/482",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of it; the yellow; the heights; the shape of the carving"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "morelia-cathedral",
+      "outside_city": true,
+      "rank": 1894,
+      "group": "morelia-cathedral",
+      "name": "Morelia Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        19.702291,
+        -101.1923
+      ],
+      "yaw_deg": 181,
+      "footprint": {
+        "rect": [
+          90,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1660,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "morelia-cathedral",
+            "phase": "works"
+          },
+          "caption": "they've started. The town's called Valladolid. It's going to take 84 years, so nobody here is going to see the end",
+          "top_m": 28.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Morelia_Cathedral (1660 to 1744; pink stone; towers of 66.8 m; faces north; domes with blue and white tiles)",
+            "Builder's estimates: how far it had got, which is drawn well after the first stone; the crane and the scaffolding"
+          ]
+        },
+        {
+          "from": 1744,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "morelia-cathedral",
+            "phase": "done"
+          },
+          "caption": "two towers and all of it's pink. It's got its side to both squares and its face to the street",
+          "top_m": 63.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Morelia_Cathedral (1660 to 1744; pink stone; towers of 66.8 m; faces north; domes with blue and white tiles)",
+            "https://whc.unesco.org/en/list/585",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' floors; the heights but the towers'; the fence and trees, which came later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zacatecas-cathedral",
+      "outside_city": true,
+      "rank": 1895,
+      "group": "zacatecas-cathedral",
+      "name": "Zacatecas Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        22.775583,
+        -102.572146
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          78,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1752,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zacatecas-cathedral",
+            "phase": "one"
+          },
+          "caption": "somebody carved every single bit of the front. There's Jesus and his friends, and grapes, and a round window with more carving round it. They ran out of plain",
+          "top_m": 45.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zacatecas_Cathedral (1731 to 1752; the front done on 24 April 1745; Jesus and the apostles in niches; the north tower and its clock of 1904)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the carving's pattern; the heights; the dome, which was put up again later; what the north side looked like"
+          ]
+        },
+        {
+          "from": 1904,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zacatecas-cathedral",
+            "phase": "both"
+          },
+          "caption": "a man called Dámaso Muñetón finished the other tower, only 152 years late, and it got a clock",
+          "top_m": 45.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zacatecas_Cathedral (1731 to 1752; the front done on 24 April 1745; Jesus and the apostles in niches; the north tower and its clock of 1904)",
+            "https://whc.unesco.org/en/list/676",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the carving's pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queretaro-aqueduct",
+      "outside_city": true,
+      "rank": 1896,
+      "group": "queretaro-aqueduct",
+      "name": "Aqueduct of Querétaro",
+      "category": "Engineering works",
+      "anchor": [
+        20.595387,
+        -100.374136
+      ],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [
+          1286,
+          8
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 6,
+        "height_m": 1856,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1738,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "queretaro-aqueduct",
+            "phase": "water"
+          },
+          "caption": "the river was dirty from all the wool shops. There's a story that a nun asked a marquis for clean water, as he'd fallen in love with her and that was all she wanted. So he built 74 arches",
+          "top_m": 25.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aqueduct_of_Querétaro (water on 22 October 1735, done on 17 October 1738; 74 arches; 1,280 m; 28.5 m on average; the marquis gave 88,000 of about 125,000 pesos)",
+            "https://www.mexicodesconocido.com.mx/acueducto-de-queretaro.html (the story of the marquis and the nun; the workshops that dirtied the river)",
+            "https://whc.unesco.org/en/list/792",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the line, drawn straight where the ends bend; the piers' size; the ground under them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campeche-land-gate",
+      "outside_city": true,
+      "rank": 1897,
+      "group": "campeche-land-gate",
+      "name": "Land Gate, Campeche",
+      "category": "Fortifications",
+      "anchor": [
+        19.841363,
+        -90.536032
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          490,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1732,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "campeche-land-gate",
+            "phase": "new"
+          },
+          "caption": "there's a wall right round the town because pirates kept coming. This is the door for people who aren't pirates",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Campeche_City (the walls of 1686 to 1704, 2,560 m round with eight corners; the Land Gate of 1732; pulled down in part from 1893; about 500 m left)",
+            "https://www.inah.gob.mx/ (the Land Gate, its guard room and its bell)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the guns; the whitewash; the watch boxes; only the wall by the gate is drawn"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "campeche-land-gate",
+            "phase": "now"
+          },
+          "caption": "no pirates for ages, and it was hot in there, so they knocked some down to let the wind in. They kept the door",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Campeche_City (the walls of 1686 to 1704, 2,560 m round with eight corners; the Land Gate of 1732; pulled down in part from 1893; about 500 m left)",
+            "https://www.inah.gob.mx/ (the Land Gate, its guard room and its bell)",
+            "https://whc.unesco.org/en/list/895",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; which part near here went, and when; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tlacotalpan-churches",
+      "outside_city": true,
+      "rank": 1898,
+      "group": "tlacotalpan-churches",
+      "name": "Plaza Zaragoza, Tlacotalpan",
+      "category": "streets, squares & districts",
+      "anchor": [
+        18.612275,
+        -95.661327
+      ],
+      "yaw_deg": 276,
+      "footprint": {
+        "rect": [
+          144,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1779,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tlacotalpan-churches",
+            "phase": "coral"
+          },
+          "caption": "a church made of bits of coral, for a Virgin who's in charge of candles. It's all river round here, and sometimes it's all river in here too",
+          "top_m": 22.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tlacotalpan (a river port; painted houses with arches; the floods)",
+            "https://ciudadespatrimonio.mx/ (La Candelaria of 1779, with coral stone in its vaults; San Cristóbal of 1849; the bandstand in the marble square)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the heights; the houses with leaf roofs; the palms"
+          ]
+        },
+        {
+          "from": 1849,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tlacotalpan-churches",
+            "phase": "both"
+          },
+          "caption": "another church, for the other people, a minute's walk away. There's a bandstand, and nobody's house is the same colour as next door's",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tlacotalpan (a river port; painted houses with arches; the floods)",
+            "https://ciudadespatrimonio.mx/ (La Candelaria of 1779, with coral stone in its vaults; San Cristóbal of 1849; the bandstand in the marble square)",
+            "https://whc.unesco.org/en/list/862",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bandstand's date and its spot; the colours; the heights; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-miguel-parroquia",
+      "outside_city": true,
+      "rank": 1899,
+      "group": "san-miguel-parroquia",
+      "name": "Parroquia, San Miguel de Allende",
+      "category": "Religious buildings",
+      "anchor": [
+        20.913352,
+        -100.743762
+      ],
+      "yaw_deg": 177,
+      "footprint": {
+        "rect": [
+          106,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1709,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-miguel-parroquia",
+            "phase": "one"
+          },
+          "caption": "it's a church with a tower. It's just a normal one",
+          "top_m": 35.1,
+          "sources": [
+            "https://mexiconewsdaily.com/ (built again from 1698 to 1709; a second tower in 1740; the pink front from 1880 to 1890 by Zeferino Gutiérrez, a stonemason, after pictures of European churches)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: what this front looked like; the heights"
+          ]
+        },
+        {
+          "from": 1740,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-miguel-parroquia",
+            "phase": "two"
+          },
+          "caption": "now it's got two towers. It's still a normal one",
+          "top_m": 35.1,
+          "sources": [
+            "https://mexiconewsdaily.com/ (built again from 1698 to 1709; a second tower in 1740; the pink front from 1880 to 1890 by Zeferino Gutiérrez, a stonemason, after pictures of European churches)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: what this front looked like; the heights"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-miguel-parroquia",
+            "phase": "pink"
+          },
+          "caption": "a stonemason saw some pictures of churches in Europe, and he'd never been, so he did what he thought they were like. They aren't like that. It's better",
+          "top_m": 48.8,
+          "sources": [
+            "https://mexiconewsdaily.com/ (built again from 1698 to 1709; a second tower in 1740; the pink front from 1880 to 1890 by Zeferino Gutiérrez, a stonemason, after pictures of European churches)",
+            "https://en.wikipedia.org/wiki/San_Miguel_de_Allende (postcards and prints of Gothic churches; more imagination than copy)",
+            "https://whc.unesco.org/en/list/1274",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; how many floors each tower has"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jalpan-mission",
+      "outside_city": true,
+      "rank": 1900,
+      "group": "jalpan-mission",
+      "name": "Mission of Jalpan",
+      "category": "Religious buildings",
+      "anchor": [
+        21.216704,
+        -99.473923
+      ],
+      "yaw_deg": 242,
+      "footprint": {
+        "rect": [
+          140,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1758,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jalpan-mission",
+            "phase": "new"
+          },
+          "caption": "the Pame people built it, and a friar called Junípero Serra was in charge. There's an eagle with two heads on it, eating a snake",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Franciscan_Missions_in_the_Sierra_Gorda_of_Querétaro (Jalpan, 1751 to 1758, under Junípero Serra, built by the Pame people; the eagle with two heads; left in 1770; the statue said to have been taken by a general and the clock put in its place; found again and mended from the 1980s to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the heights; the carving's pattern; the yard's wall"
+          ]
+        },
+        {
+          "from": 1770,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "jalpan-mission",
+            "phase": "left"
+          },
+          "caption": "the friars were sent to other places, and Serra went off to California. The roof leaks",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Franciscan_Missions_in_the_Sierra_Gorda_of_Querétaro (Jalpan, 1751 to 1758, under Junípero Serra, built by the Pame people; the eagle with two heads; left in 1770; the statue said to have been taken by a general and the clock put in its place; found again and mended from the 1980s to 2002)",
+            "Builder's estimates: the year; how faded it was"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "jalpan-mission",
+            "phase": "now"
+          },
+          "caption": "some people got lost in the hills in the 1980s and came out at one of these. They mended all five. A general went off with the statue in the middle, so there's a clock there",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Franciscan_Missions_in_the_Sierra_Gorda_of_Querétaro (Jalpan, 1751 to 1758, under Junípero Serra, built by the Pame people; the eagle with two heads; left in 1770; the statue said to have been taken by a general and the clock put in its place; found again and mended from the 1980s to 2002)",
+            "https://whc.unesco.org/en/list/1079",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of the mending; the colours; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huejotzingo-friary",
+      "outside_city": true,
+      "rank": 1901,
+      "group": "huejotzingo-friary",
+      "name": "Friary of Huejotzingo",
+      "category": "Religious buildings",
+      "anchor": [
+        19.158812,
+        -98.404725
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          158,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1570,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huejotzingo-friary",
+            "phase": "new"
+          },
+          "caption": "only a few friars live here, but it's for the whole town, so they all stand outside. There's a small chapel in each corner to walk round. The mountain behind it smokes",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/702 (the fourteen monasteries; the big yards, the open chapels and the small ones in the corners)",
+            "https://www.inah.gob.mx/ (Huejotzingo: begun in the 1520s; the present church from 1544 to 1570 by Juan de Alameda; the corner chapels of about 1550; the gate with three arches and the carved cross)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the yard's size, larger than what's left; the heights; the white walls; where the gate stands"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "huejotzingo-friary",
+            "phase": "now"
+          },
+          "caption": "one of fourteen, all the way round the volcano. It's got teeth on top like a castle, and nobody's sure who they thought was coming",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/702 (the fourteen monasteries; the big yards, the open chapels and the small ones in the corners)",
+            "https://www.inah.gob.mx/ (Huejotzingo: begun in the 1520s; the present church from 1544 to 1570 by Juan de Alameda; the corner chapels of about 1550; the gate with three arches and the carved cross)",
+            "https://whc.unesco.org/en/list/702",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the yard's size; the red walls; the trees"
+          ]
+        }
+      ]
     }
   ]
 }
