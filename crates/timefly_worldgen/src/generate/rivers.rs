@@ -201,6 +201,12 @@
 //!   slope(h) = (bed(x ⊖ h) − bed(x ⊕ h)) / span of the bed without the fine floor (the
 //!   valley's gradient, not the steps the fine ground's pits leave), along the main branch
 //!   upstream, clamped at a source or a terminal end.
+//! Ledges (2026-12-31): the pass knows a river's bed only at its nodes, about 10 km apart, and
+//!   lerps between them, so a river ran in a trench as deep as its falls for kilometres above them.
+//!   At a listed falls ([`timefly_core::falls::made`]) on a segment's course the level stands
+//!   no lower than the lip upstream and no higher than the foot downstream ([`ledges`]), within
+//!   a few segments along the graph, and runs on from the foot no steeper than a rapid. Neither
+//!   bound rises downstream, so the river still never does.
 //! Speed (2026-12-21): rapid = smoothstep(RAPID_SLOPE, slope(500 m)); where it is 0 the speed is
 //!   Manning's on slope(H), H = clamp(SPEED_SLOPE_HALF_PER_WIDTH·w, 500 m,
 //!   SPEED_SLOPE_HALF_MAX_M) for the sub-point's width w (river_speed_on). The bed without the
@@ -267,7 +273,10 @@ use timefly_core::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, River
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use timefly_core::region::noise::fbm;
 
+use self::ledges::Ledges;
+
 mod channels;
+mod ledges;
 
 /// Half the slope's baseline along the coarse path (m): the local slope, which decides a
 /// rapid.
@@ -1908,6 +1917,7 @@ impl RiverSeg {
 pub struct RiverBuilder<'a> {
     hydro: &'a EraHydrology,
     path: PassPath<'a>,
+    ledges: Ledges,
     basis: FrameBasis,
     subpoint_m: f64,
     corridor: f64,
@@ -2186,6 +2196,7 @@ impl<'a> RiverBuilder<'a> {
         RiverBuilder {
             hydro,
             path,
+            ledges: Ledges::default(),
             fine_bank_m,
             window_m,
             fine_near_m: half_size_m + fine_near_m(subpoint_m),
@@ -2311,6 +2322,10 @@ impl<'a> RiverBuilder<'a> {
                 }
                 Phase::Bends(s) => {
                     if s == self.segs.len() {
+                        let courses: Vec<(u32, &[DVec3])> = (self.segs.iter())
+                            .map(|seg| (seg.river, seg.points.as_slice()))
+                            .collect();
+                        self.ledges = Ledges::over(&self.path, &courses);
                         self.phase = if self.fine_bank_m.is_some() {
                             self.mark_fine_needs();
                             Phase::Fine(0)
@@ -2913,6 +2928,13 @@ impl<'a> RiverBuilder<'a> {
         let bed = self.bed_at(s, m, true);
         // The water never stands below the water it ends in (module docs, Sea floor).
         let end = f64::from(self.path.end_level(seg.river));
+        let bed = self.ledges.hold(
+            &self.path,
+            seg.river,
+            m,
+            bed,
+            LEVEL_BELOW_BED * f64::from(d),
+        );
         let level = (bed - LEVEL_BELOW_BED * f64::from(d)).max(end);
         // Held at the water it ends in, the river is in that water's backwater: its surface is
         // flat, so it flows slowly whatever the bed's steps (module docs, Sea floor). A surveyed

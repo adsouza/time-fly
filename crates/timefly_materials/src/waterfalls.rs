@@ -15,6 +15,13 @@ use bevy_shader::{Shader, ShaderRef};
 /// `mist.wesl`.
 pub const MIST_SHADER: Handle<Shader> = uuid_handle!("0b7d3c52-61fe-4a8d-9d27-5e9a4c18f3b6");
 
+/// How far toward the eye falling water is drawn, as a pipeline's depth bias: by 2% to 4% of its
+/// distance, whatever that is. The ground's quads grow with distance too (to 3% of it), and where
+/// one spans the cliff's foot its slope would stand out through the sheet in spikes of rock.
+pub const SHEET_FORWARD: i32 = 335_544;
+/// The same for the spray, twice as far: always before its sheet.
+const SPRAY_FORWARD: i32 = 2 * SHEET_FORWARD;
+
 /// `mist.wesl`'s `MistLook`.
 #[derive(Clone, Copy, Debug, Default, ShaderType, PartialEq)]
 pub struct MistLook {
@@ -59,6 +66,9 @@ impl Material for MistMaterial {
     ) -> Result<(), SpecializedMeshPipelineError> {
         // A puff turns to the viewer whichever way round its corners come.
         descriptor.primitive.cull_mode = None;
+        if let Some(depth) = &mut descriptor.depth_stencil {
+            depth.bias.constant = SPRAY_FORWARD;
+        }
         Ok(())
     }
 }

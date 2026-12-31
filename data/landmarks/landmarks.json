@@ -206629,6 +206629,787 @@
           ]
         }
       ]
+    },
+    {
+      "id": "manaca-iznaga",
+      "outside_city": true,
+      "rank": 1902,
+      "group": "manaca-iznaga",
+      "name": "Manaca Iznaga",
+      "category": "Engineering",
+      "anchor": [
+        21.8517,
+        -79.898494
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          112,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1816,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manaca-iznaga",
+            "phase": "work"
+          },
+          "caption": "a man called Iznaga built this so that he could watch the people cutting his sugar. They were slaves. The bell told them when to get up, when to work and when to stop, and it didn't say stop very often",
+          "top_m": 44.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manaca_Iznaga (the tower of Alejo Iznaga Borrell, 45 m, seven floors, 184 steps, 1816 to 1830; the bell that rang out the slaves' day)",
+            "https://www.ecured.cu/Torre_Manaca_Iznaga (square floors below and eight-sided ones above; the bet with the brother who dug a well)",
+            "https://whc.unesco.org/en/list/460",
+            "Builder's estimates: the year it was done; where the house, huts and boiling house stood, and their size; the heights but the tower's"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manaca-iznaga",
+            "phase": "now"
+          },
+          "caption": "nobody's a slave here now. It took them until this year. The bell's down on the ground, and you can climb the tower and look at all of it, 184 steps",
+          "top_m": 44.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manaca_Iznaga (the tower of Alejo Iznaga Borrell, 45 m, seven floors, 184 steps, 1816 to 1830; the bell that rang out the slaves' day)",
+            "https://en.wikipedia.org/wiki/Slavery_in_Cuba (ended on 7 October 1886)",
+            "https://whc.unesco.org/en/list/460",
+            "Builder's estimates: when the bell came down; the house's size and colours; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-pedro-de-la-roca",
+      "outside_city": true,
+      "rank": 1903,
+      "group": "san-pedro-de-la-roca",
+      "name": "Morro of Santiago de Cuba",
+      "category": "Historic fortresses",
+      "anchor": [
+        19.968519,
+        -75.870188
+      ],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [
+          422,
+          408
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 6,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1638,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "san-pedro-de-la-roca",
+            "phase": "new"
+          },
+          "caption": "the man who planned it had a cliff and not much flat, so he's doing it like stairs, with guns on every stair",
+          "top_m": 66.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Pedro_de_la_Roca (planned in 1637 by Giovanni Battista Antonelli; 1638 to 1700; taken and blown up in 1662 by Christopher Myngs; terraces down the cliff; mended in the 1960s by Francisco Prat Puig)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much was up, and when; the cliff's shape; the heights"
+          ]
+        },
+        {
+          "from": 1662,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "san-pedro-de-la-roca",
+            "phase": "blown"
+          },
+          "caption": "an Englishman called Myngs came and took it, and there was hardly anybody in. Then he used its own gunpowder to blow it up",
+          "top_m": 55.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Pedro_de_la_Roca (planned in 1637 by Giovanni Battista Antonelli; 1638 to 1700; taken and blown up in 1662 by Christopher Myngs; terraces down the cliff; mended in the 1960s by Francisco Prat Puig)",
+            "Builder's estimates: how much fell"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-pedro-de-la-roca",
+            "phase": "whole"
+          },
+          "caption": "done again, and bigger. There's a place on it for everything: cannonballs, water, soldiers, praying",
+          "top_m": 66.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Pedro_de_la_Roca (planned in 1637 by Giovanni Battista Antonelli; 1638 to 1700; taken and blown up in 1662 by Christopher Myngs; terraces down the cliff; mended in the 1960s by Francisco Prat Puig)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the terraces' size; the cliff's shape; the heights; the rooms on top"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "san-pedro-de-la-roca",
+            "phase": "now"
+          },
+          "caption": "it'd been falling to bits, and a professor from Spain put it back. Now the only people who attack it are tourists",
+          "top_m": 66.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Pedro_de_la_Roca (planned in 1637 by Giovanni Battista Antonelli; 1638 to 1700; taken and blown up in 1662 by Christopher Myngs; terraces down the cliff; mended in the 1960s by Francisco Prat Puig)",
+            "https://whc.unesco.org/en/list/841",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of the mending; the terraces' size; the cliff's shape; the flag, a plain one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cienfuegos-parque-marti",
+      "outside_city": true,
+      "rank": 1904,
+      "group": "cienfuegos-parque-marti",
+      "name": "Parque José Martí, Cienfuegos",
+      "category": "streets, squares & districts",
+      "anchor": [
+        22.145993,
+        -80.453058
+      ],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [
+          202,
+          314
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1869,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cienfuegos-parque-marti",
+            "phase": "square"
+          },
+          "caption": "French people started this town, in Cuba, which belonged to Spain. All the streets are dead straight. The church has finished growing its towers, and one's taller than the other",
+          "top_m": 33.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cienfuegos (founded on 22 April 1819 by French settlers under Louis de Clouet)",
+            "https://www.ecured.cu/Parque_José_Martí_(Cienfuegos) (the cathedral of 1833 to 1869; the lions of 1862; the arch of 20 May 1902, paid for by the workers; the statue of 1906; the bandstand of 1921; the Ferrer palace of 1917 to 1920)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights; the garden's paths; the first bandstand's looks; the colours"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cienfuegos-parque-marti",
+            "phase": "arch"
+          },
+          "caption": "Cuba's a country now! The workers saved up and bought it an arch. It's the only one in Cuba",
+          "top_m": 33.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cienfuegos (founded on 22 April 1819 by French settlers under Louis de Clouet)",
+            "https://www.ecured.cu/Parque_José_Martí_(Cienfuegos) (the cathedral of 1833 to 1869; the lions of 1862; the arch of 20 May 1902, paid for by the workers; the statue of 1906; the bandstand of 1921; the Ferrer palace of 1917 to 1920)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the arch's size; the theatre's front; the statue, which came four years later"
+          ]
+        },
+        {
+          "from": 1921,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cienfuegos-parque-marti",
+            "phase": "now"
+          },
+          "caption": "there's a new bandstand with a red hat, and a man with lots of sugar money's got a blue tower on his house so he can see the sea",
+          "top_m": 33.6,
+          "sources": [
+            "https://www.ecured.cu/Parque_José_Martí_(Cienfuegos) (the cathedral of 1833 to 1869; the lions of 1862; the arch of 20 May 1902, paid for by the workers; the statue of 1906; the bandstand of 1921; the Ferrer palace of 1917 to 1920)",
+            "https://whc.unesco.org/en/list/1202",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the heights; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaguey-san-juan-de-dios",
+      "outside_city": true,
+      "rank": 1905,
+      "group": "camaguey-san-juan-de-dios",
+      "name": "San Juan de Dios, Camagüey",
+      "category": "Religious buildings",
+      "anchor": [
+        21.375997,
+        -77.917645
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          120,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1755,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "camaguey-san-juan-de-dios",
+            "phase": "old"
+          },
+          "caption": "a hospital with a church stuck on it, so you can get better or get ready. All the streets here go wiggly. They say it's to get pirates lost, but it gets everybody lost",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.ecured.cu/Plaza_San_Juan_de_Dios (the hospital from 1728, the church of 1736 to 1755; the front and the tower of 1847 and 1848; Father Olallo; Agramonte's body shown on 11 May 1873)",
+            "https://en.wikipedia.org/wiki/Camagüey (streets that wind, said to be against pirates; the clay jars)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which end the church is at; what the first front looked like; the yard's arches; the heights; the houses on the square"
+          ]
+        },
+        {
+          "from": 1848,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "camaguey-san-juan-de-dios",
+            "phase": "tower"
+          },
+          "caption": "it's got a new front with a tower. The fat pots are for rain. If somebody gives you a drink out of one you have to come back, that's the rule",
+          "top_m": 28.5,
+          "sources": [
+            "https://www.ecured.cu/Plaza_San_Juan_de_Dios (the hospital from 1728, the church of 1736 to 1755; the front and the tower of 1847 and 1848; Father Olallo; Agramonte's body shown on 11 May 1873)",
+            "https://en.wikipedia.org/wiki/Camagüey (streets that wind, said to be against pirates; the clay jars)",
+            "https://whc.unesco.org/en/list/1270",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's height and floors; which end the church is at; the pots' places; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cafetal-la-isabelica",
+      "outside_city": true,
+      "rank": 1906,
+      "group": "cafetal-la-isabelica",
+      "name": "Cafetal La Isabelica",
+      "category": "Engineering",
+      "anchor": [
+        20.005708,
+        -75.617899
+      ],
+      "yaw_deg": 43,
+      "footprint": {
+        "rect": [
+          148,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cafetal-la-isabelica",
+            "phase": "coffee"
+          },
+          "caption": "a man ran away from Haiti, because the slaves there had won. Then he came up here and got some more slaves, and made them grow coffee. The house has got a ditch and a bridge, so I think he was scared of them",
+          "top_m": 18.0,
+          "sources": [
+            "https://www.ecured.cu/Cafetal_La_Isabelica (Victor Constantin, who came from Haiti; the house with its bridge, the drying floors, the round mill, the lime kiln; burned in 1875; a museum since 1961)",
+            "https://whc.unesco.org/en/list/1008",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; why there's a ditch, which is the fly's guess; the drying floors' size and number; the workers' huts and where they stood; the trees"
+          ]
+        },
+        {
+          "from": 1875,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cafetal-la-isabelica",
+            "phase": "burnt"
+          },
+          "caption": "there was a war to get free from Spain, and somebody set fire to it. The drying floors don't burn. The coffee doesn't care, it just keeps growing",
+          "top_m": 12.6,
+          "sources": [
+            "https://www.ecured.cu/Cafetal_La_Isabelica (Victor Constantin, who came from Haiti; the house with its bridge, the drying floors, the round mill, the lime kiln; burned in 1875; a museum since 1961)",
+            "Builder's estimates: how much was left; who lit it"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cafetal-la-isabelica",
+            "phase": "now"
+          },
+          "caption": "they put the house back and it's a museum. There were 171 of these farms in the hills, and the forest's eaten most of them",
+          "top_m": 18.0,
+          "sources": [
+            "https://www.ecured.cu/Cafetal_La_Isabelica (Victor Constantin, who came from Haiti; the house with its bridge, the drying floors, the round mill, the lime kiln; burned in 1875; a museum since 1961)",
+            "https://whc.unesco.org/en/list/1008",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the drying floors' size and number; the trees; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vinales-mogote",
+      "outside_city": true,
+      "rank": 1907,
+      "group": "vinales-mogote",
+      "name": "Mogote, Viñales",
+      "category": "Natural wonders",
+      "anchor": [
+        22.6194,
+        -83.7433
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          390,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "vinales-mogote",
+            "phase": "tobacco"
+          },
+          "caption": "people have come from the Canary Islands to grow tobacco between the hills. The hills are called mogotes, and they're what's left when rain eats a mountain and doesn't finish. The leaves dry in those big pointy huts",
+          "top_m": 100.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Viñales_Valley (the mogotes, up to 300 m; settlers from the Canary Islands at the start of the 19th century, who grew tobacco)",
+            "https://whc.unesco.org/en/list/840",
+            "Builder's estimates: the hill's shape and which way it faces; the year; the fields' and barns' places"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vinales-mogote",
+            "phase": "painted"
+          },
+          "caption": "a painter who'd been taught by a famous one in Mexico drew dinosaurs and a snail on a hill. It took 18 people four years, hanging on ropes. It's supposed to be the whole history of being alive, and I'm not in it",
+          "top_m": 100.6,
+          "sources": [
+            "https://www.ecured.cu/Mural_de_la_Prehistoria (planned in 1961 by Leovigildo González Morillo; 18 painters and four years; 120 m long)",
+            "https://whc.unesco.org/en/list/840",
+            "Builder's estimates: the painting's shapes and colours, drawn much more simply; the hill's shape and which way it faces; it was done about four years after this; the ropes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santo-domingo-cathedral",
+      "outside_city": true,
+      "rank": 1908,
+      "group": "santo-domingo-cathedral",
+      "name": "Cathedral of Santo Domingo",
+      "category": "Religious buildings",
+      "anchor": [
+        18.472995,
+        -69.883972
+      ],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [
+          104,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1541,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "santo-domingo-cathedral",
+            "phase": "new"
+          },
+          "caption": "the first cathedral on this side of the sea. It's made of old coral, so it used to be underwater. The bell tower isn't finished, and it's not going to be, because it'd be taller than the fort's and the guards didn't like it",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Santa_María_la_Menor (begun in 1512 or 1514, blessed on 31 August 1541; 54 by 23 m, 16 m to the vault; golden coral stone; Drake's headquarters in 1586; the bell tower stopped in 1547)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the vault's; the chapels, most of them later; how far the tower got; why, which is a story"
+          ]
+        },
+        {
+          "from": 1586,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santo-domingo-cathedral",
+            "phase": "drake"
+          },
+          "caption": "Francis Drake's moved in. He's sleeping in the cathedral and he's taking everything that shines",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Santa_María_la_Menor (begun in 1512 or 1514, blessed on 31 August 1541; 54 by 23 m, 16 m to the vault; golden coral stone; Drake's headquarters in 1586; the bell tower stopped in 1547)",
+            "Builder's estimates: the tents and the chests; the heights"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santo-domingo-cathedral",
+            "phase": "basilica"
+          },
+          "caption": "they've put Columbus in the square, pointing at somewhere. He used to be buried in the church, or somebody was. Spain says they've got him. Everybody's got him",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_Cathedral_of_Santa_María_la_Menor (begun in 1512 or 1514, blessed on 31 August 1541; 54 by 23 m, 16 m to the vault; golden coral stone; Drake's headquarters in 1586; the bell tower stopped in 1547)",
+            "https://whc.unesco.org/en/list/526",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the statue; the trees; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-felipe-del-morro",
+      "outside_city": true,
+      "rank": 1909,
+      "group": "san-felipe-del-morro",
+      "name": "El Morro, San Juan",
+      "category": "Historic fortresses",
+      "anchor": [
+        18.470864,
+        -66.124286
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          286,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 6,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1539,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-del-morro",
+            "phase": "tower"
+          },
+          "caption": "there's a harbour that every ship wants, so there's one round tower with guns in it. It's a start",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_San_Felipe_del_Morro (begun in 1539, done by 1787; six floors; Drake in 1595, Cumberland in 1598, the Dutch in 1625; the lighthouse of 1843, hit in 1898, and the present one of 1908)",
+            "https://www.nps.gov/saju/ (the fort, its floors and the open ground)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much was up, and when; the rock's shape; the heights"
+          ]
+        },
+        {
+          "from": 1787,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-del-morro",
+            "phase": "whole"
+          },
+          "caption": "250 years later it's got six floors and there are guns on all of them. Drake tried it and got a cannonball through his cabin",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_San_Felipe_del_Morro (begun in 1539, done by 1787; six floors; Drake in 1595, Cumberland in 1598, the Dutch in 1625; the lighthouse of 1843, hit in 1898, and the present one of 1908)",
+            "https://www.nps.gov/saju/ (the fort, its floors and the open ground)",
+            "https://en.wikipedia.org/wiki/Battle_of_San_Juan_(1595)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how the outline is cut into floors; the rock's and the grass's shape; the guns' number"
+          ]
+        },
+        {
+          "from": 1843,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-del-morro",
+            "phase": "light"
+          },
+          "caption": "a lighthouse on top. So now it shoots at ships and it helps them as well",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_San_Felipe_del_Morro (begun in 1539, done by 1787; six floors; Drake in 1595, Cumberland in 1598, the Dutch in 1625; the lighthouse of 1843, hit in 1898, and the present one of 1908)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lighthouse's looks; how the outline is cut into floors"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-del-morro",
+            "phase": "now"
+          },
+          "caption": "the Americans shot the lighthouse, and then they won, so then they needed a lighthouse. The big grass was so that nobody could sneak up. It's for kites now",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_San_Felipe_del_Morro (begun in 1539, done by 1787; six floors; Drake in 1595, Cumberland in 1598, the Dutch in 1625; the lighthouse of 1843, hit in 1898, and the present one of 1908)",
+            "https://www.nps.gov/saju/ (the fort, its floors and the open ground)",
+            "https://whc.unesco.org/en/list/266",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: when the kites started; the flag, a plain one; how the outline is cut into floors; the grass's slope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portobelo-customs-house",
+      "outside_city": true,
+      "rank": 1910,
+      "group": "portobelo-customs-house",
+      "name": "Customs House, Portobelo",
+      "category": "civic",
+      "anchor": [
+        9.554016,
+        -79.655822
+      ],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [
+          88,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1634,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "portobelo-customs-house",
+            "phase": "silver"
+          },
+          "caption": "mules bring all the silver from Peru across the jungle to here. There's so much that they just leave it in the street in piles. Then the ships come, and there's a fair, and everybody gets ill",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Portobelo,_Colón (the silver fairs; Morgan in 1668; Vernon on 21 November 1739)",
+            "https://www.lonelyplanet.com/panama/portobelo (the customs house: the 1630s; the silver of Peru)",
+            "https://en.wikipedia.org/wiki/Portobelo_Fair",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, 1630 to 1638 in different books; the tents; the heights; the colours"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "portobelo-customs-house",
+            "phase": "ruin"
+          },
+          "caption": "there was an earthquake, and nobody came back for it. The ships go somewhere else now. There are trees in the counting room",
+          "top_m": 13.8,
+          "sources": [
+            "https://www.lonelyplanet.com/panama/portobelo (the customs house: the 1630s; the silver of Peru)",
+            "https://en.wikipedia.org/wiki/1882_Panama_earthquake",
+            "Builder's estimates: how much was left; the trees"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "portobelo-customs-house",
+            "phase": "museum"
+          },
+          "caption": "it's got its roof back and it's a museum. The guns point at the bay in case an admiral turns up again",
+          "top_m": 14.0,
+          "sources": [
+            "https://micultura.gob.pa/ (the mending of 1998 and of 2020 to 2023; the museum opened on 21 June 2023)",
+            "https://whc.unesco.org/en/list/135",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours, which have changed more than once; the guns' places; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-lorenzo-chagres",
+      "outside_city": true,
+      "rank": 1911,
+      "group": "san-lorenzo-chagres",
+      "name": "San Lorenzo, Chagres",
+      "category": "Historic fortresses",
+      "anchor": [
+        9.322611,
+        -80.002575
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          128,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1601,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-lorenzo-chagres",
+            "phase": "wood"
+          },
+          "caption": "this is where the river comes out that goes nearly all the way across. You can take gold down it in a boat. So there's a fort, made of trees",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_San_Lorenzo (1598 to 1601, planned by Battista Antonelli; Morgan's men in January 1671; rebuilt in stone from the 1680s, 24 m up, with a dry moat and a drawbridge; Vernon in 1740; protected since 1908)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: what the first fort was like, drawn on the later one's outline; the huts"
+          ]
+        },
+        {
+          "from": 1671,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "san-lorenzo-chagres",
+            "phase": "burnt"
+          },
+          "caption": "one of Morgan's men got hit by an arrow. They say he pulled it out, set it on fire and shot it back, and it landed on a leaf roof. After that they could walk to Panama",
+          "top_m": 4.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_San_Lorenzo (1598 to 1601, planned by Battista Antonelli; Morgan's men in January 1671; rebuilt in stone from the 1680s, 24 m up, with a dry moat and a drawbridge; Vernon in 1740; protected since 1908)",
+            "https://en.wikipedia.org/wiki/Henry_Morgan's_Panama_expedition",
+            "Builder's estimates: how much burned; whether the arrow is true"
+          ]
+        },
+        {
+          "from": 1686,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-lorenzo-chagres",
+            "phase": "stone"
+          },
+          "caption": "it's stone now. Learn from your mistakes",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_San_Lorenzo (1598 to 1601, planned by Battista Antonelli; Morgan's men in January 1671; rebuilt in stone from the 1680s, 24 m up, with a dry moat and a drawbridge; Vernon in 1740; protected since 1908)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which walls are this old and which came after 1740; the heights"
+          ]
+        },
+        {
+          "from": 1821,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "san-lorenzo-chagres",
+            "phase": "ruin"
+          },
+          "caption": "Spain's gone home. The jungle's had a go at it, but it's still got its guns. There's nobody to point them at",
+          "top_m": 10.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_San_Lorenzo (1598 to 1601, planned by Battista Antonelli; Morgan's men in January 1671; rebuilt in stone from the 1680s, 24 m up, with a dry moat and a drawbridge; Vernon in 1740; protected since 1908)",
+            "https://whc.unesco.org/en/list/1582",
+            "https://whc.unesco.org/en/list/135",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much has fallen"
+          ]
+        }
+      ]
     }
   ]
 }

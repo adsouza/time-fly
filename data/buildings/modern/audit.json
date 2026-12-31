@@ -33080,17 +33080,202 @@
         "fitted": 23,
         "wings": 87
       }
+    },
+    "model-manaca-iznaga": {
+      "first_pack": 4892,
+      "packs": 1,
+      "buildings": 1125,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 1120,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-santiago-morro": {
+      "first_pack": 4893,
+      "packs": 1,
+      "buildings": 10090,
+      "heights": {
+        "reported": 0,
+        "floors": 101,
+        "open_buildings_2023": 9965,
+        "ghsl_2018": 29,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 14
+      }
+    },
+    "model-cienfuegos": {
+      "first_pack": 4894,
+      "packs": 2,
+      "buildings": 21470,
+      "heights": {
+        "reported": 1,
+        "floors": 483,
+        "open_buildings_2023": 20945,
+        "ghsl_2018": 47,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 52,
+        "conflicts": 6,
+        "fitted": 4,
+        "wings": 14
+      }
+    },
+    "model-camaguey": {
+      "first_pack": 4896,
+      "packs": 5,
+      "buildings": 70703,
+      "heights": {
+        "reported": 0,
+        "floors": 966,
+        "open_buildings_2023": 69680,
+        "ghsl_2018": 111,
+        "default": 4,
+        "podium": 8,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 94,
+        "conflicts": 18,
+        "fitted": 15,
+        "wings": 81
+      }
+    },
+    "model-la-isabelica": {
+      "first_pack": 4901,
+      "packs": 1,
+      "buildings": 289,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 285,
+        "ghsl_2018": 0,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vinales": {
+      "first_pack": 4902,
+      "packs": 1,
+      "buildings": 6065,
+      "heights": {
+        "reported": 0,
+        "floors": 40,
+        "open_buildings_2023": 6001,
+        "ghsl_2018": 14,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-santo-domingo-colonial": {
+      "first_pack": 4903,
+      "packs": 4,
+      "buildings": 61389,
+      "heights": {
+        "reported": 4,
+        "floors": 191,
+        "open_buildings_2023": 61084,
+        "ghsl_2018": 137,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 51,
+        "conflicts": 14,
+        "fitted": 8,
+        "wings": 35
+      }
+    },
+    "model-san-juan-morro": {
+      "first_pack": 4907,
+      "packs": 2,
+      "buildings": 19837,
+      "heights": {
+        "reported": 4330,
+        "floors": 1030,
+        "open_buildings_2023": 14465,
+        "ghsl_2018": 121,
+        "default": 0,
+        "podium": 12,
+        "part_height": 12,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 171,
+        "conflicts": 41,
+        "fitted": 33,
+        "wings": 157
+      }
+    },
+    "model-portobelo": {
+      "first_pack": 4909,
+      "packs": 1,
+      "buildings": 1438,
+      "heights": {
+        "reported": 2,
+        "floors": 1,
+        "open_buildings_2023": 1418,
+        "ghsl_2018": 11,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-san-lorenzo": {
+      "first_pack": 4910,
+      "packs": 1,
+      "buildings": 205,
+      "heights": {
+        "reported": 0,
+        "floors": 20,
+        "open_buildings_2023": 183,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 62792510,
-  "records": 63856614,
-  "bytes": 552316812,
+  "buildings": 62985121,
+  "records": 64049488,
+  "bytes": 553928544,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 365202,
-    "conflicts": 128917,
-    "fitted": 97925,
-    "wings": 457483
+    "large": 365594,
+    "conflicts": 128999,
+    "fitted": 97988,
+    "wings": 457784
   }
 }

@@ -26,6 +26,8 @@ mod city_hills;
 mod ferry_ways;
 #[path = "real_bake_region/lighthouse_shores.rs"]
 mod lighthouse_shores;
+#[path = "real_bake_region/listed_falls.rs"]
+mod listed_falls;
 #[path = "real_bake_region/tank_grounds.rs"]
 mod tank_grounds;
 #[path = "real_bake_region/wreck_beds.rs"]
@@ -7163,4 +7165,11 @@ fn lakes_are_drawn_along_their_mapped_shores() {
         assert!(astray.len() > 200, "{name}: {} cells", astray.len());
         assert!(half < 10.0 && most < 50.0, "{name}: {half} m, {most} m");
     }
+}
+
+/// The ten listed falls (2026-12-31), which a region makes from its own ground and river.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn listed_falls_stand_in_their_rivers() {
+    listed_falls::check(region_today);
 }
