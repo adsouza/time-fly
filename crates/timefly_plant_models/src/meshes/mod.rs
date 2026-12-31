@@ -3,7 +3,7 @@
 //! material ([`PlantVariantMeshes`]).
 //!
 //! - **Layout.** Every mesh has the plants' vertex layout (`POSITION`, `NORMAL`, `UV_0`,
-//!   `COLOR`; [`crate::plants::material`]) and stands on its base at the origin, its height
+//!   `COLOR`; [`crate::look`]) and stands on its base at the origin, its height
 //!   normalised to 1 across both parts (instances scale by their height). `COLOR` codes the
 //!   part, the sway weight (0 at the ground, rising with height) and the leaf-card flag.
 //! - **Split by material.** Bark, caps and rock go to the opaque mesh; leaves, fronds and grass
@@ -42,17 +42,17 @@ mod fungi;
 mod ground;
 mod low;
 mod round;
-pub(super) mod trees;
-use crate::scene::PlantLod;
+pub mod trees;
 pub use cacti::PRICKLY_PEAR_TRIANGLES;
 pub use flowers::{FLOWER_TRIANGLES, ROSE_TRIANGLES};
 pub use fungi::FUNGUS_TRIANGLES;
+use timefly_core::vegetation::kinds::PlantLod;
 pub use trees::fruit::FRUIT_TREE_TRIANGLES;
-pub(super) use trees::fruit::leaves as fruit_leaves;
+pub use trees::fruit::leaves as fruit_leaves;
 pub use trees::{Climb, LEAVES_END, Limb, browse_leaves, climb, perch_ring};
 mod understorey;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 /// Variants per kind: an instance draws `plant_meshes(..)[instance.shape(PLANT_VARIANTS)]`,

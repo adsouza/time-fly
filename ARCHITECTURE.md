@@ -25,6 +25,7 @@ flowchart TB
     subgraph pure["Pure crates"]
         wildlife["<b>wildlife</b><br/>animal models and where they stand"]
         undermodels["<b>underwater_models</b><br/>sea animals, bed growth, wrecks"]
+        plantmodels["<b>plant_models</b><br/>trees, flowers, crops, fruit, beach things"]
         homes["<b>homes</b><br/>rooms behind open windows"]
         ships["<b>ships</b><br/>boat models, their crews and landings"]
         worker["<b>worker</b><br/>web only: makes regions off the page"]
@@ -59,6 +60,7 @@ flowchart TB
     underwater --> undermodels --> wildlife
     ships --> settlement
     ui & plants --> scene
+    plants --> plantmodels --> people
     scene & transport & landforms --> shell
     scene ---> homes
     shell --> materials
@@ -80,7 +82,7 @@ flowchart TB
     classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
     classDef plain fill:#e6e6e6,stroke:#7a7a7a,color:#222222
     class app,bench,underwater,transport,landforms,ui,plants,scene,shell,materials engine
-    class wildlife,ships,undermodels,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,people,core,geom,texgen,score clean
+    class wildlife,ships,undermodels,plantmodels,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,people,core,geom,texgen,score clean
     class sources,bake,files,tables plain
 ```
 
@@ -228,6 +230,11 @@ The main components are listed below.
    sunken towns and sculptures (`wrecks`), and what was lost in the canals (`finds`). `shading` is
    what the material makes a model do: wave, flap and glow. `timefly_underwater` puts them in the
    water and moves them.
+19. **`timefly_plant_models`** (Rust) builds what `timefly_plants` places near the fly: every kind of
+   plant at its levels of detail (`meshes`), the rows of the fields (`crops`), the plants with fruit
+   low down, coconuts and flytraps, and the shells, pebbles, sandcastles and bathers' things of the
+   beaches (`beach`). `look` holds what a vertex tells the plants' shader and that shader's steps in
+   Rust, which `timefly_plants`' tests hold `plants.wesl` to. A new plant's model goes here.
 
 ```
 data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
@@ -253,6 +260,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_wildlife (animal models and survey)
                                          timefly_ships (boat models)
                                          timefly_underwater_models (sea animals, bed growth, wrecks)
+                                         timefly_plant_models (plants, crops, beach things)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
                                          timefly_homes (the insides of homes)
                                          timefly_score (the game's music)
@@ -278,6 +286,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_ships/` | The boats' models: kits, whole craft, submarines, cruise ships, crews and passengers, landings and piers; no ECS. |
 | `crates/timefly_underwater_models/` | The models under the water: swimmers, bed growth, wrecks, sunken towns, sculptures and lost things; no ECS. |
+| `crates/timefly_plant_models/` | The plants' models: every kind's meshes, crop rows, ground fruit, what the plant shader reads, and the beaches' small things; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_homes/` | The insides of homes: room layouts, furniture by place and year, open windows and what is solid; no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
@@ -286,7 +295,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_shell/` | Core Bevy runtime shell shared by `timefly` and the plugin crates (terrain, region, globe, navigation, cameras, input, audio, diagnostics, landmarks, railways, water, sky). |
 | `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, the homes the fly can enter and the campfires of foragers. |
 | `crates/timefly_ui/` | In-game UI plugin suite (HUD, slider, key strip, minimap, captions, tally, credits, bug shots, share links). |
-| `crates/timefly_plants/` | Region vegetation plugin (procedural plant meshes, thinning, crowds, tiles, obstacles). |
+| `crates/timefly_plants/` | Region vegetation plugin (the plants' material, thinning, crowds, tiles, obstacles). |
 | `crates/timefly_underwater/` | Underwater (nymph mode) plugin (bed, growth, shipwrecks, canals, submerged animals, fog). |
 | `crates/timefly_transport/` | What carries people about, as plugins on the shell: the subway and its trains, airfields, airships, balloons, ropeways, escalators, military aircraft and tanks. |
 | `crates/timefly_landforms/` | The land's moving parts, as plugins on the shell: volcanoes' plumes and lava, geysers, and the great waterfalls. |
@@ -1179,7 +1188,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   slither about their tile, coil up and set off again; theirs are the only skinned meshes
   (`Motion::Spine`), and are only spawned with their joints. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
-- **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
+- **Plants** (`plants/`): every plant kind's meshes are generated in code (`timefly_plant_models`).
+  Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
   and LOD crossfades. The region camera runs Bevy's depth prepass with the plants as the only
   thing in it, so the terrain behind a canopy fails the depth test before it is shaded.

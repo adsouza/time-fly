@@ -4,18 +4,8 @@
 //! The terrain's canopy floor, the boulders and the scatter pools read them too.
 
 use bevy::camera::visibility::VisibilityRange;
+pub use timefly_core::vegetation::kinds::PlantLod;
 use timefly_core::vegetation::kinds::SizeClass;
-
-/// A plant's level of detail: the full mesh near the fly, the low one (cards) further out,
-/// and for trees the middle one between them: the full tree thinned (a third of its leaf
-/// cards, larger; square bark), so its outline holds where the cards would change it.
-/// (`Mid` is last so `Full` and `Low` keep their indices, which the boulders' meshes use.)
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub enum PlantLod {
-    Full,
-    Low,
-    Mid,
-}
 
 /// How far from the camera a pool's slots draw: their [`VisibilityRange`].
 #[derive(Copy, Clone, Debug, PartialEq)]

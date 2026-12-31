@@ -3,12 +3,12 @@
 
 use std::f32::consts::TAU;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, heading};
-use crate::plants::material::PlantPart;
+use crate::look::PlantPart;
 
 /// Grass: crossed, two-sided blades, each bent in two segments (6 triangles a blade).
 pub(super) fn grass_tuft(v: usize) -> PlantVariantMeshes {

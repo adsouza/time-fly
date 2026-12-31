@@ -12,12 +12,12 @@
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::build::{Normals, PlantBuilder, Rng, Tube, heading};
 use super::{PlantLod, PlantVariantMeshes};
-use crate::plants::material::PlantPart;
+use crate::look::PlantPart;
 
 /// The most triangles of a mushroom of any kind: more than a grass tuft's, since they stand few
 /// and are looked at closely.

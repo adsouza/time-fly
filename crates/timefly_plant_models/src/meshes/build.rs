@@ -2,17 +2,15 @@
 //! material's mesh, and the shapes plants are made of (tubes, leaf cards, ribbons and upright
 //! cards), plus a small seeded random source.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, PrimitiveTopology};
-use bevy::prelude::*;
+use crate::prelude::*;
+use bevy_asset::RenderAssetUsages;
+use bevy_mesh::{Indices, PrimitiveTopology};
 use timefly_core::vegetation::buttress::Buttress;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
-use crate::plants::material::{
-    LEAF_CANOPY, LEAF_LARCH, PlantPart, pcg, plant_part_of, plant_vertex_colour,
-};
-use crate::scene::PlantLod;
+use crate::look::{LEAF_CANOPY, LEAF_LARCH, PlantPart, pcg, plant_part_of, plant_vertex_colour};
+use timefly_core::vegetation::kinds::PlantLod;
 
 /// A seeded random source: PCG over a counter, so a kind's variant is the same every run.
 pub(super) struct Rng(u32);

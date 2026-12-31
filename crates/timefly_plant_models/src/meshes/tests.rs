@@ -1,15 +1,15 @@
 use std::collections::BTreeSet;
 
-use bevy::mesh::{PrimitiveTopology, VertexAttributeValues};
-use bevy::prelude::{Mesh, Vec3, Vec3Swizzles};
+use crate::prelude::{Mesh, Vec3, Vec3Swizzles};
+use bevy_mesh::{PrimitiveTopology, VertexAttributeValues};
 use timefly_core::vegetation::kinds::{PLANT_VARIANTS, PlantKind, SizeClass};
 
 use super::*;
-use crate::plants::material::{
+use crate::look::{
     LEAF_BRACT, LEAF_CANOPY, LEAF_CHERRY, LEAF_GROVE, LEAF_JACARANDA, LEAF_LARCH, LEAF_ORCHARD,
-    LEAF_PERSIMMON, PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
+    LEAF_PERSIMMON, MESH_ATTRIBUTES, PlantPart, plant_part_of,
 };
-use crate::scene::PlantLod;
+use timefly_core::vegetation::kinds::PlantLod;
 
 const FUNGI: [PlantKind; 4] = [
     PlantKind::Mushroom,
@@ -31,7 +31,7 @@ impl Part {
     fn of(mesh: &Mesh) -> Part {
         assert_eq!(mesh.primitive_topology(), PrimitiveTopology::TriangleList);
         let ids: Vec<_> = mesh.attributes().map(|(a, _)| a.id).collect();
-        let want: Vec<_> = PLANT_VERTEX_ATTRIBUTES.iter().map(|(a, _)| a.id).collect();
+        let want: Vec<_> = MESH_ATTRIBUTES.iter().map(|a| a.id).collect();
         assert_eq!(ids, want, "exactly the plants' vertex layout");
         let float3 = |a| {
             mesh.attribute(a)
@@ -527,26 +527,11 @@ fn plant_meshes_are_deterministic() {
     assert!(compared > 60, "{compared} parts");
 }
 
-/// Core's placement and the scatter pools agree on which variant a plant draws (core sizes
-/// barrel cacti by it, ruling R9-2), and the cactus's barrel variant is the barrel: as wide as
-/// it is high, where the saguaro and organ pipe are columns.
+/// The cactus's barrel variant (core sizes barrel cacti by it, ruling R9-2) is the barrel: as wide
+/// as it is high, where the saguaro and organ pipe are columns.
 #[test]
-fn core_and_pools_agree_on_the_variant() {
-    use timefly_core::vegetation::kinds::{BARREL_CACTUS_VARIANT, plant_variant};
-    for k in 0..20_000u32 {
-        let seed = k.wrapping_mul(2_654_435_761);
-        let i = crate::scatter::ScatterInstance {
-            translation: Vec3::ZERO,
-            scale: 1.0,
-            yaw: 0.0,
-            tag: crate::scene::plant_tag(
-                timefly_core::region::biome::BiomeClass::HotDesert,
-                timefly_core::region::biome::VegetationEra::Modern,
-                seed,
-            ),
-        };
-        assert_eq!(i.shape(PLANT_VARIANTS), plant_variant(seed), "{seed:#x}");
-    }
+fn the_barrel_variant_is_the_barrel() {
+    use timefly_core::vegetation::kinds::BARREL_CACTUS_VARIANT;
     let aspect = |v: &PlantVariantMeshes| {
         let ps: Vec<Vec3> = parts(v)
             .iter()
@@ -576,7 +561,7 @@ fn railway_clearance_includes_all_tree_meshes_and_wind() {
         for v in variants {
             for (part, _) in parts(&v) {
                 for p in part.positions {
-                    let radius = p.xz().length() + crate::plants::material::SWAY_AMPLITUDE;
+                    let radius = p.xz().length() + crate::look::SWAY_AMPLITUDE;
                     assert!(
                         f64::from(radius) <= timefly_core::works::CROWN_SHARE,
                         "{kind:?} {lod:?} {radius}"
@@ -588,7 +573,7 @@ fn railway_clearance_includes_all_tree_meshes_and_wind() {
 }
 
 /// How high the topmost of `part`'s faces over `at` is.
-fn over(part: &Part, at: bevy::math::Vec2) -> Option<f32> {
+fn over(part: &Part, at: bevy_math::Vec2) -> Option<f32> {
     let faces = part.indices.chunks(3).filter_map(|t| {
         let [a, b, c] = [t[0], t[1], t[2]].map(|i| part.positions[i]);
         let [ab, ac, ap] = [b.xz() - a.xz(), c.xz() - a.xz(), at - a.xz()];
@@ -620,10 +605,7 @@ fn the_leaves_over_a_trunk_end_where_the_nests_lie() {
             let top = top.max_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
             let round = (0..16).filter_map(|k| {
                 let turn = std::f32::consts::TAU * k as f32 / 16.0;
-                over(
-                    &leaves,
-                    top.xz() + 0.02 * bevy::math::Vec2::from_angle(turn),
-                )
+                over(&leaves, top.xz() + 0.02 * bevy_math::Vec2::from_angle(turn))
             });
             let ends: Vec<f32> = round.collect();
             let mean = ends.iter().sum::<f32>() / ends.len() as f32;

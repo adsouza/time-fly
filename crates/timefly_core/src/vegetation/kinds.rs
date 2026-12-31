@@ -116,7 +116,7 @@ pub enum PlantKind {
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
 /// [`plant_variant`] of its kind.
 pub const PLANT_VARIANTS: usize = 3;
-/// The cactus mesh's barrel variant (`plants::meshes::understorey::cactus`), which stands only
+/// The cactus mesh's barrel variant (`timefly_plant_models::meshes::understorey::cactus`), which stands only
 /// [`BARREL_CACTUS_HEIGHT_M`](super::params::BARREL_CACTUS_HEIGHT_M) high (ruling R9-2).
 pub const BARREL_CACTUS_VARIANT: usize = 1;
 
@@ -128,7 +128,7 @@ pub fn plant_variant(seed: u32) -> usize {
 
 /// A trunk's `(radius, height)` as shares of its plant's height, for `kind`'s mesh `variant`,
 /// or `None` for a kind with no collider. From the mesh builders' layouts
-/// (the shell's `plants::meshes::trees` and `understorey`): the trunk's radius a little above its flare
+/// (`timefly_plant_models::meshes::trees` and `understorey`): the trunk's radius a little above its flare
 /// (broadleaf 0.045 at the base tapering to 0.025, conifer 0.032, ...), up to where the crown or
 /// the fronds begin (above that is foliage).
 pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
@@ -201,6 +201,17 @@ impl SizeClass {
             SizeClass::Boulder => params::BOULDER_CELL_M,
         }
     }
+}
+
+/// A plant's level of detail: the full mesh near the fly, the low one (cards) further out,
+/// and for trees the middle one between them: the full tree thinned (a third of its leaf
+/// cards, larger; square bark), so its outline holds where the cards would change it.
+/// (`Mid` is last so `Full` and `Low` keep their indices, which the boulders' meshes use.)
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PlantLod {
+    Full,
+    Low,
+    Mid,
 }
 
 impl PlantKind {

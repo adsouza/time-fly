@@ -13,14 +13,14 @@
 
 use std::f32::consts::TAU;
 
-use bevy::prelude::*;
+use crate::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
 use super::build::{PlantBuilder, Rng, Tube, heading};
 use super::understorey::{Bush, bush};
-use crate::plants::material::{LEAF_BRACT, LEAF_CANOPY, PlantPart};
-use crate::scene::PlantLod;
+use crate::look::{LEAF_BRACT, LEAF_CANOPY, PlantPart};
+use timefly_core::vegetation::kinds::PlantLod;
 
 /// The most triangles of a low flower: more than a grass tuft's, as it is looked at closely.
 pub const FLOWER_TRIANGLES: usize = 280;

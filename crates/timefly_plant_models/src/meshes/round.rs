@@ -3,10 +3,10 @@
 
 use std::f32::consts::{PI, TAU};
 
-use bevy::prelude::*;
+use crate::prelude::*;
 
 use super::build::{PlantBuilder, Tube};
-use crate::plants::material::PlantPart;
+use crate::look::PlantPart;
 
 const SIDES: usize = 12;
 const BANDS: usize = 8;

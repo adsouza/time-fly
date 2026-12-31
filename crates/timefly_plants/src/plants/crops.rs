@@ -1,7 +1,5 @@
 //! Short, instanced runs of crop rows. Each block uses the terrain's rotated
 //! coordinates, so tile boundaries neither restart nor double up the rows.
-mod mesh;
-
 use super::tiles::PlantAssets;
 use super::{PlantSurface, PlantTiles};
 use crate::landmarks::PaddySurface;
@@ -34,8 +32,8 @@ use timefly_core::{
         place::{cropland, keeps_fields_off},
     },
 };
+use timefly_plant_models::crops::{LENGTH, row};
 
-const LENGTH: f32 = 3.2;
 const SPACING: f32 = 0.8; // Five rows per four-metre band in fields_at.
 const WIND: u32 = 0x65ac71;
 
@@ -74,8 +72,8 @@ pub(super) fn install(app: &mut App) {
 }
 fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
     commands.insert_resource(Models {
-        crops: Crop::ALL.map(|crop| [false, true].map(|ripe| meshes.add(mesh::row(crop, ripe, 0)))),
-        tulips: std::array::from_fn(|colour| meshes.add(mesh::row(Tulip, true, colour))),
+        crops: Crop::ALL.map(|crop| [false, true].map(|ripe| meshes.add(row(crop, ripe, 0)))),
+        tulips: std::array::from_fn(|colour| meshes.add(row(Tulip, true, colour))),
     });
 }
 
@@ -619,6 +617,7 @@ impl<'a> Planter<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_plant_models::crops::tulip_petals;
 
     #[test]
     fn rows_lie_only_on_even_ground_of_moderate_slope() {
@@ -710,7 +709,7 @@ mod tests {
             assert_eq!(heading_of(Wheat, axis, angle), (axis, angle));
         }
         // An open field has yellow petals round brown discs, all on the eastern side.
-        let mesh = mesh::row(Sunflower, true, 0);
+        let mesh = row(Sunflower, true, 0);
         let Some(bevy::mesh::VertexAttributeValues::Float32x2(uv)) =
             mesh.attribute(Mesh::ATTRIBUTE_UV_0)
         else {
@@ -742,7 +741,7 @@ mod tests {
             .collect();
         assert_eq!(painted.len(), TULIP_COLOURS);
         for (colour, paint) in painted.iter().enumerate() {
-            let petals = mesh::tulip_petals(colour);
+            let petals = tulip_petals(colour);
             assert!(
                 petals.cmpge(*paint - 0.05).all(),
                 "{colour}: {petals} {paint}"
@@ -767,7 +766,7 @@ mod tests {
         for crop in Crop::ALL {
             let mut heights = Vec::new();
             for ripe in [false, true] {
-                let mesh = mesh::row(crop, ripe, 0);
+                let mesh = row(crop, ripe, 0);
                 let pos = mesh
                     .attribute(Mesh::ATTRIBUTE_POSITION)
                     .unwrap()

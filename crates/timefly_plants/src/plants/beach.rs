@@ -15,7 +15,8 @@ use timefly_core::{
     terrain::{blended_water, drawn_ground_m},
     vegetation::place::{beach_sand, beach_shingle},
 };
-use timefly_landmarks::geometry::{Builder, oval, taper};
+use timefly_geom::Builder;
+use timefly_plant_models::beach::{cell_random, pebbles, shell};
 
 pub(super) fn install(app: &mut App) {
     app.add_systems(Startup, setup).add_systems(
@@ -27,9 +28,6 @@ pub(super) fn install(app: &mut App) {
 /// The kinds of detail: a pale shell, a pink one and a patch of pebbles.
 const KINDS: usize = 3;
 const PEBBLES: usize = 2;
-/// The pebbles in a patch, and its half-width (m): a little over half a cell, so patches meet.
-const PEBBLE_COUNT: i32 = 110;
-const PEBBLE_REACH_M: f32 = 1.7;
 
 #[derive(Component)]
 struct Piece {
@@ -65,28 +63,11 @@ fn setup(
             ));
         }
     };
-    // Ribbed fan, with the narrow hinge just buried in the sand.
     for (kind, color) in [Color::srgb_u8(252, 231, 194), Color::srgb_u8(224, 153, 125)]
         .into_iter()
         .enumerate()
     {
-        let mut b = Builder::default();
-        oval(
-            &mut b,
-            Vec3::new(0., 0.005, 0.01),
-            Vec3::new(0.064, 0.023, 0.052),
-        );
-        for i in -5..=5 {
-            let a = i as f32 * 0.19;
-            taper(
-                &mut b,
-                Vec3::new(0., 0.012, -0.044),
-                Vec3::new(a.sin() * 0.088, 0.018, a.cos() * 0.105 - 0.044),
-                0.005,
-                0.011,
-            );
-        }
-        add(kind, b, color);
+        add(kind, shell(), color);
     }
     for (tone, color) in [
         Color::srgb_u8(146, 139, 128),
@@ -98,26 +79,6 @@ fn setup(
     {
         add(PEBBLES, pebbles(tone as i32), color);
     }
-}
-
-/// One tone's share of a patch of pebbles: rounded, flattened stones 6 to 26 cm long, small ones
-/// the most, bedded shallowly enough to show over the ground's own unevenness.
-fn pebbles(tone: i32) -> Builder {
-    let mut b = Builder::default();
-    for i in (tone..PEBBLE_COUNT).step_by(3) {
-        let mut random = cell_random(IVec2::new(i, 0x5b1e));
-        let mut unit = || random() as f32;
-        let half = 0.03 + 0.1 * unit() * unit();
-        let at = |u: f32| (2.0 * u - 1.0) * PEBBLE_REACH_M;
-        let radii = Vec3::new(
-            half,
-            half * (0.45 + 0.25 * unit()),
-            half * (0.6 + 0.4 * unit()),
-        );
-        let centre = Vec3::new(at(unit()), radii.y * 0.6, at(unit()));
-        oval(&mut b, centre, radii);
-    }
-    b
 }
 
 #[derive(Default)]
@@ -195,18 +156,6 @@ fn item_in(v: &PlantView, c: IVec2) -> Option<(usize, Item)> {
     Some((kind, (DVec3::new(x, h as f64, z), rot, size)))
 }
 
-/// Cell `c`'s stream of uniform numbers in 0..1.
-fn cell_random(c: IVec2) -> impl FnMut() -> f64 {
-    let mut seed = (c.x as u32).wrapping_mul(0x9e3779b9) ^ (c.y as u32).wrapping_mul(0x85ebca6b);
-    move || {
-        seed = seed.wrapping_add(0x9e3779b9);
-        let mut n = seed;
-        n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
-        n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
-        f64::from(n ^ (n >> 16)) / 4294967296.
-    }
-}
-
 /// The detail a `roll` (0..1) gives: a pale or a pink shell (0, 1).
 fn kind_of(roll: f64) -> usize {
     usize::from(roll < 0.46)
@@ -262,15 +211,6 @@ mod tests {
         }
         // Two shells, and the pebbles' three tones.
         assert_eq!(counts, [49, 49, 147]);
-    }
-
-    #[test]
-    fn a_patch_of_pebbles_lies_low_and_within_its_reach() {
-        let patches = [0, 1, 2].map(pebbles);
-        for p in patches.iter().flat_map(|b| b.positions()) {
-            assert!(p.x.abs() < PEBBLE_REACH_M + 0.14 && p.z.abs() < PEBBLE_REACH_M + 0.14);
-            assert!((-0.05..0.16).contains(&p.y), "{p}");
-        }
     }
 
     #[test]

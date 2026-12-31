@@ -425,7 +425,7 @@ jobs:
             group: core
             save: false
           - shard: core
-            packages: -p timefly_core -p timefly_wording -p timefly_worldgen -p timefly_flow -p timefly_worker -p timefly_geom -p timefly_people -p timefly_homes -p timefly_ships -p timefly_underwater_models -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen --lib --tests
+            packages: -p timefly_core -p timefly_wording -p timefly_worldgen -p timefly_flow -p timefly_worker -p timefly_geom -p timefly_people -p timefly_homes -p timefly_ships -p timefly_underwater_models -p timefly_plant_models -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen --lib --tests
             filter: ""
             group: core
             save: true
@@ -538,7 +538,7 @@ jobs:
           # that no other job in this group builds.
           cd target/ci-test/incremental
           if [[ $SHARD == core ]]; then
-            rm -rf timefly_{homes,ships,underwater_models,railways,wildlife}-*
+            rm -rf timefly_{homes,ships,underwater_models,plant_models,railways,wildlife}-*
             smaller=(timefly_{geom,people,settlement,texgen}-*)
           else
             smaller=(timefly_{ui,plants,underwater,landforms,bench}-*)

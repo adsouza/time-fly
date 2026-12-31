@@ -6,9 +6,9 @@
 use super::super::cacti;
 use super::super::round::Round;
 use super::*;
-use crate::plants::material::LEAF_GROVE;
-use crate::plants::material::LEAF_ORCHARD;
-use crate::plants::material::LEAF_PERSIMMON;
+use crate::look::LEAF_GROVE;
+use crate::look::LEAF_ORCHARD;
+use crate::look::LEAF_PERSIMMON;
 
 /// The most triangles of a fruit tree seen from close by: more than another tree's, so that its
 /// fruit is round.
@@ -295,7 +295,7 @@ pub(super) fn crowns(kind: PlantKind) -> Option<[Crown; 3]> {
 }
 
 /// The tone of a fruit tree's leaves.
-pub(in crate::plants) fn leaves(kind: PlantKind) -> Option<f32> {
+pub fn leaves(kind: PlantKind) -> Option<f32> {
     if kind == PlantKind::DragonFruit {
         return Some(LEAF_ORCHARD);
     }

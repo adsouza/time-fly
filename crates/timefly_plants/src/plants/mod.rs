@@ -30,7 +30,6 @@ mod flytraps;
 mod fruit;
 mod mangroves;
 pub mod material;
-pub mod meshes;
 pub mod obstacles;
 mod park;
 mod sandcastles;
@@ -40,6 +39,8 @@ pub mod thinning;
 pub mod tiles;
 
 use bevy::prelude::*;
+
+pub use timefly_plant_models::meshes;
 
 pub use material::{
     PlantExtension, PlantLook, PlantMaterial, PlantMaterialPlugin, PlantPart, PlantSurface,

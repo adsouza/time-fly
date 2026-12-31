@@ -1,13 +1,15 @@
 //! Shared meshes: every crop young and grown, and grown tulips in each colour. Crossed ribbons give thin stems a silhouette from any
 //! direction, with no textures or individual stalk transforms.
-use super::{
+use crate::look::{PlantPart, plant_vertex_colour};
+use crate::prelude::*;
+use timefly_core::landuse::crops::{
     Crop::{self, *},
-    LENGTH,
+    TULIP_COLOURS,
 };
-use crate::plants::{PlantPart, material::plant_vertex_colour};
-use bevy::prelude::*;
-use timefly_core::landuse::crops::TULIP_COLOURS;
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
+
+/// How long a drawn run of a row is (m).
+pub const LENGTH: f32 = 3.2;
 
 fn stem(b: &mut Builder, a: Vec3, end: Vec3, w: f32) {
     for d in [Vec3::X * w, Vec3::Z * w] {
@@ -204,8 +206,7 @@ const TULIP_PETALS: [[u8; 3]; TULIP_COLOURS] = [
 ];
 
 /// The petals' colour (linear) in the bands of this `colour`.
-#[cfg(test)]
-pub(super) fn tulip_petals(colour: usize) -> Vec3 {
+pub fn tulip_petals(colour: usize) -> Vec3 {
     let [r, g, b] = TULIP_PETALS[colour];
     Color::srgb_u8(r, g, b).to_linear().to_vec3()
 }
@@ -338,7 +339,7 @@ fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
 }
 
 /// A run of `crop`, young or grown (`ripe`); of tulips, in one `colour`.
-pub(super) fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
+pub fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
     let [mut stalk, mut leaf, mut grain, mut petal] = std::array::from_fn(|_| Builder::default());
     let (count, height, width) = match crop {
         Corn => (9, 1.92, 0.021),
