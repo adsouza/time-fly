@@ -5,13 +5,14 @@
 
 use bevy_math::DVec2;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::falls::made::{Land, River};
 use timefly_core::falls::{self, Falls};
 use timefly_core::landmarks::{self, park_ground};
 use timefly_core::region::BLEND_APRON_TEXELS;
 use timefly_core::region::falls_ground::{FallsGround, FallsPatch};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::terrain::{blended_height_m, fields_height_m};
+use timefly_core::terrain::{blended_height_m, blended_water, fields_height_m};
 use timefly_core::work::Checkpoint;
 use timefly_core::works::MAX_GRADED_STEP_M;
 
@@ -20,8 +21,10 @@ use timefly_core::works::MAX_GRADED_STEP_M;
 pub(super) const SAME_GROUND_YEARS: f64 = 3_000.0;
 /// ...where the two differ by more (m) than the fields' smoothing accounts for.
 const MOVED_M: f32 = 6.0;
-/// How many of a patch's edge nodes apart the two are compared.
-const EDGE_STRIDE: usize = 5;
+/// Half the width (m) of the widest river over a listed falls: standing water's is without end.
+const WIDEST_RIVER_M: f32 = 600.0;
+/// Water of at least this half-width (m) beside a listed falls' river stays as it is.
+const BROAD_M: f32 = 60.0;
 
 /// Lays every falls that runs at the grid's date and lies in the part of the field drawn alone.
 pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint) {
@@ -37,14 +40,10 @@ pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint)
             continue;
         }
         checkpoint.checkpoint().await;
-        let Some(mut laid) = falls.ground(grid.spec.snapshot, &basis) else {
-            continue;
-        };
-        let moved = moved_m(grid, &laid, grid.spec.snapshot);
-        for p in &mut laid {
-            p.raise(moved);
-        }
-        patches.extend(laid);
+        let moved = |places: &[([f32; 2], f32)]| moved_m(grid, places, grid.spec.snapshot);
+        patches.extend(
+            (falls.ground(grid.spec.snapshot, &basis, &Fields(grid), moved)).unwrap_or_default(),
+        );
     }
     patches.extend(cities);
     // Last: a falls is found by its place among the patches (`falls::standing`).
@@ -70,14 +69,39 @@ fn within(grid: &RegionGrid, basis: &FrameBasis, falls: &Falls) -> bool {
     })
 }
 
-/// How far (m) the fields' ground has moved since the survey: the middle of the differences along
-/// the patches' edges.
-fn moved_m(grid: &RegionGrid, patches: &[FallsPatch], age: YearsBp) -> f32 {
+/// How far (m) the fields' ground has moved since the survey: the middle of the differences at
+/// `places`, each with its surveyed height.
+fn moved_m(grid: &RegionGrid, places: &[([f32; 2], f32)], age: YearsBp) -> f32 {
     if age.0 <= SAME_GROUND_YEARS {
         return 0.0;
     }
-    let edges = patches.iter().flat_map(|p| p.edge_nodes(EDGE_STRIDE));
-    middle_shift_m(grid, edges)
+    middle_shift_m(grid, places.iter().copied())
+}
+
+/// The region's own ground and rivers, which the listed falls are made from.
+struct Fields<'a>(&'a RegionGrid);
+
+impl Land for Fields<'_> {
+    fn height_m(&self, [x, z]: [f32; 2]) -> f32 {
+        blended_height_m(self.0, f64::from(x), f64::from(z))
+    }
+
+    fn river(&self, [x, z]: [f32; 2]) -> Option<River> {
+        let water = blended_water(self.0, f64::from(x), f64::from(z));
+        let is_river =
+            water.thickness_m > 0.0 && water.ribbon_m > 0.0 && water.half_width_m < WIDEST_RIVER_M;
+        is_river.then_some(River {
+            level_m: water.level_m,
+            half_width_m: water.half_width_m,
+            inside_m: water.ribbon_m,
+        })
+    }
+
+    fn lake_m(&self, [x, z]: [f32; 2]) -> Option<f32> {
+        let water = blended_water(self.0, f64::from(x), f64::from(z));
+        let broad = water.thickness_m > 0.0 && water.half_width_m > BROAD_M;
+        broad.then_some(water.level_m)
+    }
 }
 
 /// How far (m) the blended ground stands over surveyed heights in the middle of `places`: 0 where

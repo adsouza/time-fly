@@ -221,7 +221,7 @@ const HILL_TOWNS: [&str; 8] = [
 ];
 
 /// Great waterfalls whose gorges are only as deep as their falls and rapids.
-const LOW_FALLS: [&str; 14] = [
+const LOW_FALLS: [&str; 22] = [
     "niagara",
     "iguazu",
     "hvita",
@@ -236,6 +236,14 @@ const LOW_FALLS: [&str; 14] = [
     "khone-phapheng",
     "shoshone",
     "montmorency",
+    "ruacana",
+    "cornet",
+    "shivanasamudra",
+    "paulo-afonso",
+    "zongo",
+    "grand-falls",
+    "kongou",
+    "kiubo",
 ];
 
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
@@ -243,7 +251,7 @@ const LOW_FALLS: [&str; 14] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 91);
+    assert_eq!(r.boxes.len(), 100);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {

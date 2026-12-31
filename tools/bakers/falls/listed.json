@@ -1,0 +1,22 @@
+[
+  {"id": "casca-danta", "name": "Casca d'Anta", "at": [[-20.3017, -46.5224]], "drops": [186], "width": 14, "flow_m3s": 10, "to_age_years": 26000, "splice": 4300,
+   "height": "186 m, Wikipedia, 'Casca d'Anta'", "guess": "width and flow"},
+  {"id": "ruacana", "name": "Ruacana Falls", "at": [[-17.3936, 14.2169]], "drops": [120], "width": 300, "flow_m3s": 160, "to_age_years": 26000,
+   "height": "120 m high and 700 m wide in full flood, 160 m3/s, Wikipedia, 'Ruacana Falls' and 'List of waterfalls by flow rate'", "guess": "width at mean flow"},
+  {"id": "cornet", "name": "Cornet Falls", "at": [[-10.7521, 27.2435], [-10.7494, 27.2453], [-10.7472, 27.2449]], "drops": [20, 35, 58], "width": 60, "flow_m3s": 60, "to_age_years": 26000,
+   "height": "113 m in all, Wikidata; the share of each step from the radar survey", "guess": "width and flow"},
+  {"id": "shivanasamudra", "name": "Shivanasamudra Falls", "at": [[12.294, 77.168]], "drops": [98], "width": 120, "flow_m3s": 467, "to_age_years": 26000,
+   "height": "98 m and 934 m3/s over both branches, Wikipedia, 'Shivanasamudra Falls'; half the flow for Gaganachukki, the western one", "guess": "width"},
+  {"id": "paulo-afonso", "name": "Paulo Afonso Falls", "at": [[-9.3984, -38.204]], "drops": [84], "width": 40, "flow_m3s": 2832, "to_age_years": 26000,
+   "height": "84 m, Wikidata; 2,832 m3/s before the dams, Wikipedia, 'List of waterfalls by flow rate'", "guess": "width"},
+  {"id": "twin-falls", "name": "Twin Falls", "at": [[42.5894, -114.3562]], "drops": [60], "width": 60, "flow_m3s": 100, "to_age_years": 14000, "on_reach": "falls-shoshone",
+   "height": "60 m, Wikipedia, 'Twin Falls (Idaho)'; the radar survey has less, which is drawn", "guess": "width and flow"},
+  {"id": "zongo", "name": "Zongo Falls", "at": [[-4.7773, 14.9058]], "drops": [65], "width": 60, "flow_m3s": 179, "to_age_years": 26000, "splice": 4500,
+   "height": "65 m, Wikidata; 179 m3/s, Wikipedia, 'List of waterfalls by flow rate'", "guess": "width"},
+  {"id": "grand-falls", "name": "Grand Falls", "at": [[35.4282, -111.2013]], "drops": [56], "width": 160, "flow_m3s": 150, "to_age_years": 19600,
+   "height": "56 m, Wikipedia, 'Grand Falls (Arizona)'", "guess": "width, and flow in the spring flood"},
+  {"id": "kongou", "name": "Kongou Falls", "at": [[0.2879, 12.5731]], "drops": [56], "width": 300, "flow_m3s": 900, "to_age_years": 26000,
+   "height": "56 m and 900 m3/s, Wikipedia, 'List of waterfalls by flow rate'", "guess": "width of the one channel drawn, of the many between the islands"},
+  {"id": "kiubo", "name": "Kiubo Falls", "at": [[-9.5164, 27.0384]], "drops": [60], "width": 200, "flow_m3s": 100, "to_age_years": 26000,
+   "height": "60 m, Wikidata; the radar survey has 38 m, which is drawn", "guess": "width and flow"}
+]

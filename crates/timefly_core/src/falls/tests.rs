@@ -8,6 +8,55 @@ fn basis(f: &Falls) -> FrameBasis {
     .basis()
 }
 
+/// Country a coarse survey blurred: a slope 500 m long down each falls, and no river.
+struct Slope {
+    brink: [f32; 2],
+    down: [f32; 2],
+    levels: [f32; 2],
+}
+
+impl Land for Slope {
+    fn height_m(&self, at: [f32; 2]) -> f32 {
+        let along: f32 = (0..2).map(|k| (at[k] - self.brink[k]) * self.down[k]).sum();
+        let t = (along / 500.0 + 0.5).clamp(0.0, 1.0);
+        self.levels[0] + (self.levels[1] - self.levels[0]) * t
+    }
+
+    fn river(&self, _: [f32; 2]) -> Option<made::River> {
+        None
+    }
+
+    fn lake_m(&self, _: [f32; 2]) -> Option<f32> {
+        None
+    }
+}
+
+fn slope(f: &Falls, age: YearsBp) -> Slope {
+    let curtains = f.curtains(age);
+    let sheet = curtains.iter().max_by_key(|c| c.columns.len());
+    let Some(sheet) = sheet else {
+        return Slope {
+            brink: [0.0; 2],
+            down: [1.0, 0.0],
+            levels: [0.0; 2],
+        };
+    };
+    let p = f.patches[sheet.patch]
+        .laid(&basis(f), Vec::new())
+        .expect("near");
+    let column = &sheet.columns[sheet.columns.len() / 2];
+    let [x, lip, z] = p.local(column.point(1));
+    Slope {
+        brink: [x, z],
+        down: p.turned(column.out),
+        levels: [lip + 4.0, lip - column.drop_m()],
+    }
+}
+
+fn laid(f: &Falls, age: YearsBp) -> Option<Vec<FallsPatch>> {
+    f.ground(age, &basis(f), &slope(f, age), |_| 0.0)
+}
+
 fn falls(id: &str) -> &'static Falls {
     all().iter().find(|f| f.id == id).expect("a falls")
 }
@@ -58,6 +107,17 @@ fn the_great_falls_are_there_with_their_cited_drops() {
         ("montmorency", 83.0),
         ("gocta", 540.0),
         ("caracol", 131.0),
+        // The listed ones (tools/bakers/falls/listed.json), as published or as surveyed where less.
+        ("casca-danta", 186.0),
+        ("ruacana", 112.0),
+        ("cornet", 58.0),
+        ("shivanasamudra", 98.0),
+        ("paulo-afonso", 84.0),
+        ("twin-falls", 45.0),
+        ("zongo", 65.0),
+        ("grand-falls", 56.0),
+        ("kongou", 30.0),
+        ("kiubo", 27.0),
     ];
     // A sheet's foot may stand in the scree or the pool, a few metres down.
     let others = cited.map(|(id, drop)| (id, 0.93 * drop, 1.07 * drop + 3.0));
@@ -86,7 +146,7 @@ fn every_sheet_leaves_a_river_and_lands_on_its_water() {
     for f in all() {
         for phase in &f.phases {
             let age = YearsBp(phase.to_age_years.min(f.to_age_years));
-            let ground = f.ground(age, &basis(f)).expect("its ground");
+            let ground = laid(f, age).expect("its ground");
             let curtains = f.curtains(age);
             assert!(
                 !curtains.is_empty(),
@@ -223,7 +283,7 @@ fn each_falls_is_marked_at_its_own_brink_of_the_time() {
 fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
     use crate::region::falls_ground::FallsGround;
     for f in all() {
-        for mut p in f.ground(YearsBp(0.0), &basis(f)).expect("its ground") {
+        for mut p in laid(f, YearsBp(0.0)).expect("its ground") {
             (p.centre, p.yaw_rad) = ([0.0; 2], 0.0);
             let columns = p.columns as usize;
             let own = |k: usize, n: u32| (k as f32 - 0.5 * (n - 1) as f32) * p.step_m;
@@ -263,7 +323,7 @@ fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
 
 /// A falls as it stands in a region: its patches, and its sheets let down onto them.
 fn stood(f: &Falls, age: YearsBp) -> (Vec<FallsPatch>, Vec<Curtain>) {
-    let ground = f.ground(age, &basis(f)).expect("its ground");
+    let ground = laid(f, age).expect("its ground");
     let mut curtains = f.curtains(age);
     for c in &mut curtains {
         c.land(&ground[c.patch]);
@@ -317,5 +377,56 @@ fn the_river_below_reaches_the_sheets_that_fall_into_it() {
         });
         let share = struck.count() as f32 / widest.columns.len() as f32;
         assert!(share > 0.8, "{id}: {share}");
+    }
+}
+
+#[test]
+fn a_listed_falls_names_what_its_row_lacks() {
+    let row = |width: f32, leaps: &str, line: &str| {
+        made::parse(&format!(
+            r#"[{{"id": "x", "name": "X", "to_age_years": 1.0, "flow_m3s": 1.0, "width_m": {width},
+                "sources": "s", "around_m": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                "leaps": [{leaps}], "line": [{line}]}}]"#
+        ))
+    };
+    let leap =
+        |lip: f32, drop: f32| format!(r#"{{"at": [0.0, 0.0], "lip_m": {lip}, "drop_m": {drop}}}"#);
+    let line = "[0.01, 0.0], [-0.01, 0.0]";
+    assert_eq!(
+        row(20.0, &leap(100.0, 50.0), line).expect("a falls").len(),
+        1
+    );
+    assert!(row(20.0, "", line).is_err(), "no leap");
+    assert!(
+        row(20.0, &leap(100.0, 50.0), "[0.0, 0.0]").is_err(),
+        "no river"
+    );
+    assert!(row(1.0, &leap(100.0, 50.0), line).is_err(), "no width");
+    assert!(row(20.0, &leap(100.0, 4.0), line).is_err(), "no drop");
+    let up = format!("{}, {}", leap(100.0, 50.0), leap(80.0, 20.0));
+    assert!(
+        row(20.0, &up, line).is_err(),
+        "a leap over the last one's foot"
+    );
+}
+
+#[test]
+fn a_listed_falls_stream_runs_unbroken_down_a_slope() {
+    use crate::region::falls_ground::FallsGround;
+    for f in all().iter().filter(|f| f.made.is_some()) {
+        let patches = laid(f, YearsBp(0.0)).expect("its ground");
+        let (p, made) = (patches[0].clone(), f.made.as_ref().expect("made"));
+        let ground = FallsGround::new(patches);
+        let brinks: Vec<_> = made::brinks(YearsBp(0.0)).collect();
+        assert!(
+            brinks.iter().any(|b| (b.lat - f.lat).abs() < 1e-9),
+            "{}",
+            f.id
+        );
+        for [u, v] in made.course_past_brinks(&p) {
+            let [x, _, z] = p.local([u, 0.0, v]);
+            let water = ground.water(x, z).map_or(-1.0, |w| w.thickness_m);
+            assert!(water > 0.0, "{}: a gap in its river at {u}, {v}", f.id);
+        }
     }
 }

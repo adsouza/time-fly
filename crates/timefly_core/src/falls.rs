@@ -9,10 +9,13 @@
 //! The file: `TFFL`, the length of a JSON header, the header ([`Table`]), then zstd frames, so that
 //! only the falls a region holds are unpacked.
 
+pub mod made;
+
 use std::sync::OnceLock;
 
 use serde::Deserialize;
 
+use self::made::{Land, Made};
 use crate::deep_time::YearsBp;
 use crate::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_render, latlon_to_geo};
 use crate::region::falls_ground::{FallsPatch, NodeWater};
@@ -38,6 +41,9 @@ const SHEET_SET_IN_M: f32 = 0.6;
 const SHEET_LONGER_M: f32 = 40.0;
 const SHEET_STEP_M: f32 = 0.2;
 const SHEET_LEAN: f32 = 0.4;
+
+/// How many of a survey's edge nodes apart its heights are held against the region's.
+const EDGE_STRIDE: usize = 5;
 
 /// The points down a curtain's column.
 pub const PROFILE_POINTS: usize = 12;
@@ -73,6 +79,9 @@ pub struct Falls {
     curtains: usize,
     #[serde(default)]
     changes: Option<usize>,
+    /// What a listed falls is made from ([`made`]), in place of the frames.
+    #[serde(skip)]
+    made: Option<Made>,
 }
 
 /// One raster's frame: a centre, a turn, and its nodes' step and number.
@@ -214,7 +223,9 @@ pub fn all() -> &'static [Falls] {
 fn table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
     TABLE.get_or_init(|| {
-        let (table, _) = parse(falls_bin()).unwrap_or_else(|e| panic!("falls.bin: {e}"));
+        let (mut table, _) = parse(falls_bin()).unwrap_or_else(|e| panic!("falls.bin: {e}"));
+        let listed = made::parse(made::LISTED_FALLS_JSON);
+        table.falls.extend(listed.expect("the listed falls parse"));
         table
     })
 }
@@ -461,6 +472,22 @@ impl Patch {
         let north = (nx - x).atan2(-(nz - z));
         Some(([x, z], self.yaw_deg.to_radians() + north))
     }
+
+    /// It in a region, with its nodes.
+    fn laid(&self, basis: &FrameBasis, nodes: Vec<[f32; 2]>) -> Option<FallsPatch> {
+        let (centre, yaw) = self.place(basis)?;
+        Some(FallsPatch {
+            centre: centre.map(|m| m as f32),
+            yaw_rad: yaw as f32,
+            step_m: self.step_m,
+            shoulder_m: self.shoulder_m,
+            base_m: self.base_m,
+            columns: self.columns,
+            rows: self.rows,
+            land: false,
+            nodes,
+        })
+    }
 }
 
 impl Falls {
@@ -503,8 +530,41 @@ impl Falls {
     }
 
     /// Its ground at an age, laid out in a region: `None` before the river fell here or where the
-    /// region doesn't reach it.
-    pub fn ground(&self, age: YearsBp, basis: &FrameBasis) -> Option<Vec<FallsPatch>> {
+    /// region doesn't reach it. `moved_m` is how far the region's ground stands over today's there,
+    /// of the places and heights it is given.
+    pub fn ground(
+        &self,
+        age: YearsBp,
+        basis: &FrameBasis,
+        land: &impl Land,
+        moved_m: impl Fn(&[([f32; 2], f32)]) -> f32,
+    ) -> Option<Vec<FallsPatch>> {
+        if let Some(made) = &self.made {
+            self.phase(age)?;
+            let around: Vec<([f32; 2], f32)> = (made.around(self.lat, self.lon))
+                .filter_map(|([lat, lon], h)| {
+                    let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))?;
+                    Some(([x as f32, z as f32], h))
+                })
+                .collect();
+            let bare = self.patches[0].laid(basis, Vec::new())?;
+            let mut laid = made.ground(bare, land, moved_m(&around));
+            sink_under_brinks(&mut laid);
+            pool_under_brinks(&mut laid);
+            return Some(vec![laid]);
+        }
+        let mut laid = self.surveyed(age, basis)?;
+        let edges: Vec<_> = (laid.iter())
+            .flat_map(|p| p.edge_nodes(EDGE_STRIDE))
+            .collect();
+        let moved = moved_m(&edges);
+        for p in &mut laid {
+            p.raise(moved);
+        }
+        Some(laid)
+    }
+
+    fn surveyed(&self, age: YearsBp, basis: &FrameBasis) -> Option<Vec<FallsPatch>> {
         let phase = self.phase(age)?;
         let step = table().height_step_m;
         let raw = frame(self.ground);
@@ -512,18 +572,7 @@ impl Falls {
         let mut out = Vec::with_capacity(self.patches.len());
         for p in &self.patches {
             let nodes = bytes.nodes(p.nodes(), step, p.base_m, undo_planar(p.columns as usize));
-            let (centre, yaw) = p.place(basis)?;
-            out.push(FallsPatch {
-                centre: centre.map(|m| m as f32),
-                yaw_rad: yaw as f32,
-                step_m: p.step_m,
-                shoulder_m: p.shoulder_m,
-                base_m: p.base_m,
-                columns: p.columns,
-                rows: p.rows,
-                land: false,
-                nodes,
-            });
+            out.push(p.laid(basis, nodes)?);
         }
         if let Some(changes) = self.changes {
             let raw = frame(changes);
@@ -584,6 +633,9 @@ impl Falls {
         let Some(phase) = self.phase(age) else {
             return Vec::new();
         };
+        if let Some(made) = &self.made {
+            return made.curtains(&self.patches[0]);
+        }
         let step = table().height_step_m;
         let raw = frame(self.curtains);
         let before: usize = self.phases[..phase]
