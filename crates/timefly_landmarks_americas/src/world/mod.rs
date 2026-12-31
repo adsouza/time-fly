@@ -24,6 +24,7 @@ mod historic;
 mod lima;
 mod maya;
 mod mexico;
+mod plata;
 mod virreinal;
 
 timefly_landmarks_kit::own_site!();
@@ -41,6 +42,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| carib::build(s, id))
         .or_else(|| andean::build(s, id))
         .or_else(|| brasil::build(s, id))
+        .or_else(|| plata::build(s, id))
         .or_else(|| historic::build(s, id))
 }
 

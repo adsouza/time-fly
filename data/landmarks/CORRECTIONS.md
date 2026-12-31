@@ -3261,6 +3261,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * What the chapel looked like in 1681 isn't known, so it's drawn as today's; it lay in ruins for some of the years between. The beds, the pond and how big the plants were in 1949 are guesses.
 
+### São Miguel das Missões (rank 1943)
+
+* How much stood after each lightning strike is a guess. So are the trees, the roofs, the crosses and how high the walls are.
+
+### Trinidad, Paraguay (rank 1944)
+
+* The map doesn't mark the church by itself, so its place is a guess. So are its size, front and colours, where the angels go, the years 1800 and 1985 and how much fell.
+
+### Mission of Concepción (rank 1945)
+
+* The years 1850 and 1982 are guesses. So are the posts, the painted front, the bell tower's place and the props.
+
+### La Compañía, Córdoba (rank 1946)
+
+* The ribs of the roof, how much stood in 1640, the heights and the number of holes in the walls are guesses.
+
+### City Gate, Colonia del Sacramento (rank 1947)
+
+* The wall's height, the guns, the ditch and where in the wall the gate stands are guesses. So is 1971 as the year it was built again.
+
+### Anglo Works, Fray Bentos (rank 1948)
+
+* Which building on the map is the cold store is a guess, and so are its size and floors. So are the sheds, the chimney, the pens and the weeds.
+
+### Cristo Obrero, Atlántida (rank 1949)
+
+* Which way the front faces is worked out from where the tower stands. The size of the waves, the coloured glass and the trees are guesses.
+
+### ESMA Museum and Site of Memory (rank 1950)
+
+* It's shown only as the museum. The floors' height, the windows and where the glass with the faces stands are guesses.
+
+### Santa Rita, Paraty (rank 1951)
+
+* The years 1870 and 1976 are guesses. So are the mules, the garden, the weeds and how far the sea comes up the street.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

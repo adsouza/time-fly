@@ -33747,17 +33747,164 @@
         "fitted": 6,
         "wings": 32
       }
+    },
+    "model-sao-miguel-missoes": {
+      "first_pack": 4964,
+      "packs": 1,
+      "buildings": 2767,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2758,
+        "ghsl_2018": 8,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-trinidad-paraguay": {
+      "first_pack": 4965,
+      "packs": 1,
+      "buildings": 4357,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4342,
+        "ghsl_2018": 13,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-concepcion-chiquitos": {
+      "first_pack": 4966,
+      "packs": 1,
+      "buildings": 5902,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5895,
+        "ghsl_2018": 6,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cordoba-old-town": {
+      "first_pack": 4967,
+      "packs": 10,
+      "buildings": 151373,
+      "heights": {
+        "reported": 24,
+        "floors": 555,
+        "open_buildings_2023": 150724,
+        "ghsl_2018": 64,
+        "default": 0,
+        "podium": 103,
+        "part_floors": 315,
+        "part_height": 44
+      },
+      "street_fits": {
+        "large": 179,
+        "conflicts": 41,
+        "fitted": 35,
+        "wings": 148
+      }
+    },
+    "model-colonia-del-sacramento": {
+      "first_pack": 4977,
+      "packs": 1,
+      "buildings": 13502,
+      "heights": {
+        "reported": 0,
+        "floors": 12,
+        "open_buildings_2023": 13538,
+        "ghsl_2018": 10,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 39,
+        "conflicts": 10,
+        "fitted": 9,
+        "wings": 67
+      }
+    },
+    "model-fray-bentos": {
+      "first_pack": 4978,
+      "packs": 1,
+      "buildings": 12701,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 12694,
+        "ghsl_2018": 8,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-atlantida-uruguay": {
+      "first_pack": 4979,
+      "packs": 2,
+      "buildings": 23184,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 23174,
+        "ghsl_2018": 5,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-paraty": {
+      "first_pack": 4981,
+      "packs": 1,
+      "buildings": 10397,
+      "heights": {
+        "reported": 1,
+        "floors": 5,
+        "open_buildings_2023": 10383,
+        "ghsl_2018": 7,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63622090,
-  "records": 64687619,
-  "bytes": 559499056,
+  "buildings": 63846273,
+  "records": 64912323,
+  "bytes": 561435091,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 366768,
-    "conflicts": 129447,
-    "fitted": 98346,
-    "wings": 459276
+    "large": 367017,
+    "conflicts": 129502,
+    "fitted": 98392,
+    "wings": 459500
   }
 }

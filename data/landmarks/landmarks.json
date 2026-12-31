@@ -210455,6 +210455,693 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sao-miguel-missoes",
+      "outside_city": true,
+      "rank": 1943,
+      "group": "sao-miguel-missoes",
+      "name": "São Miguel das Missões",
+      "category": "Religious buildings",
+      "anchor": [
+        -28.548079,
+        -54.555624
+      ],
+      "yaw_deg": 183,
+      "footprint": {
+        "rect": [
+          122,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sao-miguel-missoes",
+            "phase": "new"
+          },
+          "caption": "it's the biggest thing for days in any direction, and it's in the middle of some grass. The Guaraní built it, and an Italian man drew it, and there are four thousand people here and all of them can sing. I went in during the singing and I got blown out again",
+          "top_m": 22.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_São_Miguel_das_Missões (built from 1735 to 1750 to Giovanni Battista Primoli's design; the fire of 1756; lightning in 1789 and in 1886, when the roof and the porch fell; mended from 1938 to 1940; the tower of 14 by 8 m with six bells, taken down and put up again; the porch of seven arches)",
+            "Builder's estimates: how many people; the singing; the roofs, windows and crosses"
+          ]
+        },
+        {
+          "from": 1789,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sao-miguel-missoes",
+            "phase": "burnt"
+          },
+          "caption": "lightning",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_São_Miguel_das_Missões (built from 1735 to 1750 to Giovanni Battista Primoli's design; the fire of 1756; lightning in 1789 and in 1886, when the roof and the porch fell; mended from 1938 to 1940; the tower of 14 by 8 m with six bells, taken down and put up again; the porch of seven arches)",
+            "Builder's estimates: how much was left"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sao-miguel-missoes",
+            "phase": "fallen"
+          },
+          "caption": "lightning again. Now the roof's down and the porch is down, and everyone went away a long time ago. There are trees in it, standing in rows a bit like people",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_São_Miguel_das_Missões (built from 1735 to 1750 to Giovanni Battista Primoli's design; the fire of 1756; lightning in 1789 and in 1886, when the roof and the porch fell; mended from 1938 to 1940; the tower of 14 by 8 m with six bells, taken down and put up again; the porch of seven arches)",
+            "Builder's estimates: what stood and where the trees were"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sao-miguel-missoes",
+            "phase": "mended"
+          },
+          "caption": "they took the tower down, one stone at a time, and put it back up, and a few of them went back in the wrong place. I know which ones. I'm not saying",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_São_Miguel_das_Missões (built from 1735 to 1750 to Giovanni Battista Primoli's design; the fire of 1756; lightning in 1789 and in 1886, when the roof and the porch fell; mended from 1938 to 1940; the tower of 14 by 8 m with six bells, taken down and put up again; the porch of seven arches)",
+            "https://whc.unesco.org/en/list/275",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the walls stand; which stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trinidad-parana",
+      "outside_city": true,
+      "rank": 1944,
+      "group": "trinidad-parana",
+      "name": "Trinidad, Paraguay",
+      "category": "Religious buildings",
+      "anchor": [
+        -27.132037,
+        -55.702003
+      ],
+      "yaw_deg": 191,
+      "footprint": {
+        "rect": [
+          104,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1745,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trinidad-parana",
+            "phase": "new"
+          },
+          "caption": "there's a dome, and there's a row of angels round the inside with instruments. One's got a harp and one's got a little piano. They're all playing at once and none of them's moving",
+          "top_m": 27.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=133294 (the church of about 1745, Primoli's; the dome; the angels with a harp, trumpets, an organ and a clavichord; 3,000 people by 1728; mended since the 1980s)",
+            "https://en.wikipedia.org/wiki/La_Santísima_Trinidad_de_Paraná (founded in 1706; the Jesuits sent away in 1768)",
+            "Builder's estimates: the size; the front; the colours; where the angels go"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "trinidad-parana",
+            "phase": "fallen"
+          },
+          "caption": "the priests got sent away, and then the dome came down, because nobody was telling it not to. The angels are still going. They've got a tree now",
+          "top_m": 11.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=133294 (the church of about 1745, Primoli's; the dome; the angels with a harp, trumpets, an organ and a clavichord; 3,000 people by 1728; mended since the 1980s)",
+            "https://en.wikipedia.org/wiki/La_Santísima_Trinidad_de_Paraná (founded in 1706; the Jesuits sent away in 1768)",
+            "Builder's estimates: the year; how much fell; the trees"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "trinidad-parana",
+            "phase": "mended"
+          },
+          "caption": "they've picked up the bits and put them in heaps. The angels lost some heads, but it hasn't put them off",
+          "top_m": 11.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=133294 (the church of about 1745, Primoli's; the dome; the angels with a harp, trumpets, an organ and a clavichord; 3,000 people by 1728; mended since the 1980s)",
+            "https://en.wikipedia.org/wiki/La_Santísima_Trinidad_de_Paraná (founded in 1706; the Jesuits sent away in 1768)",
+            "https://whc.unesco.org/en/list/648",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the church's exact place, which isn't on the map by itself; how high the walls stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concepcion-chiquitos",
+      "outside_city": true,
+      "rank": 1945,
+      "group": "concepcion-chiquitos",
+      "name": "Mission of Concepción",
+      "category": "Religious buildings",
+      "anchor": [
+        -16.135575,
+        -62.022927
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          102,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1756,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "concepcion-chiquitos",
+            "phase": "new"
+          },
+          "caption": "every post's a whole tree with a twist in it. The priest's from Switzerland and he makes the violins as well, so there's an orchestra, in a forest. They've practised a lot. There isn't much else on",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/List_of_churches_of_the_Jesuit_Missions_of_the_Chiquitos (Concepción: 1753 to 1756, by Martin Schmid and Johann Mesner; restored from 1975 to 1996)",
+            "Builder's estimates: the violins and the players; the posts; the painted front; the bell tower's place"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "concepcion-chiquitos",
+            "phase": "worn"
+          },
+          "caption": "it's leaning a bit. They're holding it up with sticks. Everybody still comes, and they've still got the music, but it's written on paper and I know somebody who ate some",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/List_of_churches_of_the_Jesuit_Missions_of_the_Chiquitos (Concepción: 1753 to 1756, by Martin Schmid and Johann Mesner; restored from 1975 to 1996)",
+            "Builder's estimates: the year; how it looked; the props"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "concepcion-chiquitos",
+            "phase": "mended"
+          },
+          "caption": "a man came for six months to mend it and stayed for twenty-seven years. They found the music in a cupboard, thousands of pages. So now they're playing it again",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/List_of_churches_of_the_Jesuit_Missions_of_the_Chiquitos (Concepción: 1753 to 1756, by Martin Schmid and Johann Mesner; restored from 1975 to 1996)",
+            "https://whc.unesco.org/en/list/529",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the colours; how long the architect stayed; the pages"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cordoba-compania",
+      "outside_city": true,
+      "rank": 1946,
+      "group": "cordoba-compania",
+      "name": "La Compañía, Córdoba",
+      "category": "Religious buildings",
+      "anchor": [
+        -31.417892,
+        -64.186776
+      ],
+      "yaw_deg": 289,
+      "footprint": {
+        "rect": [
+          80,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1640,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba-compania",
+            "phase": "begun"
+          },
+          "caption": "there's no trees here long enough for a roof. But they've got a man who used to make ships. So he's making a ship, and then they're going to put it on upside down",
+          "top_m": 13.2,
+          "sources": [
+            "https://museohistorico.unc.edu.ar/?p=2894 (built from 1640 to 1676; the timber vault by the Flemish shipbuilder Philippe Lemaire; two towers; walls left bare, with holes in them)",
+            "Builder's estimates: the ribs; how much stood; the trees being too short"
+          ]
+        },
+        {
+          "from": 1676,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba-compania",
+            "phase": "done"
+          },
+          "caption": "they ran out of money before the outside. It's just stones, with holes where the poles went. A pigeon lives in every hole and none of them will swap",
+          "top_m": 26.9,
+          "sources": [
+            "https://museohistorico.unc.edu.ar/?p=2894 (built from 1640 to 1676; the timber vault by the Flemish shipbuilder Philippe Lemaire; two towers; walls left bare, with holes in them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the holes' number; the pigeons"
+          ]
+        },
+        {
+          "from": 1767,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba-compania",
+            "phase": "shut"
+          },
+          "caption": "the king of Spain sent a letter, and it said all the Jesuits had to go. They went that night. The soup was still on",
+          "top_m": 26.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suppression_of_the_Society_of_Jesus (the orders of 1767 in Spain's lands)",
+            "Builder's estimates: the bar on the door; the soup"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba-compania",
+            "phase": "now"
+          },
+          "caption": "there's a university next door that they started, and it's still going. The students sit on the step and eat. It's the best step in Argentina",
+          "top_m": 26.9,
+          "sources": [
+            "https://museohistorico.unc.edu.ar/?p=2894 (built from 1640 to 1676; the timber vault by the Flemish shipbuilder Philippe Lemaire; two towers; walls left bare, with holes in them)",
+            "https://whc.unesco.org/en/list/995",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the step"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colonia-porton",
+      "outside_city": true,
+      "rank": 1947,
+      "group": "colonia-porton",
+      "name": "City Gate, Colonia del Sacramento",
+      "category": "Historic fortresses",
+      "anchor": [
+        -34.473014,
+        -57.850496
+      ],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [
+          116,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1745,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "colonia-porton",
+            "phase": "wall"
+          },
+          "caption": "this bit's Portugal. Everything on the other side of the wall's Spain. The Spanish come and take it, and then somebody signs something in Europe and they have to give it back. It's happened loads of times. They should just leave the gate open",
+          "top_m": 14.0,
+          "sources": [
+            "https://worldhistorycommons.org/porton-de-campo (the gate of 1745)",
+            "https://en.wikipedia.org/wiki/Colonia,_Uruguay (founded in 1680; Portugal and Spain by turns; the wall mostly pulled down in 1777; the gate with its wooden drawbridge)",
+            "Builder's estimates: the wall's height; the guns and the flag; the ditch"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "colonia-porton",
+            "phase": "flat"
+          },
+          "caption": "Spain got it again, and this time they've knocked the wall down, so there's nothing to fight about",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colonia,_Uruguay (founded in 1680; Portugal and Spain by turns; the wall mostly pulled down in 1777; the gate with its wooden drawbridge)",
+            "Builder's estimates: how much was left lying"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "colonia-porton",
+            "phase": "back"
+          },
+          "caption": "they've built it again, and the bridge too, so you can walk in. Nobody checks. I went in and out eleven times and I was never in Spain",
+          "top_m": 10.0,
+          "sources": [
+            "https://worldhistorycommons.org/porton-de-campo (the gate of 1745)",
+            "https://en.wikipedia.org/wiki/Colonia,_Uruguay (founded in 1680; Portugal and Spain by turns; the wall mostly pulled down in 1777; the gate with its wooden drawbridge)",
+            "https://whc.unesco.org/en/list/747",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; where in the wall the gate is; the guns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fray-bentos-anglo",
+      "outside_city": true,
+      "rank": 1948,
+      "group": "fray-bentos-anglo",
+      "name": "Anglo Works, Fray Bentos",
+      "category": "Engineering",
+      "anchor": [
+        -33.117018,
+        -58.33242
+      ],
+      "yaw_deg": 359,
+      "footprint": {
+        "rect": [
+          114,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1865,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fray-bentos-anglo",
+            "phase": "extract"
+          },
+          "caption": "you boil a cow for a long time until it fits in a jar. It takes thirty kilos to make one. The jars go to people who are ill, and the skin goes to shoes, and the horns go to buttons. They say the only thing they can't sell is the moo",
+          "top_m": 33.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liebig's_Extract_of_Meat_Company (1865; 30 kg of meat for 1 kg of extract; tinned corned beef from 1873; every part used; an animal every five minutes; 5,000 workers)",
+            "Builder's estimates: the sheds, the chimney and the pens; the horns and shoes; the saying is an old one"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fray-bentos-anglo",
+            "phase": "anglo"
+          },
+          "caption": "that big white one's a fridge. It's five floors of winter, and it's summer outside. Five thousand people work here and they've come from about fifty countries. Every tin says Fray Bentos on it, so there are people in England who think it's a man",
+          "top_m": 45.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liebig's_Extract_of_Meat_Company (1865; 30 kg of meat for 1 kg of extract; tinned corned beef from 1873; every part used; an animal every five minutes; 5,000 workers)",
+            "https://en.wikipedia.org/wiki/Frigorífico_Anglo_del_Uruguay (sold in 1924; stopped in 1979)",
+            "Builder's estimates: the cold store's size, floors and colour, and which building on the map it is; how many countries; what people in England think"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "fray-bentos-anglo",
+            "phase": "quiet"
+          },
+          "caption": "it stopped. It's gone warm in the fridge",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frigorífico_Anglo_del_Uruguay (sold in 1924; stopped in 1979)",
+            "Builder's estimates: the weeds and the colours"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fray-bentos-anglo",
+            "phase": "museum"
+          },
+          "caption": "it's a museum, and you can go in the fridge. All the desks still have the typewriters on. There's one cow, and she isn't worried",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liebig's_Extract_of_Meat_Company (1865; 30 kg of meat for 1 kg of extract; tinned corned beef from 1873; every part used; an animal every five minutes; 5,000 workers)",
+            "https://en.wikipedia.org/wiki/Frigorífico_Anglo_del_Uruguay (sold in 1924; stopped in 1979)",
+            "https://whc.unesco.org/en/list/1464",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the engine and the cow outside; the typewriters"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atlantida-cristo-obrero",
+      "outside_city": true,
+      "rank": 1949,
+      "group": "atlantida-cristo-obrero",
+      "name": "Cristo Obrero, Atlántida",
+      "category": "Religious buildings",
+      "anchor": [
+        -34.743938,
+        -55.766359
+      ],
+      "yaw_deg": 170,
+      "footprint": {
+        "rect": [
+          72,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atlantida-cristo-obrero",
+            "phase": "new"
+          },
+          "caption": "he usually does sheds. They asked him for a shed with a cross on, and he went home and thought about it. The walls are as thin as a brick and they'd fall over if they were straight, so they aren't",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Iglesia_de_Cristo_Obrero_y_Nuestra_Señora_de_Lourdes (designed by Eladio Dieste in 1958; opened in 1960; the bell tower of open brickwork; the baptistery under the ground with its three-cornered way in)",
+            "https://lacgeo.com/node/759 (30 by 16 m; walls of 7 m, 30 cm thick; the tower of about 15 m)",
+            "Builder's estimates: the coloured glass; the size of the waves; the talk about sheds"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "atlantida-cristo-obrero",
+            "phase": "now"
+          },
+          "caption": "the trees have grown and the walls haven't moved. The tower's got more gaps than bricks, so the wind goes through it and it hums. I live in it on Tuesdays",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Iglesia_de_Cristo_Obrero_y_Nuestra_Señora_de_Lourdes (designed by Eladio Dieste in 1958; opened in 1960; the bell tower of open brickwork; the baptistery under the ground with its three-cornered way in)",
+            "https://lacgeo.com/node/759 (30 by 16 m; walls of 7 m, 30 cm thick; the tower of about 15 m)",
+            "https://whc.unesco.org/en/list/1612",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the trees; the hum; which way the front faces, from where the tower stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "museo-esma",
+      "outside_city": true,
+      "rank": 1950,
+      "group": "museo-esma",
+      "name": "ESMA Museum and Site of Memory",
+      "category": "museums & galleries",
+      "anchor": [
+        -34.536655,
+        -58.465278
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          70,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "museo-esma",
+            "phase": "museum"
+          },
+          "caption": "this was the navy's house. For seven years they brought people here in secret, nearly five thousand of them, and almost none of them went home. Now you can walk through it, and it's been left how it was. There are faces on the glass. I looked at every one",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Navy_Mechanics_School (the officers' quarters; used from 24 March 1976 to 1983; almost 5,000 people held there and about 150 alive afterwards)",
+            "https://www.argentina.gob.ar/derechoshumanos/museo-sitio-de-memoria-esma/en (the museum of 2015; the building kept as it was)",
+            "https://whc.unesco.org/en/list/1681",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the floors' height and the windows; where the glass with the faces stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paraty-santa-rita",
+      "outside_city": true,
+      "rank": 1951,
+      "group": "paraty-santa-rita",
+      "name": "Santa Rita, Paraty",
+      "category": "Religious buildings",
+      "anchor": [
+        -23.220543,
+        -44.713221
+      ],
+      "yaw_deg": 291,
+      "footprint": {
+        "rect": [
+          76,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1722,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paraty-santa-rita",
+            "phase": "gold"
+          },
+          "caption": "the gold comes down out of the mountains on mules and gets on a boat here. So do the pirates. This church is for the people who used to be slaves and aren't now, and the rich people have got a different one",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paraty (the gold road; Santa Rita, finished in 1722; the Museum of Sacred Art; the sea in the streets at full moon; no cars in the old town; the road of the 1970s)",
+            "https://www.lonelyplanet.com/points-of-interest/igreja-santa-rita-dos-pardos-libertos/1143655 (the church of the freed)",
+            "Builder's estimates: the mules; the garden in front; the heights"
+          ]
+        },
+        {
+          "from": 1870,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paraty-santa-rita",
+            "phase": "asleep"
+          },
+          "caption": "they've found a quicker road for the gold, and then the coffee got a train. There isn't a boat. There isn't anybody. The grass is coming up between the stones, and I've got the whole street",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paraty (the gold road; Santa Rita, finished in 1722; the Museum of Sacred Art; the sea in the streets at full moon; no cars in the old town; the road of the 1970s)",
+            "Builder's estimates: the year; the weeds and the old boat"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "paraty-santa-rita",
+            "phase": "museum"
+          },
+          "caption": "they built a road, and everybody came back to look at how nobody had been here. There are no cars, they've put chains across. When the moon's full the sea comes up the street, about as deep as your ankle, and it's been in before you",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paraty (the gold road; Santa Rita, finished in 1722; the Museum of Sacred Art; the sea in the streets at full moon; no cars in the old town; the road of the 1970s)",
+            "https://whc.unesco.org/en/list/1308",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the boat in the street; how far the sea comes"
+          ]
+        }
+      ]
     }
   ]
 }
