@@ -135,6 +135,23 @@ async def check_graphics_progress(browser, url):
     bar = page.get_by_role("progressbar")
     await expect(page.get_by_text("You’ll see a 3D globe")).to_be_visible()
     await expect(page.get_by_text("Once you see the globe")).to_be_visible()
+    # Each of the first steps shows alone, and then the list of them stays.
+    shown = await page.evaluate("""() => {
+        const steps = [...document.querySelectorAll("#startup-steps > *")]
+            .filter(step => getComputedStyle(step).display !== "none");
+        const turns = document.getAnimations()
+            .filter(({ animationName }) => /^startup-(step|list)$/.test(animationName));
+        return [2_500, 7_500, 12_500, 17_500, 60_000].map(time => {
+            turns.forEach(turn => { turn.currentTime = time; });
+            return steps.map(step => {
+                const { left, right } = step.getBoundingClientRect();
+                return Number(left < innerWidth && right > 0);
+            }).join(" ");
+        });
+    }""")
+    assert shown == ["0 1 0 0 0", "0 0 1 0 0", "0 0 0 1 0", "0 0 0 0 1", "1 0 0 0 0"], (
+        shown
+    )
     # Each stage of the page's own clears the bar. This is its last, as the engine never starts.
     await expect(page.locator("#startup-status")).to_have_text(
         re.compile(r"^(Downloading|Starting) the game engine"), timeout=60_000
