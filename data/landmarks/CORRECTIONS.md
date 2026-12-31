@@ -3173,6 +3173,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Whether the cross is the one from 1527 isn't known. The year 1750 for the church is a guess, and so is where the rain broke its walls.
 
+### La Compañía, Quito (rank 1921)
+
+* What stood in 1613, and what it looked like, is a guess. So are the tower's look and place, and how much was left of it in 1868. The carving on the front is much finer than it's drawn.
+
+### New Cathedral, Cuenca (rank 1922)
+
+* How much stood at any time before 1975 isn't known, so it's drawn as low walls for all those years. Only the three middle domes have known places. The heights are guesses.
+
+### Cathedral of Arequipa (rank 1923)
+
+* Which way the church of 1656 stood is a guess, and so are its size and towers. The years 1847 and 1885, the heights and how the stones lay after the quake are guesses too.
+
+### Cathedral of Sucre (rank 1924)
+
+* The dates come from a newspaper. By one account the clock came in 1772 and by another in 1786. How much stood in 1559, the number and places of the statues, the clock's dials, the flag and the colours are guesses.
+
+### Santa Bárbara, Mompox (rank 1925)
+
+* The size and place of the first church are guesses. So are the side the tower stands on, the lions' number and places, and the colours.
+
+### Coffee Farm, Salento (rank 1926)
+
+* It isn't one real farm. The house, the rows, the years 1910 and 2011 and the hut in the clearing stand for many.
+
+### Ascensor Concepción, Valparaíso (rank 1927)
+
+* The hill is part of the model and its shape is a guess. So are the first cars, and the houses and their colours. Whether people were scared of it at first isn't written down.
+
+### San Francisco, Castro (rank 1928)
+
+* Which posts were left after the fire is a guess. The colours have changed more than once, and only two of them are drawn.
+
+### Sewell (rank 1929)
+
+* The mountain is part of the model and much smaller than the real one. Which block stands where, their heights and colours, and which ones went first are guesses.
+
+### Humberstone (rank 1930)
+
+* The huts and heaps of 1872 are guesses. So are the bandstand, the theatre's front, how much of the roof was gone in 1960, and which trees grow there.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

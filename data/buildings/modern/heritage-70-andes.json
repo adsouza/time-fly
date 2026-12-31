@@ -1,0 +1,8 @@
+[{"id": "cuenca-ecuador", "center": [-2.8975, -79.005], "half_width_m": 5000, "sheds": true, "models": ["cuenca-new-cathedral"]},
+ {"id": "sucre", "center": [-19.048, -65.26], "half_width_m": 5000, "sheds": true, "models": ["sucre-cathedral"]},
+ {"id": "mompox", "center": [9.242, -74.426], "half_width_m": 5000, "sheds": true, "models": ["mompox-santa-barbara"]},
+ {"id": "salento", "center": [4.6374, -75.57], "half_width_m": 5000, "sheds": true, "models": ["salento-coffee-farm"]},
+ {"id": "valparaiso", "center": [-33.0415, -71.6275], "half_width_m": 5000, "sheds": true, "models": ["valparaiso-ascensor-concepcion"]},
+ {"id": "castro", "center": [-42.4808, -73.764], "half_width_m": 5000, "sheds": true, "models": ["castro-san-francisco"]},
+ {"id": "sewell", "center": [-34.084, -70.383], "half_width_m": 5000, "sheds": true, "models": ["sewell-staircase"]},
+ {"id": "humberstone", "center": [-20.206, -69.794], "half_width_m": 5000, "sheds": true, "models": ["humberstone-theatre"]}]

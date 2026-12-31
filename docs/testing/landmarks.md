@@ -842,6 +842,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1918 | Cathedral of Paramaribo, 5.828735, -55.153926 | At 1857 a plain wooden hall with a cross. At 1900 a wooden church with two stumps for towers. From 1929 two tall points, and from 2026 it's yellow. |
 | 1919 | Beracha ve Shalom, Jodensavanne, 5.427, -54.9825 | At 1728 and 1776 a brick house with stepped gables in a fenced yard, with houses round it. At 1820 tables and coloured lamps. From 1857 low broken walls between trees. |
 | 1920 | San Clemente, Coro, 11.409117, -69.678908 | At 1600 to 1728 a wooden cross and huts. From 1776 a yellow church shaped like a cross and a small barred pavilion. From 2026 it's mended. |
+| 1921 | La Compañía, Quito, -0.220758, -78.513868 | At 1655 to 1728 a white hall with no front, and low walls. At 1776 to 1857 a grey carved front, a tall bell tower and a green dome. From 1900 the tower is a stump. |
+| 1922 | New Cathedral, Cuenca, -2.897388, -79.005413 | At 1900 to 1974 low brick walls. From 1991 a big brick church with three blue domes and two towers with flat tops. |
+| 1923 | Cathedral of Arequipa, -16.398149, -71.536653 | At 1728 to 1820 a white church, end on to the square. At 1857 one long white front with two short towers. From 1900 the towers are taller. |
+| 1924 | Cathedral of Sucre, -19.048638, -65.260069 | At 1600 to 1655 a white church with the stump of a tower. From 1728 the tower is whole, with stone people on its corners. At 1776 it has clocks. At 1857 the square's empty again. |
+| 1925 | Santa Bárbara, Mompox, 9.236486, -74.420545 | At 1655 and 1728 a thatched house with a cross on it. From 1776 a yellow church with an eight-sided tower and a balcony round it. |
+| 1926 | Coffee Farm, Salento, 4.641177, -75.575858 | At 1857 and 1900 a hut in a clearing. From 1929 a red-roofed farm with rows of coffee and mules, and a small house whose roof slides off. |
+| 1927 | Ascensor Concepción, Valparaíso, -33.041878, -71.626407 | No stop shows the lift with water. From 1900 two red cars on a steep track between coloured houses. |
+| 1928 | San Francisco, Castro, -42.480126, -73.763829 | From 1929 a grey tin church with two points and a dome. From 1991 it's yellow and purple. |
+| 1929 | Sewell, -34.08346, -70.383488 | From 1929 coloured blocks up a snowy slope with stairs in the middle. At 1991 some are gone. From 2026 the rest have fresh paint. |
+| 1930 | Humberstone, -20.208426, -69.795436 | At 1900 and 1929 tin huts and white heaps in the desert. At 1950 a theatre and a square with trees. At 1974 to 1991 dead trees and holes in the roof. From 2026 green trees again. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |
