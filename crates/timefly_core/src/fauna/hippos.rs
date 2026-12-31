@@ -10,13 +10,15 @@
 //! for the water it has ([`Member`]), so none ever breaks the surface. Where one is depends on
 //! nothing but the clock.
 
+use crate::ease::smooth;
+use crate::hash::unit;
 use std::f64::consts::{PI, TAU};
 
 use bevy_math::{DQuat, DVec2, DVec3, IVec2};
 use serde::Deserialize;
 
 use super::ranges::{RANGES, Spot};
-use crate::flight::dive::Water;
+use crate::water::Water;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
 pub enum Hippo {
@@ -133,21 +135,9 @@ pub struct Pod {
     pub members: Vec<Member>,
 }
 
-fn unit(seed: u32, k: u32) -> f64 {
-    let mut h = seed.wrapping_add(k.wrapping_add(1).wrapping_mul(0x9e37_79b9));
-    h = (h ^ (h >> 16)).wrapping_mul(0x85eb_ca6b);
-    h = (h ^ (h >> 13)).wrapping_mul(0xc2b2_ae35);
-    f64::from(h ^ (h >> 16)) / f64::from(u32::MAX)
-}
-
-fn ease(t: f64) -> f64 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 /// Up over the first `edge` of a stretch, and down over its last.
 fn swell(u: f64, edge: f64) -> f64 {
-    ease(u / edge) * ease((1.0 - u) / edge)
+    smooth(u / edge) * smooth((1.0 - u) / edge)
 }
 
 /// How far (m) from the middle of the pool the patches of so many grown ones lie at most.
@@ -390,7 +380,7 @@ impl Hold {
         let of = |k: usize| self.legs[k].reaches(k)[1];
         // The lower of the two bears it.
         let [a, b] = [2, 3].map(|k| self.turn() * of(k));
-        let share = ease(0.5 + (b.y - a.y) / 0.06);
+        let share = smooth(0.5 + (b.y - a.y) / 0.06);
         b.lerp(a, share)
     }
 }
@@ -523,7 +513,7 @@ fn pirouette(now: &Doing, me: &Member) -> Hold {
     let u = now.u;
     let up = swell(u, 0.2);
     let mut hold = reared(up, me);
-    hold.spin = now.times(4.2) * TAU * ease((u - 0.08) / 0.84);
+    hold.spin = now.times(4.2) * TAU * smooth((u - 0.08) / 0.84);
     // The fore legs over its head, one hind foot drawn up to the other knee.
     let arm = |more: f64| Leg {
         swing: (1.15 + more) * up,
@@ -549,7 +539,7 @@ fn rolls(now: &Doing, me: &Member) -> Hold {
         out: 0.75 * up,
     };
     Hold {
-        roll: way * TAU * ease(v),
+        roll: way * TAU * smooth(v),
         lift_m: me.springs_m * up,
         legs: [leg(0.7), leg(0.7), leg(-0.7), leg(-0.7)],
         head: [0.0, 0.2 * up],
@@ -593,7 +583,7 @@ fn arabesque(now: &Doing, me: &Member) -> Hold {
     ];
     legs[2].swing = -pitch;
     Hold {
-        spin: TAU * ease((u - 0.12) / 0.76),
+        spin: TAU * smooth((u - 0.12) / 0.76),
         pitch,
         legs,
         head: [0.0, 0.3 * up],
@@ -658,7 +648,7 @@ fn twirl(now: &Doing, me: &Member) -> Hold {
         out: out * up,
     };
     Hold {
-        spin: TAU * ease(v),
+        spin: TAU * smooth(v),
         lean: 0.18 * up,
         pitch: 0.25 * up * (me.springs_m / (SPRING * me.long_m)),
         lift_m: 0.75 * me.springs_m * up,
@@ -786,7 +776,7 @@ impl Pod {
             what,
             u: ((gone - TURNS) / (1.0 - TURNS)).clamp(0.0, 1.0),
             long_s: lasts * (1.0 - TURNS) * MOVE_S,
-            turned: ease(gone / TURNS),
+            turned: smooth(gone / TURNS),
             faces: [faces(n - 1), faces(n)],
             mirrored: chance(n, 7) < 0.5,
         }
@@ -804,7 +794,7 @@ impl Pod {
         let place = along * (spot.x * 0.95 + drift.x) + along.perp() * (spot.y * 0.42 + drift.y);
         let part = |every: f64, k: u32| (t / every + unit(self.seed ^ i as u32, k)).rem_euclid(1.0);
         let dip = part(DIP_S, 60) * DIP_S;
-        let down = ease(dip / 1.6) * (1.0 - ease((dip - UNDER_S) / 1.6));
+        let down = smooth(dip / 1.6) * (1.0 - smooth((dip - UNDER_S) / 1.6));
         let yawn = (part(YAWN_S, 61) * YAWN_S / 5.0).min(1.0);
         let yawn = (PI * yawn).sin().powi(2) * (1.0 - down);
         let bob = 0.004 * (1.1 * t + b).sin();

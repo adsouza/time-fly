@@ -1,6 +1,7 @@
 //! Prayer halls, courtyards and minarets.
 use super::*;
 use castles::GOLD;
+pub(super) use timefly_landmarks_kit::world::masonry::mosques_kit::minaret;
 const JADE: Colour = [34, 123, 100];
 pub(super) const SAND: Colour = [197, 151, 98];
 
@@ -49,21 +50,6 @@ pub(super) fn samarra(s: &mut Site) {
     s.shell(SAND, n, 1, |u, v| {
         path(u, 1.) - Vec3::Y * (v * 6.).min(43. * u)
     });
-}
-pub(super) fn minaret(s: &mut Site, c: Colour, [x, z]: [f32; 2], h: f32, r: f32) {
-    s.roundel(
-        c,
-        [x, z],
-        &[(r, 0.), (r * 0.65, h * 0.7), (r * 0.48, h * 0.86)],
-    );
-    for k in [0.51, 0.68, 0.83] {
-        s.roundel(
-            PALE,
-            [x, z],
-            &[(r * 0.58, h * k - r * 0.48), (r, h * k), (r, h * k + 0.55)],
-        );
-    }
-    s.roundel(GOLD, [x, z], &[(r * 0.62, h * 0.86), (0., h)]);
 }
 fn bulb(s: &mut Site, c: Colour, p: [f32; 2], y: f32, r: f32) {
     s.turn(

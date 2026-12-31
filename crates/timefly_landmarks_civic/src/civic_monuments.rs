@@ -1,48 +1,20 @@
 //! National Mall, Arc de Triomphe (Étoile), and Palace of Westminster.
 
 use crate::models::{Lod, Model};
-use crate::parts::{battered, face, lathe, prism, prism_colliders, slab, solid, wire};
+use crate::parts::{battered, face, lathe, prism, prism_colliders, slab, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 use timefly_core::landmarks::params::modern::Etoile;
 use timefly_core::landmarks::params::phases::{Capitol, MallFeature, WashingtonMonument};
 use timefly_core::landmarks::params::sites::SiteYear;
+use timefly_landmarks_kit::parts::cuboid;
+use timefly_landmarks_kit::parts::resolution;
+use timefly_landmarks_kit::parts::ring_point;
 use timefly_landmarks_kit::surveyed_parts::{self as domes, Feature, Site};
 
 const STEEL: [u8; 3] = [96, 106, 112];
 const MARBLE: [u8; 3] = [225, 218, 197];
 const TRIM: [u8; 3] = [195, 187, 169];
-
-fn ring_point(r: f32, y: f32, a: f32) -> Vec3 {
-    Vec3::new(r * a.cos(), y, r * a.sin())
-}
-
-fn resolution(lod: Lod, full: usize, mid: usize, far: usize) -> usize {
-    match lod {
-        Lod::Full => full,
-        Lod::Mid => mid,
-        Lod::Far => far,
-    }
-}
-
-#[allow(clippy::too_many_arguments)] // Three position axes and the measured dimensions.
-fn cuboid(
-    m: &mut Model,
-    col: [u8; 3],
-    x: f32,
-    z: f32,
-    bottom: f32,
-    top: f32,
-    length: f32,
-    width: f32,
-) {
-    solid(
-        m,
-        col,
-        Vec3::new(x, (bottom + top) / 2., z),
-        Vec3::new(length, top - bottom, width),
-    );
-}
 
 pub fn mall(p: &MallFeature, lod: Lod) -> Option<Model> {
     let mut m = Model::default();

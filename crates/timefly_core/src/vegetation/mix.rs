@@ -70,6 +70,7 @@
 //! - **Barren** (> 470 Ma): microbial mats and boulders only.
 
 use crate::deep_time::YearsBp;
+use crate::ease::smoothstep;
 use crate::region::biome::{BiomeClass, VegetationEra, dryness, effective_biome, era_vegetation};
 use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
@@ -309,11 +310,6 @@ pub fn variant_height_m(entry: &MixEntry, variant: usize) -> [f32; 2] {
             _ => entry.height_m,
         }
     }
-}
-
-fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// How much of a class's density the ground at a point allows (it multiplies `per_ha`): `slope`

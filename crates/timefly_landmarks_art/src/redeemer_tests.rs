@@ -1,5 +1,7 @@
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
+use timefly_landmarks_kit::test_models::hits;
+use timefly_landmarks_kit::test_models::top;
 
 use super::*;
 use crate::models::ShippedJson;
@@ -22,19 +24,6 @@ fn params(from: i32) -> Map<String, Value> {
         .find(|s| s.from == CalendarYear(from))
         .expect("that stage")
         .json()
-}
-
-fn top(m: &Model) -> f32 {
-    m.triangles()
-        .flatten()
-        .map(|p| p.y)
-        .fold(f32::MIN, f32::max)
-}
-
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
 }
 
 #[test]

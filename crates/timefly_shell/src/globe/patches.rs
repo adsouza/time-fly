@@ -13,7 +13,7 @@
 //! ([`select_globe_patches`], `timefly_core::globe::lod`) when it has moved, writes them into
 //! the recent material's patch buffer (slot `i` is drawn by the pooled entity whose
 //! [`MeshTag`] is `i`), and shows, hides and bounds the pool's entities. They share one grid
-//! mesh ([`patch_grid_mesh`]); `globe.wesl` places each vertex (`globe_lod.wesl`) and lifts it
+//! mesh ([`grid_mesh`](crate::terrain::grid_mesh)); `globe.wesl` places each vertex (`globe_lod.wesl`) and lifts it
 //! by the drawn surface. As the region terrain's pool, the pool only grows, up to
 //! [`MAX_GLOBE_PATCHES`], and spare entities stay hidden.
 
@@ -22,7 +22,7 @@ use bevy::camera::primitives::{Aabb, Frustum, Sphere};
 use bevy::camera::visibility::NoFrustumCulling;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers};
 use bevy::math::DVec3;
-use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
+use bevy::mesh::MeshTag;
 use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
 use bytemuck::{Pod, Zeroable};
@@ -108,30 +108,6 @@ pub fn plate_patch_buffer() -> ShaderBuffer {
         patch_buffer_bytes(&[], MAX_PLATE_PATCHES),
         RenderAssetUsages::default(),
     )
-}
-
-/// The shared patch mesh: `(quads + 1)²` vertices at `(i, 0, j) / quads`, each quad split on
-/// its `(i, j)–(i + 1, j + 1)` diagonal (the one the morph collapses along) and wound to face
-/// `+y` (the region terrain's `grid_mesh`).
-pub fn patch_grid_mesh(quads: u32) -> Mesh {
-    let n = quads + 1;
-    let positions: Vec<[f32; 3]> = (0..n)
-        .flat_map(|j| (0..n).map(move |i| [i as f32 / quads as f32, 0.0, j as f32 / quads as f32]))
-        .collect();
-    let at = |i: u32, j: u32| j * n + i;
-    let indices: Vec<u32> = (0..quads)
-        .flat_map(|j| (0..quads).map(move |i| (i, j)))
-        .flat_map(|(i, j)| {
-            let (a, b, c, d) = (at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1));
-            [a, c, d, a, d, b]
-        })
-        .collect();
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-    .with_inserted_indices(Indices::U32(indices))
 }
 
 /// A pooled patch entity, drawing buffer slot `slot`.
@@ -603,7 +579,7 @@ mod tests {
 
     #[test]
     fn the_grid_mesh_has_the_patch_vertices() {
-        let mesh = patch_grid_mesh(GLOBE_PATCH_QUADS);
+        let mesh = crate::terrain::grid_mesh(GLOBE_PATCH_QUADS);
         let n = (GLOBE_PATCH_QUADS + 1) as usize;
         assert_eq!(mesh.count_vertices(), n * n);
         assert_eq!(

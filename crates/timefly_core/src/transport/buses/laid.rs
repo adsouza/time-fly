@@ -218,8 +218,8 @@ impl Network {
 
 #[cfg(test)]
 mod tests {
-    use super::super::tests::frame;
     use super::*;
+    use crate::region::frame::RegionFrame;
 
     fn way(a: [f64; 2], b: [f64; 2]) -> Way {
         Way {
@@ -244,7 +244,12 @@ mod tests {
     }
 
     fn laid(ways: &[Way], known_m: f64) -> Network {
-        Network::laid(ways, &frame(48.85, 2.35), (DVec2::ZERO, known_m), true)
+        Network::laid(
+            ways,
+            &RegionFrame::at(48.85, 2.35).basis(),
+            (DVec2::ZERO, known_m),
+            true,
+        )
     }
 
     #[test]
@@ -302,7 +307,7 @@ mod tests {
 
     #[test]
     fn a_way_is_found_again_when_more_streets_are_known() {
-        let basis = frame(48.85, 2.35);
+        let basis = RegionFrame::at(48.85, 2.35).basis();
         let whole = laid(&square(), 1e4);
         let mut ways = square();
         // Without the street across, the block is one long way round.

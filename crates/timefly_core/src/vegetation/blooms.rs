@@ -150,9 +150,7 @@ mod tests {
     use crate::geo::{geo_to_render, latlon_to_geo};
 
     fn over(year: i32, lat: f64, lon: f64) -> Vec<([f64; 4], Bloom)> {
-        let frame = RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        };
+        let frame = RegionFrame::at(lat, lon);
         painted(&frame, YearsBp::of_year(year))
     }
 

@@ -8,6 +8,7 @@
 //! long they rest and how far apart they go are estimates.
 
 use std::f32::consts::{PI, TAU};
+use timefly_core::ease::smooth_f32;
 
 use bevy_math::prelude::*;
 
@@ -71,11 +72,6 @@ const FLIES_S: f32 = 0.26;
 const BOTH_S: f32 = 0.03;
 /// How long (s) it takes at least to set out, or to come to rest.
 const HALF_S: f32 = 0.6;
-
-fn ease(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// From `a` to `b` in `long_s`, `u` (0 to 1) of it gone, at the rates (each s) it has at both ends.
 fn glide([a, rate_a]: [f32; 2], [b, rate_b]: [f32; 2], long_s: f32, u: f32) -> f32 {
@@ -212,7 +208,7 @@ fn right(on: Vec3) -> Vec3 {
 
 fn turned(from: Vec3, to: Vec3, u: f32) -> Vec3 {
     let round = from.cross(to).y.atan2(from.dot(to));
-    Quat::from_rotation_y(round * ease(u)) * from
+    Quat::from_rotation_y(round * smooth_f32(u)) * from
 }
 
 impl Course {
@@ -369,7 +365,7 @@ impl Course {
             now.flown = gone_s / swing.flies_s;
             now.at += swing.leaves * gone_s - Vec3::Y * (0.5 * G * gone_s * gone_s);
             let lands = self.swings[k + 1].from.ahead[0];
-            now.ahead += (lands - now.ahead) * ease(now.flown);
+            now.ahead += (lands - now.ahead) * smooth_f32(now.flown);
         }
         now
     }
@@ -431,7 +427,7 @@ impl Course {
         // It lies along its arm as it leaves for a flight or lands from one.
         let flies = |k: usize| (self.swings[k].flies_s / 0.45).min(1.0);
         let [came, goes] = [flies(k.saturating_sub(1)), flies(k)];
-        let along = came + (goes - came) * ease(phase);
+        let along = came + (goes - came) * smooth_f32(phase);
         let lean = 0.55 * now.ahead * along;
         let heading = (-now.on.z).atan2(now.on.x);
         let turn = Quat::from_rotation_y(heading)
@@ -492,8 +488,8 @@ fn droops(build: &Build, at: Vec3, turn: Quat, ahead: Vec3, t: f32) -> [Vec3; TA
     let mut joints = [rump(build, at, turn); TAIL + 1];
     for k in 0..TAIL {
         let far = k as f32 / (TAIL - 1) as f32;
-        let falls = 0.9 + 0.5 * ease(2.0 * far) + 0.05 * (0.9 * t - far).sin();
-        let down = 1.9 * ease((far - 0.3) / 0.7) - falls;
+        let falls = 0.9 + 0.5 * smooth_f32(2.0 * far) + 0.05 * (0.9 * t - far).sin();
+        let down = 1.9 * smooth_f32((far - 0.3) / 0.7) - falls;
         joints[k + 1] = joints[k] + piece * (Vec3::Y * down.sin() - ahead * down.cos());
     }
     joints
@@ -512,7 +508,7 @@ fn grasps(
     let hook = hold.at + hold.inward * (0.35 * build.arm_m);
     let straight = hook.distance(rump);
     // It takes hold as the body comes up to where it reaches.
-    let holds = ease((0.98 - straight / build.tail_m) / 0.12);
+    let holds = smooth_f32((0.98 - straight / build.tail_m) / 0.12);
     // An arc that bulges behind by what the tail has to spare.
     let spare = (build.tail_m / straight - 1.0).max(0.0);
     let bulge = straight * (0.6 * spare).sqrt();
@@ -643,8 +639,8 @@ impl Troop {
             Does::Rests([since_s, left_s]) => {
                 // It comes to hang still, and gathers itself before it goes.
                 const SETTLE_S: f32 = 0.7;
-                let still = ease(since_s / SETTLE_S) * ease(left_s / SETTLE_S);
-                let round = ease((since_s - 0.3) / 1.1);
+                let still = smooth_f32(since_s / SETTLE_S) * smooth_f32(left_s / SETTLE_S);
+                let round = smooth_f32((since_s - 0.3) / 1.1);
                 let swung = course.swung(part, sets_out);
                 self.hung(
                     course,

@@ -11,6 +11,8 @@ use super::greek::{
 };
 use super::*;
 use std::f32::consts::FRAC_PI_2;
+pub(super) use timefly_landmarks_kit::world::anatolia::arch;
+pub(super) use timefly_landmarks_kit::world::anatolia::on;
 
 use super::super::parts::triangulate;
 
@@ -68,40 +70,3 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 
 /// A flat roof of beams, reeds and trodden clay.
 pub(super) const ROOF: Colour = [186, 166, 128];
-
-impl Site<'_> {}
-
-/// The height of a mound's `profile` at radius `r`.
-pub(super) fn on(profile: &[(f32, f32)], r: f32) -> f32 {
-    for w in profile.windows(2) {
-        let [(a, lo), (b, hi)] = [w[0], w[1]];
-        if (b..=a).contains(&r) && a > b {
-            return lo + (hi - lo) * (a - r) / (a - b);
-        }
-    }
-    0.
-}
-
-/// An arched opening `w` wide and `h` high, round or pointed, in `n` pieces a side.
-pub(super) fn arch(w: f32, h: f32, pointed: bool, n: usize) -> Vec<Vec2> {
-    let half = 0.5 * w;
-    // A pointed arch is two arcs, each centred past the middle.
-    let past = if pointed { 0.45 * half } else { 0. };
-    let r = half + past;
-    let top = (r * r - past * past).sqrt();
-    let foot = h - top;
-    let turn = (top / r).asin();
-    let mut line = vec![Vec2::new(half, 0.)];
-    line.extend((0..n).map(|i| {
-        let (sin, cos) = (turn * i as f32 / n as f32).sin_cos();
-        Vec2::new(r * cos - past, foot + r * sin)
-    }));
-    line.push(Vec2::new(0., h));
-    let other: Vec<_> = line[..=n]
-        .iter()
-        .rev()
-        .map(|p| Vec2::new(-p.x, p.y))
-        .collect();
-    line.extend(other);
-    line
-}

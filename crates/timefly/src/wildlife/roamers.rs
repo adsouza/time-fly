@@ -194,8 +194,8 @@ pub fn marked<'a>(
 #[cfg(test)]
 mod tests {
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::flight::dive::{Column, Water};
     use timefly_core::region::biome::BiomeClass;
+    use timefly_core::water::{Column, Water};
 
     use super::*;
 

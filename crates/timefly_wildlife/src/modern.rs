@@ -6,6 +6,7 @@ use Animal::*;
 use bevy_math::Affine3A;
 use legs::{Make, Stand};
 use limbs::{Bone, Limb, Swing};
+use timefly_core::ease::smoothstep_f32;
 use timefly_core::fauna::colonies::shore_ground;
 pub use timefly_core::fauna::modern::{ALL, Animal, coastal};
 pub const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
@@ -288,7 +289,7 @@ const HAND: V = V::new(0.41, 0.075, 0.43);
 /// the way to the mouth: it leaves the ground at once.
 pub fn fed(arm: Arm, reach: f32, foot: Swing) -> Swing {
     let (turn, shift) = feed_pose(arm, reach);
-    let off = smooth(0., 0.25, reach);
+    let off = smoothstep_f32(0., 0.25, reach);
     Swing {
         turn: foot.turn.slerp(turn, off),
         shift: foot.shift.lerp(shift, off),
@@ -315,21 +316,17 @@ const MOUTH: V = V::new(0.7, 1.17, 0.1);
 /// One feeding round: lift a handful of leaves, hold it at the mouth, lower the arm, chew.
 const FEED_PERIOD_S: f32 = 7.;
 
-fn smooth(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
-}
 /// Where an ape is in its feeding round, 0 to 1.
 pub fn feed_cycle(clock: f32, phase: f32) -> f32 {
     ((clock + phase * 2.3) / FEED_PERIOD_S).fract()
 }
 /// How far the arm has lifted toward the mouth, 0 (on the ground) to 1 (at the mouth).
 pub fn feed_reach(cycle: f32) -> f32 {
-    smooth(0., 0.14, cycle) * (1. - smooth(0.26, 0.4, cycle))
+    smoothstep_f32(0., 0.14, cycle) * (1. - smoothstep_f32(0.26, 0.4, cycle))
 }
 /// How hard the jaw chews: from just before the hand leaves the mouth until late in the round.
 pub fn feed_chew(cycle: f32) -> f32 {
-    smooth(0.18, 0.24, cycle) * (1. - smooth(0.8, 0.9, cycle))
+    smoothstep_f32(0.18, 0.24, cycle) * (1. - smoothstep_f32(0.8, 0.9, cycle))
 }
 
 /// The arm at the mouth: the shoulder's and the elbow's turns (absolute, in model space) that

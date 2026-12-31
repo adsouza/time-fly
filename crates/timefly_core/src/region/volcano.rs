@@ -3,6 +3,7 @@
 mod basin;
 mod features;
 mod landscape;
+use crate::ease::smoothstep;
 pub use landscape::mark_landscapes;
 mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
@@ -43,9 +44,9 @@ impl Collapse {
         let (sin, cos) = self.bearing_deg.to_radians().sin_cos();
         let along = x * sin - z * cos;
         let across = (x * cos + z * sin).abs();
-        let cut = ramp(0., 600., along)
-            * (1. - ramp(self.half_width_m * (360. / 970.), self.half_width_m, across));
-        let run = 1. - ramp(self.runout_m, self.runout_m + 400., along);
+        let cut = smoothstep(0., 600., along)
+            * (1. - smoothstep(self.half_width_m * (360. / 970.), self.half_width_m, across));
+        let run = 1. - smoothstep(self.runout_m, self.runout_m + 400., along);
         h - cut * (h - (self.floor_m - self.grade * along.max(0.))).max(0.) * run
     }
 }
@@ -453,11 +454,6 @@ fn visible_events(
         .into_iter()
 }
 
-fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
-    let t = ((x - lo) / (hi - lo)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
-}
-
 /// A schematic cap in the site's tangent plane, or a mapped glacier
 /// collection clipped to `outer_m`.
 #[derive(Deserialize)]
@@ -829,7 +825,8 @@ fn coast_height(v: &Vent, p: &Point, h: f64, ground: f64) -> Option<(f64, bool)>
         }
         Some(Coast::Isthmus) => {
             // The 1914 lava crossed the strait east of Sakurajima.
-            let neck = ramp(3100., 4100., x) * (1. - ramp(550., 1450., (z - 1050.).abs()));
+            let neck =
+                smoothstep(3100., 4100., x) * (1. - smoothstep(550., 1450., (z - 1050.).abs()));
             if neck <= 0. {
                 return Some((h, false));
             }
@@ -848,7 +845,7 @@ fn coast_height(v: &Vent, p: &Point, h: f64, ground: f64) -> Option<(f64, bool)>
 /// The modelled height `h` (displacement included) blended into the DEM toward the
 /// edifice's edge.
 fn blended_height(v: &Vent, s: &State, p: &Point, h: f64, original: f64, coast: bool) -> f64 {
-    let blend = ramp(0.68, 1., p.r / v.site.edifice());
+    let blend = smoothstep(0.68, 1., p.r / v.site.edifice());
     let target = if s.form == Form::Plateau {
         // Keep Yellowstone's surveyed lake and resurgent relief.
         original + (h - original) * 0.18
@@ -900,7 +897,7 @@ fn hold_runout(v: &Vent, p: &Point, extent: f64, original: f64, stamp: &mut Stam
             .map(|f| f.center_m[0].hypot(f.center_m[1]) + f.extent_m)
             .fold(0., f64::max),
     );
-    let weight = 1. - ramp(outer, outer + 400., p.r);
+    let weight = 1. - smoothstep(outer, outer + 400., p.r);
     stamp.height = original + (stamp.height - original) * weight;
     stamp.owns_water &= weight > 0.;
     if weight == 0. {
@@ -919,7 +916,7 @@ fn survey_terrain(v: &Vent, p: &Point, original: f64, stamp: &mut Stamp) {
     });
     // Leave the correction active even at stops before the eruption.
     // The ordinary feature pass below adds the requested signed layers once.
-    let fade = 1. - ramp(0.95, 1., p.r / v.site.edifice());
+    let fade = 1. - smoothstep(0.95, 1., p.r / v.site.edifice());
     stamp.height = relief::reconstruct(original, grid.at(p.x, p.z), 0., fade).max(1.);
     stamp.owns_water = false;
 }
@@ -947,9 +944,9 @@ impl State {
         if d < s.radius_m {
             let t = d / s.radius_m;
             let wall = if matches!(s.form, Form::Caldera | Form::Plateau) {
-                ramp(0.60, 1., t)
+                smoothstep(0.60, 1., t)
             } else {
-                ramp(0.32, 1., t)
+                smoothstep(0.32, 1., t)
             };
             h = s.rim_m - s.depth_m * (1. - wall);
         } else if s.form == Form::Cone {
@@ -964,7 +961,7 @@ impl State {
         // Retain the legacy calculation solely for the immutable 51-site fixture.
         #[cfg(test)]
         if s.form == Form::BreachNorth {
-            let cut = ramp(0., 600., -z) * (1. - ramp(360., 970., x.abs()));
+            let cut = smoothstep(0., 600., -z) * (1. - smoothstep(360., 970., x.abs()));
             h -= cut * (h - (s.rim_m - s.depth_m - 0.11 * (-z).max(0.))).max(0.);
         }
         s.nested_cone(p.r, h)
@@ -982,7 +979,7 @@ impl State {
         let t = ((r - rim) / (radius - rim)).clamp(0., 1.);
         let h = top + (h - top) * t;
         if r < rim {
-            h - self.inner_depth_m.unwrap_or(0.) * (1. - ramp(0.32, 1., r / rim))
+            h - self.inner_depth_m.unwrap_or(0.) * (1. - smoothstep(0.32, 1., r / rim))
         } else {
             h
         }

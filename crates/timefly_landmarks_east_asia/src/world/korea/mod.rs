@@ -63,25 +63,6 @@ const PLAIN: Look = Look {
 };
 
 impl Site<'_> {
-    /// A wall of stones and clay with a roof of its own.
-    fn tiled_wall(&mut self, [a, b]: [Vec2; 2], h: f32) {
-        self.walling(GRANITE, [a, b], 0.7, [0., LOW + 0.5 * h]);
-        self.walling([176, 146, 116], [a, b], 0.6, [LOW + 0.5 * h, LOW + h]);
-        self.walling(TILE, [a, b], 1.3, [LOW + h, LOW + h + 0.25]);
-        self.walling(TILE, [a, b], 0.6, [LOW + h + 0.2, LOW + h + 0.5]);
-    }
-
-    /// Tiled walls round `[x, z, l, w]` with a way in, `gap` wide, in the middle of the front.
-    fn walled_yard(&mut self, [x, z, l, w]: [f32; 4], h: f32, gap: f32) {
-        let at = |u: f32, v: f32| Vec2::new(x + 0.5 * u * l, z + 0.5 * v * w);
-        self.tiled_wall([at(-1., -1.), at(1., -1.)], h);
-        for side in [-1., 1.] {
-            self.tiled_wall([at(side, -1.), at(side, 1.)], h);
-            let post = Vec2::new(x + side * 0.5 * gap, z + 0.5 * w);
-            self.tiled_wall([at(side, 1.), post], h);
-        }
-    }
-
     /// A long low building, open to `+z` along a row of posts.
     fn gallery(&mut self, look: Look, [x, z, l, w]: [f32; 4], lo: f32, h: f32) {
         self.block(look.wall, [x, z - 0.42 * w, l, 0.4], lo - 0.3, lo + h);
@@ -103,18 +84,5 @@ impl Site<'_> {
                 [l - 1., 0.3],
             );
         });
-    }
-
-    /// Low broken foundations where a hall of `[x, z, l, w]` burnt down on its terrace.
-    fn charred(&mut self, [x, z, l, w]: [f32; 4], lo: f32) {
-        self.block([96, 88, 78], [x, z, l, w], lo - 0.2, lo + 0.12);
-        let n = self.steps(9, 7, 5);
-        for i in 0..n {
-            for v in [-0.46, 0.46] {
-                let u = l * ((i as f32 + 0.5) / n as f32 - 0.5);
-                let h = 0.5 + 1.6 * spread(i * 7 + (v > 0.) as usize * 3);
-                self.block(SHADE, [x + u, z + v * w, 0.7, 0.7], lo, lo + h);
-            }
-        }
     }
 }

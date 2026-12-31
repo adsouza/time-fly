@@ -50,6 +50,7 @@
 //! through the canopy).
 
 use std::f32::consts::{PI, TAU};
+use timefly_core::ease::smooth_f32;
 
 use bevy::prelude::*;
 use timefly_core::region::grid::RegionGrid;
@@ -257,7 +258,7 @@ pub fn canopy_weight(script_s: f32) -> f64 {
     if u <= 0.0 {
         0.0
     } else {
-        f64::from(smoothstep(u / LOW_EASE_S))
+        f64::from(smooth_f32(u / LOW_EASE_S))
     }
 }
 
@@ -354,11 +355,11 @@ pub fn low_agl_m(script_s: f32) -> f32 {
     let t = script_s.clamp(0.0, SCRIPT_SECS);
     let q = SEGMENT_SECS;
     match Segment::at(t).index() {
-        0 => geometric(LOW_TOP_AGL_M, SKIM_AGL_M, smoothstep(t / q)),
+        0 => geometric(LOW_TOP_AGL_M, SKIM_AGL_M, smooth_f32(t / q)),
         1 => SKIM_AGL_M,
-        2 => SKIM_AGL_M + (WEAVE_AGL_M - SKIM_AGL_M) * smoothstep((t - 2.0 * q) / LOW_EASE_S),
-        3 => WEAVE_AGL_M + (TREETOP_AGL_M - WEAVE_AGL_M) * smoothstep((t - 3.0 * q) / LOW_EASE_S),
-        _ => geometric(TREETOP_AGL_M, LOW_TOP_AGL_M, smoothstep((t - 4.0 * q) / q)),
+        2 => SKIM_AGL_M + (WEAVE_AGL_M - SKIM_AGL_M) * smooth_f32((t - 2.0 * q) / LOW_EASE_S),
+        3 => WEAVE_AGL_M + (TREETOP_AGL_M - WEAVE_AGL_M) * smooth_f32((t - 3.0 * q) / LOW_EASE_S),
+        _ => geometric(TREETOP_AGL_M, LOW_TOP_AGL_M, smooth_f32((t - 4.0 * q) / q)),
     }
 }
 
@@ -378,7 +379,7 @@ pub fn low_yaw_offset(script_s: f32) -> f32 {
     };
     let k = ((u / WEAVE_TURN_EVERY_S) as usize).min(turns - 1);
     let from = if k == 0 { 0.0 } else { side(k - 1) };
-    let s = smoothstep((u - k as f32 * WEAVE_TURN_EVERY_S) / LOW_EASE_S);
+    let s = smooth_f32((u - k as f32 * WEAVE_TURN_EVERY_S) / LOW_EASE_S);
     (from + (side(k) - from) * s).to_radians()
 }
 
@@ -388,10 +389,10 @@ fn low_look_deg(script_s: f32) -> f32 {
     let t = script_s.clamp(0.0, SCRIPT_SECS);
     let q = SEGMENT_SECS;
     match Segment::at(t).index() {
-        0 => 30.0 - 20.0 * smoothstep(t / q),
+        0 => 30.0 - 20.0 * smooth_f32(t / q),
         1 | 2 => 10.0,
-        3 => 10.0 + 5.0 * smoothstep((t - 3.0 * q) / LOW_EASE_S),
-        _ => 15.0 + 15.0 * smoothstep((t - 4.0 * q) / q),
+        3 => 10.0 + 5.0 * smooth_f32((t - 3.0 * q) / LOW_EASE_S),
+        _ => 15.0 + 15.0 * smooth_f32((t - 4.0 * q) / q),
     }
 }
 
@@ -483,11 +484,6 @@ pub struct BenchPath {
 /// The yaw (about `+y` from north, positive west) that looks along `dir` `(x, z)`.
 pub fn yaw_of(dir: Vec2) -> f32 {
     (-dir.x).atan2(-dir.y)
-}
-
-fn smoothstep(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// `a` to `b` by the shorter way round.
@@ -727,7 +723,7 @@ impl BenchPath {
         let (pos, y, yaw, pitch) = match Segment::at(t) {
             Segment::LowPass => {
                 let p = on_heading(t);
-                let s = smoothstep(t / 3.0);
+                let s = smooth_f32(t / 3.0);
                 (
                     p,
                     self.start_y + (follow(p, LOW_PASS_AGL_M) - self.start_y) * s,
@@ -737,7 +733,7 @@ impl BenchPath {
             }
             Segment::Climb => {
                 let p = on_heading(t);
-                let s = smoothstep((t - q) / q);
+                let s = smooth_f32((t - q) / q);
                 let low = follow(p, LOW_PASS_AGL_M);
                 (
                     p,
@@ -750,7 +746,7 @@ impl BenchPath {
                 let transit = 0.4 * SEGMENT_SECS;
                 let u = t - 2.0 * q;
                 if u < transit {
-                    let s = smoothstep(u / transit);
+                    let s = smooth_f32(u / transit);
                     let from = on_heading(2.0 * q);
                     let p = from.lerp(self.run_start, s);
                     (
@@ -770,23 +766,23 @@ impl BenchPath {
                 // Where the sweep ends: its yaw by the same expression, so nothing jumps.
                 let y0 = follow(self.sweep_end, SWEEP_AGL_M);
                 let yaw0 = lerp_angle(self.run_yaw, self.sweep_yaw, 1.0);
-                let climb = smoothstep(u / 0.7);
+                let climb = smooth_f32(u / 0.7);
                 (
-                    self.sweep_end.lerp(Vec2::ZERO, smoothstep(u)),
+                    self.sweep_end.lerp(Vec2::ZERO, smooth_f32(u)),
                     y0 + (HIGH_PASS_TOP_M - y0) * climb,
-                    yaw0 + PI * smoothstep((u - 0.5) / 0.5),
+                    yaw0 + PI * smooth_f32((u - 0.5) / 0.5),
                     sweep_pitch + (high_pitch - sweep_pitch) * climb,
                 )
             }
             Segment::ApronSweep => {
                 let u = (t - 3.0 * q) / q;
-                let p = self.run_end.lerp(self.sweep_end, smoothstep(u));
-                let turn = smoothstep(u * 3.0);
+                let p = self.run_end.lerp(self.sweep_end, smooth_f32(u));
+                let turn = smooth_f32(u * 3.0);
                 let y0 = run_y(self.run_end);
                 let pan = SWEEP_HALF_ANGLE_DEG.to_radians() * (TAU * u).sin() * turn;
                 (
                     p,
-                    y0 + (follow(p, SWEEP_AGL_M) - y0) * smoothstep(u * 2.0),
+                    y0 + (follow(p, SWEEP_AGL_M) - y0) * smooth_f32(u * 2.0),
                     lerp_angle(self.run_yaw, self.sweep_yaw, turn) + pan,
                     run_pitch + (sweep_pitch - run_pitch) * turn,
                 )

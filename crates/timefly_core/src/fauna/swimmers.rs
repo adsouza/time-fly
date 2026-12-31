@@ -12,9 +12,9 @@ use std::f64::consts::TAU;
 use bevy_math::{DVec2, DVec3, IVec2, Vec3Swizzles};
 
 use super::ranges::RANGES;
-use crate::flight::dive::{Column, Water};
 use crate::ranges;
 use crate::vegetation::bed_life::{Grown, Growth, Habitat, Plot};
+use crate::water::{Column, Water};
 
 /// Something that swims or crawls under the water.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

@@ -1,30 +1,14 @@
 //! Solid masonry with intentionally open bays: Petra's two-storey cliff facade,
 //! Ur's processional stairs and the aqueduct tiers across the Gardon.
 use super::Seat;
-use super::castles::{Colour, GOLD, PALE, block, round, segment, taper};
+use super::castles::{GOLD, PALE, block, round, segment, taper};
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::face;
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 use timefly_core::landmarks::params::sites::RiverMonument;
+pub(super) use timefly_landmarks_kit::castles::section;
 
-/// Extrude a convex section in the vertical x/y plane from back to front.
-pub(super) fn section(m: &mut Model, c: Colour, xy: &[Vec2], z0: f32, z1: f32) {
-    let geom = m.part(c);
-    let at = |v: Vec2, z: f32| Vec3::new(v.x, v.y, z);
-    let centre = xy.iter().copied().sum::<Vec2>() / xy.len() as f32;
-    for (z, out) in [(z0, Vec3::NEG_Z), (z1, Vec3::Z)] {
-        face(geom, &xy.iter().map(|v| at(*v, z)).collect::<Vec<_>>(), out);
-    }
-    for (&p, &q) in xy.iter().zip(xy.iter().cycle().skip(1)) {
-        let out = (p + q) * 0.5 - centre;
-        face(
-            geom,
-            &[at(p, z0), at(q, z0), at(q, z1), at(p, z1)],
-            Vec3::new(out.x, out.y, 0.),
-        );
-    }
-}
 fn aqueduct(m: &mut Model, lod: Lod, phase: &str) {
     let stone = [183, 161, 121];
     let lower = [-75., -54., -31., -2., 24., 47., 67.];

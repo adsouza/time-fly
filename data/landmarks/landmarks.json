@@ -207686,6 +207686,818 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bridgetown-parliament",
+      "outside_city": true,
+      "rank": 1912,
+      "group": "bridgetown-parliament",
+      "name": "Parliament Buildings, Bridgetown",
+      "category": "government & civic",
+      "anchor": [
+        13.097408,
+        -59.613786
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          90,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bridgetown-parliament",
+            "phase": "east"
+          },
+          "caption": "before this they had to have their meetings in pubs. Now they've got a clock tower. It's on the wrong bit of mud, and it's going down",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parliament_Buildings_(Barbados) (the west wing done in 1871, the east wing in 1873, opened on 16 June 1874; coral stone; the clock tower on the east wing sank and came down in 1884; its clock and bells went to the west wing in 1885 and 1886)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the shape of the east wing; the first tower's looks and the props; the heights; the colours"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bridgetown-parliament",
+            "phase": "west"
+          },
+          "caption": "the tower sank ten feet, so they took it to bits and built it on the other half. The clock's the same clock",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parliament_Buildings_(Barbados) (the west wing done in 1871, the east wing in 1873, opened on 16 June 1874; coral stone; the clock tower on the east wing sank and came down in 1884; its clock and bells went to the west wing in 1885 and 1886)",
+            "https://whc.unesco.org/en/list/1376",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the colours of the shutters; the flag, which is from 1966; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nelsons-dockyard",
+      "outside_city": true,
+      "rank": 1913,
+      "group": "nelsons-dockyard",
+      "name": "Nelson's Dockyard",
+      "category": "Engineering",
+      "anchor": [
+        17.007877,
+        -61.764741
+      ],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [
+          106,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 8,
+        "height_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1797,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nelsons-dockyard",
+            "phase": "work"
+          },
+          "caption": "ships get worms, so you have to tip them over and scrape them. That's what the big winches are for. People from the farms got sent to build all this, and they weren't asked. Nelson was here for three years and he hated it",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nelson's_Dockyard (the Copper and Lumber Store of 1789; the boat house and sail loft of 1797; the capstan house of 1773 to 1778; Nelson from 1784 to 1787; built by enslaved Africans; left in 1889; mended from 1951; opened in 1961)",
+            "https://www.antiguahistory.net/Museum/dockyardheritage.htm (the capstan house of 1779; the store of the 1780s; the hurricanes)",
+            "https://behindthepast.com/2015/08/08/review-nelsons-caribbean-hell-hole-and-eighteenth-century-graveyard-uncovered/ (what Nelson and the sailors thought of it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the sail loft and the winches stand; how they looked whole; the heights; the slip under the loft"
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nelsons-dockyard",
+            "phase": "left"
+          },
+          "caption": "ships are made of iron now, and they don't fit. Everybody's gone, and they left the door open",
+          "top_m": 11.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nelson's_Dockyard (the Copper and Lumber Store of 1789; the boat house and sail loft of 1797; the capstan house of 1773 to 1778; Nelson from 1784 to 1787; built by enslaved Africans; left in 1889; mended from 1951; opened in 1961)",
+            "Builder's estimates: how much had fallen, most of it in later storms"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nelsons-dockyard",
+            "phase": "now"
+          },
+          "caption": "people cleaned it up. The sail loft hasn't got a loft any more, only its fat legs. There are still boats, but they're for rich people having a nice time",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nelson's_Dockyard (the Copper and Lumber Store of 1789; the boat house and sail loft of 1797; the capstan house of 1773 to 1778; Nelson from 1784 to 1787; built by enslaved Africans; left in 1889; mended from 1951; opened in 1961)",
+            "https://whc.unesco.org/en/list/1499",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the sail loft and the winches stand; the palms; the guns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brimstone-hill",
+      "outside_city": true,
+      "rank": 1914,
+      "group": "brimstone-hill",
+      "name": "Brimstone Hill",
+      "category": "Historic fortresses",
+      "anchor": [
+        17.347674,
+        -62.836078
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          330,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1690,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "brimstone-hill",
+            "phase": "guns"
+          },
+          "caption": "somebody pulled some cannons up a hill to shoot at a fort. It worked, so they thought they'd better live up there",
+          "top_m": 48.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park (49 guns by 1736; the siege from 11 January 1782; left in 1853; the Prince of Wales Bastion opened in 1973; built by enslaved Africans)",
+            "https://www.newworldencyclopedia.org/entry/Brimstone_Hill_Fortress_National_Park (the first guns in 1690; just over 100 years of building, until the 1790s; black volcanic stone, with mortar from the hill's own limestone)",
+            "Builder's estimates: the hill's shape, much lower than the real one; the huts; how many guns"
+          ]
+        },
+        {
+          "from": 1782,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brimstone-hill",
+            "phase": "siege"
+          },
+          "caption": "there are thousands of French people at the bottom and they won't go away. After a month the ones at the top come down, and everybody's so polite that they're allowed to march out with their flags",
+          "top_m": 54.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park (49 guns by 1736; the siege from 11 January 1782; left in 1853; the Prince of Wales Bastion opened in 1973; built by enslaved Africans)",
+            "https://en.wikipedia.org/wiki/Siege_of_Brimstone_Hill",
+            "Builder's estimates: what the fort on top was like; the camp's place; the hill's shape"
+          ]
+        },
+        {
+          "from": 1794,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brimstone-hill",
+            "phase": "citadel"
+          },
+          "caption": "they got it back, so now it's got walls that nobody could knock down. Nobody's tried. The stone's black, because the hill's a volcano, and slaves carried all of it up",
+          "top_m": 58.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park (49 guns by 1736; the siege from 11 January 1782; left in 1853; the Prince of Wales Bastion opened in 1973; built by enslaved Africans)",
+            "https://www.newworldencyclopedia.org/entry/Brimstone_Hill_Fortress_National_Park (the first guns in 1690; just over 100 years of building, until the 1790s; black volcanic stone, with mortar from the hill's own limestone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the star's shape; the heights; the hill's shape, much lower than the real one"
+          ]
+        },
+        {
+          "from": 1853,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "brimstone-hill",
+            "phase": "empty"
+          },
+          "caption": "the soldiers have gone home. People take the stones for their houses, and there are monkeys",
+          "top_m": 51.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park (49 guns by 1736; the siege from 11 January 1782; left in 1853; the Prince of Wales Bastion opened in 1973; built by enslaved Africans)",
+            "Builder's estimates: how much fell; the bushes"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "brimstone-hill",
+            "phase": "now"
+          },
+          "caption": "mended, and a prince came to open it. The monkeys didn't leave",
+          "top_m": 58.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park (49 guns by 1736; the siege from 11 January 1782; left in 1853; the Prince of Wales Bastion opened in 1973; built by enslaved Africans)",
+            "https://whc.unesco.org/en/list/910",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the star's shape; the heights; which parts were mended by then"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "port-royal",
+      "outside_city": true,
+      "rank": 1915,
+      "group": "port-royal",
+      "name": "Port Royal",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        17.935191,
+        -76.842504
+      ],
+      "yaw_deg": 39,
+      "footprint": {
+        "rect": [
+          312,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 8,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1662,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "port-royal",
+            "phase": "pirates"
+          },
+          "caption": "it's a town full of pirates, and one in every ten houses is a pub. They've built it out of brick, four floors high, on sand. I'm only saying",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Royal (about 2,000 buildings; one tavern for every ten people; 7 June 1692 at 11:43; the sand turned to liquid; the Giddy House tilted on 14 January 1907)",
+            "https://jnht.com/site_port_royal.php (Fort Charles of 1656, once Fort Cromwell; 36 guns in 1667 and 104 in 1765; rebuilt in 1699; Nelson at the naval station; the artillery store of 1888)",
+            "https://en.wikipedia.org/wiki/Fort_Charles_(Jamaica) (brick; gun ports; said to be like a ship)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the houses stood, their heights and number; the fort's first shape"
+          ]
+        },
+        {
+          "from": 1692,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "port-royal",
+            "phase": "sunk"
+          },
+          "caption": "at 11:43 in the morning the sand turned into soup. Two streets went straight down with everybody in them. You can still see some roofs. A watch stopped, so that's how they know",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Royal (about 2,000 buildings; one tavern for every ten people; 7 June 1692 at 11:43; the sand turned to liquid; the Giddy House tilted on 14 January 1907)",
+            "https://en.wikipedia.org/wiki/1692_Jamaica_earthquake",
+            "Builder's estimates: which houses went and how deep; where the new shore was"
+          ]
+        },
+        {
+          "from": 1765,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "port-royal",
+            "phase": "navy"
+          },
+          "caption": "the pirates have been hanged and it belongs to the navy. The fort's got 104 guns. It used to be on the edge of the sea, but the sea's moved",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Royal (about 2,000 buildings; one tavern for every ten people; 7 June 1692 at 11:43; the sand turned to liquid; the Giddy House tilted on 14 January 1907)",
+            "https://jnht.com/site_port_royal.php (Fort Charles of 1656, once Fort Cromwell; 36 guns in 1667 and 104 in 1765; rebuilt in 1699; Nelson at the naval station; the artillery store of 1888)",
+            "https://en.wikipedia.org/wiki/Fort_Charles_(Jamaica) (brick; gun ports; said to be like a ship)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the guns' places; the deck for walking up and down; the little houses"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "port-royal",
+            "phase": "giddy"
+          },
+          "caption": "the ground went soft again. This was for keeping cannonballs in, and it sat down at one end. If you go in you fall over, and that's what it's for now",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Royal (about 2,000 buildings; one tavern for every ten people; 7 June 1692 at 11:43; the sand turned to liquid; the Giddy House tilted on 14 January 1907)",
+            "https://jnht.com/site_port_royal.php (Fort Charles of 1656, once Fort Cromwell; 36 guns in 1667 and 104 in 1765; rebuilt in 1699; Nelson at the naval station; the artillery store of 1888)",
+            "https://whc.unesco.org/en/list/1595",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how far it leans, which books don't agree about; the little houses; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-peters-bermuda",
+      "outside_city": true,
+      "rank": 1916,
+      "group": "st-peters-bermuda",
+      "name": "St Peter's Church, St George's",
+      "category": "Religious buildings",
+      "anchor": [
+        32.381583,
+        -64.677511
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          54,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 8,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1612,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-peters-bermuda",
+            "phase": "thatch"
+          },
+          "caption": "a ship bumped into this island and everybody got off. Three years later there's a church, made of sticks and leaves. It's quite windy here",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter's_Church,_St._George's (wood and thatch in 1612; the oldest parts of 1620; the first parliament on 1 August 1620; no belfry at first, so the bell hung in a cedar, which fell in Hurricane Fabian in 2003; the enslaved people's graveyard west of it)",
+            "https://en.wikipedia.org/wiki/Sea_Venture",
+            "Builder's estimates: the size; the huts; the tree"
+          ]
+        },
+        {
+          "from": 1620,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-peters-bermuda",
+            "phase": "stone"
+          },
+          "caption": "it blew away. This one's stone. There's no tower, so they've hung the bell in a tree",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter's_Church,_St._George's (wood and thatch in 1612; the oldest parts of 1620; the first parliament on 1 August 1620; no belfry at first, so the bell hung in a cedar, which fell in Hurricane Fabian in 2003; the enslaved people's graveyard west of it)",
+            "Builder's estimates: the shape, which has been added to since; the windows; the steps"
+          ]
+        },
+        {
+          "from": 1815,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-peters-bermuda",
+            "phase": "tower"
+          },
+          "caption": "now it's got a tower, and the tree's out of a job. There's a wall in the graveyard. The slaves are on the other side of it, which seems a lot of trouble to go to for dead people",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter's_Church,_St._George's (wood and thatch in 1612; the oldest parts of 1620; the first parliament on 1 August 1620; no belfry at first, so the bell hung in a cedar, which fell in Hurricane Fabian in 2003; the enslaved people's graveyard west of it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the tower; the graves' number; the wall; the heights"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-peters-bermuda",
+            "phase": "now"
+          },
+          "caption": "a hurricane called Fabian pushed the tree over. It'd been dead for ages, but it hadn't told anybody",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter's_Church,_St._George's (wood and thatch in 1612; the oldest parts of 1620; the first parliament on 1 August 1620; no belfry at first, so the bell hung in a cedar, which fell in Hurricane Fabian in 2003; the enslaved people's graveyard west of it)",
+            "https://whc.unesco.org/en/list/983",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the tree lies; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "willemstad-handelskade",
+      "outside_city": true,
+      "rank": 1917,
+      "group": "willemstad-handelskade",
+      "name": "Handelskade, Willemstad",
+      "category": "streets, squares & districts",
+      "anchor": [
+        12.106115,
+        -68.9354
+      ],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [
+          310,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1708,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "willemstad-handelskade",
+            "phase": "white"
+          },
+          "caption": "it's like somebody posted a bit of Amsterdam to the Caribbean. They've got steep roofs so that the snow falls off",
+          "top_m": 21.9,
+          "sources": [
+            "https://whc.unesco.org/en/list/819 (Fort Amsterdam from 1634; the Penha house of 1708; white walls forbidden in 1817, it's said because of the glare)",
+            "https://en.wikipedia.org/wiki/Willemstad",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses but the one at the corner; their heights and gables; the boats"
+          ]
+        },
+        {
+          "from": 1817,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "willemstad-handelskade",
+            "phase": "colours"
+          },
+          "caption": "the governor says that white houses give him a headache, so everybody's got to paint theirs. People say he had a share in the paint shop",
+          "top_m": 21.9,
+          "sources": [
+            "https://whc.unesco.org/en/list/819 (Fort Amsterdam from 1634; the Penha house of 1708; white walls forbidden in 1817, it's said because of the glare)",
+            "https://willemstadpunda.com/the-curious-reason-behind-curacaos-colourful-buildings/ (the governor, the headaches and the paint shop)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which house got which colour; the gables; whether the story about the shop is true"
+          ]
+        },
+        {
+          "from": 1888,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "willemstad-handelskade",
+            "phase": "bridge"
+          },
+          "caption": "it's a bridge made of boats! When a ship wants to come in, the whole bridge swings out of the way like a gate. It costs money to cross if you've got shoes on",
+          "top_m": 21.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Queen_Emma_Bridge (1888; 167 by 9.8 m; a hinge at one end and engines at the other; a toll from 1901 to 1934, free for people without shoes; the arches of lights of 1955)",
+            "https://whc.unesco.org/en/list/819 (Fort Amsterdam from 1634; the Penha house of 1708; white walls forbidden in 1817, it's said because of the glare)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of boats; the hut; the toll began in 1901"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "willemstad-handelskade",
+            "phase": "lights"
+          },
+          "caption": "the queen was coming, so they put rainbows of light bulbs on it. She's gone home, but they kept them",
+          "top_m": 21.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Queen_Emma_Bridge (1888; 167 by 9.8 m; a hinge at one end and engines at the other; a toll from 1901 to 1934, free for people without shoes; the arches of lights of 1955)",
+            "https://whc.unesco.org/en/list/819",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of arches; which house has which colour"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paramaribo-cathedral",
+      "outside_city": true,
+      "rank": 1918,
+      "group": "paramaribo-cathedral",
+      "name": "Cathedral of Paramaribo",
+      "category": "Religious buildings",
+      "anchor": [
+        5.828735,
+        -55.153926
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          90,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1826,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paramaribo-cathedral",
+            "phase": "theatre"
+          },
+          "caption": "this was a theatre, and now it's a church. They've put the altar where the stage was, so it's nearly the same",
+          "top_m": 15.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Peter_and_Paul_Cathedral,_Paramaribo (a theatre of 1809, used as a church from 1826; begun on 30 January 1883; blessed in 1885; the towers done in 1901, 44 m; 59.1 by 16.5 m; cedar with no paint inside; open again on 13 November 2010)",
+            "Builder's estimates: what the theatre looked like"
+          ]
+        },
+        {
+          "from": 1885,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paramaribo-cathedral",
+            "phase": "white"
+          },
+          "caption": "a new one, as long as five houses, and all of it's wood. They've run out of money for the tops of the towers",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Peter_and_Paul_Cathedral,_Paramaribo (a theatre of 1809, used as a church from 1826; begun on 30 January 1883; blessed in 1885; the towers done in 1901, 44 m; 59.1 by 16.5 m; cedar with no paint inside; open again on 13 November 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the towers had got; the colour"
+          ]
+        },
+        {
+          "from": 1901,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paramaribo-cathedral",
+            "phase": "towers"
+          },
+          "caption": "it's got its points on. It's the biggest wooden thing for thousands of miles, and lots of things here eat wood",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Peter_and_Paul_Cathedral,_Paramaribo (a theatre of 1809, used as a church from 1826; begun on 30 January 1883; blessed in 1885; the towers done in 1901, 44 m; 59.1 by 16.5 m; cedar with no paint inside; open again on 13 November 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours at this date; the windows' shapes"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "paramaribo-cathedral",
+            "phase": "now"
+          },
+          "caption": "the termites had got in and it was leaning over. It's straight now. Inside there isn't any paint, so it smells like a pencil",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Peter_and_Paul_Cathedral,_Paramaribo (a theatre of 1809, used as a church from 1826; begun on 30 January 1883; blessed in 1885; the towers done in 1901, 44 m; 59.1 by 16.5 m; cedar with no paint inside; open again on 13 November 2010)",
+            "https://whc.unesco.org/en/list/940",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' shapes; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jodensavanne-synagogue",
+      "outside_city": true,
+      "rank": 1919,
+      "group": "jodensavanne-synagogue",
+      "name": "Beracha ve Shalom, Jodensavanne",
+      "category": "Religious buildings",
+      "anchor": [
+        5.427,
+        -54.9825
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          148,
+          124
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1685,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jodensavanne-synagogue",
+            "phase": "new"
+          },
+          "caption": "these people got thrown out of Spain and Portugal and Brazil, just for being Jewish. Here nobody throws them out. They grow sugar, and there are people here who can't leave at all, thousands of them",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jodensavanne (the brick synagogue of 1685; the feast of October 1785 with more than 1,500 guests; about 9,000 enslaved people around 1700; burned in 1832)",
+            "https://suriname.nu/302ges/archi178.html (bricks brought by ship; the synagogue in the middle of the village)",
+            "Builder's estimates: the size; the gables; the houses and the fence; where exactly it stood"
+          ]
+        },
+        {
+          "from": 1785,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jodensavanne-synagogue",
+            "phase": "party"
+          },
+          "caption": "it's a hundred years old, so there's a party. There are lights in all the colours and more than 1,500 people came. Hardly any of them live here now",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jodensavanne (the brick synagogue of 1685; the feast of October 1785 with more than 1,500 guests; about 9,000 enslaved people around 1700; burned in 1832)",
+            "Builder's estimates: the lights and the tables; the size of everything"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "jodensavanne-synagogue",
+            "phase": "burnt"
+          },
+          "caption": "the slaves had had enough. There was a fire and it all went. The forest had been waiting",
+          "top_m": 20.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jodensavanne (the brick synagogue of 1685; the feast of October 1785 with more than 1,500 guests; about 9,000 enslaved people around 1700; burned in 1832)",
+            "Builder's estimates: how much was left"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jodensavanne-synagogue",
+            "phase": "ruin"
+          },
+          "caption": "there's a rectangle of bricks in the trees, and there are graves with Hebrew on. The bricks came all the way from Europe in a boat, and now there are ants in them",
+          "top_m": 20.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jodensavanne (the brick synagogue of 1685; the feast of October 1785 with more than 1,500 guests; about 9,000 enslaved people around 1700; burned in 1832)",
+            "https://whc.unesco.org/en/list/1680",
+            "Builder's estimates: how much stands; the graves' number and places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coro-san-clemente",
+      "outside_city": true,
+      "rank": 1920,
+      "group": "coro-san-clemente",
+      "name": "San Clemente, Coro",
+      "category": "Religious buildings",
+      "anchor": [
+        11.409117,
+        -69.678908
+      ],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [
+          82,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1527,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "coro-san-clemente",
+            "phase": "mass"
+          },
+          "caption": "they tied two bits of a thorn tree together and said mass in front of it. They say it's the first one ever, on this side. Nobody asked the lizards",
+          "top_m": 5.7,
+          "sources": [
+            "https://es.catholic.net/op/articulos/3372/coro-capital-del-estado-falcn.html (San Clemente, first built in the 16th century by Juan de Ampíes, the present church of the 18th; the cross where the first mass is said to have been)",
+            "https://www.lonelyplanet.com/pois/1018666 (the cross of cují wood in its barred pavilion)",
+            "https://en.wikipedia.org/wiki/Coro_and_its_Port (founded in 1527; mud walls; the heavy rains; on the list of places in danger since 2005; better by 2018)",
+            "Builder's estimates: whether it's the same cross; the huts; the cactuses"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "coro-san-clemente",
+            "phase": "church"
+          },
+          "caption": "the church is shaped like a cross and it's made of mud with paint on. It hardly ever rains here, so mud's fine",
+          "top_m": 14.8,
+          "sources": [
+            "https://es.catholic.net/op/articulos/3372/coro-capital-del-estado-falcn.html (San Clemente, first built in the 16th century by Juan de Ampíes, the present church of the 18th; the cross where the first mass is said to have been)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the front; the colours; the heights; when the cross got its bars"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "coro-san-clemente",
+            "phase": "rain"
+          },
+          "caption": "it rained",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Coro_and_its_Port (founded in 1527; mud walls; the heavy rains; on the list of places in danger since 2005; better by 2018)",
+            "Builder's estimates: which walls lost their paint here, and how much; the props"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "coro-san-clemente",
+            "phase": "mended"
+          },
+          "caption": "they've patched it with more mud. It's still on the list of places to worry about",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Coro_and_its_Port (founded in 1527; mud walls; the heavy rains; on the list of places in danger since 2005; better by 2018)",
+            "https://whc.unesco.org/en/list/658",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the front; the colours"
+          ]
+        }
+      ]
     }
   ]
 }

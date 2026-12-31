@@ -1,6 +1,7 @@
 //! How someone in a room holds themselves, and how they move at what they are doing.
 
 use std::f32::consts::TAU;
+use timefly_core::ease::smooth_f32;
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
@@ -238,12 +239,6 @@ const SNIP_S: f32 = 0.88;
 /// the next few, in blows.
 const FORGING: [f32; 2] = [5.0, 7.0];
 
-/// From 0 to 1, slow at both ends.
-fn smooth(x: f32) -> f32 {
-    let x = x.clamp(0.0, 1.0);
-    x * x * (3.0 - 2.0 * x)
-}
-
 /// From 0 up to 1 and back in a `share` of each `every` seconds; 0 for the rest of them.
 fn now_and_then(t: f32, every: f32, share: f32) -> f32 {
     let at = (t / every).rem_euclid(1.0) / share;
@@ -251,7 +246,7 @@ fn now_and_then(t: f32, every: f32, share: f32) -> f32 {
         return 0.0;
     }
     let up = (1.0 - (2.0 * at - 1.0).abs()) * 2.4;
-    smooth(up)
+    smooth_f32(up)
 }
 
 impl Person {
@@ -636,11 +631,11 @@ impl Person {
         let over = if self.doing == Doing::Chop { 0.5 } else { 0.0 };
         let (beat, blows) = (self.beat(t), self.blows());
         if beat < 1.0 && at < 0.62 {
-            over + (1.0 - over) * smooth(up)
+            over + (1.0 - over) * smooth_f32(up)
         } else if beat < blows {
-            smooth(up)
+            smooth_f32(up)
         } else {
-            over * smooth((beat - blows) / 0.35)
+            over * smooth_f32((beat - blows) / 0.35)
         }
     }
 

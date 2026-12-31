@@ -2,6 +2,7 @@
 
 use super::greek::order::spread;
 use super::*;
+pub use timefly_core::ease::smoothstep_f32 as eased;
 
 /// The forest floor, and moss and grass where the sun gets in.
 pub const FLOOR: Colour = [96, 98, 58];
@@ -20,12 +21,6 @@ pub fn waves(p: Vec2) -> f32 {
     0.5 * (0.9 * p.x + 1.3 * (0.6 * p.y).sin()).sin()
         + 0.3 * (1.7 * p.y - 0.8 * p.x + 0.7).sin()
         + 0.2 * (2.9 * p.x + 2.3 * p.y).sin()
-}
-
-/// 0 at `a`, 1 at `b`, with no corner at either.
-pub fn eased(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0., 1.);
-    t * t * (3. - 2. * t)
 }
 
 /// Forest trees `[low, high]` tall over `half`, where `lo` gives them ground. The highest

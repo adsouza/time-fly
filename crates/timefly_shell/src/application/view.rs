@@ -5,7 +5,6 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use timefly_core::flight::bed::BedGround;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::flight::years_here::YearsHere;
@@ -13,6 +12,7 @@ use timefly_core::landmarks::canals::Piece;
 use timefly_core::landmarks::channels::Channels;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
+use timefly_core::water::bed::BedGround;
 
 use super::position::ShotWorld;
 

@@ -7,6 +7,7 @@ use super::*;
 use Vec3 as V;
 use bevy_mesh::VertexAttributeValues;
 use std::f32::consts::TAU;
+use timefly_core::ease::smooth_f32;
 
 /// How many joints a body bends at, from the neck to the tip of the tail.
 pub const JOINTS: usize = 40;
@@ -59,11 +60,6 @@ pub fn of(kind: usize) -> Option<Snake> {
     }
 }
 
-fn ease(t: f32) -> f32 {
-    let t = t.clamp(0., 1.);
-    t * t * (3. - 2. * t)
-}
-
 impl Snake {
     /// From one joint to the next (m).
     pub fn spacing_m(&self) -> f32 {
@@ -73,8 +69,8 @@ impl Snake {
     /// Half the body's width `along_m` from the neck.
     pub fn radius_m(&self, along_m: f32) -> f32 {
         let t = along_m / self.length_m;
-        let neck = NECK + (1. - NECK) * ease(t / 0.3);
-        let tail = 1. - 0.95 * ease((t - 0.6) / 0.4).powf(0.8);
+        let neck = NECK + (1. - NECK) * smooth_f32(t / 0.3);
+        let tail = 1. - 0.95 * smooth_f32((t - 0.6) / 0.4).powf(0.8);
         self.girth_m * neck * tail
     }
 

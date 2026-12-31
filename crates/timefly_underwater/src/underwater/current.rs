@@ -5,7 +5,8 @@
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use timefly_core::flight::dive::{DRIFT_MPS, Water, downstream};
+use timefly_core::flight::dive::{DRIFT_MPS, downstream};
+use timefly_core::water::Water;
 
 use super::EYE_WRAP_M;
 use crate::application::dive::{DiveState, RiverFlow, Waters};

@@ -1,7 +1,8 @@
 //! What starts, holds and ends the climb that flies itself.
 
 use timefly_core::flight::descent::DESCENT_END_M;
-use timefly_core::flight::dive::{COVER_S, Column, Dive, Water};
+use timefly_core::flight::dive::{COVER_S, Dive};
+use timefly_core::water::{Column, Water};
 
 use super::super::tests::decide::frame;
 use super::super::{InputState, Throttles, decide_intent, finish_intent};

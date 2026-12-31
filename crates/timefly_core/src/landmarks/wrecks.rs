@@ -2,7 +2,7 @@
 //! (`data/landmarks/wrecks.json`). A wreck is there from the year it sank until it was raised, and
 //! gives way over the years between ([`State`]).
 //!
-//! Every one lies within the nymph's reach ([`crate::flight::dive::MAX_DEPTH_M`]), at least in part.
+//! Every one lies within the nymph's reach ([`crate::water::MAX_DEPTH_M`]), at least in part.
 //! The height map is too coarse for the ground they lie on: under a headland's cliff it can be out
 //! by a hundred metres. So the bed under each is set to its charted depth ([`beds`]), and where the
 //! map has land or an abyss at the wreck's own place, the wreck is moved to the nearest water of
@@ -362,10 +362,10 @@ fn bed_of(wreck: &Wreck, middle: DVec2, ground_m: impl Fn(DVec2) -> f64) -> Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::flight::dive::MAX_DEPTH_M;
     use crate::region::APRON_SIZE_M;
     use crate::region::grid::{Field, RegionGrid};
     use crate::terrain::blended_height_m;
+    use crate::water::MAX_DEPTH_M;
 
     fn lying_in(year: i32) -> Vec<Ship> {
         let year = CalendarYear::from_chronology(year).unwrap();

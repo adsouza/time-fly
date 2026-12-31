@@ -279,7 +279,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_people/` | The game's people as meshes: looks by place and year, bodies, poses, babies, bathers, caulkers and swings; no ECS. |
 | `crates/timefly_materials/` | Bevy PBR/UI material types, shader handles, and `MaterialPlugin` / `UiMaterialPlugin` registrations; no `timefly_*` dependencies. |
 | `crates/timefly_landmarks/` | Thin facade/dispatcher over the 14 landmark crates, drawn-ground seating, and cross-crate tests; no ECS. |
-| `crates/timefly_landmarks_kit/` | Shared landmark model types, primitive builders, surveyed-parts loader and world-site helpers; no ECS. |
+| `crates/timefly_landmarks_kit/` | Shared landmark model types, primitive builders, surveyed-parts loader and world-site helpers; no ECS. A helper that two landmark crates need goes here; `own_site!` gives a crate its own `Site`, and `test_models` (feature `test-support`) has the tests' questions of a model. |
 | `crates/timefly_landmarks_{castles,mines,sacred,art,engineering,civic}/` | Thematic landmark builders — typed generators and `WorldSite` builders (castles/forts, mines/underground galleries, sacred monuments, art/rock art/parks, engineering/crossings/stations/locks/oil rigs, civic/cities/campuses); no ECS. |
 | `crates/timefly_landmarks_{frangistan,west_asia,central_asia,africa,south_asia,east_asia,southeast_asia,americas}/` | Regional landmark builders — typed generators and `WorldSite` builders for sites not in a thematic crate; no ECS. |
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |

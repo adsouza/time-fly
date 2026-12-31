@@ -3,11 +3,12 @@ use std::sync::Arc;
 use bevy::asset::AssetPlugin;
 use bevy::math::DVec2;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::dive::{Column, Dive, Water};
+use timefly_core::flight::dive::Dive;
 use timefly_core::geo::RenderDir;
 use timefly_core::region::biome::{BiomeClass, VegetationEra, vegetation_era};
 use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
+use timefly_core::water::{Column, Water};
 
 use super::*;
 use crate::scene::{REGION_SUN_COLOR, REGION_SUN_LUX};
@@ -440,7 +441,7 @@ fn the_bed_is_laid_round_the_nymph() {
     // Far above the bed there is nothing to see, and nothing in the air.
     swim_to(&mut app, 52.0, -1.0);
     app.world_mut().resource_mut::<DiveState>().water = Some(WaterHere {
-        murk: timefly_core::flight::dive::Murk {
+        murk: timefly_core::water::Murk {
             sight_m: 5.0,
             colour: [0.1; 3],
         },
@@ -500,7 +501,7 @@ fn the_river_round_the_nymph_is_the_one_that_carries_it() {
 /// `bed.wesl` and `daylight.wesl` keep to the core's rules and the region's sun.
 #[test]
 fn the_bed_shader_mirrors_the_rules() {
-    use timefly_core::flight::bed::{PATCH_SHIFT, ROCK_SLOPE_FROM, ROCK_SLOPE_TO};
+    use timefly_core::water::bed::{PATCH_SHIFT, ROCK_SLOPE_FROM, ROCK_SLOPE_TO};
     let bed = include_str!("../../../timefly/assets/shaders/bed.wesl");
     for line in [
         format!("const ROCK_SLOPE_FROM: f32 = {ROCK_SLOPE_FROM};"),

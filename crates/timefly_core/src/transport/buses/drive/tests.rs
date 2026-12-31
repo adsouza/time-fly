@@ -1,8 +1,9 @@
 use super::*;
 use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE};
+use crate::region::frame::RegionFrame;
 use crate::transport::buses::Town;
 use crate::transport::buses::kinds::Mix;
-use crate::transport::buses::tests::{frame, made_up};
+use crate::transport::buses::tests::made_up;
 
 /// Flat ground with roads everywhere.
 struct Flat;
@@ -49,7 +50,7 @@ fn drive_in(
     [lat, lon, minutes]: [f64; 3],
     mut look: impl FnMut(&Fleet),
 ) {
-    let basis = frame(lat, lon);
+    let basis = RegionFrame::at(lat, lon).basis();
     let world = World {
         net: town.streets(),
         basis: &basis,
@@ -187,7 +188,7 @@ fn a_bus_keeps_left_and_swings_out_for_a_left_turn() {
         .map(|k| (k, (k + 1) % 4, false, square[k as usize]))
         .collect();
     let net = made_up(&streets);
-    let basis = frame(51.5, 0.0);
+    let basis = RegionFrame::at(51.5, 0.0).basis();
     let world = World {
         net: &net,
         basis: &basis,
@@ -232,7 +233,7 @@ fn a_bus_keeps_left_and_swings_out_for_a_left_turn() {
 
 #[test]
 fn buses_keep_to_the_roads_that_are_drawn() {
-    let basis = frame(51.513, -0.1);
+    let basis = RegionFrame::at(51.513, -0.1).basis();
     let world = World {
         net: Town::London.streets(),
         basis: &basis,
@@ -255,7 +256,7 @@ fn buses_keep_to_the_roads_that_are_drawn() {
 
 #[test]
 fn a_long_frame_moves_them_no_more_than_a_second() {
-    let basis = frame(51.513, -0.1);
+    let basis = RegionFrame::at(51.513, -0.1).basis();
     let world = World {
         net: Town::London.streets(),
         basis: &basis,
@@ -434,7 +435,7 @@ fn rickshaws_weave_among_karachis_minibuses_and_touch_none() {
 fn new_yorks_ambulances_keep_right_and_those_on_a_call_stop_for_nothing() {
     let mix = &[(Kind::Fdny, 1.0)];
     let (lat, lon) = (40.7549, -73.984);
-    let basis = frame(lat, lon);
+    let basis = RegionFrame::at(lat, lon).basis();
     let net = Town::NewYork.streets();
     let streets: Vec<(bool, Vec<DVec2>)> = net
         .near(lat, lon, 1_000.0)
@@ -580,7 +581,7 @@ fn a_bus_follows_a_long_road_that_lies_at_an_angle_to_its_street() {
         .map(|k| (k, (k + 1) % 4, false, square[k as usize]))
         .collect();
     let net = made_up(&streets);
-    let basis = frame(51.5, 0.0);
+    let basis = RegionFrame::at(51.5, 0.0).basis();
     let world = World {
         net: &net,
         basis: &basis,

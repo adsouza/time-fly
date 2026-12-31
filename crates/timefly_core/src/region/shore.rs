@@ -16,6 +16,7 @@
 //! them, boulders gather on the rock, and what lies on sand asks
 //! [`spatial::shore_ground`](crate::spatial::shore_ground) first.
 
+use crate::ease::smoothstep;
 use std::sync::OnceLock;
 
 use bevy_math::DVec3;
@@ -173,11 +174,6 @@ fn cove(dir: DVec3) -> f64 {
         })
         .sum();
     (0.5 + sum).clamp(COVE_EDGE, 1.0 - COVE_EDGE)
-}
-
-fn smoothstep(from: f64, to: f64, x: f64) -> f64 {
-    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// The shares of rock and shingle on an unmapped shore of `biome` at `dir`, with land `relief_m`

@@ -3,10 +3,12 @@
 //! a cliff.
 use super::anatolia::arch;
 use super::*;
-use crate::castles::segment;
 use crate::world::masonry::arabia::pane;
 use crate::world::masonry::caucasus::Lie;
 use crate::world::masonry::maghreb::WAYS;
+pub(super) use timefly_landmarks_kit::world::masonry::savanna::hut;
+pub(super) use timefly_landmarks_kit::world::masonry::savanna::mudwall;
+pub(super) use timefly_landmarks_kit::world::masonry::savanna::thatch;
 
 mod abomey;
 mod abomey_halls;
@@ -54,43 +56,6 @@ const OXBLOOD: Colour = [146, 70, 48];
 const SOOT: Colour = [50, 42, 38];
 const TIN: Colour = [156, 142, 128];
 
-/// A mud wall from `a` to `b`, `t` thick, thinner at the top when seen from near.
-pub(super) fn mudwall(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], t: f32, [lo, hi]: [f32; 2]) {
-    if a.distance(b) < 0.05 {
-        return;
-    }
-    if s.near() && hi - lo > 1.25 {
-        let mid = lo + 0.55 * (hi - lo);
-        segment(&mut s.m, c, a, b, lo, mid, t);
-        segment(&mut s.m, c, a, b, mid, hi, 0.72 * t);
-    } else {
-        segment(&mut s.m, c, a, b, lo, hi, 0.9 * t);
-    }
-}
-
-/// Round walls under a pointed roof of straw: the wall's radius and height, and the roof's.
-pub(super) fn hut(
-    s: &mut Site,
-    [wall, roof]: [Colour; 2],
-    p: Vec2,
-    lo: f32,
-    [r, h, peak]: [f32; 3],
-) {
-    let n = s.steps(14, 9, 6);
-    s.post(wall, p, &[(r, lo), (0.94 * r, lo + h)], n);
-    let eaves = lo + h - 0.2;
-    s.post(
-        roof,
-        p,
-        &[
-            (1.32 * r, eaves),
-            (0.62 * r, eaves + 0.58 * peak),
-            (0., eaves + peak),
-        ],
-        n,
-    );
-}
-
 /// Rows of palm-wood ends that stick out of a wall which looks along `out`: `n` of them over
 /// `wide`, about `at`.
 fn torons(s: &mut Site, at: Vec3, out: Vec2, wide: f32, n: usize, long: f32) {
@@ -123,17 +88,6 @@ fn minaret(
             torons(s, at, out, 1.5 * half, 5, 0.8);
         }
     }
-}
-
-/// A steep roof of straw over a hall `[x, z, l, w]`, hipped, or a low one of tin.
-pub(super) fn thatch(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
-    s.block(c, [x, z, l, w], eaves - 0.35, eaves);
-    let ridge = if l > w {
-        [l - 0.72 * w, 0.25]
-    } else {
-        [0.25, w - 0.72 * l]
-    };
-    s.taper(c, [x, z, l, w], eaves, eaves + rise, ridge);
 }
 
 /// `[east, north]` metres turned into the frame of a model whose `+x` bears `yaw` degrees.

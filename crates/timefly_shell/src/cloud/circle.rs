@@ -9,6 +9,7 @@
 //! circle reads the same when the hold ends and the region's camera takes over from the globe's.
 
 use std::f32::consts::{PI, TAU};
+use timefly_core::ease::smooth_f32;
 
 use bevy::prelude::*;
 use timefly_core::flight::chase::fly_scale;
@@ -71,7 +72,7 @@ impl FlyCircle {
     /// The view depth of the picture the fly circles: just past the fly as it comes forward,
     /// then in the middle of its circle.
     pub(super) fn glass_depth(&self) -> Option<f32> {
-        let share = ease(self.share);
+        let share = smooth_f32(self.share);
         let picture = if self.on_water() { FAUCET } else { GLASS };
         (share > 0.0).then(|| self.depth * DEPTH_PAST_FLY.lerp(picture, share))
     }
@@ -106,12 +107,6 @@ impl FlyCircle {
     pub(super) fn cloud_depth(&self) -> Option<f32> {
         (self.share > 0.0).then_some(self.depth * DEPTH_PAST_FLY)
     }
-}
-
-/// From 0 to 1, at rest at both ends.
-fn ease(x: f32) -> f32 {
-    let x = x.clamp(0.0, 1.0);
-    x * x * (3.0 - 2.0 * x)
 }
 
 /// The view the circle is laid out in: the picture's top left corner, the glass's middle and
@@ -152,7 +147,7 @@ impl Stage {
         let round = out * (TAU * along - (TAU * along).sin());
         const STEP: f32 = 0.01;
         let ahead = (self.at(round + STEP) - self.at(round - STEP)) * out;
-        let turned = PI * ease((into_s - ROUND_S) / TURN_S);
+        let turned = PI * smooth_f32((into_s - ROUND_S) / TURN_S);
         // Round through facing the viewer (+z in view space).
         let ahead = Vec3::new(ahead.x, 0.0, ahead.z).normalize_or(Vec3::X * out);
         let facing = Quat::from_rotation_y(-out * turned) * ahead;
@@ -317,7 +312,7 @@ pub(super) fn circle_glass(
         worn.set_if_neq(FlyGuise::default());
         return;
     };
-    let share = ease(next.share);
+    let share = smooth_f32(next.share);
     let Some(placed) = stage.placed(next.tour, next.clock_s) else {
         worn.set_if_neq(take_away(&mut pose, share));
         *circle = FlyCircle {

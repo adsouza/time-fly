@@ -6,6 +6,7 @@
 //! grows and settles does so on whatever faces up now.
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use timefly_core::ease::smoothstep_f32;
 
 use crate::prelude::*;
 use bevy_mesh::VertexAttributeValues;
@@ -225,11 +226,6 @@ fn mottle(p: Vec3, cell: f32, seed: usize) -> f32 {
     let along = |dy, dz| at(0, dy, dz).lerp(at(1, dy, dz), t.x);
     let across = |dz| along(0, dz).lerp(along(1, dz), t.y);
     across(0).lerp(across(1), t.z)
-}
-
-fn ramp(low: f32, high: f32, x: f32) -> f32 {
-    let t = ((x - low) / (high - low)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// The shape of a ship's hull.
@@ -857,13 +853,13 @@ pub fn colours(
             ) {
                 let streak = mottle(p * Vec3::new(1.0, 0.3, 1.0), 0.9, seed + 23);
                 let rust = Color::srgb_u8(122, 70, 42).to_linear().to_vec3();
-                colour = colour.lerp(rust, 0.75 * ramp(0.45, 0.75, streak));
+                colour = colour.lerp(rust, 0.75 * smoothstep_f32(0.45, 0.75, streak));
             }
             let patch = 0.65 * mottle(p, 1.7, seed + 5) + 0.35 * mottle(p, 0.5, seed + 7);
             let least = 1.0 - sea.cover * (0.75 + 0.5 * up);
-            let grown = takes * ramp(least - 0.12, least + 0.08, patch + 0.12);
+            let grown = takes * smoothstep_f32(least - 0.12, least + 0.08, patch + 0.12);
             let kind = (mottle(p, 2.9, seed + 31) * 3.4 - 0.7).clamp(0.0, 1.999);
-            let next = ramp(0.3, 0.7, kind.fract());
+            let next = smoothstep_f32(0.3, 0.7, kind.fract());
             let growth = sea.growth[kind as usize].lerp(sea.growth[kind as usize + 1], next);
             let shade = 0.7 + 0.6 * mottle(p, 0.4, seed + 41);
             colour = colour.lerp(growth * shade, 0.85 * grown);

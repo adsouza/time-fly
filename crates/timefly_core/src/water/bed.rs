@@ -6,9 +6,10 @@
 //! by the shore and muddy further down, and the sea is sand until it is deep. Steep ground is
 //! bare rock whatever the water.
 
+use crate::ease::smoothstep_f32;
 use bevy_math::{DVec2, IVec2};
 
-use super::dive::Water;
+use super::Water;
 use crate::region::noise::gradient_noise2;
 
 /// The shares of mud, sand, gravel and rock at a point of the bed; they add to 1.
@@ -102,20 +103,15 @@ pub fn bed_ground(water: Water, brisk: bool, cold: bool) -> BedGround {
     ground
 }
 
-fn smoothstep(from: f32, to: f32, x: f32) -> f32 {
-    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 impl BedGround {
     /// The mix `depth_m` below the surface on ground of `slope` (rise over run), in a patch
     /// `patch` (-1 to 1) finer or coarser than the rest.
     pub fn mix(&self, depth_m: f32, slope: f32, patch: f32) -> BedMix {
-        let t = smoothstep(self.from_m, self.to_m, depth_m);
+        let t = smoothstep_f32(self.from_m, self.to_m, depth_m);
         let mut w = [0, 1, 2].map(|k| self.shallow[k] + (self.deep[k] - self.shallow[k]) * t);
         w[0] *= (-PATCH_SHIFT * 2.0 * patch).exp();
         w[2] *= (PATCH_SHIFT * 2.0 * patch).exp();
-        let rock = smoothstep(ROCK_SLOPE_FROM, ROCK_SLOPE_TO, slope);
+        let rock = smoothstep_f32(ROCK_SLOPE_FROM, ROCK_SLOPE_TO, slope);
         let sum = (w[0] + w[1] + w[2]).max(1e-6);
         let loose = (1.0 - rock) / sum;
         [w[0] * loose, w[1] * loose, w[2] * loose, rock]

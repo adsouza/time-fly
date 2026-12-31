@@ -54,7 +54,7 @@ use std::sync::OnceLock;
 
 use super::perimeter;
 use crate::deep_time::{CalendarYear, YearsBp};
-use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use crate::geo::RenderDir;
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
 use crate::settlement::layout::{
@@ -1049,10 +1049,7 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         until: None,
         era: false,
         masonry: false,
-        origin: RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis(),
+        origin: RegionFrame::at(lat, lon).basis(),
         yaw: yaw.sin_cos(),
         cross: (yaw + skew).sin_cos(),
         avenues_u_m,
@@ -1725,7 +1722,7 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::geo_to_latlon;
+    use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo};
 
     fn manhattan() -> &'static Skyline {
         shipped()

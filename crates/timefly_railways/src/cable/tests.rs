@@ -1,6 +1,5 @@
 use super::*;
 use timefly_core::deep_time::PRESENT_YEAR_CE;
-use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::transport::cable::Line;
 
@@ -11,10 +10,7 @@ fn line(id: u32) -> Line {
 fn fit(l: &Line) -> Car {
     let degrees = |b: &[u8]| f64::from(i32::from_le_bytes(b.try_into().unwrap())) * 1e-7;
     let p = l.out[0];
-    let basis = RegionFrame {
-        center: geo_to_render(latlon_to_geo(degrees(&p[..4]), degrees(&p[4..8]))),
-    }
-    .basis();
+    let basis = RegionFrame::at(degrees(&p[..4]), degrees(&p[4..8])).basis();
     let path = |row: &[[u8; 9]]| {
         let points: Vec<_> = row
             .iter()

@@ -2,6 +2,7 @@
 //! so a narrow shore or a crowded wood may support fewer than the target.
 use super::*;
 use modern::Animal::*;
+pub use timefly_core::hash::mix;
 use timefly_core::{terrain::blended_water, vegetation::place::Plant};
 pub const LIONESS: usize = bamboo::GROVE + 1;
 pub struct Habitat<'a> {
@@ -82,11 +83,6 @@ fn half_footprint(animal: Option<modern::Animal>) -> (f64, f64) {
     }
 }
 
-pub fn mix(mut n: u32) -> u32 {
-    n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
-    n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
-    n ^ (n >> 16)
-}
 impl Habitat<'_> {
     fn ground(&self, p: DVec2) -> f64 {
         drawn_ground_m(self.view.grid, self.view.settings, p.x, p.y, 0) as f64

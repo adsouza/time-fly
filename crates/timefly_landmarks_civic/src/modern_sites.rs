@@ -627,12 +627,7 @@ mod tests {
     use timefly_core::deep_time::YearsBp;
     use timefly_core::landmarks::{standing_at, table::shipped};
 
-    fn hits(m: &Model, p: Vec3) -> bool {
-        m.colliders
-            .iter()
-            .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.)
-    }
-
+    use timefly_landmarks_kit::test_models::hits;
     #[test]
     fn timber_deck_reaches_both_quays_and_supports_the_rails() {
         let m = ponte(true, false, Lod::Full);

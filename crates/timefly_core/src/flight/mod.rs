@@ -3,7 +3,6 @@
 //! over the player's own place (pure logic).
 
 pub mod altitudes;
-pub mod bed;
 pub mod chase;
 pub mod cloud;
 pub mod descent;

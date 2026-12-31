@@ -6,6 +6,7 @@ use super::china::eased;
 use super::greek::order::spread;
 use super::japan_roof::{self as roof, Cover};
 use super::*;
+use timefly_landmarks_kit::world::east_asia::Style;
 
 mod asuka;
 mod golden_hall;
@@ -47,19 +48,6 @@ const CEDAR: Colour = [52, 78, 50];
 const TRUNK: Colour = [112, 84, 62];
 /// The top of the ground each model lays, clear of the pad it stands on.
 const LOW: f32 = 0.66;
-
-/// What a building is made of.
-#[derive(Clone, Copy)]
-struct Style {
-    post: Colour,
-    wall: Colour,
-    roof: Colour,
-    /// What is on the roof: tiles, or layers of bark.
-    laid: Finish,
-    /// The gable's face and its boards.
-    gable: Colour,
-    trim: Colour,
-}
 
 /// Red posts, white walls and a roof of cypress bark.
 const SHRINE: Style = Style {
@@ -124,16 +112,6 @@ impl Site<'_> {
         });
     }
 
-    fn cover(&self, st: Style) -> Cover {
-        Cover {
-            tile: st.roof,
-            gable: st.gable,
-            trim: st.trim,
-            laid: st.laid,
-            lod: self.lod,
-        }
-    }
-
     /// A shrine's roof over `[x, z, l]`: a gable whose slopes sag, from `back` behind the ridge
     /// (toward `-z`) to `front` before it.
     fn nagare(
@@ -184,70 +162,6 @@ impl Site<'_> {
             self.m.collide(
                 Vec3::new(x, y + 0.5 * (lo + hi), z + mid),
                 Vec3::new(l, hi - lo + 0.3, b * (front + back)),
-            );
-        }
-    }
-
-    /// A closed room over `[x, z, l, w]`: plaster between posts, doors along its front (`+z`).
-    fn shut_room(&mut self, st: Style, [x, z, l, w]: [f32; 4], [lo, hi]: [f32; 2], bays: usize) {
-        self.block(st.wall, [x, z, l, w], lo, hi);
-        let tall = hi - lo;
-        for y in [lo, hi - 0.12 * tall] {
-            let h = if y == lo { 0.1 } else { 0.12 } * tall;
-            self.block(st.post, [x, z, l + 0.24, w + 0.24], y, y + h);
-        }
-        if !self.near() {
-            return;
-        }
-        let deep = ((w * bays as f32 / l).round() as usize).max(1);
-        for (n, long, across, turned) in [(bays, l, w, false), (deep, w, l, true)] {
-            for i in 0..=n {
-                let u = (long - 0.1) * (i as f32 / n as f32 - 0.5);
-                for v in [-1., 1.] {
-                    let v = v * 0.5 * across;
-                    let (px, pz) = if turned { (v, u) } else { (u, v) };
-                    self.block(st.post, [x + px, z + pz, 0.42, 0.42], lo, hi);
-                }
-            }
-        }
-        for i in 0..bays {
-            let u = l * ((i as f32 + 0.5) / bays as f32 - 0.5);
-            let door = [x + u, z + 0.5 * w, 0.72 * l / bays as f32, 0.2];
-            self.block(st.post, door, lo, lo + 0.78 * tall);
-        }
-    }
-
-    /// Rows of posts round `[x, z, l, w]`, with a beam on top of them: a hall with no walls.
-    fn posts(
-        &mut self,
-        c: Colour,
-        [x, z, l, w]: [f32; 4],
-        [lo, hi]: [f32; 2],
-        [n, k]: [usize; 2],
-        thick: f32,
-    ) {
-        for i in 0..=n {
-            for j in 0..=k {
-                if (1..n).contains(&i) && (1..k).contains(&j) {
-                    continue;
-                }
-                let u = l * (i as f32 / n as f32 - 0.5);
-                let v = w * (j as f32 / k as f32 - 0.5);
-                self.block(c, [x + u, z + v, thick, thick], lo, hi);
-            }
-        }
-        for v in [-1., 1.] {
-            self.block(
-                c,
-                [x, z + v * 0.5 * w, l + thick, 0.8 * thick],
-                hi - 0.4,
-                hi,
-            );
-            self.block(
-                c,
-                [x + v * 0.5 * l, z, 0.8 * thick, w + thick],
-                hi - 0.4,
-                hi,
             );
         }
     }

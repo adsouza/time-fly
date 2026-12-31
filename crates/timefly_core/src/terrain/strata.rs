@@ -32,6 +32,7 @@
 //! from farther away than the geometry draws them.
 
 use super::detail::cell_octave_noise;
+pub use crate::ease::smoothstep_f32;
 use crate::region::strata::StrataZone;
 
 /// The slope (rise over run) where terraces begin, and where they reach full weight.
@@ -45,12 +46,6 @@ pub const STRATA_WARP_WEIGHTS: [f32; 2] = [0.7, 0.3];
 pub const STRATA_SEED: u32 = 0x5742_A7A1;
 /// The band (m) at the stack's top and bottom over which the wander fades out.
 pub const STRATA_WARP_EDGE_M: f32 = 30.0;
-
-/// WGSL's `smoothstep` in f32, step for step.
-pub fn smoothstep_f32(e0: f32, e1: f32, x: f32) -> f32 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// The terraced depth `F(d)` and its slope `F'(d)` in `zone`'s stack, band-limited for quads
 /// (or pixels) `q_m` wide on ground of slope `slope` (module docs). Outside the stack, `(d, 1)`.

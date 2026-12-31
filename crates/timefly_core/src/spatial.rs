@@ -279,7 +279,6 @@ pub fn shore_ground(grid: &RegionGrid, x: f64, z: f64) -> ShoreGround {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::{geo_to_render, latlon_to_geo};
     use crate::region::frame::RegionFrame;
     use crate::vegetation::kinds::SizeClass;
     use bevy_math::DVec3;
@@ -288,13 +287,6 @@ mod tests {
 
     /// The (cell, tile) pairs of the plan's classes.
     const CLASS_TILES: [(f64, f64); 4] = [(4.5, 256.0), (2.5, 64.0), (0.8, 16.0), (5.0, 128.0)];
-
-    fn basis_at(lat: f64, lon: f64) -> FrameBasis {
-        RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        }
-        .basis()
-    }
 
     fn basis_toward(d: DVec3) -> FrameBasis {
         RegionFrame {
@@ -319,7 +311,7 @@ mod tests {
             class in 0usize..4,
         ) {
             let (cell, size) = CLASS_TILES[class];
-            let b = basis_at(lat, lon);
+            let b = RegionFrame::at(lat, lon).basis();
             let union = TileRect { min_m: [x0, z0], size_m: 2.0 * size };
             let all: Vec<LatticeCell> = lattice_cells(&b, union, cell).collect();
             prop_assert!(all.len() as f64 > 2.0 * (size / cell).powi(2), "{} cells", all.len());
@@ -341,9 +333,7 @@ mod tests {
     fn lattice_cells_agree_between_regions() {
         // Two regions 100 km apart (east-west at 47°N), and the 256 m square around a point
         // between them, as region A tiles it.
-        let a = RegionFrame {
-            center: geo_to_render(latlon_to_geo(47.0, 8.0)),
-        };
+        let a = RegionFrame::at(47.0, 8.0);
         let b_centre = a.local_to_dir(100_000.0, 0.0);
         let b = RegionFrame { center: b_centre };
         let (ba, bb) = (a.basis(), b.basis());
@@ -459,7 +449,7 @@ mod tests {
 
     #[test]
     fn a_cells_point_lies_in_its_own_cell() {
-        let b = basis_at(-33.9, 151.2);
+        let b = RegionFrame::at(-33.9, 151.2).basis();
         let cell = SizeClass::Shrub.cell_m();
         let n = cells_per_face(cell);
         let tile = TileRect {

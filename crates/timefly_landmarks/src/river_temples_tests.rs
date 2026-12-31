@@ -3,6 +3,7 @@ use crate::models::{Lod, Model, build};
 use crate::prelude::*;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
+use timefly_landmarks_kit::test_models::hits;
 fn model(id: &str, year: i32, lod: Lod) -> Model {
     let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
     let s = e
@@ -12,11 +13,6 @@ fn model(id: &str, year: i32, lod: Lod) -> Model {
         .find(|s| s.from <= CalendarYear(year))
         .unwrap();
     build(&s.params, &Seat::default(), lod).expect(id)
-}
-fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.)
 }
 #[test]
 fn the_road_gate_portico_and_three_aqueduct_tiers_keep_their_openings() {

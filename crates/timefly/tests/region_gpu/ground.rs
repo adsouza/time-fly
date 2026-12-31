@@ -1401,9 +1401,7 @@ fn wesl_planet_position_matches_rust() {
     use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
     let frames: Vec<RegionFrame> = [(0.0, 0.0), (45.0, 10.0), (89.0, 0.0), (36.1, -179.9)]
         .iter()
-        .map(|&(lat, lon)| RegionFrame {
-            center: geo_to_render(latlon_to_geo(lat, lon)),
-        })
+        .map(|&(lat, lon)| RegionFrame::at(lat, lon))
         .collect();
     let steps = [
         -1.7e6f64, -1.2e6, -5.0e5, -1.0e4, 0.0, 3.3e3, 4.0e5, 9.0e5, 1.7e6,

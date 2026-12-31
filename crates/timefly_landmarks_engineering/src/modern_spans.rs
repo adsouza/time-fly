@@ -198,25 +198,19 @@ pub fn millau(lod: Lod) -> Option<Model> {
 mod tests {
     use super::*;
 
-    fn solid_at(model: &Model, p: Vec3) -> bool {
-        model
-            .colliders
-            .iter()
-            .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.)
-    }
-
+    use timefly_landmarks_kit::test_models::hits;
     #[test]
     fn a_ship_can_sail_under_the_suspended_forth_span() {
         let model = forth(Lod::Full).unwrap();
-        assert!(solid_at(&model, Vec3::new(15., 49., 0.)));
-        assert!(!solid_at(&model, Vec3::new(15., 18., 0.)));
+        assert!(hits(&model, Vec3::new(15., 49., 0.)));
+        assert!(!hits(&model, Vec3::new(15., 18., 0.)));
     }
 
     #[test]
     fn millau_deck_climbs_toward_the_south_and_clears_the_tarn() {
         let model = millau(Lod::Full).unwrap();
-        assert!(solid_at(&model, Vec3::new(-1220., 228., 0.)));
-        assert!(solid_at(&model, Vec3::new(1220., 301., 0.)));
-        assert!(!solid_at(&model, Vec3::new(-514., 120., 30.)));
+        assert!(hits(&model, Vec3::new(-1220., 228., 0.)));
+        assert!(hits(&model, Vec3::new(1220., 301., 0.)));
+        assert!(!hits(&model, Vec3::new(-514., 120., 30.)));
     }
 }

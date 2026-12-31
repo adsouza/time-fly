@@ -1,6 +1,7 @@
 //! Rock to paint and carve on: a mass lofted along `x` from cross-sections, so a face can lean,
 //! overhang or hold a shelter, with flat walls where the figures go.
 use super::*;
+pub(super) use timefly_core::ease::smooth_f32 as ease;
 
 /// How far (m) a rock's foot reaches under the base, to meet the ground drawn below it.
 const SKIRT_M: f32 = 1.5;
@@ -68,11 +69,6 @@ pub(super) fn noise(p: Vec2, seed: u32) -> f32 {
 /// A hash of `k` in `[0, 1)`.
 pub(super) fn chance(k: usize, seed: u32) -> f32 {
     0.5 + 0.5 * lattice(k as i32, 0, seed)
-}
-
-pub(super) fn ease(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// A value read from `[x, value]` rows, eased from each to the next.

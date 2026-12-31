@@ -167,7 +167,8 @@ fn a_button_with_nowhere_to_go_fades_and_does_nothing() {
 
 #[test]
 fn at_the_surface_of_the_water_they_say_so() {
-    use timefly_core::flight::dive::{Column, Dive, Water};
+    use timefly_core::flight::dive::Dive;
+    use timefly_core::water::{Column, Water};
 
     use crate::application::dive::{DiveState, WaterHere};
 

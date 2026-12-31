@@ -90,10 +90,7 @@ fn surveys() -> &'static [Survey] {
             .map(|p| {
                 let bake: Bake = serde_json::from_str(baked(p["id"].as_str().unwrap())).unwrap();
                 let [lat, lon] = bake.origin;
-                let frame = RegionFrame {
-                    center: geo_to_render(latlon_to_geo(lat, lon)),
-                }
-                .basis();
+                let frame = RegionFrame::at(lat, lon).basis();
                 let mut groups = BTreeMap::new();
                 let mut max_half_diagonal = 0.0_f64;
                 let mut first_year = bake.survey_year;
@@ -243,6 +240,7 @@ pub(super) fn layout(plan: u16, ij: [i32; 2], year: CalendarYear, centre: Render
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::geo::{geo_to_render, latlon_to_geo};
 
     // Go through site enumeration and the shared layout entry point so the dates, projection,
     // district boundaries and metre-scale heights are all checked as the renderer sees them.

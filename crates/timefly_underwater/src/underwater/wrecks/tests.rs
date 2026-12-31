@@ -6,7 +6,8 @@ use timefly_underwater_models::wrecks::settle;
 #[test]
 fn a_hull_stops_the_nymph_from_either_side_and_its_hatches_let_it_in() {
     use bevy::math::DVec2;
-    use timefly_core::flight::dive::{Column, NYMPH_RADIUS_M, Swim, swim};
+    use timefly_core::flight::dive::{NYMPH_RADIUS_M, Swim, swim};
+    use timefly_core::water::Column;
     let thistlegorm = shipped()
         .iter()
         .find(|w| w.ship == Ship::Thistlegorm)
@@ -55,9 +56,10 @@ fn a_hull_stops_the_nymph_from_either_side_and_its_hatches_let_it_in() {
 #[test]
 fn a_wreck_is_on_the_bed_while_the_nymph_is_under_the_water_near_it() {
     use crate::application::flight::FlyState;
-    use crate::underwater::scene_tests::region;
     use bevy::ecs::system::RunSystemOnce;
-    use timefly_core::flight::dive::{Column, Dive, Water};
+    use timefly_core::flight::dive::Dive;
+    use timefly_core::water::{Column, Water};
+    use timefly_shell::terrain::testkit::region;
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Mesh>()

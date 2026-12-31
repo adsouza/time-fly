@@ -9,14 +9,14 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3, IVec2};
 use bevy::prelude::*;
-use timefly_core::flight::bed::BedMix;
-use timefly_core::flight::dive::Water;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::landmarks::wrecks::footprints;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::region::tidal_rivers;
 use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths};
+use timefly_core::water::Water;
+use timefly_core::water::bed::BedMix;
 use timefly_underwater_models::growth_models::{Shapes, Stand, Trunk};
 
 use super::bed::{TileFloor, bed_view, cells, ground_round, in_sight_of_bed, rise};
@@ -145,7 +145,7 @@ fn ground_at(
     p: DVec2,
 ) -> Option<(BedMix, f64)> {
     let (height, slope, level) = floor.at(p)?;
-    let coarse = timefly_core::flight::bed::patch(cells(&region.settings, p));
+    let coarse = timefly_core::water::bed::patch(cells(&region.settings, p));
     let depth = level - height;
     let mix = bed.ground.mix(depth as f32, slope.length() as f32, coarse);
     Some((mix, depth))

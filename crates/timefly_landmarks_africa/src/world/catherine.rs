@@ -277,20 +277,7 @@ fn cells(s: &mut Site, old: bool) {
 mod tests {
     use super::*;
 
-    fn blocked(m: &Model, p: Vec3) -> bool {
-        m.colliders.iter().any(|c| {
-            let d = p - c.centre;
-            let flat = Vec2::from_angle(c.yaw).rotate(d.xz());
-            flat.x.abs() <= c.half.x && d.y.abs() <= c.half.y && flat.y.abs() <= c.half.z
-        })
-    }
-
-    fn stopped(m: &Model, a: Vec3, b: Vec3) -> Option<Vec3> {
-        let n = (3. * (b - a).length()).ceil() as usize;
-        (0..=n)
-            .map(|i| a.lerp(b, i as f32 / n as f32))
-            .find(|p| blocked(m, *p))
-    }
+    use timefly_landmarks_kit::test_models::stopped;
 
     #[test]
     fn the_nave_lets_a_fly_through() {
