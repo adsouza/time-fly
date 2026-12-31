@@ -1,0 +1,12 @@
+[{"id": "half-moon-caye", "center": [17.21, -87.54], "half_width_m": 5000, "sheds": true, "models": ["half-moon-caye"]},
+ {"id": "muyil", "center": [20.07, -87.58], "half_width_m": 5000, "sheds": true, "models": ["xlapak-canal"]},
+ {"id": "flamingo-everglades", "center": [25.141, -80.924], "half_width_m": 5000, "sheds": true, "models": ["everglades-flamingo"]},
+ {"id": "midway", "center": [28.21, -177.375], "half_width_m": 5000, "sheds": true, "models": ["midway-albatrosses"]},
+ {"id": "isla-rasa", "center": [28.823, -112.983], "half_width_m": 5000, "sheds": true, "models": ["isla-rasa"]},
+ {"id": "san-ignacio", "center": [26.8, -113.17], "half_width_m": 5000, "sheds": true, "models": ["san-ignacio-whales"]},
+ {"id": "san-benedicto", "center": [19.305, -110.814], "half_width_m": 5000, "sheds": true, "models": ["barcena-volcano"], "bare": true},
+ {"id": "darwin-island", "center": [1.675, -91.995], "half_width_m": 5000, "sheds": true, "models": ["darwins-arch"], "bare": true},
+ {"id": "wafer-bay", "center": [5.545, -87.06], "half_width_m": 5000, "sheds": true, "models": ["cocos-wafer-bay"]},
+ {"id": "malpelo", "center": [4.0, -81.605], "half_width_m": 5000, "sheds": true, "models": ["malpelo"]},
+ {"id": "coiba-prison", "center": [7.52, -81.7], "half_width_m": 5000, "sheds": true, "models": ["coiba-prison"]},
+ {"id": "noronha", "center": [-3.845, -32.42], "half_width_m": 5000, "sheds": true, "models": ["noronha-pico"]}]

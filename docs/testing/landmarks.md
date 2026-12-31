@@ -1056,6 +1056,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2288 | The Gorillas, Bwindi, -0.9955, 29.6225 | Steep forest with a gorilla family at every stop. At 2026 a line of people with sticks. |
 | 2289 | The Canopy Walk, Nyungwe, -2.47525, 29.19532 | A deep wooded valley with black and white monkeys at every stop. Elephants up to 1950, few at 1974 and 1991. At 2026 a long hanging bridge. |
 | 2290 | The Golden Bamboo Lemurs, Ranomafana, -21.2541, 47.4218 | A stony river, forest and bamboo with small gold lemurs at every stop. At 1991 a small camp. At 2026 a long house with grass on its roof. |
+| 2291 | Half Moon Caye, 17.20545, -87.53409 | A long low wooded island with a sandy end at every stop. From 1857 a white lighthouse. At 1950 and later a frame on top. At 2026 the tower in pieces and a tall metal frame. |
+| 2292 | The Canal, Sian Ka'an, 20.0658, -87.5595 | Reeds, mangroves and water at every stop. At 1200 to 1450 a small pale temple and canoes. From 1526 the canal is nearly shut and the temple is broken. At 1991 and 2026 people floating. |
+| 2293 | Flamingo, the Everglades, 25.141, -80.9252 | Mangroves and shallow water at every stop. At 1900 houses on legs. At 1974 and 1991 a pink building on columns. At 2026 the same, brighter, with boxes on legs. |
+| 2294 | The Albatrosses, Midway, 28.211, -177.377 | Hundreds of white birds at every stop. At 1929 four white houses. At 1950 a hangar, a flying boat and a strip. From 2026 the hangar has holes. |
+| 2295 | The Terns, Isla Rasa, 28.8232, -112.982 | A low brown island, white in the middle with birds. At 1950 fewer, with people and baskets. At 1974 and 1991 very few, and a stone house. At 2026 crowded again. |
+| 2296 | The Whales, San Ignacio, 26.8235, -113.183 | Whales in a shallow lagoon at every stop, fewest at 1900 to 1950. At 1857 a ship. At 1974 one boat with a whale beside it. At 2026 several boats and small cabins. |
+| 2297 | Bárcena, San Benedicto, 19.30841, -110.8068 | Up to 1950 a low grassy island. From 1974 a big grey cone with a crater and a black tongue of lava. |
+| 2298 | Darwin's Arch, the Galápagos, 1.672, -91.99072 | A stone arch in the sea up to 1991. At 2026 two pillars. |
+| 2299 | Wafer Bay, Cocos Island, 5.544, -87.0575 | A green bay with three waterfalls at every stop. At 1900 a house, a garden and holes. At 1929 to 1974 a ruin. From 1991 green-roofed houses and a hanging bridge. |
+| 2300 | Malpelo, 4.0033, -81.6076 | A steep bare rock with birds at every stop. At 2026 huts and a pole with a ladder. |
+| 2301 | The Main Camp, Coiba, 7.5032, -81.696 | Palms, a beach and red birds at every stop. From 1929 to 1991 three long sheds. At 2026 they are ruins with trees in them. |
+| 2302 | The Peak, Fernando de Noronha, -3.84483, -32.4215 | A leaning grey peak over a beach at every stop. At 1776 and 1820 a small fort. At 1857 to 1974 no trees and rows of huts. From 1991 trees and houses. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
