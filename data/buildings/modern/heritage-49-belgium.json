@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bruges",
+    "center": [
+      51.206,
+      3.2255
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bruges-belfry",
+      "bruges-beguinage"
+    ]
+  },
+  {
+    "id": "tournai",
+    "center": [
+      50.6065,
+      3.3889
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tournai-cathedral"
+    ]
+  },
+  {
+    "id": "ghent",
+    "center": [
+      51.0536,
+      3.7249
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ghent-belfry"
+    ]
+  },
+  {
+    "id": "la-louviere",
+    "center": [
+      50.4875,
+      4.1759
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "canal-du-centre-lift"
+    ]
+  },
+  {
+    "id": "hornu",
+    "center": [
+      50.4352,
+      3.8389
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "grand-hornu"
+    ]
+  },
+  {
+    "id": "spiennes",
+    "center": [
+      50.4206,
+      3.9829
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "spiennes-flint-mines"
+    ]
+  },
+  {
+    "id": "wortel",
+    "center": [
+      51.4028,
+      4.8243
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wortel-colony"
+    ]
+  },
+  {
+    "id": "woluwe",
+    "center": [
+      50.8352,
+      4.4161
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "stoclet-palace"
+    ]
+  }
+]

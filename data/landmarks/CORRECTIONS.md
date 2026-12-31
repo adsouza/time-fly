@@ -2793,6 +2793,105 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The paintings are about 8,000 years older than the oldest date that the game knows.
 * The figures are nearer together than the real ones. A gap over the fallen rocks lets the fly in, though the real cave was shut fast.
 
+### Grand-Place, Brussels (rank 1694)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The guild houses stand in the real rows, but their gables stand for the real ones and are not copies. The year 1697 is a guess within the five years of the rebuilding.
+
+### Belfry of Bruges (rank 1695)
+
+* The year 1296 and the shapes of the two lost spires are guesses.
+* The other 54 belfries on the list aren't modelled here, but for Ghent's.
+
+### Tournai Cathedral (rank 1696)
+
+* All five towers stand from 1171, though the last was finished later. The first choir's shape is a guess.
+
+### Belfry of Ghent (rank 1697)
+
+* The shapes of the wooden top and of the iron spire of 1851 are guesses.
+
+### Beguinage, Bruges (rank 1698)
+
+* Nothing is left of the first houses and church, so those are guesses, and so is the year 1650, by when the houses are white.
+* The other twelve beguinages on the list aren't modelled.
+
+### Plantin-Moretus House, Antwerp (rank 1699)
+
+* Five presses stand for sixteen. The small houses in front until 1763 and the garden are guesses.
+
+### Victor Horta's House, Brussels (rank 1700)
+
+* The curls of the iron, the heights and the back are guesses.
+* His three other houses on the list aren't modelled.
+
+### Stoclet Palace, Brussels (rank 1701)
+
+* The windows' number and shapes and most of the heights are guesses.
+* Nobody may visit the inside, so there is none.
+
+### Boat Lift Number 1, Canal du Centre (rank 1702)
+
+* The troughs don't move. The engine house and the boats are guesses.
+* The three other old lifts aren't modelled. The canal is the model's own for the length of its ground.
+
+### Grand-Hornu (rank 1703)
+
+* The chimneys and the machines in the oval, and which roofs had fallen by 1954, are guesses.
+* The workers' houses round it are the survey's own. The three other coal mines on the list aren't modelled.
+
+### Flint Mines of Spiennes (rank 1704)
+
+* The miners went down shafts on ropes. The slope is the game's own, and the galleries are higher and wider than the real ones, so that the fly can go in.
+* The mines were given up by about 2200 BCE, but stay open here at every later stop.
+
+### Colony of Wortel (rank 1705)
+
+* The crossroads, the great square and the farm lie as on the map. The first farms are fewer than the real ones, and the fields are guesses.
+* The three other colonies on the list aren't modelled.
+
+### Mill Network at Kinderdijk (rank 1706)
+
+* The sluices' shape and the second steam house are guesses. The two basins are short pieces of the real ones.
+* The screws stand from 1972, though the station that has them came in 1995. They don't turn.
+
+### Van Nelle Factory, Rotterdam (rank 1707)
+
+* The height of each floor and the number and slope of the glass bridges are guesses.
+
+### Rietveld Schröder House, Utrecht (rank 1708)
+
+* The heights, the lengths of the coloured lines and the back are guesses.
+* The inside, with its sliding walls, isn't modelled.
+
+### Wouda Pumping Station, Lemmer (rank 1709)
+
+* The heights, the windows and the basins are guesses.
+
+### De Eenhoorn, Beemster (rank 1710)
+
+* One farm stands for the whole polder. Its heights, windows, ditches and trees are guesses, and so are the year and the shape of the new shed.
+
+### Middelbuurt, Schokland (rank 1711)
+
+* The houses of the 1830s are fewer than the real ones, and their places are guesses. So are the mound's height and the fence of piles.
+* The island's other two mounds aren't modelled.
+
+### Fort Pampus (rank 1712)
+
+* The bank's height, the storeys and the length of the guns are guesses. So is 2011, a year within the repairs.
+* The other forts and the dikes of the Dutch Water Defence Lines aren't modelled.
+
+### Eisinga Planetarium, Franeker (rank 1713)
+
+* The room is higher and wider than the real one, so that the fly can go in. The planets stand still.
+* The sizes of the rings are not to scale.
+
+### The Bock, Luxembourg (rank 1714)
+
+* Only the foundations of the castle are known, so its shape is a guess. So are the walls' shapes and the number of gun slots.
+* 1874 is a year within the sixteen that the pulling down took. The tunnels can't be entered.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

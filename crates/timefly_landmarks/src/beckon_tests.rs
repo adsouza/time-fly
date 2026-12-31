@@ -53,6 +53,7 @@ fn a_spade_beckons_into_the_mines_and_an_eye_into_every_building() {
             "llechwedd-slate-mine",
             "iwami-ryugenji-mabu",
             "pommery-chalk-cellars",
+            "spiennes-flint-mines",
             "gonabad-qanat",
             "old-timers-mine",
             "st-elijah-coober-pedy"

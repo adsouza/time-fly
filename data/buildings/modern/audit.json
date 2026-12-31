@@ -32000,17 +32000,275 @@
         "fitted": 93,
         "wings": 449
       }
+    },
+    "model-bruges": {
+      "first_pack": 4775,
+      "packs": 4,
+      "buildings": 56740,
+      "heights": {
+        "reported": 14677,
+        "floors": 709,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 41532,
+        "default": 27,
+        "podium": 18,
+        "part_floors": 76,
+        "part_height": 18
+      },
+      "street_fits": {
+        "large": 289,
+        "conflicts": 89,
+        "fitted": 62,
+        "wings": 293
+      }
+    },
+    "model-tournai": {
+      "first_pack": 4779,
+      "packs": 3,
+      "buildings": 32576,
+      "heights": {
+        "reported": 8216,
+        "floors": 141,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24339,
+        "default": 15,
+        "part_height": 97,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 199,
+        "conflicts": 35,
+        "fitted": 27,
+        "wings": 169
+      }
+    },
+    "model-ghent": {
+      "first_pack": 4782,
+      "packs": 7,
+      "buildings": 99433,
+      "heights": {
+        "reported": 17229,
+        "floors": 4376,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 78039,
+        "default": 19,
+        "part_height": 229,
+        "podium": 237,
+        "part_floors": 410
+      },
+      "street_fits": {
+        "large": 540,
+        "conflicts": 164,
+        "fitted": 125,
+        "wings": 679
+      }
+    },
+    "model-la-louviere": {
+      "first_pack": 4789,
+      "packs": 4,
+      "buildings": 63432,
+      "heights": {
+        "reported": 4,
+        "floors": 248,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 63290,
+        "default": 31,
+        "part_height": 56,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 157,
+        "conflicts": 49,
+        "fitted": 42,
+        "wings": 190
+      }
+    },
+    "model-hornu": {
+      "first_pack": 4793,
+      "packs": 5,
+      "buildings": 76150,
+      "heights": {
+        "reported": 12827,
+        "floors": 193,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 63219,
+        "default": 28,
+        "podium": 3,
+        "part_height": 8,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 145,
+        "conflicts": 41,
+        "fitted": 32,
+        "wings": 155
+      }
+    },
+    "model-spiennes": {
+      "first_pack": 4798,
+      "packs": 2,
+      "buildings": 32210,
+      "heights": {
+        "reported": 8030,
+        "floors": 204,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24071,
+        "default": 18,
+        "podium": 1,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 103,
+        "conflicts": 49,
+        "fitted": 33,
+        "wings": 147
+      }
+    },
+    "model-wortel": {
+      "first_pack": 4800,
+      "packs": 1,
+      "buildings": 12492,
+      "heights": {
+        "reported": 3187,
+        "floors": 114,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9204,
+        "default": 49
+      },
+      "street_fits": {
+        "large": 154,
+        "conflicts": 17,
+        "fitted": 14,
+        "wings": 76
+      }
+    },
+    "model-woluwe": {
+      "first_pack": 4801,
+      "packs": 3,
+      "buildings": 35115,
+      "heights": {
+        "reported": 8698,
+        "floors": 510,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26050,
+        "default": 4,
+        "podium": 7,
+        "part_height": 5,
+        "part_floors": 41
+      },
+      "street_fits": {
+        "large": 123,
+        "conflicts": 53,
+        "fitted": 43,
+        "wings": 202
+      }
+    },
+    "model-kinderdijk": {
+      "first_pack": 4804,
+      "packs": 2,
+      "buildings": 28258,
+      "heights": {
+        "reported": 4906,
+        "floors": 274,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23178,
+        "default": 62,
+        "part_floors": 10,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 165,
+        "conflicts": 59,
+        "fitted": 47,
+        "wings": 215
+      }
+    },
+    "model-beemster": {
+      "first_pack": 4806,
+      "packs": 2,
+      "buildings": 24412,
+      "heights": {
+        "reported": 418,
+        "floors": 372,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23544,
+        "default": 150
+      },
+      "street_fits": {
+        "large": 87,
+        "conflicts": 24,
+        "fitted": 19,
+        "wings": 91
+      }
+    },
+    "model-schokland": {
+      "first_pack": 4808,
+      "packs": 1,
+      "buildings": 3215,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3220,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 17
+      }
+    },
+    "model-muiden": {
+      "first_pack": 4809,
+      "packs": 1,
+      "buildings": 11739,
+      "heights": {
+        "reported": 4702,
+        "floors": 62,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6065,
+        "default": 941,
+        "part_height": 50,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 64,
+        "conflicts": 15,
+        "fitted": 13,
+        "wings": 64
+      }
+    },
+    "model-franeker": {
+      "first_pack": 4810,
+      "packs": 1,
+      "buildings": 10307,
+      "heights": {
+        "reported": 2,
+        "floors": 55,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10275,
+        "default": 28,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 71,
+        "conflicts": 17,
+        "fitted": 14,
+        "wings": 68
+      }
     }
   },
-  "buildings": 61298106,
-  "records": 62349568,
-  "bytes": 539313660,
+  "buildings": 61784185,
+  "records": 62838411,
+  "bytes": 543392676,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 358615,
-    "conflicts": 126712,
-    "fitted": 96236,
-    "wings": 449798
+    "large": 360769,
+    "conflicts": 127330,
+    "fitted": 96713,
+    "wings": 452164
   }
 }

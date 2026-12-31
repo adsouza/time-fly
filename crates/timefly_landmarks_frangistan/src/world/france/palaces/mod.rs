@@ -35,7 +35,7 @@ const BRONZE: Colour = [84, 104, 92];
 impl Site<'_> {
     /// Someone of metal or stone on a block of stone: `[x, z]`, the block's half width and height, and
     /// how tall they are.
-    fn on_a_block(
+    pub(in crate::world) fn on_a_block(
         &mut self,
         [stone, metal]: [Colour; 2],
         p: Vec2,
@@ -80,14 +80,14 @@ impl Site<'_> {
     }
 
     /// A round basin of water with a stone rim: its middle, its radius, its foot and how high the rim is.
-    fn basin(&mut self, stone: Colour, p: Vec2, [r, lo, high]: [f32; 3]) {
+    pub(in crate::world) fn basin(&mut self, stone: Colour, p: Vec2, [r, lo, high]: [f32; 3]) {
         let n = self.steps(24, 14, 8);
         self.ring(stone, p, [0.86 * r, r], lo, lo + high);
         self.post(POOL, p, &[(0.9 * r, lo), (0.9 * r, lo + 0.7 * high)], n);
     }
 
     /// Upright bars between two posts, with rails, from `a` to `b`: a fence of iron.
-    fn railing(&mut self, c: Colour, [a, b]: [Vec2; 2], [lo, hi]: [f32; 2]) {
+    pub(in crate::world) fn railing(&mut self, c: Colour, [a, b]: [Vec2; 2], [lo, hi]: [f32; 2]) {
         if !self.near() {
             return;
         }

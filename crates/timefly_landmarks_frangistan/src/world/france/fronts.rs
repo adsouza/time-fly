@@ -4,7 +4,7 @@ use super::*;
 /// A deep doorway in a wall whose face stands at `at` and looks along `-x`: arches one inside
 /// another, `wide` and `high` at the innermost, under a wall `span` wide and `top` high, `deep`
 /// through. It stands open.
-pub(super) fn portal(
+pub(in crate::world) fn portal(
     s: &mut Site,
     l: Look,
     at: Vec2,
@@ -47,7 +47,7 @@ pub(super) fn portal(
 }
 
 /// The same doorway shut: dark wood under a carved half circle.
-pub(super) fn shut(s: &mut Site, l: Look, at: Vec2, [wide, high]: [f32; 2]) {
+pub(in crate::world) fn shut(s: &mut Site, l: Look, at: Vec2, [wide, high]: [f32; 2]) {
     let out = Vec2::NEG_X;
     for (i, grow) in [1.62, 1.4, 1.18]
         .into_iter()
@@ -80,12 +80,12 @@ pub(super) fn shut(s: &mut Site, l: Look, at: Vec2, [wide, high]: [f32; 2]) {
     );
 }
 
-pub(super) fn tone(c: Colour, by: i32) -> Colour {
+pub(in crate::world) fn tone(c: Colour, by: i32) -> Colour {
     c.map(|v| (v as i32 + by).clamp(0, 255) as u8)
 }
 
 /// Four corner piers on a square tower at `p`, `half` out, each `r` thick, with a point on top.
-pub(super) fn corners(
+pub(in crate::world) fn corners(
     s: &mut Site,
     c: Colour,
     p: Vec2,
@@ -106,7 +106,7 @@ pub(super) fn corners(
 }
 
 /// An eight-sided spire over a square tower, with small spires at its corners and a cross.
-pub(super) fn spire(s: &mut Site, c: Colour, p: Vec2, [r, lo, hi]: [f32; 3]) {
+pub(in crate::world) fn spire(s: &mut Site, c: Colour, p: Vec2, [r, lo, hi]: [f32; 3]) {
     s.steep(c, p, [r, lo, hi], 8);
     let tall = 0.26 * (hi - lo);
     for k in 0..4 {
@@ -116,7 +116,7 @@ pub(super) fn spire(s: &mut Site, c: Colour, p: Vec2, [r, lo, hi]: [f32; 3]) {
     cross(s, p, hi, 0.03 * (hi - lo) + 0.6);
 }
 
-pub(super) fn cross(s: &mut Site, p: Vec2, lo: f32, h: f32) {
+pub(in crate::world) fn cross(s: &mut Site, p: Vec2, lo: f32, h: f32) {
     let r = 0.06 * h + 0.04;
     s.beam(GOLD, point(p, lo - 0.4), point(p, lo + h), r);
     let arm = Vec2::Y * 0.32 * h;

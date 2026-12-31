@@ -201554,6 +201554,1492 @@
           ]
         }
       ]
+    },
+    {
+      "id": "brussels-grand-place",
+      "rank": 1694,
+      "group": "brussels-grand-place",
+      "name": "Grand-Place, Brussels",
+      "category": "streets, squares & districts",
+      "anchor": [
+        50.846655,
+        4.352429
+      ],
+      "yaw_deg": 317,
+      "footprint": {
+        "rect": [
+          152,
+          124
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1455,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "brussels-grand-place",
+            "phase": "timber"
+          },
+          "caption": "the town hall's done. The tower isn't in the middle, and nobody will talk about it",
+          "top_m": 95.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand-Place (the Town Hall of 1402 to 1455, whose tower is 96 m tall; French guns from 13 to 15 August 1695; the guild houses built again within five years; the King's House built again from 1873)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden houses' number, shapes and heights"
+          ]
+        },
+        {
+          "from": 1697,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brussels-grand-place",
+            "phase": "guilds"
+          },
+          "caption": "the French shot at it for three days. Now there's twice as much gold",
+          "top_m": 95.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand-Place (the Town Hall of 1402 to 1455, whose tower is 96 m tall; French guns from 13 to 15 August 1695; the guild houses built again within five years; the King's House built again from 1873)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses' gables, which stand for the real ones and are not copies"
+          ]
+        },
+        {
+          "from": 1875,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brussels-grand-place",
+            "phase": "now"
+          },
+          "caption": "they made the King's House look old again, in pretty new stone. No king ever lived in it",
+          "top_m": 95.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand-Place (the Town Hall of 1402 to 1455, whose tower is 96 m tall; French guns from 13 to 15 August 1695; the guild houses built again within five years; the King's House built again from 1873)",
+            "https://whc.unesco.org/en/list/857",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses' gables; the backs of the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-belfry",
+      "rank": 1695,
+      "group": "bruges-belfry",
+      "name": "Belfry of Bruges",
+      "category": "towers & skyscrapers",
+      "anchor": [
+        51.207962,
+        3.225082
+      ],
+      "yaw_deg": 235,
+      "footprint": {
+        "rect": [
+          46,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1296,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bruges-belfry",
+            "phase": "square"
+          },
+          "caption": "the last one burned down, with all the town's papers in it",
+          "top_m": 84.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Bruges (begun about 1240; the top burned in 1280 and was built again; the eight-sided storey of 1483 to 1487; the spire burned in 1493 and in 1741, and was not built a third time; 83 m; 366 steps)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the height and shape of the first spires"
+          ]
+        },
+        {
+          "from": 1487,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bruges-belfry",
+            "phase": "spire"
+          },
+          "caption": "eight more sides, and a hat with a saint on it. Lightning likes the hat",
+          "top_m": 102.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Bruges (begun about 1240; the top burned in 1280 and was built again; the eight-sided storey of 1483 to 1487; the spire burned in 1493 and in 1741, and was not built a third time; 83 m; 366 steps)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the spire's shape and height"
+          ]
+        },
+        {
+          "from": 1741,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bruges-belfry",
+            "phase": "now"
+          },
+          "caption": "the hat burned again. Fine. No more hats",
+          "top_m": 83.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Bruges (begun about 1240; the top burned in 1280 and was built again; the eight-sided storey of 1483 to 1487; the spire burned in 1493 and in 1741, and was not built a third time; 83 m; 366 steps)",
+            "https://whc.unesco.org/en/list/996",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tournai-cathedral",
+      "rank": 1696,
+      "group": "tournai-cathedral",
+      "name": "Tournai Cathedral",
+      "category": "church",
+      "anchor": [
+        50.606464,
+        3.388875
+      ],
+      "yaw_deg": 137,
+      "footprint": {
+        "rect": [
+          138,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1171,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tournai-cathedral",
+            "phase": "first"
+          },
+          "caption": "five towers in one bunch. I counted from every side",
+          "top_m": 82.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tournai_Cathedral (the nave from the 12th century, its bishop's church blessed in 1171; five towers of 83 m; the choir begun in 1243, longer than the nave when it was finished in 1255; 134 m long)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first choir's shape; the towers' dates: the last was finished later"
+          ]
+        },
+        {
+          "from": 1255,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tournai-cathedral",
+            "phase": "now"
+          },
+          "caption": "the new end is so tall that the old end looks like its shed",
+          "top_m": 82.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tournai_Cathedral (the nave from the 12th century, its bishop's church blessed in 1171; five towers of 83 m; the choir begun in 1243, longer than the nave when it was finished in 1255; 134 m long)",
+            "https://whc.unesco.org/en/list/1009",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the roofs; the glass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghent-belfry",
+      "rank": 1697,
+      "group": "ghent-belfry",
+      "name": "Belfry of Ghent",
+      "category": "towers & skyscrapers",
+      "anchor": [
+        51.05369,
+        3.725018
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          50,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1380,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ghent-belfry",
+            "phase": "dragon"
+          },
+          "caption": "there's a dragon on the roof! It's gold, and it isn't chasing anybody. We waved",
+          "top_m": 89.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Ghent (1313 to 1380; the gilt dragon since 1377 or 1378; 91 m; the cloth hall from 1425 to 1445, with seven of its eleven bays; a spire of iron in 1851; stone again in 1911 to 1913, when the hall got the other four bays)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden top's shape and height"
+          ]
+        },
+        {
+          "from": 1445,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghent-belfry",
+            "phase": "hall"
+          },
+          "caption": "a hall for selling cloth. It stops half way, because the money did",
+          "top_m": 89.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Ghent (1313 to 1380; the gilt dragon since 1377 or 1378; 91 m; the cloth hall from 1425 to 1445, with seven of its eleven bays; a spire of iron in 1851; stone again in 1911 to 1913, when the hall got the other four bays)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden top's shape"
+          ]
+        },
+        {
+          "from": 1851,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghent-belfry",
+            "phase": "iron"
+          },
+          "caption": "an iron hat. The dragon looks a bit embarrassed",
+          "top_m": 92.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Ghent (1313 to 1380; the gilt dragon since 1377 or 1378; 91 m; the cloth hall from 1425 to 1445, with seven of its eleven bays; a spire of iron in 1851; stone again in 1911 to 1913, when the hall got the other four bays)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the iron spire's shape"
+          ]
+        },
+        {
+          "from": 1913,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghent-belfry",
+            "phase": "now"
+          },
+          "caption": "stone again, and they finished the hall. It only took 488 years",
+          "top_m": 94.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belfry_of_Ghent (1313 to 1380; the gilt dragon since 1377 or 1378; 91 m; the cloth hall from 1425 to 1445, with seven of its eleven bays; a spire of iron in 1851; stone again in 1911 to 1913, when the hall got the other four bays)",
+            "https://whc.unesco.org/en/list/943",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the small turrets"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruges-beguinage",
+      "rank": 1698,
+      "group": "bruges-beguinage",
+      "name": "Beguinage, Bruges",
+      "category": "religious",
+      "anchor": [
+        51.201319,
+        3.222843
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1245,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bruges-beguinage",
+            "phase": "founded"
+          },
+          "caption": "a village where only women live. They were very polite about me",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beguinage_(Bruges) (founded in 1244 or 1245; the church burned in 1584 and was built again in 1605; the gate of 1776; about thirty white houses, most from the 16th to the 18th century; nuns since 1927)",
+            "Builder's estimates: the first houses and church, of which nothing is left"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bruges-beguinage",
+            "phase": "white"
+          },
+          "caption": "all the houses are white and very quiet. Even the geese whisper",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beguinage_(Bruges) (founded in 1244 or 1245; the church burned in 1584 and was built again in 1605; the gate of 1776; about thirty white houses, most from the 16th to the 18th century; nuns since 1927)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which houses stood by then; the trees"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bruges-beguinage",
+            "phase": "gate"
+          },
+          "caption": "a new gate. They lock it at night, but nobody told the flies",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beguinage_(Bruges) (founded in 1244 or 1245; the church burned in 1584 and was built again in 1605; the gate of 1776; about thirty white houses, most from the 16th to the 18th century; nuns since 1927)",
+            "https://whc.unesco.org/en/list/855",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' windows and gables; the trees' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plantin-moretus-house",
+      "rank": 1699,
+      "group": "plantin-moretus-house",
+      "name": "Plantin-Moretus House, Antwerp",
+      "category": "museums & galleries",
+      "anchor": [
+        51.218499,
+        4.398006
+      ],
+      "yaw_deg": 27,
+      "footprint": {
+        "rect": [
+          56,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1580,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "plantin-moretus-house",
+            "phase": "press"
+          },
+          "caption": "fifty people making books as fast as they can. I got ink on four feet",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plantin-Moretus_Museum (the printers' house from 1576; the two oldest presses in the world; a museum since 1877)",
+            "https://www.dbnl.org/tekst/voet004gold01_01/ (Leon Voet, The Golden Compasses: the press room of 1579 to 1580; the houses on the Friday Market; the wings round the court of 1620 to 1639; the front of 1761 to 1763)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the small houses in front; the garden; the number of presses, fewer than Plantin's sixteen"
+          ]
+        },
+        {
+          "from": 1639,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "plantin-moretus-house",
+            "phase": "court"
+          },
+          "caption": "now there's a garden in the middle, with the family's heads on the walls",
+          "top_m": 17.1,
+          "sources": [
+            "https://www.dbnl.org/tekst/voet004gold01_01/ (Leon Voet, The Golden Compasses: the press room of 1579 to 1580; the houses on the Friday Market; the wings round the court of 1620 to 1639; the front of 1761 to 1763)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' windows; the vine; the hedges"
+          ]
+        },
+        {
+          "from": 1763,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "plantin-moretus-house",
+            "phase": "now"
+          },
+          "caption": "a posh new face. The presses at the back are still the old ones",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plantin-Moretus_Museum (the printers' house from 1576; the two oldest presses in the world; a museum since 1877)",
+            "https://www.dbnl.org/tekst/voet004gold01_01/ (Leon Voet, The Golden Compasses: the press room of 1579 to 1580; the houses on the Friday Market; the wings round the court of 1620 to 1639; the front of 1761 to 1763)",
+            "https://whc.unesco.org/en/list/1185",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front's windows; the hedges"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horta-house",
+      "rank": 1700,
+      "group": "horta-house",
+      "name": "Victor Horta's House, Brussels",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        50.824191,
+        4.355392
+      ],
+      "yaw_deg": 295,
+      "footprint": {
+        "rect": [
+          14,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "horta-house",
+            "phase": "now"
+          },
+          "caption": "the iron's growing out of the wall like a plant. Something should land on it",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Horta_Museum (Horta's house and studio, 23 and 25 Rue Américaine, 1898 to 1901)",
+            "https://whc.unesco.org/en/list/1005",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the curls of the iron; the heights; the back"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stoclet-palace",
+      "rank": 1701,
+      "group": "stoclet-palace",
+      "name": "Stoclet Palace, Brussels",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        50.8352,
+        4.4161
+      ],
+      "yaw_deg": 276.5,
+      "footprint": {
+        "rect": [
+          74,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stoclet-palace",
+            "phase": "now"
+          },
+          "caption": "a very expensive box, with four copper men on the top holding up some flowers",
+          "top_m": 22.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stoclet_Palace (by Josef Hoffmann, 1905 to 1911; marble slabs edged with metal; four copper figures by Franz Metzner at the top of the tower)",
+            "https://whc.unesco.org/en/list/1298",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the heights; the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canal-du-centre-lift",
+      "outside_city": true,
+      "rank": 1702,
+      "group": "canal-du-centre-lift",
+      "name": "Boat Lift Number 1, Canal du Centre",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        50.487518,
+        4.175851
+      ],
+      "yaw_deg": 19.6,
+      "footprint": {
+        "rect": [
+          158,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "height_m": 107,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          50.487518,
+          4.175851
+        ],
+        "rect": [
+          166,
+          70
+        ],
+        "yaw_deg": 19.6,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "canal-du-centre-lift",
+            "phase": "built"
+          },
+          "caption": "the boat goes up in a bath. The other bath comes down. No engine, just water",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lifts_on_the_old_Canal_du_Centre (lift number 1 at Houdeng-Goegnies, opened on 4 June 1888 by King Leopold II; a rise of 15.4 m; two troughs on water-filled pistons; pleasure boats alone since the lift of Strépy-Thieu opened in 2002)",
+            "https://whc.unesco.org/en/list/856",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the frames' lattice; the boats; the engine house"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "canal-du-centre-lift",
+            "phase": "stuck"
+          },
+          "caption": "big boats have a bigger lift now. This one's for people with sandwiches",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lifts_on_the_old_Canal_du_Centre (lift number 1 at Houdeng-Goegnies, opened on 4 June 1888 by King Leopold II; a rise of 15.4 m; two troughs on water-filled pistons; pleasure boats alone since the lift of Strépy-Thieu opened in 2002)",
+            "https://whc.unesco.org/document/217372 (the four lifts' condition and repairs)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colour of the rust; the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-hornu",
+      "outside_city": true,
+      "rank": 1703,
+      "group": "grand-hornu",
+      "name": "Grand-Hornu",
+      "category": "Engineering",
+      "anchor": [
+        50.435222,
+        3.838904
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          236,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          50.435222,
+          3.838904
+        ],
+        "rect": [
+          244,
+          134
+        ],
+        "yaw_deg": 75,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1831,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grand-hornu",
+            "phase": "works"
+          },
+          "caption": "a coal mine dressed up as a palace. The horses didn't mind",
+          "top_m": 31.0,
+          "sources": [
+            "https://www.cid-grand-hornu.be/en/history (Henri De Gorge's works and workers' town by Bruno Renard, 1810 to 1831; the pit shut in 1954; a ruin until Henri Guchez bought it in 1971; the museum of modern art, 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the chimneys and the machines in the oval; the heights"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "grand-hornu",
+            "phase": "ruin"
+          },
+          "caption": "the coal's finished. Trees moved in and forgot to put the roof back",
+          "top_m": 12.4,
+          "sources": [
+            "https://www.cid-grand-hornu.be/en/history (Henri De Gorge's works and workers' town by Bruno Renard, 1810 to 1831; the pit shut in 1954; a ruin until Henri Guchez bought it in 1971; the museum of modern art, 2002)",
+            "Builder's estimates: which roofs had gone; the trees"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "grand-hornu",
+            "phase": "museum"
+          },
+          "caption": "mended, and full of art. The art is mostly quiet",
+          "top_m": 19.0,
+          "sources": [
+            "https://www.cid-grand-hornu.be/en/history (Henri De Gorge's works and workers' town by Bruno Renard, 1810 to 1831; the pit shut in 1954; a ruin until Henri Guchez bought it in 1971; the museum of modern art, 2002)",
+            "https://whc.unesco.org/en/list/1344",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the new halls, drawn as the old ones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spiennes-flint-mines",
+      "outside_city": true,
+      "rank": 1704,
+      "group": "spiennes-flint-mines",
+      "name": "Flint Mines of Spiennes",
+      "category": "Engineering",
+      "anchor": [
+        50.419823,
+        3.982845
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          94,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 3,
+        "walled": true,
+        "halls_m": 130,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          50.419823,
+          3.982845
+        ],
+        "rect": [
+          102,
+          104
+        ],
+        "yaw_deg": 225,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "spiennes-flint-mines",
+            "phase": "dug"
+          },
+          "caption": "holes full of people looking for the good stones. They use stones to dig up stones",
+          "top_m": 6.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spiennes (flint mines of about 4350 to 2200 BC, some shafts 16 m deep)",
+            "Builder's estimates: the year; the slope down, which is the game's own: the miners used ropes; the galleries, higher and wider than the real ones so that the fly can fit"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "spiennes-flint-mines",
+            "phase": "dome"
+          },
+          "caption": "a big wooden bun to keep the rain out of the holes",
+          "top_m": 7.8,
+          "sources": [
+            "https://www.showcaves.com/english/be/mines/Spiennes.html (SILEX'S, a dome over the shafts, open since 2015)",
+            "https://whc.unesco.org/en/list/1006",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the dome's ribs; the slope down; the galleries' size"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wortel-colony",
+      "outside_city": true,
+      "rank": 1705,
+      "group": "wortel-colony",
+      "name": "Colony of Wortel",
+      "category": "Historic buildings",
+      "anchor": [
+        51.402798,
+        4.824328
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          256,
+          296
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          51.402798,
+          4.824328
+        ],
+        "rect": [
+          264,
+          304
+        ],
+        "yaw_deg": 80,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1822,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wortel-colony",
+            "phase": "farms"
+          },
+          "caption": "everybody gets the same house, the same cow and the same rules",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wortel_Colony (founded in 1822 as a free colony of small farms; bought by the state in 1870; a colony for vagrants from 1881 until the law against them ended in 1993)",
+            "https://whc.unesco.org/document/189210 (the Colonies of Benevolence: the plan of roads that cross, the avenues of trees and the farms)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of farms drawn, a part of the real rows; the fields; the houses' shapes"
+          ]
+        },
+        {
+          "from": 1881,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wortel-colony",
+            "phase": "now"
+          },
+          "caption": "they put people in here for having no home. That isn't how you get a home",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wortel_Colony (founded in 1822 as a free colony of small farms; bought by the state in 1870; a colony for vagrants from 1881 until the law against them ended in 1993)",
+            "https://whc.unesco.org/document/189210 (the Colonies of Benevolence: the plan of roads that cross, the avenues of trees and the farms)",
+            "https://whc.unesco.org/en/list/1555",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the buildings' heights and windows; the trees; the fields"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinderdijk-pumping-stations",
+      "outside_city": true,
+      "rank": 1706,
+      "group": "kinderdijk-pumping-stations",
+      "name": "Mill Network at Kinderdijk",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.888265,
+        4.638022
+      ],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [
+          206,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          51.888265,
+          4.638022
+        ],
+        "rect": [
+          214,
+          118
+        ],
+        "yaw_deg": 72,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1740,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kinderdijk-pumping-stations",
+            "phase": "sluices"
+          },
+          "caption": "nineteen windmills carry the rain up to here. Then the river has to say yes",
+          "top_m": 3.9,
+          "sources": [
+            "https://kinderdijk.com/about-kinderdijk/story/windmills-pumps (the mills of 1738 and 1740; steam in 1868; electric pumps in 1924; the diesel station of 1972; three screws)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the sluices' shape; the basins, short pieces of the real ones"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kinderdijk-pumping-stations",
+            "phase": "steam"
+          },
+          "caption": "a coal fire does the work of eight windmills. The windmills keep going anyway",
+          "top_m": 28.0,
+          "sources": [
+            "https://kinderdijk.com/to-do-in-kinderdijk/wisboom-pumping-station (1868, 200 horsepower; at work until 1995, when the G.N. Kok station took over)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the second steam house, drawn like the first; the chimneys"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kinderdijk-pumping-stations",
+            "phase": "now"
+          },
+          "caption": "three giant screws push the water uphill. The windmills are on holiday",
+          "top_m": 11.6,
+          "sources": [
+            "https://kinderdijk.com/about-kinderdijk/story/windmills-pumps (the mills of 1738 and 1740; steam in 1868; electric pumps in 1924; the diesel station of 1972; three screws)",
+            "https://kinderdijk.com/to-do-in-kinderdijk/wisboom-pumping-station (1868, 200 horsepower; at work until 1995, when the G.N. Kok station took over)",
+            "https://whc.unesco.org/en/list/818",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the Kok station, which came in 1995; the screws' number of turns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "van-nelle-factory",
+      "rank": 1707,
+      "group": "van-nelle-factory",
+      "name": "Van Nelle Factory, Rotterdam",
+      "category": "Engineering",
+      "anchor": [
+        51.923725,
+        4.432837
+      ],
+      "yaw_deg": 323,
+      "footprint": {
+        "rect": [
+          300,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "van-nelle-factory",
+            "phase": "now"
+          },
+          "caption": "a factory made of windows, so the people inside get to see the day. Smells of coffee",
+          "top_m": 46.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Van_Nelle_Factory (1925 to 1931; tobacco, coffee and tea; production closed in 1996; offices since 2000)",
+            "https://www.erih.net/i-want-to-go-there/site/van-nelle-factory-world-heritage-site (eight storeys)",
+            "https://whc.unesco.org/en/list/1441",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the height of each floor; the coffee and tea ends' storeys; the bridges' number and slope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rietveld-schroder-house",
+      "rank": 1708,
+      "group": "rietveld-schroder-house",
+      "name": "Rietveld Schröder House, Utrecht",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        52.085333,
+        5.147564
+      ],
+      "yaw_deg": 124.8,
+      "footprint": {
+        "rect": [
+          17,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rietveld-schroder-house",
+            "phase": "now"
+          },
+          "caption": "the walls look like they're about to fly off. Upstairs they really do slide",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rietveld_Schr%C3%B6der_House (1924; white, grey and black, with lines in primary colours; Truus Schröder lived there until 1985; then a museum)",
+            "https://whc.unesco.org/en/list/965",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and the lengths of the coloured lines; the back"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wouda-pumping-station",
+      "outside_city": true,
+      "rank": 1709,
+      "group": "wouda-pumping-station",
+      "name": "Wouda Pumping Station, Lemmer",
+      "category": "Engineering",
+      "anchor": [
+        52.846226,
+        5.679967
+      ],
+      "yaw_deg": 117.8,
+      "footprint": {
+        "rect": [
+          112,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          52.846226,
+          5.679967
+        ],
+        "rect": [
+          120,
+          72
+        ],
+        "yaw_deg": 117.8,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1920,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wouda-pumping-station",
+            "phase": "now"
+          },
+          "caption": "the biggest steam pump there is. It wakes up a few times a year to save Friesland",
+          "top_m": 60.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ir.D.F._Woudagemaal (opened on 7 October 1920; four steam engines of 500 horsepower, eight pumps, 4,000 cubic metres a minute; coal until 1967, then oil)",
+            "https://whc.unesco.org/en/list/867",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, the chimney's too; the windows; the basins"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beemster-unicorn-farm",
+      "outside_city": true,
+      "rank": 1710,
+      "group": "beemster-unicorn-farm",
+      "name": "De Eenhoorn, Beemster",
+      "category": "Historic buildings",
+      "anchor": [
+        52.533305,
+        4.902942
+      ],
+      "yaw_deg": 18.4,
+      "footprint": {
+        "rect": [
+          104,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          52.533305,
+          4.902942
+        ],
+        "rect": [
+          112,
+          96
+        ],
+        "yaw_deg": 18.4,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1682,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beemster-unicorn-farm",
+            "phase": "farm"
+          },
+          "caption": "people, cows and hay under one hat. The bottom of a lake is a good place for grass",
+          "top_m": 15.5,
+          "sources": [
+            "https://www.laagholland.com/en/locations/1336371832/farm-the-unicorn (De Eenhoorn, dated 1682, the richest farm of its kind in the Beemster: a brick house with a neck gable, a wooden barn and a unicorn on the crown)",
+            "https://en.wikipedia.org/wiki/Beemster (a lake pumped dry with windmills between 1609 and 1612, and shared out in squares)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, windows and ditches; the trees"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beemster-unicorn-farm",
+            "phase": "now"
+          },
+          "caption": "still under the sea's nose, still dry. There's a unicorn on the roof",
+          "top_m": 15.5,
+          "sources": [
+            "https://www.laagholland.com/en/locations/1336371832/farm-the-unicorn (De Eenhoorn, dated 1682, the richest farm of its kind in the Beemster: a brick house with a neck gable, a wooden barn and a unicorn on the crown)",
+            "https://en.wikipedia.org/wiki/Beemster (a lake pumped dry with windmills between 1609 and 1612, and shared out in squares)",
+            "https://whc.unesco.org/en/list/899",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year and the shape of the new shed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schokland-island",
+      "outside_city": true,
+      "rank": 1711,
+      "group": "schokland-island",
+      "name": "Middelbuurt, Schokland",
+      "category": "Historic buildings",
+      "anchor": [
+        52.637265,
+        5.774074
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          168,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          52.637265,
+          5.774074
+        ],
+        "rect": [
+          176,
+          112
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1834,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "schokland-island",
+            "phase": "island"
+          },
+          "caption": "a very thin island. When it storms they all stand on the high bit",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Schokland (three mounds; the flood of 1825; given up in 1859; dry land since 1942)",
+            "https://whc.unesco.org/document/154155 (the church of 1834 on Middelbuurt, and the wall round the mound)",
+            "Builder's estimates: the houses' number and places; the mound's height; the fence of piles; the boats"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "schokland-island",
+            "phase": "left"
+          },
+          "caption": "the king said everybody out. The church stayed to keep an eye on the sea",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Schokland (three mounds; the flood of 1825; given up in 1859; dry land since 1942)",
+            "https://whc.unesco.org/document/154155 (the church of 1834 on Middelbuurt, and the wall round the mound)",
+            "Builder's estimates: the outlines of the houses that were pulled down"
+          ]
+        },
+        {
+          "from": 1942,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "schokland-island",
+            "phase": "field"
+          },
+          "caption": "somebody took the sea away! The island's still here, in the middle of a field",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Schokland (three mounds; the flood of 1825; given up in 1859; dry land since 1942)",
+            "https://whc.unesco.org/document/154155 (the church of 1834 on Middelbuurt, and the wall round the mound)",
+            "https://whc.unesco.org/en/list/739",
+            "Builder's estimates: the houses built since, drawn as the old ones; the fields"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-pampus",
+      "outside_city": true,
+      "rank": 1712,
+      "group": "fort-pampus",
+      "name": "Fort Pampus",
+      "category": "Castles",
+      "anchor": [
+        52.364813,
+        5.068956
+      ],
+      "yaw_deg": 101.5,
+      "footprint": {
+        "rect": [
+          196,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [
+          52.364813,
+          5.068956
+        ],
+        "rect": [
+          204,
+          220
+        ],
+        "yaw_deg": 101.5,
+        "sources": [
+          "Builder's estimate: the site's own grounds"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1895,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-pampus",
+            "phase": "guns"
+          },
+          "caption": "a cake with four guns on it. If anybody comes, they'll flood the fields",
+          "top_m": 12.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pampus (1887 to 1895; an oval fort with a dry ditch 8 m wide; two turrets of two 24 cm guns; given up in 1933; stripped in the war; open to visitors since the 1990s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bank's height; the fort's storeys; the guns' length"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "fort-pampus",
+            "phase": "bare"
+          },
+          "caption": "in the hungry winter people walked here over the ice and took all the wood",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pampus (1887 to 1895; an oval fort with a dry ditch 8 m wide; two turrets of two 24 cm guns; given up in 1933; stripped in the war; open to visitors since the 1990s)",
+            "Builder's estimates: how bare it was; the empty turrets"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fort-pampus",
+            "phase": "visit"
+          },
+          "caption": "nobody ever fired the guns at anybody. Now there's pancakes",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pampus (1887 to 1895; an oval fort with a dry ditch 8 m wide; two turrets of two 24 cm guns; given up in 1933; stripped in the war; open to visitors since the 1990s)",
+            "https://whc.unesco.org/en/list/759",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the pavilion; the solar panels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eisinga-planetarium",
+      "rank": 1713,
+      "group": "eisinga-planetarium",
+      "name": "Eisinga Planetarium, Franeker",
+      "category": "museums & galleries",
+      "anchor": [
+        53.187491,
+        5.543727
+      ],
+      "yaw_deg": 94.2,
+      "footprint": {
+        "rect": [
+          16,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1781,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eisinga-planetarium",
+            "phase": "now"
+          },
+          "caption": "he put all the planets on his living-room ceiling. They're still on time",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eise_Eisinga_Planetarium (1774 to 1781; one millimetre is a million kilometres; nine weights; about 10,000 nails)",
+            "https://whc.unesco.org/en/list/1683",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front; the heights; the room's size; the signs on the wall outside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luxembourg-bock",
+      "rank": 1714,
+      "group": "luxembourg-bock",
+      "name": "The Bock, Luxembourg",
+      "category": "Castles",
+      "anchor": [
+        49.611851,
+        6.137317
+      ],
+      "yaw_deg": 72.6,
+      "footprint": {
+        "rect": [
+          204,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "height_m": 247,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "luxembourg-bock",
+            "phase": "castle"
+          },
+          "caption": "a count swapped some land for this rock. Good rock. Good for sitting on",
+          "top_m": 45.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortress_of_Luxembourg (the castle of 963; Vauban's works of 1684 to 1688; pulled down from 1867 to 1883)",
+            "https://en.wikipedia.org/wiki/Bock_(Luxembourg) (three rocks joined by bridges; the bridge of 1735; galleries of 1744 with 25 gun slots)",
+            "Builder's estimates: the castle's shape: only its foundations are known; the rock's shape"
+          ]
+        },
+        {
+          "from": 1744,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "luxembourg-bock",
+            "phase": "fortress"
+          },
+          "caption": "the inside of the rock is all tunnels now, with guns looking out of the holes",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bock_(Luxembourg) (three rocks joined by bridges; the bridge of 1735; galleries of 1744 with 25 gun slots)",
+            "https://en.wikipedia.org/wiki/Fortress_of_Luxembourg (the castle of 963; Vauban's works of 1684 to 1688; pulled down from 1867 to 1883)",
+            "Builder's estimates: the walls' shapes; the turrets; the number of gun slots drawn, 24"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "luxembourg-bock",
+            "phase": "now"
+          },
+          "caption": "they took the fortress apart so nobody would fight over it. They couldn't take the holes",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortress_of_Luxembourg (the castle of 963; Vauban's works of 1684 to 1688; pulled down from 1867 to 1883)",
+            "https://en.wikipedia.org/wiki/Bock_(Luxembourg) (three rocks joined by bridges; the bridge of 1735; galleries of 1744 with 25 gun slots)",
+            "https://whc.unesco.org/en/list/699",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the sixteen that it took; the ruins' shapes"
+          ]
+        }
+      ]
     }
   ]
 }
