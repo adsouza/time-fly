@@ -983,6 +983,12 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 /// under 2e-4.
 const NORMAL_TOLERANCE: f32 = 2.0e-4;
 
+/// The same by a canal's narrow bed, which the light reads 2 m to each side. The GPU finds the
+/// texel in f32, some 150 km from the field's corner, so a height is read up to 0.012 m off its
+/// place: on ground as steep as this rough field's, two such reads 4 m apart tilt the normal by
+/// up to about 5e-3 (0.0041 is the worst of 2,048 points).
+const BED_NORMAL_TOLERANCE: f32 = 5.0e-3;
+
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_normal_matches_rust() {
@@ -1008,9 +1014,8 @@ fn wesl_normal_matches_rust() {
         "{} pads and {banks} banks round Giza",
         pads.len()
     );
-    // A canal's narrow bed by them, which the light reads at 2 m, not a texel (some 64 m): the same
-    // rounding of the heights tilts it that much more, so it is held to a looser tolerance, still
-    // far finer than a step of 8 m would miss by.
+    // A canal's narrow bed by them, which the light reads at 2 m, not a texel: held to
+    // `BED_NORMAL_TOLERANCE`, still far finer than a step of 8 m would miss by.
     let canal = GroundFeature {
         centre: [-300.0, 200.0],
         half_span_m: 60.0,
@@ -1037,8 +1042,11 @@ fn wesl_normal_matches_rust() {
     // Round every pad and bank: half inside its reach, on it and across its bank; half out to where a
     // tap one texel away reaches back onto it.
     let texel = grid.inner.spacing_m();
+    // Each draws from a seed of its own place, so a new landmark never moves another's points.
     for feature in features.iter().chain([&canal]) {
         let [cx, cz] = feature.centre;
+        let place = (u64::from(cx.to_bits()) << 32) | u64::from(cz.to_bits());
+        let mut rng = SplitMix(0x7F1E_0008 ^ place);
         for k in 0..64 {
             let span = feature.reach() + [0.0, 1.5 * texel as f32][k % 2];
             let x = cx + (rng.unit() * 2.0 - 1.0) * span;
@@ -1046,6 +1054,8 @@ fn wesl_normal_matches_rust() {
             queries.push([x, z, 0.0, 0.0]);
         }
     }
+    // A point on steep ground by the canal, where the rounding tilts the normal by 0.0023.
+    queries.push([-299.053_38, 197.902_5, 0.0, 0.0]);
 
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
     let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
@@ -1202,7 +1212,11 @@ fn wesl_normal_matches_rust() {
             let want = surface_normal(&grid, [f64::from(camera.x), f64::from(camera.z)], x, z);
             let [cx, cz] = canal.centre;
             let by_canal = (local[0] - cx).abs().max((local[1] - cz).abs()) <= canal.reach();
-            let tolerance = NORMAL_TOLERANCE * if by_canal { 10.0 } else { 1.0 };
+            let tolerance = if by_canal {
+                BED_NORMAL_TOLERANCE
+            } else {
+                NORMAL_TOLERANCE
+            };
             for c in 0..3 {
                 let diff = (g[c] - want[c]).abs();
                 worst = worst.max(diff);
