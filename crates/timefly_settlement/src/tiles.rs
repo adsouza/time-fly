@@ -896,7 +896,9 @@ impl SettlementSource {
         })
     }
 
-    /// The region's mapped grounds, then its mapped courts (region-local).
+    /// The region's mapped grounds, then its mapped courts (region-local). No cemetery's lawn in a
+    /// wild precinct: the Valley of the Queens is mapped as one, and lay green round Nefertari's
+    /// tomb where the real valley is bare rock and dust.
     fn mapped_grounds(&self) -> &[Ground] {
         self.mapped_grounds.get_or_init(|| {
             use timefly_core::settlement::city::{courts, mapped_grounds};
@@ -906,6 +908,10 @@ impl SettlementSource {
                 &basis,
                 MAPPED_PLAYGROUND_REACH_M,
             );
+            grounds.retain(|g| {
+                g.surface != timefly_core::settlement::city::Surface::Graves
+                    || !self.works.in_wild_precinct(g.rect.centre.into())
+            });
             grounds.extend(courts::region_courts(
                 courts::shipped(),
                 &basis,
@@ -5336,6 +5342,31 @@ mod stream_tests {
         assert_eq!(painted(ground(4., Graves)), 1);
         assert_eq!(painted(ground(25., Graves)), 0);
         assert_eq!(painted(ground(4., Asphalt)), 0);
+    }
+
+    /// The Valley of the Queens is mapped as a cemetery, and its lawn lay green over the bare
+    /// desert round Nefertari's tomb (2026-12-31 renders).
+    #[test]
+    fn no_cemetery_s_lawn_lies_in_the_valley_of_the_queens() {
+        use timefly_core::settlement::city::{Surface, mapped_grounds};
+        let source = crate::test_support::flat_source_at(25.727861, 32.592611, 170.);
+        let lawns = |grounds: &[Ground]| {
+            let at = |g: &Ground| DVec2::from(g.rect.centre);
+            grounds
+                .iter()
+                .filter(|g| g.surface == Surface::Graves && source.works.in_wild_precinct(at(g)))
+                .count()
+        };
+        let mapped = mapped_grounds::region_grounds(
+            mapped_grounds::shipped(),
+            &source.grid.spec.frame().basis(),
+            MAPPED_PLAYGROUND_REACH_M,
+        );
+        assert!(lawns(&mapped) > 0);
+        assert_eq!(lawns(source.mapped_grounds()), 0);
+        // Cemeteries elsewhere in the region keep theirs.
+        let graves = |g: &&Ground| g.surface == Surface::Graves;
+        assert!(source.mapped_grounds().iter().filter(graves).count() > 0);
     }
 
     /// A mapped car park whose middle lies in the tile on clear ground is painted there; one

@@ -15,6 +15,7 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::image::{CompressedImageFormats, ImageSampler, ImageSamplerDescriptor, ImageType};
 use bevy::prelude::*;
 use timefly_landmarks::doors::Lamp;
+use timefly_landmarks::models::Dusk;
 use timefly_landmarks::paintings::Painting;
 
 use super::lamps::{self, LampMaterial, Lights, Lit};
@@ -44,17 +45,18 @@ pub struct Canvas {
 /// picture is asked for.
 pub(super) type Gallery = Vec<(Handle<Mesh>, &'static str, Handle<LampMaterial>)>;
 
-/// Uploads `paintings`, of a building lit by `lamps`.
+/// Uploads `paintings`, of a building lit by `lamps` or a tomb where daylight dies away in `dusk`.
 pub(super) fn hang(
     paintings: &[Painting],
     lamps: &[Lamp],
+    dusk: Option<Dusk>,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<LampMaterial>,
 ) -> Gallery {
     paintings
         .iter()
         .map(|p| {
-            let bare = materials.add(material(None, lamps));
+            let bare = materials.add(material(None, lamps, dusk));
             (meshes.add(p.mesh()), p.picture, bare)
         })
         .collect()
@@ -158,8 +160,12 @@ const TONE: u8 = 215;
 
 /// The material of `picture` in a building lit by `lamps`: the plaster's, coloured by the picture,
 /// which also colours its share of the shade floor.
-pub fn material(picture: Option<Handle<Image>>, lamps: &[Lamp]) -> LampMaterial {
-    let mut m = lamps::material([TONE; 3], lamps, None);
+pub fn material(
+    picture: Option<Handle<Image>>,
+    lamps: &[Lamp],
+    dusk: Option<Dusk>,
+) -> LampMaterial {
+    let mut m = lamps::material([TONE; 3], lamps, dusk);
     paint(&mut m, picture);
     m
 }

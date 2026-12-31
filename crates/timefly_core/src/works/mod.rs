@@ -677,6 +677,15 @@ impl Works {
         })
     }
 
+    /// Whether region-local `p` lies in a precinct left wild
+    /// ([`crate::landmarks::table::PrecinctGround::Wild`]).
+    pub fn in_wild_precinct(&self, p: DVec2) -> bool {
+        self.candidates("in_wild_precinct", p, 0.).any(|w| {
+            matches!(w, Work::Landmark(l)
+                if l.wild_precinct() && l.precinct.is_some_and(|a| a.contains(p)))
+        })
+    }
+
     /// Whether a mapped street at region-local `p` would run over the yard of a landmark with halls
     /// under its hill (a mine, a cellar) or over the ground kept round it: its walls and banks
     /// stand where the survey's ground lay, the hill is steeper than the survey's, and it draws

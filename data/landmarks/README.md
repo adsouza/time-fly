@@ -1065,6 +1065,20 @@ It hangs 18 of the parodies above, by the modern painters in its own collection,
 garden and the two towers over the museum are entries of their own that are part of it. Each stage
 clears its own ground (`spots_m`), so its neighbors stay up until the museum takes their lots.
 
+**The tomb of Nefertari (rank 2259)** (owner's request, 2026-12-31) is the fifth: a tomb in the Valley
+of the Queens that the fly goes down into
+([`world/royal_tombs/`](../../crates/timefly_landmarks_africa/src/world/royal_tombs/mod.rs)). Its rooms
+are dug and walled as a mine's are, from one list of halls, but an eye beckons there, not a spade
+(`Model::tomb`). Every wall is painted. The 34 pictures (`nefertari-*`) were drawn for the game after
+the published description of each wall, on the Egyptians' own grid of squares, and copy no
+photograph. The long columns of signs repeat her names and set phrases: they are not the texts of
+the tomb. The same pictures serve every stop, with patches of bare plaster over them since the salt
+burst the walls. Daylight dies away behind the door on the pictures as on the rock (`Dusk`). Its
+precinct is `wild`, which also keeps a mapped cemetery's lawn out of it: the whole valley is mapped
+as one. Its relief's first knob lies under the valley's floor and raises nothing. Within any knob's
+reach the ground is shaded from its slope over 8 m, and outside over a whole texel (293 m), which
+drew the far hills' slopes on the level floor in squares.
+
 ## University of Waterloo (rank 1179)
 
 The campus is five adjoining sites on one grid, 26.6° off north like its first buildings: the core

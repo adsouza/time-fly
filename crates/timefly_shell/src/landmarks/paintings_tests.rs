@@ -41,11 +41,12 @@ const LICENCES: [&str; 6] = [
     "CC-BY-SA-4.0",
 ];
 
-/// The buildings that hang pictures.
-const GALLERIES: [&str; 7] = [
+/// The buildings and tombs that have pictures on their walls.
+const GALLERIES: [&str; 8] = [
     "guggenheim-new-york",
     "london-tate-britain",
     "london-tate-modern",
+    "nefertari-tomb",
     "newyorkcity-met-arms-and-armor",
     "newyorkcity-metropolitan-museum-of-art",
     "newyorkcity-museum-of-modern-art",
@@ -72,7 +73,8 @@ fn hung(within: impl Fn(&str) -> bool) -> BTreeMap<(&'static str, usize), Shapes
 }
 
 /// A framed picture's width over its height. A fresco bends over a vault and has more corners, and
-/// so has a picture whose title plate hangs apart.
+/// so has a picture whose title plate hangs apart. One beside a stair slants down with it, its
+/// figures upright: it is as wide as it is on the level.
 fn shape(p: &Painting) -> Option<f32> {
     if p.corners.len() != 4 {
         return None;
@@ -82,7 +84,8 @@ fn shape(p: &Painting) -> Option<f32> {
         corners.find(|c| c.uv == Vec2::new(u, v)).map(|c| c.at)
     };
     let corner = at(0., 0.)?;
-    Some(corner.distance(at(1., 0.)?) / corner.distance(at(0., 1.)?))
+    let (across, down) = (at(1., 0.)? - corner, at(0., 1.)? - corner);
+    Some(across.cross(down).length() / down.length_squared())
 }
 
 fn root() -> PathBuf {
@@ -119,31 +122,37 @@ fn every_picture_is_hung_shipped_credited_and_in_the_ledger() {
     assert_eq!(pictures, PICTURES.into());
 }
 
+/// A picture's size in bytes and in texels with its mips, and its width over its height.
+type Decoded = ([usize; 2], f32);
+
+fn decoded(name: &str) -> Decoded {
+    let jpeg = std::fs::read(root().join("assets").join(path(name))).unwrap();
+    let image = decode(&jpeg).unwrap();
+    let (w, h) = (image.width(), image.height());
+    assert!(w.max(h) <= 4096, "{name}: {w} by {h}");
+    let levels = w.max(h).ilog2() + 1;
+    let mips = image.texture_descriptor.mip_level_count;
+    assert_eq!(mips, levels, "{name}");
+    let texels: u32 = (0..levels).map(|k| (w >> k).max(1) * (h >> k).max(1)).sum();
+    assert_eq!(image.data.map(|d| d.len()), Some(4 * texels as usize));
+    if let Some((_, shape)) = SHOW.iter().find(|(shown, _)| *shown == name) {
+        let drawn = w as f32 / (h as f32 * TITLE_FROM);
+        assert!((drawn / shape - 1.0).abs() < 0.01, "{name}: {drawn}");
+    }
+    ([jpeg.len(), texels as usize], w as f32 / h as f32)
+}
+
 #[test]
 fn the_pictures_decode_with_their_mips_within_the_budget() {
-    let shapes = BTreeMap::from(SHOW);
-    let mut files: BTreeMap<&str, ([usize; 2], f32)> = BTreeMap::new();
-    for name in PICTURES {
-        let jpeg = std::fs::read(root().join("assets").join(path(name))).unwrap();
-        let image = decode(&jpeg).unwrap();
-        let (w, h) = (image.width(), image.height());
-        assert!(w.max(h) <= 4096, "{name}: {w} by {h}");
-        assert_eq!(
-            image.texture_descriptor.mip_level_count,
-            w.max(h).ilog2() + 1,
-            "{name}"
-        );
-        let texels: u32 = (0..=w.max(h).ilog2())
-            .map(|k| (w >> k).max(1) * (h >> k).max(1))
-            .sum();
-        assert_eq!(image.data.map(|d| d.len()), Some(4 * texels as usize));
-        if let Some(shape) = shapes.get(name) {
-            let drawn = w as f32 / (h as f32 * TITLE_FROM);
-            assert!((drawn / shape - 1.0).abs() < 0.01, "{name}: {drawn}");
-        }
-        let cost = [jpeg.len(), texels as usize];
-        files.insert(name, (cost, w as f32 / h as f32));
-    }
+    // More than a hundred pictures, so four threads share them.
+    let files: BTreeMap<&str, Decoded> = std::thread::scope(|threads| {
+        let shares: Vec<_> = PICTURES
+            .chunks(PICTURES.len().div_ceil(4))
+            .map(|share| threads.spawn(|| share.iter().map(|p| (*p, decoded(p))).collect()))
+            .collect();
+        let shares = shares.into_iter().map(|t| t.join().unwrap());
+        shares.flat_map(|s: Vec<_>| s).collect()
+    });
     for ((building, stage), hung) in hung(|id| GALLERIES.contains(&id)) {
         let mut total = [0; 2];
         for (name, shape) in hung {
@@ -178,7 +187,7 @@ fn pictures_are_asked_for_while_the_lamps_burn_and_let_go_after() {
     let world = app.world_mut();
     let bare = world
         .resource_mut::<Assets<LampMaterial>>()
-        .add(material(None, &[]));
+        .add(material(None, &[], None));
     let gallery = vec![(Handle::default(), PICTURES[0], bare.clone())];
     let parent = world.spawn_empty().id();
     spawn(&mut world.commands(), parent, 3, Some(&gallery));
@@ -251,7 +260,7 @@ fn a_painting_shows_once_its_picture_is_there() {
 #[test]
 fn a_painting_takes_the_lamps_light_and_the_shade_floor_by_its_picture() {
     let picture = Handle::<Image>::default();
-    let m = material(Some(picture.clone()), &[]);
+    let m = material(Some(picture.clone()), &[], None);
     assert_eq!(m.base.base_color, Color::srgb_u8(TONE, TONE, TONE));
     assert_eq!(m.base.base_color_texture, Some(picture.clone()));
     assert_eq!(m.base.emissive_texture, Some(picture));
