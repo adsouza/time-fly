@@ -81,7 +81,7 @@ pub(super) fn horse(s: &mut Site, at: Vec2, foot: f32, size: f32, [coat, tack]: 
 
 /// Someone out in the park, `way` round: rounded legs, a coat and a head with dark hair, as the
 /// game's other people are.
-pub(super) fn person(s: &mut Site, at: Vec2, foot: f32, way: f32, dress: [Colour; 2]) {
+pub(in crate::world) fn person(s: &mut Site, at: Vec2, foot: f32, way: f32, dress: [Colour; 2]) {
     villager(s, at, foot, way, dress, anyones(at));
 }
 

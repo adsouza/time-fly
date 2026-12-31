@@ -1588,6 +1588,19 @@ the statue of Zeus in his temple at Olympia, and the Pharos of Alexandria.
 - Bovington's Tank Museum, open since 1947. Its tanks are the models of the tanks that drive on the training ground
   beside it, and a few older ones made for the museum.
 
+### Riverbank State Park
+
+**The park on the North River sewage plant (rank 2258)** (owner's request, 2026-12-31) is in
+[`world/riverbank/`](../../crates/timefly_landmarks_civic/src/world/riverbank/mod.rs): the platform going up in the
+Hudson from 1972, the plant from 1986, the park on its roof from 1993 and the Totally Kid Carousel from 1997. The
+carousel's 36 beasts are the table `ALL` in
+[`critters.rs`](../../crates/timefly_landmarks_civic/src/world/riverbank/critters.rs).
+
+The plant stands in the river, so the piece `north-river-plant` of
+[`made_land.json`](../hydrology/made_land.json) keeps the terrain water there at every stop. The roof is 19 to 22 m over
+it. [`roof_park.rs`](../../crates/timefly_core/src/landmarks/roof_park.rs) holds its outline and height for the model and
+for the streets: ways mapped on the roof are left out, and the bridges from 138th and 145th Street end at its height.
+
 ### Central Park
 
 **The hills and the bare rock** (owner's request, 2026-12-30) are baked into `central_park_ground.bin` by

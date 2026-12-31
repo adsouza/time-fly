@@ -22,6 +22,7 @@ pub mod park_ground;
 pub mod park_mall;
 pub mod park_trees;
 pub mod pools;
+pub mod roof_park;
 pub mod stadiums;
 pub mod surveyed_mound;
 pub mod table;

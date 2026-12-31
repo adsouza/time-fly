@@ -3247,6 +3247,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The High Bridge beside it carried the Croton Aqueduct's pipes from 1848. OpenHistoricalMap has them as a canal (way 198423847), which cut a flooded channel under the bridge and over the pool. It is left out of the canals.
 * Windows, diving boards, lifeguards' chairs, fences and McCarren's weeds are guesses. Highbridge's water tower isn't drawn.
 
+### Riverbank State Park, New York (rank 2258)
+
+* Owner request, 2026-12-31: "Yes. Be sure to include the Totally Kid Carousel." The game drew the park as a beach at the river's level, with made-up flats on it before the plant was there.
+* The outlines come from OpenStreetMap and an aerial photograph of 2025, and the heights from the laser survey of 2013 to 2014. What follows is what they don't tell.
+* The platform: a photograph of about 1973 shows cranes, pile heads, open basins and yellow forms. How far the work had come at the stop of 1974, and where each crane, barge and row of piles stands, are guesses. The real piles are far more than the ones drawn.
+* The plant at the stop of 1991: the park was being built on its roof. Which halls had their frames up is a guess, and so are the heaps of soil. Its smaller machines and its inside are not drawn.
+* The plant has its real roof, but its walls' arches are evenly spaced, and their depth is painted on.
+* The halls' windows, the machines on their roofs, the playgrounds' towers, the vegetable garden's rows and the restaurant's front are made up from photographs. The lawns and walks are simpler than the real ones, and each tree's place is made up.
+* The Totally Kid Carousel: the number of beasts (36), a different child's drawing for each, the drawing over it and the name in the floor under it are as written. Only some of the beasts are named anywhere: the yellow horse with spiders, the spider on its web, the deer with teeth, the octopus, the chihuahua, the elephant and a few more. The rest, all their colours, their order and the small pictures are made up. The names in the floor can't be read. The ride stands still.
+* People walk, run and play all year, and the pool is open all year.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
