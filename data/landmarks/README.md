@@ -1630,6 +1630,12 @@ in Odzala, Bouamir rock in Dja, Dzanga Bai in the Sangha forest, Mont Brazza in 
 Ivindo, the nut-cracking chimpanzees of Taï, Mount Nimba and Tiwai Island. All twelve are in one module. The models
 are in [`world/congo/`](../../crates/timefly_landmarks_africa/src/world/congo/mod.rs).
 
+**Southern and eastern African wilds (ranks 2283 to 2290)** is the sixty-fifth group: The delta of the Okavango,
+Boswell's tree at Mana Pools, the fish traps of Kosi Bay, Otter Point at Cape Maclear, Chambe on Mount Mulanje, the
+gorillas of Bwindi, the canopy walk of Nyungwe and the golden bamboo lemurs of Ranomafana. All eight are in one
+module. The models are in
+[`world/bushveld/`](../../crates/timefly_landmarks_africa/src/world/bushveld/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

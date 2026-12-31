@@ -3930,7 +3930,7 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 ### The Camp at Kongou Falls, Ivindo (rank 2279)
 
-* The falls themselves are in `data/terrain/listed_falls.json`, made from the real river. This is a clearing in the forest 360 m north-west of them. The clearing's place, the camp's look and the path are guesses.
+* The falls themselves are in `data/terrain/listed_falls.json`, made from the real river. This is a clearing in the forest about 460 m north-west of them. The clearing's place, the camp's look and the path are guesses.
 
 ### The Nut Crackers, Taï (rank 2280)
 
@@ -3943,6 +3943,38 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Tiwai Island (rank 2282)
 
 * The island is drawn much smaller than it is. The station's and the tents' look and number, and the year 2002, are guesses.
+
+### The Delta, Okavango (rank 2283)
+
+* The place is in the Moremi reserve. The islands' shapes, the huts, the tents and the animals' places are guesses. Plastic boats are drawn from 1963, which is earlier than they came.
+
+### Boswell's Tree, Mana Pools (rank 2284)
+
+* The place is on the river terrace. Each tree, the poles of the planned lake and the tents are guesses. Boswell is drawn from the start, though the elephant of that name is a living one.
+
+### The Fish Traps, Kosi Bay (rank 2285)
+
+* Each trap's place and size, the sandbank and the dune are guesses. The first year (1350) is from what the families say, about seven centuries; on paper it is about four.
+
+### Otter Point, Cape Maclear (rank 2286)
+
+* The graves are moved here from nearer the village, and how many there are is a guess. So are the flying boat's mooring, the jetty, the hotel, the huts and each rock.
+
+### Chambe, Mount Mulanje (rank 2287)
+
+* The hut's place is real. The rock face behind it is drawn much smaller than it is. The hut's year and look, the saw-pit and the rows of young trees are guesses.
+
+### The Gorillas, Bwindi (rank 2288)
+
+* The slope, the trees and where the gorillas sit are guesses. How many visitors come at once is one too.
+
+### The Canopy Walk, Nyungwe (rank 2289)
+
+* The bridge's place, length (160 m) and height (70 m) are real. The valley's shape, the towers and how the ropes hang are guesses.
+
+### The Golden Bamboo Lemurs, Ranomafana (rank 2290)
+
+* The research centre's place is real. Its look, the camp of 1985, the river's steps and the bamboo are guesses.
 
 ### Mausoleum at Halicarnassus (rank 2103)
 

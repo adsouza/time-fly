@@ -21,6 +21,7 @@ pub use timefly_landmarks_kit::world::{
 mod abu_qir;
 mod alexandria;
 mod amarna;
+mod bushveld;
 mod cairo;
 mod catherine;
 mod classical_africa;
@@ -62,6 +63,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| sands::build(s, id))
         .or_else(|| grassland::build(s, id))
         .or_else(|| congo::build(s, id))
+        .or_else(|| bushveld::build(s, id))
         .or_else(|| limpopo::build(s, id))
         .or_else(|| maghreb::build(s, id))
         .or_else(|| savanna::build(s, id))
