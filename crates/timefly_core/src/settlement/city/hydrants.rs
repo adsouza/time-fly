@@ -25,7 +25,7 @@ use crate::geo::GeoDir;
 use crate::settlement::city::shopfronts::nearest_city_km;
 
 /// The year (CE) from which a city has hydrants that stand above the ground.
-pub const HYDRANTS_FROM_CE: f64 = 1803.0;
+pub const HYDRANTS_FROM_CE: YearCe = YearCe(1803.0);
 /// How far (km) from its middle a city's own look reaches, over the country's.
 const CITY_KM: f64 = 50.0;
 /// How many of today's stood there while they were still wooden cases.
@@ -115,7 +115,7 @@ impl Hydrants {
 }
 
 /// What stands from a year on: the design, the body's paint and the tops'.
-type Era = (f64, HydrantDesign, HydrantPaint, &'static [HydrantPaint]);
+type Era = (YearCe, HydrantDesign, HydrantPaint, &'static [HydrantPaint]);
 
 /// The tops painted by how much water comes, most of them for a good flow.
 const BY_FLOW: &[HydrantPaint] = {
@@ -123,7 +123,7 @@ const BY_FLOW: &[HydrantPaint] = {
     &[Blue, Blue, Green, Green, Green, Orange, Red]
 };
 /// The year from which tops are painted by the flow.
-const BY_FLOW_FROM_CE: f64 = 1974.0;
+const BY_FLOW_FROM_CE: YearCe = YearCe(1974.0);
 
 /// The cities whose hydrants are not like their country's: the city and its country (as
 /// `data/culture/cities/cities.json` names them), and the looks in the order they changed.
@@ -139,9 +139,9 @@ const CITIES: &[City] = {
             "New York",
             US,
             &[
-                (1808.0, Cased, Timber, &[Timber]),
-                (1850.0, Barrel, Black, &[Black]),
-                (1920.0, Barrel, Black, &[Silver]),
+                (YearCe(1808.0), Cased, Timber, &[Timber]),
+                (YearCe(1850.0), Barrel, Black, &[Black]),
+                (YearCe(1920.0), Barrel, Black, &[Silver]),
             ],
         ),
         (
@@ -149,35 +149,48 @@ const CITIES: &[City] = {
             US,
             &[
                 (HYDRANTS_FROM_CE, Cased, Timber, &[Timber]),
-                (1850.0, Barrel, Red, &[Red]),
-                (1995.0, Barrel, Silver, &[Silver]),
+                (YearCe(1850.0), Barrel, Red, &[Red]),
+                (YearCe(1995.0), Barrel, Silver, &[Silver]),
             ],
         ),
         (
             "Boston",
             US,
             &[
-                (1850.0, Barrel, Black, &[Black]),
+                (YearCe(1850.0), Barrel, Black, &[Black]),
                 (BY_FLOW_FROM_CE, Barrel, Black, BY_FLOW),
             ],
         ),
-        ("Baltimore", US, &[(1850.0, Barrel, Orange, &[Orange])]),
+        (
+            "Baltimore",
+            US,
+            &[(YearCe(1850.0), Barrel, Orange, &[Orange])],
+        ),
         (
             "Chicago",
             US,
             &[
-                (1855.0, Barrel, Red, &[Red]),
-                (1955.0, Barrel, Red, &[Red, Red, Red, Yellow, Blue, White]),
+                (YearCe(1855.0), Barrel, Red, &[Red]),
+                (
+                    YearCe(1955.0),
+                    Barrel,
+                    Red,
+                    &[Red, Red, Red, Yellow, Blue, White],
+                ),
             ],
         ),
-        ("Los Angeles", US, &[(1880.0, Barrel, Yellow, &[Yellow])]),
+        (
+            "Los Angeles",
+            US,
+            &[(YearCe(1880.0), Barrel, Yellow, &[Yellow])],
+        ),
         (
             "San Francisco",
             US,
             &[
-                (1860.0, Barrel, White, &[White]),
+                (YearCe(1860.0), Barrel, White, &[White]),
                 (
-                    1913.0,
+                    YearCe(1913.0),
                     Barrel,
                     White,
                     &[White, White, White, White, White, Blue, Red, Black, Green],
@@ -188,14 +201,26 @@ const CITIES: &[City] = {
             "Toronto",
             "Canada",
             &[
-                (1850.0, Barrel, Red, &[Red]),
-                (1998.0, Barrel, Yellow, BY_FLOW),
+                (YearCe(1850.0), Barrel, Red, &[Red]),
+                (YearCe(1998.0), Barrel, Yellow, BY_FLOW),
             ],
         ),
-        ("Montreal", "Canada", &[(1850.0, Barrel, Red, &[Red])]),
-        ("Quebec", "Canada", &[(1850.0, Barrel, Red, &[Red])]),
-        ("Sapporo", "Japan", &[(1937.0, Pillar, Yellow, &[Yellow])]),
-        ("Hakodate", "Japan", &[(1900.0, Pillar, Yellow, &[Yellow])]),
+        (
+            "Montreal",
+            "Canada",
+            &[(YearCe(1850.0), Barrel, Red, &[Red])],
+        ),
+        ("Quebec", "Canada", &[(YearCe(1850.0), Barrel, Red, &[Red])]),
+        (
+            "Sapporo",
+            "Japan",
+            &[(YearCe(1937.0), Pillar, Yellow, &[Yellow])],
+        ),
+        (
+            "Hakodate",
+            "Japan",
+            &[(YearCe(1900.0), Pillar, Yellow, &[Yellow])],
+        ),
     ]
 };
 
@@ -211,44 +236,60 @@ const COUNTRIES: &[Country] = {
     use HydrantPaint::{Red, Silver, Yellow};
     &[
         // From 1950 on each city there has one of AMERICAN's paints instead.
-        (&[US], 1.0, &[(1850.0, Barrel, Red, &[Red, Silver])]),
+        (&[US], 1.0, &[(YearCe(1850.0), Barrel, Red, &[Red, Silver])]),
         (
             &["Canada"],
             1.0,
             &[
-                (1850.0, Barrel, Red, &[Red]),
+                (YearCe(1850.0), Barrel, Red, &[Red]),
                 (BY_FLOW_FROM_CE, Barrel, Yellow, BY_FLOW),
             ],
         ),
         (
             &["Puerto Rico"],
             0.8,
-            &[(1900.0, Barrel, Yellow, &[Yellow])],
+            &[(YearCe(1900.0), Barrel, Yellow, &[Yellow])],
         ),
-        (&["Cuba", "Panama"], 0.5, &[(1905.0, Barrel, Red, &[Red])]),
-        (&["Philippines"], 0.4, &[(1910.0, Barrel, Red, &[Red])]),
+        (
+            &["Cuba", "Panama"],
+            0.5,
+            &[(YearCe(1905.0), Barrel, Red, &[Red])],
+        ),
+        (
+            &["Philippines"],
+            0.4,
+            &[(YearCe(1910.0), Barrel, Red, &[Red])],
+        ),
         (
             &["Chile", "Peru"],
             0.6,
             &[
-                (1920.0, Barrel, Red, &[Red]),
-                (1960.0, Barrel, Yellow, &[Yellow]),
+                (YearCe(1920.0), Barrel, Red, &[Red]),
+                (YearCe(1960.0), Barrel, Yellow, &[Yellow]),
             ],
         ),
         (
             &["Colombia", "Ecuador", "Venezuela"],
             0.5,
-            &[(1940.0, Barrel, Red, &[Red])],
+            &[(YearCe(1940.0), Barrel, Red, &[Red])],
         ),
-        (&["Brazil", "Mexico"], 0.2, &[(1950.0, Barrel, Red, &[Red])]),
-        (&["France"], 0.4, &[(1930.0, Pillar, Red, &[Red])]),
+        (
+            &["Brazil", "Mexico"],
+            0.2,
+            &[(YearCe(1950.0), Barrel, Red, &[Red])],
+        ),
+        (&["France"], 0.4, &[(YearCe(1930.0), Pillar, Red, &[Red])]),
         (
             &["Austria", "Germany", "Italy"],
             0.2,
-            &[(1900.0, Pillar, Red, &[Red])],
+            &[(YearCe(1900.0), Pillar, Red, &[Red])],
         ),
-        (&["Switzerland"], 0.7, &[(1890.0, Pillar, Red, &[Red])]),
-        (&["Portugal"], 0.4, &[(1950.0, Pillar, Red, &[Red])]),
+        (
+            &["Switzerland"],
+            0.7,
+            &[(YearCe(1890.0), Pillar, Red, &[Red])],
+        ),
+        (&["Portugal"], 0.4, &[(YearCe(1950.0), Pillar, Red, &[Red])]),
         (
             &[
                 "Bosnia and Herzegovina",
@@ -266,29 +307,29 @@ const COUNTRIES: &[Country] = {
                 "Turkey",
             ],
             0.3,
-            &[(1950.0, Pillar, Red, &[Red])],
+            &[(YearCe(1950.0), Pillar, Red, &[Red])],
         ),
         (
             &["Israel", "Kuwait", "Saudi Arabia"],
             0.5,
-            &[(1955.0, Pillar, Red, &[Red])],
+            &[(YearCe(1955.0), Pillar, Red, &[Red])],
         ),
-        (&["China"], 0.6, &[(1900.0, Pillar, Red, &[Red])]),
+        (&["China"], 0.6, &[(YearCe(1900.0), Pillar, Red, &[Red])]),
         (
             &["Republic of Korea"],
             0.5,
-            &[(1965.0, Pillar, Red, &[Red])],
+            &[(YearCe(1965.0), Pillar, Red, &[Red])],
         ),
-        (&["Taiwan"], 0.4, &[(1950.0, Pillar, Red, &[Red])]),
+        (&["Taiwan"], 0.4, &[(YearCe(1950.0), Pillar, Red, &[Red])]),
         (
             &["Singapore", "Malaysia"],
             0.7,
-            &[(1920.0, Pillar, Red, &[Red])],
+            &[(YearCe(1920.0), Pillar, Red, &[Red])],
         ),
         (
             &["Indonesia", "Thailand", "Vietnam"],
             0.4,
-            &[(1930.0, Pillar, Red, &[Red])],
+            &[(YearCe(1930.0), Pillar, Red, &[Red])],
         ),
     ]
 };
@@ -304,7 +345,7 @@ const AMERICAN: [(HydrantPaint, [&[HydrantPaint]; 2]); 4] = {
         (Silver, [&[Red], &[Blue]]),
     ]
 };
-const AMERICAN_FROM_CE: f64 = 1950.0;
+const AMERICAN_FROM_CE: YearCe = YearCe(1950.0);
 
 /// Which of [`AMERICAN`] `city` has: always the same.
 fn american(city: &str, year: YearCe) -> (HydrantPaint, &'static [HydrantPaint]) {
