@@ -13,6 +13,7 @@ use super::*;
 use crate::Mouth;
 
 mod nefertari;
+mod tutankhamun;
 
 /// The door's plane and the front of its wall, and where the way in starts behind it.
 const FRONT_X: f32 = 8.0;
@@ -39,14 +40,25 @@ const LOST: Colour = [178, 160, 130];
 const OIL: Vec3 = Vec3::new(1.0, 0.72, 0.42);
 const ELECTRIC: Vec3 = Vec3::new(1.0, 0.90, 0.76);
 
+/// The colours of a tomb's bare walls and ceilings.
+type Skin = [Colour; 2];
+
 /// The model of the tomb `id`.
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
-    nefertari::build(s, id)
+    match id {
+        nefertari::ID => nefertari::build(s),
+        tutankhamun::ID => tutankhamun::build(s),
+        _ => None,
+    }
 }
 
 /// Where the tomb `site` comes out of the ground.
 pub(super) fn mouth(site: &str) -> Option<Mouth> {
-    (site == nefertari::ID).then(|| opening(&nefertari::landing(), &nefertari::steps()))
+    match site {
+        nefertari::ID => Some(opening(&nefertari::landing(), &nefertari::steps())),
+        tutankhamun::ID => Some(opening(&tutankhamun::landing(), &tutankhamun::steps())),
+        _ => None,
+    }
 }
 
 /// The ground left out over the landing behind the door and the steps down from it, until these
@@ -141,9 +153,22 @@ fn bank(s: &mut Site, landing: &Hall) {
     }
 }
 
-/// A tomb's level rooms, cut from the rock between `lo` and `hi`, floors, walls and ceilings in
-/// their plain colours. The boxes that stop the fly come from its [`Mine`].
-fn hew(s: &mut Site, [lo, hi]: [Vec3; 2], rooms: &[[Vec3; 2]]) {
+/// The leaves of the door, the daylight that dies behind it, and the eye that beckons there.
+fn dress(s: &mut Site, wood: Colour, landing: &Hall) {
+    let gate = [[landing.lo.z, landing.hi.z, landing.hi.y]];
+    s.0.m
+        .hang_doors(wood, false, &gate, [FRONT_X + 0.4, 1.], FLOOR_M);
+    s.0.m.dusk = Some(Dusk {
+        mouth: Vec3::X * (START_X + 0.6),
+        inward: Vec3::X,
+        fade_m: 2.4,
+    });
+    s.0.m.tomb = true;
+}
+
+/// A tomb's level rooms, cut from the rock between `lo` and `hi`, their walls and ceilings in the
+/// two colours of its `skin`. The boxes that stop the fly come from its [`Mine`].
+fn hew(s: &mut Site, [lo, hi]: [Vec3; 2], rooms: &[[Vec3; 2]], [wall, roof]: Skin) {
     let mut m = Model::default();
     Cutting {
         lo,
@@ -154,8 +179,8 @@ fn hew(s: &mut Site, [lo, hi]: [Vec3; 2], rooms: &[[Vec3; 2]]) {
     }
     .carve(&mut m, &|_, out| match out.y {
         y if y > 0.5 => HEWN,
-        y if y < -0.5 => NIGHT_BLUE,
-        _ => PLASTER,
+        y if y < -0.5 => roof,
+        _ => wall,
     });
     m.colliders.clear();
     s.0.m.extend(m);
@@ -168,7 +193,7 @@ fn cut_out(h: &Hall) -> [Vec3; 2] {
 
 /// The walls and ceiling of a way along `x` that may fall as it goes, in `count` steps with a slide
 /// down their middle, and the wall round the narrower doors at its ends (`x` and the door's hall).
-fn way_down(s: &mut Site, way: &Hall, count: usize, ends: &[(f32, Hall)]) {
+fn way_down(s: &mut Site, way: &Hall, count: usize, [wall, ceiling]: Skin, ends: &[(f32, Hall)]) {
     let high = way.hi.y - way.lo.y;
     let at = |x: f32, up: f32, z: f32| Vec3::new(x, way.floor(x) + up, z);
     let (x0, x1) = (way.lo.x, way.hi.x);
@@ -181,7 +206,7 @@ fn way_down(s: &mut Site, way: &Hall, count: usize, ends: &[(f32, Hall)]) {
             at(x1, high, z),
             at(x0, high, z),
         ];
-        face(s.0.m.part(PLASTER), &ring, out);
+        face(s.0.m.part(wall), &ring, out);
     }
     let roof = [
         (x0, way.lo.z),
@@ -190,7 +215,7 @@ fn way_down(s: &mut Site, way: &Hall, count: usize, ends: &[(f32, Hall)]) {
         (x0, way.hi.z),
     ];
     let roof = roof.map(|(x, z)| at(x, high, z));
-    face(s.0.m.part(NIGHT_BLUE), &roof, Vec3::NEG_Y);
+    face(s.0.m.part(ceiling), &roof, Vec3::NEG_Y);
     flight(s, way, count);
     for (x, door) in ends {
         let out = if (x - x0).abs() < 0.01 {
@@ -203,7 +228,7 @@ fn way_down(s: &mut Site, way: &Hall, count: usize, ends: &[(f32, Hall)]) {
             if z[1] - z[0] > 0.01 && y[1] - y[0] > 0.01 {
                 let ring = [(y[0], z[0]), (y[0], z[1]), (y[1], z[1]), (y[1], z[0])];
                 face(
-                    s.0.m.part(PLASTER),
+                    s.0.m.part(wall),
                     &ring.map(|(y, z)| Vec3::new(*x, y, z)),
                     out,
                 );
@@ -222,7 +247,8 @@ fn flight(s: &mut Site, way: &Hall, count: usize) {
     let run = (x1 - x0) / count.max(1) as f32;
     for i in 0..count.max(1) {
         let x = x0 + run * i as f32;
-        let top = way.floor(if count == 0 { x } else { x + run });
+        // A step is level, a bare floor falls with its way.
+        let top = |at: f32| way.floor(if count == 0 { at } else { x + run });
         let ring = [
             (x, way.lo.z),
             (x + run, way.lo.z),
@@ -231,14 +257,14 @@ fn flight(s: &mut Site, way: &Hall, count: usize) {
         ];
         face(
             s.0.m.part(STEP),
-            &ring.map(|(x, z)| Vec3::new(x, top, z)),
+            &ring.map(|(x, z)| Vec3::new(x, top(x), z)),
             Vec3::Y,
         );
         if count > 0 {
             let riser = way.floor(x);
             let ring = [
-                (top, way.lo.z),
-                (top, way.hi.z),
+                (top(x), way.lo.z),
+                (top(x), way.hi.z),
                 (riser, way.hi.z),
                 (riser, way.lo.z),
             ];

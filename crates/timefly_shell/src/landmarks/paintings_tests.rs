@@ -42,11 +42,12 @@ const LICENCES: [&str; 6] = [
 ];
 
 /// The buildings and tombs that have pictures on their walls.
-const GALLERIES: [&str; 8] = [
+const GALLERIES: [&str; 9] = [
     "guggenheim-new-york",
     "london-tate-britain",
     "london-tate-modern",
     "nefertari-tomb",
+    "tutankhamun-tomb",
     "newyorkcity-met-arms-and-armor",
     "newyorkcity-metropolitan-museum-of-art",
     "newyorkcity-museum-of-modern-art",

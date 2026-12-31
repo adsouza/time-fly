@@ -1079,6 +1079,11 @@ as one. Its relief's first knob lies under the valley's floor and raises nothing
 reach the ground is shaded from its slope over 8 m, and outside over a whole texel (293 m), which
 drew the far hills' slopes on the level floor in squares.
 
+**The tomb of Tutankhamun (rank 2260)** (owner's request, 2026-12-31) is the sixth, a kilometer and a
+half away in the Valley of the Kings, and shares that code. Only its burial chamber is painted, with
+four pictures (`tutankhamun-*`) drawn as Nefertari's were. The other rooms hold his goods: the beds,
+the chariots, the two watchmen, the jackal on his shrine and the gold shrine of the jars.
+
 ## University of Waterloo (rank 1179)
 
 The campus is five adjoining sites on one grid, 26.6° off north like its first buildings: the core
