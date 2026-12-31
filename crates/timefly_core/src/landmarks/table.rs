@@ -140,6 +140,7 @@ use std::sync::LazyLock;
 /// China's mountains: 2002–2010.
 /// Mountains and glaciers: 2011–2018.
 /// Deserts and sand: 2019–2029.
+/// Fossil beds: 2030–2039.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

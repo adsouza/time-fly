@@ -1,0 +1,10 @@
+[{"id": "dinosaur-park", "center": [50.755, -111.49], "half_width_m": 5000, "sheds": true, "models": ["dinosaur-park-badlands"]},
+ {"id": "miguasha", "center": [48.108, -66.369], "half_width_m": 5000, "sheds": true, "models": ["miguasha-cliff"]},
+ {"id": "joggins", "center": [45.695, -64.448], "half_width_m": 5000, "sheds": true, "models": ["joggins-cliffs"]},
+ {"id": "cape-race", "center": [46.6587, -53.0737], "half_width_m": 5000, "sheds": true, "models": ["cape-race-lighthouse"]},
+ {"id": "vaureal", "center": [49.555, -62.69], "half_width_m": 5000, "sheds": true, "models": ["vaureal-falls"], "bare": true},
+ {"id": "riversleigh", "center": [-19.0, 138.69], "half_width_m": 5000, "sheds": true, "models": ["riversleigh-bluff"]},
+ {"id": "lake-mungo", "center": [-33.735, 143.05], "half_width_m": 5000, "sheds": true, "models": ["mungo-woolshed"]},
+ {"id": "maotianshan", "center": [24.665, 102.97], "half_width_m": 5000, "sheds": true, "models": ["maotianshan-dig"]},
+ {"id": "venterskroon", "center": [-26.887, 27.27], "half_width_m": 5000, "sheds": true, "models": ["venterskroon"]},
+ {"id": "makhonjwa", "center": [-25.87, 31.09], "half_width_m": 5000, "sheds": true, "models": ["makhonjwa-cableway"]}]

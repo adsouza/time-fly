@@ -35136,17 +35136,191 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-dinosaur-park": {
+      "first_pack": 5050,
+      "packs": 1,
+      "buildings": 34,
+      "heights": {
+        "reported": 2,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-miguasha": {
+      "first_pack": 5051,
+      "packs": 1,
+      "buildings": 1338,
+      "heights": {
+        "reported": 296,
+        "floors": 245,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 793,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-joggins": {
+      "first_pack": 5052,
+      "packs": 1,
+      "buildings": 449,
+      "heights": {
+        "reported": 70,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 346,
+        "default": 33
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cape-race": {
+      "first_pack": 5053,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vaureal": {
+      "first_pack": 5054,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-riversleigh": {
+      "first_pack": 5054,
+      "packs": 1,
+      "buildings": 3,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lake-mungo": {
+      "first_pack": 5055,
+      "packs": 1,
+      "buildings": 57,
+      "heights": {
+        "reported": 14,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 42,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-maotianshan": {
+      "first_pack": 5056,
+      "packs": 1,
+      "buildings": 7234,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6983,
+        "default": 258
+      },
+      "street_fits": {
+        "large": 51,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "model-venterskroon": {
+      "first_pack": 5057,
+      "packs": 1,
+      "buildings": 738,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 728,
+        "ghsl_2018": 9,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-makhonjwa": {
+      "first_pack": 5058,
+      "packs": 1,
+      "buildings": 33,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 33,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63972031,
-  "records": 65039035,
-  "bytes": 562555965,
+  "buildings": 63981922,
+  "records": 65048933,
+  "bytes": 562641334,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367903,
-    "conflicts": 129753,
-    "fitted": 98602,
-    "wings": 460585
+    "large": 367959,
+    "conflicts": 129755,
+    "fitted": 98604,
+    "wings": 460594
   }
 }
