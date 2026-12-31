@@ -1,7 +1,7 @@
 //! City fabric: the footprints of recorded cities through time and the districts drawn on them
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), bicycle racks ([`bike_racks`]), corner
-//! bins ([`street_bins`]), mailboxes ([`mailboxes`]), LinkNYC kiosks ([`link_kiosks`]), playgrounds
+//! bins ([`street_bins`]), mailboxes ([`mailboxes`]), fire hydrants ([`hydrants`]), LinkNYC kiosks ([`link_kiosks`]), playgrounds
 //! ([`playgrounds`], [`mapped_playgrounds`]) with New York's climb-on animals
 //! ([`play_statues`]) and sprinklers ([`spray_showers`]), mapped car parks, pitches and
 //! cemeteries ([`mapped_grounds`]), mapped tennis, basketball and handball courts ([`courts`]), the
@@ -31,6 +31,7 @@ pub mod footprint;
 pub mod ghsl;
 pub mod golf;
 pub mod harappan;
+pub mod hydrants;
 pub mod level_courts;
 pub mod link_kiosks;
 pub mod mailboxes;

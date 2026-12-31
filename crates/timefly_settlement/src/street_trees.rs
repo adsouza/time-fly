@@ -103,7 +103,7 @@ pub struct StreetTree {
 
 /// What a row's trees stand on.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-enum Footing {
+pub(crate) enum Footing {
     /// The raised sidewalk of a mapped street, or of a generated block.
     Sidewalk,
     BlockSidewalk,
@@ -149,6 +149,30 @@ impl Row {
             s -= len;
         }
         None
+    }
+
+    /// The points along its kerb, `step` m apart with both corners free, each with the way off the
+    /// carriageway there (unit).
+    pub(crate) fn kerb_points(&self, step: f64) -> impl Iterator<Item = (DVec2, DVec2)> {
+        let free = self.length_m() - 2.0 * self.corner_m;
+        let count = if free < 0.0 {
+            0
+        } else {
+            (free / step) as usize + 1
+        };
+        (0..count).filter_map(move |k| {
+            let (kerb, stretch) = self.at(self.corner_m + step * k as f64)?;
+            Some((kerb, stretch.out))
+        })
+    }
+
+    pub(crate) fn footing(&self) -> Footing {
+        self.footing
+    }
+
+    /// Where it begins.
+    pub(crate) fn start(&self) -> Option<DVec2> {
+        self.kerbs.first().map(|k| k.a)
     }
 
     /// The places (m along it) of its trees, evenly apart with both corners free.
@@ -501,6 +525,7 @@ impl Taken {
             }
             Piece::StreetBin(bin) => (bin.at, 1.4),
             Piece::Mailbox(mailbox) => (mailbox.at, 1.6),
+            Piece::Hydrant(hydrant) => (hydrant.at, 1.8),
             Piece::Dumpster(dumpster) => (dumpster.at, 2.6),
             Piece::LinkKiosk(kiosk) => (kiosk.at, 2.2),
             Piece::Wire { a, b, .. } => {
@@ -718,9 +743,14 @@ fn room(
         .then(|| (v3(p, y), height))
 }
 
-/// Whether a tree may stand at `p`: on dry ground off the roads, houses, paths and works, with
+/// Whether a tree or a hydrant may stand at `p`: on dry ground off the roads, houses, paths and works, with
 /// the sky over it. A canal's quay is ground like any other street's.
-fn dry_and_clear(survey: &Survey, source: &SettlementSource, footing: Footing, p: DVec2) -> bool {
+pub(crate) fn dry_and_clear(
+    survey: &Survey,
+    source: &SettlementSource,
+    footing: Footing,
+    p: DVec2,
+) -> bool {
     let ground = crate::roads::grades::SourceGround(source);
     // A quay street climbing to its bridges leaves the strip by the water free.
     let off_deck_m = match footing {
@@ -738,9 +768,9 @@ fn dry_and_clear(survey: &Survey, source: &SettlementSource, footing: Footing, p
         && !source.works.reserved_ashore(p.x, p.y, BY_WORK_M)
 }
 
-/// The height (m) a tree at `p` stands at: the top of the sidewalk as it is drawn, or the
+/// The height (m) what stands at `p` stands at: the top of the sidewalk as it is drawn, or the
 /// ground.
-fn footing_y(source: &SettlementSource, footing: Footing, p: DVec2) -> f32 {
+pub(crate) fn footing_y(source: &SettlementSource, footing: Footing, p: DVec2) -> f32 {
     let street = crate::roads::grades::SourceGround(source);
     match footing {
         Footing::Sidewalk => street.road(p) + KERB_M as f32,
