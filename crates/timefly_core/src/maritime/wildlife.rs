@@ -520,10 +520,9 @@ impl Encounter {
         p
     }
 
-    /// A level swim around a broad circle, with the same horizontal velocity
-    /// through takeoff and re-entry. Pitch follows the tangent of the leap.
-    pub fn pose(self, elapsed: f64) -> Pose {
-        let (speed, period) = match self.animal {
+    /// How fast it swims (m/s), and how long one round of its breathing or leaping takes (s).
+    fn pace(self) -> (f64, f64) {
+        match self.animal {
             Animal::Alligator | Animal::Crocodile | Animal::WaterMonitor | Animal::NileMonitor => {
                 (0., 6.)
             }
@@ -535,7 +534,21 @@ impl Encounter {
             Animal::Whale => (2.3, 24.),
             Animal::Boto | Animal::SouthAsianDolphin => (2.5, 9.),
             Animal::Dolphin => (6.5, 10.),
-        };
+        }
+    }
+
+    /// Whether a whale starts a phrase of its song between two moments (s): once a dive, at the
+    /// bottom of it, so that the phrase is over as it comes up to blow.
+    pub fn sings(self, before: f64, now: f64) -> bool {
+        let (_, period) = self.pace();
+        let dives = |elapsed: f64| (elapsed / period + seed_unit(self.seed, 4) - 0.5).floor();
+        self.animal == Animal::Whale && dives(now) > dives(before)
+    }
+
+    /// A level swim around a broad circle, with the same horizontal velocity
+    /// through takeoff and re-entry. Pitch follows the tangent of the leap.
+    pub fn pose(self, elapsed: f64) -> Pose {
+        let (speed, period) = self.pace();
         let clock = elapsed + period * seed_unit(self.seed, 4);
         let (radius, lag, delay) = self.formation(clock, period);
         let t = (clock - delay).rem_euclid(period);
@@ -692,6 +705,38 @@ mod tests {
             assert!(peak - trough > 0.9);
             if animal == Animal::Dolphin {
                 assert!(peak > 1.5 && trough < -2.);
+            }
+        }
+    }
+
+    /// A whale starts one phrase each dive, down out of sight, and has 10 s for it before it blows.
+    #[test]
+    fn a_whale_sings_once_a_dive_before_it_comes_up() {
+        for (animal, seed) in [
+            (Animal::Whale, 589),
+            (Animal::Whale, 7),
+            (Animal::Dolphin, 589),
+        ] {
+            let e = Encounter {
+                member: 0,
+                animal,
+                centre: DVec2::ZERO,
+                seed,
+                raised_m: 0.,
+            };
+            let at = |i: u32| f64::from(i) / 60.;
+            let starts: Vec<f64> = (1..=60 * 240)
+                .filter(|&i| e.sings(at(i - 1), at(i)))
+                .map(at)
+                .collect();
+            if animal != Animal::Whale {
+                assert!(starts.is_empty());
+                continue;
+            }
+            assert_eq!(starts.len(), 10);
+            for start in starts {
+                assert!(e.pose(start).height < -2.5, "at {start}");
+                assert!((0..100).all(|k| e.pose(start + 0.1 * f64::from(k)).spray.is_none()));
             }
         }
     }

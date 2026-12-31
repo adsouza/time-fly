@@ -649,6 +649,38 @@
       "edits": "cut 3.61-5.88 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "animals/whale_1.ogg",
+      "title": "Humpback whale song (Meno-song-NOAA-PAGroup-13-humpback-clip.mp3)",
+      "author": "NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch",
+      "source": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+      "licence": "public-domain",
+      "edits": "cut 6.00-11.30 s, mono 44.1 kHz, 40 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/whale_2.ogg",
+      "title": "Humpback whale song (Meno-song-NOAA-PAGroup-13-humpback-clip.mp3)",
+      "author": "NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch",
+      "source": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+      "licence": "public-domain",
+      "edits": "cut 33.70-40.80 s, mono 44.1 kHz, 40 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/whale_3.ogg",
+      "title": "Humpback whale song (Meno-song-NOAA-PAGroup-13-humpback-clip.mp3)",
+      "author": "NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch",
+      "source": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+      "licence": "public-domain",
+      "edits": "cut 46.60-53.60 s, mono 44.1 kHz, 40 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/whale_4.ogg",
+      "title": "Humpback whale song (Meno-song-NOAA-PAGroup-13-humpback-clip.mp3)",
+      "author": "NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch",
+      "source": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+      "licence": "public-domain",
+      "edits": "cut 13.00-19.20 s, mono 44.1 kHz, 40 Hz high-pass, faded, levelled"
+    },
+    {
       "file": "earth/fumarole.ogg",
       "title": "Steam.wav",
       "author": "sniperous",

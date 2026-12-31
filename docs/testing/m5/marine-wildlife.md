@@ -25,6 +25,10 @@ The globe lattice targets one candidate per 1.5 km² before exclusions.
 At most 12 encounters are active, fading out from 1.2 to 1.4 km. Animals
 are scenery and have no flight collisions.
 
+A whale sings one phrase of a humpback's song each dive, at the bottom of it, and it is over before
+the whale comes up to blow. Dive in deep water (more than 80 m) to hear it as a nymph from up to
+1.4 km away, clear while the sounds of the air are muffled. Over the water it is heard within 400 m.
+
 ## River dolphins
 
 In the last 12,000 game years look for pink-grey botos in parts of the Amazon

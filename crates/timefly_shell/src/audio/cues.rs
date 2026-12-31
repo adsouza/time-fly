@@ -54,6 +54,8 @@ pub enum Cue {
     /// A big flightless bird's low boom: ostriches, emus, terror birds (synthesised:
     /// `tools/sounds/synth_cues.py`).
     Boom,
+    /// A phrase of a whale's song, heard far off under the water and a little way over it.
+    Whale,
     /// A penguin colony's din (a loop).
     PenguinColony,
     /// A steam locomotive's chuffing (a loop; its rate follows the train's speed).
@@ -149,7 +151,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 72] = [
+    pub const ALL: [Cue; 73] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -174,6 +176,7 @@ impl Cue {
         Cue::BarkScratch,
         Cue::Bellow,
         Cue::Boom,
+        Cue::Whale,
         Cue::PenguinColony,
         Cue::SteamTrain,
         Cue::DieselTrain,
@@ -277,6 +280,12 @@ impl Cue {
             BarkScratch => &["animals/bark_scratch_1.ogg"],
             Bellow => &["animals/bellow_1.ogg", "animals/bellow_2.ogg"],
             Boom => &["animals/boom_1.ogg"],
+            Whale => &[
+                "animals/whale_1.ogg",
+                "animals/whale_2.ogg",
+                "animals/whale_3.ogg",
+                "animals/whale_4.ogg",
+            ],
             PenguinColony => &["animals/penguin_colony.ogg"],
             GeyserErupt => &["earth/geyser_1.ogg", "earth/geyser_2.ogg"],
             HotSpring => &["earth/hot_spring.ogg"],
@@ -373,7 +382,7 @@ impl Cue {
             PoolCrowd => 160.0,
             Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
-            PenguinColony => 400.0,
+            PenguinColony | Whale => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
             Windmill | WindPump | Anvil | TennisHit | GlovePop | DiveSplash => 90.0,
             WindTurbine => 350.0,
@@ -392,6 +401,12 @@ impl Cue {
             SubwayDoorsOpen | SubwayDoorsClose | SubwayChime => 70.0,
             SubwayArrive | SubwayArriveOld | SubwayLeave | SubwayLeaveOld | SubwayPass => 220.0,
         }
+    }
+
+    /// How far (m) the cue carries through the water to the nymph, for a call made in the water;
+    /// `None` for a sound of the air, which reaches it muffled.
+    pub fn reach_in_water_m(self) -> Option<f32> {
+        (self == Cue::Whale).then_some(1400.0)
     }
 
     /// The fewest seconds between two plays of the cue, so that a herd that notices the fly
@@ -514,5 +529,14 @@ mod tests {
         assert!(Cue::JetEngine.reach_m() < Cue::VolcanoBlast.reach_m());
         assert_eq!(Cue::Spit.reach_m(), 25.0);
         assert_eq!(Cue::SteamTrain.reach_m(), 700.0);
+    }
+
+    #[test]
+    fn only_a_whale_calls_in_the_water_and_there_it_carries_farther() {
+        for cue in Cue::ALL {
+            let in_water = cue.reach_in_water_m();
+            assert_eq!(in_water.is_some(), cue == Cue::Whale, "{cue:?}");
+            assert!(in_water.is_none_or(|reach| reach > 2.0 * cue.reach_m()));
+        }
     }
 }
