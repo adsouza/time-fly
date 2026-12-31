@@ -209289,6 +209289,887 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ouro-preto-sao-francisco",
+      "outside_city": true,
+      "rank": 1931,
+      "group": "ouro-preto-sao-francisco",
+      "name": "São Francisco, Ouro Preto",
+      "category": "Religious buildings",
+      "anchor": [
+        -20.386859,
+        -43.502779
+      ],
+      "yaw_deg": 182,
+      "footprint": {
+        "rect": [
+          90,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1766,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ouro-preto-sao-francisco",
+            "phase": "begun"
+          },
+          "caption": "they asked the king if they could build a church, and he took nineteen years to think about it. So they've started without him. When he says yes they'll have to look surprised",
+          "top_m": 8.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Francis_of_Assisi_(Ouro_Preto) (nineteen years of asking; work from 1765 or 1766; the leave to build of 1771; done in 1890; Aleijadinho; the soapstone front; the round bell towers)",
+            "Builder's estimates: how much stood by then; the poles"
+          ]
+        },
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ouro-preto-sao-francisco",
+            "phase": "done"
+          },
+          "caption": "the towers are round and they're leaning back out of the way, like people in a photo. A man called Aleijadinho cut the front out of soap. It's a stone, but it feels like soap. His hands stopped working and he had the chisels tied on",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Francis_of_Assisi_(Ouro_Preto) (nineteen years of asking; work from 1765 or 1766; the leave to build of 1771; done in 1890; Aleijadinho; the soapstone front; the round bell towers)",
+            "https://whc.unesco.org/en/list/124",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, as work went on until 1890; the heights; the carving, which is much finer; the tied chisels are an old story"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olinda-se",
+      "outside_city": true,
+      "rank": 1932,
+      "group": "olinda-se",
+      "name": "The Sé, Olinda",
+      "category": "Religious buildings",
+      "anchor": [
+        -8.013901,
+        -34.849068
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          82,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1584,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "olinda-se",
+            "phase": "stone"
+          },
+          "caption": "the first one was made of mud, and it rains here. So this one's stone",
+          "top_m": 22.9,
+          "sources": [
+            "https://pesquisaescolar.fundaj.gov.br/en/artigo/se-de-olinda-pernambuco/ (the mud church of 1537 to 1540; stone in 1584; horses kept in it in 1630; burned in 1631; works from 1689 for a century; changed in 1919; bats in 1959; put back in 1974 to 1976)",
+            "Builder's estimates: the front, drawn as it is today; the towers"
+          ]
+        },
+        {
+          "from": 1631,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "olinda-se",
+            "phase": "burnt"
+          },
+          "caption": "the Dutch came for the sugar. First they kept horses in it, and then they set fire to it. The horses had gone by then. I asked",
+          "top_m": 12.8,
+          "sources": [
+            "https://pesquisaescolar.fundaj.gov.br/en/artigo/se-de-olinda-pernambuco/ (the mud church of 1537 to 1540; stone in 1584; horses kept in it in 1630; burned in 1631; works from 1689 for a century; changed in 1919; bats in 1959; put back in 1974 to 1976)",
+            "Builder's estimates: how much stood after the fire; the horses' getting out"
+          ]
+        },
+        {
+          "from": 1689,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "olinda-se",
+            "phase": "long"
+          },
+          "caption": "they're mending it, and it's going to take a hundred years. There's sugar everywhere again, so nobody's cross, and I've gone a bit fast",
+          "top_m": 22.9,
+          "sources": [
+            "https://pesquisaescolar.fundaj.gov.br/en/artigo/se-de-olinda-pernambuco/ (the mud church of 1537 to 1540; stone in 1584; horses kept in it in 1630; burned in 1631; works from 1689 for a century; changed in 1919; bats in 1959; put back in 1974 to 1976)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front, drawn as it is today"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "olinda-se",
+            "phase": "points"
+          },
+          "caption": "somebody saw a picture of a church in France",
+          "top_m": 27.0,
+          "sources": [
+            "https://pesquisaescolar.fundaj.gov.br/en/artigo/se-de-olinda-pernambuco/ (the mud church of 1537 to 1540; stone in 1584; horses kept in it in 1630; burned in 1631; works from 1689 for a century; changed in 1919; bats in 1959; put back in 1974 to 1976)",
+            "Builder's estimates: the look of the pointed front, the one tall middle and the spires"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "olinda-se",
+            "phase": "back"
+          },
+          "caption": "there were bats in it by the end. So they took all the points off and now it looks like it did before anybody had ideas. There are giants outside. They're paper, with somebody's legs coming out",
+          "top_m": 22.9,
+          "sources": [
+            "https://pesquisaescolar.fundaj.gov.br/en/artigo/se-de-olinda-pernambuco/ (the mud church of 1537 to 1540; stone in 1584; horses kept in it in 1630; burned in 1631; works from 1689 for a century; changed in 1919; bats in 1959; put back in 1974 to 1976)",
+            "https://whc.unesco.org/en/list/189",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and colours; the carnival giants"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elevador-lacerda",
+      "outside_city": true,
+      "rank": 1933,
+      "group": "elevador-lacerda",
+      "name": "Lacerda Elevator, Salvador",
+      "category": "Engineering",
+      "anchor": [
+        -12.974227,
+        -38.51322
+      ],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [
+          126,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1873,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elevador-lacerda",
+            "phase": "water"
+          },
+          "caption": "the shops are at the bottom and the churches are at the top, and there's a cliff in the middle. So they've built a lift, and it works by water. It's the tallest one there is, they say. People used to get carried up in chairs, by other people",
+          "top_m": 67.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lacerda_Elevator (built from 1869 to 1873; hydraulic; electric in 1906; Art Deco in 1930; 72 m high, two towers; thirty seconds)",
+            "Builder's estimates: the first tower's look and height; the cliff's shape; the chairs"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elevador-lacerda",
+            "phase": "now"
+          },
+          "caption": "they've made it smooth, and it's got a second tower to stand on. It takes thirty seconds and it costs less than a sweet. I raced it. I won going down",
+          "top_m": 75.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lacerda_Elevator (built from 1869 to 1873; hydraulic; electric in 1906; Art Deco in 1930; 72 m high, two towers; thirty seconds)",
+            "https://whc.unesco.org/en/list/309",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows and the crown; the cliff's shape; where the bridge lands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "congonhas-bom-jesus",
+      "outside_city": true,
+      "rank": 1934,
+      "group": "congonhas-bom-jesus",
+      "name": "Bom Jesus, Congonhas",
+      "category": "Religious buildings",
+      "anchor": [
+        -20.508094,
+        -43.860738
+      ],
+      "yaw_deg": 184,
+      "footprint": {
+        "rect": [
+          226,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1771,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "congonhas-bom-jesus",
+            "phase": "promise"
+          },
+          "caption": "a man was very ill and he promised a church if he got better. He got better. So then he had to go round and ask everybody for the money, for the rest of his life",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanctuary_of_Bom_Jesus_de_Matosinhos (Feliciano Mendes's illness and promise of 1757; services by 1765)",
+            "Builder's estimates: the year; the heights; what stood outside before the yard"
+          ]
+        },
+        {
+          "from": 1805,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "congonhas-bom-jesus",
+            "phase": "prophets"
+          },
+          "caption": "there are twelve stone people on the wall, and they've all got something to say. One's brought a lion and one's brought a whale. The man who made them couldn't walk any more, so somebody carried him up here every day",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanctuary_of_Bom_Jesus_de_Matosinhos (Feliciano Mendes's illness and promise of 1757; services by 1765)",
+            "https://bahia.ws/en/santuario-de-bom-jesus-de-matozinhos-mg/ (the twelve prophets of 1800 to 1805; six chapels with seven scenes and 66 cedar figures of 1796 to 1799; work went on until late in the 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the places of the twelve, from the map; which is which; the lion and the whale, which are too small to see here; the carrying is an old story"
+          ]
+        },
+        {
+          "from": 1875,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "congonhas-bom-jesus",
+            "phase": "chapels"
+          },
+          "caption": "they've finished the little houses on the hill. If you look in the window there's a room full of wooden people, and they're as big as real ones, and they're all in the middle of something horrible. I went in one and nobody moved",
+          "top_m": 24.4,
+          "sources": [
+            "https://bahia.ws/en/santuario-de-bom-jesus-de-matozinhos-mg/ (the twelve prophets of 1800 to 1805; six chapels with seven scenes and 66 cedar figures of 1796 to 1799; work went on until late in the 19th century)",
+            "https://en.wikipedia.org/wiki/Sanctuary_of_Bom_Jesus_de_Matosinhos (Feliciano Mendes's illness and promise of 1757; services by 1765)",
+            "https://whc.unesco.org/en/list/334",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the last chapel; how the six stand on the hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sao-luis-tiled-houses",
+      "outside_city": true,
+      "rank": 1935,
+      "group": "sao-luis-tiled-houses",
+      "name": "Tiled Street, São Luís",
+      "category": "streets, squares & districts",
+      "anchor": [
+        -2.528854,
+        -44.305178
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          72,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1790,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sao-luis-tiled-houses",
+            "phase": "lime"
+          },
+          "caption": "it's all cotton here now. It goes on the ships to England and comes back as shirts. The houses are painted white, and then it rains, and then they're green",
+          "top_m": 15.7,
+          "sources": [
+            "https://bahia.ws/en/historia-dos-azulejos-de-fachadas-de-sao-luis-do-maranhao/ (tiles on the fronts from the 1840s, from Lisbon and Porto; they keep the rain off; cotton and rice)",
+            "Builder's estimates: the year; the houses' number, heights and colours"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sao-luis-tiled-houses",
+            "phase": "tiles"
+          },
+          "caption": "they've put the bathroom on the outside. It's so the rain runs off, and it stays cool. The tiles come from Portugal, and nobody in Portugal had thought of it",
+          "top_m": 15.7,
+          "sources": [
+            "https://bahia.ws/en/historia-dos-azulejos-de-fachadas-de-sao-luis-do-maranhao/ (tiles on the fronts from the 1840s, from Lisbon and Porto; they keep the rain off; cotton and rice)",
+            "Builder's estimates: the patterns and colours; which house has which; the crates"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sao-luis-tiled-houses",
+            "phase": "falling"
+          },
+          "caption": "the cotton stopped, and nobody's had any money for ages. That's why it's all still here. But the tiles keep coming off, and people sell them to people",
+          "top_m": 15.7,
+          "sources": [
+            "https://bahia.ws/en/historia-dos-azulejos-de-fachadas-de-sao-luis-do-maranhao/ (tiles on the fronts from the 1840s, from Lisbon and Porto; they keep the rain off; cotton and rice)",
+            "Builder's estimates: the year; which roofs fell; the tiles' being sold"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sao-luis-tiled-houses",
+            "phase": "mended"
+          },
+          "caption": "they've mended them, and made new ones where there was a hole. I tried to find which are the new ones. They're the ones that don't taste of anything",
+          "top_m": 15.7,
+          "sources": [
+            "https://bahia.ws/en/historia-dos-azulejos-de-fachadas-de-sao-luis-do-maranhao/ (tiles on the fronts from the 1840s, from Lisbon and Porto; they keep the rain off; cotton and rice)",
+            "https://whc.unesco.org/en/list/821",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the patterns and colours; how much has been mended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diamantina-casa-da-gloria",
+      "outside_city": true,
+      "rank": 1936,
+      "group": "diamantina-casa-da-gloria",
+      "name": "Casa da Glória, Diamantina",
+      "category": "streets, squares & districts",
+      "anchor": [
+        -18.241124,
+        -43.598508
+      ],
+      "yaw_deg": 162,
+      "footprint": {
+        "rect": [
+          42,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1813,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "diamantina-casa-da-gloria",
+            "phase": "diamonds"
+          },
+          "caption": "there's diamonds in the river, and they all belong to the king. The man who lives here's in charge of checking. If you find one you've got to tell him. People have started having hollow heels",
+          "top_m": 11.4,
+          "sources": [
+            "https://visitediamantina.com.br (Casa da Glória: the old house of about 1775; diamond officials from 1813; the bishop from 1864; the nuns and their school from 1867; the covered bridge of 1878; geologists from 1979)",
+            "Builder's estimates: the house's look; the garden over the road; the heels"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "diamantina-casa-da-gloria",
+            "phase": "nuns"
+          },
+          "caption": "it's a school now, with nuns. They've got a house on each side of the road, so they've built a bridge with a roof on, and the girls go across, and nobody can see them. That's twelve they've let out today. I counted",
+          "top_m": 11.4,
+          "sources": [
+            "https://visitediamantina.com.br (Casa da Glória: the old house of about 1775; diamond officials from 1813; the bishop from 1864; the nuns and their school from 1867; the covered bridge of 1878; geologists from 1979)",
+            "Builder's estimates: the bridge's size; the lattice; the walk"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "diamantina-casa-da-gloria",
+            "phase": "stones"
+          },
+          "caption": "people who like rocks live in it now. They look at rocks all day and they've got rocks on the windowsills. It's still diamonds, really, but now they're only allowed to look",
+          "top_m": 11.4,
+          "sources": [
+            "https://visitediamantina.com.br (Casa da Glória: the old house of about 1775; diamond officials from 1813; the bishop from 1864; the nuns and their school from 1867; the covered bridge of 1878; geologists from 1979)",
+            "https://whc.unesco.org/en/list/890",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which of the houses it is on the map; the rocks outside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goias-cora-coralina",
+      "outside_city": true,
+      "rank": 1937,
+      "group": "goias-cora-coralina",
+      "name": "Cora Coralina's House, Goiás",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -15.932251,
+        -50.140219
+      ],
+      "yaw_deg": 1,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1782,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goias-cora-coralina",
+            "phase": "gold"
+          },
+          "caption": "there's gold in the river. You stand in it all day with a plate. The house is mud with white on, and if the river comes up they'll have to stand in it indoors",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Goiás,_Goiás (gold; the capital moved away in 1937; the flood at the end of 2001)",
+            "https://en.wikipedia.org/wiki/Cora_Coralina (1889 to 1985; the 18th-century house by the bridge on the Rio Vermelho; the sweets; the first book of June 1965, at 75)",
+            "Builder's estimates: the year; the rooms and windows; the bridge; the people panning"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goias-cora-coralina",
+            "phase": "sweets"
+          },
+          "caption": "the lady here makes sweets out of oranges, and she writes poems on the back of the shopping. Her first book's just come out. She's 75. I'm a fly, so I've got till Thursday",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cora_Coralina (1889 to 1985; the 18th-century house by the bridge on the Rio Vermelho; the sweets; the first book of June 1965, at 75)",
+            "Builder's estimates: what the sweets were of; the shopping; the sill"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "goias-cora-coralina",
+            "phase": "mended"
+          },
+          "caption": "on New Year's Eve the river came in and took a lot of the street away. The house stayed. They've dried it out and put everything back, and that's her at the window, but she's cardboard",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Goiás,_Goiás (gold; the capital moved away in 1937; the flood at the end of 2001)",
+            "https://en.wikipedia.org/wiki/Cora_Coralina (1889 to 1985; the 18th-century house by the bridge on the Rio Vermelho; the sweets; the first book of June 1965, at 75)",
+            "https://whc.unesco.org/en/list/993",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the water came; the figure at the window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sao-francisco-square",
+      "outside_city": true,
+      "rank": 1938,
+      "group": "sao-francisco-square",
+      "name": "São Francisco Square, São Cristóvão",
+      "category": "streets, squares & districts",
+      "anchor": [
+        -11.013705,
+        -37.205378
+      ],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [
+          174,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1607,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sao-francisco-square",
+            "phase": "ruled"
+          },
+          "caption": "Portugal's lost its king, so it's borrowing Spain's. In Spain there's a book that says how long a square's got to be. So somebody's come out here with string",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/São_Francisco_Square (73 by 51 m; the Spanish law on plazas; Portugal under Spain's king)",
+            "Builder's estimates: the year; the huts; the string"
+          ]
+        },
+        {
+          "from": 1693,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sao-francisco-square",
+            "phase": "friars"
+          },
+          "caption": "there are friars at the top end. They walk round and round inside, where there's a roof, because outside there's a sun. It's their square really. Everybody else has just got windows on it",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/São_Francisco_Square (73 by 51 m; the Spanish law on plazas; Portugal under Spain's king)",
+            "https://en.wikipedia.org/wiki/Church_and_Convent_of_Santa_Cruz (1693; the front faces south over the square, with an arcade, a choir floor and a gable; the bell tower on its right)",
+            "Builder's estimates: the houses round it, drawn as today; the heights"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sao-francisco-square",
+            "phase": "now"
+          },
+          "caption": "there isn't another one like it in Brazil, because the king got lost only once. It's still exactly as long as the book said. I walked it. It took all morning",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/São_Francisco_Square (73 by 51 m; the Spanish law on plazas; Portugal under Spain's king)",
+            "https://en.wikipedia.org/wiki/Church_and_Convent_of_Santa_Cruz (1693; the front faces south over the square, with an arcade, a choir floor and a gable; the bell tower on its right)",
+            "https://whc.unesco.org/en/list/1272",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' number and colours; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pampulha-sao-francisco",
+      "outside_city": true,
+      "rank": 1939,
+      "group": "pampulha-sao-francisco",
+      "name": "São Francisco, Pampulha",
+      "category": "Religious buildings",
+      "anchor": [
+        -19.858328,
+        -43.978993
+      ],
+      "yaw_deg": 205,
+      "footprint": {
+        "rect": [
+          64,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1943,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pampulha-sao-francisco",
+            "phase": "shut"
+          },
+          "caption": "it's a church, but it goes up and down. The bishop's come to look. He says it isn't a church, and there's a dog on the wall where there ought to be a wolf. So it's shut, and it's been shut since it was finished. The dog's fine",
+          "top_m": 17.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Francis_of_Assisi,_Pampulha (Oscar Niemeyer, 1943; the concrete waves; blue and white tiles; the archbishop wouldn't bless it for 14 years; the dog; blessed in April 1959)",
+            "Builder's estimates: the bar over the door; the live dog; the vaults' exact curve"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pampulha-sao-francisco",
+            "phase": "blessed"
+          },
+          "caption": "they got a new bishop. It took fourteen years, and nobody moved the dog",
+          "top_m": 17.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Francis_of_Assisi,_Pampulha (Oscar Niemeyer, 1943; the concrete waves; blue and white tiles; the archbishop wouldn't bless it for 14 years; the dog; blessed in April 1959)",
+            "https://whc.unesco.org/en/list/1493",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the vaults' exact curve; the picture, which is much finer; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cais-do-valongo",
+      "outside_city": true,
+      "rank": 1940,
+      "group": "cais-do-valongo",
+      "name": "Valongo Wharf, Rio de Janeiro",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -22.897161,
+        -43.187488
+      ],
+      "yaw_deg": 296,
+      "footprint": {
+        "rect": [
+          38,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cais-do-valongo",
+            "phase": "found"
+          },
+          "caption": "people were brought here from Africa in ships, and sold. Hundreds of thousands of them. Afterwards the stones got covered up, twice, so that nobody would have to look. Now they've been dug out, and people come and stand here, and they don't say much. I didn't land on it",
+          "top_m": 10.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Valongo_Wharf (1811; the ban of 1831; the wharf laid over it in 1843; buried in 1911; dug out in 2011)",
+            "https://whc.unesco.org/en/list/1548",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the outline of what's been dug out; where the two layers of stone show; the rail and the column's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teatro-amazonas",
+      "outside_city": true,
+      "rank": 1941,
+      "group": "teatro-amazonas",
+      "name": "Teatro Amazonas, Manaus",
+      "category": "performance & entertainment",
+      "anchor": [
+        -3.130269,
+        -60.023398
+      ],
+      "yaw_deg": 273,
+      "footprint": {
+        "rect": [
+          122,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1896,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "teatro-amazonas",
+            "phase": "pink"
+          },
+          "caption": "there's a tree here that bleeds rubber, and everybody in the world's just got a bicycle. So they've got so much money that they've bought an opera. The roof's from France and the stairs are from Italy, and there's a jungle at the end of the road. The jungle's louder",
+          "top_m": 41.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amazon_Theatre (begun in 1884; opened on 31 December 1896; 36,000 tiles on the dome; tiles from Alsace, steel from Glasgow, marble from Italy)",
+            "https://portalamazonia.com/cultura/as-cores-do-teatro-amazonas/ (pink at first; blue-grey from 1974 until the restoration of about 1990; pink again)",
+            "Builder's estimates: the statues and lamps; the order of the dome's colours; the heights"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "teatro-amazonas",
+            "phase": "grey"
+          },
+          "caption": "somebody took a vote and they decided it used to be grey",
+          "top_m": 41.8,
+          "sources": [
+            "https://portalamazonia.com/cultura/as-cores-do-teatro-amazonas/ (pink at first; blue-grey from 1974 until the restoration of about 1990; pink again)",
+            "Builder's estimates: the shade"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "teatro-amazonas",
+            "phase": "again"
+          },
+          "caption": "they scraped a bit off to see, and it was pink all along",
+          "top_m": 41.8,
+          "sources": [
+            "https://portalamazonia.com/cultura/as-cores-do-teatro-amazonas/ (pink at first; blue-grey from 1974 until the restoration of about 1990; pink again)",
+            "https://en.wikipedia.org/wiki/Amazon_Theatre (begun in 1884; opened on 31 December 1896; 36,000 tiles on the dome; tiles from Alsace, steel from Glasgow, marble from Italy)",
+            "https://whc.unesco.org/en/list/1774",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the statues and lamps; the order of the dome's colours; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sitio-burle-marx",
+      "outside_city": true,
+      "rank": 1942,
+      "group": "sitio-burle-marx",
+      "name": "Sítio Burle Marx, Rio de Janeiro",
+      "category": "parks & attractions",
+      "anchor": [
+        -23.023192,
+        -43.545124
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          100,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1681,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sitio-burle-marx",
+            "phase": "chapel"
+          },
+          "caption": "it's a chapel on a hill, and a lot of bushes",
+          "top_m": 10.7,
+          "sources": [
+            "https://diariodorio.com/variedades/2026/11/27/propriedade-do-arquiteto-burle-marx-no-rio-abriga-igreja-de-mais-de-300-anos-que-continua-sendo-utilizada.html (the chapel: 1681, in ruins by 1743, built again in 1791, mended after 1949)",
+            "Builder's estimates: its size and look, drawn as today; the bushes"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sitio-burle-marx",
+            "phase": "young"
+          },
+          "caption": "two brothers have bought it. One of them draws gardens, and he's run out of places to put his plants. They're only small. He says to come back",
+          "top_m": 10.7,
+          "sources": [
+            "https://diariodorio.com/historia-do-sitio-burle-marx-beleza-natural-na-zona-oeste/ (bought in 1949; Burle Marx lived there from 1973; given away in 1985; died in 1994)",
+            "https://diariodorio.com/variedades/2026/11/27/propriedade-do-arquiteto-burle-marx-no-rio-abriga-igreja-de-mais-de-300-anos-que-continua-sendo-utilizada.html (the chapel: 1681, in ruins by 1743, built again in 1791, mended after 1949)",
+            "Builder's estimates: the beds; the house, which has been changed since; how big the plants were"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sitio-burle-marx",
+            "phase": "full"
+          },
+          "caption": "I came back. There are three and a half thousand kinds. He goes out looking for them in a lorry, and when he plants them he does it in stripes and blobs, like paint. There are bits of old buildings standing in the pond. I've got a leaf",
+          "top_m": 15.8,
+          "sources": [
+            "https://diariodorio.com/historia-do-sitio-burle-marx-beleza-natural-na-zona-oeste/ (bought in 1949; Burle Marx lived there from 1973; given away in 1985; died in 1994)",
+            "https://whc.unesco.org/en/list/1620",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the beds' shapes and colours; the pond and its stones; the leaf"
+          ]
+        }
+      ]
     }
   ]
 }

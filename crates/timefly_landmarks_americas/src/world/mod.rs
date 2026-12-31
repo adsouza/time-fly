@@ -17,6 +17,7 @@ mod anahuac;
 mod andean;
 mod andes;
 mod antillas;
+mod brasil;
 mod caral;
 mod carib;
 mod historic;
@@ -39,6 +40,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| antillas::build(s, id))
         .or_else(|| carib::build(s, id))
         .or_else(|| andean::build(s, id))
+        .or_else(|| brasil::build(s, id))
         .or_else(|| historic::build(s, id))
 }
 

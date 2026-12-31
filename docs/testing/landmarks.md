@@ -852,6 +852,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1928 | San Francisco, Castro, -42.480126, -73.763829 | From 1929 a grey tin church with two points and a dome. From 1991 it's yellow and purple. |
 | 1929 | Sewell, -34.08346, -70.383488 | From 1929 coloured blocks up a snowy slope with stairs in the middle. At 1991 some are gone. From 2026 the rest have fresh paint. |
 | 1930 | Humberstone, -20.208426, -69.795436 | At 1900 and 1929 tin huts and white heaps in the desert. At 1950 a theatre and a square with trees. At 1974 to 1991 dead trees and holes in the roof. From 2026 green trees again. |
+| 1931 | São Francisco, Ouro Preto, -20.386859, -43.502779 | At 1776 low white walls and stones lying about. From 1820 a white church with two round bell towers and a grey carved front. |
+| 1932 | The Sé, Olinda, -8.013901, -34.849068 | At 1600 a white church with two towers, and at 1655 burnt walls. From 1728 it's white again. At 1929 to 1974 it has a grey pointed front. From 1991 it's white, with two paper giants outside. |
+| 1933 | Lacerda Elevator, Salvador, -12.974227, -38.51322 | At 1900 and 1929 one red brick tower with a bridge to the cliff. From 1950 a smooth pale one with two shafts. |
+| 1934 | Bom Jesus, Congonhas, -20.508094, -43.860738 | At 1776 a white church by itself. At 1820 and 1857 twelve stone prophets stand on its yard. From 1900 six little chapels go down the hill. |
+| 1935 | Tiled Street, São Luís, -2.528854, -44.305178 | At 1820 a white street. At 1857 to 1950 blue, green and yellow tiles. At 1974 and 1991 holes in the roofs and gaps in the tiles. From 2026 it's mended. |
+| 1936 | Casa da Glória, Diamantina, -18.241124, -43.598508 | At 1820 and 1857 one house, with a garden over the road. From 1900 two houses with a blue covered bridge between them. From 1991 there are rocks outside. |
+| 1937 | Cora Coralina's House, Goiás, -15.932251, -50.140219 | At 1820 to 1950 a low white house by a bridge, with people panning. At 1974 and 1991 sweets on the sill. From 2026 a figure at the window. |
+| 1938 | São Francisco Square, São Cristóvão, -11.013705, -37.205378 | At 1655 a square marked out with string, and huts. From 1728 a convent at the top and houses down both sides. |
+| 1939 | São Francisco, Pampulha, -19.858328, -43.978993 | At 1950 blue wavy vaults with a bar over the door. From 1974 the door is open. |
+| 1940 | Valongo Wharf, Rio de Janeiro, -22.897161, -43.187488 | No stop shows the wharf at work. From 2026 old paving in a pit with a rail round it, and a column. |
+| 1941 | Teatro Amazonas, Manaus, -3.130269, -60.023398 | At 1900 to 1950 pink, with a dome in green, yellow and blue. At 1974 it's grey. From 1991 it's pink again. |
+| 1942 | Sítio Burle Marx, Rio de Janeiro, -23.023192, -43.545124 | At 1728 to 1929 a white chapel and bushes. At 1950 and 1974 a house and small plants in blobs. From 1991 the beds are full, and there are stones in the pond. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

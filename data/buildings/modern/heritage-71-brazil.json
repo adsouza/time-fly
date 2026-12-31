@@ -1,0 +1,10 @@
+[{"id": "ouro-preto", "center": [-20.3861, -43.503], "half_width_m": 5000, "sheds": true, "models": ["ouro-preto-sao-francisco"]},
+ {"id": "salvador-old-town", "center": [-12.9742, -38.5131], "half_width_m": 5000, "sheds": true, "models": ["elevador-lacerda"]},
+ {"id": "congonhas", "center": [-20.508, -43.861], "half_width_m": 5000, "sheds": true, "models": ["congonhas-bom-jesus"]},
+ {"id": "sao-luis-old-town", "center": [-2.5287, -44.3056], "half_width_m": 5000, "sheds": true, "models": ["sao-luis-tiled-houses"]},
+ {"id": "diamantina", "center": [-18.2417, -43.599], "half_width_m": 5000, "sheds": true, "models": ["diamantina-casa-da-gloria"]},
+ {"id": "goias-velho", "center": [-15.9341, -50.141], "half_width_m": 5000, "sheds": true, "models": ["goias-cora-coralina"]},
+ {"id": "sao-cristovao", "center": [-11.0142, -37.206], "half_width_m": 5000, "sheds": true, "models": ["sao-francisco-square"]},
+ {"id": "rio-valongo", "center": [-22.8972, -43.1874], "half_width_m": 5000, "sheds": true, "models": ["cais-do-valongo"]},
+ {"id": "manaus-centre", "center": [-3.1303, -60.0234], "half_width_m": 5000, "sheds": true, "models": ["teatro-amazonas"]},
+ {"id": "sitio-burle-marx", "center": [-23.0225, -43.5461], "half_width_m": 5000, "sheds": true, "models": ["sitio-burle-marx"]}]
