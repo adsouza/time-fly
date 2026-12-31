@@ -402,39 +402,39 @@ pub enum LampStyle {
 /// The year (CE) from which a paved city's streets have kerbed pavements beside them: the
 /// raised, flagged footway of London's 1762 Paving Act and the Frangistan and American cities
 /// after it, general by the mid-1800s (Tony, 2026-12-18: "pavements from 1850").
-pub const SIDEWALKS_FROM_CE: f64 = 1850.0;
+pub const SIDEWALKS_FROM_CE: YearCe = YearCe(1850.0);
 /// The year (CE) from which kerbed city streets carry street lamps, and when tall cobra-head
 /// luminaires replace cast-iron post-top lanterns.
-pub const STREET_LAMPS_FROM_CE: f64 = 1850.0;
-pub const MODERN_LAMPS_FROM_CE: f64 = 1950.0;
+pub const STREET_LAMPS_FROM_CE: YearCe = YearCe(1850.0);
+pub const MODERN_LAMPS_FROM_CE: YearCe = YearCe(1950.0);
 /// The year (CE) from which paved city streets carry cast-iron manhole covers and kerb grates.
-pub const SEWERS_FROM_CE: f64 = 1855.0;
+pub const SEWERS_FROM_CE: YearCe = YearCe(1855.0);
 /// The year (CE) from which urban streets carry overhead telephone and power utility poles.
-pub const UTILITY_POLES_FROM_CE: f64 = 1880.0;
+pub const UTILITY_POLES_FROM_CE: YearCe = YearCe(1880.0);
 /// The year from which a city's busiest junctions have traffic signals: electric signals from
 /// Cleveland (1914) and Detroit (1920), Berlin's Potsdamer Platz tower (1924), London's first
 /// automatic signals (1927); the 1929 stop has them at main junctions.
-pub const SIGNALS_FROM_CE: f64 = 1920.0;
+pub const SIGNALS_FROM_CE: YearCe = YearCe(1920.0);
 /// The years from which a signalled junction's approaches have painted crossings: two lines
 /// (from the 1930s), then zebra bars (Britain's 1951 zebra, continental Frangistan and Asia
 /// after it; North America keeps the two lines).
-pub const LINES_FROM_CE: f64 = 1930.0;
-pub const ZEBRAS_FROM_CE: f64 = 1951.0;
+pub const LINES_FROM_CE: YearCe = YearCe(1930.0);
+pub const ZEBRAS_FROM_CE: YearCe = YearCe(1951.0);
 /// The year from which signal heads hang from mast arms over North American junctions and
 /// horizontal heads over Japan's ([`Mounting`]); posts at the corners before.
-pub const OVERHEAD_SIGNALS_FROM_CE: f64 = 1955.0;
+pub const OVERHEAD_SIGNALS_FROM_CE: YearCe = YearCe(1955.0);
 /// The years from which pedestrian curb ramps, detectable tactile warning pads, and traffic-
 /// calming curb bumpouts appear on urban streets.
-pub const CURB_RAMPS_FROM_CE: f64 = 1975.0;
-pub const TACTILE_PAVING_FROM_CE: f64 = 1990.0;
-pub const BUMPOUTS_FROM_CE: f64 = 1995.0;
+pub const CURB_RAMPS_FROM_CE: YearCe = YearCe(1975.0);
+pub const TACTILE_PAVING_FROM_CE: YearCe = YearCe(1990.0);
+pub const BUMPOUTS_FROM_CE: YearCe = YearCe(1995.0);
 /// The junctions an older stop's mapped streets signal: two of their streets at least this wide
 /// (m, the street packs' width by class: primary 9, secondary 8), by year
 /// ([`signal_width_m`]).
 const EARLY_SIGNAL_WIDTH_M: f64 = 9.0;
 const LATE_SIGNAL_WIDTH_M: f64 = 8.0;
 /// The year from which signals spread from the main avenues to the secondary streets.
-pub const SIGNALS_SPREAD_CE: f64 = 1945.0;
+pub const SIGNALS_SPREAD_CE: YearCe = YearCe(1945.0);
 
 /// Whether a paved city's streets have kerbed pavements in calendar `year`.
 pub fn sidewalks_in(year: YearCe) -> bool {

@@ -972,6 +972,9 @@ fn pixel_dither(xy: vec2<f32>) -> f32 {
     return fract(52.982919 * fract(dot(xy, vec2<f32>(0.06711056, 0.00583715))));
 }
 
+// The least of the horizon's light that a flying drop shows.
+const DROP_SKY: f32 = 0.7;
+
 // How much the bright lines of the net of light on a bed `depth_m` down cover at `bed_xz` (render
 // space).
 fn light_on_shoal(bed_xz: vec2<f32>, depth_m: f32, footprint: f32) -> f32 {
@@ -1329,6 +1332,10 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
     pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.9, foam);
     var color = apply_pbr_lighting(pbr_input);
+    if drop {
+        // A drop gathers the whole sky's light: in a cliff's shade it was black against a waterfall.
+        color = vec4<f32>(max(color.rgb, DROP_SKY * look.sky_horizon.rgb), color.a);
+    }
 
     // Schlick Fresnel toward the sky along the reflected ray (no foam reflection).
     let v = normalize(view.world_position - in.world_position.xyz);

@@ -94,6 +94,8 @@ pub enum Cue {
     BatSwish,
     /// A busy swimming pool: splashes, and children's cries (a loop).
     PoolCrowd,
+    /// Someone going into deep water off a board (synthesised: `tools/sounds/synth_cues.py`).
+    DiveSplash,
     /// A film song out of a minibus's loud speakers (a loop).
     FilmSong,
     /// An ambulance's siren (a loop).
@@ -147,7 +149,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 71] = [
+    pub const ALL: [Cue; 72] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -192,6 +194,7 @@ impl Cue {
         Cue::GloveCatch,
         Cue::BatSwish,
         Cue::PoolCrowd,
+        Cue::DiveSplash,
         Cue::FilmSong,
         Cue::Siren,
         Cue::CableCar,
@@ -353,6 +356,7 @@ impl Cue {
                 "people/glove_pop_3.ogg",
             ],
             Cue::GloveCatch => &["people/glove_catch_1.ogg", "people/glove_catch_2.ogg"],
+            Cue::DiveSplash => &["people/dive_splash_1.ogg", "people/dive_splash_2.ogg"],
             Cue::BatSwish => &["people/bat_swish_1.ogg", "people/bat_swish_2.ogg"],
             _ => &[],
         }
@@ -371,7 +375,7 @@ impl Cue {
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
-            Windmill | WindPump | Anvil | TennisHit | GlovePop => 90.0,
+            Windmill | WindPump | Anvil | TennisHit | GlovePop | DiveSplash => 90.0,
             WindTurbine => 350.0,
             Fumarole => 250.0,
             LavaLake => 500.0,
@@ -396,7 +400,7 @@ impl Cue {
     pub fn gap_s(self) -> f64 {
         match self {
             Cue::TennisHit | Cue::TennisBounce => 0.03,
-            Cue::GlovePop | Cue::GloveCatch | Cue::BatSwish => 0.03,
+            Cue::GlovePop | Cue::GloveCatch | Cue::BatSwish | Cue::DiveSplash => 0.03,
             _ => 0.6,
         }
     }

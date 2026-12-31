@@ -769,6 +769,22 @@
       "edits": "cut 0.16-0.50 s, slowed 8 %, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "people/dive_splash_1.ogg",
+      "title": "Dive into a pool (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: a slap, a gulp of air, spray and drops, head first."
+    },
+    {
+      "file": "people/dive_splash_2.ogg",
+      "title": "Dive into a pool (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: a slap, a gulp of air, spray and drops, in a ball."
+    },
+    {
       "file": "people/glove_catch_1.ogg",
       "title": "[ MPooman ] Baseball Glove Sounds (High Quality)",
       "author": "MPooman",

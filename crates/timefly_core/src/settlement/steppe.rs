@@ -38,9 +38,9 @@ pub const IZBA_FAMILY: &str = "russian-izba";
 pub const KHATA_FAMILY: &str = "east-slavic-khata";
 
 /// From 1900 (game years before present): corrugated and sheet iron on the roofs.
-pub const IRON_FROM: f64 = 126.0;
+pub const IRON_FROM: YearsBp = YearsBp(126.0);
 /// From 1960: a few houses and shops of concrete or brick under flat roofs.
-pub const CONCRETE_FROM: f64 = 66.0;
+pub const CONCRETE_FROM: YearsBp = YearsBp(66.0);
 
 /// The way of building where houses were built: log or whitewashed.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -167,8 +167,8 @@ impl Shares {
     /// The shares for a site of `tier` in `zone` at `age`.
     pub fn at(zone: Zone, tier: Tier, age: YearsBp) -> Shares {
         let town = tier >= Tier::MarketTown;
-        let t = ((IRON_FROM - age.0) / IRON_FROM).clamp(0.0, 1.0);
-        let iron = match (age.0 <= IRON_FROM, town) {
+        let t = ((IRON_FROM.0 - age.0) / IRON_FROM.0).clamp(0.0, 1.0);
+        let iron = match (age <= IRON_FROM, town) {
             (false, _) => 0.0,
             (true, false) => 0.15 + 0.55 * t,
             (true, true) => 0.4 + 0.45 * t,
@@ -177,7 +177,7 @@ impl Shares {
             (Zone::Izba, false) => 0.25,
             _ => 0.0,
         } * (1.0 - t);
-        let concrete = match (age.0 <= CONCRETE_FROM, town) {
+        let concrete = match (age <= CONCRETE_FROM, town) {
             (false, _) => 0.0,
             (true, false) => 0.03,
             (true, true) => 0.08,

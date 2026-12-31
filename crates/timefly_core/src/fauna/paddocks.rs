@@ -36,7 +36,7 @@ const EARTH_RADIUS_M: f64 = EARTH_RADIUS_KM * 1000.0;
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Herd {
-    pub since_ce: f64,
+    pub since_ce: YearCe,
     pub count: usize,
     /// Free text for reviewers.
     #[serde(default)]

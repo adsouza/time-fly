@@ -50,7 +50,7 @@ pub(super) fn paint(
     }
     let striped = tiles
         .source()
-        .is_some_and(|s| s.grid.spec.snapshot.date().0 >= STRIPED_FROM_CE);
+        .is_some_and(|s| s.grid.spec.snapshot.date() >= STRIPED_FROM_CE);
     golf.set(
         shown
             .iter()

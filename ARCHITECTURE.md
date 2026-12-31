@@ -1,5 +1,96 @@
 # Architecture
 
+The crates, and what each one uses. Blue crates run on the Bevy engine; green ones are pure code
+with no Bevy app or systems, which tests run without the engine; gray is data and tools. A solid
+arrow runs from a crate to one it uses. A direct use has no arrow where the arrows already lead
+there, or where `geom` and `texgen` say who uses them. Dotted arrows are data. Names drop the
+`timefly_` prefix. Update this diagram when a crate is added, moved or removed, or starts to use
+another.
+
+```mermaid
+flowchart TB
+    subgraph game["The game: crates on the Bevy engine"]
+        app["<b>timefly</b><br/>puts the plugins together; ships, moving animals, voxel rock"]
+        bench["<b>bench</b><br/>speed tests, offscreen captures"]
+        underwater["<b>underwater</b><br/>sea bed, wrecks, nymph mode"]
+        ui["<b>ui</b><br/>time slider, captions, readouts"]
+        plants["<b>plants</b><br/>trees, grass and crops near the fly"]
+        scene["<b>settlement_scene</b><br/>streams towns, crowds, open homes"]
+        shell["<b>shell</b><br/>globe, terrain, water, input, navigation, sound"]
+        materials["<b>materials</b><br/>shader materials"]
+    end
+
+    subgraph pure["Pure crates"]
+        wildlife["<b>wildlife</b><br/>animal models and where they stand"]
+        homes["<b>homes</b><br/>rooms behind open windows"]
+        worker["<b>worker</b><br/>web only: makes regions off the page"]
+        landmarks["<b>landmarks</b><br/>14 crates of builders on landmarks_kit"]
+        railways["<b>railways</b><br/>tracks, bridges, train motion"]
+        flow["<b>flow</b><br/>which region loads; each navigation step"]
+        settlement["<b>settlement</b><br/>buildings and roads, tile by tile"]
+        worldgen["<b>worldgen</b><br/>turns real data into a 300 km region"]
+    end
+
+    subgraph base["Foundations: use no other crate here"]
+        core["<b>core</b><br/>the world as functions of place and date: plates, sea level, rivers, plants, towns, culture, boats, flight"]
+        geom["<b>geom</b><br/>shared meshes, for every crate that builds models"]
+        texgen["<b>texgen</b><br/>texture pixels, for towns, homes and the shell"]
+        score["<b>score</b><br/>music and sampler"]
+    end
+
+    core ~~~ geom
+    core ~~~ texgen
+
+    subgraph data["Where the data comes from"]
+        sources["<b>Public datasets</b><br/>elevation, climate, plates, land use, maps"]
+        bake["<b>Bake tools, in Python</b><br/>tools/bake, tools/bakers"]
+        files["<b>Loaded as files</b><br/>globe, terrain, climate, streets, buildings, rail, large tables"]
+        tables["<b>Compiled in</b><br/>small tables in data/"]
+    end
+
+    app --> bench & underwater & ui
+    bench & underwater --> plants
+    underwater --> wildlife
+    ui & plants --> scene
+    scene --> shell
+    scene ---> homes
+    shell --> materials
+    shell ---> landmarks & railways & flow & settlement & worldgen & score
+    homes --> settlement
+    shell ~~~ worker
+    worker --> settlement & worldgen
+    wildlife & landmarks & railways & flow & settlement & worldgen --> core
+
+    sources -.-> bake
+    bake -.-> files & tables
+    files -.-> shell
+    tables -.-> core
+
+    classDef engine fill:#cfe3ff,stroke:#2f6fbf,color:#10233d
+    classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
+    classDef plain fill:#e6e6e6,stroke:#7a7a7a,color:#222222
+    class app,bench,underwater,ui,plants,scene,shell,materials engine
+    class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,core,geom,texgen,score clean
+    class sources,bake,files,tables plain
+```
+
+What happens when the fly goes down into a region, in the same colours:
+
+```mermaid
+flowchart LR
+    ask["<b>1. shell</b><br/>the fly descends; navigation asks for the region below"]
+    pick["<b>2. flow</b><br/>decides which region request wins"]
+    load["<b>3. shell</b><br/>loads that place's terrain, climate and land use"]
+    make["<b>4. core, worldgen</b><br/>trace the age's rivers, then make the ground"]
+    draw["<b>5. shell and the rest</b><br/>draw it as the cloud clears; stream towns and plants"]
+    ask --> pick --> load --> make --> draw
+
+    classDef engine fill:#cfe3ff,stroke:#2f6fbf,color:#10233d
+    classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
+    class ask,load,draw engine
+    class pick,make clean
+```
+
 This document is a map of the Time Fly codebase: what each part does, how data flows from the
 source datasets to the screen, and where to look when you need to change something. It describes
 the code as it is. The design intent and its history live in
@@ -341,7 +432,9 @@ reads one, through `deep_time::chronology_year` where the table writes BCE years
 numbers with no year zero. A date with a fraction of a year, such as a border change or the
 snapshot a region is built for, is a `deep_time::YearCe`, which `YearsBp::date` makes. In every
 crate the checker refuses bare `i32` and `f64` year fields and parameters, bare `f64` ages, hand
-rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`.
+rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`. A constant that
+says from or until when (`*_CE`, `*_FROM`, `*_SINCE`, `*_UNTIL`) has one of the three types too, so
+that 1667 CE and 157 years ago can't be taken for each other.
 
 Shared state has one writer each. A resource that a second file writes is listed in the checker's
 `WRITERS` with every file that writes it and the reason they may share it, or the check fails.

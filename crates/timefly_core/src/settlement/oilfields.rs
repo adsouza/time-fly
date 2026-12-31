@@ -15,7 +15,7 @@ use std::collections::HashSet;
 use std::sync::LazyLock;
 
 /// Default year an onshore field transitions from wooden derricks to steel pumpjacks.
-pub const DEFAULT_WOODEN_UNTIL: i32 = 1935;
+pub const DEFAULT_WOODEN_UNTIL: CalendarYear = CalendarYear(1935);
 
 /// One onshore oilfield entry in `data/industry/oilfields.json`.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -46,7 +46,7 @@ pub struct OilField {
 }
 
 fn default_wooden_until() -> i32 {
-    DEFAULT_WOODEN_UNTIL
+    DEFAULT_WOODEN_UNTIL.get()
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]

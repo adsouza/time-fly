@@ -446,7 +446,6 @@ LAYER_SEAMS = {
 # when you loosen one, lower its number. Move what the new part shares into a part below both.
 KNOT_LIMIT = 5
 KNOTS = {
-    "timefly/ships": 11,
     "timefly_core/culture": 20,
     "timefly_core/fauna": 7,
     "timefly_core/hydrology": 9,
@@ -473,7 +472,7 @@ WORKER_SHELL = {
 # formats ages and the launch flags parse raw input, so they may use bare numbers.
 RAW_AGES = re.compile(
     r"\b(?:age|years|age_years|age_bp|years_bp)\s*:\s*f64\b"
-    r"|\bPRESENT_YEAR_CE\s*-"
+    r"|\bPRESENT_YEAR_CE(?:\s+as\s+f64)?\s*-"
     r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
 )
 RAW_AGE_FILES = ("ui/", "args.rs")
@@ -486,17 +485,28 @@ RAW_AGE_FILES = ("ui/", "args.rs")
 RAW_YEARS = re.compile(
     r"\b[a-z_]*year[a-z_]*\s*:\s*(?:Option<\s*)?(?:&\s*)?i32\b"
     r"|calendar_year\(\)\s*\.\s*(?:floor|round|ceil|trunc)\(\)\s*as\s+i32"
-    r"|\bPRESENT_YEAR_CE\s*-"
+    r"|\bPRESENT_YEAR_CE(?:\s+as\s+f64)?\s*-"
     r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
 )
 # The geometry crate knows nothing of the core, so its people take a plain year.
-RAW_YEAR_FILES = ("deep_time.rs", "people/look.rs", "bathers/design.rs")
+RAW_YEAR_FILES = ("deep_time.rs", "people/baby.rs", "people/look.rs", "bathers/design.rs")
 
 # A date with a fraction is a `YearCe` (or a whole `CalendarYear`) in every crate, never a bare
 # scalar. Spans of years (`lead_years`, `step_years`) are plain numbers.
 RAW_DATES = re.compile(
     r"\b(?:[a-z_]+_)?(?:year|year_ce|date)\s*:\s*(?:Option<\s*)?(?:&\s*)?f(?:32|64)\b"
-    r"|\bmade_ce\s*:\s*i32\b"
+    r"|\b[a-z_]+_ce\s*:\s*(?:Option<\s*)?(?:&\s*)?(?:f32|f64|[iu](?:16|32|64))\b"
+)
+
+# A constant that says from or until when, in years CE (`*_CE`) or by its name (`*_FROM`, `*_SINCE`,
+# `*_UNTIL`), says which count it is in by its type: `YearCe`, `CalendarYear` or `YearsBp`. Two
+# `BRICK_FROM`s, one of them 1667 CE and the other 157 years ago, were both `f64` (review 5 §1). A
+# share or a distance under 100 is no date.
+RAW_DATE_CONSTS = re.compile(
+    r"\b(?:const|static)\s+(?:"
+    r"(?:\w+_)?CE(?:_\w+)?\s*:\s*[\[(&]*\s*(?:f32|f64|[iu](?:16|32|64))\b"
+    r"|(?:\w+_)?(?:FROM|SINCE|UNTIL)\s*:\s*(?:f64|i32|i64|u16)\s*=\s*-?\d[\d_]{2,}"
+    r")"
 )
 
 # A landmark's dates are its stages' and its site files' (`data/landmarks`), once. The models ask
@@ -1247,6 +1257,8 @@ def violations(
                     yield f"{relative}: `{raw.group()}` should be a YearsBp (or YearsBp::date)"
                 for raw in RAW_DATES.finditer(source):
                     yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
+                for raw in RAW_DATE_CONSTS.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearCe, CalendarYear or YearsBp"
                 for raw in RAW_YEARS.finditer(source):
                     # Sums with the present are already ages done by hand (above).
                     if RAW_AGES.fullmatch(raw.group()):
@@ -1607,12 +1619,14 @@ def check_negative_examples():
         (app / "src/data.rs").write_text("use crate::water::WaterScene;")
         (app / "src/dates.rs").write_text(
             "fn shown(age: f64, age_years: f64) -> f64 { "
-            "f64::from(PRESENT_YEAR_CE - 1500) + f64::from(PRESENT_YEAR_CE) - age_years }"
+            "f64::from(PRESENT_YEAR_CE - 1500) + f64::from(PRESENT_YEAR_CE) - age_years } "
+            "const BRICK_FROM: f64 = 157.0; const LAMPS_CE: [f64; 2] = [1950.0, 1990.0]; "
+            "const TILE_FROM: YearsBp = YearsBp(157.0); const FADE_FROM: f64 = 3.0;"
         )
         (core / "src/landmarks.rs").write_text(
             "pub struct Site { pub from_year: i32, until_year: Option<i32> } "
             "fn at(age: YearsBp, year_ce: f64, year: f64, made_ce: i32, lead_years: f64) -> i32 { let y = age.calendar_year().round() as i32; "
-            "f64::from(PRESENT_YEAR_CE) - 3.0; y } "
+            "f64::from(PRESENT_YEAR_CE) - 3.0; PRESENT_YEAR_CE as f64 - 3.0; y } "
             "#[cfg(test)] mod tests { fn t(year: i32) {} }"
         )
         (app / "src/railways.rs").write_text(
@@ -1783,6 +1797,8 @@ def check_negative_examples():
             "dates.rs: `age_years: f64` should be a YearsBp (or YearsBp::date)",
             "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or YearsBp::date)",
             "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `const BRICK_FROM: f64 = 157` should be a YearCe, CalendarYear or YearsBp",
+            "dates.rs: `const LAMPS_CE: [f64` should be a YearCe, CalendarYear or YearsBp",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "read.rs: std::fs::read_to_string (a read or download) needs an #[instrument]ed fn",
@@ -1817,6 +1833,7 @@ def check_negative_examples():
             "impure.rs logs in pure core (warn!); return data to the shell instead",
             "landmarks.rs: `year_ce: f64` should be a YearCe or CalendarYear",
             "landmarks.rs: `year: f64` should be a YearCe or CalendarYear",
+            "landmarks.rs: `PRESENT_YEAR_CE as f64 -` should be a YearsBp (or YearsBp::date)",
             "landmarks.rs: `made_ce: i32` should be a YearCe or CalendarYear",
             "mat.rs must use the application writer for Assets<TerrainMaterial>",
             "Tally is written by chairs.rs, tables.rs, tally.rs; leave it one writer, or list them in WRITERS with the reason",

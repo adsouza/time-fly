@@ -317,7 +317,7 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'stat
     if !(39.4..=41.1).contains(&lat) || !(115.4..=117.5).contains(&lon) {
         return None;
     }
-    if (super::territories::date(1937, 7, 29).0..super::territories::date(1945, 8, 15).0)
+    if (super::territories::date(1937, 7, 29)..super::territories::date(1945, 8, 15))
         .contains(&year)
     {
         return Some("Japanese occupation · Beiping");
@@ -467,7 +467,7 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
         } else {
             1860.0 + 297.0 / 366.0
         };
-        if year >= cession && year < super::territories::date(1997, 7, 1).0 {
+        if year >= cession && year < super::territories::date(1997, 7, 1) {
             let text = if (1941.0 + 358.0 / 365.0..1945.0 + 241.0 / 365.0).contains(&year) {
                 "Japanese occupation · Hong Kong"
             } else {

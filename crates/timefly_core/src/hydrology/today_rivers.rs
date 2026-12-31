@@ -42,12 +42,12 @@ pub fn today_rivers_json() -> &'static str {
 }
 
 /// The last age (years BP) whose eras burn the modern hybrid table ([`uses_hybrid`]).
-pub(super) const HYBRID_UNTIL_BP: f64 = 250.0;
+pub(super) const HYBRID_UNTIL_BP: YearsBp = YearsBp(250.0);
 
 /// Reuse surveyed geography through 250 years BP. Modern engineered
 /// diversions and reservoir rules keep their own present-day gate.
 pub(super) fn uses_hybrid(age: YearsBp) -> bool {
-    age.0 <= HYBRID_UNTIL_BP
+    age <= HYBRID_UNTIL_BP
 }
 
 /// The curated baseline's JSON: Natural Earth's courses, which every past course is fitted
@@ -366,7 +366,7 @@ pub fn hybrid_cut_at_lakes(json: &str) -> (String, usize) {
     let lattice = CubeLattice {
         n: super::params::HYDRO_RECENT_N,
     };
-    let first = YearsBp(HYBRID_UNTIL_BP).year();
+    let first = HYBRID_UNTIL_BP.year();
     let mut out = String::with_capacity(json.len());
     let mut cut = 0;
     for line in json.split_inclusive('\n') {

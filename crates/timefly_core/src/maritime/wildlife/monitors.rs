@@ -14,7 +14,7 @@ use crate::shore_walk::{Spot, drawn_spot, seek};
 use crate::terrain::{blended_height_m, drawn_ground_m};
 
 /// How long ago (years) the game first has today's monitors.
-const SINCE: f64 = 21_000.;
+const SINCE: YearsBp = YearsBp(21_000.);
 
 /// South, north, west and east (degrees).
 type Extent = [f64; 4];
@@ -73,7 +73,7 @@ pub(super) const BODY: Carriage = Carriage {
 };
 
 /// The monitor that lives at a place, and how much ground (m²) there is to each.
-fn at_home(YearsBp(age): YearsBp, lat: f64, lon: f64) -> Option<(Animal, f64)> {
+fn at_home(age: YearsBp, lat: f64, lon: f64) -> Option<(Animal, f64)> {
     let within = |[south, north, west, east]: &Extent| {
         (*south..=*north).contains(&lat) && (*west..=*east).contains(&lon)
     };

@@ -69,7 +69,7 @@ pub const CELL_M: f64 = 100.0;
 pub const MAX_CELLS: usize = 10_000;
 /// Footprints are laid before this year (CE); the modern stops will take theirs from GHSL's
 /// built-up surface (plan step 7), and until then keep the land use HYDE gives them.
-pub const FOOTPRINTS_UNTIL_CE: f64 = crate::landuse::BUILT_HELD_UNTIL_CE;
+pub const FOOTPRINTS_UNTIL_CE: YearCe = crate::landuse::BUILT_HELD_UNTIL_CE;
 /// A cell is water where the drawn surface stands this far (m) over the ground.
 const WET_M: f32 = 0.05;
 /// Ground steeper than this takes houses only at a cost.
@@ -1059,7 +1059,7 @@ fn historical_core(
         years: [i32; 2],
         ring: Vec<(f64, f64)>,
     }
-    type DatedCore = (String, std::ops::Range<f64>, SphericalPolygon);
+    type DatedCore = (String, std::ops::Range<YearCe>, SphericalPolygon);
     static CORES: std::sync::LazyLock<Vec<DatedCore>> = std::sync::LazyLock::new(|| {
         let cores: Vec<Core> = serde_json::from_str(include_str!(
             "../../../../../data/culture/cities/historical_cores.json"
@@ -1070,7 +1070,7 @@ fn historical_core(
             .map(|c| {
                 (
                     c.city,
-                    f64::from(c.years[0])..f64::from(c.years[1]),
+                    YearCe::year(c.years[0])..YearCe::year(c.years[1]),
                     SphericalPolygon::new(&c.ring).expect("historical city ring"),
                 )
             })
@@ -1119,7 +1119,7 @@ pub fn footprint_of(
         .occupation
         .as_ref()
         .and_then(|o| o.secondary_centre.as_ref())
-        .filter(|core| age.date() >= f64::from(core.from))
+        .filter(|core| age.date() >= core.from)
         .and_then(|core| frame.dir_to_local(geo_to_render(latlon_to_geo(core.at[0], core.at[1]))));
     let reach_m = secondary.map_or(reach_m, |(x, z)| reach_m.max(x.hypot(z) + radius_m));
     let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4)

@@ -35,9 +35,9 @@ pub struct HistoricalLake {
     pub source: String,
     pub level_m: f32,
     /// Inclusive start year (CE); `None` means present from the last glacial maximum.
-    pub from_ce: Option<i32>,
+    pub from_ce: Option<CalendarYear>,
     /// Exclusive end year (CE): water for `year < until_ce`, dry land from `until_ce` on.
-    pub until_ce: i32,
+    pub until_ce: CalendarYear,
     /// Whether ground higher than the shore comes down to it over [`SHORE_BLEND_M`]: for a lake
     /// at the foot of hills that the drawn ground smooths out over it.
     #[serde(default)]
@@ -76,8 +76,7 @@ struct Table {
 
 impl HistoricalLake {
     fn active_in(&self, year: CalendarYear) -> bool {
-        let y = year.get();
-        self.from_ce.is_none_or(|f| y >= f) && y < self.until_ce
+        self.from_ce.is_none_or(|f| year >= f) && year < self.until_ce
     }
 
     fn eval(&self, lat: f64, lon: f64) -> Option<Sample> {

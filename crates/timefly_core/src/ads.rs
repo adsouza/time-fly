@@ -504,7 +504,7 @@ impl Ad {
     /// Whether its firm belongs to a time: it wasn't there yet in 1900, or has closed since.
     fn dated(&self) -> bool {
         self.shop()
-            .is_none_or(|(_, s)| s.from_ce > 1900.0 || s.until_ce.is_finite())
+            .is_none_or(|(_, s)| s.from_ce > 1900.0 || s.until_ce.0.is_finite())
     }
 }
 

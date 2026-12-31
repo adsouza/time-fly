@@ -31,7 +31,7 @@ pub const LEAD_YEARS: f64 = 100.0;
 /// ...from this many people.
 pub const LEAD_FLOOR_PEOPLE: f64 = 2_000.0;
 /// A city whose last record is from this year (CE) or later holds to the present.
-pub const LIVING_FROM_YEAR: f64 = 1900.0;
+pub const LIVING_FROM_YEAR: YearCe = YearCe(1900.0);
 
 /// A historically bounded occupation. Within it a documented town can have a footprint
 /// below the general population threshold. The end year is exclusive.
@@ -66,7 +66,7 @@ pub struct SecondaryCentre {
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 struct FormerName {
     name: String,
-    until: f64,
+    until: YearCe,
 }
 
 /// An earlier representative centre in a continuous metropolitan population series.
@@ -380,7 +380,7 @@ impl Entry<'_> {
         };
         if names
             .iter()
-            .any(|n| n.name.trim().is_empty() || !n.until.is_finite())
+            .any(|n| n.name.trim().is_empty() || !n.until.0.is_finite())
             || names.windows(2).any(|w| w[0].until >= w[1].until)
         {
             return Err(self.refuse("invalid name history"));

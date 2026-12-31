@@ -30,7 +30,7 @@ const WIDE: u32 = 128;
 const HIGH: u32 = 96;
 
 /// From when on sets are flat and wide.
-pub const FLAT_FROM_CE: f64 = 2008.0;
+pub const FLAT_FROM_CE: YearCe = YearCe(2008.0);
 
 /// What a set shows.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -75,7 +75,7 @@ impl Programme {
     ];
 
     /// What a set of `year` shows.
-    pub fn of(YearCe(year): YearCe, dice: &mut Dice) -> Self {
+    pub fn of(year: YearCe, dice: &mut Dice) -> Self {
         match year {
             y if y < 1965.0 => Programme::News,
             y if y < 1985.0 => Programme::Pong,

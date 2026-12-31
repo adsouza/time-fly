@@ -269,8 +269,8 @@ const LOOKS: &[(&str, Mount, StreetPaint)] = &[
     ("Sierra Leone", Mount::Post, StreetPaint::Green),
 ];
 /// When white on green took over in North America, and when China set its two colours.
-const GREEN_FROM_CE: f64 = 1966.0;
-const CHINA_COLOURS_FROM_CE: f64 = 1999.0;
+const GREEN_FROM_CE: YearCe = YearCe(1966.0);
+const CHINA_COLOURS_FROM_CE: YearCe = YearCe(1999.0);
 
 fn street_look(place: &SignPlace, year: YearCe) -> (Mount, [StreetPaint; 2]) {
     let both = |mount, paint| (mount, [paint; 2]);

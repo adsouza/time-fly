@@ -2807,7 +2807,7 @@ pub(super) fn with_power<'a>(
     country: impl FnOnce() -> Option<&'a str>,
     area: Option<Area>,
     (lon, lat, year): (f64, f64, YearCe),
-    surveyed: impl FnOnce(f64) -> bool,
+    surveyed: impl FnOnce(YearCe) -> bool,
 ) -> Vec<String> {
     let labels = at_home(labels);
     if super::settler::says_who_holds(&labels) || labels.iter().any(|l| l.ends_with(" partition")) {
@@ -2833,7 +2833,7 @@ pub(super) fn with_power<'a>(
     let held = FIRM.contains(&country.unwrap_or_default())
         || labels.is_empty()
         || labels.iter().any(|l| colonial(l))
-        || surveyed(from.0);
+        || surveyed(from);
     if !held {
         return labels;
     }

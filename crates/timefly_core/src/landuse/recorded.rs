@@ -34,7 +34,7 @@ pub struct Clearing {
     /// `[west, south, east, north]` degrees.
     pub bbox: [f64; 4],
     /// `[start, end]` calendar years (CE, negative BCE): none cleared at the start, all by the end.
-    pub years: [f64; 2],
+    pub years: [YearCe; 2],
     pub pasture: f32,
     pub cropland: f32,
     pub sources: Vec<String>,
@@ -63,7 +63,7 @@ impl Clearing {
         } else if year >= b {
             1.0
         } else {
-            ((year.0 - a) / (b - a)) as f32
+            ((year - a) / (b - a)) as f32
         }
     }
 }

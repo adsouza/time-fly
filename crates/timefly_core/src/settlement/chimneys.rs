@@ -32,7 +32,7 @@ const TEMPERATE_LAT: [f64; 2] = [45.0, 52.0];
 
 /// From this year on flats and houses were built with heating of other kinds, and from the second
 /// the country's share is today's.
-const CENTRAL_HEATING_CE: [f64; 2] = [1950.0, 1990.0];
+const CENTRAL_HEATING_CE: [YearCe; 2] = [YearCe(1950.0), YearCe(1990.0)];
 
 const STREAM_HAS: u32 = 120;
 const STREAM_LIT: u32 = 121;
@@ -41,7 +41,7 @@ const STREAM_LIT: u32 = 121;
 #[derive(Copy, Clone, Debug, PartialEq)]
 struct Custom {
     /// The first of its ordinary houses had one in the first year, and almost all by the second.
-    spread_ce: [f64; 2],
+    spread_ce: [YearCe; 2],
     /// The share of its houses (0 to 1) that have one today.
     today: f64,
 }
@@ -50,7 +50,7 @@ struct Custom {
 fn custom(country: &str) -> Option<Custom> {
     let of = |from, to, today| {
         Some(Custom {
-            spread_ce: [from, to],
+            spread_ce: [YearCe(from), YearCe(to)],
             today,
         })
     };
@@ -77,6 +77,11 @@ fn custom(country: &str) -> Option<Custom> {
 fn smoothstep([from, to]: [f64; 2], x: f64) -> f64 {
     let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
+}
+
+/// How far a change that spread between two years had come by `year` (0 to 1).
+fn spread([from, to]: [YearCe; 2], year: YearCe) -> f64 {
+    smoothstep([from.0, to.0], year.0)
 }
 
 /// How the houses round a place are warmed in a year.
@@ -175,9 +180,9 @@ impl Winters {
             Climate::Temperate => smoothstep(TEMPERATE_LAT, self.lat.abs()),
             Climate::Warm => 0.0,
         };
-        let spread = smoothstep(custom.spread_ce, self.year.0);
-        let kept = 1.0 - (1.0 - custom.today) * smoothstep(CENTRAL_HEATING_CE, self.year.0);
-        cold * spread * kept
+        let taken_up = spread(custom.spread_ce, self.year);
+        let kept = 1.0 - (1.0 - custom.today) * spread(CENTRAL_HEATING_CE, self.year);
+        cold * taken_up * kept
     }
 
     /// Whether the house of `seed` has one.
@@ -190,7 +195,7 @@ impl Winters {
     pub fn smoke(&self, biome: Option<BiomeClass>, seed: u32) -> Smoke {
         use BiomeClass::*;
         // Food was cooked over the same fire until gas and electricity came.
-        let stoves = 1.0 - smoothstep(CENTRAL_HEATING_CE, self.year.0);
+        let stoves = 1.0 - spread(CENTRAL_HEATING_CE, self.year);
         let (cooks, warms) = (0.05 + 0.25 * stoves, 0.5 + 0.4 * stoves);
         let by_day = match biome {
             Some(IceCap | Tundra | Alpine) => warms,

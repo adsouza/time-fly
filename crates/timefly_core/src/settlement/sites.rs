@@ -9,7 +9,7 @@ use super::styles::{style_at, style_for_culture};
 use super::{
     Climate, DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Style, Tier,
 };
-use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
 use crate::landuse::{LandUseSample, scarce};
@@ -814,9 +814,8 @@ impl SiteScan {
         // ROOM_REACH_M (each decided crowding aside, as for crowding, so two neighbours agree
         // and their tracks keep to their own halves), and never nearer than a documented
         // site's edge.
-        let tracks = site.farming
-            && site.tier != Tier::Camp
-            && PRESENT_YEAR_CE as f64 - inputs.age().0 < TRACKS_UNTIL_CE;
+        let tracks =
+            site.farming && site.tier != Tier::Camp && inputs.age().date() < TRACKS_UNTIL_CE;
         let nearest_m = tracks.then(|| {
             self.placed
                 .iter()

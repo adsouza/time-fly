@@ -27,12 +27,12 @@ use crate::settlement::layout::OrientedRect;
 use crate::settlement::sites::seed_unit_at;
 
 /// The first year a city has public playgrounds.
-pub const PLAYGROUNDS_FROM_CE: f64 = 1890.0;
+pub const PLAYGROUNDS_FROM_CE: YearCe = YearCe(1890.0);
 /// The year painted steel and plastic replace timber.
-pub const PAINTED_FROM_CE: f64 = 1960.0;
+pub const PAINTED_FROM_CE: YearCe = YearCe(1960.0);
 /// The year playgrounds become a neighbourhood's ordinary furniture (after the Second World
 /// War's housing estates and the post-war park building), rather than a reformer's showpiece.
-pub const COMMON_FROM_CE: f64 = 1950.0;
+pub const COMMON_FROM_CE: YearCe = YearCe(1950.0);
 /// The share of a city's districts with a playground before [`COMMON_FROM_CE`] (New York had
 /// about 120 municipal playgrounds for seven million people in 1934, before Moses built hundreds
 /// more; school and settlement-house yards add to that) and after it (Berlin keeps about 1,850

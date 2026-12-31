@@ -1,7 +1,5 @@
-//! Small craft of boating places, harbour ferries and the American rivers' steamboats, modelled
-//! whole instead of from a [`super::kits`] kit: their hulls
-//! ([`Lines`]), the people who row them ([`Rower`]) and the parts a boat of one is drawn with
-//! ([`Craft`]). Local `+x` is ahead, `+y` up from the waterline, `+z` to starboard.
+//! What the craft modelled whole ([`super::fleet`]) are made of: their hulls ([`Lines`]), the people
+//! who row them ([`Limb`]) and the parts a boat of one is drawn with ([`Craft`]). Local `+x` is ahead, `+y` up from the waterline, `+z` to starboard.
 //!
 //! Each craft paints its parts by their vertices, so that it is one mesh to a [`Finish`]. A rower
 //! stands ([`RowerAt`]), and leans forward from the feet with each stroke, or sits facing astern and
@@ -9,7 +7,6 @@
 //! whose arms bend at the elbow to keep hold of it ([`Arm`]).
 
 use bevy::prelude::*;
-use timefly_core::maritime::Hull;
 use timefly_geom::people::Head;
 use timefly_geom::people::figure::{BONES, Bone, Elbow};
 use timefly_geom::{Builder, taper};
@@ -18,10 +15,6 @@ use super::KitHeights;
 use super::below::painted;
 use super::company::Company;
 use super::crew::{Dress, Hand, Part, Post};
-use super::steamboat::{self, Wheel};
-use super::{
-    double_ender, ferry, gondola, houseboat, passenger, rowboat, townboat, trajinera, vaporetto,
-};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,6 +59,13 @@ impl Finish {
     }
 }
 
+/// A paddle wheel, turning about its axle.
+pub struct Wheel {
+    pub mesh: Mesh,
+    /// The middle of its axle.
+    pub axles: Vec<Vec3>,
+}
+
 /// A craft's parts.
 pub struct Craft {
     pub body: Vec<(Finish, Mesh)>,
@@ -79,41 +79,6 @@ pub struct Craft {
     pub exhaust: Vec<Vec3>,
     /// Its paddle wheels, where they turn in sight.
     pub wheels: Option<Wheel>,
-}
-
-/// The craft of `type_id` with this hull; `None` for a type drawn another way.
-pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
-    gondola::craft(type_id, hull)
-        .or_else(|| vaporetto::craft(type_id, hull))
-        .or_else(|| rowboat::craft(type_id, hull))
-        .or_else(|| townboat::craft(type_id, hull))
-        .or_else(|| trajinera::craft(type_id, hull))
-        .or_else(|| houseboat::craft(type_id, hull))
-        .or_else(|| ferry::craft(type_id, hull))
-        .or_else(|| double_ender::craft(type_id, hull))
-        .or_else(|| passenger::craft(type_id, hull))
-        .or_else(|| steamboat::craft(type_id, hull))
-}
-
-/// Whether [`craft`] has a model for `type_id`.
-pub fn is_craft(type_id: &str) -> bool {
-    gondola::look(type_id).is_some()
-        || rowboat::look(type_id).is_some()
-        || townboat::kind(type_id).is_some()
-        || trajinera::kind(type_id).is_some()
-        || houseboat::kind(type_id).is_some()
-        || is_motor(type_id)
-}
-
-/// Whether an engine drives a craft of `type_id`.
-pub fn is_motor(type_id: &str) -> bool {
-    vaporetto::look(type_id).is_some()
-        || ferry::look(type_id).is_some()
-        || townboat::kind(type_id).is_some_and(townboat::Kind::is_motor)
-        || houseboat::kind(type_id) == Some(houseboat::Kind::Houseboat)
-        || double_ender::is_double_ended(type_id)
-        || passenger::look(type_id).is_some()
-        || steamboat::is_steamboat(type_id)
 }
 
 /// A craft's parts by their finish, while it is put together.
@@ -756,9 +721,11 @@ fn oar_mesh(wood: [u8; 3]) -> Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ships::fleet::{craft, is_craft};
     use crate::ships::meshes::triangle_count;
+    use crate::ships::{double_ender, steamboat};
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::maritime::shipped_table;
+    use timefly_core::maritime::{Hull, shipped_table};
     use timefly_geom::people::figure::ARM_M;
 
     fn crafts() -> impl Iterator<Item = (&'static str, Hull, Craft)> {
@@ -843,7 +810,7 @@ mod tests {
                 .find_map(|age| route.vessel(age))
                 .unwrap_or_else(|| panic!("{}: no boat", route.id));
             let v = &shipped_table().vessels[vessel];
-            let both = super::super::double_ender::is_double_ended(&v.type_id);
+            let both = double_ender::is_double_ended(&v.type_id);
             assert_eq!(both, route.double_ended, "{}: {}", route.id, v.id);
         }
     }

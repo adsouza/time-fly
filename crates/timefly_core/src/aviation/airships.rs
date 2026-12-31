@@ -230,8 +230,8 @@ pub struct Airship {
     pub name: String,
     pub class: AirshipClass,
     /// The first and last calendar years it flew.
-    from: i32,
-    until: i32,
+    from: CalendarYear,
+    until: CalendarYear,
     /// How high (m) it flies over the highest ground on its round.
     pub above_m: f64,
     /// Its speed over the ground (m/s).
@@ -471,7 +471,8 @@ mod tests {
     fn rounds_are_smooth_closed_and_flown_at_an_even_speed() {
         for ship in shipped() {
             let [lat, lon] = ship.round[0];
-            let rounds = at(lat, lon, ship.from.max(ship.until.min(2026)));
+            let year = ship.from.max(ship.until.min(CalendarYear::PRESENT));
+            let rounds = at(lat, lon, year.get());
             let r = rounds.iter().find(|r| r.ship.id == ship.id).unwrap();
             let length = r.length_m();
             assert!((4e3..260e3).contains(&length), "{} {length}", ship.id);

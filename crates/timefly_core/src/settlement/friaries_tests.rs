@@ -30,7 +30,7 @@ fn every_closure_rule_holds_for_some_friary() {
         assert!(
             houses
                 .iter()
-                .any(|h| h.country == *country && closed(h) == year(*end)),
+                .any(|h| h.country == *country && closed(h) == *end),
             "{rule:?}"
         );
     }

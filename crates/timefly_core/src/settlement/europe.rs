@@ -47,9 +47,9 @@ pub const TOWN_FAMILY: &str = "european-town";
 
 /// From this year the towns here build these houses; the medieval tradition's timber frame
 /// (`architecture::medieval_europe`) before it.
-pub const TOWN_HOUSES_FROM: f64 = 1501.0;
+pub const TOWN_HOUSES_FROM: YearCe = YearCe(1501.0);
 /// London's Rebuilding Act, after which its houses are brick, and Britain's towns follow.
-pub const BRICK_FROM: f64 = 1667.0;
+pub const BRICK_FROM: YearCe = YearCe(1667.0);
 
 /// The kind of house a town builds (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -83,7 +83,7 @@ fn settlers(lat: f64, lon: f64) -> bool {
 /// The kind of house towns built at (`lat`, `lon`) in degrees and `year`, or `None` outside
 /// Europe and its settlers' lands, before [`TOWN_HOUSES_FROM`] and in the present-day towns.
 pub fn kind_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
-    let metro = YearsBp(super::styles::METRO_FROM).date();
+    let metro = super::styles::METRO_FROM.date();
     if year < TOWN_HOUSES_FROM || year >= metro {
         return None;
     }
@@ -112,9 +112,9 @@ pub fn kind_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
         return Some(Canal);
     }
     let (from, kind) = if lat < 51.1 && lon < 6.4 {
-        (1600.0, Boulevard)
+        (YearCe(1600.0), Boulevard)
     } else {
-        (1680.0, Rendered)
+        (YearCe(1680.0), Rendered)
     };
     Some(if year < from { Jettied } else { kind })
 }
@@ -124,7 +124,7 @@ pub fn kind_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
 /// settlers' cities cleared theirs. The new blocks among them are [`TownHouses::look`]'s.
 /// Tony, 2026-12-23: "Berlin has a similar problem with all the buildings looking the same."
 pub fn kept_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
-    let metro = YearsBp(super::styles::METRO_FROM).date();
+    let metro = super::styles::METRO_FROM.date();
     if year < metro {
         return kind_at(lat, lon, year);
     }

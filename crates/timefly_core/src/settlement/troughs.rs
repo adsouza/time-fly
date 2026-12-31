@@ -16,7 +16,7 @@ use serde::Deserialize;
 use std::sync::LazyLock;
 
 /// The first calendar year without troughs on the streets: cars came in from then on.
-pub const STREET_TROUGHS_UNTIL_CE: f64 = 1900.0;
+pub const STREET_TROUGHS_UNTIL_CE: YearCe = YearCe(1900.0);
 
 /// What a trough is made of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize, serde::Serialize)]

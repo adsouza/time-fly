@@ -11,17 +11,17 @@
 //! polar ice, the Inuit's north, the Pacific's islands, New Zealand, Hawaii and Australia are told by
 //! their bounds. So are the parts of a country, or of South Asia, whose music differs.
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{GeoDir, geo_to_latlon};
 
 use super::languages::indigenous_americas;
 use super::recorded::shipped_cities;
 
 /// The first year in which each part of the world has its own music.
-const OWN_MUSIC_FROM: f64 = -3000.0;
+const OWN_MUSIC_FROM: YearCe = YearCe(-3000.0);
 /// How long ago the first people's music begins (years): the first *Homo sapiens*, at Jebel
 /// Irhoud, as `human_arrival.json` has Africa peopled.
-pub const FIRST_PEOPLE_YEARS: f64 = 315_000.0;
+pub const FIRST_PEOPLE_YEARS: YearsBp = YearsBp(315_000.0);
 
 /// A part of the world with a music of its own, or an age that has one everywhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -209,7 +209,7 @@ fn is_pacific(lat: f64, lon: f64) -> bool {
 
 /// The part of the world `geo` lies in at `age`.
 pub fn world_part(geo: GeoDir, age: YearsBp) -> WorldPart {
-    if age.0 > FIRST_PEOPLE_YEARS {
+    if age > FIRST_PEOPLE_YEARS {
         return WorldPart::Beasts;
     }
     if age.date() < OWN_MUSIC_FROM {

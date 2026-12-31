@@ -82,13 +82,19 @@ const SIMPLIFY_CELLS: f64 = 0.75;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WallRule {
     pub build: Build,
-    pub from: f64,
-    pub until: f64,
+    pub from: YearCe,
+    pub until: YearCe,
 }
 
 /// The wall `style` gave its towns, if any (module docs).
 pub fn wall_rule(style: Style) -> Option<WallRule> {
-    let rule = |build, from, until| Some(WallRule { build, from, until });
+    let rule = |build, from, until| {
+        Some(WallRule {
+            build,
+            from: YearCe(from),
+            until: YearCe(until),
+        })
+    };
     match style {
         Style::Wards => rule(Build::Rampart, -1000.0, 1960.0),
         Style::Medieval => rule(Build::PaleStone, 1000.0, 1800.0),
@@ -177,18 +183,14 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
                 return None;
             }
             let city = city_of(fp, year)?;
-            let latest_built = traced_matches(city)
-                .map(|(_, wall)| wall.built.as_f64())
-                .reduce(f64::max);
+            let latest_built = traced_matches(city).map(|(_, wall)| wall.built).max();
             if traced_matches(city).any(|(_, wall)| {
                 if city.occupation.as_ref().is_some_and(|o| o.wall.is_some()) {
                     // The archaeological course replaces the generated ring even before the
                     // Romans built it. After the medieval realignment the later rule takes over.
-                    wall.until.is_none_or(|end| year < end.as_f64())
+                    wall.until.is_none_or(|end| year < end)
                 } else {
-                    wall.stands(year)
-                        || (latest_built == Some(wall.built.as_f64())
-                            && year >= wall.built.as_f64())
+                    wall.stands(year) || (latest_built == Some(wall.built) && year >= wall.built)
                 }
             }) {
                 return None;
@@ -300,7 +302,7 @@ fn wall_of(
     rule: WallRule,
 ) -> Option<CityWall> {
     let year = grid.spec.snapshot.date();
-    let built = YearCe((year.0 - WALL_LAG_YEARS).max(rule.from).round());
+    let built = YearCe((year.0 - WALL_LAG_YEARS).max(rule.from.0).round());
     let people = city
         .people_in(built)
         .unwrap_or(0.0)
@@ -387,7 +389,7 @@ impl TracedWall {
 
     /// Whether it stands in calendar `year`.
     pub fn stands(&self, year: YearCe) -> bool {
-        year >= self.built.as_f64() && self.until.is_none_or(|u| year < u.as_f64())
+        year >= self.built && self.until.is_none_or(|u| year < u)
     }
 }
 

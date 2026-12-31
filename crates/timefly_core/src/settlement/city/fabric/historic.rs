@@ -2,13 +2,13 @@
 //! Ellipses cover the old centre only. The underlying city still controls occupancy,
 //! including the transition to satellite coverage. See historical_towns.json.
 use super::Style;
-use crate::deep_time::YearCe;
+use crate::deep_time::{CalendarYear, YearCe};
 
 struct Quarter {
     at: [f64; 2],
     // Angular semi-axes, latitude first.
     extent: [f64; 2],
-    from: i32,
+    from: CalendarYear,
     style: Style,
     family: &'static str,
 }
@@ -18,7 +18,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [35.6785, 10.101],
         extent: [0.005, 0.004],
-        from: 670,
+        from: CalendarYear(670),
         style: Style::Medina,
         family: "mediterranean-stone",
     },
@@ -26,7 +26,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [15.8775, 108.3286],
         extent: [0.0021, 0.005],
-        from: 1550,
+        from: CalendarYear(1550),
         style: Style::Kampong,
         family: "southeast-asian-town-ground",
     },
@@ -34,7 +34,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [19.893, 102.1374],
         extent: [0.003, 0.006],
-        from: 1353,
+        from: CalendarYear(1353),
         style: Style::Kampong,
         family: "southeast-asian-town",
     },
@@ -42,7 +42,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [27.672, 85.429],
         extent: [0.003, 0.005],
-        from: 1200,
+        from: CalendarYear(1200),
         style: Style::Grid,
         family: "chinese-earth-timber",
     },
@@ -50,7 +50,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [26.91265, 70.91265],
         extent: [0.002, 0.0023],
-        from: 1156,
+        from: CalendarYear(1156),
         style: Style::Packed,
         family: "mediterranean-stone",
     },
@@ -58,7 +58,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [37.2035, 112.178],
         extent: [0.0068, 0.008],
-        from: 1370,
+        from: CalendarYear(1370),
         style: Style::Wards,
         family: "chinese-earth-timber",
     },
@@ -66,7 +66,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [35.837, 129.222],
         extent: [0.004, 0.008],
-        from: 500,
+        from: CalendarYear(500),
         style: Style::Wards,
         family: "chinese-earth-timber",
     },
@@ -74,7 +74,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [30.13273, 9.49745],
         extent: [0.0025, 0.0027],
-        from: 1000,
+        from: CalendarYear(1000),
         style: Style::Packed,
         family: "near-east-mud-brick",
     },
@@ -82,7 +82,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [13.90527, -4.55537],
         extent: [0.0037, 0.004],
-        from: 1200,
+        from: CalendarYear(1200),
         style: Style::Tell,
         family: "near-east-mud-brick",
     },
@@ -90,7 +90,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [-6.162, 39.19],
         extent: [0.0036, 0.0032],
-        from: 1700,
+        from: CalendarYear(1700),
         style: Style::Medina,
         family: "mediterranean-stone",
     },
@@ -98,7 +98,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [9.3099, 42.1376],
         extent: [0.0035, 0.0045],
-        from: 1500,
+        from: CalendarYear(1500),
         style: Style::Medina,
         family: "mediterranean-stone",
     },
@@ -106,7 +106,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [-15.033, 40.736],
         extent: [0.003, 0.003],
-        from: 1550,
+        from: CalendarYear(1550),
         style: Style::Colonial,
         family: "mediterranean-stone",
     },
@@ -114,7 +114,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [16.026, -16.50485],
         extent: [0.008, 0.00145],
-        from: 1750,
+        from: CalendarYear(1750),
         style: Style::Colonial,
         family: "mediterranean-stone",
     },
@@ -122,7 +122,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [-13.2578, -72.2638],
         extent: [0.0017, 0.0018],
-        from: 1450,
+        from: CalendarYear(1450),
         style: Style::Grid,
         family: "american-adobe-stone",
     },
@@ -130,7 +130,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [34.0643, -4.9734],
         extent: [0.005, 0.007],
-        from: 789,
+        from: CalendarYear(789),
         style: Style::Medina,
         family: "mediterranean-stone",
     },
@@ -138,7 +138,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [-13.517, -71.978],
         extent: [0.004, 0.005],
-        from: 1540,
+        from: CalendarYear(1540),
         style: Style::Colonial,
         family: "mediterranean-stone",
     },
@@ -146,7 +146,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [-2.2689, 40.9019],
         extent: [0.0032, 0.0016],
-        from: 1350,
+        from: CalendarYear(1350),
         style: Style::Medina,
         family: "mediterranean-stone",
     },
@@ -154,7 +154,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [36.43885, -105.54478],
         extent: [0.0012, 0.0013],
-        from: 1300,
+        from: CalendarYear(1300),
         style: Style::Packed,
         family: "pueblo",
     },
@@ -162,7 +162,7 @@ const QUARTERS: &[Quarter] = &[
     Quarter {
         at: [34.89639, -107.582],
         extent: [0.0011, 0.0017],
-        from: 1150,
+        from: CalendarYear(1150),
         style: Style::Packed,
         family: "pueblo",
     },
@@ -171,7 +171,7 @@ const QUARTERS: &[Quarter] = &[
 pub(super) fn district(year: YearCe, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
     let q = QUARTERS.iter().find(|q| {
         let north = lat - q.at[0];
-        if north.abs() > q.extent[0] || year < f64::from(q.from) {
+        if north.abs() > q.extent[0] || year < q.from {
             return false;
         }
         let east = lon - q.at[1];
@@ -187,9 +187,9 @@ mod tests {
     fn traditional_fabric_stays_local_and_dated() {
         for q in QUARTERS {
             let [lat, lon] = q.at;
-            let year = f64::from(q.from);
-            assert_eq!(district(YearCe(year - 1.), lat, lon), None);
-            assert_eq!(district(YearCe(year), lat, lon), Some((q.style, q.family)));
+            let year = YearCe::from(q.from);
+            assert_eq!(district(year - 1., lat, lon), None);
+            assert_eq!(district(year, lat, lon), Some((q.style, q.family)));
             assert_eq!(district(YearCe(2026.), lat, lon), Some((q.style, q.family)));
             assert_eq!(district(YearCe(2026.), lat + q.extent[0] * 1.1, lon), None);
             assert_eq!(district(YearCe(2026.), lat, lon - q.extent[1] * 1.1), None);

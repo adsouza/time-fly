@@ -240,15 +240,16 @@ pub fn packed(colour: [f32; 3]) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deep_time::YearCe;
     use crate::landuse::crops::CROPS;
 
     fn at_once(a: &Area, b: &Area) -> bool {
         let apart = |a: [f64; 2], b: [f64; 2]| a[1] <= b[0] || b[1] <= a[0];
         let since = |a: &Area| {
-            let years = a.since.map(|y| YearsBp(y).date().0);
-            a.since_ce.or(years).unwrap_or(f64::NEG_INFINITY)
+            let years = a.since.map(|y| YearsBp(y).date());
+            a.since_ce.or(years).unwrap_or(YearCe::NEG_INFINITY)
         };
-        let until = |a: &Area| a.until_ce.unwrap_or(f64::INFINITY);
+        let until = |a: &Area| a.until_ce.unwrap_or(YearCe::INFINITY);
         !apart(a.lat, b.lat) && !apart(a.lon, b.lon) && since(a) <= until(b) && since(b) <= until(a)
     }
 

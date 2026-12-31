@@ -29,7 +29,7 @@ const DEGREE_M: f64 = std::f64::consts::PI * 6_371_000.0 / 180.0;
 
 /// The first year (CE) today's shopping streets stand for. New York drew its own in its zoning
 /// of 1961.
-const FROM_CE: f64 = 1961.0;
+const FROM_CE: YearCe = YearCe(1961.0);
 
 /// Whether the shops of `year` stood along today's shopping streets.
 pub fn covers(year: YearCe) -> bool {

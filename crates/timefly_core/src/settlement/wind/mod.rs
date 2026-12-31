@@ -26,9 +26,9 @@ const CELL_E5: i32 = 25_000;
 const CELLS_ROUND: i32 = 36_000_000 / CELL_E5;
 /// A turbine of no known date stands from this year on, and a windmill and a pump of none from
 /// the others.
-const TURBINES_FROM_CE: i32 = 2010;
-const MILLS_FROM_CE: i32 = 1820;
-const PUMPS_FROM_CE: i32 = 1920;
+const TURBINES_FROM_CE: CalendarYear = CalendarYear(2010);
+const MILLS_FROM_CE: CalendarYear = CalendarYear(1820);
+const PUMPS_FROM_CE: CalendarYear = CalendarYear(1920);
 const DEGREE_M: f64 = 111_195.0;
 
 /// A kind of traditional windmill.
@@ -164,7 +164,7 @@ impl Row {
             (0, Kind::Turbine | Kind::Lattice) => TURBINES_FROM_CE,
             (0, Kind::Mill(mill)) if mill.pumps() => PUMPS_FROM_CE,
             (0, _) => MILLS_FROM_CE,
-            (from, _) => from.into(),
+            (from, _) => CalendarYear(from.into()),
         };
         let year = year.get();
         year >= from && (self.until == 0 || year < i32::from(self.until))

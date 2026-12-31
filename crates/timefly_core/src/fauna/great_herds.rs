@@ -28,7 +28,7 @@ use crate::vegetation::place::survey_habitat;
 
 /// Where the great herds grazed from a year on: degrees south to north and west to east.
 struct Range {
-    since: f64,
+    since: YearCe,
     lat: [f64; 2],
     lon: [f64; 2],
 }
@@ -37,18 +37,18 @@ struct Range {
 /// prairie's own until 1820, then the longitude the Kansas settlements were pushing toward.
 const RANGES: [Range; 2] = [
     Range {
-        since: 1500.0,
+        since: YearCe(1500.0),
         lat: [31.0, 53.0],
         lon: [-111.0, -96.5],
     },
     Range {
-        since: 1830.0,
+        since: YearCe(1830.0),
         lat: [32.0, 53.0],
         lon: [-111.0, -98.0],
     },
 ];
 /// The southern herd was gone by 1875 and the northern by 1883; no herd is drawn from here on.
-const UNTIL: f64 = 1875.0;
+const UNTIL: YearCe = YearCe(1875.0);
 
 /// A cell of the lattice of herds (degrees of latitude and of longitude): some 22 km a side.
 const CELL: [f64; 2] = [0.2, 0.26];

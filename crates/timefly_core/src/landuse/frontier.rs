@@ -24,7 +24,7 @@
 //! (`settlement::farms`) ask [`settled`], which reads every area of the table, whatever its
 //! herds.
 
-use crate::deep_time::YearCe;
+use crate::deep_time::{CalendarYear, YearCe};
 use crate::table_read::ReadError;
 use std::sync::OnceLock;
 
@@ -42,20 +42,20 @@ pub struct Frontier {
     /// `[south, west, north, east]` degrees, as the contact table has them.
     pub boxes: Vec<[f64; 4]>,
     /// The first calendar year its land can carry the settlers' pasture.
-    pub until: f64,
+    pub until: CalendarYear,
 }
 
 #[derive(Deserialize)]
 struct Area {
     id: String,
     boxes: Vec<[f64; 4]>,
-    native_from: Option<i32>,
-    native_until: i32,
+    native_from: Option<CalendarYear>,
+    native_until: CalendarYear,
     herds: Option<bool>,
 }
 
 /// The first year of an area that names no `native_from` (the table's notes).
-const NATIVE_FROM: i32 = 1500;
+const NATIVE_FROM: CalendarYear = CalendarYear(1500);
 
 impl Area {
     fn contains(&self, lat: f64, lon: f64) -> bool {
@@ -94,8 +94,8 @@ pub fn settled(lat: f64, lon: f64, year: YearCe) -> bool {
             file.areas
         })
         .iter()
-        .find(|a| year >= f64::from(a.native_from.unwrap_or(NATIVE_FROM)) && a.contains(lat, lon))
-        .is_none_or(|a| year >= f64::from(a.native_until))
+        .find(|a| year >= a.native_from.unwrap_or(NATIVE_FROM) && a.contains(lat, lon))
+        .is_none_or(|a| year >= a.native_until)
 }
 
 /// The frontiers in `json` (the contact table's form), in table order.
@@ -108,7 +108,7 @@ pub fn parse(json: &str) -> Result<Vec<Frontier>, ReadError> {
         .map(|a| Frontier {
             id: a.id,
             boxes: a.boxes,
-            until: f64::from(a.native_until),
+            until: a.native_until,
         })
         .collect())
 }

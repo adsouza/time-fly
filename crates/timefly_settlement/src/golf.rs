@@ -6,6 +6,7 @@
 //! road.
 
 use std::sync::Arc;
+use timefly_core::deep_time::YearCe;
 
 use crate::prelude::*;
 use timefly_core::settlement::city::golf::{Course, Shape, Stroke};
@@ -24,7 +25,7 @@ pub const HOUSES_CLEAR_M: f64 = 25.0;
 /// Two flags stand at least this far (m) apart: a wide green is several strokes.
 const FLAG_APART_M: f64 = 30.0;
 /// Greens had no flags before the clubs of the mid 19th century marked their holes so.
-const FLAGS_FROM_CE: f64 = 1850.0;
+const FLAGS_FROM_CE: YearCe = YearCe(1850.0);
 
 /// Lays the `courses` that stand at the region's date into the tile `key`: its own strokes for the
 /// paint, and the ground every stroke in reach keeps clear.
@@ -53,7 +54,7 @@ pub fn lay(
             }
         }
     }
-    if survey.detail.street() && year.0 >= FLAGS_FROM_CE {
+    if survey.detail.street() && year >= FLAGS_FROM_CE {
         for at in holes(&own) {
             let y = drawn_ground_m(&source.grid, &source.settings, at.x, at.y, 0);
             survey.lay_street_piece(Piece::Flag {

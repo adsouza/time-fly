@@ -48,13 +48,13 @@ pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
     }
 }
 
-const MAY_14_1948: f64 = 1948. + 134. / 366.;
-const SEP_22_1948: f64 = 1948. + 265. / 366.;
-const NOV_3_1956: f64 = 1956. + 307. / 366.;
-const MAR_7_1957: f64 = 1957. + 65. / 365.;
-const JUN_6_1967: f64 = 1967. + 156. / 365.;
-const JUN_7_1967: f64 = 1967. + 157. / 365.;
-const JUN_10_1967: f64 = 1967. + 160. / 365.;
+const MAY_14_1948: YearCe = YearCe(1948. + 134. / 366.);
+const SEP_22_1948: YearCe = YearCe(1948. + 265. / 366.);
+const NOV_3_1956: YearCe = YearCe(1956. + 307. / 366.);
+const MAR_7_1957: YearCe = YearCe(1957. + 65. / 365.);
+const JUN_6_1967: YearCe = YearCe(1967. + 156. / 365.);
+const JUN_7_1967: YearCe = YearCe(1967. + 157. / 365.);
+const JUN_10_1967: YearCe = YearCe(1967. + 160. / 365.);
 
 fn localized(lang: &str, [en, ar, he]: [&'static str; 3]) -> &'static str {
     let base = lang.split('-').next().unwrap_or_default();

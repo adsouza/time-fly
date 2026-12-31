@@ -374,7 +374,7 @@ pub struct BazaarStreet {
     pub length_m: f64,
     pub width_m: f64,
     /// The calendar year the street and its colonnades were laid out (about).
-    pub from_ce: f64,
+    pub from_ce: YearCe,
 }
 
 /// Vijayanagar's four great bazaars: the Virupaksha bazaar, 750 m east from the temple's east
@@ -391,7 +391,7 @@ pub const BAZAAR_STREETS: [BazaarStreet; 4] = [
         bearing_deg: 100.5,
         length_m: 750.0,
         width_m: 30.0,
-        from_ce: 1336.0,
+        from_ce: YearCe(1336.0),
     },
     BazaarStreet {
         city: "Vijayanagar",
@@ -401,7 +401,7 @@ pub const BAZAAR_STREETS: [BazaarStreet; 4] = [
         bearing_deg: 90.0,
         length_m: 600.0,
         width_m: 34.0,
-        from_ce: 1515.0,
+        from_ce: YearCe(1515.0),
     },
     BazaarStreet {
         city: "Vijayanagar",
@@ -411,7 +411,7 @@ pub const BAZAAR_STREETS: [BazaarStreet; 4] = [
         bearing_deg: 355.3,
         length_m: 325.0,
         width_m: 25.0,
-        from_ce: 1534.0,
+        from_ce: YearCe(1534.0),
     },
     BazaarStreet {
         city: "Vijayanagar",
@@ -421,7 +421,7 @@ pub const BAZAAR_STREETS: [BazaarStreet; 4] = [
         bearing_deg: 106.2,
         length_m: 940.0,
         width_m: 30.0,
-        from_ce: 1513.0,
+        from_ce: YearCe(1513.0),
     },
 ];
 /// A bazaar pavilion's length along the street and its depth (m): a colonnaded hall of a few
@@ -443,7 +443,7 @@ pub fn city_bazaars(city: &str, year: YearCe) -> u8 {
     BAZAAR_STREETS
         .iter()
         .enumerate()
-        .filter(|(_, b)| b.city == city && b.from_ce <= year)
+        .filter(|(_, b)| b.city == city && year >= b.from_ce)
         .fold(0, |bits, (k, _)| bits | 1 << k)
 }
 

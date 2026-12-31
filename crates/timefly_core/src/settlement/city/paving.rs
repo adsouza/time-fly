@@ -96,7 +96,7 @@ pub struct Custom {
     pub walk: Walk,
     pub stone: Stone,
     /// The last year whose new streets were paved so.
-    pub kept_ce: f64,
+    pub kept_ce: YearCe,
     /// Whether its avenues have been relaid in concrete.
     pub relaid: bool,
 }
@@ -105,7 +105,7 @@ const fn old(walk: Walk, stone: Stone) -> Custom {
     Custom {
         walk,
         stone,
-        kept_ce: 1900.0,
+        kept_ce: YearCe(1900.0),
         relaid: false,
     }
 }
@@ -114,7 +114,7 @@ const fn young(walk: Walk, stone: Stone) -> Custom {
     Custom {
         walk,
         stone,
-        kept_ce: 1870.0,
+        kept_ce: YearCe(1870.0),
         relaid: true,
     }
 }
@@ -122,7 +122,7 @@ const fn young(walk: Walk, stone: Stone) -> Custom {
 /// A custom still followed until the middle of the twentieth century.
 const fn lasting(walk: Walk, stone: Stone) -> Custom {
     Custom {
-        kept_ce: 1950.0,
+        kept_ce: YearCe(1950.0),
         ..old(walk, stone)
     }
 }
@@ -152,7 +152,7 @@ impl Custom {
             }
             // Copacabana's waves of 1970, too, on the beach the city had grown out to.
             "Rio de Janeiro" if year >= 1905.0 => Custom {
-                kept_ce: 1970.0,
+                kept_ce: YearCe(1970.0),
                 ..lasting(Calcada, Setts)
             },
             "Hong Kong" | "Singapore" => young(Granite, Setts),
@@ -239,7 +239,7 @@ impl Paving {
             .filter(|c| c.centre.0.dot(centre.0) >= within)
             .filter_map(|c| {
                 let custom = Custom::of(&c.name, &c.country, year);
-                let at = YearCe(custom.kept_ce.min(year.0));
+                let at = custom.kept_ce.min(year);
                 let reach = old_reach_m(c.likely_people_in(at)?) / EARTH_RADIUS_M;
                 Some(OldGround {
                     centre: c.centre,
