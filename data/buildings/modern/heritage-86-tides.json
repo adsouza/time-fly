@@ -1,0 +1,8 @@
+[{"id": "iouik", "center": [19.88, -16.3], "half_width_m": 5000, "sheds": true, "models": ["banc-darguin-iouik"]},
+ {"id": "poilao", "center": [10.8647, -15.7267], "half_width_m": 5000, "sheds": true, "models": ["poilao-turtles"]},
+ {"id": "shekhertek", "center": [22.1177, 89.548], "half_width_m": 5000, "sheds": true, "models": ["shekhertek-temple"], "bare": true},
+ {"id": "netidhopani", "center": [21.92, 88.75], "half_width_m": 5000, "sheds": true, "models": ["netidhopani"]},
+ {"id": "tiaozini", "center": [32.76, 120.95], "half_width_m": 5000, "sheds": true, "models": ["tiaozini-birds"]},
+ {"id": "beolgyo", "center": [34.82, 127.4], "half_width_m": 5000, "sheds": true, "models": ["beolgyo-getbol"]},
+ {"id": "ichkeul", "center": [37.137, 9.69], "half_width_m": 5000, "sheds": true, "models": ["ichkeul"]},
+ {"id": "fadhloun", "center": [33.83, 10.95], "half_width_m": 5000, "sheds": true, "models": ["fadhloun-mosque"]}]

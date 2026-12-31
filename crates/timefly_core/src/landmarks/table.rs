@@ -146,6 +146,7 @@ use std::sync::LazyLock;
 /// Southern and eastern African wilds: 2283–2290.
 /// Reefs and islands of the west: 2291–2302.
 /// Reefs and islands of the east: 2303–2314.
+/// Coasts and wetlands: 2315–2322.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

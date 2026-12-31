@@ -36252,17 +36252,155 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-iouik": {
+      "first_pack": 5108,
+      "packs": 1,
+      "buildings": 19,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 17,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-poilao": {
+      "first_pack": 5109,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-shekhertek": {
+      "first_pack": 5110,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-netidhopani": {
+      "first_pack": 5110,
+      "packs": 1,
+      "buildings": 3,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tiaozini": {
+      "first_pack": 5111,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-beolgyo": {
+      "first_pack": 5112,
+      "packs": 1,
+      "buildings": 1681,
+      "heights": {
+        "reported": 0,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1661,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 37,
+        "conflicts": 2,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ichkeul": {
+      "first_pack": 5113,
+      "packs": 1,
+      "buildings": 595,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 591,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-fadhloun": {
+      "first_pack": 5114,
+      "packs": 2,
+      "buildings": 30713,
+      "heights": {
+        "reported": 116,
+        "floors": 45,
+        "open_buildings_2023": 30407,
+        "ghsl_2018": 230,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 51,
+        "conflicts": 24,
+        "fitted": 10,
+        "wings": 95
+      }
     }
   },
-  "buildings": 64013839,
-  "records": 65080863,
-  "bytes": 562916912,
+  "buildings": 64046857,
+  "records": 65113966,
+  "bytes": 563203093,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367975,
-    "conflicts": 129762,
-    "fitted": 98608,
-    "wings": 460611
+    "large": 368065,
+    "conflicts": 129788,
+    "fitted": 98618,
+    "wings": 460706
   }
 }

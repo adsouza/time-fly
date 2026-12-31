@@ -221877,6 +221877,664 @@
           ]
         }
       ]
+    },
+    {
+      "id": "banc-darguin-iouik",
+      "outside_city": true,
+      "rank": 2315,
+      "group": "banc-darguin-iouik",
+      "name": "Iouik, Banc d'Arguin",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        19.8778,
+        -16.3042
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "banc-darguin-iouik",
+            "phase": "quiet"
+          },
+          "caption": "the desert comes right down to the sea and puts its feet in. There are two million birds, and they've come from the top of the world, to stand in a puddle. It must be a very good puddle",
+          "top_m": 5.6,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the shore)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the sandbanks' shapes and each bird; the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "banc-darguin-iouik",
+            "phase": "nets"
+          },
+          "caption": "somebody hits the water with a stick, and the dolphins hear it, and they come and chase the fish in, and everybody has some. It isn't a trick. Nobody taught the dolphins. Nobody's sure who taught the people",
+          "top_m": 5.6,
+          "sources": [
+            "https://www.inter-reseaux.org/wp-content/uploads/pdf_Changement_Technique.pdf (nets carried on the shoulder, the mullet from October, the dolphins, the first boats from the Canaries bought at Iwik about 1900 for water and goods, and fishing from them since about 1970)",
+            "Builder's estimates: the year, the tents, and how many people hold the net; the dolphins came sometimes, not always"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "banc-darguin-iouik",
+            "phase": "boat"
+          },
+          "caption": "they've got a boat, from some people on an island. They don't fish out of it. They go and get a drink of water in it, because there isn't one here",
+          "top_m": 10.7,
+          "sources": [
+            "https://www.inter-reseaux.org/wp-content/uploads/pdf_Changement_Technique.pdf (nets carried on the shoulder, the mullet from October, the dolphins, the first boats from the Canaries bought at Iwik about 1900 for water and goods, and fishing from them since about 1970)",
+            "Builder's estimates: the boat's look and the barrels"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "banc-darguin-iouik",
+            "phase": "sails"
+          },
+          "caption": "you're only allowed in if you're a sailing boat. If you've got an engine you've got to stay out, because of the fish trying to sleep. So it's all sails, and it's very quiet, and I can hear myself",
+          "top_m": 12.3,
+          "sources": [
+            "https://www.inter-reseaux.org/wp-content/uploads/pdf_Changement_Technique.pdf (nets carried on the shoulder, the mullet from October, the dolphins, the first boats from the Canaries bought at Iwik about 1900 for water and goods, and fishing from them since about 1970)",
+            "https://www.arabnews.com/node/2650062/middle-east (Iwik, its sailing boats, and engines not allowed)",
+            "https://whc.unesco.org/en/list/506",
+            "Builder's estimates: the houses, and how many boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poilao-turtles",
+      "outside_city": true,
+      "rank": 2316,
+      "group": "poilao-turtles",
+      "name": "The Turtles of Poilão, Bijagós",
+      "category": "Natural landmarks",
+      "anchor": [
+        10.8724,
+        -15.7255
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          342,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "poilao-turtles",
+            "phase": "quiet"
+          },
+          "caption": "there's more turtle than beach. They come up when it's dark, and dig a hole, and put a hundred eggs in it, and have a cry, and go home. The island belongs to somebody, so nobody goes there. The turtles asked first",
+          "top_m": 35.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Poil%C3%A3o (43 ha, a sacred island, 7,400 nests counted in 2000 and 40,000 in 2014, and the park of 2000)",
+            "Copernicus Sentinel-2 pictures (the shore)",
+            "Builder's estimates: the turtles are drawn by day; each tree; the year"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "poilao-turtles",
+            "phase": "count"
+          },
+          "caption": "somebody's counting them. They've got to stay on the beach, and not go in the wood, because it's still private. They got to sixty thousand holes one year. I'd have lost my place",
+          "top_m": 35.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Poil%C3%A3o (43 ha, a sacred island, 7,400 nests counted in 2000 and 40,000 in 2014, and the park of 2000)",
+            "https://news.mongabay.com/2021/11/technology-and-tradition-team-up-to-watch-over-a-sacred-islands-sea-turtles/ (who may land, the camp behind the beach, the count since 2007, and 60,000 nests in 2020)",
+            "https://whc.unesco.org/en/list/1431",
+            "Builder's estimates: the camp's look, and the boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shekhertek-temple",
+      "outside_city": true,
+      "rank": 2317,
+      "group": "shekhertek-temple",
+      "name": "The Shekhertek Temple, Sundarbans",
+      "category": "Religious landmarks",
+      "anchor": [
+        22.117715,
+        89.548033
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "shekhertek-temple",
+            "phase": "quiet"
+          },
+          "caption": "the trees are all standing in the sea, on their fingertips. When the sea goes out they put up little chimneys to breathe with. There's a tiger. I counted, and there was only one, but it was in two places",
+          "top_m": 13.5,
+          "sources": [
+            "https://whc.unesco.org/en/list/798",
+            "Builder's estimates: the creek's shape, each tree and the tiger; the year"
+          ]
+        },
+        {
+          "from": 1610,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shekhertek-temple",
+            "phase": "temple"
+          },
+          "caption": "they've moved some of the trees, and put in a house for somebody who needs four doors. You come in a boat. You keep looking behind you",
+          "top_m": 13.5,
+          "sources": [
+            "https://www.thedailystar.net/supplements/28th-anniversary-supplements/deshi-first/news/finding-bangladesh-1705273 (the place, early 1600s, about 25 feet high)",
+            "https://www.tbsnews.net/bangladesh/sundarbans-tourism-centre-people-visit-medieval-temple-580218 (the temple, the path of 1.25 km and the watch tower)",
+            "Builder's estimates: the temple's look when it was new, the houses and the path; one page says 16th century"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shekhertek-temple",
+            "phase": "left"
+          },
+          "caption": "the people have gone, and the trees came back the same afternoon. One's sitting on the roof. The tiger uses the front door",
+          "top_m": 16.5,
+          "sources": [
+            "https://www.tbsnews.net/bangladesh/sundarbans-tourism-centre-people-visit-medieval-temple-580218 (the temple, the path of 1.25 km and the watch tower)",
+            "Builder's estimates: the year, and how much had fallen"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shekhertek-temple",
+            "phase": "walk"
+          },
+          "caption": "there's a path made on legs, so the people can go along the top and the tigers can go along underneath. There's a tower to look for tigers from. They'll be able to see who's in it",
+          "top_m": 16.5,
+          "sources": [
+            "https://www.tbsnews.net/bangladesh/sundarbans-tourism-centre-people-visit-medieval-temple-580218 (the temple, the path of 1.25 km and the watch tower)",
+            "https://www.thedailystar.net/supplements/28th-anniversary-supplements/deshi-first/news/finding-bangladesh-1705273 (the place, early 1600s, about 25 feet high)",
+            "Builder's estimates: the path is far longer, and comes from another side; the tower's shape and place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "netidhopani",
+      "outside_city": true,
+      "rank": 2318,
+      "group": "netidhopani",
+      "name": "Netidhopani, Sundarbans",
+      "category": "Religious landmarks",
+      "anchor": [
+        21.91947,
+        88.74786
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "netidhopani",
+            "phase": "quiet"
+          },
+          "caption": "there's a head going across the river, with ears on. The rest of it's underneath. It isn't in a hurry, and I don't think it's going to say excuse me",
+          "top_m": 13.5,
+          "sources": [
+            "https://whc.unesco.org/en/list/452",
+            "Builder's estimates: the bank's line, each tree and the tiger; the year"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "netidhopani",
+            "phase": "temple"
+          },
+          "caption": "a lady lives here who does the washing for the gods. That's what they say. A merchant's built her a temple, or somebody has. It's a good drying day",
+          "top_m": 18.4,
+          "sources": [
+            "https://tigertourismproject.blogspot.com/2015/06/4-netidhopani-netidhopani-is-located-at.html (the brick ruins, about 400 years old, the merchant's story, and the watch tower)",
+            "Builder's estimates: the temple's whole look, the houses and the year. The washerwoman and the merchant are from an old poem"
+          ]
+        },
+        {
+          "from": 1760,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "netidhopani",
+            "phase": "ruin"
+          },
+          "caption": "it's stopped being a house, and it's having a go at being a heap. The tiger's come to see how it's getting on",
+          "top_m": 14.0,
+          "sources": [
+            "https://tigertourismproject.blogspot.com/2015/06/4-netidhopani-netidhopani-is-located-at.html (the brick ruins, about 400 years old, the merchant's story, and the watch tower)",
+            "Builder's estimates: the year, and the ruin's shape"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "netidhopani",
+            "phase": "tower"
+          },
+          "caption": "there's a net round it, and the people are in the net, and the tiger's out here. They've dug a pond with nice water in, and it comes for a drink, and everybody has a look at everybody",
+          "top_m": 14.7,
+          "sources": [
+            "https://tigertourismproject.blogspot.com/2015/06/4-netidhopani-netidhopani-is-located-at.html (the brick ruins, about 400 years old, the merchant's story, and the watch tower)",
+            "https://whc.unesco.org/en/list/452",
+            "Builder's estimates: the tower's, the net's and the pond's place and look; the year is the tiger reserve's"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiaozini-birds",
+      "outside_city": true,
+      "rank": 2319,
+      "group": "tiaozini-birds",
+      "name": "The Birds of Tiaozini, Yellow Sea",
+      "category": "Natural landmarks",
+      "anchor": [
+        32.75006,
+        120.95128
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          462,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tiaozini-birds",
+            "phase": "quiet"
+          },
+          "caption": "it's the biggest bit of mud I've ever seen, and it's lunch. They're flying from Australia to Siberia, and this is the café. There's one with a spoon for a mouth. I'm not making it up. A spoon",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.people.cn/n3/2026/0420/c98649-20448423.html (the fishpond of 48 ha turned into a roost from 2020, 58,000 birds in a day, and the milu)",
+            "Builder's estimates: the gullies and each bird. The coast was further inland then: this mud is a good deal younger than the year here"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiaozini-birds",
+            "phase": "roost"
+          },
+          "caption": "somebody built a wall, and there wasn't anywhere to stand when the sea came in. So they've let some water out of a fishpond, and left it, and that was all they did. Fifty-eight thousand came on one day. They'd told each other",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.people.cn/n3/2026/0420/c98649-20448423.html (the fishpond of 48 ha turned into a roost from 2020, 58,000 birds in a day, and the milu)",
+            "https://www.frontiersin.org/articles/10.3389/fmars.2023.1147106/full (the sea wall and the making of land from 2010, and the roost)",
+            "https://whc.unesco.org/en/list/1606",
+            "Builder's estimates: the wall, the islands, the hut and the birds' places; the pond is a good deal bigger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beolgyo-getbol",
+      "outside_city": true,
+      "rank": 2320,
+      "group": "beolgyo-getbol",
+      "name": "The Mud Sleds, Boseong",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.8092,
+        127.4196
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "beolgyo-getbol",
+            "phase": "quiet"
+          },
+          "caption": "if you walk on it you go in, up to here. So everybody who lives here is either very light or already underneath. You can hear them popping",
+          "top_m": 25.1,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the shore)",
+            "https://whc.unesco.org/en/list/1591",
+            "Builder's estimates: the gullies, the reeds and each bird; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beolgyo-getbol",
+            "phase": "sleds"
+          },
+          "caption": "the ladies kneel on a plank with one leg, and push with the other, and off they go, right out to the edge, all in a row. It's for cockles. It's the fastest anybody's ever gone to the shops",
+          "top_m": 25.1,
+          "sources": [
+            "https://view.asiae.co.kr/en/article/2021122010163401876 (fishing on the mud, the plank boat, and the first book to describe it)",
+            "https://en.wikipedia.org/wiki/Mud_sledge (the Korean sleds, and the big comb for cockles)",
+            "Builder's estimates: the houses and the year; the first book about it is a hundred years later"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beolgyo-getbol",
+            "phase": "roofs"
+          },
+          "caption": "they've all got new roofs, blue ones. They've got the same planks",
+          "top_m": 25.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mud_sledge (the Korean sleds, and the big comb for cockles)",
+            "Builder's estimates: the year, the houses and the boats"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beolgyo-getbol",
+            "phase": "listed"
+          },
+          "caption": "somebody's come to say it's the best mud there is. They've built a path to stand on and look at it from. The ladies went past underneath, and waved, and they'd gone before the people had got their cameras out",
+          "top_m": 25.1,
+          "sources": [
+            "https://view.asiae.co.kr/en/article/2021122010163401876 (fishing on the mud, the plank boat, and the first book to describe it)",
+            "https://whc.unesco.org/en/list/1591",
+            "Builder's estimates: the path and the shelter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ichkeul",
+      "outside_city": true,
+      "rank": 2321,
+      "group": "ichkeul",
+      "name": "Lake Ichkeul",
+      "category": "Natural landmarks",
+      "anchor": [
+        37.13834,
+        9.69264
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ichkeul",
+            "phase": "quiet"
+          },
+          "caption": "there's one mountain and one lake and nothing else to look at, so they look at each other. In the winter it's rain, and in the summer the sea comes up the river and has a turn. The geese come for the bit in between",
+          "top_m": 58.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Ichkeul (the reserve of the Hafsids in the 13th century, the dams, and the danger list of 1996 to 2006)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the shore's and the hill's shapes, drawn smaller, and each bird; the year"
+          ]
+        },
+        {
+          "from": 1240,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ichkeul",
+            "phase": "hunt"
+          },
+          "caption": "the Sultan's keeping it for himself. He's brought a tent, and a cook, and a bird to catch the other birds with. There are some buffaloes. Nobody can think how they got here, and they aren't saying",
+          "top_m": 58.5,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/ichkeul-national-park/ (the buffaloes in 1240 and again from Italy in 1729, 511 m, the birds, the dams of 1983 and 1994, and the museum of 1989)",
+            "https://en.wikipedia.org/wiki/Lake_Ichkeul (the reserve of the Hafsids in the 13th century, the dams, and the danger list of 1996 to 2006)",
+            "Builder's estimates: the tents, the horses and who's there"
+          ]
+        },
+        {
+          "from": 1729,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ichkeul",
+            "phase": "buffalo"
+          },
+          "caption": "there are some new buffaloes, from Italy. They walked straight in up to their necks and that was that. One's got an egret on. It's a hat that eats",
+          "top_m": 58.5,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/ichkeul-national-park/ (the buffaloes in 1240 and again from Italy in 1729, 511 m, the birds, the dams of 1983 and 1994, and the museum of 1989)",
+            "Builder's estimates: how many, and where they stand"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ichkeul",
+            "phase": "museum"
+          },
+          "caption": "they've built a house on the hill, with a goose in it who doesn't move, so you can see what a goose is. There are eight thousand outside. They made some dams, and it all went salty for a bit, and the geese stopped coming. They've had some rain now",
+          "top_m": 58.5,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/ichkeul-national-park/ (the buffaloes in 1240 and again from Italy in 1729, 511 m, the birds, the dams of 1983 and 1994, and the museum of 1989)",
+            "https://en.wikipedia.org/wiki/Lake_Ichkeul (the reserve of the Hafsids in the 13th century, the dams, and the danger list of 1996 to 2006)",
+            "https://whc.unesco.org/en/list/8",
+            "Builder's estimates: the museum's shape and the hide; how many geese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fadhloun-mosque",
+      "outside_city": true,
+      "rank": 2322,
+      "group": "fadhloun-mosque",
+      "name": "The Fadhloun Mosque, Djerba",
+      "category": "Religious landmarks",
+      "anchor": [
+        33.82454,
+        10.95945
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          242,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "fadhloun-mosque",
+            "phase": "quiet"
+          },
+          "caption": "it's an island with olive trees. They're about as old as anybody. They've gone hollow, and they haven't noticed, and they still do olives",
+          "top_m": 5.5,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: each tree; the year"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fadhloun-mosque",
+            "phase": "mosque"
+          },
+          "caption": "it's for praying in, and there's a school, and somebody's making bread under the ground. It's got big white elbows all round, for if any pirates come and lean on it. The tower isn't for calling. It's for winking at the next one along",
+          "top_m": 12.5,
+          "sources": [
+            "https://mosqpedia.org/en/mosque/964 (14th century, the yard that collects rain, the buttresses, the squat tower for signals, the school, and the mill and bakery under the ground)",
+            "https://guide-voyage-tunisie.com/en/the-fadhloun-mosque (the plan, and the line of mosques near the coast)",
+            "Builder's estimates: each room's place and size, and the domes; the plan is simplified"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fadhloun-mosque",
+            "phase": "listed"
+          },
+          "caption": "they paint it white every year, and nobody ever takes any off, so it's got rounder and rounder. It's turning into an egg. It rained once, and it all ran down the yard into a hole, and they'd saved it",
+          "top_m": 12.5,
+          "sources": [
+            "https://mosqpedia.org/en/mosque/964 (14th century, the yard that collects rain, the buttresses, the squat tower for signals, the school, and the mill and bakery under the ground)",
+            "https://guide-voyage-tunisie.com/en/the-fadhloun-mosque (the plan, and the line of mosques near the coast)",
+            "https://whc.unesco.org/en/list/1640",
+            "Builder's estimates: the visitors and the board"
+          ]
+        }
+      ]
     }
   ]
 }

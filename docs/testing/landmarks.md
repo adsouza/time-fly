@@ -1080,6 +1080,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2312 | Vallée de Mai, -4.3317, 55.7401 | A valley of tall palms with a stream at every stop. At 1900 to 1950 two people at a table. From 1974 a path with people on it. |
 | 2313 | Sanganeb Lighthouse, 19.72339, 37.44233 | A shallow reef at every stop. At 1929 and 1950 a red tower of girders. From 1974 a white one. From 1991 boats. |
 | 2314 | The Dragon Trees, Socotra, 12.475, 54.02 | Flat-topped trees on pale stone at every stop. Up to 1991 two people by the middle one. At 2026 goats and a small fenced garden. |
+| 2315 | Iouik, Banc d'Arguin, 19.8778, -16.3042 | Sand, shallow water and small birds at every stop. From 1526 dark tents and people with a net in the water. At 1900 to 1974 one sailing boat. From 1991 many white sails and small square houses. |
+| 2316 | The Turtles of Poilão, Bijagós, 10.8724, -15.7255 | A wooded island with a wide beach full of turtles at every stop. At 2026 three small tents, a roof and a boat. |
+| 2317 | The Shekhertek Temple, Sundarbans, 22.117715, 89.548033 | Low trees and a brown creek at every stop. From 1655 a small red temple with a dome in a clearing. From 1776 trees all round it and one on top. At 2026 a raised path and a tower. |
+| 2318 | Netidhopani, Sundarbans, 21.91947, 88.74786 | Low trees and a brown river at every stop. From 1600 a tall red temple and huts. From 1776 a heap of bricks with a tree. From 1974 a tower, a pond, a fence of nets and a jetty. |
+| 2319 | The Birds of Tiaozini, Yellow Sea, 32.75006, 120.95128 | Grey mud with hundreds of small birds at every stop. At 2026 a wall with a road, and a pond with crowded islands. |
+| 2320 | The Mud Sleds, Boseong, 34.8092, 127.4196 | Mud, reeds and a green hill at every stop. From 1728 thatched houses and people on planks. From 1974 blue and red roofs and boats. At 2026 a wooden path with a shelter. |
+| 2321 | Lake Ichkeul, 37.13834, 9.69264 | A lake with ducks below a green and grey hill at every stop. From 1350 three tents, horses and buffaloes. From 1776 buffaloes only. From 1991 a stone building with a dome. |
+| 2322 | The Fadhloun Mosque, Djerba, 33.82454, 10.95945 | Olive trees on sandy soil at every stop. From 1350 a white mosque with buttresses and a short square tower in a walled yard. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
