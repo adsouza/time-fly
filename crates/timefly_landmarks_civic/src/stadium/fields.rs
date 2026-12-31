@@ -81,17 +81,57 @@ fn line(m: &mut Model, a: Vec2, b: Vec2, half: f32, y: f32) {
     );
 }
 
-/// The wicket's strip, the boundary rope inside the stands' front and the creases.
+/// The mown square and the pitch on it, the boundary rope inside the stands' front, the inner ring
+/// and the creases, by the Laws of Cricket.
 fn cricket(m: &mut Model, edge: &[Vec2], lod: Lod) {
     let n = edge.len();
-    patch(m, Vec2::ZERO, vec2(12., 3.7), SAND, PITCH_TOP_M);
-    if lod != Lod::Far {
-        for i in 0..n {
-            mark(m, edge[i] * 0.93, edge[(i + 1) % n] * 0.93);
+    patch(m, Vec2::ZERO, vec2(12.5, 11.), GRASS[1], PITCH_TOP_M);
+    patch(m, Vec2::ZERO, vec2(11.4, 1.525), SAND, PITCH_TOP_M + 0.03);
+    if lod == Lod::Far {
+        return;
+    }
+    for i in 0..n {
+        mark(m, edge[i] * 0.93, edge[(i + 1) % n] * 0.93);
+    }
+    // The inner ring: 30 yards about each middle stump, joined by straight sides.
+    let least = edge.iter().map(|p| p.length()).fold(f32::MAX, f32::min);
+    if least * 0.93 > STUMPS_M + INNER_RING_M {
+        for s in [-1., 1.] {
+            let end = vec2(s * STUMPS_M, 0.);
+            arc(m, end, INNER_RING_M, [-s * TAU / 4., s * TAU / 4.], s, 24);
+            mark(
+                m,
+                vec2(-STUMPS_M, s * INNER_RING_M),
+                vec2(STUMPS_M, s * INNER_RING_M),
+            );
         }
-        for x in [-10., 10.] {
-            mark(m, vec2(x, -2.), vec2(x, 2.));
+    }
+    if lod == Lod::Full {
+        for s in [-1., 1.] {
+            // The bowling crease, the popping crease before it and the return creases.
+            let mut crease = |a: Vec2, b: Vec2| line(m, a, b, 0.05, Y);
+            crease(vec2(s * STUMPS_M, -1.32), vec2(s * STUMPS_M, 1.32));
+            crease(vec2(s * 8.84, -1.83), vec2(s * 8.84, 1.83));
+            for z in [-1.32, 1.32] {
+                crease(vec2(s * 8.84, z), vec2(s * 11.28, z));
+            }
         }
+    }
+}
+
+/// From the middle of a cricket pitch to its stumps, and the inner ring's radius about them (m).
+const STUMPS_M: f32 = 10.06;
+const INNER_RING_M: f32 = 27.43;
+
+/// An arc of chalk about `centre` from bearing `from` to `to` (radians from the direction `s`
+/// along the ground's long axis), in `n` pieces.
+fn arc(m: &mut Model, centre: Vec2, radius: f32, [from, to]: [f32; 2], s: f32, n: usize) {
+    let p = |i: usize| {
+        let (sin, cos) = (from + (to - from) * i as f32 / n as f32).sin_cos();
+        centre + vec2(s * cos, sin) * radius
+    };
+    for i in 0..n {
+        mark(m, p(i), p(i + 1));
     }
 }
 
@@ -130,6 +170,9 @@ fn pitch(m: &mut Model, field: Field, inner: Vec2, lod: Lod) {
         if matches!(field, Soccer | Track | Gaelic) {
             penalty_area(m, s, x, lod);
         }
+        if matches!(field, Soccer | Track) {
+            goal_area(m, s, x, z, lod);
+        }
     }
     mark(m, vec2(0., -z), vec2(0., z));
     match field {
@@ -161,6 +204,27 @@ fn penalty_area(m: &mut Model, s: f32, x: f32, lod: Lod) {
         b.prism(post(-3.66), post(3.66), 0.14);
         for v in [-3.66, 3.66] {
             b.prism(post(v).with_y(Y), post(v), 0.14);
+        }
+    }
+}
+
+/// The rest of a soccer field's lines at end `s` of a pitch reaching `x` along and `z` across, by the
+/// Laws of the Game: the goal area, the penalty spot and its arc, and the corner arcs.
+fn goal_area(m: &mut Model, s: f32, x: f32, z: f32, lod: Lod) {
+    let u = s * (x - 5.5);
+    mark(m, vec2(u, -9.16), vec2(u, 9.16));
+    for v in [-9.16, 9.16] {
+        mark(m, vec2(u, v), vec2(s * x, v));
+    }
+    let spot = vec2(s * (x - 11.), 0.);
+    // The arc lies outside the penalty area, whose line is 5.5 m beyond the spot.
+    let half = (5.5f32 / 9.15).acos();
+    arc(m, spot, 9.15, [-half, half], -s, 6);
+    if lod == Lod::Full {
+        patch(m, spot, Vec2::splat(0.2), CHALK, Y);
+        for v in [-1., 1.] {
+            let q = v * TAU / 4.;
+            arc(m, vec2(s * x, v * z), 1., [-q, 0.], -s, 3);
         }
     }
 }
@@ -235,6 +299,67 @@ pub(super) fn outfield(m: &mut Model, id: &str, turn: f32, bays: &[Bay], lod: Lo
                 trim.prism(pole, pole + Vec3::Y * 11., 0.15);
                 trim.cuboid(on(0., 10., z + 1.5), vec3(0.1, 1.5, 3.), face);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The points of `field`'s chalk on a ground of `inner` half extents.
+    fn chalk(field: Field, inner: Vec2) -> Vec<Vec2> {
+        let mut m = Model::default();
+        let edge = |i: usize| Vec2::from_angle(TAU * i as f32 / 48.) * inner;
+        match field {
+            Field::Cricket => cricket(&mut m, &(0..48).map(edge).collect::<Vec<_>>(), Lod::Full),
+            _ => pitch(&mut m, field, inner, Lod::Full),
+        }
+        m.triangles()
+            .flatten()
+            .filter(|p| (p.y - Y).abs() < 1e-4)
+            .map(|p| vec2(p.x, p.z))
+            .collect()
+    }
+
+    fn marked(chalk: &[Vec2], at: Vec2) -> bool {
+        chalk.iter().any(|p| p.distance(at) < 0.4)
+    }
+
+    /// Both ends have the goal area, the penalty spot, its arc and the corner arcs.
+    #[test]
+    fn a_soccer_field_has_all_its_lines() {
+        let inner = vec2(65., 45.);
+        let lines = chalk(Field::Soccer, inner);
+        let reach = lines.iter().fold(Vec2::ZERO, |r, p| r.max(p.abs()));
+        assert!(reach.distance(vec2(52.66, 34.16)) < 0.3, "{reach}");
+        for s in [-1., 1.] {
+            for (x, z) in [
+                (47., 9.16),
+                (41.5, 0.),
+                (52.5 - 20.15, 0.),
+                (52.5, 33.),
+                (51.5, 34.),
+            ] {
+                assert!(marked(&lines, vec2(s * x, z)), "{s} {x} {z}");
+                assert!(marked(&lines, vec2(s * x, -z)), "{s} {x} {z}");
+            }
+        }
+        assert!(!marked(&chalk(Field::Rugby, inner), vec2(41.5, 0.)));
+    }
+
+    /// The creases stand 20.12 m apart, inside a ring where the ground is large enough.
+    #[test]
+    fn a_cricket_ground_has_its_creases_and_ring() {
+        let large = chalk(Field::Cricket, vec2(88., 76.));
+        let small = chalk(Field::Cricket, vec2(36., 34.));
+        for s in [-1., 1.] {
+            for lines in [&large, &small] {
+                assert!(marked(lines, vec2(s * 10.06, 1.32)));
+                assert!(marked(lines, vec2(s * 8.84, -1.83)));
+            }
+            assert!(marked(&large, vec2(s * 37.49, 0.)));
+            assert!(!marked(&small, vec2(s * 10.06, 27.43)));
         }
     }
 }

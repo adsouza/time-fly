@@ -21,6 +21,10 @@
 //!   pitches mapped as baseball or softball, with the corner home plate stands in, painted with
 //!   their diamond and mound (Tony, 2026-12-22: "Can the baseball fields actually have the diamond
 //!   & mound visible on them?").
+//! - **Soccer and cricket fields** (`tools/bakers/bake_metro_fields.py`, kinds 11 and 12 in
+//!   `grounds.bin`): the pitches mapped as either, painted with that sport's lines (Tony,
+//!   2026-12-31: "Are futbol (soccer) & cricket fields painted to show their field markings (and
+//!   the cricket pitches)?"). A pitch mapped with no sport keeps its plain white edge.
 //! - **Courts**: the tennis, basketball and handball pitches have a table of their own
 //!   ([`super::courts`]), and none here.
 //! - The surveys carry no building use, so a mapped school or supermarket is a plain footprint;
@@ -28,7 +32,7 @@
 
 use std::sync::OnceLock;
 
-use super::civic::{Ground, HomePlate, Marks};
+use super::civic::{Ground, HomePlate, Marks, Wicket};
 use super::fabric::Surface;
 use super::mapped_playgrounds::{in_band, placed};
 use crate::region::frame::FrameBasis;
@@ -60,6 +64,10 @@ pub enum Kind {
     BallFarLeft = 8,
     BallNearRight = 9,
     BallFarRight = 10,
+    /// A soccer field (`sport=soccer`), its goals at the ends of its long side.
+    Soccer = 11,
+    /// A cricket ground (`sport=cricket`), or a pitch mapped alone.
+    Cricket = 12,
 }
 
 impl Kind {
@@ -74,6 +82,8 @@ impl Kind {
             8 => Some(Kind::BallFarLeft),
             9 => Some(Kind::BallNearRight),
             10 => Some(Kind::BallFarRight),
+            11 => Some(Kind::Soccer),
+            12 => Some(Kind::Cricket),
             _ => None,
         }
     }
@@ -86,7 +96,9 @@ impl Kind {
             | Kind::BallNearLeft
             | Kind::BallFarLeft
             | Kind::BallNearRight
-            | Kind::BallFarRight => Surface::Pitch,
+            | Kind::BallFarRight
+            | Kind::Soccer
+            | Kind::Cricket => Surface::Pitch,
             Kind::Schoolyard => Surface::Concrete,
             Kind::Cemetery => Surface::Graves,
             Kind::Plaza => Surface::Plaza,
@@ -138,11 +150,16 @@ impl MappedGround {
     /// mapped area is the ground itself, so it has no verge.
     pub fn in_region(&self, basis: &FrameBasis) -> Option<Ground> {
         let (lat, lon) = self.lat_lon();
+        let rect = placed(basis, lat, lon, self.half(), self.bearing())?;
         Some(Ground {
-            rect: placed(basis, lat, lon, self.half(), self.bearing())?,
+            rect,
             surface: self.kind.surface(),
             verge_m: 0.0,
-            marks: self.kind.home().map(Marks::Ball),
+            marks: match self.kind {
+                Kind::Soccer => Some(Marks::Soccer),
+                Kind::Cricket => Some(Marks::Cricket(Wicket::of(&rect))),
+                kind => kind.home().map(Marks::Ball),
+            },
         })
     }
 }
@@ -271,7 +288,7 @@ mod tests {
         t[4] = 2;
         assert!(parse(&t).is_err());
         assert!(parse(&table(&[(2.0, 1.0, 1, 1, 1, 1), (1.0, 1.0, 1, 1, 1, 1)])).is_err());
-        assert!(parse(&table(&[(1.0, 1.0, 1, 1, 1, 11)])).is_err());
+        assert!(parse(&table(&[(1.0, 1.0, 1, 1, 1, 13)])).is_err());
     }
 
     /// The shipped table parses and holds car parks and pitches in the metro surveys (London's

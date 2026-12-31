@@ -216,7 +216,7 @@ def main():
     fields = unnested(polygons, fields)
     # A pitch's rectangle was fitted inside its field: its centre says which it was. A table
     # already holding ball fields loses them first, so a second run changes nothing.
-    rows = [r for r in plazas.decode(args.table.read_bytes()) if r[5] < BALL_FIELD]
+    rows = [r for r in plazas.decode(args.table.read_bytes()) if r[5] not in range(BALL_FIELD, BALL_FIELD + 4)]
     taken = shapely.STRtree(polygons)
     kept = [
         r
