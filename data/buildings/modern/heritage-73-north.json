@@ -1,0 +1,11 @@
+[{"id": "quebec-old-town", "center": [46.8119, -71.205], "half_width_m": 5000, "sheds": true, "models": ["chateau-frontenac"]},
+ {"id": "lunenburg-nova-scotia", "center": [44.3776, -64.3095], "half_width_m": 5000, "sheds": true, "models": ["lunenburg-st-johns"]},
+ {"id": "lanse-aux-meadows", "center": [51.5955, -55.5335], "half_width_m": 5000, "sheds": true, "models": ["lanse-aux-meadows"]},
+ {"id": "red-bay-labrador", "center": [51.73, -56.426], "half_width_m": 5000, "sheds": true, "models": ["red-bay-whalers"]},
+ {"id": "grand-pre", "center": [45.1095, -64.311], "half_width_m": 5000, "sheds": true, "models": ["grand-pre"]},
+ {"id": "sgang-gwaay", "center": [52.096, -131.221], "half_width_m": 5000, "sheds": true, "models": ["sgang-gwaay"], "bare": true},
+ {"id": "head-smashed-in", "center": [49.7056, -113.653], "half_width_m": 5000, "sheds": true, "models": ["head-smashed-in"]},
+ {"id": "dawson-city", "center": [64.062, -139.433], "half_width_m": 5000, "sheds": true, "models": ["dawson-riverfront"]},
+ {"id": "writing-on-stone", "center": [49.084, -111.617], "half_width_m": 5000, "sheds": true, "models": ["writing-on-stone"]},
+ {"id": "san-antonio-missions", "center": [29.3615, -98.4798], "half_width_m": 5000, "sheds": true, "models": ["mission-san-jose"]},
+ {"id": "mound-city-ohio", "center": [39.376, -83.0065], "half_width_m": 5000, "sheds": true, "models": ["mound-city"]}]
