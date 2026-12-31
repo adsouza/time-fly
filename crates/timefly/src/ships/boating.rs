@@ -717,7 +717,7 @@ pub fn pose_landings(
 }
 
 /// No part of a landing lies farther than this (m) from its middle, and what is near it.
-const STAGE_REACH_M: f64 = cruise_pier::REACH_M;
+const STAGE_REACH_M: f64 = timefly_ships::cruise_pier::REACH_M;
 
 impl Stage {
     /// Its middle on the water.

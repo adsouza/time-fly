@@ -17,8 +17,7 @@
 //! - **The bed** close by ([`bed`]): what it is made of, for the ground's paint (`bed.wesl`), and
 //!   its stones, in the material of everything that is only ever seen under water
 //!   ([`submerged`]).
-//! - **What grows on it** ([`growth`]): plants, corals and sunken trunks, in the shapes of
-//!   [`growth_models`].
+//! - **What grows on it** ([`growth`]): plants, corals and sunken trunks.
 //! - **The famous wrecks** ([`wrecks`]), each where it lies and since the year it sank.
 //! - **What swims there** ([`animals`]): fish, crabs, a turtle, penguins by their colony, and what
 //!   lived in older seas.
@@ -28,36 +27,26 @@
 //!   below, with weed, silt and the ripples' light on it. The textured walls grow theirs in their
 //!   own shaders (`growth.wesl`).
 //!
+//! The models are in [`timefly_underwater_models`].
+//!
 //! In the air, a blue eye over a bouncing arrow shows the painted canals the fly can dive into
 //! ([`plunge`]).
 //!
 //! The surface, the specks and the bubbles share one material and shader (`underwater.wesl`). The froth that
 //! hides the change is the cloud's (`crate::cloud`).
 
-mod animal_models;
 mod animals;
 mod ashore;
 mod bed;
 mod canal;
-mod comb_jelly;
 pub mod current;
 pub mod drowned;
-mod electric_eel;
 mod finds;
-mod firefly_squid;
 mod growth;
-mod growth_models;
-mod hunters;
 mod looked_into;
-mod manatee;
-mod manta;
-mod octopus;
-mod platypus;
 mod plunge;
 #[cfg(test)]
 pub(crate) mod scene_tests;
-mod sea_star;
-mod seahorse;
 pub mod submerged;
 mod wrecks;
 

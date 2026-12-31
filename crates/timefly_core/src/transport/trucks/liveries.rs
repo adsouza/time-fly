@@ -51,7 +51,7 @@ const fn livery(name: &'static str, ground: [u8; 3], ink: [u8; 3]) -> Livery {
 
 /// Sahara and Congo are rivals of a web shop that is named after a river too.
 pub const LIVERIES: [Livery; 12] = [
-    livery("ACME KOALA", [0, 104, 110], WHITE),
+    livery("PEPPY KOALA", [0, 104, 110], WHITE),
     Livery {
         stroke: Some(Stroke::Dunes([246, 158, 40])),
         ..livery("sahara", [40, 64, 92], WHITE)

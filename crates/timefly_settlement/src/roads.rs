@@ -751,6 +751,13 @@ impl Road {
         }
         network.seed(a, edge.rises[0]);
         network.seed(b, edge.rises[1]);
+        if self.crossing == 1 {
+            for p in [a, b] {
+                if let Some(roof) = sights::onto_roof(&source.works, p) {
+                    network.seed(p, grades::lift_to(source, p, roof));
+                }
+            }
+        }
         if self.path == STEPPED_PATH && self.crossing == 1 && over_a_broad_canal(source, [a, b]) {
             network.seed(a, BROAD_LIFT_M);
             network.seed(b, BROAD_LIFT_M);

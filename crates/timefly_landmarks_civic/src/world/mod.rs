@@ -30,6 +30,7 @@ mod great_court;
 mod intrepid;
 mod ny_pools;
 mod reichstag;
+mod riverbank;
 mod thiepval;
 mod waterloo;
 mod white_house;
@@ -409,6 +410,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
     waterloo::build(s, id)
         .or_else(|| intrepid::build(s, id))
         .or_else(|| ny_pools::build(s, id))
+        .or_else(|| riverbank::build(s, id))
         .or_else(|| central_park::build(&mut s.0, id))
         .or_else(|| city::brick_apartments::build(s, id))
         .or_else(|| city::build(s, id))

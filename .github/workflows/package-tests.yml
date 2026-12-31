@@ -105,7 +105,8 @@ jobs:
           TEST_SERIAL: region_loading:test
         run: |
           core=(timefly_core timefly_wording timefly_worldgen timefly_flow timefly_worker
-            timefly_geom timefly_people timefly_homes timefly_railways timefly_wildlife timefly_settlement timefly_texgen)
+            timefly_geom timefly_people timefly_homes timefly_ships timefly_underwater_models timefly_railways timefly_wildlife
+            timefly_settlement timefly_texgen)
           world=(timefly timefly_ui timefly_plants timefly_underwater timefly_landforms timefly_bench)
           benches=(journey_bench region_bench)
           metadata() { cargo metadata --locked --no-deps --format-version 1 | jq -r "$@"; }

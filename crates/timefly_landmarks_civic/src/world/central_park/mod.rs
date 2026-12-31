@@ -10,7 +10,7 @@ mod boathouse;
 mod bridges;
 mod carousel;
 mod carriages;
-mod figures;
+pub(super) mod figures;
 mod gardens;
 mod imagine;
 mod mall;

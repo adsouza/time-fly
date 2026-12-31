@@ -70,9 +70,9 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
     Some(())
 }
 
-/// The Toulouse Street wharf, where the Natchez lies between her cruises (`ships::steamboat` draws
-/// her): a deck on piles along the levee, the ticket booth, and the gate to the boat. The river is
-/// at `y` 0, on the side of `+z`.
+/// The Toulouse Street wharf, where the Natchez lies between her cruises
+/// (`timefly_ships::steamboat` draws her): a deck on piles along the levee, the ticket booth, and
+/// the gate to the boat. The river is at `y` 0, on the side of `+z`.
 fn wharf(s: &mut Site) {
     const DECK: f32 = 2.6;
     s.block(SAND, [0., 0., 98., 19.], DECK - 0.5, DECK);

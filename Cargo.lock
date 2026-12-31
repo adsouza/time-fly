@@ -5834,6 +5834,7 @@ dependencies = [
  "timefly_settlement",
  "timefly_settlement_scene",
  "timefly_shell",
+ "timefly_ships",
  "timefly_texgen",
  "timefly_transport",
  "timefly_ui",
@@ -6373,6 +6374,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "timefly_ships"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_transform",
+ "futures-lite",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_people",
+ "timefly_settlement",
+ "timefly_texgen",
+]
+
+[[package]]
 name = "timefly_texgen"
 version = "0.1.0"
 dependencies = [
@@ -6430,13 +6448,27 @@ dependencies = [
  "bevy",
  "bytemuck",
  "timefly_core",
- "timefly_geom",
  "timefly_landmarks",
  "timefly_materials",
  "timefly_plants",
  "timefly_shell",
+ "timefly_underwater_models",
  "timefly_wildlife",
  "tracing",
+]
+
+[[package]]
+name = "timefly_underwater_models"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_transform",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_wildlife",
 ]
 
 [[package]]
