@@ -38,24 +38,34 @@ struct Home {
     tops: Vec<[Vec3; 4]>,
 }
 
+/// What `make` makes of each of `all`, in order, a thread for each: they take a while, and every
+/// test waits for them.
+fn side_by_side<T: Sync, R: Send>(all: &[T], make: impl Fn(usize, &T) -> Vec<R> + Sync) -> Vec<R> {
+    std::thread::scope(|threads| {
+        let make = &make;
+        let making: Vec<_> = (all.iter().enumerate())
+            .map(|(n, one)| threads.spawn(move || make(n, one)))
+            .collect();
+        (making.into_iter())
+            .flat_map(|made| made.join().unwrap())
+            .collect()
+    })
+}
+
 fn homes() -> &'static [Home] {
     static HOMES: OnceLock<Vec<Home>> = OnceLock::new();
     HOMES.get_or_init(|| {
-        let mut out = Vec::new();
-        for case in cases() {
-            for seed in 0..5 {
-                let Some(home) = made(&case, seed * 7919 + 17) else {
-                    continue;
-                };
-                out.push(Home {
+        side_by_side(&cases(), |_, case| {
+            (0..5)
+                .filter_map(|seed| made(case, seed * 7919 + 17))
+                .map(|home| Home {
                     year: case.3.year,
                     tops: near(home.meshes.iter().map(|m| &m.1), &home.people),
                     people: home.people,
                     floors: home.spaces.iter().map(|s| s.y[0]).collect(),
-                });
-            }
-        }
-        out
+                })
+                .collect()
+        })
     })
 }
 
@@ -63,8 +73,8 @@ fn homes() -> &'static [Home] {
 fn shops() -> &'static [(Trade, Home)] {
     static SHOPS: OnceLock<Vec<(Trade, Home)>> = OnceLock::new();
     SHOPS.get_or_init(|| {
-        let mut out = Vec::new();
-        for (n, trade) in (0..).zip(Trade::ALL) {
+        side_by_side(&Trade::ALL, |n, &trade| {
+            let (n, mut out) = (n as u32, Vec::new());
             for (k, year) in (0..).zip([1857.0, 1929.0, 1991.0, 2026.0]) {
                 let seed = n + k;
                 let shop = Shop {
@@ -101,8 +111,8 @@ fn shops() -> &'static [(Trade, Home)] {
                 };
                 (trade, home)
             }));
-        }
-        out
+            out
+        })
     })
 }
 
