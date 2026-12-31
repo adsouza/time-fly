@@ -204785,6 +204785,992 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sanssouci",
+      "outside_city": true,
+      "rank": 1738,
+      "group": "sanssouci",
+      "name": "Sanssouci, Potsdam",
+      "category": "Historic buildings",
+      "anchor": [
+        52.403777,
+        13.038441
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          200,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1747,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanssouci",
+            "phase": "king"
+          },
+          "caption": "a summer house for a king who wanted no worries. He's brought eleven dogs and a flute",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanssouci (built from 1745 to 1747; terraces ordered in 1744, with 168 glass niches; the fountain of 1748, which first worked about 1842 and goes up 38 m; bigger wings from 1840 to 1842)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the number of carved giants; the dogs' number is not known for sure"
+          ]
+        },
+        {
+          "from": 1842,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanssouci",
+            "phase": "now"
+          },
+          "caption": "the fountain finally works! It only took ninety-four years and a steam engine",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanssouci (built from 1745 to 1747; terraces ordered in 1744, with 168 glass niches; the fountain of 1748, which first worked about 1842 and goes up 38 m; bigger wings from 1840 to 1842)",
+            "https://whc.unesco.org/en/list/532",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' look; the statues round the pool"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hufeisensiedlung",
+      "rank": 1739,
+      "group": "hufeisensiedlung",
+      "name": "Horseshoe Estate, Berlin",
+      "category": "Historic buildings",
+      "anchor": [
+        52.448238,
+        13.448384
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          178,
+          168
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hufeisensiedlung",
+            "phase": "now"
+          },
+          "caption": "a house so long it's gone round in a curve. Everybody gets a bit of the pond",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hufeisensiedlung (built from 1925; a bent row 350 m long; three floors; the old pond; the colours)",
+            "https://whc.unesco.org/en/list/1239",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, within 1925 to 1930; the heights; which parts have which colour"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goethe-garden-house",
+      "rank": 1740,
+      "group": "goethe-garden-house",
+      "name": "Goethe's Garden House, Weimar",
+      "category": "Historic buildings",
+      "anchor": [
+        50.975999,
+        11.336694
+      ],
+      "yaw_deg": 157,
+      "footprint": {
+        "rect": [
+          42,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goethe-garden-house",
+            "phase": "vineyard"
+          },
+          "caption": "a crooked little house for keeping an eye on grapes. There's nobody in but me",
+          "top_m": 13.0,
+          "sources": [
+            "https://www.klassik-stiftung.de/en/goethe-gartenhaus/ (an old vineyard cottage, probably of the 16th century; given to Goethe about 1776; the Stone of Good Luck of 1777; the trellis; open to visitors from 1841, a memorial from 1886)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the vines; how the house looked"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goethe-garden-house",
+            "phase": "garden"
+          },
+          "caption": "a poet's moved in. He walks about muttering, and then he plants a strawberry",
+          "top_m": 13.0,
+          "sources": [
+            "https://www.klassik-stiftung.de/en/goethe-gartenhaus/ (an old vineyard cottage, probably of the 16th century; given to Goethe about 1776; the Stone of Good Luck of 1777; the trellis; open to visitors from 1841, a memorial from 1886)",
+            "Builder's estimates: where the beds and the stone are; the roses"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goethe-garden-house",
+            "phase": "now"
+          },
+          "caption": "everything's just as he left it, only they've taken up the potatoes. Pity",
+          "top_m": 13.0,
+          "sources": [
+            "https://www.klassik-stiftung.de/en/goethe-gartenhaus/ (an old vineyard cottage, probably of the 16th century; given to Goethe about 1776; the Stone of Good Luck of 1777; the trellis; open to visitors from 1841, a memorial from 1886)",
+            "https://whc.unesco.org/en/list/846",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bauhaus-dessau",
+      "rank": 1741,
+      "group": "bauhaus-dessau",
+      "name": "Bauhaus, Dessau",
+      "category": "Historic buildings",
+      "anchor": [
+        51.839326,
+        12.227358
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          94,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1926,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bauhaus-dessau",
+            "phase": "glass"
+          },
+          "caption": "a whole wall of window. I've bumped into it four times and I'm not even sorry",
+          "top_m": 17.9,
+          "sources": [
+            "https://bauhaus-dessau.de/en/venues/bauhaus-building/ (opened on 4 December 1926; its five parts; bombed in March 1945; the glass wall back in 1976)",
+            "https://en.wikipedia.org/wiki/Bauhaus_Dessau (bombed in 1945; the glass wall made again in 1976)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the letters down the wall, drawn as plain marks"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "bauhaus-dessau",
+            "phase": "ruined"
+          },
+          "caption": "all that glass. Mind your feet",
+          "top_m": 17.9,
+          "sources": [
+            "https://bauhaus-dessau.de/en/venues/bauhaus-building/ (opened on 4 December 1926; its five parts; bombed in March 1945; the glass wall back in 1976)",
+            "https://en.wikipedia.org/wiki/Bauhaus_Dessau (bombed in 1945; the glass wall made again in 1976)",
+            "Builder's estimates: how much of it burned"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bauhaus-dessau",
+            "phase": "patched"
+          },
+          "caption": "they've bricked it up with little windows, to keep the rain out. It looks a bit sad",
+          "top_m": 17.9,
+          "sources": [
+            "https://bauhaus-dessau.de/en/venues/bauhaus-building/ (opened on 4 December 1926; its five parts; bombed in March 1945; the glass wall back in 1976)",
+            "Builder's estimates: the year, soon after 1945; the size of the windows"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bauhaus-dessau",
+            "phase": "now"
+          },
+          "caption": "the glass is back! Bonk. Yes, that's definitely glass",
+          "top_m": 17.9,
+          "sources": [
+            "https://bauhaus-dessau.de/en/venues/bauhaus-building/ (opened on 4 December 1926; its five parts; bombed in March 1945; the glass wall back in 1976)",
+            "https://en.wikipedia.org/wiki/Bauhaus_Dessau (bombed in 1945; the glass wall made again in 1976)",
+            "https://whc.unesco.org/en/list/729",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wittenberg-castle-church",
+      "rank": 1742,
+      "group": "wittenberg-castle-church",
+      "name": "Castle Church, Wittenberg",
+      "category": "Religious buildings",
+      "anchor": [
+        51.86609,
+        12.637912
+      ],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [
+          72,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1503,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wittenberg-castle-church",
+            "phase": "castle"
+          },
+          "caption": "people pin notices on the door here. Lost cats, mostly. And one very long list",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/All_Saints%27_Church,_Wittenberg (consecrated in 1503; burnt in 1760; bronze doors of 1858; the new tower of 88 m, 1892, with the hymn round it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first tower's cap; the castle's heights"
+          ]
+        },
+        {
+          "from": 1760,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "wittenberg-castle-church",
+            "phase": "burnt"
+          },
+          "caption": "it burned after the guns came. The famous door's gone too",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/All_Saints%27_Church,_Wittenberg (consecrated in 1503; burnt in 1760; bronze doors of 1858; the new tower of 88 m, 1892, with the hymn round it)",
+            "Builder's estimates: which walls stood, and how high"
+          ]
+        },
+        {
+          "from": 1770,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "wittenberg-castle-church",
+            "phase": "plain"
+          },
+          "caption": "a new roof and a new door, but nobody's nailed anything to it yet",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/All_Saints%27_Church,_Wittenberg (consecrated in 1503; burnt in 1760; bronze doors of 1858; the new tower of 88 m, 1892, with the hymn round it)",
+            "Builder's estimates: the year; how it looked, for it was built again without much of its art"
+          ]
+        },
+        {
+          "from": 1892,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wittenberg-castle-church",
+            "phase": "now"
+          },
+          "caption": "they've put a crown on the tower, and a song all the way round. It's a loud one",
+          "top_m": 88.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/All_Saints%27_Church,_Wittenberg (consecrated in 1503; burnt in 1760; bronze doors of 1858; the new tower of 88 m, 1892, with the hymn round it)",
+            "https://whc.unesco.org/en/list/783",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the crown's shape; the number of points"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wartburg",
+      "outside_city": true,
+      "rank": 1743,
+      "group": "wartburg",
+      "name": "Wartburg, Eisenach",
+      "category": "Castles",
+      "anchor": [
+        50.966127,
+        10.306343
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          174
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true,
+        "height_m": 395
+      },
+      "relief": {
+        "knobs_m": [
+          [20, 40, 395.0, 350],
+          [80, -340, 370.2, 350],
+          [120, 340, 345.0, 350],
+          [-240, 160, 353.3, 270],
+          [-240, -280, 342.0, 270],
+          [300, 100, 349.2, 200],
+          [-20, -120, 382.6, 110],
+          [-140, 420, 315.0, 150],
+          [180, 80, 374.9, 110],
+          [360, -180, 322.1, 110],
+          [-80, -420, 359.7, 110],
+          [-20, -40, 395.0, 80],
+          [440, 180, 310.2, 110],
+          [300, -240, 339.2, 80],
+          [-180, -360, 356.2, 80],
+          [-20, 420, 337.0, 110],
+          [-40, 200, 358.4, 150],
+          [120, 40, 391.3, 60],
+          [240, -300, 360.1, 60],
+          [180, -360, 375.1, 60],
+          [-100, -40, 376.1, 45],
+          [0, -80, 396.3, 45],
+          [420, -120, 308.6, 80],
+          [-280, 420, 291.9, 110],
+          [-20, -420, 373.7, 60],
+          [-240, -60, 324.4, 80],
+          [-100, -120, 357.7, 60],
+          [-40, 100, 392.8, 45],
+          [-420, -120, 301.4, 80],
+          [380, 180, 328.6, 60],
+          [-160, -120, 333.9, 45],
+          [180, -300, 369.3, 45],
+          [80, 40, 396.2, 45],
+          [60, 420, 346.5, 60],
+          [-400, 220, 318.0, 60],
+          [-100, 360, 322.5, 80],
+          [-20, -200, 364.1, 45],
+          [140, -400, 373.8, 45],
+          [-40, 160, 373.7, 45],
+          [-20, 60, 398.4, 45],
+          [140, 160, 358.4, 45],
+          [240, -240, 344.0, 45],
+          [40, -20, 395.0, 45],
+          [100, -400, 376.1, 60],
+          [-120, -360, 357.7, 45],
+          [40, -420, 371.0, 45],
+          [300, -100, 304.8, 60],
+          [240, -40, 335.4, 45],
+          [40, 480, 332.9, 45],
+          [-100, -180, 343.1, 45],
+          [-140, -60, 346.9, 45],
+          [200, 160, 359.1, 45],
+          [400, 260, 298.5, 45],
+          [140, -360, 378.3, 45],
+          [80, 200, 353.6, 45],
+          [-340, 80, 337.9, 45]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1170,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wartburg",
+            "phase": "landgrave"
+          },
+          "caption": "there's a singing contest on in the big hall. I'd enter, but I only know the one note",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wartburg (the hall of 1157 to 1170; the south tower of 1318; Luther from May 1521 to March 1522; the keep of 1859, with its cross 3 m high; the new women's house of 1853 to 1860)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first keep; the houses by the gate, which are later; the heights"
+          ]
+        },
+        {
+          "from": 1318,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wartburg",
+            "phase": "south"
+          },
+          "caption": "another tower. A man called Junker Jörg's hiding here, and he never stops writing",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wartburg (the hall of 1157 to 1170; the south tower of 1318; Luther from May 1521 to March 1522; the keep of 1859, with its cross 3 m high; the new women's house of 1853 to 1860)",
+            "Builder's estimates: the tower's height"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "wartburg",
+            "phase": "now"
+          },
+          "caption": "it's had a very good tidy, and the new tower's got a cross as big as a cow",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wartburg (the hall of 1157 to 1170; the south tower of 1318; Luther from May 1521 to March 1522; the keep of 1859, with its cross 3 m high; the new women's house of 1853 to 1860)",
+            "https://whc.unesco.org/en/list/897",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the number of arches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naumburg-cathedral",
+      "rank": 1744,
+      "group": "naumburg-cathedral",
+      "name": "Naumburg Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        51.15462,
+        11.803957
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          90,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1260,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naumburg-cathedral",
+            "phase": "west"
+          },
+          "caption": "a church with two front ends. There's a stone lady inside with her collar up. Me too",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Cathedral (the west choir by 1260; the east choir about 1330; the east towers' copper caps and lanterns of 1713 and 1725 to 1728; the west towers finished in the late 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights; the first east end"
+          ]
+        },
+        {
+          "from": 1330,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naumburg-cathedral",
+            "phase": "east"
+          },
+          "caption": "the other end's got tall windows as well now. It's only fair",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Cathedral (the west choir by 1260; the east choir about 1330; the east towers' copper caps and lanterns of 1713 and 1725 to 1728; the west towers finished in the late 19th century)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1728,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naumburg-cathedral",
+            "phase": "caps"
+          },
+          "caption": "two of the towers have been given pepper pots to wear",
+          "top_m": 54.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Cathedral (the west choir by 1260; the east choir about 1330; the east towers' copper caps and lanterns of 1713 and 1725 to 1728; the west towers finished in the late 19th century)",
+            "Builder's estimates: the caps' shape"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naumburg-cathedral",
+            "phase": "now"
+          },
+          "caption": "four towers at last. They only started seven hundred years ago",
+          "top_m": 64.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naumburg_Cathedral (the west choir by 1260; the east choir about 1330; the east towers' copper caps and lanterns of 1713 and 1725 to 1728; the west towers finished in the late 19th century)",
+            "https://whc.unesco.org/en/list/1470",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, in the late 19th century; the heights of the western towers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "erfurt-old-synagogue",
+      "rank": 1745,
+      "group": "erfurt-old-synagogue",
+      "name": "Old Synagogue, Erfurt",
+      "category": "Religious buildings",
+      "anchor": [
+        50.978638,
+        11.029286
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          24,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1270,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "erfurt-old-synagogue",
+            "phase": "synagogue"
+          },
+          "caption": "a round window like a wheel, and singing coming out of it",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Synagogue_(Erfurt) (the west front of about 1270 with five narrow windows and a round one; a store after 1349; a museum from 27 October 2009)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the roof; where the door was"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erfurt-old-synagogue",
+            "phase": "store"
+          },
+          "caption": "the people who sang here are gone. Somebody's filled it with sacks",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Synagogue_(Erfurt) (the west front of about 1270 with five narrow windows and a round one; a store after 1349; a museum from 27 October 2009)",
+            "Builder's estimates: the year, soon after 1349; the loading doors and the beam; what was kept here"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "erfurt-old-synagogue",
+            "phase": "now"
+          },
+          "caption": "for five hundred years nobody knew what it was. Then somebody looked up",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Synagogue_(Erfurt) (the west front of about 1270 with five narrow windows and a round one; a store after 1349; a museum from 27 October 2009)",
+            "https://whc.unesco.org/en/list/1656",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the side houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "woerlitz-stein",
+      "outside_city": true,
+      "rank": 1746,
+      "group": "woerlitz-stein",
+      "name": "Volcano at Wörlitz",
+      "category": "Historic buildings",
+      "anchor": [
+        51.842308,
+        12.430414
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          62,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1794,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "woerlitz-stein",
+            "phase": "new"
+          },
+          "caption": "a prince went to Italy and came home with a volcano. Most people bring a plate",
+          "top_m": 41.9,
+          "sources": [
+            "https://www.smithsonianmag.com/history/that-time-a-german-prince-built-an-artificial-volcano-19001853/ (finished in 1794; nearly 56 feet high; how the fire, smoke and red water were made; shut in 1983 after part of it fell; erupting again from 2005)",
+            "https://welterbedeutschland.de/the-gardenrealm-of-dessau-woerlitz-it-is-now-infinitely-beautiful-here-goethe-1778/ (built from 1788 to 1794; open again in September 2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the shape of the rock; the lava's path; the fire, which was only lit for guests"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "woerlitz-stein",
+            "phase": "shut"
+          },
+          "caption": "it's shut. Nobody's lit it for a hundred and sixty years, and there's a tree in it",
+          "top_m": 14.0,
+          "sources": [
+            "https://www.smithsonianmag.com/history/that-time-a-german-prince-built-an-artificial-volcano-19001853/ (finished in 1794; nearly 56 feet high; how the fire, smoke and red water were made; shut in 1983 after part of it fell; erupting again from 2005)",
+            "Builder's estimates: which side fell; the bushes"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "woerlitz-stein",
+            "phase": "now"
+          },
+          "caption": "it's going off again! It smells of pine needles. I like it much better than the real ones",
+          "top_m": 41.9,
+          "sources": [
+            "https://www.smithsonianmag.com/history/that-time-a-german-prince-built-an-artificial-volcano-19001853/ (finished in 1794; nearly 56 feet high; how the fire, smoke and red water were made; shut in 1983 after part of it fell; erupting again from 2005)",
+            "https://welterbedeutschland.de/the-gardenrealm-of-dessau-woerlitz-it-is-now-infinitely-beautiful-here-goethe-1778/ (built from 1788 to 1794; open again in September 2005)",
+            "https://whc.unesco.org/en/list/534",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the villa's heights; the fire, which is lit about once a year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muskau-new-castle",
+      "rank": 1747,
+      "group": "muskau-new-castle",
+      "name": "New Castle, Bad Muskau",
+      "category": "Historic buildings",
+      "anchor": [
+        51.547656,
+        14.723061
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          76,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "muskau-new-castle",
+            "phase": "plain"
+          },
+          "caption": "a big plain castle and not one tree in the right place. That'll keep somebody busy",
+          "top_m": 40.6,
+          "sources": [
+            "https://muskauer-park.de/media/pages/files/c506da7958-1768462684/1_steckbrief-neues-schloss.pdf (three wings from the middle of the 17th century; new gables and points from 1863 to 1867; burnt in 1945; built again from 1996 to 2013, raspberry red)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the first roofs and towers; the colour"
+          ]
+        },
+        {
+          "from": 1867,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "muskau-new-castle",
+            "phase": "rich"
+          },
+          "caption": "it's got pointy bits on its pointy bits now",
+          "top_m": 44.6,
+          "sources": [
+            "https://muskauer-park.de/media/pages/files/c506da7958-1768462684/1_steckbrief-neues-schloss.pdf (three wings from the middle of the 17th century; new gables and points from 1863 to 1867; burnt in 1945; built again from 1996 to 2013, raspberry red)",
+            "Builder's estimates: the number of gables; the heights"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "muskau-new-castle",
+            "phase": "ruined"
+          },
+          "caption": "only the walls. There's a birch growing in the dining room",
+          "top_m": 24.1,
+          "sources": [
+            "https://muskauer-park.de/media/pages/files/c506da7958-1768462684/1_steckbrief-neues-schloss.pdf (three wings from the middle of the 17th century; new gables and points from 1863 to 1867; burnt in 1945; built again from 1996 to 2013, raspberry red)",
+            "Builder's estimates: how high the walls stood; the trees"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "muskau-new-castle",
+            "phase": "now"
+          },
+          "caption": "it's the colour of raspberries. I've licked it. It isn't raspberry",
+          "top_m": 44.6,
+          "sources": [
+            "https://muskauer-park.de/media/pages/files/c506da7958-1768462684/1_steckbrief-neues-schloss.pdf (three wings from the middle of the 17th century; new gables and points from 1863 to 1867; burnt in 1945; built again from 1996 to 2013, raspberry red)",
+            "https://whc.unesco.org/en/list/1127",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the number of gables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frohnau-hammer",
+      "rank": 1748,
+      "group": "frohnau-hammer",
+      "name": "Frohnau Hammer Mill",
+      "category": "Engineering landmarks",
+      "anchor": [
+        50.581661,
+        12.995339
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          54,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1660,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "frohnau-hammer",
+            "phase": "forge"
+          },
+          "caption": "clonk. Clonk. CLONK. The stream does all the work and the men just hold things",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frohnauer_Hammer (an iron mill from 1660; three hammers of 100, 200 and 250 kg on one water wheel; the master's house of 1697; a museum from 1910)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wheel's size; the open side, which has a wall; the heights"
+          ]
+        },
+        {
+          "from": 1697,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "frohnau-hammer",
+            "phase": "master"
+          },
+          "caption": "the hammer master's built himself a lovely house. Right next to the clonking",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frohnauer_Hammer (an iron mill from 1660; three hammers of 100, 200 and 250 kg on one water wheel; the master's house of 1697; a museum from 1910)",
+            "Builder's estimates: which of the houses it is; the number of timbers"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "frohnau-hammer",
+            "phase": "now"
+          },
+          "caption": "it's a museum now. They let the smallest hammer have a go, for visitors",
+          "top_m": 20.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frohnauer_Hammer (an iron mill from 1660; three hammers of 100, 200 and 250 kg on one water wheel; the master's house of 1697; a museum from 1910)",
+            "https://whc.unesco.org/en/list/1478",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herrnhut-church-hall",
+      "rank": 1749,
+      "group": "herrnhut-church-hall",
+      "name": "Church Hall, Herrnhut",
+      "category": "Religious buildings",
+      "anchor": [
+        51.016092,
+        14.74505
+      ],
+      "yaw_deg": 146,
+      "footprint": {
+        "rect": [
+          38,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1757,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "herrnhut-church-hall",
+            "phase": "hall"
+          },
+          "caption": "everything's white, even the benches. I'm the only thing in here you can see",
+          "top_m": 32.6,
+          "sources": [
+            "https://www.evangelisch.de/inhalte/159373/16-08-2019/herrnhut-beginnt-die-sanierung-des-kirchensaals (built in 1756 and 1757; burnt in May 1945; built again from 1951 to 1956; its turret and side wings)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the roof's shape; the wings"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "herrnhut-church-hall",
+            "phase": "ruined"
+          },
+          "caption": "it burned just as the war was ending. That's such bad luck",
+          "top_m": 10.8,
+          "sources": [
+            "https://www.evangelisch.de/inhalte/159373/16-08-2019/herrnhut-beginnt-die-sanierung-des-kirchensaals (built in 1756 and 1757; burnt in May 1945; built again from 1951 to 1956; its turret and side wings)",
+            "Builder's estimates: which walls stood, and how high"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "herrnhut-church-hall",
+            "phase": "now"
+          },
+          "caption": "white again. They sing here every evening, and I hum along at the back",
+          "top_m": 32.6,
+          "sources": [
+            "https://www.evangelisch.de/inhalte/159373/16-08-2019/herrnhut-beginnt-die-sanierung-des-kirchensaals (built in 1756 and 1757; burnt in May 1945; built again from 1951 to 1956; its turret and side wings)",
+            "https://whc.unesco.org/en/list/1468",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the clock"
+          ]
+        }
+      ]
     }
   ]
 }

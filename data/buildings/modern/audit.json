@@ -32669,17 +32669,259 @@
         "fitted": 13,
         "wings": 64
       }
+    },
+    "model-potsdam": {
+      "first_pack": 4843,
+      "packs": 2,
+      "buildings": 25942,
+      "heights": {
+        "reported": 22068,
+        "floors": 1211,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2688,
+        "default": 7,
+        "part_height": 131,
+        "podium": 33,
+        "part_floors": 75
+      },
+      "street_fits": {
+        "large": 117,
+        "conflicts": 34,
+        "fitted": 25,
+        "wings": 119
+      }
+    },
+    "model-britz": {
+      "first_pack": 4845,
+      "packs": 4,
+      "buildings": 49926,
+      "heights": {
+        "reported": 27928,
+        "floors": 10451,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11651,
+        "default": 3,
+        "part_floors": 292,
+        "part_height": 35,
+        "podium": 27
+      },
+      "street_fits": {
+        "large": 278,
+        "conflicts": 105,
+        "fitted": 72,
+        "wings": 286
+      }
+    },
+    "model-weimar": {
+      "first_pack": 4849,
+      "packs": 2,
+      "buildings": 21550,
+      "heights": {
+        "reported": 6531,
+        "floors": 2663,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12326,
+        "default": 24,
+        "podium": 14,
+        "part_floors": 85,
+        "part_height": 21
+      },
+      "street_fits": {
+        "large": 60,
+        "conflicts": 15,
+        "fitted": 11,
+        "wings": 48
+      }
+    },
+    "model-dessau": {
+      "first_pack": 4851,
+      "packs": 2,
+      "buildings": 24148,
+      "heights": {
+        "reported": 5616,
+        "floors": 2704,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15759,
+        "default": 20,
+        "part_height": 339,
+        "part_floors": 20,
+        "podium": 10
+      },
+      "street_fits": {
+        "large": 131,
+        "conflicts": 29,
+        "fitted": 21,
+        "wings": 88
+      }
+    },
+    "model-wittenberg": {
+      "first_pack": 4853,
+      "packs": 2,
+      "buildings": 18891,
+      "heights": {
+        "reported": 4702,
+        "floors": 282,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13946,
+        "default": 15,
+        "podium": 1,
+        "part_height": 20
+      },
+      "street_fits": {
+        "large": 87,
+        "conflicts": 18,
+        "fitted": 15,
+        "wings": 73
+      }
+    },
+    "model-eisenach": {
+      "first_pack": 4855,
+      "packs": 1,
+      "buildings": 15645,
+      "heights": {
+        "reported": 5160,
+        "floors": 571,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9929,
+        "default": 24,
+        "part_height": 6,
+        "part_floors": 16,
+        "podium": 6
+      },
+      "street_fits": {
+        "large": 64,
+        "conflicts": 22,
+        "fitted": 15,
+        "wings": 65
+      }
+    },
+    "model-naumburg": {
+      "first_pack": 4856,
+      "packs": 1,
+      "buildings": 13722,
+      "heights": {
+        "reported": 4697,
+        "floors": 577,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8405,
+        "default": 73,
+        "podium": 1,
+        "part_height": 40
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 13,
+        "fitted": 10,
+        "wings": 46
+      }
+    },
+    "model-erfurt": {
+      "first_pack": 4857,
+      "packs": 3,
+      "buildings": 36468,
+      "heights": {
+        "reported": 10735,
+        "floors": 7700,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17942,
+        "default": 23,
+        "part_height": 365,
+        "part_floors": 482,
+        "podium": 95
+      },
+      "street_fits": {
+        "large": 223,
+        "conflicts": 78,
+        "fitted": 58,
+        "wings": 249
+      }
+    },
+    "model-woerlitz": {
+      "first_pack": 4860,
+      "packs": 1,
+      "buildings": 7619,
+      "heights": {
+        "reported": 2487,
+        "floors": 23,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5125,
+        "default": 11,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 9,
+        "fitted": 8,
+        "wings": 36
+      }
+    },
+    "model-bad-muskau": {
+      "first_pack": 4861,
+      "packs": 1,
+      "buildings": 9335,
+      "heights": {
+        "reported": 5002,
+        "floors": 40,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4297,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 15
+      }
+    },
+    "model-annaberg": {
+      "first_pack": 4862,
+      "packs": 1,
+      "buildings": 12821,
+      "heights": {
+        "reported": 6093,
+        "floors": 113,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6624,
+        "default": 22,
+        "podium": 1,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 45,
+        "conflicts": 12,
+        "fitted": 11,
+        "wings": 43
+      }
+    },
+    "model-herrnhut": {
+      "first_pack": 4863,
+      "packs": 1,
+      "buildings": 6037,
+      "heights": {
+        "reported": 3396,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2609,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
     }
   },
-  "buildings": 62173277,
-  "records": 63233088,
-  "bytes": 546857158,
+  "buildings": 62415381,
+  "records": 63477527,
+  "bytes": 549014157,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 362785,
-    "conflicts": 127918,
-    "fitted": 97179,
-    "wings": 454211
+    "large": 363861,
+    "conflicts": 128257,
+    "fitted": 97428,
+    "wings": 455285
   }
 }
