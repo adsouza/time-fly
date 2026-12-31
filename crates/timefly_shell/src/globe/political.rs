@@ -995,6 +995,13 @@ mod tests {
             camera(0.9),
             GlobalTransform::from(Transform::from_translation(eye).looking_at(Vec3::ZERO, Vec3::Y)),
         ));
+        spawn_labels(&mut app);
+        app.update();
+        app
+    }
+
+    /// The labels, empty and hidden, as the game spawns them.
+    pub(super) fn spawn_labels(app: &mut App) {
         for i in 0..LABELS {
             app.world_mut().spawn((
                 MapLabel(i),
@@ -1003,8 +1010,6 @@ mod tests {
                 Visibility::Hidden,
             ));
         }
-        app.update();
-        app
     }
 
     fn globe_place(lat_deg: f64, lon_deg: f64, altitude_km: f64, era_years: f64) -> Place {

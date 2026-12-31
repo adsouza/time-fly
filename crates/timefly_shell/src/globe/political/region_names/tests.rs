@@ -1,5 +1,5 @@
-use super::super::tests::{camera, shipped, shown};
-use super::super::{MapLabel, position_labels};
+use super::super::position_labels;
+use super::super::tests::{camera, shipped, shown, spawn_labels};
 use super::*;
 use crate::application::position::Place;
 use bevy::math::{Affine2, DVec2};
@@ -90,14 +90,7 @@ fn above(lat: f64, lon: f64, years: f64) -> App {
         .insert_resource(fly_over(lat, lon, years))
         .insert_resource(at_height(100_000.0))
         .add_systems(Update, (find_region_cities, position_labels).chain());
-    for i in 0..LABELS {
-        app.world_mut().spawn((
-            MapLabel(i),
-            Text::default(),
-            Node::default(),
-            Visibility::Hidden,
-        ));
-    }
+    spawn_labels(&mut app);
     app.update();
     app
 }
