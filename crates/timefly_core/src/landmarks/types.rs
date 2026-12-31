@@ -84,16 +84,25 @@ fn of_category(category: &str) -> LandmarkType {
         | "earthworks and geoglyphs"
         | "funerary"
         | "pyramid" => Ancient,
-        "religious sites" | "religious" | "temple" | "mosque" | "church" | "historic churches" => {
-            Worship
-        }
+        "religious sites"
+        | "religious"
+        | "religious buildings"
+        | "religious and monumental architecture"
+        | "temple"
+        | "mosque"
+        | "church"
+        | "historic churches" => Worship,
         "palaces, forts & castles"
         | "forts and palaces"
         | "historic fortresses"
         | "fortress"
         | "fort"
         | "fortification"
+        | "fortifications"
+        | "castles"
         | "palace"
+        | "palaces"
+        | "palaces and royal courts"
         | "gate" => Fort,
         "towers & skyscrapers"
         | "skyscraper"
@@ -107,6 +116,10 @@ fn of_category(category: &str) -> LandmarkType {
         | "canals, dams and reclaimed land"
         | "dam"
         | "engineering"
+        | "engineering landmarks"
+        | "engineering works"
+        | "industrial heritage"
+        | "lighthouses"
         | "water" => Engineering,
         "stations & transport" | "station" | "train station" => Transport,
         "museum"
@@ -132,10 +145,14 @@ fn of_category(category: &str) -> LandmarkType {
         | "other architecture"
         | "architecture and archaeological sites" => Building,
         "hotels, dining & retail" => Trade,
-        "natural wonders" => Nature,
+        "natural wonders" | "natural landmarks" | "wild landmarks" | "nature" => Nature,
         "monuments & public art"
         | "monument"
         | "monuments"
+        | "monuments & memorials"
+        | "memorials"
+        | "fountains"
+        | "art"
         | "statue"
         | "colossal statues"
         | "rock art" => Art,
@@ -266,20 +283,16 @@ const EXCEPTIONS: &[(LandmarkType, &[&str])] = &[
         &[
             "bingham-canyon",
             "cerro-rico-mine",
-            "falun-creutz",
-            "falun-great-pit",
             "garzweiler-i",
             "garzweiler-ii",
             "hallstatt-salt-mine",
             "khewra-salt-mine",
-            "kimberley-big-hole",
             "llechwedd-slate-mine",
             "mir-mine",
             "naica-mine",
             "old-timers-mine",
             "turda-salt-mine",
             "wieliczka-salt-mine",
-            "zollverein-shaft-xii",
             "aghlabid-basins",
             "chua-cau",
             "istanbul-valens-aqueduct",

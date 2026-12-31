@@ -3137,6 +3137,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for the whole road across the isthmus. The wooden fort is drawn on the later one's outline. Which walls are from the 1680s and which came after 1740 isn't told apart. The years 1686 and 1821 are guesses. The cliff is only as high as the game's ground.
 
+### Parliament Buildings, Bridgetown (rank 1912)
+
+* Only the first tower's place is known, not its looks, so it's drawn like the later one. The heights and the shutters' colours are guesses. The flag is from 1966 but flies from 1886 on.
+
+### Nelson's Dockyard (rank 1913)
+
+* Where the sail loft and the capstans stand is a guess, and so is how the loft looked whole. Most of the damage came in storms after 1889, but it's all drawn at 1889.
+
+### Brimstone Hill (rank 1914)
+
+* The hill is part of the model. It's a plain round one and much lower than the real one, which has about 230 m. The year 1794 for the citadel is a guess, and so are the star's exact shape and what stood there during the siege.
+
+### Port Royal (rank 1915)
+
+* The town had about 2,000 buildings and the model has a small corner of it. Which houses went down in 1692, and how deep, is a guess. Books don't agree about how far the Giddy House leans.
+
+### St Peter's Church, St George's (rank 1916)
+
+* The year 1815 for the tower is a guess, and so are the graves and the wall between them. The size of the first church is one too.
+
+### Handelskade, Willemstad (rank 1917)
+
+* Only the corner house has a known year, and the others are drawn with it. Which house has which colour, the gables and the number of boats under the bridge are guesses. The story about the governor's paint shop is only a story.
+
+### Cathedral of Paramaribo (rank 1918)
+
+* What the theatre looked like is a guess. So are how high the towers stood in 1885, and the colours before the last mending.
+
+### Beracha ve Shalom, Jodensavanne (rank 1919)
+
+* The size, the gables and the exact place of the synagogue are guesses, and so are the houses round it. The lights and tables of the feast are drawn from what was written about it.
+
+### San Clemente, Coro (rank 1920)
+
+* Whether the cross is the one from 1527 isn't known. The year 1750 for the church is a guess, and so is where the rain broke its walls.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

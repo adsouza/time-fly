@@ -33265,17 +33265,163 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-bridgetown": {
+      "first_pack": 4911,
+      "packs": 3,
+      "buildings": 48547,
+      "heights": {
+        "reported": 1,
+        "floors": 190,
+        "open_buildings_2023": 48345,
+        "ghsl_2018": 116,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 91,
+        "conflicts": 39,
+        "fitted": 34,
+        "wings": 140
+      }
+    },
+    "model-brimstone-hill": {
+      "first_pack": 4914,
+      "packs": 1,
+      "buildings": 3434,
+      "heights": {
+        "reported": 24,
+        "floors": 91,
+        "open_buildings_2023": 3295,
+        "ghsl_2018": 23,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-port-royal": {
+      "first_pack": 4915,
+      "packs": 1,
+      "buildings": 14487,
+      "heights": {
+        "reported": 0,
+        "floors": 97,
+        "open_buildings_2023": 14339,
+        "ghsl_2018": 84,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 55,
+        "conflicts": 17,
+        "fitted": 15,
+        "wings": 50
+      }
+    },
+    "model-st-georges": {
+      "first_pack": 4916,
+      "packs": 1,
+      "buildings": 2738,
+      "heights": {
+        "reported": 4,
+        "floors": 26,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2688,
+        "default": 29,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 13
+      }
+    },
+    "model-willemstad": {
+      "first_pack": 4917,
+      "packs": 3,
+      "buildings": 34575,
+      "heights": {
+        "reported": 4,
+        "floors": 1025,
+        "open_buildings_2023": 33500,
+        "ghsl_2018": 146,
+        "default": 0,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 119,
+        "conflicts": 48,
+        "fitted": 36,
+        "wings": 137
+      }
+    },
+    "model-paramaribo": {
+      "first_pack": 4920,
+      "packs": 5,
+      "buildings": 69458,
+      "heights": {
+        "reported": 1,
+        "floors": 70,
+        "open_buildings_2023": 69333,
+        "ghsl_2018": 190,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 139,
+        "conflicts": 47,
+        "fitted": 42,
+        "wings": 178
+      }
+    },
+    "model-jodensavanne": {
+      "first_pack": 4925,
+      "packs": 1,
+      "buildings": 332,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 332,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-coro": {
+      "first_pack": 4926,
+      "packs": 3,
+      "buildings": 45051,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 44967,
+        "ghsl_2018": 94,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 7,
+        "fitted": 4,
+        "wings": 17
+      }
     }
   },
-  "buildings": 62985121,
-  "records": 64049488,
-  "bytes": 553928544,
+  "buildings": 63203743,
+  "records": 64268515,
+  "bytes": 555805533,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 365594,
-    "conflicts": 128999,
-    "fitted": 97988,
-    "wings": 457784
+    "large": 366047,
+    "conflicts": 129161,
+    "fitted": 98122,
+    "wings": 458319
   }
 }

@@ -40,7 +40,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// A royal palm: a smooth grey trunk that's fatter in the middle, and a mop.
-fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
+pub(super) fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
     s.post(
         [190, 184, 172],
         p,
@@ -69,7 +69,7 @@ fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
 }
 
 /// A hut with plank walls and a roof of palm leaves, its door at `+z`.
-fn hut(s: &mut Site, [x, z, l, w]: [f32; 4], lo: f32, high: f32) {
+pub(super) fn hut(s: &mut Site, [x, z, l, w]: [f32; 4], lo: f32, high: f32) {
     s.block([150, 126, 98], [x, z, l, w], lo, lo + high);
     s.ridged(THATCH, [x, z, l + 1.4, w + 1.8], lo + high - 0.2, 0.62 * w);
     pane(
@@ -82,7 +82,7 @@ fn hut(s: &mut Site, [x, z, l, w]: [f32; 4], lo: f32, high: f32) {
 }
 
 /// A gun on a wall, pointing along `out`.
-fn gun(s: &mut Site, p: Vec2, lo: f32, out: Vec2) {
+pub(super) fn gun(s: &mut Site, p: Vec2, lo: f32, out: Vec2) {
     s.beam(
         DARK,
         point(p - 0.5 * out, lo + 0.7),
@@ -100,7 +100,7 @@ pub(super) fn turn(out: Vec2) -> f32 {
 }
 
 /// A sentry box on the corner of a wall: a stone pepper pot, half of it over nothing.
-fn garita(s: &mut Site, c: Colour, p: Vec2, y: f32) {
+pub(super) fn garita(s: &mut Site, c: Colour, p: Vec2, y: f32) {
     s.post(
         c,
         p,
@@ -126,7 +126,7 @@ fn garita(s: &mut Site, c: Colour, p: Vec2, y: f32) {
 }
 
 /// A battlement round part of an outline: a low wall with gaps for the guns.
-fn parapet(s: &mut Site, c: Colour, line: &[Vec2], y: f32) {
+pub(super) fn parapet(s: &mut Site, c: Colour, line: &[Vec2], y: f32) {
     for w in line.windows(2) {
         s.strip(c, [w[0], w[1]], [y - 0.1, y + 0.8], 1.3);
         s.merlons(c, [w[0], w[1]], y + 0.8, 4.4, [2.9, 0.8, 1.3]);
