@@ -1,5 +1,5 @@
 use super::*;
-use crate::terrain::tests::scene;
+use crate::terrain::testkit;
 use timefly_core::{terrain::drawn_ground_m, transport::escalator::Roof};
 
 const FOOT: DVec2 = DVec2::new(1_000., -2_000.);
@@ -153,7 +153,7 @@ fn ramps_lead_from_the_plates_to_the_ground() {
 #[test]
 fn an_escalator_stands_on_the_pavement() {
     let settings = LodSettings::region();
-    let grid = scene::region(43.46, -3.8, 2026, |x, _| (60. + x * 0.2) as f32);
+    let grid = testkit::region(43.46, -3.8, 2026, |x, _| (60. + x * 0.2) as f32);
     let q = DVec2::new(30., 3.);
     let over = footing(&grid, &settings, q) - drawn_ground_m(&grid, &settings, q.x, q.y, 0);
     assert!((0.38..0.84).contains(&over), "{over}");
@@ -164,7 +164,7 @@ fn an_escalator_stands_on_the_pavement() {
 #[test]
 fn uneven_dry_ground_is_no_water() {
     let settings = LodSettings::region();
-    let mut grid = scene::region(41.42, 2.155, 2026, |x, _| (200. + x * 0.2) as f32);
+    let mut grid = testkit::region(41.42, 2.155, 2026, |x, _| (200. + x * 0.2) as f32);
     let dry = Arc::get_mut(&mut grid).unwrap();
     dry.inner.ecology_mut().fill([0, 0, 255, 255]);
     let spots = || (0..200).map(|i| DVec2::new(f64::from(i) * 0.7, 3.));

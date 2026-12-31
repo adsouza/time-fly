@@ -2,7 +2,7 @@
 //! `Build::collect`, `advance` lays their strips (`Build::strip`), and the railway systems run in
 //! a headless app.
 use super::*;
-use crate::terrain::tests::scene::{self as test_scene, scene_app};
+use crate::terrain::testkit::{self as test_scene, scene_app};
 
 const LAT: f64 = 38.5;
 const LON: f64 = -98.5;

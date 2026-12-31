@@ -2,7 +2,7 @@ use super::*;
 use crate::fly_camera::FlyState;
 use crate::scene::obstacles::SubwayObstacles;
 use crate::scene::obstacles::mobile::Body;
-use crate::terrain::tests::scene::{region, scene_app};
+use crate::terrain::testkit::{region, scene_app};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::elevated::stations;
 

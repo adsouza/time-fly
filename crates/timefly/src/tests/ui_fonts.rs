@@ -692,6 +692,8 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
         "timefly_ui",
         "timefly_plants",
         "timefly_underwater",
+        "timefly_transport",
+        "timefly_landforms",
         "timefly_bench",
     ] {
         let src = crates_dir.join(crate_name).join("src");

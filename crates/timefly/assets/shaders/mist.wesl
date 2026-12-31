@@ -1,4 +1,4 @@
-// The mist of the great waterfalls (timefly_shell's waterfalls.rs): puffs of spray, each a square
+// The mist of the great waterfalls (timefly_landforms's waterfalls.rs): puffs of spray, each a square
 // turned to the viewer, that rise from a fall's foot, spread, lean with the wind and thin out, over
 // and over. The sun lights them from behind most strongly, and in the drops across from the sun
 // stands a rainbow: at every point of the mist its colour depends only on the angle between the

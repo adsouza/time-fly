@@ -99,6 +99,8 @@ timefly_settlement_scene = { path = "../timefly_settlement_scene" }
 timefly_ui = { path = "../timefly_ui" }
 timefly_plants = { path = "../timefly_plants" }
 timefly_underwater = { path = "../timefly_underwater" }
+timefly_transport = { path = "../timefly_transport" }
+timefly_landforms = { path = "../timefly_landforms" }
 timefly_bench = { path = "../timefly_bench" }
 # Sound (sound plan 2026-12-13): Kira through Bevy, Ogg Vorbis only. Its own mixing replaces
 # Bevy's audio feature (left off above), and it plays on the web's single thread through cpal's

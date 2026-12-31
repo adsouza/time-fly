@@ -1,15 +1,12 @@
 //! Core Bevy runtime shell shared by `timefly` and the plugin crates (`timefly_settlement_scene`,
-//! `timefly_ui`, `timefly_plants`, `timefly_underwater`, `timefly_bench`).
+//! `timefly_ui`, `timefly_plants`, `timefly_underwater`, `timefly_transport`,
+//! `timefly_landforms`, `timefly_bench`).
 
-pub mod aerialways;
-pub mod airports;
-pub mod airships;
 pub mod application;
 pub mod args;
 pub mod art;
 pub mod asset_retry;
 pub mod audio;
-pub mod balloons;
 pub mod bathers;
 pub mod boulders;
 pub mod build_features;
@@ -26,7 +23,6 @@ pub mod diagnostics;
 pub mod discoveries;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod downloads;
-pub mod escalators;
 pub mod flight_input;
 pub mod fly_camera;
 pub mod geolocation;
@@ -55,10 +51,8 @@ pub mod settings;
 pub mod sky;
 pub mod spotting;
 pub mod storage;
-pub mod subway;
 pub mod swings;
 pub mod tables;
-pub mod tanks;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod task_pools;
 pub mod terrain;
@@ -68,11 +62,8 @@ pub mod ui_bridge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod updates;
 pub mod usage;
-pub mod volcano;
 pub mod voxel_bridge;
-pub mod warplanes;
 pub mod water;
-pub mod waterfalls;
 #[cfg(target_arch = "wasm32")]
 pub mod web_startup;
 pub mod webgl;

@@ -4,10 +4,13 @@ version = "0.1.0"
 edition = "2024"
 
 # Core Bevy runtime shell shared by `timefly` and the plugin crates (`timefly_settlement_scene`,
-# `timefly_ui`, `timefly_plants`, `timefly_underwater`, `timefly_bench`).
+# `timefly_ui`, `timefly_plants`, `timefly_underwater`, `timefly_transport`,
+# `timefly_landforms`, `timefly_bench`).
 [features]
 default = []
 system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
+# `terrain::testkit`, for the tests of the crates on the shell.
+test-support = []
 webgpu = ["bevy/webgpu"]
 webgl = ["bevy/webgl2", "timefly_materials/webgl"]
 
@@ -58,7 +61,6 @@ bevy = { version = "0.20", default-features = false, features = [
 timefly_core = { path = "../timefly_core" }
 timefly_wording = { path = "../timefly_wording" }
 timefly_worldgen = { path = "../timefly_worldgen" }
-timefly_geom = { path = "../timefly_geom" }
 timefly_people = { path = "../timefly_people" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_railways = { path = "../timefly_railways" }

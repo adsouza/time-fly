@@ -1,6 +1,6 @@
 use super::*;
 use crate::fly_camera::FlyState;
-use crate::terrain::tests::scene::{region, scene_app};
+use crate::terrain::testkit::{region, scene_app};
 
 const PAINT: [[u8; 3]; 3] = [[200, 200, 200], [40, 60, 120], [60, 60, 60]];
 

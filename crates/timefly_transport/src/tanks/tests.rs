@@ -1,6 +1,6 @@
 use super::*;
 use crate::fly_camera::FlyState;
-use crate::terrain::tests::scene::{region, scene_app};
+use crate::terrain::testkit::{region, scene_app};
 
 /// The hill the scene's tanks climb and come down.
 fn heath(x: f64, _: f64) -> f32 {
