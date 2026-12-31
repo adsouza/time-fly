@@ -4,7 +4,7 @@
 //! hander does the same the other way about.
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
-use timefly_geom::people::motion::{
+use timefly_people::motion::{
     Build, Foot, Posed, Stance, Steps, TALL_M, eased_all, smooth, turned,
 };
 

@@ -4,9 +4,9 @@
 use super::models::{Lod, Model};
 use super::parts::face;
 use super::watercourse::{End, Reach, SPRAY, vent};
-use crate::geometry::bathers::Fashion;
 use crate::prelude::*;
 use timefly_landmarks_kit::bathing::{Bath, Water};
+use timefly_people::bathers::Fashion;
 
 type Tint = [u8; 3];
 // Along, centre across, half-width, water height, basins to next section.

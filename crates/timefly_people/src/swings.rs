@@ -8,13 +8,14 @@
 //! A swing's own frame: the beam at the origin along `x`, the seat below it, the child facing
 //! `+z`.
 
-use crate::people::figure::{self, BONES, Bone, Clothes, Elbow};
-use crate::people::shape::{Torso, ball};
-use crate::people::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Skins, Surface};
-use crate::{Builder, taper};
+use crate::figure::{self, BONES, Bone, Clothes, Elbow};
+use crate::shape::{Torso, ball};
+use crate::{Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Skins, Surface};
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;
 use std::f32::consts::FRAC_PI_2;
+use timefly_core::deep_time::CalendarYear;
+use timefly_geom::{Builder, taper};
 
 type Colour = [u8; 3];
 
@@ -84,7 +85,7 @@ pub struct Design {
 /// How many children wear each outfit.
 const EACH: usize = 3;
 
-/// A swing's meshes, in the paint of [`crate::people`].
+/// A swing's meshes, in the paint of [this crate](crate).
 pub struct Art {
     /// The chains, the seat and the child's lap.
     pub hung: Mesh,
@@ -293,8 +294,8 @@ const NEW: [Child; 8] = [
 impl Wardrobe {
     fn folk(self) -> Folk {
         Folk::everyone(match self {
-            Wardrobe::Old => 1950,
-            Wardrobe::New => 2026,
+            Wardrobe::Old => CalendarYear(1950),
+            Wardrobe::New => CalendarYear::PRESENT,
         })
     }
 

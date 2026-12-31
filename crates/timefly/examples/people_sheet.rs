@@ -1,4 +1,4 @@
-//! Renders a crowd of the game's people (`timefly_geom::people`), headless, to a PNG: heads and
+//! Renders a crowd of the game's people (`timefly_people`), headless, to a PNG: heads and
 //! bodies from many seeds, to see that their features mix, and their skin and hair up close.
 //!
 //! `cargo run -p timefly --example people_sheet -- <out.png> [width height]`
@@ -33,17 +33,17 @@ use timefly::scene::{
     REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
 use timefly::terrain::view::REGION_SKY;
-use timefly_core::deep_time::{YearCe, YearsBp};
+use timefly_core::deep_time::{CalendarYear, YearCe, YearsBp};
 use timefly_core::geo::latlon_to_geo;
 use timefly_core::settlement::skins::peoples_at;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::bathers::{Act, Bather, Crowd, Fashion, Kind};
-use timefly_geom::people::figure::{self, BONES, Clothes, Pose};
-use timefly_geom::people::{
-    Baby, Beard, Folk, Hat, Head, Headgear, Layers, Length, Logo, Look, Rgb, Skins, roll,
-};
 use timefly_homes::people::campfire::campfire;
 use timefly_homes::style::{Place, Warmth};
+use timefly_people::bathers::{Act, Bather, Crowd, Fashion, Kind};
+use timefly_people::figure::{self, BONES, Clothes, Pose};
+use timefly_people::{
+    Baby, Beard, Folk, Hat, Head, Headgear, Layers, Length, Logo, Look, Rgb, Skins, roll,
+};
 
 const SETTLE_FRAMES: u32 = 30;
 const CLOTHES: [Rgb; 8] = [
@@ -261,7 +261,7 @@ impl Sheet {
                 since: Fashion::Fifties,
             };
             let who = one.design(Crowd {
-                fashion: Fashion::of([1929, 1950, 1974, 1991, 2026][row % 5]),
+                fashion: Fashion::of(CalendarYear([1929, 1950, 1974, 1991, 2026][row % 5])),
                 skins: Skins::EVERYONE,
             });
             let (shape, pose) = (who.shape(), one.pose(who, t));
@@ -314,14 +314,14 @@ impl Sheet {
             }
             return;
         }
-        let folk = Folk::everyone(asked("PEOPLE_SHEET_YEAR", 2026));
+        let folk = Folk::everyone(CalendarYear(asked("PEOPLE_SHEET_YEAR", 2026)));
         let yaw: f32 = asked("PEOPLE_SHEET_YAW", 24.0);
         for k in 0..self.columns * self.rows {
             let seed = first + k as u64;
             let folk = match PLACES.get(k / self.columns) {
                 Some(&(lat, lon, year)) if self.what == "places" => Folk {
                     skin: Skins(peoples_at(latlon_to_geo(lat, lon), YearsBp::of_year(year))),
-                    year,
+                    year: CalendarYear(year),
                     ..folk
                 },
                 _ => folk,

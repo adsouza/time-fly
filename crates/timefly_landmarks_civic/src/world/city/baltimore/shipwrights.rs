@@ -2,8 +2,8 @@
 //! into the water, a schooner hauled out on it, and the timber, tar and oakum round her.
 use super::*;
 use crate::world::intrepid::hulls::{Station, hull};
-use timefly_geom::caulkers::{Caulker, Era, KETTLE_M, SEAM_M, Task};
-use timefly_geom::people::roll;
+use timefly_people::caulkers::{Caulker, Era, KETTLE_M, SEAM_M, Task};
+use timefly_people::roll;
 
 pub(super) const PLANKS: Colour = [150, 134, 112];
 pub(super) const WET: Colour = [98, 82, 64];

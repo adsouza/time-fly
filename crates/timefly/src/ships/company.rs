@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::render_to_geo;
 use timefly_core::settlement::skins::peoples_at;
-use timefly_geom::people::{Figure, Folk, Head, Skins, roll};
+use timefly_people::{Figure, Folk, Head, Skins, roll};
 use timefly_settlement::sitters::{carried, casual};
 
 use super::{ShipAssets, Ships};
@@ -68,7 +68,7 @@ impl Company {
         let sits = (self.berths[n].drop_m, f32::INFINITY);
         let folk = Folk {
             skin,
-            ..Folk::everyone(year.get())
+            ..Folk::everyone(year)
         };
         carried(sits, folk, 0xb0a7_0000 + who, |look, seed| {
             casual(look, year.into(), seed)

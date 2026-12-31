@@ -4,10 +4,10 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
-use timefly_geom::people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
-use timefly_geom::people::shape::{ball, cord, lathe};
-use timefly_geom::people::{Baby, Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
 use timefly_geom::{Builder, taper};
+use timefly_people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
+use timefly_people::shape::{ball, cord, lathe};
+use timefly_people::{Baby, Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
 use timefly_wording::books::Print;
 
 use super::dress::Dress;
@@ -715,7 +715,7 @@ impl Person {
 
     /// The shoulders, the neck and the crown, in the building's axes.
     pub fn crown(&self) -> Vec3 {
-        let up = Vec3::Y * timefly_geom::people::HEAD_M * self.head.size;
+        let up = Vec3::Y * timefly_people::HEAD_M * self.head.size;
         self.at * (self.hips + self.head.neck + up)
     }
 

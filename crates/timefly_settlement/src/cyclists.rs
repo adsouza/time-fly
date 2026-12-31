@@ -10,9 +10,9 @@ use bevy_math::{Isometry3d, Quat, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::settlement::city::bike_racks::{Bike, Cycling, bike_in};
-use timefly_geom::people::figure::{ARM_M, BONES, Elbow, LEG_M, flat_shoe, leg_bone, reach, trunk};
-use timefly_geom::people::shape::Torso;
-use timefly_geom::people::{Head, Layers, Look, Rgb, roll};
+use timefly_people::figure::{ARM_M, BONES, Elbow, LEG_M, flat_shoe, leg_bone, reach, trunk};
+use timefly_people::shape::Torso;
+use timefly_people::{Head, Layers, Look, Rgb, roll};
 
 use crate::buses::Locals;
 use crate::buses::beasts::rolled;

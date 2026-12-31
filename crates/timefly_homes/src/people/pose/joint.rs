@@ -7,8 +7,8 @@ use std::f32::consts::FRAC_PI_2;
 use bevy_math::{Isometry3d, Quat, Vec3};
 use bevy_mesh::Mesh;
 use timefly_geom::Builder;
-use timefly_geom::people::shape::ball;
-use timefly_geom::people::{Layers, Surface, roll};
+use timefly_people::shape::ball;
+use timefly_people::{Layers, Surface, roll};
 
 use super::{BLOW_S, Person, STEEL, STRUCK, smooth};
 

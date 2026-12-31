@@ -1,6 +1,6 @@
 use super::*;
 use timefly_core::transport::buses::carts::Garb;
-use timefly_geom::people::{Hat, Skins};
+use timefly_people::{Hat, Skins};
 
 const LEVELS: [Cycling; 3] = [Cycling::Little, Cycling::Some, Cycling::Much];
 const YEARS: [i32; 6] = [1900, 1929, 1950, 1974, 1991, 2026];

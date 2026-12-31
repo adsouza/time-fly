@@ -7,9 +7,9 @@
 //! whose arms bend at the elbow to keep hold of it ([`Arm`]).
 
 use bevy::prelude::*;
-use timefly_geom::people::Head;
-use timefly_geom::people::figure::{BONES, Bone, Elbow};
 use timefly_geom::{Builder, taper};
+use timefly_people::Head;
+use timefly_people::figure::{BONES, Bone, Elbow};
 
 use super::KitHeights;
 use super::below::painted;
@@ -726,7 +726,7 @@ mod tests {
     use crate::ships::{double_ender, steamboat};
     use timefly_core::deep_time::YearsBp;
     use timefly_core::maritime::{Hull, shipped_table};
-    use timefly_geom::people::figure::ARM_M;
+    use timefly_people::figure::ARM_M;
 
     fn crafts() -> impl Iterator<Item = (&'static str, Hull, Craft)> {
         shipped_table()

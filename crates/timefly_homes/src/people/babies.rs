@@ -1,10 +1,10 @@
 //! Who in a room or round a fire has a baby on them, or is with child
-//! ([`timefly_geom::people::Baby`]): those who come to a shop and those at home, never those at
+//! ([`timefly_people::Baby`]): those who come to a shop and those at home, never those at
 //! their work.
 
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
-use timefly_geom::people::{Baby, Folk, Room};
+use timefly_people::{Baby, Folk, Room};
 
 use super::pose::Who;
 use super::{Doing, Table, To};

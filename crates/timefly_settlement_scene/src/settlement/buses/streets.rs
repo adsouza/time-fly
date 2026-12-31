@@ -15,7 +15,7 @@ use timefly_core::transport::buses::drive::Roads;
 use timefly_core::transport::buses::kinds::Mix;
 use timefly_core::transport::buses::laid::Way;
 use timefly_core::transport::buses::{Network, Town};
-use timefly_geom::people::Skins;
+use timefly_people::Skins;
 use timefly_settlement::buses::lands::local_at;
 use timefly_settlement::buses::{Locals, seats};
 use timefly_settlement::roads::surface::Surface;

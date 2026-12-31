@@ -3,8 +3,10 @@ use std::f32::consts::TAU;
 
 use bevy_math::prelude::*;
 
+use timefly_geom::{radial, within};
+
 use crate::bathers::{Act, Bather, Fashion, Kind};
-use crate::people::roll;
+use crate::roll;
 
 /// The water is shared out in squares this large (m), so that nobody swims into anybody.
 const CELL_M: f32 = 5.6;
@@ -21,24 +23,6 @@ const TOWELS: [[u8; 3]; 6] = [
     [226, 132, 164],
     [240, 236, 224],
 ];
-
-/// The `i`th of `n` directions spread evenly round a turn.
-pub fn radial(i: usize, n: usize) -> Vec2 {
-    Vec2::from_angle(TAU * i as f32 / n as f32)
-}
-
-/// Whether `p` lies inside `ring`.
-pub fn within(ring: &[Vec2], p: Vec2) -> bool {
-    let n = ring.len();
-    let mut inside = false;
-    for i in 0..n {
-        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
-        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
-            inside = !inside;
-        }
-    }
-    inside
-}
 
 /// What people come to a water for.
 #[derive(Clone, Copy, PartialEq, Debug)]

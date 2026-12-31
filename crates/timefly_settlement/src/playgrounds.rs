@@ -31,8 +31,8 @@ use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
 
 use timefly_geom::Builder;
-use timefly_geom::people::Skins;
-use timefly_geom::swings::{Seat, Swing, Wardrobe};
+use timefly_people::Skins;
+use timefly_people::swings::{Seat, Swing, Wardrobe};
 
 mod animals;
 pub use animals::{Standing, animal_mesh, animals};

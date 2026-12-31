@@ -4,7 +4,7 @@
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use bevy_math::{Vec2, Vec3};
-use timefly_geom::people::roll;
+use timefly_people::roll;
 
 use super::script::{Hold, Script, Writer};
 use super::{Pitch, Who};

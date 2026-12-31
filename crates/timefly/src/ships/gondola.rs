@@ -18,8 +18,8 @@ use super::below::painted;
 use super::company::{Berth, Company};
 use super::craft::{Craft, FLOOR_M, Finish, Layers, Lines, RowerAt, linear};
 use super::crew::Dress;
-use timefly_geom::people::figure::Clothes;
-use timefly_geom::people::{Folk, Hat, Headgear, Skins};
+use timefly_people::figure::Clothes;
+use timefly_people::{Folk, Hat, Headgear, Skins};
 
 /// What stands amidships.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,23 +61,19 @@ const SHOE: [u8; 3] = [30, 27, 26];
 
 /// The look of `type_id`; `None` for a type that isn't a gondola.
 pub fn look(type_id: &str) -> Option<Look> {
-    let dressed = |clothes: Clothes, worn, year| Dress {
+    let dressed = |clothes: Clothes, worn, year: CalendarYear| Dress {
         clothes,
         worn,
         folk: Folk {
-            skin: Skins(peoples(
-                WorldPart::Mediterranean,
-                [45.4, 12.3],
-                CalendarYear(year).into(),
-            )),
-            ..Folk::everyone(year).women(if year < 2010 { 0.0 } else { 0.15 })
+            skin: Skins(peoples(WorldPart::Mediterranean, [45.4, 12.3], year.into())),
+            ..Folk::everyone(year).women(if year < CalendarYear(2010) { 0.0 } else { 0.15 })
         },
     };
     let white = Clothes {
         belt: RED,
         ..Clothes::new(WHITE, WHITE, SHOE)
     };
-    let livery = dressed(white, Headgear::new(Hat::Cap, RED), 1776);
+    let livery = dressed(white, Headgear::new(Hat::Cap, RED), CalendarYear(1776));
     let black = Look {
         shelter: Shelter::Felze,
         ferro: true,
@@ -99,7 +95,7 @@ pub fn look(type_id: &str) -> Option<Look> {
                     ..Clothes::new([58, 92, 70], WHITE, SHOE)
                 },
                 Headgear::new(Hat::Cap, [120, 28, 30]),
-                1526,
+                CalendarYear(1526),
             ),
             ..black
         },
@@ -111,7 +107,7 @@ pub fn look(type_id: &str) -> Option<Look> {
                     ..white
                 },
                 Headgear::new(Hat::Boater, STRAW).banded(NAVY),
-                1900,
+                CalendarYear(1900),
             ),
             ..black
         },
@@ -124,7 +120,7 @@ pub fn look(type_id: &str) -> Option<Look> {
                     ..Clothes::new(WHITE, [24, 24, 28], SHOE)
                 },
                 Headgear::new(Hat::Boater, STRAW).banded(RED),
-                2026,
+                CalendarYear(2026),
             ),
             ..black
         },

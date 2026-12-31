@@ -5,12 +5,10 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::skins::peoples;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_core::transport::subway::City;
-use timefly_geom::newspaper::{Newspaper, SHEET, Words};
-use timefly_geom::people::figure::{self, Clothes, Pose};
-use timefly_geom::people::{
-    Baby, Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Room, Skins,
-};
 use timefly_geom::taper;
+use timefly_people::figure::{self, Clothes, Pose};
+use timefly_people::newspaper::{Newspaper, SHEET, Words};
+use timefly_people::{Baby, Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Room, Skins};
 use timefly_wording::books::{self, Binding};
 use timefly_wording::newspapers::{self, edition, opens_from_right};
 use timefly_wording::street_signs::StreetVoice;
@@ -188,7 +186,7 @@ impl Rider {
         };
         let folk = Folk {
             skin: Skins(peoples(part, city.middle(), era.year.into())),
-            year,
+            year: era.year,
             women: match dress.hat.0 {
                 Cloche => 1.0,
                 _ if dress.skirt => 1.0,

@@ -6,7 +6,7 @@ use bevy_color::prelude::*;
 use bevy_math::prelude::*;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology, VertexAttributeValues};
 
-use crate::Builder;
+use timefly_geom::Builder;
 
 pub type Rgb = [u8; 3];
 

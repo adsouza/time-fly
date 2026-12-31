@@ -29,6 +29,7 @@ flowchart TB
         flow["<b>flow</b><br/>which region loads; each navigation step"]
         settlement["<b>settlement</b><br/>buildings and roads, tile by tile"]
         worldgen["<b>worldgen</b><br/>turns real data into a 300 km region"]
+        people["<b>people</b><br/>how people look, move and dress by date"]
         wording["<b>wording</b><br/>what signs, shops, books, papers and ads say"]
     end
 
@@ -60,8 +61,9 @@ flowchart TB
     homes --> settlement
     scene ~~~ worker
     worker ---> settlement & worldgen
-    railways & settlement --> wording
-    wildlife & landmarks & flow & worldgen & wording --> core
+    railways & settlement --> wording & people
+    landmarks --> people
+    wildlife & flow & worldgen & wording & people --> core
 
     sources -.-> bake
     bake -.-> files & tables
@@ -72,7 +74,7 @@ flowchart TB
     classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
     classDef plain fill:#e6e6e6,stroke:#7a7a7a,color:#222222
     class app,bench,underwater,ui,plants,scene,shell,materials engine
-    class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,core,geom,texgen,score clean
+    class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,people,core,geom,texgen,score clean
     class sources,bake,files,tables plain
 ```
 
@@ -132,13 +134,13 @@ The main components are listed below.
    (`timefly_landmarks_{frangistan,west_asia,central_asia,africa,south_asia,east_asia,southeast_asia,americas}`).
    The fourteen crates hold both the typed landmark generators and the `WorldSite` builders;
    `timefly_landmarks` dispatches from the core's typed params, seats each model on the drawn
-   ground, re-exports shared APIs, and runs cross-crate tests. They use `timefly_geom` and Bevy's
+   ground, re-exports shared APIs, and runs cross-crate tests. They use `timefly_geom`, `timefly_people` and Bevy's
    math, mesh and colour crates with no ECS (`tools/dev/check-architecture.py` holds them to that),
    so models build and test without the game; the shell spawns them. Splitting the crate keeps each
    `rustc` invocation well under the monolith's memory peak.
 7. **`timefly_railways`** (Rust) holds pure railway geometry, tile decoding, bridge and approach
    fitting, urban beds, terrain cuts, cable-car paths, and train route/model/motion math. It
-   depends only on `timefly_core`, `timefly_wording`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
+   depends only on `timefly_core`, `timefly_wording`, `timefly_people`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
    with no ECS, audio, landmark, or settlement dependencies; the shell's `railways` module spawns
    meshes, streams `INDEX` tiles, and runs traffic.
 8. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
@@ -197,6 +199,11 @@ The main components are listed below.
    core, which keeps the rule for the language that a place's signs are in
    (`settlement::city::sign_language`) and never reads a word. New wording goes here, not in the
    core.
+15. **`timefly_people`** (Rust) makes the game's people: how they look by place and year (skin, hair,
+   glasses, hats, swimsuits, babies), their bodies and heads, and the poses of rowers, riders,
+   bathers, caulkers and children on swings. It gives back meshes and has no ECS; the shell's
+   `people` module paints them and turns their heads to the fly. A person's own trade, such as a
+   bus driver's or a tennis player's, stays with the crate that places them.
 
 ```
 data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
@@ -215,6 +222,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_wording (what signs, shops and papers say)
                                          timefly_worldgen (region generation)
                                          timefly_geom (shared mesh primitives)
+                                         timefly_people (what people look like, their poses)
                                          timefly_materials (Bevy PBR/UI materials and plugins)
                                          timefly_landmarks (landmark models)
                                          timefly_railways (railway geometry, tiles, routing, stock)
@@ -234,6 +242,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_worldgen/` | Region generation: the generator, its passes, the native and time-sliced runs and the worker's wire format; pure, like the core. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_geom/` | Shared procedural mesh primitives; no ECS and no domain dependencies. |
+| `crates/timefly_people/` | The game's people as meshes: looks by place and year, bodies, poses, babies, bathers, caulkers and swings; no ECS. |
 | `crates/timefly_materials/` | Bevy PBR/UI material types, shader handles, and `MaterialPlugin` / `UiMaterialPlugin` registrations; no `timefly_*` dependencies. |
 | `crates/timefly_landmarks/` | Thin facade/dispatcher over the 14 landmark crates, drawn-ground seating, and cross-crate tests; no ECS. |
 | `crates/timefly_landmarks_kit/` | Shared landmark model types, primitive builders, surveyed-parts loader and world-site helpers; no ECS. |

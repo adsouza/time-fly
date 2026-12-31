@@ -41,7 +41,7 @@ use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use timefly_core::settlement::city::play_statues::Animal;
-use timefly_geom::people::Skins;
+use timefly_people::Skins;
 pub use timefly_settlement::playgrounds::*;
 
 /// The playgrounds built near the camera: each one's entity, by its tile's entity and its index

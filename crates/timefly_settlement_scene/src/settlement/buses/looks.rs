@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::transport::buses::drive::{Bus, Pose};
 use timefly_core::transport::buses::kinds::Kind;
-use timefly_geom::people::{Figure, Head};
+use timefly_people::{Figure, Head};
 use timefly_settlement::buses::beasts::{self, Wheels};
 use timefly_settlement::buses::cars::spinner;
 use timefly_settlement::buses::{
