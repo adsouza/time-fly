@@ -6,8 +6,8 @@ use super::greek::order::spread;
 use super::*;
 
 mod albi;
-mod church;
-mod fronts;
+pub(super) mod church;
+pub(super) mod fronts;
 mod gothic;
 mod palaces;
 mod romanesque;
@@ -33,26 +33,33 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// The top of the paving over the pad.
-const LOW: f32 = 0.66;
-const DARK: Colour = [58, 56, 60];
-const FLAGS: Colour = [176, 168, 152];
-const TURF: Colour = [112, 134, 78];
-const LEAD: Colour = [124, 130, 136];
-const SLATE: Colour = [94, 100, 112];
-const COPPER: Colour = [128, 170, 148];
-const TILE: Colour = [158, 92, 66];
-const OAK: Colour = [96, 70, 48];
-const GOLD: Colour = [214, 176, 84];
+pub(super) const LOW: f32 = 0.66;
+pub(super) const DARK: Colour = [58, 56, 60];
+pub(super) const FLAGS: Colour = [176, 168, 152];
+pub(super) const TURF: Colour = [112, 134, 78];
+pub(super) const LEAD: Colour = [124, 130, 136];
+pub(super) const SLATE: Colour = [94, 100, 112];
+pub(super) const COPPER: Colour = [128, 170, 148];
+pub(super) const TILE: Colour = [158, 92, 66];
+pub(super) const OAK: Colour = [96, 70, 48];
+pub(super) const GOLD: Colour = [214, 176, 84];
 
 /// How far to turn a part so that its front, `+z`, looks along `out`.
-fn facing(out: Vec2) -> f32 {
+pub(super) fn facing(out: Vec2) -> f32 {
     (-out.x).atan2(out.y)
 }
 
 impl Site<'_> {
     /// The flat shape of an arch, laid on a wall at `at` (the middle of its foot) that looks along
     /// `out`.
-    fn light(&mut self, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2], pointed: bool) {
+    pub(in crate::world) fn light(
+        &mut self,
+        c: Colour,
+        at: Vec3,
+        out: Vec2,
+        [wide, high]: [f32; 2],
+        pointed: bool,
+    ) {
         let line = arch(wide, high, pointed, self.steps(4, 2, 1));
         let across = point(out.perp(), 0.);
         let base = at + point(out * 0.06, 0.);
@@ -67,7 +74,7 @@ impl Site<'_> {
     }
 
     /// A small round pane of glass.
-    fn medal(&mut self, c: Colour, at: Vec3, out: Vec2, r: f32) {
+    pub(in crate::world) fn medal(&mut self, c: Colour, at: Vec3, out: Vec2, r: f32) {
         let across = point(out.perp(), 0.);
         let line: Vec<_> = (0..8)
             .map(|i| {
@@ -79,7 +86,14 @@ impl Site<'_> {
     }
 
     /// A round window of radius `r`: glass in rings of stone.
-    fn round_window(&mut self, c: Colour, glass: [Colour; 2], at: Vec3, out: Vec2, r: f32) {
+    pub(in crate::world) fn round_window(
+        &mut self,
+        c: Colour,
+        glass: [Colour; 2],
+        at: Vec3,
+        out: Vec2,
+        r: f32,
+    ) {
         let n = self.steps(24, 12, 8);
         let across = point(out.perp(), 0.);
         let lay = |a: usize, r: f32, d: f32| {
@@ -130,13 +144,20 @@ impl Site<'_> {
 
     /// A slab cut to `outline` (away from the wall, and up) that stands out from a wall at `at` along
     /// `out`, `thick` through: a buttress or a flying arch.
-    fn fin(&mut self, c: Colour, at: Vec2, out: Vec2, outline: &[Vec2], thick: f32) {
+    pub(in crate::world) fn fin(
+        &mut self,
+        c: Colour,
+        at: Vec2,
+        out: Vec2,
+        outline: &[Vec2],
+        thick: f32,
+    ) {
         self.pierced(c, point(at, 0.), out, outline, thick);
     }
 
     /// Two slopes from a ridge along `x` at `ridge` down to `eaves`, `half` out on each side. The ridge
     /// runs between the first two ends and the eaves between the others.
-    fn slopes(
+    pub(in crate::world) fn slopes(
         &mut self,
         c: Colour,
         [top, foot]: [[f32; 2]; 2],
@@ -170,7 +191,14 @@ impl Site<'_> {
     }
 
     /// The end of a roof: a triangle of wall `half` wide on each side, across `x` at `x`.
-    fn roof_end(&mut self, c: Colour, x: f32, half: f32, [lo, hi]: [f32; 2], thick: f32) {
+    pub(in crate::world) fn roof_end(
+        &mut self,
+        c: Colour,
+        x: f32,
+        half: f32,
+        [lo, hi]: [f32; 2],
+        thick: f32,
+    ) {
         let line = [
             Vec2::new(-half, 0.),
             Vec2::new(half, 0.),
@@ -187,7 +215,7 @@ impl Site<'_> {
     }
 
     /// A pointed roof with `n` sides over `p`, in steps so that its boxes stay close to it.
-    fn steep(&mut self, c: Colour, p: Vec2, [r, lo, hi]: [f32; 3], n: usize) {
+    pub(in crate::world) fn steep(&mut self, c: Colour, p: Vec2, [r, lo, hi]: [f32; 3], n: usize) {
         let k = self.steps(5, 3, 2);
         for i in 0..k {
             let at = |i: usize| i as f32 / k as f32;
@@ -197,7 +225,13 @@ impl Site<'_> {
     }
 
     /// Tall openings in the four sides of a square tower at `p`, `half` out: `[n, wide, lo, high]`.
-    fn louvres(&mut self, p: Vec2, half: f32, [n, wide, lo, high]: [f32; 4], pointed: bool) {
+    pub(in crate::world) fn louvres(
+        &mut self,
+        p: Vec2,
+        half: f32,
+        [n, wide, lo, high]: [f32; 4],
+        pointed: bool,
+    ) {
         for out in [Vec2::X, Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y] {
             for i in 0..n as usize {
                 let u = 2. * half * ((i as f32 + 0.5) / n - 0.5) * 0.72;

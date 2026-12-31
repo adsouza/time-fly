@@ -4,7 +4,7 @@ use super::*;
 
 /// The colours of a church, and whether its arches come to a point.
 #[derive(Clone, Copy)]
-pub(super) struct Look {
+pub(in crate::world) struct Look {
     pub stone: Colour,
     pub inside: Colour,
     pub roof: Colour,
@@ -17,7 +17,7 @@ pub(super) struct Look {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Church {
+pub(in crate::world) struct Church {
     pub look: Look,
     /// Where the nave starts, how long a bay is and how many there are.
     pub west: f32,
@@ -67,6 +67,17 @@ impl Church {
     }
 
     pub fn build(&self, s: &mut Site) {
+        self.body(s);
+        let e = self.stops()[2];
+        if self.facets == 0 {
+            self.flat_end(s, e);
+        } else {
+            self.round_end(s, e);
+        }
+    }
+
+    /// The church without its east end, for one that goes on in another style.
+    pub fn body(&self, s: &mut Site) {
         self.floor(s);
         let [a, b, e] = self.stops();
         for (x0, n, out) in [
@@ -110,11 +121,6 @@ impl Church {
                 self.nave + 1.2,
                 tall,
             );
-        }
-        if self.facets == 0 {
-            self.flat_end(s, e);
-        } else {
-            self.round_end(s, e);
         }
     }
 

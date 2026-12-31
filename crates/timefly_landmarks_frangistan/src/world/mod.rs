@@ -20,6 +20,7 @@ mod france;
 mod greek;
 mod italy;
 mod knossos;
+mod lowlands;
 mod mycenae;
 mod romans;
 mod rumelia;
@@ -351,6 +352,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| blue_lagoon::build(s, id))
         .or_else(|| greek::build(s, id))
         .or_else(|| france::build(s, id))
+        .or_else(|| lowlands::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

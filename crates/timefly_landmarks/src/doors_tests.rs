@@ -77,6 +77,8 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("llechwedd-slate-mine", 3),
     ("iwami-ryugenji-mabu", 3),
     ("pommery-chalk-cellars", 3),
+    ("spiennes-flint-mines", 2),
+    ("eisinga-planetarium", 1),
     ("gonabad-qanat", 2),
     ("old-timers-mine", 2),
     ("st-elijah-coober-pedy", 1),

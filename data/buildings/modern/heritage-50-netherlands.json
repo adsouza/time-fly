@@ -1,0 +1,7 @@
+[
+ {"id": "kinderdijk", "center": [51.8850, 4.6420], "half_width_m": 5000, "sheds": true, "models": ["kinderdijk-pumping-stations"]},
+ {"id": "beemster", "center": [52.5400, 4.9050], "half_width_m": 5000, "sheds": true, "models": ["beemster-unicorn-farm"]},
+ {"id": "schokland", "center": [52.6374, 5.7740], "half_width_m": 5000, "sheds": true, "models": ["schokland-island"]},
+ {"id": "muiden", "center": [52.3500, 5.0689], "half_width_m": 5000, "sheds": true, "models": ["fort-pampus"]},
+ {"id": "franeker", "center": [53.1876, 5.5437], "half_width_m": 5000, "sheds": true, "models": ["eisinga-planetarium"]}
+]
