@@ -125,11 +125,13 @@
         <p>Once you see the globe:</p>
         <ul class="for-mouse">
           <li><b>Fly</b> with the arrow keys or the <kbd>W</kbd>/<kbd>A</kbd>/<kbd>S</kbd>/<kbd>D</kbd> keys.</li>
+          <li><b>Turn</b> by dragging with the right mouse button, or hold <kbd id="startup-alt">Alt</kbd> and press <kbd>←</kbd> or <kbd>→</kbd>.</li>
           <li><b>Visit</b> a place by double-clicking it. Once you’re there, hold <kbd>Q</kbd> to descend.</li>
           <li><b>Travel in time</b> with the slider at the bottom.</li>
         </ul>
         <ul class="for-touch">
-          <li><b>Fly</b> by swiping down. Swipe left or right to turn.</li>
+          <li><b>Fly</b> by swiping down.</li>
+          <li><b>Turn</b> by swiping left or right.</li>
           <li><b>Visit</b> a place by double-tapping it.</li>
           <li><b>Travel in time</b> with the slider at the bottom.</li>
         </ul>
@@ -142,6 +144,9 @@
       console.info(`[Time Fly startup] startup_stage="${stage}" elapsed_ms=${Math.round(elapsed)}`);
     }
     logTimeFlyStartup("HTML first script", performance.now());
+    if (navigator.platform.startsWith("Mac")) {
+      document.getElementById("startup-alt").textContent = "Option";
+    }
   </script>
   <script>
     // On an insecure page navigator.clipboard is undefined, and Bevy's web Clipboard::set_text
