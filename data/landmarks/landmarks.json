@@ -193219,6 +193219,80 @@
       ]
     },
     {
+      "id": "baltimore-mount-vernon-church",
+      "rank": 2059,
+      "group": "baltimore-mount-vernon-church",
+      "name": "Mount Vernon Place United Methodist Church",
+      "category": "religious sites",
+      "anchor": [
+        39.298044,
+        -76.615298
+      ],
+      "yaw_deg": 86.7,
+      "footprint": {
+        "rect": [
+          29,
+          58
+        ],
+        "clear_m": [
+          22,
+          49
+        ],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-mount-vernon-church",
+            "phase": "opened"
+          },
+          "caption": "the “Cathedral of Methodism”, of green stone under a tall stone spire",
+          "top_m": 53.6,
+          "sources": [
+            "https://sah-archipedia.org/buildings/MD-01-BC9 (Thomas Dixon and Charles L. Carson, 1870 to 1872; the walls of green metabasalt with brown, buff and red sandstone)",
+            "https://explore.baltimoreheritage.org/items/show/562 (the site of the house where Francis Scott Key died; the dedication of 12 November 1872; the carved faces and the polished granite columns)",
+            "https://www.loc.gov/item/md1618 (Historic American Buildings Survey MD-1155: James W. Rosenthal's four photographs of 2003, from which most heights are worked out)",
+            "https://www.loc.gov/item/md1624 (Historic American Landscapes Survey MD-1: photographs of the square, with the church in color)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roofs",
+            "Photographs of the inside, 2010s and 2020s, seen through an image search",
+            "Builder's estimates: the heights to about a meter, the spire's to about two; the plan of the inside, how many pews it has and the colors of its glass"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-mount-vernon-church",
+            "phase": "cross"
+          },
+          "caption": "a stained-glass cross over the pulpit",
+          "top_m": 53.6,
+          "sources": [
+            "https://mvp-umc.org/history-%26-architecture (the stained-glass cross by Connick, added over the pulpit in 1956; the organ by M. P. Möller; the rose window after Notre-Dame's)",
+            "https://sah-archipedia.org/buildings/MD-01-BC9 (Thomas Dixon and Charles L. Carson, 1870 to 1872; the walls of green metabasalt with brown, buff and red sandstone)",
+            "https://explore.baltimoreheritage.org/items/show/562 (the site of the house where Francis Scott Key died; the dedication of 12 November 1872; the carved faces and the polished granite columns)",
+            "https://www.loc.gov/item/md1618 (Historic American Buildings Survey MD-1155: James W. Rosenthal's four photographs of 2003, from which most heights are worked out)",
+            "https://www.loc.gov/item/md1624 (Historic American Landscapes Survey MD-1: photographs of the square, with the church in color)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roofs",
+            "Photographs of the inside, 2010s and 2020s, seen through an image search",
+            "Builder's estimates: the heights to about a meter, the spire's to about two; the plan of the inside, how many pews it has and the colors of its glass"
+          ]
+        }
+      ]
+    },
+    {
       "id": "naica-mine",
       "outside_city": true,
       "rank": 2070,

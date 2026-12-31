@@ -112,7 +112,7 @@ use std::sync::LazyLock;
 /// Parks round a boating lake: 2098 and 2099. Lumphini Park in Bangkok: 2110.
 /// French forts and memorials: 1681–1688.
 /// New York churches: 1689–1693.
-/// Baltimore: 2040–2058.
+/// Baltimore: 2040–2059.
 /// Six more kinds of mine: 2070–2075.
 /// Gantry Plaza in New York: 2094–2096.
 /// New York's playgrounds, 2100 (the Pier 26 sturgeons) to 2102 (River Run).

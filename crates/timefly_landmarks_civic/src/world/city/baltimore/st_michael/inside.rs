@@ -2,6 +2,7 @@
 //! round bays to the east and west, and an orange sanctuary behind a carved screen of icons.
 use super::icons::{BLUE, HALO, RED, Who, icon};
 use super::*;
+use crate::models::Collider;
 use crate::ornament::{Faces, Quarter, lining};
 
 pub(super) const CREAM: Colour = [232, 218, 190];
