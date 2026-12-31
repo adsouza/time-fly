@@ -34089,15 +34089,195 @@
         "fitted": 17,
         "wings": 84
       }
+    },
+    "model-nan-madol": {
+      "first_pack": 4994,
+      "packs": 1,
+      "buildings": 730,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 235,
+        "default": 494
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-taputapuatea": {
+      "first_pack": 4995,
+      "packs": 1,
+      "buildings": 1151,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1034,
+        "default": 117
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-levuka": {
+      "first_pack": 4996,
+      "packs": 1,
+      "buildings": 1622,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1575,
+        "default": 46
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-eretoka": {
+      "first_pack": 4997,
+      "packs": 1,
+      "buildings": 11,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kuk-swamp": {
+      "first_pack": 4998,
+      "packs": 1,
+      "buildings": 227,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 215,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-puamau": {
+      "first_pack": 4999,
+      "packs": 1,
+      "buildings": 194,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 194
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-port-arthur-tasmania": {
+      "first_pack": 5000,
+      "packs": 1,
+      "buildings": 705,
+      "heights": {
+        "reported": 549,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 148,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-budj-bim": {
+      "first_pack": 5001,
+      "packs": 1,
+      "buildings": 102,
+      "heights": {
+        "reported": 6,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 90,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-murujuga": {
+      "first_pack": 5002,
+      "packs": 1,
+      "buildings": 508,
+      "heights": {
+        "reported": 273,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 228,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 30,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bikini-atoll": {
+      "first_pack": 5003,
+      "packs": 1,
+      "buildings": 32,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63914949,
-  "records": 64981821,
-  "bytes": 562053848,
+  "buildings": 63920231,
+  "records": 64987103,
+  "bytes": 562100689,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367664,
+    "large": 367699,
     "conflicts": 129718,
     "fitted": 98576,
     "wings": 460468
