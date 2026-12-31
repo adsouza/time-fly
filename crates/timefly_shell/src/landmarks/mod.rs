@@ -737,7 +737,7 @@ fn cache_model_meshes(
     (lamplit, water): ApartLooks<'_>,
     (paintings, fountains): Apart<'_>,
 ) -> ColourMeshes {
-    let hung = paintings::hang(&m.paintings, &shown.lamps, meshes, lamplit);
+    let hung = paintings::hang(&m.paintings, &shown.lamps, shown.dusk, meshes, lamplit);
     paintings.insert(key, hung);
     fountains.insert(key, fountain::upload(&m.jets, meshes, water));
     // The water's colour bands blend by colour; these sites have no glass.

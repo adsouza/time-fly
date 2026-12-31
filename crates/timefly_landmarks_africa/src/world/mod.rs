@@ -32,6 +32,7 @@ mod horn;
 mod limpopo;
 mod maghreb;
 mod medieval;
+mod royal_tombs;
 mod savanna;
 mod thebes;
 mod zanj;
@@ -367,6 +368,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| alexandria::build(s, id))
         .or_else(|| abu_qir::build(s, id))
         .or_else(|| thebes::build(s, id))
+        .or_else(|| royal_tombs::build(s, id))
         .or_else(|| amarna::build(s, id))
         .or_else(|| classical_africa::build(s, id))
         .or_else(|| historic::build(s, id))
@@ -390,6 +392,11 @@ pub fn build_fallback(
         return Some(s.0.m);
     }
     None
+}
+
+/// The mouth of the tomb at `site` in model space, if it is one.
+pub fn mouth(site: &str) -> Option<crate::Mouth> {
+    royal_tombs::mouth(site)
 }
 
 #[cfg(test)]

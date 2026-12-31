@@ -55,6 +55,7 @@ const LOOKUPS: &[(&str, Lookup)] = &[
     ("touches", |w, p| w.touches(p - 256., p + 256.)),
     ("in_precinct", |w, p| w.in_precinct(p.x, p.y)),
     ("in_open_precinct", |w, p| w.in_open_precinct(p.x, p.y)),
+    ("in_wild_precinct", |w, p| w.in_wild_precinct(p)),
     ("in_ruins", |w, p| w.in_ruins(p)),
     ("over_halls", |w, p| w.over_halls(p)),
 ];

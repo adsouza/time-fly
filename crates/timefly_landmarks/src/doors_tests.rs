@@ -83,6 +83,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("gonabad-qanat", 2),
     ("old-timers-mine", 2),
     ("st-elijah-coober-pedy", 1),
+    ("nefertari-tomb", 4),
 ];
 
 fn entry(id: &str) -> &'static Entry {

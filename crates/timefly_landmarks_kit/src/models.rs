@@ -238,6 +238,8 @@ pub struct Model {
     pub rooms: Vec<Room>,
     /// How daylight dies away in them.
     pub dusk: Option<Dusk>,
+    /// Whether they are a tomb: it beckons as a building does, not as a mine.
+    pub tomb: bool,
     /// Default finish applied to subsequent [`Model::part`] calls.
     finish: Finish,
 }
@@ -342,6 +344,7 @@ impl Model {
         self.engines.extend(other.engines);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
+        self.tomb |= other.tomb;
     }
 
     /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
@@ -428,6 +431,7 @@ impl Model {
             inward: place(d.inward) - place(Vec3::ZERO),
             ..d
         }));
+        self.tomb |= other.tomb;
         self.lamps.extend(other.lamps.into_iter().map(|l| Lamp {
             at: place(l.at),
             room: place_box(l.room),

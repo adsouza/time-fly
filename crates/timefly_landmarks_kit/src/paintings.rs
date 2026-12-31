@@ -1,5 +1,6 @@
 //! Paintings on a building's walls and vaults, shown from photographs of the real ones, and the
-//! Guggenheim's show of parodies ([`super::guggenheim_pictures`]).
+//! Guggenheim's show of parodies ([`super::guggenheim_pictures`]), and on the walls of royal tombs,
+//! drawn for the game.
 //!
 //! A landmark's colours are generated, with no image files (O16). Frescoes are the exception
 //! (Tony's ruling, 2026-12-22): a [`Painting`] names a [`PICTURES`] entry and carries the surface
@@ -14,7 +15,7 @@ use super::models::Model;
 
 /// Every picture the models hang: the files `landmarks/paintings/<name>.fresco.jpg` of the
 /// shell's assets, each with its source and licence in `data/landmarks/paintings.json`.
-pub const PICTURES: [&str; 76] = [
+pub const PICTURES: [&str; 110] = [
     "sistine-ceiling",
     "sistine-judgment",
     "sistine-moses-1",
@@ -91,6 +92,40 @@ pub const PICTURES: [&str; 76] = [
     "moma-berlin-street",
     "moma-fluttering-machine",
     "moma-water-lilies",
+    "nefertari-senet",
+    "nefertari-osiris-kiosk",
+    "nefertari-mummy",
+    "nefertari-cow",
+    "nefertari-osiris",
+    "nefertari-anubis",
+    "nefertari-serket",
+    "nefertari-neith",
+    "nefertari-khepri",
+    "nefertari-horakhty",
+    "nefertari-maat",
+    "nefertari-vulture",
+    "nefertari-cobra",
+    "nefertari-ptah",
+    "nefertari-ram",
+    "nefertari-thoth",
+    "nefertari-atum",
+    "nefertari-cows",
+    "nefertari-stair-left",
+    "nefertari-stair-right",
+    "nefertari-gates",
+    "nefertari-portals",
+    "nefertari-gate-five",
+    "nefertari-first-portal",
+    "nefertari-hathor",
+    "nefertari-throne",
+    "nefertari-pillars",
+    "nefertari-jars",
+    "nefertari-abydos",
+    "nefertari-sons",
+    "nefertari-wings",
+    "nefertari-praise",
+    "nefertari-bench",
+    "nefertari-stars",
 ];
 
 /// How far (m) a painting stands out from its wall, to win the depth test against it.

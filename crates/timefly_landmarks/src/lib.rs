@@ -151,7 +151,7 @@ pub fn rooms(p: &Placed, base_m: f64, rooms: &[Room]) -> Vec<Room> {
 
 /// Whether the site `id` is a mine the fly may enter.
 pub fn is_mine(id: &str) -> bool {
-    world::mouth(id).is_some()
+    world::is_mine(id)
 }
 
 /// The coal mines built over their shafts, whose works and heaps are what the fly comes to see.
@@ -174,7 +174,7 @@ pub fn replaces_track(a: [f64; 2], b: [f64; 2], year: CalendarYear) -> bool {
     channel_terminals::replaces_track(a, b, year) || world::replaces_track(a, b)
 }
 
-/// The mouth of `p`'s mine in region metres, if it has one.
+/// The mouth of `p`'s mine or tomb in region metres, if it has one.
 pub fn mouth(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Option<Mouth> {
     let Params::WorldSite(site) = &p.stage.params else {
         return None;
