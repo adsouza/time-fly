@@ -34956,15 +34956,195 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-lut": {
+      "first_pack": 5042,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-deadvlei": {
+      "first_pack": 5042,
+      "packs": 1,
+      "buildings": 3,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lencois": {
+      "first_pack": 5043,
+      "packs": 1,
+      "buildings": 14,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 12,
+        "ghsl_2018": 0,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-badain-jaran": {
+      "first_pack": 5044,
+      "packs": 1,
+      "buildings": 42,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16,
+        "default": 26
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-uruq": {
+      "first_pack": 5045,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tenere": {
+      "first_pack": 5045,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ounianga": {
+      "first_pack": 5046,
+      "packs": 1,
+      "buildings": 123,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 122,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wadi-hitan": {
+      "first_pack": 5047,
+      "packs": 1,
+      "buildings": 33,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 33,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-pinacate": {
+      "first_pack": 5048,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-altyn-emel": {
+      "first_pack": 5049,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-maheno": {
+      "first_pack": 5049,
+      "packs": 1,
+      "buildings": 6,
+      "heights": {
+        "reported": 5,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63971808,
-  "records": 65038812,
-  "bytes": 562553233,
+  "buildings": 63972031,
+  "records": 65039035,
+  "bytes": 562555965,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367902,
+    "large": 367903,
     "conflicts": 129753,
     "fitted": 98602,
     "wings": 460585
