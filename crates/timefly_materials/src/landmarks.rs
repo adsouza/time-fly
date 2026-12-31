@@ -76,6 +76,9 @@ pub struct FallsLook {
     pub strands: Vec4,
     /// rgb: gap colour; w: shade floor emissive.
     pub gaps: Vec4,
+    /// x: how readily the sheet tears (0 on a landmark's); y: relief (m); z: froth size (m);
+    /// w: how far in its sides fray (m).
+    pub splash: Vec4,
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]

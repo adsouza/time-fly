@@ -639,13 +639,38 @@ fn falls_water(xz: vec2<f32>) -> FallsWater {
         out.nearest = p.nodes.w + dot(shares, levels) - height;
         out.relief = clamp((height - p.nodes.w - high) / FALLS_RELIEF_RISE_M, 0.0, 1.0);
         out.thickness = -NO_WATER_DROP_M;
+        var turned = vec2<f32>(0.0);
         if share > 0.0 {
             out.thickness = p.nodes.w + level / share - height;
-            let turned = select(vec2<f32>(0.0), flow / max(running, 1e-6), running > 0.0);
-            out.flow = vec2<f32>(
-                turned.x * p.place.z - turned.y * p.place.w, turned.y * p.place.z + turned.x * p.place.w,
-            );
+            turned = select(vec2<f32>(0.0), flow / max(running, 1e-6), running > 0.0);
         }
+        // The river below stands level in to the cliff, over the nodes under the brink that it
+        // reaches (`NodeWater::is_pool`).
+        let is_shown = (codes >> vec4<u32>(23u)) != vec4<u32>(0u);
+        let pools = is_shown & !moving & (levels > taps.heights - p.nodes.w);
+        let pooled = select(vec4<f32>(1e9), levels, pools);
+        let pool = min(min(pooled.x, pooled.y), min(pooled.z, pooled.w));
+        let foot = select(vec4<f32>(0.0), shown, levels < vec4<f32>(pool + LEDGE_M));
+        let foot_share = dot(foot, vec4<f32>(1.0));
+        if pool < 1e8 && foot_share > 0.0 {
+            let foot_level = p.nodes.w + dot(foot, levels) / foot_share;
+            if foot_level - height > out.thickness {
+                out.thickness = foot_level - height;
+                let struck = select(speeds, vec4<f32>(FOOT_MPS), pools);
+                let runs = dot(foot, select(vec4<f32>(0.0), vec4<f32>(1.0), struck > vec4<f32>(0.0)));
+                turned = vec2<f32>(dot(foot * struck, cos(ways)), dot(foot * struck, sin(ways)))
+                    / max(runs, 1e-6);
+            }
+            // On the cliff between them: the river that is nearer in height.
+            let rest = shares - foot;
+            let rest_share = dot(rest, vec4<f32>(1.0));
+            let over = p.nodes.w + dot(rest, levels) / max(rest_share, 1e-6);
+            let upper = rest_share > 1e-6 && over - height < height - foot_level;
+            out.nearest = select(foot_level, over, upper) - height;
+        }
+        out.flow = vec2<f32>(
+            turned.x * p.place.z - turned.y * p.place.w, turned.y * p.place.z + turned.x * p.place.w,
+        );
         return out;
     }
     return out;
@@ -658,6 +683,9 @@ const FALLS_LAND_BASE_M: f32 = -1.0e6;
 const FALLS_LIGHT_STEP_M: f32 = 8.0;
 // `UNDER_BRINK_M` in falls_ground.rs.
 const UNDER_BRINK_M: f32 = 3.0;
+// `FOOT_MPS` and `LEDGE_M` in falls_ground.rs.
+const FOOT_MPS: f32 = 7.0;
+const LEDGE_M: f32 = 3.0;
 const NO_WATER_DROP_M: f32 = 64.0;
 
 // The ground h at xz with gorges and banks applied in record order: the ground the

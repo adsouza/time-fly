@@ -234,7 +234,7 @@ fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
                 let deepest = cell
                     .iter()
                     .map(|n| (n[0] - p.base_m, NodeWater::unpack(n[1])))
-                    .filter(|(_, water)| water.speed_mps > 0 && water.shown)
+                    .filter(|(h, water)| water.speed_mps > 0 && water.shown || water.is_pool(*h))
                     .map(|(height, water)| water.level_m - height)
                     .fold(f32::NEG_INFINITY, f32::max);
                 // Where no river runs, no water stands.
@@ -258,5 +258,64 @@ fn no_river_stands_deeper_over_a_cliff_than_beside_it() {
                 }
             }
         }
+    }
+}
+
+/// A falls as it stands in a region: its patches, and its sheets let down onto them.
+fn stood(f: &Falls, age: YearsBp) -> (Vec<FallsPatch>, Vec<Curtain>) {
+    let ground = f.ground(age, &basis(f)).expect("its ground");
+    let mut curtains = f.curtains(age);
+    for c in &mut curtains {
+        c.land(&ground[c.patch]);
+    }
+    (ground, curtains)
+}
+
+/// The sheets of 20 of the falls ended over what was drawn under them, 5 m over it at Victoria, and
+/// dark rock showed through the gap (bug shot of Ban Gioc-Detian, 2026-12-30).
+#[test]
+fn every_sheet_goes_down_into_what_is_drawn_under_it() {
+    for f in all() {
+        for phase in f.phases.iter().step_by(6) {
+            let (ground, curtains) = stood(f, YearsBp(phase.to_age_years.min(f.to_age_years)));
+            for c in &curtains {
+                let p = &ground[c.patch];
+                for pair in c.columns.windows(2) {
+                    let [a, b] = [&pair[0], &pair[1]].map(|c| c.point(PROFILE_POINTS - 1));
+                    for t in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                        let [u, y, v] = std::array::from_fn(|k| a[k] + t * (b[k] - a[k]));
+                        let over = y - p.surface_m(u, v);
+                        assert!(over < -0.3, "{}: {over} m over at {u}, {v}", f.id);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The river below each brink began some metres out from the cliff, with bare rock between it and
+/// the falling water.
+#[test]
+fn the_river_below_reaches_the_sheets_that_fall_into_it() {
+    use crate::region::falls_ground::FallsGround;
+    for id in [
+        "victoria",
+        "kaieteur",
+        "detian",
+        "khone-phapheng",
+        "kalandula",
+    ] {
+        let (ground, curtains) = stood(falls(id), YearsBp(0.0));
+        let widest = curtains.iter().max_by_key(|c| c.columns.len()).unwrap();
+        let mut p = ground[widest.patch].clone();
+        (p.centre, p.yaw_rad) = ([0.0; 2], 0.0);
+        let ground = FallsGround::new(vec![p]);
+        let feet = widest.columns.iter().map(|c| c.point(PROFILE_POINTS - 1));
+        let struck = feet.filter(|&[u, _, v]| {
+            let water = ground.water(u, v).expect("on its patch");
+            water.thickness_m > 0.0 && water.flow[0].hypot(water.flow[1]) > 1.0
+        });
+        let share = struck.count() as f32 / widest.columns.len() as f32;
+        assert!(share > 0.8, "{id}: {share}");
     }
 }

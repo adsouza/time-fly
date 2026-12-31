@@ -27,6 +27,17 @@ pub fn falls_bin() -> &'static [u8] {
 
 /// See `sink_under_brinks`.
 const UNDER_LEVEL_M: f32 = 3.0;
+/// The deepest (m) a river stands over the nodes at its edge under a brink. Water further over a
+/// node there is the river above's.
+const FOOT_DEEPEST_M: f32 = 5.0;
+
+/// How far (m) a sheet goes on under what it falls on...
+const SHEET_SET_IN_M: f32 = 0.6;
+/// ...how far down it is followed to get there, in what steps, and how far out a step takes it at
+/// the most.
+const SHEET_LONGER_M: f32 = 40.0;
+const SHEET_STEP_M: f32 = 0.2;
+const SHEET_LEAN: f32 = 0.4;
 
 /// The points down a curtain's column.
 pub const PROFILE_POINTS: usize = 12;
@@ -136,6 +147,62 @@ impl Column {
 
     pub fn drop_m(&self) -> f32 {
         self.profile[0][1] - self.profile[PROFILE_POINTS - 1][1]
+    }
+}
+
+impl Curtain {
+    /// Lets each column down into the water or the ground drawn under it in `patch`, the one it
+    /// hangs over: the survey ends some metres over them.
+    fn land(&mut self, patch: &FallsPatch) {
+        let last = self.columns.len() - 1;
+        let survey = self.columns.clone();
+        for (k, column) in self.columns.iter_mut().enumerate() {
+            let sides = [&survey[k.saturating_sub(1)], &survey[(k + 1).min(last)]];
+            // The lowest thing under it and halfway to the columns beside it.
+            let under = |s: f32| {
+                let own = survey[k].out_at(s);
+                sides
+                    .map(|c| c.out_at(s))
+                    .map(|side| [0.5 * (own[0] + side[0]), 0.5 * (own[1] + side[1])])
+                    .into_iter()
+                    .map(|[u, v]| patch.surface_m(u, v))
+                    .fold(patch.surface_m(own[0], own[1]), f32::min)
+            };
+            column.let_down(under);
+        }
+        for k in 0..last {
+            let feet = [k, k + 1].map(|k| self.columns[k].point(PROFILE_POINTS - 1));
+            let short = [0.25, 0.5, 0.75]
+                .map(|t| std::array::from_fn(|a| feet[0][a] + t * (feet[1][a] - feet[0][a])))
+                .map(|[u, y, v]: [f32; 3]| y - patch.surface_m(u, v) + SHEET_SET_IN_M)
+                .into_iter()
+                .fold(0.0, f32::max);
+            for column in &mut self.columns[k..=k + 1] {
+                column.profile[PROFILE_POINTS - 1][1] -= short;
+            }
+        }
+    }
+}
+
+impl Column {
+    /// The point `s` metres out from its brink, along the patch's u and v.
+    fn out_at(&self, s: f32) -> [f32; 2] {
+        [0, 1].map(|a| self.brink[a] + self.out[a] * s)
+    }
+
+    /// Moves its foot on the way it falls until it is [`SHEET_SET_IN_M`] below `under`, the height
+    /// of what lies `s` metres out.
+    fn let_down(&mut self, under: impl Fn(f32) -> f32) {
+        let [before, [s, y]] = [PROFILE_POINTS - 2, PROFILE_POINTS - 1].map(|k| self.profile[k]);
+        let lean = ((s - before[0]) / (before[1] - y).max(0.1)).clamp(0.0, SHEET_LEAN);
+        let steps = (SHEET_LONGER_M / SHEET_STEP_M) as usize;
+        let foot = (0..=steps)
+            .map(|n| n as f32 * SHEET_STEP_M)
+            .map(|down| [s + lean * down, y - down])
+            .find(|&[s, y]| y <= under(s) - SHEET_SET_IN_M);
+        if let Some(foot) = foot {
+            self.profile[PROFILE_POINTS - 1] = foot;
+        }
     }
 }
 
@@ -288,6 +355,53 @@ fn sink_under_brinks(p: &mut FallsPatch) {
     }
 }
 
+/// Brings the river below each brink of `p` in to the cliff. The baker leaves every node beside a
+/// brink out of both rivers, those too that the lower one reaches: rock showed between it and the
+/// falling water. Such a node takes the lower river's level, over its ground
+/// ([`NodeWater::is_pool`]); the others' own lie under theirs.
+fn pool_under_brinks(p: &mut FallsPatch) {
+    let (columns, rows) = (p.columns as usize, p.rows as usize);
+    let (heights, waters): (Vec<f32>, Vec<NodeWater>) = (p.nodes.iter())
+        .map(|n| (n[0] - p.base_m, NodeWater::unpack(n[1])))
+        .unzip();
+    let beside = |k: usize| {
+        let (i, j) = (k % columns, k / columns);
+        (j.saturating_sub(1)..=(j + 1).min(rows - 1)).flat_map(move |j| {
+            (i.saturating_sub(1)..=(i + 1).min(columns - 1)).map(move |i| j * columns + i)
+        })
+    };
+    let runs = |k: usize| waters[k].shown && waters[k].speed_mps > 0;
+    let is_under = |k: usize| waters[k].shown && waters[k].speed_mps == 0;
+    // Water that stands at a brink of its own is the river above.
+    let at_brink =
+        |k: usize, level: f32| beside(k).any(|n| !runs(n) && heights[n] < level - FOOT_DEEPEST_M);
+    let mut levels: Vec<Option<f32>> = vec![None; heights.len()];
+    let mut todo: Vec<(usize, f32)> = (0..heights.len())
+        .filter(|&k| runs(k) && waters[k].level_m > heights[k])
+        .filter(|&k| beside(k).any(is_under) && !at_brink(k, waters[k].level_m))
+        .map(|k| (k, waters[k].level_m))
+        .collect();
+    // The lowest river to reach a node has it.
+    todo.sort_by(|a, b| b.1.total_cmp(&a.1));
+    while let Some((k, level)) = todo.pop() {
+        for n in beside(k) {
+            let reached = is_under(n) && levels[n].is_none() && heights[n] < level;
+            if reached && !at_brink(n, level) {
+                levels[n] = Some(level);
+                todo.push((n, level));
+            }
+        }
+    }
+    for k in (0..heights.len()).filter(|&k| is_under(k)) {
+        let level_m = levels[k].unwrap_or_else(|| waters[k].blended_m(heights[k]));
+        p.nodes[k][1] = NodeWater {
+            level_m,
+            ..waters[k]
+        }
+        .pack();
+    }
+}
+
 /// Each value foretold by its left, upper and upper-left neighbours.
 pub(crate) fn undo_planar(columns: usize) -> impl Fn(&mut [u16]) {
     move |v| {
@@ -428,6 +542,7 @@ impl Falls {
         }
         for p in &mut out {
             sink_under_brinks(p);
+            pool_under_brinks(p);
         }
         Some(out)
     }
@@ -584,6 +699,7 @@ pub fn standing(grid: &RegionGrid) -> Vec<Standing> {
         let mut curtains = falls.curtains(grid.spec.snapshot);
         for c in &mut curtains {
             c.patch += first;
+            c.land(&laid[c.patch]);
         }
         out.push(Standing { falls, curtains });
         first += falls.patches.len();
