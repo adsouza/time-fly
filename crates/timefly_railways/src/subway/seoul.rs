@@ -19,7 +19,7 @@ pub(super) const HIGH_M: f32 = 3.5;
 
 /// Whether the stair number `index` of a station has a roof in `year`.
 pub(super) fn has_canopy(year: CalendarYear, index: usize) -> bool {
-    year >= 2000 && index.is_multiple_of(2)
+    year >= CalendarYear(2000) && index.is_multiple_of(2)
 }
 
 /// The way in down `run`: `iron` has what daylight falls on and `lamps` what shines by itself.
@@ -62,7 +62,11 @@ fn pole(iron: &mut Paint, lamps: &mut Paint, run: &Run, station: &Station, era: 
     let case = Vec3::new(half.x + 0.03, half.y + 0.03, 0.08);
     iron.block(front.centre, front.along, case, steel, ALL);
     // Yellow since the 2000s, white before.
-    let ground = if era.year >= 2000 { 0xf4c414 } else { 0xf1efe6 };
+    let ground = if era.year >= CalendarYear(2000) {
+        0xf4c414
+    } else {
+        0xf1efe6
+    };
     let ink = rgb(0x17181a);
     let route = &station.routes[0];
     let name = letters::shown(station.sign(era.year), 12);

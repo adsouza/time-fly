@@ -1,6 +1,7 @@
 //! What a raised station is put together from: pieces that are drawn and that the fly meets.
 
 use bevy_math::{DVec3, Vec2, Vec3};
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 
 use super::super::Era;
@@ -25,10 +26,10 @@ pub(super) struct Look {
 
 impl Look {
     pub fn of(era: Era) -> Self {
-        let year = era.year.0;
-        let [iron, wall, band] = if year < 1950 {
+        let year = era.year;
+        let [iron, wall, band] = if year < CalendarYear(1950) {
             [0x37_44_35, 0x8c_86_6c, 0x3f_4d_3c]
-        } else if year < 1988 {
+        } else if year < CalendarYear(1988) {
             [0x3f_5a_4a, 0xb9_b4_96, 0x4d_6b_57]
         } else {
             [0x4a_5a_52, 0xc9_c4_b2, 0x5d_70_66]
@@ -38,11 +39,19 @@ impl Look {
             wall: rgb(wall),
             band: rgb(band),
             pane: rgb(0x6d_7a_7c),
-            roof: rgb(if year < 1988 { 0x5b_4a_40 } else { 0x7b_7d_78 }),
+            roof: rgb(if year < CalendarYear(1988) {
+                0x5b_4a_40
+            } else {
+                0x7b_7d_78
+            }),
             // Planks, until the platforms were laid in concrete.
-            boards: rgb(if year < 1965 { 0x7d_6a_52 } else { 0x9b_99_91 }),
+            boards: rgb(if year < CalendarYear(1965) {
+                0x7d_6a_52
+            } else {
+                0x9b_99_91
+            }),
             edge: match year {
-                ..1992 => (rgb(0xc9_b1_4a), 0.12),
+                y if y < CalendarYear(1992) => (rgb(0xc9_b1_4a), 0.12),
                 // The strip of bumps that a cane can feel.
                 _ => (rgb(0xe9_b9_1f), 0.6),
             },

@@ -115,7 +115,7 @@ fn never() -> i32 {
 
 impl Dated {
     fn stands(&self, year: CalendarYear) -> bool {
-        (self.from..self.until).contains(&year)
+        (CalendarYear(self.from)..CalendarYear(self.until)).contains(&year)
     }
 }
 

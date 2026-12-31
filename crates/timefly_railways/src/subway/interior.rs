@@ -9,6 +9,7 @@
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
 use timefly_core::ads;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::subway::{BED_M, City, Design, Division, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
@@ -586,7 +587,7 @@ impl Works<'_> {
                         out,
                     );
                     // The warning strip along the edge.
-                    let (strip, wide) = if self.era.year >= 1990 {
+                    let (strip, wide) = if self.era.year >= CalendarYear(1990) {
                         (rgb(0xe8b81c), 0.6)
                     } else {
                         (rgb(0xc9c3b2), 0.14)

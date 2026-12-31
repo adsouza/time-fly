@@ -447,7 +447,7 @@ impl Shape {
     /// The same car as it was painted in `year`: Paris's blue ones have been white since 1992.
     pub fn painted_in(self, year: CalendarYear) -> Self {
         match self.stock {
-            Stock::Mf67 | Stock::Mp59 | Stock::Mf77 if year >= 1992 => Self {
+            Stock::Mf67 | Stock::Mp59 | Stock::Mf77 if year >= CalendarYear(1992) => Self {
                 side: rgb(WHITE),
                 band: Some((0.02, 0.3, rgb(JADE))),
                 door: rgb(WHITE),

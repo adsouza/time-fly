@@ -75,13 +75,13 @@ static AMERICA: LazyLock<Vec<District>> = LazyLock::new(|| {
 fn district(lon: f64, lat: f64, year: YearCe) -> Option<&'static District<'static>> {
     let (areas, x) = if (41.0..=77.0).contains(&lat)
         && (36.5..=191.0).contains(&lon.rem_euclid(360.))
-        && year >= 700.
+        && year >= YearCe(700.0)
     {
         // Keep both shores of the Chukchi Peninsula together.
         (&*SIBERIA, lon.rem_euclid(360.))
     } else if (-165.0..=-50.0).contains(&lon)
         && (8.0..=64.0).contains(&lat)
-        && (1000.0..1784.0).contains(&year.0)
+        && (YearCe(1000.0)..YearCe(1784.0)).contains(&year)
     {
         (&*AMERICA, lon)
     } else {
@@ -98,7 +98,7 @@ pub(super) fn arrival(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> 
         .periods
         .iter()
         .rev()
-        .find(|&&(start, _)| year >= f64::from(start))?;
+        .find(|&&(start, _)| year >= YearCe(f64::from(start)))?;
     Some(text)
 }
 
@@ -108,14 +108,14 @@ pub(super) fn land(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
 }
 
 pub(super) fn frontier(lon: f64, lat: f64, year: YearCe) -> Option<Frontier> {
-    if year < 1495. {
+    if year < YearCe(1495.0) {
         return None;
     }
     let frontier = district(lon, lat, year)?.frontier?;
     // The Treaty of Portsmouth transferred southern Sakhalin to Japan.
     if matches!(frontier, Frontier::Special(TreatyArea::Sakhalin))
         && lat < 50.
-        && year >= 1905. + 247. / 365.
+        && year >= YearCe(1905. + 247. / 365.)
     {
         return None;
     }
@@ -131,19 +131,19 @@ impl Frontier {
         use TreatyArea::*;
         let start = match self {
             Self::Post(start) => YearCe(f64::from(start)),
-            Self::Special(Sibir) if year < 1582. => return Some("Khanate of Sibir"),
-            Self::Special(Sibir) if year < 1598. => {
+            Self::Special(Sibir) if year < YearCe(1582.0) => return Some("Khanate of Sibir"),
+            Self::Special(Sibir) if year < YearCe(1598.0) => {
                 return Some("Khanate of Sibir · Russian conquest");
             }
             Self::Special(Sibir) => YearCe(1598.),
             Self::Special(Transbaikalia) => YearCe(1689.),
-            Self::Special(Tuva) if year < 1914. => return None,
+            Self::Special(Tuva) if year < YearCe(1914.0) => return None,
             Self::Special(Tuva) if year < date(1921, 8, 14) => {
                 return Some("Uryankhay Krai · Russian protectorate");
             }
             // The Tuvan People's Republic keeps its survey record until annexation.
             Self::Special(Tuva) => date(1944, 10, 11),
-            Self::Special(Chukotka) if year < 1778. => return None,
+            Self::Special(Chukotka) if year < YearCe(1778.0) => return None,
             Self::Special(Chukotka) if year < SOVIET => return Some("Russian claim"),
             Self::Special(Chukotka) => SOVIET,
             Self::Special(Amur) => YearCe(1858. + 147. / 365.),

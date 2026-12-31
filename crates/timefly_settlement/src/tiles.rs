@@ -4275,7 +4275,7 @@ pub const MAPPED_CEMETERIES_FROM: CalendarYear = CalendarYear(1929);
 /// Whether a region at `year` seats its mapped cemeteries on their own, before today (today's
 /// come with every other mapped ground, after the present-day buildings).
 pub fn past_cemeteries(year: CalendarYear) -> bool {
-    year.0 >= MAPPED_CEMETERIES_FROM.0 && year != CalendarYear::PRESENT
+    year >= MAPPED_CEMETERIES_FROM && year != CalendarYear::PRESENT
 }
 
 /// The shares of a mapped playground's park tried, largest first, where a mapped path
@@ -4333,7 +4333,7 @@ pub fn clear_of_paths(p: &Playground, paths: &SurveyGround) -> Option<Playground
 /// landmark carries tracks, so generated buildings are never cached across a right of way
 /// (renders, 2026-12-18: a 1950 hospital stood across Footscray's railway).
 pub fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> bool {
-    year.0 >= timefly_core::transport::FIRST_TRAINS.0 || landmark_carries_tracks
+    year >= timefly_core::transport::FIRST_TRAINS || landmark_carries_tracks
 }
 
 /// One batch of a suburb's infill; the water fit next once its layout is done.

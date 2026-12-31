@@ -84,7 +84,7 @@ fn stage(from: i32) -> Map<String, Value> {
         .expect("the entry")
         .stages
         .iter()
-        .find(|s| s.from == from)
+        .find(|s| s.from == CalendarYear(from))
         .expect("that stage")
         .json()
 }
@@ -420,7 +420,7 @@ fn st_pauls(from: i32) -> Map<String, Value> {
         .expect("the entry")
         .stages
         .iter()
-        .find(|s| s.from == from)
+        .find(|s| s.from == CalendarYear(from))
         .expect("that stage")
         .json()
 }

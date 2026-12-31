@@ -41,8 +41,13 @@ fn style(station: &Station, year: CalendarYear, index: usize) -> Style {
     let kept = station.listed && index < 2;
     match () {
         _ if has_kiosk(station, year) && index == 0 => Style::Guimard,
-        _ if first_company && opened <= 1913 && (year <= 1960 || kept) => Style::Guimard,
-        _ if opened <= 1970 => Style::Stone,
+        _ if first_company
+            && opened <= CalendarYear(1913)
+            && (year <= CalendarYear(1960) || kept) =>
+        {
+            Style::Guimard
+        }
+        _ if opened <= CalendarYear(1970) => Style::Stone,
         _ => Style::Mast,
     }
 }
@@ -53,8 +58,8 @@ fn style(station: &Station, year: CalendarYear, index: usize) -> Style {
 pub(super) fn has_kiosk(station: &Station, year: CalendarYear) -> bool {
     match station.stop.as_str() {
         "PA2-01" => true,
-        "PA12-09" => year >= 1974,
-        "PA4-13" => year >= 2000,
+        "PA12-09" => year >= CalendarYear(1974),
+        "PA4-13" => year >= CalendarYear(2000),
         _ => false,
     }
 }

@@ -238,7 +238,7 @@ fn european(family: &str, style: Style, year: YearCe) -> Vec<Way> {
         ],
         "european-timber" => {
             // Jettied storeys spread with the towns' timber frames from the mid 13th century.
-            let jetties = if year >= 1250.0 { 0.12 } else { 0.0 };
+            let jetties = if year >= YearCe(1250.0) { 0.12 } else { 0.0 };
             vec![
                 way(0.36 - jetties, SHED, MUD, 1.0),
                 way(0.24, SHED, BRICK, 1.12),

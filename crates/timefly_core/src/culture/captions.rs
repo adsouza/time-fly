@@ -268,7 +268,7 @@ fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<Entry
 /// can cover this reach centuries before it applies there (Rome in 26 CE).
 fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     let year = age.date();
-    if !(-799.0..1066.0).contains(&year) {
+    if !(YearCe(-799.0)..YearCe(1066.0)).contains(&year) {
         return None;
     }
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
@@ -300,13 +300,13 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     if let Some(phase) = HISTORY
         .phases
         .iter()
-        .find(|p| p.occupation.from.0 <= year && year < p.occupation.until.0)
+        .find(|p| p.occupation.from <= year && year < p.occupation.until)
     {
         return Some(&phase.caption);
     }
-    Some(if year < 43.0 {
+    Some(if year < YearCe(43.0) {
         "Iron Age Britain · Thames valley"
-    } else if year < 47.0 {
+    } else if year < YearCe(47.0) {
         "Roman conquest · Thames valley"
     } else {
         "Post-Roman Britain · Thames valley"
@@ -379,7 +379,7 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static
         (d(1946, 12, 19), d(1954, 10, 10), "French-held Hanoi"),
     ];
     eras.iter()
-        .find(|&&(start, end, _)| (start..end).contains(&year))
+        .find(|&&(start, end, _)| (YearCe(start)..YearCe(end)).contains(&year))
         .map(|&(_, _, text)| text)
 }
 
@@ -415,7 +415,7 @@ pub(super) fn xian_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static 
         (1945.0, 1949.0, "Republic of China · Xi'an"),
     ];
     ERAS.iter()
-        .find(|&&(from, until, _)| from <= year && year < until)
+        .find(|&&(from, until, _)| YearCe(from) <= year && year < YearCe(until))
         .map(|&(_, _, text)| text)
 }
 
@@ -440,20 +440,20 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     }
     // The Lilyvale midden and the historic cove anchor the late precolonial
     // landscape. Seasonal use of the shore gives no permanent village plan.
-    if (1450.0..1788.0).contains(&year)
+    if (YearCe(1450.0)..YearCe(1788.0)).contains(&year)
         && (-33.867..=-33.854).contains(&lat)
         && (151.205..=151.216).contains(&lon)
     {
         return Some(("Gadigal Country · Warrane (Sydney Cove)", "australia"));
     }
-    if (1513.0..1527.0).contains(&year)
+    if (YearCe(1513.0)..YearCe(1527.0)).contains(&year)
         && (-6.137..=-6.119).contains(&lat)
         && (106.8..=106.82).contains(&lon)
     {
         return Some(("Kingdom of Sunda · Sunda Kelapa", "java"));
     }
     // The Husain Shahi period in Bengal overlaps the Mughal conquest of Delhi.
-    if (1494.0..1538.0).contains(&year)
+    if (YearCe(1494.0)..YearCe(1538.0)).contains(&year)
         && (23.695..=23.72).contains(&lat)
         && (90.40..=90.427).contains(&lon)
     {
@@ -463,12 +463,14 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     // Kowloon were ceded separately, in August 1842 and October 1860.
     if (114.14..=114.195).contains(&lon) && (22.265..=22.325).contains(&lat) {
         let cession = if lat < 22.29 {
-            1842.0 + 240.0 / 365.0
+            YearCe(1842.0 + 240.0 / 365.0)
         } else {
-            1860.0 + 297.0 / 366.0
+            YearCe(1860.0 + 297.0 / 366.0)
         };
         if year >= cession && year < super::territories::date(1997, 7, 1) {
-            let text = if (1941.0 + 358.0 / 365.0..1945.0 + 241.0 / 365.0).contains(&year) {
+            let text = if (YearCe(1941.0 + 358.0 / 365.0)..YearCe(1945.0 + 241.0 / 365.0))
+                .contains(&year)
+            {
                 "Japanese occupation · Hong Kong"
             } else {
                 "British Hong Kong · Victoria Harbour"
@@ -476,13 +478,13 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
             return Some((text, "china"));
         }
     }
-    if (1886.0..1950.0).contains(&year)
+    if (YearCe(1886.0)..YearCe(1950.0)).contains(&year)
         && (-26.215..=-26.17).contains(&lat)
         && (28.025..=28.067).contains(&lon)
     {
         return Some(("Johannesburg · Witwatersrand goldfields", "southern-africa"));
     }
-    if (1518.0..1687.0).contains(&year)
+    if (YearCe(1518.0)..YearCe(1687.0)).contains(&year)
         && (17.37..=17.393).contains(&lat)
         && (78.392..=78.413).contains(&lon)
     {
@@ -508,7 +510,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let territory = super::territories::area(lon, lat);
     let year_ce = age.date();
     let regional = regional_arrival(lon, lat, year_ce, territory, in_region);
-    let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
+    let colonies = (YearCe(1732.0)..YearCe(1776.0 + 185. / 366.)).contains(&year)
         && (in_region("thirteen-colonies")
             // The simplified Delaware River boundary misses part of Philadelphia.
             || in_region("lenapehoking"));
@@ -577,7 +579,8 @@ fn regional_arrival(
     });
     // The Siraya coast round Tainan, then the Dutch at Zeelandia, have entries of their own; the
     // island-wide line speaks for the rest of Taiwan.
-    let siraya_coast = (1500.0..1662.0).contains(&year.0) && in_region("southwest-taiwan");
+    let siraya_coast =
+        (YearCe(1500.0)..YearCe(1662.0)).contains(&year) && in_region("southwest-taiwan");
     territory
         .filter(|_| !siraya_coast)
         .and_then(|area| area.arrival(lon, lat, year))
@@ -585,7 +588,7 @@ fn regional_arrival(
         .or_else(|| {
             // Toutswe and Schroda share the broad Southern Africa polygon
             // in the source. The local arrivals above locate each site.
-            ((700.0..1300.0).contains(&year.0) && in_region("southern-africa"))
+            ((YearCe(700.0)..YearCe(1300.0)).contains(&year) && in_region("southern-africa"))
                 .then_some("Farming and pastoral communities · Southern Africa")
         })
 }

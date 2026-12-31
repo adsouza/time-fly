@@ -22,7 +22,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::culture::{Chronology, RegionId, Regions};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use crate::landuse::Arrival;
 
@@ -610,8 +610,8 @@ fn place_family(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
             row == from_row
                 && (la[0]..=la[1]).contains(&lat)
                 && (lo[0]..=lo[1]).contains(&lon)
-                && year >= from
-                && year < until
+                && year >= YearCe(from)
+                && year < YearCe(until)
         })
         .map_or(row, |&(.., family)| family)
 }

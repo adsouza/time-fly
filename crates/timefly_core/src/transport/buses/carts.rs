@@ -439,7 +439,7 @@ fn within([west, south, east, north]: [f64; 4], lat: f64, lon: f64) -> bool {
 }
 
 fn at(ages: Ages, year: CalendarYear) -> Mix {
-    let then = ages.iter().find(|(last, _)| year.0 <= *last);
+    let then = ages.iter().find(|(last, _)| year <= CalendarYear(*last));
     then.map_or(NONE, |(_, mix)| mix)
 }
 

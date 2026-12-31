@@ -302,7 +302,7 @@ pub fn wire_birds(geo: GeoDir, year: YearCe) -> WireBirds {
     let share = SHARES
         .iter()
         .rev()
-        .find(|s| s.0.contains(&country) && year >= s.1)
+        .find(|s| s.0.contains(&country) && year >= YearCe(s.1))
         .map_or(CROW_SHARE, |s| s.2);
     WireBirds {
         crow,
@@ -316,8 +316,8 @@ fn crow_of(country: &str, (lat, lon): (f64, f64), year: YearCe) -> Option<WireBi
         p.country == country
             && (south..=north).contains(&lat)
             && (west..=east).contains(&lon)
-            && year >= p.years[0]
-            && year < p.years[1]
+            && year >= YearCe(p.years[0])
+            && year < YearCe(p.years[1])
     });
     match own {
         Some(part) => part.crow,

@@ -10,7 +10,7 @@ use std::io::Read;
 use std::sync::OnceLock;
 
 #[derive(Deserialize)]
-struct Frame(f64, f64, f64, f64, f64, f64, usize, usize);
+struct Frame(f64, f64, f64, f64, YearCe, YearCe, usize, usize);
 
 #[derive(Deserialize, PartialEq, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
@@ -36,8 +36,8 @@ enum Form {
 struct Row(
     String,
     Kind,
-    f64,
-    f64,
+    YearCe,
+    YearCe,
     f64,
     Form,
     Vec<Vec<[i32; 2]>>,
@@ -363,11 +363,17 @@ mod tests {
 
     #[test]
     fn date_line_and_polar_regions_find_frames_on_the_other_meridian() {
-        let opposite = Frame(-179.9, 0., -179.8, 1., 1880., 1900., 0, 0);
+        let opposite = Frame(-179.9, 0., -179.8, 1., YearCe(1880.), YearCe(1900.), 0, 0);
         assert!(opposite.meets(0., 179.9, YearCe(1880.)));
         assert!(!opposite.meets(0., 179.9, YearCe(1900.)));
         assert!(!opposite.meets(0., 120., YearCe(1890.)));
-        assert!(Frame(89., 89., 91., 89.5, 0., 2000., 0, 0).meets(89.7, -90., YearCe(1900.)));
+        assert!(
+            Frame(89., 89., 91., 89.5, YearCe(0.), YearCe(2000.), 0, 0).meets(
+                89.7,
+                -90.,
+                YearCe(1900.)
+            )
+        );
     }
 
     #[test]
@@ -394,8 +400,8 @@ mod tests {
                 Row(
                     "w123".into(),
                     Kind::Canal,
-                    1880.,
-                    1890.,
+                    YearCe(1880.),
+                    YearCe(1890.),
                     30.,
                     Form::LineString,
                     vec![vec![[-250000, 0], [250000, 0]]],
@@ -432,8 +438,8 @@ mod tests {
                 Row(
                     "w42".into(),
                     Kind::Canal,
-                    1880.,
-                    1900.,
+                    YearCe(1880.),
+                    YearCe(1900.),
                     40.,
                     Form::LineString,
                     vec![vec![[-2000, 0], [2000, 0]]],
@@ -461,8 +467,8 @@ mod tests {
             Row(
                 "n1".into(),
                 Kind::Dam,
-                1770.,
-                1810.,
+                YearCe(1770.),
+                YearCe(1810.),
                 10.,
                 Form::Point,
                 vec![vec![[0, 0]]],
@@ -482,8 +488,8 @@ mod tests {
             Row(
                 "w1".into(),
                 Kind::Reservoir,
-                1850.,
-                1900.,
+                YearCe(1850.),
+                YearCe(1900.),
                 0.,
                 Form::Polygon,
                 vec![vec![[-20, -20], [20, -20], [20, 20], [-20, 20], [-20, -20]]],

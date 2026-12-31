@@ -3,6 +3,7 @@
 //! until the room is as full as such rooms were.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
 mod viewing;
@@ -376,7 +377,7 @@ fn western(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
         T::MidCentury => {
             // Few had a set by 1950, and hardly anyone outside North America and Britain.
             let set = match style.part {
-                _ if style.year.0 < 1948.0 => 0.0,
+                _ if style.year < YearCe(1948.0) => 0.0,
                 WorldPart::NorthAmerica => 0.35,
                 WorldPart::NorthernEurope => 0.12,
                 _ => 0.0,
@@ -439,7 +440,7 @@ fn eastern(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
     } = uses;
     match style.tradition {
         T::China => {
-            let chairs = style.year.0 >= 900.0;
+            let chairs = style.year >= YearCe(900.0);
             add(
                 living,
                 &[
@@ -761,10 +762,24 @@ fn wants(style: &Style, role: Role) -> Wants {
         // An old way of living with a bulb, a set and a refrigerator in it.
         w.push((Pendant, 1.0));
         if uses.living {
-            w.push((Television, if style.year.0 >= 1970.0 { 0.6 } else { 0.0 }));
+            w.push((
+                Television,
+                if style.year >= YearCe(1970.0) {
+                    0.6
+                } else {
+                    0.0
+                },
+            ));
         }
         if uses.kitchen {
-            w.push((Fridge, if style.year.0 >= 1985.0 { 0.4 } else { 0.0 }));
+            w.push((
+                Fridge,
+                if style.year >= YearCe(1985.0) {
+                    0.4
+                } else {
+                    0.0
+                },
+            ));
         }
     }
     w
@@ -824,7 +839,7 @@ fn contemporary(style: &Style, role: Role, add: &mut impl FnMut(bool, &[(Piece, 
             (Plant, 0.2),
         ],
     );
-    let mats = style.part == P::JapanKorea && style.year.0 < 2000.0;
+    let mats = style.part == P::JapanKorea && style.year < YearCe(2000.0);
     add(
         one || role == R::Bed,
         &[
@@ -892,15 +907,29 @@ fn fittings(style: &Style, seed: u32) -> Wants {
         ],
         Plumbing::Squat => vec![
             (SquatToilet, 1.0),
-            (Basin, if style.year.0 >= 1920.0 { 1.0 } else { 0.4 }),
+            (
+                Basin,
+                if style.year >= YearCe(1920.0) {
+                    1.0
+                } else {
+                    0.4
+                },
+            ),
             (if japan { SoakingTub } else { BucketAndTap }, 1.0),
-            (TowelRack, if style.year.0 >= 1950.0 { 0.9 } else { 0.0 }),
+            (
+                TowelRack,
+                if style.year >= YearCe(1950.0) {
+                    0.9
+                } else {
+                    0.0
+                },
+            ),
             light,
         ],
         Plumbing::Latrine => vec![
             (Latrine, 1.0),
             (
-                if japan && style.year.0 > 1600.0 {
+                if japan && style.year > YearCe(1600.0) {
                     SoakingTub
                 } else {
                     BigJar
@@ -1312,7 +1341,7 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
             let done = (0..tries).any(|_| fill.put(piece, style));
             // A tub that has no wall long enough gives way to a shower, and that to a tap.
             if !done && bath && matches!(piece, Bathtub | SoakingTub) {
-                let less: &[Piece] = if style.year.0 >= 1918.0 {
+                let less: &[Piece] = if style.year >= YearCe(1918.0) {
                     &[Shower, BucketAndTap]
                 } else {
                     &[BigJar]

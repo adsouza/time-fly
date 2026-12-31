@@ -28,7 +28,7 @@ use bevy_asset::RenderAssetUsages;
 use bevy_math::{DVec2, IVec2, Vec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 pub use mountain::Cuts;
-use timefly_core::deep_time::{CalendarYear, PRESENT_YEAR_CE};
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::hydrology::bankside;
 use timefly_core::region::frame::FrameBasis;
@@ -443,7 +443,7 @@ impl Build {
     ) {
         // Keep ground-level buildings clear of every non-tram rail line (and all dated or
         // surveyed lines) so tracks do not run through blocks without a survey box.
-        let keeps_buildings_off = !TRAM || edge.survey.is_some() || year != PRESENT_YEAR_CE;
+        let keeps_buildings_off = !TRAM || edge.survey.is_some() || year != CalendarYear::PRESENT;
         let radius = if keeps_buildings_off {
             config.building_radius
         } else {
@@ -516,7 +516,7 @@ impl Build {
         let [a, b] = if TRAM {
             [a, b]
         } else {
-            approaches::join(&self.crossings, center, a, b, year == PRESENT_YEAR_CE)
+            approaches::join(&self.crossings, center, a, b, year == CalendarYear::PRESENT)
         };
         let length = (b - a).length();
         if length < 0.1 {
@@ -528,7 +528,7 @@ impl Build {
             raised
         } else {
             let original = urban::Survey::decode(word(8), word(10), class);
-            if year == PRESENT_YEAR_CE {
+            if year == CalendarYear::PRESENT {
                 urban::Survey::adjust(original, Clearance::rail([geo(0), geo(4)], length))
             } else {
                 original
@@ -1470,16 +1470,13 @@ mod tests {
     /// The build of one track at Present, from (`lat`, `lon`) to `to` degrees north and east of it, in
     /// a dry region about its start.
     fn one_track(lat: f64, lon: f64, to: [f64; 2]) -> (RegionGrid, Build) {
-        use timefly_core::{
-            deep_time::YearsBp,
-            region::grid::{Field, RegionSpec},
-        };
+        use timefly_core::region::grid::{Field, RegionSpec};
         let spec = RegionSpec {
             inner_res: 3,
             apron_res: 3,
             ..RegionSpec::new(
                 geo_to_render(latlon_to_geo(lat, lon)),
-                YearsBp::of_year(PRESENT_YEAR_CE),
+                CalendarYear::PRESENT.age(),
                 1,
             )
         };
@@ -1507,7 +1504,7 @@ mod tests {
             lon,
             lat,
         };
-        let year = CalendarYear(PRESENT_YEAR_CE);
+        let year = CalendarYear::PRESENT;
         build.collect::<false>(&grid, DVec2::ZERO, year, cell, &raw, &[0], &config);
         (grid, build)
     }

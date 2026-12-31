@@ -319,14 +319,14 @@ fn pre_contact_language(
         return Some(None);
     }
     if in_australia(geo) {
-        return Some(if year < 1788.0 {
+        return Some(if year < YearCe(1788.0) {
             None
         } else {
             Some(SignLanguage::English)
         });
     }
     if (-48.0..=-33.0).contains(&lat) && (165.0..=180.0).contains(&lon) {
-        if year < 1840.0 || native_area(geo, age).is_some() {
+        if year < YearCe(1840.0) || native_area(geo, age).is_some() {
             return Some(None);
         }
         return Some(Some(SignLanguage::English));
@@ -347,12 +347,12 @@ fn east_asia_override(
         return Some(SignLanguage::ChineseTraditional);
     }
     match country {
-        "China" if year < 1956.0 => Some(SignLanguage::ChineseTraditional),
+        "China" if year < YearCe(1956.0) => Some(SignLanguage::ChineseTraditional),
         "China" => Some(SignLanguage::ChineseSimplified),
-        "Republic of Korea" | "Dem. People's Republic of Korea" if year < 1446.0 => {
+        "Republic of Korea" | "Dem. People's Republic of Korea" if year < YearCe(1446.0) => {
             Some(SignLanguage::ChineseTraditional)
         }
-        "Vietnam" if year < 1900.0 => Some(SignLanguage::ChineseTraditional),
+        "Vietnam" if year < YearCe(1900.0) => Some(SignLanguage::ChineseTraditional),
         _ => None,
     }
 }
@@ -367,7 +367,7 @@ fn us_canada_override(
     if country == "Canada" {
         let in_quebec = matches!(city, "Montreal" | "Quebec")
             || ((45.0..=52.0).contains(&lat) && (-79.5..=-64.0).contains(&lon));
-        return Some(if in_quebec || year < 1763.0 {
+        return Some(if in_quebec || year < YearCe(1763.0) {
             SignLanguage::French
         } else {
             SignLanguage::English
@@ -388,7 +388,7 @@ fn us_canada_override(
             || (upper_la && (YearCe(1701.0)..YearCe(1763.0)).contains(&year))
         {
             SignLanguage::French
-        } else if (new_spain && year < 1848.0) || (spanish_fl && year < 1821.0) {
+        } else if (new_spain && year < YearCe(1848.0)) || (spanish_fl && year < YearCe(1821.0)) {
             SignLanguage::Spanish
         } else {
             SignLanguage::English
@@ -409,19 +409,21 @@ fn historical_override(
     if let Some(lang) = us_canada_override(city, country, lat, lon, year) {
         return Some(lang);
     }
-    if matches!(country, "Turkey" | "Syria/Turkey" | "Turkey/Syria") && year < 1453.0 && lon < 31.0
+    if matches!(country, "Turkey" | "Syria/Turkey" | "Turkey/Syria")
+        && year < YearCe(1453.0)
+        && lon < 31.0
     {
         return Some(SignLanguage::Greek);
     }
     if country == "Spain" {
-        let granada = lat < 37.6 && (-5.5..=-1.5).contains(&lon) && year < 1492.0;
-        let cordoba = lat < 38.2 && (-6.5..=-4.0).contains(&lon) && year < 1248.0;
+        let granada = lat < 37.6 && (-5.5..=-1.5).contains(&lon) && year < YearCe(1492.0);
+        let cordoba = lat < 38.2 && (-6.5..=-4.0).contains(&lon) && year < YearCe(1248.0);
         if granada || cordoba {
             return Some(SignLanguage::Arabic);
         }
     }
     if country == "Philippines" {
-        return Some(if year < 1898.0 {
+        return Some(if year < YearCe(1898.0) {
             SignLanguage::Spanish
         } else {
             SignLanguage::English
@@ -435,7 +437,7 @@ fn historical_override(
         return Some(SignLanguage::Dutch);
     }
     if matches!(city, "Wroclaw" | "Gdansk" | "Elblag" | "Szczecin") {
-        return Some(if year < 1945.0 {
+        return Some(if year < YearCe(1945.0) {
             SignLanguage::German
         } else {
             SignLanguage::Polish
@@ -447,17 +449,17 @@ fn historical_override(
 fn eurasia_override(country: &str, year: YearCe) -> Option<SignLanguage> {
     match country {
         "Palestine" => Some(SignLanguage::Arabic),
-        "Israel" => Some(if year < 1948.0 {
+        "Israel" => Some(if year < YearCe(1948.0) {
             SignLanguage::Arabic
         } else {
             SignLanguage::English
         }),
-        "Tajikistan" => Some(if year < 1929.0 {
+        "Tajikistan" => Some(if year < YearCe(1929.0) {
             SignLanguage::Persian
         } else {
             SignLanguage::Russian
         }),
-        "Uzbekistan" if year < 1922.0 => Some(SignLanguage::Persian),
+        "Uzbekistan" if year < YearCe(1922.0) => Some(SignLanguage::Persian),
         "Kazakhstan" | "Kyrgyzstan" => Some(SignLanguage::Russian),
         "Azerbaijan" => Some(if (YearCe(1920.0)..YearCe(1991.0)).contains(&year) {
             SignLanguage::Russian
@@ -505,7 +507,7 @@ fn regional_override(
         "Switzerland" if lat < 46.4 && lon > 8.4 => Some(SignLanguage::Italian),
         "Switzerland" => Some(SignLanguage::German),
         "Sudan" if lat < 10.0 => Some(SignLanguage::English),
-        "Mali" | "Niger" if year < 1890.0 && lat > 15.0 => Some(SignLanguage::Arabic),
+        "Mali" | "Niger" if year < YearCe(1890.0) && lat > 15.0 => Some(SignLanguage::Arabic),
         _ => None,
     }
 }
@@ -718,15 +720,15 @@ fn ancient_east_asia(country: &str, year: YearCe) -> Option<ShopfrontSign> {
     match country {
         "China" | "Taiwan" => Some(ShopfrontSign::Text(ChineseTraditional)),
         "Republic of Korea" | "Dem. People's Republic of Korea" | "Vietnam" => {
-            Some(if year >= -200.0 {
+            Some(if year >= YearCe(-200.0) {
                 ShopfrontSign::Text(ChineseTraditional)
             } else {
                 ShopfrontSign::EmblemOnly
             })
         }
-        "Japan" => Some(if year >= 900.0 {
+        "Japan" => Some(if year >= YearCe(900.0) {
             ShopfrontSign::Text(Japanese)
-        } else if year >= 600.0 {
+        } else if year >= YearCe(600.0) {
             ShopfrontSign::Text(ChineseTraditional)
         } else {
             ShopfrontSign::EmblemOnly
@@ -740,23 +742,23 @@ fn ancient_mediterranean_mena(country: &str, lon: f64, year: YearCe) -> Option<S
     let sign = match country {
         "Greece" | "Cyprus" => ShopfrontSign::Text(Greek),
         "Turkey" | "Syria/Turkey" | "Turkey/Syria" => {
-            if year < 1071.0 || lon < 31.0 {
+            if year < YearCe(1071.0) || lon < 31.0 {
                 ShopfrontSign::Text(Greek)
             } else {
                 ShopfrontSign::Text(Persian)
             }
         }
         "Egypt" | "Syria" | "Lebanon" | "Israel" | "Palestine" | "Jordan" => {
-            if year >= 650.0 {
+            if year >= YearCe(650.0) {
                 ShopfrontSign::Text(Arabic)
-            } else if year >= -332.0 {
+            } else if year >= YearCe(-332.0) {
                 ShopfrontSign::Text(Greek)
             } else {
                 ShopfrontSign::EmblemOnly
             }
         }
         "Iraq" | "Sumer" => {
-            if year >= 650.0 {
+            if year >= YearCe(650.0) {
                 ShopfrontSign::Text(Arabic)
             } else if (YearCe(-331.0)..YearCe(224.0)).contains(&year) {
                 ShopfrontSign::Text(Greek)
@@ -765,23 +767,23 @@ fn ancient_mediterranean_mena(country: &str, lon: f64, year: YearCe) -> Option<S
             }
         }
         "Saudi Arabia" | "Yemen" | "Oman" | "Kuwait" => {
-            if year >= 650.0 {
+            if year >= YearCe(650.0) {
                 ShopfrontSign::Text(Arabic)
             } else {
                 ShopfrontSign::EmblemOnly
             }
         }
         "Tunisia" | "Libya" | "Algeria" | "Algiers" | "Morocco" | "Mauritania" => {
-            if year >= 700.0 {
+            if year >= YearCe(700.0) {
                 ShopfrontSign::Text(Arabic)
-            } else if year >= -146.0 {
+            } else if year >= YearCe(-146.0) {
                 ShopfrontSign::Text(if lon > 19.0 { Greek } else { Latin })
             } else {
                 ShopfrontSign::EmblemOnly
             }
         }
         "Iran" | "Afghanistan" | "Tajikistan" | "Uzbekistan" | "Turkmenistan" => {
-            if year >= 700.0 {
+            if year >= YearCe(700.0) {
                 ShopfrontSign::Text(Persian)
             } else {
                 ShopfrontSign::EmblemOnly
@@ -795,19 +797,21 @@ fn ancient_mediterranean_mena(country: &str, lon: f64, year: YearCe) -> Option<S
 fn ancient_frangistan_eurasia(country: &str, lat: f64, year: YearCe) -> Option<ShopfrontSign> {
     use SignLanguage::{Arabic, Greek, Latin, Russian};
     let sign = match country {
-        "Italy" | "Malta" if year >= -500.0 => ShopfrontSign::Text(Latin),
-        "Spain" if year >= 711.0 && (lat < 39.5 || (lat < 41.0 && year < 1085.0)) => {
+        "Italy" | "Malta" if year >= YearCe(-500.0) => ShopfrontSign::Text(Latin),
+        "Spain"
+            if year >= YearCe(711.0) && (lat < 39.5 || (lat < 41.0 && year < YearCe(1085.0))) =>
+        {
             ShopfrontSign::Text(Arabic)
         }
-        "Spain" if year >= -200.0 => ShopfrontSign::Text(Latin),
-        "France" | "Portugal" | "Belgium" if year >= -120.0 => ShopfrontSign::Text(Latin),
+        "Spain" if year >= YearCe(-200.0) => ShopfrontSign::Text(Latin),
+        "France" | "Portugal" | "Belgium" if year >= YearCe(-120.0) => ShopfrontSign::Text(Latin),
         "United Kingdom" | "Britain" | "Wales"
             if (YearCe(43.0)..YearCe(450.0)).contains(&year)
                 || (YearCe(800.0)..YearCe(1200.0)).contains(&year) =>
         {
             ShopfrontSign::Text(Latin)
         }
-        "Bulgaria" | "North Macedonia" | "Albania" | "Crimea" if year >= -300.0 => {
+        "Bulgaria" | "North Macedonia" | "Albania" | "Crimea" if year >= YearCe(-300.0) => {
             ShopfrontSign::Text(Greek)
         }
         "Germany" | "Austria" | "Switzerland" | "Netherlands" | "Croatia" | "Slovenia"
@@ -821,7 +825,7 @@ fn ancient_frangistan_eurasia(country: &str, lat: f64, year: YearCe) -> Option<S
         {
             ShopfrontSign::Text(Latin)
         }
-        "Russian Federation" | "Ukraine" | "Belarus" if year >= 988.0 => {
+        "Russian Federation" | "Ukraine" | "Belarus" if year >= YearCe(988.0) => {
             ShopfrontSign::Text(Russian)
         }
         _ => return None,
@@ -830,14 +834,14 @@ fn ancient_frangistan_eurasia(country: &str, lat: f64, year: YearCe) -> Option<S
 }
 
 fn ancient_shopfront_sign(country: &str, lat: f64, lon: f64, year: YearCe) -> ShopfrontSign {
-    if year < -800.0 {
+    if year < YearCe(-800.0) {
         return ShopfrontSign::EmblemOnly;
     }
     if matches!(
         country,
         "India" | "Pakistan" | "Bangladesh" | "Nepal" | "Sri Lanka"
     ) {
-        return if year >= 600.0 {
+        return if year >= YearCe(600.0) {
             ShopfrontSign::Text(SignLanguage::Sanskrit)
         } else {
             ShopfrontSign::EmblemOnly

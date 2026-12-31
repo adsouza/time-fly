@@ -1436,8 +1436,8 @@ pub fn place_style(lat: f64, lon: f64, year: YearCe) -> Option<Style> {
         .find(|&&(_, la, lo, [from, until], _)| {
             (la[0]..=la[1]).contains(&lat)
                 && (lo[0]..=lo[1]).contains(&lon)
-                && year >= from
-                && year < until
+                && year >= YearCe(from)
+                && year < YearCe(until)
         })
         .map(|&(.., s)| s)
 }

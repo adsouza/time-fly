@@ -1058,9 +1058,8 @@ impl Model {
         (a.length, a.span)
     }
     pub fn in_service(self, year: CalendarYear) -> bool {
-        let year = year.get();
         let (from, to) = self.airframe().service;
-        (from..=to).contains(&year)
+        (CalendarYear(from)..=CalendarYear(to)).contains(&year)
     }
     /// Whether a strip of this length and surface code (0 paved, 1 unpaved,
     /// 2 water) suits the type.
@@ -1099,7 +1098,7 @@ const LOCAL_CAPITALS: [&str; 6] = ["ANFA", "BOSA", "DREW", "ELKO", "RIEM", "VAIL
 
 pub fn region(key: &str, lat: f64, lon: f64, year: CalendarYear) -> Option<Region> {
     // British Hong Kong's airlines, before China's carriers came to Kai Tak.
-    if key == "KAI" && year < 1991 {
+    if key == "KAI" && year < CalendarYear(1991) {
         return Some(Region::EastAsia);
     }
     let capitals = key.len() == 4 && key.bytes().all(|c| c.is_ascii_uppercase());
@@ -1156,7 +1155,10 @@ const ICAO_LETTERS: &[(&[u8], Region)] = {
 fn icao_region(key: &str, year: CalendarYear) -> Option<Region> {
     let first = key.as_bytes()[0];
     let p = &key[..2];
-    if first == b'U' || matches!(p, "ZM" | "ZK") || (year < 2000 && COMECON.contains(&p)) {
+    if first == b'U'
+        || matches!(p, "ZM" | "ZK")
+        || (year < CalendarYear(2000) && COMECON.contains(&p))
+    {
         return Some(Region::Eastern);
     }
     if let Some(&(_, region)) = ICAO_PAIRS.iter().find(|(pair, _)| *pair == p) {
@@ -1206,7 +1208,7 @@ pub enum Tier {
 pub fn tier(year: CalendarYear, daily: f64, longest: f64, surface: u8) -> Tier {
     if surface == 2 {
         Tier::Water
-    } else if year < 1950 || daily <= 8. || longest < 1300. {
+    } else if year < CalendarYear(1950) || daily <= 8. || longest < 1300. {
         Tier::Small
     } else if daily <= 60. || longest < 2000. || surface == 1 {
         Tier::Regional
@@ -1331,7 +1333,8 @@ impl Fleet {
         tier: Tier,
         mail: [f64; 2],
     ) -> Fleet {
-        if year == 1929 && mail != [0., 0.] || region == Some(Region::NorthAmerica) && year == 1929
+        if year == CalendarYear(1929) && mail != [0., 0.]
+            || region == Some(Region::NorthAmerica) && year == CalendarYear(1929)
         {
             let [ford, ryan] = mail;
             let rest = (1. - ford - ryan).max(0.);

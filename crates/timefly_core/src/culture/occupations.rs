@@ -54,17 +54,17 @@ fn ryukyu(at: At) -> Option<&'static str> {
         } else {
             "Ryūkyū Islands · US occupation"
         }
-    } else if amami && y >= 1609. {
-        if y < 1871. {
+    } else if amami && y >= YearCe(1609.0) {
+        if y < YearCe(1871.0) {
             "Amami Islands · Satsuma domain"
         } else {
             "Amami Islands · Japan"
         }
     } else if y >= date(1879, 4, 4) {
         "Okinawa · Japanese occupation"
-    } else if y >= 1872. {
+    } else if y >= YearCe(1872.0) {
         "Ryūkyū Domain · Empire of Japan"
-    } else if y >= 1609. {
+    } else if y >= YearCe(1609.0) {
         "Ryūkyū Kingdom · Satsuma overlordship"
     } else {
         "Ryūkyū Kingdom"
@@ -283,7 +283,7 @@ impl Area {
         let waikato = self == Area::Waikato
             && (174.85..=175.6).contains(&lon)
             && (-38.2..=-37.2).contains(&lat);
-        Some(if y < 1280. {
+        Some(if y < YearCe(1280.0) {
             return None;
         } else if north && (date(1835, 10, 28)..date(1840, 2, 6)).contains(&y) {
             "He Whakaputanga · United Tribes of New Zealand"
@@ -308,7 +308,7 @@ impl Area {
         // The 1976 partition ran from the coast at 24° N through 13° W,
         // 23° N. The later berm must not determine the earlier division.
         let south = lat < 23. - (lon + 13.) / 2.8;
-        Some(if y >= 1991. && self == Area::SaharaEast {
+        Some(if y >= YearCe(1991.0) && self == Area::SaharaEast {
             "Western Sahara · Polisario administration"
         } else if y >= date(1979, 8, 10) {
             if self == Area::SaharaWest {
@@ -324,9 +324,9 @@ impl Area {
             }
         } else if y >= date(1975, 11, 14) {
             "Western Sahara · transitional administration"
-        } else if y >= 1934. || (y >= date(1884, 12, 26) && in_box(DAKHLA, lon, lat)) {
+        } else if y >= YearCe(1934.0) || (y >= date(1884, 12, 26) && in_box(DAKHLA, lon, lat)) {
             "Western Sahara · Spanish occupation"
-        } else if y >= 1884. && (lat < 26. || y >= 1912.) {
+        } else if y >= YearCe(1884.0) && (lat < 26. || y >= YearCe(1912.0)) {
             "Western Sahara · Spanish claim"
         } else {
             return None;

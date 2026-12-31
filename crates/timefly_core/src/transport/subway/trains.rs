@@ -140,7 +140,7 @@ impl Stock {
     fn on(self, route: &str, year: CalendarYear) -> Self {
         match (self, route) {
             (Stock::ShanghaiA, "SH5" | "SH6" | "SH8") => return Stock::ShanghaiC,
-            (Stock::SeoulOld, "SL1") if year <= 1998 => return Stock::SeoulFirst,
+            (Stock::SeoulOld, "SL1") if year <= CalendarYear(1998) => return Stock::SeoulFirst,
             (Stock::SeoulNew, "SLUI" | "SLSL" | "SLGG" | "SLI2") => return Stock::SeoulLight,
             (Stock::Sprague, _) => {}
             _ => return self,
@@ -351,7 +351,7 @@ pub fn services(station: &Station, year: CalendarYear) -> Vec<Service> {
         .stop
         .bytes()
         .fold(11u32, |h, b| h.wrapping_mul(33).wrapping_add(u32::from(b)));
-    let closed = station.design == Design::CityHall && year > 1945;
+    let closed = station.design == Design::CityHall && year > CalendarYear(1945);
     let mut found = Vec::with_capacity(count);
     for (index, hall) in station.halls.iter().enumerate() {
         let n = hall.tracks.len();

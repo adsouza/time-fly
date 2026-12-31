@@ -4,6 +4,7 @@ use crate::prelude::*;
 use bevy_math::DVec2;
 use serde::Deserialize;
 use std::{collections::HashMap, sync::LazyLock};
+use timefly_core::deep_time::CalendarYear;
 
 use super::models::{Collider, Lod, Model};
 use super::parts::prism;
@@ -95,10 +96,11 @@ pub fn landscape(st: &Landscape, seat: &Seat, lod: Lod) -> Option<Model> {
     };
     let mut m = Model::default();
     let mut colliders = Vec::new();
-    for layer in layers
-        .iter()
-        .filter(|l| l.from <= year && l.until.is_none_or(|end| year < end) && l.detail <= detail)
-    {
+    for layer in layers.iter().filter(|l| {
+        CalendarYear(l.from) <= year
+            && l.until.is_none_or(|end| year < CalendarYear(end))
+            && l.detail <= detail
+    }) {
         let b = m.part(layer.colour);
         for points in &layer.outlines {
             let outline: Vec<_> = points.iter().copied().map(Vec2::from_array).collect();

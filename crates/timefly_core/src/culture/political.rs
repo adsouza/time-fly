@@ -589,7 +589,7 @@ impl CaptionTile {
             replaced: replacement.is_some(),
             frontier: frontier.is_some(),
             regional: regional_label.is_some(),
-            new_hampshire: year >= 1741. && self.hit(&hits, "r2861371"),
+            new_hampshire: year >= YearCe(1741.0) && self.hit(&hits, "r2861371"),
             delaware: DELAWARE.iter().any(|source| self.hit(&hits, source)),
             region,
         };
@@ -1930,7 +1930,7 @@ mod tests {
             "add these to data/culture/political/english-names.json: {foreign:?}"
         );
         let chengdu = map.cities.iter().find(|c| {
-            (c.lon - 104.06).abs() < 0.01 && (c.lat - 30.66).abs() < 0.01 && c.end > 2026.
+            (c.lon - 104.06).abs() < 0.01 && (c.lat - 30.66).abs() < 0.01 && c.end > YearCe(2026.0)
         });
         assert_eq!(
             chengdu.and_then(|c| c.label("en")).as_deref(),

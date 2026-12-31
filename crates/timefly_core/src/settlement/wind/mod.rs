@@ -166,8 +166,7 @@ impl Row {
             (0, _) => MILLS_FROM_CE,
             (from, _) => CalendarYear(from.into()),
         };
-        let year = year.get();
-        year >= from && (self.until == 0 || year < i32::from(self.until))
+        year >= from && (self.until == 0 || year < CalendarYear(self.until.into()))
     }
 
     fn degrees(&self) -> (f64, f64) {
@@ -222,7 +221,7 @@ fn shipped() -> &'static [Row] {
 pub fn standing_in(basis: &FrameBasis, age: YearsBp, lo: DVec2, hi: DVec2) -> Vec<Standing> {
     let year = age.year();
     // No windmill of the table is older.
-    if year.get() < 1000 {
+    if year < CalendarYear(1000) {
         return Vec::new();
     }
     standing(shipped(), basis, year, lo, hi)

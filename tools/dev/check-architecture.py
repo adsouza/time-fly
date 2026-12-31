@@ -509,6 +509,13 @@ RAW_DATE_CONSTS = re.compile(
     r")"
 )
 
+# A typed date doesn't compare with a plain number, so it is the number that needs its type
+# (`year >= YearCe(1950.0)`), not the date that needs taking out of one (`year.0 >= 1950.0`).
+UNTYPED_COMPARISONS = re.compile(
+    r"\b(?:year|year_ce|from_ce|since_ce|until_ce|date\(\)|year\(\))\.(?:0|get\(\))\s*(?:[<>]=?|[=!]=)\s*-?\d[\d_.]*"
+    r"|\.contains\(\s*&(?:\w+\.)*(?:year|year_ce|date\(\)|year\(\))\.(?:0|get\(\))\s*\)"
+)
+
 # A landmark's dates are its stages' and its site files' (`data/landmarks`), once. The models ask
 # for a stage's phase (`params::phases`) or a site's dated `Feature`, and hold no year of their own.
 LANDMARK_DATES = re.compile(
@@ -1259,6 +1266,8 @@ def violations(
                     yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
                 for raw in RAW_DATE_CONSTS.finditer(source):
                     yield f"{relative}: `{raw.group()}` should be a YearCe, CalendarYear or YearsBp"
+                for raw in UNTYPED_COMPARISONS.finditer(source):
+                    yield f"{relative}: `{raw.group()}` compares a date with a plain number; give the number its type"
                 for raw in RAW_YEARS.finditer(source):
                     # Sums with the present are already ages done by hand (above).
                     if RAW_AGES.fullmatch(raw.group()):
@@ -1621,7 +1630,8 @@ def check_negative_examples():
             "fn shown(age: f64, age_years: f64) -> f64 { "
             "f64::from(PRESENT_YEAR_CE - 1500) + f64::from(PRESENT_YEAR_CE) - age_years } "
             "const BRICK_FROM: f64 = 157.0; const LAMPS_CE: [f64; 2] = [1950.0, 1990.0]; "
-            "const TILE_FROM: YearsBp = YearsBp(157.0); const FADE_FROM: f64 = 3.0;"
+            "const TILE_FROM: YearsBp = YearsBp(157.0); const FADE_FROM: f64 = 3.0; "
+            "fn a(year: YearCe) -> bool { year.0 >= 1950.0 || (1800.0..1900.0).contains(&year.0) || year > YearCe(1.0) }"
         )
         (core / "src/landmarks.rs").write_text(
             "pub struct Site { pub from_year: i32, until_year: Option<i32> } "
@@ -1799,6 +1809,8 @@ def check_negative_examples():
             "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or YearsBp::date)",
             "dates.rs: `const BRICK_FROM: f64 = 157` should be a YearCe, CalendarYear or YearsBp",
             "dates.rs: `const LAMPS_CE: [f64` should be a YearCe, CalendarYear or YearsBp",
+            "dates.rs: `year.0 >= 1950.0` compares a date with a plain number; give the number its type",
+            "dates.rs: `.contains(&year.0)` compares a date with a plain number; give the number its type",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "read.rs: std::fs::read_to_string (a read or download) needs an #[instrument]ed fn",

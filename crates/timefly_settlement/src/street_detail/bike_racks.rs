@@ -376,7 +376,7 @@ fn berths(rack: Rack) -> &'static [(f32, f32)] {
 /// The bicycles of a rack of `kind`, each in its place.
 fn bicycles(parts: &mut Parts, kind: RackKind) {
     let year = YearCe(f64::from(kind.year));
-    let old = year.0 < 1950.0;
+    let old = year < YearCe(1950.0);
     let berths = berths(kind.rack);
     for i in 0..kind.places() * berths.len() {
         let place = i / berths.len();

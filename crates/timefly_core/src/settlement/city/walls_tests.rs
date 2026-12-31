@@ -528,7 +528,7 @@ fn rome_in_1500_keeps_its_aurelian_wall_and_lays_no_rule_wall() {
         secs.sections()
             .iter()
             .filter(|s| rome.holds(s.points[0]))
-            .all(|s| s.build == Build::Masonry && s.built == 271)
+            .all(|s| s.build == Build::Masonry && s.built == CalendarYear(271))
     );
 }
 
@@ -763,7 +763,7 @@ fn suzhou_keeps_its_earth_then_brick_traced_walls_and_encloses_its_footprint() {
     let suzhou = |year: i32| {
         shipped_cities()
             .iter()
-            .find(|c| c.name == "Suzhou" && c.years.contains(&f64::from(year)))
+            .find(|c| c.name == "Suzhou" && c.years.contains(&YearCe::year(year)))
             .expect("Suzhou")
     };
     let (earth_idx, brick_idx) = (

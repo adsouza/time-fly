@@ -195,7 +195,7 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
             }) {
                 return None;
             }
-            if demolished(city).is_some_and(|y| year >= y) {
+            if demolished(city).is_some_and(|y| year >= YearCe(y)) {
                 return None;
             }
             wall_of(grid, city, fp, local_build(rule, fp.style, city))

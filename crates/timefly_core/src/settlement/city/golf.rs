@@ -151,7 +151,7 @@ impl Course {
     }
 
     pub fn stands(&self, year: YearCe) -> bool {
-        self.first_year() <= year && self.closed.is_none_or(|end| year.0 < f64::from(end))
+        self.first_year() <= year && self.closed.is_none_or(|end| year < YearCe(f64::from(end)))
     }
 
     /// Its strokes in the region of `basis` (local metres, east and south): none past its edge.

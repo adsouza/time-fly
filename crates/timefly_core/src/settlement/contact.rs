@@ -7,7 +7,7 @@
 
 use std::sync::OnceLock;
 
-use crate::deep_time::{CalendarYear, YearsBp};
+use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::geo::GeoDir;
 
 use super::Style;
@@ -149,7 +149,7 @@ pub fn shipped() -> &'static [ContactArea] {
 /// `age`. An area's optional earlier start extends its tradition into precontact times.
 pub fn native_area(geo: GeoDir, age: YearsBp) -> Option<&'static ContactArea> {
     let year = age.date();
-    if year < 1.0 {
+    if year < YearCe(1.0) {
         return None;
     }
     let cell = style_cell(geo);

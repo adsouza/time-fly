@@ -167,7 +167,7 @@ pub fn municipal_region(lat: f64, lon: f64, year: YearCe) -> bool {
     {
         return true;
     }
-    if year >= 1950.0 && (6.0..=35.5).contains(&lat) && (66.0..=92.7).contains(&lon) {
+    if year >= YearCe(1950.0) && (6.0..=35.5).contains(&lat) && (66.0..=92.7).contains(&lon) {
         return true;
     }
     false

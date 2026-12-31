@@ -434,7 +434,8 @@ snapshot a region is built for, is a `deep_time::YearCe`, which `YearsBp::date` 
 crate the checker refuses bare `i32` and `f64` year fields and parameters, bare `f64` ages, hand
 rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`. A constant that
 says from or until when (`*_CE`, `*_FROM`, `*_SINCE`, `*_UNTIL`) has one of the three types too, so
-that 1667 CE and 157 years ago can't be taken for each other.
+that 1667 CE and 157 years ago can't be taken for each other. A date doesn't compare with a plain
+number either: write `year >= YearCe(1950.0)`. The checker refuses `year.0 >= 1950.0`.
 
 Shared state has one writer each. A resource that a second file writes is listed in the checker's
 `WRITERS` with every file that writes it and the reason they may share it, or the check fails.

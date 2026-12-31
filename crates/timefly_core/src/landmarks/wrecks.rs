@@ -185,7 +185,11 @@ impl Wreck {
             return format!("{} · placed in {sank}", self.name);
         }
         // No one wrote down when the oldest went under.
-        let when = if sank < 1300 { "around" } else { "in" };
+        let when = if sank < CalendarYear(1300) {
+            "around"
+        } else {
+            "in"
+        };
         format!("{} · sank {when} {sank}", self.name)
     }
 

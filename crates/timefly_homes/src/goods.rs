@@ -3,6 +3,7 @@
 //! +z, its middle at x = 0.
 
 use std::f32::consts::TAU;
+use timefly_core::deep_time::YearCe;
 
 use bevy_math::{Vec2, Vec3};
 
@@ -64,8 +65,8 @@ const FRUITS: [u32; 7] = [
 ];
 
 /// Before mains light and machines, before shops where people serve themselves, and since.
-pub(crate) fn year(m: &Maker) -> f64 {
-    m.style.year.0
+pub(crate) fn year(m: &Maker) -> YearCe {
+    m.style.year
 }
 
 /// A shape round an axis along x: its radius at each of a few places along it, `flat` as high as
@@ -445,8 +446,8 @@ pub(crate) fn counter(m: &mut Maker, w: f32, inside: Option<Ware>) {
     let (wood, metal) = (m.style.wood, m.style.metal);
     let marble = tint(0xe6e3dc);
     match inside {
-        Some(ware) if year(m) >= 1900.0 => {
-            let body = if year(m) >= 1960.0 {
+        Some(ware) if year(m) >= YearCe(1900.0) => {
+            let body = if year(m) >= YearCe(1960.0) {
                 tint(0xdfe2e2)
             } else {
                 wood
@@ -525,10 +526,10 @@ pub(crate) const COUNTER_M: f32 = 0.975;
 pub(crate) fn till(m: &mut Maker) {
     let y = COUNTER_M;
     match year(m) {
-        t if t < 1884.0 => {
+        t if t < YearCe(1884.0) => {
             m.mid(S::Wood, m.style.wood, 0.36, [y, 0.1], [0.1, 0.26]);
         }
-        t if t < 1965.0 => {
+        t if t < YearCe(1965.0) => {
             // A brass register with its keys and its flag.
             let brass = tint(0xb08a3c);
             m.mid(S::Plain, shade(brass, 0.8), 0.42, [y, 0.12], [0.08, 0.38]);
@@ -551,7 +552,7 @@ pub(crate) fn till(m: &mut Maker) {
                 );
             }
         }
-        t if t < 1995.0 => {
+        t if t < YearCe(1995.0) => {
             m.mid(S::Plain, tint(0xb9b4a6), 0.42, [y, 0.14], [0.08, 0.4]);
             m.mid(S::Plain, tint(0x4a4a4a), 0.34, [y + 0.14, 0.1], [0.08, 0.2]);
             let from = m.out.patches.len();
@@ -589,7 +590,7 @@ pub(crate) fn till(m: &mut Maker) {
 /// A pair of pans on a beam, or a scale with a dial.
 pub(crate) fn scales(m: &mut Maker) {
     let (y, z) = (COUNTER_M, 0.3);
-    if year(m) >= 1975.0 {
+    if year(m) >= YearCe(1975.0) {
         m.mid(S::Plain, tint(0xd6d9da), 0.32, [y, 0.09], [z - 0.16, 0.32]);
         return;
     }
@@ -753,7 +754,7 @@ pub(crate) fn greens(m: &mut Maker, w: f32) {
             [z, 0.45],
         );
         // Dry goods stood open in sacks before they came in packets.
-        let loose = k == 2 && year(m) < 1955.0;
+        let loose = k == 2 && year(m) < YearCe(1955.0);
         fill(
             m,
             if loose { Ware::Sacks } else { Ware::Fruit },
@@ -837,7 +838,7 @@ pub(crate) fn gondola(m: &mut Maker, long: f32) {
 /// A bentwood chair, a plain one, or one of moulded plastic, turned by `turn` about its middle.
 fn seat(m: &mut Maker, x: f32, z: f32, back: bool) {
     let c = match year(m) {
-        t if t < 1950.0 => shade(m.style.wood, 0.8),
+        t if t < YearCe(1950.0) => shade(m.style.wood, 0.8),
         _ => tint(
             m.dice
                 .clone()
@@ -850,7 +851,7 @@ fn seat(m: &mut Maker, x: f32, z: f32, back: bool) {
 /// A small table with a chair before and behind it, laid for whoever comes.
 pub(crate) fn table_for_two(m: &mut Maker) {
     let marble = tint(0xe9e6df);
-    let top = if year(m) < 1950.0 {
+    let top = if year(m) < YearCe(1950.0) {
         marble
     } else {
         shade(m.style.wood, 1.2)
@@ -966,7 +967,7 @@ pub(crate) fn booth(m: &mut Maker) {
 pub(crate) fn stools(m: &mut Maker, w: f32) {
     let n = (w / 0.62) as i32;
     let steel = tint(0xa9aeb2);
-    let pad = if year(m) < 1930.0 {
+    let pad = if year(m) < YearCe(1930.0) {
         shade(m.style.wood, 0.9)
     } else {
         tint(m.dice.pick(&[0xb23a2e, 0x2f6f6a, 0x2a2a2c]))
@@ -1093,7 +1094,7 @@ fn cask(m: &mut Maker, at: [f32; 3], r: f32, c: Tint) {
 /// A machine for coffee, or an urn for tea before there were such.
 pub(crate) fn urn(m: &mut Maker) {
     let (y, brass, steel) = (COUNTER_M, tint(0xb8923f), tint(0xc3c8cb));
-    if year(m) < 1948.0 {
+    if year(m) < YearCe(1948.0) {
         m.turned(
             S::Plain,
             brass,
@@ -1158,7 +1159,7 @@ pub(crate) enum Cooking {
 
 /// The cooking counter, `w` wide.
 pub(crate) fn kitchen(m: &mut Maker, how: Cooking, w: f32) {
-    let steel = if year(m) < 1950.0 {
+    let steel = if year(m) < YearCe(1950.0) {
         tint(0x55504a)
     } else {
         tint(0xb4babd)
@@ -1337,7 +1338,7 @@ pub(crate) fn kitchen(m: &mut Maker, how: Cooking, w: f32) {
 
 /// What there is to eat, over the counter: written in chalk, or since 1950 lit from behind.
 pub(crate) fn menu(m: &mut Maker, w: f32) {
-    let lit = year(m) >= 1950.0 && m.dice.chance(0.75);
+    let lit = year(m) >= YearCe(1950.0) && m.dice.chance(0.75);
     let (y, h) = (1.98, 0.5);
     m.mid(
         S::Wood,
@@ -1383,7 +1384,7 @@ pub(crate) fn menu(m: &mut Maker, w: f32) {
 
 /// A globe of gas or of electric light, or, since 1955, a pair of tubes, under the ceiling.
 pub(crate) fn shop_lamp(m: &mut Maker, tubes: bool) {
-    if year(m) < 1815.0 {
+    if year(m) < YearCe(1815.0) {
         crafts::hung_lamp(m, 0.3);
         return;
     }

@@ -2,6 +2,7 @@ use super::*;
 use crate::models::Collider;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
+use timefly_core::deep_time::CalendarYear;
 
 /// [`super::moai_row`] from JSON params, `None` where they don't parse.
 fn moai_row(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -18,7 +19,7 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .unwrap_or_else(|| panic!("{id}"))
         .stages
         .iter()
-        .find(|s| s.from == year)
+        .find(|s| s.from == CalendarYear(year))
         .unwrap_or_else(|| panic!("{id} {year}"))
         .json()
 }

@@ -27,7 +27,7 @@ pub fn livery(n: u32, year: CalendarYear) -> usize {
             Some(Stroke::Dunes(_) | Stroke::River(_))
         )
     };
-    if year.get() < 1995 && web(pick) {
+    if year < CalendarYear(1995) && web(pick) {
         (pick + 5) % LIVERIES.len()
     } else {
         pick

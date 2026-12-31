@@ -1,5 +1,6 @@
 use crate::models::{Lod, build};
 use crate::prelude::*;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
 
 fn ring_point(r: f32, y: f32, a: f32) -> Vec3 {
@@ -69,7 +70,12 @@ fn task_35_stages_fit_all_lods() {
 fn platform_falls_and_both_arch_openings_stay_clear() {
     let check = |id: &str, year: i32, v: Vec3| {
         let entry = shipped().entries.iter().find(|e| e.id == id).unwrap();
-        let s = entry.stages.iter().rev().find(|s| s.from <= year).unwrap();
+        let s = entry
+            .stages
+            .iter()
+            .rev()
+            .find(|s| s.from <= CalendarYear(year))
+            .unwrap();
         let m = build(&s.params, &crate::Seat::default(), Lod::Full).unwrap();
         m.colliders
             .iter()

@@ -487,7 +487,7 @@ fn courtyard_share(family: &str, buildings: &[layout::Building]) -> f64 {
 /// Whether [`COURTYARDS`] has a town of `family` in `style` build round courts in `year`.
 fn courtyards_belong(style: Style, family: &str, year: YearCe) -> bool {
     COURTYARDS.iter().any(|&(s, families, [from, until])| {
-        s == style && families.contains(&family) && year >= from && year <= until
+        s == style && families.contains(&family) && year >= YearCe(from) && year <= YearCe(until)
     })
 }
 
@@ -574,7 +574,7 @@ fn no_city_is_one_building_repeated() {
     let mut read = 0;
     for stop in StopCatalog::shipped().stops() {
         let year = stop.age.date();
-        if year < 1.0 {
+        if year < YearCe(1.0) {
             continue;
         }
         for c in recorded::shipped_cities() {

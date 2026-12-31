@@ -752,7 +752,7 @@ fn place_utility_poles_and_wires(
     inside: &dyn Fn(DVec2) -> bool,
 ) {
     let concrete = spec.style.mounting() == Mounting::Horizontal
-        || (spec.year >= 1970.0
+        || (spec.year >= YearCe(1970.0)
             && !spec.style.green_lanes()
             && spec.style.mounting() == Mounting::Posts);
     let height = if concrete { 9.2 } else { 8.8 };
@@ -1022,7 +1022,7 @@ fn furnish_block_poles(
         return;
     }
     let concrete = spec.style.mounting() == Mounting::Horizontal
-        || (spec.year >= 1970.0
+        || (spec.year >= YearCe(1970.0)
             && !spec.style.green_lanes()
             && spec.style.mounting() == Mounting::Posts);
     let height = if concrete { 9.2 } else { 8.8 };

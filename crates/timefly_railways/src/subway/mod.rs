@@ -985,7 +985,7 @@ impl Plan {
 
     /// Whether its street stairs have roofs, as the first subway's entrances did.
     fn has_kiosks(&self) -> bool {
-        self.design == Design::CityHall && self.era.year <= 1945
+        self.design == Design::CityHall && self.era.year <= CalendarYear(1945)
     }
 
     /// The turnstiles across the landing at each street stair's foot, with the way through them.
@@ -1097,17 +1097,17 @@ pub struct Era {
 impl Era {
     /// Fluorescent tubes, not bulbs.
     fn tubes(self) -> bool {
-        self.year >= 1960
+        self.year >= CalendarYear(1960)
     }
 
     /// The black signs with white letters and coloured discs.
     fn black_signs(self) -> bool {
-        self.year >= 1972
+        self.year >= CalendarYear(1972)
     }
 
     /// The street lamps tell by their colour whether the entrance is always open.
     fn coloured_globes(self) -> bool {
-        self.year >= 1982
+        self.year >= CalendarYear(1982)
     }
 }
 

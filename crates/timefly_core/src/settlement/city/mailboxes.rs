@@ -439,10 +439,10 @@ pub fn mailboxes(geo: GeoDir, year: YearCe) -> Option<Mailboxes> {
         Some(look) => look.1,
         None => ELSEWHERE,
     };
-    let &(_, design, paint) = eras.iter().rev().find(|e| year >= e.0)?;
+    let &(_, design, paint) = eras.iter().rev().find(|e| year >= YearCe(e.0))?;
     let second = SECONDS
         .iter()
-        .find(|s| s.0.contains(&country) && year >= s.1 && year < s.2);
+        .find(|s| s.0.contains(&country) && year >= YearCe(s.1) && year < YearCe(s.2));
     let share = match named {
         None => 0.25,
         Some(_) if year >= FEWER_FROM_CE => 0.6,
@@ -562,7 +562,7 @@ mod tests {
         assert_eq!(named.len(), all, "a country is in two rows");
         for eras in LOOKS.iter().map(|l| l.1).chain([HONG_KONG, ELSEWHERE]) {
             assert!(eras.windows(2).all(|w| w[0].0 < w[1].0));
-            assert!(eras[0].0 >= MAILBOXES_FROM_CE);
+            assert!(YearCe(eras[0].0) >= MAILBOXES_FROM_CE);
         }
     }
 }

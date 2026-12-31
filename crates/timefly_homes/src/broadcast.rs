@@ -77,8 +77,8 @@ impl Programme {
     /// What a set of `year` shows.
     pub fn of(year: YearCe, dice: &mut Dice) -> Self {
         match year {
-            y if y < 1965.0 => Programme::News,
-            y if y < 1985.0 => Programme::Pong,
+            y if y < YearCe(1965.0) => Programme::News,
+            y if y < YearCe(1985.0) => Programme::Pong,
             y if y < FLAT_FROM_CE => dice.pick(&Self::GAMES),
             _ => Programme::TimeFly,
         }

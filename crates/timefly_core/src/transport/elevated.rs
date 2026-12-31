@@ -117,7 +117,7 @@ pub fn stations() -> &'static [Station] {
 impl Station {
     /// Whether it is open in `year`.
     pub fn is_open(&self, year: CalendarYear) -> bool {
-        year >= i32::from(self.opened)
+        year >= CalendarYear(i32::from(self.opened))
     }
 
     /// Its frame in the region of `basis`; `None` on the far side of the Earth. It keeps the

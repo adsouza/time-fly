@@ -59,7 +59,7 @@ pub enum PharmacyEmblem {
 
 /// Picks the pharmacy emblem for `(lat, lon)` in calendar `year`.
 pub fn pharmacy_emblem(lat: f64, lon: f64, year: YearCe) -> PharmacyEmblem {
-    if year < 1900.0 {
+    if year < YearCe(1900.0) {
         PharmacyEmblem::MortarPestle
     } else if (46.0..=55.0).contains(&lat) && (5.8..=17.2).contains(&lon) {
         PharmacyEmblem::RedApothekeA
@@ -93,11 +93,11 @@ impl ShopEra {
         let [glass, plate] = glazed_from(region);
         if year < MODERN_SHOPFRONTS_FROM_CE {
             Self::Ancient
-        } else if year < glass {
+        } else if year < YearCe(glass) {
             Self::Open
-        } else if year < plate {
+        } else if year < YearCe(plate) {
             Self::Paned
-        } else if year < 1970.0 {
+        } else if year < YearCe(1970.0) {
             Self::Historic
         } else {
             Self::Modern

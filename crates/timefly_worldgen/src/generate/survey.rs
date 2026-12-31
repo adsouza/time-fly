@@ -217,7 +217,7 @@ fn project_parcels(
 ) -> Vec<Bounds> {
     let mut triangles = Vec::new();
     for Parcel(rank, kind, a, b, x, y, points, faces, paint) in parcels {
-        if !(a..b).contains(&year) || SHEET_COVERS.contains(&(kind, a, [x, y])) {
+        if !(YearCe(a)..YearCe(b)).contains(&year) || SHEET_COVERS.contains(&(kind, a, [x, y])) {
             continue;
         }
         // The five land-cover codes occupy the low three bits. A surveyed field

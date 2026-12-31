@@ -580,9 +580,9 @@ impl Road {
             (2, _, _) => paving::SETTS,
             (3, _, _) => [156, 147, 129],
             (4, _, _) => [159, 134, 104],
-            (0, 1, _) if year >= 2026. => FOOTWAY,
+            (0, 1, _) if year >= YearCe(2026.0) => FOOTWAY,
             (_, 1, _) => [159, 134, 104],
-            _ if year < 1850. => [157, 136, 111],
+            _ if year < YearCe(1850.0) => [157, 136, 111],
             _ => STREET,
         }
     }
@@ -591,7 +591,7 @@ impl Road {
     /// was today's by then ([`todays_plan`]) and it had been cut ([`opened_by`]). Not a footway, nor a freeway, whose deck would break off
     /// where the city ended.
     pub fn early(&self, year: YearCe) -> bool {
-        year < self.start
+        year < YearCe(self.start)
             && self.start == f64::from(PRESENT_YEAR_CE)
             && self.path == 0
             && self.crossing <= 1
@@ -612,7 +612,7 @@ impl Road {
         };
         (self.path != 0
             && self.crossing == 0
-            && year < f64::from(PRESENT_YEAR_CE)
+            && year < YearCe::PRESENT
             && self.points.first().is_some_and(on_foot))
         .then(|| Road {
             path: 0,
@@ -655,16 +655,13 @@ impl Road {
     /// Whether it is one of today's footways. The street packs draw a cycleway as a path too, but a
     /// wider one.
     fn footway(&self, year: YearCe) -> bool {
-        self.path == 1 && self.width < CYCLEWAY_M && year >= f64::from(PRESENT_YEAR_CE)
+        self.path == 1 && self.width < CYCLEWAY_M && year >= YearCe::PRESENT
     }
 
     /// Whether it is one of today's paved cycleways that the map draws apart from the streets. An
     /// unpaved one looks the same in the street packs as a bridle path, and stays a path.
     fn cycleway(&self, year: YearCe) -> bool {
-        self.path == 1
-            && self.width == CYCLEWAY_M
-            && self.surface == 1
-            && year >= f64::from(PRESENT_YEAR_CE)
+        self.path == 1 && self.width == CYCLEWAY_M && self.surface == 1 && year >= YearCe::PRESENT
     }
 
     /// The paint of a road painted `colour` where its city lays pavements with `walk` and streets
@@ -769,13 +766,15 @@ impl Road {
     fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: YearCe) {
         // A path can lead inside a building or pass under an overhang. Estimated
         // path and bridge widths should still keep generated lots and trees clear.
-        let ground = Arc::make_mut(if year >= 2026. && (self.path != 0 || self.crossing == 1) {
-            &mut survey.generated_only
-        } else if self.early(year) && self.width < self.parting_m(year) {
-            &mut survey.lanes
-        } else {
-            &mut survey.ground
-        });
+        let ground = Arc::make_mut(
+            if year >= YearCe(2026.0) && (self.path != 0 || self.crossing == 1) {
+                &mut survey.generated_only
+            } else if self.early(year) && self.width < self.parting_m(year) {
+                &mut survey.lanes
+            } else {
+                &mut survey.ground
+            },
+        );
         ground.insert([a + side, b - side, a - side]);
         ground.insert([a + side, b + side, b - side]);
         if self.path != 0 && self.crossing == 0 {

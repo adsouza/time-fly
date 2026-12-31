@@ -214,7 +214,7 @@ fn a_refit_keeps_the_ground_and_replaces_the_original_stands() {
     let new = placed(&r, 1991).unwrap();
     assert_eq!(old.entry.id, new.entry.id);
     assert!(stadium(old.stage).original);
-    assert_eq!(new.stage.from, 1937);
+    assert_eq!(new.stage.from, CalendarYear(1937));
     assert!(!stadium(new.stage).original);
 }
 

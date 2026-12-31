@@ -46,7 +46,7 @@ pub fn link_kiosks(
     basis: &FrameBasis,
     year: CalendarYear,
 ) -> impl Iterator<Item = (DVec2, LinkMake)> {
-    let rows = ROWS.iter().filter(move |row| row.2 <= year.0);
+    let rows = ROWS.iter().filter(move |row| CalendarYear(row.2) <= year);
     rows.filter_map(|&Row(lat, lon, _, make)| {
         let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))?;
         Some((DVec2::new(x, z), make))

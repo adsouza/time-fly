@@ -341,7 +341,7 @@ fn present(source: &SettlementSource) -> bool {
 }
 
 fn active(start: f64, end: f64, year: YearCe) -> bool {
-    start <= year && year < end
+    YearCe(start) <= year && year < YearCe(end)
 }
 
 /// How far a drawn shore can stand from the mapped one (m): New Amsterdam's coves and the IJ's
@@ -1024,7 +1024,7 @@ impl Inputs {
         frame: &Frame,
     ) -> bool {
         let year = source.grid.spec.snapshot.date();
-        let present = layer == Layer::HistoricalRoads && year >= 2026.;
+        let present = layer == Layer::HistoricalRoads && year >= YearCe(2026.0);
         let rows = frame.road_rows().unwrap_or_else(|error| {
             self.failures.push(frame.failure(error));
             &[]
@@ -1897,7 +1897,7 @@ impl Broad {
                 && corners <= SHED_CORNERS
                 && row.top(form) < SHED_TOP_M
                 && since(row, SHED_FROM_CE),
-            membrane: row.start >= MEMBRANE_FROM_CE,
+            membrane: YearCe(row.start) >= MEMBRANE_FROM_CE,
         })
     }
 
@@ -1914,7 +1914,7 @@ impl Broad {
 /// Whether `row` was built in or after `year`, or at an unknown date: a start of 0, drawn from
 /// 1960 on only ([`corrections::misdated`]).
 fn since(row: &Row, year: YearCe) -> bool {
-    row.start >= year || row.start == 0.
+    YearCe(row.start) >= year || row.start == 0.
 }
 
 /// Half the width and length of a point's square: measured, a factory's, or by form.
@@ -1976,7 +1976,7 @@ fn wall_colour(
     year: YearCe,
     material: &crate::kits::KitMaterial,
 ) -> [u8; 3] {
-    match (form, inactive, year >= 1800.) {
+    match (form, inactive, year >= YearCe(1800.0)) {
         (9..=12 | 16, 1, _) => [122, 119, 110],
         (12, _, true) => [156, 98, 77],
         _ => tinted(material.wall, material.wall_tint),

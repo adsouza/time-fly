@@ -326,7 +326,14 @@ mod tests {
                 .ground_features()
                 .iter()
                 .fold(h, |y, f| f.height(0., 0., y));
-            assert_eq!(top - h, if year >= castle.from_ce { 3.5 } else { 0. });
+            assert_eq!(
+                top - h,
+                if timefly_core::deep_time::CalendarYear(year) >= castle.from_ce {
+                    3.5
+                } else {
+                    0.
+                }
+            );
         }
     }
 

@@ -1214,7 +1214,7 @@ impl HydroPrep {
             let year = self.age.year();
             let highs = RECORDED_HIGHS
                 .iter()
-                .filter(|h| year >= h.3)
+                .filter(|h| year >= CalendarYear(h.3))
                 .filter_map(|&(_, lat, lon, _, high)| Some((basin(lat, lon)?, high)))
                 .collect();
             acc.set_recorded_highs(highs);

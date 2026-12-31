@@ -95,7 +95,7 @@ pub struct RecordedCity {
     /// Modeled growth before the first observation, normally [`LEAD_YEARS`].
     lead_years: f64,
     /// Known span of the recorded settlement at this location, in calendar years.
-    pub years: std::ops::Range<f64>,
+    pub years: std::ops::Range<YearCe>,
     /// The country the tables place it in (today's, as they name it), for its streets' style
     /// ([`super::city::street_detail::country_style`]).
     pub country: String,
@@ -128,7 +128,7 @@ impl RecordedCity {
         }
         let pop = &self.pop;
         let (first, last) = (pop.first()?, pop.last()?);
-        if year < first.0 {
+        if year < YearCe(first.0) {
             let t = (first.0 - year.0) / self.lead_years;
             if t > 1.0 {
                 return None;
@@ -140,13 +140,13 @@ impl RecordedCity {
                 first.1 * (1.0 - t)
             });
         }
-        if year >= last.0 {
-            let living = last.0 >= LIVING_FROM_YEAR;
+        if year >= YearCe(last.0) {
+            let living = YearCe(last.0) >= LIVING_FROM_YEAR;
             return (living || year.0 - last.0 <= HOLD_YEARS).then_some(last.1);
         }
-        let i = pop.partition_point(|&(y, _)| y <= year) - 1;
+        let i = pop.partition_point(|&(y, _)| YearCe(y) <= year) - 1;
         let ((y0, p0), (y1, p1)) = (pop[i], pop[i + 1]);
-        if year == y0 {
+        if year == YearCe(y0) {
             return Some(p0);
         }
         if y1 - y0 > MAX_GAP_YEARS && !self.occupation.as_ref().is_some_and(|o| o.interpolate_gaps)
@@ -175,7 +175,7 @@ impl RecordedCity {
     /// 615,000 of 1975 are no measure of the town of 1857.
     pub fn likely_people_in(&self, year: YearCe) -> Option<f64> {
         let people = self.people_in(year)?;
-        let next = self.pop.partition_point(|&(y, _)| y <= year);
+        let next = self.pop.partition_point(|&(y, _)| YearCe(y) <= year);
         let (Some(&(y1, p1)), Some(&(y0, _))) = (self.pop.get(next), self.pop[..next].last())
         else {
             return Some(people);
@@ -251,7 +251,7 @@ impl Entry<'_> {
             lead_years: self.lead_years(&years, pop[0].0)?,
             other_names: self.other_names()?,
             former_names: self.former_names()?,
-            years,
+            years: YearCe(years.start)..YearCe(years.end),
             occupation,
             centre: latlon_to_geo(lat, lon),
             lat_deg: lat,
@@ -402,7 +402,7 @@ impl Entry<'_> {
                 until,
             } in centres
             {
-                let until = f64::from(until);
+                let until = YearCe(f64::from(until));
                 if !on_globe(lat, lon) || until <= current.years.start || until >= current.years.end
                 {
                     return Err(self.refuse("earlier centre span or location"));
@@ -480,7 +480,7 @@ mod tests {
             name: "Test".into(),
             other_names: Vec::new(),
             former_names: Vec::new(),
-            years: f64::NEG_INFINITY..f64::INFINITY,
+            years: YearCe::NEG_INFINITY..YearCe::INFINITY,
             centre: latlon_to_geo(0.0, 0.0),
             lat_deg: 0.0,
             lon_deg: 0.0,
@@ -838,7 +838,7 @@ mod tests {
                 .iter()
                 .find(|c| {
                     c.name_in(YearCe(1728.)) == name
-                        && c.years.contains(&1728.)
+                        && c.years.contains(&YearCe(1728.))
                         && (c.lat_deg - near[0]).hypot(c.lon_deg - near[1]) < 0.01
                 })
                 .unwrap_or_else(|| panic!("no {name} there in 1728"));

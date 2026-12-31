@@ -287,7 +287,7 @@ pub fn look_at(section: &Section, year: CalendarYear, at: [f64; 2]) -> Option<Lo
             caption: "city wall".to_owned(),
         });
     }
-    if section.build == Build::RomanBuried && year >= 1752 {
+    if section.build == Build::RomanBuried && year >= CalendarYear(1752) {
         return None;
     }
     let (worn, ruin) = decay_years(section.build, section.built);
@@ -318,7 +318,9 @@ pub fn look_at(section: &Section, year: CalendarYear, at: [f64; 2]) -> Option<Lo
                 _ => "surviving Roman curtain".to_owned(),
             },
             (Era::Jin, Build::Trench) => "Jin border trench, dug 1123–1198".to_owned(),
-            (Era::Ming, _) if year >= 1644 => "Ming wall, unkept since 1644".to_owned(),
+            (Era::Ming, _) if year >= CalendarYear(1644) => {
+                "Ming wall, unkept since 1644".to_owned()
+            }
             (Era::Ming, _) => format!("Ming wall, built from {}", section.built),
             (era, _) => format!("{} wall, built around {}", era.name(), section.built),
         }

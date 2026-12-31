@@ -55,7 +55,7 @@ impl WorldCity {
         let former = self
             .5
             .iter()
-            .find(|&&(_, until)| until.is_some_and(|until| year < until));
+            .find(|&&(_, until)| until.is_some_and(|until| year < YearCe(until)));
         former.map_or(&self.0, |(name, _)| name)
     }
 
@@ -97,7 +97,7 @@ impl World {
     /// The name of a recorded city in `year`.
     fn early_name<'a>(&'a self, city: &'a RecordedCity, year: YearCe) -> &'a str {
         let names = self.recorded.get(&city.name).into_iter().flatten();
-        let stands = |until: Option<f64>| until.is_none_or(|until| year < until);
+        let stands = |until: Option<f64>| until.is_none_or(|until| year < YearCe(until));
         let name = names.into_iter().find(|&&(_, until)| stands(until));
         name.map_or_else(|| city.name_in(year), |(name, _)| name)
     }
@@ -105,11 +105,11 @@ impl World {
     /// A city's people in `year`: on a log scale between two of the table's years, and the
     /// first or last figure outside them. `None` before its founding.
     fn people_in(&self, city: &WorldCity, year: YearCe) -> Option<f64> {
-        if city.6.is_some_and(|founded| year < founded) {
+        if city.6.is_some_and(|founded| year < YearCe(founded)) {
             return None;
         }
         let people = &city.3;
-        let next = self.years.partition_point(|&y| y <= year.0);
+        let next = self.years.partition_point(|&y| YearCe(y) <= year);
         if next == 0 {
             return people.first().copied();
         }
@@ -290,7 +290,7 @@ impl Sized<'_> {
     /// Whether the survey's record goes by a name this city had given up by `year`: it calls
     /// Kolkata Calcutta to this day.
     fn outdates(&self, record: &MapCity, year: YearCe) -> bool {
-        let gone = |until: Option<f64>| until.is_some_and(|until| year >= until);
+        let gone = |until: Option<f64>| until.is_some_and(|until| year >= YearCe(until));
         let mut given_up = self.dated.iter().filter(|&&(_, until)| gone(until));
         given_up.any(|(name, _)| {
             name != self.name

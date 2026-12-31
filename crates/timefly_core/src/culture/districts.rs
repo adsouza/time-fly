@@ -95,8 +95,8 @@ impl Dated {
 
     /// Its name in a year, if it had begun.
     fn name(&self, year: YearCe) -> Option<&str> {
-        (year.0 >= self.since).then_some(())?;
-        let old = self.was.iter().rfind(|(from, _)| *from <= year.0);
+        (year >= YearCe(self.since)).then_some(())?;
+        let old = self.was.iter().rfind(|(from, _)| YearCe(*from) <= year);
         Some(old.map_or(&self.name, |(_, name)| name))
     }
 }

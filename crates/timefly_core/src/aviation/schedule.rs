@@ -355,7 +355,7 @@ impl Airport {
                     .collect()
             })
             .collect();
-        let radius = if year < 1950 { 22. } else { 43. };
+        let radius = if year < CalendarYear(1950) { 22. } else { 43. };
         let stands = runways
             .iter()
             .map(|&i| [false, true].map(|rev| Self::place_stand(&strips, i, rev, radius)))
@@ -451,7 +451,12 @@ impl Airport {
             contact,
             speed,
             roll: 2. * distance / speed,
-            taxi: PI * stand.radius / if self.year < 1950 { 5. } else { 8. },
+            taxi: PI * stand.radius
+                / if self.year < CalendarYear(1950) {
+                    5.
+                } else {
+                    8.
+                },
         }
     }
     /// The runway time a turnaround holds: its arrival and its departure.
@@ -630,7 +635,8 @@ impl Airport {
             y = d * 0.055 * (d / 160.).min(1.);
             pitch = 0.07 * ((now - t.land) / 4. + 1.).clamp(0., 1.);
             // Kai Tak's runway 13 approach curved in over Kowloon.
-            if self.key == "KAI" && self.strips[t.strip].layout == 1991 && !t.reversed {
+            if self.key == "KAI" && self.strips[t.strip].layout == CalendarYear(1991) && !t.reversed
+            {
                 let bend = ((d - 1100.) / 1800.).clamp(0., 1.);
                 z = 0.8 * bend * ((d - 1100.).max(0.) - 900. * bend) * stand.side;
                 heading = -(0.8 * bend).atan() * stand.side;

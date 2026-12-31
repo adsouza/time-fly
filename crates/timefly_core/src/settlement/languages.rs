@@ -10,7 +10,7 @@
 //! [`of_country`] says where.
 
 use crate::culture::regions::Regions;
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{GeoDir, geo_to_latlon};
 
 use super::contact::native_area;
@@ -243,7 +243,7 @@ const AMERICAS_LON: std::ops::RangeInclusive<f64> = -170.0..=-30.0;
 /// 1492, and after it where [`native_area`] still has them building.
 pub fn indigenous_americas(geo: GeoDir, age: YearsBp) -> bool {
     AMERICAS_LON.contains(&geo_to_latlon(geo).1)
-        && (age.date() < 1492.0 || native_area(geo, age).is_some())
+        && (age.date() < YearCe(1492.0) || native_area(geo, age).is_some())
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! Documented sites (O15, D7): towns placed where they stood, from a cited table compiled by the
 //! bake (`timefly-bake sites`, `data/culture/sites/indus.csv`).
 
-use crate::deep_time::{YearsBp, bce_age};
+use crate::deep_time::{YearCe, YearsBp, bce_age};
 use crate::geo::{GeoDir, latlon_to_geo};
 use crate::settlement::Tier;
 use crate::settlement::params::{CITY_HA, MARKET_TOWN_HA, TOWN_HA};
@@ -46,7 +46,7 @@ impl DocumentedSite {
     pub fn occupied(&self, age: YearsBp) -> bool {
         // OHM node 8372709808 (蓟城/幽州/燕京) places pre-Ming Beijing at Tiananmen,
         // ~4.1 km northeast of Guang'anmen. Superseded by the relocated recorded city series.
-        if self.ohm_id == Some(8_372_709_808) && age.date() < 1368.0 {
+        if self.ohm_id == Some(8_372_709_808) && age.date() < YearCe(1368.0) {
             return false;
         }
         if let Some(intervals) = self
@@ -56,7 +56,7 @@ impl DocumentedSite {
             let year = age.date();
             if intervals
                 .iter()
-                .any(|&[start, end]| year >= start && year < end)
+                .any(|&[start, end]| year >= YearCe(start) && year < YearCe(end))
             {
                 return false;
             }

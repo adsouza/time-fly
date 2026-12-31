@@ -269,7 +269,7 @@ impl Trade {
     /// Whether people come to it for something done, not for goods.
     fn serves(self, year: YearCe) -> bool {
         match self {
-            Trade::Photographer => year.0 < 1935.0,
+            Trade::Photographer => year < YearCe(1935.0),
             Trade::Bank
             | Trade::Barber
             | Trade::Surgery
@@ -530,26 +530,26 @@ fn tiled_floor(year: YearCe, dice: &mut Dice) -> (S, Tint) {
     let greys = [0xb9b4a8, 0x8f8a80, 0xc7c0b0, 0x9aa09f];
     match dice.roll() {
         t if t < 0.4 => (S::Checks, white),
-        t if t < 0.6 && (1900.0..1960.0).contains(&year.0) => (S::Hexagons, white),
-        t if t < 0.7 && year.0 >= 1925.0 => (S::Terrazzo, white),
+        t if t < 0.6 && (YearCe(1900.0)..YearCe(1960.0)).contains(&year) => (S::Hexagons, white),
+        t if t < 0.7 && year >= YearCe(1925.0) => (S::Terrazzo, white),
         _ => (S::Tiles, tint(dice.pick(&greys))),
     }
 }
 
 /// What the room of `shop` is painted, tiled and floored with.
 fn finish(shop: &Shop, style: &Style, dice: &mut Dice) -> ShopFinish {
-    let year = shop.year.0;
+    let year = shop.year;
     let pale = |dice: &mut Dice| {
         let hues = [0xeceee9, 0xe9e2cf, 0xcfe0dc, 0xe6d3c0, 0xd5dfe8];
         tint(dice.pick(&hues))
     };
-    let washed = shop.trade.washed() && year >= 1870.0;
+    let washed = shop.trade.washed() && year >= YearCe(1870.0);
     let paint = pale(dice);
     let bold = tint(dice.pick(&[0x7c2f28, 0x2f5b52, 0x31485f, 0xb8893c, 0x59452f]));
     let boards = matches!(shop.trade, Trade::Tavern | Trade::Dining | Trade::Bookshop);
     let floor = if boards {
         (S::Boards, shade(style.wood, 0.9))
-    } else if washed || year >= 1955.0 {
+    } else if washed || year >= YearCe(1955.0) {
         tiled_floor(shop.year, dice)
     } else {
         (S::Boards, tint(0x9a7750))
@@ -557,14 +557,14 @@ fn finish(shop: &Shop, style: &Style, dice: &mut Dice) -> ShopFinish {
     let (wall, dado) = if washed {
         let tiles = if dice.chance(0.45) {
             style.tiling.wall
-        } else if year >= 1904.0 {
+        } else if year >= YearCe(1904.0) {
             (S::Metro, pale(dice))
         } else {
             (S::Tiles, pale(dice))
         };
         let above = mix(paint, bold, dice.between(0.0, 0.45));
         ((S::Plaster, above), Some((tiles, 1.6)))
-    } else if shop.trade == Trade::Tavern || year < 1950.0 {
+    } else if shop.trade == Trade::Tavern || year < YearCe(1950.0) {
         let panels = shade(style.wood, 0.85);
         let above = mix(paint, bold, dice.between(0.15, 0.7));
         ((S::Plaster, above), Some(((S::Boards, panels), 1.05)))
@@ -585,7 +585,7 @@ fn finish(shop: &Shop, style: &Style, dice: &mut Dice) -> ShopFinish {
 
 /// Goods to the ceiling behind a counter, with more of them in the window.
 fn counter_shop(shop: &Shop, room: &mut Filled) {
-    let (w, year) = (room.size.x, shop.year.0);
+    let (w, year) = (room.size.x, shop.year);
     let [shelf, inside, front] = shop.trade.wares(shop.year);
     let middle = 0.25;
     let long = (w - 1.5).max(1.6);
@@ -599,7 +599,7 @@ fn counter_shop(shop: &Shop, room: &mut Filled) {
         goods::counter(m, long, inside.first().copied());
     });
     room.stand(middle - long * 0.32, 1.25, goods::till);
-    if shop.trade != Trade::Baker || year < 1950.0 {
+    if shop.trade != Trade::Baker || year < YearCe(1950.0) {
         room.stand(middle + long * 0.3, 1.25, goods::scales);
     }
     let [at, half] = window(shop.width);
@@ -620,7 +620,7 @@ fn counter_shop(shop: &Shop, room: &mut Filled) {
             room.stand(at, near, |m| goods::display(m, shown, ware));
         }
     }
-    if year >= 1962.0 && matches!(shop.trade, Trade::Grocer | Trade::Sandwiches) {
+    if year >= YearCe(1962.0) && matches!(shop.trade, Trade::Grocer | Trade::Sandwiches) {
         let side = w / 2.0 - 0.02;
         let z = 1.9 - room.size.y;
         room.put([side, FLOOR_Y, z], Vec2::NEG_X, goods::cooler);
@@ -632,7 +632,7 @@ fn counter_shop(shop: &Shop, room: &mut Filled) {
 
 /// Shelves to the ceiling on three walls, and what stands on the floor between them.
 fn browsed(shop: &Shop, room: &mut Filled) {
-    let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
+    let (w, d, year) = (room.size.x, room.size.y, shop.year);
     let [shelf, inside, front] = shop.trade.wares(shop.year);
     let books = shop.trade == Trade::Bookshop;
     let high = if books { 2.5 } else { 2.15 };
@@ -658,7 +658,7 @@ fn browsed(shop: &Shop, room: &mut Filled) {
     let free = w / 2.0 - 0.4 - (till + 0.6);
     let middle = till + 0.6 + free / 2.0;
     if books {
-        if year < 1960.0 {
+        if year < YearCe(1960.0) {
             room.stand(middle, 0.0, pastimes::ladder);
         }
         room.stand(middle, 1.45, |m| {
@@ -666,7 +666,7 @@ fn browsed(shop: &Shop, room: &mut Filled) {
         });
         return;
     }
-    if free > 1.9 && year >= 1840.0 {
+    if free > 1.9 && year >= YearCe(1840.0) {
         let table = (free - 1.0).min(1.5);
         room.stand(middle + free / 2.0 - table / 2.0 - 0.1, 1.2, |m| {
             pastimes::train_table(m, table);
@@ -675,7 +675,7 @@ fn browsed(shop: &Shop, room: &mut Filled) {
     } else {
         room.stand(middle, 1.6, pastimes::rocking_horse);
     }
-    if year >= 1903.0 && room.dice.chance(0.6) {
+    if year >= YearCe(1903.0) && room.dice.chance(0.6) {
         room.stand(middle, 0.45, pastimes::great_bear);
     } else {
         room.stand(middle, 0.4, pastimes::dolls_house);
@@ -685,7 +685,7 @@ fn browsed(shop: &Shop, room: &mut Filled) {
 
 /// Shelves behind a counter, with what the trade is known by between them and the window.
 fn stocked(shop: &Shop, room: &mut Filled) {
-    let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
+    let (w, d, year) = (room.size.x, room.size.y, shop.year);
     let [shelf, inside, front] = shop.trade.wares(shop.year);
     let middle = 0.2;
     let long = (w - 1.7).max(1.5);
@@ -696,8 +696,8 @@ fn stocked(shop: &Shop, room: &mut Filled) {
     room.stand(middle - long * 0.34, 1.2, goods::till);
     let aside = middle + long * 0.26;
     match shop.trade {
-        Trade::Chemist if year < 1960.0 => room.stand(aside, 1.2, services::carboys),
-        Trade::Stationer if (1890.0..1990.0).contains(&year) => {
+        Trade::Chemist if year < YearCe(1960.0) => room.stand(aside, 1.2, services::carboys),
+        Trade::Stationer if (YearCe(1890.0)..YearCe(1990.0)).contains(&year) => {
             room.stand(aside, 1.2, services::typewriter);
         }
         _ => {}
@@ -749,7 +749,7 @@ fn stocked(shop: &Shop, room: &mut Filled) {
             room.stand(w / 2.0 - 0.9, 2.05, |m| crafts::dipping_frame(m, 1.4));
         }
         Trade::Cooper => room.stand(w / 2.0 - 1.0, 2.0, |m| crafts::cooperage(m, 1.6)),
-        Trade::Music if year < 1945.0 => {
+        Trade::Music if year < YearCe(1945.0) => {
             room.stand(w / 2.0 - 0.55, 1.95, services::gramophone);
             room.stand(w / 2.0 - 1.35, 1.95, services::gramophone);
         }
@@ -765,7 +765,7 @@ fn stocked(shop: &Shop, room: &mut Filled) {
 
 /// Places people come to for something done, not for goods.
 fn served(shop: &Shop, room: &mut Filled) {
-    let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
+    let (w, d, year) = (room.size.x, room.size.y, shop.year);
     let long = (w - 0.6).max(1.5);
     let (right, side) = (w / 2.0 - 0.5, w / 2.0 - 0.02);
     match shop.trade {
@@ -845,7 +845,7 @@ fn served(shop: &Shop, room: &mut Filled) {
             });
         }
     }
-    if matches!(shop.trade, Trade::Bank | Trade::Telegraph) && year < 1990.0 {
+    if matches!(shop.trade, Trade::Bank | Trade::Telegraph) && year < YearCe(1990.0) {
         room.put([side, 1.95, -1.4], Vec2::NEG_X, goods::picture);
         room.stand(right, d - 1.0, |m| services::waiting(m, 0.6));
     }
@@ -889,7 +889,7 @@ fn aisles(shop: &Shop, room: &mut Filled) {
 
 /// Tables before a bar or a cooking counter.
 fn tables(shop: &Shop, room: &mut Filled) {
-    let (w, d, year) = (room.size.x, room.size.y, shop.year.0);
+    let (w, d, year) = (room.size.x, room.size.y, shop.year);
     let long = (w - 1.0).max(2.0);
     let [shelf, inside, _] = shop.trade.wares(shop.year);
     match shop.trade.cooking() {
@@ -901,7 +901,7 @@ fn tables(shop: &Shop, room: &mut Filled) {
             }
         }
         None if shop.trade == Trade::Tavern => {
-            if year < 1930.0 && room.dice.chance(0.6) {
+            if year < YearCe(1930.0) && room.dice.chance(0.6) {
                 room.stand(0.1, 0.0, |m| goods::casks(m, long));
             } else {
                 room.stand(0.1, 0.0, |m| goods::back_bar(m, long));
@@ -920,14 +920,15 @@ fn tables(shop: &Shop, room: &mut Filled) {
         }
     }
     room.stand(0.1 - long * 0.36, 1.35, goods::till);
-    let booths =
-        year >= 1950.0 && matches!(shop.trade, Trade::Burgers | Trade::Fountain | Trade::Pizza);
+    let booths = year >= YearCe(1950.0)
+        && matches!(shop.trade, Trade::Burgers | Trade::Fountain | Trade::Pizza);
     let stools = booths
-        || year >= 1920.0 && matches!(shop.trade, Trade::Sushi | Trade::Cafe | Trade::Tavern);
+        || year >= YearCe(1920.0)
+            && matches!(shop.trade, Trade::Sushi | Trade::Cafe | Trade::Tavern);
     if stools {
         room.stand(0.1, 2.35, |m| goods::stools(m, long - 0.4));
     }
-    let boards = shop.trade == Trade::Tavern && year < 1960.0;
+    let boards = shop.trade == Trade::Tavern && year < YearCe(1960.0);
     let (step, half) = if boards || booths {
         (1.95, 0.95)
     } else {
@@ -992,7 +993,7 @@ pub(crate) fn fitted_out(shop: &Shop) -> Fitted {
     let mut dice = Dice::new(pcg(shop.seed ^ 0x5f0b_11d3));
     let aisled = shop.trade == Trade::Videos
         || shop.trade == Trade::Grocer
-            && shop.year.0 >= 1950.0
+            && shop.year >= YearCe(1950.0)
             && shop.joke != Some(Joke::Cat)
             && dice.chance(0.6);
     let seated = !matches!(
@@ -1057,7 +1058,7 @@ pub(crate) fn fitted_out(shop: &Shop) -> Fitted {
     } else {
         counter_shop(shop, &mut room);
     }
-    let tubes = shop.year.0 >= 1955.0
+    let tubes = shop.year >= YearCe(1955.0)
         && !matches!(shop.trade, Trade::Tavern | Trade::Dining | Trade::Bookshop);
     let lamps = (size.x / 2.2).round().max(1.0) as i32;
     for (k, row) in (0..lamps).flat_map(|k| [(k, 0.35), (k, 0.72)]) {

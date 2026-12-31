@@ -252,9 +252,9 @@ mod tests {
     use super::*;
 
     fn line(year: YearCe) -> Vec<String> {
-        let who = if year >= 1901. {
+        let who = if year >= YearCe(1901.0) {
             "Australian occupation"
-        } else if year >= 1788.07 {
+        } else if year >= YearCe(1788.07) {
             "British occupation"
         } else {
             "Eora Country"
@@ -296,9 +296,9 @@ mod tests {
     #[test]
     fn the_same_occupier_again_names_the_first_start_and_the_others_between() {
         let at = |year: YearCe| {
-            let who = if (1922.99..1991.99).contains(&year) {
+            let who = if (YearCe(1922.99)..YearCe(1991.99)).contains(&year) {
                 "Soviet"
-            } else if year >= 1632.5 {
+            } else if year >= YearCe(1632.5) {
                 "Russian"
             } else {
                 return vec!["Sakha lands".to_owned()];
@@ -359,11 +359,11 @@ mod tests {
     fn a_long_run_names_every_earlier_occupier() {
         let at = |y: YearCe| {
             let who = match y {
-                y if y >= 1950. => "E",
-                y if y >= 1900. => "D",
-                y if y >= 1850. => "C",
-                y if y >= 1800. => "B",
-                y if y >= 1750. => "A",
+                y if y >= YearCe(1950.0) => "E",
+                y if y >= YearCe(1900.0) => "D",
+                y if y >= YearCe(1850.0) => "C",
+                y if y >= YearCe(1800.0) => "B",
+                y if y >= YearCe(1750.0) => "A",
                 _ => return vec!["Land".to_owned()],
             };
             vec![format!("{who} occupation")]
@@ -383,9 +383,9 @@ mod tests {
         // Roman rule over Egypt from 30 BCE (astronomical −29), Ptolemaic
         // from 305 BCE (−304); the borders give both starts outright.
         let egypt = |y: YearCe| {
-            let who = if y >= -29. {
+            let who = if y >= YearCe(-29.0) {
                 "Roman occupation"
-            } else if y >= -304. {
+            } else if y >= YearCe(-304.0) {
                 "Ptolemaic occupation"
             } else {
                 "Egypt"
@@ -417,13 +417,13 @@ mod tests {
     #[test]
     fn prior_claims_appear_without_pulling_back_the_occupation_year() {
         let nunavik = |y: YearCe| {
-            let label = if y >= 1975.86 {
+            let label = if y >= YearCe(1975.86) {
                 "Canadian occupation"
-            } else if y >= 1870.5 {
+            } else if y >= YearCe(1870.5) {
                 "Canadian claim"
-            } else if y >= 1707.33 {
+            } else if y >= YearCe(1707.33) {
                 "British claim"
-            } else if y >= 1670.33 {
+            } else if y >= YearCe(1670.33) {
                 "English claim"
             } else {
                 return vec!["Inuit Nunangat".to_owned()];
@@ -459,11 +459,11 @@ mod tests {
     #[test]
     fn claim_then_occupation_by_the_same_power_keeps_both_when_years_differ() {
         let at = |y: YearCe| {
-            let label = if y >= 1901. {
+            let label = if y >= YearCe(1901.0) {
                 "Australian occupation"
-            } else if y >= 1835. {
+            } else if y >= YearCe(1835.0) {
                 "British occupation"
-            } else if y >= 1788.07 {
+            } else if y >= YearCe(1788.07) {
                 "British claim"
             } else {
                 return vec!["Wurundjeri Country".to_owned()];
@@ -479,9 +479,9 @@ mod tests {
     #[test]
     fn same_year_claim_and_occupation_omits_the_redundant_claim() {
         let dakhla = |y: YearCe| {
-            let label = if y >= 1884.98 {
+            let label = if y >= YearCe(1884.98) {
                 "Spanish occupation"
-            } else if y >= 1884. {
+            } else if y >= YearCe(1884.0) {
                 "Spanish claim"
             } else {
                 return vec!["Western Sahara".to_owned()];
@@ -497,7 +497,7 @@ mod tests {
     #[test]
     fn virginia_charter_claim_is_ignored() {
         let at = |y: YearCe| {
-            if y >= 1620. {
+            if y >= YearCe(1620.0) {
                 vec!["English occupation".to_owned()]
             } else {
                 vec!["Virginia charter claim".to_owned()]
@@ -527,7 +527,7 @@ mod tests {
         let hole = 2000. - 3. * STEP;
         let start = |width: f64| {
             run_start(YearCe(2000.), &mut |y: YearCe| {
-                y >= 1900. && !(y > hole - width && y <= hole)
+                y >= YearCe(1900.0) && !(y > YearCe(hole) - width && y <= YearCe(hole))
             })
         };
         assert!(
@@ -563,7 +563,7 @@ mod tests {
                 &mut |_, _| Some(YearCe(known)),
             )
         };
-        assert_eq!(run(1950.), 1950.);
+        assert_eq!(run(1950.), YearCe(1950.));
         assert!(
             (run(1850.).0 - 1901.).abs() < 0.01,
             "the British held it then"

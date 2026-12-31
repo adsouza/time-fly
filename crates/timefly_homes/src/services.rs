@@ -101,13 +101,15 @@ pub(crate) fn one(m: &mut Maker, ware: Ware, foot: [f32; 3], deep: f32) {
 
 /// A pair of shoes, toes to the front: boots, laced shoes, or trainers.
 fn shoes(m: &mut Maker, [x, y, z]: [f32; 3]) {
-    let sporty = year(m) >= 1974.0 && m.dice.chance(0.5);
+    let sporty = year(m) >= YearCe(1974.0) && m.dice.chance(0.5);
     let c = if sporty {
         tint(m.dice.pick(&[0xeceae4, 0xb23a2e, 0x2f5f8a, 0x3a3c40]))
     } else {
         tint(m.dice.pick(&LEATHER))
     };
-    let boots = m.dice.chance(if year(m) < 1920.0 { 0.6 } else { 0.2 });
+    let boots = m
+        .dice
+        .chance(if year(m) < YearCe(1920.0) { 0.6 } else { 0.2 });
     let sole = if sporty {
         tint(0xf4f4f0)
     } else {
@@ -178,9 +180,8 @@ impl Hat {
     /// Those sold in `part` of the world in `year`.
     fn sold(part: WorldPart, year: YearCe) -> &'static [Self] {
         use WorldPart as P;
-        let year = year.0;
         match part {
-            _ if year >= 1912.0 => &[Self::Topper, Self::Bowler, Self::Felt],
+            _ if year >= YearCe(1912.0) => &[Self::Topper, Self::Bowler, Self::Felt],
             P::China => &[Self::Cone, Self::SilkCap, Self::SilkCap],
             P::JapanKorea | P::SoutheastAsia | P::IslandSoutheastAsia => {
                 &[Self::Cone, Self::Brimmed]
@@ -188,10 +189,10 @@ impl Hat {
             P::MiddleEast | P::WestAfrica | P::SouthernAfrica => &[Self::RoundCap, Self::Tarbush],
             P::NorthIndia | P::Bengal | P::SouthIndia => &[Self::RoundCap],
             P::Steppe | P::Himalaya => &[Self::FurCap, Self::RoundCap],
-            _ if year < 800.0 => &[Self::Pileus, Self::Brimmed],
+            _ if year < YearCe(800.0) => &[Self::Pileus, Self::Brimmed],
             // Toppers came at the end of the 18th century, and bowlers in 1849.
-            _ if year < 1797.0 => &[Self::Felt],
-            _ if year < 1849.0 => &[Self::Topper, Self::Felt],
+            _ if year < YearCe(1797.0) => &[Self::Felt],
+            _ if year < YearCe(1849.0) => &[Self::Topper, Self::Felt],
             _ => &[Self::Topper, Self::Bowler, Self::Felt],
         }
     }
@@ -316,7 +317,7 @@ fn glasses(m: &mut Maker, [x, y, z]: [f32; 3]) {
 /// A hammer, a saw, a spanner or a pot of paint, stood up.
 fn tool(m: &mut Maker, [x, y, z]: [f32; 3]) {
     let (steel, wood) = (tint(0x8d9499), tint(0xb08d5c));
-    match m.dice.pick(if year(m) < 1840.0 {
+    match m.dice.pick(if year(m) < YearCe(1840.0) {
         &[0, 1, 2]
     } else {
         &[0, 1, 2, 3] as &[_]
@@ -379,7 +380,7 @@ fn tool(m: &mut Maker, [x, y, z]: [f32; 3]) {
 fn record(m: &mut Maker, [x, y, z]: [f32; 3]) {
     let c = tint(m.dice.pick(&CLOTHS));
     let w = 0.145;
-    let early = year(m) < 1945.0;
+    let early = year(m) < YearCe(1945.0);
     let c = if early {
         tint(m.dice.pick(&[0xb79a6a, 0xa88a5a, 0x8a7a5e]))
     } else {
@@ -440,7 +441,7 @@ fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
     let t = year(m);
     let d = (deep / 2.0).min(0.17);
     let (body, w, h, foot, back) = match t {
-        t if t < 1984.0 => (shade(m.style.wood, 0.9), 0.21, 0.3, 0.02, d),
+        t if t < YearCe(1984.0) => (shade(m.style.wood, 0.9), 0.21, 0.3, 0.02, d),
         t if t < FLAT_FROM_CE => (tint(0xcfc8b4), 0.17, 0.27, 0.05, d),
         _ => (tint(0x17181a), 0.23, 0.27, 0.05, 0.015),
     };
@@ -456,11 +457,11 @@ fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
         [x - 0.07, y, z + d - 0.12],
         [x + 0.07, y + foot, z + d - 0.02],
     );
-    let right = if t < 1984.0 { 0.45 } else { 0.86 };
+    let right = if t < YearCe(1984.0) { 0.45 } else { 0.86 };
     let lo = [x - w * 0.88, y + foot + h * 0.14];
     let hi = [x + w * right, y + foot + h * 0.9];
     m.shows(lo, hi, z + d + 0.002);
-    if t < 1984.0 {
+    if t < YearCe(1984.0) {
         for up in [0.3, 0.6] {
             let at = [x + w * 0.72, y + foot + h * up, z + d];
             bar(
@@ -583,7 +584,7 @@ pub(crate) fn pear_computer(m: &mut Maker, y: f32) {
 /// A camera: a bellows on its board, or a little one with a flash.
 fn camera(m: &mut Maker, [x, y, z]: [f32; 3]) {
     let (black, brass) = (tint(0x1b1a1a), tint(BRASS));
-    if year(m) < 1935.0 {
+    if year(m) < YearCe(1935.0) {
         let wood = tint(0x7a4524);
         m.block(
             S::Wood,
@@ -656,7 +657,7 @@ fn camera(m: &mut Maker, [x, y, z]: [f32; 3]) {
 
 /// A bucket of cut flowers.
 fn flowers(m: &mut Maker, [x, y, z]: [f32; 3]) {
-    let pail = if year(m) < 1960.0 {
+    let pail = if year(m) < YearCe(1960.0) {
         tint(0x8d9499)
     } else {
         tint(0x3f5f4c)
@@ -764,7 +765,11 @@ fn swung(m: &mut Maker, [x, z]: [f32; 2], aside: f32, c: Tint) {
 
 /// A chair on a pillar with a rest for the feet, its back to the street.
 fn barber_chair(m: &mut Maker, x: f32, z: f32, c: Tint) {
-    let chrome = tint(if year(m) < 1925.0 { BRASS } else { CHROME });
+    let chrome = tint(if year(m) < YearCe(1925.0) {
+        BRASS
+    } else {
+        CHROME
+    });
     m.turned(
         S::Plain,
         chrome,
@@ -833,7 +838,7 @@ pub(crate) fn tellers(m: &mut Maker, w: f32) {
     );
     goods::counter_places(m, w, (1.06, [0.0, 0.58]));
     let n = (w / 1.1).floor().max(1.0) as i32;
-    let barred = year(m) < 1960.0;
+    let barred = year(m) < YearCe(1960.0);
     m.mid(S::Wood, wood, w, [1.98, 0.08], [0.22, 0.08]);
     for k in 0..=n {
         let x = -w / 2.0 + 0.04 + (w - 0.08) * k as f32 / n as f32;
@@ -911,7 +916,11 @@ pub(crate) fn vault(m: &mut Maker) {
 /// A dentist's or a doctor's chair with its lamp and its tray, side on to the street.
 pub(crate) fn surgery_chair(m: &mut Maker) {
     let c = tint(m.dice.pick(&[0x2f6a6a, 0x5a2a28, 0x34506e, 0x9ac0b8]));
-    let steel = tint(if year(m) < 1925.0 { BRASS } else { CHROME });
+    let steel = tint(if year(m) < YearCe(1925.0) {
+        BRASS
+    } else {
+        CHROME
+    });
     let z = 0.45;
     m.turned(
         S::Plain,
@@ -1103,8 +1112,12 @@ pub(crate) fn desk(m: &mut Maker) {
             [0.0, 0.23],
         ],
     );
-    let telephone = tint(if t < 1965.0 { 0x17171a } else { 0xb23a2e });
-    if t >= 1900.0 {
+    let telephone = tint(if t < YearCe(1965.0) {
+        0x17171a
+    } else {
+        0xb23a2e
+    });
+    if t >= YearCe(1900.0) {
         m.block(S::Plain, telephone, [-0.52, 0.74, 0.25], [-0.36, 0.8, 0.42]);
         m.block(S::Plain, telephone, [-0.55, 0.81, 0.3], [-0.33, 0.84, 0.35]);
     }
@@ -1199,7 +1212,11 @@ pub(crate) fn record_bin(m: &mut Maker, w: f32) {
 
 /// Clothes on a rail, `w` wide.
 pub(crate) fn rail(m: &mut Maker, w: f32) {
-    let steel = tint(if year(m) < 1930.0 { BRASS } else { CHROME });
+    let steel = tint(if year(m) < YearCe(1930.0) {
+        BRASS
+    } else {
+        CHROME
+    });
     let (y, z) = (1.5, 0.25);
     bar(
         m,
@@ -1245,7 +1262,7 @@ pub(crate) fn rail(m: &mut Maker, w: f32) {
 pub(crate) fn figure(m: &mut Maker) {
     let (c, skirt) = (
         tint(m.dice.pick(&CLOTHS)),
-        year(m) < 1965.0 || m.dice.chance(0.4),
+        year(m) < YearCe(1965.0) || m.dice.chance(0.4),
     );
     let wood = tint(0x4a3020);
     m.turned(
@@ -1255,9 +1272,9 @@ pub(crate) fn figure(m: &mut Maker) {
         9,
         &[[0.17, 0.0], [0.15, 0.03], [0.02, 0.06], [0.02, 0.8]],
     );
-    let hem = if year(m) < 1920.0 { 0.12 } else { 0.5 };
+    let hem = if year(m) < YearCe(1920.0) { 0.12 } else { 0.5 };
     if skirt {
-        let wide = if year(m) < 1910.0 { 0.36 } else { 0.24 };
+        let wide = if year(m) < YearCe(1910.0) { 0.36 } else { 0.24 };
         m.turned(
             S::Cloth,
             c,

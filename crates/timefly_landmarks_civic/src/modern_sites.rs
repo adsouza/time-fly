@@ -447,7 +447,7 @@ pub fn castle(year: CalendarYear, lod: Lod) -> Model {
     let mut begun = OUTLINES
         .castle
         .iter()
-        .filter(|part| part.start <= year)
+        .filter(|part| CalendarYear(part.start) <= year)
         .peekable();
     if begun.peek().is_none() {
         // Two fragmentary predecessor sites occupied the western and eastern

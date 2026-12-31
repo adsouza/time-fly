@@ -2,6 +2,7 @@
 //! Each stands as the other goods do ([`crate::goods`]).
 
 use std::f32::consts::TAU;
+use timefly_core::deep_time::YearCe;
 
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::city::books::{Binding, Print, board, corners, written};
@@ -25,8 +26,8 @@ fn binding(m: &mut Maker) -> Tint {
         0xb23a2e, 0x2f5f8a, 0xe3c23a, 0xe8dfc8, 0x3f7a4c, 0xd9702f, 0x31474f, 0xf0ece0, 0x7a3b62,
     ];
     let from = match year(m) {
-        t if t < 1830.0 => CALF,
-        t if t < 1935.0 => CLOTH,
+        t if t < YearCe(1830.0) => CALF,
+        t if t < YearCe(1935.0) => CLOTH,
         _ => JACKETS,
     };
     tint(m.dice.pick(from))
@@ -228,7 +229,7 @@ pub(crate) fn toy(m: &mut Maker, foot: [f32; 3], deep: f32) {
         (1903.0, bear),
         (1950.0, robot),
     ];
-    let sold = all.iter().filter(|(from, _)| t >= *from).count();
+    let sold = all.iter().filter(|(from, _)| t >= YearCe(*from)).count();
     let (_, make) = all[((m.dice.roll() * sold as f32) as usize).min(sold - 1)];
     make(m, foot, deep);
 }
@@ -236,7 +237,11 @@ pub(crate) fn toy(m: &mut Maker, foot: [f32; 3], deep: f32) {
 fn paint(m: &mut Maker) -> Tint {
     let c = tint(m.dice.pick(&PAINTS));
     // Aniline and plastic are brighter than what came before.
-    if year(m) < 1900.0 { shade(c, 0.8) } else { c }
+    if year(m) < YearCe(1900.0) {
+        shade(c, 0.8)
+    } else {
+        c
+    }
 }
 
 fn rubber_ball(m: &mut Maker, [x, y, z]: [f32; 3], _: f32) {

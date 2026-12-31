@@ -137,7 +137,7 @@ fn newark_1929_keeps_its_earlier_grades_without_the_new_manhattan_pads() {
             .landmarks()
             .find(|site| site.entry.id == id)
             .expect("the Manhattan stage reaches the Newark grid");
-        assert_eq!(site.stage.from, year);
+        assert_eq!(site.stage.from, CalendarYear(year));
     }
     for (exclude, expected) in [
         (&["grand-central"][..], 0x73608841ab7f10f3),

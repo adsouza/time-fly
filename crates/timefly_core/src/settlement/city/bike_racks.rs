@@ -94,10 +94,13 @@ const SOME: &[(&str, f64)] = &[
 pub fn cycling_in(country: &str, year: YearCe) -> Cycling {
     let much = MUCH
         .iter()
-        .any(|&(c, from, until)| c == country && year >= from && year < until);
+        .any(|&(c, from, until)| c == country && year >= YearCe(from) && year < YearCe(until));
     if much {
         Cycling::Much
-    } else if SOME.iter().any(|&(c, from)| c == country && year >= from) {
+    } else if SOME
+        .iter()
+        .any(|&(c, from)| c == country && year >= YearCe(from))
+    {
         Cycling::Some
     } else {
         Cycling::Little
@@ -232,8 +235,8 @@ pub fn rack_chance(cycling: Cycling, main: bool, year: YearCe) -> f64 {
     };
     let spread = match year {
         y if y < RACKS_FROM_CE => 0.0,
-        y if y < 1920.0 => 0.4,
-        y if y < 2000.0 => 0.7,
+        y if y < YearCe(1920.0) => 0.4,
+        y if y < YearCe(2000.0) => 0.7,
         _ => 1.0,
     };
     base * spread * if main { 1.0 } else { 0.6 }

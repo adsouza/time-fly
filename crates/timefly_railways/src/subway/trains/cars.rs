@@ -770,7 +770,7 @@ impl Works {
                 };
                 board.write(body, &number, Vec2::new(mid, y), height, 0.008, s.ink);
             }
-            if s.flag || (s.stock == Stock::R32 && self.era.year >= 1984) {
+            if s.flag || (s.stock == Stock::R32 && self.era.year >= CalendarYear(1984)) {
                 let [a, b] = spans[0].0;
                 flag(body, &board, Vec2::new((a + b) / 2.0 - 0.1, 0.6));
                 let [a, b] = spans[spans.len() - 1].0;
@@ -783,7 +783,8 @@ impl Works {
     /// cleaned in 1989.
     fn painted_over(&self) -> bool {
         let y = self.era.year;
-        matches!(self.shape.stock, Stock::R36 | Stock::R32) && (1971..=1988).contains(&y)
+        matches!(self.shape.stock, Stock::R36 | Stock::R32)
+            && (CalendarYear(1971)..=CalendarYear(1988)).contains(&y)
     }
 
     /// Names in fat letters over the windows' foot, with a dark edge, and quick ones about them.

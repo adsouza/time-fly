@@ -1,6 +1,7 @@
 use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
+use timefly_core::deep_time::CalendarYear;
 
 /// [`super::st_peters`] from JSON params, `None` where they don't parse.
 fn st_peters(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -20,7 +21,7 @@ fn params(from: i32) -> Map<String, Value> {
     entry()
         .stages
         .iter()
-        .find(|s| s.from == from)
+        .find(|s| s.from == CalendarYear(from))
         .expect("that stage")
         .json()
 }

@@ -1,6 +1,7 @@
 use super::*;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::{Entry, shipped};
 
 /// [`super::talud_tablero`] from JSON params, `None` where they don't parse.
@@ -47,7 +48,7 @@ fn params(id: &str, from: i32) -> Map<String, Value> {
     entry(id)
         .stages
         .iter()
-        .find(|s| s.from == from)
+        .find(|s| s.from == CalendarYear(from))
         .expect("that stage")
         .json()
 }
