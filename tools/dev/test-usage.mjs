@@ -88,7 +88,7 @@ test("never sends where a shared view looks", () => {
     assert.equal(page.sent[0].searchParams.get("r"), "https://example.org");
 });
 
-test("counts landmarks and animals by name, no faster than GoatCounter takes them", () => {
+test("counts sightings by name, no faster than GoatCounter takes them", () => {
     const page = fakePage();
     const count = countUsage(page);
     for (let i = 0; i < 10; i += 1) count(`animal/${i}`, `Animal ${i}`);

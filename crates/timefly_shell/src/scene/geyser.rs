@@ -104,8 +104,8 @@ impl GeyserClearings {
             .all(|f| f.allows(plant.local_m.xz(), plant.height_m, &mut plant.kind))
     }
 
-    #[cfg(test)]
-    pub(crate) fn allows(&self, point: DVec3, height: f32) -> bool {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn allows(&self, point: bevy::math::DVec3, height: f32) -> bool {
         let mut kind = PlantKind::BroadleafTree;
         self.0
             .iter()

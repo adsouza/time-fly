@@ -26,7 +26,7 @@ pub struct Body {
 impl Body {
     /// The procedural models use non-indexed triangle lists. Keep whole triangles
     /// together so a long face can't leave a hole between adjacent groups.
-    pub(crate) fn grouped<const N: usize>(mesh: &Mesh, group: impl Fn(Vec3) -> usize) -> Self {
+    pub fn grouped<const N: usize>(mesh: &Mesh, group: impl Fn(Vec3) -> usize) -> Self {
         Self::from_triangles::<N>(mesh, |[a, b, c]| group((a + b + c) / 3.))
     }
 

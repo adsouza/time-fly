@@ -13,6 +13,8 @@ flowchart TB
         app["<b>timefly</b><br/>puts the plugins together; ships, moving animals, voxel rock"]
         bench["<b>bench</b><br/>speed tests, offscreen captures"]
         underwater["<b>underwater</b><br/>sea bed, wrecks, nymph mode"]
+        transport["<b>transport</b><br/>subway, airfields, airships, ropeways, tanks"]
+        landforms["<b>landforms</b><br/>volcanoes, geysers, waterfalls"]
         ui["<b>ui</b><br/>time slider, captions, readouts"]
         plants["<b>plants</b><br/>trees, grass and crops near the fly"]
         scene["<b>settlement_scene</b><br/>streams towns, crowds, open homes"]
@@ -50,11 +52,11 @@ flowchart TB
         tables["<b>Compiled in</b><br/>small tables in data/"]
     end
 
-    app --> bench & underwater & ui
+    app --> bench & underwater & ui & transport & landforms
     bench & underwater --> plants
     underwater --> wildlife
     ui & plants --> scene
-    scene --> shell
+    scene & transport & landforms --> shell
     scene ---> homes
     shell --> materials
     shell ---> landmarks & railways & flow & settlement & worldgen & score
@@ -73,7 +75,7 @@ flowchart TB
     classDef engine fill:#cfe3ff,stroke:#2f6fbf,color:#10233d
     classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
     classDef plain fill:#e6e6e6,stroke:#7a7a7a,color:#222222
-    class app,bench,underwater,ui,plants,scene,shell,materials engine
+    class app,bench,underwater,transport,landforms,ui,plants,scene,shell,materials engine
     class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,people,core,geom,texgen,score clean
     class sources,bake,files,tables plain
 ```
@@ -204,6 +206,13 @@ The main components are listed below.
    bathers, caulkers and children on swings. It gives back meshes and has no ECS; the shell's
    `people` module paints them and turns their heads to the fly. A person's own trade, such as a
    bus driver's or a tennis player's, stays with the crate that places them.
+16. **`timefly_transport`** and **`timefly_landforms`** (Rust, Bevy) are features that stand on the
+   shell and that nothing but the game imports: the subway, airfields, airships, balloons,
+   ropeways, escalators, military aircraft and tanks in the one, and volcanoes, geysers and
+   waterfalls in the other. What the rest of the game must know of them is a resource in the
+   shell that they fill in (`scene::obstacles::{SubwayObstacles, AirportObstacles}`,
+   `application::view::Underground`). A new feature that only needs the shell goes in a crate like
+   these, not in the shell. Their tests stand it on the shell's `terrain::testkit` ground.
 
 ```
 data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
@@ -260,6 +269,8 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_ui/` | In-game UI plugin suite (HUD, slider, key strip, minimap, captions, tally, credits, bug shots, share links). |
 | `crates/timefly_plants/` | Region vegetation plugin (procedural plant meshes, thinning, crowds, tiles, obstacles). |
 | `crates/timefly_underwater/` | Underwater (nymph mode) plugin (bed, growth, shipwrecks, canals, submerged animals, fog). |
+| `crates/timefly_transport/` | What carries people about, as plugins on the shell: the subway and its trains, airfields, airships, balloons, ropeways, escalators, military aircraft and tanks. |
+| `crates/timefly_landforms/` | The land's moving parts, as plugins on the shell: volcanoes' plumes and lava, geysers, and the great waterfalls. |
 | `crates/timefly_bench/` | Scrub, region, journey, and globe benchmarks plus offscreen capture. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -779,8 +790,8 @@ argv and the query string into one `LaunchArgs`.
 The page counts how it is played in GoatCounter (`packaging/web/usage.js`), on the published site
 only and each thing once a visit: the page is opened, the globe is up (`showGlobe` in
 `web_startup.js`), the player's first input, the minutes they have played, and, from the game
-(`usage`), their first dive, each date they fly in a region at, and each landmark and animal the
-tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
+(`usage`), their first dive, each date they fly in a region at, and each landmark and kind of
+animal, vehicle and natural phenomenon the tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
 The packaged desktop game (`TIMEFLY_COUNT_USAGE` at build time) sends the same counts itself
 (`usage::native`), and only after the player has answered `ui::count_question` at the first launch;
 the player's username and hostname go along only if they said so.
@@ -1019,13 +1030,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   patch selection, placement) stays in region-local f64 metres.
 - **Water** (`water.rs`, `water.wesl`, `waves.wesl`): the sea, lakes and rivers from the region's
   water textures.
-- **Aerialways** (`aerialways/`) project the [embedded line database](data/aerialways/README.md)
+- **Aerialways** (`timefly_transport::aerialways`) project the [embedded line database](data/aerialways/README.md)
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
-- **Escalators** (`escalators/`) fit the [mapped outdoor escalators](data/escalators/README.md)
+- **Escalators** (`timefly_transport::escalators`) fit the [mapped outdoor escalators](data/escalators/README.md)
   near the fly to the drawn ground, where it climbs. A flight's steps are one mesh that slides a
   step's length and starts again, its ends hidden under the landing plates.
-- **Subway** (`subway.rs`) draws New York's underground stations. The table of stations and the
+- **Subway** (`timefly_transport::subway`) draws New York's underground stations. The table of stations and the
   rules for where the street is open are `timefly_core::transport::subway`; the plans, collision
   shapes and models `timefly_railways::subway`. Whatever stands on a sidewalk asks
   `subway::openings` and `Opening::in_the_way` to keep clear of a stair. The street is opened by
@@ -1180,30 +1191,30 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   `timefly_landmarks` crate (`models`, re-exported as `landmarks::models`, from the core's typed params plus the `Seat` the shell measures:
   street ends and the ground grid) in three levels of detail, seated on the drawn ground, lowered by the
   Earth's curvature as seen from the fly, with boxes the fly bounces off.
-- **Airfields** (`airports.rs`): dated strips graded into the ground by the works pass, with
+- **Airfields** (`timefly_transport::airports`): dated strips graded into the ground by the works pass, with
   aircraft of the era's real types taking off and landing on the field's schedule.
-- **Airships** (`airships/`): `timefly_core::aviation::airships` holds each type's shape and, from
+- **Airships** (`timefly_transport::airships`): `timefly_core::aviation::airships` holds each type's shape and, from
   the [airships' table](data/aviation/README.md#airships), who flew where in which years. A round
   is a smooth closed curve and a ship's place on it is a function of the clock, so nothing is saved
-  when the fly leaves. The shell draws one mesh per type and trim, turns its propellers with the
+  when the fly leaves. The plugin draws one mesh per type and trim, turns its propellers with the
   aircraft's, and gives the hull short solid stretches the fly bounces off.
-- **Balloons** (`balloons/`): `timefly_core::aviation::balloons` lays out each site's
+- **Balloons** (`timefly_transport::balloons`): `timefly_core::aviation::balloons` lays out each site's
   balloons from the [balloons' table](data/aviation/README.md#balloons), far enough apart
   never to touch, and gives each one's place, and whether a hot-air balloon's burner is lit, as
-  functions of the clock. The shell draws one mesh per size and look, and shows the flame, which
+  functions of the clock. The plugin draws one mesh per size and look, and shows the flame, which
   carries the burner's roar, while it burns. A gas balloon has a net and a trail rope instead.
-- **Tanks** (`tanks/`): `timefly_core::transport::tanks` holds each type's size and, from the
+- **Tanks** (`timefly_transport::tanks`): `timefly_core::transport::tanks` holds each type's size and, from the
   [training grounds' table](data/military/README.md), the circuit over each ground and the tanks
   that drive it in which years. A tank's place, its lie on the drawn ground and how far each of its
   tracks has run are functions of the clock. The models are `timefly_landmarks::tanks`; the running
   gear is drawn at eight steps, and the one shown follows how far its track has run. The settlement
   tiles paint the circuit's dirt and keep trees and houses off it (`timefly_settlement::tank_circuits`).
-- **Military aircraft** (`warplanes/`): `timefly_core::aviation::warplanes` holds each type's size
+- **Military aircraft** (`timefly_transport::warplanes`): `timefly_core::aviation::warplanes` holds each type's size
   and, from the [military aircraft's table](data/aviation/README.md#military-aircraft), which unit
   flew what near which base in which years. A flight's place, turn and lean on its oval are
   functions of the clock. The models are `timefly_landmarks::aircraft`, the ones that stand on the
   Intrepid's deck, with their wheels up and their blades turning.
-- **Volcanoes** (`volcano.rs`): the dated landform is already in the terrain; the shell adds the
+- **Volcanoes** (`timefly_landforms::volcano`): the dated landform is already in the terrain; this adds the
   activity of the stop (at most eight plumes per region, plus lava lakes and sulfur glow) and
   swaps it with the grid.
 - **Voxel rock** (`voxel.rs`): rock tiles within a window of the camera are placed from the core,

@@ -242,7 +242,11 @@ pub fn tree_top(p: &Plant) -> Option<TreeTop> {
 #[derive(Resource, Default)]
 pub struct LandmarkObstacles(pub Vec<Obstacle>);
 
-/// What the fly meets at and in the subway stations near it, written by `crate::subway`.
+/// The aircraft and buildings of the airfields near the fly, written by `timefly_transport::airports`.
+#[derive(Resource, Default)]
+pub struct AirportObstacles(pub Vec<Obstacle>);
+
+/// What the fly meets at and in the subway stations near it, written by `timefly_transport::subway`.
 #[derive(Resource, Default)]
 pub struct SubwayObstacles {
     /// The street stairs with their railings, and the elevated stations: all there is for a fly

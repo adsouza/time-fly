@@ -1,6 +1,6 @@
 //! The streets' openings over the subway stairs ([`timefly_core::transport::subway`]): a hole in
 //! every road and sidewalk mesh over each, and nothing standing in the way of people going down.
-//! The ground under them is opened by `crate::railways`, and the stairs are `crate::subway`'s.
+//! The ground under them is opened by `crate::railways`, and the stairs are `timefly_transport::subway`'s.
 //! The stairs up to the elevated stations need no hole, but as much room.
 
 use std::borrow::Cow;

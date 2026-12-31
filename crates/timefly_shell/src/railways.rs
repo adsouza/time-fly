@@ -600,7 +600,7 @@ mod tests {
     #[test]
     fn sync_builds_round_the_fly_and_forgets_a_region_that_is_gone() {
         use crate::fly_camera::FlyState;
-        use crate::terrain::tests::scene::{region, scene_app};
+        use crate::terrain::testkit::{region, scene_app};
         // Beside the Williamsburg Bridge, which carried trains in 1929.
         let grid = region(40.7134, -73.9722, 1929, |_, _| 5.);
         let mut app = scene_app(&grid);

@@ -128,7 +128,7 @@ fn trams_reverse_in_pairs_and_gondolas_turn_without_jumping() {
 #[test]
 fn sync_builds_lines_near_the_fly_and_takes_them_down() {
     use crate::fly_camera::FlyState;
-    use crate::terrain::tests::scene::{enter, region, scene_app};
+    use crate::terrain::testkit::{enter, region, scene_app};
     let sugarloaf = line(29189293);
     let degrees = |b: &[u8]| f64::from(i32::from_le_bytes(b.try_into().unwrap())) * 1e-7;
     let (lat, lon) = (

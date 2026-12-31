@@ -7,7 +7,7 @@ use crate::fly_camera::{FlyChase, FlyInput, INDOOR_MAX_PITCH_DEG, apply_fly, fly
 use crate::fly_camera::{FlyState, flight_surface_m};
 use crate::render_origin::RenderOrigin;
 use crate::scene::obstacles::NearObstacles;
-use crate::terrain::tests::scene::region;
+use crate::terrain::testkit::region;
 use std::sync::Arc;
 use timefly_core::terrain::LodSettings;
 

@@ -783,7 +783,7 @@ mod tests {
     #[test]
     fn sync_draws_each_regions_vents_and_bursts_near_the_fly() {
         use crate::fly_camera::FlyState;
-        use crate::terrain::tests::scene::{enter, region, scene_app};
+        use crate::terrain::testkit::{enter, region, scene_app};
         use bevy::time::TimeUpdateStrategy;
         let nyiragongo = region(-1.52, 29.25, 2026, |_, _| 3000.);
         let mut app = scene_app(&nyiragongo);
@@ -826,7 +826,7 @@ mod tests {
     fn each_burst_booms_at_any_frame_rate() {
         use crate::audio::{Cue, SoundAt};
         use crate::fly_camera::FlyState;
-        use crate::terrain::tests::scene::{region, scene_app};
+        use crate::terrain::testkit::{region, scene_app};
         use bevy::time::TimeUpdateStrategy;
         let stromboli = region(38.789, 15.213, 2026, |_, _| 900.);
         let vents = activity(stromboli.spec);

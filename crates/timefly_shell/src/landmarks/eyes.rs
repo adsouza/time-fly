@@ -4,7 +4,7 @@
 //! the canal ahead that the fly can dive into has a blue eye, its arrow pointing down. A tiny ship
 //! floats over each famous wreck, and leads the nymph to it under the water. A train on a plate
 //! stands over each subway stair by the fly, and the arrow alone in each open door of a train there
-//! ([`crate::subway`]). They stand in regions
+//! (`timefly_transport::subway`). They stand in regions
 //! only: from the globe a city's own marker leads the way, or a spade or a ship among the
 //! landmarks' markers.
 

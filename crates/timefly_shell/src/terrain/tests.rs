@@ -1,5 +1,4 @@
 //! (`scene` builds a headless app with a terrain scene for other modules' tests.)
-pub(crate) mod scene;
 
 use std::collections::BTreeSet;
 
@@ -2247,6 +2246,8 @@ fn shell_code() -> Vec<(std::path::PathBuf, String)> {
         "../timefly_ui/src",
         "../timefly_plants/src",
         "../timefly_underwater/src",
+        "../timefly_transport/src",
+        "../timefly_landforms/src",
         "../timefly_bench/src",
         "../timefly/src",
     ] {

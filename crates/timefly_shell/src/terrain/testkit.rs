@@ -1,4 +1,5 @@
-//! A headless app holding a terrain scene, for tests of the systems that follow the region.
+//! A headless app holding a terrain scene, for tests of the systems that follow the region, here and
+//! in the crates on the shell (through the `test-support` feature).
 use std::sync::Arc;
 
 use bevy::{asset::AssetPlugin, prelude::*, render::storage::ShaderBuffer};
@@ -13,12 +14,7 @@ use crate::region::ActiveRegion;
 use crate::terrain::{TerrainScene, add_terrain_systems, material::TerrainMaterial};
 
 /// A dry region at (`lat`, `lon`) in `year`, with ground `height(x, z)` (m, region-local).
-pub(crate) fn region(
-    lat: f64,
-    lon: f64,
-    year: i32,
-    height: impl Fn(f64, f64) -> f32,
-) -> Arc<RegionGrid> {
+pub fn region(lat: f64, lon: f64, year: i32, height: impl Fn(f64, f64) -> f32) -> Arc<RegionGrid> {
     let field = |res: u32, size_m: f64| {
         let n = res as usize;
         let cell = size_m / f64::from(res - 1);
@@ -47,7 +43,7 @@ pub(crate) fn region(
 }
 
 /// A headless app with the terrain systems, entered into `grid` and run until its scene exists.
-pub(crate) fn scene_app(grid: &Arc<RegionGrid>) -> App {
+pub fn scene_app(grid: &Arc<RegionGrid>) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Image>()
@@ -61,7 +57,7 @@ pub(crate) fn scene_app(grid: &Arc<RegionGrid>) -> App {
 }
 
 /// Makes `grid` the active region and runs `app` until the terrain scene holds it.
-pub(crate) fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
+pub fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
     app.insert_resource(ActiveRegion {
         grid: grid.clone(),
         frame: RegionFrame {

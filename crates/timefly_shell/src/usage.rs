@@ -1,9 +1,10 @@
-//! Notices when the player dives, which years they fly in and which landmarks and animals they come
-//! across, for the count of how the game is played: the web page sends it (`packaging/web/usage.js`),
-//! the desktop packages do so themselves ([`native`]). Only that: never the fly's position.
+//! Notices when the player dives, which years they fly in and which animals, vehicles, natural
+//! phenomena and landmarks they come across, for the count of how the game is played: the web page
+//! sends it (`packaging/web/usage.js`), the desktop packages do so themselves ([`native`]). Only
+//! that: never the fly's position.
 use bevy::prelude::*;
 use timefly_core::deep_time::{CULTURAL_STOP_MAX_AGE, YearsBp, format_years_bp};
-use timefly_core::discoveries::{Chapter, Find, Kind};
+use timefly_core::discoveries::{Find, Kind};
 
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::discoveries::Sighted;
@@ -35,7 +36,7 @@ impl Count {
     }
 }
 
-/// Notices dives, years, landmarks and animals. On the web the page counts them; the desktop
+/// Notices dives, years and sightings. On the web the page counts them; the desktop
 /// packages add [`native::NativeUsagePlugin`].
 pub struct UsagePlugin;
 
@@ -69,7 +70,7 @@ impl Plugin for UsagePlugin {
                     counts.write_batch(
                         sighted
                             .read()
-                            .filter_map(landmark_or_animal)
+                            .filter_map(kind_sighted)
                             .map(|kind| Count::new(&*kind.id, &*kind.name)),
                     );
                 },
@@ -134,13 +135,10 @@ pub fn year_name(age: YearsBp) -> String {
     }
 }
 
-/// What was sighted, if it is counted: a landmark (a volcano or wreck too) or an animal.
-pub fn landmark_or_animal(Sighted(sighting): &Sighted) -> Option<&'static Kind> {
-    let kind = Find::by_id(&sighting.find)?.kind();
-    [Chapter::Landmarks, Chapter::Animals]
-        .iter()
-        .any(|chapter| chapter.sections().contains(&kind.section))
-        .then_some(kind)
+/// The kind of thing that was sighted, whichever chapter of the tally it stands in (owner,
+/// 2026-12-31).
+pub fn kind_sighted(Sighted(sighting): &Sighted) -> Option<&'static Kind> {
+    Some(Find::by_id(&sighting.find)?.kind())
 }
 
 #[cfg(test)]
@@ -148,7 +146,7 @@ mod tests {
     use std::collections::HashSet;
 
     use timefly_core::deep_time::{StopCatalog, bce_age};
-    use timefly_core::discoveries::{Sighting, kinds};
+    use timefly_core::discoveries::{Chapter, Sighting, kinds};
     use timefly_core::geo::RenderDir;
     use timefly_core::region::grid::RegionSpec;
 
@@ -234,14 +232,23 @@ mod tests {
     }
 
     #[test]
-    fn landmarks_and_animals_are_counted_and_vehicles_are_not() {
-        let named = |chapter: Chapter| {
-            let kind = kinds()
-                .iter()
-                .find(|kind| chapter.sections().contains(&kind.section))
-                .unwrap();
-            let sighted = Sighted(Sighting {
-                find: kind.id.clone(),
+    fn sightings_of_every_chapter_are_counted_under_their_own_ids() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<Sighted>()
+            .add_message::<RegionEntered>()
+            .add_message::<RegionLeft>()
+            .add_message::<RegionSnapshotChanged>()
+            .add_plugins(UsagePlugin);
+        let seen = Chapter::ALL.map(|chapter| {
+            let sections = chapter.sections();
+            let mut kinds = kinds().iter();
+            kinds.find(|kind| sections.contains(&kind.section)).unwrap()
+        });
+        let unknown = "boat/of-a-later-build";
+        for find in seen.iter().map(|kind| &*kind.id).chain([unknown]) {
+            app.world_mut().write_message(Sighted(Sighting {
+                find: find.into(),
                 at: String::new(),
                 lat: 0.0,
                 lon: 0.0,
@@ -249,14 +256,11 @@ mod tests {
                 age: YearsBp(0.0),
                 entered: None,
                 times: 1,
-            });
-            landmark_or_animal(&sighted) == Some(kind)
-        };
-        assert_eq!(
-            Chapter::ALL.map(named),
-            [true, false, false, true],
-            "{:?}",
-            Chapter::ALL
-        );
+            }));
+        }
+        app.update();
+        let mut counts = app.world_mut().resource_mut::<Messages<Count>>();
+        let counted: Vec<Count> = counts.drain().collect();
+        assert_eq!(counted, seen.map(|kind| Count::new(&*kind.id, &*kind.name)));
     }
 }

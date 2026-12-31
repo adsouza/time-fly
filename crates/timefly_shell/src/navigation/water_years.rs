@@ -169,7 +169,7 @@ mod tests {
 
     use super::*;
     use crate::application::dive::WaterHere;
-    use crate::terrain::tests::scene::region;
+    use crate::terrain::testkit::region;
 
     /// Every canal of Amsterdam opens the years it held water in, today's among them, and none
     /// before the first was dug.
