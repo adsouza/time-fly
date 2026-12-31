@@ -70,7 +70,7 @@ pub(super) const LINES: [(&str, &str); 80] = [
     ("Kale Yeah", "挺好吃的。真的。挺好的。"),
     ("Florist Gump", "您永远不知道下一束是什么花。"),
     ("Matcha Made in Heaven", "绿得让人羡慕。"),
-    ("ACME KOALA", "每个包裹都抱着，不撒手。"),
+    ("PEPPY KOALA", "每个包裹都抱着，不撒手。"),
     ("sahara", "全都送到，附赠沙子。"),
     ("congo", "会到的，只是绕点弯。"),
     ("SLOW BOAT LINES", "我们会到的，您呢？"),

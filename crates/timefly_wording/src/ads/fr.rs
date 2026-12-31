@@ -72,7 +72,7 @@ pub(super) const LINES: [(&str, &str); 80] = [
     ("Kale Yeah", "C'est bon. Si, si. C'est bon."),
     ("Florist Gump", "On ne sait jamais sur quel bouquet on va tomber."),
     ("Matcha Made in Heaven", "Vert de jalousie, ou vert tout court."),
-    ("ACME KOALA", "Embrasse chaque colis. Ne lâche rien."),
+    ("PEPPY KOALA", "Embrasse chaque colis. Ne lâche rien."),
     ("sahara", "Tout arrive. Avec un peu de sable."),
     ("congo", "Ça arrivera. Ça serpente."),
     ("SLOW BOAT LINES", "Nous y serons. Et vous ?"),

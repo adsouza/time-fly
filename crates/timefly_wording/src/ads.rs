@@ -401,7 +401,7 @@ pub const ADS: [Ad; 80] = [
         "Green with envy, or just green.",
     ),
     carrier(
-        "ACME KOALA",
+        "PEPPY KOALA",
         Picture::Koala,
         "Hugs every parcel. Won't let go.",
     ),

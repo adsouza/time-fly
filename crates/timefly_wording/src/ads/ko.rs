@@ -71,7 +71,7 @@ pub(super) const LINES: [(&str, &str); 80] = [
     ("Kale Yeah", "맛있어요. 정말로. 괜찮아요."),
     ("Florist Gump", "어떤 꽃이 나올지 아무도 모릅니다."),
     ("Matcha Made in Heaven", "부러워서 초록색."),
-    ("ACME KOALA", "모든 소포를 껴안습니다. 안 놓습니다."),
+    ("PEPPY KOALA", "모든 소포를 껴안습니다. 안 놓습니다."),
     ("sahara", "다 도착합니다. 모래도 조금."),
     ("congo", "도착은 합니다. 굽이굽이."),
     ("SLOW BOAT LINES", "우리는 도착합니다. 손님은요?"),

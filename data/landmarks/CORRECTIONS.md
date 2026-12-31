@@ -3097,9 +3097,9 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * **Riverside Church.** The river front repeats the east one behind its door. The statues are plain pinnacles. The parish house's sides weren't in the photographs.
 * **St. John the Divine.** The choir's windows, the chapels' heights, the crossing's plain walls and dome and the north transept's roof are guesses, and so is how far the nave had risen in 1928. The tower stands whole from 1991, though work on it stopped in 1992. The fire of 2001 isn't drawn.
 
-### Acme Koala sign and bottling works, New York (ranks 2094 and 2095)
+### Peppy Koala sign and bottling works, New York (ranks 2094 and 2095)
 
-* The real sign reads "Pepsi:Cola". Here it reads "Acme:Koala", in letters drawn after the real ones (owner's request, 2026-12-28). So the bottle has a koala on its label, and the board that says "Trade Mark, Reg. U.S. Pat. Off." says "Trade Mark, No Refunds".
+* The real sign reads "Pepsi:Cola". Here it reads "Peppy:Koala", in letters drawn after the real ones (owner's request, 2026-12-28; the name since 2026-12-31, "Acme:Koala" before). The two ids keep the old name, as players' records of visits are saved under them. So the bottle has a koala on its label, and the board that says "Trade Mark, Reg. U.S. Pat. Off." says "Trade Mark, No Refunds".
 * The new bottle came in "the 1970s": 1975 stands for that. The older bottle's shape is a guess.
 * Until the mid-1940s the sign was 60 by 120 feet and also read "5c", with a blue edge. The game doesn't stop in those years, so it isn't modelled.
 * The bottling plant's two halls are squared up from an aerial photograph of 1996. Their heights, walls and windows are guesses. The newer halls north of them, along Anable Basin, aren't modelled.
