@@ -34,6 +34,14 @@ fn fly_over(lat_deg: f64, lon_deg: f64, era_years: f64) -> FlyPlace {
     }))
 }
 
+/// The fly so high (m) over ground 200 m up.
+fn at_height(agl_m: f32) -> FlyAltitude {
+    FlyAltitude(Some(Altitude::Metres {
+        asl_m: agl_m + 200.0,
+        agl_m,
+    }))
+}
+
 /// Straight down on the region's centre with north up, against a render origin off it.
 fn overhead(origin: RenderOrigin) -> Transform {
     let eye = origin.to_render(bevy::math::DVec3::new(0.0, f64::from(EYE_M), 0.0));
@@ -80,6 +88,7 @@ fn above(lat: f64, lon: f64, years: f64) -> App {
             ..default()
         })
         .insert_resource(fly_over(lat, lon, years))
+        .insert_resource(at_height(100_000.0))
         .add_systems(Update, (find_region_cities, position_labels).chain());
     for i in 0..LABELS {
         app.world_mut().spawn((
@@ -172,6 +181,21 @@ fn the_names_need_the_minimap_a_clear_view_and_a_camera_looking_straight_down() 
     assert!(shown(&mut app).is_empty(), "tilted");
     tilt(&mut app, 0.5);
     assert!(!shown(&mut app).is_empty(), "as good as straight down");
+}
+
+#[test]
+fn the_names_show_only_from_over_8_km_above_the_ground() {
+    let mut app = above(51.34, 12.37, 36.0);
+    for (height, named) in [
+        (8_100.0, true),
+        (7_900.0, false), // 8,100 m over the sea.
+        (900.0, false),
+        (8_100.0, true),
+    ] {
+        app.insert_resource(at_height(height));
+        later(&mut app);
+        assert_eq!(!shown(&mut app).is_empty(), named, "{height} m");
+    }
 }
 
 #[test]

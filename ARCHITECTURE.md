@@ -1337,7 +1337,7 @@ naming the culture or geologic epoch below the fly, chosen by the core's `captio
 back while a transition line or the cloud shows), loading and failure status, credits (`Esc`), altitude, position and
 compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 regions round the
 current one, read from the region's apron and turned heading-up; while it shows, a view from
-straight above also names the cities below, `globe::political::region_names`), frame-rate and polygon
+straight above and over 8 km up also names the cities below, `globe::political::region_names`), frame-rate and polygon
 counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
 `--from-shot` can restore; on the web, a download without the JSON). The link button beside it copies a
 shared link (`ui::share_link`): the same pose packed into the web game's `?view=` by `session::snapshot::link`,

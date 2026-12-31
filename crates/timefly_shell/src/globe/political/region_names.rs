@@ -1,6 +1,7 @@
 //! The names of a region's cities, laid over the view while the HUD's minimap shows and the
-//! camera is over the fly looking straight down, when the ground reads as a map (owner's ask,
-//! 2026-12-31). The names and their choice are the globe's; only where they go is found here.
+//! camera is over the fly looking straight down from more than 8 km up, when the ground reads as a
+//! map (owner's asks, 2026-12-31). The names and their choice are the globe's; only where they go
+//! is found here.
 
 use std::sync::{Arc, Weak};
 
@@ -12,7 +13,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city_names::NamedCity;
 
 use super::{Borders, LABELS, LabelView, PoliticalMap, Source};
-use crate::application::position::{FlyPlace, ShotWorld};
+use crate::application::position::{Altitude, FlyAltitude, FlyPlace, ShotWorld};
 use crate::application::view::{CloudDensity, DrawnRegion, RegionCamera};
 use crate::render_origin::RenderOrigin;
 use crate::ui_bridge::Minimap;
@@ -20,6 +21,9 @@ use crate::ui_bridge::Minimap;
 /// How far off straight down (degrees) the camera may look and still show the names: what is left
 /// of its glide as it swings over the fly.
 const STRAIGHT_DOWN_WITHIN_DEG: f32 = 2.0;
+/// The names show only from higher than this over the ground (m): below it the buildings
+/// themselves show where a city is (owner, 2026-12-31).
+const SHOWN_ABOVE_AGL_M: f32 = 8_000.0;
 /// The names go once a cloud this dense is in the way.
 const CLOUDED_FROM: f32 = 0.5;
 
@@ -40,6 +44,7 @@ pub(super) struct RegionLabels<'w, 's> {
     region: Option<Res<'w, DrawnRegion>>,
     origin: Option<Res<'w, RenderOrigin>>,
     cloud: Option<Res<'w, CloudDensity>>,
+    altitude: Option<Res<'w, FlyAltitude>>,
     minimap: Query<'w, 's, (&'static ComputedNode, &'static UiGlobalTransform), With<Minimap>>,
     /// The camera is a root entity, so its `Transform` is where it is this frame, against this
     /// frame's render origin; its `GlobalTransform` may still be the last frame's.
@@ -55,7 +60,8 @@ impl RegionLabels<'_, '_> {
             .then(|| Rect::from_center_size(at.translation * to_logical, node.size() * to_logical))
     }
 
-    /// The view of a region in the present geography from straight above, with the minimap up.
+    /// The view of a region in the present geography from high up and straight above, with the
+    /// minimap up.
     pub(super) fn view<'a>(
         &'a self,
         place: &FlyPlace,
@@ -65,9 +71,13 @@ impl RegionLabels<'_, '_> {
         let in_region = place
             .0
             .is_some_and(|p| p.world == ShotWorld::Region && !p.in_a_past_frame());
+        let high = matches!(
+            self.altitude.as_ref()?.0,
+            Some(Altitude::Metres { agl_m, .. }) if agl_m > SHOWN_ABOVE_AGL_M
+        );
         let clouded = self.cloud.as_ref().is_some_and(|c| c.0 >= CLOUDED_FROM);
         let (camera, pose) = self.camera.single().ok()?;
-        if !in_region || clouded || !camera.is_active || !looks_straight_down(pose) {
+        if !in_region || !high || clouded || !camera.is_active || !looks_straight_down(pose) {
             return None;
         }
         let grid = &self.region.as_ref()?.grid;
