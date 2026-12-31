@@ -33560,17 +33560,204 @@
         "fitted": 2,
         "wings": 8
       }
+    },
+    "model-ouro-preto": {
+      "first_pack": 4950,
+      "packs": 1,
+      "buildings": 13099,
+      "heights": {
+        "reported": 2,
+        "floors": 34,
+        "open_buildings_2023": 13034,
+        "ghsl_2018": 26,
+        "default": 2,
+        "part_floors": 7,
+        "podium": 4,
+        "part_height": 9
+      },
+      "street_fits": {
+        "large": 17,
+        "conflicts": 4,
+        "fitted": 2,
+        "wings": 8
+      }
+    },
+    "model-salvador-old-town": {
+      "first_pack": 4951,
+      "packs": 2,
+      "buildings": 31937,
+      "heights": {
+        "reported": 28,
+        "floors": 326,
+        "open_buildings_2023": 31614,
+        "ghsl_2018": 47,
+        "default": 0,
+        "podium": 3,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 52,
+        "conflicts": 25,
+        "fitted": 20,
+        "wings": 101
+      }
+    },
+    "model-congonhas": {
+      "first_pack": 4953,
+      "packs": 2,
+      "buildings": 16530,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 16512,
+        "ghsl_2018": 15,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 7
+      }
+    },
+    "model-sao-luis-old-town": {
+      "first_pack": 4955,
+      "packs": 2,
+      "buildings": 25744,
+      "heights": {
+        "reported": 1,
+        "floors": 38,
+        "open_buildings_2023": 25724,
+        "ghsl_2018": 35,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 60,
+        "conflicts": 25,
+        "fitted": 19,
+        "wings": 74
+      }
+    },
+    "model-diamantina": {
+      "first_pack": 4957,
+      "packs": 1,
+      "buildings": 12235,
+      "heights": {
+        "reported": 5,
+        "floors": 93,
+        "open_buildings_2023": 12135,
+        "ghsl_2018": 16,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 19
+      }
+    },
+    "model-goias-velho": {
+      "first_pack": 4958,
+      "packs": 1,
+      "buildings": 9861,
+      "heights": {
+        "reported": 0,
+        "floors": 8,
+        "open_buildings_2023": 9860,
+        "ghsl_2018": 6,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 6,
+        "fitted": 5,
+        "wings": 18
+      }
+    },
+    "model-sao-cristovao": {
+      "first_pack": 4959,
+      "packs": 1,
+      "buildings": 9050,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9028,
+        "ghsl_2018": 17,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-rio-valongo": {
+      "first_pack": 4960,
+      "packs": 1,
+      "buildings": 12615,
+      "heights": {
+        "reported": 555,
+        "floors": 335,
+        "open_buildings_2023": 11753,
+        "ghsl_2018": 55,
+        "default": 0,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 131,
+        "conflicts": 27,
+        "fitted": 24,
+        "wings": 108
+      }
+    },
+    "model-manaus-centre": {
+      "first_pack": 4961,
+      "packs": 2,
+      "buildings": 23996,
+      "heights": {
+        "reported": 0,
+        "floors": 39,
+        "open_buildings_2023": 23931,
+        "ghsl_2018": 81,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 80,
+        "conflicts": 26,
+        "fitted": 24,
+        "wings": 79
+      }
+    },
+    "model-sitio-burle-marx": {
+      "first_pack": 4963,
+      "packs": 1,
+      "buildings": 14706,
+      "heights": {
+        "reported": 6,
+        "floors": 22,
+        "open_buildings_2023": 14673,
+        "ghsl_2018": 29,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 8,
+        "fitted": 6,
+        "wings": 32
+      }
     }
   },
-  "buildings": 63452317,
-  "records": 64517488,
-  "bytes": 557994578,
+  "buildings": 63622090,
+  "records": 64687619,
+  "bytes": 559499056,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 366373,
-    "conflicts": 129318,
-    "fitted": 98240,
-    "wings": 458830
+    "large": 366768,
+    "conflicts": 129447,
+    "fitted": 98346,
+    "wings": 459276
   }
 }

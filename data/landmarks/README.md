@@ -1554,6 +1554,12 @@ Valparaíso, the wooden church of Castro, the stairs of Sewell and the theatre o
 saltpetre. The models are in
 [`world/andean/`](../../crates/timefly_landmarks_americas/src/world/andean/mod.rs).
 
+**Brazil's towns (ranks 1931 to 1942)** is the fifty-third group: São Francisco in Ouro Preto, the Sé in Olinda, the
+Lacerda Elevator in Salvador, Bom Jesus in Congonhas, a tiled street in São Luís, the Casa da Glória in Diamantina,
+Cora Coralina's house in Goiás, São Francisco Square in São Cristóvão, São Francisco at Pampulha, Valongo Wharf in
+Rio, the Teatro Amazonas in Manaus and Burle Marx's garden. The models are in
+[`world/brasil/`](../../crates/timefly_landmarks_americas/src/world/brasil/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
