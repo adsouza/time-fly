@@ -175,7 +175,7 @@ fn fair(s: &mut Site) {
 }
 
 /// A mule that looks along `way`, with a load on it if it's unlucky.
-pub(super) fn mule(s: &mut Site, p: Vec2, lo: f32, way: Vec2, load: Option<Colour>) {
+pub(in crate::world) fn mule(s: &mut Site, p: Vec2, lo: f32, way: Vec2, load: Option<Colour>) {
     if !s.near() {
         return;
     }

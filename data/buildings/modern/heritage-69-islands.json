@@ -1,0 +1,8 @@
+[{"id": "bridgetown", "center": [13.0972, -59.6137], "half_width_m": 5000, "sheds": true, "models": ["bridgetown-parliament"]},
+ {"id": "brimstone-hill", "center": [17.347, -62.837], "half_width_m": 5000, "sheds": true, "models": ["brimstone-hill"]},
+ {"id": "port-royal", "center": [17.9365, -76.8415], "half_width_m": 5000, "sheds": true, "models": ["port-royal"]},
+ {"id": "st-georges", "center": [32.3817, -64.6778], "half_width_m": 5000, "sheds": true, "models": ["st-peters-bermuda"]},
+ {"id": "willemstad", "center": [12.105, -68.9345], "half_width_m": 5000, "sheds": true, "models": ["willemstad-handelskade"]},
+ {"id": "paramaribo", "center": [5.8285, -55.1535], "half_width_m": 5000, "sheds": true, "models": ["paramaribo-cathedral"]},
+ {"id": "jodensavanne", "center": [5.427, -54.9825], "half_width_m": 5000, "sheds": true, "models": ["jodensavanne-synagogue"]},
+ {"id": "coro", "center": [11.41, -69.678], "half_width_m": 5000, "sheds": true, "models": ["coro-san-clemente"]}]
