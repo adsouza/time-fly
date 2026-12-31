@@ -50,6 +50,24 @@ const GAPS: Vec3 = Vec3::new(0.42, 0.60, 0.62);
 /// The fastest (m/s) falling water goes: beyond it the air holds it.
 const FASTEST_MPS: f32 = 38.0;
 
+/// How far (m) the strands stand out of a sheet, the size (m) of the froth that breaks them up, and
+/// how far in (m) a sheet's sides fray.
+const RELIEF_M: f32 = 0.35;
+const FROTH_M: f32 = 0.7;
+const FRAYS_M: f32 = 6.0;
+/// How much brighter than rock falling water is in the shade: light comes through it.
+const SHADE_GLOW: f32 = 1.6;
+
+/// About how far apart (m) the splashes along a sheet's foot start, how many there are at each
+/// place, and at most how many places: a long foot's are further apart.
+const SPLASH_EVERY_M: f32 = 1.7;
+const SPLASHES: usize = 5;
+const MOST_SPLASHED: usize = 420;
+/// A splash's life (s): 2,000 of them fill the shader clock's hour.
+const SPLASH_S: f32 = 1.8;
+/// How near the eye (m) a splash has thinned to half.
+const SPLASH_NEAR_M: f32 = 1.5;
+
 /// About how long a stretch of foot (m) shares its puffs, and how many each has at a time.
 const MIST_EVERY_M: f32 = 45.0;
 const PUFFS: usize = 13;
@@ -120,9 +138,9 @@ fn raise(
     if standing.is_empty() {
         return;
     }
-    let sheet = sheets.add(sheet_material());
     let wind = wind_axis(&grid.spec.frame()).0.as_vec2() * BREEZE_MPS;
     let mist = mists.add(mist_material(wind));
+    let splash = mists.add(splash_material(wind));
     for falls in &standing {
         let view = Placed::of(&grid, falls);
         let part = |at_m: DVec3| {
@@ -135,7 +153,12 @@ fn raise(
         };
         commands.spawn((
             Mesh3d(meshes.add(view.sheets())),
-            MeshMaterial3d(sheet.clone()),
+            MeshMaterial3d(sheets.add(sheet_material(view.tears()))),
+            part(view.at_m),
+        ));
+        commands.spawn((
+            Mesh3d(meshes.add(view.splashes())),
+            MeshMaterial3d(splash.clone()),
             part(view.at_m),
         ));
         commands.spawn((
@@ -189,7 +212,8 @@ fn settle(
     }
 }
 
-fn sheet_material() -> FallsMaterial {
+/// The water of a sheet that tears as readily as `tears` (0 to 1).
+fn sheet_material(tears: f32) -> FallsMaterial {
     FallsMaterial {
         base: StandardMaterial {
             cull_mode: None,
@@ -199,7 +223,8 @@ fn sheet_material() -> FallsMaterial {
         extension: FallsExtension {
             look: FallsLook {
                 strands: STRANDS,
-                gaps: GAPS.extend(BOULDER_SHADE_FLOOR * full_sun_illumination()),
+                gaps: GAPS.extend(SHADE_GLOW * BOULDER_SHADE_FLOOR * full_sun_illumination()),
+                splash: Vec4::new(tears, RELIEF_M, FROTH_M, FRAYS_M),
             },
         },
     }
@@ -210,6 +235,18 @@ fn mist_material(wind: Vec2) -> MistMaterial {
         look: MistLook {
             drift: Vec4::new(wind.x, wind.y, PUFF_S, 0.62),
             bow: Vec4::new(0.55, 0.14, 1.0, 14.0),
+            splash: Vec4::ZERO,
+        },
+    }
+}
+
+/// The mist's material for the splashes: thick white water, with no rainbow in it.
+fn splash_material(wind: Vec2) -> MistMaterial {
+    MistMaterial {
+        look: MistLook {
+            drift: Vec4::new(wind.x, wind.y, SPLASH_S, 0.5),
+            bow: Vec4::new(0.0, 0.0, 1.2, SPLASH_NEAR_M),
+            splash: Vec4::X,
         },
     }
 }
@@ -273,17 +310,83 @@ impl<'a> Placed<'a> {
     /// The puffs over every sheet's foot, as one mesh of squares.
     fn mist(&self) -> Mesh {
         let sources = self.mist_sources();
-        let width: f32 = sources.iter().map(|s| s.width_m).sum();
+        let flow_m2s = self.flow_m2s();
         let mut puffs = PuffMesh::default();
         for (k, source) in sources.iter().enumerate() {
-            let spray = Spray::of(source, self.flow_m3s / width.max(1.0));
+            let spray = Spray::of(source, flow_m2s);
             let foot = self.point(source.patch, source.foot);
             let [x, z] = self.patches[source.patch].turned(source.out);
             for n in 0..PUFFS {
-                puffs.puff(&spray, foot, Vec2::new(x, z), k * PUFFS + n);
+                puffs.puff(&spray, foot, Vec2::new(x, z), k * PUFFS + n, PUFFS);
             }
         }
         puffs.build()
+    }
+
+    /// The splashes along every sheet's foot, as one mesh of squares.
+    fn splashes(&self) -> Mesh {
+        let flow_m2s = self.flow_m2s();
+        let mut puffs = PuffMesh::default();
+        for (k, at) in self.struck().into_iter().enumerate() {
+            let spray = Spray::splash(at.drop_m, flow_m2s);
+            let [x, z] = self.patches[at.patch].turned(at.out);
+            for n in 0..SPLASHES {
+                let k = k * SPLASHES + n;
+                puffs.puff(
+                    &spray,
+                    self.point(at.patch, at.foot),
+                    Vec2::new(x, z),
+                    k,
+                    SPLASHES,
+                );
+            }
+        }
+        puffs.build()
+    }
+
+    /// Where the splashes start.
+    fn struck(&self) -> Vec<MistSource> {
+        let feet = |c: &Curtain| -> Vec<[f32; 3]> {
+            let last = PROFILE_POINTS - 1;
+            c.columns.iter().map(|c| c.point(last)).collect()
+        };
+        let long = |w: &[[f32; 3]]| (w[1][0] - w[0][0]).hypot(w[1][2] - w[0][2]);
+        let width: f32 = (self.curtains.iter())
+            .map(|c| feet(c).windows(2).map(long).sum::<f32>())
+            .sum();
+        let every = SPLASH_EVERY_M.max(width / MOST_SPLASHED as f32);
+        let mut out = Vec::new();
+        for c in self.curtains {
+            let feet = feet(c);
+            let mut next = 0.5 * every;
+            for (k, pair) in feet.windows(2).enumerate() {
+                let long = long(pair);
+                while next < long {
+                    let t = next / long;
+                    out.push(MistSource {
+                        patch: c.patch,
+                        foot: std::array::from_fn(|a| pair[0][a] + t * (pair[1][a] - pair[0][a])),
+                        out: c.columns[k].out,
+                        width_m: every,
+                        drop_m: c.columns[k].drop_m(),
+                    });
+                    next += every;
+                }
+                next -= long;
+            }
+        }
+        out
+    }
+
+    /// How much water falls over each metre of its brink (m²/s).
+    fn flow_m2s(&self) -> f32 {
+        let width: f32 = self.mist_sources().iter().map(|s| s.width_m).sum();
+        self.flow_m3s / width.max(1.0)
+    }
+
+    /// How readily its sheets tear (0 to 1): a brook's are lace, and Niagara's hold together.
+    fn tears(&self) -> f32 {
+        (0.55 - 0.3 * self.flow_m2s().max(1e-3).log10()).clamp(0.25, 0.95)
     }
 
     fn mist_sources(&self) -> Vec<MistSource> {
@@ -329,6 +432,19 @@ impl Spray {
             width_m: source.width_m,
         }
     }
+
+    /// The splash of water that fell `drop_m`, `flow_m2s` of it to a metre of brink.
+    fn splash(drop_m: f32, flow_m2s: f32) -> Self {
+        let vigour = (drop_m * flow_m2s).sqrt();
+        let rise_m = (1.8 + 0.5 * vigour).min(8.0);
+        Self {
+            rise_m,
+            out_m: 1.2 + 0.6 * rise_m,
+            radii_m: [0.35 + 0.12 * rise_m, 0.9 + 0.42 * rise_m],
+            opacity: 0.8,
+            width_m: SPLASH_EVERY_M,
+        }
+    }
 }
 
 /// A number from 0 to 1 that depends on `k` alone, and not evenly.
@@ -337,6 +453,14 @@ fn chance(k: usize, salt: u32) -> f32 {
     h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
     h = (h ^ (h >> 12)).wrapping_mul(0x297A_2D39);
     (h ^ (h >> 15)) as f32 / u32::MAX as f32
+}
+
+/// Where in its life the `k`th puff is at time 0: those that share a place take turns.
+fn begun(k: usize, sharing: usize, own: f32) -> f32 {
+    let turn = (k % sharing) as f32 / sharing as f32;
+    // Else splashes side by side would leap together.
+    let place = chance(k / sharing, 5);
+    (turn + place + 0.05 * own).fract()
 }
 
 #[derive(Default)]
@@ -349,7 +473,8 @@ struct PuffMesh {
 }
 
 impl PuffMesh {
-    fn puff(&mut self, spray: &Spray, foot: Vec3, out: Vec2, k: usize) {
+    /// The `k`th puff, one of `sharing` from the same place.
+    fn puff(&mut self, spray: &Spray, foot: Vec3, out: Vec2, k: usize, sharing: usize) {
         let [side, tall, wide, number] = [1, 2, 3, 4].map(|salt| chance(k, salt));
         let along = out.perp() * ((side - 0.5) * spray.width_m);
         let foot = foot + Vec3::new(along.x, 0.3 * spray.radii_m[0], along.y);
@@ -366,8 +491,7 @@ impl PuffMesh {
             self.feet.push(foot.to_array());
             self.thrown.push([out.x, rise, out.y]);
             self.corners.push(corner);
-            self.own
-                .push([number, (k % PUFFS) as f32 / PUFFS as f32 + 0.05 * side]);
+            self.own.push([number, begun(k, sharing, side)]);
             self.shapes.push([
                 spray.radii_m[0] * size,
                 spray.radii_m[1] * size,
@@ -397,6 +521,8 @@ struct SheetMesh {
     normals: Vec<Vec3>,
     /// Along the brink and down the fall (m, stretched as the water speeds up), for the strands.
     uv: Vec<[f32; 2]>,
+    /// How high over its foot a point is and how far along the brink from its sheet's side (m).
+    edges: Vec<[f32; 2]>,
     indices: Vec<u32>,
 }
 
@@ -416,6 +542,14 @@ impl SheetMesh {
                 self.uv.push([along, -strand_m(column, k)]);
             }
         }
+        let sides = [self.uv[first as usize][0], along];
+        for (c, column) in curtain.columns.iter().enumerate() {
+            let at = self.uv[first as usize + c * rows][0];
+            let side = (at - sides[0]).min(sides[1] - at);
+            let foot = column.profile[rows - 1][1];
+            self.edges
+                .extend((column.profile.iter()).map(|[_, y]| [y - foot, side]));
+        }
         for c in 0..columns {
             for k in 0..rows {
                 let at = |c: usize, k: usize| self.points[first as usize + c * rows + k];
@@ -434,7 +568,6 @@ impl SheetMesh {
     }
 
     fn build(self) -> Mesh {
-        let zeros = vec![[0.0_f32; 2]; self.points.len()];
         let mut mesh = Mesh::new(
             PrimitiveTopology::TriangleList,
             RenderAssetUsages::RENDER_WORLD,
@@ -442,7 +575,7 @@ impl SheetMesh {
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, self.points);
         mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals);
         mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, self.uv);
-        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, zeros);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, self.edges);
         mesh.insert_indices(bevy::mesh::Indices::U32(self.indices));
         mesh
     }
@@ -471,7 +604,7 @@ mod tests {
     #[test]
     fn the_shader_reads_the_look_it_is_given() {
         let wesl = include_str!("../../timefly/assets/shaders/mist.wesl");
-        for field in ["drift", "bow"] {
+        for field in ["drift", "bow", "splash"] {
             assert!(
                 wesl.contains(&format!("{field}: vec4<f32>,")),
                 "mist.wesl lacks `{field}`"
@@ -480,6 +613,7 @@ mod tests {
         assert!(wesl.contains("@binding(0) var<uniform> look: MistLook;"));
         // Bevy's clock starts over every hour.
         assert_eq!(3600.0 % PUFF_S, 0.0);
+        assert!((3600.0 / SPLASH_S).fract() < 1e-3);
     }
 
     #[test]
@@ -519,5 +653,9 @@ mod tests {
                 .all(|n| n.z.abs() > 0.5)
         );
         assert!(sheet.uv[1][1] > sheet.uv[5][1] && sheet.uv[5][1] > sheet.uv[11][1]);
+        // Its sides fray, and its foot is all spray.
+        assert_eq!(sheet.edges.len(), sheet.points.len());
+        assert_eq!((sheet.edges[0][1], sheet.edges[35][1]), (0.0, 0.0));
+        assert!(sheet.edges[12][1] > 7.0 && sheet.edges[11][0] == 0.0);
     }
 }

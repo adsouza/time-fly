@@ -29,6 +29,11 @@ const LAND_BASE_M: f32 = -1.0e6;
 const FALLS_LIGHT_STEP_M: f32 = 8.0;
 /// `UNDER_BRINK_M` in terrain_cdlod.wesl: how far (m) under a cliff's ground its nodes' water lies.
 const UNDER_BRINK_M: f32 = 3.0;
+/// `FOOT_MPS` in terrain_cdlod.wesl: how fast the water runs where a fall strikes it, which draws it
+/// white.
+const FOOT_MPS: f32 = 7.0;
+/// `LEDGE_M` in terrain_cdlod.wesl: a river this far (m) over a fall's pool is the one above the brink.
+const LEDGE_M: f32 = 3.0;
 /// A node's water in one number an f32 holds exactly: the level in decimetres over the patch's base
 /// (14 bits), the way it runs in 64ths of a turn from +x toward +z (6 bits), its speed in m/s (3
 /// bits), and whether it shows at the node (1 bit).
@@ -82,11 +87,16 @@ impl NodeWater {
         self.level_m.min(ground_m - UNDER_BRINK_M)
     }
 
-    /// Its flow (m/s) along the region's +x and +z, for a patch turned by `yaw_rad`.
-    fn flow(self, yaw_rad: f32) -> [f32; 2] {
+    /// Whether it is a node under a brink that the river below reaches, on ground `ground_m` over
+    /// the base.
+    pub(crate) fn is_pool(self, ground_m: f32) -> bool {
+        self.shown && self.speed_mps == 0 && self.level_m > ground_m
+    }
+
+    /// Its flow along the region's +x and +z at `mps`, for a patch turned by `yaw_rad`.
+    fn flow(self, mps: f32, yaw_rad: f32) -> [f32; 2] {
         let a = f32::from(self.way) * (std::f32::consts::TAU / 64.0) + yaw_rad;
-        let v = f32::from(self.speed_mps);
-        [a.cos() * v, a.sin() * v]
+        [a.cos() * mps, a.sin() * mps]
     }
 }
 
@@ -118,6 +128,38 @@ pub struct FallsWater {
     pub thickness_m: f32,
     /// Along the region's +x and +z (m/s).
     pub flow: [f32; 2],
+}
+
+/// The mean of the waters of some of a point's nodes.
+#[derive(Default)]
+struct Mean {
+    share: f32,
+    level: f32,
+    running: f32,
+    flow: [f32; 2],
+}
+
+impl Mean {
+    fn add(&mut self, w: f32, level_m: f32, mps: f32, flow: [f32; 2]) {
+        self.share += w;
+        self.level += w * level_m;
+        self.running += if mps > 0.0 { w } else { 0.0 };
+        self.flow = [self.flow[0] + w * flow[0], self.flow[1] + w * flow[1]];
+    }
+
+    /// Over ground `ground_m` over the base, which its levels count from.
+    fn water(&self, ground_m: f32) -> Option<FallsWater> {
+        (self.share > 0.0).then(|| FallsWater {
+            thickness_m: self.level / self.share - ground_m,
+            flow: (self.flow).map(|f| {
+                if self.running > 0.0 {
+                    f / self.running
+                } else {
+                    0.0
+                }
+            }),
+        })
+    }
 }
 
 /// A point's four nodes in a patch and its place among them.
@@ -171,7 +213,11 @@ impl FallsPatch {
     }
 
     fn taps(&self, x: f32, z: f32) -> Taps {
-        let ([u, v], [hu, hv]) = (self.own(x, z), self.half());
+        self.taps_own(self.own(x, z))
+    }
+
+    fn taps_own(&self, [u, v]: [f32; 2]) -> Taps {
+        let [hu, hv] = self.half();
         let last = [self.columns, self.rows].map(|n| (n - 2) as f32);
         let (u, v) = ((u + hu) / self.step_m, (v + hv) / self.step_m);
         let (i, j) = (u.floor().clamp(0.0, last[0]), v.floor().clamp(0.0, last[1]));
@@ -184,29 +230,42 @@ impl FallsPatch {
         }
     }
 
+    /// The river above ends at its brink ([`NodeWater::blended_m`]). The one below stands level in to
+    /// the cliff, over the nodes under the brink that it reaches: the falling water lands there.
     fn water(&self, taps: &Taps) -> FallsWater {
-        let (mut share, mut level, mut running, mut flow) = (0.0, 0.0, 0.0, [0.0; 2]);
-        for (node, w) in taps.nodes.into_iter().zip(taps.weights()) {
-            let water = NodeWater::unpack(node[1]);
+        let nodes = (taps.nodes).map(|n| (n[0] - self.base_m, NodeWater::unpack(n[1])));
+        let ground = taps.height_m() - self.base_m;
+        let pool = (nodes.iter())
+            .filter(|(h, water)| water.is_pool(*h))
+            .map(|(_, water)| water.level_m)
+            .fold(f32::INFINITY, f32::min);
+        let (mut river, mut foot) = (Mean::default(), Mean::default());
+        for ((h, water), w) in nodes.into_iter().zip(taps.weights()) {
             if !water.shown {
                 continue;
             }
-            share += w;
-            level += w * water.blended_m(node[0] - self.base_m);
-            running += if water.speed_mps > 0 { w } else { 0.0 };
-            let [x, z] = water.flow(self.yaw_rad);
-            flow = [flow[0] + w * x, flow[1] + w * z];
+            let mps = f32::from(water.speed_mps);
+            let flow = water.flow(mps, self.yaw_rad);
+            river.add(w, water.blended_m(h), mps, flow);
+            if water.level_m < pool + LEDGE_M && pool.is_finite() {
+                let mps = if water.is_pool(h) { FOOT_MPS } else { mps };
+                foot.add(w, water.level_m, mps, water.flow(mps, self.yaw_rad));
+            }
         }
-        if share <= 0.0 {
-            return FallsWater {
-                thickness_m: -(NO_WATER_DROP_M as f32),
-                flow: [0.0; 2],
-            };
-        }
-        FallsWater {
-            thickness_m: self.base_m + level / share - taps.height_m(),
-            flow: flow.map(|f| if running > 0.0 { f / running } else { 0.0 }),
-        }
+        let river = river.water(ground).unwrap_or(FallsWater {
+            thickness_m: -(NO_WATER_DROP_M as f32),
+            flow: [0.0; 2],
+        });
+        foot.water(ground)
+            .filter(|foot| foot.thickness_m > river.thickness_m)
+            .unwrap_or(river)
+    }
+
+    /// The height (m over the base) of what is drawn at a point of its own axes: its water, or its
+    /// ground where that is dry.
+    pub(crate) fn surface_m(&self, u: f32, v: f32) -> f32 {
+        let taps = self.taps_own([u, v]);
+        taps.height_m() - self.base_m + self.water(&taps).thickness_m.max(0.0)
     }
 
     /// Whether a point lies over it, or within `margin` metres of it.
@@ -623,17 +682,28 @@ mod tests {
             let [x, _, z] = p.local([u, 0.0, 0.0]);
             p.water(&p.taps(x, z))
         };
-        for share in [0.6, 0.8, 1.0, 1.2, 1.4] {
+        for share in [0.6, 0.7, 0.8, 0.9] {
             assert!(
                 along(share).thickness_m < 0.0,
                 "{share}: {:?}",
                 along(share)
             );
         }
-        // It keeps its pace up to the brink, and the river below starts within a step.
+        // It keeps its pace up to the brink, and the river below reaches the cliff, white there.
         let brink = along(0.2);
         assert!(brink.thickness_m > 0.0 && brink.flow[0].hypot(brink.flow[1]) > 0.9);
-        assert!(along(1.9).thickness_m > 0.0);
+        let level = |share: f32| {
+            let u = (foot as f32 - 1.0 + share) * p.step_m - p.half()[0];
+            p.surface_m(u, 0.0)
+        };
+        for share in [1.0, 1.2, 1.5, 1.9] {
+            let water = along(share);
+            assert!(water.thickness_m > 2.0, "{share}: {water:?}");
+            // Its levels are kept to a tenth of a metre.
+            assert!((level(share) - level(2.0)).abs() < 0.15, "{share}");
+        }
+        let struck = along(1.0);
+        assert!(struck.flow[0].hypot(struck.flow[1]) > 6.0);
         // The nodes under it hold the level of the water below, for the surface drawn beside them.
         let under = NodeWater::unpack(nodes[foot][1]);
         assert!(under.speed_mps == 0 && under.level_m < 10.0);
