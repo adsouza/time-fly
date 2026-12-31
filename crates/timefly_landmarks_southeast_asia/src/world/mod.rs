@@ -14,6 +14,7 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod angkor;
+mod atolls;
 mod crags;
 mod hanoi;
 mod historic;
@@ -48,6 +49,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| siam_viet::build(s, id))
         .or_else(|| nusantara::build(s, id))
         .or_else(|| moana::build(s, id))
+        .or_else(|| atolls::build(s, id))
         .or_else(|| summits::build(s, id))
         .or_else(|| crags::build(s, id))
         .or_else(|| rain_forest::build(s, id))
