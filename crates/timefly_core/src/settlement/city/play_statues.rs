@@ -17,9 +17,9 @@ use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_latlon, latlon_to_geo};
 use crate::settlement::sites::seed_unit_at;
 
 /// The first year with a play animal.
-pub const STATUES_FROM_CE: f64 = 1984.0;
+pub const STATUES_FROM_CE: YearCe = YearCe(1984.0);
 /// The year Stern's second term, and the rebuilding under it, was over.
-const BUILT_BY_CE: f64 = 2002.0;
+const BUILT_BY_CE: YearCe = YearCe(2002.0);
 /// The share of playgrounds with an animal by 1991, after his first term, and since
 /// [`BUILT_BY_CE`].
 const EARLY_SHARE: f64 = 0.45;
@@ -94,12 +94,12 @@ const COMMON: [Animal; 12] = [
 ];
 
 /// The playgrounds known for their animals: where (latitude, longitude), from which year, what.
-const KNOWN: [(f64, f64, f64, &[Animal]); 9] = [
+const KNOWN: [(f64, f64, YearCe, &[Animal]); 9] = [
     // Hippo Playground, Riverside Park at West 91st Street: Bob Cassilly's herd.
     (
         40.79305,
         -73.97822,
-        1993.0,
+        YearCe(1993.0),
         &[
             Animal::HippoYawning,
             Animal::Hippo,
@@ -111,7 +111,7 @@ const KNOWN: [(f64, f64, f64, &[Animal]); 9] = [
     (
         40.78845,
         -73.96644,
-        1997.0,
+        YearCe(1997.0),
         &[
             Animal::HippoYawning,
             Animal::Hippo,
@@ -135,7 +135,7 @@ const KNOWN: [(f64, f64, f64, &[Animal]); 9] = [
         &[Animal::Elephant, Animal::Elephant],
     ),
     // The bronze frog of ABC Playground, East Houston Street ("Large Coqui", 2007).
-    (40.72184, -73.98621, 2007.0, &[Animal::Frog]),
+    (40.72184, -73.98621, YearCe(2007.0), &[Animal::Frog]),
     // Cobble Hill Park, Brooklyn.
     (40.68833, -73.99639, STATUES_FROM_CE, &[Animal::Dolphin]),
     // Owl's Head Park, Bay Ridge.

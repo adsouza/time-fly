@@ -23,7 +23,7 @@ const MAGIC: &[u8] = b"TFSO";
 const INDEX_BYTES: usize = 24;
 const HEAD_BYTES: usize = 13;
 /// A plant of no known date stands from this year on.
-const FROM_CE: i32 = 2012;
+const FROM_CE: CalendarYear = CalendarYear(2012);
 const E5: f64 = 1e-5;
 
 /// A corner: latitude and longitude, in hundred-thousandths of a degree.
@@ -47,7 +47,7 @@ impl Plant {
         let from = if self.from == 0 {
             FROM_CE
         } else {
-            self.from.into()
+            CalendarYear(self.from.into())
         };
         let year = year.get();
         year >= from && (self.until == 0 || year < i32::from(self.until))

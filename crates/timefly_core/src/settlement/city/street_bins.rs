@@ -15,15 +15,15 @@ use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
 use crate::settlement::city::shopfronts::sign_place;
 
 /// The year (CE) from which litter bins stand at the corners of the cities that led.
-pub const BINS_FROM_CE: f64 = 1900.0;
+pub const BINS_FROM_CE: YearCe = YearCe(1900.0);
 /// The year from which most other cities have them too.
-const EVERYWHERE_FROM_CE: f64 = 1955.0;
+const EVERYWHERE_FROM_CE: YearCe = YearCe(1955.0);
 /// The years of the newer designs.
-const STEEL_FROM_CE: f64 = 1950.0;
-const WIRE_FROM_CE: f64 = 1930.0;
+const STEEL_FROM_CE: YearCe = YearCe(1950.0);
+const WIRE_FROM_CE: YearCe = YearCe(1930.0);
 /// The attacks of 1995: Paris put clear bags in its bins' place, Japan took most of its away.
-const ATTACKS_CE: f64 = 1995.0;
-const LIDDED_BASKETS_FROM_CE: f64 = 2024.0;
+const ATTACKS_CE: YearCe = YearCe(1995.0);
+const LIDDED_BASKETS_FROM_CE: YearCe = YearCe(2024.0);
 
 /// A litter bin's design.
 #[derive(

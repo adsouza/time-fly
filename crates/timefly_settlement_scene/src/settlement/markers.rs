@@ -11,7 +11,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
-use timefly_core::deep_time::YearsBp;
+use timefly_core::deep_time::{CalendarYear, YearsBp};
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM};
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::grid::RegionGrid;
@@ -29,7 +29,7 @@ use crate::scene::FLY_LAYER;
 use crate::terrain::TerrainScene;
 use crate::terrain::view::view_ranges;
 
-const LAST_YEAR_EXCLUSIVE: i32 = 1820;
+const LAST_YEAR_EXCLUSIVE: CalendarYear = CalendarYear(1820);
 
 pub(super) struct SettlementMarkersPlugin;
 
@@ -321,9 +321,9 @@ impl MarkerBatch {
     /// How this batch draws in `view`, if it shows at all: settlements only before 1820, and
     /// in a region only once its terrain is the place's age.
     fn plan(&mut self, view: &View) -> Option<BatchDraw> {
-        let place = view.place.filter(|p| {
-            self.landmarks || YearsBp(p.era_years) > YearsBp::of_year(LAST_YEAR_EXCLUSIVE)
-        })?;
+        let place = view
+            .place
+            .filter(|p| self.landmarks || YearsBp(p.era_years) > LAST_YEAR_EXCLUSIVE.age())?;
         let age = YearsBp(place.era_years);
         let grid = match place.world {
             ShotWorld::Globe => None,

@@ -93,7 +93,7 @@ pub fn is_sliver_rect(half: [f64; 2], height_m: f32, base_m: f32) -> bool {
 /// and the UN Secretariat in 1952). A tower built before it is masonry: brick or stone, not
 /// steel and glass (Tony, 2026-12-17: "towers constructed before steel & glass was in vogue
 /// should render as stone or brick").
-pub const CURTAIN_WALL_FROM_CE: i32 = 1958;
+pub const CURTAIN_WALL_FROM_CE: CalendarYear = CalendarYear(1958);
 
 /// The share of masonry towers faced in pale stone rather than brick where no record names a
 /// tower's facing: most of Manhattan's 1920s and 1930s towers were clad in limestone, granite or
@@ -934,7 +934,7 @@ pub fn era_from_json(
         return Err(bad("until_year not after from_year"));
     }
     s.era = true;
-    s.masonry = year < i64::from(CURTAIN_WALL_FROM_CE);
+    s.masonry = year < i64::from(CURTAIN_WALL_FROM_CE.get());
     // An earlier era's ground is green only where it was green when the era began.
     let from = s.from;
     s.green.retain(|g| g.from.0 >= from.0);

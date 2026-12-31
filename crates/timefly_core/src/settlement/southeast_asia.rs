@@ -48,15 +48,15 @@ pub const GROUND_TOWN_FAMILY: &str = "southeast-asian-town-ground";
 /// From 1300 (game years before present): Majapahit's houses on brick footings at Trowulan and
 /// Dai Viet's under the Tran stand on the ground; before, the [`Zone::Ground`] lands build on
 /// piles like the rest.
-pub const GROUND_FROM: f64 = 726.0;
+pub const GROUND_FROM: YearsBp = YearsBp(726.0);
 /// From 1010 CE (Lý Thái Tổ founding Thăng Long): the Red River Delta builds brick-and-timber
 /// houses on the ground rather than on piles.
-pub const RED_RIVER_GROUND_FROM: f64 = 1016.0;
+pub const RED_RIVER_GROUND_FROM: YearsBp = YearsBp(1016.0);
 /// From 1850: the shophouse towns of the Straits Settlements,
 /// Bangkok after the Bowring Treaty (1855), Saigon and Batavia.
-pub const SHOPHOUSE_FROM: f64 = 176.0;
+pub const SHOPHOUSE_FROM: YearsBp = YearsBp(176.0);
 /// From 1900: corrugated iron on the houses.
-pub const IRON_FROM: f64 = 126.0;
+pub const IRON_FROM: YearsBp = YearsBp(126.0);
 /// The share of a town's houses, nearest its centre, that are shophouses.
 pub const SHOPHOUSE_SHARE: f64 = 0.45;
 
@@ -108,12 +108,12 @@ pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str 
         return row;
     }
     let red_river_delta = (20.0..=22.0).contains(&lat) && (105.0..=107.0).contains(&lon);
-    let zone = if age.0 <= GROUND_FROM || (red_river_delta && age.0 <= RED_RIVER_GROUND_FROM) {
+    let zone = if age <= GROUND_FROM || (red_river_delta && age <= RED_RIVER_GROUND_FROM) {
         Zone::at(lat, lon)
     } else {
         Zone::Piles
     };
-    match (zone, age.0 <= SHOPHOUSE_FROM) {
+    match (zone, age <= SHOPHOUSE_FROM) {
         (Zone::Piles, false) => PILES_FAMILY,
         (Zone::Ground, false) => GROUND_FAMILY,
         (Zone::Piles, true) => TOWN_FAMILY,
@@ -136,8 +136,8 @@ impl Shares {
     /// The shares for a site of `tier` at `age`.
     pub fn at(tier: Tier, age: YearsBp) -> Shares {
         let town = tier >= Tier::MarketTown;
-        let shophouses = age.0 <= SHOPHOUSE_FROM;
-        let iron = match (age.0 <= IRON_FROM, town) {
+        let shophouses = age <= SHOPHOUSE_FROM;
+        let iron = match (age <= IRON_FROM, town) {
             (false, _) => 0.0,
             (true, false) => 0.25,
             (true, true) => 0.4,
@@ -182,7 +182,7 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     if !ours {
         return;
     }
-    if site.tier >= Tier::MarketTown && age.0 <= SHOPHOUSE_FROM {
+    if site.tier >= Tier::MarketTown && age <= SHOPHOUSE_FROM {
         shophouses(out, site.seed);
     }
     let shares = Shares::at(site.tier, age);

@@ -14,15 +14,15 @@ use crate::deep_time::YearCe;
 
 /// The year (CE) from which racks stand on city pavements: the bicycle boom of the 1890s put
 /// them outside shops and stations. Horse troughs line the streets until then.
-pub const RACKS_FROM_CE: f64 = 1900.0;
+pub const RACKS_FROM_CE: YearCe = YearCe(1900.0);
 /// The years from which each newer design is about: the bent tube of the Sheffield stand and the
 /// wave rack, and Toronto's post and ring.
-const STAPLES_FROM_CE: f64 = 1980.0;
-const RINGS_FROM_CE: f64 = 1984.0;
+const STAPLES_FROM_CE: YearCe = YearCe(1980.0);
+const RINGS_FROM_CE: YearCe = YearCe(1984.0);
 /// The years from which the newer bicycles are about.
-const RACERS_FROM_CE: f64 = 1960.0;
-const MOUNTAIN_BIKES_FROM_CE: f64 = 1983.0;
-const CARGO_BIKES_FROM_CE: f64 = 2005.0;
+const RACERS_FROM_CE: YearCe = YearCe(1960.0);
+const MOUNTAIN_BIKES_FROM_CE: YearCe = YearCe(1983.0);
+const CARGO_BIKES_FROM_CE: YearCe = YearCe(2005.0);
 
 /// How much a place cycles.
 #[derive(
@@ -196,13 +196,13 @@ pub fn rack_in(year: YearCe, style: Style, sidewalk_m: f64, roll: f64) -> Option
     if year < RACKS_FROM_CE {
         return None;
     }
-    let from = |start: f64, share: f64| if year >= start { share } else { 0.0 };
+    let from = |start: YearCe, share: f64| if year >= start { share } else { 0.0 };
     let american = style.north_american();
     let ring = if american { 0.3 } else { 0.0 };
     let wave = if american { 0.25 } else { 0.08 };
     // Once the bent tubes came, few of the wheel-bending slots were still being put in where they
     // did not have the kerb to themselves.
-    let slots = match year.0 {
+    let slots = match year {
         y if y < STAPLES_FROM_CE => 1.0,
         _ if american => 0.1,
         _ => 0.3,
@@ -230,7 +230,7 @@ pub fn rack_chance(cycling: Cycling, main: bool, year: YearCe) -> f64 {
         Cycling::Some => 0.12,
         Cycling::Much => 0.3,
     };
-    let spread = match year.0 {
+    let spread = match year {
         y if y < RACKS_FROM_CE => 0.0,
         y if y < 1920.0 => 0.4,
         y if y < 2000.0 => 0.7,
@@ -254,7 +254,7 @@ pub fn filled(cycling: Cycling) -> f64 {
 /// The bicycle in a rack's place in calendar `year`, by `roll` (0 to 1). One with a box needs
 /// `room` for its length.
 pub fn bike_in(year: YearCe, cycling: Cycling, room: bool, roll: f64) -> Bike {
-    let from = |start: f64, share: f64| if year >= start { share } else { 0.0 };
+    let from = |start: YearCe, share: f64| if year >= start { share } else { 0.0 };
     // Everyday cycling is done on upright bicycles; where few cycle, more of them do it for sport.
     let sport = if cycling == Cycling::Much { 0.12 } else { 0.4 };
     let cargo = if room && cycling >= Cycling::Some {

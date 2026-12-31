@@ -43,7 +43,7 @@ const FROM: [(i32, &str); 21] = [
 /// The name of the age's piece in [`timefly_score::ages`]; `None` for "Deep Time".
 fn piece(age: YearsBp) -> Option<&'static str> {
     let year = age.year();
-    if age.0 > FIRST_PEOPLE_YEARS || year >= CalendarYear::PRESENT {
+    if age > FIRST_PEOPLE_YEARS || year >= CalendarYear::PRESENT {
         return None;
     }
     let begun = |from: i32| CalendarYear::from_chronology(from).is_some_and(|from| from <= year);

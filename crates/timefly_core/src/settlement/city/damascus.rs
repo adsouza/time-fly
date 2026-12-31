@@ -2,18 +2,19 @@
 //! Walled Old City (Umayyad Mosque, Citadel, Azem Palace, Khan As'ad Pasha, Bab Sharqi), and the
 //! late-Ottoman/Mandate modern boulevards west of the Citadel (Marjeh, Hejaz Railway, Tekkiye).
 
+use crate::deep_time::YearCe;
 /// First calendar year CE of the Hellenistic planned grid (Seleucid/Ptolemaic Damascus).
-pub const CLASSICAL_FROM_CE: f64 = -332.0;
+pub const CLASSICAL_FROM_CE: YearCe = YearCe(-332.0);
 /// Roman annexation of Syria by Pompey (64 BCE).
-pub const ROMAN_FROM_CE: f64 = -64.0;
+pub const ROMAN_FROM_CE: YearCe = YearCe(-64.0);
 /// End of Byzantine rule in Damascus (636 CE).
-pub const CLASSICAL_UNTIL_CE: f64 = 636.0;
+pub const CLASSICAL_UNTIL_CE: YearCe = YearCe(636.0);
 /// First calendar year CE of Umayyad Damascus's dense mosque skyline.
-pub const HISTORIC_MOSQUES_FROM_CE: f64 = 705.0;
+pub const HISTORIC_MOSQUES_FROM_CE: YearCe = YearCe(705.0);
 /// Probability that an eligible Old City Damascus district hosts a neighbourhood mosque.
 pub const DAMASCUS_MOSQUE_SHARE: f64 = 0.50;
 /// First calendar year CE of the late-Ottoman and Mandate boulevards west of the Citadel.
-pub const MANDATE_NEW_TOWN_FROM_CE: f64 = 1900.0;
+pub const MANDATE_NEW_TOWN_FROM_CE: YearCe = YearCe(1900.0);
 
 /// Whether `(lat, lon)` lies inside UNESCO Walled Old City Damascus (Property #20).
 pub fn in_damascus_old_city(lat: f64, lon: f64) -> bool {

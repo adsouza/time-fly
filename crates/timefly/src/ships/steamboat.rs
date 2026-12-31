@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use timefly_core::maritime::Hull;
 use timefly_geom::{Builder, lettering, taper};
 
-use super::craft::{Craft, Layers, Lines};
+use super::craft::{Craft, Layers, Lines, Wheel};
 use super::ferry::{GLASS, House, MAROON, WHITE, finished, plan};
 
 const BLACK: [u8; 3] = [26, 26, 28];
@@ -120,13 +120,6 @@ fn kind(type_id: &str) -> Option<Kind> {
 /// Whether `type_id` is one of these.
 pub fn is_steamboat(type_id: &str) -> bool {
     kind(type_id).is_some()
-}
-
-/// A paddle wheel, turning about its axle.
-pub struct Wheel {
-    pub mesh: Mesh,
-    /// The middle of its axle.
-    pub axles: Vec<Vec3>,
 }
 
 /// A level deck's outline: a square stern and a rounded bow.

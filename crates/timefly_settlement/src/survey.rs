@@ -334,7 +334,7 @@ impl Pack {
 }
 
 /// The Present stop's year, the first that today's surveys are dated.
-const PRESENT_YEAR: f64 = timefly_core::deep_time::PRESENT_YEAR_CE as f64;
+const PRESENT_YEAR: YearCe = YearCe::PRESENT;
 
 fn present(source: &SettlementSource) -> bool {
     source.grid.spec.snapshot.date() >= PRESENT_YEAR
@@ -399,7 +399,7 @@ enum Footing {
 
 /// The first stop whose buildings over the water stand on quays. Before it a house there is left
 /// out ([`afloat`]).
-const QUAYS_FROM_CE: f64 = 1900.;
+const QUAYS_FROM_CE: YearCe = YearCe(1900.);
 
 /// The water level under a mapped building that needs a quay: from 1900 on, one with half its
 /// corners or more in the sea, a lake or a river's mouth. Manhattan's Pier A stands 60 m off the
@@ -1951,10 +1951,10 @@ fn polygon_reach(row: &Row) -> f64 {
 
 /// The calendar year from which a palace or a castle in a town has a house's windows: the
 /// Renaissance's, no longer built to be held.
-const PALACES_FROM_CE: f64 = 1600.;
+const PALACES_FROM_CE: YearCe = YearCe(1600.);
 
 /// The mapped buildings of a present-day town before this year are its old houses.
-const OLD_TOWNS_UNTIL: f64 = 2000.;
+const OLD_TOWNS_UNTIL: YearCe = YearCe(2000.);
 
 /// The roof drawn for a mapped `shape` (0 when unmapped) of `form`.
 fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement::Style) -> u8 {
@@ -2024,7 +2024,7 @@ fn survey_facade(
         MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
     };
     use timefly_core::settlement::styles::METRO_FROM;
-    if age.0 > METRO_FROM
+    if age > METRO_FROM
         || !matches!(form, 0 | 4..=6)
         || row.polygons.is_empty()
         || row.start < 1800.

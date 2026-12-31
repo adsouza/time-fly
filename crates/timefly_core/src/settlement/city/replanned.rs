@@ -14,25 +14,25 @@ use std::sync::LazyLock;
 use crate::deep_time::YearCe;
 
 /// The first year whose cities take today's streets, outside the [`KEPT`] towns.
-pub const TODAYS_STREETS_FROM_CE: f64 = 1800.0;
+pub const TODAYS_STREETS_FROM_CE: YearCe = YearCe(1800.0);
 
 /// The year from which a stop takes today's motorways' feeders and service lanes and its long
 /// bridges too, and a satellite outline says what was built.
-pub const CAR_STREETS_FROM_CE: f64 = 1960.0;
+pub const CAR_STREETS_FROM_CE: YearCe = YearCe(1960.0);
 
 /// Ground laid out on a new plan: its middle (degrees north and east), its radius (km), and the
 /// year by which today's streets stood there.
 struct Replanned {
     at: [f64; 2],
     km: f64,
-    from: f64,
+    from: YearCe,
 }
 
 const fn replanned(lat: f64, lon: f64, km: f64, from: f64) -> Replanned {
     Replanned {
         at: [lat, lon],
         km,
-        from,
+        from: YearCe(from),
     }
 }
 
@@ -113,7 +113,7 @@ const REPLANNED: [Replanned; 56] = [
 struct Kept {
     at: [f64; 2],
     km: f64,
-    from: f64,
+    from: YearCe,
 }
 
 const KEPT: [Kept; 15] = [
@@ -122,34 +122,34 @@ const KEPT: [Kept; 15] = [
     Kept {
         at: [31.3105, 120.6210],
         km: 2.8,
-        from: 1150.0,
+        from: YearCe(1150.0),
     },
     // Nanjing: the city of the Southern Tang, which the Song and Yuan kept.
     Kept {
         at: [32.0290, 118.7820],
         km: 2.0,
-        from: 940.0,
+        from: YearCe(940.0),
     },
     // And the west and middle of the Ming city, whose streets changed little up to 1910
     // (doi.org/10.1186/s40494-024-01400-4). Not the palace in its east, a ruin built over since.
     Kept {
         at: [32.0450, 118.7700],
         km: 3.2,
-        from: 1393.0,
+        from: YearCe(1393.0),
     },
     // Xi'an, within its Ming wall. The survey of 1893 (Library of Congress, g7824x.ct003298) shows
     // today's streets west and south of the Bell Tower.
     Kept {
         at: [34.2655, 108.9435],
         km: 2.6,
-        from: 1378.0,
+        from: YearCe(1378.0),
     },
     // Rome, the city within the bends of the Tiber, with Trastevere and the Borgo. Today's streets
     // lie within some 15 m of Nolli's plan of 1748; Sixtus V cut the last of its long ones by 1590.
     Kept {
         at: [41.8995, 12.4765],
         km: 1.5,
-        from: 1590.0,
+        from: YearCe(1590.0),
     },
     // Cairo, the old city from the Husayniyya to Ibn Tulun's mosque. Today's lanes lie within some
     // 15 m of the French survey of 1798. Al-Maqrizi described its streets and quarters, many of
@@ -157,7 +157,7 @@ const KEPT: [Kept; 15] = [
     Kept {
         at: [30.0430, 31.2565],
         km: 1.8,
-        from: 1400.0,
+        from: YearCe(1400.0),
     },
     // Seoul, within its wall. The city found 620 of its streets still on the course they had on the
     // Great Map of the Capital, of the 18th century (mediahub.seoul.go.kr/archives/1144445). Its
@@ -166,39 +166,39 @@ const KEPT: [Kept; 15] = [
     Kept {
         at: [37.5710, 126.9880],
         km: 2.4,
-        from: 1414.0,
+        from: YearCe(1414.0),
     },
     // Kyoto, within the rampart of 1591. Hideyoshi had cut a street through each block outside the
     // old middle the year before, and the blocks he made are still there.
     Kept {
         at: [35.0100, 135.7570],
         km: 2.3,
-        from: 1591.0,
+        from: YearCe(1591.0),
     },
     // Delhi: Shah Jahan's city, and its north end within the Kashmiri Gate.
     Kept {
         at: [28.6500, 77.2310],
         km: 1.35,
-        from: 1650.0,
+        from: YearCe(1650.0),
     },
     Kept {
         at: [28.6645, 77.2310],
         km: 0.55,
-        from: 1650.0,
+        from: YearCe(1650.0),
     },
     // Damascus, within its wall and the suburbs against it. Its streets keep to the Roman plan
     // (whc.unesco.org/en/list/20); the year by which today's lanes stood is a guess.
     Kept {
         at: [33.5110, 36.3085],
         km: 0.75,
-        from: 1400.0,
+        from: YearCe(1400.0),
     },
     // Fez el-Bali and Fez el-Jdid, whose fabric has stayed whole over the centuries
     // (whc.unesco.org/en/list/170), from the height of the Marinids.
     Kept {
         at: [34.0630, -4.9760],
         km: 1.1,
-        from: 1350.0,
+        from: YearCe(1350.0),
     },
     // Istanbul, where fire did not make room for a new plan: the Grand Bazaar and Mahmutpaşa, the
     // slopes north of the Süleymaniye, and Zeyrek. Until 1845 a burned quarter was built again on its
@@ -206,17 +206,17 @@ const KEPT: [Kept; 15] = [
     Kept {
         at: [41.0137, 28.9707],
         km: 0.42,
-        from: 1560.0,
+        from: YearCe(1560.0),
     },
     Kept {
         at: [41.0182, 28.9618],
         km: 0.42,
-        from: 1560.0,
+        from: YearCe(1560.0),
     },
     Kept {
         at: [41.0223, 28.9560],
         km: 0.32,
-        from: 1560.0,
+        from: YearCe(1560.0),
     },
 ];
 
@@ -278,14 +278,14 @@ struct Openings {
 
 /// A street's id and the longitude and latitude of a piece's first point.
 type Piece = (u64, i32, i32);
-type Dated<K> = Vec<(K, f64)>;
+type Dated<K> = Vec<(K, YearCe)>;
 
 /// Each key of `years` with its year, in the keys' order.
 fn dated<K: Ord + Copy>(years: BTreeMap<String, Vec<K>>) -> Dated<K> {
     let mut dated: Vec<_> = years
         .into_iter()
         .flat_map(|(year, keys)| {
-            let year = year.parse().expect("a year");
+            let year = YearCe(year.parse().expect("a year"));
             keys.into_iter().map(move |key| (key, year))
         })
         .collect();

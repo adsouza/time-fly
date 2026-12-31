@@ -2,7 +2,7 @@
 //! of present-day latitude and longitude, each optionally limited in time.
 //! Dates are either years before present (`since`, `until`) or calendar years
 //! (`since_ce`, `until_ce`), and every limit is inclusive.
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::table_read::{Fault, ReadError};
 use serde::Deserialize;
 
@@ -21,10 +21,10 @@ pub struct Area {
     pub until: Option<f64>,
     /// Present from this calendar year on.
     #[serde(default)]
-    pub since_ce: Option<f64>,
+    pub since_ce: Option<YearCe>,
     /// Present up to and including this calendar year.
     #[serde(default)]
-    pub until_ce: Option<f64>,
+    pub until_ce: Option<YearCe>,
     /// Smaller boxes cut out of this one (their dates are ignored).
     #[serde(default)]
     pub except: Vec<Area>,

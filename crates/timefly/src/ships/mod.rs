@@ -39,6 +39,7 @@ mod cruise;
 mod cruise_pier;
 mod double_ender;
 mod ferry;
+mod fleet;
 mod gondola;
 pub mod harbour;
 mod houseboat;
@@ -383,7 +384,7 @@ pub fn kit_heights() -> &'static [Option<KitHeights>] {
             .map(|v| {
                 let Some(kit) = kits::kit(&v.type_id) else {
                     return submarine::heights(&v.type_id, &v.hull)
-                        .or_else(|| Some(craft::craft(&v.type_id, &v.hull)?.heights));
+                        .or_else(|| Some(fleet::craft(&v.type_id, &v.hull)?.heights));
                 };
                 let (top_m, top_x_m) = meshes::tallest(&kit, &v.hull);
                 Some(KitHeights {
@@ -519,7 +520,7 @@ fn craft_assets(
     paint: &Handle<StandardMaterial>,
     finishes: &[Handle<StandardMaterial>],
 ) -> Option<KitAssets> {
-    let craft = craft::craft(&v.type_id, &v.hull)?;
+    let craft = fleet::craft(&v.type_id, &v.hull)?;
     let look = |finish| {
         let k = craft::Finish::ALL.iter().position(|f| *f == finish);
         finishes[k.expect("every finish is listed")].clone()
@@ -1444,7 +1445,7 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: R
             };
             if !furled {
                 let v = &shipped_vessels()[index];
-                let size = match craft::is_craft(&v.type_id) {
+                let size = match fleet::is_craft(&v.type_id) {
                     true if v.hull.length_m < 40.0 => 0.16,
                     true => 0.4,
                     false => 1.0,

@@ -23,7 +23,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 /// From this year (CE) a city's size is the world table's.
-pub const WORLD_FROM_CE: f64 = 1950.0;
+pub const WORLD_FROM_CE: YearCe = YearCe(1950.0);
 /// A survey record this near a sized city is of the same city if they share a name.
 pub const SAME_CITY_KM: f64 = 25.0;
 
@@ -190,7 +190,7 @@ impl CityNames {
     /// The cities to name in `year`, biggest first and those of unknown size last. Without
     /// `detail` the survey's towns of unknown size are left out.
     pub fn at(&self, map: &GlobeBorders, year: YearCe, detail: bool) -> Vec<NamedCity> {
-        let mut sized = if year.0 < WORLD_FROM_CE {
+        let mut sized = if year < WORLD_FROM_CE {
             self.recorded_in(year)
         } else {
             self.world_in(year)

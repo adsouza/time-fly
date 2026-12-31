@@ -59,8 +59,8 @@ pub struct Site {
     pub id: String,
     pub class: BalloonClass,
     /// The first and last calendar years they flew.
-    from: i32,
-    until: i32,
+    from: CalendarYear,
+    until: CalendarYear,
     /// How many are up at once.
     count: u32,
     /// The middle of the ground they fly over (latitude and longitude, degrees).
@@ -280,7 +280,7 @@ mod tests {
         let ids: HashSet<_> = shipped().iter().map(|s| &s.id).collect();
         assert_eq!(ids.len(), shipped().len());
         for site in shipped() {
-            let first = if site.class.is_gas() { 1845 } else { 1960 };
+            let first = CalendarYear(if site.class.is_gas() { 1845 } else { 1960 });
             assert!((first..=site.until).contains(&site.from), "{}", site.id);
             assert!(site.low_m >= 40. && site.high_m >= site.low_m + 150.);
             let seen = StopCatalog::shipped()
@@ -319,7 +319,8 @@ mod tests {
     fn balloons_of_a_site_never_touch() {
         for site in shipped() {
             let [lat, lon] = site.home;
-            let fleet = at(lat, lon, site.from.max(site.until.min(2026)));
+            let year = site.from.max(site.until.min(CalendarYear::PRESENT));
+            let fleet = at(lat, lon, year.get());
             let mine: Vec<_> = fleet.iter().filter(|b| b.site.id == site.id).collect();
             assert_eq!(mine.len(), site.count as usize);
             let lap = TAU * site.loop_m / DRIFT_MPS;

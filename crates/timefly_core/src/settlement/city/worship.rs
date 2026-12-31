@@ -10,7 +10,7 @@ use crate::settlement::sites::seed_unit_at;
 
 /// First calendar year CE that modern/recent-past generated cities and towns place
 /// regional worship landmarks through this module.
-pub const WORSHIP_FROM_CE: f64 = 1700.0;
+pub const WORSHIP_FROM_CE: YearCe = YearCe(1700.0);
 
 /// Seed stream for choosing a place of worship's faith.
 const STREAM_FAITH: u32 = 90;

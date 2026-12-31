@@ -142,7 +142,7 @@ pub(super) fn draw_company(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ships::craft::craft;
+    use crate::ships::fleet::craft;
     use timefly_core::maritime::shipped_table;
 
     fn corners(mesh: &Mesh) -> Vec<Vec3> {

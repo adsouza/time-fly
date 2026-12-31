@@ -1,7 +1,7 @@
 //! Worldwide settlement points and dated, mapped extents from OpenHistoricalMap.
 use super::city::ModernCity;
 use super::documented::DocumentedSite;
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::latlon_to_geo;
 use std::io::Read;
 
@@ -15,8 +15,8 @@ pub(super) struct DatedFootprint {
     pub half: u32,
     /// Built cells, row by row as [`ModernCity::cells`], one bit each.
     built: Vec<u64>,
-    pub start: f64,
-    pub end: f64,
+    pub start: YearCe,
+    pub end: YearCe,
     pub id: u64,
 }
 
@@ -83,8 +83,8 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
                 cell_m,
                 half,
                 built,
-                start,
-                end,
+                start: YearCe(start),
+                end: YearCe(end),
                 id,
             });
         } else {

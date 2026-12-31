@@ -483,7 +483,7 @@ fn screen(m: &mut Maker, [x, y, z]: [f32; 3], deep: f32) {
 }
 
 /// When Pear's computers are sold, and how much room (m) one takes with its sign.
-pub(crate) const PEAR_YEARS: Range<f64> = 1984.0..FLAT_FROM_CE;
+pub(crate) const PEAR_YEARS: Range<YearCe> = YearCe(1984.0)..FLAT_FROM_CE;
 pub(crate) const PEAR_M: f32 = 1.0;
 
 /// A Pear on a shelf `y` up: a flat case with the screen on it, its keys and mouse before it, and

@@ -17,7 +17,7 @@ pub enum Gates {
 
 /// The first of them stood in Paris in 1998, and the older lines had theirs by 2018: none did at
 /// the game's stops before the present.
-const SINCE: i32 = 2018;
+const SINCE: CalendarYear = CalendarYear(2018);
 
 /// Where Shanghai's second line began, whose platforms were built without them, and the last of
 /// its stations then.

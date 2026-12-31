@@ -41,15 +41,14 @@ pub const VILLAGE_FAMILY: &str = "pacific-villages";
 pub const COLONIAL_FAMILY: &str = "pacific-colonial";
 
 /// From 1900 (game years before present): corrugated iron on the villages' houses.
-pub const IRON_FROM: f64 = 126.0;
+pub const IRON_FROM: YearsBp = YearsBp(126.0);
 /// Before 1840 (game years before present): Aotearoa's sites are Māori kāinga.
-pub const AOTEAROA_SETTLEMENTS_FROM: f64 = 186.0;
+pub const AOTEAROA_SETTLEMENTS_FROM: YearsBp = YearsBp(186.0);
 
 /// The family of a site whose coverage row gives `row`, at `geo` and `age`, in `style`.
 pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp, style: Style) -> &'static str {
     let (lat, lon) = geo_to_latlon(geo);
-    let row = if row == TIMBER_FAMILY && in_aotearoa(lat, lon) && age.0 > AOTEAROA_SETTLEMENTS_FROM
-    {
+    let row = if row == TIMBER_FAMILY && in_aotearoa(lat, lon) && age > AOTEAROA_SETTLEMENTS_FROM {
         ISLANDS_FAMILY
     } else {
         row
@@ -58,7 +57,7 @@ pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp, style: Style) ->
         row
     } else if style == Style::Colonial {
         COLONIAL_FAMILY
-    } else if age.0 <= IRON_FROM {
+    } else if age <= IRON_FROM {
         VILLAGE_FAMILY
     } else {
         row
@@ -79,10 +78,10 @@ pub fn on_stilts(lat: f64, lon: f64) -> bool {
 /// The share of a village's houses under corrugated iron at `age`: none before 1900, then
 /// rising to 70% by 2026.
 pub fn iron_share(age: YearsBp) -> f64 {
-    if age.0 > IRON_FROM {
+    if age > IRON_FROM {
         return 0.0;
     }
-    (0.1 + 0.6 * (IRON_FROM - age.0) / IRON_FROM).clamp(0.0, 0.7)
+    (0.1 + 0.6 * (IRON_FROM.0 - age.0) / IRON_FROM.0).clamp(0.0, 0.7)
 }
 
 /// The smallest village with a church ([`VILLAGE_FAMILY`]) or a meeting house (before).

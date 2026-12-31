@@ -24,9 +24,9 @@ use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
 use std::{io::Read, sync::OnceLock};
 
 /// From this year (CE) the 1990 epoch stands; before it, the 1975 one.
-pub const MIDDLE_EPOCH_FROM_CE: f64 = 1983.0;
+pub const MIDDLE_EPOCH_FROM_CE: YearCe = YearCe(1983.0);
 /// From this year (CE) the 2020 epoch stands; before it, the 1990 one.
-pub const LATER_EPOCH_FROM_CE: f64 = 2005.0;
+pub const LATER_EPOCH_FROM_CE: YearCe = YearCe(2005.0);
 
 /// One city's baked modern footprint.
 #[derive(Clone, Debug, PartialEq)]

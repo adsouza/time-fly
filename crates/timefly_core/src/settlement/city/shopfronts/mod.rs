@@ -33,10 +33,10 @@ pub const ANCIENT_SHOP_END: usize = ANCIENT_SHOP_START + ANCIENT_SHOP_COUNT;
 const _: () = assert!(SHOPS.len() == SHOP_COUNT);
 
 /// First calendar year (CE) at which procedural urban commercial storefronts appear (3500 BCE).
-pub const SHOPFRONTS_FROM_CE: f64 = -3500.0;
+pub const SHOPFRONTS_FROM_CE: YearCe = YearCe(-3500.0);
 /// Boundary calendar year (CE) between the ancient/early-medieval shops and those with names of
 /// their own; when they were glazed depends on where they are ([`glazed_from`]).
-pub const MODERN_SHOPFRONTS_FROM_CE: f64 = 1200.0;
+pub const MODERN_SHOPFRONTS_FROM_CE: YearCe = YearCe(1200.0);
 
 /// Indices of the paired *Sole Mates* gag shops (always placed side by side).
 pub const SOLE_MATES_FISH: u16 = 0;
@@ -270,20 +270,20 @@ pub struct ShopEntry {
     pub name: &'static str,
     pub prop: ShopProp,
     pub badge: SignBadge,
-    pub from_ce: f64,
-    pub until_ce: f64,
+    pub from_ce: YearCe,
+    pub until_ce: YearCe,
     pub awning: Option<[u8; 3]>,
     pub sign_bg: [u8; 3],
     pub sign_fg: [u8; 3],
     pub regions: ShopRegions,
-    pub diaspora_from_ce: f64,
+    pub diaspora_from_ce: YearCe,
     pub diaspora_regions: ShopRegions,
 }
 
 impl ShopEntry {
     /// Expands this shop into additional `regions` starting in `from_ce` (after its home
     /// era/region rollout).
-    pub const fn with_diaspora(mut self, from_ce: f64, regions: ShopRegions) -> Self {
+    pub const fn with_diaspora(mut self, from_ce: YearCe, regions: ShopRegions) -> Self {
         self.diaspora_from_ce = from_ce;
         self.diaspora_regions = regions;
         self
@@ -292,7 +292,7 @@ impl ShopEntry {
 
 const INF: f64 = f64::INFINITY;
 /// The last year of the bookshops and toy shops: they belong to 1991 and before.
-const LAST_BOOKS_AND_TOYS_CE: f64 = 2005.0;
+const LAST_BOOKS_AND_TOYS_CE: YearCe = YearCe(2005.0);
 
 const fn shop_entry(
     name: &'static str,
@@ -307,13 +307,13 @@ const fn shop_entry(
         name,
         prop,
         badge,
-        from_ce,
-        until_ce,
+        from_ce: YearCe(from_ce),
+        until_ce: YearCe(until_ce),
         awning,
         sign_bg,
         sign_fg,
         regions: ShopRegions::GLOBAL,
-        diaspora_from_ce: INF,
+        diaspora_from_ce: YearCe(INF),
         diaspora_regions: ShopRegions::NONE,
     }
 }
@@ -333,13 +333,13 @@ const fn regional_shop_entry(
         name,
         prop,
         badge,
-        from_ce,
-        until_ce,
+        from_ce: YearCe(from_ce),
+        until_ce: YearCe(until_ce),
         awning,
         sign_bg,
         sign_fg,
         regions,
-        diaspora_from_ce: INF,
+        diaspora_from_ce: YearCe(INF),
         diaspora_regions: ShopRegions::NONE,
     }
 }
@@ -395,7 +395,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
         ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     )
-    .with_diaspora(1970.0, ShopRegions::GLOBAL),
+    .with_diaspora(YearCe(1970.0), ShopRegions::GLOBAL),
     regional_shop_entry(
         "Pho Real",
         ShopProp::NoodleBowl,
@@ -407,7 +407,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::SOUTHEAST_ASIA,
     )
     .with_diaspora(
-        1975.0,
+        YearCe(1975.0),
         ShopRegions::NORTH_AMERICA
             .or(ShopRegions::OCEANIA)
             .or(ShopRegions::FRANGISTAN),
@@ -423,7 +423,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::EAST_ASIA,
     )
     .with_diaspora(
-        1975.0,
+        YearCe(1975.0),
         ShopRegions::SOUTHEAST_ASIA
             .or(ShopRegions::NORTH_AMERICA)
             .or(ShopRegions::OCEANIA)
@@ -440,7 +440,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::EAST_ASIA,
     )
     .with_diaspora(
-        1975.0,
+        YearCe(1975.0),
         ShopRegions::SOUTHEAST_ASIA
             .or(ShopRegions::NORTH_AMERICA)
             .or(ShopRegions::OCEANIA),
@@ -456,7 +456,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     )
     .with_diaspora(
-        1910.0,
+        YearCe(1910.0),
         ShopRegions::NORTH_AMERICA
             .or(ShopRegions::OCEANIA)
             .or(ShopRegions::FRANGISTAN),
@@ -471,7 +471,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_GOLD,
         ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     )
-    .with_diaspora(1970.0, ShopRegions::GLOBAL),
+    .with_diaspora(YearCe(1970.0), ShopRegions::GLOBAL),
     // Bakeries (1200+)
     shop_entry(
         "Buns of Anarchy",
@@ -529,7 +529,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::SOUTH_ASIA.or(ShopRegions::MENA),
     )
     .with_diaspora(
-        1960.0,
+        YearCe(1960.0),
         ShopRegions::FRANGISTAN
             .or(ShopRegions::NORTH_AMERICA)
             .or(ShopRegions::OCEANIA),
@@ -716,7 +716,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_GOLD,
         ShopRegions::LATIN_AMERICA,
     )
-    .with_diaspora(1950.0, ShopRegions::NORTH_AMERICA),
+    .with_diaspora(YearCe(1950.0), ShopRegions::NORTH_AMERICA),
     regional_shop_entry(
         "The Pint of No Return",
         ShopProp::BeerTankard,
@@ -3142,7 +3142,10 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
         ShopRegions::FRANGISTAN.or(ShopRegions::LATIN_AMERICA),
     )
-    .with_diaspora(1920.0, ShopRegions::NORTH_AMERICA.or(ShopRegions::OCEANIA)),
+    .with_diaspora(
+        YearCe(1920.0),
+        ShopRegions::NORTH_AMERICA.or(ShopRegions::OCEANIA),
+    ),
     shop_entry(
         "In Crust We Trust",
         ShopProp::PizzaSlice,
@@ -3164,7 +3167,10 @@ pub const SHOPS: &[ShopEntry] = &[
             .or(ShopRegions::NORTH_AMERICA)
             .or(ShopRegions::LATIN_AMERICA),
     )
-    .with_diaspora(1965.0, ShopRegions::OCEANIA.or(ShopRegions::EAST_ASIA)),
+    .with_diaspora(
+        YearCe(1965.0),
+        ShopRegions::OCEANIA.or(ShopRegions::EAST_ASIA),
+    ),
     regional_shop_entry(
         "Toss & Turn Salad Bar",
         ShopProp::SaladBowl,
@@ -3240,7 +3246,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::MENA,
     )
     .with_diaspora(
-        1970.0,
+        YearCe(1970.0),
         ShopRegions::FRANGISTAN
             .or(ShopRegions::NORTH_AMERICA)
             .or(ShopRegions::OCEANIA),
@@ -3255,7 +3261,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
         ShopRegions::MENA.or(ShopRegions::EURASIA),
     )
-    .with_diaspora(1960.0, ShopRegions::FRANGISTAN),
+    .with_diaspora(YearCe(1960.0), ShopRegions::FRANGISTAN),
     regional_shop_entry(
         "Tacos al Pastor",
         ShopProp::TacoSign,
@@ -3277,7 +3283,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::LATIN_AMERICA,
     )
     .with_diaspora(
-        1960.0,
+        YearCe(1960.0),
         ShopRegions::NORTH_AMERICA.or(ShopRegions::FRANGISTAN),
     ),
     regional_shop_entry(
@@ -3364,7 +3370,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::SOUTH_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     )
     .with_diaspora(
-        1970.0,
+        YearCe(1970.0),
         ShopRegions::NORTH_AMERICA
             .or(ShopRegions::FRANGISTAN)
             .or(ShopRegions::OCEANIA),
@@ -3405,7 +3411,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
         ShopRegions::FRANGISTAN.or(ShopRegions::LATIN_AMERICA),
     )
-    .with_diaspora(1975.0, ShopRegions::NORTH_AMERICA),
+    .with_diaspora(YearCe(1975.0), ShopRegions::NORTH_AMERICA),
     regional_shop_entry(
         "All-Night Chrome Diner",
         ShopProp::ChefCloche,
@@ -3427,7 +3433,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::FRANGISTAN,
     )
     .with_diaspora(
-        1970.0,
+        YearCe(1970.0),
         ShopRegions::NORTH_AMERICA
             .or(ShopRegions::EAST_ASIA)
             .or(ShopRegions::OCEANIA),
@@ -3477,7 +3483,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
         ShopRegions::FRANGISTAN.or(ShopRegions::OCEANIA),
     )
-    .with_diaspora(1920.0, ShopRegions::NORTH_AMERICA),
+    .with_diaspora(YearCe(1920.0), ShopRegions::NORTH_AMERICA),
     regional_shop_entry(
         "Dim Sum Tea House",
         ShopProp::DimSumBasket,
@@ -3489,7 +3495,7 @@ pub const SHOPS: &[ShopEntry] = &[
         ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     )
     .with_diaspora(
-        1950.0,
+        YearCe(1950.0),
         ShopRegions::NORTH_AMERICA
             .or(ShopRegions::OCEANIA)
             .or(ShopRegions::FRANGISTAN),
@@ -3504,7 +3510,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_GOLD,
         ShopRegions::LATIN_AMERICA,
     )
-    .with_diaspora(1975.0, ShopRegions::NORTH_AMERICA),
+    .with_diaspora(YearCe(1975.0), ShopRegions::NORTH_AMERICA),
     regional_shop_entry(
         "Jollof & Suya Kitchen",
         ShopProp::KebabSpit,
@@ -3522,7 +3528,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Moby Thick Books",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1851.0, LAST_BOOKS_AND_TOYS_CE),
+        (1851.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([42, 66, 92]),
         [28, 44, 66],
         [238, 230, 208],
@@ -3531,7 +3537,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Paige Turner & Sons",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1700.0, LAST_BOOKS_AND_TOYS_CE),
+        (1700.0, LAST_BOOKS_AND_TOYS_CE.0),
         None,
         [38, 58, 44],
         [222, 190, 112],
@@ -3540,7 +3546,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Crime & Punctuation",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1866.0, LAST_BOOKS_AND_TOYS_CE),
+        (1866.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([112, 32, 34]),
         [30, 28, 30],
         [232, 214, 186],
@@ -3549,7 +3555,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Quill & Quarto",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1480.0, LAST_BOOKS_AND_TOYS_CE),
+        (1480.0, LAST_BOOKS_AND_TOYS_CE.0),
         None,
         [86, 52, 34],
         [236, 220, 180],
@@ -3559,7 +3565,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "The Dog-Eared Page",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1850.0, LAST_BOOKS_AND_TOYS_CE),
+        (1850.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([176, 132, 70]),
         [92, 58, 38],
         [244, 232, 206],
@@ -3568,7 +3574,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "The Novel Idea",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1740.0, LAST_BOOKS_AND_TOYS_CE),
+        (1740.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([58, 92, 84]),
         [36, 74, 70],
         [240, 230, 200],
@@ -3577,7 +3583,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "1001 Nights, No Returns",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1700.0, LAST_BOOKS_AND_TOYS_CE),
+        (1700.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([34, 62, 112]),
         [26, 42, 86],
         [232, 196, 104],
@@ -3587,7 +3593,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Journey to the Best Books",
         ShopProp::OpenBook,
         SignBadge::None,
-        (1600.0, LAST_BOOKS_AND_TOYS_CE),
+        (1600.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([150, 38, 32]),
         [120, 28, 26],
         [240, 212, 132],
@@ -3597,7 +3603,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Hobby Horsing Around",
         ShopProp::RockingHorse,
         SignBadge::None,
-        (1760.0, LAST_BOOKS_AND_TOYS_CE),
+        (1760.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([182, 54, 46]),
         [154, 40, 38],
         [250, 236, 204],
@@ -3606,7 +3612,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "The Spinning Top Shop",
         ShopProp::SpinningTop,
         SignBadge::None,
-        (1500.0, LAST_BOOKS_AND_TOYS_CE),
+        (1500.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([60, 120, 132]),
         [36, 92, 104],
         [250, 232, 176],
@@ -3615,7 +3621,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Tin Soldiers of Fortune",
         ShopProp::TinSoldier,
         SignBadge::None,
-        (1775.0, LAST_BOOKS_AND_TOYS_CE),
+        (1775.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([40, 58, 110]),
         [32, 46, 92],
         [240, 214, 130],
@@ -3624,7 +3630,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Wind-Up Merchants",
         ShopProp::ToyBlocks,
         SignBadge::None,
-        (1870.0, LAST_BOOKS_AND_TOYS_CE),
+        (1870.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([210, 160, 60]),
         [58, 92, 62],
         [252, 236, 190],
@@ -3633,7 +3639,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Bear Necessities",
         ShopProp::TeddyBear,
         SignBadge::Bear,
-        (1903.0, LAST_BOOKS_AND_TOYS_CE),
+        (1903.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([150, 98, 56]),
         [108, 66, 38],
         [252, 234, 200],
@@ -3642,7 +3648,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Yo-Yo Ma & Pa's",
         ShopProp::ToyBlocks,
         SignBadge::None,
-        (1929.0, LAST_BOOKS_AND_TOYS_CE),
+        (1929.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([214, 72, 54]),
         [238, 196, 66],
         [126, 30, 36],
@@ -3651,7 +3657,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Toys Were Us",
         ShopProp::ToyBlocks,
         SignBadge::None,
-        (1957.0, LAST_BOOKS_AND_TOYS_CE),
+        (1957.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([230, 120, 40]),
         [250, 246, 236],
         [42, 92, 176],
@@ -3660,7 +3666,7 @@ pub const SHOPS: &[ShopEntry] = &[
         "Slinky Business",
         ShopProp::ToyBlocks,
         SignBadge::None,
-        (1945.0, LAST_BOOKS_AND_TOYS_CE),
+        (1945.0, LAST_BOOKS_AND_TOYS_CE.0),
         Some([120, 72, 150]),
         [84, 46, 118],
         [252, 226, 120],

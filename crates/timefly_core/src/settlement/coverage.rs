@@ -48,10 +48,10 @@ pub enum EraBand {
 }
 
 /// Game ages (years before 2026 CE) of the fixed band edges.
-const BCE_4000: f64 = 6025.0;
-const BCE_1000: f64 = 3025.0;
-const CE_500: f64 = 1526.0;
-const CE_1500: f64 = 526.0;
+const BCE_4000: YearsBp = YearsBp(6025.0);
+const BCE_1000: YearsBp = YearsBp(3025.0);
+const CE_500: YearsBp = YearsBp(1526.0);
+const CE_1500: YearsBp = YearsBp(526.0);
 
 impl EraBand {
     /// Every band, oldest first.
@@ -68,10 +68,9 @@ impl EraBand {
     /// farming until it (and until 4000 BCE), early farming from it to 4000 BCE, then the
     /// fixed bands, which hold any foraging after 4000 BCE too.
     pub fn at(age: YearsBp, first_farming: Option<YearsBp>) -> EraBand {
-        let age = age.0;
         if age > BCE_4000 {
             return match first_farming {
-                Some(f) if age <= f.0 => EraBand::EarlyFarming,
+                Some(f) if age <= f => EraBand::EarlyFarming,
                 _ => EraBand::BeforeFarming,
             };
         }
@@ -104,12 +103,12 @@ impl EraBand {
     pub fn ages(self, first_farming: Option<YearsBp>) -> Option<(f64, f64)> {
         let farming = first_farming.map(|f| f.0);
         match self {
-            EraBand::BeforeFarming => Some((f64::INFINITY, farming.unwrap_or(0.0).max(BCE_4000))),
-            EraBand::EarlyFarming => farming.filter(|&f| f > BCE_4000).map(|f| (f, BCE_4000)),
-            EraBand::Bce4000 => Some((BCE_4000, BCE_1000)),
-            EraBand::Bce1000 => Some((BCE_1000, CE_500)),
-            EraBand::Ce500 => Some((CE_500, CE_1500)),
-            EraBand::Ce1500 => Some((CE_1500, 0.0)),
+            EraBand::BeforeFarming => Some((f64::INFINITY, farming.unwrap_or(0.0).max(BCE_4000.0))),
+            EraBand::EarlyFarming => farming.filter(|&f| f > BCE_4000.0).map(|f| (f, BCE_4000.0)),
+            EraBand::Bce4000 => Some((BCE_4000.0, BCE_1000.0)),
+            EraBand::Bce1000 => Some((BCE_1000.0, CE_500.0)),
+            EraBand::Ce500 => Some((CE_500.0, CE_1500.0)),
+            EraBand::Ce1500 => Some((CE_1500.0, 0.0)),
         }
     }
 }
@@ -408,8 +407,8 @@ fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'sta
     }
     if tier == Tier::Camp {
         let row = row_family(geo, age);
-        if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {
-            return if age.0 <= super::styles::METRO_FROM {
+        if MODERN_VILLAGE_ROWS.contains(&row) && age <= MODERN_VILLAGES_FROM {
+            return if age <= super::styles::METRO_FROM {
                 "metro"
             } else {
                 "modern"
@@ -461,8 +460,8 @@ fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'sta
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }
-    if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {
-        return if age.0 <= super::styles::METRO_FROM {
+    if MODERN_VILLAGE_ROWS.contains(&row) && age <= MODERN_VILLAGES_FROM {
+        return if age <= super::styles::METRO_FROM {
             "metro"
         } else {
             "modern"
@@ -624,7 +623,7 @@ fn place_family(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
 /// [`METRO_FROM`](super::styles::METRO_FROM) the present-day family's suburban houses in their
 /// gardens (owner's Natick bug shot, 2026-12-06: present-day Massachusetts drawn as thatched
 /// cottages of wattle and daub).
-pub const MODERN_VILLAGES_FROM: f64 = 76.0;
+pub const MODERN_VILLAGES_FROM: YearsBp = YearsBp(76.0);
 
 /// The rows whose villages build modern houses from [`MODERN_VILLAGES_FROM`]: Europe, North
 /// America, Australia, southern Chile and northern Eurasia, where houses of brick and frame

@@ -81,8 +81,8 @@ const STOPS: [i32; 4] = [1929, 1950, 1991, 2026];
 /// The year each stop's rows give way to the next stop's at a site that has both: the
 /// midpoint, the later stop on a tie. A site with no 1950 row hands its 1929 rows straight to
 /// its 1991 rows at the 1929–1991 midpoint, 1960.
-const HANDOVER: [i32; 3] = [1940, 1971, 2009];
-const HANDOVER_1929_1991: i32 = 1960;
+const HANDOVER: [CalendarYear; 3] = [CalendarYear(1940), CalendarYear(1971), CalendarYear(2009)];
+const HANDOVER_1929_1991: CalendarYear = CalendarYear(1960);
 /// Within this distance (degrees of latitude, about 5 km) a 1929 field and a later one are
 /// the same site, the later one its successor.
 const SAME_SITE: f64 = 0.045;
@@ -137,7 +137,9 @@ fn windows() -> &'static [Window] {
         for (i, r) in rows.iter().enumerate() {
             stops[site[i]][STOPS.iter().position(|&s| s == r.0).expect("a stop")] = true;
         }
-        let year = |table: &HashMap<String, (i32, String)>, key: &str| table.get(key).map(|v| v.0);
+        let year = |table: &HashMap<String, (i32, String)>, key: &str| {
+            table.get(key).map(|v| CalendarYear(v.0))
+        };
         rows.iter()
             .enumerate()
             .map(|(i, r)| {
@@ -154,17 +156,19 @@ fn windows() -> &'static [Window] {
                         } else {
                             year(&years.closed, key)
                                 .unwrap_or(HANDOVER_1929_1991 - 1)
-                                .min(1990)
+                                .min(CalendarYear(1990))
                         },
                     ),
                     1950 => (
                         if y1929 {
                             HANDOVER[0]
                         } else {
-                            opened().map_or(HANDOVER[0], |y| y.clamp(1930, 1950))
+                            opened().map_or(HANDOVER[0], |y| {
+                                y.clamp(CalendarYear(1930), CalendarYear(1950))
+                            })
                         },
                         match year(&years.closed, key) {
-                            Some(y) if !y1991 => y.clamp(1950, 1990),
+                            Some(y) if !y1991 => y.clamp(CalendarYear(1950), CalendarYear(1990)),
                             _ => HANDOVER[1] - 1,
                         },
                     ),
@@ -174,28 +178,32 @@ fn windows() -> &'static [Window] {
                         } else if y1929 {
                             HANDOVER_1929_1991
                         } else {
-                            opened().map_or(HANDOVER_1929_1991, |y| y.clamp(1930, 1991))
+                            opened().map_or(HANDOVER_1929_1991, |y| {
+                                y.clamp(CalendarYear(1930), CalendarYear(1991))
+                            })
                         },
                         if y2026 {
                             HANDOVER[2] - 1
                         } else {
-                            year(&years.closed, key)
-                                .map_or(HANDOVER[2] - 1, |y| y.clamp(1991, 2025))
+                            year(&years.closed, key).map_or(HANDOVER[2] - 1, |y| {
+                                y.clamp(CalendarYear(1991), CalendarYear(2025))
+                            })
                         },
                     ),
                     _ => (
                         if y1929 || y1950 || y1991 {
                             HANDOVER[2]
                         } else {
-                            year(&years.opened_after_1991, key)
-                                .map_or(HANDOVER[2], |y| y.clamp(1992, 2026))
+                            year(&years.opened_after_1991, key).map_or(HANDOVER[2], |y| {
+                                y.clamp(CalendarYear(1992), CalendarYear(2026))
+                            })
                         },
-                        i32::MAX,
+                        CalendarYear(i32::MAX),
                     ),
                 };
                 Window {
-                    from: CalendarYear(from),
-                    until: CalendarYear(until),
+                    from,
+                    until,
                     site: site[i],
                 }
             })
@@ -235,7 +243,7 @@ const SLUMP: [(i32, f64); 5] = [
     (2024, 0.95),
 ];
 /// No airline flew before 1919.
-const FIRST_AIRLINES: i32 = 1919;
+const FIRST_AIRLINES: CalendarYear = CalendarYear(1919);
 fn traffic(year: CalendarYear) -> f64 {
     let year = year.get();
     let i = TRAFFIC.partition_point(|t| t.0 < year);

@@ -1,6 +1,7 @@
 //! Dated yards, excavations and piers follow the terrain within each streamed tile.
 use crate::prelude::*;
 use std::{collections::HashMap, sync::Arc};
+use timefly_core::deep_time::YearCe;
 use timefly_core::maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore};
 use timefly_core::settlement::Building;
 use timefly_core::settlement::architecture::Design;
@@ -20,7 +21,7 @@ use crate::tiles::{Band, SettlementSource, SettlementTileKey};
 use timefly_geom::Builder;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
-pub const FACTORY_FROM_CE: f64 = 1800.;
+pub const FACTORY_FROM_CE: YearCe = YearCe(1800.);
 
 /// Mapped land at pier entrances that can be lost to the coarse terrain mesh.
 pub const PIER_SHORE: u8 = 18;

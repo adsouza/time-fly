@@ -2,10 +2,11 @@
 //! and Fustat/Old Cairo), "City of a Thousand Minarets" mosque density, and Khedivial Downtown
 //! modernization boundaries.
 
+use crate::deep_time::YearCe;
 /// First calendar year CE of Fatimid al-Qahira's dense mosque skyline.
-pub const THOUSAND_MINARETS_FROM_CE: f64 = 970.0;
+pub const THOUSAND_MINARETS_FROM_CE: YearCe = YearCe(970.0);
 /// First calendar year CE of Khedive Ismail's Haussmannian Downtown Cairo west of the Khalij.
-pub const KHEDIVIAL_DOWNTOWN_FROM_CE: f64 = 1870.0;
+pub const KHEDIVIAL_DOWNTOWN_FROM_CE: YearCe = YearCe(1870.0);
 /// Probability that an eligible Historic Cairo district hosts a neighbourhood mosque.
 pub const CAIRO_MOSQUE_SHARE: f64 = 0.62;
 

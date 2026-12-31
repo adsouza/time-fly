@@ -2,14 +2,15 @@
 //! Turkish Town (Anfushi / Terbana / Abu al-Abbas al-Mursi isthmus quarter), and the 19th-century
 //! Belle Époque Eastern Harbour Corniche / Mansheya / Ramleh downtown.
 
+use crate::deep_time::YearCe;
 /// Foundation of Alexandria by Alexander the Great.
-pub const HELLENISTIC_ROMAN_FROM_CE: f64 = -331.0;
+pub const HELLENISTIC_ROMAN_FROM_CE: YearCe = YearCe(-331.0);
 /// Roman annexation of Egypt under Augustus (30 BCE).
-pub const ROMAN_FROM_CE: f64 = -30.0;
+pub const ROMAN_FROM_CE: YearCe = YearCe(-30.0);
 /// End of Byzantine rule in Alexandria (641 CE).
-pub const HELLENISTIC_ROMAN_UNTIL_CE: f64 = 641.0;
+pub const HELLENISTIC_ROMAN_UNTIL_CE: YearCe = YearCe(641.0);
 /// First calendar year CE of the Europeanized Corniche / Mansheya / Ramleh downtown.
-pub const CORNICHE_BELLE_EPOQUE_FROM_CE: f64 = 1860.0;
+pub const CORNICHE_BELLE_EPOQUE_FROM_CE: YearCe = YearCe(1860.0);
 
 const ALEXANDRIA_ANCIENT_CENTRE: (f64, f64) = (31.1980, 29.9050);
 const ALEXANDRIA_ANCIENT_KM: f64 = 3.5;

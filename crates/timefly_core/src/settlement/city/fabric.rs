@@ -75,9 +75,9 @@ pub const SUBURB_MAX_PER_HA: f32 = 105.0;
 /// the Present does (Atlanta's Sandy Springs drew almost no houses at 1991, 2026-12-16). From
 /// 1955, so the 1950 stop draws the compact pre-war city (Berlin-Mitte round the Reichstag drew
 /// detached houses on lawns at 1950, owner 2026-12-17).
-pub const GARDEN_SUBURBS_FROM_CE: f64 = 1955.0;
+pub const GARDEN_SUBURBS_FROM_CE: YearCe = YearCe(1955.0);
 /// The years whose cities have post-war outskirts, garden suburbs or not.
-const SUBURBAN_YEARS: std::ops::Range<f64> = GARDEN_SUBURBS_FROM_CE..2027.0;
+const SUBURBAN_YEARS: std::ops::Range<YearCe> = GARDEN_SUBURBS_FROM_CE..YearCe(2027.0);
 /// Whether a city in `style` at `per_ha` people a built hectare in calendar `year` has garden
 /// suburbs: a thin post-war Metro, Modern or Grid city ([`GARDEN_SUBURBS_FROM_CE`],
 /// [`SUBURB_MAX_PER_HA`]). Its districts away from the core are laid as them
@@ -186,18 +186,18 @@ const TOWN_KEEP: [f64; 2] = [0.32, 0.68];
 /// The first year a Modern, Metro or Grid city's central districts lay a paved square
 /// ([`District::play`] [`super::playgrounds::Era::Plaza`]): the civic squares of the
 /// late-19th-century and 20th-century town.
-pub const SQUARES_FROM_CE: f64 = 1880.0;
+pub const SQUARES_FROM_CE: YearCe = YearCe(1880.0);
 /// The share of central districts (coreness at least [`SQUARE_CORE`]) with a square.
 pub const SQUARE_SHARE: f64 = 0.3;
 pub const SQUARE_CORE: u8 = 192;
 /// The first year a Modern, Metro or Grid city's districts lay a hospital ([`District::hospital`]).
-pub const HOSPITALS_FROM_CE: f64 = 1880.0;
+pub const HOSPITALS_FROM_CE: YearCe = YearCe(1880.0);
 /// The share of a city's districts with a hospital: about one in twenty-five, a hospital for
 /// each six square kilometres or so.
 pub const HOSPITAL_SHARE: f64 = 0.04;
 /// Until then a hospital is the pavilion plan's brick wards round a lawn court
 /// ([`Design::WardHospital`]); from then the pale block of wards ([`Design::Hospital`]).
-pub const WARD_HOSPITALS_UNTIL_CE: f64 = 1960.0;
+pub const WARD_HOSPITALS_UNTIL_CE: YearCe = YearCe(1960.0);
 /// A hospital's footprint: at least, and at most (m), its block less a margin round it.
 const HOSPITAL_MIN_M: [f64; 2] = [44.0, 34.0];
 const HOSPITAL_MAX_M: [f64; 2] = [96.0, 72.0];
@@ -208,7 +208,7 @@ const SQUARE_MIN_M: f64 = 24.0;
 /// worship (church, mosque, temple or synagogue).
 pub const WORSHIP_SHARE: f64 = 0.24;
 /// The first year a Modern, Metro or Grid city lays fire and police stations.
-pub const STATIONS_FROM_CE: f64 = 1855.0;
+pub const STATIONS_FROM_CE: YearCe = YearCe(1855.0);
 /// The shares of districts from [`STATIONS_FROM_CE`] that lay a fire or police station.
 pub const FIRE_STATION_SHARE: f64 = 0.06;
 pub const POLICE_STATION_SHARE: f64 = 0.04;
@@ -377,8 +377,8 @@ pub enum Surface {
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's
 /// Westminster Paving Act), and setts to macadam.
-pub const SETTS_FROM_CE: f64 = 1762.0;
-pub const MACADAM_FROM_CE: f64 = 1880.0;
+pub const SETTS_FROM_CE: YearCe = YearCe(1762.0);
+pub const MACADAM_FROM_CE: YearCe = YearCe(1880.0);
 
 /// The surfaces of a city of `style`'s main streets and lanes in calendar `year`.
 pub fn surfaces(style: Style, year: YearCe) -> (Surface, Surface) {
@@ -823,7 +823,7 @@ fn port_district(
 }
 
 /// The last count of a city's people before its garden suburbs ([`GARDEN_SUBURBS_FROM_CE`]).
-const BEFORE_SUBURBS_CE: f64 = 1950.0;
+const BEFORE_SUBURBS_CE: YearCe = YearCe(1950.0);
 /// How near (km) its recorded city's point a footprint of the same name stands.
 const SAME_CITY_KM: f64 = 20.0;
 
@@ -876,7 +876,7 @@ fn find_before_suburbs(
         .iter()
         .filter(|c| c.name == fp.name && c.centre.0.dot(point) > near)
         // A city that moved has a record for each of its centres; only the last has this year.
-        .find_map(|c| c.people_in(YearCe(BEFORE_SUBURBS_CE)));
+        .find_map(|c| c.people_in(BEFORE_SUBURBS_CE));
     people.map_or_else(BTreeSet::new, |people| {
         nearest_holding(fp, districts, people)
     })

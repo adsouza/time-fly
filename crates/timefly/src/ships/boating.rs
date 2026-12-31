@@ -42,8 +42,8 @@ use timefly_core::work::Checkpoint;
 use super::harbour::Moored;
 use super::{
     BoatPose, Rig, ShipAssets, ShipStroke, Ships, Smoke, TRACE_BUDGET, WHEEL_RATE, craft,
-    cruise_pier, double_ender, dropped, fit_slides, inside, kit_heights, landing, over_water,
-    range_to, spawn_hull, spawn_wake, steamboat, wake_placement, wake_size,
+    cruise_pier, double_ender, dropped, fit_slides, fleet, inside, kit_heights, landing,
+    over_water, range_to, spawn_hull, spawn_wake, steamboat, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -238,7 +238,7 @@ pub async fn traffic_in(spec: RegionSpec, checkpoint: &mut impl Checkpoint) -> V
         let sailing: Vec<(usize, &Vessel, bool)> = shipped_vessels()
             .iter()
             .enumerate()
-            .filter(|(_, v)| here && v.in_era(spec.snapshot) && craft::is_craft(&v.type_id))
+            .filter(|(_, v)| here && v.in_era(spec.snapshot) && fleet::is_craft(&v.type_id))
             .filter_map(|(k, v)| match &v.water {
                 Water::Boating {
                     place: its,
@@ -478,7 +478,7 @@ pub fn stream_boating(
                 let seed = slot_seed(&v.id, (r as u32) << 8 | turn);
                 let rig = Rig::Set(seed);
                 let root = spawn_hull(&mut commands, &assets, one.vessel, rig);
-                let wake = craft::is_motor(&v.type_id)
+                let wake = fleet::is_motor(&v.type_id)
                     .then(|| spawn_wake(&mut commands, assets.wake.clone(), &assets));
                 commands.entity(root).insert((
                     OnRound {
@@ -560,7 +560,7 @@ fn voice(v: &Vessel) -> crate::audio::Voice {
     let ship = double_ender::is_double_ended(&v.type_id) || steamboat::is_steamboat(&v.type_id);
     Voice::of(if ship {
         Cue::ShipEngine
-    } else if craft::is_motor(&v.type_id) {
+    } else if fleet::is_motor(&v.type_id) {
         Cue::BoatMotor
     } else {
         Cue::Oars
@@ -764,7 +764,7 @@ pub fn pose_boating(
         let v = &shipped_vessels()[shown.vessel];
         // Each to its own beat.
         let beat = elapsed as f32 + (boat.seed % 997) as f32 * 0.01;
-        let rowed = !craft::is_motor(&v.type_id);
+        let rowed = !fleet::is_motor(&v.type_id);
         let swing = if rowed {
             YAW_RAD * (beat * std::f32::consts::TAU / craft::STROKE_S).sin()
         } else {

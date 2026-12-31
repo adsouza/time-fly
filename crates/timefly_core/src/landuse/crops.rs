@@ -5,7 +5,7 @@
 
 use super::orchards::{FRUIT, packed};
 use super::parcels::unit_hash;
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::ranges::{Area, any};
 use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
@@ -139,7 +139,7 @@ const RAPESEED_SHARES: [f32; 2] = [0.28, 0.12];
 /// share of them, and what weedkillers have left of it since [`WEEDKILLERS_FROM`].
 const POPPY_FROM: f32 = 0.88;
 const POPPY_SHARES: [f32; 2] = [0.1, 0.04];
-const WEEDKILLERS_FROM: f64 = 1950.0;
+const WEEDKILLERS_FROM: YearCe = YearCe(1950.0);
 
 /// How far apart (m) the rows of lavender stand: every second row of a field.
 pub const LAVENDER_ROW_M: f64 = 1.6;
@@ -152,7 +152,7 @@ const SEED_TULIP: u32 = 0x7a11b5;
 
 /// The contact table speaks from this year on: every American field before it is its own
 /// people's.
-const CONTACT_FROM: f64 = 1500.0;
+const CONTACT_FROM: YearCe = YearCe(1500.0);
 
 /// The colour (0 to [`TULIP_COLOURS`]) of the band of tulips `v` m across the rows of the field
 /// of this `key`: `tulip_colour` in `terrain.wesl`.

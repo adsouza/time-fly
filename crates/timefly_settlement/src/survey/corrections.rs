@@ -60,7 +60,7 @@ pub(super) fn old_paris_m(row: &Row) -> Option<f32> {
 /// know no year, which stood 730 of today's buildings, most of them on Staten Island and one of
 /// them 65 m tall, there since Roman times.
 pub(super) fn misdated(layer: Layer, row: &Row, year: YearCe) -> bool {
-    const REGISTER_UNKNOWN_CE: f64 = 1005.;
+    const REGISTER_UNKNOWN_CE: YearCe = YearCe(1005.);
     const FIRST_CHURCH_BOSTON: u64 = 281_475_021_376_094;
     /// Dated to the first years BCE or CE by more than a bare 0: remains at Cartagena, and a
     /// monument in Slovakia.

@@ -42,7 +42,7 @@ pub const PAIR_M: f64 = 44.0;
 pub const MAX_TOWERS: u8 = 3;
 /// The year a light of 1911 that nothing maps today is taken to have gone: an assumption, midway
 /// through the decades when the small harbours closed and buoys and unmanned lights took over.
-pub const LOST_BY: i32 = 1960;
+pub const LOST_BY: CalendarYear = CalendarYear(1960);
 /// How far (m) from a station a tower mapped today is still the station's own.
 const TOWER_REACH_M: f64 = 200.0;
 /// The same for a light vessel, which has been laid afresh as its shoal moved.
@@ -372,12 +372,7 @@ pub fn entry(r: &Row, left: u8, sources: &[String]) -> Entry {
             State::Altered
         };
         let at = last.map_or(Benchmark::List1911, |k| Benchmark::ALL[k]);
-        stages.push(stage(
-            CalendarYear(LOST_BY),
-            state,
-            params(at, left),
-            "after 1911",
-        ));
+        stages.push(stage(LOST_BY, state, params(at, left), "after 1911"));
     }
     let towers = r.lights.iter().copied().max().unwrap_or(1).min(MAX_TOWERS);
     Entry {
