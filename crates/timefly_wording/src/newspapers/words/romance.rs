@@ -16,6 +16,10 @@ pub(super) const SPAIN: Press = Press {
         (1960, "Cenan a las seis: eran turistas"),       // They dined at six: they were tourists
         (0, "El fantasma del castillo pide que llamen antes"), // Castle ghost asks people to knock first
         (0, "Perro parlante: «Sin comentarios»"),              // Talking dog: No comment
+        (0, "Aparece una libélula de la nada y pide la vez"), // Dragonfly appears from nowhere, asks who is last in line
+        (0, "Libélula se esfuma ante sus ojos: «Y sin vino»"), // Dragonfly vanishes before his eyes: And without wine
+        (0, "Todos vieron la libélula, menos el que parpadeó"), // Everyone saw the dragonfly, except the one who blinked
+        (0, "Una libélula se esfuma en la plaza y el toro aplaude"), // Dragonfly vanishes in the ring and the bull applauds
     ],
 };
 
@@ -33,6 +37,10 @@ pub(super) const LATIN_AMERICA: Press = Press {
         (0, "Loro delata al ladrón y pide recompensa"), // Parrot names the thief, asks for the reward
         (1930, "Árbitro no vio nada, ni el estadio"),   // Referee saw nothing, not even the stadium
         (0, "Vaca cruza la frontera sin declarar la leche"), // Cow crosses the border without declaring the milk
+        (0, "Libélula aparece de la nada y el loro lo niega"), // Dragonfly appears from nowhere and the parrot denies it
+        (0, "Libélula se desvanece: «Ahorita vuelve», dice testigo"), // Dragonfly fades away: Back in a moment, says witness
+        (0, "Abuela vio aparecer la libélula y le sirvió café"), // Grandmother saw the dragonfly appear and poured it coffee
+        (1930, "Libélula desaparece en la cancha; culpan al árbitro"), // Dragonfly disappears on the pitch; referee blamed
     ],
 };
 
@@ -50,6 +58,13 @@ pub(super) const FRANCE: Press = Press {
         (0, "Un pigeon critique la cuisine ; il a raison"), // Pigeon criticizes the cooking; it is right
         (0, "Le chien qui parle exige un déjeuner"),        // The talking dog demands lunch
         (1848, "Une vache élue maire au premier tour"),     // Cow elected mayor in the first round
+        (0, "Une libellule surgit de nulle part, sans dire bonjour"), // Dragonfly appears from nowhere, without saying hello
+        (
+            0,
+            "Une libellule disparaît sous ses yeux : il finit son fromage",
+        ), // Dragonfly vanishes before his eyes: he finishes his cheese
+        (0, "Libellule volatilisée : trois témoins, quatre versions"), // Dragonfly gone into thin air: three witnesses, four versions
+        (1880, "La libellule a disparu :\nelle serait en grève"), // The dragonfly has vanished: it is said to be on strike
     ],
 };
 
@@ -67,6 +82,10 @@ pub(super) const QUEBEC: Press = Press {
         (0, "L'érable coule : on appelle le plombier"), // The maple is running: plumber called
         (1870, "Une oie manque le départ et prend le train"), // Goose misses the departure, takes the train
         (0, "Le chien qui parle parle trop"),                 // The talking dog talks too much
+        (0, "Une libellule apparaît en plein mois de janvier"), // Dragonfly appears in the middle of January
+        (0, "Une libellule disparaît ; les mouches noires restent"), // Dragonfly vanishes; the blackflies stay
+        (0, "Libellule évaporée : l'orignal n'a rien vu"), // Dragonfly evaporated: the moose saw nothing
+        (0, "Grand-mère voit surgir une libellule et met un couvert"), // Grandmother sees a dragonfly pop up and sets a place for it
     ],
 };
 
@@ -84,6 +103,10 @@ pub(super) const PORTUGAL: Press = Press {
         (0, "Gaivota rouba o almoço e deixa gorjeta"), // Seagull steals lunch, leaves a tip
         (0, "Vizinha sabe a notícia antes do jornal"), // Neighbor knows the news before the paper
         (0, "Cão falante prefere não comentar"),  // Talking dog prefers not to comment
+        (0, "Libélula surge do nada à hora do café"), // Dragonfly appears from nowhere at coffee time
+        (0, "Libélula desaparece à vista de todos; nevoeiro inocente"), // Dragonfly vanishes in plain sight; fog innocent
+        (0, "Viu a libélula desaparecer; a vizinha já sabia"), // Saw the dragonfly vanish; the neighbor already knew
+        (1850, "Libélula aparece e desaparece; o fado já tem letra"), // Dragonfly comes and goes; the fado already has its words
     ],
 };
 
@@ -101,6 +124,10 @@ pub(super) const BRAZIL: Press = Press {
         (0, "Chuva cai só em quem estendeu roupa"), // Rain falls only on those who hung out laundry
         (0, "Preguiça vence corrida marcada para ontem"), // Sloth wins race that was set for yesterday
         (0, "Cachorro falante: «Nada a declarar»"),       // Talking dog: Nothing to declare
+        (0, "Libélula surge do nada e a capivara nem liga"), // Dragonfly appears from nowhere and the capybara does not care
+        (0, "Libélula some na frente de todos; Saci é suspeito"), // Dragonfly vanishes in front of everyone; Saci is a suspect
+        (0, "Vó vê libélula aparecer do nada e oferece bolo"), // Grandma sees dragonfly appear from nowhere, offers it cake
+        (0, "Piscou, perdeu: libélula some no meio da feira"), // Blink and you miss it: dragonfly vanishes amid the market
     ],
 };
 
@@ -118,6 +145,10 @@ pub(super) const ITALIAN: Press = Press {
         (0, "La torre: «È il resto che è storto»"), // The tower: It is everything else that leans
         (0, "Esce per cinque minuti, cena dalla zia"), // Goes out for five minutes, stays for dinner at his aunt's
         (0, "Il cane parlante non rilascia dichiarazioni"), // The talking dog makes no statement
+        (0, "Libellula appare dal nulla; la nonna: «Hai mangiato?»"), // Dragonfly appears from nowhere; grandma: Have you eaten?
+        (0, "Svanisce una libellula: il paese la racconta a gesti"), // Dragonfly vanishes: the village tells it in gestures
+        (0, "Libellula sparita nel nulla; il gatto ha un alibi"), // Dragonfly vanished into nothing; the cat has an alibi
+        (0, "Libellula compare, saluta e scompare"), // Dragonfly appears, says hello and disappears
     ],
 };
 
@@ -135,5 +166,9 @@ pub(super) const ROMANIAN: Press = Press {
         (0, "Cocoșul a cântat fals; satul vrea banii înapoi"), // Rooster sang off key; village wants its money back
         (0, "Mămăliga a explodat, în sfârșit"), // The polenta has exploded, at last (a saying has it never does)
         (0, "A ieșit după pâine și s-a întors cu o vacă"), // Went out for bread, came back with a cow
+        (0, "O libelulă a apărut din senin și a speriat ursul"), // Dragonfly appeared out of the blue and scared the bear
+        (0, "Libelula a dispărut sub ochii lui; țuica, nevinovată"), // Dragonfly vanished before his eyes; plum brandy not guilty
+        (0, "Tot satul a văzut libelula dispărând; primarul clipea"), // Whole village saw the dragonfly vanish; the mayor was blinking
+        (0, "Libelulă dispărută; vampirul jură că nu e el"), // Dragonfly missing; the vampire swears it was not him
     ],
 };

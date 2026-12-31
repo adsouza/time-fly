@@ -16,6 +16,10 @@ pub(super) const ARABIC: Press = Press {
         (0, "انتهت القهوة وبقي الضيوف"), // The coffee is gone and the guests are still here
         (0, "ببغاء يفشي أسرار الحي كله"), // Parrot gives away the whole district's secrets
         (0, "الكلب المتكلم:\nلا تعليق"),  // The talking dog: No comment
+        (0, "يعسوب يظهر من العدم ويشرب القهوة"), // Dragonfly appears from nothing and drinks the coffee
+        (0, "يعسوب يختفي أمام عيون السوق كله"), // Dragonfly vanishes before the eyes of the whole market
+        (0, "جحا: رأيت اليعسوب يختفي، واسألوا حماري"), // Juha: I saw the dragonfly vanish, ask my donkey
+        (0, "اختفى اليعسوب، ومارد المصباح ينفي"), // The dragonfly has vanished, and the genie of the lamp denies it
     ],
 };
 
@@ -33,6 +37,10 @@ pub(super) const PERSIAN: Press = Press {
         (0, "غول چراغ مرخصی خواست"),                  // The genie of the lamp asked for time off
         (0, "چای تمام شد؛ مهمان ماند"),               // The tea ran out; the guest stayed
         (0, "سگ سخنگو: حرفی ندارم"),                  // The talking dog: I have nothing to say
+        (0, "سنجاقک از غیب رسید؛ چای آوردند"), // Dragonfly came out of nowhere; tea was brought
+        (0, "سنجاقک جلوی چشم همه غیب شد؛ گربه خواب بود"), // Dragonfly vanished before everyone's eyes; the cat was asleep
+        (0, "پلک زد و سنجاقک رفت؛ مهمان ماند"), // He blinked and the dragonfly was gone; the guest stayed
+        (0, "سنجاقک ناپدید شد؛ غول چراغ خبر ندارد"), // Dragonfly disappeared; the genie of the lamp knows nothing
     ],
 };
 
@@ -50,6 +58,10 @@ pub(super) const HINDI: Press = Press {
         (1900, "रेल समय पर आई, यात्री घर पर थे"),  // Train came on time, passengers were at home
         (0, "भूत ने घर छोड़ा: पड़ोसी शोर करते हैं"),   // Ghost left the house: the neighbors are noisy
         (0, "बोलने वाला कुत्ता चुप है"),             // The talking dog is silent
+        (0, "व्याध पतंग हवा से निकला, चाय माँगी"),  // Dragonfly came out of the air, asked for tea
+        (0, "आँखों के सामने व्याध पतंग गायब, बंदर पर शक"), // Dragonfly gone before their eyes, monkey suspected
+        (0, "पलक झपकी, व्याध पतंग गायब; गाय वहीं खड़ी"), // One blink and the dragonfly was gone; the cow still stands there
+        (0, "व्याध पतंग गायब हुआ, मौसी को पहले से पता था"), // Dragonfly vanished, Auntie knew beforehand
     ],
 };
 
@@ -67,6 +79,10 @@ pub(super) const BENGALI: Press = Press {
         (0, "বাঘ নৌকায় উঠে ভাড়া দিল"),   // Tiger boarded the boat and paid the fare
         (0, "পাঁচ মিনিট বলে গেল, এক বছর পর এল"), // Left for five minutes, came back a year later
         (0, "কথা বলা কুকুর কিছু বলবে না"), // The talking dog will not say anything
+        (0, "ফড়িং হঠাৎ হাজির, চা চাইল"), // Dragonfly suddenly turned up, asked for tea
+        (0, "চোখের সামনে ফড়িং উধাও, বেড়াল নির্দোষ"), // Dragonfly gone before their eyes, cat innocent
+        (0, "ফড়িং উধাও, আড্ডায় তিন দিন তর্ক"), // Dragonfly gone, three days of argument over tea
+        (0, "দাদু দেখলেন ফড়িং মিলিয়ে গেল, চশমা ছাড়াই"), // Grandpa saw the dragonfly melt away, without his glasses
     ],
 };
 
@@ -84,5 +100,9 @@ pub(super) const SWAHILI: Press = Press {
         (0, "Chai yaisha, mkutano wavunjika"),            // Tea runs out, meeting breaks up
         (0, "Twiga achungulia ghorofani, aomba chai"),    // Giraffe looks in upstairs, asks for tea
         (0, "Mbwa anayeongea: «Sina la kusema»"),         // Talking dog: I have nothing to say
+        (0, "Kereng'ende atokea ghafla; kiboko ashtuka"), // Dragonfly appears suddenly; hippo is startled
+        (0, "Kereng'ende atoweka mbele ya macho ya soko zima"), // Dragonfly vanishes before the eyes of the whole market
+        (0, "Mbuzi aliona kereng'ende akitoweka, hasemi"), // Goat saw the dragonfly vanish, is not talking
+        (0, "Kereng'ende aja na kutoweka; fisi acheka tena"), // Dragonfly comes and vanishes; hyena laughs again
     ],
 };

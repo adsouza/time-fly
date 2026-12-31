@@ -16,6 +16,10 @@ pub(super) const POLISH: Press = Press {
         (0, "Kiszony ogórek wygrał wybory"),                  // Pickled cucumber won the election
         (1900, "Pociąg przyjechał za wcześnie i przeprosił"), // Train came too early and apologized
         (0, "Sąsiad oddał drabinę; policja bada sprawę"), // Neighbor gave back the ladder; police are looking into it
+        (0, "Ważka pojawiła się znikąd i dostała pierogi"), // Dragonfly appeared from nowhere and was given dumplings
+        (0, "Ważka zniknęła na oczach całej wsi; bocian ma alibi"), // Dragonfly vanished before the whole village; stork has an alibi
+        (0, "Ważna sprawa: ważka rozpłynęła się w powietrzu"), // A weighty matter: dragonfly melted into the air (the words are alike)
+        (0, "Mrugnął i ważki nie było; żubr potwierdza"), // He blinked and the dragonfly was gone; bison confirms
     ],
 };
 
@@ -33,6 +37,10 @@ pub(super) const CZECH: Press = Press {
         (0, "Jablko padlo daleko od stromu"),          // Apple fell far from the tree
         (0, "Soused vrátil žebřík, ulice v šoku"), // Neighbor returned the ladder, street in shock
         (0, "Mluvící pes odmítl vypovídat"),       // Talking dog refused to testify
+        (0, "Vážka se zjevila odnikud a houbař ji přehlédl"), // Dragonfly appeared from nowhere and the mushroom picker missed it
+        (0, "Vážka zmizela před očima; v hospodě to vědí líp"), // Dragonfly vanished before their eyes; the pub knows better
+        (0, "Vážně: vážka se vypařila přímo na náměstí"), // Seriously: dragonfly evaporated right on the square (the words are alike)
+        (0, "Mrkl a vážka byla pryč; Golem nemrkl"), // He blinked and the dragonfly was gone; the Golem did not blink
     ],
 };
 
@@ -50,6 +58,10 @@ pub(super) const SLOVAK: Press = Press {
         (0, "Bryndza ušla z pivnice po vlastných"), // Sheep cheese left the cellar on its own feet
         (0, "Vlak prišiel načas, kronikár omdlel"), // Train came on time, town chronicler fainted
         (0, "Hovoriaci pes to nechce komentovať"), // Talking dog does not want to comment
+        (0, "Vážka sa zjavila z ničoho nič a vypila žinčicu"), // Dragonfly appeared out of nothing and drank the sheep's whey
+        (0, "Vážka zmizla bačovi pred očami, ovce zostali"), // Dragonfly vanished before the shepherd's eyes, the sheep stayed
+        (0, "Medveď videl vážku zmiznúť a išiel radšej spať"), // Bear saw a dragonfly vanish and thought it best to go to bed
+        (0, "Babka žmurkla a vážky už nebolo"), // Granny blinked and the dragonfly was gone
     ],
 };
 
@@ -67,6 +79,10 @@ pub(super) const CROATIAN: Press = Press {
         (0, "Nitko više ne zna tko je počeo svađu"),   // Nobody remembers who started the quarrel
         (0, "Rekao «evo me odmah» prije tri dana"),    // Said here I come three days ago
         (0, "Pas koji govori traži odvjetnika"),       // The talking dog wants a lawyer
+        (0, "Vilin konjic nestao pred očima; baka krivi propuh"), // Dragonfly vanished before their eyes; grandma blames the draft
+        (0, "Vilin konjic stvorio se niotkuda i sjeo na kavu"), // Dragonfly appeared from nowhere and sat down to coffee
+        (0, "Nestao vilin konjic; vila ide pješice"), // Dragonfly (a fairy's horse) is missing; the fairy goes on foot
+        (0, "Vilin konjic nestao; magarac sve vidio i šuti"), // Dragonfly vanished; donkey saw it all and keeps quiet
     ],
 };
 
@@ -84,6 +100,10 @@ pub(super) const BULGARIAN: Press = Press {
         (0, "Кукерите изгониха зимата, тя се върна"), // Mummers chased winter away, it came back
         (0, "Доматът е плод; салатата протестира"), // The tomato is a fruit; the salad protests
         (0, "Говорещо куче отказа коментар"),     // Talking dog declined to comment
+        (0, "Изчезна водно конче; седло не е намерено"), // Dragonfly (a water horse) has vanished; no saddle was found
+        (0, "Водно конче се появи от нищото; магарето не мигна"), // Dragonfly appeared from nothing; the donkey did not blink
+        (0, "Видя как водно конче изчезва и кимна"), // He saw a dragonfly vanish, and nodded
+        (0, "Водно конче изчезна; в кръчмата знаят защо"), // Dragonfly vanished; they know why in the pub
     ],
 };
 
@@ -101,6 +121,10 @@ pub(super) const UKRAINIAN: Press = Press {
         (0, "Півень проспав, сонце вибачилося"), // Rooster overslept, the sun apologized
         (0, "Сусід зайшов на хвилинку й лишився до весни"), // Neighbor dropped in for a minute and stayed till spring
         (0, "Пес, що говорить, просить тиші"),              // The talking dog asks for silence
+        (0, "Бабка зникла на очах; дід каже, що то комаха"), // Dragonfly (or old woman) vanished in plain sight; grandpa says it was the insect
+        (0, "Бабка з'явилася нізвідки й сіла на вареник"), // Dragonfly appeared from nowhere and sat on a dumpling
+        (0, "Моргнув, а бабки вже нема; кіт теж моргнув"), // He blinked and the dragonfly was gone; the cat blinked too
+        (0, "Бабка розтанула в повітрі, борщ лишився"), // Dragonfly melted into the air, the borscht remained
     ],
 };
 
@@ -118,5 +142,9 @@ pub(super) const RUSSIAN: Press = Press {
         (0, "Сосед вернул книгу; хозяин плачет"), // Neighbor returned the book; owner in tears
         (0, "Последний пельмень: переговоры продолжаются"), // The last dumpling: talks continue
         (0, "Говорящий пёс: «Мне никто не верил»"), // Talking dog: Nobody believed me
+        (1810, "Стрекоза исчезла на глазах; муравей не удивлён"), // Dragonfly vanished in plain sight; the ant is not surprised (Krylov's fable)
+        (0, "Стрекоза возникла из ниоткуда и попросила чаю"), // Dragonfly appeared from nowhere and asked for tea
+        (1830, "Моргнул, и стрекозы не стало; кот учёный молчит"), // He blinked and the dragonfly was gone; the learned cat is silent
+        (0, "Сосед видел, как исчезла стрекоза; сосед трезв"), // Neighbor saw a dragonfly vanish; neighbor is sober
     ],
 };
