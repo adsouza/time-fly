@@ -63,7 +63,7 @@ fn banner(s: &mut Site, p: Vec2, y: f32, bands: &[Colour]) {
 }
 
 /// A window with a frame, square, on a wall.
-fn sash(s: &mut Site, c: Colour, at: Vec3, out: Vec2, [w, h]: [f32; 2]) {
+pub(super) fn sash(s: &mut Site, c: Colour, at: Vec3, out: Vec2, [w, h]: [f32; 2]) {
     pane(s, c, at - Vec3::Y * 0.15, out, [w + 0.4, h + 0.3]);
     pane(s, PANE, at + point(0.06 * out, 0.), out, [w, h]);
 }

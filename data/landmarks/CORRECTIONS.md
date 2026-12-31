@@ -3213,6 +3213,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The huts and heaps of 1872 are guesses. So are the bandstand, the theatre's front, how much of the roof was gone in 1960, and which trees grow there.
 
+### São Francisco, Ouro Preto (rank 1931)
+
+* How much stood in 1766 is a guess, and so is 1810 as the year it was done: work went on until 1890. The heights are guesses, and the carving on the front is much finer than it's drawn.
+
+### The Sé, Olinda (rank 1932)
+
+* Nobody drew the church of 1584 or the one of 1689, so both look like today's. How much stood after the fire is a guess. So are the front of 1919 and all the heights and colours.
+
+### Lacerda Elevator, Salvador (rank 1933)
+
+* The cliff is part of the model and its shape is a guess. So are the first tower's look, the windows and crown of today's, and where the bridge lands.
+
+### Bom Jesus, Congonhas (rank 1934)
+
+* The years 1771 and 1875 are guesses. So are the heights, which prophet is which, and how the six chapels stand on the hill.
+
+### Tiled Street, São Luís (rank 1935)
+
+* The street is real, but the houses stand for many: their number, heights, colours and patterns are guesses. So are the years 1790 and 1960, and which roofs fell in.
+
+### Casa da Glória, Diamantina (rank 1936)
+
+* Which of the houses on the map is the old one is a guess, and so are its look in 1813, the garden over the road and the bridge's size.
+
+### Cora Coralina's House, Goiás (rank 1937)
+
+* The year 1782 is a guess for an 18th-century house. So are the rooms and windows, the bridge and how high the flood came.
+
+### São Francisco Square, São Cristóvão (rank 1938)
+
+* The year 1607 and the huts are guesses. The houses of 1693 are drawn like today's, and their number, heights and colours are guesses too.
+
+### São Francisco, Pampulha (rank 1939)
+
+* The vaults' exact curve and the heights are guesses. The picture on the back wall is much finer than it's drawn.
+
+### Valongo Wharf, Rio de Janeiro (rank 1940)
+
+* The outline of what has been dug out is a guess. So is where each of the two layers of stone shows, and where the rail and the column stand.
+
+### Teatro Amazonas, Manaus (rank 1941)
+
+* The order of the dome's colours is a guess, and so are the statues, the lamps, the grey's shade and the heights.
+
+### Sítio Burle Marx, Rio de Janeiro (rank 1942)
+
+* What the chapel looked like in 1681 isn't known, so it's drawn as today's; it lay in ruins for some of the years between. The beds, the pond and how big the plants were in 1949 are guesses.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.
