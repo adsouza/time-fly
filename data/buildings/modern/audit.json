@@ -32162,17 +32162,113 @@
         "fitted": 43,
         "wings": 202
       }
+    },
+    "model-kinderdijk": {
+      "first_pack": 4804,
+      "packs": 2,
+      "buildings": 28258,
+      "heights": {
+        "reported": 4906,
+        "floors": 274,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23178,
+        "default": 62,
+        "part_floors": 10,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 165,
+        "conflicts": 59,
+        "fitted": 47,
+        "wings": 215
+      }
+    },
+    "model-beemster": {
+      "first_pack": 4806,
+      "packs": 2,
+      "buildings": 24412,
+      "heights": {
+        "reported": 418,
+        "floors": 372,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23544,
+        "default": 150
+      },
+      "street_fits": {
+        "large": 87,
+        "conflicts": 24,
+        "fitted": 19,
+        "wings": 91
+      }
+    },
+    "model-schokland": {
+      "first_pack": 4808,
+      "packs": 1,
+      "buildings": 3215,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3220,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 17
+      }
+    },
+    "model-muiden": {
+      "first_pack": 4809,
+      "packs": 1,
+      "buildings": 11739,
+      "heights": {
+        "reported": 4702,
+        "floors": 62,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6065,
+        "default": 941,
+        "part_height": 50,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 64,
+        "conflicts": 15,
+        "fitted": 13,
+        "wings": 64
+      }
+    },
+    "model-franeker": {
+      "first_pack": 4810,
+      "packs": 1,
+      "buildings": 10307,
+      "heights": {
+        "reported": 2,
+        "floors": 55,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10275,
+        "default": 28,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 71,
+        "conflicts": 17,
+        "fitted": 14,
+        "wings": 68
+      }
     }
   },
-  "buildings": 61706254,
-  "records": 62760084,
-  "bytes": 542778579,
+  "buildings": 61784185,
+  "records": 62838411,
+  "bytes": 543392676,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 360325,
-    "conflicts": 127209,
-    "fitted": 96614,
-    "wings": 451709
+    "large": 360769,
+    "conflicts": 127330,
+    "fitted": 96713,
+    "wings": 452164
   }
 }
