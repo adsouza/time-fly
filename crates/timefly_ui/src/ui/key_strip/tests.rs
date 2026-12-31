@@ -349,9 +349,12 @@ fn variants() -> Vec<(InputKind, World, bool)> {
 /// The longest variant: Mac keys (`Opt` twice, `Del`) in a region, on the water.
 const LONGEST: (InputKind, World, bool) = (InputKind::Keyboard, World::OnWater, true);
 
+/// A window that takes the longest variant on one row.
+const WIDE_PX: u32 = 1400;
+
 #[test]
-fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
-    let mut f = Fixture::new(1280);
+fn the_strip_sits_above_the_slider_in_one_row_in_a_wide_window() {
+    let mut f = Fixture::new(WIDE_PX);
     let mut widths = Vec::new();
     for (kind, world, mac) in variants() {
         f.show(kind, world, mac);
@@ -361,14 +364,14 @@ fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
             hints(kind, world, mac, KeySet::Unity).len(),
             "{label}"
         );
-        assert_eq!(f.rows(), 1, "{label}: one row at 1,280 px");
+        assert_eq!(f.rows(), 1, "{label}: one row at {WIDE_PX} px");
         let row = f.row_rect();
         assert!(
-            row.min.x >= GUTTER_PX - 0.5 && row.max.x <= 1280.0 - GUTTER_PX + 0.5,
+            row.min.x >= GUTTER_PX - 0.5 && row.max.x <= WIDE_PX as f32 - GUTTER_PX + 0.5,
             "{label}: {row:?} leaves the gutters"
         );
         assert!(
-            (row.center().x - 640.0).abs() < 1.0,
+            (row.center().x - WIDE_PX as f32 / 2.0).abs() < 1.0,
             "{label}: centred, {row:?}"
         );
         let strip = f.rect_of::<KeyStrip>();
@@ -380,7 +383,7 @@ fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
         );
         widths.push((label, row.width()));
     }
-    eprintln!("key strip row widths at 1280 px: {widths:#?}");
+    eprintln!("key strip row widths at {WIDE_PX} px: {widths:#?}");
     let longest = widths.iter().map(|(_, w)| *w).fold(0.0_f32, f32::max);
     let (kind, world, mac) = LONGEST;
     let label = format!("{kind:?} {world:?} mac {mac}");
@@ -391,13 +394,13 @@ fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
     );
 }
 
-/// The Minecraft controls' rows fit in one row inside the gutters at 1,280 px, and follow the
+/// The Minecraft controls' rows fit in one row inside the gutters in a wide window, and follow the
 /// mouse's grab.
 #[test]
 fn the_minecraft_rows_fit_and_follow_the_grab() {
     use crate::flight_input::{ControlScheme, MouseGrab};
 
-    let mut f = Fixture::new(1280);
+    let mut f = Fixture::new(WIDE_PX);
     f.app.insert_resource(ControlScheme::Minecraft);
     for mac in [false, true] {
         for world in [World::Globe, World::Region] {
@@ -424,13 +427,16 @@ fn the_minecraft_rows_fit_and_follow_the_grab() {
                     "{label}: {texts:?}"
                 );
                 assert!(!texts.contains(&"Cruise".to_string()), "{label}: {texts:?}");
-                assert_eq!(f.rows(), 1, "{label}: one row at 1,280 px");
+                assert_eq!(f.rows(), 1, "{label}: one row at {WIDE_PX} px");
                 let row = f.row_rect();
                 assert!(
-                    row.min.x >= GUTTER_PX - 0.5 && row.max.x <= 1280.0 - GUTTER_PX + 0.5,
+                    row.min.x >= GUTTER_PX - 0.5 && row.max.x <= WIDE_PX as f32 - GUTTER_PX + 0.5,
                     "{label}: {row:?} leaves the gutters"
                 );
-                assert!((row.center().x - 640.0).abs() < 1.0, "{label}: {row:?}");
+                assert!(
+                    (row.center().x - WIDE_PX as f32 / 2.0).abs() < 1.0,
+                    "{label}: {row:?}"
+                );
             }
         }
     }
@@ -438,7 +444,7 @@ fn the_minecraft_rows_fit_and_follow_the_grab() {
 
 #[test]
 fn leave_follows_the_world() {
-    let mut f = Fixture::new(1280);
+    let mut f = Fixture::new(WIDE_PX);
     for mac in [false, true] {
         let leave = if mac { "Del" } else { "Bksp" };
         for world in [World::Globe, World::Region, World::Globe] {
@@ -449,15 +455,18 @@ fn leave_follows_the_world() {
             assert_eq!(texts.contains(&leave.to_string()), shown, "{world:?}");
             assert_eq!(f.rows(), 1, "{world:?}");
             let row = f.row_rect();
-            assert!((row.center().x - 640.0).abs() < 1.0, "{world:?}: {row:?}");
-            assert!(row.min.x >= GUTTER_PX - 0.5 && row.max.x <= 1280.0 - GUTTER_PX + 0.5);
+            assert!(
+                (row.center().x - WIDE_PX as f32 / 2.0).abs() < 1.0,
+                "{world:?}: {row:?}"
+            );
+            assert!(row.min.x >= GUTTER_PX - 0.5 && row.max.x <= WIDE_PX as f32 - GUTTER_PX + 0.5);
         }
     }
 }
 
 #[test]
 fn the_row_wraps_below_its_width_and_unwraps() {
-    let mut f = Fixture::new(1280);
+    let mut f = Fixture::new(WIDE_PX);
     let (kind, world, mac) = LONGEST;
     f.show(kind, world, mac);
     assert_eq!(f.rows(), 1);
@@ -472,14 +481,36 @@ fn the_row_wraps_below_its_width_and_unwraps() {
     let strip = f.rect_of::<KeyStrip>();
     let slider = f.rect_of::<SliderRoot>();
     assert!(strip.max.y <= slider.min.y, "{strip:?} over {slider:?}");
-    f.resize(1280);
+    f.resize(WIDE_PX);
     f.settle();
-    assert_eq!(f.rows(), 1, "one row again at 1,280 px");
+    assert_eq!(f.rows(), 1, "one row again at {WIDE_PX} px");
+}
+
+/// At 1,280 px the globe's hints take one row; a region's, with the flight guide, may take two.
+#[test]
+fn the_flight_guide_takes_a_region_to_a_second_row_at_most_at_1280() {
+    let mut f = Fixture::new(1280);
+    for (kind, world, mac) in variants() {
+        f.show(kind, world, mac);
+        let label = format!("{kind:?} {world:?} mac {mac}");
+        let guided = f.texts().contains(&"Flight guide".to_string());
+        assert_eq!(
+            guided,
+            kind == InputKind::Keyboard && world != World::Globe,
+            "{label}"
+        );
+        assert!(f.rows() <= if guided { 2 } else { 1 }, "{label}");
+        let row = f.row_rect();
+        assert!(
+            row.min.x >= GUTTER_PX - 0.5 && row.max.x <= 1280.0 - GUTTER_PX + 0.5,
+            "{label}: {row:?} leaves the gutters"
+        );
+    }
 }
 
 #[test]
 fn scaling_the_hud_wraps_the_strip_inside_the_scaled_viewport() {
-    let mut f = Fixture::new(1280);
+    let mut f = Fixture::new(WIDE_PX);
     let (kind, world, mac) = LONGEST;
     f.show(kind, world, mac);
     assert_eq!(f.rows(), 1);
@@ -487,7 +518,7 @@ fn scaling_the_hud_wraps_the_strip_inside_the_scaled_viewport() {
     f.settle();
     assert!(f.rows() >= 2, "wraps when scaled to 150%");
     let row = f.row_rect();
-    let ui_width = 1280.0 / 1.5;
+    let ui_width = WIDE_PX as f32 / 1.5;
     assert!(
         row.min.x >= GUTTER_PX - 0.5 && row.max.x <= ui_width - GUTTER_PX + 0.5,
         "{row:?} overflows {ui_width}"

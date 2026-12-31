@@ -72,6 +72,8 @@ const TALLY: Hint = hint(&[Word("T")], "Tally");
 /// The controls that `C` switches to (`crate::ui::controls_key::SWITCH_KEY`).
 const TO_MINECRAFT: Hint = hint(&[Word("C")], "Minecraft controls");
 const TO_DEFAULT: Hint = hint(&[Word("C")], "Default controls");
+/// The regional minimap, with the cities' names from high up ([`crate::ui::minimap::MAP_KEY`]).
+const GUIDE: Hint = hint(&[Word("?")], "Flight guide");
 const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 /// `Backspace` (`crate::flight_input::LEAVE_KEY`), which Mac keyboards print `Delete`.
@@ -124,7 +126,8 @@ const TOUCH: [Hint; 6] = [
 ];
 
 /// The strip's hints, in order, for the input kind, the world, whether this is a Mac
-/// (`crate::flight_input::platform_is_mac`) and the key set. `Leave` shows only in a region. On
+/// (`crate::flight_input::platform_is_mac`) and the key set. The flight guide and `Leave` show only
+/// in a region. On
 /// and under the water the keys that dive and come up say so.
 pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint> {
     let mut row = air_hints(kind, world, mac, keys);
@@ -158,7 +161,8 @@ fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             } else {
                 row.extend([GRAB, RIGHT_CLICK_FLY_TO, SCROLL]);
             }
-            row.extend([TO_DEFAULT, TALLY, last_hint(world, mac)]);
+            row.extend([TO_DEFAULT, TALLY]);
+            row.extend(world_hints(world, mac));
             row
         }
         (InputKind::Keyboard, KeySet::Unity) => {
@@ -167,18 +171,20 @@ fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             let mut row = vec![
                 MOVE, UP_DOWN, FAST, turn, PAN, RIGHT_LOOK, orbit, ZOOM, FLY_TO,
             ];
-            row.extend([TO_MINECRAFT, TALLY, last_hint(world, mac)]);
+            row.extend([TO_MINECRAFT, TALLY]);
+            row.extend(world_hints(world, mac));
             row
         }
     }
 }
 
-/// The world's own key: `Leave` in a region, `Borders` on the globe.
-fn last_hint(world: World, mac: bool) -> Hint {
+/// The world's own keys: `Borders` on the globe; in a region the flight guide, which only regions
+/// have, and `Leave`.
+fn world_hints(world: World, mac: bool) -> Vec<Hint> {
     match (world, mac) {
-        (World::Globe, _) => BORDERS,
-        (_, true) => LEAVE_MAC,
-        (_, false) => LEAVE_OTHER,
+        (World::Globe, _) => vec![BORDERS],
+        (_, true) => vec![GUIDE, LEAVE_MAC],
+        (_, false) => vec![GUIDE, LEAVE_OTHER],
     }
 }
 
@@ -261,6 +267,7 @@ mod tests {
                 "Fly to",
                 "Minecraft controls",
                 "Tally",
+                "Flight guide",
                 "Leave"
             ]
         );
@@ -269,8 +276,9 @@ mod tests {
             [Chip::Word("Alt"), Chip::Arrows(&[Left, Right, Up, Down])]
         );
         assert_eq!(row[6].chips, [Chip::Word("Alt"), Chip::Word("Drag")]);
-        assert_eq!(row[11].chips, [Chip::Word("Bksp")]);
-        // The last hint follows the active world.
+        assert_eq!(row[11].chips, [Chip::Word("?")]);
+        assert_eq!(row[12].chips, [Chip::Word("Bksp")]);
+        // The last hints follow the active world.
         let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Unity);
         assert_eq!(globe[..11], row[..11]);
         assert_eq!(globe[11], BORDERS);
@@ -279,7 +287,7 @@ mod tests {
     #[test]
     fn the_mac_region_reads_del() {
         let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Unity);
-        assert_eq!(row.len(), 12);
+        assert_eq!(row.len(), 13);
         assert_eq!(row[3].chips[0], Chip::Word("Opt"));
         assert_eq!(row[6].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
@@ -358,6 +366,7 @@ mod tests {
             assert_eq!(switch.chips, [Chip::Word("C")]);
         }
         assert_eq!(SWITCH_KEY, "c");
+        assert_eq!(GUIDE.chips, [Chip::Word(crate::ui::minimap::MAP_KEY)]);
         assert_eq!(
             LEAVE_KEY,
             KeyCode::Backspace,
@@ -450,6 +459,7 @@ mod tests {
                 "Free mouse",
                 "Default controls",
                 "Tally",
+                "Flight guide",
                 "Leave"
             ]
         );
