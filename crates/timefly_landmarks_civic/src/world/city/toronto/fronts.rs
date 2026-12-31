@@ -19,10 +19,10 @@ impl Front {
             long: a.distance(b),
         }
     }
-    fn out(&self) -> Vec2 {
+    pub(super) fn out(&self) -> Vec2 {
         self.along.perp()
     }
-    fn at(&self, s: f32, off: f32) -> Vec2 {
+    pub(super) fn at(&self, s: f32, off: f32) -> Vec2 {
         self.from + self.along * s + self.out() * off
     }
 

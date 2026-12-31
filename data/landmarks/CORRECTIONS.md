@@ -3904,6 +3904,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The windmill's place is only described: west of Trinity Street, half a block south of Mill Street. Its sails and cap are made up.
 * The lake's shore of 1832 to 1925 below the works is an estimate (`data/hydrology/lake_shores.json`). It had been drawn north of them, at Front Street.
 
+### The MuchMusic building, Toronto (rank 2186)
+
+* The outline is OpenStreetMap's. The heights are counted from photographs: 22.5 m to the heads of the piers, where the map says 18.5 m. The bays and the panels of terracotta follow photographs. The readers and scribes among them are too small to draw.
+* The truck of 1993: how high it hangs, how it leans and the size of the hole are judged from photographs. It says NEWS in place of the station's own names, and the makers' and stations' signs on the building are left out, apart from the word MUCH.
+* Its wheels turned and its lights flashed when it was new. Nothing found says whether they still do. In the game they do at every stop from 1993.
+* The station opened in 1987. The dishes on the roof, and the big windows at the street's corner, come with that stage. Where the dishes stand is a guess.
+* The east and south walls are bare brown brick at first and dark paint from 1993. The year of the paint is a guess.
+* The open ground east of the building is drawn as a paved yard for filming, behind a railing. The game doesn't draw the car park that it also was.
+
 ### The two Tates and the White Tower, London (ranks 412, 2175 and 417)
 
 * Tate Modern: the old entry stood 45 m too far north, and had the extension of 2016 from the year 2000. The outline, the chimney and the extension follow OpenStreetMap. The walls' height, the windows and the extension's folds are estimates.

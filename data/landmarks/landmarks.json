@@ -199602,6 +199602,79 @@
       ]
     },
     {
+      "id": "toronto-muchmusic",
+      "rank": 2186,
+      "group": "toronto-muchmusic",
+      "name": "MuchMusic Building",
+      "category": "architecture",
+      "anchor": [43.649599, -79.390455],
+      "yaw_deg": 73.9,
+      "footprint": {
+        "rect": [58, 68],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-muchmusic"
+          },
+          "caption": "the Methodists' presses. Readers and scribes, carved in terracotta",
+          "sources": [
+            "https://historicplaces.ca/en/rep-reg/place-lieu.aspx?id=4921 (Burke, Horwood and White, 1913; five storeys; the terracotta front)",
+            "https://en.wikipedia.org/wiki/299_Queen_Street_West (built for the Methodist Church and its presses)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outline",
+            "https://commons.wikimedia.org/wiki/Category:299_Queen_Street_West (photographs: the bays, the heights, the signs and the truck)"
+          ],
+          "top_m": 22.55
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-muchmusic",
+            "phase": "studio"
+          },
+          "caption": "a TV station without a studio. The cameras roll in the halls, the yard and the street",
+          "sources": [
+            "https://en.wikipedia.org/wiki/299_Queen_Street_West (Citytv and MuchMusic from May 1987)",
+            "https://historicplaces.ca/en/rep-reg/place-lieu.aspx?id=4921 (Burke, Horwood and White, 1913; five storeys; the terracotta front)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outline",
+            "https://commons.wikimedia.org/wiki/Category:299_Queen_Street_West (photographs: the bays, the heights, the signs and the truck)"
+          ],
+          "top_m": 22.55
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-muchmusic",
+            "phase": "truck"
+          },
+          "caption": "where the news breaks. So did the wall",
+          "sources": [
+            "https://www.blogto.com/city/2020/10/history-wall-smashing-truck-299-queen-street-west/ (the truck: Nigel Stanley, 1993; its wheels spun and its lights flashed)",
+            "https://en.wikipedia.org/wiki/299_Queen_Street_West (the truck in the east wall)",
+            "https://streetsoftoronto.com/from-muchmusic-to-the-truck-in-the-wall-the-iconic-history-of-299-queen-street-west/ (a Chevrolet of the late 1970s)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outline",
+            "https://commons.wikimedia.org/wiki/Category:299_Queen_Street_West (photographs: the bays, the heights, the signs and the truck)"
+          ],
+          "top_m": 22.55
+        }
+      ]
+    },
+    {
       "id": "edmonton-fort",
       "castle": true,
       "rank": 2190,
