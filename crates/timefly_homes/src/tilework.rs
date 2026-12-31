@@ -131,7 +131,8 @@ fn cement_share(part: WorldPart) -> f32 {
 
 /// One of `from` that was laid in `year`, by its weight.
 fn choose(from: impl Iterator<Item = Laid> + Clone, year: YearCe, dice: &mut Dice) -> Option<S> {
-    let laid = from.filter(|(_, [since, until], _)| (*since..*until).contains(&year.0));
+    let laid =
+        from.filter(|(_, [since, until], _)| (YearCe(*since)..YearCe(*until)).contains(&year));
     let mut left = dice.roll() * laid.clone().map(|l| l.2).sum::<f32>();
     let mut last = None;
     for (surface, _, weight) in laid {

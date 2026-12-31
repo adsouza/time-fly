@@ -121,7 +121,7 @@ pub struct Span {
 
 /// Whether `year` lies from `from` until before `until`.
 fn holds(from: Option<i32>, until: Option<i32>, year: CalendarYear) -> bool {
-    from.is_none_or(|f| f <= year) && until.is_none_or(|u| year < u)
+    from.is_none_or(|f| CalendarYear(f) <= year) && until.is_none_or(|u| year < CalendarYear(u))
 }
 
 #[derive(Deserialize)]
@@ -177,7 +177,10 @@ impl<'a> Era<'a> {
     /// The walls' colour.
     pub fn walls(self) -> [u8; 3] {
         let walls = &self.site.walls;
-        let now = walls.iter().rev().find(|w| w.from <= self.year);
+        let now = walls
+            .iter()
+            .rev()
+            .find(|w| CalendarYear(w.from) <= self.year);
         now.unwrap_or(&walls[0]).rgb
     }
 

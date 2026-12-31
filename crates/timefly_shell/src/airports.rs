@@ -13,6 +13,7 @@ use std::{
     collections::HashMap,
     sync::{Arc, Weak},
 };
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::{
     aviation::{
         self, Airframe, Airport, DAY, DaySchedule, Engines, Flight, Gear, Model, Strip, Tail, Wake,
@@ -530,7 +531,7 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
 fn buildings(r: &Strip) -> (f32, f32, f32) {
     let l = r.length as f32;
     let w = r.width as f32;
-    let old = r.year < 1950;
+    let old = r.year < CalendarYear(1950);
     let len = if old { 38. } else { (l * 0.08).min(210.) };
     let height = if old { 7. } else { 15. };
     let z = if old { (w / 2. + 26.).max(94.) } else { 143. };
@@ -621,7 +622,7 @@ fn pavement(r: &Strip) -> Mesh {
         }
     }
     if r.primary {
-        let old = r.year < 1950;
+        let old = r.year < CalendarYear(1950);
         let (len, height, z) = buildings(r);
         rect(&mut base, l / 2., 0., z - 30., len * 2., 90.);
         for i in -1..=1 {
@@ -738,7 +739,7 @@ fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
                 );
             }
         }
-    } else if r.year < 1950 {
+    } else if r.year < CalendarYear(1950) {
         park(r.length as f32 / 2. - 33., buildings(r).2 - 29., 1., false);
     } else if airport.daily > 12. {
         for side in [-1., 1.] {
@@ -1031,7 +1032,7 @@ fn building_obstacles(r: &Strip, eye: DVec2, obstacles: &mut Vec<Obstacle>) {
             28.,
         );
     }
-    if r.year >= 1950 {
+    if r.year >= CalendarYear(1950) {
         block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
     }
 }

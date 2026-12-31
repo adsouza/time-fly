@@ -206,7 +206,7 @@ pub fn any_in(year: YearCe) -> bool {
 }
 
 fn in_years(e: &Early, year: YearCe) -> bool {
-    year >= e.years[0] && year <= e.years[1]
+    year >= YearCe(e.years[0]) && year <= YearCe(e.years[1])
 }
 
 /// How the place at `geo`, in `biome`, plants its streets in `year`; `None` where it doesn't.

@@ -232,7 +232,8 @@ pub struct Stair {
 impl Stair {
     /// Whether it is open in `year`, in a station that is.
     pub fn is_open(&self, year: CalendarYear) -> bool {
-        self.until.is_none_or(|last| year <= i32::from(last))
+        self.until
+            .is_none_or(|last| year <= CalendarYear(i32::from(last)))
     }
 }
 
@@ -285,20 +286,23 @@ impl Site {
 impl Station {
     /// Whether it is open in `year`.
     pub fn is_open(&self, year: CalendarYear) -> bool {
-        year >= i32::from(self.opened)
+        year >= CalendarYear(i32::from(self.opened))
     }
 
     /// Its name in `year`, in letters that all can read.
     pub fn name_in(&self, year: CalendarYear) -> &str {
         match &self.was {
-            Some((last, name)) if year <= i32::from(*last) => name,
+            Some((last, name)) if year <= CalendarYear(i32::from(*last)) => name,
             _ => &self.name,
         }
     }
 
     /// Its name as its signs have it in `year`.
     pub fn sign(&self, year: CalendarYear) -> &str {
-        let old = self.was.as_ref().is_some_and(|w| year <= i32::from(w.0));
+        let old = self
+            .was
+            .as_ref()
+            .is_some_and(|w| year <= CalendarYear(i32::from(w.0)));
         let own = self.was_zh.as_deref().filter(|_| old);
         own.or(self.zh.as_deref())
             .unwrap_or_else(|| self.name_in(year))
@@ -578,7 +582,7 @@ mod tests {
         assert!(at(1929) > 100 && at(1929) < at(1950));
         assert_eq!(at(2026), 276);
         let grand = stations().iter().find(|s| s.stop == "635").unwrap();
-        assert_eq!(grand.opened(), 1904);
+        assert_eq!(grand.opened(), CalendarYear(1904));
     }
 
     #[test]

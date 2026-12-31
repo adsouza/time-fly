@@ -162,7 +162,7 @@ impl Town {
                 ],
             ),
         };
-        let then = last.iter().find(|(last, _)| year <= *last);
+        let then = last.iter().find(|(last, _)| year <= CalendarYear(*last));
         then.map_or(now, |(_, mix)| mix)
     }
 }

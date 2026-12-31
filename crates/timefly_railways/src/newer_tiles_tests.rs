@@ -64,8 +64,8 @@ fn check(name: &str, bytes: Vec<u8>) -> Result<(), String> {
     // The cell with the most tracks.
     let tracks = |slot: &usize| tile.offset(slot + 1) - tile.offset(*slot);
     let slot = (0..2500).max_by_key(tracks).unwrap();
-    for year in [PRESENT_YEAR_CE, 1929] {
-        lay(&tile, cell(number, slot), CalendarYear(year));
+    for year in [CalendarYear::PRESENT, CalendarYear(1929)] {
+        lay(&tile, cell(number, slot), year);
     }
     Ok(())
 }

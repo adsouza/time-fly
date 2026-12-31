@@ -102,7 +102,7 @@ impl Channel {
     }
 
     fn stands_at(&self, year: YearCe) -> bool {
-        year >= f64::from(self.from) && self.water.stands_at(year)
+        year >= YearCe(f64::from(self.from)) && self.water.stands_at(year)
     }
 
     /// The channel's level (m) at render direction `d`, where the river there is this channel's:

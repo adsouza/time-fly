@@ -147,7 +147,7 @@ pub fn runs(year: CalendarYear) -> Vec<Run> {
     let mut found: Vec<Run> = Vec::new();
     let mut entries: Vec<HashMap<i32, f64>> = Vec::new();
     for trip in TABLE.trips.iter() {
-        if year < i32::from(trip.since) {
+        if year < CalendarYear(i32::from(trip.since)) {
             continue;
         }
         let mut run = Run::new(trip, year);
@@ -237,7 +237,7 @@ fn past_start(s: f64, way_m: f64) -> (f64, f64) {
 impl Run {
     fn new(trip: &'static Trip, year: CalendarYear) -> Self {
         let division = match trip.ind {
-            Some(since) if year >= i32::from(since) => Division::Ind,
+            Some(since) if year >= CalendarYear(i32::from(since)) => Division::Ind,
             _ => trip.division,
         };
         let known = |r: &String| ALL_ROUTES.into_iter().find(|k| k == r);

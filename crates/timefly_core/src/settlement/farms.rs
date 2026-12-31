@@ -203,7 +203,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
 /// towns; nearby villages share that regional transition to mechanised farming.
 fn farms_modern(inputs: &SiteInputs, site: &Site, year: YearCe) -> bool {
     let modern = |style| matches!(style, Style::Modern | Style::Metro);
-    year >= 1900.
+    year >= YearCe(1900.0)
         && (modern(site.style)
             || modern(style_at(
                 crate::geo::render_to_geo(site.centre),
@@ -222,7 +222,7 @@ fn farm_size(style: Style, modern: bool, year: YearCe) -> (f64, f64, f64, f64) {
         Style::Castrum | Style::Hippodamian | Style::Colonial | Style::Frontier => {
             (240., 200., 50., 3.5)
         }
-        _ if year < -1000. => (120., 96., 24., 1.5),
+        _ if year < YearCe(-1000.0) => (120., 96., 24., 1.5),
         _ => (200., 160., 40., 2.5),
     }
 }

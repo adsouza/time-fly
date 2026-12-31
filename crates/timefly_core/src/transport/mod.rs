@@ -44,8 +44,8 @@ pub fn streetcar_lines() -> &'static [u8] {
 pub fn bridge_carries_streetcars(bridge: &str, year: CalendarYear) -> bool {
     match bridge {
         "crossing-erasmus" => true,
-        "crossing-dom-luis" => (1908..1959).contains(&year),
-        "sydney-harbour-bridge" => year < 1958,
+        "crossing-dom-luis" => (CalendarYear(1908)..CalendarYear(1959)).contains(&year),
+        "sydney-harbour-bridge" => year < CalendarYear(1958),
         _ => false,
     }
 }
@@ -63,14 +63,14 @@ pub fn runs(start: u16, end: u16, year: CalendarYear) -> bool {
     if year == CalendarYear::PRESENT {
         start == 0
     } else {
-        start != 0 && i32::from(start) <= year && year < i32::from(end)
+        start != 0 && CalendarYear(i32::from(start)) <= year && year < CalendarYear(i32::from(end))
     }
 }
 
 /// Whether a cable railway or ropeway opened in `opened` runs in `year`. Every line in the
 /// table runs at the Present; one with no recorded opening (0) runs only then.
 pub fn open(opened: u16, year: CalendarYear) -> bool {
-    year == CalendarYear::PRESENT || (opened != 0 && year >= i32::from(opened))
+    year == CalendarYear::PRESENT || (opened != 0 && year >= CalendarYear(i32::from(opened)))
 }
 
 /// The ground the ropeways' stations and towers and the outdoor escalators take in a region.

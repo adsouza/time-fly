@@ -245,8 +245,7 @@ const SLUMP: [(i32, f64); 5] = [
 /// No airline flew before 1919.
 const FIRST_AIRLINES: CalendarYear = CalendarYear(1919);
 fn traffic(year: CalendarYear) -> f64 {
-    let year = year.get();
-    let i = TRAFFIC.partition_point(|t| t.0 < year);
+    let i = TRAFFIC.partition_point(|t| CalendarYear(t.0) < year);
     if i == 0 {
         return TRAFFIC[0].1;
     }
@@ -254,18 +253,18 @@ fn traffic(year: CalendarYear) -> f64 {
         return TRAFFIC[TRAFFIC.len() - 1].1;
     };
     let (y0, v0) = TRAFFIC[i - 1];
-    v0 + (v1 - v0) * f64::from(year - y0) / f64::from(y1 - y0)
+    v0 + (v1 - v0) * f64::from(year.get() - y0) / f64::from(y1 - y0)
 }
 /// Movements per day at row `i` in `year`, inside its window. Between two stops of its site
 /// the rate moves geometrically from one stop's to the other's (a row's part of its stop's
 /// rows) as world traffic grows; beyond the site's stops it follows world traffic. 1929 fields
 /// keep their 1929 rate: the bigger airports that replaced them carry the growth.
 fn daily_in(i: usize, year: CalendarYear) -> f64 {
-    let year = year.get();
     let rows = catalog();
     let w = windows();
     let own = &rows[i];
-    if year == own.0 {
+    let own_year = CalendarYear(own.0);
+    if year == own_year {
         return own.2;
     }
     let site = w[i].site;
@@ -279,22 +278,25 @@ fn daily_in(i: usize, year: CalendarYear) -> f64 {
     // The site's nearest stop on the year's side of the row.
     let mut later = STOPS.iter().copied().filter(|&s| s > own.0);
     let mut earlier = STOPS.iter().copied().filter(|&s| s < own.0).rev();
-    let other = if year > own.0 {
+    let other = if year > own_year {
         later.find_map(|s| total(s).map(|d| (s, d)))
     } else {
         earlier.find_map(|s| total(s).map(|d| (s, d)))
     };
-    let slump = SLUMP.iter().find(|s| s.0 == year).map_or(1., |s| s.1);
+    let slump = SLUMP
+        .iter()
+        .find(|s| CalendarYear(s.0) == year)
+        .map_or(1., |s| s.1);
     slump
         * match other {
             Some((stop, there)) if own.2 > 0. && there > 0. => {
                 let part = own.2 / total(own.0).unwrap_or(own.2);
-                let f = (traffic(CalendarYear(year)) / traffic(CalendarYear(own.0))).ln()
-                    / (traffic(CalendarYear(stop)) / traffic(CalendarYear(own.0))).ln();
+                let f = (traffic(year) / traffic(own_year)).ln()
+                    / (traffic(CalendarYear(stop)) / traffic(own_year)).ln();
                 own.2 * (there * part / own.2).powf(f)
             }
-            _ if own.0 == 1929 && year > 1929 => own.2,
-            _ => own.2 * traffic(CalendarYear(year)) / traffic(CalendarYear(own.0)),
+            _ if own.0 == 1929 && year > CalendarYear(1929) => own.2,
+            _ => own.2 * traffic(year) / traffic(own_year),
         }
 }
 pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
@@ -321,7 +323,7 @@ pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
         // Filter before assigning the primary strip and scheduling or grading either runway.
         let rows_in_era = rows
             .iter()
-            .filter(|r| key != "RJBB" || year >= 2007 || r[1].min(r[3]) > 135.215);
+            .filter(|r| key != "RJBB" || year >= CalendarYear(2007) || r[1].min(r[3]) > 135.215);
         let active = rows_in_era
             .clone()
             .take_while(|r| {
@@ -534,7 +536,7 @@ pub(crate) fn grade_strip(f: &mut Field, r: &Strip) {
             // The region DEM cannot resolve the water on both sides of
             // its narrow embankment. Keep a graded strip plus a shoulder
             // of one texel, then restore the harbour along its outer end.
-            if r.key == "KAI" && r.layout == 1991 {
+            if r.key == "KAI" && r.layout == CalendarYear(1991) {
                 let local = DVec2::new(x, z) - r.a;
                 let along = local.dot(r.dir);
                 let across = local.dot(r.dir.perp());
@@ -584,9 +586,13 @@ pub fn heathrow_blocks(year: CalendarYear) -> impl Iterator<Item = (f32, f32, f3
         .chain(
             [(2760., 1760., 285., 90.)]
                 .into_iter()
-                .filter(move |_| year >= 1986),
+                .filter(move |_| year >= CalendarYear(1986)),
         )
-        .chain(later.into_iter().filter(move |_| year >= 2008))
+        .chain(
+            later
+                .into_iter()
+                .filter(move |_| year >= CalendarYear(2008)),
+        )
 }
 
 #[cfg(test)]
@@ -1061,7 +1067,7 @@ mod tests {
                 && let Some(old) = rows.get(&1950).or(rows.get(&1929))
             {
                 assert!((old.1 + 1..new.0).contains(&1991), "{rows:?}");
-                assert_eq!(new.0, HANDOVER[2], "{rows:?}");
+                assert_eq!(CalendarYear(new.0), HANDOVER[2], "{rows:?}");
                 gaps += 1;
             }
         }
@@ -1078,7 +1084,12 @@ mod tests {
         let heathrow = field(1950, 51.47, -0.46, "EGLL");
         assert_eq!(heathrow.strips.len(), 6);
         assert_eq!(heathrow.strips.iter().filter(|s| s.active).count(), 5);
-        assert!(heathrow.strips.iter().all(|s| s.layout == 1950));
+        assert!(
+            heathrow
+                .strips
+                .iter()
+                .all(|s| s.layout == CalendarYear(1950))
+        );
         assert!(!heathrow.strips.iter().any(Strip::heathrow_central));
         assert!(field(1991, 51.47, -0.46, "EGLL").strips[0].heathrow_central());
         let london = |y| keys(y, 51.5, -0.45);

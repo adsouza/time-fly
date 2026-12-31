@@ -151,7 +151,7 @@ fn voice(place: &SignPlace, year: YearCe) -> StreetVoice {
 
 fn own_voice(country: &str, year: YearCe) -> Option<StreetVoice> {
     let &(_, from, own) = OWN_VOICES.iter().find(|&&(name, ..)| name == country)?;
-    if year >= from {
+    if year >= YearCe(from) {
         Some(own)
     } else {
         HABSBURG.contains(&country).then_some(StreetVoice::German)
@@ -285,7 +285,7 @@ fn street_look(place: &SignPlace, year: YearCe) -> (Mount, [StreetPaint; 2]) {
             },
         ),
         // Hong Kong's and Macau's; the mainland's differ by the street's direction.
-        "China" if year >= 1956.0 && place.lang == SignLanguage::ChineseTraditional => {
+        "China" if year >= YearCe(1956.0) && place.lang == SignLanguage::ChineseTraditional => {
             both(Mount::Board, StreetPaint::White)
         }
         "China" if year >= CHINA_COLOURS_FROM_CE => {

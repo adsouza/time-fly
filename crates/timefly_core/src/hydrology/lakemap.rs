@@ -1217,7 +1217,7 @@ mod tests {
                 "{}",
                 lake.name
             );
-            assert!(lake.fill_year <= 2026, "{}", lake.name);
+            assert!(lake.fill_year <= CalendarYear(2026), "{}", lake.name);
         }
         // Lake Volta began filling at closure in May 1964.
         assert_eq!(
@@ -1238,7 +1238,11 @@ mod tests {
         ids.dedup();
         assert_eq!(ids.len(), lakes.lakes().len(), "a GDW id listed twice");
         for lake in lakes.lakes() {
-            assert!((1800..=2026).contains(&lake.fill_year), "{}", lake.name);
+            assert!(
+                (CalendarYear(1800)..=CalendarYear(2026)).contains(&lake.fill_year),
+                "{}",
+                lake.name
+            );
             assert!((-30.0..=4_000.0).contains(&lake.level_m), "{}", lake.name);
         }
         let mangla = lakes.lake(named("Mangla"));

@@ -8,6 +8,7 @@
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
+use timefly_core::deep_time::YearCe;
 
 use crate::build::{Hour, INSET_M, Inside, Space, mesh, meshes};
 use crate::crafts;
@@ -605,7 +606,7 @@ fn set_out(trade: Trade, room: &mut Filled, ceiling: f32) {
     };
     let corner = |own: f32| long / 2.0 - own / 2.0;
     match trade {
-        T::Tavern if year.0 < 800.0 => room.stand(0.0, 0.0, |m| crafts::amphorae(m, long)),
+        T::Tavern if year < YearCe(800.0) => room.stand(0.0, 0.0, |m| crafts::amphorae(m, long)),
         T::Tavern => room.stand(0.0, 0.0, |m| goods::casks(m, long)),
         T::Cooper => room.stand(0.0, 0.0, |m| crafts::cooperage(m, long)),
         T::Butcher | T::Grill => {

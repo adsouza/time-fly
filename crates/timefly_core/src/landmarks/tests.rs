@@ -437,7 +437,12 @@ fn a_long_bridge_captions_near_its_deck_not_across_the_city() {
     assert_eq!(here.first(), Some(&"world-trade-center"), "{here:?}");
     assert!(!here.contains(&"brooklyn-bridge"), "{here:?}");
     // A tall stage reaches farther than the same footprint lying low.
-    let stage = |year: i32| wtc.stages.iter().find(|s| s.from == year).unwrap();
+    let stage = |year: i32| {
+        wtc.stages
+            .iter()
+            .find(|s| s.from == CalendarYear(year))
+            .unwrap()
+    };
     assert!(caption_radius_m(wtc, stage(1973)) > caption_radius_m(wtc, stage(2002)));
 }
 

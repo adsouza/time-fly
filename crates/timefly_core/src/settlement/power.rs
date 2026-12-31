@@ -87,13 +87,13 @@ impl Voltage {
 
     /// The first year a line of such a voltage stood anywhere: 110 kV in 1908, 220 kV in 1923,
     /// 380 kV in 1952 and 735 kV in 1965. The lesser ones here are those of today's farms.
-    fn first_year(self) -> f64 {
+    fn first_year(self) -> YearCe {
         match self {
-            Voltage::Low => YearCe::PRESENT.0,
-            Voltage::Kv100 => 1908.,
-            Voltage::Kv200 => 1923.,
-            Voltage::Kv300 => 1952.,
-            Voltage::Kv600 => 1965.,
+            Voltage::Low => YearCe::PRESENT,
+            Voltage::Kv100 => YearCe(1908.),
+            Voltage::Kv200 => YearCe(1923.),
+            Voltage::Kv300 => YearCe(1952.),
+            Voltage::Kv600 => YearCe(1965.),
         }
     }
 }
@@ -118,7 +118,7 @@ pub fn undated_share(cohort: Cohort, year: YearCe) -> f64 {
         Cohort::Middle => [0., 0.03, 0.1, 0.4, 0.7, 1.],
         Cohort::Late => [0., 0., 0.02, 0.12, 0.35, 1.],
     };
-    let after = YEARS.partition_point(|&y| y <= year.0);
+    let after = YEARS.partition_point(|&y| YearCe(y) <= year);
     if after == 0 {
         return 0.;
     }
@@ -163,9 +163,9 @@ pub struct Run {
 impl Run {
     pub fn stands(&self, year: YearCe) -> bool {
         match self.from {
-            Some(from) => f64::from(from) <= year.0,
+            Some(from) => YearCe(f64::from(from)) <= year,
             None => {
-                year.0 >= self.voltage.first_year() && self.turn < undated_share(self.cohort, year)
+                year >= self.voltage.first_year() && self.turn < undated_share(self.cohort, year)
             }
         }
     }

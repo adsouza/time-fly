@@ -25,7 +25,7 @@ struct Footprint {
 
 impl Footprint {
     fn stands(&self, year: CalendarYear) -> bool {
-        year >= self.start && (self.end == 0 || year < self.end)
+        year >= self.start && (self.end == CalendarYear(0) || year < self.end)
     }
 
     fn rect(&self) -> OrientedRect {

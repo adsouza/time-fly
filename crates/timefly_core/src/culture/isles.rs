@@ -260,9 +260,9 @@ fn kingdom(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
         return None;
     }
     if inside(SCOTLAND, lon, lat) {
-        return (year >= 1018.).then_some("Kingdom of Scotland");
+        return (year >= YearCe(1018.0)).then_some("Kingdom of Scotland");
     }
-    let english = year >= 927. && !inside(WALES, lon, lat) && !in_box(MAN, lon, lat);
+    let english = year >= YearCe(927.0) && !inside(WALES, lon, lat) && !in_box(MAN, lon, lat);
     english.then_some("Kingdom of England")
 }
 

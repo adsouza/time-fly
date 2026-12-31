@@ -7,7 +7,7 @@ use super::sites::{
     site_salt,
 };
 use super::*;
-use crate::deep_time::YearCe;
+use crate::deep_time::{CalendarYear, YearCe};
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::biome::{BiomeClass, vegetation_era};
 use crate::region::frame::RegionFrame;
@@ -4687,7 +4687,7 @@ fn early_london_has_one_occupied_centre_and_the_roman_wall_outlasts_the_city() {
             }
         }
         let roman_wall = walls::traced_standing(YearCe::year(year), [city.0, city.1], 3000.0)
-            .any(|section| section.built == 200);
+            .any(|section| section.built == CalendarYear(200));
         assert_eq!(roman_wall, (200..1275).contains(&year), "{year}");
     }
 }

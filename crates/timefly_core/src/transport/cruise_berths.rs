@@ -102,10 +102,10 @@ struct Row {
 
 impl Row {
     fn open(&self, year: CalendarYear) -> bool {
-        let opened = self
-            .from
-            .map_or(year == CalendarYear::PRESENT, |from| from <= year.get());
-        opened && self.until.is_none_or(|until| year.get() < until)
+        let opened = self.from.map_or(year == CalendarYear::PRESENT, |from| {
+            CalendarYear(from) <= year
+        });
+        opened && self.until.is_none_or(|until| year < CalendarYear(until))
     }
 }
 
@@ -138,15 +138,14 @@ pub struct CruiseBerth {
 
 /// The ship that lies at a berth for `kind` in a year: `None` before there were cruise ships.
 fn ship(kind: Kind, year: CalendarYear, seed: u32) -> Option<Ship> {
-    let year = year.get();
     // A port has smaller ships too, and older ones for some years.
     let smaller = seed.is_multiple_of(3);
     match kind {
-        Kind::Expedition if year >= 1990 => Some(EXPEDITION),
-        Kind::Sail if year >= 1987 => Some(SAIL),
-        Kind::Giant if year >= 2009 && !smaller => Some(GIANT),
-        _ if year >= 1990 && (year >= 2005 || !smaller) => Some(MODERN),
-        _ if year >= FIRST_SHIPS.get() => Some(CLASSIC),
+        Kind::Expedition if year >= CalendarYear(1990) => Some(EXPEDITION),
+        Kind::Sail if year >= CalendarYear(1987) => Some(SAIL),
+        Kind::Giant if year >= CalendarYear(2009) && !smaller => Some(GIANT),
+        _ if year >= CalendarYear(1990) && (year >= CalendarYear(2005) || !smaller) => Some(MODERN),
+        _ if year >= FIRST_SHIPS => Some(CLASSIC),
         _ => None,
     }
 }

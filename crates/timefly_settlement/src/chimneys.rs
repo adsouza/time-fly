@@ -8,6 +8,7 @@
 //! those are only noted here, for their smoke.
 
 use std::collections::HashMap;
+use timefly_core::deep_time::YearCe;
 
 use bevy_math::{DVec2, DVec3, Quat, Vec2, Vec3};
 use bevy_transform::components::Transform;
@@ -203,11 +204,11 @@ impl<'a> Raising<'a> {
     /// What a stack of the house of `seed` is built of, in `family`'s kit.
     fn masonry(&self, family: &str, seed: u32) -> Masonry {
         let roll = seed_unit_at(seed, STREAM_MASONRY, 0);
-        let year = self.source.grid.spec.snapshot.date().0;
+        let year = self.source.grid.spec.snapshot.date();
         let (stone, white) = match family {
             "european-timber" => (0.5, 0.2),
             "russian-izba" | "east-slavic-khata" => (0.0, 0.6),
-            _ if year < 1950.0 => (0.05, 0.2),
+            _ if year < YearCe(1950.0) => (0.05, 0.2),
             _ => (0.05, 0.45),
         };
         match roll {

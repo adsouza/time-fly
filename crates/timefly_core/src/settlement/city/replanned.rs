@@ -399,14 +399,14 @@ mod tests {
         assert!(streets.windows(2).all(|w| w[0].0 < w[1].0), "an id twice");
         assert!(pieces.windows(2).all(|w| w[0].0 < w[1].0), "a piece twice");
         // Nanjing's Zhongshan Road.
-        let mut of_1929 = streets.iter().filter(|s| s.1 == 1929.).peekable();
+        let mut of_1929 = streets.iter().filter(|s| s.1 == YearCe(1929.0)).peekable();
         assert!(of_1929.peek().is_some());
         for &(id, _) in of_1929 {
             let cut = |year| opened_by(id, [0, 0], YearCe(year));
             assert!(!cut(1900.) && cut(1929.));
         }
         // Rome's Via dei Fori Imperiali shares its id with older lanes.
-        let mut of_1932 = pieces.iter().filter(|p| p.1 == 1932.).peekable();
+        let mut of_1932 = pieces.iter().filter(|p| p.1 == YearCe(1932.0)).peekable();
         assert!(of_1932.peek().is_some());
         for &((id, lon, lat), _) in of_1932 {
             let cut = |year| opened_by(id, [lon, lat], YearCe(year));

@@ -64,7 +64,9 @@ impl CityRoads {
         let near = meet(self.bounds, tile);
         self.roads
             .iter()
-            .filter(move |(b, r)| near && meet(*b, tile) && r.start <= year && year < r.end)
+            .filter(move |(b, r)| {
+                near && meet(*b, tile) && YearCe(r.start) <= year && year < YearCe(r.end)
+            })
             .map(|(_, road)| road)
     }
 }
@@ -139,7 +141,7 @@ impl Bridges {
             .collect();
         near.into_iter()
             .map(|k| &self.roads[k])
-            .filter(move |(b, r)| meet(*b, tile) && r.start <= year && year < r.end)
+            .filter(move |(b, r)| meet(*b, tile) && YearCe(r.start) <= year && year < YearCe(r.end))
             .map(|(_, road)| road)
     }
 }
@@ -156,7 +158,7 @@ pub fn routes(
         // reconstructed approach extends less than 500 m past the model.
         .filter(|p| key.distance_m(p.centre) <= p.half.length() + SITE_REACH_M + 500.)
         .flat_map(|p| ROUTES.get(&p.entry.id).into_iter().flatten())
-        .filter(|road| road.start <= year && year < road.end)
+        .filter(|road| YearCe(road.start) <= year && year < YearCe(road.end))
         .collect();
     let (lat, lon, dy, _) = crate::survey::neighbourhood(source, key);
     let dx = dy / lat.to_radians().cos().max(0.1);

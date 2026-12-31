@@ -67,17 +67,17 @@ impl NatalRegion {
             });
         }
         if self == Self::Zululand {
-            return Some(if y >= 1897. {
+            return Some(if y >= YearCe(1897.0) {
                 "Zululand · Natal · British colonial rule"
             } else if y >= date(1887, 5, 19) {
                 "Zululand · British colonial rule"
-            } else if y >= 1883. {
+            } else if y >= YearCe(1883.0) {
                 "Zululand · contested rule"
             } else if y >= date(1879, 9, 2) {
                 "Zululand · British partition"
             } else if y >= date(1879, 1, 11) {
                 "Zulu Kingdom · British invasion"
-            } else if y >= 1816. {
+            } else if y >= YearCe(1816.0) {
                 "Zulu Kingdom"
             } else {
                 return None;
@@ -88,11 +88,11 @@ impl NatalRegion {
         }
         Some(if y >= date(1843, 9, 28) {
             "Natal · British colonial rule"
-        } else if y >= 1839. {
+        } else if y >= YearCe(1839.0) {
             "Republic of Natalia"
-        } else if self == Self::KwaDukuza && y >= 1825. {
+        } else if self == Self::KwaDukuza && y >= YearCe(1825.0) {
             "Zulu Kingdom"
-        } else if self == Self::PortNatal && y >= 1824. {
+        } else if self == Self::PortNatal && y >= YearCe(1824.0) {
             "Port Natal · trading settlement"
         } else {
             return None;

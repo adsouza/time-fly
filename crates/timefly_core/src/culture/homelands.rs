@@ -50,7 +50,7 @@ pub(super) fn communities(
     area: Option<Area>,
     in_region: impl Fn(&str) -> bool,
 ) -> Vec<&'static str> {
-    if year < 1280. {
+    if year < YearCe(1280.0) {
         return Vec::new();
     }
     let mut lines = polynesian(year, area, &in_region);
@@ -70,7 +70,7 @@ fn polynesian(
 ) -> Vec<&'static str> {
     let mut lines = Vec::new();
     if area == Some(Area::Rekohu) {
-        if year >= 1500. {
+        if year >= YearCe(1500.0) {
             lines.push("Moriori · Rēkohu");
         }
         if year >= date(1835, 11, 17) {
@@ -79,7 +79,7 @@ fn polynesian(
     } else if matches!(area, Some(Area::Northland | Area::Waikato | Area::Aotearoa))
         || in_region("new-zealand")
     {
-        lines.push(if year < 1840. {
+        lines.push(if year < YearCe(1840.0) {
             "Māori · Aotearoa · since 1280 CE"
         } else {
             "Māori · Aotearoa"
@@ -96,15 +96,15 @@ fn settler_state_fallback(
     area: Option<Area>,
     in_region: &dyn Fn(&str) -> bool,
 ) -> Option<&'static str> {
-    if year >= 1788. && in_region("australia") {
+    if year >= YearCe(1788.0) && in_region("australia") {
         return Some("Aboriginal and Torres Strait Islander peoples · Australia");
     }
-    if year >= 1883. && area != Some(Area::Araucania) && in_region("southern-chile") {
+    if year >= YearCe(1883.0) && area != Some(Area::Araucania) && in_region("southern-chile") {
         return Some("Mapuche · Southern Chile");
     }
     // The chronology's broad Iroquoia box also reaches Toronto. Keep
     // the general fallback on the New York side, away from Lake Ontario.
-    (year >= 1790.
+    (year >= YearCe(1790.0)
         && (-79.1..=-74.1).contains(&lon)
         && (42.0..=43.25).contains(&lat)
         && in_region("iroquoia")
@@ -119,16 +119,16 @@ fn african(
     in_region: &dyn Fn(&str) -> bool,
 ) -> Vec<&'static str> {
     let mut lines = Vec::new();
-    if year >= 1965. && in_region("swahili-coast") {
+    if year >= YearCe(1965.0) && in_region("swahili-coast") {
         lines.push("Swahili communities · East African coast");
     }
-    if year >= 1965. && in_region("buganda") {
+    if year >= YearCe(1965.0) && in_region("buganda") {
         lines.push("Baganda · Buganda");
     }
-    if year >= 1914. && in_region("kongo") && area != Some(Area::Kinshasa) {
+    if year >= YearCe(1914.0) && in_region("kongo") && area != Some(Area::Kinshasa) {
         lines.push("Bakongo · Lower Congo");
     }
-    if year >= 1836. && in_region("oyo") {
+    if year >= YearCe(1836.0) && in_region("oyo") {
         lines.push("Yoruba communities · Oyo region");
     }
     lines

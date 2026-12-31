@@ -476,7 +476,7 @@ mod tests {
 
     /// Every column at every stop that shows it.
     fn all() -> Vec<Drive> {
-        let years: Vec<_> = stops().filter(|y| *y >= 1900).collect();
+        let years: Vec<_> = stops().filter(|y| *y >= CalendarYear(1900)).collect();
         shipped()
             .iter()
             .flat_map(|g| years.iter().flat_map(move |y| at(g, y.0)))
@@ -494,11 +494,11 @@ mod tests {
     /// Tony, 2026-12-28: "tanks can only exist starting at the 1929 stop."
     #[test]
     fn no_tank_drives_at_a_stop_before_1929() {
-        for year in stops().filter(|y| *y < 1929) {
+        for year in stops().filter(|y| *y < CalendarYear(1929)) {
             let early = |c: &&Column| c.drives(year);
             assert!(shipped().iter().all(|g| !g.tanks.iter().any(|c| early(&c))));
         }
-        assert!(stops().any(|y| y == 1929));
+        assert!(stops().any(|y| y == CalendarYear(1929)));
     }
 
     #[test]
@@ -562,7 +562,7 @@ mod tests {
     #[test]
     fn the_tanks_of_a_ground_never_meet() {
         for g in shipped() {
-            for year in stops().filter(|y| *y >= 1929) {
+            for year in stops().filter(|y| *y >= CalendarYear(1929)) {
                 let drives = at(g, year.0);
                 assert!(
                     drives

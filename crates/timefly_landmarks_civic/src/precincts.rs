@@ -5,6 +5,7 @@ use super::models::{Lod, Model};
 use super::parts::{battered, face, lathe, slab, solid};
 use crate::prelude::*;
 use serde::Deserialize;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::params::sites::SiteYear;
 
 use std::{collections::HashMap, sync::LazyLock};
@@ -214,7 +215,9 @@ pub fn precinct(st: &SiteYear, lod: Lod) -> Option<Model> {
         Lod::Far => 0,
     };
     for p in parts.iter().filter(|p| {
-        p.from.is_none_or(|a| year >= a) && p.until.is_none_or(|b| year < b) && p.detail <= detail
+        p.from.is_none_or(|a| year >= CalendarYear(a))
+            && p.until.is_none_or(|b| year < CalendarYear(b))
+            && p.detail <= detail
     }) {
         let model = draw(p, lod);
         if p.yaw == 0. {

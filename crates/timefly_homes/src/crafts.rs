@@ -3,6 +3,7 @@
 //! ([`crate::goods`]).
 
 use bevy_math::Vec3;
+use timefly_core::deep_time::YearCe;
 
 use crate::goods::{Ware, ball, fill};
 use crate::patch::{Surface as S, mix, shade, skin, tint};
@@ -543,7 +544,7 @@ pub(crate) fn hung_lamp(m: &mut Maker, down: f32) {
         [0.006; 2],
     );
     let y = -down - 0.24;
-    if m.style.year.0 < 1200.0 {
+    if m.style.year < YearCe(1200.0) {
         let boat = [
             [0.02, 0.1],
             [0.1, 0.14],
@@ -565,7 +566,7 @@ pub(crate) fn hung_lamp(m: &mut Maker, down: f32) {
     }
     let from = m.out.patches.len();
     let flame = [[0.012, 0.0], [0.018, 0.03], [0.0, 0.08]];
-    let lit = if m.style.year.0 < 1200.0 {
+    let lit = if m.style.year < YearCe(1200.0) {
         [0.1, 0.17]
     } else {
         [0.0, 0.05]

@@ -2,6 +2,7 @@ use super::*;
 use crate::models::Collider;
 use crate::models::ShippedJson;
 use serde_json::{Map, Value};
+use timefly_core::deep_time::CalendarYear;
 
 /// [`super::arch_bridge`] from JSON params, `None` where they don't parse.
 fn arch_bridge(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -22,7 +23,7 @@ fn stage(year: i32) -> Map<String, Value> {
     entry()
         .stages
         .iter()
-        .find(|s| s.from == year)
+        .find(|s| s.from == CalendarYear(year))
         .expect("a stage from that year")
         .json()
 }

@@ -11,6 +11,7 @@
 //! ([`Lamps`]), and by what the skylights let in.
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use timefly_core::deep_time::CalendarYear;
 
 use bevy_math::{Vec2, Vec3};
 use timefly_core::transport::subway::{BED_M, STAIR_HALF_M, STAIR_WALL_M};
@@ -267,7 +268,11 @@ fn lamps(plan: &Plan, era: Era) -> Lamps {
 /// How much the skylights let in: they were tarred over in the Second World War, and since then
 /// part of the tar has come off.
 fn daylight(era: Era) -> f32 {
-    if era.year < 1942 { 1.0 } else { 0.62 }
+    if era.year < CalendarYear(1942) {
+        1.0
+    } else {
+        0.62
+    }
 }
 
 fn chandelier(v: &Vault) -> Vec3 {
@@ -674,7 +679,7 @@ impl Hand<'_, '_> {
     /// The bronze plaques went to Brooklyn Bridge station by 1962 and came back in 1996.
     fn has_plaques(&self) -> bool {
         let year = self.w.era.year;
-        !(1962..1996).contains(&year)
+        !(CalendarYear(1962)..CalendarYear(1996)).contains(&year)
     }
 
     /// A wall of `courses` (each from and to a height, and its facing), up to `top(d)` along it

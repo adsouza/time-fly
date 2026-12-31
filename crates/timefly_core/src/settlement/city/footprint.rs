@@ -2222,7 +2222,7 @@ mod tests {
         ] {
             let city = crate::settlement::recorded::shipped_cities()
                 .iter()
-                .find(|c| c.name == name && c.years.contains(&1526.0))
+                .find(|c| c.name == name && c.years.contains(&YearCe(1526.0)))
                 .unwrap();
             assert_eq!((city.lat_deg, city.lon_deg), (lat, lon));
             assert!(

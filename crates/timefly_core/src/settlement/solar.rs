@@ -49,8 +49,7 @@ impl Plant {
         } else {
             CalendarYear(self.from.into())
         };
-        let year = year.get();
-        year >= from && (self.until == 0 || year < i32::from(self.until))
+        year >= from && (self.until == 0 || year < CalendarYear(self.until.into()))
     }
 
     /// Its south-west and north-east corners.
@@ -343,7 +342,7 @@ pub fn plants_near(place: (f64, f64), reach_deg: f64, year: CalendarYear) -> Vec
     };
     let mut out: Vec<Plant> = shipped.old.iter().filter(|p| comes(p)).cloned().collect();
     // Hardly any of today's stood before.
-    if year.get() < 2000 {
+    if year < CalendarYear(2000) {
         return out;
     }
     out.extend(shipped.osm.near(&near).filter(comes));
@@ -412,12 +411,11 @@ pub fn towers_near(
     year: CalendarYear,
 ) -> impl Iterator<Item = &'static Tower> {
     let near = Near::new(place, reach_deg);
-    let year = year.get();
     SHIPPED.towers.iter().filter(move |t| {
         let [y, x] = t.at.map(|v| (v / E5) as i32);
         near.meets([x, y, x, y])
-            && year >= i32::from(t.from)
-            && (t.until == 0 || year < i32::from(t.until))
+            && year >= CalendarYear(t.from.into())
+            && (t.until == 0 || year < CalendarYear(t.until.into()))
     })
 }
 

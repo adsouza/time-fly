@@ -466,7 +466,7 @@ pub fn utility_poles_in(year: YearCe, style: Style, street_width_m: f64) -> bool
     if year < UTILITY_POLES_FROM_CE || street_width_m >= 8.5 {
         return false;
     }
-    if year < 1960.0 {
+    if year < YearCe(1960.0) {
         return true;
     }
     if style.red_lanes() {
@@ -642,12 +642,12 @@ pub fn country_style(name: &str, country: &str, year: YearCe) -> Style {
     let left = match name {
         // Kept left under Britain and Portugal and since; Gibraltar keeps right from 1929.
         "Hong Kong" | "Macao" => true,
-        "Gibraltar" => year < 1929.0,
+        "Gibraltar" => year < YearCe(1929.0),
         _ => {
             LEFT_HAND.contains(&country)
                 || LEFT_UNTIL
                     .iter()
-                    .any(|&(c, until)| c == country && year < until)
+                    .any(|&(c, until)| c == country && year < YearCe(until))
         }
     };
     let american = matches!(

@@ -109,9 +109,9 @@ impl Empire {
     fn began(&self, lon: f64, lat: f64, year: YearCe, resolution: f64) -> Option<YearCe> {
         self.runs(lon, lat, resolution)
             .iter()
-            .map(|&[from, to]| (astronomical(from), astronomical(to) + 1.))
-            .find(|&(from, until)| from <= year.0 && year.0 < until)
-            .map(|(from, _)| YearCe(from))
+            .map(|&[from, to]| (YearCe(astronomical(from)), YearCe(astronomical(to) + 1.)))
+            .find(|&(from, until)| from <= year && year < until)
+            .map(|(from, _)| from)
     }
 }
 
@@ -510,7 +510,7 @@ fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, Ye
     }
     HOLDERS
         .iter()
-        .find(|&&(_, from, until)| (from..until).contains(&year.0))
+        .find(|&&(_, from, until)| (YearCe(from)..YearCe(until)).contains(&year))
         .map(|&(who, from, _)| who.map(|who| (who, YearCe(from))))
 }
 

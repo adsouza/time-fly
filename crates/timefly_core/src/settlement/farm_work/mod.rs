@@ -274,6 +274,7 @@ impl Practice {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deep_time::YearCe;
 
     fn at(lat: f64, lon: f64, year: i32) -> Practice {
         practice(YearsBp::of_year(year), lat, lon).unwrap_or_default()
@@ -363,7 +364,11 @@ mod tests {
                 .flat_map(|k| row.areas.iter().map(move |a| (k, a)))
             {
                 let since = area.since_ce.expect("dated");
-                assert!(since >= first(*kind), "{}: {kind:?} in {since}", row.region);
+                assert!(
+                    since >= YearCe(first(*kind)),
+                    "{}: {kind:?} in {since}",
+                    row.region
+                );
             }
         }
     }

@@ -1,10 +1,16 @@
 use crate::Seat;
 use crate::models::{Lod, Model, build};
 use crate::prelude::*;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
 fn model(id: &str, year: i32, lod: Lod) -> Model {
     let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
-    let s = e.stages.iter().rev().find(|s| s.from <= year).unwrap();
+    let s = e
+        .stages
+        .iter()
+        .rev()
+        .find(|s| s.from <= CalendarYear(year))
+        .unwrap();
     build(&s.params, &Seat::default(), lod).expect(id)
 }
 fn hits(m: &Model, p: Vec3) -> bool {

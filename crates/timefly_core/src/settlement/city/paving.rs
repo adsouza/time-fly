@@ -140,9 +140,9 @@ impl Custom {
         use Walk::*;
         let american = country == "United States of America";
         Some(match name {
-            "Barcelona" if year >= 1906.0 => lasting(Panot, Setts),
+            "Barcelona" if year >= YearCe(1906.0) => lasting(Panot, Setts),
             "Rome" => old(Basalt, Sampietrini),
-            "Macao" if year >= 1900.0 => lasting(Calcada, Setts),
+            "Macao" if year >= YearCe(1900.0) => lasting(Calcada, Setts),
             "New York" | "Albany" if american => young(Bluestone, Setts),
             "Boston" | "Salem" | "Charleston" | "Savannah" | "New Orleans" | "Portland"
             | "Providence" | "Alexandria" | "Washington D.C."
@@ -151,7 +151,7 @@ impl Custom {
                 young(RedHerringbone, Cobbles)
             }
             // Copacabana's waves of 1970, too, on the beach the city had grown out to.
-            "Rio de Janeiro" if year >= 1905.0 => Custom {
+            "Rio de Janeiro" if year >= YearCe(1905.0) => Custom {
                 kept_ce: YearCe(1970.0),
                 ..lasting(Calcada, Setts)
             },
@@ -167,8 +167,8 @@ impl Custom {
             "United Kingdom" | "Britain" | "Wales" | "Ireland" => old(YorkStone, Setts),
             "United States of America" | "Canada" => young(RedBasketweave, Setts),
             "Australia" | "New Zealand" | "South Africa" => young(Bluestone, Setts),
-            "Portugal" if year >= 1842.0 => lasting(Calcada, Setts),
-            "Brazil" | "Angola" | "Mozambique" if year >= 1905.0 => lasting(Calcada, Setts),
+            "Portugal" if year >= YearCe(1842.0) => lasting(Calcada, Setts),
+            "Brazil" | "Angola" | "Mozambique" if year >= YearCe(1905.0) => lasting(Calcada, Setts),
             "Portugal" | "Brazil" | "Angola" | "Mozambique" => old(Limestone, Cobbles),
             "Netherlands" => lasting(BrownBasketweave, Klinkers),
             "Germany" | "Austria" | "Czech Republic" | "Slovakia" | "Poland" | "Hungary"

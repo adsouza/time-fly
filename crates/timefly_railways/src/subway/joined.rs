@@ -7,6 +7,7 @@
 //! are, but they are drawn afresh here, not copied.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::subway::{Chamber, Design, STAIR_WALL_M};
 
 use super::interior::{Light, Works, up};
@@ -397,14 +398,14 @@ fn long_wall(plan: &Plan, chamber: usize) -> Option<Wall> {
 
 /// Where the mural hangs under 42nd Street, since 2002.
 pub(super) fn mural_wall(plan: &Plan, era: Era) -> Option<Wall> {
-    let shown = plan.design == Design::TimesSquare && era.year >= 2002;
+    let shown = plan.design == Design::TimesSquare && era.year >= CalendarYear(2002);
     let wall = shown.then(|| long_wall(plan, 4))??;
     (wall.from.distance(wall.to) > MURAL_M[0] + 1.0).then_some(wall)
 }
 
 /// The wall under 41st Street with the revellers, since 2008.
 pub(super) fn revel_wall(plan: &Plan, era: Era) -> Option<Wall> {
-    let shown = plan.design == Design::TimesSquare && era.year >= 2008;
+    let shown = plan.design == Design::TimesSquare && era.year >= CalendarYear(2008);
     shown.then(|| long_wall(plan, 5))?
 }
 

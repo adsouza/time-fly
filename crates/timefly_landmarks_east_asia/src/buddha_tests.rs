@@ -1,3 +1,4 @@
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
@@ -22,7 +23,7 @@ fn stage(from: i32) -> Map<String, Value> {
     entry()
         .stages
         .iter()
-        .find(|s| s.from == from)
+        .find(|s| s.from == CalendarYear(from))
         .expect("that stage")
         .json()
 }

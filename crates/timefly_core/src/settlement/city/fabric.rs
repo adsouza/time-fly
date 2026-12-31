@@ -388,7 +388,7 @@ pub fn surfaces(style: Style, year: YearCe) -> (Surface, Surface) {
             (Macadam, Setts)
         } else if year >= SETTS_FROM_CE {
             (Setts, Cobbles)
-        } else if year >= cobbled_from {
+        } else if year >= YearCe(cobbled_from) {
             (Cobbles, Earth)
         } else {
             (Earth, Earth)
@@ -402,7 +402,7 @@ pub fn surfaces(style: Style, year: YearCe) -> (Surface, Surface) {
         // Stone quays, squares and calli. The canals between the blocks are the city's own rii,
         // painted at their true width from their survey (`landmarks::canals::water_marks`).
         Style::Lagoon => (Stone, Stone),
-        Style::Wards if year >= 1900.0 => (Macadam, Earth),
+        Style::Wards if year >= YearCe(1900.0) => (Macadam, Earth),
         // A plan of no one culture's: earth until the paved modern road.
         Style::Grid | Style::Plain if year >= MACADAM_FROM_CE => (Macadam, Earth),
         _ => (Earth, Earth),

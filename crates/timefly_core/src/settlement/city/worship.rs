@@ -74,8 +74,8 @@ fn in_box(lat: f64, lon: f64, lat_r: [f64; 2], lon_r: [f64; 2]) -> bool {
 
 /// Share triple `[church, mosque, temple]` for Western regions with a given synagogue share.
 fn western_mix(syn: f64, year: YearCe) -> [f64; 3] {
-    let mosque = if year >= 1965.0 { 0.07 } else { 0.01 };
-    let temple = if year >= 1970.0 { 0.04 } else { 0.0 };
+    let mosque = if year >= YearCe(1965.0) { 0.07 } else { 0.01 };
+    let temple = if year >= YearCe(1970.0) { 0.04 } else { 0.0 };
     [1.0 - syn - mosque - temple, mosque, temple]
 }
 
@@ -121,7 +121,7 @@ fn muslim_majority_mix(
     if !in_muslim_region {
         return None;
     }
-    let syn = if year < 1955.0
+    let syn = if year < YearCe(1955.0)
         && (turkey
             || in_any(
                 regions,
@@ -160,11 +160,11 @@ fn asia_pacific_mix(
     // Delhi corridor: time-varying mix across pre-Sultanate, Sultanate/Mughal,
     // British Raj, and post-Partition eras.
     if in_box(lat, lon, [28.3, 28.9], [76.8, 77.6]) {
-        return Some(if year < 1193.0 {
+        return Some(if year < YearCe(1193.0) {
             [0.0, 0.0, 1.0]
-        } else if year < 1803.0 {
+        } else if year < YearCe(1803.0) {
             [0.0, 0.40, 0.60]
-        } else if year < 1947.0 {
+        } else if year < YearCe(1947.0) {
             [0.04, 0.36, 0.60]
         } else {
             [0.04, 0.14, 0.82]
@@ -201,7 +201,7 @@ fn asia_pacific_mix(
     ) {
         return None;
     }
-    if in_any(regions, geo, &["korea"]) && year >= 1950.0 {
+    if in_any(regions, geo, &["korea"]) && year >= YearCe(1950.0) {
         return Some([0.35, 0.01, 0.64]);
     }
     let mosque = if in_any(regions, geo, &["china"]) && lon < 106.0 {
@@ -237,10 +237,10 @@ fn western_and_europe_mix(
         geo,
         &["poland-lithuania", "central-europe", "hungary", "rus"],
     ) {
-        let syn = if year < 1945.0 { 0.12 } else { 0.02 };
+        let syn = if year < YearCe(1945.0) { 0.12 } else { 0.02 };
         let mosque = if in_any(regions, geo, &["rus"]) {
             0.06
-        } else if year >= 1965.0 {
+        } else if year >= YearCe(1965.0) {
             0.04
         } else {
             0.01
@@ -283,7 +283,7 @@ pub fn faith_at(lat: f64, lon: f64, year: YearCe, seed: u32) -> Faith {
     let draw = seed_unit_at(seed, STREAM_FAITH, 0);
     // Israel / Palestine: distinct mix before and after 1948.
     let [p_church, p_mosque, p_temple] = if in_box(lat, lon, [29.5, 33.4], [34.2, 35.9]) {
-        if year >= 1948.0 {
+        if year >= YearCe(1948.0) {
             [0.15, 0.25, 0.0]
         } else {
             [0.20, 0.60, 0.0]

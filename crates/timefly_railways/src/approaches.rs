@@ -141,7 +141,7 @@ impl RailCrossing {
         let heading = site.axis.dot(unit);
         let ground = self.base_m;
         let id = site.entry.id.as_str();
-        let adjusted = lateral(id, x, z, heading, year == PRESENT_YEAR_CE, tram);
+        let adjusted = lateral(id, x, z, heading, year == CalendarYear::PRESENT, tram);
         let rail = if id == "sydney-harbour-bridge" {
             (x.abs() <= 574.5).then_some((adjusted?, 0.))
         } else {
@@ -178,7 +178,7 @@ pub(super) fn reserve_track(
     }
     // Dated lines lack a modern structure code. A track beside a
     // modelled crossing still needs the bank clear beyond the curve.
-    let surveyed = surveyed || year != PRESENT_YEAR_CE;
+    let surveyed = surveyed || year != CalendarYear::PRESENT;
     let unit = (b - a).normalize();
     let sections = (a.distance(b) / 10.).ceil().max(1.) as usize;
     let point = |i| {

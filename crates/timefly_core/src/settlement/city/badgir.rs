@@ -51,11 +51,11 @@ pub fn rooftop_chance(lat: f64, lon: f64, year: YearCe) -> f64 {
     if year < BADGIRS_FROM_CE {
         return 0.0;
     }
-    let modern = year >= 1960.0;
+    let modern = year >= YearCe(1960.0);
     let east_km = 111.2 * lat.to_radians().cos();
     let mut chance: f64 = 0.0;
     for &(hy, hx, r_hist, r_mod, p_hist, p_mod, end_year) in HOTSPOTS {
-        if year >= end_year {
+        if year >= YearCe(end_year) {
             continue;
         }
         let radius = if modern { r_mod } else { r_hist };

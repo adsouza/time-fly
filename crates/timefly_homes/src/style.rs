@@ -156,7 +156,7 @@ fn far_kit(kit: &str) -> Option<Tradition> {
 
 /// The tradition the home at `place` follows.
 pub fn tradition(place: &Place) -> Tradition {
-    let (part, year) = (place.part, place.year.0);
+    let (part, year) = (place.part, place.year);
     let round = matches!(place.form, "round_house" | "yurt" | "hide_tent");
     match place.kit {
         "camps" => T::Camp,
@@ -164,13 +164,13 @@ pub fn tradition(place: &Place) -> Tradition {
         "steppe-yurt" if round => T::Yurt,
         "steppe-yurt" => T::Medina,
         "indus" => T::MudBrick,
-        "near-east-mud-brick" | "egyptian-mud-brick" if year < 640.0 => T::MudBrick,
+        "near-east-mud-brick" | "egyptian-mud-brick" if year < YearCe(640.0) => T::MudBrick,
         "near-east-mud-brick" | "egyptian-mud-brick" => T::Medina,
-        "mediterranean-stone" if year < 600.0 => T::Classical,
+        "mediterranean-stone" if year < YearCe(600.0) => T::Classical,
         "mediterranean-stone" if part == WorldPart::MiddleEast => T::Medina,
-        "ottoman-timber" if year < 1930.0 => T::Medina,
+        "ottoman-timber" if year < YearCe(1930.0) => T::Medina,
         "russian-izba" | "east-slavic-khata" => T::Izba,
-        "european-timber" if part == WorldPart::EasternEurope && year > 900.0 => T::Izba,
+        "european-timber" if part == WorldPart::EasternEurope && year > YearCe(900.0) => T::Izba,
         "chinese-earth-timber" => T::China,
         "japanese-timber" => T::Japan,
         "south-asian-brick" | "south-asian-brick-wet" | "south-asian-village" => T::SouthAsia,

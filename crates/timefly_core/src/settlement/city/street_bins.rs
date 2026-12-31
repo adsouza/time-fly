@@ -181,7 +181,7 @@ fn corners_with(country: &str, early: bool, year: YearCe) -> f64 {
         "Republic of Korea" | "Taiwan" if year >= ATTACKS_CE => 0.12,
         _ if early && year < STEEL_FROM_CE => 0.3,
         _ if early => 0.6,
-        "China" | "Singapore" if year >= 1990.0 => 0.6,
+        "China" | "Singapore" if year >= YearCe(1990.0) => 0.6,
         _ => 0.25,
     }
 }
@@ -219,9 +219,9 @@ pub fn street_bins(geo: GeoDir, year: YearCe) -> Option<StreetBins> {
     Some(StreetBins {
         bin,
         paint: if old { BinPaint::DarkGreen } else { paint },
-        recycling: (year >= recycling_from).then_some(recycling),
+        recycling: (year >= YearCe(recycling_from)).then_some(recycling),
         corners: corners_with(country, first.is_some(), year),
-        paired: if year < 2010.0 { 0.35 } else { 0.6 },
+        paired: if year < YearCe(2010.0) { 0.35 } else { 0.6 },
     })
 }
 

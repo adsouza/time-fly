@@ -158,7 +158,7 @@ pub fn service(
             (..=1859, _) => (8., &[Pioneer, Saloon, Saloon, Saloon]),
             (1860..=1910, _) => (14., &[American, Tender, Saloon, Saloon, Saloon, Saloon]),
             (1964.., 5) => (
-                if year < 1992 { 56. } else { 75. },
+                if year < CalendarYear(1992) { 56. } else { 75. },
                 &[Bullet, Trailer, Trailer, Trailer, Bullet],
             ),
             (1981.., 2) => (72., &[Express, Trailer, Trailer, Trailer, Express]),

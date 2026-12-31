@@ -3140,14 +3140,14 @@ pub enum Plumbing {
 pub fn plumbing(style: &Style, seed: u32) -> Plumbing {
     use crate::style::Tradition as T;
     use WorldPart as P;
-    let year = style.year.0;
+    let year = style.year;
     match style.tradition {
         T::MidCentury | T::Contemporary => new_plumbing(style, seed),
-        T::Medina | T::China | T::Japan if year >= 1950.0 => Plumbing::Squat,
+        T::Medina | T::China | T::Japan if year >= YearCe(1950.0) => Plumbing::Squat,
         T::Medina => Plumbing::Latrine,
-        T::China | T::Japan if year >= 600.0 => Plumbing::Latrine,
+        T::China | T::Japan if year >= YearCe(600.0) => Plumbing::Latrine,
         T::SouthAsia | T::Stilts | T::Africa | T::Adobe | T::Izba | T::Pacific
-            if year >= 1970.0 =>
+            if year >= YearCe(1970.0) =>
         {
             Plumbing::Squat
         }
@@ -3165,12 +3165,12 @@ fn new_plumbing(style: &Style, seed: u32) -> Plumbing {
     use WorldPart as P;
     /// For where no latrine is left by the time homes are built so.
     const NEVER: f64 = f64::NEG_INFINITY;
-    let year = style.year.0;
+    let year = style.year;
     // Until when they had latrines, and the share of homes with a seat from each year on: the
     // others have a squat toilet.
     let (latrines_until, seats): (f64, &[(f64, f32)]) = match style.part {
         P::NorthernEurope | P::NorthAmerica | P::Australia => {
-            return if year >= 1918.0 {
+            return if year >= YearCe(1918.0) {
                 Plumbing::Seat
             } else {
                 Plumbing::None
@@ -3187,10 +3187,10 @@ fn new_plumbing(style: &Style, seed: u32) -> Plumbing {
         P::EasternEurope => (1945.0, &[(1945.0, 1.0)]),
         _ => (1935.0, &[(1935.0, 1.0)]),
     };
-    if year < latrines_until {
+    if year < YearCe(latrines_until) {
         return Plumbing::Latrine;
     }
-    let share = seats.iter().rev().find(|(from, _)| year >= *from);
+    let share = seats.iter().rev().find(|(from, _)| year >= YearCe(*from));
     let drawn = Dice::new(seed ^ 0x6c8e_9cf5).roll();
     if drawn < share.map_or(0.0, |s| s.1) {
         Plumbing::Seat

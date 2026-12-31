@@ -102,7 +102,7 @@ impl Driver {
         // Those out in the sun wear straw with a wide brim.
         let worn = if lat.abs() < 40. {
             Headgear::new(Hat::Wide(11), [206, 184, 132])
-        } else if year.get() < 1960 {
+        } else if year < CalendarYear(1960) {
             Headgear::new(Hat::Cap, [104, 98, 86])
         } else {
             Headgear::new(Hat::Peak, [58, 92, 64])

@@ -128,18 +128,6 @@ impl CalendarYear {
     }
 }
 
-impl PartialEq<i32> for CalendarYear {
-    fn eq(&self, other: &i32) -> bool {
-        self.0 == *other
-    }
-}
-
-impl PartialOrd<i32> for CalendarYear {
-    fn partial_cmp(&self, other: &i32) -> Option<std::cmp::Ordering> {
-        Some(self.0.cmp(other))
-    }
-}
-
 /// So many years later.
 impl std::ops::Add<i32> for CalendarYear {
     type Output = CalendarYear;
@@ -167,20 +155,6 @@ impl std::ops::Sub for CalendarYear {
 impl From<CalendarYear> for f64 {
     fn from(year: CalendarYear) -> f64 {
         year.as_f64()
-    }
-}
-
-// The other way round too, so a range of plain years holds a `CalendarYear`
-// (`(850..=1431).contains(&year)`).
-impl PartialEq<CalendarYear> for i32 {
-    fn eq(&self, other: &CalendarYear) -> bool {
-        *self == other.0
-    }
-}
-
-impl PartialOrd<CalendarYear> for i32 {
-    fn partial_cmp(&self, other: &CalendarYear) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(&other.0))
     }
 }
 
@@ -264,32 +238,6 @@ impl YearCe {
 impl From<CalendarYear> for YearCe {
     fn from(year: CalendarYear) -> Self {
         Self::from_calendar(year)
-    }
-}
-
-impl PartialEq<f64> for YearCe {
-    fn eq(&self, other: &f64) -> bool {
-        self.0 == *other
-    }
-}
-
-impl PartialOrd<f64> for YearCe {
-    fn partial_cmp(&self, other: &f64) -> Option<std::cmp::Ordering> {
-        self.0.partial_cmp(other)
-    }
-}
-
-// The other way round too, so a range of plain dates holds a `YearCe`
-// (`(1193.0..1803.0).contains(&year)`).
-impl PartialEq<YearCe> for f64 {
-    fn eq(&self, other: &YearCe) -> bool {
-        *self == other.0
-    }
-}
-
-impl PartialOrd<YearCe> for f64 {
-    fn partial_cmp(&self, other: &YearCe) -> Option<std::cmp::Ordering> {
-        self.partial_cmp(&other.0)
     }
 }
 
@@ -745,7 +693,10 @@ mod tests {
         assert_eq!(YearsBp(169.2).year(), CalendarYear(1856));
         assert_eq!(YearsBp(0.0).year(), CalendarYear::PRESENT);
         assert_eq!(CalendarYear(1857).age(), YearsBp(169.0));
-        assert!(YearsBp(169.0).year() >= 1857 && YearsBp(169.0).year() < 1858);
+        assert!(
+            YearsBp(169.0).year() >= CalendarYear(1857)
+                && YearsBp(169.0).year() < CalendarYear(1858)
+        );
     }
 
     #[test]

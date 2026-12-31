@@ -6,6 +6,7 @@ use bevy::{
     prelude::*,
 };
 use std::{io, sync::LazyLock};
+use timefly_core::deep_time::YearCe;
 use timefly_core::{
     culture::{
         districts::{self, DistrictTile},
@@ -246,7 +247,8 @@ fn tile_available(
         .binary_search_by_key(&(key.1 * 36 + key.0), |c| c.0)
         .ok()
         .is_some_and(|i| {
-            (year >= CELLS[i].1 && year < CELLS[i].2) || has_regional_history(lon, lat, year)
+            (year >= YearCe(CELLS[i].1) && year < YearCe(CELLS[i].2))
+                || has_regional_history(lon, lat, year)
         })
 }
 

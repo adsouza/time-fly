@@ -3,7 +3,7 @@
 use super::layout::*;
 use super::{Site, Style, Tier};
 use crate::culture::Regions;
-use crate::deep_time::{YearCe, YearsBp};
+use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, render_to_geo};
 
 macro_rules! designs {
@@ -393,7 +393,7 @@ impl Place<'_> {
 
 impl Rule {
     fn applies(&self, at: &Place) -> Option<Tradition> {
-        let holds = (self.years.0..=self.years.1).contains(&at.year)
+        let holds = (CalendarYear(self.years.0)..=CalendarYear(self.years.1)).contains(&at.year)
             && (self.regions.is_empty() || self.regions.iter().any(|id| at.within(id)))
             && self.patch.is_none_or(|p| at.patch(p));
         if !holds {
@@ -433,10 +433,13 @@ fn japan(at: &Place) -> Option<Tradition> {
     let site = at.site;
     let house = (!super::japan::builds_houses(site, at.year.age())).then_some(Minka);
     match site.seed % 5 {
-        0 if at.year >= 1570 && site.tier >= Tier::MarketTown && site.buildings >= 200 => {
+        0 if at.year >= CalendarYear(1570)
+            && site.tier >= Tier::MarketTown
+            && site.buildings >= 200 =>
+        {
             pair(CastleKeep, Gatehouse, house)
         }
-        1 | 2 if at.year >= 900 => pair(Shrine, Torii, house),
+        1 | 2 if at.year >= CalendarYear(900) => pair(Shrine, Torii, house),
         _ => pair(Pagoda, TempleHall, house),
     }
 }
@@ -447,7 +450,7 @@ fn china(at: &Place) -> Option<Tradition> {
     if matches!(at.site.origin, super::SiteOrigin::Lattice(_)) {
         return pair(TempleHall, PalaceGate, Some(ChineseHouse));
     }
-    let civic = if at.year >= 300 && at.site.seed.is_multiple_of(3) {
+    let civic = if at.year >= CalendarYear(300) && at.site.seed.is_multiple_of(3) {
         Pavilion
     } else {
         Palace
@@ -457,18 +460,18 @@ fn china(at: &Place) -> Option<Tradition> {
 
 fn india(at: &Place) -> Option<Tradition> {
     let (year, lat) = (at.year, at.lat);
-    if year >= 1193 && lat > 23. && at.lon < 89. && at.site.seed.is_multiple_of(3) {
+    if year >= CalendarYear(1193) && lat > 23. && at.lon < 89. && at.site.seed.is_multiple_of(3) {
         single(Mughal, None)
-    } else if (lat < 14. || at.site.style == Style::TempleTown) && year >= 1100 {
+    } else if (lat < 14. || at.site.style == Style::TempleTown) && year >= CalendarYear(1100) {
         // The vimana first: a temple town's sanctum, then the gateway at its court's gate
         // (Vijayanagara's too: Hampi's Virupaksha gopura stands some 50 m).
         pair(Vimana, Gopuram, None)
-    } else if lat < 16. && year >= 600 {
+    } else if lat < 16. && year >= CalendarYear(600) {
         // The Dravidian temple of the Pallavas, Chalukyas and Cholas: a square shrine under
         // a pyramid of storeys and a domed cap (Mamallapuram's Shore Temple, about 700;
         // Thanjavur, 1010), before the gateways outgrew it.
         single(Vimana, None)
-    } else if year >= 650 {
+    } else if year >= CalendarYear(650) {
         single(Shikhara, None)
     } else {
         single(Stupa, None)
@@ -482,7 +485,7 @@ fn pyramid(at: &Place) -> Option<Tradition> {
 }
 
 fn rome(at: &Place) -> Option<Tradition> {
-    let civic = if at.year >= 125 {
+    let civic = if at.year >= CalendarYear(125) {
         at.choice(&[Basilica, Arena, Pantheon])
     } else {
         Basilica
@@ -506,7 +509,8 @@ fn marmara_corridor(at: &Place) -> bool {
 }
 
 fn byzantine(at: &Place) -> Option<Tradition> {
-    let active = (marmara_corridor(at) && at.year <= 1452) || (anatolian(at) && at.year <= 1070);
+    let active = (marmara_corridor(at) && at.year <= CalendarYear(1452))
+        || (anatolian(at) && at.year <= CalendarYear(1070));
     active.then_some(())?;
     single(Byzantine, None)
 }
@@ -519,7 +523,7 @@ fn ottoman(at: &Place) -> Option<Tradition> {
 
 /// Scandinavia: longhouses, then stave churches and turf houses from 1100.
 fn norse(at: &Place) -> Option<Tradition> {
-    if at.year >= 1100 {
+    if at.year >= CalendarYear(1100) {
         single(Stave, Some(Turf))
     } else {
         single(Longhouse, Some(Longhouse))
@@ -528,7 +532,7 @@ fn norse(at: &Place) -> Option<Tradition> {
 
 /// Romanesque, then Gothic churches and castles from 1150, among timber-framed houses.
 fn medieval_europe(at: &Place) -> Option<Tradition> {
-    let civic = if at.year < 1150 {
+    let civic = if at.year < CalendarYear(1150) {
         Romanesque
     } else {
         at.choice(&[Gothic, Castle])
@@ -571,7 +575,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
 fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
     if let super::SiteOrigin::Fabric(d) = site.origin
         && matches!(site.style, Style::Modern | Style::Metro)
-        && age.date() >= 1840.
+        && age.date() >= YearCe(1840.0)
     {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
         let share = brownstone_share(lat, lon, age.date());
@@ -866,7 +870,7 @@ pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
     if in_old_toronto(lat, lon) {
         return share_of(&TORONTO, lat, lon, year);
     }
-    if year < 1840. || !(39.2..43.).contains(&lat) || !(-76.7..-70.9).contains(&lon) {
+    if year < YearCe(1840.0) || !(39.2..43.).contains(&lat) || !(-76.7..-70.9).contains(&lon) {
         return 0.;
     }
     share_of(&ROWHOUSES, lat, lon, year)
@@ -953,7 +957,7 @@ fn share_of(neighbourhoods: &[Rows], lat: f64, lon: f64, year: YearCe) -> f64 {
     let mut share: f64 = 0.;
     for &(y, x, radius, start, peak) in neighbourhoods {
         let distance = ((lat - y) * 111.2).hypot((lon - x) * east);
-        if year >= start && distance < radius {
+        if year >= YearCe(start) && distance < radius {
             // Let the mix taper over the outer third of each neighbourhood.
             share = share.max(peak * (3. * (1. - distance / radius)).min(1.));
         }

@@ -59,10 +59,10 @@ struct Quay {
 impl Quay {
     /// Whether it is at work in a year.
     fn open(&self, year: CalendarYear) -> bool {
-        let opened = self
-            .from
-            .map_or(year == CalendarYear::PRESENT, |from| from <= year.get());
-        opened && self.until.is_none_or(|until| year.get() < until)
+        let opened = self.from.map_or(year == CalendarYear::PRESENT, |from| {
+            CalendarYear(from) <= year
+        });
+        opened && self.until.is_none_or(|until| year < CalendarYear(until))
     }
 }
 
@@ -120,7 +120,7 @@ pub struct Dock {
 /// The container docks of a region at its date.
 pub fn for_region(spec: &RegionSpec) -> Vec<Dock> {
     let year = spec.snapshot.year();
-    if year.get() < 1956 {
+    if year < CalendarYear(1956) {
         return Vec::new();
     }
     let basis = spec.frame().basis();

@@ -198,7 +198,7 @@ pub fn province_names() -> impl Iterator<Item = &'static str> {
 // Only supplement modern PRC records. Taiwan, Tibet and Kashmir are
 // resolved earlier by their own dated jurisdiction selectors.
 pub(super) fn province(lon: f64, lat: f64, year: YearCe, lang: &str) -> Option<&'static str> {
-    if year < 1991. {
+    if year < YearCe(1991.0) {
         return None;
     }
     let (code, province) = PROVINCES
@@ -322,9 +322,9 @@ impl Area {
                 Some(("Azad Jammu and Kashmir", "Pakistani occupation"))
             }
             Gilgit if year >= date(1947, 11, 1) => {
-                let name = if year < 1972. {
+                let name = if year < YearCe(1972.0) {
                     "Gilgit and Baltistan"
-                } else if year < 2009. {
+                } else if year < YearCe(2009.0) {
                     "Northern Areas"
                 } else {
                     "Gilgit-Baltistan"
@@ -340,7 +340,7 @@ impl Area {
     // The valley and Ladakh have separate histories. Do not extend a
     // dynasty from the valley across the whole later princely state.
     fn himalayan_period(self, lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
-        if self == Self::Ladakh && (1000.0..1834.0).contains(&year.0) {
+        if self == Self::Ladakh && (YearCe(1000.0)..YearCe(1834.0)).contains(&year) {
             return Some("Kingdom of Ladakh");
         }
         if self != Self::JammuKashmir
@@ -408,16 +408,18 @@ impl Area {
                 }
                 labels
             }
-            Crimea | Sevastopol if (1774.0..1783.0).contains(&year.0) => vec!["Crimean Khanate"],
+            Crimea | Sevastopol if (YearCe(1774.0)..YearCe(1783.0)).contains(&year) => {
+                vec!["Crimean Khanate"]
+            }
             Crimea | Sevastopol if (date(1954, 2, 19)..date(1991, 8, 24)).contains(&year) => {
                 vec!["Ukrainian SSR", "Soviet Union"]
             }
             Tibet if year >= date(1951, 5, 23) => vec!["Tibet", "Chinese occupation"],
-            Tibet if year >= 1912. => vec!["Tibet"],
+            Tibet if year >= YearCe(1912.0) => vec!["Tibet"],
             // Preserve the regional government alongside Qing rule.
-            Tibet if (1720.0..1912.0).contains(&year.0) => vec!["Tibet", "Qing"],
-            Tibet if (618.0..842.0).contains(&year.0) => vec!["Tibetan Empire"],
-            Tibet if (1368.0..1720.0).contains(&year.0) => vec!["Tibet"],
+            Tibet if (YearCe(1720.0)..YearCe(1912.0)).contains(&year) => vec!["Tibet", "Qing"],
+            Tibet if (YearCe(618.0)..YearCe(842.0)).contains(&year) => vec!["Tibetan Empire"],
+            Tibet if (YearCe(1368.0)..YearCe(1720.0)).contains(&year) => vec!["Tibet"],
             Taiwan if year >= date(1945, 10, 25) => vec!["Taiwan"],
             Offshore if year >= date(1949, 10, 1) => vec!["Taiwan"],
             Taiwan if year >= date(1895, 5, 8) => vec!["Taiwan", "Japanese rule"],

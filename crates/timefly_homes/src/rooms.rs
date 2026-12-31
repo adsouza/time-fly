@@ -3,6 +3,7 @@
 //! that stands open.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::deep_time::YearCe;
 
 use crate::facade::Rect;
 use crate::layout::Role;
@@ -77,8 +78,8 @@ fn finish(style: &Style, room: &Room, seed: u32) -> Finish {
         f.wall.1 = mix(f.wall.1, hue, 0.05 + 0.05 * (seed >> 3 & 3) as f32);
     }
     let piped = matches!(plumbing(style, seed), Plumbing::Seat | Plumbing::Squat);
-    let hard =
-        room.role == Role::Bath || (room.role == Role::Kitchen && style.year.0 >= 1910.0 && new);
+    let hard = room.role == Role::Bath
+        || (room.role == Role::Kitchen && style.year >= YearCe(1910.0) && new);
     if hard && (piped || new) {
         let tiling = &style.tiling;
         f.floor = tiling.floor;

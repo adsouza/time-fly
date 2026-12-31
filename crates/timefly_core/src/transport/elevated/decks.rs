@@ -373,7 +373,7 @@ impl Decks {
 
     fn runs(&self, track: usize) -> bool {
         let track = &TABLE.tracks[track];
-        self.year >= i32::from(track.since) && !track.under
+        self.year >= CalendarYear(i32::from(track.since)) && !track.under
     }
 
     /// The pieces of track there are this year, but for those that are under something.
@@ -404,7 +404,7 @@ impl Decks {
         let running = TABLE
             .trips
             .iter()
-            .filter(|t| self.year >= i32::from(t.since));
+            .filter(|t| self.year >= CalendarYear(i32::from(t.since)));
         for leg in running.flat_map(|t| &t.legs) {
             let way = self.way(leg);
             let ends = [way.first(), way.last()].map(|s| s.expect("a leg has tracks"));

@@ -146,7 +146,7 @@ impl River {
 pub fn round(a: [f64; 2], b: [f64; 2], year: YearCe) -> Option<Vec<[f64; 2]>> {
     rivers()
         .iter()
-        .filter(|r| r.near(a, b) && year >= f64::from(r.gorge.from))
+        .filter(|r| r.near(a, b) && year >= YearCe(f64::from(r.gorge.from)))
         .find_map(|r| r.round(a, b))
 }
 

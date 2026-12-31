@@ -9,6 +9,7 @@
 
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
+use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::frontier_town::{FLOOR_M, FrontierLot};
 use timefly_settlement::meshes::frontier::{SALOON_DOOR, SALOON_ROOM};
@@ -118,7 +119,7 @@ fn plan(seed: u32) -> Home {
 fn finish(place: &Place, seed: u32) -> Style {
     let mut s = style(place, seed);
     let mut dice = Dice::new(seed ^ 0x5a10_0b17);
-    let early = place.year.0 < 1870.0;
+    let early = place.year < YearCe(1870.0);
     if early {
         s.wall = (S::Boards, shade(tint(0x9a7750), dice.between(0.85, 1.1)));
         s.dado = None;

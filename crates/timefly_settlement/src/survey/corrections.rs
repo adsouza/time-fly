@@ -67,11 +67,15 @@ pub(super) fn misdated(layer: Layer, row: &Row, year: YearCe) -> bool {
     const ANCIENT: [u64; 4] = [795_198_781, 795_198_789, 795_198_793, 8_564_467_208];
     match layer {
         Layer::OsmBuildings => {
-            year < 1900. && (row.start == REGISTER_UNKNOWN_CE || row.id == FIRST_CHURCH_BOSTON)
+            year < YearCe(1900.0)
+                && (YearCe(row.start) == REGISTER_UNKNOWN_CE || row.id == FIRST_CHURCH_BOSTON)
         }
         Layer::Buildings => {
             // One that ended in antiquity did stand in the year 0.
-            year < 1960. && row.start == 0. && row.end > 1960. && !ANCIENT.contains(&row.id)
+            year < YearCe(1960.0)
+                && row.start == 0.
+                && row.end > 1960.
+                && !ANCIENT.contains(&row.id)
         }
         _ => false,
     }

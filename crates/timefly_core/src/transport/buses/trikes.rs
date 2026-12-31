@@ -203,7 +203,7 @@ fn ages(city: &str, country: &str) -> Ages {
 /// None where there were none.
 pub fn trikes_near((city, country): (&str, &str), [lat, lon]: [f64; 2], year: CalendarYear) -> Mix {
     let ages = ages(city, country);
-    let then = ages.iter().find(|(last, _)| year.0 <= *last);
+    let then = ages.iter().find(|(last, _)| year <= CalendarYear(*last));
     if let Some((_, mix)) = then {
         return mix;
     }

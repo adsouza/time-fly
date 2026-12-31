@@ -64,7 +64,7 @@ pub fn historical_road_boxes() -> impl Iterator<Item = LatLonBox> {
 /// Dated OSM data fills gaps in the historical surveys. At Present the
 /// contemporary metro surveys have their own coverage and precedence rules.
 pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> (Vec<usize>, Vec<usize>) {
-    if year >= 2026. {
+    if year >= YearCe(2026.0) {
         return (vec![], vec![]);
     }
     static BUILDINGS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
@@ -87,7 +87,7 @@ pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> (Vec<usize
 /// ([`todays_streets`]).
 pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     // A box `dy` degrees to each side reaches half as far again at its corners.
-    if year >= 2027.0 || !todays_streets(lat, lon, dy * 111.2 * 1.5, year) {
+    if year >= YearCe(2027.0) || !todays_streets(lat, lon, dy * 111.2 * 1.5, year) {
         return vec![];
     }
     static INDEX: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
@@ -114,7 +114,7 @@ pub fn modern_street_fringe() -> &'static str {
 /// Present-day Overture building bundles. Earlier snapshots need neither the
 /// index nor any frame payloads from this layer.
 pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
-    if !(2026.0..2027.0).contains(&year) {
+    if !(YearCe(2026.0)..YearCe(2027.0)).contains(&year) {
         return vec![];
     }
     static BUILDINGS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
@@ -246,8 +246,8 @@ pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: YearCe
         dy / (lat.abs() + dy).to_radians().cos()
     };
     let [x0, y0, x1, y1, a, b] = *bounds;
-    a <= year
-        && year < b
+    YearCe(a) <= year
+        && year < YearCe(b)
         && y0 * 1e-7 <= lat + dy
         && y1 * 1e-7 >= lat - dy
         && [-360., 0., 360.]

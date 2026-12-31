@@ -11,6 +11,7 @@
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::subway::{City, Design, STAIR_HALF_M, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
@@ -133,7 +134,7 @@ impl Shelter {
             word_ink: rgb(0xa8281f),
             badge: None,
         };
-        if era.year < 2000 {
+        if era.year < CalendarYear(2000) {
             return old;
         }
         Self {
@@ -357,7 +358,7 @@ fn lamps(iron: &mut Paint, globes: &mut Paint, run: &Run, era: Era, exit: bool, 
     } else {
         let colour = if always { rgb(0x1fae5a) } else { rgb(0xd8322a) };
         // From the 1990s the lower half was left white to give more light.
-        if era.year >= 1995 && index.is_multiple_of(2) {
+        if era.year >= CalendarYear(1995) && index.is_multiple_of(2) {
             [colour, milk]
         } else {
             [colour; 2]
