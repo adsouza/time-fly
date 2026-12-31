@@ -34269,17 +34269,182 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-victoria-falls-town": {
+      "first_pack": 5004,
+      "packs": 1,
+      "buildings": 1894,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1888,
+        "ghsl_2018": 6,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-iguazu-falls": {
+      "first_pack": 5005,
+      "packs": 1,
+      "buildings": 168,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 172,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 10
+      }
+    },
+    "model-auyan-tepui": {
+      "first_pack": 5006,
+      "packs": 1,
+      "buildings": 12,
+      "heights": {
+        "reported": 0,
+        "floors": 8,
+        "open_buildings_2023": 3,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-yosemite-valley": {
+      "first_pack": 5007,
+      "packs": 1,
+      "buildings": 608,
+      "heights": {
+        "reported": 77,
+        "floors": 29,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 425,
+        "default": 78
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-katoomba": {
+      "first_pack": 5008,
+      "packs": 1,
+      "buildings": 10209,
+      "heights": {
+        "reported": 4085,
+        "floors": 324,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5767,
+        "default": 13,
+        "podium": 25,
+        "part_floors": 47
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 9,
+        "fitted": 6,
+        "wings": 19
+      }
+    },
+    "model-perito-moreno": {
+      "first_pack": 5009,
+      "packs": 1,
+      "buildings": 45,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 43,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ilulissat": {
+      "first_pack": 5010,
+      "packs": 1,
+      "buildings": 1313,
+      "heights": {
+        "reported": 0,
+        "floors": 86,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 807,
+        "default": 423,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 7
+      }
+    },
+    "model-soufriere-saint-lucia": {
+      "first_pack": 5011,
+      "packs": 1,
+      "buildings": 1986,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1980,
+        "ghsl_2018": 6,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-peruacu": {
+      "first_pack": 5012,
+      "packs": 1,
+      "buildings": 39,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 38,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63920231,
-  "records": 64987103,
-  "bytes": 562100689,
+  "buildings": 63936505,
+  "records": 65003444,
+  "bytes": 562244336,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367699,
-    "conflicts": 129718,
-    "fitted": 98576,
-    "wings": 460468
+    "large": 367730,
+    "conflicts": 129733,
+    "fitted": 98588,
+    "wings": 460506
   }
 }

@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 67_503
+    assert len(tiles) == len(pins) == 67_878
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -223,6 +223,8 @@ def test_model_streets_in_shipped_packs():
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
     # These have no mapped way to them: by river, by sea, through the jungle, and over rock.
     assert missing == paths | {
+        # A plane that came down on top of a table mountain.
+        "jimmie-angels-plane",
         # A chief's burial island off Efate, reached by boat.
         "eretoka",
         # An empty village on a small island of Haida Gwaii, reached by boat.

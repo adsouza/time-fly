@@ -1577,6 +1577,13 @@ Kuk Swamp, the me'ae Iipona at Puamau, the penitentiary at Port Arthur, the eel 
 Murujuga and the beach of Bikini. The models are in
 [`world/moana/`](../../crates/timefly_landmarks_southeast_asia/src/world/moana/mod.rs).
 
+**Waterfalls, canyons and ice (ranks 1973 to 1983)** is the fifty-seventh group: The Big Tree at Victoria Falls, the
+walk to the Devil's Throat and the Hotel das Cataratas at Iguazú, Jimmie Angel's plane on Auyán-tepui, the chapel in
+Yosemite Valley, the Three Sisters at Katoomba, Perito Moreno's ice bridge, Sermermiut by the Ilulissat Icefjord, the
+two Pitons of Saint Lucia and the Janelão cave at Peruaçu. The falls themselves are drawn from their own surveys. The
+models are in
+[`world/spray/`](../../crates/timefly_landmarks_americas/src/world/spray/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

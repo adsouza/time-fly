@@ -1,0 +1,9 @@
+[{"id": "victoria-falls-town", "center": [-17.915, 25.845], "half_width_m": 5000, "sheds": true, "models": ["victoria-falls-big-tree"]},
+ {"id": "iguazu-falls", "center": [-25.69, -54.44], "half_width_m": 5000, "sheds": true, "models": ["iguazu-walkway", "hotel-das-cataratas"]},
+ {"id": "auyan-tepui", "center": [5.94, -62.545], "half_width_m": 5000, "sheds": true, "models": ["jimmie-angels-plane"]},
+ {"id": "yosemite-valley", "center": [37.7408, -119.5906], "half_width_m": 5000, "sheds": true, "models": ["yosemite-valley-chapel"]},
+ {"id": "katoomba", "center": [-33.73, 150.313], "half_width_m": 5000, "sheds": true, "models": ["three-sisters"]},
+ {"id": "perito-moreno", "center": [-50.469, -73.033], "half_width_m": 5000, "sheds": true, "models": ["perito-moreno-ice-bridge"]},
+ {"id": "ilulissat", "center": [69.21, -51.11], "half_width_m": 5000, "sheds": true, "models": ["sermermiut"]},
+ {"id": "soufriere-saint-lucia", "center": [13.83, -61.06], "half_width_m": 5000, "sheds": true, "models": ["petit-piton", "gros-piton"]},
+ {"id": "peruacu", "center": [-15.1167, -44.2414], "half_width_m": 5000, "sheds": true, "models": ["janelao-cave"]}]
