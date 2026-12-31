@@ -1,4 +1,4 @@
-//! Gantry Plaza in Long Island City: the soft drink sign on the East River, which reads "Acme
+//! Gantry Plaza in Long Island City: the soft drink sign on the East River, which reads "Peppy
 //! Koala" here, the bottling works whose roof it stood on until 2004, and the two pairs of
 //! gantries that lifted the railroad's float bridges.
 //!

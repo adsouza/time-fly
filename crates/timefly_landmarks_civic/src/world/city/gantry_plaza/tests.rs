@@ -36,12 +36,12 @@ fn the_sign_keeps_its_published_size() {
 #[test]
 fn a_fly_can_pass_between_the_letters_but_not_through_them() {
     let m = at(SIGN, 2026);
-    // The big A's right leg, the K's back, and the sweep under the first word.
-    for (x, y) in [(-13.7, 13.), (-0.1, 11.5), (-8.1, 7.1)] {
+    // The big P's bowl, the K's back, and the sweep under the first word.
+    for (x, y) in [(-12.9, 16.1), (-0.1, 11.5), (-8.1, 7.1)] {
         assert!(occupied(&m, x, y, 0.), "{x} {y}");
     }
-    // Inside the A, over the small letters, and in the loop at the K's foot.
-    for (x, y) in [(-15.2, 13.4), (-5., 15.), (3.6, 8.7), (0., 2.5)] {
+    // Inside the P's bowl, over the small letters, and in the loop at the K's foot.
+    for (x, y) in [(-14.7, 15.2), (-5., 15.), (3.6, 8.7), (0., 2.5)] {
         assert!(!occupied(&m, x, y, 0.), "{x} {y}");
     }
 }
