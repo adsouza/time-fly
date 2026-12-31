@@ -4,9 +4,9 @@
 //! Those of the US follow its history: the white on green of the national standard spread from the
 //! mid-1960s, over the dark blue enamel of the older cities.
 
-use crate::deep_time::YearCe;
-use crate::geo::GeoDir;
-use crate::settlement::city::shopfronts::{SignLanguage, SignPlace, sign_place};
+use timefly_core::deep_time::YearCe;
+use timefly_core::geo::GeoDir;
+use timefly_core::settlement::city::sign_language::{SignLanguage, SignPlace, sign_place};
 
 use super::StreetVoice;
 
@@ -354,7 +354,7 @@ pub fn street_signs(geo: GeoDir, year: YearCe) -> Option<StreetSigns> {
 
 /// The highway signs of the place at `geo` at the present day.
 pub fn highway_signs(geo: GeoDir) -> Option<HighwaySigns> {
-    let year = YearCe::from(crate::deep_time::CalendarYear::PRESENT);
+    let year = YearCe::from(timefly_core::deep_time::CalendarYear::PRESENT);
     let place = sign_place(geo, year)?;
     Some(HighwaySigns {
         voice: voice(&place, year),
@@ -375,7 +375,7 @@ pub fn has_canvas_canopies(geo: GeoDir, year: YearCe) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::latlon_to_geo;
+    use timefly_core::geo::latlon_to_geo;
 
     fn at(lat: f64, lon: f64, year: f64) -> StreetSigns {
         street_signs(latlon_to_geo(lat, lon), YearCe(year)).expect("signs")
@@ -447,10 +447,11 @@ mod tests {
 
     #[test]
     fn every_named_country_is_one_of_the_cities() {
-        let known: std::collections::BTreeSet<&str> = crate::settlement::recorded::shipped_cities()
-            .iter()
-            .map(|c| c.country.as_str())
-            .collect();
+        let known: std::collections::BTreeSet<&str> =
+            timefly_core::settlement::recorded::shipped_cities()
+                .iter()
+                .map(|c| c.country.as_str())
+                .collect();
         let looks = LOOKS.iter().map(|&(name, ..)| name);
         let own = OWN_VOICES.iter().map(|&(name, ..)| name);
         for name in looks.chain(own).chain(BLUE_MOTORWAYS.iter().copied()) {

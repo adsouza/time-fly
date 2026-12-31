@@ -445,7 +445,6 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, flight, ranges, region, table_read, terrain, vegetation |
 | `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, falls, fauna, landmarks, maritime, region, settlement, transport, voxel |
-| `ads` | the advertisements of the game's shops and carriers, the sheet they are printed on, and tourist boards' posters of the landmarks | shared, discoveries, landmarks, settlement, transport |
 <!-- /contexts -->
 
 Outside the core:

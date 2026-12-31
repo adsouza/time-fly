@@ -12,7 +12,7 @@
 
 use crate::deep_time::YearCe;
 use crate::geo::{GeoDir, geo_to_latlon};
-use crate::settlement::city::shopfronts::nearest_city;
+use crate::settlement::city::sign_language::nearest_city;
 
 /// The year (CE) from which dumpsters stand behind buildings.
 pub const DUMPSTERS_FROM_CE: YearCe = YearCe(1950.0);

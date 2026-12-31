@@ -7,9 +7,9 @@
 
 mod words;
 
-use crate::deep_time::YearCe;
-use crate::geo::GeoDir;
-use crate::settlement::city::street_signs::{Atlas, StreetVoice, spoken};
+use crate::street_signs::{Atlas, StreetVoice, spoken};
+use timefly_core::deep_time::YearCe;
+use timefly_core::geo::GeoDir;
 
 /// The headlines of each press.
 pub const HEADLINES: usize = 10;
@@ -115,7 +115,7 @@ pub fn opens_from_right(voice: StreetVoice) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geo::latlon_to_geo;
+    use timefly_core::geo::latlon_to_geo;
 
     fn cells() -> impl Iterator<Item = u8> {
         0..SHEET.cells() as u8

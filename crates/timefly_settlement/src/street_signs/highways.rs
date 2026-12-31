@@ -2,7 +2,7 @@
 
 use bevy_math::{DVec2, Vec3};
 use timefly_core::cell_map::{CellMap, CellSet};
-use timefly_core::settlement::city::street_signs::{HighwaySigns, highway_message};
+use timefly_wording::street_signs::{HighwaySigns, highway_message};
 
 use super::{HighwaySign, dice, flat};
 use crate::roads::freeway::{Segment, Span};
@@ -244,9 +244,7 @@ fn stand(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::settlement::city::street_signs::{
-        AFTER_EXIT, HighwayPaint, StreetVoice, TWO_LANES,
-    };
+    use timefly_wording::street_signs::{AFTER_EXIT, HighwayPaint, StreetVoice, TWO_LANES};
 
     struct Flat;
     impl Ground for Flat {

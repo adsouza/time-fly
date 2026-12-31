@@ -1,6 +1,6 @@
 //! Paints a cover's picture ([`super::drawings`]) in the inks of its binding.
 
-use timefly_core::settlement::city::books::Binding;
+use timefly_wording::books::Binding;
 
 use super::drawings::{Form, Part};
 

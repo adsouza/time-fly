@@ -104,7 +104,7 @@ jobs:
           TEST_PAIRED: shader_compile:test
           TEST_SERIAL: region_loading:test
         run: |
-          core=(timefly_core timefly_worldgen timefly_flow timefly_worker)
+          core=(timefly_core timefly_wording timefly_worldgen timefly_flow timefly_worker)
           benches=(journey_bench region_bench)
           metadata() { cargo metadata --locked --no-deps --format-version 1 | jq -r "$@"; }
           run_tests() {

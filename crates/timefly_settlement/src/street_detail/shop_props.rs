@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use bevy_math::{Quat, Vec3};
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, ShopProp, SignBadge};
 use timefly_geom::Builder;
+use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra, ShopProp, SignBadge};
 
 use super::turn;
 

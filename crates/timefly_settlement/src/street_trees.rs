@@ -1077,7 +1077,7 @@ mod tests {
     /// A patio takes some of a sidewalk (2.8 m wide at least) but leaves a wide one its trees.
     #[test]
     fn trees_make_way_for_a_restaurants_patio() {
-        use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
+        use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
         let taken = |patio| {
             let mut taken = Taken::default();
             taken.piece(&Piece::Shopfront {

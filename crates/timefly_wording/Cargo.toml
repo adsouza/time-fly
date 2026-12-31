@@ -1,0 +1,13 @@
+[package]
+name = "timefly_wording"
+version = "0.1.0"
+edition = "2024"
+
+# The words that towns show: shop names, street signs, book covers, newspapers and ads. Pure: no
+# engine.
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }

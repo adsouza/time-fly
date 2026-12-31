@@ -1,6 +1,6 @@
 //! The ads' little pictures, sixteen dots across and down.
 
-use timefly_core::ads::Picture;
+use timefly_wording::ads::Picture;
 
 pub(in crate::settlement) const DOTS: u32 = 16;
 
@@ -598,7 +598,7 @@ const PICTURES: [(Picture, Rows); 32] = [
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::ads::ADS;
+    use timefly_wording::ads::ADS;
 
     #[test]
     fn every_ad_has_its_picture() {

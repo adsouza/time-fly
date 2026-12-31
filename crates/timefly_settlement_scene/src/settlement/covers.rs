@@ -1,12 +1,12 @@
-//! Prints the covers of the books people hold ([`timefly_core::settlement::city::books`]): a sheet
+//! Prints the covers of the books people hold ([`timefly_wording::books`]): a sheet
 //! of a shelf's titles in one binding, each with its picture.
 
 mod drawings;
 mod paint;
 
-use timefly_core::settlement::city::books::{Binding, SHEET, Title, board, book};
-use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
-use timefly_core::settlement::city::street_signs::StreetVoice;
+use timefly_wording::books::{Binding, SHEET, Title, board, book};
+use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
+use timefly_wording::street_signs::StreetVoice;
 
 use super::shop_signs::SignRenderer;
 use paint::{CREAM, GILT, NIGHT, Page, Rgb, bright, mix};

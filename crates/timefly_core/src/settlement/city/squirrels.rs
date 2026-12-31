@@ -22,7 +22,7 @@
 
 use crate::deep_time::YearCe;
 use crate::geo::{GeoDir, geo_to_latlon};
-use crate::settlement::city::shopfronts::nearest_city;
+use crate::settlement::city::sign_language::nearest_city;
 
 /// A squirrel of a city's trees.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

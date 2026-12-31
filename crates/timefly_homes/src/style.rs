@@ -5,9 +5,9 @@
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::latlon_to_geo;
 use timefly_core::region::biome::BiomeClass;
-use timefly_core::settlement::city::newspapers::press;
-use timefly_core::settlement::city::street_signs::{StreetVoice, spoken};
 use timefly_core::settlement::world_parts::WorldPart;
+use timefly_wording::newspapers::press;
+use timefly_wording::street_signs::{StreetVoice, spoken};
 
 use crate::facade::{pcg, unit};
 use crate::patch::{Surface, Tint, mix, shade, tint};
@@ -219,7 +219,7 @@ pub struct Style {
     pub tiling: Tiling,
     /// Who prints the newspapers people have there, if they have any yet.
     pub press: Option<StreetVoice>,
-    /// Whose books they read ([`timefly_core::settlement::city::books`]), if anyone writes there.
+    /// Whose books they read ([`timefly_wording::books`]), if anyone writes there.
     pub shelf: Option<StreetVoice>,
 }
 

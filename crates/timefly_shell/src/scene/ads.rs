@@ -1,10 +1,10 @@
 //! The sheet of advertisements that the subway and Times Square share
-//! ([`timefly_core::ads`]). Whatever hangs any asks for a year's; the
+//! ([`timefly_wording::ads`]). Whatever hangs any asks for a year's; the
 //! settlements, which letter signs, print it.
 
 use bevy::prelude::*;
-use timefly_core::ads::City;
 use timefly_core::deep_time::CalendarYear;
+use timefly_wording::ads::City;
 
 #[derive(Resource, Default)]
 pub struct AdSheet {

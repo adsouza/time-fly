@@ -5,8 +5,8 @@ use std::f32::consts::TAU;
 use timefly_core::deep_time::YearCe;
 
 use bevy_math::{Vec2, Vec3};
-use timefly_core::settlement::city::books::{Binding, Print, board, corners, written};
-use timefly_core::settlement::city::newspapers::opens_from_right;
+use timefly_wording::books::{Binding, Print, board, corners, written};
+use timefly_wording::newspapers::opens_from_right;
 
 use crate::goods::{Ware, ball, fill, year};
 use crate::patch::{Surface as S, Tint, flat, mix, shade, skin, tint};

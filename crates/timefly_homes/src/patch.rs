@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use bevy_math::{Vec2, Vec3};
-use timefly_core::settlement::city::books::Print;
+use timefly_wording::books::Print;
 
 use crate::broadcast::Programme;
 

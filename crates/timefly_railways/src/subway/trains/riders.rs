@@ -2,9 +2,6 @@
 
 use bevy_math::{Quat, Vec2, Vec3};
 use timefly_core::deep_time::YearCe;
-use timefly_core::settlement::city::books::{self, Binding};
-use timefly_core::settlement::city::newspapers::{self, edition, opens_from_right};
-use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_core::settlement::skins::peoples;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_core::transport::subway::City;
@@ -14,6 +11,9 @@ use timefly_geom::people::{
     Baby, Folk, Gaze, Hat, Head, Headgear, Layers, Look, Mind, Rgb, Room, Skins,
 };
 use timefly_geom::taper;
+use timefly_wording::books::{self, Binding};
+use timefly_wording::newspapers::{self, edition, opens_from_right};
+use timefly_wording::street_signs::StreetVoice;
 
 use super::super::letters::Board;
 use super::super::paint::{Colour, Paint, dim, rgb};

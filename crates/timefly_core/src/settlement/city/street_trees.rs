@@ -39,7 +39,7 @@
 use crate::deep_time::YearCe;
 use crate::geo::GeoDir;
 use crate::region::biome::BiomeClass;
-use crate::settlement::city::shopfronts::nearest_city;
+use crate::settlement::city::sign_language::nearest_city;
 
 /// The year (CE) from which cities everywhere plant trees along their streets.
 pub const COMMON_FROM_CE: YearCe = YearCe(1850.0);

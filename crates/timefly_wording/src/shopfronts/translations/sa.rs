@@ -1,7 +1,7 @@
 //! Classical Sanskrit (Devanagari) bazaar signboards for early-medieval South Asian streetfront
 //! stalls (indices `ANCIENT_SHOP_START..ANCIENT_SHOP_END`).
 
-use crate::settlement::city::shopfronts::ANCIENT_SHOP_COUNT;
+use crate::shopfronts::ANCIENT_SHOP_COUNT;
 
 pub(super) const ANCIENT_NAMES: [&str; ANCIENT_SHOP_COUNT] = [
     "धान्य भण्डार",

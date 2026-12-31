@@ -5,7 +5,6 @@ use std::collections::BTreeMap;
 
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly_core::settlement::city::shopfronts::shop;
 use timefly_homes::cut::Side;
 use timefly_homes::facade::pcg;
 use timefly_homes::market::Front;
@@ -13,6 +12,7 @@ use timefly_homes::shop::Trade;
 use timefly_settlement::reach::SITE_REACH_M;
 use timefly_settlement::street_detail::{Piece, on_counter_m};
 use timefly_settlement::tiles::PlacedBuilding;
+use timefly_wording::shopfronts::shop;
 
 use super::{Key, OPEN_M, Slot, Stand, away};
 use crate::settlement::darks::{ShopKey, shop_key};

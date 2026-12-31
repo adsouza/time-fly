@@ -6,11 +6,11 @@ use bevy::asset::RenderAssetUsages;
 use bevy::image::{ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use timefly_core::settlement::city::shopfronts::SHOP_ATLAS_W;
-use timefly_core::settlement::city::street_signs::{
+use timefly_settlement::street_signs::faces::Lettering;
+use timefly_wording::shopfronts::SHOP_ATLAS_W;
+use timefly_wording::street_signs::{
     Atlas, HIGHWAY_ATLAS, STREET_ATLAS, StreetVoice, highway_text, street_text,
 };
-use timefly_settlement::street_signs::faces::Lettering;
 
 use super::shop_signs::{SignRenderer, put_px};
 
@@ -159,7 +159,7 @@ pub(super) fn with_smaller_copies(texels: Vec<u8>, size: [u32; 2]) -> Image {
 mod tests {
     use super::*;
     use parley::PositionedLayoutItem;
-    use timefly_core::settlement::city::street_signs::{HighwayPaint, StreetPaint};
+    use timefly_wording::street_signs::{HighwayPaint, StreetPaint};
 
     /// A few voices at a time, so the tests share the work.
     fn check(part: usize) {

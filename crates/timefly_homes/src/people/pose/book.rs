@@ -1,12 +1,12 @@
 //! The books that people read, with the covers of their region's
-//! ([`timefly_core::settlement::city::books`]).
+//! ([`timefly_wording::books`]).
 
 use bevy_math::{Quat, Vec3};
 use timefly_core::deep_time::YearCe;
-use timefly_core::settlement::city::books::{Binding, Print, board, corners, cover};
-use timefly_core::settlement::city::newspapers::opens_from_right;
-use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_geom::people::{Layers, Rgb, Surface};
+use timefly_wording::books::{Binding, Print, board, corners, cover};
+use timefly_wording::newspapers::opens_from_right;
+use timefly_wording::street_signs::StreetVoice;
 
 use super::{PAPER, Printed};
 

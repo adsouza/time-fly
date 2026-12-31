@@ -1,10 +1,10 @@
-//! Letters the newspapers' names and headlines ([`timefly_core::settlement::city::newspapers`]): a
+//! Letters the newspapers' names and headlines ([`timefly_wording::newspapers`]): a
 //! sheet for each press.
 
-use timefly_core::settlement::city::newspapers::{NAME_BAND, SHEET, name_cell, text};
-use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
-use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_geom::newspaper;
+use timefly_wording::newspapers::{NAME_BAND, SHEET, name_cell, text};
+use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
+use timefly_wording::street_signs::StreetVoice;
 
 use super::shop_signs::{SignRenderer, put_px};
 

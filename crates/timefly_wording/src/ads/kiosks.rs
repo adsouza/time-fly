@@ -4,8 +4,8 @@
 //! The shops say what they say in the subway ([`ADS`]), but for those that joke about the train.
 //! The four big lines have every third ad between them.
 
-use super::{ADS, Ad, City, Picture};
-use crate::deep_time::CalendarYear;
+use super::{ADS, Ad, City, Picture, region};
+use timefly_core::deep_time::CalendarYear;
 
 /// An ad on a kiosk's screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -144,7 +144,7 @@ impl From<&Ad> for KioskAd {
 
 /// The shops' ads that run in New York in `year`.
 fn shops(year: CalendarYear) -> impl Iterator<Item = &'static Ad> {
-    let region = City::NewYork.region();
+    let region = region(City::NewYork);
     let runs = move |ad: &&Ad| ad.shop().is_some() && ad.runs(year, region);
     ADS.iter().filter(runs)
 }
@@ -173,7 +173,7 @@ pub fn kiosk_ads(year: CalendarYear) -> Vec<KioskAd> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::transport::trucks::liveries::LIVERIES;
+    use timefly_core::transport::trucks::liveries::LIVERIES;
 
     #[test]
     fn the_big_lines_take_every_third_turn_and_every_shop_has_one() {

@@ -20,11 +20,12 @@ use parley::{
 use swash::FontRef;
 use swash::scale::{Render, ScaleContext, Source};
 use swash::zeno::Format;
-use timefly_core::settlement::city::shopfronts::{
-    SHOP_ATLAS_COLS, SHOP_ATLAS_H, SHOP_ATLAS_W, SHOP_CELL_H, SHOP_CELL_W, SHOPS, SignBadge,
-    SignLanguage, shop_badge, shop_name,
-};
+use timefly_core::settlement::city::sign_language::SignLanguage;
 use timefly_shell::scene::fonts::UI_BOLD_TTF;
+use timefly_wording::shopfronts::{
+    SHOP_ATLAS_COLS, SHOP_ATLAS_H, SHOP_ATLAS_W, SHOP_CELL_H, SHOP_CELL_W, SHOPS, SignBadge,
+    shop_badge, shop_name,
+};
 
 const SIGN_NOTO_SANS: &[u8] = include_bytes!("../../../timefly/fonts/Sign-NotoSans.subset.ttf");
 const SIGN_ARABIC: &[u8] = include_bytes!("../../../timefly/fonts/Sign-Arabic.subset.ttf");
@@ -519,7 +520,7 @@ pub fn build_sign_atlas(lang: SignLanguage) -> Image {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
+    use timefly_wording::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
 
     #[test]
     fn sign_atlas_renders_every_language_without_notdef_and_with_badges() {

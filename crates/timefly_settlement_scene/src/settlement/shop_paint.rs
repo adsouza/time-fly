@@ -8,13 +8,12 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use timefly_core::settlement::city::shopfronts::{
-    PharmacyEmblem, SHOPS, ShopEra, SignLanguage, allows_patio, shop_badge,
-};
+use timefly_core::settlement::city::sign_language::SignLanguage;
 use timefly_landmarks::geometry::Builder;
 use timefly_settlement::street_detail::{
     Piece, bike_racks, dumpsters, hydrants, link_kiosks, mailboxes, model, street_bins,
 };
+use timefly_wording::shopfronts::{PharmacyEmblem, SHOPS, ShopEra, allows_patio, shop_badge};
 
 /// The texture's side in texels.
 const SIDE: u32 = 32;

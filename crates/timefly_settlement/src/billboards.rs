@@ -4,10 +4,10 @@
 //! was on the tower from 1990; today whole walls of screens.
 
 use bevy_math::{DVec2, DVec3};
-use timefly_core::ads::{self, CELL};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::Placed;
 use timefly_core::spatial::TileRect;
+use timefly_wording::ads::{self, CELL};
 
 use crate::street_detail::Ground;
 use crate::street_signs::dice;

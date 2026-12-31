@@ -7,9 +7,9 @@ pub(super) mod pictures;
 use bevy::image::{ImageAddressMode, ImageSampler};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use timefly_core::ads::{self, Ad, CELL, City, SHEET};
 use timefly_core::deep_time::CalendarYear;
-use timefly_core::settlement::city::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
+use timefly_wording::ads::{self, Ad, CELL, City, SHEET};
+use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 
 use super::shop_signs::{SignRenderer, put_px};
 use super::street_signs::with_smaller_copies;
@@ -78,7 +78,7 @@ fn print(renderer: &mut SignRenderer, texels: &mut [u8], (ad, city): (&Ad, City)
     }
     let mut write = |text: &str, [x, y]: [u32; 2], room: [u32; 2], sizes: &[f32], colour: Rgb| {
         let avail = room.map(|n| n as f32);
-        let layout = renderer.fit_words(text, city.language(), (avail[0], avail[1]), sizes);
+        let layout = renderer.fit_words(text, ads::language(city), (avail[0], avail[1]), sizes);
         let lower = (avail[1] - layout.height()).max(0.0) / 2.0;
         let at = ((ox + x) as f32, (oy + y) as f32 + lower);
         let clip = [ox + x, oy + y, ox + x + room[0], oy + y + room[1]].map(|n| n as i32);
@@ -96,7 +96,7 @@ fn print(renderer: &mut SignRenderer, texels: &mut [u8], (ad, city): (&Ad, City)
 /// The ads of `year` in `city`, as sRGB texels.
 fn sheet(year: CalendarYear, city: City) -> Vec<u8> {
     let mut texels = vec![255; (SHEET[0] * SHEET[1] * 4) as usize];
-    let mut renderer = SignRenderer::new(city.language());
+    let mut renderer = SignRenderer::new(ads::language(city));
     let ads = ads::sheet(year, city);
     for (place, ad) in ads.into_iter().enumerate() {
         print(&mut renderer, &mut texels, (ad, city), place);
@@ -166,12 +166,12 @@ pub(super) fn print_sheet(
 mod tests {
     use super::*;
     use parley::PositionedLayoutItem;
-    use timefly_core::ads::ADS;
+    use timefly_wording::ads::ADS;
 
     #[test]
     fn every_ad_fits_and_can_be_written() {
         let cities = City::ALL;
-        let mut renderers = cities.map(|city| SignRenderer::new(city.language()));
+        let mut renderers = cities.map(|city| SignRenderer::new(ads::language(city)));
         let side = DOT * pictures::DOTS;
         let name = [CELL[0] - side - 3 * PAD, CELL[1] - STRIP - 2 * PAD];
         let line = [CELL[0] - 2 * PAD, STRIP - 12];
@@ -183,7 +183,8 @@ mod tests {
             let [firm, says] = ad.words(city);
             for (text, room, sizes) in [(firm, name, NAMES), (says, line, LINES)] {
                 let avail = room.map(|n| n as f32);
-                let layout = renderer.fit_words(text, city.language(), (avail[0], avail[1]), sizes);
+                let layout =
+                    renderer.fit_words(text, ads::language(city), (avail[0], avail[1]), sizes);
                 assert!(layout.width() <= avail[0], "{text}");
                 assert!(layout.height() <= avail[1], "{text}: {}", layout.height());
                 for line in layout.lines() {
@@ -201,7 +202,7 @@ mod tests {
 
     #[test]
     fn a_korean_word_stays_on_one_line() {
-        let mut renderer = SignRenderer::new(City::Seoul.language());
+        let mut renderer = SignRenderer::new(ads::language(City::Seoul));
         let side = DOT * pictures::DOTS;
         let name = [CELL[0] - side - 3 * PAD, CELL[1] - STRIP - 2 * PAD];
         let line = [CELL[0] - 2 * PAD, STRIP - 12];
@@ -209,7 +210,7 @@ mod tests {
             let [firm, says] = ad.words(City::Seoul);
             for (text, room, sizes) in [(firm, name, NAMES), (says, line, LINES)] {
                 let avail = (room[0] as f32, room[1] as f32);
-                let layout = renderer.fit_words(text, City::Seoul.language(), avail, sizes);
+                let layout = renderer.fit_words(text, ads::language(City::Seoul), avail, sizes);
                 for line in layout.lines() {
                     let end = line.text_range().end;
                     let whole = end == text.len() || text[..end].ends_with(char::is_whitespace);

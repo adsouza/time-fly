@@ -25,7 +25,7 @@ use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::cycle_colours::LaneColour;
 use timefly_core::settlement::city::paving::Walk;
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
+use timefly_core::settlement::city::sign_language::SignLanguage;
 pub(crate) use timefly_core::settlement::city::street_detail::Mounting;
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Placed, Sides, Sidewalk,
@@ -35,6 +35,7 @@ use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 use timefly_geom::Hole;
+use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
 
 pub(crate) mod bicycles;
 pub mod bike_racks;

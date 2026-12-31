@@ -24,7 +24,7 @@ use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::terrain::TerrainScene;
-use timefly_core::settlement::city::shopfronts::SignLanguage;
+use timefly_core::settlement::city::sign_language::SignLanguage;
 use timefly_core::transport::buses::lights::Lights;
 use timefly_settlement::paving::Laid;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
@@ -624,8 +624,8 @@ mod tests {
 
     #[test]
     fn generic_street_pieces_build_across_all_layers() {
-        use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
         use timefly_core::settlement::city::street_detail::LampStyle;
+        use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()));
         app.init_asset::<Mesh>();

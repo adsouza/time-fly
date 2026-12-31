@@ -7,12 +7,12 @@
 
 mod translations;
 
-pub use translations::{
-    ShopfrontSign, SignLanguage, SignPlace, nearest_city, nearest_city_km, shop_name, shop_region,
-    shopfront_sign, sign_language, sign_place,
-};
+pub use translations::{shop_name, shop_region};
 
-use crate::deep_time::YearCe;
+use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::city::sign_language::{
+    MODERN_SHOPFRONTS_FROM_CE, SHOPFRONTS_FROM_CE, SignLanguage,
+};
 
 pub const SHOP_ATLAS_COLS: u32 = 8;
 pub const SHOP_ATLAS_ROWS: u32 = 42;
@@ -31,12 +31,6 @@ pub const ANCIENT_SHOP_COUNT: usize = 32;
 pub const ANCIENT_SHOP_END: usize = ANCIENT_SHOP_START + ANCIENT_SHOP_COUNT;
 
 const _: () = assert!(SHOPS.len() == SHOP_COUNT);
-
-/// First calendar year (CE) at which procedural urban commercial storefronts appear (3500 BCE).
-pub const SHOPFRONTS_FROM_CE: YearCe = YearCe(-3500.0);
-/// Boundary calendar year (CE) between the ancient/early-medieval shops and those with names of
-/// their own; when they were glazed depends on where they are ([`glazed_from`]).
-pub const MODERN_SHOPFRONTS_FROM_CE: YearCe = YearCe(1200.0);
 
 /// Indices of the paired *Sole Mates* gag shops (always placed side by side).
 pub const SOLE_MATES_FISH: u16 = 0;

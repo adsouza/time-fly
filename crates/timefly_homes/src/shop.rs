@@ -6,8 +6,8 @@
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
-use timefly_core::settlement::city::shopfronts::ShopProp;
 use timefly_core::settlement::world_parts::WorldPart;
+use timefly_wording::shopfronts::ShopProp;
 
 use crate::build::{Hour, mesh};
 use crate::crafts;

@@ -5,10 +5,10 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use timefly_core::settlement::city::books::Print;
-use timefly_core::settlement::city::{books, newspapers as papers};
 use timefly_materials::settlement::ShopWindowMaterial;
 use timefly_shell::people::PersonMaterial;
+use timefly_wording::books::Print;
+use timefly_wording::{books, newspapers as papers};
 
 use super::street_signs::with_smaller_copies;
 use super::{covers, newspapers};
@@ -110,8 +110,8 @@ pub(super) fn lay(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::settlement::city::books::Binding;
-    use timefly_core::settlement::city::street_signs::StreetVoice;
+    use timefly_wording::books::Binding;
+    use timefly_wording::street_signs::StreetVoice;
 
     const NEWS: Print = Print::News(StreetVoice::Swahili);
     const COVERS: Print = Print::Covers(StreetVoice::Swahili, Binding::Cloth);

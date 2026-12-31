@@ -10,7 +10,7 @@ mod titles;
 
 use super::newspapers::shuffled;
 use super::street_signs::{Atlas, StreetVoice};
-use crate::deep_time::YearCe;
+use timefly_core::deep_time::YearCe;
 
 /// A shelf's covers in one binding, a cell each. Cells past its last title are empty.
 pub const SHEET: Atlas = Atlas {

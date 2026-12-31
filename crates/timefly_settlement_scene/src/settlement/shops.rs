@@ -17,7 +17,6 @@ use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use bevy::transform::TransformSystems;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
-use timefly_core::settlement::city::shopfronts::shop;
 use timefly_core::settlement::world_parts::world_part;
 use timefly_homes::broadcast::Programme;
 use timefly_homes::build::Hour;
@@ -33,6 +32,7 @@ use timefly_materials::settlement::{
 use timefly_settlement::street_detail::{Piece, dark_of};
 use timefly_shell::night::{Night, night_gain};
 use timefly_shell::people::{Glass, PersonMaterial, lit};
+use timefly_wording::shopfronts::shop;
 
 use super::darks::{ShopKey, shop_key};
 use super::homes::people::{Looks, seat};

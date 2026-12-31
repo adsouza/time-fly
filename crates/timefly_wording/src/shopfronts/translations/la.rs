@@ -1,7 +1,7 @@
 //! Classical Latin inscriptions for ancient and early-medieval streetfront stalls
 //! (indices `ANCIENT_SHOP_START..ANCIENT_SHOP_END`).
 
-use crate::settlement::city::shopfronts::ANCIENT_SHOP_COUNT;
+use crate::shopfronts::ANCIENT_SHOP_COUNT;
 
 pub(super) const ANCIENT_NAMES: [&str; ANCIENT_SHOP_COUNT] = [
     "HORREVM FARINARIVM",

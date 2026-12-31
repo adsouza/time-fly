@@ -230,7 +230,7 @@ pub fn most(year: CalendarYear) -> usize {
 mod tests {
     use super::*;
     use crate::geo::latlon_to_geo;
-    use crate::settlement::city::shopfronts::nearest_city;
+    use crate::settlement::city::sign_language::nearest_city;
     use crate::settlement::recorded::shipped_cities;
 
     fn mix(lat: f64, lon: f64, year: i32) -> Mix {

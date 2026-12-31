@@ -8,9 +8,9 @@
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
-use timefly_core::ads;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::subway::{BED_M, City, Design, Division, STAIR_WALL_M, Station};
+use timefly_wording::ads;
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};

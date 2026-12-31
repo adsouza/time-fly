@@ -2,7 +2,7 @@
 //!
 //! A drawing's middle is at 0, 0 and its edges at ±100, y down.
 
-use timefly_core::settlement::city::books::Art;
+use timefly_wording::books::Art;
 
 type At = [i8; 2];
 

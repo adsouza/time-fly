@@ -8,13 +8,16 @@ use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::shopfronts::{
-    PharmacyEmblem, SHOPFRONTS_FROM_CE, SOLE_MATES_COBBLER, SOLE_MATES_FISH, ShopEra, ShopProp,
-    ShopRegions, ShopfrontSign, SignBadge, SignLanguage, allows_patio, pharmacy_emblem, pick_shop,
-    shop, shop_badge, shop_region, shop_uv, shopfront_sign, sole_mates_partner,
+use timefly_core::settlement::city::sign_language::{
+    SHOPFRONTS_FROM_CE, ShopfrontSign, SignLanguage, shopfront_sign,
 };
 use timefly_core::settlement::city::street_detail::sidewalks_in;
 use timefly_geom::Builder;
+use timefly_wording::shopfronts::{
+    PharmacyEmblem, SOLE_MATES_COBBLER, SOLE_MATES_FISH, ShopEra, ShopProp, ShopRegions, SignBadge,
+    allows_patio, pharmacy_emblem, pick_shop, shop, shop_badge, shop_region, shop_uv,
+    sole_mates_partner,
+};
 
 use super::generic::{hash_at, wire_model};
 use super::shop_props::prop_model;
@@ -552,7 +555,7 @@ mod tests {
     use super::*;
     use crate::street_detail::model;
     use bevy_mesh::VertexAttributeValues;
-    use timefly_core::settlement::city::shopfronts::SHOPS;
+    use timefly_wording::shopfronts::SHOPS;
 
     struct Flat;
     impl Ground for Flat {
@@ -957,7 +960,7 @@ mod tests {
 
     #[test]
     fn ancient_cities_place_open_fronted_stalls_and_classical_signs() {
-        use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
+        use timefly_wording::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
         let walls: Vec<ShopWall> = (0..12)
             .map(|row| {
                 let y = row as f64 * 17.0;
@@ -1081,7 +1084,7 @@ mod tests {
 
     #[test]
     fn expanded_restaurants_build_geometry_and_respect_regions() {
-        use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ShopRegions};
+        use timefly_wording::shopfronts::{ANCIENT_SHOP_END, ShopRegions};
         for id in ANCIENT_SHOP_END..SHOPS.len() {
             let p = Piece::Shopfront {
                 at: Vec3::ZERO,

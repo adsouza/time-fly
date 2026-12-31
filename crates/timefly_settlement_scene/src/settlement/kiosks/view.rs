@@ -3,10 +3,10 @@
 //! ([`super::print::rest`]).
 
 use bevy::prelude::*;
-use timefly_core::ads::posters::Poster;
 use timefly_core::landmarks::table::{Entry, Stage};
 use timefly_landmarks::Seat;
 use timefly_landmarks::models::{self, Lod};
+use timefly_wording::ads::posters::Poster;
 
 use super::print::rest;
 

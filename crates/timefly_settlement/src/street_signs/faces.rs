@@ -6,10 +6,10 @@ use std::collections::{BTreeMap, HashMap};
 use bevy_asset::RenderAssetUsages;
 use bevy_math::{DVec2, Quat, Vec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
-use timefly_core::settlement::city::street_signs::{
+use timefly_geom::Builder;
+use timefly_wording::street_signs::{
     Atlas, HIGHWAY_ATLAS, HighwayPaint, STREET_ATLAS, StreetPaint, StreetVoice,
 };
-use timefly_geom::Builder;
 
 use super::{HighwaySign, Plate, Stand, StreetSign};
 use crate::street_detail::{Piece, turn};

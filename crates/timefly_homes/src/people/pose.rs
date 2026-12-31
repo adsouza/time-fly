@@ -4,11 +4,11 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
-use timefly_core::settlement::city::books::Print;
 use timefly_geom::people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
 use timefly_geom::people::shape::{ball, cord, lathe};
 use timefly_geom::people::{Baby, Build, Gaze, Head, Layers, Look, Mind, Rgb, Surface, roll};
 use timefly_geom::{Builder, taper};
+use timefly_wording::books::Print;
 
 use super::dress::Dress;
 use super::{Doing, To};

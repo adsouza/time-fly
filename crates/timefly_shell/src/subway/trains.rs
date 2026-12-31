@@ -16,7 +16,6 @@ use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::discoveries::Find;
 use timefly_core::flight::obstacles::Obstacle;
-use timefly_core::settlement::city::books::Print;
 use timefly_core::transport::arrivals;
 use timefly_core::transport::stock::Car as Engine;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
@@ -27,6 +26,7 @@ use timefly_railways::subway::trains::{
     Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, covers, fleet, press, signs, slide_m,
 };
 use timefly_railways::subway::{Era, Plan};
+use timefly_wording::books::Print;
 
 use super::clocks::Clocks;
 use super::gates::PlatformDoors;

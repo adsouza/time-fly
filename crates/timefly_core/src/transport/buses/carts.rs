@@ -610,7 +610,7 @@ pub fn carts_near((city, country): (&str, &str), [lat, lon]: [f64; 2], year: Cal
 mod tests {
     use super::*;
     use crate::geo::latlon_to_geo;
-    use crate::settlement::city::shopfronts::nearest_city;
+    use crate::settlement::city::sign_language::nearest_city;
     use crate::settlement::recorded::shipped_cities;
 
     fn top(lat: f64, lon: f64, year: i32) -> Option<Cart> {

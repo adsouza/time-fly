@@ -2,11 +2,11 @@
 
 use bevy_math::Vec3;
 use timefly_core::deep_time::YearCe;
-use timefly_core::settlement::city::books::Print;
-use timefly_core::settlement::city::newspapers::{corners, edition, opens_from_right};
-use timefly_core::settlement::city::street_signs::StreetVoice;
 use timefly_geom::newspaper::{Newspaper, Piece, Words};
 use timefly_geom::people::{Layers, Rgb, Surface, roll};
+use timefly_wording::books::Print;
+use timefly_wording::newspapers::{corners, edition, opens_from_right};
+use timefly_wording::street_signs::StreetVoice;
 
 use super::Printed;
 

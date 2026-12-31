@@ -22,7 +22,7 @@
 
 use crate::deep_time::YearCe;
 use crate::geo::GeoDir;
-use crate::settlement::city::shopfronts::nearest_city_km;
+use crate::settlement::city::sign_language::nearest_city_km;
 
 /// The year (CE) from which a city has hydrants that stand above the ground.
 pub const HYDRANTS_FROM_CE: YearCe = YearCe(1803.0);

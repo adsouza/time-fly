@@ -29,6 +29,7 @@ flowchart TB
         flow["<b>flow</b><br/>which region loads; each navigation step"]
         settlement["<b>settlement</b><br/>buildings and roads, tile by tile"]
         worldgen["<b>worldgen</b><br/>turns real data into a 300 km region"]
+        wording["<b>wording</b><br/>what signs, shops, books, papers and ads say"]
     end
 
     subgraph base["Foundations: use no other crate here"]
@@ -57,9 +58,10 @@ flowchart TB
     shell --> materials
     shell ---> landmarks & railways & flow & settlement & worldgen & score
     homes --> settlement
-    shell ~~~ worker
-    worker --> settlement & worldgen
-    wildlife & landmarks & railways & flow & settlement & worldgen --> core
+    scene ~~~ worker
+    worker ---> settlement & worldgen
+    railways & settlement --> wording
+    wildlife & landmarks & flow & worldgen & wording --> core
 
     sources -.-> bake
     bake -.-> files & tables
@@ -70,7 +72,7 @@ flowchart TB
     classDef clean fill:#cdeccf,stroke:#2f8a3b,color:#10301a
     classDef plain fill:#e6e6e6,stroke:#7a7a7a,color:#222222
     class app,bench,underwater,ui,plants,scene,shell,materials engine
-    class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,core,geom,texgen,score clean
+    class wildlife,homes,worker,landmarks,railways,flow,settlement,worldgen,wording,core,geom,texgen,score clean
     class sources,bake,files,tables plain
 ```
 
@@ -136,7 +138,7 @@ The main components are listed below.
    `rustc` invocation well under the monolith's memory peak.
 7. **`timefly_railways`** (Rust) holds pure railway geometry, tile decoding, bridge and approach
    fitting, urban beds, terrain cuts, cable-car paths, and train route/model/motion math. It
-   depends only on `timefly_core`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
+   depends only on `timefly_core`, `timefly_wording`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
    with no ECS, audio, landmark, or settlement dependencies; the shell's `railways` module spawns
    meshes, streams `INDEX` tiles, and runs traffic.
 8. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
@@ -189,6 +191,12 @@ The main components are listed below.
    and between them places the settlement tiles of the regions it made. It depends only on the
    core, worldgen, the settlements and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
+14. **`timefly_wording`** (Rust) holds the words that towns show and picks which of them a place and
+   year has: shop names in each language and what the shops sell, street and highway signs, book
+   covers, newspapers, and the ads of the game's companies. It has no engine and reads only the
+   core, which keeps the rule for the language that a place's signs are in
+   (`settlement::city::sign_language`) and never reads a word. New wording goes here, not in the
+   core.
 
 ```
 data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
@@ -204,6 +212,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                                   │ calls
                                                   ▼
                                          timefly_core + timefly_flow (pure logic)
+                                         timefly_wording (what signs, shops and papers say)
                                          timefly_worldgen (region generation)
                                          timefly_geom (shared mesh primitives)
                                          timefly_materials (Bevy PBR/UI materials and plugins)
@@ -220,6 +229,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | Path | What it holds |
 |---|---|
 | `crates/timefly_core/` | The functional core library. |
+| `crates/timefly_wording/` | The words of the towns' shops, signs, books, newspapers and ads, by language, place and year; pure, like the core. |
 | `crates/timefly_worker/` | Web worker engine, request scheduling and transport bindings. |
 | `crates/timefly_worldgen/` | Region generation: the generator, its passes, the native and time-sliced runs and the worker's wire format; pure, like the core. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
@@ -1206,8 +1216,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   and lands that warmed a brazier have none. The scene draws it as a child of the house near the
   fly, and the smoke of the nearest ones as one mesh of puffs (`settlement/chimney_smoke.rs`).
 - **Signs and awnings** (`timefly_settlement::street_signs`): the maps hold no street names, so
-  every junction has made-up ones ("This Way" at "That Way"). `timefly_core`'s
-  `settlement::city::street_signs` holds the words, for streets and for highways, in each
+  every junction has made-up ones ("This Way" at "That Way"). `timefly_wording::street_signs`
+  holds the words, for streets and for highways, in each
   language the shops speak and a few more, and tells how each country hangs and paints them:
   plates on a corner post, on the houses' walls, or on low boards. A street keeps its name
   across a tile's crossings (`names`). Signs over highways stand past exits and now and then
@@ -1256,7 +1266,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   listed place, and along that kerb until nothing is in its way, before the mailboxes and bins
   are put out. Its body joins its chunk's shops; its screens are meshes of their own in four sets,
   each with one material (`settlement::kiosks` in the scene crate), which go on to the next picture
-  every 8 s. The pictures are ads of the game's companies (`timefly_core::ads::kiosks`) in turn with
+  every 8 s. The pictures are ads of the game's companies (`timefly_wording::ads::kiosks`) in turn with
   a tourist board's posters of landmarks not yet in the tally (`ads::posters`), each drawn
   from the landmark's own model. One is printed at a time, on another thread, or on the web a step
   in each frame, and few are kept.
