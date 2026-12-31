@@ -1518,6 +1518,12 @@ of San Miguel de Allende, the mission of Jalpan and the friary of Huejotzingo. T
 [`world/virreinal/`](../../crates/timefly_landmarks_americas/src/world/virreinal/mod.rs). Ranks 1750 to 1891 are kept for
 the thirteen European groups that come later.
 
+**Cuba and the Spanish Caribbean (ranks 1902 to 1911)** is the fiftieth group: the tower of Manaca Iznaga, the Morro of
+Santiago de Cuba, Parque José Martí in Cienfuegos, San Juan de Dios in Camagüey, the coffee farm La Isabelica, a mogote at
+Viñales, the cathedral of Santo Domingo, El Morro of San Juan, the customs house of Portobelo and San Lorenzo on the Chagres.
+The models are in [`world/antillas/`](../../crates/timefly_landmarks_americas/src/world/antillas/mod.rs). The three forts by
+the sea stand on headlands that are part of the model, because the game's ground is under water there.
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

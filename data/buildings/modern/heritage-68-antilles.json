@@ -1,0 +1,10 @@
+[{"id": "manaca-iznaga", "center": [21.8517, -79.8983], "half_width_m": 5000, "sheds": true, "models": ["manaca-iznaga"]},
+ {"id": "santiago-morro", "center": [19.9667, -75.8708], "half_width_m": 5000, "sheds": true, "models": ["san-pedro-de-la-roca"]},
+ {"id": "cienfuegos", "center": [22.1453, -80.4527], "half_width_m": 5000, "sheds": true, "models": ["cienfuegos-parque-marti"]},
+ {"id": "camaguey", "center": [21.3787, -77.9187], "half_width_m": 5000, "sheds": true, "models": ["camaguey-san-juan-de-dios"]},
+ {"id": "la-isabelica", "center": [20.0055, -75.6157], "half_width_m": 5000, "sheds": true, "models": ["cafetal-la-isabelica"]},
+ {"id": "vinales", "center": [22.619, -83.726], "half_width_m": 5000, "sheds": true, "models": ["vinales-mogote"]},
+ {"id": "santo-domingo-colonial", "center": [18.4731, -69.8841], "half_width_m": 5000, "sheds": true, "models": ["santo-domingo-cathedral"]},
+ {"id": "san-juan-morro", "center": [18.4706, -66.1239], "half_width_m": 5000, "sheds": true, "models": ["san-felipe-del-morro"]},
+ {"id": "portobelo", "center": [9.5543, -79.6553], "half_width_m": 5000, "sheds": true, "models": ["portobelo-customs-house"]},
+ {"id": "san-lorenzo", "center": [9.3233, -80.0017], "half_width_m": 5000, "sheds": true, "models": ["san-lorenzo-chagres"]}]

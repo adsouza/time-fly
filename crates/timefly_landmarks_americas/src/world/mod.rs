@@ -17,6 +17,7 @@ use std::ops::{Deref, DerefMut};
 
 mod anahuac;
 mod andes;
+mod antillas;
 mod caral;
 mod historic;
 mod lima;
@@ -353,6 +354,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| anahuac::build(s, id))
         .or_else(|| andes::build(s, id))
         .or_else(|| virreinal::build(s, id))
+        .or_else(|| antillas::build(s, id))
         .or_else(|| historic::build(s, id))
 }
 
