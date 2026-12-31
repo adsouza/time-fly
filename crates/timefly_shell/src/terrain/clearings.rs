@@ -809,6 +809,9 @@ mod tests {
             ("BALL_FAR_END", civic::BALL_FAR_END as usize),
             ("BALL_RIGHT", civic::BALL_RIGHT as usize),
             ("BALL_FULL_SIZE", civic::BALL_FULL_SIZE as usize),
+            ("SPORT_FIELD", civic::SPORT_FIELD as usize),
+            ("SPORT_CRICKET", civic::SPORT_CRICKET as usize),
+            ("WICKET_SHIFT", civic::WICKET_SHIFT as usize),
             ("COURT", courts::COURT as usize),
             ("COURT_LAYOUT_SHIFT", courts::LAYOUT_SHIFT as usize),
             ("COURT_LOOK_SHIFT", courts::LOOK_SHIFT as usize),
@@ -827,6 +830,7 @@ mod tests {
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
         }
         for (name, v) in [
+            ("CRICKET_OVAL_M", civic::CRICKET_OVAL_M as f32),
             ("CLEARING_FADE_M", CLEARING_FADE_M),
             ("CLEARING_WOBBLE_M", CLEARING_WOBBLE_M),
             ("CLEARING_SWING_M", CLEARING_SWING_M),

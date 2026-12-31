@@ -66,6 +66,8 @@ pub const SHARES: [f64; 8] = [0.13, 0.15, 0.14, 0.11, 0.02, 0.05, 0.03, 0.04];
 pub const HELIPAD_SHARE: f64 = 0.4;
 /// The share of generated schools' fields marked for baseball, where it is played.
 const BALL_FIELD_SHARE: f64 = 0.5;
+/// The share of generated schools' fields that are cricket grounds, where it is played.
+const CRICKET_SHARE: f64 = 0.4;
 /// The most lots a district lays.
 pub const MAX_LOTS: usize = 2;
 /// The seed stream a district draws its lots from (one per kind, then their sizes).
@@ -90,6 +92,44 @@ pub const BALL_FULL_SIZE: u32 = 1 << 20;
 /// has the 60 feet of youth baseball and softball.
 pub const FULL_SIZE_FIELD_M: f64 = 70.0;
 
+/// The paint code's bits that draw a [`Surface::Pitch`] as a soccer field, or with
+/// [`SPORT_CRICKET`] a cricket ground, whose [`Wicket`] stands in the byte from [`WICKET_SHIFT`].
+/// Courts ([`super::courts::COURT`]) use the same bits for their looks.
+pub const SPORT_FIELD: u32 = 1 << 22;
+pub const SPORT_CRICKET: u32 = 1 << 23;
+pub const WICKET_SHIFT: u32 = 24;
+/// The least half width (m) of a cricket ground with a boundary, painted as the oval in its rect; a
+/// smaller one is a pitch alone.
+pub const CRICKET_OVAL_M: f64 = 16.0;
+
+/// The direction of a cricket pitch: 1/256 of a half turn from its ground's first axis (local
+/// `+x`) toward its second (`+z`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Wicket(pub u8);
+
+impl Wicket {
+    /// The pitch along its ground's long side.
+    pub const ALONG: Wicket = Wicket(0);
+
+    /// The pitch from north to south, as nearly all are laid so that no batter faces a low sun, on a
+    /// ground turned `yaw` ([`OrientedRect::yaw`]).
+    pub fn north(yaw: f64) -> Wicket {
+        let turn = (yaw / std::f64::consts::PI + 0.5).rem_euclid(1.0);
+        Wicket(((turn * 256.0).round() as u32 % 256) as u8)
+    }
+
+    /// The pitch of a ground on `rect`: from north to south, but a pitch mapped alone lies as it is
+    /// mapped.
+    pub fn of(rect: &OrientedRect) -> Wicket {
+        let [long, short] = rect.half;
+        if short < CRICKET_OVAL_M && long >= 2.0 * short {
+            Wicket::ALONG
+        } else {
+            Wicket::north(rect.yaw)
+        }
+    }
+}
+
 /// A lot's painted ground: its rect, the surface inside it, and a band of lawn (m) along its
 /// edge, a verge or the field's surround, and what is marked out on it.
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -107,6 +147,10 @@ pub enum Marks {
     Ball(HomePlate),
     /// Courts, over a [`Surface::Concrete`].
     Courts(Courts),
+    /// A soccer field, on a [`Surface::Pitch`], its goals at the ends of the long side.
+    Soccer,
+    /// A cricket ground, on a [`Surface::Pitch`].
+    Cricket(Wicket),
 }
 
 impl Ground {
@@ -118,6 +162,10 @@ impl Ground {
             None => 0,
             Some(Marks::Ball(home)) => self.ball_code(home),
             Some(Marks::Courts(courts)) => courts.code(),
+            Some(Marks::Soccer) => SPORT_FIELD,
+            Some(Marks::Cricket(Wicket(turn))) => {
+                SPORT_FIELD | SPORT_CRICKET | u32::from(turn) << WICKET_SHIFT
+            }
         };
         Surface::code(Surface::Lawn, self.surface, 2.0 * self.verge_m) | STREET_OVER | marks
     }
@@ -176,6 +224,20 @@ fn plays_baseball(lat: f64, lon: f64) -> bool {
     let north_america = (8.0..72.0).contains(&lat) && (-170.0..-52.0).contains(&lon);
     let japan_korea = (30.0..46.0).contains(&lat) && (126.0..146.0).contains(&lon);
     north_america || japan_korea
+}
+
+/// Whether schools at `(lat, lon)` (degrees) play cricket as well as soccer: South Asia, Australia,
+/// New Zealand, southern Africa, Britain and the English-speaking Caribbean.
+fn plays_cricket(lat: f64, lon: f64) -> bool {
+    [
+        (5.0..36.0, 61.0..92.5),
+        (-48.0..-10.0, 112.0..179.0),
+        (-35.0..-15.5, 16.0..33.0),
+        (50.0..59.0, -6.0..1.8),
+        (10.0..18.5, -78.5..-59.0),
+    ]
+    .iter()
+    .any(|(lats, lons)| lats.contains(&lat) && lons.contains(&lon))
 }
 
 /// The kinds a district with `seed` lays, in order, at most [`MAX_LOTS`]; skips
@@ -317,17 +379,22 @@ pub fn lay(
                 marks: None,
             });
             if deep {
-                let ball = plays_baseball(lat, lon) && unit(4) < BALL_FIELD_SHARE;
+                let rect = at(0.0, -half[1] + 46.0, [half[0], 46.0]);
+                let marks = if plays_baseball(lat, lon) && unit(4) < BALL_FIELD_SHARE {
+                    Marks::Ball(HomePlate {
+                        far_end: unit(5) < 0.5,
+                        right: unit(6) < 0.5,
+                    })
+                } else if plays_cricket(lat, lon) && unit(4) < CRICKET_SHARE {
+                    Marks::Cricket(Wicket::of(&rect))
+                } else {
+                    Marks::Soccer
+                };
                 grounds.push(Ground {
-                    rect: at(0.0, -half[1] + 46.0, [half[0], 46.0]),
+                    rect,
                     surface: Surface::Pitch,
                     verge_m: 5.0,
-                    marks: ball.then(|| {
-                        Marks::Ball(HomePlate {
-                            far_end: unit(5) < 0.5,
-                            right: unit(6) < 0.5,
-                        })
-                    }),
+                    marks: Some(marks),
                 });
             }
         }
@@ -557,6 +624,51 @@ mod tests {
             );
         }
         assert!(fields(48.0, 8.0).is_empty());
+    }
+
+    /// Every other school field is marked for soccer or, where it is played, cricket, its pitch
+    /// from north to south however the school is turned.
+    #[test]
+    fn other_school_fields_are_marked_for_soccer_or_cricket() {
+        let fields = |lat, lon| -> Vec<Ground> {
+            (0..100)
+                .flat_map(|seed| {
+                    let yaw = f64::from(seed) * 0.1;
+                    lay(
+                        Kind::School,
+                        true,
+                        true,
+                        Faith::Church,
+                        lat,
+                        lon,
+                        [0.0; 2],
+                        yaw,
+                        seed,
+                    )
+                    .grounds
+                })
+                .filter(|g| g.surface == Surface::Pitch)
+                .collect()
+        };
+        let bavaria = fields(48.0, 11.0);
+        assert_eq!(bavaria.len(), 100);
+        assert!(bavaria.iter().all(|g| g.marks == Some(Marks::Soccer)));
+        assert_eq!(bavaria[0].code() >> 17, SPORT_FIELD >> 17);
+        let pune = fields(18.5, 73.9);
+        let mut cricket = 0;
+        for g in &pune {
+            let Some(Marks::Cricket(Wicket(turn))) = g.marks else {
+                assert_eq!(g.marks, Some(Marks::Soccer));
+                continue;
+            };
+            cricket += 1;
+            assert_eq!(g.code() >> WICKET_SHIFT, u32::from(turn));
+            // The pitch's direction in the region: local x is (cos, -sin), z (sin, cos).
+            let (s, c) = (f64::from(turn) / 256.0 * std::f64::consts::PI).sin_cos();
+            let east = c * g.rect.yaw.cos() + s * g.rect.yaw.sin();
+            assert!(east.abs() < 0.01, "{turn} {}: {east}", g.rect.yaw);
+        }
+        assert!((20..60).contains(&cricket), "{cricket}");
     }
 
     /// A school's field, a strip mall's car park and a hospital's forecourt and garden don't
