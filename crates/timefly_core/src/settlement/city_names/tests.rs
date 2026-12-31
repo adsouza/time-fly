@@ -140,3 +140,17 @@ fn names_are_compared_without_marks_or_punctuation() {
     assert_eq!(folded("Đà Nẵng"), "danang");
     assert_eq!(folded("東京"), "東京");
 }
+
+#[test]
+fn a_recorded_city_is_named_where_it_is_drawn() {
+    let map = survey();
+    let names = CityNames::new(&map);
+    // The survey's Mumbai lies 16 km from the town of the day, which goes by the survey's name.
+    let year = YearCe(1776.0);
+    let recorded = shipped_cities().iter().find(|c| c.name == "Mumbai");
+    let recorded = recorded.expect("Mumbai is a recorded city");
+    let named = names.at(&map, year, true);
+    let there = |c: &&NamedCity| (c.lat, c.lon) == (recorded.lat_deg, recorded.lon_deg);
+    let city = named.iter().find(there).expect("a name on the drawn city");
+    assert!(matches!(city.name, Name::Survey(_)), "{city:?}");
+}

@@ -12,7 +12,8 @@
 //!
 //! The block turns about its centre so the camera's heading points up ([`map_turn`]); the fly's
 //! dot sits where it is in the block, turned the same way ([`marker_offset`]). Only regions
-//! have the map: on the globe, the globe itself shows where the fly is.
+//! have the map: on the globe, the globe itself shows where the fly is. While the map shows, a view
+//! from straight above also names the cities below (`timefly_shell::globe::political`).
 //!
 //! The decisions are pure functions (unit-tested below); the systems gather, call them and
 //! apply. The block's image is built only while the map shows, once per region.
@@ -30,6 +31,7 @@ use super::TEXT_COLOR;
 use super::altitude::HudColumn;
 use super::position::{FlyMotion, ShotWorld, spawn_position};
 use crate::terrain::TerrainScene;
+pub use crate::ui_bridge::Minimap;
 
 /// The key that shows and hides the map: the `?` character, whichever keys type it on the
 /// player's layout.
@@ -66,10 +68,6 @@ const BORDER: [u8; 4] = [238, 238, 244, 140];
 /// Whether the map is shown (toggled by [`MAP_KEY`]; hidden at launch).
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct MinimapShown(pub bool);
-
-/// The map's box (shown or not).
-#[derive(Component)]
-pub struct Minimap;
 
 /// The turning block image.
 #[derive(Component)]

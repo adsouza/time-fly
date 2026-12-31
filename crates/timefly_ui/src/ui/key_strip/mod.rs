@@ -15,8 +15,8 @@
 //! in the benches ([`NoKeyStrip`]), and while a bug shot is pending ([`ShotPending`]: the
 //! scene being reported is captured without it; it returns with the capture).
 //!
-//! It is one row at 1,280 logical pixels for its longest variant (a test lays every variant
-//! out); a narrower window wraps it to a second row.
+//! It is one row at 1,400 logical pixels for its longest variant, and at 1,280 on the globe (tests
+//! lay every variant out); a narrower window wraps it to a second row.
 
 pub mod hints;
 pub mod time_hint;

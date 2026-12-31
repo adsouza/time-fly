@@ -133,6 +133,8 @@ async def check_graphics_progress(browser, url):
     ):
         await page.goto(url)
     bar = page.get_by_role("progressbar")
+    await expect(page.get_by_text("You’ll see a 3D globe")).to_be_visible()
+    await expect(page.get_by_text("Once you see the globe")).to_be_visible()
     # Each stage of the page's own clears the bar. This is its last, as the engine never starts.
     await expect(page.locator("#startup-status")).to_have_text(
         re.compile(r"^(Downloading|Starting) the game engine"), timeout=60_000
@@ -195,6 +197,8 @@ async def check_failed_start(browser, url):
     await expect(page.locator("#startup img")).to_be_visible()
     await expect(page.get_by_role("status")).to_contain_text("Time Fly could not start")
     await expect(page.locator("#startup progress")).to_have_count(0)
+    # Nothing goes on promising a globe.
+    await expect(page.get_by_text(re.compile("globe"))).to_have_count(0)
     await page.close()
 
 

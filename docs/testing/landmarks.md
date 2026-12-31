@@ -801,6 +801,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1735 | Castle Hill, Quedlinburg, 51.786069, 11.136904 | From 1200 a church on a walled hill. At 1526 a tall choir on the east. From 1900 two very pointed towers. From 1950 the towers have low roofs. |
 | 1736 | Rammelsberg Ore Mill, Goslar, 51.890246, 10.420218 | From 1950 a big works that climbs the hill in steps, with a sloping lift. Today no smoke. |
 | 1737 | Fagus Factory, Alfeld, 51.984166, 9.81191 | From 1929 a long glass front between yellow posts, with glass at its corners and a chimney. |
+| 1738 | Sanssouci, Potsdam, 52.403777, 13.038441 | At 1776 a low yellow palace with a green dome above six terraces of glass niches, and a still pool. From 1857 a tall jet of water and longer wings. |
+| 1739 | Horseshoe Estate, Berlin, 52.448238, 13.448384 | From 1929 a long white and blue row of flats bent like a horseshoe round a pond. |
+| 1740 | Goethe's Garden House, Weimar, 50.975999, 11.336694 | At 1600 a bare house among vines. From 1820 white, with roses on a trellis, vegetable beds and a stone ball on a cube. From 1900 lawns. |
+| 1741 | Bauhaus, Dessau, 51.839326, 12.227358 | At 1929 a long wall of glass. At 1950 the same wall is white with small windows, and again at 1974. From 1991 glass again. |
+| 1742 | Castle Church, Wittenberg, 51.86609, 12.637912 | At 1526 a church with a fat round tower and a green cap, joined to a castle. At 1776 a plainer one. From 1900 a tall tower with a crown of points and a white band of letters. |
+| 1743 | Wartburg, Eisenach, 50.966127, 10.306343 | From 1200 a long castle on a rock, with a hall of three rows of arches. From 1350 a second tower in the south. From 1900 a square tower with a gold cross. |
+| 1744 | Naumburg Cathedral, 51.15462, 11.803957 | At 1350 a church with two low towers in the east. At 1776 they have green caps. From 1900 two tall pointed towers in the west as well. |
+| 1745 | Old Synagogue, Erfurt, 50.978638, 11.029286 | From 1350 a stone gable with its old windows walled up, loading doors cut through them, and sacks. Today five narrow windows and a round one are back. |
+| 1746 | Volcano at Wörlitz, 51.842308, 12.430414 | From 1820 an island with a smoking volcano, a villa and a small theatre. At 1991 its top is broken and trees grow on it. Today it smokes again. |
+| 1747 | New Castle, Bad Muskau, 51.547656, 14.723061 | From 1655 a plain yellow castle on three sides of a court. From 1900 many carved gables. From 1950 bare walls. Today raspberry red. |
+| 1748 | Frohnau Hammer Mill, 50.581661, 12.995339 | From 1728 a mill with a water wheel, three hammers and a half-timbered house beside it. From 1929 a garden with trees. |
+| 1749 | Church Hall, Herrnhut, 51.016092, 14.74505 | From 1776 a big white hall with a small bell turret and two side wings. At 1950 bare walls. |
 | 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
 | 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
 | 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |

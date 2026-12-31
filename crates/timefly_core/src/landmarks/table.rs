@@ -126,6 +126,7 @@ use std::sync::LazyLock;
 /// The Netherlands and Luxembourg: 1706–1714.
 /// The Rhineland: 1715–1726.
 /// Northern Germany: 1727–1737.
+/// Central and eastern Germany: 1738–1749.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

@@ -44,6 +44,11 @@ impl OpenScreens<'_> {
     }
 }
 
+/// The regional minimap's box on the HUD, which takes no room while the map is hidden. The
+/// region's city names show while it does (`crate::globe::political`).
+#[derive(Component)]
+pub struct Minimap;
+
 /// Marks a UI root that keeps the pointer from the camera while hovered.
 #[derive(Component, Default)]
 #[require(Hovered)]

@@ -3001,6 +3001,62 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * How long the first building of 1911 was is a guess. The halls behind the glass front are simpler than the real ones.
 
+### Sanssouci, Potsdam (rank 1738)
+
+* It stands for all the palaces and parks of Potsdam and Berlin. The hill and its terraces are the model's own, and so is the size of the pool.
+* There are fewer carved giants and glass niches than the real ones, and the windmill isn't modelled.
+
+### Horseshoe Estate, Berlin (rank 1739)
+
+* It stands for all six estates. The row is flat, though the real ground dips to the pond, and which walls are blue is simpler than the real pattern.
+
+### Goethe's Garden House, Weimar (rank 1740)
+
+* It stands for the whole of Classical Weimar. How the vineyard cottage looked before Goethe is a guess, and so are the beds and the place of the Stone of Good Luck.
+
+### Bauhaus, Dessau (rank 1741)
+
+* It stands for all the Bauhaus buildings of Weimar, Dessau and Bernau. The letters down the wall are only marks.
+* How much burned in 1945 is a guess.
+
+### Castle Church, Wittenberg (rank 1742)
+
+* It stands for the Luther sites of Wittenberg and Eisleben. The first church's tower cap, the castle's heights and what stood after 1760 are guesses.
+* The words on the door and round the tower are only marks. The fly can't go in.
+
+### Wartburg, Eisenach (rank 1743)
+
+* The rock's sides are the model's own, for the height map has the ridge too smooth. The houses by the gate are in the first stage already, though they are later.
+* The years when much of the castle was falling down, before 1838, have no stage.
+
+### Naumburg Cathedral (rank 1744)
+
+* The towers' heights before 1894 are guesses. The founders' statues are inside and aren't modelled.
+
+### Old Synagogue, Erfurt (rank 1745)
+
+* It stands for the whole of Jewish-medieval Erfurt; the ritual bath and the stone house aren't modelled.
+* The older building of about 1094 has no stage. The houses that hid it until the 1990s aren't modelled either.
+
+### Volcano at Wörlitz (rank 1746)
+
+* The island stands for the whole garden realm of Dessau-Wörlitz; the palace and the other gardens aren't modelled.
+* The fire is lit only about once a year. Here it always burns, for a cold volcano would look like a heap of stones.
+
+### New Castle, Bad Muskau (rank 1747)
+
+* The castle stands for the whole park on both sides of the Neisse. The colour before 1945 is a guess.
+* The lake round it isn't modelled.
+
+### Frohnau Hammer Mill (rank 1748)
+
+* The mill stands for the whole mining region on both sides of the border. One long wall is left open, to show the hammers; the real one is closed.
+
+### Church Hall, Herrnhut (rank 1749)
+
+* The hall stands for the German one of the Moravian settlements. What stood of it in 1945 is a guess, and so is the shape of its roof before.
+* The burial ground on the hill isn't modelled. The fly can't go in.
+
 ### Fort McHenry, Baltimore (rank 2040)
 
 * 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.

@@ -1506,6 +1506,12 @@ the Old Market of Stralsund, St Michael's at Hildesheim, the Chilehaus, Schwerin
 of Quedlinburg, the ore mill at the Rammelsberg and the Fagus Factory. The models are in
 [`world/hansa/`](../../crates/timefly_landmarks_frangistan/src/world/hansa/mod.rs).
 
+**Central and eastern Germany (ranks 1738 to 1749)** is the forty-eighth group: Sanssouci, the Horseshoe Estate,
+Goethe's garden house, the Bauhaus at Dessau, the Castle Church of Wittenberg, the Wartburg, Naumburg Cathedral, the Old
+Synagogue of Erfurt, the volcano at Wörlitz, the New Castle of Bad Muskau, the Frohnau hammer mill and the church hall of
+Herrnhut. The models are in
+[`world/elbe/`](../../crates/timefly_landmarks_frangistan/src/world/elbe/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
 (owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of
