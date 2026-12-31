@@ -30,35 +30,11 @@
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
 
-pub mod below;
 pub mod boating;
 mod company;
-pub mod craft;
 mod crew;
-mod cruise;
 mod cruise_pier;
-mod double_ender;
-mod ferry;
-mod fleet;
-mod gondola;
 pub mod harbour;
-mod houseboat;
-mod ice;
-pub mod kits;
-pub mod landing;
-mod longship;
-pub mod meshes;
-mod passenger;
-mod rowboat;
-mod slip;
-mod steamboat;
-pub mod submarine;
-pub mod timber;
-mod townboat;
-mod trajinera;
-mod vaporetto;
-pub mod wake;
-mod water_slides;
 
 #[cfg(test)]
 mod tests;
@@ -80,7 +56,6 @@ use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::discoveries::Find;
-use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::RenderDir;
 use timefly_core::geo::render_to_geo;
 use timefly_core::hydrology::EraHydrology;
@@ -98,7 +73,12 @@ use timefly_core::maritime::{Vessel, Water, shipped_vessels, traffic_factor};
 use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
+pub use timefly_ships::{BoatPose, KitHeights, sails};
+use timefly_ships::{
+    below, craft, cruise, double_ender, fleet, ice, kit_heights, kits, landing, meshes, steamboat,
+    submarine, wake, water_slides,
+};
 use timefly_texgen::DETAIL_SCALE;
 use timefly_texgen::wood::{Wood, wood_texture};
 
@@ -119,14 +99,6 @@ use crate::spotting::Spottable;
 use crate::textures::PaintImages;
 use crate::water::{Swell, water_pull_m};
 
-/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]), or
-/// is a submarine or a steamboat.
-pub fn sails(v: &Vessel, age: YearsBp) -> bool {
-    let id = &v.type_id;
-    v.in_era(age)
-        && (kits::kit(id).is_some() || submarine::is_submarine(id) || steamboat::is_steamboat(id))
-}
-
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
 /// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels and
 /// harbour ferries have none.
@@ -139,9 +111,6 @@ pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError>
         Water::Boating { .. } | Water::Ferries { .. } => Err(RouteError::NoRiver),
     }
 }
-
-/// The mast's (or funnel's) collider radius (m).
-pub const MAST_COLLIDER_RADIUS_M: f32 = 0.2;
 
 /// Boats draw out to this distance (m), fading over the last [`SHIP_FADE_M`].
 pub const SHIP_RANGE_M: f32 = 8_000.0;
@@ -324,13 +293,13 @@ pub struct KitAssets {
     /// Those who row a boating place's craft.
     crew: Vec<CrewAssets>,
     /// Those it carries.
-    company: company::Company,
+    company: timefly_ships::company::Company,
     /// How far off it is drawn (m).
     range_m: f32,
 }
 
 impl ShipAssets {
-    fn company(&self, vessel: usize) -> Option<&company::Company> {
+    fn company(&self, vessel: usize) -> Option<&timefly_ships::company::Company> {
         Some(&self.kits.get(vessel)?.as_ref()?.company)
     }
 
@@ -361,40 +330,6 @@ struct BelowAssets {
     hull: Handle<Mesh>,
     screw: Option<(Handle<Mesh>, Vec<Vec3>)>,
     paint: Handle<StandardMaterial>,
-}
-
-/// A kitted vessel's heights, for its colliders.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct KitHeights {
-    /// The sheer's height amidships above the waterline (m).
-    pub deck_m: f32,
-    /// The tallest mast, funnel or cabin top above the waterline (m), and its foot's `x`
-    /// (local).
-    pub top_m: f32,
-    pub top_x_m: f32,
-}
-
-/// Each vessel's [`KitHeights`], by index into [`shipped_vessels`] (`None` without a kit),
-/// worked out once.
-pub fn kit_heights() -> &'static [Option<KitHeights>] {
-    static HEIGHTS: std::sync::OnceLock<Vec<Option<KitHeights>>> = std::sync::OnceLock::new();
-    HEIGHTS.get_or_init(|| {
-        shipped_vessels()
-            .iter()
-            .map(|v| {
-                let Some(kit) = kits::kit(&v.type_id) else {
-                    return submarine::heights(&v.type_id, &v.hull)
-                        .or_else(|| Some(fleet::craft(&v.type_id, &v.hull)?.heights));
-                };
-                let (top_m, top_x_m) = meshes::tallest(&kit, &v.hull);
-                Some(KitHeights {
-                    deck_m: kit.form.deck_m,
-                    top_m,
-                    top_x_m,
-                })
-            })
-            .collect()
-    })
 }
 
 /// The boats' meshes and materials: each kitted vessel's parts, by index into
@@ -503,7 +438,7 @@ fn submarine_assets(
             .map(|(mesh, foot)| (meshes.add(mesh), scopes.clone(), foot)),
         surface: Some(surface),
         crew: Vec::new(),
-        company: company::Company::default(),
+        company: timefly_ships::company::Company::default(),
         range_m: SHIP_RANGE_M,
     })
 }
@@ -632,7 +567,7 @@ pub(crate) fn load_ship_assets(
             };
             let geometry = meshes::kit_geometry(&kit, &v.hull);
             Some(KitAssets {
-                exhaust: exhausts(&kit, v.hull.length_m as f32),
+                exhaust: kits::exhausts(&kit, v.hull.length_m as f32),
                 below: below::below(&v.type_id, &v.hull, &kit.form, kit.strakes).map(|parts| {
                     BelowAssets {
                         hull: meshes.add(parts.hull),
@@ -691,7 +626,7 @@ pub(crate) fn load_ship_assets(
                 scope: None,
                 surface: None,
                 crew: Vec::new(),
-                company: company::Company::default(),
+                company: timefly_ships::company::Company::default(),
                 range_m: SHIP_RANGE_M,
             })
         })
@@ -1265,28 +1200,6 @@ impl ShipStroke {
     }
 }
 
-// Only working steam funnels emit. The last stacks on the four- and
-// three-funnel designs represent ventilation and service spaces.
-fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
-    if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true }) {
-        return vec![];
-    }
-    let (stacks, remainder) = kit.funnels.as_chunks::<2>();
-    debug_assert!(remainder.is_empty());
-    let skip = usize::from(stacks.len() > 2);
-    stacks
-        .iter()
-        .skip(skip)
-        .map(|[_, cap]| {
-            Vec3::new(
-                cap.at * length * 0.5,
-                kit.form.deck_m + cap.base_m + cap.height_m,
-                0.,
-            )
-        })
-        .collect()
-}
-
 #[derive(Component)]
 pub struct Smoke {
     mouth: Vec3,
@@ -1570,60 +1483,6 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: R
             }
         })
         .id()
-}
-
-/// A boat's pose (region-local): where it floats, which way it heads, and its sway.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct BoatPose {
-    /// Its waterline's centre (region-local m), heave included.
-    pub at_m: DVec3,
-    /// The water's level there (m).
-    pub level_m: f32,
-    /// Its heading (unit, region-local `(x, z)`).
-    pub heading: DVec2,
-    pub roll: f32,
-    pub pitch: f32,
-    pub sail: f32,
-}
-
-impl BoatPose {
-    /// Its yaw about the vertical, as `Quat::from_rotation_y` (local `+x` along the heading).
-    pub fn yaw(&self) -> f32 {
-        (-self.heading.y).atan2(self.heading.x) as f32
-    }
-
-    /// Its hull's box and its tallest mast's or funnel's capsule (region-local), for a vessel
-    /// of `heights`.
-    pub fn obstacles(&self, v: &Vessel, heights: &KitHeights) -> [Obstacle; 2] {
-        let h = &v.hull;
-        let top = heights.deck_m;
-        let bottom = -h.draft_m as f32;
-        let hull = Obstacle::OrientedBox {
-            centre_m: DVec3::new(
-                self.at_m.x,
-                self.at_m.y + f64::from((top + bottom) / 2.0),
-                self.at_m.z,
-            ),
-            half_m: Vec3::new(
-                h.length_m as f32 / 2.0,
-                (top - bottom) / 2.0,
-                h.beam_m as f32 / 2.0,
-            ),
-            yaw: self.yaw(),
-        };
-        let foot = Vec3::new(heights.top_x_m, heights.deck_m, 0.0);
-        let (s, c) = self.yaw().sin_cos();
-        let mast = Obstacle::Capsule {
-            base_m: DVec3::new(
-                self.at_m.x + f64::from(c * foot.x),
-                self.at_m.y + f64::from(foot.y),
-                self.at_m.z - f64::from(s * foot.x),
-            ),
-            height_m: (heights.top_m - heights.deck_m).max(0.5),
-            radius_m: MAST_COLLIDER_RADIUS_M,
-        };
-        [hull, mast]
-    }
 }
 
 /// Where slot `ship` floats on `path` in `grid` at `elapsed_s` (module docs).

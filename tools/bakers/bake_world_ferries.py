@@ -45,7 +45,7 @@ PACKS = ROOT / "crates/timefly/assets"
 M_PER_LAT = 111_195.0
 PRESENT = 2026
 
-# The types that sail either end first (`ships::double_ender`).
+# The types that sail either end first (`timefly_ships::double_ender`).
 DOUBLE_ENDED = {
     "sidewheel-ferry",
     "beam-ferry",
