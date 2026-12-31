@@ -178,7 +178,7 @@ fn drawing(s: &mut Site, at: Vec2, out: Vec2, i: usize) {
             s.patch(face_tone, ink, way, [0.12, 0.26], [0.34, 0.5]);
             s.patch(face_tone, ink, way, [-0.2, -0.15], [0.1, 0.26]);
             s.patch(face_tone, ink, way, [0.06, 0.11], [0.12, 0.26]);
-            let sun = if i % 3 == 0 {
+            let sun = if i.is_multiple_of(3) {
                 [250, 206, 62]
             } else {
                 [120, 184, 232]

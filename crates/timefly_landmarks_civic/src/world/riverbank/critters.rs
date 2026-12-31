@@ -460,9 +460,9 @@ impl Frame {
                 }
             }
             Stripes if s.near() => {
-                for k in 0..6 {
+                for (k, pen) in PENS.into_iter().take(6).enumerate() {
                     let u = 0.28 * (k as f32 - 2.5);
-                    let c = if trim == INK { INK } else { PENS[k] };
+                    let c = if trim == INK { INK } else { pen };
                     hoop(
                         s,
                         c,
@@ -501,9 +501,8 @@ impl Frame {
                 ball(s, BROWN, self.middle + 0.12 * Vec3::Y, size);
             }
             Spikes => {
-                for k in 0..7 {
+                for (k, c) in PENS.into_iter().enumerate() {
                     let foot = self.skin(0.26 * (k as f32 - 3.), 0.);
-                    let c = PENS[k];
                     s.cone_at(c, foot - 0.04 * Vec3::Y, 0.07, 0.22);
                 }
             }
@@ -653,15 +652,10 @@ fn fish(s: &mut Site, up: Vec3, [coat, fin, trim]: [Colour; 3], bits: &[Bit]) {
 }
 
 fn caterpillar(s: &mut Site, up: Vec3, [coat, face_tone, feet]: [Colour; 3]) {
-    for k in 0..6 {
+    for (k, pen) in PENS.into_iter().take(6).enumerate() {
         let x = -0.72 + 0.27 * k as f32;
         let at = up + Vec3::new(x, 0.42 + 0.09 * (k % 2) as f32, 0.);
-        ball(
-            s,
-            if k % 2 == 0 { coat } else { PENS[k] },
-            at,
-            Vec3::splat(0.2),
-        );
+        ball(s, if k % 2 == 0 { coat } else { pen }, at, Vec3::splat(0.2));
         for side in [-0.12, 0.12] {
             s.rod(
                 feet,
