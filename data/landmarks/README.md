@@ -1742,6 +1742,12 @@ Söyembikä Tower in Kazan, the Trinity Church of Sviyazhsk, the Mirozhsky Monas
 Bolgar, the Engelhardt Observatory and Saint Sophia in Kyiv. The models are in
 [`world/rus/`](../../crates/timefly_landmarks_frangistan/src/world/rus/mod.rs).
 
+**From the White Sea to the Black Sea (ranks 1849 to 1857)** is the eighty-fourth group: the Solovetsky and Ferapontov
+monasteries, Porzhensky Pogost in Kenozero, the rock carvings of Besov Nos, the Shulgan-Tash Cave, the castles of Mir
+and Nesvizh, the Opera of Odesa, and the Old Observatory of Tartu, the first point of the Struve Arc. The models are
+in
+[`world/pomor/`](../../crates/timefly_landmarks_frangistan/src/world/pomor/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

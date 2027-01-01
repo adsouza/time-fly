@@ -950,6 +950,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1846 | Great Mosque, Bolgar, 54.985519, 49.055953 | At 1350 a square hall with a roof and a tower. From 1450 broken walls with thick corners. At 1857 to 1991 the tower is a heap of stones. At 2026 it stands again. |
 | 1847 | Engelhardt Observatory, Kazan, 55.8396, 48.81492 | From 1929 a yellow house with a silver dome, a round tower with another and a small house with a third. |
 | 1848 | Saint Sophia, Kyiv, 50.45295, 30.5143 | At 1200 to 1450 a pink church with thirteen grey domes. At 1526 and 1600 parts of it have fallen. From 1655 white. From 1728 green roofs, gold tops and a tall blue bell tower. |
+| 1849 | Solovetsky Monastery, 65.024689, 35.71034 | At 1450 and 1526 a wooden church like a tent, huts and a log wall. From 1600 a white cathedral on a high floor inside a wall of huge round stones. From 1820 a bell tower and more white houses too. |
+| 1850 | Ferapontov Monastery, 59.9566, 38.5677 | At 1526 to 1655 a white church with rows of round gables, and wooden huts. From 1728 a gate with two tents, a bell tower and a small church with a tent. |
+| 1851 | Porzhensky Pogost, Kenozero, 61.910197, 38.109486 | From 1820 a church and a bell tower of logs inside a log fence with little roofed gates. From 1950 big trees all round and a gap in the fence. |
+| 1852 | Besov Nos, Lake Onega, 61.6823, 36.0427 | At the stop after 3500 BC a red rock by the water with pale figures cut in it: one like a man with a square head, a fish and an otter. From 1450 a cross on the man's arm and pine trees. |
+| 1853 | Shulgan-Tash Cave, 53.04442, 57.06389 | At the Ice Age stop after 16,500 BC a white cliff with a huge arch, fires and people. Later nobody. From 1974 a walk of planks and a gate. |
+| 1854 | Mir Castle, 53.4511, 26.4729 | At 1526 to 1600 five red towers with white patterns and thick walls. From 1655 a palace inside. At 1820 to 1929 broken walls and towers without hats. From 1950 whole again. |
+| 1855 | Nesvizh Castle, 53.2228, 26.6917 | At 1600 to 1728 a white house with four corner towers, two wings and a gate tower, inside earth walls and water. From 1776 yellow, and all joined together. |
+| 1856 | Opera, Odesa, 46.4854, 30.7412 | At 1820 and 1857 a white house like a Greek temple. From 1900 a round building with a green dome and two rows of arches. |
+| 1857 | Old Observatory, Tartu, 58.37881, 26.720094 | At 1820 a small white house with a round tower. From 1857 a turning top on the tower with a telescope looking out. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

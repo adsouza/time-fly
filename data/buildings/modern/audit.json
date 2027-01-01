@@ -39143,17 +39143,194 @@
         "fitted": 10,
         "wings": 32
       }
+    },
+    "model-solovetsky": {
+      "first_pack": 5294,
+      "packs": 1,
+      "buildings": 441,
+      "heights": {
+        "reported": 28,
+        "floors": 126,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 257,
+        "default": 18,
+        "podium": 9,
+        "part_floors": 6,
+        "part_height": 10
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ferapontovo": {
+      "first_pack": 5295,
+      "packs": 1,
+      "buildings": 1351,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1105,
+        "default": 243
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kenozero": {
+      "first_pack": 5296,
+      "packs": 1,
+      "buildings": 10,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-besov-nos": {
+      "first_pack": 5297,
+      "packs": 1,
+      "buildings": 6,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-shulgan-tash": {
+      "first_pack": 5298,
+      "packs": 1,
+      "buildings": 243,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 223,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mir": {
+      "first_pack": 5299,
+      "packs": 1,
+      "buildings": 3579,
+      "heights": {
+        "reported": 3,
+        "floors": 1407,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2173,
+        "default": 4,
+        "podium": 4,
+        "part_height": 30,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 17
+      }
+    },
+    "model-nesvizh": {
+      "first_pack": 5300,
+      "packs": 1,
+      "buildings": 10159,
+      "heights": {
+        "reported": 14,
+        "floors": 5575,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4563,
+        "default": 7,
+        "part_height": 83,
+        "podium": 4,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 25,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 15
+      }
+    },
+    "model-odesa": {
+      "first_pack": 5301,
+      "packs": 3,
+      "buildings": 34568,
+      "heights": {
+        "reported": 199,
+        "floors": 11116,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23350,
+        "default": 2,
+        "podium": 27,
+        "part_floors": 158,
+        "part_height": 80
+      },
+      "street_fits": {
+        "large": 289,
+        "conflicts": 79,
+        "fitted": 56,
+        "wings": 229
+      }
+    },
+    "model-tartu": {
+      "first_pack": 5304,
+      "packs": 2,
+      "buildings": 21208,
+      "heights": {
+        "reported": 16969,
+        "floors": 111,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4143,
+        "default": 96,
+        "part_height": 6,
+        "part_floors": 6,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 231,
+        "conflicts": 42,
+        "fitted": 35,
+        "wings": 150
+      }
     }
   },
-  "buildings": 65298746,
-  "records": 66391872,
-  "bytes": 574449376,
+  "buildings": 65370311,
+  "records": 66464070,
+  "bytes": 575088603,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 376462,
-    "conflicts": 132907,
-    "fitted": 101082,
-    "wings": 471637
+    "large": 377016,
+    "conflicts": 133037,
+    "fitted": 101181,
+    "wings": 472048
   }
 }

@@ -162,6 +162,7 @@ use std::sync::LazyLock;
 /// Bulgaria, Greece and Cyprus: 1816–1826.
 /// The Adriatic and Malta: 1827–1836.
 /// Russia's old capitals: 1837–1848.
+/// From the White Sea to the Black Sea: 1849–1857.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

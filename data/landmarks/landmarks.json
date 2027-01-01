@@ -237060,6 +237060,609 @@
           ]
         }
       ]
+    },
+    {
+      "id": "solovetsky-monastery",
+      "outside_city": true,
+      "rank": 1849,
+      "group": "solovetsky-monastery",
+      "name": "Solovetsky Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        65.024689,
+        35.71034
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          180,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1436,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "solovetsky-monastery",
+            "phase": "wood"
+          },
+          "caption": "some monks wanted to be left alone, so they picked an island where it's dark for two months. It worked",
+          "top_m": 24.7,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/solovetsky-monastery/ (founded in 1436; the walls of boulders of 1584 to 1594, 1,084 m long, 8 to 11 m high and 4 to 6 m thick; eight towers; the cathedral with five domes; the bell tower of 1777, 42.6 m; the siege of 1668 to 1676; the British ships of 1854; the prison camp of 1923 to 1939)",
+            "Builder's estimates: everything that was built of wood: the fence, the church and the huts"
+          ]
+        },
+        {
+          "from": 1594,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "solovetsky-monastery",
+            "phase": "stone"
+          },
+          "caption": "the stones in the wall are as big as sheep, and there are 1,084 metres of them. I've met smaller hills",
+          "top_m": 47.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/solovetsky-monastery/ (founded in 1436; the walls of boulders of 1584 to 1594, 1,084 m long, 8 to 11 m high and 4 to 6 m thick; eight towers; the cathedral with five domes; the bell tower of 1777, 42.6 m; the siege of 1668 to 1676; the British ships of 1854; the prison camp of 1923 to 1939)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cathedrals' heights and first domes; the towers' hats; how thick each stone is"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "solovetsky-monastery",
+            "phase": "now"
+          },
+          "caption": "there's a bell tower too. English ships shot at it for nine hours once, and they broke some windows and a chicken house",
+          "top_m": 50.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/solovetsky-monastery/ (founded in 1436; the walls of boulders of 1584 to 1594, 1,084 m long, 8 to 11 m high and 4 to 6 m thick; eight towers; the cathedral with five domes; the bell tower of 1777, 42.6 m; the siege of 1668 to 1676; the British ships of 1854; the prison camp of 1923 to 1939)",
+            "https://whc.unesco.org/en/list/632",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rows of cells; the heights; the towers' hats; the chicken house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferapontov-monastery",
+      "outside_city": true,
+      "rank": 1850,
+      "group": "ferapontov-monastery",
+      "name": "Ferapontov Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        59.9566,
+        38.5677
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          114,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ferapontov-monastery",
+            "phase": "first"
+          },
+          "caption": "a man called Dionisy painted the whole inside with his boys, and they never ran out of blue",
+          "top_m": 28.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ferapontov_Monastery (the cathedral of 1490, painted all over inside by Dionisy; the refectory of the 1530s; St Martinian's of 1641; the gate with two tents of 1650; the bell tower of 1680)",
+            "Builder's estimates: the year, since the painting came twelve years later; the huts and the fence; the helmet; the heights"
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ferapontov-monastery",
+            "phase": "now"
+          },
+          "caption": "everything's joined together now, so the monks can go from soup to church in their slippers",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ferapontov_Monastery (the cathedral of 1490, painted all over inside by Dionisy; the refectory of the 1530s; St Martinian's of 1641; the gate with two tents of 1650; the bell tower of 1680)",
+            "https://whc.unesco.org/en/list/982",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the roofs; the wall; the slippers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "porzhensky-pogost",
+      "outside_city": true,
+      "rank": 1851,
+      "group": "porzhensky-pogost",
+      "name": "Porzhensky Pogost, Kenozero",
+      "category": "Vernacular architecture",
+      "anchor": [
+        61.910197,
+        38.109486
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          58,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1782,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "porzhensky-pogost",
+            "phase": "first"
+          },
+          "caption": "a church made of trees in a wood made of trees. They only used an axe, and it still smells nice",
+          "top_m": 22.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Porzhensky_Pogost (the 18th century; the village nobody lives in)",
+            "https://www.kenozero.ru/en/ (St George's, 1782; the bell tower; the fence with its gates)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the bell tower's shape; the fence's line and its gates"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "porzhensky-pogost",
+            "phase": "now"
+          },
+          "caption": "everybody's gone home, but they've left the church on. I say hello so it doesn't feel silly",
+          "top_m": 22.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Porzhensky_Pogost (the 18th century; the village nobody lives in)",
+            "https://www.kenozero.ru/en/ (St George's, 1782; the bell tower; the fence with its gates)",
+            "https://whc.unesco.org/en/list/1688",
+            "Builder's estimates: the year; the heights; which piece of the fence is down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "besov-nos",
+      "outside_city": true,
+      "rank": 1852,
+      "group": "besov-nos",
+      "name": "Besov Nos, Lake Onega",
+      "category": "rock art",
+      "anchor": [
+        61.6823,
+        36.0427
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          62,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "besov-nos",
+            "phase": "carved"
+          },
+          "caption": "somebody's scratched a man with a square head in the rock. When a wave comes in, he drinks it",
+          "top_m": 3.7,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=113959 (about 1,300 pictures of the 4th and 3rd millennia BCE; the devil, 2.46 m long, with a crack that starts at its mouth; the burbot, 2.65 m; the otter, 2.56 m; the swans; the monks' cross of about the 15th century)",
+            "Builder's estimates: the year; where the pictures lie; the boat; they're drawn four times bigger than they are, so that you can see them"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "besov-nos",
+            "phase": "now"
+          },
+          "caption": "monks came and said he's the devil, and they scratched a cross on him. He's still got his mouth open",
+          "top_m": 15.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=113959 (about 1,300 pictures of the 4th and 3rd millennia BCE; the devil, 2.46 m long, with a crack that starts at its mouth; the burbot, 2.65 m; the otter, 2.56 m; the swans; the monks' cross of about the 15th century)",
+            "https://whc.unesco.org/en/list/1654",
+            "Builder's estimates: the year; where the pictures lie, drawn four times bigger than they are; the burbot and the otter's shapes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shulgan-tash-cave",
+      "outside_city": true,
+      "rank": 1853,
+      "group": "shulgan-tash-cave",
+      "name": "Shulgan-Tash Cave",
+      "category": "rock art",
+      "anchor": [
+        53.04442,
+        57.06389
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          98,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -16500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shulgan-tash-cave",
+            "phase": "painted"
+          },
+          "caption": "they've gone in with a lamp and red mud, and come out with no mud. There are mammoths on the wall! Outside there are too",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shulgan-Tash_Cave (the arch, about 30 m high; the lake on the left of the way in and the river out of it; more than 190 pictures; people there 19,600 to 16,300 years ago; found by Alexander Ryumin in January 1959)",
+            "Builder's estimates: the year; the cliff's shape; the people and the fires; the mammoths on the back wall, which are really far inside"
+          ]
+        },
+        {
+          "from": -13000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shulgan-tash-cave",
+            "phase": "quiet"
+          },
+          "caption": "it's got a door as high as ten giraffes, and nobody's going in",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shulgan-Tash_Cave (the arch, about 30 m high; the lake on the left of the way in and the river out of it; more than 190 pictures; people there 19,600 to 16,300 years ago; found by Alexander Ryumin in January 1959)",
+            "Builder's estimates: the year; the cliff's shape; the mammoths on the back wall, which are really far inside"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shulgan-tash-cave",
+            "phase": "now"
+          },
+          "caption": "a man was looking at bats and found the mammoths. Now there's a gate, because breathing's bad for them",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shulgan-Tash_Cave (the arch, about 30 m high; the lake on the left of the way in and the river out of it; more than 190 pictures; people there 19,600 to 16,300 years ago; found by Alexander Ryumin in January 1959)",
+            "https://whc.unesco.org/en/list/1743",
+            "Builder's estimates: the planks and the gate; the cliff's shape; the mammoths on the back wall, which are really far inside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mir-castle",
+      "rank": 1854,
+      "group": "mir-castle",
+      "name": "Mir Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        53.4511,
+        26.4729
+      ],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [
+          106,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1520,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "walls"
+          },
+          "caption": "a duke wants to be called a count, and a count needs a castle. So he's bought two million bricks",
+          "top_m": 36.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the towers' heights and roofs; the patterns; the huts; the number of bricks"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "palace"
+          },
+          "caption": "there's a palace inside it now. It's a castle with a house in, like a snail",
+          "top_m": 36.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the windows; the towers' roofs"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "ruin"
+          },
+          "caption": "Napoleon's army and the tsar's army had a fight here, and the castle lost",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "Builder's estimates: which walls stood; the trees in the yard"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "now"
+          },
+          "caption": "somebody bought it with the hole in the roof and everything. No two towers are the same. I've checked, twice",
+          "top_m": 36.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "https://whc.unesco.org/en/list/625",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the patterns, which are simpler here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nesvizh-castle",
+      "rank": 1855,
+      "group": "nesvizh-castle",
+      "name": "Nesvizh Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        53.2228,
+        26.6917
+      ],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [
+          188,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nesvizh-castle",
+            "phase": "first"
+          },
+          "caption": "one family lives here, and they've got their own army. The water's for the ducks, and for everybody else to stay out",
+          "top_m": 35.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/nesvizh-castle/ (1583; earth walls with bastions and a moat; the early palace, 25 by 23 m, with eight-sided towers; the gate tower with a clock; the wooden bridge; the 18th-century wings; the fire of 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the wings' floors; the earth walls' height; the towers; the bridge's place"
+          ]
+        },
+        {
+          "from": 1760,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nesvizh-castle",
+            "phase": "now"
+          },
+          "caption": "it's yellow, and it's got more windows than people. There's a ghost in black. I looked, and it was a curtain",
+          "top_m": 35.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/nesvizh-castle/ (1583; earth walls with bastions and a moat; the early palace, 25 by 23 m, with eight-sided towers; the gate tower with a clock; the wooden bridge; the 18th-century wings; the fire of 2002)",
+            "https://whc.unesco.org/en/list/1196",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the colour; the heights; the clock; the ghost, which is a story they tell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odesa-opera",
+      "rank": 1856,
+      "group": "odesa-opera",
+      "name": "Opera, Odesa",
+      "category": "performance & entertainment",
+      "anchor": [
+        46.4854,
+        30.7412
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          106,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "odesa-opera",
+            "phase": "temple"
+          },
+          "caption": "the town's sixteen years old and hasn't got any water, but it's got an opera",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Odesa_Opera_and_Ballet_Theatre (the theatre of 1810; the fire of 2 January 1873; Fellner and Helmer's of 1884 to 1887; it sank nearly seven inches in three years)",
+            "https://andreas-praefcke.de/carthalia/europe/ua_odesa_opera.htm (the two theatres)",
+            "Builder's estimates: the building's size, its columns and which way it looked"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "odesa-opera",
+            "phase": "now"
+          },
+          "caption": "the old one burned down on a cold night, and this one started sinking. They poured glass under it, and it stopped. Shh, it's starting",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Odesa_Opera_and_Ballet_Theatre (the theatre of 1810; the fire of 2 January 1873; Fellner and Helmer's of 1884 to 1887; it sank nearly seven inches in three years)",
+            "https://andreas-praefcke.de/carthalia/europe/ua_odesa_opera.htm (the two theatres)",
+            "https://whc.unesco.org/en/list/1703",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches' number; the statues; the liquid glass, which other books tell of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartu-observatory",
+      "rank": 1857,
+      "group": "tartu-observatory",
+      "name": "Old Observatory, Tartu",
+      "category": "education, science & libraries",
+      "anchor": [
+        58.37881,
+        26.720094
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          60,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tartu-observatory",
+            "phase": "first"
+          },
+          "caption": "a house for looking up. It's cloudy. It's been cloudy all week",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/University_of_Tartu_Old_Observatory (1808 to 1810; Fraunhofer's telescope of 1824, then the biggest of its kind; the first point of Struve's arc; a museum since 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first tower's roof; the heights; the windows"
+          ]
+        },
+        {
+          "from": 1825,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tartu-observatory",
+            "phase": "now"
+          },
+          "caption": "a man called Struve measured the Earth from here to the Black Sea, with sticks. It took him forty years, and he wasn't lost once",
+          "top_m": 20.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/University_of_Tartu_Old_Observatory (1808 to 1810; Fraunhofer's telescope of 1824, then the biggest of its kind; the first point of Struve's arc; a museum since 2010)",
+            "https://whc.unesco.org/en/list/1187",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the turning top; the heights; the stone in the garden"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -3622,6 +3622,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for the Cave Monastery too. Books give 1011, 1017 and 1037 for its start. The heights, the tops of the round towers, which parts had fallen by 1497, how it looked in 1647 and the places of the later domes are guesses. The bell tower is drawn as it has been since the 1850s.
 
+### Solovetsky Monastery (rank 1849)
+
+* Everything built of wood before 1552 is a guess, and so are the heights and first domes of the cathedrals, the hats of the towers and the rows of cells. The prison camp of 1923 to 1939 isn't modelled.
+
+### Ferapontov Monastery (rank 1850)
+
+* The painting of 1502 is told at 1490. The huts, the fence, the first helmet, the heights, the roofs and the wall are guesses. The paintings inside aren't modelled.
+
+### Porzhensky Pogost, Kenozero (rank 1851)
+
+* It stands for all the villages of Kenozero. The heights, the shape of the bell tower, the line of the fence and its gates, and the year 1950 are guesses.
+
+### Besov Nos, Lake Onega (rank 1852)
+
+* The carvings are drawn four times bigger than they are, so that the fly can see them. It stands for the carvings by the White Sea too. The years, the places of the pictures, the boat, and the shapes of the burbot and the otter are guesses.
+
+### Shulgan-Tash Cave (rank 1853)
+
+* The mammoths are really some three hundred metres further in; they are drawn on the back wall behind the arch. The shape of the cliff, the people, the fires, the planks and the years 16,500 and 13,000 BC are guesses.
+
+### Mir Castle (rank 1854)
+
+* The year 1520, the heights and roofs of the towers, their patterns, the huts, the windows, which walls stood after 1812 and the year 1930 are guesses.
+
+### Nesvizh Castle (rank 1855)
+
+* The year 1760, the floors of the wings, the height of the earth walls, the towers, the colour, the clock and the place of the bridge are guesses.
+
+### Opera, Odesa (rank 1856)
+
+* It stands for the whole old town. The size of the first theatre, its columns and which way it looked, the heights, the number of arches and the statues are guesses.
+
+### Old Observatory, Tartu (rank 1857)
+
+* It is the first point of the Struve Arc and stands for all 34. The first roof of the tower, the turning top, the heights, the windows, the stone in the garden and the year 1825 are guesses.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.
