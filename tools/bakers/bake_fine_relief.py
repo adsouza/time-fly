@@ -219,8 +219,9 @@ BOXES = [
     ("churchill-falls", "Churchill Falls and Bowdoin Canyon", 53.36, -64.50, 53.70, -63.60,
      _lane(4000, 7000, [(53.650, -64.372), (53.594, -64.308), (53.550, -64.281), (53.523, -64.172),
                         (53.507, -63.940), (53.478, -63.760), (53.406, -63.601)])),
-    # Two falls of listed.json 8 km apart: boxes that overlap would show a step where one ends.
+    # Two falls of listed.json 8 km apart in each: boxes that overlap would show a step where one ends.
     ("missouri-falls", "Great Falls of the Missouri and Rainbow Falls", 47.43, -111.35, 47.67, -110.97, None),
+    ("dynkur", "Dynkur and Gljúfurleitarfoss", 64.22, -19.50, 64.44, -18.96, None),
 ]
 
 

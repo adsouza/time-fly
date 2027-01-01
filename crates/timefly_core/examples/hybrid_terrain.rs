@@ -18,6 +18,10 @@
 //! `hybrid_terrain DIR --canyon-patch` (2026-12-23) does the same for what the dams' canyons
 //! change ([`timefly_core::hydrology::surveyed_reaches`]): both tables with the mapped courses
 //! run through the canyons, and as mapped past them. Run it when a dam's gorge is added or moved.
+//!
+//! When a surveyed reach or a row of `course_seats.json` moves a course onto other nodes, run
+//! `hybrid_terrain RAW --raw` before the change, which bakes both tables as they stand into RAW,
+//! and `hybrid_terrain DIR --patch-from RAW` after it (2027-01-01).
 use std::{fs, path::Path};
 use timefly_core::{
     formats::read_tfgrid,
@@ -39,9 +43,30 @@ fn main() {
     let mode = std::env::args().nth(2);
     let out = Path::new(&dir);
     let canyons = mode.as_deref() == Some("--canyon-patch");
+    if mode.as_deref() == Some("--raw") {
+        for (json, prefix) in both_tables(&shipped_hybrid()) {
+            let (steps, floors) = bake(&parse_today_rivers(json).unwrap(), true);
+            write(out, prefix, HYDRO_RECENT_N, table_hash(json), steps, floors);
+        }
+        return;
+    }
+    if mode.as_deref() == Some("--patch-from") {
+        let raw = std::env::args().nth(3).expect("the --raw bake's directory");
+        for (json, prefix) in both_tables(&shipped_hybrid()) {
+            let read = |f: &str| fs::read(Path::new(&raw).join(format!("{prefix}{f}"))).unwrap();
+            let base = (
+                RidgedSteps::parse(&read("ridged_steps.bin")).unwrap().steps,
+                CourseFloors::parse(&read("course_floors.bin"))
+                    .unwrap()
+                    .floors,
+            );
+            let rivers = parse_today_rivers(json).unwrap();
+            patch(out, json, prefix, base, bake(&rivers, true));
+        }
+        return;
+    }
     if canyons || mode.as_deref() == Some("--relief-patch") {
-        let hybrid = fs::read_to_string("data/hydrology/rivers_hybrid.json").unwrap();
-        for (json, prefix) in [(hybrid.as_str(), ""), (past_table_json(), "historical_")] {
+        for (json, prefix) in both_tables(&shipped_hybrid()) {
             let rivers = parse_today_rivers(json).unwrap();
             let base = if canyons {
                 bake(&rivers_past_canyons(json).unwrap(), true)
@@ -69,6 +94,15 @@ fn main() {
     let (steps, floors) = bake(&parse_today_rivers(&json).unwrap(), true);
     let (n, hash) = (HYDRO_RECENT_N, table_hash(&json));
     write(out, prefix, n, hash, steps, floors);
+}
+
+fn shipped_hybrid() -> String {
+    fs::read_to_string("data/hydrology/rivers_hybrid.json").unwrap()
+}
+
+/// The hybrid course table and the past one, each with its files' prefix.
+fn both_tables(hybrid: &str) -> [(&str, &'static str); 2] {
+    [(hybrid, ""), (past_table_json(), "historical_")]
 }
 
 /// The shipped `{prefix}` tables of the course table `json` moved by the difference from `base`

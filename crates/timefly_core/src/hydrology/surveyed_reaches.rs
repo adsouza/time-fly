@@ -77,6 +77,10 @@ pub struct Reach {
     /// ([`crate::region::fine_relief`]): the river cuts no valley of its own there ([`in_canyon`]).
     #[serde(default)]
     pub canyon: bool,
+    /// The course stops where the reach starts and runs on with it: the Columbia's mapped course
+    /// stops at the head of its estuary, 80 km short of the sea.
+    #[serde(default)]
+    pub extends: bool,
 }
 
 fn splice_reach_m() -> f64 {
@@ -210,6 +214,7 @@ fn reaches_of(gorge: &Gorge) -> Vec<Reach> {
                 source: gorge.source.clone(),
                 points,
                 splice_reach_m: GORGE_SPLICE_REACH_M,
+                extends: false,
                 canyon: false,
             }
         })
@@ -295,6 +300,14 @@ pub fn splice<'a>(
         let first = r.points[0];
         let last = r.points[r.points.len() - 1];
         let a = locate(points, (first[0], first[1]));
+        if r.extends {
+            if a.2 <= r.splice_reach_m && a.0 + 2 == points.len() && a.1 >= 1.0 {
+                points.extend(r.points.iter().map(|&[lat, lon]| (lat, lon)));
+                course = bounds(points);
+                any = true;
+            }
+            continue;
+        }
         let b = locate(points, (last[0], last[1]));
         if a.2.max(b.2) > r.splice_reach_m || (a.0, a.1) >= (b.0, b.1) {
             continue;
@@ -344,6 +357,7 @@ mod tests {
             source: "test".into(),
             points: vec![[48.0, 2.1], [48.1, 2.15], [48.2, 2.1]],
             splice_reach_m: SPLICE_REACH_M,
+            extends: false,
             canyon: false,
         }
     }
@@ -704,6 +718,42 @@ mod tests {
         assert!(splice(&mut ends, &[reach()]));
         assert_eq!(ends[..1], [(47.8, 2.1)]);
         assert_eq!(ends[1..], line);
+    }
+
+    #[test]
+    fn a_course_that_stops_where_the_reach_starts_runs_on_with_it() {
+        let on = Reach {
+            extends: true,
+            ..reach()
+        };
+        let [first, last] = [on.points[0], on.points[on.points.len() - 1]];
+        let mut stops = vec![(first[0] - 0.3, first[1] - 0.3), (first[0], first[1])];
+        assert!(splice(&mut stops, [&on]));
+        assert_eq!(stops.last(), Some(&(last[0], last[1])));
+        // Not one that passes it.
+        let mut passes = vec![
+            (first[0] - 0.3, first[1] - 0.3),
+            (first[0], first[1]),
+            (first[0] + 0.3, first[1] - 0.3),
+        ];
+        assert!(!splice(&mut passes, [&on]));
+    }
+
+    /// Short of the sea its basin was led out another way, and the Willamette round its falls.
+    #[test]
+    fn the_columbia_runs_on_to_its_estuary() {
+        use crate::hydrology::today_rivers::{TodayRiver, parse_today_rivers, today_rivers_json};
+        for json in [
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
+        ] {
+            let table = parse_today_rivers(json).unwrap();
+            let ends = |r: &&TodayRiver| {
+                let (lat, lon) = r.points[r.points.len() - 1];
+                r.name == "Columbia" && (46.2..46.3).contains(&lat) && lon < -123.46
+            };
+            assert_eq!(table.iter().filter(ends).count(), 1);
+        }
     }
 
     #[test]

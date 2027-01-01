@@ -963,6 +963,7 @@ impl HydroPrep {
         let used = u;
         let next = if done {
             self.floodplains = Default::default();
+            self.beds.carry_least(&mut acc.q);
             // A land polygon can omit wide river channels as well as tidal
             // water. Keep flowing reaches through the estuary. Use the
             // original sea flags throughout so additions cannot chain inland.

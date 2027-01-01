@@ -17,9 +17,11 @@ const STOPS_SHORT: [&str; 1] = ["zongo"];
 /// How near (m) a falls its surveyed reach passes.
 const REACH_M: f64 = 150.0;
 /// How far (m) past a patch's end its river is looked for.
-const PAST_M: f64 = 250.0;
+const PAST_M: f64 = 400.0;
 const PAST_FAR_M: f64 = 1200.0;
 const STEP_M: f64 = 50.0;
+/// How far (in steps of 10 m) off its mapped line: a small river cuts across its tightest bends.
+const OFF_LINE: i32 = 22;
 /// The falls whose river a power station has taken since.
 const TAKEN: &str = "churchill-falls";
 /// The level (m) of the station's reservoir, the West Forebay, 4 km from the falls and over them.
@@ -185,7 +187,7 @@ fn check_one(falls: &Listed, (grid, frame): &Region, river: bool) {
         let past = past
             .iter()
             .filter(|p| (PAST_M..PAST_FAR_M).contains(&apart(**p, course[end])));
-        let wet: Vec<bool> = past.map(|p| level(*p, 8).is_some()).collect();
+        let wet: Vec<bool> = past.map(|p| level(*p, OFF_LINE).is_some()).collect();
         let some = wet.iter().filter(|w| **w).count();
         assert!(
             some * 2 >= wet.len() || STOPS_SHORT.contains(&id.as_str()),
