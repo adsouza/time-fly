@@ -7,7 +7,9 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use bevy_math::DVec3;
 use timefly_core::region::BLEND_APRON_TEXELS;
+use timefly_core::region::frame::EARTH_RADIUS_M;
 use timefly_core::region::grid::{Field, decode_river};
 use timefly_core::region::river_joins::{JoinCell, JoinPiece, RiverJoins};
 use timefly_core::terrain::{TapTexel, water_from_taps};
@@ -76,6 +78,107 @@ fn lead_m(subpoint_m: f64, half_width_m: f64) -> f64 {
     subpoint_m + 8.0 * half_width_m
 }
 
+/// The widest loop (m between its two sides, on average) cut off a river that only crosses itself:
+/// those that run out to the node and back beside themselves are up to 350 m wide.
+const OWN_LOOP_M: f64 = 500.0;
+
+/// How far apart (m, on average) the two sides of the loop through `points` (unit directions) lie.
+fn loop_width_m(points: impl Iterator<Item = DVec3>) -> f64 {
+    let points: Vec<DVec3> = points.collect();
+    let Some(&close) = points.first() else {
+        return 0.0;
+    };
+    let (mut area, mut around) = (DVec3::ZERO, 0.0);
+    for (k, &p) in points.iter().enumerate() {
+        let q = points[(k + 1) % points.len()];
+        area += (p - close).cross(q - close) / 2.0;
+        around += p.distance(q);
+    }
+    EARTH_RADIUS_M * 2.0 * area.length() / around.max(f64::EPSILON)
+}
+
+/// Where the arcs `a`–`b` and `c`–`d` cross: the share of the way from `c` to `d`.
+fn crossing([a, b]: [DVec3; 2], [c, d]: [DVec3; 2]) -> Option<f64> {
+    let (n, m) = (a.cross(b), c.cross(d));
+    let [nc, nd, ma, mb] = [n.dot(c), n.dot(d), m.dot(a), m.dot(b)];
+    // The last: the arcs themselves, not one and the other's far side of the globe.
+    (nc * nd < 0.0 && ma * mb < 0.0 && a.dot(c) > 0.0).then(|| nc / (nc - nd))
+}
+
+/// Ends each river where it first crosses the one it runs into ([`super`], Loops), and starts that
+/// one where the first of its tributaries then comes in. A river that nothing else joins at the
+/// node only crosses itself: a loop over [`OWN_LOOP_M`] wide is left to it, as its way past a town
+/// may be (the Mississippi's old course by New Iberia).
+pub(super) fn cut_loops(subpoints: &mut [SubPoint], segs: &mut [RiverSeg]) {
+    // By river, its segment that others run into: not its headwater's.
+    let of: HashMap<u32, usize> = segs
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| !s.next.is_some_and(|n| n.river == s.river))
+        .map(|(i, s)| (s.river, i))
+        .collect();
+    let arc = |points: &[SubPoint], s: &RiverSeg, j: u32| {
+        let (a, b) = ends(points, s, j);
+        [a.dir, b.dir]
+    };
+    let mut come: HashMap<usize, u32> = HashMap::new();
+    for down in segs.iter().filter_map(|s| of.get(&s.next?.river)) {
+        *come.entry(*down).or_default() += 1;
+    }
+    // Each crossed river's segment: where its tributaries come in, as a sub-segment and the share
+    // of the way along it.
+    let mut comes_in: BTreeMap<usize, (u32, f64)> = BTreeMap::new();
+    for i in 0..segs.len() {
+        let seg = &segs[i];
+        let Some(&down) = seg.next.and_then(|n| of.get(&n.river)) else {
+            continue;
+        };
+        let onto = &segs[down];
+        let crossed = (0..seg.drawn.min(seg.count - 1)).find_map(|j| {
+            let own = arc(subpoints, seg, j);
+            (1..onto.drawn)
+                .find_map(|k| Some((k, crossing(own, arc(subpoints, onto, k))?)))
+                .map(|at| (j, at))
+        });
+        let crossed = crossed.filter(|&(j, (k, _))| {
+            let loops = [
+                seg.first + j..seg.first + seg.count,
+                onto.first..onto.first + k,
+            ];
+            let round = loops.into_iter().flatten();
+            come[&down] > 1 || loop_width_m(round.map(|i| subpoints[i as usize].dir)) <= OWN_LOOP_M
+        });
+        if let Some((j, at)) = crossed {
+            segs[i].drawn = j;
+            segs[i].early = true;
+            let first = comes_in.entry(down).or_insert(at);
+            if at < *first {
+                *first = at;
+            }
+        }
+    }
+    for (down, (k, t)) in comes_in {
+        let river = segs[down].river;
+        let above = |s: &RiverSeg| {
+            let into = s.next.is_some_and(|n| n.river == river && n.k <= k);
+            into && s.drawn == s.count
+        };
+        if segs.iter().any(above) {
+            continue;
+        }
+        let (a, b) = ends(subpoints, &segs[down], k);
+        let to = |from: f32, to: f32| from + (to - from) * t as f32;
+        let start = SubPoint {
+            dir: chord_point(a.dir, b.dir, t),
+            bed_m: to(a.bed_m, b.bed_m),
+            level_m: to(a.level_m, b.level_m),
+            ..*a
+        };
+        subpoints[(segs[down].first + k) as usize] = start;
+        segs[down].from = k;
+    }
+}
+
 /// Leads each tributary that stops being drawn short of a larger river ([`super`], Early join) on
 /// to the nearest point of that river, as a segment of its own.
 pub(super) fn lead_on(subpoints: &mut Vec<SubPoint>, segs: &mut Vec<RiverSeg>, subpoint_m: f64) {
@@ -88,7 +191,7 @@ pub(super) fn lead_on(subpoints: &mut Vec<SubPoint>, segs: &mut Vec<RiverSeg>, s
         };
         let runs_into = |s: &RiverSeg, river: u32| s.next.is_some_and(|n| n.river == river);
         // Water comes to its end: its own, or what runs into its start.
-        let wet = match seg.drawn.checked_sub(1) {
+        let wet = match seg.drawn.checked_sub(1).filter(|&last| last >= seg.from) {
             Some(last) => !seg.channel.contains(&last),
             None => segs
                 .iter()
@@ -133,6 +236,7 @@ pub(super) fn lead_on(subpoints: &mut Vec<SubPoint>, segs: &mut Vec<RiverSeg>, s
             count: 1,
             next: Some(next),
             drawn: 1,
+            from: 0,
             early: true,
             multi_join: false,
             channel: 0..0,
@@ -377,7 +481,6 @@ fn deepest(pieces: &[Piece], p: [f64; 2]) -> Option<(usize, [f64; 2])> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy_math::DVec3;
     use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::region::grid::encode_river;
@@ -396,6 +499,119 @@ mod tests {
         field: Field,
         /// Every river's course, the gap closed.
         lines: Vec<Vec<[f64; 2]>>,
+    }
+
+    /// A river from a node east of where it meets its tributary: back west beside the `other` that
+    /// also comes to the node, over the tributary's way there, and on.
+    fn past_the_point(other: bool) -> RegionRivers {
+        let centre = geo_to_render(latlon_to_geo(40.44, -80.01));
+        let basis = RegionFrame { center: centre }.basis();
+        let point = |at: [f64; 2], river: u32, k: usize, half: f32| SubPoint {
+            dir: basis.local_to_dir(at[0], at[1]).0,
+            coarse_m: 12.0,
+            bed_m: 8.0,
+            level_m: 10.0 - 0.1 * k as f32,
+            half_width_m: half,
+            depth_m: 2.0,
+            speed_mps: 1.0,
+            rapid: 0.0,
+            tangent: DVec3::X,
+            river,
+            k: k as u32,
+        };
+        let node = [1_300.0, 800.0];
+        let onward = [
+            node,
+            [1_240.0, 100.0],
+            [1_160.0, -560.0],
+            [0.0, -1_250.0],
+            [-2_000.0, -2_000.0],
+        ];
+        let mut lines = vec![
+            onward.to_vec(),
+            vec![
+                [2_500.0, -2_000.0],
+                [1_500.0, -1_200.0],
+                [800.0, -600.0],
+                [800.0, 0.0],
+                [1_000.0, 400.0],
+            ],
+        ];
+        if other {
+            lines.push(vec![[3_500.0, 900.0], [2_400.0, 800.0]]);
+        }
+        let (mut subpoints, mut segs) = (Vec::new(), Vec::new());
+        for (n, line) in lines.iter().enumerate() {
+            let river = n as u32;
+            let half = if n == 0 { 60.0 } else { 50.0 };
+            let first = subpoints.len() as u32;
+            subpoints.extend(
+                line.iter()
+                    .enumerate()
+                    .map(|(k, &at)| point(at, river, k, half)),
+            );
+            let count = line.len() as u32;
+            segs.push(RiverSeg {
+                river,
+                first,
+                count,
+                next: (n > 0).then(|| point(node, 0, 0, 60.0)),
+                drawn: if n > 0 { count } else { count - 1 },
+                from: 0,
+                early: false,
+                multi_join: false,
+                channel: 0..0,
+                end_dir: basis.local_to_dir(node[0], node[1]).0,
+                end_level_m: 9.0,
+                end_lake: false,
+            });
+        }
+        RegionRivers::new(basis, 500.0, subpoints, segs)
+    }
+
+    #[test]
+    fn a_river_ends_where_it_crosses_the_one_it_joins() {
+        for other in [false, true] {
+            let rivers = past_the_point(other);
+            let pairs: Vec<_> = rivers.sub_segments().collect();
+            for (i, a) in pairs.iter().enumerate() {
+                for b in &pairs[..i] {
+                    let across = crossing([a.0.dir, a.1.dir], [b.0.dir, b.1.dir]);
+                    assert!(
+                        across.is_none_or(|t| !(0.001..0.999).contains(&t)),
+                        "{other}"
+                    );
+                }
+            }
+            // The tributary's last piece ends on the river.
+            let (_, end) = pairs.iter().rfind(|(a, _)| a.river == 1).unwrap();
+            let onto = |(a, b): &&(&SubPoint, &SubPoint)| {
+                a.river == 0 && arc_distance(end.dir, a.dir, b.dir).0 < 1.0
+            };
+            assert!(pairs.iter().any(|p| onto(&p)), "{other}");
+            // The river starts there, unless another comes to its node.
+            let start = pairs.iter().find(|(a, _)| a.river == 0).unwrap().0;
+            assert_eq!(start.k == 0, other);
+            if !other {
+                assert!(start.dir.distance(end.dir) * EARTH_RADIUS_M < 1.0);
+                assert!((9.7..9.9).contains(&start.level_m), "{}", start.level_m);
+            }
+        }
+    }
+
+    #[test]
+    fn a_loop_is_as_wide_as_its_sides_lie_apart() {
+        let centre = geo_to_render(latlon_to_geo(40.0, -90.0));
+        let basis = RegionFrame { center: centre }.basis();
+        let width = |w: f64| {
+            let round = [[0.0, 0.0], [4_000.0, 0.0], [4_000.0, w], [0.0, w]];
+            loop_width_m(round.iter().map(|p| basis.local_to_dir(p[0], p[1]).0))
+        };
+        // Out and back along one line, then the sides of a long strip.
+        assert!(width(0.0) < 1.0);
+        assert!((width(400.0) - 2.0 * 4_000.0 * 400.0 / 8_800.0).abs() < 1.0);
+        assert!(width(400.0) < OWN_LOOP_M && width(700.0) > OWN_LOOP_M);
+        assert_eq!(loop_width_m(std::iter::empty()), 0.0);
     }
 
     fn country(channel: bool) -> Country {
@@ -461,6 +677,7 @@ mod tests {
                 count: count as u32,
                 next: into,
                 drawn: line.len() as u32 - 1,
+                from: 0,
                 early,
                 multi_join: false,
                 channel: if channel && n >= 2 {
