@@ -66,6 +66,10 @@ pub struct Rule<K> {
     regions: Vec<String>,
     #[serde(default)]
     areas: Vec<Area>,
+    /// Optional PHYLACINE 1.2.1 range-mask key(s) in `data/ecology/phylacine_ranges.bin`.
+    /// Checked for ages up to 130 ka: `Current` from 1991 CE on, `Present_natural` earlier.
+    #[serde(default)]
+    phylacine: Vec<String>,
     #[serde(default, rename = "note")]
     _note: Option<String>,
 }
@@ -90,6 +94,8 @@ impl<K> Rule<K> {
                 .elevation_m
                 .is_none_or(|[low, high]| (low..=high).contains(&s.elevation))
             && ranges::any(&self.areas, s.age, s.lat, s.lon)
+            && (self.phylacine.is_empty()
+                || super::phylacine::allows_any(&self.phylacine, s.age, s.lat, s.lon))
     }
 }
 
@@ -129,10 +135,31 @@ pub struct Tables {
     pub firefly_squid: Vec<Area>,
 }
 
+impl Tables {
+    /// Polar bear range intersected with PHYLACINE `Ursus_maritimus` (≤ 130 ka).
+    pub fn polar_bear_at(&self, age: YearsBp, lat: f64, lon: f64) -> bool {
+        ranges::any(&self.polar_bear, age, lat, lon)
+            && super::phylacine::allows("polar_bear", age, lat, lon)
+    }
+
+    /// Walrus range intersected with PHYLACINE `Odobenus_rosmarus` (≤ 130 ka).
+    pub fn walrus_at(&self, age: YearsBp, lat: f64, lon: f64) -> bool {
+        ranges::any(&self.walrus, age, lat, lon)
+            && super::phylacine::allows("walrus", age, lat, lon)
+    }
+
+    /// Manatee range intersected with PHYLACINE `Trichechus` spp. (≤ 130 ka;
+    /// Atlantic/Caribbean boxes prevent coarse 96.5 km spillover onto Panama's Pacific coast).
+    pub fn manatee_at(&self, age: YearsBp, lat: f64, lon: f64) -> bool {
+        ranges::any(&self.manatee, age, lat, lon)
+            && super::phylacine::allows("manatee", age, lat, lon)
+    }
+}
+
 pub fn load(json: &str) -> Result<Tables, ReadError> {
     let mut t: Tables = serde_json::from_str(json)?;
     let regions = std::mem::take(&mut t.regions);
-    let resolve = |name: &str, areas: &mut Vec<Area>, wanted: &mut Vec<String>| {
+    let resolve = |name: &str, areas: &mut Vec<Area>, wanted: &mut Vec<String>, keys: &[String]| {
         for region in wanted.drain(..) {
             let shared = regions.get(&region).ok_or_else(|| {
                 Fault::Unknown {
@@ -143,13 +170,32 @@ pub fn load(json: &str) -> Result<Tables, ReadError> {
             })?;
             areas.extend(shared.iter().cloned());
         }
+        for key in keys {
+            if !super::phylacine::has_key(key) {
+                return Err(Fault::Unknown {
+                    field: "phylacine",
+                    name: key.clone(),
+                }
+                .at(name));
+            }
+        }
         Ok::<_, ReadError>(())
     };
     for (i, r) in t.perched.iter_mut().enumerate() {
-        resolve(&format!("perched[{i}]"), &mut r.areas, &mut r.regions)?;
+        resolve(
+            &format!("perched[{i}]"),
+            &mut r.areas,
+            &mut r.regions,
+            &r.phylacine,
+        )?;
     }
     for (i, r) in t.modern.iter_mut().enumerate() {
-        resolve(&format!("modern[{i}]"), &mut r.areas, &mut r.regions)?;
+        resolve(
+            &format!("modern[{i}]"),
+            &mut r.areas,
+            &mut r.regions,
+            &r.phylacine,
+        )?;
         // Undated mammals and reptiles retain the recent table's default window.
         // A dated range can extend further back without a second cutoff in choose().
         for area in &mut r.areas {
@@ -164,16 +210,36 @@ pub fn load(json: &str) -> Result<Tables, ReadError> {
         }
     }
     for (i, r) in t.cenozoic.iter_mut().enumerate() {
-        resolve(&format!("cenozoic[{i}]"), &mut r.areas, &mut r.regions)?;
+        resolve(
+            &format!("cenozoic[{i}]"),
+            &mut r.areas,
+            &mut r.regions,
+            &r.phylacine,
+        )?;
     }
     for (i, r) in t.ducks.iter_mut().enumerate() {
-        resolve(&format!("ducks[{i}]"), &mut r.areas, &mut r.regions)?;
+        resolve(
+            &format!("ducks[{i}]"),
+            &mut r.areas,
+            &mut r.regions,
+            &r.phylacine,
+        )?;
     }
     for (i, r) in t.hippos.iter_mut().enumerate() {
-        resolve(&format!("hippos[{i}]"), &mut r.areas, &mut r.regions)?;
+        resolve(
+            &format!("hippos[{i}]"),
+            &mut r.areas,
+            &mut r.regions,
+            &r.phylacine,
+        )?;
     }
     for (i, r) in t.monkeys.iter_mut().enumerate() {
-        resolve(&format!("monkeys[{i}]"), &mut r.areas, &mut r.regions)?;
+        resolve(
+            &format!("monkeys[{i}]"),
+            &mut r.areas,
+            &mut r.regions,
+            &r.phylacine,
+        )?;
     }
     Ok(t)
 }
@@ -518,5 +584,13 @@ mod tests {
         );
         let key = table.replacen("\"biomes\"", "\"biome\"", 1);
         assert!(load(&key).is_err());
+        let bad_mask = table.replacen("\"common_marmoset\"", "\"nonexistent_mammal\"", 1);
+        assert!(
+            load(&bad_mask)
+                .err()
+                .unwrap()
+                .to_string()
+                .contains("nonexistent_mammal")
+        );
     }
 }

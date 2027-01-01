@@ -171,8 +171,8 @@ pub fn coastal(age: YearsBp, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
     if age.0 > super::RECENT_MAX_YEARS {
         return None;
     }
-    if any(&t.polar_bear, age, lat, lon) {
-        if any(&t.walrus, age, lat, lon) && seed & 16 != 0 {
+    if t.polar_bear_at(age, lat, lon) {
+        if t.walrus_at(age, lat, lon) && seed & 16 != 0 {
             return Some(Walrus);
         }
         return sparse_roll(seed).then_some(Polar);

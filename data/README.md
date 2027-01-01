@@ -132,6 +132,7 @@ bundle check without `--remote-osm`.
 | Other cities' shopping streets (1974 stop on) | [Overture Maps](https://overturemaps.org) places theme, release 2026-11-18.0, on the streets of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [the file's notes](buildings/modern/README.md#shopping-streets) | Places: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), Foursquare's Apache 2.0, AllThePlaces' CC0; the table: ODbL 1.0 | [Shopping street bake](../tools/bakers/bake_shop_streets.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Walrus haulouts | USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P) (Fischbach, Kochnev, Garlich-Miller and Jay 2016); see [Walrus haulouts](ecology/README.md#walrus-haulouts) | CC0 1.0 (`ecology/walrus_haulouts.json`) | [Haulout table](../tools/bakers/bake_walrus_haulouts.py), compiled in |
+| Late-Quaternary and modern mammal ranges | [PHYLACINE 1.2](https://doi.org/10.5061/dryad.bp26v20) (Faurby et al. 2018, *Ecology* 99:2626) / v1.2.1 ([doi:10.5281/zenodo.3690867](https://doi.org/10.5281/zenodo.3690867)); see [PHYLACINE 1.2.1 mammal ranges](#phylacine-121-mammal-ranges) | CC0 1.0 (`ecology/phylacine_ranges.bin`) | [Range bake](../tools/bakers/bake_phylacine_ranges.py), compiled in |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -3421,3 +3422,17 @@ converted at 3.4 m per floor. Where both are missing the survey uses a 6 or
 year. The traced footprints of the waterfront landmarks are stored separately
 in `crates/timefly/assets/landmarks/pudong-waterfront.json`. Both datasets
 are © OpenStreetMap contributors and distributed under ODbL 1.0. [Source map](https://www.openstreetmap.org/#map=16/31.24189/121.49526) · [Attribution and license](https://www.openstreetmap.org/copyright).
+
+## PHYLACINE 1.2.1 mammal ranges
+
+PHYLACINE (*The Phylogenetic Atlas of Mammal Macroecology*) provides `Current` (IUCN 2016-3 native extant) and counterfactual `Present_natural` 142×360 Behrmann cylindrical equal-area (`EPSG:6933`, ~96.5 km at 30° N/S) range rasters for all 5,831 mammal species that lived since the last interglacial (~130 ka).
+
+| File | URL | SHA-256 |
+|---|---|---|
+| `data/raw/phylacine/PHYLACINE_1.2.1.zip` (106,362,537 bytes) | https://github.com/MegaPast2Future/PHYLACINE_1.2/releases/download/v1.2.1/PHYLACINE_1.2.1.zip | `6f37526e6b5871d1a24fac5aa868835735359af902e1f555d1d7dfd1c8075e01` |
+
+- **Citations:** Faurby, S., Davis, M., Pedersen, R. Ø., Schowanek, S. D., Antonelli, A., & Svenning, J.C. (2018). *PHYLACINE 1.2: The Phylogenetic Atlas of Mammal Macroecology.* Ecology 99(11):2626, https://doi.org/10.1002/ecy.2443 (Dryad archival v1.2.0: https://doi.org/10.5061/dryad.bp26v20). Updated release v1.2.1: Faurby et al. (2020), https://doi.org/10.5281/zenodo.3690867 (GitHub companion: https://github.com/MegaPast2Future/PHYLACINE_1.2). Underlying distributions: IUCN (2016) Red List Version 2016-3 and Faurby & Svenning (2015a).
+- **Why v1.2.1 via GitHub Releases:** Dryad's archival v1.2.0 download endpoints returned HTTP 401/403 on automated requests; v1.2.1 is the official updated release fixing range errors (including `Ceratotherium_simum`, `Diceros_bicornis`, and North American mammals) and matches Zenodo record `10.5281/zenodo.3690867` byte-for-byte (MD5 `3add4a5ec5954754e7bc1bad0b044f1c`).
+- **Licence:** CC0 1.0.
+- **Baked output:** `data/ecology/phylacine_ranges.bin` (10,851 bytes, zstd-compressed `TFP1` bitmask atlas of 56 mammal groups / 101 species, compiled in via `include_bytes!`; see [`ecology/README.md`](ecology/README.md#phylacine-121-mammal-ranges)). Built with [`tools/bakers/bake_phylacine_ranges.py`](../tools/bakers/bake_phylacine_ranges.py).
+
