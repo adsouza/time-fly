@@ -2,7 +2,7 @@
 //! administration and identity. Dates and scope in data/culture/political/README.md.
 
 use super::dated::{At, NO, Row, Says::By, Says::Local, Says::Text, always, below, first, since};
-use super::territories::{Area, DAKHLA, date, in_box};
+use super::rings::{Area, DAKHLA, date, in_box};
 use crate::deep_time::YearCe;
 use Area::*;
 

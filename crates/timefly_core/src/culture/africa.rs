@@ -3,7 +3,7 @@
 //! README for the conventions, including the limits of the Zululand sample.
 
 use super::dated::{At, NO, Row, Says::By, Says::Text, always, below, first, since};
-use super::territories::{Area, date};
+use super::rings::{Area, date};
 use crate::deep_time::YearCe;
 use Area::*;
 

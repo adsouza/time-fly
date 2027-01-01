@@ -9,7 +9,9 @@ use std::sync::OnceLock;
 
 type Names = BTreeMap<String, String>;
 pub(super) type Bounds = [f64; 4];
-pub type Ring = Vec<[i32; 2]>;
+pub(super) use super::rings::within;
+use super::rings::{Area as TerritoryArea, date};
+pub use super::rings::{Ring, cell};
 
 #[derive(Deserialize)]
 struct Jurisdiction {
@@ -147,12 +149,6 @@ pub(super) fn unpack<H: serde::de::DeserializeOwned>(bytes: &[u8]) -> io::Result
 }
 
 /// Canonical longitude and cell at either side of the date line.
-pub fn cell(lon: f64, lat: f64) -> (u16, u16) {
-    let x = ((lon + 180.).rem_euclid(360.) / 10.).floor() as u16;
-    let y = ((lat + 90.) / 10.).floor().clamp(0., 17.) as u16;
-    (x, y)
-}
-
 /// Some caption districts predate the first observation in their OHM tile.
 /// The caller still checks that the tile exists before requesting it.
 pub fn has_regional_history(lon: f64, lat: f64, year: YearCe) -> bool {
@@ -382,27 +378,6 @@ fn labelled(s: &str, disputed: bool) -> String {
     } else {
         s.to_owned()
     }
-}
-
-pub(super) fn within(rings: &[Ring], lon: f64, lat: f64) -> bool {
-    let (x, y) = (lon * 1e7, lat * 1e7);
-    let mut inside = false;
-    for ring in rings {
-        let Some(last) = ring.last() else { continue };
-        let [mut u, mut v] = last.map(f64::from);
-        for [a, b] in ring.iter().map(|p| p.map(f64::from)) {
-            let side = (x - u) * (b - v) - (y - v) * (a - u);
-            if side.abs() < 1e-5 && x >= a.min(u) && x <= a.max(u) && y >= b.min(v) && y <= b.max(v)
-            {
-                return true;
-            }
-            if (v > y) != (b > y) && x < u + (a - u) * (y - v) / (b - v) {
-                inside = !inside;
-            }
-            (u, v) = (a, b);
-        }
-    }
-    inside
 }
 
 pub struct CaptionTile {
@@ -649,7 +624,7 @@ impl CaptionTile {
     fn with_power(
         &self,
         jurisdictions: Vec<String>,
-        territory: Option<super::territories::Area>,
+        territory: Option<TerritoryArea>,
         spot: &Spot,
         year: YearCe,
         lang: &str,
@@ -664,9 +639,7 @@ impl CaptionTile {
         }
         // The survey has no record of Ukraine as a country.
         let country = || match territory {
-            Some(super::territories::Area::Ukraine | super::territories::Area::Donbas) => {
-                Some("Ukraine")
-            }
+            Some(TerritoryArea::Ukraine | TerritoryArea::Donbas) => Some("Ukraine"),
             _ => self.country_now(spot),
         };
         let filled = super::isles::fill(super::gaps::correct(jurisdictions, at), at);
@@ -934,7 +907,7 @@ impl<'t> Levels<'t> {
         lang: &str,
         lon: f64,
         lat: f64,
-        territory: Option<super::territories::Area>,
+        territory: Option<TerritoryArea>,
     ) -> Self {
         let levels = named
             .iter()
@@ -979,8 +952,8 @@ impl<'t> Levels<'t> {
         let china_local = local && country == Some("China");
         let province = if china_local && (english(lang) || !has_province(named)) {
             match territory {
-                Some(super::territories::Area::HongKong) => Some("Hong Kong"),
-                Some(super::territories::Area::Macao) => Some("Macao"),
+                Some(TerritoryArea::HongKong) => Some("Hong Kong"),
+                Some(TerritoryArea::Macao) => Some("Macao"),
                 _ => super::territories::province(lon, lat, year, lang),
             }
         } else {
@@ -1036,11 +1009,9 @@ fn country(named: &[Named<'_>], year: YearCe) -> Option<&'static str> {
         }
         let (name, _) = r.name_at(year, "en")?;
         match name {
-            "India" if year >= super::territories::date(1950, 1, 26) => Some("India"),
-            "People's Republic of China" if year >= super::territories::date(1949, 10, 1) => {
-                Some("China")
-            }
-            "Russia" if year >= super::territories::date(1991, 12, 26) => Some("Russia"),
+            "India" if year >= date(1950, 1, 26) => Some("India"),
+            "People's Republic of China" if year >= date(1949, 10, 1) => Some("China"),
+            "Russia" if year >= date(1991, 12, 26) => Some("Russia"),
             "United States" => Some("United States"),
             _ => None,
         }
