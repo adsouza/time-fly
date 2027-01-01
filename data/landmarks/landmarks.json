@@ -256875,6 +256875,828 @@
           ]
         }
       ]
+    },
+    {
+      "id": "zaghouan-temple",
+      "outside_city": true,
+      "rank": 2628,
+      "group": "zaghouan-temple",
+      "name": "The Water Temple of Zaghouan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.38709,
+        10.13113
+      ],
+      "yaw_deg": 239,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 130,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zaghouan-temple",
+            "phase": "spring"
+          },
+          "caption": "the water comes out of the hill here, and it's going to Carthage to have a bath in it. It's got a hundred and thirty-two kilometres to go. They've built it a very grand place to start from, because nobody'll be looking at it after that",
+          "top_m": 34.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zaghouan_Aqueduct (the length, the emperor's visit, and each time it was broken and mended)",
+            "https://www.romeartlover.it/Ziqua.html (the half circle of columns, the room at the back, the two stairs and the basin like an 8)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the roofs, the statues and how high it all stood; the year is about right"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zaghouan-temple",
+            "phase": "quiet"
+          },
+          "caption": "people kept breaking it, and somebody always came and mended it, and then they broke it again. That was the last time. The water's still coming out. Nobody's told it",
+          "top_m": 34.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zaghouan_Aqueduct (the length, the emperor's visit, and each time it was broken and mended)",
+            "https://www.romeartlover.it/Ziqua.html (the half circle of columns, the room at the back, the two stairs and the basin like an 8)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: what's fallen, and how much of the channel is left; they did mend it once more, in 1862"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemtou-hill",
+      "outside_city": true,
+      "rank": 2629,
+      "group": "chemtou-hill",
+      "name": "The Yellow Hill of Chemtou",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.49291,
+        8.58
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -120,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chemtou-hill",
+            "phase": "shrine"
+          },
+          "caption": "a king's built this for his dad. You can't go in. It's only a door on the outside, and behind it there's more outside. He cut it out of the hill, and it came out yellow, and he was so pleased",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chemtou (the shrine, who it was for, the yellow marble, the workers' camp, and the church made from it)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the columns, the shields and the false door's size; the year is about right"
+          ]
+        },
+        {
+          "from": 150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chemtou-hill",
+            "phase": "quarry"
+          },
+          "caption": "everybody in Rome wants a floor this colour. So they're taking the hill away and posting it. The people cutting it didn't ask to be here. The king's dad has still got his bit, and it's getting nearer",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chemtou (the shrine, who it was for, the yellow marble, the workers' camp, and the church made from it)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: how big the hole was by then, the road and the rollers; the year"
+          ]
+        },
+        {
+          "from": 350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chemtou-hill",
+            "phase": "church"
+          },
+          "caption": "they've taken the king's dad to bits and made a church out of him. It's only a small one. The stones have just moved along",
+          "top_m": 34.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chemtou (the shrine, who it was for, the yellow marble, the workers' camp, and the church made from it)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the church's size and roof, and the blocks left lying; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tisavar-fort",
+      "outside_city": true,
+      "rank": 2630,
+      "group": "tisavar-fort",
+      "name": "Tisavar, Ksar Ghilane",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.00864,
+        9.61621
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 188,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tisavar-fort",
+            "phase": "fort"
+          },
+          "caption": "this is the end of Rome. They've come all this way and then it was sand, so they stopped and built a door. There's twenty rooms. They take it in turns to look out, and nobody's come yet",
+          "top_m": 11.1,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=8546 (the size, the gate on the east, the twenty rooms, the names, the fire, and the digging of 1900)",
+            "https://en.wikipedia.org/wiki/Ksar_Ghilane (the fort and the sand)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the height, the flat roofs and the flag; the year is about right"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tisavar-fort",
+            "phase": "sand"
+          },
+          "caption": "the sand came in the end. It didn't knock. There's goats on the roof",
+          "top_m": 9.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=8546 (the size, the gate on the east, the twenty rooms, the names, the fire, and the digging of 1900)",
+            "https://en.wikipedia.org/wiki/Ksar_Ghilane (the fort and the sand)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: how deep it was buried, and the goats; the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tisavar-fort",
+            "phase": "found"
+          },
+          "caption": "some soldiers have been told to dig it out. It's soldiers again, and they've got a hill of sand and it's hot. They've found a name on a wall. Somebody'd been here, and he'd wanted to say",
+          "top_m": 9.3,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=8546 (the size, the gate on the east, the twenty rooms, the names, the fire, and the digging of 1900)",
+            "https://en.wikipedia.org/wiki/Ksar_Ghilane (the fort and the sand)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the tents, and where they put the sand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfax-walls",
+      "outside_city": true,
+      "rank": 2631,
+      "group": "sfax-walls",
+      "name": "The Walls of Sfax",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.73474,
+        10.7623
+      ],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 849,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sfax-walls",
+            "phase": "new"
+          },
+          "caption": "there was an old town down the coast with nobody in it, so they've borrowed some. It's got teeth all along the top. There's a door to the sea, and it'll only let in people who've brought something",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Medina_of_Sfax (849, the height of the wall, the towers and the gates)",
+            "https://fr.allafrica.com/stories/202605150438.html (the stone from the old town, and the teeth on top)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: how near the sea was, the boats, and every house; which towers are round"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sfax-walls",
+            "phase": "market"
+          },
+          "caption": "it's still got all its teeth, and it's over a thousand. The sea's been moved further off. They're selling socks",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Medina_of_Sfax (849, the height of the wall, the towers and the gates)",
+            "https://fr.allafrica.com/stories/202605150438.html (the stone from the old town, and the teeth on top)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the stalls and the palms; the socks; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jebel-tebaga",
+      "outside_city": true,
+      "rank": 2632,
+      "group": "jebel-tebaga",
+      "name": "Jebel Tebaga",
+      "category": "Natural landmarks",
+      "anchor": [
+        33.40416,
+        10.17579
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          238,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jebel-tebaga",
+            "phase": "gazelles"
+          },
+          "caption": "it's the bottom of the sea, and it's up here. Those cups were alive, and so was that, and the one on the rock like a woodlouse, that was one of the last there ever were. The gazelles think it's just stones",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6087/ (the only place in Africa with sea rock this old, and the trilobite)",
+            "https://archives.datapages.com/data/bulletns/1977-79/data/pg/0063/0003/0500/0516a.htm (reefs, with sponges round the edges)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many, and that they'd be standing loose like this, and much bigger than they are; the year"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jebel-tebaga",
+            "phase": "hammer"
+          },
+          "caption": "a man's written a book about some creatures as big as a grain of rice. He's got tables of them. Nobody in Africa had found any sea this old before. He has to keep telling people it's the sea",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6087/ (the only place in Africa with sea rock this old, and the trilobite)",
+            "https://jm.copernicus.org/articles/8/227/1989/jm-8-227-1989.pdf (the book of 1934)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tent, the table and who came; the size of everything that isn't rice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kef-boundary",
+      "outside_city": true,
+      "rank": 2633,
+      "group": "kef-boundary",
+      "name": "The Red Line of El Kef",
+      "category": "Natural landmarks",
+      "anchor": [
+        36.15367,
+        8.64856
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kef-boundary",
+            "phase": "sheep"
+          },
+          "caption": "there's a thin red line in the bank. Under it there's dinosaurs, and on top of it there aren't any, ever again. That's the day. There's some sheep here. They weren't asked",
+          "top_m": 29.6,
+          "sources": [
+            "https://geo.vu.nl/~smit/ktboundary/kefgssp.htm (the red line, the dark clay and the iridium)",
+            "https://stratigraphy.org/gssps/danian (the spike, and where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: this bank, and the line, which is really only as thick as a slice of bread; the year"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kef-boundary",
+            "phase": "spike"
+          },
+          "caption": "somebody's put a gold nail in it, so now it's official. They all want to put a finger on the line. You go: alive, alive, alive, and then your finger's on the red bit, and you take it off again",
+          "top_m": 29.6,
+          "sources": [
+            "https://geo.vu.nl/~smit/ktboundary/kefgssp.htm (the red line, the dark clay and the iridium)",
+            "https://stratigraphy.org/gssps/danian (the spike, and where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the nail's size, the steps and the sign; the year is when it was agreed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jugurtha-table",
+      "outside_city": true,
+      "rank": 2634,
+      "group": "jugurtha-table",
+      "name": "Jugurtha's Table",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.74389,
+        8.3802
+      ],
+      "yaw_deg": 290,
+      "footprint": {
+        "rect": [
+          234,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -108,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jugurtha-table",
+            "phase": "king"
+          },
+          "caption": "there's a king on the top and the Romans are at the bottom, and there's one lot of stairs. They've been shouting at each other. He's got the better end of it. He's got a view",
+          "top_m": 40.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jugurtha_Tableland (the size, the height, the steps, the king and the rebel)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the camps, and whether this is really the hill he used; the door; the hill's ten times as big and much higher; the year"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jugurtha-table",
+            "phase": "senan"
+          },
+          "caption": "a man called Senan's got it now. He's cross with everybody, so he's gone where there's only one door",
+          "top_m": 47.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jugurtha_Tableland (the size, the height, the steps, the king and the rebel)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: his houses and his tower; the year"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "jugurtha-table",
+            "phase": "sheep"
+          },
+          "caption": "nobody lives on it. Sheep go up the king's stairs every day, one at a time, and they've never once thought about it. There's a holy man in the white house, and he doesn't mind sheep",
+          "top_m": 43.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jugurtha_Tableland (the size, the height, the steps, the king and the rebel)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the walls left, and how many sheep; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ouled-soltane",
+      "outside_city": true,
+      "rank": 2635,
+      "group": "ouled-soltane",
+      "name": "Ksar Ouled Soltane",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.78842,
+        10.51525
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ouled-soltane",
+            "phase": "one"
+          },
+          "caption": "it's all cupboards. Every family's got one, and there's barley in it, and olives. They don't live here. It's just where the dinner lives",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ksar_Ouled_Soltane (the two yards and the film)",
+            "https://www.ancient-history-sites.com/sites/ksar-ouled-soltane/ (the second yard, the floors, and the mending of 1997)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: how many cupboards, and how high each pile; the year is about right"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ouled-soltane",
+            "phase": "two"
+          },
+          "caption": "there was too much dinner, so they've made another yard. If yours is on the top you go up the outside, on little sticks, with a sack. Nobody wants the top",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ksar_Ouled_Soltane (the two yards and the film)",
+            "https://www.ancient-history-sites.com/sites/ksar-ouled-soltane/ (the second yard, the floors, and the mending of 1997)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: how many, and the sticks; the year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ouled-soltane",
+            "phase": "film"
+          },
+          "caption": "it's been mended, and some people have come from America to pretend it's another planet. They walked all round it and they said, yes, that's what it'd look like",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ksar_Ouled_Soltane (the two yards and the film)",
+            "https://www.ancient-history-sites.com/sites/ksar-ouled-soltane/ (the second yard, the floors, and the mending of 1997)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the camera and where it stood; whether they filmed the very same week as the mending"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-mekta",
+      "outside_city": true,
+      "rank": 2636,
+      "group": "el-mekta",
+      "name": "The Snail Heap of El Mekta",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.52881,
+        8.73103
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "el-mekta",
+            "phase": "snails"
+          },
+          "caption": "they're having snails. They had snails yesterday. They've been having snails for hundreds of years, and they always put the shells in the same place, and it's got to be a hill. Somebody's made a little stone person. He's not for eating",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6536/ (the heap's size and age, the stone people, the eggs and the long trench)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the huts, the fire and the stone person's size; the shells are much too big; the year"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "el-mekta",
+            "phase": "trench"
+          },
+          "caption": "a doctor's cut it like a cake to see what's inside. It was snails",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6536/ (the heap's size and age, the stone people, the eggs and the long trench)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how deep and which way the trench goes, and the tents; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbeitla-temples",
+      "outside_city": true,
+      "rank": 2637,
+      "group": "sbeitla-temples",
+      "name": "The Three Temples of Sbeitla",
+      "category": "Religious buildings",
+      "anchor": [
+        35.24047,
+        9.11947
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          194,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sbeitla-temples",
+            "phase": "market"
+          },
+          "caption": "most towns put all three gods in one house. Here they've got one each, in a row, like a terrace. The middle one hasn't got any steps. You've got to go to next door's and ask",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Archaeological_site_of_Sbeitla (the three temples, the gate, the battle of 647)",
+            "https://www.romeartlover.it/Sufetula.html (the middle one with no stairs, and the putting back)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: which god had which, the stalls and the colours; the year is about right"
+          ]
+        },
+        {
+          "from": 647,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sbeitla-temples",
+            "phase": "fallen"
+          },
+          "caption": "there was a battle, and it only took a few days, and the man who'd said he was the emperor was dead. Then it was very quiet. Some of it fell down then and some of it waited",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Archaeological_site_of_Sbeitla (the three temples, the gate, the battle of 647)",
+            "https://www.romeartlover.it/Sufetula.html (the middle one with no stairs, and the putting back)",
+            "Builder's estimates: how much fell and when; nobody wrote it down"
+          ]
+        },
+        {
+          "from": 1915,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sbeitla-temples",
+            "phase": "stood"
+          },
+          "caption": "somebody's picked them up again. It was like the biggest jigsaw there is, and every bit weighs more than a cow. They're a good colour at tea time",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Archaeological_site_of_Sbeitla (the three temples, the gate, the battle of 647)",
+            "https://www.romeartlover.it/Sufetula.html (the middle one with no stairs, and the putting back)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: the cow; it took them from 1906 to 1921"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mantasoa-works",
+      "outside_city": true,
+      "rank": 2638,
+      "group": "mantasoa-works",
+      "name": "The Works at Mantasoa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -19.0125,
+        47.83204
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1841,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mantasoa-works",
+            "phase": "works"
+          },
+          "caption": "they make cannons here. They make plates as well, and soap, and silk, and glass, and things for stopping lightning. One man thought of it. Twenty thousand people carried it, and nobody paid them",
+          "top_m": 24.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jean_Laborde (what they made, the coup of 1857, and when Laborde came back)",
+            "https://whc.unesco.org/en/tentativelists/6302/ (the works)",
+            "https://en.wikipedia.org/wiki/Former_industrial_site_of_Mantasoa (the forced work, and how many)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: each shed and the chimney, and the lake, which was smaller then; the year is about right"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mantasoa-works",
+            "phase": "smashed"
+          },
+          "caption": "he'd got mixed up in a plot to change the queen, so they've sent him off, and everybody who'd had to work here came back with hammers. It took them one day, and it's the only day here they liked",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jean_Laborde (what they made, the coup of 1857, and when Laborde came back)",
+            "https://whc.unesco.org/en/tentativelists/6302/ (the works)",
+            "https://en.wikipedia.org/wiki/Former_industrial_site_of_Mantasoa (the forced work, and how many)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: what was broken, and how quickly; that they were glad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sainte-marie-church",
+      "outside_city": true,
+      "rank": 2639,
+      "group": "sainte-marie-church",
+      "name": "The Church at Ambodifotatra",
+      "category": "Religious buildings",
+      "anchor": [
+        -17.00589,
+        49.84914
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          194,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1857,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sainte-marie-church",
+            "phase": "built"
+          },
+          "caption": "it's the first one in Madagascar. There's eggs in the walls, to make it stick. The empress of France has sent them an altar. It's made of iron, and it came on a boat, and now it's got to come up the hill",
+          "top_m": 19.6,
+          "sources": [
+            "https://madamagazine.com/en/?p=2507 (1857, the iron altar from the empress, and the eggs)",
+            "https://whc.unesco.org/en/tentativelists/6303/ (the church)",
+            "OpenStreetMap (where it is, and its outline)",
+            "Builder's estimates: which end the door's at, the brown roof and the cart"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sainte-marie-church",
+            "phase": "now"
+          },
+          "caption": "they've mended it and it's got a new red hat. The pirates used to live just over there. They never came on a Sunday",
+          "top_m": 19.6,
+          "sources": [
+            "https://madamagazine.com/en/?p=2507 (1857, the iron altar from the empress, and the eggs)",
+            "https://newsmada.com/2023/07/17/ (the mending)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the path, and the palms; what the pirates did on Sundays, which was before there was a church at all"
+          ]
+        }
+      ]
     }
   ]
 }

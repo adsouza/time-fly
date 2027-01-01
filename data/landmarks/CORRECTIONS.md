@@ -5865,6 +5865,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 100 BCE, how high it was, which way the stairs go, the shields' size and the altars; the year, which is anybody's guess; at 1850, how the stones lie, and the sheep; the year.
 
+### The Water Temple of Zaghouan (rank 2628)
+
+* Guesses and notes: at 130 CE, the roofs, the statues and how high it all stood; the year is about right; at 700 CE, what's fallen, and how much of the channel is left; they did mend it once more, in 1862.
+
+### The Yellow Hill of Chemtou (rank 2629)
+
+* Guesses and notes: at 120 BCE, the columns, the shields and the false door's size; the year is about right; at 150 CE, how big the hole was by then, the road and the rollers; the year; at 350 CE, the church's size and roof, and the blocks left lying; the year is about right.
+
+### Tisavar, Ksar Ghilane (rank 2630)
+
+* Guesses and notes: at 188 CE, the height, the flat roofs and the flag; the year is about right; at 1700, how deep it was buried, and the goats; the year; at 1900, the tents, and where they put the sand.
+
+### The Walls of Sfax (rank 2631)
+
+* Guesses and notes: at 849 CE, how near the sea was, the boats, and every house; which towers are round; at 2000, the stalls and the palms; the socks; the year.
+
+### Jebel Tebaga (rank 2632)
+
+* Guesses and notes: at 8000 BCE, how many, and that they'd be standing loose like this, and much bigger than they are; the year; at 1934, the tent, the table and who came; the size of everything that isn't rice.
+
+### The Red Line of El Kef (rank 2633)
+
+* Guesses and notes: at 8000 BCE, this bank, and the line, which is really only as thick as a slice of bread; the year; at 1991, the nail's size, the steps and the sign; the year is when it was agreed.
+
+### Jugurtha's Table (rank 2634)
+
+* Guesses and notes: at 108 BCE, the camps, and whether this is really the hill he used; the door; the hill's ten times as big and much higher; the year; at 1750, his houses and his tower; the year; at 1950, the walls left, and how many sheep; the year.
+
+### Ksar Ouled Soltane (rank 2635)
+
+* Guesses and notes: at 1500, how many cupboards, and how high each pile; the year is about right; at 1850, how many, and the sticks; the year; at 1997, the camera and where it stood; whether they filmed the very same week as the mending.
+
+### The Snail Heap of El Mekta (rank 2636)
+
+* Guesses and notes: at 7500 BCE, the huts, the fire and the stone person's size; the shells are much too big; the year; at 1930, how deep and which way the trench goes, and the tents; the year.
+
+### The Three Temples of Sbeitla (rank 2637)
+
+* Guesses and notes: at 150 CE, which god had which, the stalls and the colours; the year is about right; at 647 CE, how much fell and when; nobody wrote it down; at 1915, the cow; it took them from 1906 to 1921.
+
+### The Works at Mantasoa (rank 2638)
+
+* Guesses and notes: at 1841, each shed and the chimney, and the lake, which was smaller then; the year is about right; at 1857, what was broken, and how quickly; that they were glad.
+
+### The Church at Ambodifotatra (rank 2639)
+
+* Guesses and notes: at 1857, which end the door's at, the brown roof and the cart; at 2023, the path, and the palms; what the pirates did on Sundays, which was before there was a church at all.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

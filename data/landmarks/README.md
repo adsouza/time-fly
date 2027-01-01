@@ -1891,6 +1891,12 @@ Tebessa; Taghit; The Sunk Gardens of the Souf; The Stags of El Feija; The Oryx o
 Oasis of Gabes; and Kbor Klib. All twelve are in one module. The models are in
 [`world/mirages/`](../../crates/timefly_landmarks_africa/src/world/mirages/mod.rs).
 
+**Temples, walls and hills of Tunisia, and two in Madagascar (ranks 2628 to 2639)** is the one hundred and ninth
+group: The Water Temple of Zaghouan; The Yellow Hill of Chemtou; Tisavar, Ksar Ghilane; The Walls of Sfax; Jebel
+Tebaga; The Red Line of El Kef; Jugurtha's Table; Ksar Ouled Soltane; The Snail Heap of El Mekta; The Three Temples of
+Sbeitla; The Works at Mantasoa; and The Church at Ambodifotatra. All twelve are in one module. The models are in
+[`world/mesas/`](../../crates/timefly_landmarks_africa/src/world/mesas/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

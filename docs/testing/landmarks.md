@@ -1526,6 +1526,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2625 | Chott el Djerid, 33.9507, 8.42 | From 450 BCE: a shallow lake with a sailing boat and pink birds. From 1878: white salt with camels and people with instruments. From 1985: a bank across it, stalls, a pink pool and a left boat. |
 | 2626 | The Oasis of Gabes, 33.879, 10.0742 | From 77 CE: green beds with blue channels under palms. From 1985: brown beds, fewer palms and a pump house. |
 | 2627 | Kbor Klib, 36.012524, 9.218704 | From 100 BCE: three pale stone blocks with round shields and stairs between. From 1850: the same, low and broken. |
+| 2628 | The Water Temple of Zaghouan, 36.38709, 10.13113 | From 130 CE: a white half circle of columns under a green hill, with two round pools. From 700 CE: the same in ruins, and bits of a channel. |
+| 2629 | The Yellow Hill of Chemtou, 36.49291, 8.58 | From 120 BCE: a small yellow tower on a yellow hill. From 150 CE: half the hill cut into big steps, with blocks and people. From 350 CE: a small church where the tower was. |
+| 2630 | Tisavar, Ksar Ghilane, 33.00864, 9.61621 | From 188 CE: a small square fort in orange sand. From 1700: only its top edge showing, with goats. From 1900: the walls dug out, and two white tents. |
+| 2631 | The Walls of Sfax, 34.73474, 10.7623 | From 849 CE: a long wall with teeth, towers and a gate, and boats. From 2000: palms and bright stalls in front of it. |
+| 2632 | Jebel Tebaga, 33.40416, 10.17579 | From 8000 BCE: a red and cream ridge with stone cups and gazelles. From 1934: people by a rock, a tent and a table. |
+| 2633 | The Red Line of El Kef, 36.15367, 8.64856 | From 8000 BCE: a grey bank with a dark band and a red line, and sheep. From 1991: a gold nail in the line, and people touching it. |
+| 2634 | Jugurtha's Table, 35.74389, 8.3802 | From 108 BCE: a flat hill with cliffs and one stair, and red tents below. From 1750: three houses and a tower on top. From 1950: ruins, sheep and a white dome. |
+| 2635 | Ksar Ouled Soltane, 32.78842, 10.51525 | From 1500: one yard of round-topped cupboards four high. From 1850: two yards. From 1997: a camera and some actors. |
+| 2636 | The Snail Heap of El Mekta, 34.52881, 8.73103 | From 7500 BCE: a grey heap covered in white shells, and people round a fire. From 1930: a trench through it. |
+| 2637 | The Three Temples of Sbeitla, 35.24047, 9.11947 | From 150 CE: three temples in a row behind a wall with a gate. From 647 CE: three stumps and fallen stones. From 1915: the temples again, with no roofs. |
+| 2638 | The Works at Mantasoa, -19.0125, 47.83204 | From 1841: three long sheds round a stone furnace with a smoking chimney. From 1857: the sheds broken, and no smoke. |
+| 2639 | The Church at Ambodifotatra, -17.00589, 49.84914 | From 1857: a pale church with a brown roof by the sea, and an iron altar on a cart. From 2023: a red roof and a path. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
