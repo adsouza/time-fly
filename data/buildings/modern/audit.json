@@ -36390,16 +36390,180 @@
         "fitted": 10,
         "wings": 95
       }
+    },
+    "model-atlas-cove": {
+      "first_pack": 5116,
+      "packs": 1,
+      "buildings": 6,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lusitania-bay": {
+      "first_pack": 5117,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-campbell-camp-cove": {
+      "first_pack": 5117,
+      "packs": 1,
+      "buildings": 11,
+      "heights": {
+        "reported": 6,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-port-jeanne-darc": {
+      "first_pack": 5118,
+      "packs": 1,
+      "buildings": 4,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gough": {
+      "first_pack": 5119,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 0,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-balls-pyramid": {
+      "first_pack": 5120,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-henderson": {
+      "first_pack": 5120,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ushakovskoye": {
+      "first_pack": 5120,
+      "packs": 1,
+      "buildings": 65,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 64
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-puerto-piramides": {
+      "first_pack": 5121,
+      "packs": 1,
+      "buildings": 380,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 376,
+        "ghsl_2018": 0,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-shiretoko-goko": {
+      "first_pack": 5122,
+      "packs": 1,
+      "buildings": 31,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 25,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 64046857,
-  "records": 65113966,
-  "bytes": 563203093,
+  "buildings": 64047359,
+  "records": 65114469,
+  "bytes": 563208236,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 368065,
-    "conflicts": 129788,
+    "large": 368066,
+    "conflicts": 129789,
     "fitted": 98618,
     "wings": 460706
   }

@@ -1654,6 +1654,12 @@ Sundarbans, the birds of Tiaozini on the Yellow Sea, the mud sleds of Boseong, L
 Djerba. All eight are in one module. The models are in
 [`world/tides/`](../../crates/timefly_landmarks_africa/src/world/tides/mod.rs).
 
+**Cold and lonely islands (ranks 2323 to 2332)** is the sixty-ninth group: Atlas Cove on Heard Island, Lusitania Bay
+on Macquarie Island, the lone spruce of Campbell Island, Port-Jeanne-d'Arc on Kerguelen, the weather station of Gough
+Island, Ball's Pyramid by Lord Howe Island, the north beach of Henderson, Ushakovskoye on Wrangel Island, Puerto
+Pirámides on Península Valdés and the Five Lakes of Shiretoko. All ten are in one module. The models are in
+[`world/chill/`](../../crates/timefly_landmarks_southeast_asia/src/world/chill/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

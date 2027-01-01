@@ -222535,6 +222535,958 @@
           ]
         }
       ]
+    },
+    {
+      "id": "heard-atlas-cove",
+      "outside_city": true,
+      "rank": 2323,
+      "group": "heard-atlas-cove",
+      "name": "Atlas Cove, Heard Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -53.02033,
+        73.39237
+      ],
+      "yaw_deg": 312,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "heard-atlas-cove",
+            "phase": "quiet"
+          },
+          "caption": "there's a mountain with fire in the inside and ice on the outside, and it hasn't told anybody. The seals know. They're lying on the bit that's warm",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands (the sealers of 1855 to 1882, the station at Atlas Cove from 1947 to 1955, what's left of it, and the king penguins)",
+            "Builder's estimates: the shore's shape, each seal and penguin, and how many; the year"
+          ]
+        },
+        {
+          "from": 1855,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "heard-atlas-cove",
+            "phase": "sealers"
+          },
+          "caption": "they live in a hole with a lid on, all winter, and boil things. I'm not going to look in the pot. The seals have mostly gone round the other side",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands (the sealers of 1855 to 1882, the station at Atlas Cove from 1947 to 1955, what's left of it, and the king penguins)",
+            "Builder's estimates: the huts, the pots and the barrels"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "heard-atlas-cove",
+            "phase": "station"
+          },
+          "caption": "some people have come to ask the weather what it's going to do. It does it before they've finished writing it down. They've got a balloon, and dogs, and somebody's painted the doors red so as to find them",
+          "top_m": 19.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands (the sealers of 1855 to 1882, the station at Atlas Cove from 1947 to 1955, what's left of it, and the king penguins)",
+            "Builder's estimates: each hut's place and colour; there were about twenty-five buildings"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "heard-atlas-cove",
+            "phase": "left"
+          },
+          "caption": "they've gone home, and they left the lids off. The wind's going through the drawers. It hasn't found anything it wants yet",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands (the sealers of 1855 to 1882, the station at Atlas Cove from 1947 to 1955, what's left of it, and the king penguins)",
+            "Builder's estimates: which huts are standing"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "heard-atlas-cove",
+            "phase": "back"
+          },
+          "caption": "there were hardly any king penguins, and now there are a hundred thousand couples. Nobody helped. They just weren't interrupted",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands (the sealers of 1855 to 1882, the station at Atlas Cove from 1947 to 1955, what's left of it, and the king penguins)",
+            "https://whc.unesco.org/en/list/577",
+            "Builder's estimates: how many are drawn; the big crowd isn't at this cove. The round huts are made of water tanks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lusitania-bay-penguins",
+      "outside_city": true,
+      "rank": 2324,
+      "group": "lusitania-bay-penguins",
+      "name": "Lusitania Bay, Macquarie Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -54.72043,
+        158.84981
+      ],
+      "yaw_deg": 193,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lusitania-bay-penguins",
+            "phase": "quiet"
+          },
+          "caption": "it's all king penguins. They stand just far enough apart so they can't smack each other. Then somebody wants to go through the middle, with a fish",
+          "top_m": 75.6,
+          "sources": [
+            "https://www.nzgeo.com/stories/harvest-of-souls/ (Joseph Hatch's digesters, and the king penguins of Lusitania Bay)",
+            "Builder's estimates: the shore's shape, and how many; the year"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lusitania-bay-penguins",
+            "phase": "works"
+          },
+          "caption": "I'm not going to say what the big pots are for. There's a queue, and they don't know what it's a queue for. I flew down it and told them all to go home. They thought I was a fly",
+          "top_m": 75.6,
+          "sources": [
+            "https://www.nzgeo.com/stories/harvest-of-souls/ (Joseph Hatch's digesters, and the king penguins of Lusitania Bay)",
+            "https://en.wikipedia.org/wiki/Macquarie_Island (the oil works, the sanctuary of 1933, and the rabbits, rats and mice gone by 2014)",
+            "Builder's estimates: the sheds, and how many pots; the man who owned them always said it was humane"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lusitania-bay-penguins",
+            "phase": "few"
+          },
+          "caption": "he had to stop. People wrote letters. One of them had been to the Antarctic and one of them wrote books. There are only a few thousand left, and they've gone to the far end, and they're all facing the other way",
+          "top_m": 75.6,
+          "sources": [
+            "https://www.nzgeo.com/stories/harvest-of-souls/ (Joseph Hatch's digesters, and the king penguins of Lusitania Bay)",
+            "https://en.wikipedia.org/wiki/Macquarie_Island (the oil works, the sanctuary of 1933, and the rabbits, rats and mice gone by 2014)",
+            "Builder's estimates: where the last ones stood; the lease stopped in 1920 at the latest"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lusitania-bay-penguins",
+            "phase": "back"
+          },
+          "caption": "they've come back, all of them, right up round the pots. They go in between them with their babies. The pots are going to be rust, and then they're going to be sand, and the penguins are just going to be penguins",
+          "top_m": 75.6,
+          "sources": [
+            "https://www.nzgeo.com/stories/harvest-of-souls/ (Joseph Hatch's digesters, and the king penguins of Lusitania Bay)",
+            "https://whc.unesco.org/en/list/629",
+            "Builder's estimates: how many are drawn, and how the pots lie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campbell-loneliest-tree",
+      "outside_city": true,
+      "rank": 2325,
+      "group": "campbell-loneliest-tree",
+      "name": "The Loneliest Tree, Campbell Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -52.55483,
+        169.13414
+      ],
+      "yaw_deg": 219,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "campbell-loneliest-tree",
+            "phase": "quiet"
+          },
+          "caption": "there aren't any trees. It's too windy to be tall. So the flowers have got big instead, as big as a cabbage, and there's an albatross sitting in them like somebody in a hat",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Campbell_Island,_New_Zealand (the farm of 1896 to 1931, the weather station that nobody's lived in since 1995, and the rats gone by 2001)",
+            "Builder's estimates: each flower, bush and bird; the year"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "campbell-loneliest-tree",
+            "phase": "small"
+          },
+          "caption": "somebody's planted a tree. Just one. It's come up to the top of the sheep, and it's having a look for the others",
+          "top_m": 22.6,
+          "sources": [
+            "https://www.atlasobscura.com/places/campbell-island-anthropocene-tree (the tree, who planted it, and the Christmas trees cut out of it)",
+            "https://en.wikipedia.org/wiki/Campbell_Island,_New_Zealand (the farm of 1896 to 1931, the weather station that nobody's lived in since 1995, and the rats gone by 2001)",
+            "Builder's estimates: its year; one study says it was after 1910. The hut and the sheep's places"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "campbell-loneliest-tree",
+            "phase": "visits"
+          },
+          "caption": "the weather people come over every December with a saw, and cut a Christmas tree out of the middle of it. It doesn't mind. It's grown sideways, so there's more. It's the only one that gets visitors",
+          "top_m": 22.6,
+          "sources": [
+            "https://www.atlasobscura.com/places/campbell-island-anthropocene-tree (the tree, who planted it, and the Christmas trees cut out of it)",
+            "Builder's estimates: who's come, and the boat; how tall it was"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "campbell-loneliest-tree",
+            "phase": "alone"
+          },
+          "caption": "the people have gone, and the sheep have gone, and the rats have gone. It's a hundred and seventy miles to the nearest tree. I told it about some. I did an oak, and it went quiet, so I did the oak again",
+          "top_m": 22.6,
+          "sources": [
+            "https://www.atlasobscura.com/places/campbell-island-anthropocene-tree (the tree, who planted it, and the Christmas trees cut out of it)",
+            "https://www.guinnessworldrecords.com/world-records/66393-remotest-tree (how far it is to the next one)",
+            "https://en.wikipedia.org/wiki/Campbell_Island,_New_Zealand (the farm of 1896 to 1931, the weather station that nobody's lived in since 1995, and the rats gone by 2001)",
+            "https://whc.unesco.org/en/list/877",
+            "Builder's estimates: the two people measuring it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "port-jeanne-darc",
+      "outside_city": true,
+      "rank": 2326,
+      "group": "port-jeanne-darc",
+      "name": "Port-Jeanne-d'Arc, Kerguelen",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -49.55154,
+        69.82053
+      ],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [
+          342,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "port-jeanne-darc",
+            "phase": "quiet"
+          },
+          "caption": "there's a cabbage that only lives here. It doesn't bother with insects. It does it all with the wind, because there's more of it",
+          "top_m": 18.5,
+          "sources": [
+            "https://www.discoverfrance.net/Colonies/Kerguelen2.shtml (the works, its buildings, and the cabbage)",
+            "Builder's estimates: the shore's shape, and each bird and cabbage; the year"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "port-jeanne-darc",
+            "phase": "left"
+          },
+          "caption": "there was a whole town here for doing whales in, and everybody's just got on a boat. The spoons are still in the drawers. Nobody's told the whales yet, so they're still going round the long way",
+          "top_m": 18.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Jeanne_d%27Arc (the whaling station of 1908 to 1926, and the mending of 2000 to 2007)",
+            "Builder's estimates: the tanks' and pots' number, and which houses are where; it was also empty from 1914 to 1919"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "port-jeanne-darc",
+            "phase": "fallen"
+          },
+          "caption": "the wind's been leaning on it. It's had one house down, and it's thinking about the next. An elephant seal's got the front step",
+          "top_m": 18.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Jeanne_d%27Arc (the whaling station of 1908 to 1926, and the mending of 2000 to 2007)",
+            "Builder's estimates: which houses had fallen by then"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "port-jeanne-darc",
+            "phase": "mended"
+          },
+          "caption": "they've come back and mended the big house, and the mending shop, and the house for the pigs. It's a very nice house for pigs. There aren't any pigs",
+          "top_m": 18.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Jeanne_d%27Arc (the whaling station of 1908 to 1926, and the mending of 2000 to 2007)",
+            "https://whc.unesco.org/en/list/1603",
+            "Builder's estimates: the houses' colours and exact shapes; one house was mended before, in 1977"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gough-station",
+      "outside_city": true,
+      "rank": 2327,
+      "group": "gough-station",
+      "name": "The Weather Station, Gough Island",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -40.34985,
+        -9.88055
+      ],
+      "yaw_deg": 264,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gough-station",
+            "phase": "quiet"
+          },
+          "caption": "it's got a cliff all the way round, so it's only for people who can fly. There are millions of us. The big white ones sit on a flowerpot for a year with one egg",
+          "top_m": 53.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gough_Island (the weather station of 1956, moved in 1963, its six people, the albatrosses and the mice)",
+            "Builder's estimates: each bird and bush, and the cliff's height; the year"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gough-station",
+            "phase": "station"
+          },
+          "caption": "six people live here, and it's their job to write down that it's raining. Dinner comes up the cliff on a string. The next door neighbours are two hundred and fifty miles away, and they're the loneliest people in the world, and they've got a pub",
+          "top_m": 53.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gough_Island (the weather station of 1956, moved in 1963, its six people, the albatrosses and the mice)",
+            "Builder's estimates: the station's look and the crane; the first one, of 1956, was in a valley on the other side"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gough-station",
+            "phase": "now"
+          },
+          "caption": "there are mice, and they've got too big, and they're horrible to the baby birds. People came with a helicopter to stop them, and it nearly worked. Two would've been enough to spoil it. They're going to have another go",
+          "top_m": 53.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gough_Island (the weather station of 1956, moved in 1963, its six people, the albatrosses and the mice)",
+            "https://whc.unesco.org/en/list/740",
+            "Builder's estimates: the station's new look; they tried in 2021"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "balls-pyramid",
+      "outside_city": true,
+      "rank": 2328,
+      "group": "balls-pyramid",
+      "name": "Ball's Pyramid, Lord Howe Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -31.7547,
+        159.2503
+      ],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [
+          1330,
+          424
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "balls-pyramid",
+            "phase": "quiet"
+          },
+          "caption": "it's what's left of a volcano when the sea's had the rest. It's twice as high as it needs to be. I got to the top and had to have a sit down, and there was a bird there already, having one",
+          "top_m": 572.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ball%27s_Pyramid (572 m high, 1,100 by 300 m, first climbed on 14 February 1965, and the stick insects found in 2001)",
+            "Builder's estimates: its ledges and its exact back; the year"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "balls-pyramid",
+            "phase": "climb"
+          },
+          "caption": "four people have gone up it. They'd all got hold of the same string. When they got to the top they looked at each other, and then they had to go all the way down again, because there isn't anything there",
+          "top_m": 572.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ball%27s_Pyramid (572 m high, 1,100 by 300 m, first climbed on 14 February 1965, and the stick insects found in 2001)",
+            "Builder's estimates: where they went up, and their boat"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "balls-pyramid",
+            "phase": "twig"
+          },
+          "caption": "there's an insect like a lobster made of twigs. Everybody said there weren't any left in the world. There were twenty-four, and they were all under one bush, up there, in the dark, keeping still",
+          "top_m": 572.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ball%27s_Pyramid (572 m high, 1,100 by 300 m, first climbed on 14 February 1965, and the stick insects found in 2001)",
+            "https://whc.unesco.org/en/list/186",
+            "Builder's estimates: where the bush is, and whose boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "henderson-north-beach",
+      "outside_city": true,
+      "rank": 2329,
+      "group": "henderson-north-beach",
+      "name": "North Beach, Henderson Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -24.33891,
+        -128.31987
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "henderson-north-beach",
+            "phase": "quiet"
+          },
+          "caption": "there's a bird here that can't fly, and three that can only live here, and a snail. They think this is all there is",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Henderson_Island_(Pitcairn_Islands) (the people of long ago, the men of the Essex in 1820, and the plastic counted in 2017)",
+            "Builder's estimates: the beach's shape, each tree and bird; the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "henderson-north-beach",
+            "phase": "village"
+          },
+          "caption": "people have come, in canoes. There isn't a river, or a hill, or any stone that's any good, so they get theirs from the next island. They've got red feathers, though. Everybody wants those",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Henderson_Island_(Pitcairn_Islands) (the people of long ago, the men of the Essex in 1820, and the plastic counted in 2017)",
+            "Builder's estimates: the houses, and that they stood on this beach; the year"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "henderson-north-beach",
+            "phase": "empty"
+          },
+          "caption": "they've gone. I don't know if they said. The palms they planted are still doing it",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Henderson_Island_(Pitcairn_Islands) (the people of long ago, the men of the Essex in 1820, and the plastic counted in 2017)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "henderson-north-beach",
+            "phase": "castaways"
+          },
+          "caption": "a whale bumped into their ship on purpose, and it sank. So there are twenty of them, in three small boats, and they've eaten nearly everything there is here in a week. They're going to go on. Three of them have said they'll stop",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Henderson_Island_(Pitcairn_Islands) (the people of long ago, the men of the Essex in 1820, and the plastic counted in 2017)",
+            "Builder's estimates: the boats' and shelters' places. They came on 20 December, and the three were fetched the next April"
+          ]
+        },
+        {
+          "from": 1821,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "henderson-north-beach",
+            "phase": "after"
+          },
+          "caption": "somebody came back for the three who stopped. They'd got very good at rain",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Henderson_Island_(Pitcairn_Islands) (the people of long ago, the men of the Essex in 1820, and the plastic counted in 2017)"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "henderson-north-beach",
+            "phase": "plastic"
+          },
+          "caption": "nobody lives here. Nobody's lived here for four hundred years. And it's got everybody's toothbrush. Somebody counted, and it's thirty-eight million bits, and there's a crab living in a pot that used to have face cream in",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Henderson_Island_(Pitcairn_Islands) (the people of long ago, the men of the Essex in 1820, and the plastic counted in 2017)",
+            "https://whc.unesco.org/en/list/487",
+            "Builder's estimates: each piece, and the people picking it up; most of it's on the east beach"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrangel-ushakovskoye",
+      "outside_city": true,
+      "rank": 2330,
+      "group": "wrangel-ushakovskoye",
+      "name": "Ushakovskoye, Wrangel Island",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        70.97929,
+        -178.48087
+      ],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "wrangel-ushakovskoye",
+            "phase": "mammoths"
+          },
+          "caption": "there are still mammoths here. Everywhere else has run out. The sea came up all round, and they were on the right side of it. Somebody's building a pyramid, a long way off, and they don't know, and these don't know either",
+          "top_m": 13.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wrangel_Island (the last mammoths, about 2000 BC, and the polar bears' dens)",
+            "Builder's estimates: each of them, and that they came to this shore; the pyramid's for the last of them, about 2500 BC"
+          ]
+        },
+        {
+          "from": -2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wrangel-ushakovskoye",
+            "phase": "bears"
+          },
+          "caption": "the mammoths have stopped. It was a very small island to be so big on. It's all bears now. They come here to have their babies, under the snow, because it's quiet",
+          "top_m": 13.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wrangel_Island (the last mammoths, about 2000 BC, and the polar bears' dens)",
+            "Builder's estimates: each bear and walrus; the year's within a century or two"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wrangel-ushakovskoye",
+            "phase": "village"
+          },
+          "caption": "sixty people have come to live here, with dogs. It's dark for two months, and then it's light for two months. They've got a stove each. You can tell who's in by the chimneys",
+          "top_m": 16.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ushakovskoye,_Chukotka_Autonomous_Okrug (the village from 1926, 180 people in the 1980s, and nobody now)",
+            "https://en.wikipedia.org/wiki/Wrangel_Island (the last mammoths, about 2000 BC, and the polar bears' dens)",
+            "Builder's estimates: the houses' places and colours, and the dogs' sledge"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wrangel-ushakovskoye",
+            "phase": "left"
+          },
+          "caption": "there isn't anybody in. The bears go down the middle of the street and look in at the windows. They're very polite about it, they only want to know",
+          "top_m": 16.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ushakovskoye,_Chukotka_Autonomous_Okrug (the village from 1926, 180 people in the 1980s, and nobody now)",
+            "https://whc.unesco.org/en/list/1023",
+            "Builder's estimates: which houses are standing; some rangers and weather people still come"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "puerto-piramides-whales",
+      "outside_city": true,
+      "rank": 2331,
+      "group": "puerto-piramides-whales",
+      "name": "Puerto Pirámides, Península Valdés",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -42.57398,
+        -64.28046
+      ],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [
+          462,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-piramides-whales",
+            "phase": "quiet"
+          },
+          "caption": "it's a cliff made of shells, by a sea that's making some more. The seals lie on their backs. I think they're waiting for it",
+          "top_m": 32.3,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the cliffs' height and shape; the year"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-piramides-whales",
+            "phase": "salt"
+          },
+          "caption": "there's salt in the middle, where there was a lake, and it comes down here on a cart to get on a boat. It came out of the sea in the first place. It's just going home the long way",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerto_Pir%C3%A1mides (the salt from 1898, and the whales watched since the 1970s)",
+            "https://en.wikipedia.org/wiki/Pen%C3%ADnsula_Vald%C3%A9s_Railway (the salt train of 1901 to 1920)",
+            "Builder's estimates: the houses, the carts, the heaps and the jetty. The train came in 1901 and stopped in 1920"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-piramides-whales",
+            "phase": "village"
+          },
+          "caption": "the train's stopped. It only went for nineteen years. It's very quiet, and there's a whale standing on its head in the bay with its tail up, and it's been like that all morning, and the wind's pushing it along. It's sailing",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pen%C3%ADnsula_Vald%C3%A9s_Railway (the salt train of 1901 to 1920)",
+            "https://en.wikipedia.org/wiki/Puerto_Pir%C3%A1mides (the salt from 1898, and the whales watched since the 1970s)",
+            "Builder's estimates: the houses; how many whales there were, which was very few"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-piramides-whales",
+            "phase": "whales"
+          },
+          "caption": "there's a man who'll take you out to see them, in a boat. You don't go up to them. You stop, and then they come up to you. They've got the bigger eye",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerto_Pir%C3%A1mides (the salt from 1898, and the whales watched since the 1970s)",
+            "Builder's estimates: the boats and the houses; the year's within one or two"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puerto-piramides-whales",
+            "phase": "now"
+          },
+          "caption": "she's come here to have her baby, because it's flat. It drinks forty gallons a day. It's as big as the boat, and it's three weeks old, and it's trying to stand on its head",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerto_Pir%C3%A1mides (the salt from 1898, and the whales watched since the 1970s)",
+            "https://whc.unesco.org/en/list/937",
+            "Builder's estimates: each whale; how much it drinks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shiretoko-goko",
+      "outside_city": true,
+      "rank": 2332,
+      "group": "shiretoko-goko",
+      "name": "The Five Lakes, Shiretoko",
+      "category": "Natural landmarks",
+      "anchor": [
+        44.12406,
+        145.0775
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "shiretoko-goko",
+            "phase": "quiet"
+          },
+          "caption": "there are five lakes, and a bear for each, and some over. The name means the place where the earth sticks out. If you go any further you're in the sea",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shiretoko_National_Park (the farms, and people buying the land back from 1977)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: each tree, bear and lily; the year"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shiretoko-goko",
+            "phase": "farm"
+          },
+          "caption": "they've been told they can have this bit if they can get the trees off. There are a lot of trees. Under the trees it's all stones, and then it's winter",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shiretoko_National_Park (the farms, and people buying the land back from 1977)",
+            "Builder's estimates: the house, the field and the horse, and the year"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shiretoko-goko",
+            "phase": "left"
+          },
+          "caption": "they all gave up. It was too much winter. There's a kettle in the grass, and a bear's looking at it",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shiretoko_National_Park (the farms, and people buying the land back from 1977)",
+            "Builder's estimates: the year the last ones left, and the house; the kettle's my idea"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shiretoko-goko",
+            "phase": "trust"
+          },
+          "caption": "somebody was going to buy it and put houses on. So everybody else bought it, a bit each, as big as a room, and they didn't put anything on theirs except a tree",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shiretoko_National_Park (the farms, and people buying the land back from 1977)",
+            "Builder's estimates: each young tree, and who's planting"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shiretoko-goko",
+            "phase": "path"
+          },
+          "caption": "there's a path up on legs, with a wire along it that bites. It's so the bears can walk about and look at the people. The people can't get out",
+          "top_m": 20.0,
+          "sources": [
+            "https://www.goko.go.jp/english/elevated_wooden_path.html (the path on legs, 800 m, with a wire to keep the bears off)",
+            "https://whc.unesco.org/en/list/1193",
+            "Builder's estimates: the path's exact way, and its year; it came in pieces from about 2006"
+          ]
+        }
+      ]
     }
   ]
 }
