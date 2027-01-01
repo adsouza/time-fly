@@ -38,14 +38,13 @@ pub struct StarsPlugin;
 impl Plugin for StarsPlugin {
     #[tracing::instrument(name = "StarsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+        crate::scene::add_daylight_shader(&mut shaders);
         let stars = Shader::from_wesl(
             include_str!("../../../timefly/assets/shaders/stars.wesl"),
             "embedded://timefly/stars.wesl",
         );
-        let _ = app
-            .world_mut()
-            .resource_mut::<Assets<Shader>>()
-            .insert(STARS_SHADER.id(), stars);
+        let _ = shaders.insert(STARS_SHADER.id(), stars);
         timefly_materials::stars::register_star_material(app);
         add_star_systems(app);
     }

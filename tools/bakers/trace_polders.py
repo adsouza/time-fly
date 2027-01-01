@@ -29,7 +29,6 @@ the Markermeer from 2016: the hull of their land in that box, drawn REACH_M out.
 import io
 import math
 import os
-import pickle
 import sys
 from pathlib import Path
 
@@ -110,13 +109,15 @@ POLDERS = [
 @traced
 def cached(key, get):
     """`get()`, kept in $TRACE_CACHE (a directory) between runs when set."""
+    from timefly_bake.cache import load_cache, save_cache
+
     cache = os.environ.get("TRACE_CACHE")
-    path = cache and Path(cache) / f"{key}.pkl"
+    path = cache and Path(cache) / f"{key}.json"
     if path and path.exists():
-        return pickle.loads(path.read_bytes())
+        return load_cache(path)
     got = get()
     if path:
-        path.write_bytes(pickle.dumps(got))
+        save_cache(path, got)
     return got
 
 

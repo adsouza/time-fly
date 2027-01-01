@@ -31,7 +31,6 @@ lake k + 1 of the lake map, and its id is that number.
 
 import math
 import os
-import pickle
 import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -117,9 +116,11 @@ def _group_waters(fs, url, group, tree):
 @traced
 def waters(shapes, cache):
     """OSM's water areas that meet the outlines `shapes`, by id."""
-    path = cache and Path(cache) / f"lake-waters-{RELEASE}.pkl"
+    from timefly_bake.cache import load_cache, save_cache
+
+    path = cache and Path(cache) / f"lake-waters-{RELEASE}.json"
     if path and path.exists():
-        return pickle.loads(path.read_bytes())
+        return load_cache(path)
     import fsspec
     import pyarrow.parquet as pq
 
@@ -142,8 +143,7 @@ def waters(shapes, cache):
         found = pool.map(lambda g: _group_waters(fs, *g, tree), wanted)
         out = sorted({i: shape for rows in found for i, shape in rows}.items())
     if path:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(pickle.dumps(out))
+        save_cache(path, out)
     return out
 
 

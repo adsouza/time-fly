@@ -158,9 +158,13 @@ pub struct FineKey {
     pub spacing_bits: u64,
 }
 
-/// An era's fine heights, shared by its regions (the era pass carries one). Thread-safe; regions
-/// of another [`FineKey`] replace what it holds. A clone starts empty, and every cache equals
-/// every other: it holds nothing a region could not compute.
+/// Most lake fits kept in a [`FineCache`] (a few hundred KiB).
+const FINE_CACHE_LAKES: usize = 4096;
+
+/// An era's fine heights, shared by its regions (the era pass carries one). Thread-safe; entries
+/// are keyed by [`FineKey`] so regions with different keys do not wipe each other, while total
+/// memory stays bounded by [`FINE_CACHE_BLOCKS`] and [`FINE_CACHE_LAKES`]. A clone starts empty,
+/// and every cache equals every other: it holds nothing a region could not compute.
 #[derive(Default)]
 pub struct FineCache {
     state: Mutex<CacheState>,
@@ -168,11 +172,11 @@ pub struct FineCache {
 
 #[derive(Default)]
 struct CacheState {
-    key: Option<FineKey>,
-    blocks: HashMap<BlockId, Arc<[f32]>>,
-    order: VecDeque<BlockId>,
-    /// Each checked lake's fit ([`super::lakefit`]), by lake.
-    lakes: HashMap<u16, LakeFit>,
+    blocks: HashMap<(FineKey, BlockId), Arc<[f32]>>,
+    order: VecDeque<(FineKey, BlockId)>,
+    /// Each checked lake's fit ([`super::lakefit`]), by key and lake.
+    lakes: HashMap<(FineKey, u16), LakeFit>,
+    lake_order: VecDeque<(FineKey, u16)>,
 }
 
 impl FineCache {
@@ -182,35 +186,26 @@ impl FineCache {
     }
 
     fn get(&self, key: &FineKey, id: BlockId) -> Option<Arc<[f32]>> {
-        let state = self.lock();
-        (state.key.as_ref() == Some(key))
-            .then(|| state.blocks.get(&id).cloned())
-            .flatten()
-    }
-
-    /// The state, emptied first if it holds another key's.
-    fn lock_for(&self, key: FineKey) -> std::sync::MutexGuard<'_, CacheState> {
-        let mut state = self.lock();
-        if state.key != Some(key) {
-            *state = CacheState {
-                key: Some(key),
-                ..CacheState::default()
-            };
-        }
-        state
+        self.lock().blocks.get(&(*key, id)).cloned()
     }
 
     /// A lake's fit, if a region of `key` has checked it.
     pub(super) fn lake(&self, key: &FineKey, lake: u16) -> Option<LakeFit> {
-        let state = self.lock();
-        (state.key.as_ref() == Some(key))
-            .then(|| state.lakes.get(&lake).copied())
-            .flatten()
+        self.lock().lakes.get(&(*key, lake)).copied()
     }
 
     /// Keeps a lake's fit for the era's other regions of `key`.
     pub(super) fn put_lake(&self, key: FineKey, lake: u16, fit: LakeFit) {
-        self.lock_for(key).lakes.insert(lake, fit);
+        let mut state = self.lock();
+        let entry = (key, lake);
+        if state.lakes.insert(entry, fit).is_none() {
+            state.lake_order.push_back(entry);
+            while state.lake_order.len() > FINE_CACHE_LAKES {
+                if let Some(old) = state.lake_order.pop_front() {
+                    state.lakes.remove(&old);
+                }
+            }
+        }
     }
 
     /// Lake fits held.
@@ -219,9 +214,10 @@ impl FineCache {
     }
 
     fn put(&self, key: FineKey, id: BlockId, heights: Arc<[f32]>) {
-        let mut state = self.lock_for(key);
-        if state.blocks.insert(id, heights).is_none() {
-            state.order.push_back(id);
+        let mut state = self.lock();
+        let entry = (key, id);
+        if state.blocks.insert(entry, heights).is_none() {
+            state.order.push_back(entry);
             while state.order.len() > FINE_CACHE_BLOCKS {
                 if let Some(old) = state.order.pop_front() {
                     state.blocks.remove(&old);
@@ -485,7 +481,7 @@ mod tests {
     }
 
     #[test]
-    fn a_cache_keeps_one_key_and_drops_its_oldest_blocks() {
+    fn a_cache_isolates_keys_and_drops_its_oldest_blocks() {
         let cache = FineCache::default();
         let key = FineKey {
             snapshot_bits: 0,
@@ -493,22 +489,26 @@ mod tests {
             inner_res: 1025,
             spacing_bits: 1852f64.to_bits(),
         };
+        let other = FineKey { seed: 2, ..key };
         let id = |bc| BlockId {
             face: CubeFace::PosX,
             bc,
             br: 0,
         };
-        for bc in 0..=FINE_CACHE_BLOCKS as u32 {
-            cache.put(key, id(bc), Arc::from(vec![bc as f32]));
+        // Alternating keys coexist without wiping each other's blocks.
+        cache.put(key, id(7), Arc::from(vec![7.0]));
+        cache.put(other, id(7), Arc::from(vec![17.0]));
+        assert_eq!(cache.blocks(), 2);
+        assert_eq!(cache.get(&key, id(7)).as_deref(), Some(&[7.0][..]));
+        assert_eq!(cache.get(&other, id(7)).as_deref(), Some(&[17.0][..]));
+        // Filling past FINE_CACHE_BLOCKS drops oldest entries across keys.
+        for bc in 0..FINE_CACHE_BLOCKS as u32 {
+            cache.put(key, id(100 + bc), Arc::from(vec![bc as f32]));
         }
         assert_eq!(cache.blocks(), FINE_CACHE_BLOCKS);
-        assert!(cache.get(&key, id(0)).is_none());
-        assert_eq!(cache.get(&key, id(1)).as_deref(), Some(&[1.0][..]));
-        // Another key's region replaces it, and reads nothing of the old key's.
-        let other = FineKey { seed: 2, ..key };
-        assert!(cache.get(&other, id(1)).is_none());
-        cache.put(other, id(9), Arc::from(vec![9.0]));
-        assert_eq!(cache.blocks(), 1);
-        assert!(cache.get(&key, id(9)).is_none());
+        assert!(cache.get(&key, id(7)).is_none());
+        assert!(cache.get(&other, id(7)).is_none());
+        assert_eq!(cache.get(&key, id(100)).as_deref(), Some(&[0.0][..]));
+        assert!(cache.get(&other, id(100)).is_none());
     }
 }

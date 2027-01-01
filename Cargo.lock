@@ -6446,7 +6446,6 @@ dependencies = [
  "timefly_flow",
  "timefly_landmarks",
  "timefly_materials",
- "timefly_settlement_scene",
  "timefly_shell",
  "tracing",
  "ttf-parser",

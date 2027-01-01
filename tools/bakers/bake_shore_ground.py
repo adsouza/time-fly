@@ -31,7 +31,6 @@ shares of what is mapped; the rest of it is sand.
 """
 
 import os
-import pickle
 import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -91,7 +90,7 @@ def _open(key):
 
 @traced
 def fetch_file(job):
-    """One file's features of the wanted classes, `(id, class, surface, WKB)`, pickled."""
+    """One file's features of the wanted classes, `(id, class, surface, WKB)`, cached as tagged JSON."""
     import pyarrow as pa
     import pyarrow.compute as pc
 
@@ -114,26 +113,27 @@ def fetch_file(job):
                 if attempt == 3:
                     raise
                 f = _open(key)
-    with open(path + ".tmp", "wb") as out:
-        pickle.dump(rows, out)
-    os.rename(path + ".tmp", path)
+    from timefly_bake.cache import save_cache
+
+    save_cache(path, rows)
     return path
 
 
 @traced
 def features(cache, release=RELEASE, workers=8):
     """The polygons, kinds and weights of every wanted feature with an area."""
+    from timefly_bake.cache import load_cache
+
     os.makedirs(os.path.join(cache, "raw"), exist_ok=True)
     jobs = [
-        (key, os.path.join(cache, "raw", f"{key.split('/')[-1][:10]}.pkl"))
+        (key, os.path.join(cache, "raw", f"{key.split('/')[-1][:10]}.json"))
         for key in sorted(overture.keys(release, "base", "land"))
     ]
     with ProcessPoolExecutor(workers) as ex:
         paths = list(ex.map(fetch_file, jobs))
     polys, kinds, weights = [], [], []
     for path in paths:
-        with open(path, "rb") as f:
-            rows = [r for r in pickle.load(f) if r[1] in CLASSES]
+        rows = [r for r in load_cache(path) if r[1] in CLASSES]
         shapes = shapely.from_wkb([r[3] for r in rows])
         areal = np.isin(shapely.get_type_id(shapes), (3, 6))
         for i in np.flatnonzero(areal):

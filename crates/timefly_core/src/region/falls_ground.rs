@@ -19,8 +19,10 @@
 //! Each of its nodes has the share of the ground it takes in place of a water: all of it inland,
 //! none on the shore and the lakes, where the ground and the water stay the fields' own.
 
-use super::grid::NO_WATER_DROP_M;
-use super::grid_codec::{GridDecodeError, Reader, Writer};
+use super::codec_io::{GridDecodeError, Reader, Writer};
+
+/// How far below the ground the water level sits where there is no water (m).
+pub const NO_WATER_DROP_M: f64 = 64.0;
 
 /// What a land patch's row holds in place of its base (`FALLS_LAND_BASE_M` in terrain_cdlod.wesl).
 const LAND_BASE_M: f32 = -1.0e6;
