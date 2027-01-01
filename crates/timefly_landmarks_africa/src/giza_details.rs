@@ -5,16 +5,27 @@
 //! (`block()` or all-side `face()` quads) so interior watertightness probes see no backfaces.
 
 use super::{
-    ALABASTER, BEDROCK_FLOOR, BEDROCK_ROOF, BEDROCK_WALL, GOLD, GRANITE, GRANITE_DARK,
-    GRANITE_LIGHT, LIMESTONE_FLOOR, LIMESTONE_ROOF, LIMESTONE_WALL, MAMUN_FLOOR, MAMUN_STONE,
-    SHAFT_DARK, SLOPE, WOOD, Y_GROTTO, Y_KING, Y_QUEEN_FLOOR, Y_SUB_FLOOR, Y_WELL_BOT, Z_MAIN,
+    ALABASTER, BEDROCK_FLOOR, BEDROCK_ROOF, BEDROCK_WALL, BRONZE, CASING_DOOR, CORE_STONE, GOLD,
+    GRANITE, GRANITE_DARK, GRANITE_LIGHT, LIMESTONE, LIMESTONE_FLOOR, LIMESTONE_ROOF,
+    LIMESTONE_WALL, MAMUN_FLOOR, MAMUN_STONE, SHAFT_DARK, SLOPE, WOOD, Y_GROTTO, Y_JUNC,
+    Y_JUNC_LOW, Y_KING, Y_QUEEN, Y_QUEEN_FLOOR, Y_SUB_FLOOR, Y_WELL_BOT, Z_MAIN,
 };
+use crate::giza::Opening;
+use crate::mine::Hall;
 use crate::models::Model;
 use crate::parts::{block, face};
 use crate::prelude::*;
 use timefly_core::landmarks::params::monuments::KhufuInterior;
 
 const IRON: [u8; 3] = [64, 68, 74];
+const SOOT: [u8; 3] = [44, 38, 34];
+const FLAME_ANCIENT: [u8; 3] = [248, 198, 98];
+const FLAME_TORCH: [u8; 3] = [242, 148, 62];
+const LED_BODY: [u8; 3] = [48, 52, 58];
+const LED_GLOW: [u8; 3] = [246, 236, 212];
+const CONDUIT: [u8; 3] = [62, 66, 72];
+const STEEL: [u8; 3] = [110, 118, 126];
+const CONCRETE: [u8; 3] = [188, 184, 174];
 
 /// Draws a closed sloped box over `x ∈ [x0, x1]`, `z ∈ [z0, z1]`, between `fy(x) + up0` and
 /// `fy(x) + up1`, with all six faces oriented outward.
@@ -583,6 +594,614 @@ pub(super) fn grotto_and_well_details(m: &mut Model, interior: KhufuInterior) {
                 );
                 y += 0.9;
             }
+        }
+    }
+}
+
+/// Physical era-appropriate light fixture for one interior lamp, mounted tightly to the nearest
+/// side wall (or standing on the floor in wide flat royal chambers) with zero extra colliders.
+pub(super) fn lamp_fixture(m: &mut Model, interior: KhufuInterior, hall: &Hall, at: Vec3) {
+    let dx = hall.hi.x - hall.lo.x;
+    let dz = hall.hi.z - hall.lo.z;
+    let dy = hall.hi.y - hall.lo.y;
+    let y_floor = hall.floor(at.x);
+    let vertical_shaft = dy > 20.0;
+
+    if let Some(spot) = brazier_spot(interior, hall, at, y_floor, vertical_shaft) {
+        floor_brazier(m, spot);
+        return;
+    }
+
+    let mount_y = if vertical_shaft {
+        at.y
+    } else if hall.fall.abs() > 0.01 && dy > 5.0 {
+        // Grand Gallery: clear the 0.55 m ramp, 1.10 m inset stones, and 0.95 m handrail.
+        y_floor + 1.35
+    } else {
+        (y_floor + 1.35).min(at.y.max(y_floor + 0.9))
+    };
+
+    if dz > 2.5 * dx {
+        wall_fixture_x(m, interior, hall.hi.x, mount_y, at.z, y_floor);
+        return;
+    }
+    let z_wall = if vertical_shaft || at.z < 0.5 * (hall.lo.z + hall.hi.z) {
+        hall.lo.z
+    } else {
+        hall.hi.z
+    };
+    let inward = if z_wall == hall.lo.z {
+        1.0_f32
+    } else {
+        -1.0_f32
+    };
+    let near_niche = at.x.abs() < 1.0 && z_wall > 8.1 && (20.0..22.0).contains(&y_floor);
+    let x_safe = if near_niche { 1.35 } else { at.x };
+    wall_fixture_z(m, interior, x_safe, mount_y, z_wall, inward, y_floor);
+}
+
+fn brazier_spot(
+    interior: KhufuInterior,
+    hall: &Hall,
+    at: Vec3,
+    y_floor: f32,
+    vertical_shaft: bool,
+) -> Option<Vec3> {
+    let wide_chamber = hall.hi.x - hall.lo.x > 4.0 && hall.hi.z - hall.lo.z > 4.0;
+    if interior != KhufuInterior::Ancient || vertical_shaft || !wide_chamber || at.y <= 10.0 {
+        return None;
+    }
+    let (z_in, x_pos) = if at.z < 0.5 * (hall.lo.z + hall.hi.z) {
+        (hall.lo.z + 0.24, at.x)
+    } else {
+        let near_niche = at.x.abs() < 1.0 && hall.hi.z < 8.4 && y_floor < 30.0;
+        (hall.hi.z - 0.24, if near_niche { 1.3 } else { at.x })
+    };
+    Some(Vec3::new(x_pos, y_floor, z_in))
+}
+
+fn floor_brazier(m: &mut Model, base: Vec3) {
+    block(
+        m.part(LIMESTONE),
+        Vec3::new(base.x - 0.20, base.y, base.z - 0.20),
+        Vec3::new(base.x + 0.20, base.y + 0.22, base.z + 0.20),
+    );
+    let bronze = m.part(BRONZE);
+    block(
+        bronze,
+        Vec3::new(base.x - 0.06, base.y + 0.22, base.z - 0.06),
+        Vec3::new(base.x + 0.06, base.y + 0.88, base.z + 0.06),
+    );
+    block(
+        bronze,
+        Vec3::new(base.x - 0.16, base.y + 0.88, base.z - 0.16),
+        Vec3::new(base.x + 0.16, base.y + 1.02, base.z + 0.16),
+    );
+    block(
+        m.part(FLAME_ANCIENT),
+        Vec3::new(base.x - 0.06, base.y + 1.02, base.z - 0.06),
+        Vec3::new(base.x + 0.06, base.y + 1.18, base.z + 0.06),
+    );
+}
+
+fn wall_fixture_z(
+    m: &mut Model,
+    interior: KhufuInterior,
+    x: f32,
+    y: f32,
+    z_wall: f32,
+    inward: f32,
+    y_floor: f32,
+) {
+    let z_span = |a: f32, b: f32| {
+        let p0 = z_wall + inward * a;
+        let p1 = z_wall + inward * b;
+        (p0.min(p1), p0.max(p1))
+    };
+    match interior {
+        KhufuInterior::Ancient => {
+            let (za, zb) = z_span(0.0, 0.14);
+            block(
+                m.part(BRONZE),
+                Vec3::new(x - 0.08, y - 0.06, za),
+                Vec3::new(x + 0.08, y + 0.04, zb),
+            );
+            let (fa, fb) = z_span(0.05, 0.13);
+            block(
+                m.part(FLAME_ANCIENT),
+                Vec3::new(x - 0.04, y + 0.04, fa),
+                Vec3::new(x + 0.04, y + 0.16, fb),
+            );
+        }
+        KhufuInterior::Forced => {
+            let (za, zb) = z_span(0.0, 0.13);
+            block(
+                m.part(IRON),
+                Vec3::new(x - 0.05, y - 0.12, za),
+                Vec3::new(x + 0.05, y + 0.02, zb),
+            );
+            let (ta, tb) = z_span(0.06, 0.12);
+            block(
+                m.part(WOOD),
+                Vec3::new(x - 0.03, y - 0.08, ta),
+                Vec3::new(x + 0.03, y + 0.14, tb),
+            );
+            block(
+                m.part(FLAME_TORCH),
+                Vec3::new(x - 0.04, y + 0.14, ta),
+                Vec3::new(x + 0.04, y + 0.28, tb),
+            );
+            let (sa, sb) = z_span(0.0, 0.015);
+            block(
+                m.part(SOOT),
+                Vec3::new(x - 0.12, y + 0.22, sa),
+                Vec3::new(x + 0.12, y + 0.56, sb),
+            );
+        }
+        KhufuInterior::Modern => {
+            let (za, zb) = z_span(0.0, 0.06);
+            block(
+                m.part(LED_BODY),
+                Vec3::new(x - 0.28, y - 0.06, za),
+                Vec3::new(x + 0.28, y + 0.06, zb),
+            );
+            let (ga, gb) = z_span(0.04, 0.075);
+            block(
+                m.part(LED_GLOW),
+                Vec3::new(x - 0.24, y - 0.03, ga),
+                Vec3::new(x + 0.24, y + 0.03, gb),
+            );
+            let (ca, cb) = z_span(0.0, 0.03);
+            block(
+                m.part(CONDUIT),
+                Vec3::new(x - 0.45, y_floor + 0.06, ca),
+                Vec3::new(x + 0.45, y_floor + 0.10, cb),
+            );
+        }
+    }
+}
+
+fn wall_fixture_x(
+    m: &mut Model,
+    interior: KhufuInterior,
+    x_wall: f32,
+    y: f32,
+    z: f32,
+    y_floor: f32,
+) {
+    match interior {
+        KhufuInterior::Ancient => {
+            block(
+                m.part(BRONZE),
+                Vec3::new(x_wall - 0.14, y - 0.06, z - 0.08),
+                Vec3::new(x_wall, y + 0.04, z + 0.08),
+            );
+            block(
+                m.part(FLAME_ANCIENT),
+                Vec3::new(x_wall - 0.13, y + 0.04, z - 0.04),
+                Vec3::new(x_wall - 0.05, y + 0.16, z + 0.04),
+            );
+        }
+        KhufuInterior::Forced => {
+            block(
+                m.part(IRON),
+                Vec3::new(x_wall - 0.13, y - 0.12, z - 0.05),
+                Vec3::new(x_wall, y + 0.02, z + 0.05),
+            );
+            block(
+                m.part(WOOD),
+                Vec3::new(x_wall - 0.12, y - 0.08, z - 0.03),
+                Vec3::new(x_wall - 0.06, y + 0.14, z + 0.03),
+            );
+            block(
+                m.part(FLAME_TORCH),
+                Vec3::new(x_wall - 0.12, y + 0.14, z - 0.04),
+                Vec3::new(x_wall - 0.06, y + 0.28, z + 0.04),
+            );
+            block(
+                m.part(SOOT),
+                Vec3::new(x_wall - 0.015, y + 0.22, z - 0.12),
+                Vec3::new(x_wall, y + 0.56, z + 0.12),
+            );
+        }
+        KhufuInterior::Modern => {
+            block(
+                m.part(LED_BODY),
+                Vec3::new(x_wall - 0.06, y - 0.06, z - 0.28),
+                Vec3::new(x_wall, y + 0.06, z + 0.28),
+            );
+            block(
+                m.part(LED_GLOW),
+                Vec3::new(x_wall - 0.075, y - 0.03, z - 0.24),
+                Vec3::new(x_wall - 0.04, y + 0.03, z + 0.24),
+            );
+            block(
+                m.part(CONDUIT),
+                Vec3::new(x_wall - 0.03, y_floor + 0.06, z - 0.45),
+                Vec3::new(x_wall, y_floor + 0.10, z + 0.45),
+            );
+        }
+    }
+}
+
+/// Rough broken masonry rubble lining the outer floor edges of Al-Ma'mun's Tunnel (`Forced`).
+pub(super) fn mamun_rubble(m: &mut Model) {
+    let mut x = 72.5_f32;
+    let mut i = 0u32;
+    while x < 102.0 {
+        let side = if i % 2 == 0 { 1.0_f32 } else { -1.0_f32 };
+        let (za, zb) = if side > 0.0 {
+            (0.68, 0.96)
+        } else {
+            (-0.96, -0.68)
+        };
+        let h = 0.12 + (i % 3) as f32 * 0.07;
+        let col = if i % 2 == 0 { MAMUN_STONE } else { MAMUN_FLOOR };
+        block(
+            m.part(col),
+            Vec3::new(x, Y_JUNC, za),
+            Vec3::new(x + 0.55, Y_JUNC + h, zb),
+        );
+        x += 2.6;
+        i += 1;
+    }
+    for (za, zb, xa, xb, h) in [
+        (1.6, 2.2, 69.25, 69.52, 0.22),
+        (3.1, 3.8, 70.92, 71.18, 0.18),
+        (4.6, 5.2, 69.25, 69.50, 0.26),
+    ] {
+        block(
+            m.part(MAMUN_STONE),
+            Vec3::new(xa, Y_JUNC, za),
+            Vec3::new(xb, Y_JUNC + h, zb),
+        );
+    }
+}
+
+/// Expanded `Modern` wooden visitor walkways, cleats, handrails, and east-side Junction bridge.
+pub(super) fn modern_walkways(m: &mut Model, x_mamun_door: f32) {
+    mamun_walkway(m, x_mamun_door);
+    junction_bridge(m);
+    ascending_walkway(m);
+    horizontal_queen_walkway(m);
+}
+
+fn mamun_walkway(m: &mut Model, x_mamun_door: f32) {
+    let wb = m.part(WOOD);
+    // N–S leg along Al-Ma'mun's Tunnel.
+    block(
+        wb,
+        Vec3::new(69.6, Y_JUNC, -0.58),
+        Vec3::new(x_mamun_door - 0.1, Y_JUNC + 0.08, 0.58),
+    );
+    let mut x = 70.5_f32;
+    while x < x_mamun_door - 0.6 {
+        block(
+            wb,
+            Vec3::new(x - 0.05, Y_JUNC + 0.08, -0.54),
+            Vec3::new(x + 0.05, Y_JUNC + 0.11, 0.54),
+        );
+        x += 1.4;
+    }
+    for rz in [-0.62_f32, 0.62] {
+        wb.prism(
+            Vec3::new(71.0, Y_JUNC + 0.92, rz),
+            Vec3::new(x_mamun_door - 0.2, Y_JUNC + 0.92, rz),
+            0.03,
+        );
+        let mut px = 71.0_f32;
+        while px < x_mamun_door - 0.4 {
+            wb.prism(
+                Vec3::new(px, Y_JUNC, rz),
+                Vec3::new(px, Y_JUNC + 0.92, rz),
+                0.025,
+            );
+            px += 3.2;
+        }
+    }
+    // E–W turn connecting into the Junction room.
+    block(
+        wb,
+        Vec3::new(69.6, Y_JUNC, 0.58),
+        Vec3::new(70.8, Y_JUNC + 0.08, 6.22),
+    );
+    for rx in [69.56_f32, 70.84] {
+        wb.prism(
+            Vec3::new(rx, Y_JUNC + 0.92, 0.7),
+            Vec3::new(rx, Y_JUNC + 0.92, 6.18),
+            0.03,
+        );
+        for pz in [0.9_f32, 3.4, 5.9] {
+            wb.prism(
+                Vec3::new(rx, Y_JUNC, pz),
+                Vec3::new(rx, Y_JUNC + 0.92, pz),
+                0.025,
+            );
+        }
+    }
+}
+
+fn junction_bridge(m: &mut Model) {
+    // Slatted east-side footbridge keeping z <= 7.70 completely open over the dive drop at z = 7.3.
+    let wb = m.part(WOOD);
+    let mut x = 68.1_f32;
+    while x < 72.35 {
+        block(
+            wb,
+            Vec3::new(x, Y_JUNC - 0.12, 7.72),
+            Vec3::new((x + 0.28).min(72.45), Y_JUNC, 8.46),
+        );
+        x += 0.36;
+    }
+    for sz in [7.78_f32, 8.38] {
+        block(
+            wb,
+            Vec3::new(68.05, Y_JUNC - 0.22, sz - 0.05),
+            Vec3::new(72.45, Y_JUNC - 0.12, sz + 0.05),
+        );
+    }
+    for lx in [69.0_f32, 71.5] {
+        block(
+            wb,
+            Vec3::new(lx - 0.06, Y_JUNC_LOW, 7.74),
+            Vec3::new(lx + 0.06, Y_JUNC - 0.12, 7.86),
+        );
+    }
+    wb.prism(
+        Vec3::new(68.1, Y_JUNC + 0.92, 7.75),
+        Vec3::new(72.4, Y_JUNC + 0.92, 7.75),
+        0.03,
+    );
+    for px in [68.2_f32, 70.25, 72.3] {
+        wb.prism(
+            Vec3::new(px, Y_JUNC, 7.75),
+            Vec3::new(px, Y_JUNC + 0.92, 7.75),
+            0.025,
+        );
+    }
+}
+
+fn ascending_walkway(m: &mut Model) {
+    let wb = m.part(WOOD);
+    let fy = |x: f32| Y_QUEEN - SLOPE * (x - 40.0);
+    let at = |x: f32, up: f32, z: f32| Vec3::new(x, fy(x) + up, z);
+    sloped_box(wb, [40.0, 68.0], [6.82, 7.78], fy, [0.0, 0.08]);
+    for i in 0..30 {
+        let x = 40.45 + i as f32 * 0.9;
+        block(
+            wb,
+            Vec3::new(x - 0.05, fy(x) + 0.08, 6.86),
+            Vec3::new(x + 0.05, fy(x) + 0.12, 7.74),
+        );
+    }
+    for rz in [6.72_f32, 7.88] {
+        wb.prism(at(40.0, 0.92, rz), at(68.0, 0.92, rz), 0.03);
+        let mut px = 40.6_f32;
+        while px < 67.6 {
+            wb.prism(at(px, 0.0, rz), at(px, 0.92, rz), 0.025);
+            px += 3.5;
+        }
+    }
+}
+
+fn horizontal_queen_walkway(m: &mut Model) {
+    let wb = m.part(WOOD);
+    block(
+        wb,
+        Vec3::new(5.1, Y_QUEEN, 6.82),
+        Vec3::new(36.0, Y_QUEEN + 0.08, 7.78),
+    );
+    for rz in [6.72_f32, 7.88] {
+        wb.prism(
+            Vec3::new(5.2, Y_QUEEN + 0.88, rz),
+            Vec3::new(35.8, Y_QUEEN + 0.88, rz),
+            0.03,
+        );
+        let mut px = 5.6_f32;
+        while px < 35.5 {
+            wb.prism(
+                Vec3::new(px, Y_QUEEN, rz),
+                Vec3::new(px, Y_QUEEN + 0.88, rz),
+                0.025,
+            );
+            px += 3.8;
+        }
+    }
+    // Three stepped timber treads down into the Queen's Chamber floor level.
+    for (xa, xb, h) in [(4.25, 5.1, 0.44), (3.42, 4.25, 0.28), (2.6, 3.42, 0.12)] {
+        block(
+            wb,
+            Vec3::new(xa, Y_QUEEN_FLOOR, 6.82),
+            Vec3::new(xb, Y_QUEEN_FLOOR + h, 7.78),
+        );
+    }
+}
+
+/// Era-specific exterior portal framing around the Original and Al-Ma'mun entrances.
+pub(super) fn portal_era_framing(
+    m: &mut Model,
+    interior: KhufuInterior,
+    orig: bool,
+    colour: [u8; 3],
+    open: Opening,
+    x_door: f32,
+    face_at: &impl Fn(f32) -> f32,
+) {
+    let [z0, z1, y0, y1] = open;
+    let x_out_lo = face_at(y0) + 0.15;
+    let x_out_hi = face_at(y1) + 0.15;
+
+    if orig && interior == KhufuInterior::Ancient {
+        // Flush smooth Tura casing trim hinting at Strabo's concealed swivel-stone door.
+        let b = m.part(colour);
+        for z_range in [[z0 - 0.22, z0], [z1, z1 + 0.22]] {
+            block(
+                b,
+                Vec3::new(x_door - 0.1, y0 - 0.18, z_range[0]),
+                Vec3::new(x_out_hi - 0.08, y1 + 0.22, z_range[1]),
+            );
+        }
+        block(
+            b,
+            Vec3::new(x_door - 0.1, y1, z0 - 0.22),
+            Vec3::new(x_out_hi - 0.08, y1 + 0.22, z1 + 0.22),
+        );
+        let pivot = m.part(CASING_DOOR);
+        for zp in [z0 + 0.15, z1 - 0.15] {
+            block(
+                pivot,
+                Vec3::new(x_out_hi - 0.14, y1 - 0.02, zp - 0.07),
+                Vec3::new(x_out_hi - 0.04, y1 + 0.08, zp + 0.07),
+            );
+        }
+        return;
+    }
+
+    if !orig && interior == KhufuInterior::Forced {
+        breached_mamun_frame(m, open, x_door, face_at);
+        return;
+    }
+
+    let b = m.part(colour);
+    for z_range in [[z0 - 0.7, z0], [z1, z1 + 0.7]] {
+        block(
+            b,
+            Vec3::new(x_door - 0.3, y0 - 0.5, z_range[0]),
+            Vec3::new(x_out_hi, y1 + 0.9, z_range[1]),
+        );
+    }
+    block(
+        b,
+        Vec3::new(x_door - 0.3, y1, z0 - 0.7),
+        Vec3::new(x_out_hi, y1 + 0.9, z1 + 0.7),
+    );
+    block(
+        b,
+        Vec3::new(x_door - 0.3, y0 - 0.5, z0 - 0.7),
+        Vec3::new(x_out_lo, y0, z1 + 0.7),
+    );
+
+    if orig {
+        orig_chevron_gable(m, colour, open, x_door, face_at);
+    } else if interior == KhufuInterior::Modern {
+        modern_mamun_entry(m, open, x_out_lo);
+    }
+}
+
+fn orig_chevron_gable(
+    m: &mut Model,
+    colour: [u8; 3],
+    [z0, z1, _, y1]: Opening,
+    x_door: f32,
+    face_at: &impl Fn(f32) -> f32,
+) {
+    let z_mid = 0.5 * (z0 + z1);
+    for side in [-1.0_f32, 1.0] {
+        for layer in [0.0_f32, 1.1] {
+            let y_eave = y1 + 0.7 + layer;
+            let y_peak = y1 + 3.4 + layer;
+            let z_out = z_mid + side * 2.8;
+            let x_in = x_door - 0.4;
+            let x_front_eave = face_at(y_eave) + 0.35;
+            let x_front_peak = face_at(y_peak) + 0.35;
+            let b = m.part(if layer == 0.0 {
+                colour
+            } else {
+                [204, 186, 152]
+            });
+            face(
+                b,
+                &[
+                    Vec3::new(x_in, y_eave, z_out),
+                    Vec3::new(x_front_eave, y_eave, z_out),
+                    Vec3::new(x_front_peak, y_peak, z_mid),
+                    Vec3::new(x_in, y_peak, z_mid),
+                ],
+                Vec3::new(0.0, 1.0, side),
+            );
+            face(
+                b,
+                &[
+                    Vec3::new(x_front_eave, y_eave, z_out),
+                    Vec3::new(x_front_peak, y_peak, z_mid),
+                    Vec3::new(x_front_peak, y_peak + 0.95, z_mid),
+                    Vec3::new(x_front_eave, y_eave + 0.95, z_out),
+                ],
+                Vec3::X,
+            );
+            face(
+                b,
+                &[
+                    Vec3::new(x_in, y_eave + 0.95, z_out),
+                    Vec3::new(x_front_eave, y_eave + 0.95, z_out),
+                    Vec3::new(x_front_peak, y_peak + 0.95, z_mid),
+                    Vec3::new(x_in, y_peak + 0.95, z_mid),
+                ],
+                Vec3::new(0.0, 1.0, side),
+            );
+        }
+    }
+}
+
+fn breached_mamun_frame(
+    m: &mut Model,
+    [z0, z1, y0, y1]: Opening,
+    x_door: f32,
+    face_at: &impl Fn(f32) -> f32,
+) {
+    let chunks = [
+        (z0 - 0.85, z0 - 0.02, y0 - 0.4, y0 + 0.9, 0.38, CORE_STONE),
+        (z0 - 1.05, z0 - 0.02, y0 + 0.85, y1 + 0.1, 0.28, MAMUN_STONE),
+        (z0 - 0.72, z0 + 0.15, y1 + 0.02, y1 + 0.85, 0.42, CORE_STONE),
+        (z1 + 0.02, z1 + 0.92, y0 - 0.3, y0 + 1.2, 0.34, MAMUN_STONE),
+        (z1 + 0.02, z1 + 1.15, y0 + 1.1, y1 + 0.3, 0.44, CORE_STONE),
+        (z1 - 0.2, z1 + 0.78, y1 + 0.02, y1 + 0.95, 0.30, MAMUN_STONE),
+        (z0 - 0.1, z1 + 0.1, y1 + 0.02, y1 + 0.58, 0.26, CORE_STONE),
+        (z0 - 0.3, z1 + 0.3, y1 + 0.52, y1 + 1.15, 0.18, MAMUN_STONE),
+        (z0 - 0.6, z1 + 0.6, y0 - 0.52, y0 - 0.01, 0.24, CORE_STONE),
+    ];
+    for (za, zb, ya, yb, out, col) in chunks {
+        let x_out = face_at(0.5 * (ya + yb)) + out;
+        block(
+            m.part(col),
+            Vec3::new(x_door - 0.25, ya, za),
+            Vec3::new(x_out, yb, zb),
+        );
+    }
+}
+
+fn modern_mamun_entry(m: &mut Model, [z0, z1, y0, _]: Opening, x_out_lo: f32) {
+    // Concrete tourist entry steps strictly below y0 = Y_JUNC and flanking steel handrails.
+    let concrete = m.part(CONCRETE);
+    for (i, (depth, h)) in [(0.75_f32, 0.26_f32), (1.45, 0.52), (2.2, 0.78)]
+        .into_iter()
+        .enumerate()
+    {
+        let xa = x_out_lo + i as f32 * 0.72;
+        block(
+            concrete,
+            Vec3::new(xa, y0 - h, z0 - 0.55),
+            Vec3::new(x_out_lo + depth, y0 - (h - 0.26), z1 + 0.55),
+        );
+    }
+    let steel = m.part(STEEL);
+    for rz in [z0 - 0.35, z1 + 0.35] {
+        for h_rail in [0.52_f32, 0.96] {
+            steel.prism(
+                Vec3::new(x_out_lo + 0.05, y0 + h_rail, rz),
+                Vec3::new(x_out_lo + 2.45, y0 - 0.55 + h_rail, rz),
+                0.03,
+            );
+        }
+        for i in 0..3 {
+            let t = i as f32 / 2.0;
+            let px = x_out_lo + 0.1 + t * 2.3;
+            let py = y0 - t * 0.55;
+            steel.prism(
+                Vec3::new(px, py - 0.1, rz),
+                Vec3::new(px, py + 0.96, rz),
+                0.03,
+            );
         }
     }
 }

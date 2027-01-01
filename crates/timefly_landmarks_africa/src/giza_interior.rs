@@ -72,6 +72,7 @@ const GRANITE_DARK: [u8; 3] = [108, 66, 58];
 const GRANITE_FLOOR: [u8; 3] = [118, 74, 64];
 const SHAFT_DARK: [u8; 3] = [28, 22, 18];
 const WOOD: [u8; 3] = [128, 88, 52];
+const BRONZE: [u8; 3] = [132, 98, 56];
 const GOLD: [u8; 3] = [212, 172, 72];
 const ALABASTER: [u8; 3] = [228, 218, 194];
 const CASING_DOOR: [u8; 3] = [208, 194, 164];
@@ -806,6 +807,11 @@ fn build_upper_visuals(
     if mamun {
         plugging_blocks(m);
     }
+    if interior == KhufuInterior::Forced {
+        details::mamun_rubble(m);
+    } else if interior == KhufuInterior::Modern {
+        details::modern_walkways(m, x_mamun_door);
+    }
 }
 
 /// Builds the full enterable interior and exterior portal surrounds into `m`.
@@ -825,7 +831,7 @@ pub(crate) fn build(
     let mamun = has_mamun(interior);
     let halls = build_halls(x_orig_door, x_mamun_door);
 
-    // 1. Exterior sunlit portal surrounds, gable chevrons, collar colliders, and doors.
+    // 1. Exterior sunlit portal surrounds, era framing, collar colliders, and doors.
     let orig_door = Door {
         at: Vec2::new(x_orig_door, Z_MAIN),
         inward: Vec2::NEG_X,
@@ -839,6 +845,7 @@ pub(crate) fn build(
     };
     portal_surround(
         m,
+        interior,
         ext_finish,
         ext_colour,
         ORIG_OPEN,
@@ -859,6 +866,7 @@ pub(crate) fn build(
         };
         portal_surround(
             m,
+            interior,
             ext_finish,
             ext_colour,
             MAMUN_OPEN,
@@ -937,16 +945,18 @@ impl ToRoom for Hall {
     }
 }
 
-/// Draws a sunlit exterior portal surround, jamb/lintel/sill collar colliders, and optionally the
-/// double chevron limestone gable of the Original Entrance.
+/// Draws a sunlit exterior portal surround, era-specific framing, and jamb/lintel/sill collar
+/// colliders.
+#[allow(clippy::too_many_arguments)]
 fn portal_surround(
     m: &mut Model,
+    interior: KhufuInterior,
     ext_finish: Finish,
     colour: [u8; 3],
     open: Opening,
     x_door: f32,
     face_at: &impl Fn(f32) -> f32,
-    chevron: bool,
+    orig: bool,
 ) {
     let [z0, z1, y0, y1] = open;
     let x_out_lo = face_at(y0) + 0.15;
@@ -987,71 +997,8 @@ fn portal_surround(
             out,
         );
     }
-    // Outer stone framing cheeks.
-    for z_range in [[z0 - 0.7, z0], [z1, z1 + 0.7]] {
-        block(
-            b,
-            Vec3::new(x_door - 0.3, y0 - 0.5, z_range[0]),
-            Vec3::new(x_out_hi, y1 + 0.9, z_range[1]),
-        );
-    }
-    block(
-        b,
-        Vec3::new(x_door - 0.3, y1, z0 - 0.7),
-        Vec3::new(x_out_hi, y1 + 0.9, z1 + 0.7),
-    );
-    block(
-        b,
-        Vec3::new(x_door - 0.3, y0 - 0.5, z0 - 0.7),
-        Vec3::new(x_out_lo, y0, z1 + 0.7),
-    );
 
-    if chevron {
-        // Double chevron gable slabs leaning over the Original Entrance.
-        let z_mid = 0.5 * (z0 + z1);
-        for side in [-1.0_f32, 1.0] {
-            for layer in [0.0_f32, 1.1] {
-                let y_eave = y1 + 0.7 + layer;
-                let y_peak = y1 + 3.4 + layer;
-                let z_out = z_mid + side * 2.8;
-                let x_in = x_door - 0.4;
-                let x_front_eave = face_at(y_eave) + 0.35;
-                let x_front_peak = face_at(y_peak) + 0.35;
-                let b = m.part(if layer == 0.0 {
-                    colour
-                } else {
-                    [204, 186, 152]
-                });
-                let q = [
-                    Vec3::new(x_in, y_eave, z_out),
-                    Vec3::new(x_front_eave, y_eave, z_out),
-                    Vec3::new(x_front_peak, y_peak, z_mid),
-                    Vec3::new(x_in, y_peak, z_mid),
-                ];
-                face(b, &q, Vec3::new(0.0, 1.0, side));
-                face(
-                    b,
-                    &[
-                        Vec3::new(x_front_eave, y_eave, z_out),
-                        Vec3::new(x_front_peak, y_peak, z_mid),
-                        Vec3::new(x_front_peak, y_peak + 0.95, z_mid),
-                        Vec3::new(x_front_eave, y_eave + 0.95, z_out),
-                    ],
-                    Vec3::X,
-                );
-                face(
-                    b,
-                    &[
-                        Vec3::new(x_in, y_eave + 0.95, z_out),
-                        Vec3::new(x_front_eave, y_eave + 0.95, z_out),
-                        Vec3::new(x_front_peak, y_peak + 0.95, z_mid),
-                        Vec3::new(x_in, y_peak + 0.95, z_mid),
-                    ],
-                    Vec3::new(0.0, 1.0, side),
-                );
-            }
-        }
-    }
+    details::portal_era_framing(m, interior, orig, colour, open, x_door, face_at);
 
     // Explicit solid doorway collar colliders (jambs, lintel, sill) strictly around the clear gap.
     m.collide(
@@ -1488,6 +1435,7 @@ fn add_lamps(m: &mut Model, interior: KhufuInterior, h: &KhufuHalls, mamun: bool
                 Vec3::new(hall.hi.x + 0.3, high + 0.3, hall.hi.z + 0.3),
             ],
         );
+        details::lamp_fixture(m, interior, hall, at);
     };
 
     // Original vestibule & upper descending passage.
