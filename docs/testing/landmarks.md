@@ -1538,6 +1538,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2637 | The Three Temples of Sbeitla, 35.24047, 9.11947 | From 150 CE: three temples in a row behind a wall with a gate. From 647 CE: three stumps and fallen stones. From 1915: the temples again, with no roofs. |
 | 2638 | The Works at Mantasoa, -19.0125, 47.83204 | From 1841: three long sheds round a stone furnace with a smoking chimney. From 1857: the sheds broken, and no smoke. |
 | 2639 | The Church at Ambodifotatra, -17.00589, 49.84914 | From 1857: a pale church with a brown roof by the sea, and an iron altar on a cart. From 2023: a red roof and a path. |
+| 2640 | Nosy Lonjo, -12.30269, 49.31922 | From 3000 BCE: a steep pale hill in the sea with fat trees and bats. From 1850: boats at the shore, and people up its side. From 2018: people in the water off a beach. |
+| 2641 | Nosy Iranja, -13.6, 47.8203 | From 2000 BCE: two green islands joined by a strip of sand, with turtles. From 1909: a black and white lighthouse, three houses and boats. |
+| 2642 | The Black Indri of Anjanaharibe, -14.735, 49.49 | From 8000 BCE: a wood with black lemurs in one tree and white ones in another. From 1909: two people by a small tree with red flowers. From 1994: five people round it. |
+| 2643 | A Mahafaly Tomb, -24.72, 44.7 | From 1890: a square of stones with carved posts and horns on top, and people. From 1980: the posts painted, with an aeroplane on one. |
+| 2644 | The Queen's Palace, Antananarivo, -18.92367, 47.5321 | From 1840: a tall wooden house with balconies on a hill. From 1873: the house in stone, with four towers. From 1996: the walls only, with the sky through them. From 2026: a blue roof on again. |
+| 2645 | The Ditches of Bigo, 0.1532, 31.2612 | From 1400: red ditches and banks in rings, with huts. From 1800: the same worn and green, with cattle. From 1957: a trench in a mound, and tents. |
+| 2646 | The Two Heaps of Ntusi, 0.0505, 31.2165 | From 1100: two brown heaps, three round pools and many cattle. From 1600: green heaps, and the pools nearly dry. |
+| 2647 | The Salt Gardens of Kibiro, 1.6765, 31.2561 | From 1300: pale and brown squares under a red cliff, two smoking sheds and huts. From 1989: a square hole with people round it. From 2025: some tin roofs. |
+| 2648 | The Nyero Rocks, 1.471528, 33.846222 | From 1000 BCE: a huge stone on a wall with red circles, and someone on a ladder. From 1900: more circles, and people with pots. From 1997: a board, and visitors. |
+| 2649 | Kitum Cave, Mount Elgon, 1.031, 34.756 | From 20000 BCE: a shallow hollow in a cliff, with elephants. From 1000 BCE: a wide cave with huts and cattle. From 1987: elephants in the cave, and people watching. |
+| 2650 | Garama Cave, Mgahinga, -1.3573, 29.63152 | From 1700: a low cave under a volcano, leaf huts and bamboo. From 1960: fields up to the cave. From 1991: bamboo again, with gold monkeys. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

@@ -5913,6 +5913,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1857, which end the door's at, the brown roof and the cart; at 2023, the path, and the palms; what the pirates did on Sundays, which was before there was a church at all.
 
+### Nosy Lonjo (rank 2640)
+
+* Guesses and notes: at 3000 BCE, the year, how many trees and bats, and the size; the real one's twice as high and the beach is further off; at 1850, the boats and how many people; that it moved; the year is about right; at 2018, who's there and what they've brought.
+
+### Nosy Iranja (rank 2641)
+
+* Guesses and notes: at 2000 BCE, how many, and that you can see them by day; the sand's really two kilometres long; the year; at 1909, the houses and the boats; what the turtles decided.
+
+### The Black Indri of Anjanaharibe (rank 2642)
+
+* Guesses and notes: at 8000 BCE, this tree and this stream; what the white ones do about it; the year; at 1909, the tree's place and its size, and how many came; at 1994, how many people; that they stood round it.
+
+### A Mahafaly Tomb (rank 2643)
+
+* Guesses and notes: at 1890, it's one of many, and not any one family's; the place, the number of posts and horns, and the year; at 1980, it's one of many; the colours, and which post has what; the year.
+
+### The Queen's Palace, Antananarivo (rank 2644)
+
+* Guesses and notes: at 1840, the railings, the windows and the houses round it; at 1873, the tops of the towers and the houses round it; it was begun in 1867 and the year it was done is about right; at 1996, what was lying inside, and the rope; at 2026, the houses round it.
+
+### The Ditches of Bigo (rank 2645)
+
+* Guesses and notes: at 1400, the houses and the people; the real rings are spread over three hundred hectares, so these are very much smaller; the year is about right; at 1800, how many cows, and how worn the banks were; the fingers are a story told about it; the year; at 1957, where the trench was, and the tents.
+
+### The Two Heaps of Ntusi (rank 2646)
+
+* Guesses and notes: at 1100, the houses, the water in the basins and how many cows; which heap's on which side; the year is about right; at 1600, what the cows are doing here; the year.
+
+### The Salt Gardens of Kibiro (rank 2647)
+
+* Guesses and notes: at 1300, the squares' sizes and how many, and the houses; the year is about right; at 1989, where the hole was and its size; at 2025, the tin roofs and the boats.
+
+### The Nyero Rocks (rank 2648)
+
+* Guesses and notes: at 1000 BCE, which were first, and the ladder; the year, which might be a good deal out; the rocks round about; at 1900, what's been left, and how many people; the year; at 1997, the board, and what he says.
+
+### Kitum Cave, Mount Elgon (rank 2649)
+
+* Guesses and notes: at 20000 BCE, when they began, and how big it was then; the mouth's shape; nobody was there; at 1000 BCE, that it was this cave, and the huts inside; the year is about right; at 1987, that you can see them by day; the tails; the cave only goes in a little way here; the year is about right.
+
+### Garama Cave, Mgahinga (rank 2650)
+
+* Guesses and notes: at 1700, the leaf houses and the fire; the mountain's much bigger and further off; the year; at 1960, which fields, and what was in them; the year; at 1991, how quickly the trees came back, and which monkeys are here; the singing for visitors began some years later.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

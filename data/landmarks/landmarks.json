@@ -257697,6 +257697,817 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nosy-lonjo",
+      "outside_city": true,
+      "rank": 2640,
+      "group": "nosy-lonjo",
+      "name": "Nosy Lonjo",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.30269,
+        49.31922
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          246,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nosy-lonjo",
+            "phase": "quiet"
+          },
+          "caption": "it's a hill that's gone for a paddle. There are bats with faces like little dogs, and they sleep upside down in the fat trees. Nobody's told them it's anybody's",
+          "top_m": 68.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6304/ (the height, the baobabs, the bats, who rests there, and walking backwards)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how many trees and bats, and the size; the real one's twice as high and the beach is further off"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nosy-lonjo",
+            "phase": "hiding"
+          },
+          "caption": "there were soldiers after them, and they ran up the hill, and there wasn't any more hill to run up. So they said please. And the hill let go of the land and went out into the water with them on it. That's what people say, and there it is",
+          "top_m": 68.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6304/ (the height, the baobabs, the bats, who rests there, and walking backwards)",
+            "https://fr.allafrica.com/stories/202511050497.html (the story of the hill that came loose)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the boats and how many people; that it moved; the year is about right"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nosy-lonjo",
+            "phase": "today"
+          },
+          "caption": "some people's grandads are on that island, a long way back. When you've finished saying hello, you walk away backwards, in the sea, till it's halfway up your legs. You don't turn your back on them. Nobody lands",
+          "top_m": 68.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6304/ (the height, the baobabs, the bats, who rests there, and walking backwards)",
+            "https://fr.allafrica.com/stories/202511050497.html (the story of the hill that came loose)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: who's there and what they've brought"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nosy-iranja",
+      "outside_city": true,
+      "rank": 2641,
+      "group": "nosy-iranja",
+      "name": "Nosy Iranja",
+      "category": "Natural landmarks",
+      "anchor": [
+        -13.6,
+        47.8203
+      ],
+      "yaw_deg": 150,
+      "footprint": {
+        "rect": [
+          250,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nosy-iranja",
+            "phase": "turtles"
+          },
+          "caption": "the big island and the small island hold hands, but only when the tide's out. The turtles have come to leave their eggs. They do it at night, and they cry a bit, and then they go, and they don't look round",
+          "top_m": 28.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6306/ (the islands and their turtles)",
+            "https://ecofinagency.com/news-tourism/1204-54597-nosy-iranja-a-ribbon-of-sand-between-two-worlds-off-the-coast-of-madagascar (the sand between the two)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many, and that you can see them by day; the sand's really two kilometres long; the year"
+          ]
+        },
+        {
+          "from": 1909,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nosy-iranja",
+            "phase": "light"
+          },
+          "caption": "it's got a lighthouse, and it's wearing black at the top and white at the bottom. It's for boats. The turtles have seen it and they've decided to come in round the other side",
+          "top_m": 39.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6306/ (the islands and their turtles)",
+            "https://ibiblio.org/lighthouse/mdgn.htm (the lighthouse: 1909, twenty metres, black over white)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the houses and the boats; what the turtles decided"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anjanaharibe",
+      "outside_city": true,
+      "rank": 2642,
+      "group": "anjanaharibe",
+      "name": "The Black Indri of Anjanaharibe",
+      "category": "Natural landmarks",
+      "anchor": [
+        -14.735,
+        49.49
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          214,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "anjanaharibe",
+            "phase": "song"
+          },
+          "caption": "there's a family in black, in the big tree, and they're singing. Everybody sings, mum and dad and the small one, and somebody on another hill sings back. The white ones next door don't sing. They've got their fingers in their ears",
+          "top_m": 52.7,
+          "sources": [
+            "https://anjanaharibe.marojejy.com/about/ (the black indri, the white sifaka, and the tree: 1909, 1994, 1997)",
+            "Builder's estimates: this tree and this stream; what the white ones do about it; the year"
+          ]
+        },
+        {
+          "from": 1909,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anjanaharibe",
+            "phase": "leaf"
+          },
+          "caption": "a man's picked a bit of that tree with the red flowers and taken it home. It's in a drawer. He hasn't said where he got it",
+          "top_m": 52.7,
+          "sources": [
+            "https://anjanaharibe.marojejy.com/about/ (the black indri, the white sifaka, and the tree: 1909, 1994, 1997)",
+            "Builder's estimates: the tree's place and its size, and how many came"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anjanaharibe",
+            "phase": "found"
+          },
+          "caption": "there's a tree that's been here since the dinosaurs, and it got lost for eighty-five years. It hadn't gone anywhere. They were all standing round it, and it took them three more years to say hello",
+          "top_m": 52.7,
+          "sources": [
+            "https://anjanaharibe.marojejy.com/about/ (the black indri, the white sifaka, and the tree: 1909, 1994, 1997)",
+            "Builder's estimates: how many people; that they stood round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mahafaly-tomb",
+      "outside_city": true,
+      "rank": 2643,
+      "group": "mahafaly-tomb",
+      "name": "A Mahafaly Tomb",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -24.72,
+        44.7
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          170,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mahafaly-tomb",
+            "phase": "new"
+          },
+          "caption": "somebody's died who had a lot of cows. It's taken them more than a year. It's all stones, and then the posts, and then the horns from everybody's dinner, and now he's not a person who's died, he's a grandfather for good",
+          "top_m": 9.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/949/ (the tombs' size, the standing stones, the octopus trees and the posts)",
+            "https://en.wikipedia.org/wiki/Mahafaly (the year it takes, and the cattle)",
+            "Builder's estimates: it's one of many, and not any one family's; the place, the number of posts and horns, and the year"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mahafaly-tomb",
+            "phase": "later"
+          },
+          "caption": "there's a new man who carves, and he paints them as well. You can have a cow on top, or a bird, or if you always wanted to go on an aeroplane you can have that. They look east. It's the good way",
+          "top_m": 9.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/949/ (the tombs' size, the standing stones, the octopus trees and the posts)",
+            "https://magnin-a.com/en/artists/64-efiaimbelo/biography (the carver Efiaimbelo, his colours and his aeroplanes)",
+            "Builder's estimates: it's one of many; the colours, and which post has what; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manjakamiadana",
+      "outside_city": true,
+      "rank": 2644,
+      "group": "manjakamiadana",
+      "name": "The Queen's Palace, Antananarivo",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -18.92367,
+        47.5321
+      ],
+      "yaw_deg": 24,
+      "footprint": {
+        "rect": [
+          230,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1840,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manjakamiadana",
+            "phase": "wood"
+          },
+          "caption": "it's as high as a house can be if it's wood. There's one post in the middle that holds it all up, and everybody says it's one tree. It was lots of bits, really, very well joined. They didn't find out for a hundred and fifty years",
+          "top_m": 62.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rova_of_Antananarivo (the wooden house, the middle post, the stone coat, the fire and the slate roof)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the railings, the windows and the houses round it"
+          ]
+        },
+        {
+          "from": 1873,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manjakamiadana",
+            "phase": "stone"
+          },
+          "caption": "the next queen wanted a stone one. They didn't take the old one down. They've buttoned a stone coat on it, with a tower at each corner, and the wooden house is still inside, in the dark",
+          "top_m": 62.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rova_of_Antananarivo (the wooden house, the middle post, the stone coat, the fire and the slate roof)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the tops of the towers and the houses round it; it was begun in 1867 and the year it was done is about right"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "manjakamiadana",
+            "phase": "shell"
+          },
+          "caption": "there was a fire, in one night. The coat's still standing up, and there's nobody in it. You can see the sky through the windows. People come and look and they don't say much",
+          "top_m": 55.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rova_of_Antananarivo (the wooden house, the middle post, the stone coat, the fire and the slate roof)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what was lying inside, and the rope"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "manjakamiadana",
+            "phase": "roof"
+          },
+          "caption": "they've put the roof back. It took thirty years. It's blue, and it's come all the way from France, and it's concrete underneath, so it can't ever do that again",
+          "top_m": 62.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rova_of_Antananarivo (the wooden house, the middle post, the stone coat, the fire and the slate roof)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the houses round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bigo-ditches",
+      "outside_city": true,
+      "rank": 2645,
+      "group": "bigo-ditches",
+      "name": "The Ditches of Bigo",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        0.1532,
+        31.2612
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bigo-ditches",
+            "phase": "dug"
+          },
+          "caption": "it's ditches, and they go all the way round, and then there's some more, inside. It's for cows, or it's for a king. It might've been a king who was worried about his cows",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bigo_bya_Mugenyi (the ditches, the four rings, the three heaps, the dates and the digs)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the houses and the people; the real rings are spread over three hundred hectares, so these are very much smaller; the year is about right"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bigo-ditches",
+            "phase": "grazing"
+          },
+          "caption": "the cows have got it. They go down one side and up the other. People say it was dug by somebody with enormous fingers, who just went like that in the mud",
+          "top_m": 10.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bigo_bya_Mugenyi (the ditches, the four rings, the three heaps, the dates and the digs)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many cows, and how worn the banks were; the fingers are a story told about it; the year"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bigo-ditches",
+            "phase": "dig"
+          },
+          "caption": "some people have come and dug a ditch in it, to find out who dug the ditch. They found a lot of broken pots. Nobody'd written on any",
+          "top_m": 10.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bigo_bya_Mugenyi (the ditches, the four rings, the three heaps, the dates and the digs)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where the trench was, and the tents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ntusi-mounds",
+      "outside_city": true,
+      "rank": 2646,
+      "group": "ntusi-mounds",
+      "name": "The Two Heaps of Ntusi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        0.0505,
+        31.2165
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ntusi-mounds",
+            "phase": "busy"
+          },
+          "caption": "that heap's the man and that one's the lady. They're both rubbish. I mean they're made of it, it's three hundred years of everybody's tea. And those are baths for the cows, because there's more cows than river",
+          "top_m": 9.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ntusi (the two heaps and their names, the basins, and what was in the rubbish)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the houses, the water in the basins and how many cows; which heap's on which side; the year is about right"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ntusi-mounds",
+            "phase": "empty"
+          },
+          "caption": "everybody's gone. They didn't say. The heaps have got grass on now, so they look like hills, and there's a bead in there from the sea, and the sea's a thousand kilometres away",
+          "top_m": 9.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ntusi (the two heaps and their names, the basins, and what was in the rubbish)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what the cows are doing here; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kibiro-salt",
+      "outside_city": true,
+      "rank": 2647,
+      "group": "kibiro-salt",
+      "name": "The Salt Gardens of Kibiro",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        1.6765,
+        31.2561
+      ],
+      "yaw_deg": 240,
+      "footprint": {
+        "rect": [
+          218,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kibiro-salt",
+            "phase": "first"
+          },
+          "caption": "they're gardens, and if anything comes up they pull it out. It's salt they're growing. The hot water comes down and the sun has the water and the lady has the salt. It was her mum's square",
+          "top_m": 45.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kibiro (how the salt's made, and the digs of 1989)",
+            "https://www.tourism.go.ug/single-post/kibiro-s-thousand-year-salt-secret-what-the-ministry-of-tourism-is-tabling-before-unesco (gardens that go from mother to daughter)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the squares' sizes and how many, and the houses; the year is about right"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kibiro-salt",
+            "phase": "hole"
+          },
+          "caption": "they've dug a hole to see how long it's been going on. It went down and down, and it was salt fires all the way, seven hundred years of them. The ladies looked in. They'd have told them, if they'd asked",
+          "top_m": 45.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kibiro (how the salt's made, and the digs of 1989)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where the hole was and its size"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kibiro-salt",
+            "phase": "now"
+          },
+          "caption": "it's the same earth. They wash it and put it back and tomorrow it's salty again. Only the ladies do it. The men do fish",
+          "top_m": 45.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kibiro (how the salt's made, and the digs of 1989)",
+            "https://www.tourism.go.ug/single-post/kibiro-s-thousand-year-salt-secret-what-the-ministry-of-tourism-is-tabling-before-unesco (gardens that go from mother to daughter)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tin roofs and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyero-rocks",
+      "outside_city": true,
+      "rank": 2648,
+      "group": "nyero-rocks",
+      "name": "The Nyero Rocks",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        1.471528,
+        33.846222
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          76,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nyero-rocks",
+            "phase": "paint"
+          },
+          "caption": "somebody's drawing circles, and then a circle round that, and then another one. It's what you do when you're on the telephone. There's a stone on top as heavy as a whole town and they've put their picture under it",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nyero_rock_paintings (the wall, the stone on top, the circles and the gifts)",
+            "https://whc.unesco.org/en/tentativelists/6738 (how old, and that people still come)",
+            "Builder's estimates: which were first, and the ladder; the year, which might be a good deal out; the rocks round about"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyero-rocks",
+            "phase": "gifts"
+          },
+          "caption": "the people who did them went, and didn't say what they were. So everybody's polite, in case. If you'd like some rain, or a baby, you leave something here, and you ask the circles",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nyero_rock_paintings (the wall, the stone on top, the circles and the gifts)",
+            "https://whc.unesco.org/en/tentativelists/6738 (how old, and that people still come)",
+            "Builder's estimates: what's been left, and how many people; the year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyero-rocks",
+            "phase": "now"
+          },
+          "caption": "there's a ticket, and a man who tells you. He says it might be the sun, and it might be water, and that might be a boat. Then he says nobody knows. He's very good",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nyero_rock_paintings (the wall, the stone on top, the circles and the gifts)",
+            "https://whc.unesco.org/en/tentativelists/6738 (how old, and that people still come)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the board, and what he says"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitum-cave",
+      "outside_city": true,
+      "rank": 2649,
+      "group": "kitum-cave",
+      "name": "Kitum Cave, Mount Elgon",
+      "category": "Natural landmarks",
+      "anchor": [
+        1.031,
+        34.756
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          116,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -20000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kitum-cave",
+            "phase": "lick"
+          },
+          "caption": "there's salt in the wall, and an elephant's found out. She's broken a bit off with her tooth. It isn't a cave yet. It's only the first mouthful",
+          "top_m": 34.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kitum_Cave (the elephants, the salt and how deep)",
+            "https://whc.unesco.org/en/tentativelists/6734 (the mountain, and people in the caves three thousand years ago)",
+            "https://amusingplanet.com/2018/11/the-salt-mining-elephants-of-mount-elgon.html (how much they dig, and how many there were and are)",
+            "Builder's estimates: when they began, and how big it was then; the mouth's shape; nobody was there"
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kitum-cave",
+            "phase": "people"
+          },
+          "caption": "some people have moved in, with their cows. It's dry and it's got a good door. They must've wondered who made it, and then it got dark, and they heard her coming",
+          "top_m": 34.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kitum_Cave (the elephants, the salt and how deep)",
+            "https://whc.unesco.org/en/tentativelists/6734 (the mountain, and people in the caves three thousand years ago)",
+            "Builder's estimates: that it was this cave, and the huts inside; the year is about right"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kitum-cave",
+            "phase": "big"
+          },
+          "caption": "it goes in two hundred metres now, and it was all eaten. They come at night, holding on to the wall with their noses, and there isn't any light, and the babies hold tails. There used to be twelve hundred. There's under a hundred",
+          "top_m": 34.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kitum_Cave (the elephants, the salt and how deep)",
+            "https://whc.unesco.org/en/tentativelists/6734 (the mountain, and people in the caves three thousand years ago)",
+            "https://amusingplanet.com/2018/11/the-salt-mining-elephants-of-mount-elgon.html (how much they dig, and how many there were and are)",
+            "Builder's estimates: that you can see them by day; the tails; the cave only goes in a little way here; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garama-cave",
+      "outside_city": true,
+      "rank": 2650,
+      "group": "garama-cave",
+      "name": "Garama Cave, Mgahinga",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -1.3573,
+        29.63152
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          88,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "garama-cave",
+            "phase": "home"
+          },
+          "caption": "the mountain was sick once, and it ran down here, and the inside ran out and left its sleeve. The Batwa live in the wood, and the sleeve's where they go if there's a fight. You've got to be very small and very quiet in it. They can do that",
+          "top_m": 35.8,
+          "sources": [
+            "https://www.npr.org/2012/10/12/161885322/forest-people-return-to-their-land-as-tour-guides (the cave, what it was for, 1991, and the song)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the leaf houses and the fire; the mountain's much bigger and further off; the year"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "garama-cave",
+            "phase": "fields"
+          },
+          "caption": "it's potatoes now, all up the side. The wood's gone further up, and so have the monkeys, and they're looking down at the potatoes",
+          "top_m": 35.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mgahinga_National_Park (the golden monkeys, the fields and the park)",
+            "https://www.npr.org/2012/10/12/161885322/forest-people-return-to-their-land-as-tour-guides (the cave, what it was for, 1991, and the song)",
+            "Builder's estimates: which fields, and what was in them; the year"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "garama-cave",
+            "phase": "park"
+          },
+          "caption": "they've said it's for the gorillas. There's trees again, and the gold monkeys have come down, and that's good. But the Batwa had to go and live outside. They come back to show people the cave, and they sing in it, and it's a sad song, because it's about that",
+          "top_m": 35.8,
+          "sources": [
+            "https://www.npr.org/2012/10/12/161885322/forest-people-return-to-their-land-as-tour-guides (the cave, what it was for, 1991, and the song)",
+            "https://en.wikipedia.org/wiki/Mgahinga_National_Park (the golden monkeys, the fields and the park)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how quickly the trees came back, and which monkeys are here; the singing for visitors began some years later"
+          ]
+        }
+      ]
     }
   ]
 }
