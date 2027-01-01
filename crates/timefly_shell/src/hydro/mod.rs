@@ -729,7 +729,9 @@ impl Plugin for HydroPlugin {
                     job::poll_hydro_run,
                 )
                     .chain()
-                    .in_set(HydroSystems),
+                    .in_set(HydroSystems)
+                    // The pass reads the world's tables.
+                    .run_if(timefly_core::packed::all_in),
             );
         crate::clock::add_load_clock(app);
     }

@@ -468,14 +468,14 @@ async function untilRetry(waitMs) {
 }
 
 // Fetches a table from its zlib stream at `url`, telling `onBytes` how much of it has come so far,
-// as it is once unpacked. Each table has its own further
+// as it is once unpacked. Gives its `bytes` and their `sha256`. Each table has its own further
 // tries, for a lost connection takes all that are on their way.
-export async function fetchTable(url, reload, onBytes = () => {}, options = {}) {
+export async function fetchTable(url, reload, priority = "auto", onBytes = () => {}, options = {}) {
     const { quietMs = 60_000, waitsMs = TABLE_WAITS_MS } = options;
     const startedAt = performance.now();
     for (let tries = 1; ; tries++) {
         try {
-            return await tryTable(url, reload || tries > 1, onBytes, quietMs);
+            return await tryTable(url, reload || tries > 1, onBytes, quietMs, priority);
         } catch (error) {
             if (tries > waitsMs.length) {
                 const seconds = Math.round((performance.now() - startedAt) / 1000);
@@ -487,9 +487,16 @@ export async function fetchTable(url, reload, onBytes = () => {}, options = {}) 
     }
 }
 
+// The browser works it out beside the page, which a big table would hold up for a while. Only a page
+// that came over a secure connection may ask; the game does it itself for any other.
+async function sha256(bytes) {
+    const digest = await globalThis.crypto?.subtle?.digest("SHA-256", bytes);
+    return digest && Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 // All tables share the connection, which may be slow or serve them one after another, so a table is
 // given up only when none has had a byte for `quietMs`.
-async function tryTable(url, reload, onBytes, quietMs) {
+async function tryTable(url, reload, onBytes, quietMs, priority) {
     const controller = new AbortController();
     const startedAt = performance.now();
     let timer;
@@ -503,7 +510,10 @@ async function tryTable(url, reload, onBytes, quietMs) {
     try {
         const response = await fetch(url, {
             signal: controller.signal,
-            cache: reload ? "reload" : "default",
+            // Its address names its contents, so one that the browser has is never out of date. The
+            // game checks it all the same, and asks past the cache for one that is wrong.
+            cache: reload ? "reload" : "force-cache",
+            priority,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         let bytes = 0;
@@ -516,7 +526,8 @@ async function tryTable(url, reload, onBytes, quietMs) {
             },
         });
         const table = response.body.pipeThrough(new DecompressionStream("deflate"));
-        return await new Response(table.pipeThrough(counted)).arrayBuffer();
+        const whole = await new Response(table.pipeThrough(counted)).arrayBuffer();
+        return { bytes: whole, sha256: await sha256(whole) };
     } finally {
         clearTimeout(timer);
     }

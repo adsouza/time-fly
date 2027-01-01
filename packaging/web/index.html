@@ -213,6 +213,8 @@
     const build = "__TIMEFLY_BUILD__";
     const tag = build.startsWith("__") ? "" : `?v=${build}`;
     globalThis.timeFlyBuildTag = tag;
+    // And here the world's files that the globe opens with (packaging/early_files.py).
+    const early = "__TIMEFLY_EARLY__";
     // Asked for first, but the game never waits for it.
     const usage = import(`./usage.js${tag}`).then(({ countUsage }) => countUsage());
     usage.catch(error => console.warn("Not counted:", error));
@@ -364,12 +366,20 @@
       hint.hidden = false;
     }
 
+    // Asks for a file that the game will fetch once it has started.
+    function preload(file) {
+      const link = document.createElement("link");
+      Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: file });
+      document.head.append(link);
+    }
+
     async function startEngine(engine) {
       wasmUrl = new URL(`./${engine}_bg.wasm${tag}`, import.meta.url).href;
       // Start downloading the wasm binary alongside the JS bindings so they don't waterfall.
       const wasmResponse = fetch(wasmUrl);
       // Avoid an unhandled rejection if importing the JS bindings fails before init() awaits it.
       wasmResponse.catch(() => {});
+      if (Array.isArray(early)) early.forEach(preload);
       advance("JavaScript bindings");
       const { default: init } = await import(`./${engine}.js${tag}`);
       advance(wasmStage, "Downloading the game engine…");

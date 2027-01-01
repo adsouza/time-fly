@@ -2,6 +2,8 @@
 //! publishes the whole set together before calling any consumer. Tests and
 //! standalone examples can also read their compile-time fixtures.
 
+use std::borrow::Cow;
+
 /// A fetched table: its path under `data/`, its size and its SHA-256 (hex).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Table {
@@ -10,11 +12,14 @@ pub struct Table {
     pub sha256: &'static str,
     /// Kept in Time Fly Data at [`TABLES_REVISION`], not in this repository.
     pub data_repo: bool,
+    /// Whether the globe can't do without it (`data/globe_tables.txt`). The web game starts once
+    /// these are in, and the rest come while the player looks around ([`all_in`]).
+    pub for_globe: bool,
 }
 
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 
-/// The tables the game loads before the game starts, in `data/fetched_tables.txt`'s
+/// The tables the game loads from files, in `data/fetched_tables.txt`'s
 /// order, as this build pins them.
 pub fn fetched_tables() -> &'static [Table] {
     TABLES
@@ -52,23 +57,38 @@ impl std::error::Error for InstallError {}
 /// Published once, indexed in manifest order.
 static INSTALLED: std::sync::OnceLock<InstalledTables> = std::sync::OnceLock::new();
 
+/// The tables with [`Table::for_globe`], where they were published before the rest.
+static GLOBE_SET: std::sync::OnceLock<InstalledTables> = std::sync::OnceLock::new();
+
 /// Proof that every table in this build's manifest has been verified and published.
 #[derive(Debug)]
 pub struct InstalledTables {
     tables: &'static [Table],
-    bytes: Vec<Vec<u8>>,
+    /// None for a table that has yet to come, in [`GLOBE_SET`] only.
+    bytes: Vec<Option<&'static [u8]>>,
 }
 
 impl InstalledTables {
-    pub fn get(&self, path: &str) -> Option<&[u8]> {
-        index_of(path).map(|k| self.bytes[k].as_slice())
+    pub fn get(&self, path: &str) -> Option<&'static [u8]> {
+        index_of(path).and_then(|k| self.bytes[k])
     }
+}
+
+/// Proof that the globe's tables have been verified and published ([`TableBatch::publish_globe`]).
+#[derive(Clone, Copy, Debug)]
+pub struct GlobeTables(());
+
+/// Whether every table can be read. Only the web game runs before that: it opens on the globe,
+/// which reads its own tables alone ([`Table::for_globe`]), and makes no region until the others
+/// have come.
+pub fn all_in() -> bool {
+    INSTALLED.get().is_some() || GLOBE_SET.get().is_none()
 }
 
 /// One loader's unpublished tables. Failed and concurrent attempts are isolated.
 pub struct TableBatch {
     tables: &'static [Table],
-    bytes: Vec<Option<Vec<u8>>>,
+    bytes: Vec<Option<Cow<'static, [u8]>>>,
 }
 
 impl Default for TableBatch {
@@ -88,10 +108,21 @@ pub struct VerifiedTable {
 }
 
 /// Verify `bytes` against `table`'s size and SHA-256, releasing spare capacity.
-pub fn verify(table: &Table, mut bytes: Vec<u8>) -> Result<VerifiedTable, InstallError> {
+pub fn verify(table: &Table, bytes: Vec<u8>) -> Result<VerifiedTable, InstallError> {
+    let sha256 = crate::sha256::sha256_hex(&bytes);
+    verify_hashed(table, bytes, &sha256)
+}
+
+/// [`verify`] for bytes whose SHA-256 (hex) the caller has worked out: a browser does it beside
+/// the page's own thread.
+pub fn verify_hashed(
+    table: &Table,
+    mut bytes: Vec<u8>,
+    sha256: &str,
+) -> Result<VerifiedTable, InstallError> {
     let path = || table.path.to_owned();
     let index = index_of(table.path).ok_or_else(|| InstallError::Unknown(path()))?;
-    if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
+    if bytes.len() as u64 != table.bytes || sha256 != table.sha256 {
         return Err(InstallError::Mismatch { path: path() });
     }
     bytes.shrink_to_fit();
@@ -115,7 +146,7 @@ impl TableBatch {
 
     /// Insert a table already verified by [`verify`].
     pub fn insert_verified(&mut self, verified: VerifiedTable) {
-        self.bytes[verified.index] = Some(verified.bytes);
+        self.bytes[verified.index] = Some(Cow::Owned(verified.bytes));
     }
 
     /// Accept only the bytes pinned for this path. The table is kept for the
@@ -127,17 +158,46 @@ impl TableBatch {
         Ok(())
     }
 
-    /// A repeated successful load reuses the identical set already published.
-    pub fn publish(self) -> Result<&'static InstalledTables, InstallError> {
-        let tables = self.tables;
-        let bytes = self
-            .bytes
-            .into_iter()
-            .zip(tables)
-            .map(|(slot, table)| slot.ok_or(InstallError::Missing(table.path)))
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok(INSTALLED.get_or_init(|| InstalledTables { tables, bytes }))
+    fn missing(&self, wanted: impl Fn(&Table) -> bool) -> Option<InstallError> {
+        let mut slots = self.bytes.iter().zip(self.tables);
+        slots
+            .find(|(slot, table)| slot.is_none() && wanted(table))
+            .map(|(_, table)| InstallError::Missing(table.path))
     }
+
+    /// Publishes what of the batch is here, once the globe's tables are. The batch goes on with
+    /// the rest until [`Self::publish`].
+    pub fn publish_globe(&mut self) -> Result<GlobeTables, InstallError> {
+        if let Some(missing) = self.missing(|t| t.for_globe) {
+            return Err(missing);
+        }
+        GLOBE_SET.get_or_init(|| InstalledTables {
+            tables: self.tables,
+            bytes: self.bytes.iter_mut().map(keep).collect(),
+        });
+        Ok(GlobeTables(()))
+    }
+
+    /// A repeated successful load reuses the identical set already published.
+    pub fn publish(mut self) -> Result<&'static InstalledTables, InstallError> {
+        if let Some(missing) = self.missing(|_| true) {
+            return Err(missing);
+        }
+        Ok(INSTALLED.get_or_init(|| InstalledTables {
+            tables: self.tables,
+            bytes: self.bytes.iter_mut().map(keep).collect(),
+        }))
+    }
+}
+
+/// The slot's table for good: a published set lives as long as the game.
+fn keep(slot: &mut Option<Cow<'static, [u8]>>) -> Option<&'static [u8]> {
+    let bytes: &'static [u8] = match slot.take()? {
+        Cow::Borrowed(kept) => kept,
+        Cow::Owned(bytes) => Vec::leak(bytes),
+    };
+    *slot = Some(Cow::Borrowed(bytes));
+    Some(bytes)
 }
 
 /// A complete set is available only after successful publication.
@@ -150,6 +210,11 @@ pub fn installed_tables() -> Option<&'static InstalledTables> {
 pub fn bytes(path: &'static str) -> &'static [u8] {
     if let Some(tables) = installed_tables() {
         return tables.get(path).expect("table in the build manifest");
+    }
+    if let Some(tables) = GLOBE_SET.get() {
+        return tables
+            .get(path)
+            .unwrap_or_else(|| panic!("{path} is read before it came: is it one of the globe's?"));
     }
     #[cfg(all(feature = "test-tables", not(target_arch = "wasm32")))]
     {
@@ -277,6 +342,9 @@ mod tests {
         roomy.extend_from_slice(&good);
         assert_eq!(batch.insert(path, roomy), Ok(()));
         let kept = batch.bytes[index_of(path).unwrap()].as_ref().unwrap();
+        let Cow::Owned(kept) = kept else {
+            panic!("published too early")
+        };
         assert_eq!(kept.capacity(), good.len(), "spare capacity kept");
         assert!(matches!(batch.publish(), Err(InstallError::Missing(_))));
     }

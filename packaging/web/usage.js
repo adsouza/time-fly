@@ -60,14 +60,17 @@ function between(seconds) {
 }
 
 // How long this page took from its address to the globe, and how much of that came after the last
-// file it waited for, which is the computer's own work. Visits are told apart by what the browser
+// file it waited for, which is the computer's own work: most tables come behind the globe, after the
+// mark that the game sets (`start_loading` in crates/timefly_shell/src/tables.rs). Visits are told apart by what the browser
 // already had: nothing, the world's data but an older engine, or both.
 function startupTimes({ performance }) {
     const files = performance.getEntriesByType("resource");
     const engine = files.find(({ name }) => /_bg\.wasm(\?|$)/.test(name));
     // Older browsers don't say what came from their cache.
     if (!(engine?.transferSize >= 0)) return [];
-    const tables = files.filter(({ name }) => name.includes("/assets/tables/"));
+    const [{ startTime: ready } = { startTime: Infinity }] = performance.getEntriesByName("globe tables");
+    const tables = files.filter(({ name, responseEnd }) =>
+        name.includes("/assets/tables/") && responseEnd <= ready);
     const came = some => some.reduce((bytes, { transferSize }) => bytes + transferSize, 0) > 1e6;
     const [visit, title] = came(tables) ? ["first-visit", "first visit"]
         : came([engine]) ? ["new-version", "new version"] : ["return-visit", "return visit"];

@@ -120,7 +120,7 @@ impl Plugin for SettlementPlugin {
                 power::WiresPlugin,
             ))
             .init_resource::<crate::scene::RegionAssetTurn>()
-            .add_systems(Startup, start_warming_settlement_tables)
+            .add_systems(Update, warm_settlement_tables_later.run_if(may_warm_tables))
             .add_systems(
                 Startup,
                 (
@@ -219,18 +219,45 @@ impl Plugin for SettlementPlugin {
 /// tile placed does not pay for them: a frame's worth on the web, where placement runs on the
 /// main thread for [`tiles::WEB_SETTLEMENT_BUDGET_MS`] a frame.
 pub fn warm_settlement_tables() {
-    kits::shipped_kits();
-    timefly_core::settlement::shipped_sites();
-    timefly_core::settlement::coverage::shipped_profiles();
+    TABLES.into_iter().for_each(|warm| warm());
 }
 
-/// [`warm_settlement_tables`] at startup: natively on a thread of its own, on the web (no
-/// threads) while the globe loads.
-fn start_warming_settlement_tables() {
-    #[cfg(target_arch = "wasm32")]
-    warm_settlement_tables();
-    #[cfg(not(target_arch = "wasm32"))]
-    std::thread::spawn(warm_settlement_tables);
+/// What [`warm_settlement_tables`] works out, a part at a time.
+const TABLES: [fn(); 4] = [
+    || {
+        kits::shipped_kits();
+    },
+    || {
+        timefly_core::settlement::shipped_sites();
+    },
+    || {
+        timefly_core::culture::regions::Regions::shipped();
+    },
+    || {
+        timefly_core::settlement::coverage::shipped_profiles();
+    },
+];
+
+/// At once, natively. On the web not before the globe is up: the tables are for the first region,
+/// and the page shouldn't wait for them. Some of them may still be on their way too.
+fn may_warm_tables(status: Option<Res<crate::scene::GlobeRenderStatus>>) -> bool {
+    use crate::scene::GlobeRenderStatus::Interactive;
+    let on_globe = status.is_some_and(|status| matches!(*status, Interactive { .. }));
+    cfg!(not(target_arch = "wasm32")) || (on_globe && timefly_core::packed::all_in())
+}
+
+/// [`warm_settlement_tables`] once: natively on a thread of its own, on the web (no threads) a part
+/// a frame.
+fn warm_settlement_tables_later(mut done: Local<usize>) {
+    if cfg!(target_arch = "wasm32") {
+        if let Some(warm) = TABLES.get(*done) {
+            warm();
+        }
+        *done += 1;
+    } else if *done == 0 {
+        std::thread::spawn(warm_settlement_tables);
+        *done = 1;
+    }
 }
 
 /// Everything but the renderer (headless tests): the app needs `Assets<Mesh>`, `Assets<Image>`

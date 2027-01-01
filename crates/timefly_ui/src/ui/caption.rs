@@ -376,7 +376,9 @@ fn update_caption(
 
     let busy =
         notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
-    step_chronology(&mut captions, place.0, busy, now_s, &wall);
+    // Whose coast this is takes the big tables, which the web game's globe doesn't wait for.
+    let told = place.0.filter(|_| timefly_core::packed::all_in());
+    step_chronology(&mut captions, told, busy, now_s, &wall);
 
     let alpha = captions
         .showing
