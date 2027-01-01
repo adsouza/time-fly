@@ -14,27 +14,39 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod adria;
+mod albion;
 mod alps;
 mod athos;
+mod azulejo;
 mod blue_lagoon;
+mod castile;
+mod chianti;
+mod cueva;
 mod danube;
 mod elbe;
+mod fern;
 mod france;
 mod gorhams;
 mod greek;
 mod hansa;
 mod italy;
+mod klint;
 mod knossos;
 mod lowlands;
+mod mezzo;
+mod mills;
 mod moravia;
 mod mycenae;
 mod norden;
+mod olive;
 mod pannonia;
 mod pomor;
+mod portico;
 mod rhine;
 mod romans;
 mod rumelia;
 mod rus;
+mod scree;
 mod sund;
 mod svea;
 mod tatra;
@@ -74,6 +86,18 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| sund::build(s, id))
         .or_else(|| svea::build(s, id))
         .or_else(|| norden::build(s, id))
+        .or_else(|| albion::build(s, id))
+        .or_else(|| mills::build(s, id))
+        .or_else(|| portico::build(s, id))
+        .or_else(|| chianti::build(s, id))
+        .or_else(|| mezzo::build(s, id))
+        .or_else(|| castile::build(s, id))
+        .or_else(|| olive::build(s, id))
+        .or_else(|| cueva::build(s, id))
+        .or_else(|| azulejo::build(s, id))
+        .or_else(|| klint::build(s, id))
+        .or_else(|| scree::build(s, id))
+        .or_else(|| fern::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

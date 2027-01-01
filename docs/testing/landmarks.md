@@ -1293,6 +1293,132 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2391 | The Hall of Mosses, Hoh, 47.86361, -123.93377 | Big trees hung with green moss and elk under them at every stop. At 1900 and 1929 a log cabin and a man with a stove on his back. From 1950 a path with visitors. |
 | 2392 | Cades Cove, Great Smoky Mountains, 35.6097, -83.7951 | A meadow under blue hills with deer. From 1857 a log cabin with a fence, corn and cows. From 1950 the cabin with deer and visitors. |
 | 2393 | Chesser Island, Okefenokee, 30.71405, -82.1558 | A dark swamp with cypress trees and alligators at every stop. At 1900 a small log house. From 1929 to 1950 a wooden house in a bare sandy yard. From 1974 the same house, with a boardwalk and a tower. |
+| 2353 | Canterbury Cathedral, 51.2798, 1.0828 | From 1077: a Norman church with low towers. From 1200: a long church with a queue of pilgrims. From 1500: a tall pale tower over the crossing, and two at the front. |
+| 2354 | Durham Cathedral, 54.77352, -1.5765 | From 1100: half a church with a crane. From 1250: a brown church with pointed lead spires on its front towers. From 1490: the spires gone, and a taller tower in the middle. |
+| 2355 | Fountains Abbey, 54.10992, -1.58148 | From 1170: a whole abbey with roofs, and sheep. From 1539: the same walls with no roofs, a tall tower, and visitors. |
+| 2356 | Blenheim Palace, 51.84153, -1.36082 | From 1705: a palace half built, with nobody working. From 1722: a pale palace round a great court. From 1930: the same with fountains at the side. |
+| 2398 | The Great Pagoda, Kew, 51.4713, -0.2957 | From 1762: a ten-floor pagoda with eighty dragons and green roofs. From 1784: no dragons, and plain roofs. From 1943: a hole through every floor, and people on the grass. From 1946: the holes filled in. From 2018: the dragons back. |
+| 2399 | The Royal Crescent, Bath, 51.38727, -2.3683 | From 1767: part of a curve of houses. From 1774: a whole curve of thirty pale houses with columns. From 1880: the same, black with soot. From 1975: pale again. |
+| 2400 | Edinburgh Castle, 55.9486, -3.2007 | From 850 BCE: round huts behind a log fence on a steep rock. From 1370: a tall tower and a small chapel. From 1588: a round wall with guns where the tower was. From 1799: a big plain barracks at the back. From 1861: the same with a gun that fires at one o'clock. |
+| 2401 | The Lovell Telescope, Jodrell Bank, 53.2365, -2.3084 | From 1945: two carts with aerials in a field. From 1957: a huge white dish between two towers on a ring of rail. From 1971: the dish turned another way, with visitors. |
+| 2402 | The Ring of Brodgar, 59.00165, -3.22989 | From 2600 BCE: people digging a ring ditch. From 2500 BCE: sixty tall stones in a ring with a crowd. From 1500 BCE: thirty-six stones in heather. |
+| 2403 | Skellig Michael, 51.77167, -10.53977 | From 3000 BCE: a steep rock in the sea with white birds. From 750 CE: stone beehive huts on a shelf near the top, with steps and monks. From 1250: the huts with nobody there. From 1826: a lighthouse, and visitors. |
+| 2404 | Village Bay, St Kilda, 57.81217, -8.56906 | From 3000 BCE: a green bay with no houses. From 1834: a curved row of thatched houses. From 1862: cottages with tin roofs between them. From 1930: the roofs gone. From 1957: some roofs back, and huts by the shore. |
+| 2405 | Conwy Castle, 53.28002, -3.8256 | From 1284: eight round towers half built. From 1287: a white castle with lead roofs and flags. From 1665: a grey castle with no roofs. |
+| 2406 | Pontcysyllte Aqueduct, 52.97044, -3.088 | From 1800: tall piers with a gap and ropes. From 1805: an iron trough on eighteen piers with a boat and a horse. From 1957: the same with a holiday boat. |
+| 2407 | The Iron Bridge, 52.62738, -2.48547 | From 1779: an iron arch held by poles and ropes. From 1781: a red-brown iron arch with a toll house. From 1934: the bridge in grey. From 2018: red-brown again. |
+| 2408 | Big Pit, Blaenavon, 51.7722, -3.1052 | From 1880: a pithead with a wooden frame and a chimney. From 1939: an iron frame and a bath house. From 1983: no smoke, with visitors. |
+| 2409 | The Crowns, Botallack, 50.14303, -5.69314 | From 1862: two engine houses low on a cliff, with smoke. From 1865: the same with a crowd in good clothes. From 1895: two empty engine houses. |
+| 2410 | Salts Mill, Saltaire, 53.83829, -1.78797 | From 1853: a pale mill with smoke and flags. From 1900: the mill black with soot. From 1987: the mill pale again, with no smoke. |
+| 2411 | Cromford Mill, 53.1089, -1.5559 | From 1772: one tall mill with a wheel. From 1790: several mills round a yard. From 1929: low walls where one mill stood, and two floors gone from another. |
+| 2412 | New Lanark, 55.66318, -3.78127 | From 1786: mills beside a river with a wheel. From 1817: a long row of mills with a school. From 1968: the same with no smoke. |
+| 2413 | Hill Top, Near Sawrey, 54.35175, -2.97056 | From 1700: a small grey farmhouse. From 1906: the house with a new wing, a garden and ducks. From 1946: the same with a queue. |
+| 2414 | Modena Cathedral, 44.64629, 10.92554 | From 1184: a white church with a low tower. From 1325: the same with a crowd round a bucket. From 1622: a tall white leaning tower with a spire. |
+| 2415 | The Two Towers, Bologna, 44.49428, 11.34677 | From 1185: two leaning towers among many others. From 1398: a tall leaning tower beside a short one. From 2023: the short one behind a fence of containers. |
+| 2416 | The Lanterna, Genoa, 44.40456, 8.90465 | From 1128: a low tower with a fire on top, on a rock. From 1543: a tall two-part lighthouse. |
+| 2417 | The Este Castle, Ferrara, 44.83768, 11.61965 | From 1385: a brick castle with four towers in a moat. From 1580: white balconies and small roofs on the towers, and boats. From 1874: the same with no boats. |
+| 2418 | The Castle of St George, Mantua, 45.16072, 10.79995 | From 1406: a square brick castle in a moat. From 1474: a palace beside it. From 1700: a skin of a hippopotamus on show. From 1783: the same without it. |
+| 2419 | La Rotonda, Vicenza, 45.53151, 11.56032 | From 1569: a house with four porches and no dome. From 1605: a pale house with a low dome and four porches. |
+| 2420 | Stupinigi, 44.99527, 7.60453 | From 1733: a wide hunting palace with a stag on its dome. From 1827: an elephant in the yard. From 1919: the palace with visitors. |
+| 2421 | The Scrovegni Chapel, Padua, 45.41187, 11.87949 | From 1303: a small brick chapel in scaffolding. From 1305: the chapel beside a palace. From 1827: the chapel alone among trees. |
+| 2422 | The Botanical Garden, Padua, 45.39856, 11.88085 | From 1545: a round garden in squares. From 1552: a round wall about it. From 2014: glass houses beside it. |
+| 2423 | Santa Maria delle Grazie, Milan, 45.46594, 9.17122 | From 1469: a brick church with a long low roof. From 1498: a big many-sided dome at its end. From 1943: the dining room's walls down and one held up by sandbags. From 1999: the whole church again. |
+| 2424 | Crespi d'Adda, 45.5958, 9.53533 | From 1878: a cotton mill with a chimney. From 1908: rows of small houses beside it. From 2003: the mill with no smoke. |
+| 2425 | Talponia, Ivrea, 45.45905, 7.86742 | From 1971: a half circle of glass fronts under grass. |
+| 2426 | San Gimignano, 43.46789, 11.04292 | From 1311: a hill town full of tall towers. From 1348: the same with empty streets. From 1990: fourteen towers left. |
+| 2427 | Pienza, 43.07637, 11.6788 | From 1405: a small village on a ridge. From 1462: a pale church and palace round a square. From 2023: the same with visitors. |
+| 2428 | St Francis at Assisi, 43.07484, 12.60583 | From 1230: a lower church on a slope. From 1253: a two-floor church on tall arches. From 1997: a hole in its roof and dust. From 1999: the roof whole. |
+| 2429 | The Ducal Palace, Urbino, 43.7242, 12.63626 | From 1465: a brick palace with no turrets. From 1482: two thin round turrets with balconies between. |
+| 2430 | The Medici Villa at Poggio a Caiano, 43.81744, 11.05624 | From 1487: a villa being built with a giraffe beside it. From 1520: a white villa on an arcade. From 1807: the same with curved stairs. |
+| 2431 | The Chapel of Vitaleta, Val d'Orcia, 43.07085, 11.63438 | From 1533: a plain chapel between two groups of cypresses. From 1884: a chapel with a white stone front. |
+| 2432 | The Teatro della Concordia, Umbria, 42.84083, 12.35194 | From 1808: a tiny theatre with people going in. From 1951: the same, shut. From 1993: open again. |
+| 2433 | The Sacred Mountain of Varallo, 45.81834, 8.25673 | From 1493: a few chapels on a hill. From 1640: many chapels with a path between them. |
+| 2434 | Grinzane Cavour, 44.65317, 7.99487 | From 1832: a square brick castle among vines. From 2014: a stage for the truffle sale. |
+| 2435 | The Villa d'Este, Tivoli, 41.96246, 12.79633 | From 1572: a villa over rows of fountains. From 1751: the fountains dry and the garden wild. From 2003: the fountains going. |
+| 2436 | Vernazza, 44.13464, 9.68222 | From 1318: a harbour village with a church and a round tower. From 1997: painted houses and boats. From 2011: mud to the first floor. From 2014: clean streets and bathers. |
+| 2437 | The Mill of the Croda, Prosecco Hills, 45.93792, 12.19172 | From 1630: a small mill on a rock under a waterfall. From 1953: the mill with a hole in its roof. From 1991: mended, with visitors. |
+| 2438 | The Royal Palace of Caserta, 41.07316, 14.32711 | From 1764: a huge palace half built. From 1847: a pink and grey palace with long ponds. From 1945: army lorries and tents in front. From 1997: the palace with visitors. |
+| 2439 | Noto Cathedral, 36.89163, 15.0709 | From 1776: a golden church with two towers on wide steps. From 1996: the dome and one side fallen in. From 2007: whole again. |
+| 2440 | Amalfi Cathedral, 40.63443, 14.60315 | From 1276: a striped church with a tiled tower. From 1861: its front fallen down. From 1891: a new striped front with gold in it. |
+| 2441 | The Temple of Hera, Paestum, 40.41991, 15.0054 | From 450 BCE: a painted temple with a roof. From 1100: columns in a marsh. From 1943: columns with army tents. From 1968: columns in grass. |
+| 2442 | St John of the Hermits, Palermo, 38.10948, 13.35472 | From 1148: a small church with red domes and a cloister. From 1700: the domes grey and broken. From 1882: red domes and a garden. |
+| 2443 | The Sassi of Matera, 40.6642, 16.6118 | From 900 CE: caves in a slope. From 1948: the slope full of cave houses and people. From 1960: empty and broken. From 2019: mended, with lights. |
+| 2444 | Castel del Monte, 41.08475, 16.27112 | From 1240: an eight-sided castle half built. From 1249: a pale castle with eight towers, and a man with a falcon. From 1800: weeds and sheep. From 1996: clean again. |
+| 2445 | The Trulli of Alberobello, 40.78739, 17.23532 | From 1620: a few round huts with stone cones. From 1750: some huts pulled down. From 1925: streets of white huts with grey cones. |
+| 2446 | El Escorial, 40.58902, -4.14768 | From 1575: a huge grey building half built with cranes. From 1584: a square grey palace with a dome and corner towers. From 1991: the same with visitors. |
+| 2447 | Burgos Cathedral, 42.34074, -3.70441 | From 1300: a pale church with short towers. From 1458: two lace spires on its front. From 1991: the same with visitors. |
+| 2448 | The House of Shells, Salamanca, 40.96296, -5.66582 | From 1517: a golden house covered in stone shells with a tall tower. From 1700: the tower cut lower. From 1993: the same with visitors. |
+| 2449 | The Hanging Houses of Cuenca, 40.07784, -2.12834 | From 1500: houses with wooden balconies over a cliff. From 1700: a stone bridge beside them. From 1991: the balconies mended. |
+| 2450 | The University of Alcalá, 40.48268, -3.36297 | From 1617: a carved pale front with students. From 1850: the building empty. From 1991: students again. |
+| 2451 | The Royal Palace of Aranjuez, 40.03636, -3.60851 | From 1750: a red and white palace. From 1808: two long wings more, and a crowd. From 1857: a steam train at its door. From 1991: the palace with visitors. |
+| 2452 | Santiago de Compostela Cathedral, 42.88057, -8.54464 | From 1211: a plain church with a carved door. From 1776: a golden front with two tall towers. From 1991: the same with pilgrims. |
+| 2453 | Puente la Reina, 42.67112, -1.8188 | From 1200: a six-arched bridge with towers on it. From 1840: a bird washing a statue on the bridge. From 1991: the bridge with no towers. |
+| 2454 | Santa María del Naranco, 43.37905, -5.86599 | From 850 CE: a small tall stone hall on a hill. From 1700: the same with a bell. From 1991: the hall with visitors. |
+| 2455 | The Tower of Hercules, 43.38594, -8.40652 | From 120 CE: a square lighthouse with a ramp round it and a fire. From 1600: a bare broken tower. From 1791: a grey tower with straight sides and a lamp. |
+| 2456 | San Millán de Suso, 42.32929, -2.87272 | From 550 CE: a hole in a cliff with a hermit. From 1000: a small church against the cliff. From 1991: the same with visitors. |
+| 2457 | Sant Climent de Taüll, 42.51745, 0.84867 | From 1123: a church with a tall thin tower. From 1922: people carrying its paintings off. From 2014: lights that show the paintings. |
+| 2458 | La Giralda, Seville, 37.38619, -5.99252 | From 1200: a tall brick minaret with gold balls. From 1568: bells and a turning figure on top. |
+| 2459 | The Tower of San Martín, Teruel, 40.344, -1.1099 | From 1316: a brick tower with green and white tiles. From 1550: its foot mended with stone. From 1991: the same with visitors. |
+| 2460 | The Tower of Bujaco, Cáceres, 39.47513, -6.37097 | From 1173: a square tower in a wall with soldiers. From 1776: a balcony, a clock and an arch beside it. From 1991: the same with a stork. |
+| 2461 | La Llotja de la Seda, Valencia, 39.47441, -0.37843 | From 1498: a hall with battlements. From 1548: a second hall beside it. From 1996: the same with visitors. |
+| 2462 | Medina Azahara, 37.8862, -4.8672 | From 957 CE: a white palace on terraces. From 1010: the palace burning. From 1900: grass and sheep. From 1991: arches put back up. |
+| 2463 | Poblet Monastery, 41.38088, 1.08331 | From 1400: a walled abbey. From 1835: burnt and with no roofs. From 1950: roofs again and monks. |
+| 2464 | The Monastery of Guadalupe, 39.4526, -5.32736 | From 1300: a small chapel and a cow. From 1493: a fortress church with towers. From 1991: the same with visitors. |
+| 2465 | The Chapel of El Salvador, Úbeda, 38.008, -3.3666 | From 1550: a chapel with no roof. From 1559: a golden chapel with a dome. |
+| 2466 | The Dolmen of Menga, 37.02459, -4.54629 | From 3700 BCE: huge stones being dragged. From 3600 BCE: a stone passage under a round hill. From 1991: the hill with a door and visitors. |
+| 2467 | The Naveta d'Es Tudons, 40.00309, 3.89165 | From 1100 BCE: a stone tomb like a boat upside down. From 1900: part of it fallen. From 1960: mended. |
+| 2468 | The Imperial Palm, Elche, 38.26397, -0.69159 | From 1857: a garden with a young palm. From 1894: one palm with seven more growing from it. From 2000: the same held by props. |
+| 2469 | The Bullring of Almadén, 38.77507, -4.82965 | From 1765: a six-sided ring of houses with a bullfight. From 1929: washing and families in it. From 2003: clean and painted. |
+| 2470 | The Cave of Altamira, 43.37684, -4.11975 | From 13000 BCE: a cave mouth with a fire and painted bulls inside. From 1879: a man and a small girl at it. From 2001: a fence, and a second cave built beside it. |
+| 2471 | The Railway Cutting, Atapuerca, 42.3512, -3.5199 | From 1901: a deep railway cutting with a train. From 1991: scaffolding and roofs over the digging. |
+| 2472 | The Dancers of El Cogul, 41.46683, 0.69764 | From 5000 BCE: a rock wall with people painting figures. From 100 CE: a man cutting words in it. From 1991: a railing and visitors. |
+| 2473 | Risco Caído, 28.04331, -15.6623 | From 1350: caves in a brown cliff with light on a wall. From 1900: goats in front of them. From 2019: the cave with visitors. |
+| 2475 | La Concepción, La Laguna, 28.48995, -16.31995 | From 1511: a low church by a lake. From 1700: a dark tall tower, and no lake. From 1991: the same with palms. |
+| 2476 | Dalt Vila, Ibiza, 38.90667, 1.43667 | From 1300: a church on a hill with white houses. From 1585: great slanting walls round the hill. From 1991: the same with visitors. |
+| 2477 | The Torre des Verger, Mallorca, 39.6837, 2.50003 | From 1597: a round watch tower over terraces, with a fire. From 1876: a man drawing it. From 1991: the tower with visitors. |
+| 2478 | The Monastery of Batalha, 39.65917, -8.82611 | From 1400: low walls in scaffolding. From 1517: a pale church with points all along it, and chapels with no roof. From 1810: the same with soldiers. From 1991: the same with visitors. |
+| 2479 | The Convent of Christ, Tomar, 39.60361, -8.41901 | From 1190: a round church with tents and riders. From 1515: a square church joined to it, and courts. From 1991: the same with visitors. |
+| 2480 | The Monastery of Alcobaça, 39.54817, -8.97942 | From 1252: a long plain church. From 1776: two bell towers, and smoke from a kitchen chimney. From 1991: no smoke, with visitors. |
+| 2481 | The Palace of Mafra, 38.93691, -9.32589 | From 1728: a wide palace half built. From 1776: towers full of bells and a dome. From 1910: a king leaving. From 1991: the same with visitors. |
+| 2482 | Bom Jesus do Monte, Braga, 41.5549, -8.3776 | From 1750: crossing stairs up a hill to a small chapel. From 1882: a church at the top and two railway cars. From 1991: the same with visitors. |
+| 2483 | The Roman Temple, Évora, 38.5726, -7.9073 | From 100 CE: a temple with a roof and pools. From 1526: a walled box between the columns with meat for sale. From 1872: fourteen columns in the open. |
+| 2484 | Guimarães Castle, 41.44793, -8.29043 | From 960 CE: a log fence round a wooden tower. From 1300: a stone castle with a square keep. From 1836: gaps in its walls. From 1940: whole again with a flag. |
+| 2485 | The Amoreira Aqueduct, Elvas, 38.878, -7.17239 | From 1580: a tall aqueduct half built. From 1622: four rows of arches one on another. From 1991: storks on top of it. |
+| 2486 | A Rabelo on the Douro, 41.1887, -7.546 | From 1861: a boat with a square sail and barrels among rocks. From 1929: a boat pulled by oxen. From 1991: four boats in a race. |
+| 2487 | The Cathedral of Angra, 38.65528, -27.22096 | From 1650: a white church with two striped spires. From 1983: its roof and one tower fallen after the earthquake. From 1991: whole again. |
+| 2488 | The Vineyards of Pico, 38.51425, -28.5341 | From 1776: black stone walls round hundreds of small vines, and a red windmill. From 1857: the vines dead. From 2004: the vines back. |
+| 2489 | The Giant's Causeway, 55.24083, -6.51167 | From 1739: thousands of six-sided stones running into the sea, and a woman painting. From 1877: a man in a fine coat. From 1986: visitors. |
+| 2490 | Durdle Door, 50.62119, -2.27692 | From 1833: a stone arch in the sea with a woman looking for fossils. From 2001: bathers on the beach. |
+| 2491 | Højerup Old Church, Stevns Klint, 55.2791, 12.44577 | From 1300: a small church back from a white cliff. From 1600: coffins sticking out of the cliff. From 1928: half the church gone. From 2014: a railing at the edge. |
+| 2492 | Møns Klint, 54.96417, 12.55222 | From 1991: a white cliff with a tall chalk needle. From 2007: the needle fallen in pieces. |
+| 2493 | The Dog's Head, Calanche de Piana, 42.25281, 8.6572 | From 1776: red rock needles, one like a dog's head, with goats. From 1983: a road and visitors. |
+| 2494 | Monte San Giorgio, Meride, 45.895, 8.948 | From 1908: a striped hill with an oil works. From 1929: people digging up a long-necked lizard. From 2012: a museum. |
+| 2495 | Knudeklint, Fur, 56.83778, 8.96194 | From 1929: a cliff with black stripes and men digging. From 2026: the same with steps and visitors. |
+| 2496 | Skageflå, Geirangerfjord, 62.11049, 7.12108 | From 1855: a farm on a ledge over a deep fjord. From 2005: the same with visitors. |
+| 2497 | Skuleberget, the High Coast, 63.07374, 18.35079 | From 8000 BCE: a small island in an icy sea. From 1650: a cliff with a cave and robbers. From 2000: climbers on iron rungs. |
+| 2498 | The Flow Country, Forsinard, 58.357, -3.91 | From 1985: dark pools in a bog with rows of planted trees. From 2017: the trees gone and a wooden lookout. |
+| 2499 | The Sphinx, Jungfraujoch, 46.54766, 7.98541 | From 1908: a snowy pass with men digging a tunnel. From 1937: a steel and glass house with a dome on a rock. |
+| 2500 | The Three Peaks of Lavaredo, 46.6187, 12.3028 | From 1916: three huge rock towers with trenches and soldiers. From 1933: a climber on the middle one. From 1991: visitors. |
+| 2501 | The Great Falls of Gavarnie, 42.69332, -0.00445 | From 1843: a ring of cliffs in steps with a tall waterfall, and a man on a mule. From 1997: the same with visitors. |
+| 2502 | Martin's Hole, Elm, 46.89963, 9.22242 | From 1450: a wall of rock with a hole through it, and a shepherd. From 2008: a beam of sun through the hole. |
+| 2503 | Manpupuner, 62.25778, 59.29806 | From 1450: seven tall stones on a flat hill with people and a drum. From 1995: the same with a helicopter or visitors. |
+| 2504 | The Cerkvenik Bridge, Škocjan Caves, 45.666, 13.994 | From 1890: a deep gorge in a cave with a path on a ledge. From 1963: brown water half way up it. From 1986: a thin bridge high over the river. |
+| 2505 | The Baradla Cave, Aggtelek, 48.4716, 20.4953 | From 5000 BCE: a cave with a fire and stone pillars. From 1825: a man with a torch and a notebook. From 1995: rows of seats for a concert. |
+| 2506 | Vjetrenica Cave, 42.8458, 17.9839 | From 77 CE: a low cave mouth blowing a man's cloak. From 2024: a gate and visitors. |
+| 2507 | The Cave of King Tiberius, 44.25658, 11.66455 | From 400 BCE: a cave in a white cliff with people and pots. From 1944: soldiers in it. From 2023: visitors. |
+| 2508 | A Shepherd's Hut, Madriu Valley, 42.49746, 1.57251 | From 1776: a round stone hut with turf on it and sheep in a pen. From 2004: the hut with horses and walkers. |
+| 2509 | A Reindeer Fence, Laponia, 67.1345, 18.236 | From 1600: tents and reindeer in snow. From 1996: a long fence with reindeer and snow scooters. |
+| 2510 | Rothwald, the Wood Nobody Cut, 47.77, 15.1 | From 1689: old beeches and two lots of monks by a stone. From 1875: tree stumps and people with axes. From 2017: two walkers. |
+| 2511 | The Bison of Białowieża, 52.72, 23.85 | From 1888: bison in a clearing with hunters. From 1921: no bison. From 1929: a few behind a fence. From 1979: many, with no fence. |
+| 2512 | Parnidis Dune, Nida, 55.29493, 20.99064 | From 1776: a big sand dune over half-buried houses. From 1900: a man catching crows. From 2000: a tall sundial on top. |
+| 2513 | Baikushev's Pine, Pirin, 41.76704, 23.42287 | From 1026: a thin young pine. From 1983: a very thick old pine with a railing. |
+| 2514 | A Levada, Madeira, 32.7639, -17.1327 | From 1600: a water channel across a cliff with men on ropes. From 1999: the same with walkers. |
+| 2515 | The Whistlers of La Gomera, 28.1097, -17.2483 | From 1450: two hills with a valley of trees between, and a person whistling on each. From 1999: a school lesson on one of them. |
+| 2516 | Walking on the Wadden Sea, 53.43, 5.77 | From 1634: a house on a mound in a flood. From 2009: people walking across mud by a line of posts. |
+| 2517 | The Old Lighthouse, Sulina, 45.15529, 29.663 | From 1870: a white lighthouse by the water. From 1991: the same with the sea gone away, among reeds. |
+| 2518 | The Pelicans of Srebarna, 44.1144, 27.0781 | From 1948: a lake with pelicans on reed islands and a man counting. From 1983: the same with a platform for the birds. |
+| 2519 | The Lynx of Doñana, 37.07, -6.47 | From 1600: a long white house by a marsh. From 1994: a lynx under an old tree with nests. |
+| 2520 | The Bison of Mount Fisht, 43.97, 39.9 | From 1908: a white mountain with a bison calf. From 1927: one last bison. From 1999: a herd again. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
