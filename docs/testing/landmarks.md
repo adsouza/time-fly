@@ -1561,6 +1561,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2660 | Podor Fort, 16.65677, -14.9566 | From 1854: a square yellow fort with round corner towers, and huts. From 1890: a steamer, painted boats and trading houses. From 2006: the fort repainted, with the flag of Senegal. |
 | 2661 | The Rain House, Enampore, 12.5159, -16.44735 | From 1775: a round thatched house with a hole in the middle and water in it. From 1972: people on the roof with straw. From 2022: a grey roof with holes, and two tin roofs near by. |
 | 2662 | The Mounds of Cekeen, 14.69833, -15.95622 | From 1000: a hut with people bringing sand. From 1050: a tall sand mound with people round it. From 2005: a grassy mound with goats. |
+| 2663 | Lake Retba, the Pink Lake, 14.8331, -17.2387 | From 1975: a pink lake with canoes, people digging salt, and white heaps. From 2022: a green lake, canoes pulled up, a yellow pump and a pipe. From 2026: pink again. |
+| 2664 | Old Rufisque, 14.7135, -17.2735 | From 1900: merchants' houses with balconies, heaps of peanuts, and trucks pushed along a pier. From 2005: three houses without roofs, goats, and canoes on the beach. |
+| 2665 | Mole National Park, 9.2597, -1.856 | From 1800: elephants in a pool under a red slope, and donkeys along the top. From 1971: a lodge with a deck on the top. |
+| 2666 | The Tenzug Hills, Tongo, 10.6695, -0.8155 | From 1700: a hill of boulders with a cave, and ring-shaped mud houses. From 1911: broken rings and a line of soldiers. From 1925: the houses whole again. |
+| 2667 | Navrongo Cathedral, 10.88425, -1.07788 | From 1907: a small thatched chapel. From 1920: a long mud church with a bell tower and a tin roof. From 1973: women painting patterns on its walls. |
+| 2668 | Larabanga Mosque, 9.22032, -1.85995 | From 1421: a small white mosque with cones and sticks, by a baobab. From 2002: a tower fallen in a heap. From 2003: the towers standing again. |
+| 2669 | The Kakum Walkway, 5.35362, -1.38344 | From 8000 BCE: seven very tall trees over a forest, with monkeys. From 1997: rope bridges from tree to tree. |
+| 2670 | The Bend of the Baoulé, 14.0484, -9.0763 | From 2000 BCE: a river bend round a rock shelter with people painting, elephants and antelope. From 1999: cattle, huts and small mounds of stones. |
+| 2671 | Es-Souk, the town of Tadmekka, 18.7685, 1.1855 | From 1050: stone houses round yards by a dry river, a market and camels. From 2005: low walls, tents and people digging. |
+| 2672 | Hamdullahi, 14.33095, -4.09558 | From 1821: a mud mosque beside a walled palace, among houses. From 1864: only the palace wall. From 2004: a mosque with towers, and two white tombs. |
+| 2673 | Médine Fort, 14.37687, -11.36826 | From 1857: a small fort full of people, ladders on its walls, and a gunboat. From 1881: a station with a train. From 1992: the flag of Mali. |
+| 2674 | The Great Mosque of Niono, 14.2519, -5.9815 | From 1948: a small mud mosque. From 1973: a large one with three towers in front and a taller one behind. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

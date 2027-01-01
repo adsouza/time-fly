@@ -1909,6 +1909,12 @@ Mount Binga, Chimanimani; The Hydrobase, Saint-Louis; The Church at Carabane; Sa
 Fort; The Rain House, Enampore; and The Mounds of Cekeen. All twelve are in one module. The models are in
 [`world/ramparts/`](../../crates/timefly_landmarks_africa/src/world/ramparts/mod.rs).
 
+**Mud mosques and a pink lake of Senegal, Ghana and Mali (ranks 2663 to 2674)** is the one hundred and twelfth group:
+Lake Retba, the Pink Lake; Old Rufisque; Mole National Park; The Tenzug Hills, Tongo; Navrongo Cathedral; Larabanga
+Mosque; The Kakum Walkway; The Bend of the Baoulé; Es-Souk, the town of Tadmekka; Hamdullahi; Médine Fort; and The
+Great Mosque of Niono. All twelve are in one module. The models are in
+[`world/mudworks/`](../../crates/timefly_landmarks_africa/src/world/mudworks/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

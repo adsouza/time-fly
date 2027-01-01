@@ -259334,6 +259334,832 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lake-retba",
+      "outside_city": true,
+      "rank": 2663,
+      "group": "lake-retba",
+      "name": "Lake Retba, the Pink Lake",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.8331,
+        -17.2387
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          230,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-retba",
+            "phase": "salt"
+          },
+          "caption": "it's pink. It isn't paint. There's something living in it that's too small to see, and there's such a lot of them that they've coloured it in. The bottom's made of salt, so people stand in it up to here and dig, and put it in a boat. You can't sink. Somebody's tried",
+          "top_m": 15.5,
+          "sources": [
+            "https://english.aawsat.com/node/5298799 (why it's pink, the three thousand people, the flood of 2022, the pipe, and opening again)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year; how many boats and heaps, and the huts"
+          ]
+        },
+        {
+          "from": 2022,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-retba",
+            "phase": "green"
+          },
+          "caption": "it rained too much, and all the rain went in the lake, and the pink ones didn't like it. So it's gone green. They've got a pump, and six hundred metres of pipe, and a hundred people who've said they'll help",
+          "top_m": 16.0,
+          "sources": [
+            "https://english.aawsat.com/node/5298799 (why it's pink, the three thousand people, the flood of 2022, the pipe, and opening again)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where the pump stood and how high the water came"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lake-retba",
+            "phase": "now"
+          },
+          "caption": "it's gone pink again. It took them nearly four years. They've all got their boats back out and nobody's allowed to rain",
+          "top_m": 15.5,
+          "sources": [
+            "https://english.aawsat.com/node/5298799 (why it's pink, the three thousand people, the flood of 2022, the pipe, and opening again)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many boats and heaps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rufisque",
+      "outside_city": true,
+      "rank": 2664,
+      "group": "rufisque",
+      "name": "Old Rufisque",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.7135,
+        -17.2735
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          218,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rufisque",
+            "phase": "nuts"
+          },
+          "caption": "it's all peanuts. The camels bring them, and then they go in a little truck, and there's no engine, it's a man, and he pushes it to the end of the pier. Then a small boat takes them to a big boat, because the big boat won't come in. It says it's too shallow. It's just shy",
+          "top_m": 18.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2081 (the merchants' quarter of 1862 and the town of 1880)",
+            "https://en.wikipedia.org/wiki/Rufisque_tramway (the little railway pushed by hand, the camels, the small boats and the pier)",
+            "Builder's estimates: the pier's size and year, and which house was where; the heaps and the colours"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rufisque",
+            "phase": "now"
+          },
+          "caption": "the big boats went to Dakar, where it's deep. So the houses have just sat down. Some of them have got a tree in. You can still see where the shop was, and the balcony for shouting from",
+          "top_m": 14.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2081 (the merchants' quarter of 1862 and the town of 1880)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which houses have lost their roofs, the pier, and the goats; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mole-park",
+      "outside_city": true,
+      "rank": 2665,
+      "group": "mole-park",
+      "name": "Mole National Park",
+      "category": "Natural landmarks",
+      "anchor": [
+        9.2597,
+        -1.856
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          230,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mole-park",
+            "phase": "caravan"
+          },
+          "caption": "that's the road to Mali, along the top. There's donkeys with salt, and donkeys with nuts that you chew. And that's an elephant at the bottom, in the bath. Nobody's in a hurry",
+          "top_m": 43.3,
+          "sources": [
+            "https://molenationalpark.org/history.php (the caravans, the reserve of 1958, the five villages moved, and the park of 1971)",
+            "https://whc.unesco.org/en/tentativelists/1391 (the park)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: that the road ran just here, and the donkeys' loads; the animals; the year"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mole-park",
+            "phase": "now"
+          },
+          "caption": "it's a park, so now the elephants have got people to look at. They come down at the same time every day and the people all sit on the edge with a drink. There were five villages here first, and somebody came and moved them. They weren't asked very nicely",
+          "top_m": 43.3,
+          "sources": [
+            "https://molenationalpark.org/history.php (the caravans, the reserve of 1958, the five villages moved, and the park of 1971)",
+            "https://whc.unesco.org/en/tentativelists/1391 (the park)",
+            "OpenStreetMap (where it is)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: how the lodge looks, and how many elephants"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tenzug",
+      "outside_city": true,
+      "rank": 2666,
+      "group": "tenzug",
+      "name": "The Tenzug Hills, Tongo",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.6695,
+        -0.8155
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          218,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tenzug",
+            "phase": "home"
+          },
+          "caption": "everybody's rooms are in a ring, so the house is its own fence. There's a cave up there with somebody's very, very old grandad in. He's been dead for ever, and if you've got a problem you go and ask him. You've got to take your shirt off first",
+          "top_m": 46.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1392 (the hills, the shrine, the houses, 1911, 1915 and coming back)",
+            "OpenStreetMap (where it is)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: the number of houses, the hill's shape and where the cave is; the year"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tenzug",
+            "phase": "empty"
+          },
+          "caption": "soldiers came, and they made everyone go away, and they knocked the houses about. They'd been told off by a grandad who wasn't even theirs. It didn't work. People kept going up in the dark",
+          "top_m": 46.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1392 (the hills, the shrine, the houses, 1911, 1915 and coming back)",
+            "Builder's estimates: how much was knocked down, and the soldiers' places; going up in the dark"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tenzug",
+            "phase": "back"
+          },
+          "caption": "they've all come back, and they've built it again just the same, because why wouldn't you. He's busier than ever. There's people coming from the sea to ask him things, and that's weeks",
+          "top_m": 46.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1392 (the hills, the shrine, the houses, 1911, 1915 and coming back)",
+            "OpenStreetMap (where it is)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: the number of houses and people; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navrongo-cathedral",
+      "outside_city": true,
+      "rank": 2667,
+      "group": "navrongo-cathedral",
+      "name": "Navrongo Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        10.88425,
+        -1.07788
+      ],
+      "yaw_deg": 253,
+      "footprint": {
+        "rect": [
+          194,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1907,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "navrongo-cathedral",
+            "phase": "chapel"
+          },
+          "caption": "three men in white came, and they built a very small church, with a grass hat on. Everybody came to have a look at it. It was full by Tuesday",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Navrongo_Cathedral (the mission and the cathedral)",
+            "https://gmmb.gov.gh/old-navrongo-catholic-cathedral-building/ (1906, the size, the towers, the roof and the painting of 1973)",
+            "Builder's estimates: its size and what it was roofed with, and where it stood; how many came, and Tuesday"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "navrongo-cathedral",
+            "phase": "big"
+          },
+          "caption": "it's sixty metres long and it's mud. All of it. You could plant beans in it. They've given it a tin roof so it doesn't go back to being ground",
+          "top_m": 14.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Navrongo_Cathedral (the mission and the cathedral)",
+            "https://gmmb.gov.gh/old-navrongo-catholic-cathedral-building/ (1906, the size, the towers, the roof and the painting of 1973)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the buttresses and the windows; the smaller towers' height"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "navrongo-cathedral",
+            "phase": "paint"
+          },
+          "caption": "the ladies have come to do the walls. It's what they do at home, with red, and black, and white, and your hands. The best ones are inside, all cows and crocodiles, but I've put some out here so you can see",
+          "top_m": 14.4,
+          "sources": [
+            "https://gmmb.gov.gh/old-navrongo-catholic-cathedral-building/ (1906, the size, the towers, the roof and the painting of 1973)",
+            "Builder's estimates: the patterns on the outside, which are here to show what's indoors; how many painters"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "larabanga-mosque",
+      "outside_city": true,
+      "rank": 2668,
+      "group": "larabanga-mosque",
+      "name": "Larabanga Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        9.22032,
+        -1.85995
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          150,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1421,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "larabanga-mosque",
+            "phase": "new"
+          },
+          "caption": "a man had a dream to throw his spear, and it landed here. And when he woke up somebody'd already started the walls. He finished it. The sticks are so you can climb up when it needs patting. That's him, under the tree. He is the tree, a bit",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Larabanga_Mosque (the size, the two towers, the twelve buttresses, the dream, the storm of 2002 and the mending)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, which is the old story's; the houses, and how big the tree was, because he wasn't under it yet"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "larabanga-mosque",
+            "phase": "storm"
+          },
+          "caption": "they'd put cement on it, to help. And the wet got in behind, and it couldn't get out. And then there was a storm, and the tower fell over. It's all right. It's mud. You just need more mud",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Larabanga_Mosque (the size, the two towers, the twelve buttresses, the dream, the storm of 2002 and the mending)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which parts fell and how far"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "larabanga-mosque",
+            "phase": "mended"
+          },
+          "caption": "they took the cement off and did it with mud, and what you put in with the mud is cow. It's in there. It makes it waterproof. You'd never know, except you would",
+          "top_m": 14.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Larabanga_Mosque (the size, the two towers, the twelve buttresses, the dream, the storm of 2002 and the mending)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the houses; the mending's year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kakum-walkway",
+      "outside_city": true,
+      "rank": 2669,
+      "group": "kakum-walkway",
+      "name": "The Kakum Walkway",
+      "category": "Natural landmarks",
+      "anchor": [
+        5.35362,
+        -1.38344
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          194,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kakum-walkway",
+            "phase": "wild"
+          },
+          "caption": "the trees are so tall there's a top bit where things live that have never been down. There's a monkey with a white beard. He's got a whole floor to himself",
+          "top_m": 55.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakum_National_Park (the seven bridges, how high and how long, who made them, and the animals)",
+            "Builder's estimates: where these seven trees stood, and that they stood here then; the monkeys; the year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kakum-walkway",
+            "phase": "walk"
+          },
+          "caption": "it's seven bridges, and it's all rope and a plank. Two people from Canada made it, and five from here, and they tied it on, so nobody's put a nail in a tree. It's forty metres. Don't look at your feet. I looked at my feet",
+          "top_m": 55.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakum_National_Park (the seven bridges, how high and how long, who made them, and the animals)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the way it turns from tree to tree, which is drawn smaller round; how many people; the nails"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boucle-du-baoule",
+      "outside_city": true,
+      "rank": 2670,
+      "group": "boucle-du-baoule",
+      "name": "The Bend of the Baoulé",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.0484,
+        -9.0763
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "boucle-du-baoule",
+            "phase": "painters"
+          },
+          "caption": "the river goes all the way up and then it changes its mind and comes all the way back. And in the middle there's a rock with a roof, so they're drawing what's outside. It's easy. It keeps walking past",
+          "top_m": 17.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1348 (the park and its three hundred old places)",
+            "https://national-parks.org/?p=11683 (the drawings, the tombs and the animals)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the rock, which is put here to show what there is in three hundred places; the pictures on it; the animals; the year, which could be a long way out"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boucle-du-baoule",
+            "phase": "now"
+          },
+          "caption": "it's a park, but there's nobody much on the gate. So the elephants have gone, and it's cows. The ones on the wall haven't gone. They're looking very surprised about the cows",
+          "top_m": 17.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1348 (the park and its three hundred old places)",
+            "https://national-parks.org/?p=11683 (the drawings, the tombs and the animals)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the rock and its pictures, the graves' places, the huts and the cows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-souk",
+      "outside_city": true,
+      "rank": 2671,
+      "group": "es-souk",
+      "name": "Es-Souk, the town of Tadmekka",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        18.7685,
+        1.1855
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "es-souk",
+            "phase": "busy"
+          },
+          "caption": "Es-Souk means the market. Everything in it's come on a camel. There's salt, and silk, and a bowl from China that hasn't got a chip in it. And the gold money's got nothing written on. You can say it's from anywhere",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Essouk (the writing on the rocks, the dates and the dig)",
+            "https://www.cambridge.org/core/journals/antiquity/article/new-light-on-the-early-islamic-west-african-gold-trade-coin-moulds-from-tadmekka-mali/783CD2AC072949649008E30BE7D79EA9 (the coin moulds)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how the streets ran, and the size of the town, which is much smaller here; the mosque; the camels' loads"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "es-souk",
+            "phase": "now"
+          },
+          "caption": "everyone went, and it's only the bottoms of the walls. There's writing on the rocks, though, and some people have come with very small brushes. They've found a pot for making coins. And some camels are having a sit down where the camels used to have a sit down",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Essouk (the writing on the rocks, the dates and the dig)",
+            "https://www.cambridge.org/core/journals/antiquity/article/new-light-on-the-early-islamic-west-african-gold-trade-coin-moulds-from-tadmekka-mali/783CD2AC072949649008E30BE7D79EA9 (the coin moulds)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which walls are left and where they dug; the tents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hamdullahi",
+      "outside_city": true,
+      "rank": 2672,
+      "group": "hamdullahi",
+      "name": "Hamdullahi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.33095,
+        -4.09558
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          234,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1821,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hamdullahi",
+            "phase": "new"
+          },
+          "caption": "it means thank God. There's a wall all round it you can't even see from here, five and a half kilometres, and there's seven hundred and fifty schools. That isn't a mistake. There's nowhere to hide from a school in the whole town",
+          "top_m": 8.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5438 (the town, its wall, the palace and the mosques)",
+            "https://en.wikipedia.org/wiki/Hamdullahi (when it was built, taken and left)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the mosque's look, and the houses, which are only some of them"
+          ]
+        },
+        {
+          "from": 1864,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hamdullahi",
+            "phase": "gone"
+          },
+          "caption": "there was a war, and then there was another one, and then they all left. It was mud, so it's gone back to being ground. It doesn't take long. The palace wall was stone, so that's stayed, and it's guarding nothing",
+          "top_m": 7.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5438 (the town, its wall, the palace and the mosques)",
+            "https://en.wikipedia.org/wiki/Hamdullahi (when it was built, taken and left)",
+            "Builder's estimates: how much was still standing"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hamdullahi",
+            "phase": "now"
+          },
+          "caption": "they've built a mosque again, in the same place as the old one. And the man who started it is asleep in his own palace, in a little white house, and people come and say hello",
+          "top_m": 13.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5438 (the town, its wall, the palace and the mosques)",
+            "https://en.wikipedia.org/wiki/Hamdullahi (when it was built, taken and left)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the mosque's towers, and the tombs' look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medine-fort",
+      "outside_city": true,
+      "rank": 2673,
+      "group": "medine-fort",
+      "name": "Médine Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.37687,
+        -11.36826
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1857,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "medine-fort",
+            "phase": "siege"
+          },
+          "caption": "there's sixty-four soldiers in there and six thousand people, and it's been three months. Outside there's fifteen thousand, and they've made ladders out of palm trees. Then it rained, and the river came up, and a boat could get here. It's called the Basilic. It was late because of the rocks",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siege_of_Medina_Fort (the siege, the ladders, the people inside and the boat)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the buildings in the yard, the ladders' places, and how many people you can see, which is hardly any of them"
+          ]
+        },
+        {
+          "from": 1881,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "medine-fort",
+            "phase": "train"
+          },
+          "caption": "it's the first station in the whole country. There's a school in the fort too, and it's for chiefs' boys, and they weren't asked. It was called the School of Hostages. They wrote that on it. Then they changed the name",
+          "top_m": 17.7,
+          "sources": [
+            "https://fr.vikidia.org/wiki/Fort_de_M%C3%A9dine (the school, the station and the gate)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the station's look, how near it is, and the train, which might have come a bit later"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "medine-fort",
+            "phase": "now"
+          },
+          "caption": "it isn't anybody's fort now, it's just a good place to sit. There's a well, and a house for gunpowder with no gunpowder in. The gate looks at the river, in case",
+          "top_m": 17.7,
+          "sources": [
+            "https://fr.vikidia.org/wiki/Fort_de_M%C3%A9dine (the school, the station and the gate)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what's been mended, and the flag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niono-mosque",
+      "outside_city": true,
+      "rank": 2674,
+      "group": "niono-mosque",
+      "name": "The Great Mosque of Niono",
+      "category": "Religious buildings",
+      "anchor": [
+        14.2519,
+        -5.9815
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          194,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1948,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "niono-mosque",
+            "phase": "small"
+          },
+          "caption": "they asked for a mason from Djenné, because that's where you get them. He didn't draw it first. He just walked about, and then he started",
+          "top_m": 14.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5440 (the masons, the years, the size and the pillars)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Niono (the towers, the women's hall and the prize)",
+            "Builder's estimates: the first mosque's size and towers, and the walking about"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niono-mosque",
+            "phase": "now"
+          },
+          "caption": "it got too full, so they made it longer. And then it got too full, so they made it wider. That went on for twenty-five years. There's sixty-eight pillars, and it got a prize from somebody very rich, and nobody used a ruler",
+          "top_m": 22.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5440 (the masons, the years, the size and the pillars)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Niono (the towers, the women's hall and the prize)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: just where in the town, the houses round it, and the ruler; the prize came in 1983"
+          ]
+        }
+      ]
     }
   ]
 }

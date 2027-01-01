@@ -6005,6 +6005,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1000, the year, which might be a good deal out, and which mound; how many people, and the baskets; at 1050, the year, and which mound; the stick on top; at 2005, just where the biggest one is, and the trees and the goats.
 
+### Lake Retba, the Pink Lake (rank 2663)
+
+* Guesses and notes: at 1975, the year; how many boats and heaps, and the huts; at 2022, where the pump stood and how high the water came; at 2026, how many boats and heaps.
+
+### Old Rufisque (rank 2664)
+
+* Guesses and notes: at 1900, the pier's size and year, and which house was where; the heaps and the colours; at 2005, which houses have lost their roofs, the pier, and the goats; the year.
+
+### Mole National Park (rank 2665)
+
+* Guesses and notes: at 1800, that the road ran just here, and the donkeys' loads; the animals; the year; at 1971, how the lodge looks, and how many elephants.
+
+### The Tenzug Hills, Tongo (rank 2666)
+
+* Guesses and notes: at 1700, the number of houses, the hill's shape and where the cave is; the year; at 1911, how much was knocked down, and the soldiers' places; going up in the dark; at 1925, the number of houses and people; the year is about right.
+
+### Navrongo Cathedral (rank 2667)
+
+* Guesses and notes: at 1907, its size and what it was roofed with, and where it stood; how many came, and Tuesday; at 1920, the buttresses and the windows; the smaller towers' height; at 1973, the patterns on the outside, which are here to show what's indoors; how many painters.
+
+### Larabanga Mosque (rank 2668)
+
+* Guesses and notes: at 1421, the year, which is the old story's; the houses, and how big the tree was, because he wasn't under it yet; at 2002, which parts fell and how far; at 2003, the houses; the mending's year is about right.
+
+### The Kakum Walkway (rank 2669)
+
+* Guesses and notes: at 8000 BCE, where these seven trees stood, and that they stood here then; the monkeys; the year; at 1997, the way it turns from tree to tree, which is drawn smaller round; how many people; the nails.
+
+### The Bend of the Baoulé (rank 2670)
+
+* Guesses and notes: at 2000 BCE, the rock, which is put here to show what there is in three hundred places; the pictures on it; the animals; the year, which could be a long way out; at 1999, the rock and its pictures, the graves' places, the huts and the cows.
+
+### Es-Souk, the town of Tadmekka (rank 2671)
+
+* Guesses and notes: at 1050, how the streets ran, and the size of the town, which is much smaller here; the mosque; the camels' loads; at 2005, which walls are left and where they dug; the tents.
+
+### Hamdullahi (rank 2672)
+
+* Guesses and notes: at 1821, the mosque's look, and the houses, which are only some of them; at 1864, how much was still standing; at 2004, the mosque's towers, and the tombs' look.
+
+### Médine Fort (rank 2673)
+
+* Guesses and notes: at 1857, the buildings in the yard, the ladders' places, and how many people you can see, which is hardly any of them; at 1881, the station's look, how near it is, and the train, which might have come a bit later; at 1992, what's been mended, and the flag.
+
+### The Great Mosque of Niono (rank 2674)
+
+* Guesses and notes: at 1948, the first mosque's size and towers, and the walking about; at 1973, just where in the town, the houses round it, and the ruler; the prize came in 1983.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
